@@ -1,0 +1,17 @@
+# Godot generated cache
+.godot/
+**/.godot/
+# Builds
+builds/
+game/builds/
+# Secrets
+.env
+.env.*
+!.env.example
+# System/editor
+.DS_Store
+Thumbs.db
+.vscode/*.log
+# Python (later tools)
+__pycache__/
+.venv/
