@@ -46,6 +46,11 @@ env/
 export_credentials.cfg
 mono_crash.*.json
 
+# Claude Code: per-user settings and session worktrees.
+# Shared project skills in .claude/skills/ stay tracked.
+.claude/settings.local.json
+.claude/worktrees/
+
 # Machine-specific art-route diagnostics (keep source art and review evidence)
 /assets/campus/**/doctor.json
 /assets/campus/**/doctor_utf8.json
