@@ -1,8 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c77a05dp3qhe7"]
 
-[ext_resource type="Script" path="res://scripts/world/fence_row.gd" id="1"]
+[ext_resource type="Script" uid="uid://dneklvghfrjst" path="res://scripts/world/fence_row.gd" id="1"]
 
-[node name="FenceRow" type="Node2D"]
+[node name="FenceRow" type="Node2D" unique_id=641446422]
 y_sort_enabled = true
 texture_filter = 1
+scale = Vector2(0.6, 0.6)
 script = ExtResource("1")
+segment_count = 3

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/entrance/guard_booth.tscn" id="2_booth"]
 [ext_resource type="PackedScene" path="res://scenes/world/entrance/stone_sign.tscn" id="3_sign"]
 [ext_resource type="Resource" path="res://data/locations/uit_entrance.tres" id="4_location"]
-[ext_resource type="PackedScene" uid="uid://dswgi8m1bjbss" path="res://scenes/world/entrance/modular_fence.tscn" id="5_fence"]
+[ext_resource type="PackedScene" uid="uid://c77a05dp3qhe7" path="res://scenes/world/entrance/fence_row.tscn" id="5_1t3uy"]
 
 [node name="UITEntrance" type="Node2D" unique_id=358578914]
 y_sort_enabled = true
@@ -26,5 +26,10 @@ position = Vector2(256, 0)
 
 [node name="Passage" type="Marker2D" parent="." unique_id=1068246620]
 
-[node name="TestFence" parent="." unique_id=1280952680 instance=ExtResource("5_fence")]
-position = Vector2(-224, 0)
+[node name="FenceRow" parent="." unique_id=1522864594 instance=ExtResource("5_1t3uy")]
+position = Vector2(-419, 0)
+segment_count = 4
+
+[node name="FenceRow2" parent="." unique_id=641446422 instance=ExtResource("5_1t3uy")]
+position = Vector2(319, -0.9999962)
+scale = Vector2(1, 1)
