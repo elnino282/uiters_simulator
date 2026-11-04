@@ -1,5 +1,26 @@
 # Technical Architecture — v0.1
 
+## Inspector-driven FenceRow — 2026-11-04
+
+`scenes/world/entrance/fence_row.tscn` adds a separate opt-in `@tool` composer.
+Count N creates N span scenes and N+1 pillar scenes, each with independent
+ground collision. Inspector setters coalesce deferred rebuilds; generated nodes
+have no owner and never save as additional duplicate instances. The segment
+presentation repeats/crops the existing texture at native resolution as spacing
+changes. Root/piece Y sorting uses the existing ground-anchor convention.
+No existing campus/modular-fence scene or texture is changed. See `FENCE_ROW.md`
+for the standalone five-segment demo, pixel-grid constraints and validation.
+
+## Approved fence prototype — 2026-11-04
+
+UITEntrance now includes one reusable StaticBody2D modular fence at local
+(-248,0), with a yellow pillar at each end of one white fence span. Ground-only
+collision and Sprite2D presentation are separate children; the origin sorts
+with Player through the existing Y-sort hierarchy. No runtime script or map
+data change is needed. Approved PNGs are preserved; offline half-resolution
+copies draw at unit scale with nearest filtering. See `UIT_FENCE_PLAYTEST.md`
+for scene contracts, placement, captures, checks and remaining review items.
+
 ## Current Phase 01 extension
 
 The earlier Day 3 sections below record the starting implementation. Phase 01

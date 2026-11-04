@@ -1,5 +1,6 @@
 # University Pixel Life
 
+
 Browser-first, top-down pixel-art exploration and student-life simulation of the UIT campus. **Phase 01 adds an evidence-based schematic campus with A–E, gates, parking, sports and service proxies. Exact footprints, scale and access remain provisional.**
 
 Run `res://scenes/main/main.tscn`; WASD/arrows move and **M** opens the directory.

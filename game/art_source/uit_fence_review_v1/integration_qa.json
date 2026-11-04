@@ -1,0 +1,48 @@
+{
+  "source": {
+    "pillar": {
+      "size": [
+        32,
+        80
+      ],
+      "sha256": "5d280d051f748a1e33bae04860e5efd1e7ebaba3761d50c60628de57d74cd78e",
+      "partial_alpha_pixels": 0,
+      "transparent_pixels": 775
+    },
+    "fence": {
+      "size": [
+        192,
+        64
+      ],
+      "sha256": "6a11c57daede867bd798fc844d810f7c7c4bd33acd52a215c716b64e49b75857",
+      "partial_alpha_pixels": 0,
+      "transparent_pixels": 5297,
+      "boundary_mismatched_pixels": 0
+    }
+  },
+  "runtime": {
+    "pillar": {
+      "size": [
+        16,
+        40
+      ],
+      "sha256": "94c0b0fd50b73a1442e8f4672819da7db95536c6aaa6f48586fcd9f5b9b127ae",
+      "partial_alpha_pixels": 0,
+      "transparent_pixels": 192
+    },
+    "fence": {
+      "size": [
+        96,
+        32
+      ],
+      "sha256": "0778082ccacb6ef6bf3ef1c37657fbcefcb3814bb635c301478db97e1a1702ab",
+      "partial_alpha_pixels": 0,
+      "transparent_pixels": 1298,
+      "boundary_mismatched_pixels": 0
+    }
+  },
+  "generation": false,
+  "runtime_scale": 1,
+  "source_to_runtime": "1/2 nearest sampling, no dithering or recoloring",
+  "boundary_pixels_normalized": 5
+}
