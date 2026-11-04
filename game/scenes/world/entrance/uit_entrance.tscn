@@ -27,9 +27,9 @@ position = Vector2(256, 0)
 [node name="Passage" type="Marker2D" parent="." unique_id=1068246620]
 
 [node name="FenceRow" parent="." unique_id=1522864594 instance=ExtResource("5_1t3uy")]
-position = Vector2(-419, 0)
-segment_count = 4
+position = Vector2(-544, 0)
+segment_count = 6
 
 [node name="FenceRow2" parent="." unique_id=641446422 instance=ExtResource("5_1t3uy")]
-position = Vector2(319, 32)
+position = Vector2(321, -2)
 scale = Vector2(1, 1)

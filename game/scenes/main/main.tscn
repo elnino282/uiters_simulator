@@ -10,7 +10,7 @@ y_sort_enabled = true
 script = ExtResource("1_world")
 
 [node name="CampusWorld" parent="." unique_id=1392903601 instance=ExtResource("3_campus")]
-position = Vector2(201, -292)
+position = Vector2(465, -439)
 
 [node name="Player" parent="." unique_id=576816199 instance=ExtResource("2_player")]
 position = Vector2(648, 808)

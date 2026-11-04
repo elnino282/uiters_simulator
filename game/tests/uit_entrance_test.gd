@@ -31,10 +31,14 @@ func _run() -> void:
 		var sprite := body.get_node("Sprite2D") as Sprite2D
 		_check(body.collision_layer == 2 and body.collision_mask == 0, "World-solid footprint: " + name)
 		_check(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_PARENT_NODE and body.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest inherited by sprite: " + name)
-		_check(sprite.scale == Vector2.ONE, "Native runtime size: " + name)
+		var expected_scale := Vector2(0.5, 0.5) if name == "StoneSign" else Vector2.ONE
+		_check(sprite.scale == expected_scale, "Expected texture-to-world scale: " + name)
 		_check(body.get_node("Footprint").shape is RectangleShape2D, "Explicit ground collider: " + name)
 	_check(entrance.get_node("LeftGate/Sprite2D").texture == entrance.get_node("RightGate/Sprite2D").texture, "Both gates share one imported texture")
-	_check(entrance.get_node("StoneSign/Sprite2D").texture.get_size() == Vector2(128, 80), "Runtime sign has reduced canvas")
+	var sign_sprite := entrance.get_node("StoneSign/Sprite2D") as Sprite2D
+	_check(sign_sprite.texture.get_size() == Vector2(256, 160), "Sign reuses higher-detail existing texture")
+	_check(sign_sprite.texture.get_size() * sign_sprite.scale == Vector2(128, 80), "Sign keeps original world canvas")
+	_check(sign_sprite.offset * sign_sprite.scale == Vector2(-64, -72), "Sign keeps original ground registration")
 	for point in [Vector2(600, 800), Vector2(624, 800), Vector2(648, 800), Vector2(672, 800), Vector2(680, 800)]:
 		_check(not _occupied(point), "Player-width clearance through entrance: " + str(point))
 	# Use the real player controller, not merely point probes, through the gap.
