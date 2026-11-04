@@ -5,9 +5,8 @@ extends Node2D
 ## Layers below are filled by the campus re-import tool; see docs/campus/LAYOUT_WORKFLOW.md.
 
 @onready var player: CharacterBody2D = $Player
-## prototype_camera.gd and reference_overlay.gd have no class_name; kept untyped for their script members.
-@onready var camera = $Camera2D
-@onready var overlay = $ReferenceOverlay
+@onready var camera: PrototypeCamera = $Camera2D
+@onready var overlay: ReferenceOverlay = $ReferenceOverlay
 @onready var spawn: Marker2D = get_node_or_null(^"DebugMarkers/SpawnPoint")
 
 const GEOMETRY_LAYERS: Array[StringName] = [&"GroundLayer", &"RoadLayer", &"PavementLayer", &"Buildings", &"Vegetation", &"Details", &"ReviewLayer"]

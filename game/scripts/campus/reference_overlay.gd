@@ -1,4 +1,5 @@
 @tool
+class_name ReferenceOverlay
 extends Node2D
 ## Draws the Phase 01 top-down render (campus_topdown.png) behind the generated layout.
 ## The node's transform is written by the re-import tool from the documented image→world mapping

@@ -4,9 +4,8 @@ extends Node2D
 ## L labels, F fit / 1:1, wheel or + / − zoom. Movement uses the standard move_* actions.
 
 @onready var player: CharacterBody2D = $World/Player
-## prototype_camera.gd / reference_overlay.gd have no class_name; kept untyped for their script members.
-@onready var camera = $Camera2D
-@onready var overlay = $ReferenceOverlay
+@onready var camera: PrototypeCamera = $Camera2D
+@onready var overlay: ReferenceOverlay = $ReferenceOverlay
 @onready var spawn: Marker2D = get_node_or_null(^"SpawnPoint")
 
 

@@ -1,3 +1,4 @@
+class_name PrototypeCamera
 extends Camera2D
 ## Inspection camera for Campus2DPrototype: follows the target on whole pixels and adds zoom.
 ## Mouse wheel or + / − zoom, F fits the whole campus frame, 1 resets to 1:1.

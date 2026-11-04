@@ -5,10 +5,9 @@ extends Node2D
 ## res://scenes/main/main.tscn inherits this scene. (The old schematic campus, main_legacy.tscn, was removed in the repository cleanup.)
 
 @onready var player: CharacterBody2D = $World/Player
-## prototype_camera.gd / reference_overlay.gd / campus_pixel_map.gd have no class_name; kept untyped.
-@onready var camera = $Camera2D
-@onready var overlay = $ReferenceOverlay
-@onready var campus_map = $HUD/CampusMap
+@onready var camera: PrototypeCamera = $Camera2D
+@onready var overlay: ReferenceOverlay = $ReferenceOverlay
+@onready var campus_map: CampusPixelMap = $HUD/CampusMap
 @onready var spawn: Marker2D = get_node_or_null(^"SpawnPoint")
 
 

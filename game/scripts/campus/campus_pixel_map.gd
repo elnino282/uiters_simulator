@@ -1,3 +1,4 @@
+class_name CampusPixelMap
 extends Control
 ## Campus map overlay for CampusPixelArt (M toggles, Esc closes). Drawn from the Phase 01 layout data in the same
 ## frame as the world (gate_demo_conversion.tres), so it matches the pixel-art campus. UI only: no physics.

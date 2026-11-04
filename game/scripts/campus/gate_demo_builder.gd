@@ -21,6 +21,8 @@ const ART_SET_SCENE: PackedScene = preload("res://scenes/campus/gate_demo/GateAA
 const GATE_ID := "gate_a"
 ## Demo area: a square of 2·HALF px around the gate anchor (gate anchor = origin of the demo frame).
 const HALF := 512
+## The project's single 16 px grid size (docs/art/STYLE_GUIDE.md); CampusPixelBuilder inherits it.
+## Must equal the tile size of uit_campus_tileset_v01.tres.
 const CELL := 16
 const FENCE_SPACING := 104
 const FENCE_MAX_ANGLE_DEG := 10.0
