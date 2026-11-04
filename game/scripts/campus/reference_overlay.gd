@@ -46,14 +46,6 @@ func _load_texture() -> void:
 	queue_redraw()
 
 
-func has_texture() -> bool:
-	return _texture != null
-
-
-func texture_size() -> Vector2i:
-	return _texture.get_size() if _texture else Vector2i.ZERO
-
-
 func _draw() -> void:
 	# Drawn in image pixel space; the node transform maps pixels to Godot 2D.
 	if _texture != null:

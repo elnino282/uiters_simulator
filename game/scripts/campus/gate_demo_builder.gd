@@ -153,14 +153,6 @@ static func _clear(node: Node) -> void:
 		child.free()
 
 
-static func _own(node: Node, owner: Node) -> void:
-	node.owner = owner
-	if node.scene_file_path != "" and node != owner:
-		return
-	for child in node.get_children():
-		_own(child, owner)
-
-
 ## Manual placeholder edits made in Campus2DPrototype.tscn are carried over (read-only).
 func _copy_manual_adjustments(phase02: Node, report: Dictionary) -> void:
 	if not ResourceLoader.exists(PROTOTYPE_PATH):
