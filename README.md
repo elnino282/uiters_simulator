@@ -1,65 +1,161 @@
-# UITERS SIMULATOR
-![alt text](image.png)
+<p align="center">
+  <img src="./image.png" alt="UIT pixel-art emblem" width="280">
+</p>
 
-Browser-first, top-down pixel-art exploration and student-life simulation of the UIT campus. **Phase 01 adds an evidence-based schematic campus with A–E, gates, parking, sports and service proxies. Exact footprints, scale and access remain provisional.**
+<h1 align="center">UITers Simulator</h1>
 
-Run `res://scenes/main/main.tscn`; WASD/arrows move and **M** opens the directory.
-See the [Phase 01 run/edit guide](docs/campus/PHASE01_RUN_AND_EDIT.md),
-[research](docs/campus/UIT_RESEARCH.md), [blueprint](docs/campus/UIT_BLUEPRINT.png)
-and [validation](docs/campus/PHASE01_VALIDATION.md). Edit
-`data/campus/uit_layout.json`, then run `python tools/build_uit_campus.py`.
+<p align="center">
+  A browser-first university-life game inspired by the UIT campus.<br>
+  Built with Godot, GDScript, and top-down pixel art.
+</p>
 
-## Requirements
-- Godot **4.7.2 Standard** (same editor version on Windows and macOS)
-- Git; GitHub CLI and Codex CLI optional for running the starter
+<p align="center">
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#current-features">Features</a> ·
+  <a href="#development">Development</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
 
-## Open and play
-1. Extract the zip and open `game/project.godot` from the Godot Project Manager.
-2. Press **F6** on the main scene or **F5** to play the project.
-3. Move with **WASD** or **arrow keys**. Start on the arrival apron below A; follow paths around A to the plaza and other buildings. Recessed entrances are reachable, with interiors closed. Building walls and the perimeter fence block movement, and the camera follows within campus bounds.
-4. Edit sources in VS Code; use Godot editor for scene and tilemap editing.
+## Project status
 
-## Shell validation
-From repository root (replace `godot` with full binary path if needed):
+**Playable outdoor exploration prototype — Phase 01.** Explore a schematic
+campus, navigate between buildings, and test reusable environment pieces.
+Student schedules, NPC dialogue, quests, and interiors are planned features.
+
+Building identities and relative layout draw on documented references. Exact
+scale, footprints, entrances, access, and boundary placement remain provisional.
+This project should not be used as a campus navigation guide.
+
+## Current features
+
+- Eight-direction movement with idle/walk animations and a following pixel camera.
+- Outdoor campus with buildings A–E, paths, roads, parking and facility proxies.
+- Campus directory opened with **M**.
+- Entrance props with collision and ground-based Y sorting.
+- Reusable `FenceRow` with live editor preview, adjustable count/spacing,
+  shared pillars, and independent piece collisions.
+- A 640×360 base viewport, nearest-neighbor filtering, and Compatibility rendering.
+
+## Getting started
+
+### Requirements
+
+| Tool | Version / purpose |
+| --- | --- |
+| Godot Standard | **4.7.2**, using the Compatibility renderer |
+| Git | Clone and manage the repository |
+| Python | **3.11+**, only for development tooling and repository checks |
+
+No generation service or API key is required to open or play the game.
+
+### Run the game
+
+1. Open **Godot Project Manager → Import** and select `game/project.godot`.
+2. Allow the initial asset import to finish.
+3. Press **F5** to run the project.
+
+| Input | Action |
+| --- | --- |
+| WASD / arrow keys | Move |
+| M | Toggle the campus directory |
+
+To launch from the repository root:
 
 ```sh
-godot --headless --path game --editor --quit
-godot --headless --path game --quit-after 60
-godot --headless --path game --script res://tests/player_day2_test.gd
-godot --headless --path game --fixed-fps 60 --script res://tests/campus_day3_test.gd
+godot --path game
 ```
 
-See [Day 3 playtest and validation](docs/DAY3_PLAYTEST.md) for manual exploration checks and preview commands, and [campus reference evidence](docs/CAMPUS_REFERENCE.md) for verified names and spatial assumptions. The [Day 2 regression](docs/DAY2_PLAYTEST.md) still covers movement/animation in an isolated fixture.
+If `godot` is not on PATH, use the full path to your Godot executable.
+In PowerShell, prefix a quoted executable path with `&`.
 
-## Next tasks
-- Day 4: NPC interaction and dialogue.
-- Day 5: one quest loop.
-- Campus accuracy review: obtain a current labeled plan or field notes before replacing provisional geometry.
+### Try the modular fence
 
-See `docs/GDD.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/CAMPUS_REFERENCE.md`, `prompts/`.
+Open `game/scenes/tests/fence_row_demo.tscn` and press **F6** to run the
+five-segment example. To build a row in another scene, instance
+`game/scenes/world/entrance/fence_row.tscn` and adjust **Segment Count** and
+**Spacing** in Inspector. See the [FenceRow guide](docs/FENCE_ROW.md).
 
-## Art production and repository validation
+## Development
 
-The [style guide](docs/art/STYLE_GUIDE.md) defines the proposed 3/4-view pixel-art
-baseline and shared palette. Follow the [asset pipeline](docs/art/ASSET_PIPELINE.md)
-from reference through review and integration. Existing scenes and placeholder
-atlases retain their paths. The initial [UIT gate manifest](docs/art/manifests/uit_gate.json)
-is planned only: no gate art or verified gate geometry is included.
+### Repository layout
 
-Python 3.11+ is required only for development checks (use `python3` on macOS if needed):
+```text
+game/          Godot project, runtime assets, scenes, scripts and engine tests
+data/campus/   Canonical schematic campus layout
+docs/          Design, architecture, references and playtest guides
+tools/         Offline layout, asset and validation utilities
+tests/         Python repository and data checks
+assets/        Art review deliverables outside the runtime project
+```
+
+### Edit the campus
+
+Edit `data/campus/uit_layout.json`, then rebuild generated resources:
+
+```sh
+python tools/build_uit_campus.py
+```
+
+Generated terrain and placement resources are rebuilt from data; direct edits
+can be overwritten. Review the [campus editing guide](docs/campus/PHASE01_RUN_AND_EDIT.md)
+before changing the layout. Place reusable scene instances separately when
+working on a local visual test.
+
+### Validation
+
+Run from the repository root:
 
 ```sh
 python -m pip install -r tools/requirements-dev.txt
 python tools/validate_repo.py
 python -m unittest discover -s tests -v
+
+godot --headless --path game --editor --quit
+godot --headless --path game --quit-after 60
+godot --headless --path game --script res://tests/player_day2_test.gd
+godot --headless --path game --fixed-fps 60 --script res://tests/campus_day3_test.gd
+godot --headless --path game --script res://tests/fence_row_test.gd
 ```
 
-The checks run offline after dependencies are installed. GitHub Actions runs
-repository/asset validation alongside the existing Godot import/smoke workflow.
-See the [repository audit and directory tree](docs/REPOSITORY_SETUP.md) for folder
-ownership, preserved conventions and unresolved review items. Agent Sprite Forge
-skills are used when installed and appropriate; no generation service is required
-to open, play or validate the game.
+Use `python3` on macOS if needed. Headless checks do not replace keyboard
+playtesting or browser export checks. Feature-specific results and known
+limitations are recorded in the linked playtest guides.
 
-## Export
-Web export templates must match the installed Godot version. Create a `Web` export preset in the editor after first validation. Use Compatibility renderer and test in a desktop browser served over HTTP(S), not by double-clicking `index.html`.
+### Art workflow
+
+Follow the [style guide](docs/art/STYLE_GUIDE.md) and
+[asset pipeline](docs/art/ASSET_PIPELINE.md). Keep references and production
+sources under `game/references/` and `game/art_source/`; approved runtime exports
+belong in `game/assets/`. Register new runtime images in `docs/art/manifests/`
+and record provenance, rights, and review status before integration.
+
+## Web export
+
+Install export templates matching **Godot 4.7.2**, create a Web export preset,
+and keep the Compatibility renderer. Serve the exported build over HTTP(S)
+and test it in a desktop browser; do not open `index.html` directly from disk.
+
+## Documentation
+
+| Guide | Contents |
+| --- | --- |
+| [Game design](docs/GDD.md) | Vision, scope and intended gameplay |
+| [Architecture](docs/ARCHITECTURE.md) | Scene, data and module contracts |
+| [Campus research](docs/campus/UIT_RESEARCH.md) | Evidence and reference sources |
+| [Campus reference](docs/CAMPUS_REFERENCE.md) | Verified details and spatial unknowns |
+| [Campus blueprint](docs/campus/UIT_BLUEPRINT.png) | Schematic layout overview |
+| [Phase 01 editing](docs/campus/PHASE01_RUN_AND_EDIT.md) | Run and edit the current campus |
+| [Phase 01 validation](docs/campus/PHASE01_VALIDATION.md) | Recorded checks and limitations |
+| [Entrance playtest](docs/UIT_ENTRANCE_PLAYTEST.md) | Entrance behavior and test instructions |
+| [FenceRow](docs/FENCE_ROW.md) | Build and validate modular fence rows |
+| [Roadmap](docs/ROADMAP.md) | Upcoming work |
+
+## Next milestones
+
+- Add NPC interaction and dialogue.
+- Build one complete quest loop.
+- Review campus geometry and asset rights before broader distribution.
+
+The header artwork is stored in `image.png` at the repository root. Keep that
+file in the same commit as this README so the image renders on GitHub. In
+VS Code, use **Ctrl+Shift+V** to open the rendered Markdown preview.
