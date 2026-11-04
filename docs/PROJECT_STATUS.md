@@ -30,7 +30,9 @@ All 16 Godot CI steps and the 4 Python checks pass locally (Python checks run on
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
 
 Not run:
-- the Web export (the preset exists, but the 4.7.2 Web export templates are not installed);
+- the Web export (the preset exists, but the 4.7.2 Web export templates are not installed). Only
+  `--export-pack "Web"` was run: it succeeds (227 files, includes `data/campus_3d/*.json`, no tests,
+  legacy files, `art_source/` or `references/`; `scenes/tests/fence_row_demo.tscn` still ships);
 - a manual keyboard playtest by a person;
 - the GitHub Actions run (nothing has been pushed).
 
