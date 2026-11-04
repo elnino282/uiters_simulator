@@ -39,6 +39,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/campus_reimport_cli.gd -- --dry-run
       - name: Gate pixel-art demo (Phase 03)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gate_pixel_art_demo_test.gd
+      - name: Campus debug keys
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_debug_keys_test.gd
       - name: Gate demo is up to date
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/gate_demo_cli.gd -- --check
       - name: Full pixel-art campus (main scene)

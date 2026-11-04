@@ -12,41 +12,21 @@ extends Node2D
 
 
 func _ready() -> void:
-	var inner := player.get_node_or_null(^"Camera2D") as Camera2D
-	if inner != null:
-		inner.enabled = false
-	if spawn == null:
-		push_warning("CampusPixelArt has not been built yet: run res://scripts/campus/campus_pixel_cli.gd.")
-	else:
-		player.global_position = spawn.global_position
 	var area: Rect2 = get_meta(&"demo_area", Rect2(-512, -512, 1024, 1024))
-	camera.target = player
-	camera.set_frame(area)
-	camera.make_current()
-	camera.global_position = player.global_position.round()
+	CampusDebugKeys.setup_inspection_camera(player, camera, spawn, area,
+		"CampusPixelArt has not been built yet: run res://scripts/campus/campus_pixel_cli.gd.")
 	campus_map.configure(area, player)
 	campus_map.hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
+	var key := CampusDebugKeys.pressed_key(event)
+	if CampusDebugKeys.handle_overlay_key(key, overlay):
 		return
-	match event.physical_keycode:
-		KEY_O:
-			overlay.overlay_visible = not overlay.overlay_visible
-		KEY_BRACKETLEFT:
-			overlay.opacity -= 0.1
-		KEY_BRACKETRIGHT:
-			overlay.opacity += 0.1
+	match key:
 		KEY_P:
-			var review := $Phase02/ReviewLayer as CanvasItem
-			review.visible = not review.visible
+			CampusDebugKeys.toggle_visible($Phase02/ReviewLayer as CanvasItem)
 		KEY_N:
-			var missing := get_node_or_null(^"DemoOverlay/MissingFenceArt") as CanvasItem
-			if missing != null:
-				missing.visible = not missing.visible
+			CampusDebugKeys.toggle_visible(get_node_or_null(^"DemoOverlay/MissingFenceArt") as CanvasItem)
 		KEY_L:
-			for gate in $Phase02/Gate.get_children():
-				var label := gate.get_node_or_null(^"Adjust/Generated/Label") as CanvasItem
-				if label != null:
-					label.visible = not label.visible
+			CampusDebugKeys.toggle_gate_labels($Phase02/Gate)
