@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_gate_stone_sign",
+  "kind": "prop",
+  "status": "review",
+  "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 128,
+    "height": 80,
+    "frame_width": 128,
+    "frame_height": 80
+  },
+  "campus_verified": false,
+  "provenance": "Codex built-in image_gen, art_source=host_image, model/seed/estimateUsd not exposed. User selected A and authorized continuation on 2026-11-04. References in game/references/uit_gate/. Prompts, original RGBA source, Forge processing and QA in game/art_source/uit_gate/props_v01/. Requested 32px concept reference; 16px is unchanged runtime baseline. The learned 32-color shared_palette is a proposed art palette, not certified upl_core_v1 conformity. Native-alpha cleanup floor 127, Lanczos source fitting, box size reduction then OKLab palette snapping. Ground anchor 128,144; no collision geometry. Fine sign text loses readability at game scale. Runtime variant reduced by 1/2 with box filtering then re-quantized to shared palette; unit runtime scale, no mipmaps. Local prototype use authorized by user; status remains review because reference rights and final visual approval are unresolved.",
+  "rights": "unknown",
+  "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
+  "files": [
+    {
+      "path": "game/art_source/uit_gate/props_v01/raw/uit_gate_stone_sign_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1536,
+        "height": 1024,
+        "frame_width": 1536,
+        "frame_height": 1024
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_gate/props_v01/pixel_sign/clean.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 256,
+        "height": 160,
+        "frame_width": 256,
+        "frame_height": 160
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/campus/uit_gate/uit_gate_stone_sign.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 80,
+        "frame_width": 128,
+        "frame_height": 80
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_gate_concepts"
+  ],
+  "integration": [
+    "game/scenes/world/entrance/stone_sign.tscn"
+  ]
+}

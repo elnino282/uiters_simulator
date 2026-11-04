@@ -1,0 +1,21 @@
+{
+  "pillar": {
+    "size": [
+      32,
+      80
+    ],
+    "partial_alpha_pixels": 0,
+    "transparent_pixels": 775,
+    "visible_colors": 5
+  },
+  "fence": {
+    "size": [
+      192,
+      64
+    ],
+    "partial_alpha_pixels": 0,
+    "transparent_pixels": 5297,
+    "visible_colors": 15,
+    "boundary_mismatched_pixels": 0
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "generate2dsprite.scale_frames.v1",
+  "scale": 0.5,
+  "scale_from": "1/2",
+  "target_body_px": null,
+  "resampler": "box",
+  "canvas": [
+    64,
+    80
+  ],
+  "anchor_px": [
+    32,
+    72
+  ],
+  "padding": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "base_canvas": [
+    64,
+    80
+  ],
+  "base_anchor_px": [
+    32,
+    72
+  ],
+  "needed_padding": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "margin": null,
+  "anchor_mode": "stance",
+  "source_anchor": [
+    65.5,
+    144.0
+  ],
+  "reference_frame": 0,
+  "root_lock": "none",
+  "lock": [],
+  "row_baseline": false,
+  "shift_quantum": 1,
+  "alpha_threshold": 16,
+  "frames_per_row": 1,
+  "torso": {
+    "colors": [],
+    "band": [
+      0.4,
+      0.6
+    ],
+    "method": "trunk"
+  },
+  "frames": [
+    {
+      "source": {
+        "path": "../../props_v01/pixel_guard_booth/clean.png",
+        "sha256": "5cd629ddb334c95baeccc4c43337f4510919d7c0632bca7dfe4d05293a7a64fd",
+        "bytes": 4342
+      },
+      "cell": null,
+      "output": {
+        "path": "frames/clean.png",
+        "sha256": "752a66bf206f4388182d6194d90b6bbff16721be91fb617bb4e10d4888bbca7c",
+        "bytes": 3605
+      },
+      "shift": [
+        0,
+        0
+      ],
+      "output_bbox": [
+        0,
+        18,
+        59,
+        72
+      ],
+      "turn_slide_px": 0.0,
+      "turn_slide_output_px": 0.0,
+      "measure": {
+        "bbox": [
+          3,
+          36,
+          119,
+          144
+        ],
+        "ground": 144,
+        "body_height": 108,
+        "stance_x": 65.5,
+        "torso_x": 60.5,
+        "centroid_x": 60.89,
+        "hip_x": 60.5
+      }
+    }
+  ],
+  "transitions": {
+    "pairs": [
+      [
+        0,
+        0
+      ]
+    ],
+    "before": [
+      0.0
+    ],
+    "after": [
+      0.0
+    ],
+    "metric": "forge_core.transition_mae (premultiplied RGBA) on one shared crop"
+  },
+  "seam": null,
+  "input": {
+    "frames": [
+      {
+        "sha256": "5cd629ddb334c95baeccc4c43337f4510919d7c0632bca7dfe4d05293a7a64fd",
+        "size": [
+          128,
+          160
+        ],
+        "source_mode": "RGBA",
+        "bit_depth": 8,
+        "conversion": "none",
+        "keyed": null
+      }
+    ]
+  },
+  "profile": null,
+  "qa": {
+    "status": "pass",
+    "method": "one pinned resample per frame (forge_core.resample_rgba) on a work canvas holding every frame, then one crop; the crop is checked to keep every visible pixel",
+    "notProven": [
+      "That the locked feature (torso, stance, hip) is the right root for this action.",
+      "Pose quality and smoothness: review scale-review.png and play the clip."
+    ],
+    "checks": [
+      {
+        "id": "no_clipping",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "note": "every visible source pixel is on the canvas"
+      },
+      {
+        "id": "integer_nearest",
+        "status": "skipped",
+        "value": null,
+        "threshold": "N or 1/N"
+      },
+      {
+        "id": "registration",
+        "status": "pass",
+        "value": {
+          "horizontal": null,
+          "vertical": null,
+          "row_grounds": {
+            "0": 144
+          },
+          "feature_values": null
+        },
+        "threshold": null,
+        "note": "per-frame whole-pixel shifts against the reference frame"
+      },
+      {
+        "id": "turn_slide",
+        "status": "pass",
+        "value": {
+          "design": 0.0,
+          "output": 0.0
+        },
+        "threshold": null,
+        "note": "2 x |stance x - anchor x| in output px, before (design) and after pixel sampling (output); 0 means a mirrored turn keeps the feet in place"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../props_v01/pixel_guard_booth/clean.png",
+        "sha256": "5cd629ddb334c95baeccc4c43337f4510919d7c0632bca7dfe4d05293a7a64fd",
+        "bytes": 4342
+      }
+    ],
+    "outputs": [
+      {
+        "path": "scale-review.png",
+        "sha256": "c6248f9ef85dd5d4fa0924caf48c6e7b32a5a495e49725e0bae16f52c184348b",
+        "bytes": 4632
+      }
+    ],
+    "tool": {
+      "name": "scale_frames.py",
+      "version": "0.4.0"
+    }
+  },
+  "tool": {
+    "name": "scale_frames.py",
+    "version": "0.4.0"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "name": "uit_gate_props_v01",
+  "colors": [
+    {
+      "hex": "#302225"
+    },
+    {
+      "hex": "#4c312b"
+    },
+    {
+      "hex": "#14456f"
+    },
+    {
+      "hex": "#093e95"
+    },
+    {
+      "hex": "#5a4852"
+    },
+    {
+      "hex": "#72442a"
+    },
+    {
+      "hex": "#014fb8"
+    },
+    {
+      "hex": "#32652e"
+    },
+    {
+      "hex": "#13659e"
+    },
+    {
+      "hex": "#745f5c"
+    },
+    {
+      "hex": "#905b38"
+    },
+    {
+      "hex": "#0469d7"
+    },
+    {
+      "hex": "#75728c"
+    },
+    {
+      "hex": "#1b82b7"
+    },
+    {
+      "hex": "#a86b3f"
+    },
+    {
+      "hex": "#8b7874"
+    },
+    {
+      "hex": "#218af2"
+    },
+    {
+      "hex": "#c67435"
+    },
+    {
+      "hex": "#9a8b8e"
+    },
+    {
+      "hex": "#b48756"
+    },
+    {
+      "hex": "#d47e37"
+    },
+    {
+      "hex": "#dc8a3e"
+    },
+    {
+      "hex": "#ab9da1"
+    },
+    {
+      "hex": "#50afd1"
+    },
+    {
+      "hex": "#c8a77a"
+    },
+    {
+      "hex": "#bfb1b2"
+    },
+    {
+      "hex": "#edb467"
+    },
+    {
+      "hex": "#d2c3c2"
+    },
+    {
+      "hex": "#e2d2cd"
+    },
+    {
+      "hex": "#f9de9c"
+    },
+    {
+      "hex": "#f1e1d7"
+    },
+    {
+      "hex": "#faf0e4"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "palette_tool build: OKLab k-means++ of 3 image(s), 32 colours, seed 0"
+}

@@ -1,0 +1,103 @@
+{
+  "status": "pass",
+  "method": "forge_palette.build_palette (weighted k-means++ in OKLab over unique colours, reserved colours fixed, coverage skipping) then forge_palette.fit_report of every input: OKLab dE of each pixel with alpha >= the threshold to its nearest palette colour",
+  "notProven": [
+    "Visual quality of the palette: look at swatches.png and an applied frame.",
+    "Colours of pixels below the alpha threshold were not sampled or measured.",
+    "No --max-delta-e gate was set."
+  ],
+  "checks": [
+    {
+      "id": "palette_colors",
+      "status": "pass",
+      "value": 20,
+      "threshold": 20
+    },
+    {
+      "id": "inputs_without_samples",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0,
+      "files": []
+    },
+    {
+      "id": "max_delta_e",
+      "status": "skipped",
+      "value": 0.069833,
+      "threshold": null
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../finish_input/uit_fence_fence_v01.png",
+      "sha256": "4700051589f148da4b4d83650f569ce1730a97699f346736b7f469d8cea7cfa3",
+      "bytes": 10894
+    },
+    {
+      "path": "../finish_input/uit_fence_pillar_v01.png",
+      "sha256": "d105181514468f354fda6304ed7a8cf2aec474bd507451bdfebc13ae75458687",
+      "bytes": 1776
+    }
+  ],
+  "outputs": [
+    {
+      "path": "palette.json",
+      "sha256": "316f982b9312167b846d0637a26eb09263cea759f3ed2a138cc6a60699ac2f88",
+      "bytes": 949
+    },
+    {
+      "path": "palette.gpl",
+      "sha256": "34e6117ca22a189456a48e9b4292acfcfd191758ff28c83af08c335472190f95",
+      "bytes": 453
+    },
+    {
+      "path": "palette.hex",
+      "sha256": "ec70f32ce368776cbe7db34928c07fb8e5fc3b3f1b2a9cdd58c7599f1ba6cbef",
+      "bytes": 140
+    },
+    {
+      "path": "swatches.png",
+      "sha256": "05297091d28fcd9fd50a7de9de30b4ec72104b42ef91abd6dbadd021e4cd58d2",
+      "bytes": 396
+    }
+  ],
+  "tool": {
+    "name": "palette_tool",
+    "version": "0.4.0"
+  },
+  "palette": {
+    "colors": 20,
+    "reserved": 0,
+    "transparent_index": 255,
+    "seed": 0
+  },
+  "fit": {
+    "../finish_input/uit_fence_fence_v01.png": {
+      "measured_px": 5690,
+      "alpha_threshold": 128,
+      "off_palette_px": 5594,
+      "partial_alpha_px": 0,
+      "colors": 1516,
+      "palette_colors_used": 15,
+      "mean_delta_e": 0.007571,
+      "p95_delta_e": 0.01936,
+      "max_delta_e": 0.069833
+    },
+    "../finish_input/uit_fence_pillar_v01.png": {
+      "measured_px": 1785,
+      "alpha_threshold": 128,
+      "off_palette_px": 1229,
+      "partial_alpha_px": 0,
+      "colors": 171,
+      "palette_colors_used": 5,
+      "mean_delta_e": 0.002885,
+      "p95_delta_e": 0.010165,
+      "max_delta_e": 0.062374
+    }
+  },
+  "totals": {
+    "max_delta_e": 0.069833,
+    "worst_p95_delta_e": 0.01936,
+    "off_palette_px": 6823
+  }
+}

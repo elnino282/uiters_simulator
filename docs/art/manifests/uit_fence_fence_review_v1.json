@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_fence_fence_review_v1",
+  "kind": "prop",
+  "status": "review",
+  "description": "Photo-referenced pristine fence candidate; user approval pending. Matching top-down 3/4 style and binary alpha.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 192,
+    "height": 64,
+    "frame_width": 192,
+    "frame_height": 64
+  },
+  "campus_verified": false,
+  "provenance": "User-provided UIT fence photo copied to game/references/uit_fence_review_v1/user_fence_photo.png. Codex built-in image_gen only (host_image), no external API. Model and price not returned. Prompts and original generations in game/art_source/uit_fence_review_v1/. Final review copy requested at assets/campus/fence/. Candidate 20-color palette extends pastel-yellow/white ramps; conformity pending visual approval. Exact campus placement/dimensions/date unverified.",
+  "rights": "User supplied reference for this task; reference ownership/license not independently verified. Generated art awaiting user approval.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/art_source/uit_fence_review_v1/pixel_finished_v2/uit_fence_fence_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 192,
+        "height": 64,
+        "frame_width": 192,
+        "frame_height": 64
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": []
+}

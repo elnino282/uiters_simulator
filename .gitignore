@@ -15,3 +15,39 @@ Thumbs.db
 # Python (later tools)
 __pycache__/
 .venv/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+tests/.asset_test_*/
+# Local art-tool caches; keep masters, manifests and approved exports tracked.
+game/art_source/.cache/
+game/references/.cache/
+
+# Local scratch space and editor recovery files
+/.tmp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+Desktop.ini
+
+# Local Python environments and tool reports
+venv/
+env/
+.mypy_cache/
+.coverage.*
+
+# Godot export output and per-machine export credentials
+/dist/
+/game/dist/
+export_credentials.cfg
+mono_crash.*.json
+
+# Machine-specific art-route diagnostics (keep source art and review evidence)
+/assets/campus/**/doctor.json
+/assets/campus/**/doctor_utf8.json
+/game/art_source/**/doctor.json
+/game/art_source/**/doctor_utf8.json

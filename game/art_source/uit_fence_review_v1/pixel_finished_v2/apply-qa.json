@@ -1,0 +1,92 @@
+{
+  "status": "pass",
+  "method": "forge_palette.quantize_image: OKLab-nearest palette colour per pixel (exact palette colours kept), alpha binary at the threshold, then the written PNGs re-read and measured with forge_palette.fit_report against the palette",
+  "notProven": [
+    "Visual quality after snapping: compare an output with its input.",
+    "Indexed PNGs are engine exports; they are not checked by builders.",
+    "No --max-delta-e gate was set."
+  ],
+  "checks": [
+    {
+      "id": "output_off_palette_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "output_partial_alpha_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "max_delta_e",
+      "status": "skipped",
+      "value": 0.071595,
+      "threshold": null
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../finish_input/uit_fence_fence_v01.png",
+      "sha256": "d74b96331e5645572adfd4d8250376530b414a13b5a0db4d112fbbbff1b65d9a",
+      "bytes": 13181
+    },
+    {
+      "path": "../finish_input/uit_fence_pillar_v01.png",
+      "sha256": "d105181514468f354fda6304ed7a8cf2aec474bd507451bdfebc13ae75458687",
+      "bytes": 1776
+    },
+    {
+      "path": "../palette/palette.json",
+      "sha256": "316f982b9312167b846d0637a26eb09263cea759f3ed2a138cc6a60699ac2f88",
+      "bytes": 949
+    }
+  ],
+  "outputs": [
+    {
+      "path": "uit_fence_fence_v01.png",
+      "sha256": "6a11c57daede867bd798fc844d810f7c7c4bd33acd52a215c716b64e49b75857",
+      "bytes": 3603
+    },
+    {
+      "path": "uit_fence_pillar_v01.png",
+      "sha256": "5d280d051f748a1e33bae04860e5efd1e7ebaba3761d50c60628de57d74cd78e",
+      "bytes": 411
+    }
+  ],
+  "tool": {
+    "name": "palette_tool",
+    "version": "0.4.0"
+  },
+  "fit": {
+    "uit_fence_fence_v01.png": {
+      "measured_px": 6991,
+      "alpha_threshold": 128,
+      "off_palette_px": 6903,
+      "partial_alpha_px": 0,
+      "colors": 1819,
+      "palette_colors_used": 15,
+      "mean_delta_e": 0.009888,
+      "p95_delta_e": 0.025444,
+      "max_delta_e": 0.071595
+    },
+    "uit_fence_pillar_v01.png": {
+      "measured_px": 1785,
+      "alpha_threshold": 128,
+      "off_palette_px": 1229,
+      "partial_alpha_px": 0,
+      "colors": 171,
+      "palette_colors_used": 5,
+      "mean_delta_e": 0.002885,
+      "p95_delta_e": 0.010165,
+      "max_delta_e": 0.062374
+    }
+  },
+  "totals": {
+    "max_delta_e": 0.071595,
+    "worst_p95_delta_e": 0.025444,
+    "off_palette_px": 8132
+  },
+  "locked_inputs": []
+}

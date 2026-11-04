@@ -1,0 +1,119 @@
+{
+  "status": "pass",
+  "method": "forge_palette.build_palette (weighted k-means++ in OKLab over unique colours, reserved colours fixed, coverage skipping) then forge_palette.fit_report of every input: OKLab dE of each pixel with alpha >= the threshold to its nearest palette colour",
+  "notProven": [
+    "Visual quality of the palette: look at swatches.png and an applied frame.",
+    "Colours of pixels below the alpha threshold were not sampled or measured.",
+    "No --max-delta-e gate was set."
+  ],
+  "checks": [
+    {
+      "id": "palette_colors",
+      "status": "pass",
+      "value": 32,
+      "threshold": 32
+    },
+    {
+      "id": "inputs_without_samples",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0,
+      "files": []
+    },
+    {
+      "id": "max_delta_e",
+      "status": "skipped",
+      "value": 0.097824,
+      "threshold": null
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../scaled_sign/frames/clean.png",
+      "sha256": "987d081514235dd945d41511fc5a2d455c5e9b0e1f663d61578d0ec990a02e64",
+      "bytes": 67901
+    },
+    {
+      "path": "../scaled_guard_booth/frames/clean.png",
+      "sha256": "0d7cb61a70d653c7f4c571025757ad9f7832ffd515a7d462091b4ee263099951",
+      "bytes": 20738
+    },
+    {
+      "path": "../scaled_retractable_gate/frames/clean.png",
+      "sha256": "ba09235c621edf786db52b4bec694bde00cb891e4935534556444d0236d53435",
+      "bytes": 25922
+    }
+  ],
+  "outputs": [
+    {
+      "path": "palette.json",
+      "sha256": "74cf358d90c2afe76970de42ba92f55f9cfcef66edcbae26570a5348026ed5a2",
+      "bytes": 1380
+    },
+    {
+      "path": "palette.gpl",
+      "sha256": "505e88065ed229e7c8a820d087c09458589378618695b00806efd8345a95a56c",
+      "bytes": 692
+    },
+    {
+      "path": "palette.hex",
+      "sha256": "1e8bdeb373565529bf72fda1d0687971c98fb3c29e982d7a3d5d011f7d12fc14",
+      "bytes": 224
+    },
+    {
+      "path": "swatches.png",
+      "sha256": "5ce8c46001a7a2e25dc9ba0d8eb810ff4b769cdbf81d9f0c026ff2dbadffab05",
+      "bytes": 513
+    }
+  ],
+  "tool": {
+    "name": "palette_tool",
+    "version": "0.4.0"
+  },
+  "palette": {
+    "colors": 32,
+    "reserved": 0,
+    "transparent_index": 255,
+    "seed": 0
+  },
+  "fit": {
+    "../scaled_sign/frames/clean.png": {
+      "measured_px": 27934,
+      "alpha_threshold": 128,
+      "off_palette_px": 27873,
+      "partial_alpha_px": 28229,
+      "colors": 14588,
+      "palette_colors_used": 22,
+      "mean_delta_e": 0.02054,
+      "p95_delta_e": 0.044216,
+      "max_delta_e": 0.074399
+    },
+    "../scaled_guard_booth/frames/clean.png": {
+      "measured_px": 10299,
+      "alpha_threshold": 128,
+      "off_palette_px": 10280,
+      "partial_alpha_px": 10624,
+      "colors": 6358,
+      "palette_colors_used": 21,
+      "mean_delta_e": 0.022304,
+      "p95_delta_e": 0.044491,
+      "max_delta_e": 0.093277
+    },
+    "../scaled_retractable_gate/frames/clean.png": {
+      "measured_px": 5074,
+      "alpha_threshold": 128,
+      "off_palette_px": 5074,
+      "partial_alpha_px": 7289,
+      "colors": 4157,
+      "palette_colors_used": 23,
+      "mean_delta_e": 0.020617,
+      "p95_delta_e": 0.040613,
+      "max_delta_e": 0.097824
+    }
+  },
+  "totals": {
+    "max_delta_e": 0.097824,
+    "worst_p95_delta_e": 0.044491,
+    "off_palette_px": 43227
+  }
+}

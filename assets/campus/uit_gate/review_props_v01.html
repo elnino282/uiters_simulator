@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>UIT entrance — Concept A prop review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:32px;background:#202630;color:#f3efe6;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto}h1{font-size:26px}p{max-width:85ch}.controls{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}button,select{font:inherit;padding:8px 12px}section{display:grid;gap:20px}article{background:#2e3743;padding:20px;border-radius:8px}.canvas{background:var(--bg,#a4bb72);padding:24px;overflow:auto;min-height:200px;display:flex;align-items:end}img.sprite{image-rendering:pixelated;width:calc(var(--w)*var(--zoom,2)*1px);height:auto;max-width:none;flex:none}small{display:block;color:#ccd3db}a{color:#b6e6ff}.approved{max-width:100%;height:auto}
+</style>
+<main><h1>UIT entrance — Concept A prop review</h1>
+<p>A is the selected visual direction. These three separate PNG candidates use a shared 32-color palette and binary transparency. They remain outside the playable campus while their appearance is reviewed.</p>
+<div class="controls"><label>Preview scale <select id="zoom"><option value="1">1× native</option><option value="2" selected>2×</option><option value="4">4×</option></select></label><button data-color="#a4bb72">Grass backdrop</button><button data-color="#eee5cf">Light backdrop</button><button data-color="#222034">Dark backdrop</button></div>
+<section>
+<article><h2>Stone sign</h2><div class="canvas"><img class="sprite" style="--w:256" src="sprites/uit_gate_stone_sign_v01.png" alt="Brown-gold UIT sign with Vietnamese lettering"></div><small>256 × 160 · anchor (128,144) · source lettering retained; fine text needs a larger view.</small></article>
+<article><h2>Guard booth</h2><div class="canvas"><img class="sprite" style="--w:128" src="sprites/uit_gate_guard_booth_v01.png" alt="Blue-white guard booth"></div><small>128 × 160 · anchor (64,144) · concealed parts reconstructed provisionally.</small></article>
+<article><h2>Retractable gate, left segment</h2><div class="canvas"><img class="sprite" style="--w:256" src="sprites/uit_gate_retractable_gate_v01.png" alt="White accordion gate with control housing at right"></div><small>256 × 96 · anchor (128,80) · lattice openings transparent · static, no animation.</small></article>
+<article><h2>Selected concept A</h2><img class="approved" src="concepts/uit_entrance_concept_a_v01.png" alt="Approved visual direction A"></article>
+</section><p>No collision, navigation, terrain tiles or Godot scene is included in this batch. 32px is the concept reference; the existing 16px game grid stays unchanged. Exact campus dimensions, current sign details and photo redistribution rights remain unverified.</p></main>
+<script>document.querySelector('#zoom').onchange=e=>document.documentElement.style.setProperty('--zoom',e.target.value);document.querySelectorAll('button[data-color]').forEach(b=>b.onclick=()=>document.documentElement.style.setProperty('--bg',b.dataset.color));</script></html>

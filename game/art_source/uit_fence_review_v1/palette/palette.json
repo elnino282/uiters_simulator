@@ -1,0 +1,69 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "name": "uit_fence_review_v1",
+  "colors": [
+    {
+      "hex": "#28282f"
+    },
+    {
+      "hex": "#37363e"
+    },
+    {
+      "hex": "#3d3d44"
+    },
+    {
+      "hex": "#494851"
+    },
+    {
+      "hex": "#575560"
+    },
+    {
+      "hex": "#61606b"
+    },
+    {
+      "hex": "#6a6977"
+    },
+    {
+      "hex": "#9294a3"
+    },
+    {
+      "hex": "#9da0b3"
+    },
+    {
+      "hex": "#aeb1c5"
+    },
+    {
+      "hex": "#bbbcc5"
+    },
+    {
+      "hex": "#e3bd66"
+    },
+    {
+      "hex": "#dac6a5"
+    },
+    {
+      "hex": "#c9cddb"
+    },
+    {
+      "hex": "#f6d481"
+    },
+    {
+      "hex": "#d4d8e5"
+    },
+    {
+      "hex": "#e7d8c2"
+    },
+    {
+      "hex": "#fbd983"
+    },
+    {
+      "hex": "#dee3f0"
+    },
+    {
+      "hex": "#e4e8f3"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "palette_tool build: OKLab k-means++ of 2 image(s), 20 colours, seed 0"
+}

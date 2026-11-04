@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "University Pixel Life asset manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "asset_id", "kind", "status", "description", "palette", "tile_size", "target", "campus_verified", "provenance", "rights", "reviewer", "files", "depends_on", "integration"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "asset_id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"},
+    "kind": {"enum": ["character", "building", "prop", "tileset", "ui", "effect"]},
+    "status": {"enum": ["planned", "reference", "concept", "review", "approved", "integrated"]},
+    "description": {"type": "string", "minLength": 1},
+    "palette": {"const": "upl_core_v1"},
+    "tile_size": {"const": 16},
+    "target": {"$ref": "#/$defs/dimensions"},
+    "campus_verified": {"type": "boolean"},
+    "provenance": {"type": "string", "minLength": 1},
+    "rights": {"type": "string", "minLength": 1},
+    "reviewer": {"type": "string"},
+    "files": {"type": "array", "items": {"$ref": "#/$defs/file"}},
+    "depends_on": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"}},
+    "integration": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^game/(scenes|assets|data)/.+\\.(tscn|tres)$"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"enum": ["approved", "integrated"]}}},
+      "then": {"properties": {
+        "reviewer": {"pattern": "\\S"},
+        "rights": {"not": {"const": "unknown"}},
+        "files": {"contains": {"properties": {"role": {"const": "production"}}, "required": ["role"]}}
+      }}
+    },
+    {"if": {"properties": {"status": {"const": "integrated"}}}, "then": {"properties": {"integration": {"minItems": 1}}}}
+  ],
+  "$defs": {
+    "dimensions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["width", "height", "frame_width", "frame_height"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 1, "maximum": 16384},
+        "height": {"type": "integer", "minimum": 1, "maximum": 16384},
+        "frame_width": {"type": "integer", "minimum": 1, "maximum": 16384},
+        "frame_height": {"type": "integer", "minimum": 1, "maximum": 16384}
+      }
+    },
+    "file": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "role", "dimensions", "transparency"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^game/(assets|art_source|references)/.+\\.(png|svg)$"},
+        "role": {"enum": ["reference", "concept", "production"]},
+        "dimensions": {"$ref": "#/$defs/dimensions"},
+        "transparency": {"type": "boolean"}
+      }
+    }
+  }
+}

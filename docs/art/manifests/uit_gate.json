@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_gate",
+  "kind": "building",
+  "status": "planned",
+  "description": "UIT gate art request; appearance, lettering, dimensions and placement await verified references. No image has been generated or integrated.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {"width": 128, "height": 96, "frame_width": 128, "frame_height": 96},
+  "campus_verified": false,
+  "provenance": "No gate-specific source or reuse permission recorded. Target canvas is a proposed gameplay art budget, not a real-world measurement. See docs/CAMPUS_REFERENCE.md.",
+  "rights": "unknown",
+  "reviewer": "",
+  "files": [],
+  "depends_on": [],
+  "integration": []
+}
