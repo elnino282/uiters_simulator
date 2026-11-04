@@ -1,5 +1,7 @@
 # Current map audit — Phase 01 baseline
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../../README.md).
+
 Inspected 2026-11-04 before implementing this phase. The task in chat is the
 relevant issue; no separate issue file was supplied.
 
@@ -70,5 +72,5 @@ No numerical threshold is supplied. Report: `game/.godot/phase01_doctor.json`.
 Validation uses installed Python 3.14.4. No media route was executed, no tool was
 installed, and no paid API or runtime network dependency was added.
 
-See [Phase 01 research](UIT_RESEARCH.md) and [run/edit guide](PHASE01_RUN_AND_EDIT.md)
+See [Phase 01 research](../../campus/UIT_RESEARCH.md) and [run/edit guide](PHASE01_RUN_AND_EDIT.md)
 for resulting behavior and final validation; this file records the baseline.

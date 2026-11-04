@@ -1,5 +1,7 @@
 # UIT modular fence integration
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
 User-approved yellow pillar and white fence sprites are reused. No images were
 generated. `tools/prepare_uit_fence.py` validates source RGBA/binary alpha and
 exports half-resolution nearest-sampled copies: pillar 16x40, fence 96x32.

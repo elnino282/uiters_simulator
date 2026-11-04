@@ -1,5 +1,7 @@
 # UIT entrance — integration and playtest, 2026-11-04
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
 Open `game/project.godot` with Godot 4.7.2 Standard and press F5. The player
 starts near the new entrance. WASD/arrows work as before. No export or plugin
 installation is needed for the native prototype.

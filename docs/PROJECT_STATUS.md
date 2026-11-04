@@ -17,16 +17,16 @@ Updated 2026-11-05. Keep this page short and current. History belongs in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement, interiors, and a browser test of the Web build.
 
-## Test results (local, Windows, Godot 4.7.2, 2026-11-05)
+## Test results (local, Windows, Godot 4.7.2, 2026-11-05, after the repository cleanup)
 
-All 24 CI steps pass locally.
+All 16 Godot CI steps and the 4 Python checks pass locally (Python checks run on an LF export; see `TESTING_STRATEGY.md`).
 
 | Group | Results |
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
-| Godot basics | Import/parse, smoke, scene loading (106 checks) |
-| New gameplay suites | Dialogue runner (54), quest tracker (44), NPC + interaction (26), gameplay loop on the main scene (55) |
-| Existing suites | Player (78), entrance (37), Day 3 (349), Phase 01 (45), FenceRow (840), modular fence (47), Phase 02 (741), gate demo (97), pixel campus (140) |
+| Godot basics | Import/parse, smoke, scene loading (62 checks, 28 scenes) |
+| Gameplay suites | Dialogue runner (54), quest tracker (44), NPC + interaction (26), gameplay loop on the main scene (55) |
+| Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (97), pixel campus (139), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
 
 Not run:
@@ -34,11 +34,12 @@ Not run:
 - a manual keyboard playtest by a person;
 - the GitHub Actions run (nothing has been pushed).
 
-### Fixed on this branch (from the audit)
-- R1: regenerated `uit_campus_layout.tres`; restored the legacy entrance `FenceRow2` to y = 32.
-  Day 3 and Phase 01 are green again.
-- R2: `uit_fence_test.gd` now tests the `ModularFence` module on an isolated fixture. It no longer
-  hangs and is in CI.
+### Repository cleanup (2026-11-05)
+- Removed the legacy schematic campus (`main_legacy.tscn` and everything only it reached) with its
+  three suites, the test-only `ModularFence` and its suite, one unreferenced duplicate concept set,
+  and dead helpers. Recoverable from `7087b09`.
+- Added `CampusDebugKeys` (shared inspection glue), `class_name` for the four glue helpers, and
+  moved one-off reports to [archive/](archive/). Index: [README.md](README.md).
 
 ## Phased roadmap
 
@@ -54,12 +55,11 @@ Not run:
 | F (Sprint 02) | Deferred | Save/load (Memento PD-008), clock and schedules (Strategy PD-010, GoF State), roster spawning (Factory Method PD-011), possibly one autoload (PD-009). Each enters only when its trigger is met. |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
 
-Optional cleanup, in its own PRs and only on request:
-- a shared debug-key component for the three glue scripts;
-- InputMap actions for debug keys;
-- `class_name` for `prototype_camera.gd`, `reference_overlay.gd`, `campus_pixel_map.gd` and `player_animation.gd`;
-- a single `GRID_SIZE` constant;
-- the future of the legacy stack.
+Optional cleanup, in its own PRs and only on request (the debug-key helper, `class_name`s, single grid
+constant and legacy-stack removal were done in the 2026-11-05 cleanup):
+- InputMap actions for the campus debug keys;
+- migrating the older suites to `SceneTreeTest`;
+- snake_case names for the PascalCase campus scenes and scripts.
 
 ## Risks
 
@@ -75,7 +75,7 @@ Optional cleanup, in its own PRs and only on request:
 ## Assumptions
 
 - "No 3D-to-2D conversion" means no **new** conversion work. The existing pipeline is untouched.
-- The pixel campus is the long-term world. The legacy scene is kept with its suites.
+- The pixel campus is the long-term world. The legacy schematic scene was removed (2026-11-05).
 - Godot 4.7.2 stays pinned. No GUT or GdUnit4 release for 4.7.2 was verified (PD-016).
 - Claude Code reads `.claude/skills/`. Codex reads them through `AGENTS.md`.
 

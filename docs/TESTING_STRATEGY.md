@@ -14,7 +14,7 @@ report a check as passing unless it was run.
 | Python unit tests | Layout, 3D data, phase 03 art | `tests/*.py` (`unittest`) | `assets.yml` |
 | Headless import/parse | `--editor --quit` | AGENTS.md command | `validate.yml` |
 | Headless smoke | `--quit-after 60` on the main scene | AGENTS.md command | `validate.yml` |
-| GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (14 suites) | All 14 in `validate.yml` |
+| GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (11 suites) | All 11 in `validate.yml` |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window) | `game/tests/tools/capture_*.gd` | No |
 | Web export | `game/export_presets.cfg` (`Web` preset). Export templates are not installed on the dev machine, and there is no CI job yet. | — | No |
@@ -23,11 +23,23 @@ report a check as passing unless it was run.
 real physics walk tests, idempotent builder checks.
 
 **Gaps:**
-- No shared test base. The boilerplate is duplicated in 8 suites.
-- No test loads every scene.
+- Older suites (`player_day2`, `fence_row`, `campus_2d_prototype`, `gate_pixel_art_demo`,
+  `campus_pixel_art`) still carry their own check boilerplate instead of `SceneTreeTest` (PD-005:
+  migrate when touched).
 - No Web export verification.
-- `uit_fence_test.gd` is not in CI.
 - Visual checks are manual only.
+
+Closed: the shared `SceneTreeTest` base and the scene-load test exist (Phase B). The legacy suites
+(`campus_day3`, `campus_phase01`, `uit_entrance`, `uit_fence`) were removed with the code they tested
+in the 2026-11-05 cleanup.
+
+**Windows line endings.** With `core.autocrlf=true`, text files check out as CRLF. Two byte-for-byte
+Python checks (`build_uit_campus.py --check` and `test_campus_layout`) then fail locally on
+`docs/campus/UIT_LANDMARKS.json`, although the committed (LF) file is current; CI on Linux is
+unaffected. Headless import also rewrites `*.import` files with LF, which shows as line-ending-only
+churn in `git status`; do not commit it. To reproduce CI locally, export the index with LF endings
+(`git -c core.autocrlf=false -c core.eol=lf checkout-index -a -f --prefix=<dir>/`) and run the Python
+checks there.
 
 ## Framework evaluation: GUT vs. GdUnit4
 
@@ -35,7 +47,7 @@ real physics walk tests, idempotent builder checks.
 |---|---|---|---|
 | Godot 4.7.2 support | **Unverified.** Public listings show 9.6.x requiring Godot 4.6, a later 9.7.x and a `godot_4_7` branch. No release confirmed for 4.7.2. | **Unverified.** The README compatibility table found tops out at Godot 4.5. | Works on 4.7.2 today (CI). |
 | Install footprint | `addons/gut` plugin | `addons/gdUnit4` plugin | None |
-| Approval needed | Yes (`AGENTS.md` rule 6, plugins) | Yes | No |
+| Approval needed | Yes (`AGENTS.md`: no plugins without permission) | Yes | No |
 | Mocks/doubles, parametrized tests | Yes | Yes | No (fakes by hand) |
 | Headless CI | Yes (CLI runner) | Yes (CLI runner) | Yes (already wired) |
 
@@ -64,9 +76,9 @@ a separate spike branch if one of these happens:
 | 6 | Integration (gameplay loop) | Walk → focus → E → dialogue → advance → quest progresses → visit → complete | Load `main.tscn`, inject `InputEventAction`, step `physics_frame` (as `player_day2_test.gd` does) | Phase E |
 | 7 | **Save/load serialization** | `restore(to_snapshot())` round-trips. An older `schema_version` migrates. A corrupt file fails safely. | Pure `GameState`. Write to a temporary `user://` path. | Sprint 02 |
 | 8 | Data integrity | Unique stable IDs. Every quest target refers to an existing NPC or location. No dangling `.tres` references. | GDScript test over `res://data/{npcs,quests,dialogue}` | With data |
-| 9 | Regression | All existing suites stay green, and generated scenes stay fresh | Existing CI. Add `uit_fence_test.gd` to CI after confirming it passes there. | Every change |
-| 10 | **Web export** | The build exports and boots in a desktop browser. JSON data loads. No console errors. Vietnamese glyphs render. | Add `export_presets.cfg` (Web, Compatibility, include filter `*.json` for `data/campus_3d/` and `data/campus/`). Install the 4.7.2 templates. Run `--export-release "Web"`, serve over HTTP and run a manual smoke test. Optional CI job later. | Phase B (preset), ROADMAP Day 6 |
-| 11 | Manual playtest | Feel, readability, input | `docs/*_PLAYTEST.md` checklist per feature | Each feature |
+| 9 | Regression | All existing suites stay green, and generated scenes stay fresh | Existing CI. | Every change |
+| 10 | **Web export** | The build exports and boots in a desktop browser. JSON data loads. No console errors. Vietnamese glyphs render. | Add `export_presets.cfg` (Web, Compatibility, include filter `*.json` for `data/campus_3d/`). Install the 4.7.2 templates. Run `--export-release "Web"`, serve over HTTP and run a manual smoke test. Optional CI job later. | Phase B (preset), ROADMAP Day 6 |
+| 11 | Manual playtest | Feel, readability, input | `docs/*_PLAYTEST.md` checklist per feature (older ones in `docs/archive/`) | Each feature |
 
 ## Conventions for new GDScript tests
 

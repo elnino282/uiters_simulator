@@ -1,5 +1,7 @@
 # Repository setup audit — 2026-11-04
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
 ## Existing conventions and preservation
 
 The checkout already contains Day 2 player animation and a Day 3 campus blockout,

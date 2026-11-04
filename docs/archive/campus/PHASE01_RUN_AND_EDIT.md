@@ -1,5 +1,7 @@
 # Phase 01 — run, edit and validate
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../../README.md).
+
 Run **`res://scenes/main/main_legacy.tscn`** (F6; it was the F5 main scene until 2026-11-05 — `main.tscn` now shows the full pixel-art campus, see `FULL_CAMPUS_PIXEL.md`). The reusable
 world alone is `res://scenes/world/campus_world.tscn`; it intentionally has no
 player. Keep installed **Godot 4.7.2 Standard / Compatibility**.

@@ -1,8 +1,9 @@
 # Campus 2D prototype — layout workflow (Phase 02)
 
 `game/scenes/campus/Campus2DPrototype.tscn` is generated from the Phase 01 3D export and can then be edited
-by hand. It is a **separate validation scene**: the schematic campus (`scenes/main/main_legacy.tscn`, formerly `main.tscn`,
-`data/campus/uit_layout.json`, `tools/build_uit_campus.py`) is unchanged and unaffected.
+by hand. It is a **separate validation scene** and a build input for `GatePixelArtDemo`/`CampusPixelArt`. It does not use
+`data/campus/uit_layout.json` (the research layout validated by `tools/build_uit_campus.py`); the schematic
+`main_legacy.tscn` campus built from that file was removed in the 2026-11-05 cleanup.
 
 ## Open and play
 
@@ -99,8 +100,8 @@ change in the 3D model can show up as "removed" plus "added".
 existing 16 px `campus_tileset.tres` would distort the layout, so Phase 02 keeps exact polygons.
 Tile conversion is Phase 03 work.
 
-**Gate and fence scenes.** `uit_entrance.tscn` and `FenceRow` are unchanged and not instanced here. Both
-are horizontal-only (FenceRow does not support rotation or scaling), while both 3D gates and all
+**Gate and fence scenes.** The gate pieces and `FenceRow` are not instanced here (the legacy `uit_entrance.tscn` was removed
+in the 2026-11-05 cleanup). Both are horizontal-only (FenceRow does not support rotation or scaling), while both 3D gates and all
 fences lie on ~45° edges. The placeholders mark the exact gate anchors and fence lines. Reusing the
 real assets is a Phase 03 art and orientation decision.
 

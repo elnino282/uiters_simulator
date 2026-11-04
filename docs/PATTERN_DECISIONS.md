@@ -26,7 +26,7 @@ entry that supersedes it. Do not edit history.
 | PD-011 | An NPC spawner instantiates NPCs from roster data. | Factory Method | Deferred | Trigger: NPCs come from data, or more than about 5 NPCs |
 | PD-012 | A `DialogueProvider` port: a local deterministic provider, plus an optional remote adapter behind a caching/rate-limit wrapper. Never call a model API from the client. | Adapter, Proxy | Deferred | Trigger: P2 server-side AI dialogue is approved |
 | PD-013 | Abstract Factory, Prototype, Bridge, Composite, Decorator, Flyweight, Chain of Responsibility, Interpreter, Iterator and Visitor are not implemented as custom code. Engine features or conventions cover them (see `DESIGN_PATTERNS.md`). | — | Accepted | Now |
-| PD-014 | New gameplay and UI keys are `InputMap` actions (`interact` = E). Existing debug keys are unchanged until an approved cleanup. | (engine input propagation) | Accepted | Week 1 gameplay slice |
+| PD-014 | New gameplay and UI keys are `InputMap` actions (`interact` = E). Debug keys of the campus inspection scenes stay physical keycodes, shared through `CampusDebugKeys` since the 2026-11-05 cleanup; moving them to `InputMap` is still open. | (engine input propagation) | Accepted | Week 1 gameplay slice |
 | PD-015 | Interaction areas use their own physics layer (proposed layer 3) and never collide with bodies. | — | Accepted | Week 1 gameplay slice |
 | PD-016 | Do not install GUT or GdUnit4 now. Keep the in-repo `SceneTree` harness. Re-evaluate in a spike branch once a release that explicitly supports Godot 4.7.2 is verified. | — | Accepted | See `TESTING_STRATEGY.md` |
 | PD-017 | Gameplay nodes are added to `main.tscn` (inherited) rather than to the generated `CampusPixelArt.tscn`. | — | Accepted | Week 1 gameplay slice |
@@ -40,7 +40,7 @@ recommended defaults below were applied. Each is reversible with a new supersedi
 1. **Main-scene composition (PD-017):** gameplay nodes are added to the inherited `main.tscn`.
 2. **Location anchors:** new `loc_*` IDs (`loc_gate_a_arrival`, `loc_toa_a_front`) with
    `placement_verified = false`, recorded as provisional in `CAMPUS_REFERENCE.md`.
-3. **Legacy stack:** kept, with its CI suites.
+3. **Legacy stack:** kept, with its CI suites. *Superseded 2026-11-05:* the owner approved removing it in the repository cleanup (recoverable from `7087b09`).
 4. **Indentation:** tabs for new files. Existing space-indented files are not reformatted.
 5. **`FenceRow2` (legacy entrance):** restored to y = 32 (the fix recorded in
-   `CI_TROUBLESHOOTING.md`). The x = 321 set in `4281c51` is kept.
+   [archive/CI_TROUBLESHOOTING.md](archive/CI_TROUBLESHOOTING.md)); the legacy entrance was later removed. The x = 321 set in `4281c51` is kept.

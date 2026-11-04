@@ -46,16 +46,21 @@ Rationale: `docs/DESIGN_PATTERNS.md`.
 - Typed GDScript (`var x: T`, typed signals and returns). `class_name` for reusable types.
 - Tabs for indentation in new files (Godot default). Do not reformat existing files unasked.
 - Files and IDs in `snake_case`. Paths follow `game/{scenes,scripts,data}/<domain>/`.
-- New gameplay/UI keys are `InputMap` actions, not `physical_keycode` literals.
+- New gameplay/UI keys are `InputMap` actions, not `physical_keycode` literals. Campus inspection
+  debug keys go through `CampusDebugKeys` (`scripts/campus/campus_debug_keys.gd`).
 - No paid APIs, secrets, network dependencies or plugins without permission. Never put
   model API keys in client code, the HTML5 export or version control.
 
 ## Protection of existing work
 - Preserve existing working scenes, scripts, assets and uncommitted work. Do not overwrite
-  unrelated files, delete user assets, push to `main` or deploy without approval.
-- Do not hand-edit generated files: `scenes/campus/{CampusPixelArt,GatePixelArtDemo,Campus2DPrototype}.tscn`
-  (regenerate with their CLI) and `game/data/world/uit_campus_layout.tres`
-  (`python tools/build_uit_campus.py`). Do not save them from the editor.
+  unrelated files or delete user assets. Never push to `main` (open a PR); do not deploy without approval.
+- Do not hand-edit generated files; rebuild them with their tool and do not save generated scenes
+  from the editor:
+  - `game/scenes/campus/{CampusPixelArt,GatePixelArtDemo,Campus2DPrototype}.tscn` (their `scripts/campus/*_cli.gd`);
+  - `docs/campus/UIT_LANDMARKS.json`, `docs/campus/UIT_BLUEPRINT.png` (`python tools/build_uit_campus.py`);
+  - `docs/art/ASSET_MANIFEST.json` (`python tools/art/build_asset_index.py`);
+  - `game/assets/tiles/uit_campus_tileset_v01.tres`, `game/data/campus_3d/building_sprites.json` and the
+    Phase 03 PNGs in `game/assets/{tiles,campus/gate_demo,campus/buildings}` (`python tools/art/render_phase03_art.py`).
 - Add gameplay nodes to `scenes/main/main.tscn`, not to the generated campus scene.
 - Do not change the campus layout, extend the 3D-to-2D conversion, import external
   campus maps, or replace approved pixel art. No Three.js or React Three Fiber.
@@ -77,11 +82,14 @@ Rationale: `docs/DESIGN_PATTERNS.md`.
 
 ## Testing requirements
 Run from the repository root (use the full Godot path if `godot` is not on PATH):
-- `python tools/validate_repo.py` and `python -m unittest discover -s tests -v` (pipeline/data changes)
+- Python (CI `assets.yml`): `python tools/validate_repo.py`, `python tools/build_uit_campus.py --check`,
+  `python tools/art/build_asset_index.py --check`, `python -m unittest discover -s tests -v`
 - `godot --headless --path game --editor --quit` (import and parse; always)
 - `godot --headless --path game --quit-after 60` (smoke)
-- `godot --headless --path game --fixed-fps 60 --script res://tests/<suite>.gd` (all suites in `.github/workflows/validate.yml`)
-- Builder freshness: `res://scripts/campus/{campus_pixel_cli,gate_demo_cli}.gd -- --check`
+- Every suite listed in `.github/workflows/validate.yml`, with the exact flags used there
+  (`godot --headless --path game [--fixed-fps 60] --script res://tests/<suite>.gd`)
+- Builder freshness: `res://scripts/campus/campus_reimport_cli.gd -- --dry-run` and
+  `res://scripts/campus/{gate_demo_cli,campus_pixel_cli}.gd -- --check`
 New logic needs a GDScript test (see `docs/TESTING_STRATEGY.md`), added to CI in the same PR.
 Never claim a test passed unless you ran it. Name the checks you did not run.
 

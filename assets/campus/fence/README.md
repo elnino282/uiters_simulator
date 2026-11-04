@@ -1,5 +1,10 @@
 # UIT fence review candidates
 
+> **Status update (2026-11-05 cleanup):** these originals were later approved and integrated. Their
+> half-resolution runtime copies are `game/assets/campus/fence/uit_fence_{fence,pillar}_v01.png`
+> (made by `tools/prepare_uit_fence.py`, manifests `uit_fence_*_review_v1`, status `integrated`) and
+> are drawn by `FenceRow`. The note below is the original review record.
+
 Awaiting user approval. These files are outside the Godot project; no scene,
 resource, import setting or collision shape was changed.
 

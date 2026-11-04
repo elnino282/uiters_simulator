@@ -1,5 +1,7 @@
 # Sprint 01 — Day 2 validation
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
 **Historical Day 2 arena checklist.** Day 3 replaces the default map; use [DAY3_PLAYTEST.md](DAY3_PLAYTEST.md) for current F5 exploration/collision steps. The automated Day 2 test now uses an isolated player plus the same rectangle fixture, so its input, animation, wall and camera assertions remain independent of campus changes. Results below describe the original Day 2 validation.
 
 ## Run

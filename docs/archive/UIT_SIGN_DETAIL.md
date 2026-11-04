@@ -1,5 +1,7 @@
 # Stone sign detail recovery — 2026-11-04
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
 The requested source already existed: the 256x160 RGBA sprite at
 `assets/campus/uit_gate/sprites/uit_gate_stone_sign_v01.png`. Its original
 generated source is 1536x1024 under `game/art_source/uit_gate/props_v01/raw/`.

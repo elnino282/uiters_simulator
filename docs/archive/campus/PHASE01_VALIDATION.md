@@ -1,5 +1,7 @@
 # Phase 01 validation and changed files
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../../README.md).
+
 Executed on Windows, 2026-11-04, installed Godot
 `4.7.2.stable.official.ed1daf0bf`, Compatibility renderer. The baseline is in
 [CURRENT_MAP_AUDIT.md](CURRENT_MAP_AUDIT.md). Tests below are executed results,
@@ -40,7 +42,7 @@ Native viewport captures were visually inspected:
 - [Arrival](UIT_SPAWN_PREVIEW.png): visible player, clear gate aperture and HUD.
 - Local `game/.godot/day3_plaza.png` and `phase01_directory.png`: courtyard view
   and readable directory/player dot.
-- [Blueprint](UIT_BLUEPRINT.png): labels, source/scale caveat and provisional
+- [Blueprint](../../campus/UIT_BLUEPRINT.png): labels, source/scale caveat and provisional
   geometry legend. This diagram is generated from layout data, not copied imagery.
 
 ## Scope of changes

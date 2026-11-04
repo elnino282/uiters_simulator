@@ -4,14 +4,14 @@ Status: **accepted** (2026-11-05). The ADOPT NOW items are implemented in the ga
 `ARCHITECTURE.md`, "Gameplay layer"). The examples below are the original proposal sketches; the
 shipped code lives under `game/scripts/{interaction,gameplay,world,npc}/` and `game/tests/support/`. Decisions and their state
 are tracked in [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). The evidence comes
-from [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). The target architecture is in
+from [REPOSITORY_AUDIT.md](archive/REPOSITORY_AUDIT.md). The target architecture is in
 [ARCHITECTURE_PROPOSAL.md](ARCHITECTURE_PROPOSAL.md).
 
 ## How to read this
 
 A pattern is used only when it solves a specific problem in this repository and
 is simpler than the alternatives over the project's expected lifetime (see
-"Pattern adoption rules" in `AGENTS.md`). Godot features that resemble a GoF
+"Pattern selection rules" in `AGENTS.md`). Godot features that resemble a GoF
 pattern are named as such, along with how they differ. They are not presented
 as textbook implementations.
 
@@ -150,7 +150,7 @@ save/load, 10–20 NPCs; P2: optional server-side AI dialogue) and
 5. **Benefits:** Deterministic local dialogue stays authoritative, and the remote path can be swapped in and tested in isolation.
 6. **Trade-offs:** With only one provider, the interface is speculative.
 7. **Godot equivalent:** None. GDScript has duck typing, so the "interface" is a documented method set or a base class.
-8. **Recommendation:** ADOPT LATER. **Trigger:** P2 server-side AI dialogue is approved (`ARCHITECTURE.md`: "deterministic content provider first; optional remote LLM adapter later"). Never call a model API from the client (`AGENTS.md` rule 7).
+8. **Recommendation:** ADOPT LATER. **Trigger:** P2 server-side AI dialogue is approved (`ARCHITECTURE.md`: "deterministic content provider first; optional remote LLM adapter later"). Never call a model API from the client (`AGENTS.md`, "Coding conventions").
 9. **Evidence:** GDD "AI-enabled NPC: optional server-based dialogue in a later phase".
 10. **Example:** Not justified yet.
 
@@ -196,7 +196,7 @@ save/load, 10–20 NPCs; P2: optional server-side AI dialogue) and
 ### 10. Facade — ADOPT NOW
 
 1. **Purpose:** Provide a simple interface to a complex subsystem.
-2. **Existing usage:** **Explicit in the legacy world.** `campus_world.gd:51-72` exposes `get_world_rect()`, `configure_camera()` and `get_location_anchors()`, and `main.gd:4-8` uses only that API. `CampusReimport.load_inputs()` (`campus_reimport.gd:21`) is a facade over config, importer and converter.
+2. **Existing usage:** **Explicit in the legacy world** (removed in the 2026-11-05 cleanup; line references are to `7087b09`). `campus_world.gd:51-72` exposes `get_world_rect()`, `configure_camera()` and `get_location_anchors()`, and `main.gd:4-8` uses only that API. `CampusReimport.load_inputs()` (`campus_reimport.gd:21`) is a facade over config, importer and converter.
 3. **Godot application:** A small world API on the current main campus (`CampusPixelArt`): `get_spawn_point()`, `get_world_rect()`, `get_location_anchor(id)` and `get_location_anchors()`.
 4. **System:** World ↔ gameplay (NPC homes, quest "visit place" targets, player spawn, camera bounds).
 5. **Benefits:** Gameplay code stops depending on generated node paths that can change on rebuild. Today `campus_pixel_art.gd:43-53` reaches into `$Phase02/ReviewLayer`, `DemoOverlay/MissingFenceArt` and `$Phase02/Gate/*/Adjust/Generated/Label`.
@@ -305,7 +305,7 @@ It reuses the existing `location_anchor.gd` and `CampusLocation` resource unchan
 ### 17. Mediator — ADOPT NOW (as the scene composition root)
 
 1. **Purpose:** Centralize how a set of objects interact so that they do not reference each other.
-2. **Existing usage:** Implicit and good. `main.gd:4-8` (legacy) only composes: it places Player, configures the camera and configures the map. `campus_pixel_art.gd:15-29` does the same for the current main scene.
+2. **Existing usage:** Implicit and good. `main.gd:4-8` (legacy, removed 2026-11-05) only composes: it places Player, configures the camera and configures the map. `campus_pixel_art.gd:15-29` does the same for the current main scene.
 3. **Godot application:** `gameplay_root.gd` on a `Gameplay` node in `main.tscn`. It holds references to Player, InteractionDetector, DialogueBox, QuestTracker, GameState and the world facade, and connects their signals. Systems expose signals and methods only.
 4. **System:** Interaction ↔ Dialogue ↔ Quest ↔ UI ↔ Player controls.
 5. **Benefits:** No `get_node("/root/...")`, no global event bus, a single wiring point that is easy for agents to find, and every system can be tested with fakes.
@@ -360,7 +360,7 @@ func _on_dialogue_finished(subject_id: StringName) -> void:
 ### 19. Observer — ADOPT NOW
 
 1. **Purpose:** Notify dependents automatically when a subject changes.
-2. **Existing usage:** **Explicit.** The typed `signal motion_updated(direction, actual_velocity)` (`player.gd:4,12`) is connected in the scene to `player_animation.gd` (`player.tscn:32`). `Resource.changed` / `emit_changed()` drive editor rebuilds (`campus_layout.gd`, `campus_world.gd:11,32`, `campus_terrain.gd:21`).
+2. **Existing usage:** **Explicit.** The typed `signal motion_updated(direction, actual_velocity)` (`player.gd:4,12`) is connected in the scene to `player_animation.gd` (`player.tscn:32`). `Resource.changed` / `emit_changed()` drive editor rebuilds (`campus_layout.gd`, `campus_world.gd:11,32`, `campus_terrain.gd:21`; legacy files, removed 2026-11-05).
 3. **Godot application:** Typed signals: `Interactable.interacted(actor)`, `InteractionDetector.focus_changed(target)` / `interaction_requested(target)`, `DialogueRunner.line_started(line)` / `finished(subject_id)`, `QuestTracker.quest_updated(quest_id)` / `quest_completed(quest_id)`, `NPC.state_changed(from, to)`.
 4. **System:** All gameplay ↔ UI communication.
 5. **Benefits:** UI observes simulation and never owns it. Signals can be asserted in tests by connecting a lambda and counting calls.
@@ -414,7 +414,7 @@ func _transition_to(next: Mode) -> void:
 ### 21. Strategy — ADOPT LATER
 
 1. **Purpose:** Encapsulate interchangeable algorithms behind one interface.
-2. **Existing usage:** None. The opposite smell exists: `match style` type switches in `campus_prop.gd:41-53` (collision per style) and `campus_prop_visual.gd:13-45` (drawing per style). These belong to the legacy scene; refactoring them is not justified now.
+2. **Existing usage:** None. The opposite smell existed: `match style` type switches in `campus_prop.gd:41-53` (legacy, removed 2026-11-05) (collision per style) and `campus_prop_visual.gd:13-45` (drawing per style). These belong to the legacy scene; refactoring them is not justified now.
 3. **Godot application:** `NPCMovementBehavior` resources (stationary, patrol route, schedule-driven) chosen per NPC in the Inspector; `DialogueProvider` (see Adapter).
 4. **System:** NPC behaviour, dialogue.
 5. **Benefits:** New behaviours without touching the NPC script; configured per `.tres`.

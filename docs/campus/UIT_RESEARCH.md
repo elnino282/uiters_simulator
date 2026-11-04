@@ -2,7 +2,7 @@
 
 Reviewed 2026-11-04. This is a playable **schematic reconstruction**, not a
 survey or current campus access guide. Names and broad topology have evidence;
-exact geometry remains provisional. The earlier [layout evidence](UIT_LAYOUT.md)
+exact geometry remains provisional. The earlier [layout evidence](../archive/campus/UIT_LAYOUT.md)
 and user-provided reference copies were inspected before implementation.
 
 ## Sources and what they establish
@@ -118,7 +118,7 @@ No third-party map, panorama or satellite image is a runtime texture. Existing
 reference originals remain `.gdignore` protected with their prior rights notes.
 No new reference-image collection or bulk download occurred. Runtime texture
 reuse and temporary scene presentation are documented in
-[art provenance](../art/CAMPUS_PHASE01_PROVENANCE.md).
+[art provenance](../archive/art/CAMPUS_PHASE01_PROVENANCE.md).
 
 Agent review covers visible source relationships and rendering, not campus-owner
 approval. Priorities for a local reviewer: current gate access and fence outline;

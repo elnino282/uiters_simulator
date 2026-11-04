@@ -1,7 +1,7 @@
 # Pixel-art style guide
 
 Status: proposed production baseline, 2026-11-04. Existing Day 2/3 placeholders
-remain unchanged. This extends `docs/ART_STYLE_GUIDE.md`; it does not retroactively
+remain unchanged. It supersedes the initial notes in `docs/archive/ART_STYLE_GUIDE.md`; it does not retroactively
 require repainting existing art.
 
 ## View and scale
@@ -62,7 +62,7 @@ separate from painted pixels. Test Y sorting/occlusion around large props.
 
 Status: **provisional**. These rules were exercised in `scenes/campus/GatePixelArtDemo.tscn` with the first
 code-drawn draft kit. Values marked *measured* come from that demo; everything else needs confirmation with
-hand-made art before approval. Evidence: `docs/art/PHASE_03_VALIDATION.md`, `docs/campus/phase03/`.
+hand-made art before approval. Evidence: `docs/archive/art/PHASE_03_VALIDATION.md`, `docs/campus/phase03/`.
 
 ### 3/4 top-down projection
 

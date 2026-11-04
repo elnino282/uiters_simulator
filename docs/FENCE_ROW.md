@@ -2,8 +2,8 @@
 
 Open `game/scenes/tests/fence_row_demo.tscn` in Godot and press F6 to review the
 five-segment row with six shared pillars beside the existing player. This is a
-standalone test; campus placement and the user's modified modular fence remain
-unchanged. The separate pillar/segment scenes did not exist when requested, so
+standalone test. (The earlier static `ModularFence` module was test-only and was removed in the
+2026-11-05 cleanup; `FenceRow` is the fence component used by the campus.) The separate pillar/segment scenes did not exist when requested, so
 they were created from the existing runtime textures without changing any PNG.
 
 ## Use in the editor
@@ -67,9 +67,8 @@ the filesystem scan; waiting for scan completion removed that warning but not
 the shutdown leaks. Normal editor demo validation and runtime tests were clean.
 Human Inspector dragging/undo review remains recommended.
 
-Repository validator passed. Python tests: 20 passed, 1 existing failure in
-`test_deliverables_match_canonical_data` for `uit_campus_layout.tres`. No map
-resource or generator was modified. Browser/macOS checks were not run.
+Repository validator passed at the time (2026-11-04). Current results for every suite are in
+`docs/PROJECT_STATUS.md`. Browser/macOS checks were not run.
 
 Run from repository root, replacing `godot` with the installed executable:
 

@@ -1,5 +1,7 @@
 # CI validation fixes — 2026-11-04
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
 Local reproduction used the same repository checks and Godot 4.7.2 scripts as
 GitHub Actions. After GitHub CLI login, remote logs confirmed both failures:
 Godot run `41820268900` failed three Building E access checks; asset run

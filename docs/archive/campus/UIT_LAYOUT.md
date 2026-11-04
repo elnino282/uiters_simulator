@@ -1,8 +1,10 @@
 # UIT campus layout evidence and blockout
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../../README.md).
+
 Historical layout-correction record. **Phase 01 now owns permanent placement in
 `data/campus/uit_layout.json` and compiles these `.tres` resources.** See
-[current run/edit guide](PHASE01_RUN_AND_EDIT.md) and [research](UIT_RESEARCH.md).
+[current run/edit guide](PHASE01_RUN_AND_EDIT.md) and [research](../../campus/UIT_RESEARCH.md).
 The original evidence and earlier validation below are preserved as history.
 
 Reviewed 2026-11-04. This revision corrects **relative building placement** using

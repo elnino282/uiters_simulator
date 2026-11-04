@@ -1,5 +1,7 @@
 # Phase 01 environment presentation provenance
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../../README.md).
+
 Art source: **existing**. Generation route: **none**. No image model, paid API,
 Forge art export, external art download or runtime generation call was used.
 Existing textures were reused without modifying their pixels or prior manifests.

@@ -4,8 +4,8 @@
 Phase 03 pixel-art style. Since 2026-11-05 the project's **main scene** `scenes/main/main.tscn` inherits it, so
 F5 and opening `main.tscn` in the editor both show the new campus.
 
-The old schematic campus moved, unchanged, to `scenes/main/main_legacy.tscn` (F6 on that scene). The old Day 3,
-Phase 01 and entrance tests load it from there.
+The old schematic campus moved to `scenes/main/main_legacy.tscn` at this point; it and its Day 3, Phase 01
+and entrance tests were removed in the 2026-11-05 repository cleanup (recoverable from `7087b09`).
 
 All new art in this scene is **code-drawn draft art** (no image model). It stands in for reviewed, hand-made art.
 

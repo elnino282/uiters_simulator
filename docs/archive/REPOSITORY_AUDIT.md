@@ -1,5 +1,7 @@
 # Repository audit: 2026-11-05
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
 > **Follow-up (same day):** R1 and R2 are fixed on this branch, and the gameplay layer has been added.
 > The current state is in `PROJECT_STATUS.md`. The audit below is kept as the point-in-time record.
 
@@ -129,7 +131,7 @@ justify a refactor before the gameplay slice (see `PATTERN_DECISIONS.md`).
 | Flyweight | Shared TileSet, textures, SpriteFrames | Engine |
 | Iterator | `Result.records_in()` | Language |
 
-The full evaluation of all 23 patterns is in [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md).
+The full evaluation of all 23 patterns is in [DESIGN_PATTERNS.md](../DESIGN_PATTERNS.md).
 
 ## 8. Coupling, dependencies and maintenance risks
 

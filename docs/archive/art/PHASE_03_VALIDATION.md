@@ -1,5 +1,7 @@
 # Phase 03 validation: pixel-art style and the Gate A vertical slice
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../../README.md).
+
 Date: 2026-11-05 · Godot 4.7.2 (Windows, Compatibility) · branch `feat/campus-pixel-art-phase03`
 
 **Disclosure:** all new tiles and sprites in this phase are **code-drawn with Agent Sprite Forge codeart2d (no

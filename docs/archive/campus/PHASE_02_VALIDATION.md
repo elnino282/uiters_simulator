@@ -1,5 +1,7 @@
 # Phase 02 validation — 3D-derived 2D campus prototype
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../../README.md).
+
 Date: 2026-11-05 · Godot 4.7.2 (Windows, Compatibility) · branch `feat/campus-2d-prototype`
 Input: Phase 01 export `2026-11-04T18:35:54.342Z`, schema 1.0.0 (`game/data/campus_3d/PROVENANCE.md`)
 Conversion: 256 px/unit, origin = image frame, rotation 0 (`campus_conversion.tres`)

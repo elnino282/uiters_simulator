@@ -1,7 +1,9 @@
 # Art Style Guide — Initial
 
-Production extension: see [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) for the proposed
-shared palette and 3/4-view rules, and [art/ASSET_PIPELINE.md](art/ASSET_PIPELINE.md)
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
+Production extension: see [art/STYLE_GUIDE.md](../art/STYLE_GUIDE.md) for the proposed
+shared palette and 3/4-view rules, and [art/ASSET_PIPELINE.md](../art/ASSET_PIPELINE.md)
 for manifests, provenance and approval. The original placeholder notes below
 remain applicable; no existing artwork was recolored or moved.
 - Reference canvas 640x360; nearest filtering; tile grid 16x16.

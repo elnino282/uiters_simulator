@@ -1,10 +1,12 @@
 # Sprint 01 — Day 3 campus blockout
 
+> **Archived (repository cleanup, 2026-11-05).** Historical record kept for provenance. Paths, scenes, tests and results it describes may no longer exist: the legacy schematic campus (`main_legacy.tscn`, `CampusWorld`, `uit_entrance.tscn`, `ModularFence`) was removed and is recoverable from commit `7087b09`. Current docs: [docs/README.md](../README.md).
+
 ## What is implemented
 
 An explorable **provisional** 80x56-cell outdoor campus (1280x896 game pixels, 16px tiles). Buildings A–E have separately stored identity evidence, reusable scenes, solid walls, and accessible recessed entrance aprons. A paved loop and pedestrian network connect the arrival area, plaza and buildings. The lawn is walkable. A closed tile fence blocks all map edges; the existing Day 2 camera follows within terrain bounds.
 
-The official supplied page was accessible, but its photographs do not establish labeled A–E geography. Building identities were confirmed from other official UIT pages; **positions, sizes, appearance, entrances, paths, planting and perimeter remain unverified**. The HUD labels the layout provisional throughout play. Screen-up is not north and pixels have no real-world scale. See [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) for the pre-implementation checklist, sources, rights and confidence register.
+The official supplied page was accessible, but its photographs do not establish labeled A–E geography. Building identities were confirmed from other official UIT pages; **positions, sizes, appearance, entrances, paths, planting and perimeter remain unverified**. The HUD labels the layout provisional throughout play. Screen-up is not north and pixels have no real-world scale. See [CAMPUS_REFERENCE.md](../CAMPUS_REFERENCE.md) for the pre-implementation checklist, sources, rights and confidence register.
 
 ## Commands
 
