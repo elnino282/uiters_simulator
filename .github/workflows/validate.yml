@@ -37,3 +37,7 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gate_pixel_art_demo_test.gd
       - name: Gate demo is up to date
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/gate_demo_cli.gd -- --check
+      - name: Full pixel-art campus (main scene)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_pixel_art_test.gd
+      - name: Full campus scene is up to date
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/campus_pixel_cli.gd -- --check

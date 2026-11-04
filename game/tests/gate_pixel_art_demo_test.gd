@@ -69,13 +69,14 @@ func _test_ground() -> void:
 	var layer := demo.get_node("Ground") as TileMapLayer
 	_check(layer.tile_set == GateDemoBuilder.TILESET, "Ground uses the shared TileSet")
 	var v := builder.vertex_materials()
-	var n := 2 * GateDemoBuilder.HALF / GateDemoBuilder.CELL
+	var cols := int(builder.area.size.x / GateDemoBuilder.CELL)
+	var rows := int(builder.area.size.y / GateDemoBuilder.CELL)
 	var expected := 0
 	var gaps := 0
 	var wrong := 0
 	var bits := [TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER, TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER, TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER, TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER]
-	for j in n:
-		for i in n:
+	for j in rows:
+		for i in cols:
 			var c := [v[j][i], v[j][i + 1], v[j + 1][i], v[j + 1][i + 1]]
 			var cell := Vector2i(i, j)
 			if c.has(-1):

@@ -1,6 +1,6 @@
 """Render every Phase 03 code-drawn asset from its spec and publish the runtime PNGs (deterministic).
 
-    python tools/art/render_phase03_art.py            # render + publish + manifests + TileSet + index
+    python tools/art/render_phase03_art.py            # render + publish + building drafts + manifests + TileSet + index
     python tools/art/render_phase03_art.py --check    # fail if a re-render would change any published byte
 
 Art source: Agent Sprite Forge codeart2d (code-drawn, no image model). Specs are the editable sources:
@@ -172,10 +172,12 @@ def main() -> int:
     args = ap.parse_args()
     if not (SKILL / 'scripts/autotile_build.py').exists():
         sys.exit(f'error: codeart2d skill not found at {SKILL}; set CODEART2D_DIR')
-    targets = [rel(TILES_OUT / f'{s}.png') for s in TILE_SETS] + [rel(PROPS_OUT / f'{a}.png') for a in SPRITES] + ['game/assets/tiles/uit_campus_tileset_v01.tres']
+    buildings = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / 'game/assets/campus/buildings').glob('*_draft_v01.png'))
+    targets = [rel(TILES_OUT / f'{s}.png') for s in TILE_SETS] + [rel(PROPS_OUT / f'{a}.png') for a in SPRITES] + ['game/assets/tiles/uit_campus_tileset_v01.tres', 'game/data/campus_3d/building_sprites.json'] + buildings
     before = digest(targets)
     write_palettes()
     published = render_tiles() + render_sprites()
+    subprocess.run([sys.executable, str(ROOT / 'tools/art/render_building_drafts.py')], cwd=ROOT, check=True)
     run_tileset = subprocess.run([sys.executable, str(ROOT / 'tools/art/build_campus_tileset.py')], cwd=ROOT)
     if run_tileset.returncode:
         return run_tileset.returncode

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "building_01_draft_v01",
+  "kind": "building",
+  "status": "concept",
+  "description": "Code-drawn 3/4 draft of Tòa D (ToaD) from its Phase 01 ground footprint: 1 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 291,
+    "height": 244,
+    "frame_width": 291,
+    "frame_height": 244
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_01); floors estimated from the 3D height (0.2156 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json.",
+  "rights": "Original code-drawn work created for this project (no third-party image input).",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/campus/buildings/building_01_draft_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 291,
+        "height": 244,
+        "frame_width": 291,
+        "frame_height": 244
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/CampusPixelArt.tscn"
+  ]
+}

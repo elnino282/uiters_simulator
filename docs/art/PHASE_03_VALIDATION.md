@@ -139,3 +139,19 @@ under the tiles: road and lawn edges coincide within one tile), `demo_scale_test
 5. Draw the first building facade (e.g. Tòa D near gate B) to settle the storey height and the roof/facade rules
    on real art.
 6. Then extend the slice outward from the gate using the same TileSet and builder.
+
+## Addendum — full campus as the main scene (2026-11-05)
+
+- `scenes/campus/CampusPixelArt.tscn` now shows the whole campus in this style and is the project main scene (F5).
+  See `docs/campus/FULL_CAMPUS_PIXEL.md`.
+- **New code-drawn drafts:** 7 building sprites from real footprints (`tools/art/render_building_drafts.py`).
+- **Fences:** sloped fence runs are drawn as stepped FenceRow chunks within 12 px of the data line; the data
+  collision is kept under them.
+- **`tests/campus_pixel_art_test.gd`: 139 checks, 0 failures.** It covers:
+  - main-scene setting and ground coverage with no gaps;
+  - building pivots on their footprints;
+  - data-placed trees and lamps;
+  - reachability of all buildings and both gates;
+  - pixel settings and idempotent rebuild.
+- **The gate demo is unchanged** (`--check` reports no changes).
+

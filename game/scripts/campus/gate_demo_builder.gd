@@ -24,6 +24,8 @@ const HALF := 512
 const CELL := 16
 const FENCE_SPACING := 104
 const FENCE_MAX_ANGLE_DEG := 10.0
+## Maximum distance between a stepped FenceRow chunk and the data fence line.
+const FENCE_MAX_DEVIATION_PX := 12.0
 const SPAWN_OFFSET := Vector2(0, -120)
 const ASPHALT := 0
 const PAVEMENT := 1
@@ -196,12 +198,32 @@ func _surface_rings(categories: Array) -> Array[PackedVector2Array]:
 	return out
 
 
-func _classify(p: Vector2, rings: Dictionary) -> int:
-	for material in [ASPHALT, PAVEMENT, GRASS]:
-		for ring in rings[material]:
-			if Geometry2D.is_point_in_polygon(p, ring):
-				return material
-	return -1
+## Even-odd scanline fill of one ring onto the vertex grid (vertices at area.position + (i, j) * CELL).
+func _fill_ring(grid: Array, ring: PackedVector2Array, value: int, cols: int, rows: int) -> void:
+	var y_min := INF
+	var y_max := -INF
+	for p in ring:
+		y_min = minf(y_min, p.y)
+		y_max = maxf(y_max, p.y)
+	var j0 := maxi(0, int(ceil((y_min - area.position.y) / CELL)))
+	var j1 := mini(rows - 1, int(floor((y_max - area.position.y) / CELL)))
+	var xs: Array[float] = []
+	for j in range(j0, j1 + 1):
+		var y := area.position.y + j * CELL
+		xs.clear()
+		for k in ring.size():
+			var a := ring[k]
+			var b := ring[(k + 1) % ring.size()]
+			if (a.y <= y and b.y > y) or (b.y <= y and a.y > y):
+				xs.append(a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x))
+		xs.sort()
+		var row: PackedInt32Array = grid[j]
+		for k in range(0, xs.size() - 1, 2):
+			var i0 := maxi(0, int(ceil((xs[k] - area.position.x) / CELL)))
+			var i1 := mini(cols - 1, int(floor((xs[k + 1] - area.position.x) / CELL)))
+			for i in range(i0, i1 + 1):
+				row[i] = value
+		grid[j] = row
 
 
 ## Corner key "tl,tr,bl,br" -> atlas coords of every variant, read from the shared TileSet itself.
@@ -225,20 +247,27 @@ static func corner_lookup(tile_set: TileSet) -> Dictionary:
 	return lookup
 
 
-## Vertex grid of materials over the demo area (cell corners). Unknown vertices next to known ones take the
-## majority of their known neighbours (one pass), so ground extends half a tile beyond the data, never more.
+## Vertex grid of materials over `area` (cell corners), filled by scanline: lawn, then paving, then roads.
+## Unknown vertices next to known ones take the majority of their known neighbours (one pass), so ground extends
+## half a tile beyond the data, never more.
 func vertex_materials() -> Array:
-	var rings := {ASPHALT: _surface_rings(["road"]), PAVEMENT: _surface_rings(["pavement", "walkway", "court_or_plaza", "ground_surface_unidentified"]), GRASS: _surface_rings(["lawn"])}
-	var n := 2 * HALF / CELL + 1
+	var cols := int(area.size.x / CELL) + 1
+	var rows := int(area.size.y / CELL) + 1
 	var grid: Array = []
-	for j in n:
-		var row: Array[int] = []
-		for i in n:
-			row.append(_classify(area.position + Vector2(i * CELL, j * CELL), rings))
+	for j in rows:
+		var row := PackedInt32Array()
+		row.resize(cols)
+		row.fill(-1)
 		grid.append(row)
-	var filled: Array = grid.duplicate(true)
-	for j in n:
-		for i in n:
+	# Lowest precedence first: lawn, then paved surfaces, then roads on top.
+	for pass_def in [[GRASS, ["lawn"]], [PAVEMENT, ["pavement", "walkway", "court_or_plaza", "ground_surface_unidentified"]], [ASPHALT, ["road"]]]:
+		for ring in _surface_rings(pass_def[1]):
+			_fill_ring(grid, ring, pass_def[0], cols, rows)
+	var filled: Array = []
+	for j in rows:
+		filled.append((grid[j] as PackedInt32Array).duplicate())
+	for j in rows:
+		for i in cols:
 			if grid[j][i] >= 0:
 				continue
 			var votes := {}
@@ -246,7 +275,7 @@ func vertex_materials() -> Array:
 				for di in [-1, 0, 1]:
 					var jj: int = j + dj
 					var ii: int = i + di
-					if jj >= 0 and ii >= 0 and jj < n and ii < n and grid[jj][ii] >= 0:
+					if jj >= 0 and ii >= 0 and jj < rows and ii < cols and grid[jj][ii] >= 0:
 						votes[grid[jj][ii]] = int(votes.get(grid[jj][ii], 0)) + 1
 			var best := -1
 			for m in [ASPHALT, PAVEMENT, GRASS]:
@@ -262,10 +291,11 @@ func _paint_ground(layer: TileMapLayer, report: Dictionary) -> void:
 	layer.clear()
 	var lookup := corner_lookup(TILESET)
 	var v := vertex_materials()
-	var n := 2 * HALF / CELL
+	var cols := int(area.size.x / CELL)
+	var rows := int(area.size.y / CELL)
 	var painted := 0
-	for j in n:
-		for i in n:
+	for j in rows:
+		for i in cols:
 			var c: Array[int] = [v[j][i], v[j][i + 1], v[j + 1][i], v[j + 1][i + 1]]
 			if c.has(-1):
 				continue
@@ -341,33 +371,45 @@ func _flush_run(root: Node2D, ph: CampusPlaceholder, rec_id: String, li: int, pt
 			_missing(root, overlay, pts[si], pts[si + 1], report)
 		return
 	var start_x := roundf(x0 + ((x1 - x0) - count * FENCE_SPACING) * 0.5)
-	# Mean height of the polyline over the row's x range (sampled every 8 px).
-	var ys: Array[float] = []
-	var x := start_x
-	while x <= start_x + count * FENCE_SPACING:
-		ys.append(_y_at(pts, run, x))
-		x += 8.0
-	var mean := 0.0
-	for y in ys:
-		mean += y
-	mean /= ys.size()
-	var deviation := 0.0
-	for y in ys:
-		deviation = maxf(deviation, absf(y - roundf(mean)))
-	var row := FENCE_ROW_SCENE.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node2D
-	row.name = "FenceRow_%s_%d_%d" % [rec_id, li, run[0]]
-	row.position = Vector2(start_x, roundf(mean))
-	row.scale = Vector2.ONE   # fence_row.tscn ships with scale 0.6; the style guide requires native pixels
-	row.set("segment_count", count)
-	row.set("spacing", FENCE_SPACING)
-	row.set_meta(&"demo_generated", true)
-	row.set_meta(&"source_fence", StringName(rec_id))
-	row.set_meta(&"max_deviation_px", deviation)
-	rows_parent.add_child(row)
-	row.owner = root
-	report.fence_rows.append({"name": String(row.name), "position": row.position, "segments": count, "max_deviation_px": snappedf(deviation, 0.1)})
-	report.replaced.append("%s line %d segments %s" % [rec_id, li, run])
-	# The FenceRow pieces now provide this stretch's collision: disable the matching data segments.
+	# FenceRow is horizontal only. Split sloped runs into stepped chunks so each chunk stays within
+	# FENCE_MAX_DEVIATION_PX of the data line (a run within ±10° but 2 px off over 2 segments stays one row).
+	var slope := absf(_y_at(pts, run, start_x + count * FENCE_SPACING) - _y_at(pts, run, start_x)) / maxf(1.0, count * FENCE_SPACING)
+	var per_chunk := count if slope <= 0.0 else clampi(int(floor(2.0 * FENCE_MAX_DEVIATION_PX / (FENCE_SPACING * slope))), 1, count)
+	var chunks := int(ceil(float(count) / per_chunk))
+	for c in chunks:
+		var seg_from := c * per_chunk
+		var seg_count := mini(per_chunk, count - seg_from)
+		var cx := start_x + seg_from * FENCE_SPACING
+		# Mean height of the polyline over the chunk's x range (sampled every 8 px).
+		var ys: Array[float] = []
+		var x := cx
+		while x <= cx + seg_count * FENCE_SPACING:
+			ys.append(_y_at(pts, run, x))
+			x += 8.0
+		var mean := 0.0
+		for y in ys:
+			mean += y
+		mean /= ys.size()
+		var deviation := 0.0
+		for y in ys:
+			deviation = maxf(deviation, absf(y - roundf(mean)))
+		var row := FENCE_ROW_SCENE.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node2D
+		row.name = "FenceRow_%s_%d_%d" % [rec_id, li, run[0]] + ("" if chunks == 1 else "_%02d" % c)
+		row.position = Vector2(cx, roundf(mean))
+		row.scale = Vector2.ONE   # fence_row.tscn ships with scale 0.6; the style guide requires native pixels
+		row.set("segment_count", seg_count)
+		row.set("spacing", FENCE_SPACING)
+		row.set_meta(&"demo_generated", true)
+		row.set_meta(&"source_fence", StringName(rec_id))
+		row.set_meta(&"max_deviation_px", deviation)
+		row.set_meta(&"stepped", chunks > 1)
+		rows_parent.add_child(row)
+		row.owner = root
+		report.fence_rows.append({"name": String(row.name), "position": row.position, "segments": seg_count, "max_deviation_px": snappedf(deviation, 0.1)})
+	report.replaced.append("%s line %d segments %s (%d row(s))" % [rec_id, li, run, chunks])
+	if chunks > 1:
+		return  # stepped rows leave small gaps at the steps: keep the exact data collision as well
+	# A single FenceRow now provides this stretch's collision: disable the matching data segments.
 	var body := ph.get_node("Adjust/Collision")
 	for si in run:
 		var shape := body.get_node_or_null("Segment%d_%d" % [li, si]) as CollisionShape2D
@@ -439,6 +481,7 @@ static func snapshot(root: Node) -> String:
 	var parts := PackedStringArray()
 	var phase02 := root.get_node_or_null("Phase02")
 	if phase02 != null:
+		parts.append("Phase02 z=%d" % (phase02 as CanvasItem).z_index)
 		parts.append_array(CampusSceneBuilder.snapshot(phase02))
 		for layer in phase02.get_children():
 			parts.append("%s:visible=%s" % [layer.name, (layer as CanvasItem).visible])
@@ -455,8 +498,9 @@ static func snapshot(root: Node) -> String:
 					parts.append("%s visible=%s" % [node.name, (node as CanvasItem).visible])
 	var ground := root.get_node_or_null("Ground") as TileMapLayer
 	if ground != null:
-		parts.append("ground %s %s" % [ground.position, Marshalls.raw_to_base64(ground.tile_map_data).sha256_text()])
-	for path in ["World/FenceRows", "World/DataProps", "DemoOverlay/MissingFenceArt", "DemoBounds"]:
+		var tiles := ground.tile_map_data
+		parts.append("ground %s %s" % [ground.position, Marshalls.raw_to_base64(tiles).sha256_text() if not tiles.is_empty() else "empty"])
+	for path in ["World/FenceRows", "World/DataProps", "World/BuildingArt", "World/Trees", "DemoOverlay/MissingFenceArt", "DemoBounds"]:
 		var parent := root.get_node_or_null(path)
 		if parent == null:
 			continue
@@ -468,13 +512,17 @@ static func snapshot(root: Node) -> String:
 				line += " " + var_to_str((node as Line2D).points)
 			if node is CollisionShape2D:
 				line += " " + var_to_str(((node as CollisionShape2D).shape as RectangleShape2D).size)
+			if node is Sprite2D:
+				line += " %s %s" % [(node as Sprite2D).texture.resource_path if (node as Sprite2D).texture else "", (node as Sprite2D).offset]
+			if node.scene_file_path != "":
+				line += " " + node.scene_file_path
 			parts.append(line)
 	for path in ["SpawnPoint", "ReferenceOverlay", "World/GateAArtSet"]:
 		var node := root.get_node_or_null(path) as Node2D
 		if node != null:
 			parts.append("%s %s" % [path, var_to_str(node.transform)])
 	for key in [&"demo_area", &"demo_converter", &"demo_opening"]:
-		parts.append("%s=%s" % [key, var_to_str(root.get_meta(key, null))])
+		parts.append("%s=%s" % [key, var_to_str(root.get_meta(key)) if root.has_meta(key) else "-"])
 	return "
 ".join(parts)
 

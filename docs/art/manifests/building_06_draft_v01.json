@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "building_06_draft_v01",
+  "kind": "building",
+  "status": "concept",
+  "description": "Code-drawn 3/4 draft of Tòa B (ToaB) from its Phase 01 ground footprint: 9 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 581,
+    "height": 938,
+    "frame_width": 581,
+    "frame_height": 938
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_06); floors estimated from the 3D height (1.2897 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json.",
+  "rights": "Original code-drawn work created for this project (no third-party image input).",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/campus/buildings/building_06_draft_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 581,
+        "height": 938,
+        "frame_width": 581,
+        "frame_height": 938
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/CampusPixelArt.tscn"
+  ]
+}

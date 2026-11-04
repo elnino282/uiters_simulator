@@ -17,7 +17,8 @@ index = importlib.util.module_from_spec(spec_index)
 spec_index.loader.exec_module(index)
 
 PALETTE = {h for _, h in render.UPL_CORE_V1}
-PRODUCTION = [ROOT / f'game/assets/tiles/{s}.png' for s in render.TILE_SETS] + [ROOT / f'game/assets/campus/gate_demo/{a}.png' for a in render.SPRITES]
+BUILDINGS = sorted((ROOT / 'game/assets/campus/buildings').glob('*_draft_v01.png'))
+PRODUCTION = [ROOT / f'game/assets/tiles/{s}.png' for s in render.TILE_SETS] + [ROOT / f'game/assets/campus/gate_demo/{a}.png' for a in render.SPRITES] + BUILDINGS
 
 
 class Phase03ArtTests(unittest.TestCase):
@@ -64,7 +65,8 @@ class Phase03ArtTests(unittest.TestCase):
         self.assertEqual((ROOT / 'docs/art/ASSET_MANIFEST.json').read_text(encoding='utf-8'), index.build())
         doc = json.loads(index.build())
         by_id = {a['id']: a for a in doc['assets']}
-        for asset_id in list(render.SPRITES) + list(render.TILE_SETS):
+        self.assertEqual(len(BUILDINGS), 7)
+        for asset_id in list(render.SPRITES) + list(render.TILE_SETS) + [p.stem for p in BUILDINGS]:
             self.assertEqual(by_id[asset_id]['art_status'], 'draft', f'{asset_id} must stay draft until reviewed')
         for asset_id in ('uit_gate_post_left', 'uit_gate_post_right', 'uit_fence_diagonal_v01'):
             self.assertIn(by_id[asset_id]['art_status'], ('missing', 'reference_ready'))
@@ -76,6 +78,15 @@ class Phase03ArtTests(unittest.TestCase):
         manifest = json.loads((ROOT / 'game/art_source/codeart/uit_ground_v01/build/uit_ground_wang_v01.tileset.json').read_text(encoding='utf-8'))
         self.assertEqual(tres.count('/0/terrain_set = 0'), manifest['tilecount'])
         self.assertNotIn('physics_layer_0/polygon', tres, 'ground tiles must not carry collision')
+
+    def test_building_sprites_match_pngs(self):
+        data = json.loads((ROOT / 'game/data/campus_3d/building_sprites.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(data['buildings']), 7)
+        for b in data['buildings']:
+            png = ROOT / 'game' / b['texture'].replace('res://', '')
+            with Image.open(png) as image:
+                self.assertEqual(list(image.size), b['size'], b['id'])
+            self.assertEqual(b['facade_px'], b['floors'] * data['floor_px'])
 
 
 if __name__ == '__main__':

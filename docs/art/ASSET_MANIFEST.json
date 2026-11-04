@@ -20,12 +20,285 @@
   },
   "counts": {
     "approved": 2,
-    "draft": 10,
+    "draft": 17,
     "missing": 2,
     "reference_ready": 2,
     "review": 6
   },
   "assets": [
+    {
+      "id": "building_01_draft_v01",
+      "category": "architecture",
+      "description": "Code-drawn 3/4 draft of Tòa D (ToaD) from its Phase 01 ground footprint: 1 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_01); floors estimated from the 3D height (0.2156 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/buildings/building_01_draft_v01.png",
+      "expected_size": {
+        "width": 291,
+        "height": 244,
+        "frame_width": 291,
+        "frame_height": 244
+      },
+      "pivot": {
+        "x": 145.0,
+        "y": 240.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/CampusPixelArt.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/CampusPixelArt.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_01_draft_v01.json"
+    },
+    {
+      "id": "building_02_draft_v01",
+      "category": "architecture",
+      "description": "Code-drawn 3/4 draft of Tòa C (ToaC) from its Phase 01 ground footprint: 3 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_02); floors estimated from the 3D height (0.4931 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/buildings/building_02_draft_v01.png",
+      "expected_size": {
+        "width": 905,
+        "height": 973,
+        "frame_width": 905,
+        "frame_height": 973
+      },
+      "pivot": {
+        "x": 452.0,
+        "y": 969.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/CampusPixelArt.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/CampusPixelArt.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_02_draft_v01.json"
+    },
+    {
+      "id": "building_03_draft_v01",
+      "category": "architecture",
+      "description": "Code-drawn 3/4 draft of Café Vối (Cafe) from its Phase 01 ground footprint: 2 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_03); floors estimated from the 3D height (0.3101 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/buildings/building_03_draft_v01.png",
+      "expected_size": {
+        "width": 273,
+        "height": 340,
+        "frame_width": 273,
+        "frame_height": 340
+      },
+      "pivot": {
+        "x": 136.0,
+        "y": 336.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/CampusPixelArt.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/CampusPixelArt.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_03_draft_v01.json"
+    },
+    {
+      "id": "building_04_draft_v01",
+      "category": "architecture",
+      "description": "Code-drawn 3/4 draft of Tòa E (ToaE) from its Phase 01 ground footprint: 12 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_04); floors estimated from the 3D height (1.772 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/buildings/building_04_draft_v01.png",
+      "expected_size": {
+        "width": 321,
+        "height": 731,
+        "frame_width": 321,
+        "frame_height": 731
+      },
+      "pivot": {
+        "x": 160.0,
+        "y": 728.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/CampusPixelArt.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/CampusPixelArt.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_04_draft_v01.json"
+    },
+    {
+      "id": "building_05_draft_v01",
+      "category": "architecture",
+      "description": "Code-drawn 3/4 draft of Nhà ăn (NhaAn) from its Phase 01 ground footprint: 2 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_05); floors estimated from the 3D height (0.3556 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/buildings/building_05_draft_v01.png",
+      "expected_size": {
+        "width": 449,
+        "height": 519,
+        "frame_width": 449,
+        "frame_height": 519
+      },
+      "pivot": {
+        "x": 224.0,
+        "y": 516.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/CampusPixelArt.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/CampusPixelArt.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_05_draft_v01.json"
+    },
+    {
+      "id": "building_06_draft_v01",
+      "category": "architecture",
+      "description": "Code-drawn 3/4 draft of Tòa B (ToaB) from its Phase 01 ground footprint: 9 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_06); floors estimated from the 3D height (1.2897 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/buildings/building_06_draft_v01.png",
+      "expected_size": {
+        "width": 581,
+        "height": 938,
+        "frame_width": 581,
+        "frame_height": 938
+      },
+      "pivot": {
+        "x": 290.0,
+        "y": 934.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/CampusPixelArt.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/CampusPixelArt.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_06_draft_v01.json"
+    },
+    {
+      "id": "building_07_draft_v01",
+      "category": "architecture",
+      "description": "Code-drawn 3/4 draft of Tòa A (ToaA) from its Phase 01 ground footprint: 3 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by tools/art/render_building_drafts.py (no image model), deterministic. Footprint from game/data/campus_3d/campus_layout.json (building_07); floors estimated from the 3D height (0.4748 units / 0.1477). Pivot (front-most footprint point) and offset in game/data/campus_3d/building_sprites.json."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/buildings/building_07_draft_v01.png",
+      "expected_size": {
+        "width": 995,
+        "height": 940,
+        "frame_width": 995,
+        "frame_height": 940
+      },
+      "pivot": {
+        "x": 497.0,
+        "y": 936.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/CampusPixelArt.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/CampusPixelArt.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_07_draft_v01.json"
+    },
     {
       "id": "uit_bin_v01",
       "category": "prop",
