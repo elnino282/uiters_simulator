@@ -501,7 +501,6 @@
         "scene": "game/scenes/world/entrance/fence_segment.tscn"
       },
       "godot_scenes": [
-        "game/scenes/world/entrance/modular_fence.tscn",
         "game/scenes/world/entrance/fence_segment.tscn"
       ],
       "art_status": "approved",
@@ -541,7 +540,6 @@
         "scene": "game/scenes/world/entrance/fence_pillar.tscn"
       },
       "godot_scenes": [
-        "game/scenes/world/entrance/modular_fence.tscn",
         "game/scenes/world/entrance/fence_pillar.tscn"
       ],
       "art_status": "approved",
