@@ -31,5 +31,5 @@ position = Vector2(-419, 0)
 segment_count = 4
 
 [node name="FenceRow2" parent="." unique_id=641446422 instance=ExtResource("5_1t3uy")]
-position = Vector2(319, -0.9999962)
+position = Vector2(319, 32)
 scale = Vector2(1, 1)

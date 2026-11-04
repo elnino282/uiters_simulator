@@ -18,6 +18,10 @@ func _run() -> void:
 		while EditorInterface.get_resource_filesystem().is_scanning():
 			await process_frame
 	var row := ROW.instantiate() as Node2D
+	# Test an explicit fixture; authored scene defaults may be edited by designers.
+	row.segment_count = 5
+	row.spacing = 104
+	row.scale = Vector2.ONE
 	root.add_child(row)
 	await _settle()
 	_verify(row, 5, 104)
