@@ -1,11 +1,11 @@
 # Full pixel-art campus (main scene)
 
 `game/scenes/campus/CampusPixelArt.tscn` shows the **whole UIT campus** from the Phase 01 3D layout in the
-Phase 03 pixel-art style. Since 2026-11-05 it is the project's **main scene**: F5 opens it
-(`run/main_scene` in `game/project.godot`).
+Phase 03 pixel-art style. Since 2026-11-05 the project's **main scene** `scenes/main/main.tscn` inherits it, so
+F5 and opening `main.tscn` in the editor both show the new campus.
 
-The old schematic campus is unchanged at `scenes/main/main.tscn` (F6 on that scene). The old Day 3 and Phase 01
-tests still load it directly.
+The old schematic campus moved, unchanged, to `scenes/main/main_legacy.tscn` (F6 on that scene). The old Day 3,
+Phase 01 and entrance tests load it from there.
 
 All new art in this scene is **code-drawn draft art** (no image model). It stands in for reviewed, hand-made art.
 

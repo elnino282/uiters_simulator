@@ -22,8 +22,11 @@ func _run() -> void:
 	result = CampusLayoutImporter.load_dir(config.data_dir)
 	_check(result.ok, "Phase 01 data validates")
 	builder = CampusPixelBuilder.new(result, config)
-	_check(ProjectSettings.get_setting("application/run/main_scene") == CampusPixelBuilder.CAMPUS_SCENE_PATH, "F5 main scene is the full pixel-art campus")
-	_check(ResourceLoader.exists("res://scenes/main/main.tscn"), "Old schematic main scene is kept")
+	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main/main.tscn", "F5 main scene is scenes/main/main.tscn")
+	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	_check(main.get_script() == load("res://scripts/campus/campus_pixel_art.gd") and main.get_node_or_null("World/BuildingArt") != null, "main.tscn is the full pixel-art campus (inherits CampusPixelArt.tscn)")
+	main.free()
+	_check(ResourceLoader.exists("res://scenes/main/main_legacy.tscn"), "Old schematic main scene is kept as main_legacy.tscn")
 	campus = SCENE.instantiate() as Node2D
 	root.add_child(campus)
 	for i in 3:

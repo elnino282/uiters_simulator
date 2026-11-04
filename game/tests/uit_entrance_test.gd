@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless physics test; add -- --preview with the real renderer for captures.
 
-const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
+const MAIN: PackedScene = preload("res://scenes/main/main_legacy.tscn")
 const CAMPUS: PackedScene = preload("res://scenes/world/campus_world.tscn")
 var checks: int = 0
 var failures: int = 0

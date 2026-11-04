@@ -1,7 +1,7 @@
 # Campus 2D prototype — layout workflow (Phase 02)
 
 `game/scenes/campus/Campus2DPrototype.tscn` is generated from the Phase 01 3D export and can then be edited
-by hand. It is a **separate validation scene**: the production campus (`scenes/main/main.tscn`,
+by hand. It is a **separate validation scene**: the schematic campus (`scenes/main/main_legacy.tscn`, formerly `main.tscn`,
 `data/campus/uit_layout.json`, `tools/build_uit_campus.py`) is unchanged and unaffected.
 
 ## Open and play

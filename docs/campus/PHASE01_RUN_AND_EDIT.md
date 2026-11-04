@@ -1,6 +1,6 @@
 # Phase 01 — run, edit and validate
 
-Run **`res://scenes/main/main.tscn`** in `game/project.godot` (F5). The reusable
+Run **`res://scenes/main/main_legacy.tscn`** (F6; it was the F5 main scene until 2026-11-05 — `main.tscn` now shows the full pixel-art campus, see `FULL_CAMPUS_PIXEL.md`). The reusable
 world alone is `res://scenes/world/campus_world.tscn`; it intentionally has no
 player. Keep installed **Godot 4.7.2 Standard / Compatibility**.
 

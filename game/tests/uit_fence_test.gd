@@ -1,7 +1,7 @@
 extends SceneTree
 ## Real-campus physics/configuration checks, optional Compatibility captures.
 
-const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
+const MAIN: PackedScene = preload("res://scenes/main/main_legacy.tscn")
 const MODULE: PackedScene = preload("res://scenes/world/entrance/modular_fence.tscn")
 var failures: int = 0
 var checks: int = 0

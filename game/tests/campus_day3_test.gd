@@ -3,7 +3,7 @@ extends SceneTree
 ## Optional -- --preview writes rendered screenshots instead of running physics checks.
 ## AStarGrid2D is a test probe only; no runtime NPC/navigation system is introduced.
 
-const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main_legacy.tscn")
 const CAMPUS_SCENE: PackedScene = preload("res://scenes/world/campus_world.tscn")
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 const DESTINATIONS: Array[StringName] = [

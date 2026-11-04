@@ -28,9 +28,10 @@ This project should not be used as a campus navigation guide.
 
 ## Current features
 
-> **Main scene (F5):** the full pixel-art campus `game/scenes/campus/CampusPixelArt.tscn`, built from the 3D
-> campus layout with code-drawn draft art. See [Full pixel-art campus](docs/campus/FULL_CAMPUS_PIXEL.md).
-> The earlier schematic campus is still at `game/scenes/main/main.tscn`.
+> **Main scene (F5):** `game/scenes/main/main.tscn` now shows the full pixel-art campus (it inherits
+> `game/scenes/campus/CampusPixelArt.tscn`, built from the 3D campus layout with code-drawn draft art).
+> See [Full pixel-art campus](docs/campus/FULL_CAMPUS_PIXEL.md). The earlier schematic campus is
+> `game/scenes/main/main_legacy.tscn`.
 
 - Eight-direction movement with idle/walk animations and a following pixel camera.
 - Outdoor campus with buildings A–E, paths, roads, parking and facility proxies.
