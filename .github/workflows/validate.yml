@@ -29,3 +29,7 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_phase01_test.gd
       - name: Fence row regression
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/fence_row_test.gd
+      - name: Campus 2D prototype (Phase 02)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_2d_prototype_test.gd
+      - name: Campus re-import is up to date
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/campus_reimport_cli.gd -- --dry-run

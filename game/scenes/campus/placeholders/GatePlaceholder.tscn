@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campus/campus_placeholder.gd" id="1_placeholder"]
+
+[node name="GatePlaceholder" type="Node2D"]
+script = ExtResource("1_placeholder")
+
+[node name="Adjust" type="Node2D" parent="."]
+
+[node name="Generated" type="Node2D" parent="Adjust"]
+
+[node name="Collision" type="StaticBody2D" parent="Adjust"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Art" type="Node2D" parent="Adjust"]

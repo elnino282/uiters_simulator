@@ -107,3 +107,17 @@ their source, rights and reviewer before treating any gate depiction as accurate
 The official page credits Ngô Hưng / Kỷ yếu Sài Gòn for photography. Reuse permission is unknown. Photos were inspected as references only and are not shipped as game assets; all blockout art is original placeholder geometry. No precise photo tracing was performed.
 
 Before calling the layout campus-accurate, confirm the March 2026 diagram against current field evidence, verify public approaches and footprints, check additional major buildings and construction changes, and replace the game-only boundary. Record source, date, confidence and reviewer for every spatial correction. Avoid restricted or unsafe access details.
+
+## 3D-derived 2D prototype (Phase 02) — 2026-11-05
+
+`game/scenes/campus/Campus2DPrototype.tscn` is generated from the Phase 01 export of the UIT 3D campus
+website model (`game/data/campus_3d/`, provenance in `PROVENANCE.md`). It is a validation prototype, not the
+production campus, and makes no new campus claims:
+
+- Geometry comes from a third-party 3D model (Heli Ton, CC BY 4.0). It matches that model, not a survey.
+- Real-world scale (metres per unit) and geographic north: **UNVERIFIED**. 256 px/unit is a game choice.
+- Building identities (Tòa A–E, Café, Nhà ăn) come from the 3D site's confirmed hitboxes; gate names come
+  from its labels (Cổng A – Hàn Thuyên, Cổng B – Xa lộ Hà Nội). Entrances are unknown.
+- 335 Phase 01 records are flagged for review (unidentified structures, surfaces and furniture).
+
+See `docs/campus/COORDINATE_SYSTEM.md`, `docs/campus/LAYOUT_WORKFLOW.md` and `docs/campus/PHASE_02_VALIDATION.md`.
