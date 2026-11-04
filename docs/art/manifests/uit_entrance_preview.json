@@ -56,7 +56,5 @@
     "uit_gate_guard_booth",
     "uit_gate_retractable_gate"
   ],
-  "integration": [
-    "game/scenes/world/entrance/uit_entrance.tscn"
-  ]
+  "integration": []
 }

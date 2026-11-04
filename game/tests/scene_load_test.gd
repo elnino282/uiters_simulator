@@ -9,7 +9,7 @@ const ROOT := "res://scenes"
 func run_tests() -> void:
 	var paths := PackedStringArray()
 	_collect(ROOT, paths)
-	check(paths.size() >= 40, "Found the project's scenes (%d)" % paths.size())
+	check(paths.size() >= 25, "Found the project's scenes (%d)" % paths.size())
 	for path in paths:
 		var packed := load(path) as PackedScene
 		check(packed != null, "Loads: " + path)

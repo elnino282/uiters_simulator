@@ -26,7 +26,6 @@ func _run() -> void:
 	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	_check(main.get_script() == load("res://scripts/campus/campus_pixel_art.gd") and main.get_node_or_null("World/BuildingArt") != null, "main.tscn is the full pixel-art campus (inherits CampusPixelArt.tscn)")
 	main.free()
-	_check(ResourceLoader.exists("res://scenes/main/main_legacy.tscn"), "Old schematic main scene is kept as main_legacy.tscn")
 	campus = SCENE.instantiate() as Node2D
 	root.add_child(campus)
 	for i in 3:

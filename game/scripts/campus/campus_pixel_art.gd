@@ -2,7 +2,7 @@ extends Node2D
 ## Runtime glue for CampusPixelArt, the full pixel-art campus (project main scene since Phase 03).
 ## Keys: WASD move · M campus map · wheel / + / − zoom · F fit / 1:1 · O 3D reference overlay (editor/desktop only)
 ## · [ ] overlay opacity · P Phase 02 placeholders · N missing fence-art lines · L gate labels.
-## res://scenes/main/main.tscn inherits this scene. The old schematic campus is res://scenes/main/main_legacy.tscn.
+## res://scenes/main/main.tscn inherits this scene. (The old schematic campus, main_legacy.tscn, was removed in the repository cleanup.)
 
 @onready var player: CharacterBody2D = $World/Player
 ## prototype_camera.gd / reference_overlay.gd / campus_pixel_map.gd have no class_name; kept untyped.

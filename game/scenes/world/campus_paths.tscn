@@ -1,8 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="TileSet" path="res://assets/world/campus_tileset.tres" id="1_tiles"]
-
-[node name="Roads" type="TileMapLayer"]
-tile_set = ExtResource("1_tiles")
-collision_enabled = false
-navigation_enabled = false
