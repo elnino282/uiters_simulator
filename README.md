@@ -1,5 +1,5 @@
-# University Pixel Life
-
+# UITERS SIMULATOR
+![alt text](image.png)
 
 Browser-first, top-down pixel-art exploration and student-life simulation of the UIT campus. **Phase 01 adds an evidence-based schematic campus with A–E, gates, parking, sports and service proxies. Exact footprints, scale and access remain provisional.**
 
