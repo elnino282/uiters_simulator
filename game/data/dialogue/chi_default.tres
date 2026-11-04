@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "Chi"
+text = "Bạn cũng là tân sinh viên à? Mình mới tới, chưa quen đường lắm."
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("1_line")
+speaker = "Chi"
+text = "Nghe nói đi một vòng khuôn viên là nhớ hết thôi."
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"chi_default"
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1")])

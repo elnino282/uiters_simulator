@@ -1,7 +1,9 @@
 extends SceneTree
-## Real-campus physics/configuration checks, optional Compatibility captures.
+## godot --headless --path game --fixed-fps 60 --script res://tests/uit_fence_test.gd [-- --preview]
+## ModularFence module checks on an isolated fixture. The entrance's TestFence instance was replaced by
+## FenceRow (825bf3a); campus-level placement is covered by uit_entrance_test.gd and fence_row_test.gd.
 
-const MAIN: PackedScene = preload("res://scenes/main/main_legacy.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const MODULE: PackedScene = preload("res://scenes/world/entrance/modular_fence.tscn")
 var failures: int = 0
 var checks: int = 0
@@ -11,15 +13,28 @@ func _initialize() -> void:
 	call_deferred(&"_run")
 
 
+func _build_fixture() -> Dictionary:
+	var world := Node2D.new()
+	world.y_sort_enabled = true
+	var fence := MODULE.instantiate() as StaticBody2D
+	fence.name = "TestFence"
+	fence.position = Vector2(320, 200)
+	world.add_child(fence)
+	var player := PLAYER_SCENE.instantiate() as CharacterBody2D
+	player.name = "Player"
+	player.position = Vector2(320, 280)
+	world.add_child(player)
+	return {"world": world, "fence": fence, "player": player}
+
+
 func _run() -> void:
-	var main := MAIN.instantiate() as Node2D
+	var fixture := _build_fixture()
+	var main := fixture.world as Node2D
 	root.add_child(main)
 	await _tick()
-	var campus := main.get_node("CampusWorld") as Node2D
-	var entrance := campus.get_node("UITEntrance") as Node2D
-	var fence := entrance.get_node("TestFence") as StaticBody2D
-	var player := main.get_node("Player") as CharacterBody2D
-	_check(main.y_sort_enabled and campus.y_sort_enabled and entrance.y_sort_enabled, "Nested ground-anchor sorting includes player and fence")
+	var fence := fixture.fence as StaticBody2D
+	var player := fixture.player as CharacterBody2D
+	_check(main.y_sort_enabled, "Fixture sorts player and fence by ground anchor")
 	_check(not fence.y_sort_enabled and fence.z_index == 0, "Fence module sorts as one object at ground anchor")
 	_check(fence.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest filtering")
 	_check(fence.collision_layer == 2 and fence.collision_mask == 0, "World-solid layer")
@@ -48,17 +63,8 @@ func _run() -> void:
 			await _tick()
 		Input.action_release(&"move_up")
 		_check(player.global_position.y < fence.global_position.y - 16, "Walk around end %d" % x)
-	_check(not _occupied(player, campus.to_global(Vector2(648, 808))), "Existing spawn clear")
-	_check(not _occupied(player, entrance.global_position), "Entrance passage clear")
-	# New geometry must not overlap any pre-existing world-solid content.
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = fence.get_node("Footprint").shape
-	query.transform = fence.get_node("Footprint").global_transform
-	query.collision_mask = 2
-	query.exclude = [fence.get_rid()]
-	_check(player.get_world_2d().direct_space_state.intersect_shape(query).is_empty(), "No overlap with existing map solids")
 	var repeat := MODULE.instantiate() as StaticBody2D
-	entrance.add_child(repeat)
+	main.add_child(repeat)
 	repeat.position = fence.position + Vector2(104, -128)
 	_check(repeat.get_node("LeftPillar").texture == fence.get_node("LeftPillar").texture, "Reusable instance shares imported art")
 	repeat.position = fence.position + Vector2(104, 0)
@@ -82,11 +88,11 @@ func _preview() -> void:
 	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(view)
-	var copy := MAIN.instantiate() as Node2D
-	view.add_child(copy)
+	var copy := _build_fixture()
+	view.add_child(copy.world)
 	await _tick()
-	var body := copy.get_node("Player") as CharacterBody2D
-	var anchor := copy.get_node("CampusWorld/UITEntrance/TestFence") as StaticBody2D
+	var body := copy.player as CharacterBody2D
+	var anchor := copy.fence as StaticBody2D
 	for capture in [["front", Vector2(0, 12)], ["behind", Vector2(0, -14)]]:
 		body.global_position = anchor.global_position + capture[1]
 		await _tick()

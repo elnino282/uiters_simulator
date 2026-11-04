@@ -1,0 +1,51 @@
+---
+name: npc-development
+description: Create or change an NPC in University Pixel Life — NPCDefinition data, the npc.tscn component scene, enum state machine, placement on a location anchor, dialogue hookup and tests. Use for any request mentioning NPCs, students, characters to talk to, schedules or NPC behaviour. Does not generate art; uses existing placeholder frames unless the user asks for art.
+---
+
+# NPC development
+
+## Purpose
+Add NPCs with stable IDs, data-driven definitions and tested behaviour, following the NPC
+section of `docs/ARCHITECTURE_PROPOSAL.md`.
+
+## Trigger conditions
+"Add an NPC", "make X talk", "NPC walks/idles/turns", "schedule", "roster", "relationship".
+
+## Required context
+`AGENTS.md`; `docs/GDD.md` ("NPC design"); the NPC, Interaction and Dialogue sections of
+`docs/ARCHITECTURE_PROPOSAL.md`; PD-006, PD-010 and PD-011 in `docs/PATTERN_DECISIONS.md`;
+the existing `scripts/player/player_animation.gd` (reused for NPC presentation); and
+`docs/CAMPUS_REFERENCE.md` (placement claims).
+
+## Inputs
+- NPC id (`npc_<snake_case>`), display name, role, home location id, dialogue content.
+- Desired behaviour states.
+
+## Workflow
+1. **Data:** create or extend `game/data/npcs/<npc_id>.tres` (`NPCDefinition`). IDs are unique
+   and never renamed once used. Text is fictional unless it is verified; real people are never depicted.
+2. **Scene:** instance `scenes/npc/npc.tscn` and set `definition`. Do not fork it per NPC; vary it by data. It
+   contains a body (collision layer 2 / mask 0 so the player is blocked), an `AnimatedSprite2D`
+   with `player_animation.gd`, and an `Interactable` (interaction layer).
+3. **Behaviour:** use the enum FSM in `npc.gd` with `state_changed(from, to)`. Add a state only
+   with a transition test. If behaviour needs more than about 4 states or per-state logic, stop
+   and use godot-architecture (trigger for PD-006 promotion and PD-010 Strategy).
+4. **Placement:** put it under `Main/World/NPCs` in `scenes/main/main.tscn` (Y-sorted with the
+   Player), at a `World/Locations` anchor. Mark provisional positions in `CAMPUS_REFERENCE.md`.
+   Never place NPCs inside the generated `CampusPixelArt.tscn`.
+5. **Dialogue:** reference a `DialogueData` resource on the `Interactable`. Side effects are
+   routed by the composition root. NPCs never call the quest system directly.
+6. **Art:** reuse existing frames (for example, tinted player frames) by default. New sprites
+   only on explicit user request, through pixel-art-integration and the Sprite Forge rules in `AGENTS.md`.
+
+## Verification
+- An NPC state test covers allowed transitions, `state_changed` emitted once per change, and
+  no emission on a self-transition.
+- An interaction test covers detector focus → `interaction_requested` → dialogue start → controls disabled → re-enabled.
+- A data test covers unique NPC IDs and an existing home location and dialogue.
+- The player cannot walk through the NPC, and Y-sorting is correct (manual playtest note).
+- Import, smoke and all CI suites run and reported.
+
+## Deliverables
+`.tres` definition(s), scene placement, tests, a playtest checklist entry and a status update.

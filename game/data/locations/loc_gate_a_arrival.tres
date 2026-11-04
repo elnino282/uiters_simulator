@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_gate_a_arrival"
+display_name = "Cổng A — khu đón"
+identity_verified = false
+placement_verified = false
+notes = "Game-only arrival point just inside Gate A on the pixel campus. Provisional placement; not surveyed."

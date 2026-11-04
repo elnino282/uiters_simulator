@@ -18,9 +18,11 @@
 
 ## Project status
 
-**Playable outdoor exploration prototype — Phase 01.** Explore a schematic
-campus, navigate between buildings, and test reusable environment pieces.
-Student schedules, NPC dialogue, quests, and interiors are planned features.
+**First playable loop.** Explore the pixel-art campus, talk to three NPCs with
+**E**, and complete a short quest ("Ngày đầu đến trường"). Student schedules,
+save/load, and interiors are planned features. See
+[Project status](docs/PROJECT_STATUS.md) and the
+[gameplay playtest](docs/GAMEPLAY_LOOP_PLAYTEST.md).
 
 Building identities and relative layout draw on documented references. Exact
 scale, footprints, entrances, access, and boundary placement remain provisional.
@@ -62,6 +64,7 @@ No generation service or API key is required to open or play the game.
 | Input | Action |
 | --- | --- |
 | WASD / arrow keys | Move |
+| E | Talk / interact; advance dialogue (Enter or Space also advance) |
 | M | Toggle the campus directory |
 
 To launch from the repository root:
@@ -136,8 +139,16 @@ and record provenance, rights, and review status before integration.
 
 ## Web export
 
-Install export templates matching **Godot 4.7.2**, create a Web export preset,
-and keep the Compatibility renderer. Serve the exported build over HTTP(S)
+Install export templates matching **Godot 4.7.2** (Editor → Manage Export
+Templates). The `Web` preset in `game/export_presets.cfg` keeps the
+Compatibility renderer, disables threads (no COOP/COEP headers needed), includes
+the runtime JSON data and excludes `tests/`:
+
+```sh
+godot --headless --path game --export-release "Web" ../builds/web/index.html
+```
+
+ Serve the exported build over HTTP(S)
 and test it in a desktop browser; do not open `index.html` directly from disk.
 
 ## Documentation
@@ -157,8 +168,8 @@ and test it in a desktop browser; do not open `index.html` directly from disk.
 
 ## Next milestones
 
-- Add NPC interaction and dialogue.
-- Build one complete quest loop.
+- Browser smoke test of the Web build (needs export templates).
+- Save/load and an in-game clock (Sprint 02).
 - Review campus geometry and asset rights before broader distribution.
 
 The header artwork is stored in `image.png` at the repository root. Keep that

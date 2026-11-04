@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_objective.gd" id="1_objective"]
+[ext_resource type="Script" path="res://scripts/data/quest_definition.gd" id="2_quest"]
+[ext_resource type="Resource" path="res://data/dialogue/an_offer.tres" id="3_offer"]
+[ext_resource type="Resource" path="res://data/dialogue/an_completed.tres" id="4_done"]
+[ext_resource type="Resource" path="res://data/dialogue/binh_quest.tres" id="5_binh"]
+[ext_resource type="Resource" path="res://data/dialogue/an_return.tres" id="6_return"]
+
+[sub_resource type="Resource" id="Objective_visit"]
+script = ExtResource("1_objective")
+kind = 1
+target_id = &"loc_toa_a_front"
+description = "Đi tới trước Tòa A"
+
+[sub_resource type="Resource" id="Objective_binh"]
+script = ExtResource("1_objective")
+target_id = &"npc_student_binh"
+description = "Nói chuyện với Bình"
+dialogue = ExtResource("5_binh")
+
+[sub_resource type="Resource" id="Objective_return"]
+script = ExtResource("1_objective")
+target_id = &"npc_guide_an"
+description = "Quay lại cổng gặp An"
+dialogue = ExtResource("6_return")
+
+[resource]
+script = ExtResource("2_quest")
+quest_id = &"quest_orientation_day"
+title = "Ngày đầu đến trường"
+giver_id = &"npc_guide_an"
+offer_dialogue = ExtResource("3_offer")
+completed_dialogue = ExtResource("4_done")
+objectives = Array[ExtResource("1_objective")]([SubResource("Objective_visit"), SubResource("Objective_binh"), SubResource("Objective_return")])

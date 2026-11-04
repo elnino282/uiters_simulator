@@ -1,5 +1,54 @@
 # Technical Architecture — v0.1
 
+## Gameplay layer: interaction, NPCs, dialogue, first quest (2026-11-05)
+
+This implements [ARCHITECTURE_PROPOSAL.md](ARCHITECTURE_PROPOSAL.md) Phases B–E under the accepted
+decisions in [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). The pattern rationale is in
+[DESIGN_PATTERNS.md](DESIGN_PATTERNS.md), and current status and test results are in
+[PROJECT_STATUS.md](PROJECT_STATUS.md). The generated `CampusPixelArt.tscn`, the campus layout and
+all art are unchanged.
+
+**Where it lives (PD-017).** Everything is added to the inherited `scenes/main/main.tscn`:
+- `World/Locations`: a `CampusLocations` facade with `LocationTrigger` areas.
+- `World/NPCs`: three `npc.tscn` instances, Y-sorted with the Player.
+- `HUD/QuestHud`, `HUD/InteractionPrompt` and `HUD/DialogueBox`.
+- `Gameplay` (`GameplayRoot`).
+
+Builders never touch `main.tscn`. `scene_load_test.gd` asserts that the inherited paths
+(`World`, `World/Player`, `HUD`, `SpawnPoint`, `Camera2D`) still exist.
+
+**Modules.**
+
+| Layer | Files | Role |
+|---|---|---|
+| Data (read-only `Resource`s) | `scripts/data/{dialogue_line,dialogue_data,npc_definition,quest_objective,quest_definition}.gd`; `data/{dialogue,npcs,quests}/*.tres`; `data/locations/loc_*.tres` (existing `CampusLocation`) | Content with stable IDs (`npc_*`, `quest_*`, `loc_*`) |
+| Simulation (`RefCounted`, no nodes) | `scripts/state/game_state.gd`, `scripts/dialogue/dialogue_runner.gd`, `scripts/quest/quest_tracker.gd` | All mutable state lives in `GameState`. Rules live in `QuestTracker`. Conversation progress lives in `DialogueRunner`. |
+| World components | `scripts/interaction/{interactable,interaction_detector}.gd`, `scenes/interaction/interactable.tscn`, `scripts/npc/npc.gd`, `scenes/npc/npc.tscn`, `scripts/world/{campus_locations,location_trigger}.gd` | Detection, NPC enum FSM (`IDLE`/`TALKING`, `state_changed`), and the location facade |
+| UI (observes only) | `scripts/ui/{dialogue_box,interaction_prompt,quest_hud}.gd`, `scenes/ui/*.tscn` | Renders signals; `DialogueBox` turns `interact`/`ui_accept` into `advance()` |
+| Composition root | `scripts/gameplay/gameplay_root.gd` | Creates the simulation objects and connects signals. It holds no rules (about 50 lines). |
+
+**Flow.**
+1. `InteractionDetector` (child of Player, layer 0 / mask 4) focuses the nearest `Interactable`
+   (layer 4, physics layer 3 "interaction"). On `interact` (E) it emits `interaction_requested`.
+2. `GameplayRoot` asks `QuestTracker.dialogue_for(subject_id)` for quest-specific lines and falls
+   back to the interactable's default. It starts `DialogueRunner`, then freezes the Player
+   (`Player.set_controls_enabled(false)`) and the detector.
+3. On `DialogueRunner.finished`, it releases both and calls
+   `QuestTracker.record_event(TALKED_TO, id)`.
+4. `LocationTrigger.entered` is routed through `CampusLocations.location_entered` to
+   `record_event(VISITED, id)`.
+5. `QuestHud` observes `quest_started`/`quest_updated`/`quest_completed`.
+
+**Changed existing files:**
+- `player.gd`: `class_name Player` and `set_controls_enabled()`; movement is otherwise unchanged.
+- `player.tscn`: adds the `InteractionDetector` child.
+- `project.godot`: `interact` = E, and physics layer names player/world/interaction.
+- `main.tscn`: the additions above.
+
+The NPCs reuse `player_animation.gd` and the existing player frames with a tint. This is placeholder
+presentation, not new art (`metadata/art_status = "placeholder"`). No autoload, plugin or network
+dependency was added.
+
 ## Inspector-driven FenceRow — 2026-11-04
 
 `scenes/world/entrance/fence_row.tscn` adds a separate opt-in `@tool` composer.

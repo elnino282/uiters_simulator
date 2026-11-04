@@ -1,5 +1,21 @@
 # Campus Reference & Verification
 
+## Gameplay placements on the pixel campus — 2026-11-05
+
+The first quest adds **game-only, provisional** placements to `scenes/main/main.tscn`. None of
+them is a claim about the real campus:
+
+| ID | Position (main-scene px) | Basis |
+|---|---|---|
+| `loc_gate_a_arrival` | (-4, -150) | Just inside Gate A spawn; convenience point |
+| `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
+| `npc_guide_an` | (40, -168) | Near spawn, for the quest giver |
+| `npc_student_binh` | (-660, -428) | Near `loc_toa_a_front` |
+| `npc_student_chi` | (-300, -248) | Ambient, on the paved area between the gate and Tòa A |
+
+All NPCs, names and dialogue are fictional. `placement_verified` stays false for these
+locations, and quest text only names the documented building identity ("Tòa A").
+
 ## Fence sprite reference review — 2026-11-04
 
 The user supplied a fence photograph for two modular art candidates, preserved
