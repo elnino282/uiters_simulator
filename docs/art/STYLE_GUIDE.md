@@ -1,0 +1,147 @@
+# Pixel-art style guide
+
+Status: proposed production baseline, 2026-11-04. Existing Day 2/3 placeholders
+remain unchanged. This extends `docs/ART_STYLE_GUIDE.md`; it does not retroactively
+require repainting existing art.
+
+## View and scale
+
+- Top-down 3/4 view: show roofs/top surfaces and a short front facade; parallel
+  verticals, no perspective convergence, no isometric diamond grid.
+- 16×16 game-pixel base tiles. Large props span whole tiles; record their canvas,
+  frame size, ground anchor and footprint in their manifest before production.
+- Reference viewport: 640×360. Work at native resolution; preview at integer zoom.
+- Characters: default 16×24 frames, roughly 8px head and 16px body/legs, with the
+  feet anchored at bottom center. A 16×32 character needs explicit art review.
+  Keep the same anchor and canvas across idle/walk directions. Existing player
+  atlas remains 64×96, four columns by four rows of 16×24 frames.
+- Architecture is gameplay-scaled, not a surveyed model. Do not infer gate
+  dimensions, lettering, logos, entrances or building functions from this guide.
+
+## Pixel treatment
+
+Use crisp clusters, readable silhouettes and restrained interior detail. No
+anti-aliasing, blur, photographic texture, baked text or fractional pixel edges.
+Use a dark colored outline where silhouettes need separation; avoid outlining
+every tile seam. Light comes from screen upper-left. Keep shadows short and
+consistent; avoid baking shadows across neighboring movable objects.
+
+Export sprites as lossless RGBA PNG with transparent background and clean edges.
+Opaque ground tiles may fill the canvas. No matte-color fringe or accidental
+semi-transparent edge pixels. Tile edges must join without seams. Sheet gutters,
+if needed, require a documented layout rather than undocumented padding.
+
+## Shared palette: upl_core_v1
+
+Proposed common palette for new art (sRGB hex); alpha is separate. Existing
+placeholder colors are grandfathered. Palette conformity is a human review
+criterion; the validator checks dimensions/transparency, not color aesthetics.
+
+| Role | Colors |
+| --- | --- |
+| Outline / deep shade | `#222034`, `#3f3f55` |
+| Neutral structures | `#696a6a`, `#9b9c91`, `#c7c7b3`, `#eee5cf` |
+| Vegetation | `#365b3d`, `#527a49`, `#71936b`, `#a4bb72` |
+| Earth / warm surfaces | `#674c3b`, `#987051`, `#c49a6c`, `#dfbf8a` |
+| Cool accents / glass | `#35566b`, `#558999`, `#8bbbc1` |
+| Warm accents | `#914b4b`, `#c46c56`, `#e5ac69` |
+| Skin ramps | `#70483f`, `#ad7560`, `#d7a17d`, `#f1c9a0` |
+
+Reuse ramps across assets. Propose palette additions with a comparison against
+the player and terrain at 1× before approval; never silently recolor user art.
+
+## Godot integration
+
+Keep Compatibility rendering, project texture filter Nearest, integer viewport
+scaling and existing pixel camera behavior. Import PNGs at native size with
+mipmaps disabled and lossless compression; verify node overrides do not enable
+linear filtering. Keep collision and ground footprint in scene/data resources,
+separate from painted pixels. Test Y sorting/occlusion around large props.
+
+## Phase 03 production rules (2026-11-05)
+
+Status: **provisional**. These rules were exercised in `scenes/campus/GatePixelArtDemo.tscn` with the first
+code-drawn draft kit. Values marked *measured* come from that demo; everything else needs confirmation with
+hand-made art before approval. Evidence: `docs/art/PHASE_03_VALIDATION.md`, `docs/campus/phase03/`.
+
+### 3/4 top-down projection
+
+- **Ground plane:** a true plan view at the layout scale (Phase 02: 256 px per 3D unit). Footprints, roads and
+  tiles keep their plan shapes and positions; nothing on the ground is foreshortened or skewed.
+- **Verticals:** walls, posts, trunks, gate leaves, people. Drawn straight up the screen at 1:1 pixel scale from
+  their ground line; no convergence, no isometric angles.
+- **Roofs and top faces:** the footprint outline translated straight up by the facade height. The front facade
+  fills the band between the footprint's front (lower) edge and the shifted roof edge. Side facades are not shown,
+  except a 1–2 px edge on corners.
+- **No rotated sprites.** Pixel art is drawn front-facing. Diagonal layouts are handled by rotating the *view*
+  (as GatePixelArtDemo does, `gate_demo_conversion.tres`) or by drawing dedicated diagonal pieces. Rotating a
+  sprite node breaks the pixel grid.
+
+### Pixel density and scale
+
+- 1 texel = 1 game pixel. Sprites render at scale 1. The only exception, kept from Phase 01, is the in-review
+  `uit_gate_stone_sign_v02` (256×160 drawn at 0.5); fix this when that sign is repainted at 128×80.
+- 16×16 terrain tiles (measured: the Wang ground set tiles seamlessly at 16 px).
+- **Characters, measured scale test:**
+  - Player and 16×24 mannequin: 24 px tall.
+  - Existing gate leaf: 48 px. Guard booth: 80 px. Tree drafts: 48 px. Street lamp draft: 64 px.
+  - 16×24 stays readable next to all of them and matches the existing player atlas.
+  - 16×32 reads as clearly taller but would require redrawing every player frame.
+  - **Recommendation:** keep **16×24** as the character standard. Keep 16×32 only as a future NPC/adult test
+    until an art review says otherwise.
+- **Building ↔ character ratio:**
+  - The layout scale is about 8.5–12.8 px per metre horizontally (unverified 20–30 m per unit), so a 24 px
+    character is ≈ 2–2.8 m. Characters are ~1.5× larger than the ground plan, intentionally, for readability.
+  - Proposed facade height: **32 px per storey** (ground floor 40 px), so a storey is ~1.3–1.7 characters tall.
+    Tall buildings such as Tòa E (12 floors) will need a reduced facade (stacked repeating floors, capped by
+    camera framing).
+  - To be decided with the first building sprite.
+
+### Outline, light and shadow
+
+- **Light** comes from the upper-left; the drafts use the light vector (−0.62, −0.78).
+  - Top/left faces use the lightest ramp entries; bottom/right use the darkest.
+- **Props and characters:** a 1 px outline in `#222034` around the silhouette (solid; selective outlines are
+  allowed on large art).
+- **Ground tiles:** no outline. Material borders are drawn as bands inside the tile:
+  - a curb as `#eee5cf` over a `#9b9c91` band where pavement meets asphalt;
+  - a gutter as a `#222034` line on the asphalt side;
+  - a dark grass fringe `#365b3d` where grass meets paving.
+- **Shadows** are not baked onto the ground under movable or separate objects. A short contact shadow is allowed
+  inside a sprite's own canvas (e.g. a trunk base).
+
+### Texture detail limits
+
+- At most 4 ramp colours per material inside a 16 px tile.
+- Marks are 1–3 px clusters, with 2–6 marks per tile. No noise patterns repeated every tile; tileset repetition
+  index ≤ 0.35 (measured 0.276 for `uit_ground_wang_v01`).
+- No photographic texture, no gradients, no anti-aliasing, and no text smaller than 5 px. The existing sign's baked
+  lettering is grandfathered and still open for review.
+
+### Pivot, ground anchor, collision
+
+- **Scene root origin = ground pivot:** the bottom-centre point where the object meets the ground. Y-sort uses it.
+- **Sprite2D:** `centered = false`, `offset = -pivot`. Pivots are listed per asset in `docs/art/ASSET_MANIFEST.json`.
+- **Collision** is a separate `Footprint` CollisionShape2D (thin rectangle at the ground line, layer 2 / mask 0),
+  never derived from pixels. Ground tiles carry no collision.
+- Footprint shapes in reusable prop scenes are `resource_local_to_scene`, so editing one instance never changes
+  another.
+
+### Pixel-perfect render settings (verified by `tests/gate_pixel_art_demo_test.gd`)
+
+- Compatibility renderer, 640×360 base viewport, stretch `viewport` with integer scaling.
+- `default_texture_filter = Nearest` and `snap_2d_transforms_to_pixel = true`.
+- PNG import: lossless (`compress/mode=0`), no mipmaps.
+- Whole-pixel node positions; no linear or mipmapped filter overrides on any node.
+
+### Naming and files
+
+- **IDs and file names:** snake_case, `<domain>_<thing>[_<variant>]_v<NN>` (e.g. `uit_tree_round_v01`,
+  `uit_ground_wang_v01`). A changed design gets a new `_vNN`; never overwrite an approved export.
+- **Editable sources** go in `game/art_source/<asset_id>/` or `game/art_source/codeart/<asset_id>/` (PixelSpec or
+  material JSON, `.ase`, layered PNG). These folders are not imported.
+- **Exports** go in `game/assets/<domain>/<asset_id>.png`: RGBA, binary alpha, exact target size.
+- **Registration:** each export is registered in `docs/art/manifests/<asset_id>.json`. `docs/art/ASSET_MANIFEST.json`
+  is a generated index (`tools/art/build_asset_index.py`).
+- **Palette files** for editors: `game/art_source/palettes/upl_core_v1.{gpl,hex,json}`.
+- Workflow details: `docs/art/PIXEL_ART_WORKFLOW.md`.

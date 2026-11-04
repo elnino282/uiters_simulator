@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_concrete_flat_v01",
+  "kind": "tileset",
+  "status": "concept",
+  "description": "Flat concrete fill, 4 variants, 16 px.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 16,
+    "frame_width": 16,
+    "frame_height": 16
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_ground_v01/uit_ground_v01.material.json; seam proof and QA: game/art_source/codeart/uit_ground_v01/build/autotile-qa.json.",
+  "rights": "Original code-drawn work created for this project (no third-party image input).",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/art_source/codeart/uit_ground_v01/uit_concrete_flat_v01_review.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 272,
+        "height": 232,
+        "frame_width": 272,
+        "frame_height": 232
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/tiles/uit_concrete_flat_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 16,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/assets/tiles/uit_campus_tileset_v01.tres"
+  ]
+}

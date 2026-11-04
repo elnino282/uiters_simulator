@@ -1,0 +1,26 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/player/player_frames.tres" id="2_frames"]
+[ext_resource type="Script" path="res://scripts/player/player_animation.gd" id="3_animation"]
+[ext_resource type="PackedScene" path="res://scenes/interaction/interactable.tscn" id="4_interactable"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(13, 14)
+
+[node name="NPC" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_npc")
+metadata/art_status = "placeholder"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -4)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_down"
+script = ExtResource("3_animation")
+
+[node name="Interactable" parent="." instance=ExtResource("4_interactable")]

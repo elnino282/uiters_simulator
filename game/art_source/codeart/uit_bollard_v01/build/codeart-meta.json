@@ -1,0 +1,136 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "d58a6b456a143b2d31bb42b222c834c271886d8e45455accd8fe1acf98064a46",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "N": "#9b9c91",
+      "P": "#eee5cf",
+      "R": "#c46c56",
+      "k": "#222034",
+      "n": "#696a6a",
+      "y": "#e5ac69"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/uit_bollard_v01.png",
+      "sha256": "3c9cdf9964542e3d2bae41c4dbacbf71a4f6d471627182f3388d366da5db1e6b",
+      "bytes": 158
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "b0b65e6bff645a6ac568751020f9c527d15126920e2c288252cc53251e72f8b1",
+      "bytes": 215
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 0,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../uit_bollard_v01.pixelspec.json",
+        "sha256": "d58a6b456a143b2d31bb42b222c834c271886d8e45455accd8fe1acf98064a46",
+        "bytes": 780
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/uit_bollard_v01.png",
+        "sha256": "3c9cdf9964542e3d2bae41c4dbacbf71a4f6d471627182f3388d366da5db1e6b",
+        "bytes": 158
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.4.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/uit_bollard_v01.png",
+        "variant": "base",
+        "frame": "uit_bollard_v01",
+        "visible": 86,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 0,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          1,
+          7,
+          16
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "uit_bollard_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      8,
+      16
+    ],
+    "anchor_px": [
+      4,
+      15
+    ],
+    "outline": "solid",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/uit_bollard_v01.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

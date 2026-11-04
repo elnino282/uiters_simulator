@@ -1,0 +1,136 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "f21bf8d1e660d7c3079ea30426feb3f2fd8604820f834dc02310f4148c91764a",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "K": "#3f3f55",
+      "N": "#9b9c91",
+      "P": "#eee5cf",
+      "k": "#222034",
+      "n": "#696a6a",
+      "y": "#e5ac69"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/uit_street_lamp_v01.png",
+      "sha256": "2fa1bb6ead0e9d7eae6d47bf901535c9942614da9801b9b5d0d313b2b22cdda3",
+      "bytes": 213
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "a7dce00640d1a2543746f6158f76e76e93842be13064f1590db319973d507686",
+      "bytes": 530
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 4,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../uit_street_lamp_v01.pixelspec.json",
+        "sha256": "f21bf8d1e660d7c3079ea30426feb3f2fd8604820f834dc02310f4148c91764a",
+        "bytes": 2257
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/uit_street_lamp_v01.png",
+        "sha256": "2fa1bb6ead0e9d7eae6d47bf901535c9942614da9801b9b5d0d313b2b22cdda3",
+        "bytes": 213
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.4.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/uit_street_lamp_v01.png",
+        "variant": "base",
+        "frame": "uit_street_lamp_v01",
+        "visible": 302,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 0,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          3,
+          14,
+          64
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "uit_street_lamp_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      16,
+      64
+    ],
+    "anchor_px": [
+      8,
+      63
+    ],
+    "outline": "solid",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/uit_street_lamp_v01.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

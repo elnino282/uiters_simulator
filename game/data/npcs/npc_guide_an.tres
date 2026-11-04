@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="NPCDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
+[ext_resource type="Resource" path="res://data/dialogue/an_offer.tres" id="2_dialogue"]
+
+[resource]
+script = ExtResource("1_npc")
+npc_id = &"npc_guide_an"
+display_name = "An"
+role = "Sinh viên tình nguyện đón tân sinh viên ở cổng (nhân vật hư cấu)."
+dialogue = ExtResource("2_dialogue")
+tint = Color(1, 0.85, 0.7, 1)
+facing = Vector2(0, 1)

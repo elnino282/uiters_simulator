@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_fence_diagonal_v01",
+  "kind": "prop",
+  "status": "planned",
+  "description": "Fence pieces for non-horizontal fence runs. MISSING: FenceRow and the approved pillar/segment art are front-facing; the Phase 01 fences next to gate A are not horizontal in the demo frame. Needs a 3/4 side-facing segment and a corner pillar.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 96,
+    "height": 32,
+    "frame_width": 96,
+    "frame_height": 32
+  },
+  "campus_verified": false,
+  "provenance": "Phase 03 gap record. Proposed to match uit_fence_fence_review_v1 (96x32) so FenceRow could accept it later.",
+  "rights": "unknown",
+  "reviewer": "",
+  "files": [],
+  "depends_on": [
+    "uit_fence_fence_review_v1",
+    "uit_fence_pillar_review_v1"
+  ],
+  "integration": []
+}

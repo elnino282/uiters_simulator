@@ -1,0 +1,84 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "uit_tree_tall_v01",
+  "canvas": [
+    32,
+    48
+  ],
+  "anchor_px": [
+    16,
+    47
+  ],
+  "palette": {
+    "E": "#987051",
+    "d": "#365b3d",
+    "e": "#674c3b",
+    "h": "#a4bb72",
+    "k": "#222034",
+    "l": "#71936b",
+    "m": "#527a49"
+  },
+  "outline": {
+    "mode": "solid",
+    "color": "k"
+  },
+  "layers": [
+    {
+      "name": "body",
+      "origin": [
+        0,
+        0
+      ],
+      "rows": [
+        "................................",
+        "................................",
+        "................................",
+        ".............hhhhhl.............",
+        "...........hhhhhhllll...........",
+        "..........hhhhhlllllmm..........",
+        ".........hhhhhlllllmlmm.........",
+        ".........hhhllhllmmlmmm.........",
+        "........hhhlhlllmlmmmmmd........",
+        "........hlhhllmllmmmmmmm........",
+        "........hhlllllmmmmmmmmd........",
+        "........hhhhhhmmmmhhhhhh........",
+        ".......hhhhhlllmmhhhhhlll.......",
+        "......hhhhhlllllhhhhhlllll......",
+        ".....hhhhlllllmhhhhlllllmmm.....",
+        "....hhhhlllllhhhhhlllllmmmmm....",
+        "....hhlllllhhhhhllhllmmmmmmm....",
+        "....hlllllhhhhhlhlllmlmmmmmd....",
+        "....lhllmhhhhlhhllmllmmmmmdd....",
+        "....lllmmhhhhhlllllmmmmmdddd....",
+        "....lmmlhhlhhlllllmmmmmmdddd....",
+        ".....lmmhhhlllllmmmmmmmmddd.....",
+        "......mmhhlllllmmmmmmmdddd......",
+        ".......mlllllmmmmmmmmdddd.......",
+        "........llllmmmmmmmddddd........",
+        "........llmmmmmmmmdddddd........",
+        ".........mmmmmmmddmdddd.........",
+        ".........lmmmmmdmdddddd.........",
+        "..........mmmdmmdddddd..........",
+        "...........mmmddddddd...........",
+        ".............dddddd.............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        "..............EEee..............",
+        ".............eeeeee.............",
+        "................................"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "64d78a1a3e6eea3a67e0633a0e1c92809bfc0a04f9ad7c35ffec4ab034f5aa5e",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "N": "#9b9c91",
+      "P": "#eee5cf",
+      "d": "#365b3d",
+      "h": "#a4bb72",
+      "k": "#222034",
+      "l": "#71936b",
+      "m": "#527a49",
+      "p": "#c7c7b3"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/uit_planter_v01.png",
+      "sha256": "e44830ddb518714e4057a6efa155692f4d3374023bfd8b0dfc32d669a582b35e",
+      "bytes": 279
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "559bce15fd5838fb0abb11e28b482e7f63d45e7f4c80736f46a902de8890f5a0",
+      "bytes": 434
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 0,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../uit_planter_v01.pixelspec.json",
+        "sha256": "64d78a1a3e6eea3a67e0633a0e1c92809bfc0a04f9ad7c35ffec4ab034f5aa5e",
+        "bytes": 1150
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/uit_planter_v01.png",
+        "sha256": "e44830ddb518714e4057a6efa155692f4d3374023bfd8b0dfc32d669a582b35e",
+        "bytes": 279
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.4.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/uit_planter_v01.png",
+        "variant": "base",
+        "frame": "uit_planter_v01",
+        "visible": 364,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 11,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          0,
+          0,
+          24,
+          18
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "uit_planter_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      24,
+      18
+    ],
+    "anchor_px": [
+      12,
+      17
+    ],
+    "outline": "solid",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/uit_planter_v01.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

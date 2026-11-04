@@ -1,7 +1,12 @@
 # Art Style Guide — Initial
+
+Production extension: see [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) for the proposed
+shared palette and 3/4-view rules, and [art/ASSET_PIPELINE.md](art/ASSET_PIPELINE.md)
+for manifests, provenance and approval. The original placeholder notes below
+remain applicable; no existing artwork was recolored or moved.
 - Reference canvas 640x360; nearest filtering; tile grid 16x16.
 - Favor readable silhouettes and controlled palette; avoid scaling pixel assets with non-integer factors when possible.
 - Player target sprite 16x24 or 16x32, finalized after an art test.
-- Temporary starter uses procedural polygons and colors; not final pixel art.
+- Day 2 player uses an original 16x24 pixel-grid SVG atlas at `game/assets/player/player_placeholder.svg`, created for this repository without third-party assets. It is placeholder art, not the final character style. Atlas rows are down/up/left/right; columns are idle/stride A/passing/stride B. Walking plays columns 1,2,3,2. World geometry remains procedural.
 - AI-generated images are concepts, not guaranteed tileable production sprites.
 - Keep provenance and licensing notes for all external assets.

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CampusConversionConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campus/campus_conversion_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+pixels_per_unit = 256.0
+origin_mode = 0
+custom_origin_xz = Vector2(0, 0)
+rotation_degrees = 0.0
+data_dir = "res://data/campus_3d"
+reference_image_path = "res://references/campus_3d/campus_topdown.png"

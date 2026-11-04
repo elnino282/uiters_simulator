@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_scale_test_16x24",
+  "kind": "character",
+  "status": "concept",
+  "description": "Scale-test mannequin 16x24 (style-guide test only, not a character).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 16,
+    "height": 24,
+    "frame_width": 16,
+    "frame_height": 24
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_scale_test_16x24/uit_scale_test_16x24.pixelspec.json; QA envelope: game/art_source/codeart/uit_scale_test_16x24/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 8,23 = node origin.",
+  "rights": "Original code-drawn work created for this project (no third-party image input).",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/art_source/codeart/uit_scale_test_16x24/uit_scale_test_16x24_preview_x4.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/campus/gate_demo/uit_scale_test_16x24.png",
+      "role": "production",
+      "dimensions": {
+        "width": 16,
+        "height": 24,
+        "frame_width": 16,
+        "frame_height": 24
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/GatePixelArtDemo.tscn"
+  ]
+}

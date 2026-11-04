@@ -1,0 +1,21 @@
+{
+  "review_date": "2026-11-04",
+  "article_date": "2026-03-31",
+  "review": "Agent visual review; owner/current-campus review pending.",
+  "orientation": "bottom-main-gate diagram; screen directions, not geographic bearings",
+  "art_source": "existing",
+  "files": [
+    {
+      "file": "exam2026_bottom_gate.jpg",
+      "source_url": "https://www.uit.edu.vn/media/657461366_1425929469573053_2768421340059651027_n_dfb55234d9.jpg",
+      "sha256": "3a8237e37e0ce3c13e26f6212e278b9d79b45554f388f17745d7a6b4bfa28d91",
+      "rights": "Unknown redistribution rights; reference inspection only; excluded from Godot import/runtime."
+    },
+    {
+      "file": "exam2026_oblique.jpg",
+      "source_url": "https://www.uit.edu.vn/media/658974355_1425929439573056_5507253893703980182_n_aab0be5d2b.jpg",
+      "sha256": "4e13b4c4873808a9e2493c0efab00e45fc00bc71c4a87687f91ff47821dbb537",
+      "rights": "Unknown redistribution rights; reference inspection only; excluded from Godot import/runtime."
+    }
+  ]
+}

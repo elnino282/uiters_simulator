@@ -1,8 +1,15 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://assets/player/player_frames.tres" id="2_frames"]
+[ext_resource type="Script" path="res://scripts/player/player_animation.gd" id="3_animation"]
+[ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/interaction/interaction_detector.gd" id="5_detector"]
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(13, 14)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 18.0
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 1
@@ -12,10 +19,27 @@ script = ExtResource("1_script")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_player")
 
-[node name="Body" type="Polygon2D" parent="."]
-color = Color(0.95, 0.72, 0.32, 1)
-polygon = PackedVector2Array(-7, -13, 7, -13, 8, 7, -8, 7)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -4)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_down"
+script = ExtResource("3_animation")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+process_physics_priority = 100
 enabled = true
+zoom = Vector2(1, 1)
+process_callback = 0
 position_smoothing_enabled = false
+script = ExtResource("4_camera")
+
+[node name="InteractionDetector" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("5_detector")
+
+[node name="Reach" type="CollisionShape2D" parent="InteractionDetector"]
+shape = SubResource("CircleShape2D_reach")
+
+[connection signal="motion_updated" from="." to="AnimatedSprite2D" method="update_motion"]

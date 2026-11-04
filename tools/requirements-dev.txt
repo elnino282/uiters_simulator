@@ -1,0 +1,3 @@
+# Build-time only; no Godot runtime dependencies.
+Pillow>=11.0,<13
+jsonschema>=4.23,<5

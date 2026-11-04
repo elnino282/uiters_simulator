@@ -1,0 +1,84 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/retractable_gate.tscn" id="1_gate"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/guard_booth.tscn" id="2_booth"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/stone_sign.tscn" id="3_sign"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_round.tscn" id="4_tree_round"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_tall.tscn" id="5_tree_tall"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bollard.tscn" id="6_bollard"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_planter.tscn" id="7_planter"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bin.tscn" id="8_bin"]
+[ext_resource type="Texture2D" path="res://assets/campus/gate_demo/uit_scale_test_16x24.png" id="9_fig24"]
+[ext_resource type="Texture2D" path="res://assets/campus/gate_demo/uit_scale_test_16x32.png" id="10_fig32"]
+
+[node name="GateAArtSet" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+metadata/gate_id = &"gate_a"
+metadata/note = "Hand-editable Phase 03 art set. Origin = centre of the gate A opening (between the Phase 01 fence ends); local +x runs along the opening, campus is up (-y). Move pieces freely; the demo builder only positions this root."
+
+[node name="Gate" type="Node2D" parent="."]
+y_sort_enabled = true
+metadata/campus_basis = "Opening width from Phase 01 fence ends (184.6 px). Leaves are retracted beside the opening; their exact parking position is unverified."
+
+[node name="LeftGateLeaf" parent="Gate" instance=ExtResource("1_gate")]
+position = Vector2(-146, 0)
+metadata/campus_verified = false
+
+[node name="RightGateLeaf" parent="Gate" instance=ExtResource("1_gate")]
+position = Vector2(146, 8)
+scale = Vector2(-1, 1)
+metadata/campus_verified = false
+
+[node name="GuardBooth" parent="." instance=ExtResource("2_booth")]
+position = Vector2(134, 1)
+metadata/campus_basis = "Placed on the Phase 01 flat blue structure court_or_plaza_7e32a67b just inside the right end of the opening; matches the photos (booth on the right) but the identification is an inference."
+metadata/campus_verified = false
+
+[node name="Dressing" type="Node2D" parent="."]
+y_sort_enabled = true
+metadata/campus_verified = false
+metadata/note = "Illustrative dressing: not backed by layout data. Photos show dense trees and a stone sign on the right; positions are a game-art choice."
+
+[node name="StoneSign" parent="Dressing" instance=ExtResource("3_sign")]
+position = Vector2(250, 110)
+
+[node name="TreeA" parent="Dressing" instance=ExtResource("4_tree_round")]
+position = Vector2(-260, -110)
+
+[node name="TreeB" parent="Dressing" instance=ExtResource("5_tree_tall")]
+position = Vector2(-200, -190)
+
+[node name="TreeC" parent="Dressing" instance=ExtResource("4_tree_round")]
+position = Vector2(240, -150)
+
+[node name="TreeD" parent="Dressing" instance=ExtResource("5_tree_tall")]
+position = Vector2(310, -70)
+
+[node name="BollardLeft" parent="Dressing" instance=ExtResource("6_bollard")]
+position = Vector2(-80, 40)
+
+[node name="BollardRight" parent="Dressing" instance=ExtResource("6_bollard")]
+position = Vector2(80, 40)
+
+[node name="Planter" parent="Dressing" instance=ExtResource("7_planter")]
+position = Vector2(196, -30)
+
+[node name="Bin" parent="Dressing" instance=ExtResource("8_bin")]
+position = Vector2(98, -50)
+
+[node name="ScaleTest" type="Node2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-60, -70)
+metadata/note = "Style-guide scale test only: 16x24 (left) vs 16x32 (right) mannequins next to the gate pieces and the player."
+
+[node name="Figure16x24" type="Sprite2D" parent="ScaleTest"]
+texture = ExtResource("9_fig24")
+centered = false
+offset = Vector2(-8, -24)
+
+[node name="Figure16x32" type="Sprite2D" parent="ScaleTest"]
+position = Vector2(24, 0)
+texture = ExtResource("10_fig32")
+centered = false
+offset = Vector2(-8, -32)

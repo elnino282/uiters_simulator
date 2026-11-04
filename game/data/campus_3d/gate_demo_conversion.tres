@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CampusConversionConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campus/campus_conversion_config.gd" id="1_cfg"]
+
+; GatePixelArtDemo view only (Phase 03). Same scale as campus_conversion.tres (256 px/unit).
+; Origin = gate_a anchor (campus_metadata.json gates, x -7.53, z -0.41).
+; Rotation -136.3398° makes the gate A opening (between the Phase 01 fence ends of fence_2eadc15a and
+; fence_a68e9c88, at -43.66° in the north-unverified Phase 02 frame) horizontal with the campus above.
+; This is a presentation rotation for front-facing 3/4 art, NOT a north claim. Canonical data is unchanged.
+
+[resource]
+script = ExtResource("1_cfg")
+pixels_per_unit = 256.0
+origin_mode = 1
+custom_origin_xz = Vector2(-7.53, -0.41)
+rotation_degrees = -136.33982379904756
+data_dir = "res://data/campus_3d"
+reference_image_path = "res://references/campus_3d/campus_topdown.png"

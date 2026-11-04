@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_planter_v01",
+  "kind": "prop",
+  "status": "concept",
+  "description": "Generic concrete planter with shrub (illustrative).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 24,
+    "height": 18,
+    "frame_width": 24,
+    "frame_height": 18
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_planter_v01/uit_planter_v01.pixelspec.json; QA envelope: game/art_source/codeart/uit_planter_v01/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 12,17 = node origin.",
+  "rights": "Original code-drawn work created for this project (no third-party image input).",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/art_source/codeart/uit_planter_v01/uit_planter_v01_preview_x4.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 96,
+        "height": 72,
+        "frame_width": 96,
+        "frame_height": 72
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/campus/gate_demo/uit_planter_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 18,
+        "frame_width": 24,
+        "frame_height": 18
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/gate_demo/props/uit_planter.tscn"
+  ]
+}

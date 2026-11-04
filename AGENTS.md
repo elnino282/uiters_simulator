@@ -1,39 +1,98 @@
-# University Pixel Life — Agent Instructions
+# University Pixel Life: Agent Instructions
 
-## Mission
-Build a browser-first, top-down pixel-art university-life simulation inspired by the UIT campus. Prioritize a playable vertical slice over breadth.
+## Project context
+A browser-first, top-down pixel-art university-life simulation inspired by the
+UIT campus. Prioritize a playable vertical slice over breadth. Current state,
+test baseline and next tasks: `docs/PROJECT_STATUS.md`.
 
 ## Fixed stack
-- Godot 4.7.2 Standard; GDScript; Compatibility renderer.
+- Godot 4.7.2 Standard; GDScript; Compatibility renderer. Do not upgrade Godot without approval.
 - Windows and macOS development; desktop Web export target.
-- 640x360 base viewport, 16x16 tile-grid target, nearest-neighbor texture filtering.
+- 640x360 base viewport, 16x16 tile grid, nearest-neighbor texture filtering.
 - Repo root contains `game/project.godot`. Use placeholder art until licensed art is ready.
 
-## Working agreement
-1. Read `docs/GDD.md`, `docs/ARCHITECTURE.md`, and the relevant issue before implementing a substantial feature.
-2. Work on one small, verifiable feature at a time. State a plan for architectural changes.
-3. Keep rendering, simulation, data, and UI separate. Avoid giant manager scripts and unnecessary autoloads.
-4. Use typed GDScript when practical, descriptive scene paths, and stable identifiers for NPCs/quests.
-5. No unverified campus claims or invented building data; flag unknowns in `docs/CAMPUS_REFERENCE.md`.
-6. Do not add paid APIs, secrets, network dependencies, or plugins without permission.
-7. Never put model API keys in Godot client code, HTML5 export, or version control.
-8. Keep Web Compatibility and Godot 4.7.2 support. Do not upgrade Godot without approval.
-9. Do not overwrite unrelated files, delete user assets, push to main, or deploy without approval.
-10. Prefer small PRs and document changed assumptions.
+## Mandatory workflow (every substantial task)
+READ → ANALYZE → PLAN → IMPLEMENT → VERIFY → REVIEW → DOCUMENT.
+1. **Read before editing:** this file, `docs/PROJECT_STATUS.md`, `docs/GDD.md`,
+   `docs/ARCHITECTURE.md`, the relevant proposal/decision
+   (`docs/ARCHITECTURE_PROPOSAL.md`, `docs/PATTERN_DECISIONS.md`), the issue, and
+   every file you will change.
+2. Identify affected files, acceptance criteria and regression risks before coding.
+   State a plan for architectural changes. Work on one small, verifiable feature at a time.
+3. After implementing: run the relevant checks, review `git diff`, verify the
+   acceptance criteria, report the actual results, and update the docs.
 
-## Commands (run from repository root)
-- Import and parse: `godot --headless --path game --editor --quit`
-- Launch game: `godot --path game`
-- Headless smoke: `godot --headless --path game --quit-after 60`
-If `godot` is not available in PATH, use the full path of the editor executable. Run import first on a fresh checkout.
+## Architectural principles
+- Keep rendering, simulation, data and UI separate. Simulation state never lives only in visual nodes.
+- Composition over inheritance: small reusable scenes and component nodes; single responsibility.
+- Communicate through typed signals. Wire systems in the scene file or the composition root,
+  never via `get_node("/root/...")` or group lookups.
+- Inject dependencies (`@export` references, `configure()`/`bind()`). No new autoload
+  without an accepted decision (currently deferred: PD-009).
+- Data-driven content as typed `Resource`s with stable IDs (`npc_*`, `quest_*`, `loc_*`).
+  Definitions are read-only at runtime.
+- Gameplay code never addresses builder-generated node paths. Use the world facade.
+- Prefer small PRs; document changed assumptions.
+
+## Pattern selection rules
+Apply a GoF pattern only when all of these hold: there is a concrete problem in this repo,
+it improves maintainability or extensibility, it is simpler than the alternatives over the
+project lifetime, Godot does not already provide it, its behaviour can be verified, and
+existing code and assets stay safe. No empty interfaces, speculative frameworks or unused
+abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISIONS.md`.
+Rationale: `docs/DESIGN_PATTERNS.md`.
+
+## Coding conventions
+- Typed GDScript (`var x: T`, typed signals and returns). `class_name` for reusable types.
+- Tabs for indentation in new files (Godot default). Do not reformat existing files unasked.
+- Files and IDs in `snake_case`. Paths follow `game/{scenes,scripts,data}/<domain>/`.
+- New gameplay/UI keys are `InputMap` actions, not `physical_keycode` literals.
+- No paid APIs, secrets, network dependencies or plugins without permission. Never put
+  model API keys in client code, the HTML5 export or version control.
+
+## Protection of existing work
+- Preserve existing working scenes, scripts, assets and uncommitted work. Do not overwrite
+  unrelated files, delete user assets, push to `main` or deploy without approval.
+- Do not hand-edit generated files: `scenes/campus/{CampusPixelArt,GatePixelArtDemo,Campus2DPrototype}.tscn`
+  (regenerate with their CLI) and `game/data/world/uit_campus_layout.tres`
+  (`python tools/build_uit_campus.py`). Do not save them from the editor.
+- Add gameplay nodes to `scenes/main/main.tscn`, not to the generated campus scene.
+- Do not change the campus layout, extend the 3D-to-2D conversion, import external
+  campus maps, or replace approved pixel art. No Three.js or React Three Fiber.
+- Headless import can rewrite `*.import` files. Do not commit that churn unless intended.
+- No unverified campus claims or invented building data. Flag unknowns in
+  `docs/CAMPUS_REFERENCE.md`. Do not add real-campus labels before verification.
+
+## Art and Agent Sprite Forge
+- Read `docs/art/STYLE_GUIDE.md` and `docs/art/ASSET_PIPELINE.md` before art work.
+- Do not generate new placeholder art unless the user explicitly requests it. Repository
+  setup alone never authorizes generation. Use the installed Agent Sprite Forge skills
+  (`generate2dsprite`, `generate2dmap`, `video2dsprite`, routed via `generate2dmedia`) after
+  reading their `SKILL.md`. Use `codeart2d` only when code-drawn art is requested. If a skill is
+  unavailable, report it. Never install tools silently or substitute a paid image API.
+- References and production sources only in `game/references/` and `game/art_source/`
+  (`.gdignore`). Runtime exports go in `game/assets/`. Register images in
+  `docs/art/manifests/` before integration. Record provenance, rights and review.
+  A concept is not an approved sprite.
+
+## Testing requirements
+Run from the repository root (use the full Godot path if `godot` is not on PATH):
+- `python tools/validate_repo.py` and `python -m unittest discover -s tests -v` (pipeline/data changes)
+- `godot --headless --path game --editor --quit` (import and parse; always)
+- `godot --headless --path game --quit-after 60` (smoke)
+- `godot --headless --path game --fixed-fps 60 --script res://tests/<suite>.gd` (all suites in `.github/workflows/validate.yml`)
+- Builder freshness: `res://scripts/campus/{campus_pixel_cli,gate_demo_cli}.gd -- --check`
+New logic needs a GDScript test (see `docs/TESTING_STRATEGY.md`), added to CI in the same PR.
+Never claim a test passed unless you ran it. Name the checks you did not run.
 
 ## Definition of Done
-- Acceptance criteria are met.
-- Import/parse command exits successfully.
-- Relevant automatic tests are run and results reported accurately.
+- Acceptance criteria are met, and existing behaviour is preserved.
+- The import/parse command exits successfully. The relevant suites were run and their results reported accurately.
 - A person can follow the manual playtest instructions.
-- Changes are documented if public behavior or architecture changes.
+- Docs are updated when public behaviour, architecture or a pattern decision changes.
 - Report: summary, files changed, tests performed, untested items, risks, next task.
 
-## Day 1 scope
-The starter demo is intentionally abstract, not an accurate UIT map. Do not add real-campus labels before verification. Player WASD/arrows, camera, placeholder campus and basic collision are sufficient.
+## Agent skills
+Project skills live in `.claude/skills/<name>/SKILL.md`: `godot-architecture`,
+`gameplay-feature`, `npc-development`, `pixel-art-integration`, `godot-testing`.
+Other agents (for example Codex) should read the matching `SKILL.md` as a checklist.

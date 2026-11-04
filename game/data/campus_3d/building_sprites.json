@@ -1,0 +1,147 @@
+{
+  "generated_by": "tools/art/render_building_drafts.py",
+  "floor_px": 32,
+  "units_per_floor": 0.1477,
+  "buildings": [
+    {
+      "id": "building_01",
+      "name": "Tòa D (ToaD)",
+      "floors": 1,
+      "facade_px": 32,
+      "pivot": [
+        135,
+        -2471
+      ],
+      "offset": [
+        -145,
+        -240
+      ],
+      "size": [
+        291,
+        244
+      ],
+      "texture": "res://assets/campus/buildings/building_01_draft_v01.png",
+      "height_units": 0.2156
+    },
+    {
+      "id": "building_02",
+      "name": "Tòa C (ToaC)",
+      "floors": 3,
+      "facade_px": 96,
+      "pivot": [
+        43,
+        -1375
+      ],
+      "offset": [
+        -452,
+        -969
+      ],
+      "size": [
+        905,
+        973
+      ],
+      "texture": "res://assets/campus/buildings/building_02_draft_v01.png",
+      "height_units": 0.4931
+    },
+    {
+      "id": "building_03",
+      "name": "Café Vối (Cafe)",
+      "floors": 2,
+      "facade_px": 64,
+      "pivot": [
+        -553,
+        -2229
+      ],
+      "offset": [
+        -136,
+        -336
+      ],
+      "size": [
+        273,
+        340
+      ],
+      "texture": "res://assets/campus/buildings/building_03_draft_v01.png",
+      "height_units": 0.3101
+    },
+    {
+      "id": "building_04",
+      "name": "Tòa E (ToaE)",
+      "floors": 12,
+      "facade_px": 384,
+      "pivot": [
+        37,
+        -1085
+      ],
+      "offset": [
+        -160,
+        -728
+      ],
+      "size": [
+        321,
+        731
+      ],
+      "texture": "res://assets/campus/buildings/building_04_draft_v01.png",
+      "height_units": 1.772
+    },
+    {
+      "id": "building_05",
+      "name": "Nhà ăn (NhaAn)",
+      "floors": 2,
+      "facade_px": 64,
+      "pivot": [
+        -1468,
+        -2092
+      ],
+      "offset": [
+        -224,
+        -516
+      ],
+      "size": [
+        449,
+        519
+      ],
+      "texture": "res://assets/campus/buildings/building_05_draft_v01.png",
+      "height_units": 0.3556
+    },
+    {
+      "id": "building_06",
+      "name": "Tòa B (ToaB)",
+      "floors": 9,
+      "facade_px": 288,
+      "pivot": [
+        -871,
+        -1450
+      ],
+      "offset": [
+        -290,
+        -934
+      ],
+      "size": [
+        581,
+        938
+      ],
+      "texture": "res://assets/campus/buildings/building_06_draft_v01.png",
+      "height_units": 1.2897
+    },
+    {
+      "id": "building_07",
+      "name": "Tòa A (ToaA)",
+      "floors": 3,
+      "facade_px": 96,
+      "pivot": [
+        -716,
+        -459
+      ],
+      "offset": [
+        -497,
+        -936
+      ],
+      "size": [
+        995,
+        940
+      ],
+      "texture": "res://assets/campus/buildings/building_07_draft_v01.png",
+      "height_units": 0.4748
+    }
+  ]
+}

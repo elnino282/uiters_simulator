@@ -1,0 +1,125 @@
+extends SceneTreeTest
+## godot --headless --path game --script res://tests/quest_tracker_test.gd
+## QuestTracker/GameState rules, emitted signals, and integrity of the authored quests
+## (every target refers to an existing NPC or location id).
+
+
+func run_tests() -> void:
+	_test_flow()
+	_test_dialogue_overrides()
+	_test_authored_quests()
+
+
+func _dialogue(id: StringName) -> DialogueData:
+	var data := DialogueData.new()
+	data.dialogue_id = id
+	var line := DialogueLine.new()
+	line.speaker = "S"
+	line.text = String(id)
+	data.lines.append(line)
+	return data
+
+
+func _objective(kind: QuestObjective.Kind, target: StringName, dialogue: DialogueData = null) -> QuestObjective:
+	var objective := QuestObjective.new()
+	objective.kind = kind
+	objective.target_id = target
+	objective.description = String(target)
+	objective.dialogue = dialogue
+	return objective
+
+
+func _quest() -> QuestDefinition:
+	var quest := QuestDefinition.new()
+	quest.quest_id = &"quest_test"
+	quest.title = "Test"
+	quest.giver_id = &"npc_giver"
+	quest.offer_dialogue = _dialogue(&"offer")
+	quest.completed_dialogue = _dialogue(&"done")
+	quest.objectives.append(_objective(QuestObjective.Kind.VISIT, &"loc_place"))
+	quest.objectives.append(_objective(QuestObjective.Kind.TALK_TO, &"npc_friend", _dialogue(&"friend_quest")))
+	quest.objectives.append(_objective(QuestObjective.Kind.TALK_TO, &"npc_giver", _dialogue(&"giver_return")))
+	return quest
+
+
+func _test_flow() -> void:
+	var state := GameState.new()
+	var quest := _quest()
+	var tracker := QuestTracker.new(state, [quest] as Array[QuestDefinition])
+	var started := record(tracker.quest_started)
+	var updated := record(tracker.quest_updated)
+	var completed := record(tracker.quest_completed)
+	check_eq(state.status_of(quest.quest_id), GameState.QuestStatus.NOT_STARTED, "Starts not started")
+	tracker.record_event(QuestTracker.VISITED, &"loc_place")
+	check_eq(state.status_of(quest.quest_id), GameState.QuestStatus.NOT_STARTED, "Events before start do not count")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_friend")
+	check(started.is_empty(), "Talking to a non-giver does not start the quest")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	check_eq(started.size(), 1, "Talking to the giver starts the quest")
+	check_eq(state.step_of(quest.quest_id), 0, "Starting event does not also satisfy step 0")
+	check_eq(tracker.current_objective(quest).target_id, &"loc_place", "First objective is current")
+	tracker.record_event(QuestTracker.TALKED_TO, &"loc_place")
+	check_eq(state.step_of(quest.quest_id), 0, "Wrong event kind for a VISIT objective is ignored")
+	tracker.record_event(QuestTracker.VISITED, &"loc_place")
+	check_eq(updated.size(), 1, "VISIT advances")
+	check_eq(updated[0][1], 1, "quest_updated reports the new step")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	check_eq(state.step_of(quest.quest_id), 1, "Out-of-order talk does not skip a step")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_friend")
+	check_eq(state.step_of(quest.quest_id), 2, "TALK_TO advances")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	check_eq(completed.size(), 1, "Final objective completes the quest")
+	check_eq(state.status_of(quest.quest_id), GameState.QuestStatus.COMPLETED, "Status completed")
+	check(tracker.current_objective(quest) == null, "No current objective once completed")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	check_eq(completed.size() + started.size(), 2, "Completed quests do not restart or re-complete")
+	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_giver"), 4, "GameState counts every event")
+
+
+func _test_dialogue_overrides() -> void:
+	var state := GameState.new()
+	var quest := _quest()
+	var tracker := QuestTracker.new(state, [quest] as Array[QuestDefinition])
+	check_eq(tracker.dialogue_for(&"npc_giver").dialogue_id, &"offer", "Giver offers before start")
+	check(tracker.dialogue_for(&"npc_friend") == null, "Others use their default before start")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	check(tracker.dialogue_for(&"npc_giver") == null, "Giver falls back to default while the quest points elsewhere")
+	tracker.record_event(QuestTracker.VISITED, &"loc_place")
+	check_eq(tracker.dialogue_for(&"npc_friend").dialogue_id, &"friend_quest", "Current TALK_TO target gets objective lines")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_friend")
+	check_eq(tracker.dialogue_for(&"npc_giver").dialogue_id, &"giver_return", "Return objective lines")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	check_eq(tracker.dialogue_for(&"npc_giver").dialogue_id, &"done", "Completed lines after the quest")
+
+
+func _test_authored_quests() -> void:
+	var npc_ids := {}
+	for file in DirAccess.get_files_at("res://data/npcs"):
+		var npc := load("res://data/npcs/" + file) as NPCDefinition
+		if npc == null:
+			continue
+		check(String(npc.npc_id).begins_with("npc_") and String(npc.npc_id) == file.get_basename(), "NPC id matches file: " + file)
+		check(not npc_ids.has(npc.npc_id), "Unique NPC id: " + file)
+		check(npc.dialogue != null and not npc.display_name.is_empty(), "NPC has name and default dialogue: " + file)
+		npc_ids[npc.npc_id] = true
+	var location_ids := {}
+	for file in DirAccess.get_files_at("res://data/locations"):
+		var location := load("res://data/locations/" + file) as CampusLocation
+		if location != null and String(location.location_id).begins_with("loc_"):
+			check(not location.placement_verified, "New game locations stay provisional: " + file)
+			location_ids[location.location_id] = true
+	var quest_ids := {}
+	for file in DirAccess.get_files_at("res://data/quests"):
+		var quest := load("res://data/quests/" + file) as QuestDefinition
+		check(quest != null, "Loads as QuestDefinition: " + file)
+		if quest == null:
+			continue
+		check(String(quest.quest_id) == file.get_basename() and not quest_ids.has(quest.quest_id), "Unique quest id matches file: " + file)
+		quest_ids[quest.quest_id] = true
+		check(npc_ids.has(quest.giver_id), "Quest giver exists: " + file)
+		check(quest.offer_dialogue != null and not quest.objectives.is_empty(), "Quest has offer and objectives: " + file)
+		for objective in quest.objectives:
+			var known := npc_ids if objective.kind == QuestObjective.Kind.TALK_TO else location_ids
+			check(known.has(objective.target_id), "Objective target exists: %s in %s" % [objective.target_id, file])
+			check(not objective.description.is_empty(), "Objective has a description: " + file)
+	check(quest_ids.size() >= 1, "At least one authored quest")

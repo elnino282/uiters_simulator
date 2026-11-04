@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"blockout_arrival"
+display_name = "Arrival"
+notes = "Game-only spawn and arrival apron; not a verified UIT gate."

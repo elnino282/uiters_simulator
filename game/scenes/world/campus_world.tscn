@@ -1,0 +1,71 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/campus_world.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/world/campus_terrain.tscn" id="2_terrain"]
+[ext_resource type="Script" path="res://scripts/world/location_anchor.gd" id="8_anchor"]
+[ext_resource type="Resource" path="res://data/locations/arrival.tres" id="9_arrival"]
+[ext_resource type="Resource" path="res://data/locations/plaza.tres" id="10_plaza"]
+[ext_resource type="Resource" path="res://data/locations/green.tres" id="11_green"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/uit_entrance.tscn" id="12_entrance"]
+
+[ext_resource type="Resource" path="res://data/world/uit_campus_layout.tres" id="13_layout"]
+[ext_resource type="Script" path="res://scripts/world/campus_props.gd" id="14_props"]
+
+[node name="CampusWorld" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_world")
+layout = ExtResource("13_layout")
+
+[node name="Terrain" parent="." instance=ExtResource("2_terrain")]
+z_index = -1
+
+[node name="UITEntrance" parent="." instance=ExtResource("12_entrance")]
+position = Vector2(640, 800)
+
+[node name="Buildings" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("14_props")
+
+[node name="Locations" type="Node2D" parent="."]
+
+[node name="Arrival" type="Marker2D" parent="Locations"]
+position = Vector2(648, 808)
+script = ExtResource("8_anchor")
+location = ExtResource("9_arrival")
+
+[node name="Plaza" type="Marker2D" parent="Locations"]
+position = Vector2(776, 488)
+script = ExtResource("8_anchor")
+location = ExtResource("10_plaza")
+
+[node name="Green" type="Marker2D" parent="Locations"]
+position = Vector2(272, 432)
+script = ExtResource("8_anchor")
+location = ExtResource("11_green")
+
+[node name="PlazaLabel" type="Label" parent="."]
+z_index = 2
+offset_left = 512.0
+offset_top = 414.0
+offset_right = 768.0
+offset_bottom = 436.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.23, 0.34, 0.33, 1)
+theme_override_font_sizes/font_size = 12
+text = "PLAZA / PROVISIONAL"
+horizontal_alignment = 1
+
+[node name="ArrivalLabel" type="Label" parent="."]
+z_index = 2
+offset_left = 544.0
+offset_top = 826.0
+offset_right = 736.0
+offset_bottom = 848.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.23, 0.34, 0.33, 1)
+theme_override_font_sizes/font_size = 11
+text = "ARRIVAL / PROVISIONAL"
+horizontal_alignment = 1

@@ -1,0 +1,3747 @@
+{
+  "schemaVersion": "1.0.0",
+  "exportedAt": "2026-11-04T18:35:54.342Z",
+  "exporter": {
+    "route": "/dev/campus-export",
+    "library": "src/lib/campus-export/",
+    "threeRevision": "187",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0",
+    "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "elapsedMs": 11215
+  },
+  "sourceVersion": {
+    "gitCommit": "ee3f5a2f31fd549b9593fa4f7cf6d2955ee593bb",
+    "gitDirty": true,
+    "note": "The UIT site files may be uncommitted; the model hash identifies the exact geometry exported.",
+    "model": {
+      "file": "public/sites/uit/Models/NewMap.glb",
+      "sha256": "adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea",
+      "bytes": 2112344
+    },
+    "hitboxes": "src/components/sites/uit/source-data.ts (buildingBounds)",
+    "gates": "src/components/sites/uit/campus-map.tsx (gate label positions)"
+  },
+  "axes": {
+    "worldUp": [
+      0,
+      1,
+      0
+    ],
+    "worldUpEvidence": {
+      "groundNormalAreaWeighted": [
+        -0.002966,
+        0.999986,
+        0.004312
+      ],
+      "groundArea": 94.0146,
+      "hierarchy": "Sketchfab_model (−90° X) × GLTF_SceneRootNode (+90° X) × map_0 (+90° X) = +90° about X: mesh-local −Z (Blender up) becomes world +Y and mesh-local +Y becomes world +Z. Street lamps are top-level nodes with yaw-only rotations."
+    },
+    "groundPlane": [
+      "X",
+      "Z"
+    ],
+    "handedness": "right-handed (Three.js)",
+    "rotationConvention": "transform.rotationY is a rotation about +Y; it maps local +X to (cos θ, 0, −sin θ). orientedBounds.angle is the long-side direction measured from +X toward +Z (θ = −angle)."
+  },
+  "units": {
+    "unit": "scene unit (arbitrary)",
+    "realWorldScale": "UNVERIFIED",
+    "estimate": {
+      "metresPerUnit": [
+        20,
+        30
+      ],
+      "basis": [
+        "Tòa E (12 floors) is 1.772 units tall; at 3.3–4.0 m per floor plus roof that suggests ≈22–29 m/unit.",
+        "Street lamps are 0.325 units tall; typical 6–9 m poles suggest ≈18–28 m/unit."
+      ],
+      "howToVerify": "Measure one known real distance (e.g. Tòa C length or gate-to-gate distance) on a survey map and divide by the scene distance."
+    }
+  },
+  "north": {
+    "status": "UNVERIFIED",
+    "note": "No north arrow, geo-reference or compass data exists in the model or site code. Image top is −Z, not north.",
+    "hints": [
+      "Gate A is labelled Hàn Thuyên (world −X side); gate B is labelled Xa lộ Hà Nội (world +Z side). Compare with a real map to fix the rotation."
+    ]
+  },
+  "bounds": {
+    "model": {
+      "min": [
+        -9.80557,
+        -0.05027,
+        -7.15947
+      ],
+      "max": [
+        6.53528,
+        1.77191,
+        8.59887
+      ]
+    },
+    "campusGround": {
+      "min": [
+        -9.80557,
+        -0.05027,
+        -7.15947
+      ],
+      "max": [
+        6.53528,
+        0.27613,
+        8.59887
+      ]
+    },
+    "campusGroundDefinition": "Union of flat ground categories (lawn, road, walkway, pavement, courts, markings, unidentified ground) and fences."
+  },
+  "camera": {
+    "type": "OrthographicCamera",
+    "position": [
+      -1.6351449999999996,
+      11.77191,
+      0.7196999999999996
+    ],
+    "lookAt": [
+      -1.6351449999999996,
+      0,
+      0.7196999999999996
+    ],
+    "up": [
+      0,
+      0,
+      -1
+    ],
+    "viewDirection": [
+      0,
+      -1,
+      0
+    ],
+    "left": -8.824059,
+    "right": 8.824059,
+    "top": 8.533226977294921,
+    "bottom": -8.533226977294921,
+    "near": 0.1,
+    "far": 12.82218,
+    "framedBounds": "model bounds (X/Z) plus padding",
+    "padding": 0.04
+  },
+  "image": {
+    "width": 4096,
+    "height": 3961,
+    "requestedLongSide": 4096,
+    "maxSupportedSize": 8192,
+    "reducedFromRequest": false,
+    "files": [
+      "campus_topdown.png",
+      "buildings_topdown.png",
+      "roads_topdown.png",
+      "fences_topdown.png",
+      "footprint_overlay.png"
+    ],
+    "layerContents": {
+      "campus_topdown.png": "The whole original GLB scene (all nodes, original materials).",
+      "buildings_topdown.png": "Triangles classified as building (inside the 7 user-confirmed hitboxes).",
+      "roads_topdown.png": "Triangles classified as road, walkway and pavement.",
+      "fences_topdown.png": "Triangles classified as fence and gate_structure.",
+      "footprint_overlay.png": "campus_topdown dimmed, with every footprint, roof outline, hitbox, fence polyline, lamp, gate anchor and a 1-unit grid drawn by the documented 2D mapping (not by Three.js)."
+    },
+    "render": {
+      "toneMapping": "ACESFilmicToneMapping",
+      "toneMappingExposure": 1,
+      "outputColorSpace": "srgb",
+      "antialias": true,
+      "shadows": false,
+      "lights": "AmbientLight #ffffff 0.9; HemisphereLight #eef4ff/#404040 0.6; DirectionalLight #ffffff 2.0 from (0.25, 1, 0.15); RoomEnvironment 0.3",
+      "background": "transparent (alpha 0) outside geometry",
+      "materials": "Original GLB materials, untouched (the live site's runtime material tuning is not applied)."
+    }
+  },
+  "worldToImage": {
+    "formula": "px = (x - minX) / unitsPerPixel; py = (z - minZ) / unitsPerPixel",
+    "inverse": "x = minX + px * unitsPerPixel; z = minZ + py * unitsPerPixel",
+    "origin": "Pixel (0,0) is the top-left corner of the image. Pixel centres are at +0.5.",
+    "imageRight": "+X",
+    "imageDown": "+Z",
+    "imageUp": "-Z",
+    "minX": -10.459204,
+    "minZ": -7.813526977294922,
+    "maxX": 7.1889140000000005,
+    "maxZ": 9.252926977294921,
+    "unitsPerPixel": 0.00430862255859375,
+    "pixelsPerUnit": 232.0927364606243,
+    "affine": {
+      "description": "[px, py, 1]^T = A · [x, z, 1]^T",
+      "matrix": [
+        [
+          232.0927364606243,
+          0,
+          2427.5052775599074
+        ],
+        [
+          0,
+          232.0927364606243,
+          1813.4628575692886
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "godotMappingProposal": {
+    "status": "PROPOSAL for Phase 02 — not applied anywhere yet",
+    "godotX": "world X",
+    "godotY": "world Z (Godot 2D +Y points down, which matches image down = +Z)",
+    "position": "godot = (world_xz − origin) × pixelsPerUnit, with origin = (minX, minZ) of the image frame so that Godot pixels equal image pixels when pixelsPerUnit = 1 / unitsPerPixel",
+    "rotation": "Godot rotation φ = −rotationY (Three.js yaw about +Y)",
+    "height": "world Y has no 2D axis; use it for ¾-view sprite offset / y-sort, e.g. sprite offset = −Y × pixelsPerUnit × verticalFactor",
+    "pixelsPerUnit": "choose in Phase 02 once real scale is verified (e.g. 16 px per metre × metres per unit)",
+    "tileSize": "to be decided in Phase 02"
+  },
+  "gates": [
+    {
+      "id": "gate_a",
+      "label": "CỔNG A - HÀN THUYÊN",
+      "position": [
+        -7.53,
+        0.06,
+        -0.41
+      ]
+    },
+    {
+      "id": "gate_b",
+      "label": "CỔNG B - XA LỘ HÀ NỘI",
+      "position": [
+        -0.05,
+        0.06,
+        7.25
+      ]
+    }
+  ],
+  "classificationRules": [
+    {
+      "pattern": "^UIT_Grass_",
+      "role": "grass",
+      "confidence": "high",
+      "evidence": "Named grass; 99% horizontal faces at ground level covering the whole campus."
+    },
+    {
+      "pattern": "^UIT_Road_Enhanced_(Asphalt|Main)$",
+      "role": "road",
+      "confidence": "high",
+      "evidence": "Named road/asphalt; continuous flat bands forming the internal road network. Elevated faces using this material are treated as structure."
+    },
+    {
+      "pattern": "^M05_Graphite_Haze|^L_M05_Graphite_Haze$",
+      "role": "walkway",
+      "confidence": "medium",
+      "evidence": "Grey flat bands around the central roundabout and between buildings; read as paved walkways. Not named."
+    },
+    {
+      "pattern": "^UIT_Wall_White_PBR$",
+      "role": "pavement",
+      "confidence": "medium",
+      "evidence": "Wall material reused for flat ground-level sidewalks, plinths and curbs (78% of its area is horizontal below y=0.25). Faces with centroid y ≤ 0.075 → pavement; everything above → building (inside a hitbox) or structure."
+    },
+    {
+      "pattern": "^UIT_Wall_Azure_PBR$",
+      "role": "court_surface",
+      "confidence": "low",
+      "evidence": "Wall material rendered light blue, used for flat rectangles at y≈0.06–0.13: court-like rectangles with markings, bays along the north-west road and a wedge along the north-east edge. Could be courts, parking bays, plazas, water or low shelter roofs."
+    },
+    {
+      "pattern": "^(J05_Violet_Prism|B03_Apricot_Glow\\.004)$",
+      "role": "court_marking",
+      "confidence": "medium",
+      "evidence": "Small flat rectangles/discs at y≈0.06 inside the court areas (court paint / markings)."
+    },
+    {
+      "pattern": "^(C01_Vanilla_Cream\\.004|Sree_Complexion_2\\.001)$",
+      "role": "fence",
+      "confidence": "medium",
+      "evidence": "Thin vertical strips (≤0.18 high) running along the campus perimeter edges. Faces inside building hitboxes are building parts."
+    },
+    {
+      "pattern": "^Sree_Nails_4$",
+      "role": "gate_structure",
+      "confidence": "medium",
+      "evidence": "Five tiny clusters located exactly at the two gate label points (gate A ≈ (-8.0, 0.0), gate B ≈ (-0.2, 7.3)); likely barrier arms or posts."
+    },
+    {
+      "pattern": "^Color_E08\\.004$",
+      "role": "tree",
+      "confidence": "medium",
+      "evidence": "58 repeated 80-triangle blobs at y≈0.08–0.44 around Tòa C/E; consistent with tree canopies."
+    },
+    {
+      "pattern": "^Color_C08\\.004$",
+      "role": "vegetation",
+      "confidence": "low",
+      "evidence": "Repeated 288/538-triangle vertical items next to the canopies; likely shrubs or trunks."
+    },
+    {
+      "pattern": "^(D03_Lemon_Mist\\.004|A06_Ruby_Spark\\.004|_auto_1\\.004|M07_Charcoal_Gleam\\.004)$",
+      "role": "site_furniture",
+      "confidence": "low",
+      "evidence": "Many small repeated objects (≈192 triangles, ≤0.37 high) near plazas; identity (benches, tables, statues…) not determinable from geometry."
+    },
+    {
+      "pattern": "^(UIT_Wall_|L_UIT_Wall_|L_uit_wall_|UIT_Roof_|UIT_window_glass|UIT_glasswindow_|NoL_UIT_glasswindow_|UIT_WindowGlass_|uit_logo)",
+      "role": "structure",
+      "confidence": "high",
+      "evidence": "Wall, roof, glass and logo materials of built structures."
+    }
+  ],
+  "hierarchy": {
+    "name": "Scene",
+    "type": "Group",
+    "nodeIndex": null,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "children": [
+      {
+        "name": "Sketchfab_model",
+        "type": "Object3D",
+        "nodeIndex": 30,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "quaternion": [
+          -0.70711,
+          0,
+          0,
+          0.70711
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "root",
+            "type": "Object3D",
+            "nodeIndex": 29,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [
+              {
+                "name": "GLTF_SceneRootNode",
+                "type": "Object3D",
+                "nodeIndex": 28,
+                "position": [
+                  0,
+                  0,
+                  0
+                ],
+                "quaternion": [
+                  0.70711,
+                  0,
+                  0,
+                  0.70711
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "children": [
+                  {
+                    "name": "map_0",
+                    "type": "Object3D",
+                    "nodeIndex": 27,
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "quaternion": [
+                      0.70711,
+                      0,
+                      0,
+                      0.70711
+                    ],
+                    "scale": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "children": [
+                      {
+                        "name": "map",
+                        "type": "Object3D",
+                        "nodeIndex": 26,
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "quaternion": [
+                          0,
+                          0,
+                          0,
+                          1
+                        ],
+                        "scale": [
+                          1,
+                          1,
+                          1
+                        ],
+                        "children": [
+                          {
+                            "name": "GeometryNode_104",
+                            "type": "Group",
+                            "nodeIndex": 0,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_104_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Roof_Metal_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_104_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_window_glass"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_115",
+                            "type": "Group",
+                            "nodeIndex": 1,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_115_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Wall_White_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_115_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_window_glass"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_126",
+                            "type": "Group",
+                            "nodeIndex": 2,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_126_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Wall_White_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_126_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_window_glass"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_134",
+                            "type": "Group",
+                            "nodeIndex": 3,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_134_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Wall_White_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_134_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_window_glass"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_142",
+                            "type": "Group",
+                            "nodeIndex": 4,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_142_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Grass_Enhanced_Main"
+                              },
+                              {
+                                "name": "GeometryNode_142_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Roof_Mint_PBR"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_153",
+                            "type": "Mesh",
+                            "nodeIndex": 5,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "UIT_Roof_Coral_PBR"
+                          },
+                          {
+                            "name": "GeometryNode_16",
+                            "type": "Group",
+                            "nodeIndex": 6,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_16_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Wall_White_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_16_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_window_glass"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_164",
+                            "type": "Group",
+                            "nodeIndex": 7,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_164_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "B03_Apricot_Glow.004"
+                              },
+                              {
+                                "name": "GeometryNode_164_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Roof_Apricot_PBR"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_175",
+                            "type": "Mesh",
+                            "nodeIndex": 8,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "C01_Vanilla_Cream.004"
+                          },
+                          {
+                            "name": "GeometryNode_186",
+                            "type": "Group",
+                            "nodeIndex": 9,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_186_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Grass_Enhanced_Main"
+                              },
+                              {
+                                "name": "GeometryNode_186_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "Color_E08.004"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_197",
+                            "type": "Mesh",
+                            "nodeIndex": 10,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "Sree_Nails_4"
+                          },
+                          {
+                            "name": "GeometryNode_208",
+                            "type": "Mesh",
+                            "nodeIndex": 11,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "D03_Lemon_Mist.004"
+                          },
+                          {
+                            "name": "GeometryNode_219",
+                            "type": "Mesh",
+                            "nodeIndex": 12,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "A06_Ruby_Spark.004"
+                          },
+                          {
+                            "name": "GeometryNode_230",
+                            "type": "Mesh",
+                            "nodeIndex": 13,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "Sree_Complexion_2.001"
+                          },
+                          {
+                            "name": "GeometryNode_241",
+                            "type": "Mesh",
+                            "nodeIndex": 14,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "uit_logo"
+                          },
+                          {
+                            "name": "GeometryNode_253",
+                            "type": "Mesh",
+                            "nodeIndex": 15,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "J05_Violet_Prism"
+                          },
+                          {
+                            "name": "GeometryNode_264",
+                            "type": "Mesh",
+                            "nodeIndex": 16,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "Color_C08.004"
+                          },
+                          {
+                            "name": "GeometryNode_27",
+                            "type": "Group",
+                            "nodeIndex": 17,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_27_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Wall_SupportBlue_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_27_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Wall_White_PBR"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_275",
+                            "type": "Group",
+                            "nodeIndex": 18,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_275_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "_auto_1.004"
+                              },
+                              {
+                                "name": "GeometryNode_275_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_window_glass"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_38",
+                            "type": "Mesh",
+                            "nodeIndex": 19,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "UIT_glasswindow_main.004"
+                          },
+                          {
+                            "name": "GeometryNode_49",
+                            "type": "Group",
+                            "nodeIndex": 20,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_49_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_glasswindow_supporting.004"
+                              },
+                              {
+                                "name": "GeometryNode_49_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "NoL_UIT_glasswindow_supporting"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_5",
+                            "type": "Group",
+                            "nodeIndex": 21,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_5_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Wall_Azure_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_5_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_window_glass"
+                              },
+                              {
+                                "name": "GeometryNode_5_3",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "L_uit_wall_azure_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_5_4",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "L_UIT_Wall_Azure_PBR"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_60",
+                            "type": "Group",
+                            "nodeIndex": 22,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_60_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Road_Enhanced_Main"
+                              },
+                              {
+                                "name": "GeometryNode_60_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Road_Enhanced_Asphalt"
+                              },
+                              {
+                                "name": "GeometryNode_60_3",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_WindowGlass_Reflective_Web"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_71",
+                            "type": "Group",
+                            "nodeIndex": 23,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_71_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_Wall_MainBlue_PBR"
+                              },
+                              {
+                                "name": "GeometryNode_71_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "UIT_window_glass"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_82",
+                            "type": "Group",
+                            "nodeIndex": 24,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [
+                              {
+                                "name": "GeometryNode_82_1",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "M05_Graphite_Haze.004"
+                              },
+                              {
+                                "name": "GeometryNode_82_2",
+                                "type": "Mesh",
+                                "nodeIndex": null,
+                                "position": [
+                                  0,
+                                  0,
+                                  0
+                                ],
+                                "quaternion": [
+                                  0,
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "scale": [
+                                  1,
+                                  1,
+                                  1
+                                ],
+                                "children": [],
+                                "meshMaterial": "L_M05_Graphite_Haze"
+                              }
+                            ]
+                          },
+                          {
+                            "name": "GeometryNode_93",
+                            "type": "Mesh",
+                            "nodeIndex": 25,
+                            "position": [
+                              0,
+                              0,
+                              0
+                            ],
+                            "quaternion": [
+                              0,
+                              0,
+                              0,
+                              1
+                            ],
+                            "scale": [
+                              1,
+                              1,
+                              1
+                            ],
+                            "children": [],
+                            "meshMaterial": "M07_Charcoal_Gleam.004"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_01",
+        "type": "Group",
+        "nodeIndex": 31,
+        "position": [
+          -0.03797,
+          0.014,
+          4.19929
+        ],
+        "quaternion": [
+          0,
+          -0.70711,
+          0,
+          0.70711
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_02",
+        "type": "Group",
+        "nodeIndex": 32,
+        "position": [
+          1.25663,
+          0.014,
+          2.92365
+        ],
+        "quaternion": [
+          0,
+          0.53038,
+          0,
+          0.84776
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_03",
+        "type": "Group",
+        "nodeIndex": 33,
+        "position": [
+          -1.3777,
+          0.014,
+          1.35783
+        ],
+        "quaternion": [
+          0,
+          0.97363,
+          0,
+          0.22812
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_04",
+        "type": "Group",
+        "nodeIndex": 34,
+        "position": [
+          -1.90655,
+          0.004,
+          -2.9185
+        ],
+        "quaternion": [
+          0,
+          0.70711,
+          0,
+          0.70711
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_05",
+        "type": "Group",
+        "nodeIndex": 35,
+        "position": [
+          -5.43388,
+          0.014,
+          -1.44339
+        ],
+        "quaternion": [
+          0,
+          -0.92388,
+          0,
+          0.38268
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_06",
+        "type": "Group",
+        "nodeIndex": 36,
+        "position": [
+          -5.75491,
+          0.014,
+          0.79996
+        ],
+        "quaternion": [
+          0,
+          -0.92388,
+          0,
+          0.38268
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_07",
+        "type": "Group",
+        "nodeIndex": 37,
+        "position": [
+          -5.46073,
+          0.014,
+          3.02277
+        ],
+        "quaternion": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_08",
+        "type": "Group",
+        "nodeIndex": 38,
+        "position": [
+          -4.44458,
+          -0.04109,
+          5.72353
+        ],
+        "quaternion": [
+          0,
+          0.75856,
+          0,
+          0.65161
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_09",
+        "type": "Group",
+        "nodeIndex": 39,
+        "position": [
+          -7.50878,
+          0.014,
+          0.10437
+        ],
+        "quaternion": [
+          0,
+          0.92388,
+          0,
+          0.38268
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_11",
+        "type": "Group",
+        "nodeIndex": 40,
+        "position": [
+          -1.91263,
+          -0.01888,
+          -4.95846
+        ],
+        "quaternion": [
+          0,
+          -0.38268,
+          0,
+          0.92388
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_12",
+        "type": "Group",
+        "nodeIndex": 41,
+        "position": [
+          -0.82752,
+          0.014,
+          -5.64385
+        ],
+        "quaternion": [
+          0,
+          -0.38268,
+          0,
+          0.92388
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_13",
+        "type": "Group",
+        "nodeIndex": 42,
+        "position": [
+          2.34617,
+          0.014,
+          -2.47017
+        ],
+        "quaternion": [
+          0,
+          -0.38268,
+          0,
+          0.92388
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_14",
+        "type": "Group",
+        "nodeIndex": 43,
+        "position": [
+          1.36542,
+          0.014,
+          1.10533
+        ],
+        "quaternion": [
+          0,
+          -0.90423,
+          0,
+          0.42705
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_15",
+        "type": "Group",
+        "nodeIndex": 44,
+        "position": [
+          -2.72164,
+          0.03488,
+          2.59675
+        ],
+        "quaternion": [
+          0,
+          -0.26313,
+          0,
+          0.96476
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_16",
+        "type": "Group",
+        "nodeIndex": 45,
+        "position": [
+          4.09488,
+          0.01364,
+          0.12157
+        ],
+        "quaternion": [
+          0,
+          0.92388,
+          0,
+          0.38268
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      },
+      {
+        "name": "StreetLamp_17",
+        "type": "Group",
+        "nodeIndex": 46,
+        "position": [
+          -0.31563,
+          -0.04927,
+          6.43442
+        ],
+        "quaternion": [
+          0,
+          0.92388,
+          0,
+          0.38268
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "children": [
+          {
+            "name": "StreetLamp_SharedMesh",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.011"
+          },
+          {
+            "name": "StreetLamp_SharedMesh_1",
+            "type": "Mesh",
+            "nodeIndex": null,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "quaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "children": [],
+            "meshMaterial": "Material.009"
+          }
+        ]
+      }
+    ]
+  },
+  "materials": [
+    {
+      "material": "UIT_Wall_White_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_115/GeometryNode_115_1",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_126/GeometryNode_126_1",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_134/GeometryNode_134_1",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_16/GeometryNode_16_1",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_27/GeometryNode_27_2"
+      ],
+      "triangles": 106162,
+      "area": 99.9938,
+      "horizontalShare": 0.789,
+      "verticalShare": 0.21,
+      "yMin": -0.05027,
+      "yMax": 1.7274,
+      "xzBounds": [
+        -9.80557,
+        -7.15947,
+        6.53527,
+        8.59887
+      ],
+      "role": "pavement",
+      "ruleConfidence": "medium",
+      "categories": {
+        "building": 44995,
+        "pavement": 48759,
+        "structure_unidentified": 12408
+      }
+    },
+    {
+      "material": "UIT_Grass_Enhanced_Main",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_142/GeometryNode_142_1",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_186/GeometryNode_186_1"
+      ],
+      "triangles": 6007,
+      "area": 75.05774,
+      "horizontalShare": 0.99,
+      "verticalShare": 0.01,
+      "yMin": -0.04977,
+      "yMax": 0.07441,
+      "xzBounds": [
+        -9.72973,
+        -5.53542,
+        6.53527,
+        8.59606
+      ],
+      "role": "grass",
+      "ruleConfidence": "high",
+      "categories": {
+        "lawn": 6007
+      }
+    },
+    {
+      "material": "UIT_Wall_SupportBlue_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_27/GeometryNode_27_1"
+      ],
+      "triangles": 17375,
+      "area": 21.47023,
+      "horizontalShare": 0.164,
+      "verticalShare": 0.836,
+      "yMin": -0.04994,
+      "yMax": 1.7274,
+      "xzBounds": [
+        -4.97595,
+        -1.9565,
+        3.59929,
+        7.68844
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "structure_unidentified": 80,
+        "building": 17295
+      }
+    },
+    {
+      "material": "UIT_Road_Enhanced_Asphalt",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_60/GeometryNode_60_2"
+      ],
+      "triangles": 291,
+      "area": 16.38633,
+      "horizontalShare": 1,
+      "verticalShare": 0,
+      "yMin": -0.05002,
+      "yMax": 0.02,
+      "xzBounds": [
+        -7.68073,
+        -7.01444,
+        3.1653,
+        6.48173
+      ],
+      "role": "road",
+      "ruleConfidence": "high",
+      "categories": {
+        "road": 291
+      }
+    },
+    {
+      "material": "UIT_Roof_Metal_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_104/GeometryNode_104_1"
+      ],
+      "triangles": 1422,
+      "area": 13.03525,
+      "horizontalShare": 0.807,
+      "verticalShare": 0.193,
+      "yMin": -0.04972,
+      "yMax": 1.7274,
+      "xzBounds": [
+        -8.41334,
+        -7.0905,
+        4.27003,
+        7.68843
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "structure_unidentified": 266,
+        "ground_surface_unidentified": 185,
+        "building": 971
+      }
+    },
+    {
+      "material": "UIT_Wall_Azure_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_5/GeometryNode_5_1"
+      ],
+      "triangles": 2654,
+      "area": 8.86229,
+      "horizontalShare": 0.994,
+      "verticalShare": 0.004,
+      "yMin": -0.04989,
+      "yMax": 0.45674,
+      "xzBounds": [
+        -7.91144,
+        -6.29647,
+        4.45995,
+        6.55173
+      ],
+      "role": "court_surface",
+      "ruleConfidence": "low",
+      "categories": {
+        "court_or_plaza": 1345,
+        "structure_unidentified": 705,
+        "building": 604
+      }
+    },
+    {
+      "material": "M05_Graphite_Haze.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_82/GeometryNode_82_1"
+      ],
+      "triangles": 1799,
+      "area": 7.20978,
+      "horizontalShare": 0.686,
+      "verticalShare": 0.314,
+      "yMin": -0.03983,
+      "yMax": 0.135,
+      "xzBounds": [
+        -5.40689,
+        -2.02721,
+        4.26961,
+        5.36173
+      ],
+      "role": "walkway",
+      "ruleConfidence": "medium",
+      "categories": {
+        "walkway": 1721,
+        "building": 78
+      }
+    },
+    {
+      "material": "UIT_Roof_Mint_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_142/GeometryNode_142_2"
+      ],
+      "triangles": 361,
+      "area": 6.12229,
+      "horizontalShare": 0.97,
+      "verticalShare": 0.03,
+      "yMin": 0.00996,
+      "yMax": 0.425,
+      "xzBounds": [
+        -4.36595,
+        -1.9565,
+        0.57971,
+        5.26174
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 358,
+        "structure_unidentified": 3
+      }
+    },
+    {
+      "material": "UIT_Wall_MainBlue_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_71/GeometryNode_71_1"
+      ],
+      "triangles": 19416,
+      "area": 5.41544,
+      "horizontalShare": 0.153,
+      "verticalShare": 0.847,
+      "yMin": -0.04022,
+      "yMax": 1.63125,
+      "xzBounds": [
+        -4.98595,
+        -6.29647,
+        3.00605,
+        7.6891
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "structure_unidentified": 1910,
+        "ground_surface_unidentified": 284,
+        "building": 17222
+      }
+    },
+    {
+      "material": "UIT_Road_Enhanced_Main",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_60/GeometryNode_60_1"
+      ],
+      "triangles": 3156,
+      "area": 3.32317,
+      "horizontalShare": 0.524,
+      "verticalShare": 0.476,
+      "yMin": -0.04997,
+      "yMax": 1.7174,
+      "xzBounds": [
+        -9.74059,
+        -7.15947,
+        6.53527,
+        8.5988
+      ],
+      "role": "road",
+      "ruleConfidence": "high",
+      "categories": {
+        "structure_unidentified": 282,
+        "road": 1496,
+        "building": 1378
+      }
+    },
+    {
+      "material": "UIT_Roof_Apricot_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_164/GeometryNode_164_2"
+      ],
+      "triangles": 93,
+      "area": 2.83666,
+      "horizontalShare": 0.989,
+      "verticalShare": 0.011,
+      "yMin": 0.0851,
+      "yMax": 0.39915,
+      "xzBounds": [
+        -4.97595,
+        1.34296,
+        3.59914,
+        5.30154
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 93
+      }
+    },
+    {
+      "material": "C01_Vanilla_Cream.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_175"
+      ],
+      "triangles": 1104,
+      "area": 2.72602,
+      "horizontalShare": 0.278,
+      "verticalShare": 0.713,
+      "yMin": -0.05001,
+      "yMax": 0.405,
+      "xzBounds": [
+        -9.74059,
+        -7.09987,
+        6.53527,
+        8.59879
+      ],
+      "role": "fence",
+      "ruleConfidence": "medium",
+      "categories": {
+        "fence": 806,
+        "building": 298
+      }
+    },
+    {
+      "material": "Sree_Complexion_2.001",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_230"
+      ],
+      "triangles": 52,
+      "area": 2.69051,
+      "horizontalShare": 0.019,
+      "verticalShare": 0.981,
+      "yMin": -0.00031,
+      "yMax": 0.18,
+      "xzBounds": [
+        -3.94017,
+        -5.58249,
+        6.53528,
+        1.70486
+      ],
+      "role": "fence",
+      "ruleConfidence": "medium",
+      "categories": {
+        "fence": 36,
+        "building": 16
+      }
+    },
+    {
+      "material": "Color_E08.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_186/GeometryNode_186_2"
+      ],
+      "triangles": 4520,
+      "area": 2.48927,
+      "horizontalShare": 0.124,
+      "verticalShare": 0.255,
+      "yMin": 0.06455,
+      "yMax": 0.43914,
+      "xzBounds": [
+        -5.30594,
+        2.4382,
+        0.14426,
+        5.02608
+      ],
+      "role": "tree",
+      "ruleConfidence": "medium",
+      "categories": {
+        "tree": 4520
+      }
+    },
+    {
+      "material": "UIT_WindowGlass_Reflective_Web",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_60/GeometryNode_60_3"
+      ],
+      "triangles": 1727,
+      "area": 1.77419,
+      "horizontalShare": 0,
+      "verticalShare": 1,
+      "yMin": -0.04916,
+      "yMax": 1.56175,
+      "xzBounds": [
+        -4.97596,
+        1.18333,
+        1.0883,
+        7.64391
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 1710,
+        "structure_unidentified": 17
+      }
+    },
+    {
+      "material": "NoL_UIT_glasswindow_supporting",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_49/GeometryNode_49_2"
+      ],
+      "triangles": 194,
+      "area": 1.72622,
+      "horizontalShare": 0,
+      "verticalShare": 1,
+      "yMin": 0.135,
+      "yMax": 1.6862,
+      "xzBounds": [
+        -4.87095,
+        2.8219,
+        -3.62454,
+        3.24987
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 194
+      }
+    },
+    {
+      "material": "UIT_window_glass",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_104/GeometryNode_104_2",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_115/GeometryNode_115_2",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_126/GeometryNode_126_2",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_134/GeometryNode_134_2",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_16/GeometryNode_16_2",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_275/GeometryNode_275_2",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_5/GeometryNode_5_2",
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_71/GeometryNode_71_2"
+      ],
+      "triangles": 4891,
+      "area": 1.20077,
+      "horizontalShare": 0.012,
+      "verticalShare": 0.985,
+      "yMin": -0.05025,
+      "yMax": 1.75936,
+      "xzBounds": [
+        -9.72973,
+        -6.3584,
+        6.53527,
+        7.62753
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "structure_unidentified": 1960,
+        "building": 2862,
+        "ground_surface_unidentified": 69
+      }
+    },
+    {
+      "material": "uit_logo",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_241"
+      ],
+      "triangles": 528,
+      "area": 0.86589,
+      "horizontalShare": 1,
+      "verticalShare": 0,
+      "yMin": 0.27998,
+      "yMax": 0.475,
+      "xzBounds": [
+        -3.80345,
+        -1.50555,
+        -2.61396,
+        1.33187
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 528
+      }
+    },
+    {
+      "material": "UIT_glasswindow_main.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_38"
+      ],
+      "triangles": 386,
+      "area": 0.53215,
+      "horizontalShare": 0,
+      "verticalShare": 1,
+      "yMin": 0.10255,
+      "yMax": 1.645,
+      "xzBounds": [
+        -4.02095,
+        1.91352,
+        0.36924,
+        3.14083
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 386
+      }
+    },
+    {
+      "material": "B03_Apricot_Glow.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_164/GeometryNode_164_1"
+      ],
+      "triangles": 126,
+      "area": 0.34198,
+      "horizontalShare": 0.898,
+      "verticalShare": 0.102,
+      "yMin": -0.04992,
+      "yMax": 0.06,
+      "xzBounds": [
+        -3.86845,
+        0.51728,
+        4.20711,
+        7.19738
+      ],
+      "role": "court_marking",
+      "ruleConfidence": "medium",
+      "categories": {
+        "court_marking": 126
+      }
+    },
+    {
+      "material": "Material.011",
+      "meshes": [
+        "StreetLamp_01/StreetLamp_SharedMesh",
+        "StreetLamp_02/StreetLamp_SharedMesh",
+        "StreetLamp_03/StreetLamp_SharedMesh",
+        "StreetLamp_04/StreetLamp_SharedMesh",
+        "StreetLamp_05/StreetLamp_SharedMesh",
+        "StreetLamp_06/StreetLamp_SharedMesh",
+        "StreetLamp_07/StreetLamp_SharedMesh",
+        "StreetLamp_08/StreetLamp_SharedMesh",
+        "StreetLamp_09/StreetLamp_SharedMesh",
+        "StreetLamp_11/StreetLamp_SharedMesh",
+        "StreetLamp_12/StreetLamp_SharedMesh",
+        "StreetLamp_13/StreetLamp_SharedMesh",
+        "StreetLamp_14/StreetLamp_SharedMesh",
+        "StreetLamp_15/StreetLamp_SharedMesh",
+        "StreetLamp_16/StreetLamp_SharedMesh",
+        "StreetLamp_17/StreetLamp_SharedMesh"
+      ],
+      "triangles": 41408,
+      "area": 0.31655,
+      "horizontalShare": 0.213,
+      "verticalShare": 0.684,
+      "yMin": -0.04927,
+      "yMax": 0.35944,
+      "xzBounds": [
+        -7.53254,
+        -5.66761,
+        4.11864,
+        6.45818
+      ],
+      "role": null,
+      "ruleConfidence": null,
+      "categories": {
+        "street_lamp": 41408
+      }
+    },
+    {
+      "material": "Color_C08.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_264"
+      ],
+      "triangles": 7567,
+      "area": 0.26487,
+      "horizontalShare": 0.079,
+      "verticalShare": 0.731,
+      "yMin": -0.03986,
+      "yMax": 0.33432,
+      "xzBounds": [
+        -5.23378,
+        2.59089,
+        0.05996,
+        4.92902
+      ],
+      "role": "vegetation",
+      "ruleConfidence": "low",
+      "categories": {
+        "vegetation": 7567
+      }
+    },
+    {
+      "material": "UIT_glasswindow_supporting.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_49/GeometryNode_49_1"
+      ],
+      "triangles": 253,
+      "area": 0.24639,
+      "horizontalShare": 0,
+      "verticalShare": 1,
+      "yMin": 0.071,
+      "yMax": 1.6862,
+      "xzBounds": [
+        -4.84595,
+        1.91352,
+        0.36924,
+        3.24987
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 253
+      }
+    },
+    {
+      "material": "J05_Violet_Prism",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_253"
+      ],
+      "triangles": 8,
+      "area": 0.13095,
+      "horizontalShare": 1,
+      "verticalShare": 0,
+      "yMin": 0.06,
+      "yMax": 0.06,
+      "xzBounds": [
+        2.5469,
+        1.0228,
+        3.2802,
+        1.30282
+      ],
+      "role": "court_marking",
+      "ruleConfidence": "medium",
+      "categories": {
+        "court_marking": 8
+      }
+    },
+    {
+      "material": "D03_Lemon_Mist.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_208"
+      ],
+      "triangles": 2831,
+      "area": 0.09128,
+      "horizontalShare": 0.272,
+      "verticalShare": 0.728,
+      "yMin": -0.04986,
+      "yMax": 0.3364,
+      "xzBounds": [
+        -5.01084,
+        2.11084,
+        0.17183,
+        7.18405
+      ],
+      "role": "site_furniture",
+      "ruleConfidence": "low",
+      "categories": {
+        "site_furniture": 2432,
+        "building": 399
+      }
+    },
+    {
+      "material": "M07_Charcoal_Gleam.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_93"
+      ],
+      "triangles": 88,
+      "area": 0.06956,
+      "horizontalShare": 0,
+      "verticalShare": 1,
+      "yMin": 0.00995,
+      "yMax": 0.165,
+      "xzBounds": [
+        -4.84595,
+        -1.46455,
+        -2.32691,
+        3.42983
+      ],
+      "role": "site_furniture",
+      "ruleConfidence": "low",
+      "categories": {
+        "building": 88
+      }
+    },
+    {
+      "material": "Material.009",
+      "meshes": [
+        "StreetLamp_01/StreetLamp_SharedMesh_1",
+        "StreetLamp_02/StreetLamp_SharedMesh_1",
+        "StreetLamp_03/StreetLamp_SharedMesh_1",
+        "StreetLamp_04/StreetLamp_SharedMesh_1",
+        "StreetLamp_05/StreetLamp_SharedMesh_1",
+        "StreetLamp_06/StreetLamp_SharedMesh_1",
+        "StreetLamp_07/StreetLamp_SharedMesh_1",
+        "StreetLamp_08/StreetLamp_SharedMesh_1",
+        "StreetLamp_09/StreetLamp_SharedMesh_1",
+        "StreetLamp_11/StreetLamp_SharedMesh_1",
+        "StreetLamp_12/StreetLamp_SharedMesh_1",
+        "StreetLamp_13/StreetLamp_SharedMesh_1",
+        "StreetLamp_14/StreetLamp_SharedMesh_1",
+        "StreetLamp_15/StreetLamp_SharedMesh_1",
+        "StreetLamp_16/StreetLamp_SharedMesh_1",
+        "StreetLamp_17/StreetLamp_SharedMesh_1"
+      ],
+      "triangles": 3072,
+      "area": 0.05524,
+      "horizontalShare": 0,
+      "verticalShare": 0.985,
+      "yMin": 0.22655,
+      "yMax": 0.34445,
+      "xzBounds": [
+        -7.52805,
+        -5.66313,
+        4.11415,
+        6.45369
+      ],
+      "role": null,
+      "ruleConfidence": null,
+      "categories": {
+        "street_lamp": 3072
+      }
+    },
+    {
+      "material": "L_UIT_Wall_Azure_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_5/GeometryNode_5_4"
+      ],
+      "triangles": 7336,
+      "area": 0.05465,
+      "horizontalShare": 0.11,
+      "verticalShare": 0.802,
+      "yMin": 1.73042,
+      "yMax": 1.77191,
+      "xzBounds": [
+        -4.83059,
+        2.92631,
+        -4.07285,
+        3.4077
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 7336
+      }
+    },
+    {
+      "material": "Sree_Nails_4",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_197"
+      ],
+      "triangles": 112,
+      "area": 0.04125,
+      "horizontalShare": 0.22,
+      "verticalShare": 0.78,
+      "yMin": -0.04997,
+      "yMax": 0.09,
+      "xzBounds": [
+        -8.07695,
+        -0.04505,
+        0.05469,
+        7.38376
+      ],
+      "role": "gate_structure",
+      "ruleConfidence": "medium",
+      "categories": {
+        "gate_structure": 112
+      }
+    },
+    {
+      "material": "_auto_1.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_275/GeometryNode_275_1"
+      ],
+      "triangles": 577,
+      "area": 0.03476,
+      "horizontalShare": 0.054,
+      "verticalShare": 0.766,
+      "yMin": 0.0421,
+      "yMax": 0.36734,
+      "xzBounds": [
+        -4.6724,
+        2.45516,
+        -4.44739,
+        2.72988
+      ],
+      "role": "site_furniture",
+      "ruleConfidence": "low",
+      "categories": {
+        "site_furniture": 577
+      }
+    },
+    {
+      "material": "L_M05_Graphite_Haze",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_82/GeometryNode_82_2"
+      ],
+      "triangles": 292,
+      "area": 0.03357,
+      "horizontalShare": 1,
+      "verticalShare": 0,
+      "yMin": 0.01,
+      "yMax": 0.01,
+      "xzBounds": [
+        -5.44991,
+        1.6563,
+        -4.67646,
+        2.42975
+      ],
+      "role": "walkway",
+      "ruleConfidence": "medium",
+      "categories": {
+        "walkway": 292
+      }
+    },
+    {
+      "material": "A06_Ruby_Spark.004",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_219"
+      ],
+      "triangles": 378,
+      "area": 0.02213,
+      "horizontalShare": 0.22,
+      "verticalShare": 0.78,
+      "yMin": 0.03491,
+      "yMax": 0.3325,
+      "xzBounds": [
+        -4.70679,
+        2.42785,
+        -1.67185,
+        5.75347
+      ],
+      "role": "site_furniture",
+      "ruleConfidence": "low",
+      "categories": {
+        "site_furniture": 378
+      }
+    },
+    {
+      "material": "UIT_Roof_Coral_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_153"
+      ],
+      "triangles": 3676,
+      "area": 0.0136,
+      "horizontalShare": 0.155,
+      "verticalShare": 0.738,
+      "yMin": 0.37046,
+      "yMax": 0.39545,
+      "xzBounds": [
+        -1.92245,
+        5.20176,
+        -1.41945,
+        5.20437
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "building": 3676
+      }
+    },
+    {
+      "material": "L_uit_wall_azure_PBR",
+      "meshes": [
+        "Sketchfab_model/root/GLTF_SceneRootNode/map_0/map/GeometryNode_5/GeometryNode_5_3"
+      ],
+      "triangles": 42,
+      "area": 0.00453,
+      "horizontalShare": 0,
+      "verticalShare": 1,
+      "yMin": 0.0645,
+      "yMax": 0.13878,
+      "xzBounds": [
+        -4.80537,
+        2.30342,
+        -4.66437,
+        2.43915
+      ],
+      "role": "structure",
+      "ruleConfidence": "high",
+      "categories": {
+        "structure_unidentified": 42
+      }
+    }
+  ],
+  "assumptionsToVerify": [
+    "Real-world scale (metres per unit) — estimated only.",
+    "Geographic north — unknown.",
+    "Material roles marked low/medium confidence in classificationRules (courts/plazas, site furniture, vegetation, gate structures, fences).",
+    "The 7 building identities rely on the hitboxes in source-data.ts (marked user-confirmed there).",
+    "Building ground footprints fill enclosed interiors; open-to-sky courtyards are kept as holes only when no geometry covers them.",
+    "Faces outside every hitbox that use wall/roof materials are reported as structure_unidentified; some may belong to buildings whose hitbox is too small."
+  ]
+}

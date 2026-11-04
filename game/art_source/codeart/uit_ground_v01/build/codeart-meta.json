@@ -1,0 +1,291 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "codeart2d/autotile_build",
+  "spec_sha256": "a276480b55bc9377d3f125e4f51a05576b54dff9fcc2a1041e75f80228eda13b",
+  "renderer": {
+    "name": "codeart2d/autotile_build",
+    "version": "0.4.0"
+  },
+  "palette": {
+    "colors": {
+      "asphalt-0": "#222034",
+      "asphalt-1": "#3f3f55",
+      "asphalt-2": "#696a6a",
+      "asphalt-3": "#9b9c91",
+      "pavement-0": "#696a6a",
+      "pavement-1": "#9b9c91",
+      "pavement-2": "#c7c7b3",
+      "pavement-3": "#eee5cf",
+      "grass-0": "#365b3d",
+      "grass-1": "#527a49",
+      "grass-2": "#71936b",
+      "grass-3": "#a4bb72",
+      "concrete-0": "#696a6a",
+      "concrete-1": "#9b9c91",
+      "concrete-2": "#c7c7b3",
+      "concrete-3": "#eee5cf"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "uit_ground_wang_v01.png",
+      "sha256": "d709bceab50a82be14994c76ccb88072a6c0af46e48127bde536166e7376ae4a",
+      "bytes": 12523
+    },
+    {
+      "path": "review-uit_ground_wang_v01.png",
+      "sha256": "1027c4e997d4f74ea137cc5a8b8e3f6d477c6ea290f506e3ac4d10c9aaf10a11",
+      "bytes": 29083
+    },
+    {
+      "path": "uit_concrete_flat_v01.png",
+      "sha256": "8fe0cc87a60e5747d1e0a11d798af39a336972d1714231389a2a878a12d9c76b",
+      "bytes": 206
+    },
+    {
+      "path": "review-uit_concrete_flat_v01.png",
+      "sha256": "b195d41eb0d63ed76cfb8519d6484ba274972e8e8acb78c7ef525ff659dbeee4",
+      "bytes": 8027
+    },
+    {
+      "path": "preview-map.png",
+      "sha256": "e958419a84da88777fbfa74f03932b74049fe9c3b2e566b9379f160859a848dc",
+      "bytes": 9887
+    },
+    {
+      "path": "review.png",
+      "sha256": "ccffec2b2bc8ae9695b6348712b2d7c6a56452bbb493881c199a548d358e5e9a",
+      "bytes": 37293
+    },
+    {
+      "path": "uit_ground_wang_v01.tileset.json",
+      "sha256": "f09b25927e133bbb1dc99203fa4d1cf64ab3aafd282c9611bb9311a590870433",
+      "bytes": 102835
+    },
+    {
+      "path": "uit_concrete_flat_v01.tileset.json",
+      "sha256": "7558179060cc5e0917073de9b3328521d31f99df2cc7e10437b7fd9d5914221c",
+      "bytes": 1702
+    },
+    {
+      "path": "autotile-qa.json",
+      "sha256": "4ca9ee8d7fddd0528ed4a9567d465cd908867d6c0e4d39942de96304ff4b20bc",
+      "bytes": 9954
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "autotile_build: per set, an exhaustive seam proof and a seeded random-map proof (tiles assembled from the atlas against an independent global render, pixel for pixel), a detuned non-periodic control that the comparison must catch, a seam metric, a repetition index, and outer-ring, distinct-tile, alpha and palette censuses",
+    "notProven": [
+      "How the tiles look at game size: open review.png and the per-set review sheets.",
+      "The global render shares the corner-weight formula, band rules and texture code with the tile renderer; the proof shows that tiles assembled by key reproduce that map exactly, including look-ups across tile edges and noise at map coordinates, not that the art is pleasant.",
+      "Image textures are sampled per tile in both renders; whether they wrap is measured (texture_wrap and the seam metric), not proven.",
+      "Variants enter the exhaustive proof in rotations (every variant at every block position), not every combination of variants per block (flat sets do enumerate them); variants only change marks inside the outer ring, which no look-up reads.",
+      "Editor behaviour (Tiled terrain brushes, Godot or LDtk import) is not exercised here; wangid values follow Tiled's documented order but were not opened in the editor.",
+      "Collision rectangles approximate blocked pixels at the collision_cell resolution."
+    ],
+    "checks": [
+      {
+        "id": "uit_ground_wang_v01/seam_proof",
+        "status": "pass",
+        "value": {
+          "pixels_compared": 80621568,
+          "mismatches": 0
+        },
+        "threshold": 0,
+        "note": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 2x2 tile block (all 3x3 corner lattices) (19683 configurations, 4 variant passes); a seeded random 30x20 map."
+      },
+      {
+        "id": "uit_ground_wang_v01/random_map",
+        "status": "pass",
+        "value": {
+          "map": "30x20",
+          "mismatches": 0
+        },
+        "threshold": 0
+      },
+      {
+        "id": "uit_ground_wang_v01/nonperiodic_control",
+        "status": "pass",
+        "value": 5662,
+        "threshold": "> 0",
+        "note": "a copy whose noise is detuned by half a cycle per tile (so it no longer wraps) must differ from its own global render; it does"
+      },
+      {
+        "id": "uit_ground_wang_v01/seam_metric_mask",
+        "status": "pass",
+        "value": 0.0564,
+        "threshold": 1.0,
+        "note": "material flips across seams over flips inside tiles"
+      },
+      {
+        "id": "uit_ground_wang_v01/seam_metric_rgb",
+        "status": "pass",
+        "value": 0.0414,
+        "threshold": 1.0,
+        "note": "colour steps across seams over steps inside tiles"
+      },
+      {
+        "id": "uit_ground_wang_v01/repetition_index",
+        "status": "pass",
+        "value": 0.2758,
+        "threshold": 0.35,
+        "note": "one-tile-shift luminance correlation of a 13x13 single-material area (larger of right and down shifts, worst material), mean of 8 arrangements with uniformly picked variants"
+      },
+      {
+        "id": "uit_ground_wang_v01/outer_rings_identical",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "note": "keys whose variants differ on the 1 px outer ring"
+      },
+      {
+        "id": "uit_ground_wang_v01/distinct_tiles",
+        "status": "pass",
+        "value": 81,
+        "threshold": 81
+      },
+      {
+        "id": "uit_ground_wang_v01/partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "uit_ground_wang_v01/off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "uit_concrete_flat_v01/seam_proof",
+        "status": "pass",
+        "value": {
+          "pixels_compared": 262144,
+          "mismatches": 0
+        },
+        "threshold": 0,
+        "note": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 2x2 block of variants (256 configurations, 1 variant passes); a seeded random 30x20 map."
+      },
+      {
+        "id": "uit_concrete_flat_v01/random_map",
+        "status": "pass",
+        "value": {
+          "map": "30x20",
+          "mismatches": 0
+        },
+        "threshold": 0
+      },
+      {
+        "id": "uit_concrete_flat_v01/nonperiodic_control",
+        "status": "skipped",
+        "value": null,
+        "threshold": "> 0",
+        "note": "the set has no periodic noise to detune (flat fills, fixed margins)"
+      },
+      {
+        "id": "uit_concrete_flat_v01/seam_metric_rgb",
+        "status": "pass",
+        "value": 0.0,
+        "threshold": 1.0,
+        "note": "colour steps across seams over steps inside tiles"
+      },
+      {
+        "id": "uit_concrete_flat_v01/repetition_index",
+        "status": "pass",
+        "value": 0.2775,
+        "threshold": 0.35,
+        "note": "one-tile-shift luminance correlation of a 13x13 single-material area (larger of right and down shifts, worst material), mean of 8 arrangements with uniformly picked variants"
+      },
+      {
+        "id": "uit_concrete_flat_v01/outer_rings_identical",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "note": "keys whose variants differ on the 1 px outer ring"
+      },
+      {
+        "id": "uit_concrete_flat_v01/distinct_tiles",
+        "status": "pass",
+        "value": 1,
+        "threshold": 1
+      },
+      {
+        "id": "uit_concrete_flat_v01/partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "uit_concrete_flat_v01/off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../uit_ground_v01.material.json",
+        "sha256": "a276480b55bc9377d3f125e4f51a05576b54dff9fcc2a1041e75f80228eda13b",
+        "bytes": 3549
+      }
+    ],
+    "outputs": [
+      {
+        "path": "uit_ground_wang_v01.png",
+        "sha256": "d709bceab50a82be14994c76ccb88072a6c0af46e48127bde536166e7376ae4a",
+        "bytes": 12523
+      },
+      {
+        "path": "review-uit_ground_wang_v01.png",
+        "sha256": "1027c4e997d4f74ea137cc5a8b8e3f6d477c6ea290f506e3ac4d10c9aaf10a11",
+        "bytes": 29083
+      },
+      {
+        "path": "uit_concrete_flat_v01.png",
+        "sha256": "8fe0cc87a60e5747d1e0a11d798af39a336972d1714231389a2a878a12d9c76b",
+        "bytes": 206
+      },
+      {
+        "path": "review-uit_concrete_flat_v01.png",
+        "sha256": "b195d41eb0d63ed76cfb8519d6484ba274972e8e8acb78c7ef525ff659dbeee4",
+        "bytes": 8027
+      },
+      {
+        "path": "preview-map.png",
+        "sha256": "e958419a84da88777fbfa74f03932b74049fe9c3b2e566b9379f160859a848dc",
+        "bytes": 9887
+      },
+      {
+        "path": "review.png",
+        "sha256": "ccffec2b2bc8ae9695b6348712b2d7c6a56452bbb493881c199a548d358e5e9a",
+        "bytes": 37293
+      }
+    ],
+    "tool": {
+      "name": "codeart2d/autotile_build",
+      "version": "0.4.0"
+    }
+  },
+  "params": {
+    "tile_size": 16,
+    "variants": 4,
+    "seed": 3,
+    "kinds": [
+      "wang_corner",
+      "blob47",
+      "bevel",
+      "flat"
+    ],
+    "collision_cell": 4,
+    "quantize_textures": false
+  },
+  "tilesets": [
+    "uit_ground_wang_v01.tileset.json",
+    "uit_concrete_flat_v01.tileset.json"
+  ]
+}

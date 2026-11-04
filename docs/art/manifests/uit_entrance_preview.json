@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_entrance_preview",
+  "kind": "building",
+  "status": "review",
+  "description": "Native Godot Compatibility renderer evidence of local prototype integration, not a new generated scene painting.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 640,
+    "height": 360,
+    "frame_width": 640,
+    "frame_height": 360
+  },
+  "campus_verified": false,
+  "provenance": "Godot 4.7.2 actual Compatibility/OpenGL renderer. User authorized local Godot integration of A props. Composes existing generated prop assets and preexisting provisional campus blockout, not surveyed campus geography. Proposed learned prop palette differs from existing placeholder palette; mixed view is for review. Capture script game/tests/uit_entrance_test.gd -- --preview.",
+  "rights": "Local review capture; source photo redistribution rights unknown.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/art_source/uit_gate/runtime_v01/preview/uit_entrance_native.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/uit_gate/runtime_v01/preview/uit_entrance_behind_booth.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/uit_gate/runtime_v01/preview/uit_entrance_front_sign.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "uit_gate_stone_sign",
+    "uit_gate_guard_booth",
+    "uit_gate_retractable_gate"
+  ],
+  "integration": [
+    "game/scenes/world/entrance/uit_entrance.tscn"
+  ]
+}

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+location_id = &"uit_entrance"
+display_name = "UIT entrance"
+identity_verified = true
+placement_verified = false
+reference_url = ""
+notes = "Appearance based on two user-supplied entrance photos and selected concept A. Source capture dates and photo rights unknown. Gameplay position, scale, hidden booth faces and contact details unverified. Not a surveyed entrance or a new navigation destination."

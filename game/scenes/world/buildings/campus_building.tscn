@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/campus_building.gd" id="1_building"]
+[ext_resource type="Script" path="res://scripts/world/building_visual.gd" id="2_visual"]
+
+[node name="CampusBuilding" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_building")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("2_visual")
+
+[node name="Nameplate" type="Label" parent="."]
+z_index = 2
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 216.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.97, 0.96, 0.87, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.2, 0.24, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
+text = "BUILDING"
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Mass" type="CollisionShape2D" parent="Walls"]
+
+[node name="LeftWing" type="CollisionShape2D" parent="Walls"]
+
+[node name="RightWing" type="CollisionShape2D" parent="Walls"]
+
+[node name="Entrance" type="Marker2D" parent="."]
+position = Vector2(112, 112)

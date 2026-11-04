@@ -1,0 +1,55 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "uit_planter_v01",
+  "canvas": [
+    24,
+    18
+  ],
+  "anchor_px": [
+    12,
+    17
+  ],
+  "palette": {
+    "N": "#9b9c91",
+    "P": "#eee5cf",
+    "d": "#365b3d",
+    "h": "#a4bb72",
+    "k": "#222034",
+    "l": "#71936b",
+    "m": "#527a49",
+    "p": "#c7c7b3"
+  },
+  "outline": {
+    "mode": "solid",
+    "color": "k"
+  },
+  "layers": [
+    {
+      "name": "body",
+      "origin": [
+        0,
+        0
+      ],
+      "rows": [
+        "........................",
+        ".........hhhhll.........",
+        "......hhhhhhhhllll......",
+        ".....hhhhhhllllllll.....",
+        "....hhhhllllllllmmmm....",
+        "...hhhhhhllllmmmmmmmm...",
+        "...hhhllllllllmmmmmmm...",
+        "..hlllhllllmmmmmmmmddd..",
+        "..hhllllmmmmmmmmdddmdd..",
+        ".PPPPPPPPPPPPPPPPPPPPPP.",
+        ".PPPPPPPPPPPPPPPPPPPPPP.",
+        ".pppppppppppppppppppppp.",
+        ".pppppppppppppppppppppp.",
+        ".pppppNpppppNpppppNpppp.",
+        ".pppppppppppppppppppppp.",
+        ".pppppppppppppppppppppp.",
+        ".NNNNNNNNNNNNNNNNNNNNNN.",
+        "........................"
+      ]
+    }
+  ]
+}

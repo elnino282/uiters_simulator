@@ -1,9 +1,22 @@
+class_name Player
 extends CharacterBody2D
-## Minimal Day 1 player: 8-direction movement with normalized diagonal speed.
+## Owns input and collision. Presentation receives intent and actual movement.
 
-@export var move_speed: float = 120.0
+signal motion_updated(direction: Vector2, actual_velocity: Vector2)
+
+@export_range(0.0, 600.0, 1.0) var move_speed: float = 120.0
+## False while dialogue or menus own the input; the body then stands still.
+var controls_enabled: bool = true
+
+
+func set_controls_enabled(enabled: bool) -> void:
+    controls_enabled = enabled
+
 
 func _physics_process(_delta: float) -> void:
-    var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+    var direction: Vector2 = Vector2.ZERO
+    if controls_enabled:
+        direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     velocity = direction * move_speed
     move_and_slide()
+    motion_updated.emit(direction, get_real_velocity())

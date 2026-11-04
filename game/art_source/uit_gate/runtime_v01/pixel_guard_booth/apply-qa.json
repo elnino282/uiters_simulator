@@ -1,0 +1,71 @@
+{
+  "status": "pass",
+  "method": "forge_palette.quantize_image: OKLab-nearest palette colour per pixel (exact palette colours kept), alpha binary at the threshold, then the written PNGs re-read and measured with forge_palette.fit_report against the palette",
+  "notProven": [
+    "Visual quality after snapping: compare an output with its input.",
+    "Indexed PNGs are engine exports; they are not checked by builders.",
+    "No --max-delta-e gate was set."
+  ],
+  "checks": [
+    {
+      "id": "output_off_palette_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "output_partial_alpha_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "max_delta_e",
+      "status": "skipped",
+      "value": 0.067681,
+      "threshold": null
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../scaled_guard_booth/frames/clean.png",
+      "sha256": "752a66bf206f4388182d6194d90b6bbff16721be91fb617bb4e10d4888bbca7c",
+      "bytes": 3605
+    },
+    {
+      "path": "../../props_v01/shared_palette/palette.json",
+      "sha256": "74cf358d90c2afe76970de42ba92f55f9cfcef66edcbae26570a5348026ed5a2",
+      "bytes": 1380
+    }
+  ],
+  "outputs": [
+    {
+      "path": "clean.png",
+      "sha256": "f89e5403c514a193d6b15bc34314c9e137e2500eeb2116ac21018501a0d765f9",
+      "bytes": 1903
+    }
+  ],
+  "tool": {
+    "name": "palette_tool",
+    "version": "0.4.0"
+  },
+  "fit": {
+    "clean.png": {
+      "measured_px": 2624,
+      "alpha_threshold": 128,
+      "off_palette_px": 1607,
+      "partial_alpha_px": 117,
+      "colors": 271,
+      "palette_colors_used": 20,
+      "mean_delta_e": 0.01581,
+      "p95_delta_e": 0.049463,
+      "max_delta_e": 0.067681
+    }
+  },
+  "totals": {
+    "max_delta_e": 0.067681,
+    "worst_p95_delta_e": 0.049463,
+    "off_palette_px": 1607
+  },
+  "locked_inputs": []
+}

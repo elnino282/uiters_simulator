@@ -1,0 +1,1432 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-04",
+  "status": "Playable schematic reconstruction; field review pending",
+  "art_source": "existing",
+  "generation_route": "none; reused existing atlas, entrance textures and Godot scene components",
+  "confidence_policy": {
+    "VERIFIED": "Identity or explicitly named relative relationship directly visible in cited evidence; never implies exact geometry.",
+    "ESTIMATED": "Cross-source interpretation or provisional game placement.",
+    "UNKNOWN": "No sufficient evidence; explicitly authored game proxy, not a campus fact."
+  },
+  "coordinate_system": {
+    "space": "Local game pixels, origin upper-left of campus; +x screen right, +y screen down",
+    "tile_size_px": 16,
+    "metres_per_tile": null,
+    "map_size_cells": [
+      80,
+      56
+    ],
+    "orientation": "Official exam diagram with main gate at bottom; NOT north-up",
+    "north": {
+      "confidence": "ESTIMATED",
+      "screen_direction": "lower-left",
+      "unit_vector": [
+        -0.8,
+        0.6
+      ],
+      "basis": "Qualitative rotation from north-up independent map versus official bottom-gate diagram; no calibrated geotransform",
+      "geographic_transform": null
+    },
+    "scale_note": "Retain existing 1280x896 world at player speed 120px/s; 2 x 2.49 base viewports, ~5 viewport areas. Not a geospatially measured scale.",
+    "map_reference_pin": {
+      "latitude": 10.8700089,
+      "longitude": 106.8030541,
+      "basis": "Google Maps place listing; reference pin only, not campus origin or boundary vertex"
+    }
+  },
+  "sources": [
+    {
+      "id": "uit_exam_2026",
+      "url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "date": "2026-03-31",
+      "evidence": "Official labeled bottom-gate diagram; local reference visually reviewed. Relative relationships only, not survey geometry."
+    },
+    {
+      "id": "uit_tour",
+      "url": "https://tuyensinh.uit.edu.vn/uit-tour-360/",
+      "date": null,
+      "evidence": "Interactive outdoor viewpoints reviewed in browser. Undated; no georeferenced measurements."
+    },
+    {
+      "id": "google_map",
+      "url": "https://www.google.com/maps/@10.8700089,106.8030541,18z",
+      "date": "2026-11-04",
+      "evidence": "Independent north-up public map visually inspected, A/B/C/E/D, gates and service labels. Cartographic generalization; no imagery copied or traced."
+    },
+    {
+      "id": "uit_planning",
+      "url": "https://www.uit.edu.vn/bai-viet/thong-tin-quy-hoach-truong-dh-cntt-dhqg-hcm",
+      "date": null,
+      "evidence": "Official historical planning boundaries: north USSH, east Security University, south Hanoi highway, west software park phase 2. Planned area 133900 m2 is not a measured current playable boundary."
+    },
+    {
+      "id": "uit_facilities",
+      "url": "https://banqlcs.uit.edu.vn/so-do-tong-cac-toa-nha-truong-dai-hoc-cong-nghe-thong-tin",
+      "date": "2024-08-21",
+      "evidence": "Official facilities page with campus photographs; publication date does not establish capture date."
+    }
+  ],
+  "anchors_px": {
+    "entrance_position": [
+      640,
+      800
+    ],
+    "arrival_position": [
+      648,
+      808
+    ],
+    "plaza_position": [
+      776,
+      488
+    ],
+    "green_position": [
+      272,
+      432
+    ]
+  },
+  "terrain": {
+    "size_cells": [
+      80,
+      56
+    ],
+    "roads": [
+      [
+        38,
+        28,
+        4,
+        25
+      ],
+      [
+        4,
+        48,
+        38,
+        4
+      ],
+      [
+        48,
+        12,
+        4,
+        23
+      ],
+      [
+        48,
+        14,
+        24,
+        4
+      ]
+    ],
+    "paths": [
+      [
+        38,
+        27,
+        17,
+        4
+      ],
+      [
+        31,
+        22,
+        4,
+        9
+      ],
+      [
+        31,
+        27,
+        24,
+        4
+      ],
+      [
+        38,
+        34,
+        29,
+        3
+      ],
+      [
+        38,
+        34,
+        4,
+        15
+      ],
+      [
+        23,
+        44,
+        4,
+        6
+      ],
+      [
+        23,
+        48,
+        19,
+        3
+      ],
+      [
+        64,
+        29,
+        4,
+        9
+      ],
+      [
+        63,
+        36,
+        4,
+        12
+      ],
+      [
+        38,
+        48,
+        29,
+        3
+      ],
+      [
+        68,
+        10,
+        4,
+        6
+      ],
+      [
+        60,
+        3,
+        4,
+        15
+      ],
+      [
+        44,
+        11,
+        8,
+        4
+      ],
+      [
+        52,
+        17,
+        24,
+        3
+      ],
+      [
+        64,
+        19,
+        3,
+        3
+      ],
+      [
+        73,
+        32,
+        4,
+        7
+      ],
+      [
+        4,
+        51,
+        24,
+        2
+      ],
+      [
+        56,
+        2,
+        8,
+        2
+      ],
+      [
+        72,
+        32,
+        2,
+        16
+      ],
+      [
+        64,
+        48,
+        10,
+        3
+      ]
+    ],
+    "plazas": [
+      [
+        43,
+        27,
+        12,
+        8
+      ],
+      [
+        34,
+        46,
+        12,
+        7
+      ]
+    ],
+    "shrubs": [
+      [
+        9,
+        10
+      ],
+      [
+        13,
+        14
+      ],
+      [
+        18,
+        18
+      ],
+      [
+        22,
+        22
+      ],
+      [
+        10,
+        28
+      ],
+      [
+        15,
+        29
+      ],
+      [
+        20,
+        29
+      ],
+      [
+        24,
+        29
+      ],
+      [
+        28,
+        29
+      ],
+      [
+        8,
+        36
+      ],
+      [
+        9,
+        42
+      ],
+      [
+        27,
+        35
+      ],
+      [
+        31,
+        35
+      ],
+      [
+        44,
+        40
+      ],
+      [
+        48,
+        40
+      ],
+      [
+        52,
+        40
+      ],
+      [
+        56,
+        40
+      ],
+      [
+        44,
+        44
+      ],
+      [
+        48,
+        44
+      ],
+      [
+        52,
+        44
+      ],
+      [
+        56,
+        44
+      ],
+      [
+        74,
+        34
+      ],
+      [
+        74,
+        39
+      ],
+      [
+        74,
+        44
+      ],
+      [
+        55,
+        6
+      ],
+      [
+        55,
+        10
+      ]
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "uit_building_a",
+      "name": "Building A",
+      "type": "building",
+      "relative_location": "Official diagram: A left of main approach/E and below B. Generic existing shell, footprint and entrance unmeasured.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        11,
+        38,
+        28,
+        8
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram: A left of main approach/E and below B. Generic existing shell, footprint and entrance unmeasured.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "A",
+      "render": false,
+      "scene": "res://scenes/world/buildings/building_a.tscn",
+      "relationship_confidence": "VERIFIED"
+    },
+    {
+      "id": "uit_building_b",
+      "name": "Building B",
+      "type": "building",
+      "relative_location": "Official diagram: B above A, left of C. Independent map corroborates curved B form; existing square collision proxy retained.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        27,
+        11,
+        12,
+        12
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram: B above A, left of C. Independent map corroborates curved B form; existing square collision proxy retained.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "B",
+      "render": false,
+      "scene": "res://scenes/world/buildings/building_b.tscn",
+      "relationship_confidence": "VERIFIED"
+    },
+    {
+      "id": "uit_building_c",
+      "name": "Building C",
+      "type": "building",
+      "relative_location": "Official diagram: C right of B, above E and below D. Independent map corroborates long block; rectilinear shell is provisional.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        55,
+        22,
+        20,
+        8
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram: C right of B, above E and below D. Independent map corroborates long block; rectilinear shell is provisional.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "C",
+      "render": false,
+      "scene": "res://scenes/world/buildings/building_c.tscn",
+      "relationship_confidence": "VERIFIED"
+    },
+    {
+      "id": "uit_building_d",
+      "name": "Building D",
+      "type": "building",
+      "relative_location": "Official diagram and independent map: D beside secondary gate B, beyond C from main gate. Generic shell and entrance unknown.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        64,
+        5,
+        10,
+        7
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram and independent map: D beside secondary gate B, beyond C from main gate. Generic shell and entrance unknown.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "D",
+      "render": false,
+      "scene": "res://scenes/world/buildings/building_d.tscn",
+      "relationship_confidence": "VERIFIED"
+    },
+    {
+      "id": "uit_building_e",
+      "name": "Building E",
+      "type": "building",
+      "relative_location": "Official diagram: E right of A/main approach and below C. Tour confirms glazed frontage; existing shell size and door are provisional.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        59,
+        39,
+        12,
+        9
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram: E right of A/main approach and below C. Tour confirms glazed frontage; existing shell size and door are provisional.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "E",
+      "render": false,
+      "scene": "res://scenes/world/buildings/building_e.tscn",
+      "relationship_confidence": "VERIFIED"
+    },
+    {
+      "id": "uit_front_gate",
+      "name": "Gate A / main",
+      "type": "gate",
+      "relative_location": "Main entrance between A/E side and front street in official diagram. Tour confirms retractable gate. Existing user-derived entrance art reused.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        34,
+        49,
+        14,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Main entrance between A/E side and front street in official diagram. Tour confirms retractable gate. Existing user-derived entrance art reused.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "GATE A",
+      "render": false,
+      "relationship_confidence": "VERIFIED"
+    },
+    {
+      "id": "uit_rear_gate",
+      "name": "Gate B / rear",
+      "type": "gate",
+      "relative_location": "Secondary gate beside D in official diagram; independent map corroborates opposite end. Open passage is a game accommodation; current access UNKNOWN.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        56,
+        2,
+        12,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Secondary gate beside D in official diagram; independent map corroborates opposite end. Open passage is a game accommodation; current access UNKNOWN.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "GATE B",
+      "render": true,
+      "relationship_confidence": "VERIFIED",
+      "style": "rear_gate",
+      "approach_px": [
+        984,
+        72
+      ]
+    },
+    {
+      "id": "uit_courtyard",
+      "name": "Paved courtyard",
+      "type": "courtyard",
+      "relative_location": "Tour names San gach and shows interlocking paving near C/E. Central paved proxy retains existing plaza; exact extent and tour-to-plan correspondence UNKNOWN.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        43,
+        27,
+        12,
+        8
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour names San gach and shows interlocking paving near C/E. Central paved proxy retains existing plaza; exact extent and tour-to-plan correspondence UNKNOWN.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "COURTYARD",
+      "render": false
+    },
+    {
+      "id": "uit_parking_main",
+      "name": "Main parking",
+      "type": "parking",
+      "relative_location": "Official diagram labels parking along front-left edge on A side. Tour shows covered parking. Single shelter represents area; capacity, orientation and dimensions unknown.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        4,
+        53,
+        24,
+        1
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram labels parking along front-left edge on A side. Tour shows covered parking. Single shelter represents area; capacity, orientation and dimensions unknown.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "PARKING",
+      "render": true,
+      "style": "parking",
+      "approach_px": [
+        256,
+        824
+      ]
+    },
+    {
+      "id": "uit_parking_e",
+      "name": "E parking",
+      "type": "parking",
+      "relative_location": "Tour explicitly names Nha gui xe nha E. Placement outside E is provisional; diagram does not label its exact footprint.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        74,
+        38,
+        3,
+        9
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://tuyensinh.uit.edu.vn/uit-tour-360/",
+      "source_refs": [
+        "uit_tour"
+      ],
+      "evidence_note": "Tour explicitly names Nha gui xe nha E. Placement outside E is provisional; diagram does not label its exact footprint.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "P/E",
+      "render": true,
+      "style": "parking",
+      "approach_px": [
+        1160,
+        680
+      ]
+    },
+    {
+      "id": "uit_sports_lawn",
+      "name": "Sports lawn",
+      "type": "sports",
+      "relative_location": "Official diagram places football lawn beyond C toward rear gate. Tour shows lawn facing C. Extent and markings are gameplay approximations.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        54,
+        14,
+        10,
+        6
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram places football lawn beyond C toward rear gate. Tour shows lawn facing C. Extent and markings are gameplay approximations.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "LAWN",
+      "render": true,
+      "style": "sports_lawn",
+      "approach_px": [
+        872,
+        304
+      ]
+    },
+    {
+      "id": "uit_sports_court",
+      "name": "Sports court",
+      "type": "court",
+      "relative_location": "Official diagram labels volleyball to outer side of C beyond the football area. Generic court lines indicate activity; dimensions and current equipment UNKNOWN.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        67,
+        14,
+        10,
+        6
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram labels volleyball to outer side of C beyond the football area. Generic court lines indicate activity; dimensions and current equipment UNKNOWN.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "COURT",
+      "render": true,
+      "style": "sports_court",
+      "approach_px": [
+        1080,
+        304
+      ]
+    },
+    {
+      "id": "uit_service",
+      "name": "Service / provisional",
+      "type": "service",
+      "relative_location": "Tour names Nha dich vu; map labels canteen on B/rear side. Their equivalence is UNKNOWN. This small service proxy reserves that broad area; no verified building function is asserted.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        43,
+        5,
+        12,
+        6
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour names Nha dich vu; map labels canteen on B/rear side. Their equivalence is UNKNOWN. This small service proxy reserves that broad area; no verified building function is asserted.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "SERVICE ?",
+      "render": true,
+      "style": "service",
+      "approach_px": [
+        784,
+        184
+      ]
+    },
+    {
+      "id": "uit_perimeter",
+      "name": "Campus perimeter",
+      "type": "boundary",
+      "relative_location": "Planning text gives neighboring institutions/roads; exam map gives schematic outline. Rectangular fence is a closed game boundary, not cadastral geometry.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        0,
+        0,
+        80,
+        56
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/thong-tin-quy-hoach-truong-dh-cntt-dhqg-hcm",
+      "source_refs": [
+        "uit_planning",
+        "uit_exam_2026"
+      ],
+      "evidence_note": "Planning text gives neighboring institutions/roads; exam map gives schematic outline. Rectangular fence is a closed game boundary, not cadastral geometry.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "BOUNDARY",
+      "render": false
+    },
+    {
+      "id": "uit_main_approach",
+      "name": "Main approach",
+      "type": "road",
+      "relative_location": "Diagram shows inward connection from gate A between A and E. Existing rectilinear walkable route retained; actual widths and vehicle classification unknown.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        38,
+        28,
+        4,
+        25
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Diagram shows inward connection from gate A between A and E. Existing rectilinear walkable route retained; actual widths and vehicle classification unknown.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "Main approach",
+      "render": false,
+      "relationship_confidence": "VERIFIED"
+    },
+    {
+      "id": "uit_inner_paths",
+      "name": "Inner pedestrian links",
+      "type": "path",
+      "relative_location": "Diagram supports circulation between A/B/C/E and rear gate. All exact rectilinear path segments are provisional gameplay links.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        31,
+        27,
+        36,
+        4
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Diagram supports circulation between A/B/C/E and rear gate. All exact rectilinear path segments are provisional gameplay links.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "Inner pedestrian links",
+      "render": false
+    },
+    {
+      "id": "uit_green_west",
+      "name": "Western diagram lawn",
+      "type": "green",
+      "relative_location": "Official diagram shows broad open green area left of B. Individual trees, paths and present condition are not surveyed.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        4,
+        4,
+        20,
+        33
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Official diagram shows broad open green area left of B. Individual trees, paths and present condition are not surveyed.",
+      "confidence": "ESTIMATED",
+      "identity_confidence": "VERIFIED",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "GREEN",
+      "render": false
+    },
+    {
+      "id": "uit_tree_01",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        8,
+        8,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_02",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        13,
+        11,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_03",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        18,
+        7,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_04",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        22,
+        14,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_05",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        10,
+        20,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_06",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        16,
+        24,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_07",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        22,
+        27,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_08",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        8,
+        32,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_09",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        14,
+        35,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_10",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        26,
+        32,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_11",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        29,
+        34,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_12",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        44,
+        39,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_13",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        48,
+        41,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_14",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        53,
+        43,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_15",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        74,
+        34,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_16",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        75,
+        49,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_17",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        56,
+        5,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_tree_18",
+      "name": "Tree cluster proxy",
+      "type": "tree",
+      "relative_location": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        6,
+        44,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026",
+        "uit_tour"
+      ],
+      "evidence_note": "Tour and diagram support planted campus, not this tree position/species. Existing shrub atlas reused as a temporary canopy.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "",
+      "render": true,
+      "style": "tree"
+    },
+    {
+      "id": "uit_wayfinding",
+      "name": "Campus directory",
+      "type": "sign",
+      "relative_location": "Game-only directory near main approach. Not a claim of an actual campus sign.",
+      "estimated_footprint": {
+        "metres": null,
+        "basis": "Game proxy in logical tiles; no real-world dimensions established"
+      },
+      "footprint_cells": [
+        42,
+        37,
+        2,
+        2
+      ],
+      "orientation": "Aligned to game axes; actual footprint bearing UNKNOWN",
+      "source_url": "https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit",
+      "source_refs": [
+        "uit_exam_2026"
+      ],
+      "evidence_note": "Game-only directory near main approach. Not a claim of an actual campus sign.",
+      "confidence": "UNKNOWN",
+      "identity_confidence": "UNKNOWN",
+      "geometry_confidence": "UNKNOWN",
+      "blueprint_label": "INFO",
+      "render": true,
+      "style": "sign"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/campus_building.tscn" id="1_shell"]
+[ext_resource type="Resource" path="res://data/locations/building_e.tres" id="2_location"]
+
+[node name="BuildingE" instance=ExtResource("1_shell")]
+location = ExtResource("2_location")
+footprint_cells = Vector2i(12, 9)
+
+[node name="Visuals" parent="." index="0"]
+roof_color = Color(0.41, 0.61, 0.57, 1)

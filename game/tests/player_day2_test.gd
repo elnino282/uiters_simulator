@@ -1,0 +1,196 @@
+extends SceneTree
+## Run: godot --headless --path game --script res://tests/player_day2_test.gd
+
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+
+var failures: int = 0
+var checks: int = 0
+var player: CharacterBody2D
+var sprite: AnimatedSprite2D
+var camera: Camera2D
+
+
+func _initialize() -> void:
+    call_deferred(&"_run")
+
+
+func _run() -> void:
+    # Keep the controller regression independent of evolving campus geography.
+    var world := Node2D.new()
+    player = PLAYER_SCENE.instantiate() as CharacterBody2D
+    player.name = "Player"
+    world.add_child(player)
+    var wall := StaticBody2D.new()
+    wall.collision_layer = 2
+    wall.collision_mask = 0
+    wall.position = Vector2(365, 190)
+    var collision := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = Vector2(170, 120)
+    collision.shape = shape
+    wall.add_child(collision)
+    world.add_child(wall)
+    root.add_child(world)
+    player = world.get_node("Player") as CharacterBody2D
+    sprite = player.get_node("AnimatedSprite2D") as AnimatedSprite2D
+    camera = player.get_node("Camera2D") as Camera2D
+    await _tick()
+    _check(sprite.animation == &"idle_down", "Starts idle facing down")
+    _check(sprite.is_playing(), "Idle animation is playing")
+    for direction in ["up", "down", "left", "right"]:
+        for state in ["idle", "walk"]:
+            var animation_name := StringName(state + "_" + direction)
+            _check(sprite.sprite_frames.has_animation(animation_name), "Animation exists: " + String(animation_name))
+            _check(sprite.sprite_frames.get_animation_loop(animation_name), "Animation loops: " + String(animation_name))
+        _check(sprite.sprite_frames.get_frame_count(StringName("walk_" + direction)) >= 3, "Walk has distinct poses: " + direction)
+
+    # Physical keyboard events exercise the real input map, not only action names.
+    var keys: Array[Key] = [KEY_W, KEY_UP, KEY_S, KEY_DOWN, KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT]
+    var directions: Array[Vector2] = [Vector2.UP, Vector2.UP, Vector2.DOWN, Vector2.DOWN, Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]
+    var names: Array[String] = ["up", "up", "down", "down", "left", "left", "right", "right"]
+    for index in keys.size():
+        player.position = Vector2(100, 100)
+        _key(keys[index], true)
+        await _tick()
+        _check(player.velocity.is_equal_approx(directions[index] * player.move_speed), "Keyboard movement: " + OS.get_keycode_string(keys[index]))
+        _check(sprite.animation == StringName("walk_" + names[index]), "Walk facing: " + names[index])
+        _key(keys[index], false)
+        await _tick()
+        var stopped_at := player.position
+        await _tick()
+        _check(player.position.is_equal_approx(stopped_at), "Release stops movement")
+        _check(sprite.animation == StringName("idle_" + names[index]), "Release retains facing: " + names[index])
+
+    var cardinal_distance: float = await _travel([&"move_right"], 12)
+    for horizontal in [&"move_left", &"move_right"]:
+        for vertical in [&"move_up", &"move_down"]:
+            var diagonal_distance: float = await _travel([horizontal, vertical], 12)
+            _check(absf(diagonal_distance - cardinal_distance) < 0.05, "Diagonal distance matches cardinal: %s/%s" % [horizontal, vertical])
+
+    # Opposing keys cancel without changing last facing.
+    var previous_animation: StringName = sprite.animation
+    Input.action_press(&"move_left")
+    Input.action_press(&"move_right")
+    await _tick()
+    _check(player.velocity.is_zero_approx(), "Opposing keys cancel")
+    _check(sprite.animation == previous_animation, "Opposing keys preserve idle facing")
+    _release_actions()
+
+    player.position = Vector2(260, 180)
+    Input.action_press(&"move_right")
+    for step in 30:
+        await _tick()
+    _check(player.position.x <= 273.6 and player.position.x >= 273.0, "Original obstacle blocks the original collision shape")
+    _check(player.get_slide_collision_count() > 0, "Body reports wall collision")
+    _check(sprite.animation == &"idle_right", "Fully blocked movement idles facing the wall")
+    Input.action_press(&"move_down")
+    var before_slide := player.position
+    for step in 10:
+        await _tick()
+    _check(player.position.y > before_slide.y + 10.0 and player.position.x <= 273.6, "Diagonal motion slides along the wall")
+    _check(sprite.animation == &"walk_right", "Sliding animates with stable diagonal facing")
+    _release_actions()
+    await _tick()
+
+    # Fractional physics coordinates must not leak into camera coordinates.
+    player.position = Vector2(101.25, 103.75)
+    await _tick()
+    _check(camera.global_position == player.global_position.round(), "Camera follows on the pixel grid")
+    var previous_zoom := camera.zoom
+    camera.zoom = Vector2(2, 2)
+    await _tick()
+    _check(camera.zoom == Vector2(2, 2), "Native camera zoom is configurable")
+    camera.zoom = previous_zoom
+    camera.limit_left = 0
+    camera.limit_top = 0
+    camera.limit_right = 1200
+    camera.limit_bottom = 760
+    await _tick()
+    var center := camera.get_screen_center_position()
+    _check(center.x >= 320.0 and center.y >= 180.0, "Native camera limits constrain the visible viewport")
+
+    if "--visual" in OS.get_cmdline_user_args():
+        await _check_rendered_camera()
+
+    world.queue_free()
+    await process_frame
+    if failures == 0:
+        print("DAY2 PASS: %d checks" % checks)
+    else:
+        push_error("DAY2 FAIL: %d/%d checks failed" % [failures, checks])
+    quit(0 if failures == 0 else 1)
+
+
+func _check_rendered_camera() -> void:
+    # Optional real-renderer check: the unchanged head pixels must stay fixed
+    # on screen while fractional diagonal physics movement crosses pixel edges.
+    camera.limit_left = -10000000
+    camera.limit_top = -10000000
+    camera.limit_right = 10000000
+    camera.limit_bottom = 10000000
+    player.position = Vector2(100, 100)
+    Input.action_press(&"move_right")
+    Input.action_press(&"move_down")
+    var first_head := Vector2i(-1, -1)
+    var seen_frames: Dictionary = {}
+    for step in 24:
+        await _tick()
+        await RenderingServer.frame_post_draw
+        seen_frames[sprite.frame] = true
+        var image := root.get_texture().get_image()
+        var head := Vector2i(-1, -1)
+        for y in range(150, 190):
+            for x in range(300, 340):
+                if image.get_pixel(x, y).is_equal_approx(Color("49342d")):
+                    head = Vector2i(x, y)
+                    break
+            if head.x >= 0:
+                break
+        if step == 0:
+            first_head = head
+            _check(head.x >= 0, "Renderer displays the placeholder sprite")
+            image.save_png("res://.godot/day2_preview.png")
+        _check(head == first_head, "Rendered player head stays pixel aligned during diagonal travel")
+    _check(seen_frames.size() > 1, "Walk animation advances frames while moving")
+    _release_actions()
+    await _tick()
+
+
+func _travel(actions: Array[StringName], ticks: int) -> float:
+    player.position = Vector2(100, 100)
+    var start := player.position
+    for action in actions:
+        Input.action_press(action)
+    for step in ticks:
+        await _tick()
+    var distance := player.position.distance_to(start)
+    _check(is_equal_approx(player.velocity.length(), player.move_speed), "Movement speed is normalized")
+    _check(camera.global_position == player.global_position.round(), "Camera follows after movement")
+    _release_actions()
+    await _tick()
+    return distance
+
+
+func _tick() -> void:
+    await physics_frame
+    await process_frame
+
+
+func _key(code: Key, pressed: bool) -> void:
+    var event := InputEventKey.new()
+    event.physical_keycode = code
+    event.pressed = pressed
+    Input.parse_input_event(event)
+
+
+func _release_actions() -> void:
+    for action in ACTIONS:
+        Input.action_release(action)
+
+
+func _check(condition: bool, description: String) -> void:
+    checks += 1
+    if not condition:
+        failures += 1
+        push_error(description)

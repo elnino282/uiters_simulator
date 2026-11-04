@@ -1,0 +1,40 @@
+{
+  "art_source": "host_image",
+  "route": "Codex built-in image_gen",
+  "model_returned": null,
+  "estimateUsd": null,
+  "reference": "game/references/uit_fence_review_v1/user_fence_photo.png",
+  "finish": "pixel; BOX downsample, binary alpha, shared 20-color palette; no dithering",
+  "pillar": {
+    "canvas": [
+      32,
+      80
+    ],
+    "anchor": [
+      16,
+      80
+    ],
+    "visible_size": [
+      28,
+      76
+    ],
+    "note": "Width normalized toward photo proportions after model produced an overly slender post."
+  },
+  "fence": {
+    "canvas": [
+      192,
+      64
+    ],
+    "anchor": [
+      96,
+      64
+    ],
+    "repeat_step": 192,
+    "periods": 20,
+    "visible_height": 56,
+    "note": "Crop between pickets; last column matches first for exact boundary continuity."
+  },
+  "rights": "User-supplied reference; ownership/license not independently verified.",
+  "review": "awaiting user approval; no Godot integration",
+  "palette": "candidate custom pastel-yellow/white ramp; pending approval alongside upl_core_v1"
+}

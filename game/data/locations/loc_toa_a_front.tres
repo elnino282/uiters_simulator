@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_toa_a_front"
+display_name = "Trước Tòa A"
+identity_verified = false
+placement_verified = false
+notes = "Game-only point in front of the Tòa A draft footprint's front-most corner. Building identity A is documented; this point, its size and any entrance are provisional and unverified."

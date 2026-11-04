@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_gate_post_right",
+  "kind": "building",
+  "status": "reference",
+  "description": "Right gate structure / post of the main gate (Gate A). DESIGN PENDING for the same reason as uit_gate_post_left; the stone sign and guard booth sit on this side in the photos.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 32,
+    "height": 64,
+    "frame_width": 32,
+    "frame_height": 64
+  },
+  "campus_verified": false,
+  "provenance": "Phase 03 spec only. Proposed canvas 32x64 is a game-art budget, not a measurement.",
+  "rights": "unknown",
+  "reviewer": "",
+  "files": [],
+  "depends_on": [
+    "uit_gate_concepts"
+  ],
+  "integration": []
+}

@@ -1,0 +1,45 @@
+{
+  "art_source": "host_image",
+  "route": "Codex built-in image_gen",
+  "model_returned": null,
+  "estimateUsd": null,
+  "files": [
+    {
+      "file": "assets\\campus\\uit_gate\\sprites\\uit_gate_guard_booth_v01.png",
+      "sha256": "5cd629ddb334c95baeccc4c43337f4510919d7c0632bca7dfe4d05293a7a64fd",
+      "size": [
+        128,
+        160
+      ],
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "assets\\campus\\uit_gate\\sprites\\uit_gate_retractable_gate_v01.png",
+      "sha256": "e2cc79c36fb2e63de095d4cc482ce329e17e0218601c1eec419b67a698db1ca7",
+      "size": [
+        256,
+        96
+      ],
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "assets\\campus\\uit_gate\\sprites\\uit_gate_stone_sign_v01.png",
+      "sha256": "6a3cd78c35cec4dd11824d009edd071b81ade42a9b79ae25b9bbf434a1c86a31",
+      "size": [
+        256,
+        160
+      ],
+      "alpha_values": [
+        0,
+        255
+      ]
+    }
+  ],
+  "palette_warnings_failures": []
+}
