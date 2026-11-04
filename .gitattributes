@@ -8,3 +8,5 @@
 *.ogg binary
 # Phase 01 campus export: keep bytes identical to PROVENANCE.md hashes
 game/data/campus_3d/*.json -text
+# Phase 03 code-drawn art specs and QA: keep bytes identical to the hashes in their build metadata
+game/art_source/codeart/**/*.json -text

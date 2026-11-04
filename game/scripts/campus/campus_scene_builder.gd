@@ -46,6 +46,11 @@ const ROT_EPS := 1e-5
 
 var result: CampusLayoutImporter.Result
 var conv: CampusCoordinateConverter
+## Optional: limit the build to some records (e.g. the area around one gate). Callable(record: Dictionary) -> bool.
+## Records it rejects are neither created nor reported; generated nodes outside it are left alone.
+var record_filter: Callable = Callable()
+## Optional: the node that owns (saves) generated nodes when `root` is not the scene root (e.g. a sub-node).
+var scene_owner: Node = null
 
 
 func _init(import_result: CampusLayoutImporter.Result, converter: CampusCoordinateConverter) -> void:
@@ -54,6 +59,21 @@ func _init(import_result: CampusLayoutImporter.Result, converter: CampusCoordina
 
 
 # ------------------------------------------------------------------ planning
+
+func _active(rec: Dictionary) -> bool:
+	return not record_filter.is_valid() or bool(record_filter.call(rec))
+
+
+func active_records() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for rec in result.records:
+		if _active(rec):
+			out.append(rec)
+	return out
+
+
+func _owner_of(root: Node) -> Node:
+	return scene_owner if scene_owner != null else root
 
 ## Hash of everything that determines an object's generated content.
 func source_hash(rec: Dictionary) -> String:
@@ -95,7 +115,7 @@ func plan(root: Node) -> Dictionary:
 		if _layer(root, layer_name) == null:
 			errors.append("Scene is missing layer node %s" % layer_name)
 	var existing := existing_generated(root)
-	for rec in result.records:
+	for rec in active_records():
 		var id: String = rec.id
 		var node: Node = existing.get(id)
 		var target := target_transform(rec)
@@ -116,7 +136,7 @@ func plan(root: Node) -> Dictionary:
 			var kind := "moved" if delta.length() > POS_EPS or absf(angle_difference(target.get_rotation(), stored.get_rotation())) > ROT_EPS else "geometry_changed"
 			changes.append({"kind": kind, "id": id, "category": rec.category, "delta": delta})
 	for id in existing:
-		if result.by_id.has(id):
+		if result.by_id.has(id):  # still in the data (filtered-out records are left alone, never removed)
 			continue
 		var node: Node = existing[id]
 		var keep: bool = node is CampusPlaceholder and (node as CampusPlaceholder).has_manual_art()
@@ -149,7 +169,7 @@ func apply(root: Node2D) -> Dictionary:
 	for c in p.changes:
 		if c.kind in ["added", "moved", "geometry_changed", "manual_move_reset", "manual_drift_kept"]:
 			dirty[c.id] = true
-	for rec in result.records:
+	for rec in active_records():
 		if not dirty.has(rec.id):
 			continue
 		var layer := _layer(root, LAYER_OF[rec.category])
@@ -362,7 +382,7 @@ func _apply_placeholder(root: Node2D, layer: Node2D, node: Node2D, rec: Dictiona
 		ph = scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as CampusPlaceholder
 		ph.name = rec.id
 		layer.add_child(ph)
-		ph.owner = root
+		ph.owner = _owner_of(root)
 	else:
 		ph = node as CampusPlaceholder
 		# Keep a manual drag of the root: fold it into the manual transform (Adjust).
@@ -370,7 +390,7 @@ func _apply_placeholder(root: Node2D, layer: Node2D, node: Node2D, rec: Dictiona
 		if not _same_transform(stored, ph.transform):
 			ph.set_manual_transform(stored.affine_inverse() * ph.transform * ph.manual_transform())
 	# Editable children: generated nodes under Adjust/ are saved with the scene, and Adjust/Art is reachable in the editor.
-	root.set_editable_instance(ph, true)
+	_owner_of(root).set_editable_instance(ph, true)
 	ph.campus_id = StringName(rec.id)
 	ph.campus_category = StringName(rec.category)
 	ph.source_layout_path = result.data_dir.path_join("campus_layout.json")
@@ -458,10 +478,10 @@ func _apply_placeholder(root: Node2D, layer: Node2D, node: Node2D, rec: Dictiona
 					col.rotation = (b - a).angle()
 					body.add_child(col)
 	for child in generated.get_children():
-		_own(child, root)
+		_own(child, _owner_of(root))
 	for child in ph.get_node(^"Adjust/Collision").get_children():
 		if child.owner == null:
-			_own(child, root)
+			_own(child, _owner_of(root))
 	ph._apply_label()
 	return ph
 
@@ -498,7 +518,7 @@ func _apply_plain(root: Node2D, layer: Node2D, node: Node2D, rec: Dictionary, un
 				var shape := _polygon_node(filled[i], fill, rec.id, unsupported)
 				shape.name = "Shape%d" % i
 				node.add_child(shape)
-	_own(node, root)
+	_own(node, _owner_of(root))
 	return node
 
 

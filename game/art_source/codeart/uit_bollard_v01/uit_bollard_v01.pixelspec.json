@@ -1,0 +1,51 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "uit_bollard_v01",
+  "canvas": [
+    8,
+    16
+  ],
+  "anchor_px": [
+    4,
+    15
+  ],
+  "palette": {
+    "N": "#9b9c91",
+    "P": "#eee5cf",
+    "R": "#c46c56",
+    "k": "#222034",
+    "n": "#696a6a",
+    "y": "#e5ac69"
+  },
+  "outline": {
+    "mode": "solid",
+    "color": "k"
+  },
+  "layers": [
+    {
+      "name": "body",
+      "origin": [
+        0,
+        0
+      ],
+      "rows": [
+        "........",
+        "........",
+        "..PPPP..",
+        "..NNnn..",
+        "..NNnn..",
+        "..NNnn..",
+        "..yyRR..",
+        "..yyRR..",
+        "..NNnn..",
+        "..NNnn..",
+        "..NNnn..",
+        "..NNnn..",
+        "..NNnn..",
+        "..NNnn..",
+        "..NNnn..",
+        "........"
+      ]
+    }
+  ]
+}

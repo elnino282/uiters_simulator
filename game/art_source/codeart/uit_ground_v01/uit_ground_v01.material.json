@@ -1,0 +1,224 @@
+{
+  "schema": "codeart2d.material_spec.v1",
+  "tile_size": 16,
+  "variants": 4,
+  "seed": 3,
+  "materials": {
+    "asphalt": {
+      "ramp": [
+        "#222034",
+        "#3f3f55",
+        "#696a6a",
+        "#9b9c91"
+      ],
+      "texture": {
+        "base": 1,
+        "marks": [
+          {
+            "rows": [
+              "2"
+            ]
+          },
+          {
+            "rows": [
+              "0"
+            ]
+          },
+          {
+            "rows": [
+              "2.",
+              ".2"
+            ]
+          },
+          {
+            "rows": [
+              "00"
+            ]
+          }
+        ],
+        "marks_per_tile": [
+          3,
+          6
+        ]
+      },
+      "edge": {
+        "colors": [
+          0
+        ],
+        "against": [
+          "pavement"
+        ]
+      }
+    },
+    "pavement": {
+      "ramp": [
+        "#696a6a",
+        "#9b9c91",
+        "#c7c7b3",
+        "#eee5cf"
+      ],
+      "texture": {
+        "base": 2,
+        "marks": [
+          {
+            "rows": [
+              "1"
+            ]
+          },
+          {
+            "rows": [
+              "3"
+            ]
+          },
+          {
+            "rows": [
+              "11"
+            ]
+          },
+          {
+            "rows": [
+              "3",
+              "3"
+            ]
+          }
+        ],
+        "marks_per_tile": [
+          2,
+          4
+        ]
+      },
+      "edge": [
+        {
+          "colors": [
+            3,
+            1
+          ],
+          "against": [
+            "asphalt"
+          ]
+        },
+        {
+          "colors": [
+            1
+          ],
+          "against": [
+            "grass"
+          ]
+        }
+      ]
+    },
+    "grass": {
+      "ramp": [
+        "#365b3d",
+        "#527a49",
+        "#71936b",
+        "#a4bb72"
+      ],
+      "texture": {
+        "base": 1,
+        "marks": [
+          {
+            "rows": [
+              "2.2",
+              ".2."
+            ]
+          },
+          {
+            "rows": [
+              "3",
+              "2"
+            ]
+          },
+          {
+            "rows": [
+              "0"
+            ]
+          },
+          {
+            "rows": [
+              "2",
+              "0"
+            ]
+          },
+          {
+            "rows": [
+              ".3.",
+              "3.3"
+            ],
+            "weight": 0.5
+          }
+        ],
+        "marks_per_tile": [
+          3,
+          6
+        ]
+      },
+      "edge": {
+        "colors": [
+          0
+        ],
+        "against": [
+          "pavement",
+          "asphalt"
+        ]
+      }
+    },
+    "concrete": {
+      "ramp": [
+        "#696a6a",
+        "#9b9c91",
+        "#c7c7b3",
+        "#eee5cf"
+      ],
+      "texture": {
+        "base": 2,
+        "marks": [
+          {
+            "rows": [
+              "11"
+            ]
+          },
+          {
+            "rows": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "rows": [
+              "3"
+            ]
+          },
+          {
+            "rows": [
+              "0"
+            ]
+          }
+        ],
+        "marks_per_tile": [
+          2,
+          4
+        ]
+      }
+    }
+  },
+  "sets": [
+    {
+      "kind": "wang_corner",
+      "materials": [
+        "asphalt",
+        "pavement",
+        "grass"
+      ],
+      "id": "uit_ground_wang_v01",
+      "wobble": 0.2
+    },
+    {
+      "kind": "flat",
+      "materials": [
+        "concrete"
+      ],
+      "id": "uit_concrete_flat_v01"
+    }
+  ]
+}

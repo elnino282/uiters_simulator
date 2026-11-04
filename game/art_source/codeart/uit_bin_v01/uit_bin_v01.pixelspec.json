@@ -1,0 +1,49 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "uit_bin_v01",
+  "canvas": [
+    12,
+    16
+  ],
+  "anchor_px": [
+    6,
+    15
+  ],
+  "palette": {
+    "C": "#558999",
+    "c": "#35566b",
+    "g": "#8bbbc1",
+    "k": "#222034"
+  },
+  "outline": {
+    "mode": "solid",
+    "color": "k"
+  },
+  "layers": [
+    {
+      "name": "body",
+      "origin": [
+        0,
+        0
+      ],
+      "rows": [
+        "............",
+        "............",
+        "............",
+        "..gggggggg..",
+        "..gggggggg..",
+        "..CCCCCccc..",
+        "..CCCCCccc..",
+        "..Cggggccc..",
+        "..CCCCCccc..",
+        "..CCCCCccc..",
+        "..CCCCCccc..",
+        "..CCCCCccc..",
+        "..CCCCCccc..",
+        "..CCCCCccc..",
+        "..CCCCCccc..",
+        "............"
+      ]
+    }
+  ]
+}

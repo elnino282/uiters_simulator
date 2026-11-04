@@ -1,0 +1,66 @@
+{
+  "schema": "generate2dmap.tileset.v1",
+  "id": "uit_concrete_flat_v01",
+  "image": "uit_concrete_flat_v01.png",
+  "sha256": "8fe0cc87a60e5747d1e0a11d798af39a336972d1714231389a2a878a12d9c76b",
+  "tile_size": 16,
+  "columns": 4,
+  "tilecount": 4,
+  "kind": "flat",
+  "materials": [
+    "concrete"
+  ],
+  "variants": 4,
+  "seamless_verified": true,
+  "seam_proof": {
+    "method": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 2x2 block of variants (256 configurations, 1 variant passes); a seeded random 30x20 map.",
+    "pixels_compared": 415744,
+    "mismatches": 0
+  },
+  "repetition_index": 0.2775,
+  "art_source": "code",
+  "generator": {
+    "name": "codeart2d/autotile_build",
+    "version": "0.4.0"
+  },
+  "spec_sha256": "a276480b55bc9377d3f125e4f51a05576b54dff9fcc2a1041e75f80228eda13b",
+  "qa": {
+    "path": "autotile-qa.json",
+    "sha256": "4ca9ee8d7fddd0528ed4a9567d465cd908867d6c0e4d39942de96304ff4b20bc",
+    "bytes": 9954
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "variant": 0,
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 1,
+      "variant": 1,
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 2,
+      "variant": 2,
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 3,
+      "variant": 3,
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    }
+  ]
+}

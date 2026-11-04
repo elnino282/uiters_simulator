@@ -1,0 +1,28 @@
+GIMP Palette
+Name: upl_core_v1
+Columns: 4
+#
+ 34  32  52	outline #222034
+ 63  63  85	deep_shade #3f3f55
+105 106 106	neutral_1 #696a6a
+155 156 145	neutral_2 #9b9c91
+199 199 179	neutral_3 #c7c7b3
+238 229 207	neutral_4 #eee5cf
+ 54  91  61	vegetation_1 #365b3d
+ 82 122  73	vegetation_2 #527a49
+113 147 107	vegetation_3 #71936b
+164 187 114	vegetation_4 #a4bb72
+103  76  59	earth_1 #674c3b
+152 112  81	earth_2 #987051
+196 154 108	earth_3 #c49a6c
+223 191 138	earth_4 #dfbf8a
+ 53  86 107	cool_1 #35566b
+ 85 137 153	cool_2 #558999
+139 187 193	cool_3 #8bbbc1
+145  75  75	warm_1 #914b4b
+196 108  86	warm_2 #c46c56
+229 172 105	warm_3 #e5ac69
+112  72  63	skin_1 #70483f
+173 117  96	skin_2 #ad7560
+215 161 125	skin_3 #d7a17d
+241 201 160	skin_4 #f1c9a0

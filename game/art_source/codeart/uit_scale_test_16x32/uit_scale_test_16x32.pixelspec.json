@@ -1,0 +1,69 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "uit_scale_test_16x32",
+  "canvas": [
+    16,
+    32
+  ],
+  "anchor_px": [
+    8,
+    31
+  ],
+  "palette": {
+    "C": "#558999",
+    "K": "#3f3f55",
+    "S": "#ad7560",
+    "c": "#35566b",
+    "k": "#222034",
+    "n": "#696a6a",
+    "s": "#70483f",
+    "t": "#d7a17d"
+  },
+  "outline": {
+    "mode": "solid",
+    "color": "k"
+  },
+  "layers": [
+    {
+      "name": "body",
+      "origin": [
+        0,
+        0
+      ],
+      "rows": [
+        "................",
+        ".....ssssss.....",
+        ".....ssssss.....",
+        ".....ttttSS.....",
+        ".....ttttSS.....",
+        ".....ttttSS.....",
+        ".....ttttSS.....",
+        ".....ttttSS.....",
+        ".....ttttSS.....",
+        ".....ttttSS.....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        "....CCCCCccc....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        ".....KKKnnn.....",
+        "................"
+      ]
+    }
+  ]
+}

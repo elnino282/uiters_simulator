@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_street_lamp_v01",
+  "kind": "prop",
+  "status": "concept",
+  "description": "Street lamp placed on Phase 01 street_lamp_09; lamp design generic.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 16,
+    "height": 64,
+    "frame_width": 16,
+    "frame_height": 64
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_street_lamp_v01/uit_street_lamp_v01.pixelspec.json; QA envelope: game/art_source/codeart/uit_street_lamp_v01/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 8,63 = node origin.",
+  "rights": "Original code-drawn work created for this project (no third-party image input).",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/art_source/codeart/uit_street_lamp_v01/uit_street_lamp_v01_preview_x4.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 64,
+        "height": 256,
+        "frame_width": 64,
+        "frame_height": 256
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/campus/gate_demo/uit_street_lamp_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 16,
+        "height": 64,
+        "frame_width": 16,
+        "frame_height": 64
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/gate_demo/props/uit_street_lamp.tscn"
+  ]
+}

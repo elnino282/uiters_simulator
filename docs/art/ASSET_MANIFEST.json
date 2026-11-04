@@ -1,0 +1,822 @@
+{
+  "schema": "upl.asset_index.v1",
+  "generated_by": "tools/art/build_asset_index.py (do not edit; edit docs/art/manifests/*.json)",
+  "statuses": {
+    "art_status": [
+      "missing",
+      "reference_ready",
+      "draft",
+      "review",
+      "approved"
+    ],
+    "mapping_from_pipeline": {
+      "planned": "missing",
+      "reference": "reference_ready",
+      "concept": "draft",
+      "review": "review",
+      "approved": "approved",
+      "integrated": "approved"
+    }
+  },
+  "counts": {
+    "approved": 2,
+    "draft": 10,
+    "missing": 2,
+    "reference_ready": 2,
+    "review": 6
+  },
+  "assets": [
+    {
+      "id": "uit_bin_v01",
+      "category": "prop",
+      "description": "Generic waste bin (illustrative).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_bin_v01/uit_bin_v01.pixelspec.json; QA envelope: game/art_source/codeart/uit_bin_v01/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 6,15 = node origin."
+      },
+      "editable_source": "game/art_source/codeart/uit_bin_v01/uit_bin_v01.pixelspec.json",
+      "exported_png": "game/assets/campus/gate_demo/uit_bin_v01.png",
+      "expected_size": {
+        "width": 12,
+        "height": 16,
+        "frame_width": 12,
+        "frame_height": 16
+      },
+      "pivot": {
+        "x": 6.0,
+        "y": 16.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_bin.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_bin.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_bin_v01.json"
+    },
+    {
+      "id": "uit_bollard_v01",
+      "category": "prop",
+      "description": "Generic bollard (not verified at UIT).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_bollard_v01/uit_bollard_v01.pixelspec.json; QA envelope: game/art_source/codeart/uit_bollard_v01/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 4,15 = node origin."
+      },
+      "editable_source": "game/art_source/codeart/uit_bollard_v01/uit_bollard_v01.pixelspec.json",
+      "exported_png": "game/assets/campus/gate_demo/uit_bollard_v01.png",
+      "expected_size": {
+        "width": 8,
+        "height": 16,
+        "frame_width": 8,
+        "frame_height": 16
+      },
+      "pivot": {
+        "x": 4.0,
+        "y": 16.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_bollard.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_bollard.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_bollard_v01.json"
+    },
+    {
+      "id": "uit_concrete_flat_v01",
+      "category": "terrain",
+      "description": "Flat concrete fill, 4 variants, 16 px.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_ground_v01/uit_ground_v01.material.json; seam proof and QA: game/art_source/codeart/uit_ground_v01/build/autotile-qa.json."
+      },
+      "editable_source": "game/art_source/codeart/uit_ground_v01/uit_ground_v01.material.json",
+      "exported_png": "game/assets/tiles/uit_concrete_flat_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 16,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/assets/tiles/uit_campus_tileset_v01.tres"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_concrete_flat_v01.json"
+    },
+    {
+      "id": "uit_entrance_preview",
+      "category": "architecture",
+      "description": "Native Godot Compatibility renderer evidence of local prototype integration, not a new generated scene painting.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_stone_sign",
+          "uit_gate_guard_booth",
+          "uit_gate_retractable_gate"
+        ],
+        "reference_files": [],
+        "provenance": "Godot 4.7.2 actual Compatibility/OpenGL renderer. User authorized local Godot integration of A props. Composes existing generated prop assets and preexisting provisional campus blockout, not surveyed campus geography. Proposed learned prop palette differs from existing placeholder palette; mixed view is for review. Capture script game/tests/uit_entrance_test.gd -- --preview."
+      },
+      "editable_source": "game/art_source/uit_gate/runtime_v01/preview/uit_entrance_native.png",
+      "exported_png": null,
+      "expected_size": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/entrance/uit_entrance.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Local review capture; source photo redistribution rights unknown.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_entrance_preview.json"
+    },
+    {
+      "id": "uit_fence_diagonal_v01",
+      "category": "prop",
+      "description": "Fence pieces for non-horizontal fence runs. MISSING: FenceRow and the approved pillar/segment art are front-facing; the Phase 01 fences next to gate A are not horizontal in the demo frame. Needs a 3/4 side-facing segment and a corner pillar.",
+      "source_refs": {
+        "depends_on": [
+          "uit_fence_fence_review_v1",
+          "uit_fence_pillar_review_v1"
+        ],
+        "reference_files": [],
+        "provenance": "Phase 03 gap record. Proposed to match uit_fence_fence_review_v1 (96x32) so FenceRow could accept it later."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 96,
+        "height": 32,
+        "frame_width": 96,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "missing",
+      "review_status": "not_started",
+      "reviewer": "",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "planned",
+      "manifest": "docs/art/manifests/uit_fence_diagonal_v01.json"
+    },
+    {
+      "id": "uit_fence_fence_review_v1",
+      "category": "prop",
+      "description": "Approved clean UIT fence; native half-size runtime copy, ground-anchored modular entrance test.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "User-provided UIT fence photo copied to game/references/uit_fence_review_v1/user_fence_photo.png. Codex built-in image_gen only (host_image), no external API. Model and price not returned. Prompts and original generations in game/art_source/uit_fence_review_v1/. Final review copy requested at assets/campus/fence/. Candidate 20-color palette extends pastel-yellow/white ramps; conformity pending visual approval. Exact campus placement/dimensions/date unverified. User approved appearance in follow-up. Runtime copy is 1/2 nearest sample without recoloring; five fence boundary pixels normalized from opposite edge. Source files preserved. See game/art_source/uit_fence_review_v1/integration_qa.json."
+      },
+      "editable_source": "game/art_source/uit_fence_review_v1/pixel_finished_v2/uit_fence_fence_v01.png",
+      "exported_png": "game/assets/campus/fence/uit_fence_fence_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 32,
+        "frame_width": 96,
+        "frame_height": 32
+      },
+      "pivot": {
+        "x": 48.0,
+        "y": 32.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/fence_segment.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/modular_fence.tscn",
+        "game/scenes/world/entrance/uit_entrance.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "User approved sprites and requested local Godot integration, 2026-11-04; placement review pending.",
+      "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_fence_fence_review_v1.json"
+    },
+    {
+      "id": "uit_fence_pillar_review_v1",
+      "category": "prop",
+      "description": "Approved clean UIT pillar; native half-size runtime copy, ground-anchored modular entrance test.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "User-provided UIT fence photo copied to game/references/uit_fence_review_v1/user_fence_photo.png. Codex built-in image_gen only (host_image), no external API. Model and price not returned. Prompts and original generations in game/art_source/uit_fence_review_v1/. Final review copy requested at assets/campus/fence/. Candidate 20-color palette extends pastel-yellow/white ramps; conformity pending visual approval. Exact campus placement/dimensions/date unverified. User approved appearance in follow-up. Runtime copy is 1/2 nearest sample without recoloring; five fence boundary pixels normalized from opposite edge. Source files preserved. See game/art_source/uit_fence_review_v1/integration_qa.json."
+      },
+      "editable_source": "game/art_source/uit_fence_review_v1/pixel_finished_v2/uit_fence_pillar_v01.png",
+      "exported_png": "game/assets/campus/fence/uit_fence_pillar_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 40,
+        "frame_width": 16,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/fence_pillar.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/modular_fence.tscn",
+        "game/scenes/world/entrance/uit_entrance.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "User approved sprites and requested local Godot integration, 2026-11-04; placement review pending.",
+      "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_fence_pillar_review_v1.json"
+    },
+    {
+      "id": "uit_gate",
+      "category": "architecture",
+      "description": "UIT gate art request; appearance, lettering, dimensions and placement await verified references. No image has been generated or integrated.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "No gate-specific source or reuse permission recorded. Target canvas is a proposed gameplay art budget, not a real-world measurement. See docs/CAMPUS_REFERENCE.md."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 128,
+        "height": 96,
+        "frame_width": 128,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "missing",
+      "review_status": "not_started",
+      "reviewer": "",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "planned",
+      "manifest": "docs/art/manifests/uit_gate.json"
+    },
+    {
+      "id": "uit_gate_concepts",
+      "category": "architecture",
+      "description": "Two photo-led UIT entrance concept plates pending user approval; no runtime exports. Requested 32px conceptual tile reference overrides default art guidance for this task only; manifest tile_size 16 describes unchanged runtime baseline, not a verified image grid.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [
+          "game/references/uit_gate/uit_gate_reference_wide.png",
+          "game/references/uit_gate/uit_gate_reference_sign.png"
+        ],
+        "provenance": "User supplied two reference photos on 2026-11-04; stored in game/references/uit_gate/. Generated by Codex built-in image_gen; art_source=host_image, model/seed/estimateUsd not exposed. Prompts, route diagnostics and review notes in assets/campus/uit_gate/concepts/. Palette is guidance only; actual image palette/grid not production-validated. User requested delivery-path copies outside game/. See README for camera and fidelity limitations."
+      },
+      "editable_source": "game/art_source/uit_gate/concepts/uit_entrance_concept_a_v01.png",
+      "exported_png": null,
+      "expected_size": {
+        "width": 1536,
+        "height": 1024,
+        "frame_width": 1536,
+        "frame_height": 1024
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_gate_concepts.json"
+    },
+    {
+      "id": "uit_gate_guard_booth",
+      "category": "prop",
+      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_concepts"
+        ],
+        "reference_files": [],
+        "provenance": "Codex built-in image_gen, art_source=host_image, model/seed/estimateUsd not exposed. User selected A and authorized continuation on 2026-11-04. References in game/references/uit_gate/. Prompts, original RGBA source, Forge processing and QA in game/art_source/uit_gate/props_v01/. Requested 32px concept reference; 16px is unchanged runtime baseline. The learned 32-color shared_palette is a proposed art palette, not certified upl_core_v1 conformity. Native-alpha cleanup floor 127, Lanczos source fitting, box size reduction then OKLab palette snapping. Ground anchor 64,144; no collision geometry. Fine sign text loses readability at game scale. Runtime variant reduced by 1/2 with box filtering then re-quantized to shared palette; unit runtime scale, no mipmaps. Local prototype use authorized by user; status remains review because reference rights and final visual approval are unresolved."
+      },
+      "editable_source": "game/art_source/uit_gate/props_v01/raw/uit_gate_guard_booth_v01.png",
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_guard_booth.png",
+      "expected_size": {
+        "width": 64,
+        "height": 80,
+        "frame_width": 64,
+        "frame_height": 80
+      },
+      "pivot": {
+        "x": 32.0,
+        "y": 72.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/guard_booth.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/guard_booth.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_gate_guard_booth.json"
+    },
+    {
+      "id": "uit_gate_post_left",
+      "category": "architecture",
+      "description": "Left gate structure / post of the main gate (Gate A). DESIGN PENDING: the user photos (uit_gate_concepts references) show low retractable gates, a booth and a stone sign, but no overhead arch and no readable post or pier detail. Do not invent piers, caps or materials; capture field photos first.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_concepts"
+        ],
+        "reference_files": [],
+        "provenance": "Phase 03 spec only. Proposed canvas 32x64 is a game-art budget, not a measurement. Evidence needed: front and side photo of each gate end, height relative to the retractable gate."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 32,
+        "height": 64,
+        "frame_width": 32,
+        "frame_height": 64
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "reference_ready",
+      "review_status": "not_started",
+      "reviewer": "",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "reference",
+      "manifest": "docs/art/manifests/uit_gate_post_left.json"
+    },
+    {
+      "id": "uit_gate_post_right",
+      "category": "architecture",
+      "description": "Right gate structure / post of the main gate (Gate A). DESIGN PENDING for the same reason as uit_gate_post_left; the stone sign and guard booth sit on this side in the photos.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_concepts"
+        ],
+        "reference_files": [],
+        "provenance": "Phase 03 spec only. Proposed canvas 32x64 is a game-art budget, not a measurement."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 32,
+        "height": 64,
+        "frame_width": 32,
+        "frame_height": 64
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "reference_ready",
+      "review_status": "not_started",
+      "reviewer": "",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "reference",
+      "manifest": "docs/art/manifests/uit_gate_post_right.json"
+    },
+    {
+      "id": "uit_gate_retractable_gate",
+      "category": "prop",
+      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_concepts"
+        ],
+        "reference_files": [],
+        "provenance": "Codex built-in image_gen, art_source=host_image, model/seed/estimateUsd not exposed. User selected A and authorized continuation on 2026-11-04. References in game/references/uit_gate/. Prompts, original RGBA source, Forge processing and QA in game/art_source/uit_gate/props_v01/. Requested 32px concept reference; 16px is unchanged runtime baseline. The learned 32-color shared_palette is a proposed art palette, not certified upl_core_v1 conformity. Native-alpha cleanup floor 127, Lanczos source fitting, box size reduction then OKLab palette snapping. Ground anchor 128,80; no collision geometry. Fine sign text loses readability at game scale. Runtime variant reduced by 1/2 with box filtering then re-quantized to shared palette; unit runtime scale, no mipmaps. Local prototype use authorized by user; status remains review because reference rights and final visual approval are unresolved."
+      },
+      "editable_source": "game/art_source/uit_gate/props_v01/raw/uit_gate_retractable_gate_v01.png",
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_retractable_gate.png",
+      "expected_size": {
+        "width": 128,
+        "height": 48,
+        "frame_width": 128,
+        "frame_height": 48
+      },
+      "pivot": {
+        "x": 64.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/retractable_gate.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/retractable_gate.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_gate_retractable_gate.json"
+    },
+    {
+      "id": "uit_gate_stone_sign",
+      "category": "prop",
+      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_concepts"
+        ],
+        "reference_files": [],
+        "provenance": "Codex built-in image_gen, art_source=host_image, model/seed/estimateUsd not exposed. User selected A and authorized continuation on 2026-11-04. References in game/references/uit_gate/. Prompts, original RGBA source, Forge processing and QA in game/art_source/uit_gate/props_v01/. Requested 32px concept reference; 16px is unchanged runtime baseline. The learned 32-color shared_palette is a proposed art palette, not certified upl_core_v1 conformity. Native-alpha cleanup floor 127, Lanczos source fitting, box size reduction then OKLab palette snapping. Ground anchor 128,144; no collision geometry. Fine sign text loses readability at game scale. Runtime variant reduced by 1/2 with box filtering then re-quantized to shared palette; unit runtime scale, no mipmaps. Local prototype use authorized by user; status remains review because reference rights and final visual approval are unresolved."
+      },
+      "editable_source": "game/art_source/uit_gate/props_v01/raw/uit_gate_stone_sign_v01.png",
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_stone_sign.png",
+      "expected_size": {
+        "width": 128,
+        "height": 80,
+        "frame_width": 128,
+        "frame_height": 80
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/entrance/stone_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_gate_stone_sign.json"
+    },
+    {
+      "id": "uit_gate_stone_sign_v02",
+      "category": "prop",
+      "description": "Reuse existing 256x160 sign sprite instead of twice-reduced 128x80 variant; same 128x80 world canvas and 120x10 collision.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_stone_sign"
+        ],
+        "reference_files": [],
+        "provenance": "Existing Codex-generated concept A sprite copied byte-for-byte from assets/campus/uit_gate/sprites/uit_gate_stone_sign_v01.png. No generation, sharpening, new lettering or recoloring. Original 1536x1024 source inspected; historical lettering is inherited, not a verified current address. Original and former runtime files retained. Sprite2D half-scale preserves original world size/anchor; native 640x360 viewport still limits small text readability."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_stone_sign_v02.png",
+      "expected_size": {
+        "width": 256,
+        "height": 160,
+        "frame_width": 256,
+        "frame_height": 160
+      },
+      "pivot": {
+        "x": 128.0,
+        "y": 144.0,
+        "units": "texture px",
+        "scene_scale": [
+          0.5,
+          0.5
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/stone_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/stone_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "User requested sharper existing sign integration on 2026-11-04; visual approval pending.",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_gate_stone_sign_v02.json"
+    },
+    {
+      "id": "uit_ground_wang_v01",
+      "category": "terrain",
+      "description": "Three-material Wang corner tileset (asphalt, pavement, grass): 81 corner keys x 4 variants, 16 px.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_ground_v01/uit_ground_v01.material.json; seam proof and QA: game/art_source/codeart/uit_ground_v01/build/autotile-qa.json."
+      },
+      "editable_source": "game/art_source/codeart/uit_ground_v01/uit_ground_v01.material.json",
+      "exported_png": "game/assets/tiles/uit_ground_wang_v01.png",
+      "expected_size": {
+        "width": 144,
+        "height": 576,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/assets/tiles/uit_campus_tileset_v01.tres"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_ground_wang_v01.json"
+    },
+    {
+      "id": "uit_planter_v01",
+      "category": "prop",
+      "description": "Generic concrete planter with shrub (illustrative).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_planter_v01/uit_planter_v01.pixelspec.json; QA envelope: game/art_source/codeart/uit_planter_v01/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 12,17 = node origin."
+      },
+      "editable_source": "game/art_source/codeart/uit_planter_v01/uit_planter_v01.pixelspec.json",
+      "exported_png": "game/assets/campus/gate_demo/uit_planter_v01.png",
+      "expected_size": {
+        "width": 24,
+        "height": 18,
+        "frame_width": 24,
+        "frame_height": 18
+      },
+      "pivot": {
+        "x": 12.0,
+        "y": 18.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_planter.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_planter.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_planter_v01.json"
+    },
+    {
+      "id": "uit_scale_test_16x24",
+      "category": "character",
+      "description": "Scale-test mannequin 16x24 (style-guide test only, not a character).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_scale_test_16x24/uit_scale_test_16x24.pixelspec.json; QA envelope: game/art_source/codeart/uit_scale_test_16x24/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 8,23 = node origin."
+      },
+      "editable_source": "game/art_source/codeart/uit_scale_test_16x24/uit_scale_test_16x24.pixelspec.json",
+      "exported_png": "game/assets/campus/gate_demo/uit_scale_test_16x24.png",
+      "expected_size": {
+        "width": 16,
+        "height": 24,
+        "frame_width": 16,
+        "frame_height": 24
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 24.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/GateAArtSet.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/GatePixelArtDemo.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_scale_test_16x24.json"
+    },
+    {
+      "id": "uit_scale_test_16x32",
+      "category": "character",
+      "description": "Scale-test mannequin 16x32 (style-guide test only, not a character).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_scale_test_16x32/uit_scale_test_16x32.pixelspec.json; QA envelope: game/art_source/codeart/uit_scale_test_16x32/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 8,31 = node origin."
+      },
+      "editable_source": "game/art_source/codeart/uit_scale_test_16x32/uit_scale_test_16x32.pixelspec.json",
+      "exported_png": "game/assets/campus/gate_demo/uit_scale_test_16x32.png",
+      "expected_size": {
+        "width": 16,
+        "height": 32,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 32.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/GateAArtSet.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/GatePixelArtDemo.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_scale_test_16x32.json"
+    },
+    {
+      "id": "uit_street_lamp_v01",
+      "category": "prop",
+      "description": "Street lamp placed on Phase 01 street_lamp_09; lamp design generic.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_street_lamp_v01/uit_street_lamp_v01.pixelspec.json; QA envelope: game/art_source/codeart/uit_street_lamp_v01/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 8,63 = node origin."
+      },
+      "editable_source": "game/art_source/codeart/uit_street_lamp_v01/uit_street_lamp_v01.pixelspec.json",
+      "exported_png": "game/assets/campus/gate_demo/uit_street_lamp_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 64,
+        "frame_width": 16,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 64.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_street_lamp.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_street_lamp.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_street_lamp_v01.json"
+    },
+    {
+      "id": "uit_tree_round_v01",
+      "category": "prop",
+      "description": "Round-canopy tree, 3/4 view, ground pivot at the trunk base.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_tree_round_v01/uit_tree_round_v01.pixelspec.json; QA envelope: game/art_source/codeart/uit_tree_round_v01/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 16,47 = node origin."
+      },
+      "editable_source": "game/art_source/codeart/uit_tree_round_v01/uit_tree_round_v01.pixelspec.json",
+      "exported_png": "game/assets/campus/gate_demo/uit_tree_round_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 48,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 48.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_tree_round.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_tree_round.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_tree_round_v01.json"
+    },
+    {
+      "id": "uit_tree_tall_v01",
+      "category": "prop",
+      "description": "Taller-canopy tree variant, 3/4 view, ground pivot at the trunk base.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Agent Sprite Forge codeart2d (no image model), deterministic from the spec. Draft placeholder for Phase 03; replace with reviewed hand-made art before production. Spec: game/art_source/codeart/uit_tree_tall_v01/uit_tree_tall_v01.pixelspec.json; QA envelope: game/art_source/codeart/uit_tree_tall_v01/build/codeart-meta.json. Ground anchor (pivot) at canvas pixel 16,47 = node origin."
+      },
+      "editable_source": "game/art_source/codeart/uit_tree_tall_v01/uit_tree_tall_v01.pixelspec.json",
+      "exported_png": "game/assets/campus/gate_demo/uit_tree_tall_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 48,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 48.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_tree_tall.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_tree_tall.tscn"
+      ],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Original code-drawn work created for this project (no third-party image input).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/uit_tree_tall_v01.json"
+    }
+  ]
+}

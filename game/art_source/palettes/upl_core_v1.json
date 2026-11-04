@@ -1,0 +1,101 @@
+{
+  "name": "upl_core_v1",
+  "colors": [
+    {
+      "name": "outline",
+      "hex": "#222034"
+    },
+    {
+      "name": "deep_shade",
+      "hex": "#3f3f55"
+    },
+    {
+      "name": "neutral_1",
+      "hex": "#696a6a"
+    },
+    {
+      "name": "neutral_2",
+      "hex": "#9b9c91"
+    },
+    {
+      "name": "neutral_3",
+      "hex": "#c7c7b3"
+    },
+    {
+      "name": "neutral_4",
+      "hex": "#eee5cf"
+    },
+    {
+      "name": "vegetation_1",
+      "hex": "#365b3d"
+    },
+    {
+      "name": "vegetation_2",
+      "hex": "#527a49"
+    },
+    {
+      "name": "vegetation_3",
+      "hex": "#71936b"
+    },
+    {
+      "name": "vegetation_4",
+      "hex": "#a4bb72"
+    },
+    {
+      "name": "earth_1",
+      "hex": "#674c3b"
+    },
+    {
+      "name": "earth_2",
+      "hex": "#987051"
+    },
+    {
+      "name": "earth_3",
+      "hex": "#c49a6c"
+    },
+    {
+      "name": "earth_4",
+      "hex": "#dfbf8a"
+    },
+    {
+      "name": "cool_1",
+      "hex": "#35566b"
+    },
+    {
+      "name": "cool_2",
+      "hex": "#558999"
+    },
+    {
+      "name": "cool_3",
+      "hex": "#8bbbc1"
+    },
+    {
+      "name": "warm_1",
+      "hex": "#914b4b"
+    },
+    {
+      "name": "warm_2",
+      "hex": "#c46c56"
+    },
+    {
+      "name": "warm_3",
+      "hex": "#e5ac69"
+    },
+    {
+      "name": "skin_1",
+      "hex": "#70483f"
+    },
+    {
+      "name": "skin_2",
+      "hex": "#ad7560"
+    },
+    {
+      "name": "skin_3",
+      "hex": "#d7a17d"
+    },
+    {
+      "name": "skin_4",
+      "hex": "#f1c9a0"
+    }
+  ]
+}

@@ -17,4 +17,5 @@ jobs:
       - run: python -m pip install -r tools/requirements-dev.txt
       - run: python tools/validate_repo.py
       - run: python tools/build_uit_campus.py --check
+      - run: python tools/art/build_asset_index.py --check
       - run: python -m unittest discover -s tests -v

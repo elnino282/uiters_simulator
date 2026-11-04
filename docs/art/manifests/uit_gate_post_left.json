@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_gate_post_left",
+  "kind": "building",
+  "status": "reference",
+  "description": "Left gate structure / post of the main gate (Gate A). DESIGN PENDING: the user photos (uit_gate_concepts references) show low retractable gates, a booth and a stone sign, but no overhead arch and no readable post or pier detail. Do not invent piers, caps or materials; capture field photos first.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 32,
+    "height": 64,
+    "frame_width": 32,
+    "frame_height": 64
+  },
+  "campus_verified": false,
+  "provenance": "Phase 03 spec only. Proposed canvas 32x64 is a game-art budget, not a measurement. Evidence needed: front and side photo of each gate end, height relative to the retractable gate.",
+  "rights": "unknown",
+  "reviewer": "",
+  "files": [],
+  "depends_on": [
+    "uit_gate_concepts"
+  ],
+  "integration": []
+}
