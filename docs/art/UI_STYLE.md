@@ -1,8 +1,9 @@
 # Phong cách UI: "Sổ tay gỗ" (UI-1)
 
-Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI sắp làm (HUD quest, hộp
-thoại, prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../MVP_CAMPUS_TOUR.md)). Chưa triển
-khai: game chưa có font, `Theme` hay texture UI. Quy tắc pixel chung vẫn theo [STYLE_GUIDE.md](STYLE_GUIDE.md).
+Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
+prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../MVP_CAMPUS_TOUR.md)). Đã triển khai: font
+VT323 và `game/assets/ui/ui_theme.tres` (GUI custom theme của project); chưa có texture UI, Sổ tay và menu
+tạm dừng. Quy tắc pixel chung vẫn theo [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
 ## 1. Quyết định UI-1 (06/11/2026)
 
@@ -45,35 +46,52 @@ Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`), nh�
 - Ghi chú Godot: `StyleBoxFlat` chỉ có một màu viền, nên khung hai màu cần hai panel lồng nhau hoặc một
   `NinePatchRect` 12×12 (margin 4) khi có texture UI. Filter Nearest, vị trí và kích thước nguyên pixel,
   không scale lẻ.
+- Theme hiện tại: `PanelContainer` (viền `#222034`) bọc `UiFrame` (viền gỗ) trong hộp thoại; `QuestHud` là
+  `Label` nên dùng `UiHudLabel` (viền gỗ 4 px) với node con `Outline` (`UiOutline`) vẽ đường `#222034` lên trên.
 
 ## 4. Lưới và padding (viewport 640×360)
 
 - Đơn vị **4 px** (ước của ô 16 px). Token khoảng cách: `2, 4, 8, 12, 16`. Kích thước panel là bội 4.
 - Lề an toàn màn hình: **8 px** mọi phía.
 - Padding trong khung: 4 px (chữ cách mép ngoài 8 px). Khoảng giữa hai khối nội dung: 4 px; giữa hai nhóm: 8 px.
-- Khoảng giữa các nút trong danh sách: 4 px. Chiều cao nút: 16 px (1 ô).
+- Khoảng giữa các nút trong danh sách: 4 px. Chiều cao nút: 32 px (2 ô), đủ cho chữ cỡ 25.
 
 ## 5. Thang cỡ chữ
 
-Cỡ là chiều cao em của font bitmap, chỉ dùng **bội nguyên** của cỡ gốc (không scale lẻ, không font vector
-khử răng cưa).
+Font: **VT323** (OFL 1.1, manifest `ui_font_vt323`), import không khử răng cưa, không hinting, không
+subpixel, không MSDF, không system fallback. Lưới dọc của font là 80/1000 em, nên chỉ cỡ bội của 12,5 px
+mới khớp lưới: 25 px (mỗi pixel font = 2 px) và 50 px (= 4 px). Thay cho thang 8/16 px ban đầu, vì VT323
+không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày 06/11/2026.
 
-| Bậc | Cỡ | Chiều cao dòng | Dùng cho |
-|---|---|---|---|
-| Nhãn | 8 px | 12 px | buổi, nhãn, phím, "???", chú thích |
-| Thân | 8 px | 14 px | dòng thoại, bước quest, tên quest trên HUD, mục menu |
-| Tiêu đề | 16 px (font ×2) | 20 px | tiêu đề menu tạm dừng, tiêu đề trang Sổ tay |
+| Bậc | Cỡ | Bước dòng | Dùng cho | Theme |
+|---|---|---|---|---|
+| Nhãn | 25 px | 32 px | buổi, nhãn, phím, "???", chú thích | `UiMetaLabel` (`#987051`) |
+| Thân | 25 px | 32 px | dòng thoại, bước quest, tên quest trên HUD, mục menu | `Label` |
+| Tiêu đề | 50 px | 64 px | tiêu đề menu tạm dừng, tiêu đề trang Sổ tay | `UiTitleLabel` |
 
-- Chiều cao dòng chừa 3–4 px trên chữ hoa cho dấu tiếng Việt chồng ("ệ", "ỗ", "Ặ"); không cắt dấu.
+Đo trên viewport 640×360 (`game/tests/tools/capture_ui_font_sizes.gd`, ảnh trong `docs/art/ui_font_test/`):
+
+| Cỡ | Nét đứng phổ biến (số đoạn) | Nét ngang phổ biến (số đoạn) | Rộng ký tự | Kết luận |
+|---|---|---|---|---|
+| 16 | 1 px: 52, 2 px: 42 | 1 px: 41 | 6 px | nét đứng không đều |
+| 20 | 1 px: 70, 2 px: 41 | 1 px: 27, 2 px: 24 | 8 px | không đều cả hai chiều |
+| 24 | 2 px: 128 | 1 px: 21, 2 px: 48 | 10 px | nét ngang không đều |
+| **25** | **2 px: 134** | **2 px: 72, không có 1 px hay 3 px** | 10 px | **khớp lưới** |
+| 32 | 3 px: 162 | 2 px: 25, 3 px: 69 | 13 px | nét ngang không đều |
+
+- Ở cỡ 25, dấu cao nhất (Ỗ) lên 26 px trên đường cơ sở, tức 6 px trên đỉnh dòng; dấu thấp nhất xuống 4 px.
+  Bước dòng 32 px chứa đủ dấu hai dòng kề nhau; padding trên của panel là 6 px thay vì 4 px để dấu không đè
+  lên khung. `Label` không cắt chữ.
+- VT323 là font đơn cách: mỗi ký tự rộng 10 px, nên một dòng 304 px chứa 30 ký tự, 608 px chứa 60 ký tự.
 - Không chữ nhỏ hơn 5 px (STYLE_GUIDE). Chữ là node `Label`, không nướng vào texture.
-- **Mục mở:** chọn một font pixel có giấy phép mở và đủ ký tự tiếng Việt; ghi nguồn và giấy phép vào
-  manifest trước khi tích hợp.
+- **Mục mở:** VT323 **không có** ▸ ▼ ✓. Khi làm con trỏ nút, ▼ và dấu hoàn thành, vẽ chúng bằng node hoặc
+  texture nhỏ thay vì dùng ký tự; không bật system fallback.
 
 ## 6. Bố cục
 
 ```
 0,0 ───────────────────────────────────────────────────────── 640
-│ ┌ HUD quest (8,8) 160×52 ┐                                   │
+│ ┌ HUD quest (8,8) 320×76 ┐                                   │
 │ │ Sáng · Nhiệm vụ        │                                   │
 │ │ Tuần đầu tân sinh viên │                                   │
 │ │ Nhận thẻ sinh viên     │            ┌─┐                    │
@@ -82,7 +100,7 @@ khử răng cưa).
 │                                       [NPC]                  │
 │   ┌ Tên ┐                                                    │
 │ ┌─┴─────┴──────────────────────────────────────────────────┐ │
-│ │ Hộp thoại (8,280) 624×72                                 │ │
+│ │ Hộp thoại (8,276) 624×76                                 │ │
 │ │                                                       ▼  │ │
 │ └──────────────────────────────────────────────────────────┘ │
 360 ───────────────────────────────────────────────────────────
@@ -90,24 +108,31 @@ khử răng cưa).
 
 ### HUD quest (góc trên trái)
 
-- Vị trí (8, 8), rộng 160 (10 ô), cao 52 = khung 4 + padding 4 + 3 dòng × 12 + padding 4 + khung 4.
-- Dòng 1: buổi và nhãn, "Sáng · Nhiệm vụ", bậc Nhãn, `#987051`.
-- Dòng 2: tên quest, bậc Thân, `#3f3f55`.
-- Dòng 3: bước hiện tại, bậc Thân, `#3f3f55`. Chữ dài thì xuống dòng và panel cao thêm 12 px mỗi dòng.
+- Vị trí (8, 8), rộng 320 (20 ô), cao 76 cho 2 dòng; mỗi dòng thêm 32 px. Lề trong: trên 10, dưới 9, hai
+  bên 8 px (đã gồm khung 4 px).
+- Hiện tại (đã triển khai): dòng 1 "Nhiệm vụ: <tên quest>", dòng 2 "• <bước hiện tại>", cùng bậc Thân.
+- Dự kiến khi có `TimeSystem`: thêm dòng buổi, "Sáng · Nhiệm vụ", bậc Nhãn, `#987051`.
+- Chữ dài thì xuống dòng và panel cao thêm.
 - Xong một bước: dấu ✓ `#527a49` trước dòng 3 trong một nhịp ngắn, rồi hiện bước mới. Thanh tiến độ (nếu
   có) cao 4 px, ngay dưới dòng 3.
 
 ### Hộp thoại (đáy màn)
 
-- Vị trí (8, 280), rộng 624, cao 72; đáy cách mép 8 px. Vùng chữ 608×56 = 4 dòng bậc Thân.
-- **Ô tên người nói** nhô lên trên khung: cao 16, lệch trái 16 px so với mép hộp, đỉnh ô cao hơn cạnh trên
-  của hộp 12 px (đè 4 px vào khung). Nền `#e5ac69`, viền 1 px `#222034`, chữ bậc Nhãn `#222034`, padding
+- Vị trí (8, 276), rộng 624, cao 76; đáy cách mép 8 px. Vùng chữ rộng 608 px, 2 dòng bậc Thân (120 ký tự).
+  Câu dài hơn làm hộp cao thêm lên trên; `ui_theme_test.gd` kiểm mọi câu thoại hiện có vừa 2 dòng.
+- **Ô tên người nói** nhô lên trên khung: cao 32, lệch trái 16 px so với mép hộp, đỉnh ô cao hơn cạnh trên
+  của hộp 28 px (đè 4 px vào khung). Nền `#e5ac69`, viền 1 px `#222034`, chữ bậc Nhãn `#222034`, padding
   ngang 4 px.
-- **▼** (5×3 px) ở góc dưới phải trong vùng chữ, `#c46c56` với bóng 1 px `#914b4b` lệch xuống; nhấp nháy
-  hoặc nhún 1 px khi chờ người chơi bấm tiếp. Ẩn khi chữ còn đang chạy.
+- **Gợi ý "[E] tiếp (1/3)"** (đã triển khai, tạm thay ▼): ô `#eee5cf` viền 1 px `#222034`, cùng hàng với ô
+  tên, lệch phải 16 px.
+- **▼** (chưa làm; 5×3 px) ở góc dưới phải trong vùng chữ, `#c46c56` với bóng 1 px `#914b4b` lệch xuống;
+  nhấp nháy hoặc nhún 1 px khi chờ người chơi bấm tiếp. Ẩn khi chữ còn đang chạy.
 
 ### Prompt [E] (trên đầu đối tượng)
 
+- Hiện tại (đã triển khai): `InteractionPrompt` vẫn là một `Label` "[E] <hành động>" trong ô `#eee5cf`, cố
+  định dưới tâm màn hình. Các dòng dưới là thiết kế đích, chưa làm; phím 11×11 không chứa được chữ VT323 cỡ
+  25, nên ký tự "E" cần vẽ bằng texture hoặc phím phải lớn hơn.
 - Phím 11×11: viền 1 px `#222034`, mặt `#c46c56`, bóng 1 px ở đáy `#914b4b`, ký tự "E" `#222034`.
 - Căn giữa theo trục ngang của đối tượng, đáy phím cách đỉnh sprite 4 px. Nhún 1 px theo nhịp chậm; vị trí
   luôn nguyên pixel.
@@ -138,7 +163,9 @@ khử răng cưa).
 
 - Focus không chỉ dựa vào màu: luôn có con trỏ ▸. Bàn phím/tay cầm và chuột dùng chung trạng thái focus.
 - Nút khóa có thể nhận focus để đọc lý do khóa; khi đó vẫn giữ màu khóa và chỉ thêm ▸.
-- Trong nút cao 16 px, viền trong `#674c3b` thu còn 1 px (khung 2 px) để vừa chữ bậc Thân.
+- Theme hiện tại: mỗi trạng thái là một `StyleBoxFlat`, nên nút chỉ có viền 1 px `#222034`, **chưa có** viền
+  trong `#674c3b`. Con trỏ ▸ cũng chưa có (cần node hoặc texture, xem mục 5). Cả hai cần `StyleBoxTexture` hoặc
+  một scene nút riêng khi làm menu.
 
 ## 8. Độ tương phản tối thiểu
 

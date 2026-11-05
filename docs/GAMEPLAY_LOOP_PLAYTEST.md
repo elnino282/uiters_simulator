@@ -50,6 +50,10 @@ admission letter and no student card; there is no way to get the card in game ye
       (`gate_refused`) and the barrier stays closed.
     - `has_student_card = true`: **E** opens no dialogue box, the barrier opens at once and you keep control.
 
+Check the UI against `docs/art/UI_STYLE.md`: the HUD and dialogue box are cream panels with a wood frame, the
+text is sharp and pixel-aligned, stacked marks such as `ệ` and `ờ` are not cut, the speaker tag and `[E]` hint
+sit on the top edge of the dialogue box, and the HUD and prompt stay readable over the campus.
+
 ## Automated coverage
 
 `gameplay_loop_test.gd` runs steps 2–9 and 11–13 on the real main scene through the `interact` action. It
@@ -62,7 +66,7 @@ barrier) cover the components in isolation.
 ## Results so far (2026-11-05, Windows, desktop renderer)
 
 - All automated suites pass (see `PROJECT_STATUS.md`).
-- Windowed captures confirm that Vietnamese text renders in the dialogue box, prompt and HUD with the
-  fallback font.
+- Windowed captures confirm that Vietnamese text renders in the dialogue box, prompt and HUD (first with the
+  fallback font; re-captured with VT323 and the UI theme on 2026-11-06, see `docs/art/ui_font_test/`).
 - **Not yet done:** a hands-on keyboard playtest by a person, and any Web/browser run (export
   templates are not installed).

@@ -24,7 +24,7 @@ Builders never touch `main.tscn`. `scene_load_test.gd` asserts that the inherite
 | Data (read-only `Resource`s) | `scripts/data/{dialogue_line,dialogue_data,npc_definition,quest_objective,quest_definition}.gd`; `data/{dialogue,npcs,quests}/*.tres`; `data/locations/loc_*.tres` (existing `CampusLocation`) | Content with stable IDs (`npc_*`, `quest_*`, `loc_*`) |
 | Simulation (`RefCounted`, no nodes) | `scripts/state/game_state.gd`, `scripts/dialogue/dialogue_runner.gd`, `scripts/quest/quest_tracker.gd` | All mutable state lives in `GameState`. Rules live in `QuestTracker`. Conversation progress lives in `DialogueRunner`. |
 | World components | `scripts/interaction/{interactable,interaction_detector}.gd`, `scenes/interaction/interactable.tscn`, `scripts/npc/npc.gd`, `scenes/npc/npc.tscn`, `scripts/world/{campus_locations,location_trigger}.gd` | Detection, NPC enum FSM (`IDLE`/`TALKING`, `state_changed`), and the location facade |
-| UI (observes only) | `scripts/ui/{dialogue_box,interaction_prompt,quest_hud}.gd`, `scenes/ui/*.tscn` | Renders signals; `DialogueBox` turns `interact`/`ui_accept` into `advance()` |
+| UI (observes only) | `scripts/ui/{dialogue_box,interaction_prompt,quest_hud}.gd`, `scenes/ui/*.tscn`, `assets/ui/ui_theme.tres` | Renders signals; `DialogueBox` turns `interact`/`ui_accept` into `advance()`. All styling comes from the project theme (`gui/theme/custom`, spec in `docs/art/UI_STYLE.md`), selected with `theme_type_variation`; UI scenes have no `theme_override` entries |
 | Composition root | `scripts/gameplay/gameplay_root.gd` | Creates the simulation objects and connects signals. It holds no rules (about 50 lines). |
 
 **Flow.**

@@ -9,7 +9,7 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   `CampusPixelArt.tscn`) plus the **first gameplay loop**:
   - three NPCs, an E interaction and dialogue;
   - one quest, "Ngày đầu đến trường", made of talk → visit → talk → return;
-  - a quest HUD and an interaction prompt;
+  - a quest HUD and an interaction prompt, styled by the project UI theme (VT323, [UI_STYLE.md](art/UI_STYLE.md));
   - MVP step 1 (2026-11-06): admission letter / student card flags in `GameState`, dialogue lines
     conditioned on those flags, and a gate check at gate A (`GateCheckpoint` + invisible
     `GateBarrier`): card → passes without dialogue, letter only → `gate_no_card` then passes,
@@ -21,22 +21,23 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement, interiors, and a browser test of the Web build.
 
-## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after MVP step 1)
+## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after MVP step 1 and the UI theme)
 
-All 17 Godot CI steps and the 4 Python checks pass locally (Python checks run on an LF export; see `TESTING_STRATEGY.md`).
+All 18 Godot CI steps and the 4 Python checks pass locally. On the CRLF checkout, `build_uit_campus.py --check`
+and `test_campus_layout` fail on line endings only; both pass on an LF copy (see `TESTING_STRATEGY.md`).
 
 | Group | Results |
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
 | Godot basics | Import/parse, smoke, scene loading (66 checks) |
-| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (40, new), gameplay loop on the main scene (81) |
+| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (40, new), gameplay loop on the main scene (81), UI theme (1287) |
 | Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (97), pixel campus (139), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
 
 Not run:
 - the Web export (the preset exists, but the 4.7.2 Web export templates are not installed). Only
-  `--export-pack "Web"` was run: it succeeds (227 files, includes `data/campus_3d/*.json`, no tests,
-  legacy files, `art_source/` or `references/`; `scenes/tests/fence_row_demo.tscn` still ships);
+  `--export-pack "Web"` was run: it succeeds (includes `data/campus_3d/*.json`, the UI theme, font and
+  `OFL.txt`; no tests; `scenes/tests/fence_row_demo.tscn` still ships);
 - a manual keyboard playtest by a person;
 - the GitHub Actions run (nothing has been pushed).
 
@@ -90,6 +91,11 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
   a working tree with uncommitted work; restore with `git checkout -- docs/art game/art_source/palettes`
   (and re-save the tileset only through the generator). The script is not fixed yet.
 
+- UI theme gaps against `UI_STYLE.md`: VT323 lacks ▸ ▼ ✓; buttons have no inner wood line yet (one
+  `StyleBoxFlat` has one border color); the prompt is still a screen-fixed label, not the [E] key above the target.
+- The project theme also changes the generated world labels (for example `gate_a`, toggled with L): they now
+  use VT323 at 25 px. `CampusPixelMap` still draws with the engine fallback font.
+
 ## Risks
 
 | Risk | Mitigation |
@@ -121,5 +127,7 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
    open question in `PATTERN_DECISIONS.md`, then mark it `Accepted` or `Rejected`.
 5. Map key: replace the physical `KEY_M` check in `game/scripts/campus/campus_pixel_map.gd:63` with the
    `toggle_map` `InputMap` action (PD-014; decided 2026-11-06, MVP step 5). Not changed yet.
-6. PD-007 (Command) watch: if the MVP authors effects in quest/dialogue data (letter → card, period
+6. VT323 UI font (manifest `ui_font_vt323`, status `review`): the 25 px size was confirmed on 2026-11-06. Check
+   the larger panels in a playtest and record the download source.
+7. PD-007 (Command) watch: if the MVP authors effects in quest/dialogue data (letter → card, period
    change, journal unlock: 2 or more effect kinds), its trigger fires and needs a decision first.

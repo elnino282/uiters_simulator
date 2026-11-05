@@ -23,7 +23,7 @@
     "draft": 17,
     "missing": 2,
     "reference_ready": 2,
-    "review": 6
+    "review": 7
   },
   "assets": [
     {
@@ -298,6 +298,35 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/building_07_draft_v01.json"
+    },
+    {
+      "id": "ui_font_vt323",
+      "category": "ui",
+      "description": "VT323 Regular, the main UI font. Runtime file game/assets/ui/font/VT323-Regular.ttf with its licence game/assets/ui/font/OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Font file supplied by the project owner on 2026-11-06; used unmodified. Name table: VT323, Version 2.000, designer Peter Hull, copyright 2011 The VT323 Project Authors (peter.hull@oikoi.com). SHA-256 cee34b1d391e4b77b07b514f2c9c98fb2f60b49d4936fde107d212cceac5e012, 149688 bytes. Download URL not recorded. Covers all 134 Vietnamese letters checked; lacks U+25B8, U+25BC and U+2713. target is the 25 px body size, not an image."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 25,
+        "height": 25,
+        "frame_width": 25,
+        "frame_height": 25
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/ui/ui_theme.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "SIL Open Font License 1.1 (game/assets/ui/font/OFL.txt). No Reserved Font Name declared. The licence text ships in the Web export through include_filter.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_font_vt323.json"
     },
     {
       "id": "uit_bin_v01",
