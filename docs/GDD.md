@@ -11,6 +11,13 @@ save/load yet. Building identities and relative order are evidence-backed; exact
 fence, current access and metre scale remain unverified ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). The Day 1–3 and Phase 01 sections below are history;
 that schematic campus was removed in the 2026-11-05 cleanup.
 
+**MVP design (2026-11-05):** the next playable target, the campus tour with the
+"Tuần đầu tân sinh viên" quest, the discovery journal, the gate card check and autosave, is
+specified in [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md). Where it differs from the P1 list below
+(for example: no running clock, periods change with quest progress), the MVP document wins for
+the MVP. Its architecture follows PD-018…022 (accepted 2026-11-06) and the proposed PD-023 in
+[PATTERN_DECISIONS.md](PATTERN_DECISIONS.md).
+
 Status: draft v0.1, 2026-11-03. Owner: solo developer.
 
 ## Game vision

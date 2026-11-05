@@ -66,8 +66,9 @@ completed player → NPC → quest loop.
 | C | Done | `Interactable`, `InteractionDetector`, `InteractionPrompt`, `CampusLocations`/`LocationTrigger`, `GameplayRoot` |
 | D | Done | `NPCDefinition`, `npc.tscn` (enum FSM), `DialogueData`/`DialogueLine`, `DialogueRunner`, `DialogueBox`, 3 NPCs |
 | E | Done (pending manual + browser playtest) | `GameState`, `QuestDefinition`/`QuestObjective`, `QuestTracker`, `QuestHud`, one quest |
-| **Next** | — | Install the Web templates, run a browser smoke test, a manual playtest; then Sprint 02 |
-| F (Sprint 02) | Deferred | Save/load (Memento PD-008), clock and schedules (Strategy PD-010, GoF State), roster spawning (Factory Method PD-011), possibly one autoload (PD-009). Each enters only when its trigger is met. |
+| **Next** | — | MVP step 1 below. Owner review of PD-023 before the NPC cast grows. Install the Web templates, run a browser smoke test, a manual playtest. |
+| F (MVP) | Planned (PD-018…022 accepted 2026-11-06) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) extend `GameState` (admission letter / student card flags) + `GateCheckpoint` + conditional gate dialogue; (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
+| F+ (later) | Deferred | Clock and schedules (Strategy PD-010, GoF State), AI dialogue (below). NPC roster spawning is PD-023 (proposed; needed for the MVP cast). |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
 
 Optional cleanup, in its own PRs and only on request (the debug-key helper, `class_name`s, single grid
@@ -110,3 +111,9 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 2. Do a manual playtest of [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md) and give feedback on
    NPC positions, dialogue text and pacing.
 3. Review the defaults applied in `PATTERN_DECISIONS.md` ("Review outcome"). Each can be superseded.
+4. Review PD-023 (NPC roster spawning; the PD-011 trigger is met by the MVP cast of 7–9 NPCs) and its
+   open question in `PATTERN_DECISIONS.md`, then mark it `Accepted` or `Rejected`.
+5. Map key: replace the physical `KEY_M` check in `game/scripts/campus/campus_pixel_map.gd:63` with the
+   `toggle_map` `InputMap` action (PD-014; decided 2026-11-06, MVP step 5). Not changed yet.
+6. PD-007 (Command) watch: if the MVP authors effects in quest/dialogue data (letter → card, period
+   change, journal unlock: 2 or more effect kinds), its trigger fires and needs a decision first.

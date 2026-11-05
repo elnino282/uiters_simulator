@@ -9,9 +9,10 @@ repository rules in [AGENTS.md](../AGENTS.md).
 |---|---|
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Where the project stands, test baseline, sprint plan, phased roadmap, open owner items |
 | [GDD.md](GDD.md) | Game design: vision, scope, current playable behavior |
+| [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) | MVP game design (Vietnamese): campus tour, "Tuần đầu tân sinh viên" quest, journal, gate, save; build order in §10 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What exists: gameplay layer, campus scene tree and build pipeline, FenceRow guide, player |
 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) | Why: goals, dependency rules, patterns in use, deferred patterns and triggers |
-| [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) | Decision log (PD-001…017); only `Accepted` rows may be implemented |
+| [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) | Decision log (PD-001…023); only `Accepted` rows may be implemented |
 | [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | Test layers, CI suites, Windows line-ending notes |
 | [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md) | Manual playtest of NPCs, dialogue and the first quest |
 | [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) | Evidence register: research sources, verified details and spatial unknowns |

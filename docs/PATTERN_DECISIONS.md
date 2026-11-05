@@ -19,16 +19,22 @@ entry that supersedes it. Do not edit history.
 | PD-005 | New GDScript tests extend a shared `SceneTreeTest` base. Existing tests migrate only when they are touched for other reasons. | Template Method | Accepted | Phase B |
 | PD-006 | NPC behaviour uses an enum FSM with a `state_changed` signal. Promote it to GoF state objects only when the trigger is met. | State | Accepted (enum) / Deferred (GoF) | Trigger: more than 4 NPC states or per-state enter/exit/update logic |
 | PD-007 | Data-authored dialogue and quest effects as `Resource` commands. | Command | Deferred | Trigger: 2 or more effect kinds authored in data |
-| PD-008 | Versioned `GameState` snapshots for save/load. All mutable gameplay state lives in `GameState` from day one. | Memento | Deferred (the "state in GameState" rule is Accepted) | Trigger: Sprint 02 save/load |
-| PD-009 | At most one autoload (`GameState`), holding state only. | Singleton | Deferred | Trigger: first scene change that must preserve state, or save/load |
+| PD-008 | Versioned `GameState` snapshots for save/load. All mutable gameplay state lives in `GameState` from day one. | Memento | Superseded by PD-019 (2026-11-06) | Trigger: Sprint 02 save/load |
+| PD-009 | At most one autoload (`GameState`), holding state only. | Singleton | Superseded by PD-018 (2026-11-06) | Trigger: first scene change that must preserve state, or save/load |
 | PD-010 | `NPCMovementBehavior` resources (stationary, route, schedule). | Strategy | Deferred | Trigger: a second movement behaviour |
-| PD-011 | An NPC spawner instantiates NPCs from roster data. | Factory Method | Deferred | Trigger: NPCs come from data, or more than about 5 NPCs |
+| PD-011 | An NPC spawner instantiates NPCs from roster data. | Factory Method | Deferred (trigger met; see PD-023) | Trigger: NPCs come from data, or more than about 5 NPCs |
 | PD-012 | A `DialogueProvider` port: a local deterministic provider, plus an optional remote adapter behind a caching/rate-limit wrapper. Never call a model API from the client. | Adapter, Proxy | Deferred | Trigger: P2 server-side AI dialogue is approved |
 | PD-013 | Abstract Factory, Prototype, Bridge, Composite, Decorator, Flyweight, Chain of Responsibility, Interpreter, Iterator and Visitor are not implemented as custom code. Engine features or conventions cover them (see `DESIGN_RATIONALE.md`). | — | Accepted | Now |
 | PD-014 | New gameplay and UI keys are `InputMap` actions (`interact` = E). Debug keys of the campus inspection scenes stay physical keycodes, shared through `CampusDebugKeys` since the 2026-11-05 cleanup; moving them to `InputMap` is still open. | (engine input propagation) | Accepted | Week 1 gameplay slice |
 | PD-015 | Interaction areas use their own physics layer (proposed layer 3) and never collide with bodies. | — | Accepted | Week 1 gameplay slice |
 | PD-016 | Do not install GUT or GdUnit4 now. Keep the in-repo `SceneTree` harness. Re-evaluate in a spike branch once a release that explicitly supports Godot 4.7.2 is verified. | — | Accepted | See `TESTING_STRATEGY.md` |
-| PD-017 | Gameplay nodes are added to `main.tscn` (inherited) rather than to the generated `CampusPixelArt.tscn`. | — | Accepted | Week 1 gameplay slice |
+| PD-017 | Gameplay nodes are added to `main.tscn` (inherited) rather than to the generated `CampusPixelArt.tscn`. | — | Superseded by PD-018 (2026-11-06) | Week 1 gameplay slice |
+| PD-018 | Scene changes keep state **without an autoload** (option A below). A hand-owned persistent shell `scenes/main/game.tscn` becomes the main scene and holds `GameplayRoot`, the gameplay HUD and a `LevelHost`. Campus (`main.tscn`), `Outside_Gate` and building interiors are level scenes swapped under `LevelHost`; the campus level is cached, not freed. Systems and HUD go in the shell, level-specific nodes in hand-owned level scenes, never in the generated campus scene. No new autoload. | Mediator (existing), Facade (level facade, extends PD-003) | Accepted (2026-11-06) | MVP: `Outside_Gate` and building interiors (`MVP_CAMPUS_TOUR.md` §5, §8.5) |
+| PD-019 | Save game = versioned `GameState` snapshot (`to_snapshot()` / `restore()`), keeping PD-008's rule that all mutable gameplay state lives in `GameState`. One slot, `user://save_slot_1.json`, with `schema_version` inside the JSON, written only by `SaveService`. Saved: quest, flags and items, period, journal progress, current level ID and player position; no node is serialized. Loading resumes in the saved level at the saved position; "a new day starts outside the gate" applies only on a day change. | Memento | Accepted (2026-11-06) | MVP step 3: autosave, 1 slot (§2 #13, §8.3) |
+| PD-020 | `TimeSystem` (`RefCounted`, created by `GameplayRoot`): no clock and no `_process`. Listens to `QuestTracker.quest_updated`/`quest_completed`, reads the period of the new objective from quest data, writes `GameState.period` and emits `period_changed(period)`. Holds no state of its own. | Observer (signals only) | Accepted (2026-11-06) | MVP step 2 (§2 #7, §8.2) |
+| PD-021 | `JournalSystem` (`RefCounted`, created by `GameplayRoot`): rules only, no save functions of its own. Progress is stored in `GameState` (it reuses `event_counts`, plus new event kinds for signs and hidden details); per-zone percentages are computed from read-only location data. Emits `entry_unlocked` and `zone_progress_changed`. | Observer (signals only) | Accepted (2026-11-06) | MVP step 4 (§6, §8.2) |
+| PD-022 | `SaveService` (`RefCounted`, created by `GameplayRoot`): file I/O only (`save`, `load`, `has_save`, `is_persistent`). The path is injected. Writes go to a temp file and are then renamed. `GameplayRoot` (or a feature helper split from it) triggers autosave on quest step, period change and gate pass, at most once per frame. | — | Accepted (2026-11-06) | MVP step 3 (§8.3) |
+| PD-023 | NPCs come from per-level roster data (activates PD-011). An `NPCRoster` `Resource` per level lists entries (`NPCDefinition`, anchor `loc_*` ID, periods present). A hand-owned `NPCSpawner` node under each level's `World/NPCs` instantiates `npc.tscn` for the entries of the current period, places them through the level's `CampusLocations` anchors, and re-spawns on `period_changed`. No spawn state of its own: presence is derived from `GameState.period`. The three hand-placed NPCs move into the campus roster. | Factory Method | Proposed | Trigger of PD-011 met: MVP cast of 7–9 NPCs with per-period presence (§7, §8.4) |
 
 ## Review outcome: 2026-11-05
 
@@ -37,8 +43,138 @@ The owner reviewed the proposal and asked to continue, so every `Proposed` row a
 recommended defaults below were applied. Each is reversible with a new superseding row.
 
 1. **Main-scene composition (PD-017):** gameplay nodes are added to the inherited `main.tscn`.
+   *Superseded 2026-11-06 by PD-018.*
 2. **Location anchors:** new `loc_*` IDs (`loc_gate_a_arrival`, `loc_toa_a_front`) with
    `placement_verified = false`, recorded as provisional in `CAMPUS_REFERENCE.md`.
 3. **Legacy stack:** kept, with its CI suites. *Superseded 2026-11-05:* the owner approved removing it in the repository cleanup (recoverable from `7087b09`).
 4. **Indentation:** tabs for new files. Existing space-indented files are not reformatted.
 5. **`FenceRow2` (legacy entrance):** restored to y = 32 (a CI fix); the legacy entrance was later removed. The x = 321 set in `4281c51` is kept.
+
+## MVP campus tour review: 2026-11-05, decided 2026-11-06
+
+Source: [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) (§ numbers below refer to it).
+
+### Owner decisions (2026-11-06)
+1. **PD-018:** option A. PD-018…022 are `Accepted`. PD-023 is `Proposed`.
+2. **Snapshot API:** `to_snapshot()` / `restore()`. `JournalSystem` has no save functions of its
+   own; its state lives in `GameState` (PD-021). `MVP_CAMPUS_TOUR.md` §8.3 updated to match.
+3. **Save file:** `user://save_slot_1.json`, with `schema_version` inside the file.
+4. **Map:** `InputMap` action `toggle_map` (M). In the MVP the map does not open inside buildings.
+   Replacing the physical keycode in `game/scripts/campus/campus_pixel_map.gd:63` is an open
+   item; no code change yet.
+5. **Load:** resume in the saved scene at the saved position. "A new day starts outside the gate"
+   applies only when the day changes.
+
+### Where the MVP touches existing decisions
+
+| PD | MVP section | Effect |
+|---|---|---|
+| PD-002 (`GameplayRoot` mediator) | §2 #14, §8.1, §8.2 | Consistent: every new system is created and wired by `GameplayRoot`, which moves into the PD-018 shell. Risk: it is about 50 lines today; `TimeSystem`, `JournalSystem`, `SaveService`, the gate and level switching will push it past the 150-line limit. Split by feature (for example save wiring and level wiring as helper scripts it owns). The card check of `GateCheckpoint` (§5) is a rule: keep it out of `GameplayRoot` and out of UI; the gate component reads injected state and emits a typed signal. |
+| PD-008 (Memento; "state in `GameState`") | §8.2, §8.3 | Trigger met (save is MVP step 3). Settled by PD-019: `to_snapshot()`/`restore()`, journal state inside `GameState`, `schema_version` in the file. |
+| PD-009 (at most one autoload) | §2 #14, §5 (`Outside_Gate` scene), §8.3, §8.5 (interiors) | Both triggers fired. Settled by PD-018: no autoload. |
+| PD-011 (NPC spawner) | §7, §8.4 | Trigger met: 4 named roles + 3–5 passers-by = 7–9 NPCs (3 exist), above "about 5", and §8.4 adds per-period presence → PD-023 (Proposed). Per-period presence is visibility, not movement, so PD-010 is not triggered. |
+| PD-017 (gameplay nodes in inherited `main.tscn`) | §5, §8.5 | Assumed one world scene. Superseded by PD-018; `AGENTS.md` updated. |
+
+Other touch points:
+- **PD-014:** M opens `CampusMap` through a physical keycode
+  (`game/scripts/campus/campus_pixel_map.gd:63`). MVP step 5 moves it to the `toggle_map` action.
+- **PD-007 (Command; Deferred):** the gate turns the admission letter into a card, quest steps
+  change the period and the quest end unlocks the journal. While these are code, PD-007 stays
+  deferred; if they are authored in quest/dialogue data (2 or more effect kinds), its trigger fires.
+  Tracked in `PROJECT_STATUS.md` open items.
+- **PD-003:** signs and hidden details are reached through the `CampusLocations` facade; every
+  interior level needs its own `Locations` facade.
+
+### PD-018: keep state across scene changes without an autoload
+
+**Problem.** `run/main_scene` is `scenes/main/main.tscn`, which inherits the generated
+`CampusPixelArt.tscn` (4,763 nodes) and contains `GameplayRoot` (`main.tscn:76`). `GameplayRoot`
+owns `GameState` (`gameplay_root.gd:14`). Any `change_scene_to_*` frees it, so `Outside_Gate`
+and interior scenes would lose quest, flags and period. `AGENTS.md` and §2 #14 rule out an
+autoload.
+
+**Option A (accepted): persistent shell with swapped levels.**
+```
+Game (game.tscn, hand-owned, run/main_scene)
+├─ Gameplay (GameplayRoot: owns GameState and all systems; never freed)
+├─ LevelHost (Node: instances, caches and swaps level scenes)
+│  └─ <active level>: main.tscn (campus) | outside_gate.tscn | interior_*.tscn
+└─ HUD (CanvasLayer: QuestHud, InteractionPrompt, DialogueBox, later journal and start screen)
+```
+- Each level root has a hand-owned `LevelFacade` child (extends the PD-003 idea): `level_id`,
+  the level's `Player` and `InteractionDetector`, its `CampusLocations`, and spawn markers by ID.
+  Level definitions are read-only `Resource`s (`level_*` ID, `PackedScene`, facade path).
+- Doors are `LevelExit` components (`target_level`, `target_spawn`) that emit a typed signal;
+  `GameplayRoot` asks `LevelHost` to swap, then rebinds player, detector and locations.
+- `LevelHost` keeps the campus level in memory (removed from the tree, not freed) while an
+  interior is active, so leaving a building does not re-instance 4,763 nodes. Interiors are freed.
+- `main.tscn` stays the campus level (still inherits the generated scene; keeps `World/Locations`
+  and `World/NPCs`). `Gameplay` and the gameplay HUD children move to `game.tscn`. The generated
+  `HUD/CampusMap` stays in the campus level; `toggle_map` does nothing in interiors.
+- Cost: one medium refactor (new main scene; `main.tscn` loses the gameplay nodes;
+  `scene_load_test.gd` and `gameplay_loop_test.gd` retarget `game.tscn`), plus a new level-swap
+  suite (same `GameState` instance after a swap, player at the target spawn, old level's signals
+  disconnected). The implementing PR also updates `ARCHITECTURE.md`, `DESIGN_RATIONALE.md` and
+  the `gameplay-feature`, `npc-development` and `godot-testing` skills, which still name `main.tscn`.
+
+**Option B (rejected): `SceneTree.change_scene_to_packed` with a state hand-off.**
+Each scene has its own `GameplayRoot` and gameplay HUD. Before changing scene the state is written
+out, and the new scene's `GameplayRoot` reads it in `_ready`. Without an autoload the only carriers
+are the save file (`SaveService`), a `static var`, or metadata on the root window.
+- For: native Godot flow; `main.tscn` stays as it is for now.
+- Against: a `static var` or root metadata is a hidden global that bypasses injection and the
+  "no `/root` lookups" rule, so the save file is the only clean carrier. That turns every door
+  into a disk write (IndexedDB on Web) and makes autosave timing implicit. Returning to the campus
+  re-instances the 4,763-node scene every time (the top Web performance risk in
+  `PROJECT_STATUS.md`). The gameplay layer is duplicated in every level scene.
+
+**Why A.** One `GameState` in memory, no I/O on transitions, HUD and systems built once, the campus
+level cached, and dependency injection unchanged. B is cheaper today but costs more with each
+interior.
+
+### PD-019 / PD-022: save game details
+- Snapshot: `GameState.to_snapshot() -> Dictionary` and `restore(snapshot: Dictionary) -> bool`,
+  with plain JSON types only (`StringName` → `String`, `Vector2` → `[x, y]`, enums → names).
+- Contents: `schema_version`, quest status and step, event counts (journal), flags and items
+  (admission letter, student card), period, journal unlocked, `level_id`, player position.
+- Load: `LevelHost` opens the saved `level_id` and places the player at the saved position.
+- Migrations keyed by `schema_version`. A newer or unreadable file is not overwritten; the player
+  is told and the game starts fresh.
+- Web: `SaveService.is_persistent()` wraps `OS.is_userfs_persistent()`; when false the HUD shows a
+  notice (§8.3). The start screen's "Tiếp tục" button lives in the PD-018 shell.
+- Tests: round-trip suite (snapshot → JSON → restore equals the original), migration from an older
+  version, corrupt-file handling, one autosave per trigger, load into a non-campus level.
+
+### PD-020 / PD-021: data they need
+- `QuestObjective` gets a `period` field (§4 table); `GameState` gets `period`.
+- Location data gets `zone_id`, sign text and hidden-detail IDs (§8.4), on the existing
+  `CampusLocation` resource (`game/scripts/data/campus_location.gd`); check that no builder writes
+  these resources before adding fields.
+- New event kinds for reading a sign and finding a hidden detail (names decided when implemented;
+  reading a sign also counts as `visited`, §6).
+
+### PD-023: NPC roster spawning (Proposed)
+
+**Problem.** Three NPCs are hand-placed in `main.tscn` (`World/NPCs/GuideAn`, `StudentBinh`,
+`StudentChi`). The MVP needs 7–9 across the campus, `Outside_Gate` and interiors (§7), and §8.4 makes
+presence depend on the period. Hand-placing them per level and toggling visibility from
+`GameplayRoot` would put a rule in the mediator (PD-002) and duplicate placement per level.
+
+**Proposal.**
+- Data: `NPCRoster` (`Resource`, one per level) with `NPCRosterEntry` items: `npc: NPCDefinition`,
+  `anchor_id: StringName` (`loc_*`), `periods: Array[GameState.Period]` (empty = all periods).
+  `NPCDefinition` gains the journal intro line (§6, §8.4).
+- World: `NPCSpawner` (`Node2D`, hand-owned, under each level's `World/NPCs`, so Y-sort is kept)
+  with `@export roster` and `@export locations: CampusLocations`. `spawn_for(period)` frees the
+  previous spawns and instantiates `npc.tscn` for matching entries at their anchors. The level
+  facade exposes it; `GameplayRoot` calls it on level entry and on `TimeSystem.period_changed`.
+- Passers-by stay stationary in the MVP (no PD-010).
+- Tests: roster validation (every `npc_*` and `loc_*` ID exists), spawn count per period, respawn
+  on `period_changed`, spawned NPCs are interactable.
+
+**Rejected alternative.** Keep hand-placed NPC nodes per level and toggle `visible`/`process_mode`
+by period: no new type, but the period rule ends up in `GameplayRoot` or in every NPC, placement
+data lives only in scene files, and hidden NPCs still occupy the interaction layer unless disabled
+one by one.
+
+**Open question.** Do passers-by need their own lines per period, or one line each for the MVP?
