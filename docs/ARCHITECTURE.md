@@ -11,7 +11,7 @@ all art are unchanged.
 **Where it lives (PD-017).** Everything is added to the inherited `scenes/main/main.tscn`:
 - `World/Locations`: a `CampusLocations` facade with `LocationTrigger` areas.
 - `World/NPCs`: three `npc.tscn` instances, Y-sorted with the Player.
-- `HUD/QuestHud`, `HUD/InteractionPrompt` and `HUD/DialogueBox`.
+- `HUD/QuestHud`, `HUD/InteractionPrompt`, `HUD/DialogueBox` and `HUD/PauseMenu`.
 - `Gameplay` (`GameplayRoot`).
 
 Builders never touch `main.tscn`. `scene_load_test.gd` asserts that the inherited paths
@@ -27,11 +27,15 @@ Builders never touch `main.tscn`. `scene_load_test.gd` asserts that the inherite
 | UI (observes only) | `scripts/ui/{dialogue_box,interaction_prompt,quest_hud}.gd`, `scripts/ui/{title_screen,pause_menu,journal_screen,journal_slot}.gd`, `scripts/ui/ui_{menu_button,tab_bar,progress_bar,check_mark,marks}.gd`, `scenes/ui/*.tscn`, `assets/ui/ui_theme.tres` | Renders signals. `DialogueBox` keeps display state only (typing, pages, marker): the first `interact`/`ui_accept` finishes the page, the next turns it, and only the last page calls `advance()`. `InteractionPrompt` follows the focused target on screen. All static styling comes from the project theme (`gui/theme/custom`, spec in `docs/art/UI_STYLE.md`), selected with `theme_type_variation`; UI scenes have no `theme_override` entries (`ui_theme_test.gd` checks this). `UiMenuButton` swaps its own style at runtime to show focus. |
 | Composition root | `scripts/gameplay/gameplay_root.gd` | Creates the simulation objects and connects signals. It holds no rules (about 50 lines). |
 
-**Screens not wired in yet.** `title_screen.tscn`, `pause_menu.tscn` and `journal_screen.tscn` exist and are tested,
-but no game scene instances them and `run/main_scene` is unchanged. `PauseMenu` is a full-rect `Control` meant to be the
-last child of the HUD; it uses `get_tree().paused`, runs with `PROCESS_MODE_ALWAYS`, and listens in `_unhandled_input`,
-so the campus map (`_unhandled_key_input`) takes Esc first. Title and pause report choices by signal, and their thin
-scene-change handlers switch off with `handle_navigation` once the PD-018 shell owns navigation.
+**Screens.** `PauseMenu` is the last child of `HUD` in `main.tscn`, a full-rect `Control` over everything else. It
+needs no `GameplayRoot` wiring: it uses `get_tree().paused`, runs with `PROCESS_MODE_ALWAYS`, and listens in
+`_unhandled_input`. Everything else stops with the tree (player, detector, dialogue typing and input, prompt tweens,
+camera, debug keys), so a running dialogue simply waits behind the menu. Godot 4.7.2 delivers `_unhandled_key_input`
+before `_unhandled_input`, so an open campus map takes Esc first; `pause_flow_test.gd` holds that on the real scene.
+`title_screen.tscn` is reached only through "Về màn hình chính", because `run/main_scene` is still `main.tscn`. That
+button frees the campus, so with no save yet it discards progress, and Bắt đầu starts a new game. Title and pause report
+choices by signal, and their thin scene-change handlers switch off with `handle_navigation` once the PD-018 shell owns
+navigation. `journal_screen.tscn` exists and is tested, but no game scene instances it.
 
 **Flow.**
 1. `InteractionDetector` (child of Player, layer 0 / mask 4) focuses the nearest `Interactable`
@@ -108,7 +112,7 @@ Main (inherits CampusPixelArt, script campus_pixel_art.gd)
 ├─ DemoOverlay (missing-fence-art lines), DemoBounds, SpawnPoint
 ├─ ReferenceOverlay (Phase 01 top-down render; editor/desktop only, absent in Web exports)
 ├─ Camera2D (PrototypeCamera inspection camera)
-├─ HUD: CampusMap (M) + QuestHud, InteractionPrompt, DialogueBox  ← gameplay layer
+├─ HUD: CampusMap (M) + QuestHud, InteractionPrompt, DialogueBox, PauseMenu (Esc)  ← gameplay layer
 └─ Gameplay (GameplayRoot composition root)                        ← gameplay layer
 ```
 

@@ -15,20 +15,22 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   - MVP step 1 (2026-11-06): admission letter / student card flags in `GameState`, dialogue lines
     conditioned on those flags, and a gate check at gate A (`GateCheckpoint` + invisible
     `GateBarrier`): card → passes without dialogue, letter only → `gate_no_card` then passes,
-    neither → `gate_refused`.
+    neither → `gate_refused`;
+  - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
+    a running dialogue waits behind the menu. "Về màn hình chính" leads to `title_screen.tscn`.
 
   See [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md).
-- **Built but not in the game flow (UI wave 2, 2026-11-06):** `title_screen.tscn`, `pause_menu.tscn` (action `pause` =
-  Esc) and the journal frame `journal_screen.tscn`. `run/main_scene` is unchanged, nothing instances them, and the
-  journal has no key and no data yet.
+- **Partly in the game flow (UI wave 2, 2026-11-06):** the title screen is reached only from the pause menu, because
+  `run/main_scene` is still `main.tscn` (open item 8). The journal frame `journal_screen.tscn` is not instanced and has
+  no key and no data yet.
 - **Architecture:** the GoF-based proposal is accepted, with the review outcome recorded in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement, interiors, and a browser test of the Web build.
 
-## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after UI wave 2: UI-4, UI-5, UI-6)
+## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after wiring the pause menu into `main.tscn`)
 
-All 21 Godot CI steps pass locally. `validate_repo.py` and the asset index `--check` pass on the checkout. On the CRLF
+All 22 Godot CI steps pass locally. `validate_repo.py` and the asset index `--check` pass on the checkout. On the CRLF
 checkout, `build_uit_campus.py --check` and `test_campus_layout` fail on line endings only; both pass on an LF copy
 (see `TESTING_STRATEGY.md`).
 
@@ -36,8 +38,8 @@ checkout, `build_uit_campus.py --check` and `test_campus_layout` fail on line en
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
 | Godot basics | Import/parse, smoke, scene loading (118 checks) |
-| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (40), gameplay loop on the main scene (81) |
-| UI suites | UI theme (1323), dialogue box (310, new), HUD widgets (168, new), UI screens (648, new) |
+| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (40), gameplay loop on the main scene (81), pause flow on the main scene (51, new) |
+| UI suites | UI theme (1323), dialogue box (310), HUD widgets (168), UI screens (648) |
 | Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (97), pixel campus (139), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
 
@@ -45,8 +47,8 @@ Not run:
 - the Web export (the preset exists, but the 4.7.2 Web export templates are not installed). Only
   `--export-pack "Web"` was run: it succeeds (includes `data/campus_3d/*.json`, the UI theme, font and
   `OFL.txt`; nothing from `tests/` or `scenes/tests/`);
-- a manual keyboard playtest by a person, including the UI wave 2 steps in `GAMEPLAY_LOOP_PLAYTEST.md`;
-- the pause menu inside `main.tscn` (it is not wired in).
+- a manual keyboard playtest by a person, including the UI wave 2 steps in `GAMEPLAY_LOOP_PLAYTEST.md`. The pause menu
+  on the main scene was driven by synthetic key events only (`pause_flow_test.gd`, plus one windowed capture).
 
 ### Repository cleanup (2026-11-05)
 - Removed the legacy schematic campus (`main_legacy.tscn` and everything only it reached) with its
@@ -78,7 +80,7 @@ completed player → NPC → quest loop.
 | C | Done | `Interactable`, `InteractionDetector`, `InteractionPrompt`, `CampusLocations`/`LocationTrigger`, `GameplayRoot` |
 | D | Done | `NPCDefinition`, `npc.tscn` (enum FSM), `DialogueData`/`DialogueLine`, `DialogueRunner`, `DialogueBox`, 3 NPCs |
 | E | Done (pending manual + browser playtest) | `GameState`, `QuestDefinition`/`QuestObjective`, `QuestTracker`, `QuestHud`, one quest |
-| **Next** | — | Wire the pause menu and title screen in with the PD-018 shell. MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Install the Web templates, run a browser smoke test, a manual playtest. |
+| **Next** | — | Decide the title screen as the entry point (open item 8). MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Install the Web templates, run a browser smoke test, a manual playtest. |
 | F (MVP) | In progress (PD-018…022 accepted 2026-11-06; step 1 done) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) **done 2026-11-06** (without `Outside_Gate` and without the letter → card exchange); (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
 | F+ (later) | Deferred | Clock and schedules (Strategy PD-010, GoF State), AI dialogue (below). NPC roster spawning is PD-023 (proposed; needed for the MVP cast). |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
@@ -98,6 +100,8 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
   a working tree with uncommitted work; restore with `git checkout -- docs/art game/art_source/palettes`
   (and re-save the tileset only through the generator). The script is not fixed yet.
 
+- "Về màn hình chính" discards all progress without asking, because the campus is freed and there is no save yet.
+  `SaveService` (MVP step 3) or a confirmation step would fix it.
 - UI gaps against `UI_STYLE.md`: plain `Button`s and tabs still have no inner wood line (only `UiMenuButton` draws
   one); the HUD period is a fixed "Sáng" until `TimeSystem` exists; the ✓ on a finished quest step is not done.
 - `InteractionPrompt.target_height` (16 px) is one value for all targets, so the prompt over `GateCheckpoint`, which has
@@ -143,3 +147,6 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
    the larger panels in a playtest and record the download source.
 7. PD-007 (Command) watch: if the MVP authors effects in quest/dialogue data (letter → card, period
    change, journal unlock: 2 or more effect kinds), its trigger fires and needs a decision first.
+8. Entry point: set `run/main_scene` to `title_screen.tscn`? It changes how the game starts and what the smoke test
+   loads, so it waits for the owner. The title screen already works: it starts the campus and is reached from the
+   pause menu.

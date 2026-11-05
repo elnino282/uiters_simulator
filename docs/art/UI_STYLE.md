@@ -3,8 +3,8 @@
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
 prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../MVP_CAMPUS_TOUR.md)). Đã triển khai: font
 VT323, `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại, prompt [E], HUD quest (UI-4,
-UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Màn tiêu đề và menu tạm dừng chưa gắn vào luồng
-game; chưa có texture UI. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
+UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng đã gắn vào `main.tscn`; màn tiêu đề
+chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
@@ -162,13 +162,13 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 - `scenes/ui/title_screen.tscn`: panel chuẩn trên nền `#674c3b`, tên game bậc Tiêu đề, các nút Bắt đầu / Tiếp tục
   (khóa cho đến khi có `SaveService`) / Thoát. Thoát ẩn trên Web. Dòng trống dưới các nút dành cho lý do khóa.
-  Chưa phải `run/main_scene`.
+  Chưa phải `run/main_scene`: hiện chỉ vào được từ nút "Về màn hình chính" của menu tạm dừng.
 
 ### Menu tạm dừng
 
 - Lớp phủ `#222034` alpha 0.70 phủ toàn màn chơi (HUD quest cũng bị phủ).
 - Panel chuẩn ở giữa màn, tiêu đề bậc Tiêu đề `#3f3f55`, các nút theo mục 7 xếp dọc cách nhau 4 px.
-- `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Chưa gắn vào `main.tscn`.
+- `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Là con cuối của `HUD` trong `main.tscn`.
 
 ## 7. Bốn trạng thái nút
 
