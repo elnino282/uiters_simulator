@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=12 format=3]
+[gd_resource type="Theme" load_steps=17 format=3]
 
 [ext_resource type="FontFile" path="res://assets/ui/font/VT323-Regular.ttf" id="1_font"]
 
@@ -132,6 +132,72 @@ border_width_bottom = 1
 border_color = Color(0.607843, 0.611765, 0.568627, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="tab_selected"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.933333, 0.898039, 0.811765, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 0
+border_color = Color(0.133333, 0.12549, 0.203922, 1)
+expand_margin_bottom = 4.0
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="tab_unselected"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.87451, 0.74902, 0.541176, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 0
+border_color = Color(0.133333, 0.12549, 0.203922, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="tab_hovered"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.898039, 0.67451, 0.411765, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 0
+border_color = Color(0.133333, 0.12549, 0.203922, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="tab_disabled"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.780392, 0.780392, 0.701961, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 0
+border_color = Color(0.607843, 0.611765, 0.568627, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="tab_focus"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 0
+border_color = Color(0.898039, 0.67451, 0.411765, 1)
+anti_aliasing = false
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 25
@@ -150,6 +216,16 @@ Button/styles/pressed = SubResource("button_pressed")
 Label/colors/font_color = Color(0.247059, 0.247059, 0.333333, 1)
 Label/constants/line_spacing = 7
 PanelContainer/styles/panel = SubResource("panel_outer")
+TabBar/colors/font_disabled_color = Color(0.411765, 0.415686, 0.415686, 1)
+TabBar/colors/font_hovered_color = Color(0.133333, 0.12549, 0.203922, 1)
+TabBar/colors/font_selected_color = Color(0.247059, 0.247059, 0.333333, 1)
+TabBar/colors/font_unselected_color = Color(0.247059, 0.247059, 0.333333, 1)
+TabBar/constants/tab_separation = 4
+TabBar/styles/tab_disabled = SubResource("tab_disabled")
+TabBar/styles/tab_focus = SubResource("tab_focus")
+TabBar/styles/tab_hovered = SubResource("tab_hovered")
+TabBar/styles/tab_selected = SubResource("tab_selected")
+TabBar/styles/tab_unselected = SubResource("tab_unselected")
 UiFrame/base_type = &"PanelContainer"
 UiFrame/styles/panel = SubResource("panel_frame")
 UiHudLabel/base_type = &"Label"

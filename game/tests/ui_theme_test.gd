@@ -29,6 +29,7 @@ func run_tests() -> void:
 	_test_font_and_scale()
 	_test_panels()
 	_test_buttons()
+	_test_tabs()
 	_test_scenes_have_no_overrides()
 	await _test_layout()
 
@@ -87,6 +88,18 @@ func _test_buttons() -> void:
 	var normal := theme.get_stylebox(&"normal", &"Button")
 	var pressed := theme.get_stylebox(&"pressed", &"Button")
 	check_eq(pressed.content_margin_top - normal.content_margin_top, 1.0, "Pressed label moves down 1 px")
+
+
+func _test_tabs() -> void:
+	_check_tab(&"tab_selected", "eee5cf", "222034", "Selected tab")
+	_check_tab(&"tab_unselected", "dfbf8a", "222034", "Unselected tab")
+	_check_tab(&"tab_hovered", "e5ac69", "222034", "Hovered tab")
+	_check_tab(&"tab_disabled", "c7c7b3", "9b9c91", "Locked tab")
+	check_eq(theme.get_stylebox(&"tab_selected", &"TabBar").get_expand_margin(SIDE_BOTTOM), 4.0, "Selected tab covers the 4 px panel frame")
+	check_eq(theme.get_color(&"font_selected_color", &"TabBar").to_html(false), "3f3f55", "Selected tab text")
+	check_eq(theme.get_color(&"font_unselected_color", &"TabBar").to_html(false), "3f3f55", "Unselected tab text")
+	check_eq(theme.get_color(&"font_hovered_color", &"TabBar").to_html(false), "222034", "Hovered tab text")
+	check_eq(theme.get_color(&"font_disabled_color", &"TabBar").to_html(false), "696a6a", "Locked tab text")
 
 
 func _test_scenes_have_no_overrides() -> void:
@@ -151,6 +164,19 @@ func _play_gate_lines(box: DialogueBox, runner: DialogueRunner, id: String, coun
 		check_eq(box.get_rect(), Rect2(8, 276, 624, DIALOGUE_HEIGHT), id + " keeps the box layout")
 		runner.advance()
 	check(not box.visible and not runner.is_active(), id + " closes after %d lines" % count)
+
+
+## Tabs stand on the panel's top line, so they have no bottom border of their own.
+func _check_tab(style: StringName, bg: String, border: String, label: String) -> void:
+	var flat := theme.get_stylebox(style, &"TabBar") as StyleBoxFlat
+	check(flat != null, label + " is a StyleBoxFlat")
+	if flat == null:
+		return
+	check_eq(flat.bg_color.to_html(false), bg, label + " background")
+	check_eq(flat.border_color.to_html(false), border, label + " border")
+	check_eq(flat.get_border_width(SIDE_TOP), 1, label + " top border")
+	check_eq(flat.get_border_width(SIDE_BOTTOM), 0, label + " has no bottom border")
+	check(not flat.anti_aliasing, label + " is not antialiased")
 
 
 func _check_box(box: StyleBox, bg: String, border: String, width: int, label: String) -> void:

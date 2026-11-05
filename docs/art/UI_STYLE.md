@@ -2,8 +2,9 @@
 
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
 prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../MVP_CAMPUS_TOUR.md)). Đã triển khai: font
-VT323 và `game/assets/ui/ui_theme.tres` (GUI custom theme của project); chưa có texture UI, Sổ tay và menu
-tạm dừng. Quy tắc pixel chung vẫn theo [STYLE_GUIDE.md](STYLE_GUIDE.md).
+VT323 và `game/assets/ui/ui_theme.tres` (GUI custom theme của project, gồm style `TabBar`); chưa có texture UI,
+Sổ tay và menu tạm dừng. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
+`docs/art/ui_font_test/ui_gallery_{1x,2x}.png`). Quy tắc pixel chung vẫn theo [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
 ## 1. Quyết định UI-1 (06/11/2026)
 
@@ -144,6 +145,9 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 - Panel chuẩn (mục 3). Tab đang chọn: nền `#eee5cf`, nối liền panel (không có viền dưới). Tab chưa chọn:
   nền `#dfbf8a`, chữ `#3f3f55`.
+- Theme hiện tại: `TabBar` đặt ngay trên panel chuẩn và đứng sau panel trong cây node. Tab không có viền dưới
+  (đứng trên đường `#222034` của panel); tab đang chọn có `expand_margin_bottom` 4 px để phủ khung và nối liền
+  panel. Viền tab là 1 px `#222034`, chưa có viền gỗ.
 - Mục chưa khám phá hiện "???" bằng `#987051`, chỉ trên nền `#eee5cf`.
 - Mục đã xong: ✓ `#527a49`.
 

@@ -4,6 +4,7 @@ extends SceneTreeTest
 ## that gameplay additions depend on (PD-017); project settings the gameplay layer relies on exist.
 
 const ROOT := "res://scenes"
+const UI_GALLERY := "res://scenes/tests/ui_gallery.tscn"
 
 
 func run_tests() -> void:
@@ -25,6 +26,32 @@ func run_tests() -> void:
 	main.free()
 	check(InputMap.has_action(&"interact"), "InputMap has the interact action")
 	check_eq(ProjectSettings.get_setting("layer_names/2d_physics/layer_3", ""), "interaction", "Physics layer 3 is named interaction")
+	await _test_ui_gallery(paths)
+
+
+## The UI preview page shows every sample at once, with the real scenes at their in-game size.
+func _test_ui_gallery(paths: PackedStringArray) -> void:
+	check(paths.has(UI_GALLERY), "UI gallery is among the walked scenes")
+	var gallery := (load(UI_GALLERY) as PackedScene).instantiate() as Control
+	check_eq(gallery.theme.resource_path, "res://assets/ui/ui_theme.tres", "UI gallery uses the project theme")
+	root.add_child(gallery)
+	await process_frame
+	await process_frame
+	for sample: Control in gallery.get("samples"):
+		check(sample.is_visible_in_tree(), "UI gallery shows " + sample.name)
+		check(gallery.get_global_rect().encloses(sample.get_global_rect()), sample.name + " stays on the page")
+	var hud := gallery.get_node("ScreenGameplay/QuestHud") as Label
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Three-line quest HUD grows by one 32 px line")
+	var long_box := gallery.get_node("ScreenLong/DialogueLong") as Control
+	check_eq(long_box.get_rect(), Rect2(8, 244, 624, 108), "Three-line dialogue grows upward by 32 px")
+	check_eq((long_box.get_node("%Text") as Label).get_line_count(), 3, "Long sample wraps to three lines")
+	for path in ["ScreenGameplay/DialogueShort", "ScreenMarks/DialogueMarks"]:
+		check_eq((gallery.get_node(path) as Control).get_rect(), Rect2(8, 276, 624, 76), path + " keeps the box layout")
+	check((gallery.get_node("ScreenWidgets/ButtonFocus") as Button).has_focus(), "Focus sample holds focus")
+	check((gallery.get_node("ScreenWidgets/ButtonPressed") as Button).button_pressed, "Pressed sample stays down")
+	check((gallery.get_node("ScreenWidgets/ButtonLocked") as Button).disabled, "Locked sample is disabled")
+	check_eq((gallery.get_node("ScreenWidgets/Tabs") as TabBar).tab_count, 2, "Tab sample has two entries")
+	gallery.free()
 
 
 func _collect(dir_path: String, out: PackedStringArray) -> void:

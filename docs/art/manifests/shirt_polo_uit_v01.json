@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "asset_id": "shirt_polo_uit_v01",
+  "kind": "ui",
+  "status": "concept",
+  "description": "Áo polo UIT mặt trước, trắng phối xanh, có logo UIT trên ngực. Dùng làm mẫu chung cho các áo khoa sau này; chưa gắn vào UI.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 96,
+    "height": 96,
+    "frame_width": 96,
+    "frame_height": 96
+  },
+  "campus_verified": false,
+  "provenance": "Vẽ trong Pixelorama qua Pixelorama-MCP theo ảnh mẫu do người dùng cung cấp (phần PIXEL GUIDE). Project chỉnh sửa: game/art_source/shirt_polo_uit_v01/shirt_polo_uit_v01.pxo. Màu lấy từ ảnh mẫu, chưa remap về upl_core_v1.",
+  "rights": "Hình vẽ theo mẫu áo do người dùng cung cấp; logo UIT thuộc Trường Đại học Công nghệ Thông tin, chưa ghi nhận giấy phép sử dụng.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/ui/shirts/shirt_polo_uit_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 96,
+        "frame_width": 96,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/shirt_polo_uit_v01/shirt_polo_uit_v01_4x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 384,
+        "height": 384,
+        "frame_width": 384,
+        "frame_height": 384
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": []
+}
