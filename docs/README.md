@@ -31,6 +31,7 @@ repository rules in [AGENTS.md](../AGENTS.md).
 | Doc | Contents |
 |---|---|
 | [STYLE_GUIDE.md](art/STYLE_GUIDE.md) | Pixel-art style rules (provisional) |
+| [UI_STYLE.md](art/UI_STYLE.md) | UI style (Vietnamese): decision UI-1 "Sổ tay gỗ", UI palette, HUD/dialogue/prompt layout, type scale, button states, contrast |
 | [ASSET_PIPELINE.md](art/ASSET_PIPELINE.md) | Folders, manifests, validation |
 | [PIXEL_ART_WORKFLOW.md](art/PIXEL_ART_WORKFLOW.md) | Phase 03 code-drawn art tooling |
 | `manifests/`, `ASSET_MANIFEST.json`, `asset_manifest.schema.json` | Art registry and its generated index |
