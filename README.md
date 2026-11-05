@@ -30,15 +30,15 @@ This project should not be used as a campus navigation guide.
 
 ## Current features
 
-> **Main scene (F5):** `game/scenes/main/main.tscn` now shows the full pixel-art campus (it inherits
+> **Main scene (F5):** `game/scenes/main/main.tscn` shows the full pixel-art campus (it inherits
 > `game/scenes/campus/CampusPixelArt.tscn`, built from the 3D campus layout with code-drawn draft art).
-> See [Full pixel-art campus](docs/campus/FULL_CAMPUS_PIXEL.md). The earlier schematic campus is
-> `game/scenes/main/main_legacy.tscn`.
+> See [Full pixel-art campus](docs/campus/FULL_CAMPUS_PIXEL.md).
 
-- Eight-direction movement with idle/walk animations and a following pixel camera.
-- Outdoor campus with buildings A–E, paths, roads, parking and facility proxies.
-- Campus directory opened with **M**.
-- Entrance props with collision and ground-based Y sorting.
+- Eight-direction movement with idle/walk animations.
+- Full pixel-art outdoor campus: draft building art, trees, props, Gate A (gate, booth, stone sign)
+  and fence rows, with ground-based Y sorting and separate collision.
+- Three NPCs, **E** to talk, dialogue, and a first quest with a quest HUD.
+- Campus map opened with **M**.
 - Reusable `FenceRow` with live editor preview, adjustable count/spacing,
   shared pillars, and independent piece collisions.
 - A 640×360 base viewport, nearest-neighbor filtering, and Compatibility rendering.
@@ -65,7 +65,9 @@ No generation service or API key is required to open or play the game.
 | --- | --- |
 | WASD / arrow keys | Move |
 | E | Talk / interact; advance dialogue (Enter or Space also advance) |
-| M | Toggle the campus directory |
+| M | Toggle the campus map |
+| Mouse wheel / + / − · F · 1 | Zoom · fit the campus · reset to 1:1 |
+| O · [ ] · P · N · L | Dev: reference overlay · its opacity · Phase 02 placeholders · missing-fence lines · gate labels |
 
 To launch from the repository root:
 
@@ -89,25 +91,27 @@ five-segment example. To build a row in another scene, instance
 
 ```text
 game/          Godot project, runtime assets, scenes, scripts and engine tests
-data/campus/   Canonical schematic campus layout
+data/campus/   Researched campus layout data (validated; feeds docs/campus/UIT_BLUEPRINT.png)
 docs/          Design, architecture, references and playtest guides
 tools/         Offline layout, asset and validation utilities
 tests/         Python repository and data checks
 assets/        Art review deliverables outside the runtime project
 ```
 
-### Edit the campus
+### Campus scenes are generated
 
-Edit `data/campus/uit_layout.json`, then rebuild generated resources:
+`CampusPixelArt.tscn` (and the review scenes `GatePixelArtDemo.tscn` and `Campus2DPrototype.tscn`) are
+generated from `game/data/campus_3d/` by the builder CLIs in `game/scripts/campus/`. Do not hand-edit
+or editor-save them; add gameplay nodes to `main.tscn`. See
+[Full pixel-art campus](docs/campus/FULL_CAMPUS_PIXEL.md) and the
+[layout workflow](docs/campus/LAYOUT_WORKFLOW.md).
+
+`data/campus/uit_layout.json` holds the researched landmark evidence. After editing it, rebuild the
+reference outputs (`docs/campus/UIT_LANDMARKS.json`, `UIT_BLUEPRINT.png`):
 
 ```sh
 python tools/build_uit_campus.py
 ```
-
-Generated terrain and placement resources are rebuilt from data; direct edits
-can be overwritten. Review the [campus editing guide](docs/campus/PHASE01_RUN_AND_EDIT.md)
-before changing the layout. Place reusable scene instances separately when
-working on a local visual test.
 
 ### Validation
 
@@ -116,16 +120,20 @@ Run from the repository root:
 ```sh
 python -m pip install -r tools/requirements-dev.txt
 python tools/validate_repo.py
+python tools/build_uit_campus.py --check
+python tools/art/build_asset_index.py --check
 python -m unittest discover -s tests -v
 
 godot --headless --path game --editor --quit
 godot --headless --path game --quit-after 60
-godot --headless --path game --script res://tests/player_day2_test.gd
-godot --headless --path game --fixed-fps 60 --script res://tests/campus_day3_test.gd
-godot --headless --path game --script res://tests/fence_row_test.gd
+godot --headless --path game --script res://tests/scene_load_test.gd
+godot --headless --path game --fixed-fps 60 --script res://tests/gameplay_loop_test.gd
+godot --headless --path game --script res://scripts/campus/campus_pixel_cli.gd -- --check
 ```
 
-Use `python3` on macOS if needed. Headless checks do not replace keyboard
+These are the main checks; CI runs every suite listed in `.github/workflows/validate.yml` (see
+[Testing strategy](docs/TESTING_STRATEGY.md)). Use `python3` on macOS if needed. On Windows, byte-exact
+Python checks can fail on CRLF checkouts; the testing strategy explains how to run them as CI does. Headless checks do not replace keyboard
 playtesting or browser export checks. Feature-specific results and known
 limitations are recorded in the linked playtest guides.
 
@@ -142,7 +150,7 @@ and record provenance, rights, and review status before integration.
 Install export templates matching **Godot 4.7.2** (Editor → Manage Export
 Templates). The `Web` preset in `game/export_presets.cfg` keeps the
 Compatibility renderer, disables threads (no COOP/COEP headers needed), includes
-the runtime JSON data and excludes `tests/`:
+the runtime JSON data (`data/campus_3d/*.json`) and excludes `tests/`:
 
 ```sh
 godot --headless --path game --export-release "Web" ../builds/web/index.html
@@ -160,11 +168,13 @@ and test it in a desktop browser; do not open `index.html` directly from disk.
 | [Campus research](docs/campus/UIT_RESEARCH.md) | Evidence and reference sources |
 | [Campus reference](docs/CAMPUS_REFERENCE.md) | Verified details and spatial unknowns |
 | [Campus blueprint](docs/campus/UIT_BLUEPRINT.png) | Schematic layout overview |
-| [Phase 01 editing](docs/campus/PHASE01_RUN_AND_EDIT.md) | Run and edit the current campus |
-| [Phase 01 validation](docs/campus/PHASE01_VALIDATION.md) | Recorded checks and limitations |
-| [Entrance playtest](docs/UIT_ENTRANCE_PLAYTEST.md) | Entrance behavior and test instructions |
+| [Full pixel-art campus](docs/campus/FULL_CAMPUS_PIXEL.md) | Run, rebuild and edit the main campus |
+| [Gameplay playtest](docs/GAMEPLAY_LOOP_PLAYTEST.md) | NPCs, dialogue and the first quest |
+| [Testing strategy](docs/TESTING_STRATEGY.md) | Test layers, CI suites and local checks |
 | [FenceRow](docs/FENCE_ROW.md) | Build and validate modular fence rows |
+| [Project status](docs/PROJECT_STATUS.md) | Current state, test results, next steps |
 | [Roadmap](docs/ROADMAP.md) | Upcoming work |
+| [All docs](docs/README.md) | Index, including archived reports |
 
 ## Next milestones
 

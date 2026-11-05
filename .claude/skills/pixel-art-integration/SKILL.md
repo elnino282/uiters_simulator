@@ -29,8 +29,9 @@ Asset ID, runtime PNG path(s), review status and rights, and the target scene/no
 2. **Files:** the runtime PNG is under `game/assets/<domain>/`. Sources stay in `game/art_source/`,
    references in `game/references/` (`.gdignore`).
 3. **Import:** nearest filter, no mipmaps, lossless, native size. Keep the existing
-   atlas-slot or resource paths stable. To replace art, swap the file in place rather than
-   rewiring scenes.
+   atlas-slot or resource paths stable. A changed design gets a new `_vNN` file; never overwrite an
+   approved export. Point the scene's texture at the new file (`docs/art/STYLE_GUIDE.md`,
+   `docs/art/PIXEL_ART_WORKFLOW.md`).
 4. **Scene:** the root is a `StaticBody2D`/`Node2D` at the ground anchor. A `Sprite2D` child has an
    integer offset. Collision is a separate `CollisionShape2D` footprint (layer 2 / mask 0) and is
    never derived from the art. The Y-sort origin sits at the ground contact.

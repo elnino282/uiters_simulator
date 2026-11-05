@@ -5,9 +5,8 @@ extends Node2D
 ## Layers below are filled by the campus re-import tool; see docs/campus/LAYOUT_WORKFLOW.md.
 
 @onready var player: CharacterBody2D = $Player
-## prototype_camera.gd and reference_overlay.gd have no class_name; kept untyped for their script members.
-@onready var camera = $Camera2D
-@onready var overlay = $ReferenceOverlay
+@onready var camera: PrototypeCamera = $Camera2D
+@onready var overlay: ReferenceOverlay = $ReferenceOverlay
 @onready var spawn: Marker2D = get_node_or_null(^"DebugMarkers/SpawnPoint")
 
 const GEOMETRY_LAYERS: Array[StringName] = [&"GroundLayer", &"RoadLayer", &"PavementLayer", &"Buildings", &"Vegetation", &"Details", &"ReviewLayer"]
@@ -28,30 +27,16 @@ var hitboxes_visible: bool = false
 
 func _ready() -> void:
 	# The player's own pixel camera stays in player.tscn (unchanged); this scene uses an inspection camera.
-	var inner := player.get_node_or_null(^"Camera2D") as Camera2D
-	if inner != null:
-		inner.enabled = false
-	if spawn == null:
-		push_warning("Campus2DPrototype has not been imported yet: run the campus re-import tool.")
-	else:
-		player.global_position = spawn.global_position
-	camera.target = player
-	camera.set_frame(get_meta(&"campus_frame_rect", Rect2()))
-	camera.make_current()
-	camera.global_position = player.global_position.round()
+	CampusDebugKeys.setup_inspection_camera(player, camera, spawn, get_meta(&"campus_frame_rect", Rect2()),
+		"Campus2DPrototype has not been imported yet: run the campus re-import tool.")
 	geometry_opacity = geometry_opacity
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
+	var key := CampusDebugKeys.pressed_key(event)
+	if CampusDebugKeys.handle_overlay_key(key, overlay):
 		return
-	match event.physical_keycode:
-		KEY_O:
-			overlay.overlay_visible = not overlay.overlay_visible
-		KEY_BRACKETLEFT:
-			overlay.opacity -= 0.1
-		KEY_BRACKETRIGHT:
-			overlay.opacity += 0.1
+	match key:
 		KEY_G:
 			geometry_opacity = 0.35 if geometry_opacity > 0.5 else 1.0
 		KEY_L:

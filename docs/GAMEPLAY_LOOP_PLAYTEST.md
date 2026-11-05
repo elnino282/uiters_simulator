@@ -30,7 +30,7 @@ Open `game/project.godot` in Godot 4.7.2 and press **F5**, or run `godot --path 
 9. Talk to An again for a single closing line. The quest stays completed.
 
 Also check that you cannot walk through NPCs, that they sort in front of and behind you correctly,
-and that the existing debug keys (O, P, N, L, F, wheel) still work.
+and that the existing debug keys (O, [ / ], P, N, L, F, wheel) still work (shared through `CampusDebugKeys`).
 
 ## Automated coverage
 

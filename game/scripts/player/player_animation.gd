@@ -1,3 +1,4 @@
+class_name PlayerAnimation
 extends AnimatedSprite2D
 ## Four visual directions over eight-direction movement; no input or physics here.
 

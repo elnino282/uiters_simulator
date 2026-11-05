@@ -9,14 +9,14 @@ record of what exists. Differences from this proposal:
 - `player.gd` gained `class_name Player`. Pattern
 rationale is in [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md), decisions in
 [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md), and evidence in
-[REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md).
+[REPOSITORY_AUDIT.md](archive/REPOSITORY_AUDIT.md).
 
 ## Goals and constraints
 
 - Deliver the GDD Week 1 P0 loop: **walk → notice NPC → press E → dialogue →
   receive goal → visit place → feedback**, on the existing campus, without
   changing its layout, art or generated scenes.
-- Keep rendering, simulation, data and UI separate (`AGENTS.md` rule 3). Prefer
+- Keep rendering, simulation, data and UI separate (`AGENTS.md`, "Architectural principles"). Prefer
   small component scenes, typed signals, `Resource` data and injected
   dependencies. Add no autoload until a documented trigger occurs.
 - Stay on Godot 4.7.2 with the Compatibility renderer and the Web target. Add no
@@ -209,10 +209,10 @@ split by feature if it grows beyond about 150 lines (see `DESIGN_PATTERNS.md` §
 
 ### World facade (`CampusLocations`)
 
-A hand-owned `World/Locations` node. Its children reuse the existing
-`location_anchor.gd` + `CampusLocation` resources and add `LocationTrigger`
-areas. It exposes `get_location_anchor(id)`, `get_location_anchors()` and
-`location_entered(id)`. Anchor positions are **provisional game placements**,
+A hand-owned `World/Locations` node. Its children are `LocationTrigger` areas that hold existing
+`CampusLocation` resources. As implemented it exposes `get_location_anchor(id)`, `get_location_ids()`
+and `location_entered(id)` (the proposal's `get_location_anchors()` and reuse of the legacy
+`location_anchor.gd` were not needed). Anchor positions are **provisional game placements**,
 recorded as such in `CAMPUS_REFERENCE.md`, and make no claim about real campus
 locations.
 

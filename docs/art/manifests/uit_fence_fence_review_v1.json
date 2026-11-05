@@ -42,7 +42,6 @@
   ],
   "depends_on": [],
   "integration": [
-    "game/scenes/world/entrance/modular_fence.tscn",
-    "game/scenes/world/entrance/uit_entrance.tscn"
+    "game/scenes/world/entrance/fence_segment.tscn"
   ]
 }

@@ -1,15 +1,16 @@
 # Game Design Document — University Pixel Life
 
-## Current Phase 01 campus behavior
+## Current playable behavior (2026-11-05)
 
-Outdoor exploration now includes rear-gate, two parking, sports lawn/court,
-service and tree proxies around evidence-backed A–E ordering. M opens a campus
-directory. The original player, entrance art and camera are retained. Broad
-topology is corroborated by the official diagram, tour and independent map;
-exact footprints/doors/fence, current access and metre scale remain unverified.
-The service/canteen correspondence is unknown. No interiors, quests or new
-simulation are included. See `campus/UIT_RESEARCH.md` and
-`campus/PHASE01_RUN_AND_EDIT.md`; earlier day descriptions below are history.
+The main scene is the full pixel-art campus, built offline from the Phase 01 campus layout with
+code-drawn draft art ([campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md)). The player
+explores in eight directions, M opens the campus map, and the first gameplay loop is in: three NPCs,
+E to talk, and one quest ("Ngày đầu đến trường": talk → visit → talk → return) with a quest HUD
+([GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md)). There are no interiors, schedules or
+save/load yet. Building identities and relative order are evidence-backed; exact footprints, doors,
+fence, current access and metre scale remain unverified ([campus/UIT_RESEARCH.md](campus/UIT_RESEARCH.md),
+[CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). The Day 1–3 and Phase 01 sections below are history;
+that schematic campus was removed in the 2026-11-05 cleanup.
 
 Status: draft v0.1, 2026-11-03. Owner: solo developer.
 
@@ -35,7 +36,7 @@ Explore -> notice NPC / point of interest -> interact -> receive goal -> visit p
 Ultimate geography: entire UIT campus. Quality levels: L1 map blockout (all principal outdoor areas), L2 playable areas with interactions, L3 deep simulation. One area should be high fidelity before expanding the entire campus. All real-world placement must be reviewed against references.
 
 ## Art direction
-Top-down readable pixel art; 16x16 tiles; approximate 16x24 or 16x32 characters; nearest filtering; 640x360 reference resolution. Placeholder geometry is allowed until the art style guide is approved.
+Top-down readable pixel art; 16x16 tiles; 16x24 characters (provisional standard in `art/STYLE_GUIDE.md`); nearest filtering; 640x360 reference resolution. Placeholder geometry is allowed until the art style guide is approved.
 
 ## NPC design
 - Background NPC: routes / schedule, low-cost offscreen simulation.
@@ -52,13 +53,13 @@ Top-down readable pixel art; 16x16 tiles; approximate 16x24 or 16x32 characters;
 ## Explicit non-goals for Day 1
 Detailed campus accuracy, advanced NPCs, classes, inventory, save/load, audio, multiplayer, LLM backend, monetization.
 
-## Day 2 playable behavior
+## Day 2 playable behavior (historical)
 The player moves in eight directions with WASD or arrows at the same cardinal and diagonal speed. Four facing directions each have idle and walk animations; releasing movement retains facing, and pressing into an obstacle faces it without walking in place. Diagonal facing uses the horizontal direction. The camera follows on whole pixels with configurable zoom and future world limits. Original placeholder sprites and the abstract Day 1 obstacles remain temporary. No NPC or quest features are part of Day 2.
 
-## Day 3 playable behavior
-The outdoor campus blockout includes verified building names A–E in an explicitly provisional gameplay arrangement. A continuous road loop, pedestrian paths, plaza and lawn connect accessible entrance aprons and eight stable destination markers. Walls and a closed fence prevent passage; the camera follows within the map. Interiors remain closed. Building positions, footprints, entrances, vegetation and boundary geometry are unverified and visibly marked as provisional; screen directions are not geographic bearings. See `CAMPUS_REFERENCE.md` and `DAY3_PLAYTEST.md`. No NPC, academic or quest system is part of Day 3.
+## Day 3 playable behavior (historical)
+The outdoor campus blockout includes verified building names A–E in an explicitly provisional gameplay arrangement. A continuous road loop, pedestrian paths, plaza and lawn connect accessible entrance aprons and eight stable destination markers. Walls and a closed fence prevent passage; the camera follows within the map. Interiors remain closed. Building positions, footprints, entrances, vegetation and boundary geometry are unverified and visibly marked as provisional; screen directions are not geographic bearings. See `CAMPUS_REFERENCE.md` and [archive/DAY3_PLAYTEST.md](archive/DAY3_PLAYTEST.md). No NPC, academic or quest system is part of Day 3.
 
-## UIT entrance prototype
+## UIT entrance prototype (historical)
 
 The arrival area contains concept-A low white retractable gates, a blue-white
 guard booth and brown-gold Vietnamese stone sign. The player can walk through
@@ -69,7 +70,7 @@ still abstract. This adds no external map exit, NPC, quest or generation service
 ## Risks
 Campus scale and artwork time; web performance; unverified locations; inconsistent AI art; scope creep; LLM cost/privacy. Mitigations: placeholder blockout, short tasks, human review, measure before optimization, server-side LLM later.
 
-## UIT relative layout — 2026-11-04
+## UIT relative layout — 2026-11-04 (historical)
 
 The outdoor blockout now uses the official March 2026 exam diagram with the main
 gate at screen bottom: A left/E right near arrival, B above A, C right of B and
@@ -77,5 +78,5 @@ above E, D by the upper secondary entrance. Existing placeholder building forms
 and entrance props remain. Data resources own placement and route geometry;
 scale, exact footprints/doors, boundary and outdoor anchors remain provisional.
 No new final or placeholder art, interiors or external transition is added.
-See `campus/UIT_LAYOUT.md` for source evidence and current playtest instructions;
+See [archive/campus/UIT_LAYOUT.md](archive/campus/UIT_LAYOUT.md) for source evidence and playtest instructions;
 the earlier Day 3 description above records the historical abstract arrangement.

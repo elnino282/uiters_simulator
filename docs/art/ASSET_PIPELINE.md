@@ -60,9 +60,11 @@ python tools/validate_repo.py
 python -m unittest discover -s tests -v
 godot --headless --path game --editor --quit
 godot --headless --path game --quit-after 60
-godot --headless --path game --script res://tests/player_day2_test.gd
-godot --headless --path game --fixed-fps 60 --script res://tests/campus_day3_test.gd
+godot --headless --path game --fixed-fps 60 --script res://tests/scene_load_test.gd
+godot --headless --path game --fixed-fps 60 --script res://tests/campus_pixel_art_test.gd
 ```
+
+The full list of suites is in `.github/workflows/validate.yml` (see `AGENTS.md`, "Testing requirements").
 
 Use `python3` on macOS if `python` is unavailable. Run from repository root;
 the validator also accepts `--root PATH` for a checkout elsewhere. Tools are

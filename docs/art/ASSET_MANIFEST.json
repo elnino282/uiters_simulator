@@ -433,9 +433,7 @@
         "frame_height": 360
       },
       "pivot": null,
-      "godot_scenes": [
-        "game/scenes/world/entrance/uit_entrance.tscn"
-      ],
+      "godot_scenes": [],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -503,8 +501,7 @@
         "scene": "game/scenes/world/entrance/fence_segment.tscn"
       },
       "godot_scenes": [
-        "game/scenes/world/entrance/modular_fence.tscn",
-        "game/scenes/world/entrance/uit_entrance.tscn"
+        "game/scenes/world/entrance/fence_segment.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -543,8 +540,7 @@
         "scene": "game/scenes/world/entrance/fence_pillar.tscn"
       },
       "godot_scenes": [
-        "game/scenes/world/entrance/modular_fence.tscn",
-        "game/scenes/world/entrance/uit_entrance.tscn"
+        "game/scenes/world/entrance/fence_pillar.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",

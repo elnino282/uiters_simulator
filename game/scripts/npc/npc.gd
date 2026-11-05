@@ -14,8 +14,7 @@ signal state_changed(from: Mode, to: Mode)
 			_apply_definition()
 
 var mode: Mode = Mode.IDLE
-## player_animation.gd has no class_name; kept untyped for its update_motion() member.
-@onready var _sprite = $AnimatedSprite2D
+@onready var _sprite: PlayerAnimation = $AnimatedSprite2D
 @onready var interactable: Interactable = $Interactable
 
 

@@ -1,4 +1,5 @@
 @tool
+class_name ReferenceOverlay
 extends Node2D
 ## Draws the Phase 01 top-down render (campus_topdown.png) behind the generated layout.
 ## The node's transform is written by the re-import tool from the documented image→world mapping
@@ -44,14 +45,6 @@ func _load_texture() -> void:
 	else:
 		_texture = ImageTexture.create_from_image(image)
 	queue_redraw()
-
-
-func has_texture() -> bool:
-	return _texture != null
-
-
-func texture_size() -> Vector2i:
-	return _texture.get_size() if _texture else Vector2i.ZERO
 
 
 func _draw() -> void:

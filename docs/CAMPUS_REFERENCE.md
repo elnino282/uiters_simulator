@@ -47,7 +47,7 @@ imagery is a runtime texture. Canonical editable game data is
 
 The labeled diagrams in the [official 2026 exam article](https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit) now establish relative A–E placement and the main/secondary gate relationships. The rendered article exposed content omitted by text fetching. The bottom-main-gate diagram is the game orientation: A left/E right near arrival, B above A, C right of B/above E, D beside the upper secondary gate. This supersedes the historical statement below that no labeled plan was verified.
 
-See [UIT_LAYOUT.md](campus/UIT_LAYOUT.md) for citations, landmark evidence, data coordinates, tests and uncertainties. Reference-only diagram copies and hashes are under `game/references/uit_layout/`; redistribution rights are unknown. No reference image is a runtime asset. Exact footprints, entrance sides, scale, geographic bearings, boundary and current access remain unverified. `placement_verified` stays false for exact geometry; placement resources record the narrower relative evidence. Existing gate props and all art remain unchanged.
+See [UIT_LAYOUT.md](archive/campus/UIT_LAYOUT.md) for citations, landmark evidence, data coordinates, tests and uncertainties. Reference-only diagram copies and hashes are under `game/references/uit_layout/`; redistribution rights are unknown. No reference image is a runtime asset. Exact footprints, entrance sides, scale, geographic bearings, boundary and current access remain unverified. `placement_verified` stays false for exact geometry; placement resources record the narrower relative evidence. Existing gate props and all art remain unchanged.
 
 ## UIT entrance concept references — 2026-11-04
 
@@ -70,7 +70,7 @@ not a surveyed entrance or a claim of current contact/address details. No tree
 or glass-building replacement was generated. Photo redistribution rights and
 final production visual review remain open; manifests stay at review while
 recording runtime files and integration links. The 16px runtime baseline remains
-unchanged; concepts use a 32px reference. See `UIT_ENTRANCE_PLAYTEST.md`.
+unchanged; concepts use a 32px reference. See [archive/UIT_ENTRANCE_PLAYTEST.md](archive/UIT_ENTRANCE_PLAYTEST.md).
 
 ## Historical Day 3 evidence review — 2026-11-03
 
@@ -136,4 +136,4 @@ production campus, and makes no new campus claims:
   from its labels (Cổng A – Hàn Thuyên, Cổng B – Xa lộ Hà Nội). Entrances are unknown.
 - 335 Phase 01 records are flagged for review (unidentified structures, surfaces and furniture).
 
-See `docs/campus/COORDINATE_SYSTEM.md`, `docs/campus/LAYOUT_WORKFLOW.md` and `docs/campus/PHASE_02_VALIDATION.md`.
+See `docs/campus/COORDINATE_SYSTEM.md`, `docs/campus/LAYOUT_WORKFLOW.md` and `docs/archive/campus/PHASE_02_VALIDATION.md`.

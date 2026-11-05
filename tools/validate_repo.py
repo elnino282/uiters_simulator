@@ -14,7 +14,6 @@ from jsonschema import Draft202012Validator
 NAME = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*")
 LEGACY = {
     "game/assets/player/player_placeholder.svg": (64, 96),
-    "game/assets/world/campus_placeholder.svg": (112, 16),
 }
 REQUIRED = (
     "AGENTS.md", "README.md", "game/project.godot", "docs/GDD.md",
