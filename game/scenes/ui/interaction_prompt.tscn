@@ -1,10 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/interaction_prompt.gd" id="1_prompt"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_key"]
-font_size = 25
-font_color = Color(0.133333, 0.12549, 0.203922, 1)
 
 [node name="InteractionPrompt" type="Control"]
 layout_mode = 3
@@ -52,7 +48,7 @@ offset_top = -2.0
 offset_right = 13.0
 offset_bottom = 23.0
 text = "E"
-label_settings = SubResource("LabelSettings_key")
+theme_type_variation = &"UiInkLabel"
 
 [node name="Tag" type="Label" parent="."]
 unique_name_in_owner = true

@@ -6,6 +6,9 @@ extends SceneTreeTest
 const ROOT := "res://scenes"
 const UI_GALLERY := "res://scenes/tests/ui_gallery.tscn"
 
+## A script error ends a coroutine silently, so the summary alone cannot prove the section finished.
+var _gallery_done: bool = false
+
 
 func run_tests() -> void:
 	var paths := PackedStringArray()
@@ -27,6 +30,8 @@ func run_tests() -> void:
 	check(InputMap.has_action(&"interact"), "InputMap has the interact action")
 	check_eq(ProjectSettings.get_setting("layer_names/2d_physics/layer_3", ""), "interaction", "Physics layer 3 is named interaction")
 	await _test_ui_gallery(paths)
+	check(_gallery_done, "UI gallery section ran to the end")
+	check(InputMap.has_action(&"pause"), "InputMap has the pause action")
 
 
 ## The UI preview page shows every sample at once, with the real scenes at their in-game size.
@@ -37,21 +42,28 @@ func _test_ui_gallery(paths: PackedStringArray) -> void:
 	root.add_child(gallery)
 	await process_frame
 	await process_frame
-	for sample: Control in gallery.get("samples"):
-		check(sample.is_visible_in_tree(), "UI gallery shows " + sample.name)
-		check(gallery.get_global_rect().encloses(sample.get_global_rect()), sample.name + " stays on the page")
-	var hud := gallery.get_node("ScreenGameplay/QuestHud") as Label
+	var previews: Array = gallery.get("previews")
+	check_eq(previews.size(), 3, "UI gallery holds the three preview scenes")
+	for preview: Control in previews:
+		var samples: Array = preview.get("samples")
+		check(not samples.is_empty(), preview.name + " lists its samples")
+		for sample: Control in samples:
+			check(sample.is_visible_in_tree(), "UI gallery shows " + sample.name)
+			check(gallery.get_global_rect().encloses(sample.get_global_rect()), sample.name + " stays on the page")
+	var hud := gallery.get_node("HudPreview/QuestHud") as QuestHud
 	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Three-line quest HUD grows by one 32 px line")
-	var long_box := gallery.get_node("ScreenLong/DialogueLong") as Control
+	var long_box := gallery.get_node("DialoguePreview/ScreenLong/DialogueLong") as DialogueBox
 	check_eq(long_box.get_rect(), Rect2(8, 244, 624, 108), "Three-line dialogue grows upward by 32 px")
 	check_eq((long_box.get_node("%Text") as Label).get_line_count(), 3, "Long sample wraps to three lines")
-	for path in ["ScreenGameplay/DialogueShort", "ScreenMarks/DialogueMarks"]:
+	for path in ["DialoguePreview/ScreenShort/DialogueShort", "DialoguePreview/ScreenMarks/DialogueMarks"]:
 		check_eq((gallery.get_node(path) as Control).get_rect(), Rect2(8, 276, 624, 76), path + " keeps the box layout")
+	check(not paused, "Previewing the pause menu leaves the tree running")
 	check((gallery.get_node("ScreenWidgets/ButtonFocus") as Button).has_focus(), "Focus sample holds focus")
 	check((gallery.get_node("ScreenWidgets/ButtonPressed") as Button).button_pressed, "Pressed sample stays down")
 	check((gallery.get_node("ScreenWidgets/ButtonLocked") as Button).disabled, "Locked sample is disabled")
 	check_eq((gallery.get_node("ScreenWidgets/Tabs") as TabBar).tab_count, 2, "Tab sample has two entries")
 	gallery.free()
+	_gallery_done = true
 
 
 func _collect(dir_path: String, out: PackedStringArray) -> void:

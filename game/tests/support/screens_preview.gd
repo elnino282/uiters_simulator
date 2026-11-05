@@ -7,6 +7,7 @@ extends Control
 
 @onready var _title: TitleScreen = $ScreenTitle/TitleScreen
 @onready var _pause: PauseMenu = $ScreenPause/PauseMenu
+@onready var _hud: QuestHud = $ScreenPause/QuestHud
 @onready var _journal: JournalScreen = $ScreenJournal/JournalScreen
 
 
@@ -16,6 +17,7 @@ func _ready() -> void:
 		sample.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 		sample.mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED
 		sample.show()
+	_hud.show()
 	(_title.get_node("%Start") as UiMenuButton).focus_look = true
 	(_pause.get_node("%Resume") as UiMenuButton).focus_look = true
 	_journal.set_progress(40)

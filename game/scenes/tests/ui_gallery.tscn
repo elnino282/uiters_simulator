@@ -2,92 +2,45 @@
 
 [ext_resource type="Theme" path="res://assets/ui/ui_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://tests/support/ui_gallery.gd" id="2_gallery"]
-[ext_resource type="PackedScene" path="res://scenes/ui/quest_hud.tscn" id="3_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="4_prompt"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="5_box"]
+[ext_resource type="PackedScene" path="res://scenes/tests/gallery/screens_preview.tscn" id="3_screens"]
+[ext_resource type="PackedScene" path="res://scenes/tests/gallery/dialogue_preview.tscn" id="4_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/tests/gallery/hud_preview.tscn" id="5_hud"]
 
-[node name="UiGallery" type="Control" node_paths=PackedStringArray("samples", "focused_sample")]
+[node name="UiGallery" type="Control" node_paths=PackedStringArray("previews", "focused_sample")]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 1280.0
-offset_bottom = 720.0
+offset_right = 1920.0
+offset_bottom = 1080.0
 theme = ExtResource("1_theme")
 script = ExtResource("2_gallery")
-samples = [NodePath("ScreenGameplay/QuestHud"), NodePath("ScreenGameplay/InteractionPrompt"), NodePath("ScreenGameplay/DialogueShort"), NodePath("ScreenLong/DialogueLong"), NodePath("ScreenMarks/DialogueMarks")]
+previews = [NodePath("ScreensPreview"), NodePath("DialoguePreview"), NodePath("HudPreview")]
 focused_sample = NodePath("ScreenWidgets/ButtonFocus")
 
 [node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 0
-offset_right = 1280.0
-offset_bottom = 720.0
+offset_right = 1920.0
+offset_bottom = 1080.0
 color = Color(0.443137, 0.576471, 0.419608, 1)
 
-[node name="ScreenGameplay" type="Control" parent="."]
-anchors_preset = 0
-offset_right = 640.0
-offset_bottom = 360.0
+[node name="ScreensPreview" parent="." instance=ExtResource("3_screens")]
+layout_mode = 0
 
-[node name="QuestHud" parent="ScreenGameplay" instance=ExtResource("3_hud")]
-text = "Sáng · Nhiệm vụ\nNgày đầu đến trường\n› Trình giấy báo ở Cổng A"
-
-[node name="InteractionPrompt" parent="ScreenGameplay" instance=ExtResource("4_prompt")]
-layout_mode = 1
-text = "[E] Trình giấy tờ"
-
-[node name="DialogueShort" parent="ScreenGameplay" instance=ExtResource("5_box")]
-layout_mode = 1
-
-[node name="Text" parent="ScreenGameplay/DialogueShort/Frame" index="0"]
-text = "Chào bạn!"
-
-[node name="Speaker" parent="ScreenGameplay/DialogueShort/Tags" index="0"]
-text = "An"
-
-[node name="Hint" parent="ScreenGameplay/DialogueShort/Tags" index="1"]
-text = "[E] tiếp (1/3)"
-
-[node name="ScreenLong" type="Control" parent="."]
-anchors_preset = 0
-offset_left = 640.0
-offset_right = 1280.0
-offset_bottom = 360.0
-
-[node name="DialogueLong" parent="ScreenLong" instance=ExtResource("5_box")]
-layout_mode = 1
-
-[node name="Text" parent="ScreenLong/DialogueLong/Frame" index="0"]
-text = "Chào bạn! Mình là An, tình nguyện viên đón tân sinh viên hôm nay. Bạn đi qua Cổng A rồi tìm Bình ở trước Tòa A nhé, bạn ấy sẽ hướng dẫn các bước tiếp theo cho bạn."
-
-[node name="Speaker" parent="ScreenLong/DialogueLong/Tags" index="0"]
-text = "An"
-
-[node name="Hint" parent="ScreenLong/DialogueLong/Tags" index="1"]
-text = "[E] tiếp (2/3)"
-
-[node name="ScreenMarks" type="Control" parent="."]
-anchors_preset = 0
+[node name="DialoguePreview" parent="." instance=ExtResource("4_dialogue")]
+layout_mode = 0
 offset_top = 360.0
-offset_right = 640.0
 offset_bottom = 720.0
 
-[node name="DialogueMarks" parent="ScreenMarks" instance=ExtResource("5_box")]
-layout_mode = 1
-
-[node name="Text" parent="ScreenMarks/DialogueMarks/Frame" index="0"]
-text = "Trường Đại học – Ẩ Ỗ ợ ữ Đ"
-
-[node name="Speaker" parent="ScreenMarks/DialogueMarks/Tags" index="0"]
-text = "Bảo vệ"
-
-[node name="Hint" parent="ScreenMarks/DialogueMarks/Tags" index="1"]
-text = "[E] đóng"
+[node name="HudPreview" parent="." instance=ExtResource("5_hud")]
+layout_mode = 0
+offset_top = 720.0
+offset_bottom = 1080.0
 
 [node name="ScreenWidgets" type="Control" parent="."]
 anchors_preset = 0
 offset_left = 640.0
-offset_top = 360.0
+offset_top = 720.0
 offset_right = 1280.0
-offset_bottom = 720.0
+offset_bottom = 1080.0
 
 [node name="ButtonNormal" type="Button" parent="ScreenWidgets"]
 layout_mode = 0
@@ -156,7 +109,3 @@ current_tab = 0
 tab_count = 2
 tab_0/title = "Nhiệm vụ"
 tab_1/title = "Địa điểm"
-
-[editable path="ScreenGameplay/DialogueShort"]
-[editable path="ScreenLong/DialogueLong"]
-[editable path="ScreenMarks/DialogueMarks"]

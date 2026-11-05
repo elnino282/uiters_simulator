@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://tests/support/screens_preview.gd" id="1_preview"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_screen.tscn" id="2_title"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="3_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/journal_screen.tscn" id="4_journal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_hud.tscn" id="5_hud"]
 
 [node name="ScreensPreview" type="Control" node_paths=PackedStringArray("samples")]
 layout_mode = 3
@@ -37,15 +38,10 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.443137, 0.576471, 0.419608, 1)
 
-[node name="FakeHud" type="Label" parent="ScreenPause"]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 328.0
-offset_bottom = 84.0
-theme_type_variation = &"UiHudLabel"
-text = "Nhiệm vụ: Mẫu
-• Bước mẫu"
+[node name="QuestHud" parent="ScreenPause" instance=ExtResource("5_hud")]
+text = "Sáng · Nhiệm vụ
+Ngày đầu đến trường
+Trình giấy báo ở Cổng A"
 
 [node name="PauseMenu" parent="ScreenPause" instance=ExtResource("3_pause")]
 layout_mode = 1

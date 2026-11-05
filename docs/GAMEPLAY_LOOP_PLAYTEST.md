@@ -10,14 +10,14 @@ Open `game/project.godot` in Godot 4.7.2 and press **F5**, or run `godot --path 
 | Input | Action |
 |---|---|
 | WASD / arrows | Walk |
-| E | Talk to the NPC in reach, or advance dialogue |
-| Enter / Space | Also advance dialogue |
+| E | Talk to the NPC in reach. In dialogue: the first press shows the whole page, the next moves on |
+| Enter / Space | Same as E in dialogue |
 | M | Campus map |
 
 ## Steps and expected results
 
 1. **Spawn** just inside Gate A. Two tinted NPCs stand a few steps north (An is the nearer one, to the right).
-2. Walk next to **An**. `[E] Nói chuyện với An` appears under the player.
+2. Walk next to **An**. The [E] key and `Nói chuyện với An` appear above An.
 3. Press **E**. A dialogue box opens with An's first line, An turns to face you, and WASD no longer moves you.
 4. Press **E** three times. The box closes, movement returns, and the top-left HUD shows
    `Nhiệm vụ: Ngày đầu đến trường` / `• Đi tới trước Tòa A`.
@@ -53,6 +53,31 @@ admission letter and no student card; there is no way to get the card in game ye
 Check the UI against `docs/art/UI_STYLE.md`: the HUD and dialogue box are cream panels with a wood frame, the
 text is sharp and pixel-aligned, stacked marks such as `ệ` and `ờ` are not cut, the speaker tag and `[E]` hint
 sit on the top edge of the dialogue box, and the HUD and prompt stay readable over the campus.
+
+## UI wave 2 (UI-4, UI-5, UI-6; added 2026-11-06)
+
+Dialogue and HUD, in the game (F5):
+
+1. Talk to An. The text types out, ▼ is hidden while it runs, and the name tag sits on the frame.
+2. Press E while it types: the page finishes and ▼ blinks. Press E again: the next line starts.
+3. Hold or mash E through a conversation: no line is skipped unseen, and the dialogue closes only at the end.
+4. Finish the gate dialogues `gate_no_card` and `gate_refused` (see the gate check above) in the same way.
+5. Walk near a target at a screen edge: the [E] prompt stays 8 px inside the screen and follows the target.
+6. Complete a quest step: the step row flashes briefly. It does not flash when the quest starts.
+
+Screens are not in the game flow yet. Open the title screen directly:
+
+```
+godot --path game res://scenes/ui/title_screen.tscn
+```
+
+7. Title: arrow keys move the ▸ cursor, including onto the locked Tiếp tục, which shows its reason and cannot be
+   pressed. Enter on Bắt đầu loads the campus. Thoát closes the game.
+8. Pause: in the editor, open `main.tscn`, add `scenes/ui/pause_menu.tscn` as the last child of `HUD`, run it and do
+   not save. Esc opens the menu and stops the game behind the overlay; Esc or Tiếp tục closes it and the game resumes.
+   Esc with the campus map open closes the map first.
+9. Journal: it hides itself until `open()` is called and no key opens it yet, so a person can only see the static frame
+   on the UI gallery. Tab and focus navigation is covered by `ui_screens_test.gd` only.
 
 ## Automated coverage
 

@@ -25,6 +25,12 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/dialogue_runner_test.gd
       - name: UI theme
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/ui_theme_test.gd
+      - name: Dialogue box
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/dialogue_box_test.gd
+      - name: HUD widgets
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/hud_widgets_test.gd
+      - name: UI screens
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/ui_screens_test.gd
       - name: Quest tracker
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/quest_tracker_test.gd
       - name: NPC and interaction

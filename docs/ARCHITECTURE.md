@@ -24,8 +24,14 @@ Builders never touch `main.tscn`. `scene_load_test.gd` asserts that the inherite
 | Data (read-only `Resource`s) | `scripts/data/{dialogue_line,dialogue_data,npc_definition,quest_objective,quest_definition}.gd`; `data/{dialogue,npcs,quests}/*.tres`; `data/locations/loc_*.tres` (existing `CampusLocation`) | Content with stable IDs (`npc_*`, `quest_*`, `loc_*`) |
 | Simulation (`RefCounted`, no nodes) | `scripts/state/game_state.gd`, `scripts/dialogue/dialogue_runner.gd`, `scripts/quest/quest_tracker.gd` | All mutable state lives in `GameState`. Rules live in `QuestTracker`. Conversation progress lives in `DialogueRunner`. |
 | World components | `scripts/interaction/{interactable,interaction_detector}.gd`, `scenes/interaction/interactable.tscn`, `scripts/npc/npc.gd`, `scenes/npc/npc.tscn`, `scripts/world/{campus_locations,location_trigger}.gd` | Detection, NPC enum FSM (`IDLE`/`TALKING`, `state_changed`), and the location facade |
-| UI (observes only) | `scripts/ui/{dialogue_box,interaction_prompt,quest_hud}.gd`, `scenes/ui/*.tscn`, `assets/ui/ui_theme.tres` | Renders signals; `DialogueBox` turns `interact`/`ui_accept` into `advance()`. All styling comes from the project theme (`gui/theme/custom`, spec in `docs/art/UI_STYLE.md`), selected with `theme_type_variation`; UI scenes have no `theme_override` entries |
+| UI (observes only) | `scripts/ui/{dialogue_box,interaction_prompt,quest_hud}.gd`, `scripts/ui/{title_screen,pause_menu,journal_screen,journal_slot}.gd`, `scripts/ui/ui_{menu_button,tab_bar,progress_bar,check_mark,marks}.gd`, `scenes/ui/*.tscn`, `assets/ui/ui_theme.tres` | Renders signals. `DialogueBox` keeps display state only (typing, pages, marker): the first `interact`/`ui_accept` finishes the page, the next turns it, and only the last page calls `advance()`. `InteractionPrompt` follows the focused target on screen. All static styling comes from the project theme (`gui/theme/custom`, spec in `docs/art/UI_STYLE.md`), selected with `theme_type_variation`; UI scenes have no `theme_override` entries (`ui_theme_test.gd` checks this). `UiMenuButton` swaps its own style at runtime to show focus. |
 | Composition root | `scripts/gameplay/gameplay_root.gd` | Creates the simulation objects and connects signals. It holds no rules (about 50 lines). |
+
+**Screens not wired in yet.** `title_screen.tscn`, `pause_menu.tscn` and `journal_screen.tscn` exist and are tested,
+but no game scene instances them and `run/main_scene` is unchanged. `PauseMenu` is a full-rect `Control` meant to be the
+last child of the HUD; it uses `get_tree().paused`, runs with `PROCESS_MODE_ALWAYS`, and listens in `_unhandled_input`,
+so the campus map (`_unhandled_key_input`) takes Esc first. Title and pause report choices by signal, and their thin
+scene-change handlers switch off with `handle_navigation` once the PD-018 shell owns navigation.
 
 **Flow.**
 1. `InteractionDetector` (child of Player, layer 0 / mask 4) focuses the nearest `Interactable`

@@ -41,7 +41,7 @@ theme_type_variation = &"UiFrame"
 
 [node name="Content" type="VBoxContainer" parent="Panel/Frame"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_type_variation = &"UiVStackLoose"
 
 [node name="Title" type="Label" parent="Panel/Frame/Content"]
 unique_name_in_owner = true
@@ -53,7 +53,7 @@ vertical_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="Panel/Frame/Content"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_type_variation = &"UiVStackTight"
 
 [node name="Start" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true

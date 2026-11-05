@@ -4,10 +4,10 @@ extends PanelContainer
 ## Three lines are "period · Nhiệm vụ", quest and step; two are quest and step; one is a single headline.
 
 const META_FORMAT := "%s · Nhiệm vụ"
-## 7 px between Labels keeps the 32 px line pitch across rows (UI_STYLE §5).
-const ROW_GAP := 7
 ## One short beat. The step row swaps palette colors instead of fading (no alpha, UI_STYLE §1).
 const FLASH_SECONDS := 0.25
+## Ink text for the step row while it flashes: text on #e5ac69 is #222034 (UI_STYLE §2).
+const FLASH_LABEL := &"UiInkLabel"
 
 ## Temporary until a TimeSystem exists and drives the period of the day.
 @export var period: String = "Sáng":
@@ -23,14 +23,11 @@ const FLASH_SECONDS := 0.25
 	set(value):
 		_lines = value.split("\n")
 		_show_lines()
-## Ink text for the step row while it flashes: text on #e5ac69 is #222034 (UI_STYLE §2).
-@export var flash_label_settings: LabelSettings
 
 var _tracker: QuestTracker
 var _lines: PackedStringArray = PackedStringArray([""])
 var _flash_tween: Tween = null
 
-@onready var _rows: VBoxContainer = %Rows
 @onready var _meta: Label = %Meta
 @onready var _title: Label = %Title
 @onready var _step: Label = %Step
@@ -39,7 +36,6 @@ var _flash_tween: Tween = null
 
 func _ready() -> void:
 	hide()
-	_rows.add_theme_constant_override(&"separation", ROW_GAP)
 	_show_lines()
 
 
@@ -87,4 +83,4 @@ func _set_flash(on: bool) -> void:
 		_flash_tween.kill()
 		_flash_tween = null
 	_flash.visible = on
-	_step.label_settings = flash_label_settings if on else null
+	_step.theme_type_variation = FLASH_LABEL if on else &""

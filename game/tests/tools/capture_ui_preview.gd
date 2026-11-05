@@ -34,12 +34,12 @@ func _run() -> void:
 	backdrop.size = ui.size
 	ui.add_child(backdrop)
 
-	var hud := HUD_SCENE.instantiate() as Label
+	var hud := HUD_SCENE.instantiate() as QuestHud
 	ui.add_child(hud)
 	hud.text = "Nhiệm vụ: Ngày đầu đến trường\n• Đến Ẩ Ỗ ợ ữ Ặ ệ Tòa A"
 	hud.show()
 
-	var prompt := PROMPT_SCENE.instantiate() as Label
+	var prompt := PROMPT_SCENE.instantiate() as InteractionPrompt
 	ui.add_child(prompt)
 	prompt.text = "[E] Nói chuyện với Bình"
 	prompt.show()
@@ -47,7 +47,6 @@ func _run() -> void:
 	var box := BOX_SCENE.instantiate() as Control
 	ui.add_child(box)
 	(box.get_node("%Speaker") as Label).text = "Bình"
-	(box.get_node("%Hint") as Label).text = "[E] tiếp (1/3)"
 	(box.get_node("%Text") as Label).text = "Ỗ Ẩ Ặ: Chào bạn! Mình là An, tình nguyện viên đón tân sinh viên hôm nay. Bạn thử đi tới trước Tòa A rồi tìm Bình nhé, gặp ợ ữ."
 	box.show()
 

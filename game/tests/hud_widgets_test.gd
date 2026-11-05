@@ -99,8 +99,8 @@ func _test_prompt_style() -> void:
 	check_eq((key.get_node("Face") as ColorRect).color.to_html(false), "c46c56", "Key face color")
 	check_eq((key.get_node("Shadow") as ColorRect).color.to_html(false), "914b4b", "Key shadow color")
 	check_eq(glyph.text, "E", "Key shows E")
-	check_eq(glyph.label_settings.font_color.to_html(false), "222034", "Key glyph color")
-	check_eq(glyph.label_settings.font_size, 25, "Key glyph stays on the pixel-grid size")
+	check_eq(glyph.get_theme_color(&"font_color").to_html(false), "222034", "Key glyph color")
+	check_eq(glyph.get_theme_font_size(&"font_size"), 25, "Key glyph stays on the pixel-grid size")
 	check_eq(tag.theme_type_variation, &"UiTagLabel", "Action label sits on the paper tag")
 	check_eq(tag.position.x - key.get_rect().end.x, 2.0, "Action label stands 2 px from the key")
 	check_eq(key.get_rect().end.y, tag.get_rect().end.y, "Key and tag share a bottom edge")
@@ -323,25 +323,25 @@ func _test_hud_flash() -> void:
 	var flash := hud.get_node("%Flash") as ColorRect
 	var step := hud.get_node("%Step") as Label
 	check_eq(flash.color.to_html(false), "e5ac69", "Flash uses the highlight color")
-	check_eq(hud.flash_label_settings.font_color.to_html(false), "222034", "Flash text uses ink")
+	check_eq(hud.FLASH_LABEL, &"UiInkLabel", "Flash text uses the ink label")
 	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
 	check(not flash.visible, "No flash when the quest starts")
 	await ticks(FLASH_TICKS)
-	check(not flash.visible and step.label_settings == null, "Still no flash after the quest starts")
+	check(not flash.visible and step.theme_type_variation == &"", "Still no flash after the quest starts")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step_0")
 	check_eq(step.text, "Hai", "Step row shows the next step")
 	check(flash.visible, "Flash when the step changes")
-	check(step.label_settings == hud.flash_label_settings, "Flash text swaps to ink")
+	check_eq(step.get_theme_color(&"font_color").to_html(false), "222034", "Flash text swaps to ink")
 	await ticks(2)
 	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Flash does not move the layout")
 	check_eq(step.modulate, Color.WHITE, "Flash does not use alpha")
 	await ticks(FLASH_TICKS)
-	check(not flash.visible and step.label_settings == null, "Flash returns to normal")
+	check(not flash.visible and step.theme_type_variation == &"", "Flash returns to normal")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step_1")
 	await ticks(10)
 	check(flash.visible, "Flash runs again on the next step")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step_2")
-	check(not flash.visible and step.label_settings == null, "Completing a quest ends the flash")
+	check(not flash.visible and step.theme_type_variation == &"", "Completing a quest ends the flash")
 	await ticks(FLASH_TICKS)
 	check(not flash.visible, "Completion does not flash")
 	hud.free()
@@ -453,9 +453,20 @@ func _test_main_scene() -> void:
 	check(box.visible, "Main: dialogue opens")
 	check(not prompt.visible, "Main: prompt is hidden while the dialogue is open")
 	for i in 3:
-		await tap_action(&"interact")
+		await _next_line(box)
 	await ticks(SLIDE_TICKS)
 	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")
 	check(hud.visible and hud.text.begins_with("Sáng · Nhiệm vụ\n"), "Main: HUD shows the period row")
 	main.queue_free()
 	await ticks(1)
+
+
+## One E finishes the typing and the next moves on; the box ignores presses during its input lock.
+func _next_line(box: DialogueBox) -> void:
+	while box.is_input_locked():
+		await ticks(1)
+	if box.is_typing():
+		await tap_action(&"interact")
+		while box.is_input_locked():
+			await ticks(1)
+	await tap_action(&"interact")
