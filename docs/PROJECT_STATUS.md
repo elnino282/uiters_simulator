@@ -9,38 +9,44 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   `CampusPixelArt.tscn`) plus the **first gameplay loop**:
   - three NPCs, an E interaction and dialogue;
   - one quest, "Ngày đầu đến trường", made of talk → visit → talk → return;
-  - a quest HUD and an interaction prompt, styled by the project UI theme (VT323, [UI_STYLE.md](art/UI_STYLE.md),
-    all samples on the `scenes/tests/ui_gallery.tscn` preview page);
+  - a quest HUD (period, quest, step), an [E] prompt that floats above the target, and a typed, paged dialogue box
+    with a blinking ▼, styled by the project UI theme (VT323, [UI_STYLE.md](art/UI_STYLE.md), all samples on the
+    `scenes/tests/ui_gallery.tscn` preview page);
   - MVP step 1 (2026-11-06): admission letter / student card flags in `GameState`, dialogue lines
     conditioned on those flags, and a gate check at gate A (`GateCheckpoint` + invisible
     `GateBarrier`): card → passes without dialogue, letter only → `gate_no_card` then passes,
     neither → `gate_refused`.
 
   See [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md).
+- **Built but not in the game flow (UI wave 2, 2026-11-06):** `title_screen.tscn`, `pause_menu.tscn` (action `pause` =
+  Esc) and the journal frame `journal_screen.tscn`. `run/main_scene` is unchanged, nothing instances them, and the
+  journal has no key and no data yet.
 - **Architecture:** the GoF-based proposal is accepted, with the review outcome recorded in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement, interiors, and a browser test of the Web build.
 
-## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after MVP step 1, the UI theme and the UI gallery)
+## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after UI wave 2: UI-4, UI-5, UI-6)
 
-All 18 Godot CI steps and the 4 Python checks pass locally. On the CRLF checkout, `build_uit_campus.py --check`
-and `test_campus_layout` fail on line endings only; both pass on an LF copy (see `TESTING_STRATEGY.md`).
+All 21 Godot CI steps pass locally. `validate_repo.py` and the asset index `--check` pass on the checkout. On the CRLF
+checkout, `build_uit_campus.py --check` and `test_campus_layout` fail on line endings only; both pass on an LF copy
+(see `TESTING_STRATEGY.md`).
 
 | Group | Results |
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
-| Godot basics | Import/parse, smoke, scene loading (89 checks) |
-| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (40, new), gameplay loop on the main scene (81), UI theme (1316) |
+| Godot basics | Import/parse, smoke, scene loading (118 checks) |
+| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (40), gameplay loop on the main scene (81) |
+| UI suites | UI theme (1323), dialogue box (310, new), HUD widgets (168, new), UI screens (648, new) |
 | Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (97), pixel campus (139), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
 
 Not run:
 - the Web export (the preset exists, but the 4.7.2 Web export templates are not installed). Only
   `--export-pack "Web"` was run: it succeeds (includes `data/campus_3d/*.json`, the UI theme, font and
-  `OFL.txt`; no tests and no `ui_gallery.tscn`; `scenes/tests/fence_row_demo.tscn` still ships);
-- a manual keyboard playtest by a person;
-- the GitHub Actions run (nothing has been pushed).
+  `OFL.txt`; nothing from `tests/` or `scenes/tests/`);
+- a manual keyboard playtest by a person, including the UI wave 2 steps in `GAMEPLAY_LOOP_PLAYTEST.md`;
+- the pause menu inside `main.tscn` (it is not wired in).
 
 ### Repository cleanup (2026-11-05)
 - Removed the legacy schematic campus (`main_legacy.tscn` and everything only it reached) with its
@@ -72,7 +78,7 @@ completed player → NPC → quest loop.
 | C | Done | `Interactable`, `InteractionDetector`, `InteractionPrompt`, `CampusLocations`/`LocationTrigger`, `GameplayRoot` |
 | D | Done | `NPCDefinition`, `npc.tscn` (enum FSM), `DialogueData`/`DialogueLine`, `DialogueRunner`, `DialogueBox`, 3 NPCs |
 | E | Done (pending manual + browser playtest) | `GameState`, `QuestDefinition`/`QuestObjective`, `QuestTracker`, `QuestHud`, one quest |
-| **Next** | — | MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Install the Web templates, run a browser smoke test, a manual playtest. |
+| **Next** | — | Wire the pause menu and title screen in with the PD-018 shell. MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Install the Web templates, run a browser smoke test, a manual playtest. |
 | F (MVP) | In progress (PD-018…022 accepted 2026-11-06; step 1 done) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) **done 2026-11-06** (without `Outside_Gate` and without the letter → card exchange); (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
 | F+ (later) | Deferred | Clock and schedules (Strategy PD-010, GoF State), AI dialogue (below). NPC roster spawning is PD-023 (proposed; needed for the MVP cast). |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
@@ -92,9 +98,12 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
   a working tree with uncommitted work; restore with `git checkout -- docs/art game/art_source/palettes`
   (and re-save the tileset only through the generator). The script is not fixed yet.
 
-- UI theme gaps against `UI_STYLE.md`: VT323 lacks ▸ ▼ ✓; buttons and tabs have no inner wood line yet (one
-  `StyleBoxFlat` has one border color); the prompt is still a screen-fixed label, not the [E] key above the target;
-  `QuestHud` is one `Label`, so the planned "Sáng · Nhiệm vụ" line cannot use the `#987051` label color yet.
+- UI gaps against `UI_STYLE.md`: plain `Button`s and tabs still have no inner wood line (only `UiMenuButton` draws
+  one); the HUD period is a fixed "Sáng" until `TimeSystem` exists; the ✓ on a finished quest step is not done.
+- `InteractionPrompt.target_height` (16 px) is one value for all targets, so the prompt over `GateCheckpoint`, which has
+  no sprite, sits by its origin. A per-target height on `Interactable` would fix it.
+- Godot suites can report `0 failures` and exit 0 after a script error in an awaited function, with the remaining
+  checks skipped (see `TESTING_STRATEGY.md`). `scene_load_test.gd` now guards its gallery section; other suites do not.
 - The project theme also changes the generated world labels (for example `gate_a`, toggled with L): they now
   use VT323 at 25 px. `CampusPixelMap` still draws with the engine fallback font.
 
@@ -102,6 +111,7 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 
 | Risk | Mitigation |
 |---|---|
+| Esc may be kept by the browser in fullscreen, so `pause` could need a second key on Web | Check in the browser smoke test |
 | Web performance of a 4,763-node main scene plus runtime JSON parsing in the map | Browser smoke test next; measure before optimizing |
 | A builder renaming `World`/`HUD` breaks the gameplay additions | `scene_load_test.gd` asserts the inherited paths |
 | `GameplayRoot` grows into a god object | About 150-line limit (currently about 50); split by feature |

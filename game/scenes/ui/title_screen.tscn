@@ -1,0 +1,90 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+[ext_resource type="Script" path="res://scripts/ui/ui_menu_button.gd" id="2_button"]
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.403922, 0.298039, 0.231373, 1)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -120.0
+offset_right = 240.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Frame" type="PanelContainer" parent="Panel"]
+layout_mode = 2
+theme_type_variation = &"UiFrame"
+
+[node name="Content" type="VBoxContainer" parent="Panel/Frame"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Title" type="Label" parent="Panel/Frame/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"UiTitleLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Panel/Frame/Content"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Start" type="Button" parent="Panel/Frame/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Bắt đầu"
+script = ExtResource("2_button")
+
+[node name="Continue" type="Button" parent="Panel/Frame/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+disabled = true
+text = "Tiếp tục"
+script = ExtResource("2_button")
+lock_reason = "Chưa có bản lưu"
+
+[node name="Quit" type="Button" parent="Panel/Frame/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Thoát"
+script = ExtResource("2_button")
+
+[node name="Hint" type="Label" parent="Panel/Frame/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_type_variation = &"UiMetaLabel"
+horizontal_alignment = 1
+vertical_alignment = 1

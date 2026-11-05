@@ -10,6 +10,10 @@ const UI_SCENES: Array[String] = [
 	"res://scenes/ui/dialogue_box.tscn",
 	"res://scenes/ui/interaction_prompt.tscn",
 	"res://scenes/ui/quest_hud.tscn",
+	"res://scenes/ui/title_screen.tscn",
+	"res://scenes/ui/pause_menu.tscn",
+	"res://scenes/ui/journal_screen.tscn",
+	"res://scenes/ui/journal_slot.tscn",
 ]
 const VIETNAMESE := "ĂÂĐÊÔƠƯăâđêôơưÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
 const BODY_SIZE := 25
@@ -62,6 +66,14 @@ func _test_font_and_scale() -> void:
 	check_eq(theme.get_color(&"font_color", &"Label").to_html(false), "3f3f55", "Body text color")
 	check_eq(theme.get_color(&"font_color", &"UiMetaLabel").to_html(false), "987051", "Secondary text color")
 	check_eq(theme.get_color(&"font_color", &"UiSpeakerLabel").to_html(false), "222034", "Speaker text color")
+	check_eq(theme.get_color(&"font_color", &"UiInkLabel").to_html(false), "222034", "Ink text color")
+	check_eq(theme.get_constant(&"separation", &"UiHudRows"), 7, "HUD rows keep the 32 px line pitch")
+	for variation: StringName in [&"UiVStackTight", &"UiHStackTight"]:
+		check_eq(theme.get_constant(&"separation", variation), 4, "Tight gap: " + variation)
+	for variation: StringName in [&"UiVStackLoose", &"UiHStackLoose"]:
+		check_eq(theme.get_constant(&"separation", variation), 8, "Loose gap: " + variation)
+	check_eq(theme.get_constant(&"h_separation", &"UiGridTight"), 4, "Grid column gap")
+	check_eq(theme.get_constant(&"v_separation", &"UiGridTight"), 4, "Grid row gap")
 
 
 func _test_panels() -> void:
@@ -159,8 +171,6 @@ func _play_gate_lines(box: DialogueBox, runner: DialogueRunner, id: String, coun
 		check(box.visible, "%s line %d shows the box" % [id, i + 1])
 		check_eq((box.get_node("%Speaker") as Label).text, "Bảo vệ", id + " shows the speaker")
 		check_eq((box.get_node("%Text") as Label).text, runner.current_line().text, id + " shows the line")
-		var hint := "[E] tiếp (%d/%d)" % [i + 1, count] if i + 1 < count else "[E] đóng"
-		check_eq((box.get_node("%Hint") as Label).text, hint, id + " shows the hint")
 		check_eq(box.get_rect(), Rect2(8, 276, 624, DIALOGUE_HEIGHT), id + " keeps the box layout")
 		runner.advance()
 	check(not box.visible and not runner.is_active(), id + " closes after %d lines" % count)

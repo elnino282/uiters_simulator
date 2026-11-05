@@ -2,9 +2,11 @@
 
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
 prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../MVP_CAMPUS_TOUR.md)). Đã triển khai: font
-VT323 và `game/assets/ui/ui_theme.tres` (GUI custom theme của project, gồm style `TabBar`); chưa có texture UI,
-Sổ tay và menu tạm dừng. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
-`docs/art/ui_font_test/ui_gallery_{1x,2x}.png`). Quy tắc pixel chung vẫn theo [STYLE_GUIDE.md](STYLE_GUIDE.md).
+VT323, `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại, prompt [E], HUD quest (UI-4,
+UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Màn tiêu đề và menu tạm dừng chưa gắn vào luồng
+game; chưa có texture UI. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
+`docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
+[STYLE_GUIDE.md](STYLE_GUIDE.md).
 
 ## 1. Quyết định UI-1 (06/11/2026)
 
@@ -47,8 +49,9 @@ Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`), nh�
 - Ghi chú Godot: `StyleBoxFlat` chỉ có một màu viền, nên khung hai màu cần hai panel lồng nhau hoặc một
   `NinePatchRect` 12×12 (margin 4) khi có texture UI. Filter Nearest, vị trí và kích thước nguyên pixel,
   không scale lẻ.
-- Theme hiện tại: `PanelContainer` (viền `#222034`) bọc `UiFrame` (viền gỗ) trong hộp thoại; `QuestHud` là
-  `Label` nên dùng `UiHudLabel` (viền gỗ 4 px) với node con `Outline` (`UiOutline`) vẽ đường `#222034` lên trên.
+- Theme hiện tại: `PanelContainer` (viền `#222034`) bọc `UiFrame` (viền gỗ) trong hộp thoại, `QuestHud`, menu và
+  Sổ tay. Khoảng cách trong container dùng biến thể theme: `UiVStackTight`/`UiHStackTight` (4 px),
+  `UiVStackLoose`/`UiHStackLoose` (8 px), `UiGridTight` (4 px), `UiHudRows` (7 px, giữ bước dòng 32 px).
 
 ## 4. Lưới và padding (viewport 640×360)
 
@@ -85,8 +88,8 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
   lên khung. `Label` không cắt chữ.
 - VT323 là font đơn cách: mỗi ký tự rộng 10 px, nên một dòng 304 px chứa 30 ký tự, 608 px chứa 60 ký tự.
 - Không chữ nhỏ hơn 5 px (STYLE_GUIDE). Chữ là node `Label`, không nướng vào texture.
-- **Mục mở:** VT323 **không có** ▸ ▼ ✓. Khi làm con trỏ nút, ▼ và dấu hoàn thành, vẽ chúng bằng node hoặc
-  texture nhỏ thay vì dùng ký tự; không bật system fallback.
+- VT323 **không có** ▸ ▼ ✓, nên chúng được vẽ, không dùng ký tự và không bật system fallback: ▼ là các
+  `ColorRect` trong `dialogue_box.tscn`; ▸ (4×7 px) và ✓ (12×10 px) vẽ qua `scripts/ui/ui_marks.gd`.
 
 ## 6. Bố cục
 
@@ -111,35 +114,37 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 - Vị trí (8, 8), rộng 320 (20 ô), cao 76 cho 2 dòng; mỗi dòng thêm 32 px. Lề trong: trên 10, dưới 9, hai
   bên 8 px (đã gồm khung 4 px).
-- Hiện tại (đã triển khai): dòng 1 "Nhiệm vụ: <tên quest>", dòng 2 "• <bước hiện tại>", cùng bậc Thân.
-- Dự kiến khi có `TimeSystem`: thêm dòng buổi, "Sáng · Nhiệm vụ", bậc Nhãn, `#987051`.
+- Đã triển khai: dòng 1 "<Buổi> · Nhiệm vụ" bậc Nhãn `#987051`, dòng 2 tên quest, dòng 3 bước hiện tại, cao
+  108 px. "Buổi" tạm là `QuestHud.period` (mặc định "Sáng") cho đến khi có `TimeSystem`.
+- Hoàn thành quest: HUD còn một dòng "Hoàn thành: <tên quest>", cao 44 px.
 - Chữ dài thì xuống dòng và panel cao thêm.
-- Xong một bước: dấu ✓ `#527a49` trước dòng 3 trong một nhịp ngắn, rồi hiện bước mới. Thanh tiến độ (nếu
-  có) cao 4 px, ngay dưới dòng 3.
+- Đổi bước: dòng bước nháy nền `#e5ac69`, chữ `#222034` trong 0,25 s (đổi màu, không dùng alpha); không nháy
+  khi quest vừa bắt đầu. Dấu ✓ trước dòng 3 và thanh tiến độ cao 4 px chưa làm.
 
 ### Hộp thoại (đáy màn)
 
 - Vị trí (8, 276), rộng 624, cao 76; đáy cách mép 8 px. Vùng chữ rộng 608 px, 2 dòng bậc Thân (120 ký tự).
-  Câu dài hơn làm hộp cao thêm lên trên; `ui_theme_test.gd` kiểm mọi câu thoại hiện có vừa 2 dòng.
+  Câu 3 dòng làm hộp cao thêm lên trên (108 px). Tối đa 3 dòng một trang; câu dài hơn tự chia trang, nên hộp có
+  thể đổi cao khi sang trang cuối ngắn. `ui_theme_test.gd` kiểm mọi câu thoại hiện có vừa 2 dòng.
+- Chữ hiện dần (`chars_per_second`, mặc định 40). E lần 1 hiện hết trang, E lần 2 sang trang hoặc sang dòng.
+  Bấm trong 0,15 s (`input_lock_seconds`) sau khi trang bắt đầu hoặc hiện hết bị bỏ qua, để spam E không mất dòng.
+- Chân dung (`set_portrait`): 48×48, cách chữ 4 px, căn trên, vùng chữ còn 556 px; ẩn khi chưa có texture.
 - **Ô tên người nói** nhô lên trên khung: cao 32, lệch trái 16 px so với mép hộp, đỉnh ô cao hơn cạnh trên
   của hộp 28 px (đè 4 px vào khung). Nền `#e5ac69`, viền 1 px `#222034`, chữ bậc Nhãn `#222034`, padding
   ngang 4 px.
-- **Gợi ý "[E] tiếp (1/3)"** (đã triển khai, tạm thay ▼): ô `#eee5cf` viền 1 px `#222034`, cùng hàng với ô
-  tên, lệch phải 16 px.
-- **▼** (chưa làm; 5×3 px) ở góc dưới phải trong vùng chữ, `#c46c56` với bóng 1 px `#914b4b` lệch xuống;
-  nhấp nháy hoặc nhún 1 px khi chờ người chơi bấm tiếp. Ẩn khi chữ còn đang chạy.
+- **▼** (5×3 px) ở góc dưới phải trong vùng chữ, `#c46c56` với bóng 1 px `#914b4b` lệch xuống; nhấp nháy bằng
+  bật/tắt khi chờ người chơi bấm tiếp, ở cả cuối mỗi trang. Ẩn khi chữ còn đang chạy.
 
 ### Prompt [E] (trên đầu đối tượng)
 
-- Hiện tại (đã triển khai): `InteractionPrompt` vẫn là một `Label` "[E] <hành động>" trong ô `#eee5cf`, cố
-  định dưới tâm màn hình. Các dòng dưới là thiết kế đích, chưa làm; phím 11×11 không chứa được chữ VT323 cỡ
-  25, nên ký tự "E" cần vẽ bằng texture hoặc phím phải lớn hơn.
-- Phím 11×11: viền 1 px `#222034`, mặt `#c46c56`, bóng 1 px ở đáy `#914b4b`, ký tự "E" `#222034`.
-- Căn giữa theo trục ngang của đối tượng, đáy phím cách đỉnh sprite 4 px. Nhún 1 px theo nhịp chậm; vị trí
-  luôn nguyên pixel.
-- Nhãn hành động (tùy chọn, ví dụ "Nói chuyện") nằm bên phải phím, cách 2 px, trong ô `#eee5cf` viền 1 px
-  `#222034`, chữ bậc Nhãn `#3f3f55`.
-- Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; không hiện khi hộp thoại hay menu đang mở.
+- Phím 16×24 (lớn hơn thiết kế 11×11 ban đầu, vì 11×11 không chứa được VT323 cỡ 25): viền 1 px `#222034`, mặt
+  `#c46c56`, bóng 1 px ở đáy `#914b4b`, ký tự "E" `#222034` (`UiInkLabel`).
+- Cả cụm căn giữa theo trục ngang của đối tượng, đáy cách đỉnh sprite 4 px (`target_height`, mặc định 16 px cho
+  sprite 16×24). Kẹp trong lề an toàn 8 px. Nhún 1 px theo nhịp chậm; vị trí luôn nguyên pixel.
+- Hiện/ẩn: trượt 4 px trong 0,08 s, không dùng alpha.
+- Nhãn hành động nằm bên phải phím, cách 2 px, trong ô `#eee5cf` viền 1 px `#222034`, chữ `#3f3f55`.
+- Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; ẩn khi hộp thoại mở (detector phát
+  `focus_changed(null)`). Ẩn khi menu mở chưa cần xử lý riêng: lớp phủ menu nằm trên.
 
 ### Sổ tay
 
@@ -150,11 +155,20 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
   panel. Viền tab là 1 px `#222034`, chưa có viền gỗ.
 - Mục chưa khám phá hiện "???" bằng `#987051`, chỉ trên nền `#eee5cf`.
 - Mục đã xong: ✓ `#527a49`.
+- Đã triển khai khung `scenes/ui/journal_screen.tscn`: 2 tab, ô mục (`journal_slot.tscn`), thanh % theo mục 8, nút
+  Đóng; nội dung là ô chờ cho đến khi có `JournalSystem` (PD-021), chưa có phím mở.
+
+### Màn hình tiêu đề
+
+- `scenes/ui/title_screen.tscn`: panel chuẩn trên nền `#674c3b`, tên game bậc Tiêu đề, các nút Bắt đầu / Tiếp tục
+  (khóa cho đến khi có `SaveService`) / Thoát. Thoát ẩn trên Web. Dòng trống dưới các nút dành cho lý do khóa.
+  Chưa phải `run/main_scene`.
 
 ### Menu tạm dừng
 
 - Lớp phủ `#222034` alpha 0.70 phủ toàn màn chơi (HUD quest cũng bị phủ).
 - Panel chuẩn ở giữa màn, tiêu đề bậc Tiêu đề `#3f3f55`, các nút theo mục 7 xếp dọc cách nhau 4 px.
+- `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Chưa gắn vào `main.tscn`.
 
 ## 7. Bốn trạng thái nút
 
@@ -167,9 +181,9 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 - Focus không chỉ dựa vào màu: luôn có con trỏ ▸. Bàn phím/tay cầm và chuột dùng chung trạng thái focus.
 - Nút khóa có thể nhận focus để đọc lý do khóa; khi đó vẫn giữ màu khóa và chỉ thêm ▸.
-- Theme hiện tại: mỗi trạng thái là một `StyleBoxFlat`, nên nút chỉ có viền 1 px `#222034`, **chưa có** viền
-  trong `#674c3b`. Con trỏ ▸ cũng chưa có (cần node hoặc texture, xem mục 5). Cả hai cần `StyleBoxTexture` hoặc
-  một scene nút riêng khi làm menu.
+- Theme hiện tại: mỗi trạng thái là một `StyleBoxFlat`, nên `Button` thường chỉ có viền 1 px `#222034`. Nút menu
+  dùng `UiMenuButton` (`scripts/ui/ui_menu_button.gd`): vẽ thêm viền trong 1 px `#674c3b` và con trỏ ▸, và giữ
+  màu khóa khi có focus. Style `focus` của theme vẫn đục vì `Button` thường cần nó làm nền focus.
 
 ## 8. Độ tương phản tối thiểu
 

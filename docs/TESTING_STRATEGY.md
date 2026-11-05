@@ -14,7 +14,7 @@ report a check as passing unless it was run.
 | Python unit tests | Layout, 3D data, phase 03 art | `tests/*.py` (`unittest`) | `assets.yml` |
 | Headless import/parse | `--editor --quit` | AGENTS.md command | `validate.yml` |
 | Headless smoke | `--quit-after 60` on the main scene | AGENTS.md command | `validate.yml` |
-| GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (12 suites) | All 12 in `validate.yml` |
+| GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (16 suites) | All 16 in `validate.yml` |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |
 | Web export | `game/export_presets.cfg` (`Web` preset). Export templates are not installed on the dev machine, and there is no CI job yet. | — | No |
@@ -43,16 +43,30 @@ checks there.
 
 ## UI gallery
 
-`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once: dialogue box (short, three lines,
-stacked marks), interaction prompt, quest HUD, four button states, an empty panel and a two-entry tab.
-The page is 1280x720, four 640x360 screens, because the real scenes keep their in-game size and three
-dialogue boxes alone need 344 px of height. Sample text lives in the scene; `tests/support/ui_gallery.gd`
-only reveals the samples and takes focus. The page is excluded from the Web preset.
+`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once on a 1920x1080 page, a 3x3 grid of 640x360 screens,
+because the real scenes keep their in-game size. It hosts three preview scenes from `scenes/tests/gallery/` plus its own
+widget samples:
 
-- Automated: `scene_load_test.gd` checks the theme, visibility and layout of the samples.
+| Row | Content |
+|---|---|
+| 1 | `screens_preview.tscn`: title screen, pause menu, journal |
+| 2 | `dialogue_preview.tscn`: short line, three-line page, stacked marks (played through a real `DialogueRunner`) |
+| 3 | `hud_preview.tscn` (quest HUD, prompts, edge clamp), then four button states, an empty panel and a two-entry tab |
+
+Each preview lists its `samples` and reveals them itself; its glue script is in `tests/support/`. Everything under
+`scenes/tests/` and `tests/` is excluded from the Web preset.
+
+- Automated: `scene_load_test.gd` checks the theme, visibility and layout of the samples, and that the section ran to
+  the end (see the note on script errors below).
 - Open it: `godot --path game res://scenes/tests/ui_gallery.tscn`.
 - Capture it: `godot --path game --script res://tests/tools/capture_ui_gallery.gd -- --out ../docs/art/ui_font_test`,
-  then compare `ui_gallery_{1x,2x}.png` with `docs/art/UI_STYLE.md`. Re-capture after any theme or UI scene change.
+  then compare `ui_gallery_{1x,2x}.png` and `title_screen_{1x,2x}.png` with `docs/art/UI_STYLE.md`. Re-capture after any
+  theme or UI scene change.
+
+**Script errors can hide behind a green summary.** A runtime error in an awaited test function ends that coroutine
+silently: the suite still prints its summary, `0 failures` and exit 0, with the remaining checks skipped. Compare the
+check count with the expected one, grep the log for `SCRIPT ERROR`, and end long awaited sections with a "ran to the
+end" check, as `scene_load_test.gd` does.
 
 ## Framework evaluation: GUT vs. GdUnit4
 

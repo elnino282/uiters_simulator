@@ -82,13 +82,27 @@ func _go_to(target: Node2D, offset: Vector2) -> void:
 	await ticks(4)
 
 
+func _input_unlocked() -> void:
+	while box.is_input_locked():
+		await ticks(1)
+
+
+## One E finishes the typing and the next moves on; the box ignores presses during its input lock.
+func _next_line() -> void:
+	await _input_unlocked()
+	if box.is_typing():
+		await tap_action(&"interact")
+		await _input_unlocked()
+	await tap_action(&"interact")
+
+
 func _talk(expected_first_line: String, line_count: int) -> void:
 	await tap_action(&"interact")
 	check(box.visible, "Dialogue box opens")
 	check(box.get_node("%Text").text.contains(expected_first_line), "First line: " + expected_first_line)
 	check(not player.controls_enabled and not gameplay.detector.enabled, "Player frozen during dialogue")
 	for i in line_count:
-		await tap_action(&"interact")
+		await _next_line()
 	check(not box.visible and not gameplay.dialogue.is_active(), "Dialogue closes after %d lines" % line_count)
 	check(player.controls_enabled and gameplay.detector.enabled, "Player released after dialogue")
 
@@ -110,7 +124,7 @@ func _test_loop() -> void:
 	Input.action_release(&"move_left")
 	check(player.global_position.is_equal_approx(before), "Movement keys ignored during dialogue")
 	for i in 3:
-		await tap_action(&"interact")
+		await _next_line()
 	check(not box.visible and an.mode == NPC.Mode.IDLE, "Offer dialogue finished; NPC idle again")
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.ACTIVE, "Quest started by talking to An")
 	check(hud.visible and hud.text.contains("Tòa A"), "HUD shows the first objective")

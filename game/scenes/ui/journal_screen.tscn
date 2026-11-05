@@ -1,0 +1,168 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/journal_screen.gd" id="1_journal"]
+[ext_resource type="Script" path="res://scripts/ui/ui_menu_button.gd" id="2_button"]
+[ext_resource type="Script" path="res://scripts/ui/ui_progress_bar.gd" id="3_bar"]
+[ext_resource type="Script" path="res://scripts/ui/ui_tab_bar.gd" id="4_tabs"]
+[ext_resource type="PackedScene" path="res://scenes/ui/journal_slot.tscn" id="5_slot"]
+
+[node name="JournalScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_journal")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 40.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Frame" type="PanelContainer" parent="Panel"]
+layout_mode = 2
+theme_type_variation = &"UiFrame"
+
+[node name="Content" type="VBoxContainer" parent="Panel/Frame"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Title" type="Label" parent="Panel/Frame/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"UiTitleLabel"
+text = "Sổ tay"
+vertical_alignment = 1
+
+[node name="Pages" type="Control" parent="Panel/Frame/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PlacesPage" type="VBoxContainer" parent="Panel/Frame/Content/Pages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="ProgressRow" type="HBoxContainer" parent="Panel/Frame/Content/Pages/PlacesPage"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Caption" type="Label" parent="Panel/Frame/Content/Pages/PlacesPage/ProgressRow"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Tiến độ"
+vertical_alignment = 1
+
+[node name="Progress" type="Control" parent="Panel/Frame/Content/Pages/PlacesPage/ProgressRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+script = ExtResource("3_bar")
+
+[node name="Percent" type="Label" parent="Panel/Frame/Content/Pages/PlacesPage/ProgressRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 32)
+layout_mode = 2
+text = "0%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PlacesGrid" type="GridContainer" parent="Panel/Frame/Content/Pages/PlacesPage"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiGridTight"
+columns = 2
+
+[node name="Slot1" parent="Panel/Frame/Content/Pages/PlacesPage/PlacesGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot2" parent="Panel/Frame/Content/Pages/PlacesPage/PlacesGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot3" parent="Panel/Frame/Content/Pages/PlacesPage/PlacesGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot4" parent="Panel/Frame/Content/Pages/PlacesPage/PlacesGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot5" parent="Panel/Frame/Content/Pages/PlacesPage/PlacesGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot6" parent="Panel/Frame/Content/Pages/PlacesPage/PlacesGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="PeoplePage" type="VBoxContainer" parent="Panel/Frame/Content/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="PeopleGrid" type="GridContainer" parent="Panel/Frame/Content/Pages/PeoplePage"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiGridTight"
+columns = 2
+
+[node name="Slot1" parent="Panel/Frame/Content/Pages/PeoplePage/PeopleGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot2" parent="Panel/Frame/Content/Pages/PeoplePage/PeopleGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot3" parent="Panel/Frame/Content/Pages/PeoplePage/PeopleGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot4" parent="Panel/Frame/Content/Pages/PeoplePage/PeopleGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot5" parent="Panel/Frame/Content/Pages/PeoplePage/PeopleGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Slot6" parent="Panel/Frame/Content/Pages/PeoplePage/PeopleGrid" instance=ExtResource("5_slot")]
+layout_mode = 2
+
+[node name="Close" type="Button" parent="Panel/Frame/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Đóng"
+script = ExtResource("2_button")
+
+[node name="Tabs" type="TabBar" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = -16.0
+offset_bottom = 40.0
+grow_horizontal = 2
+current_tab = 0
+tab_count = 2
+tab_0/title = "Địa điểm"
+tab_1/title = "Người quen"
+script = ExtResource("4_tabs")
