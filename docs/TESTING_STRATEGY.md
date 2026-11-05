@@ -16,7 +16,7 @@ report a check as passing unless it was run.
 | Headless smoke | `--quit-after 60` on the main scene | AGENTS.md command | `validate.yml` |
 | GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (12 suites) | All 12 in `validate.yml` |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
-| Visual capture | Screenshot tools (need a window) | `game/tests/tools/capture_*.gd` | No |
+| Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |
 | Web export | `game/export_presets.cfg` (`Web` preset). Export templates are not installed on the dev machine, and there is no CI job yet. | — | No |
 
 **Strengths:** deterministic, dependency-free, pinned Godot download in CI,
@@ -40,6 +40,19 @@ unaffected. Headless import also rewrites `*.import` files with LF, which shows 
 churn in `git status`; do not commit it. To reproduce CI locally, export the index with LF endings
 (`git -c core.autocrlf=false -c core.eol=lf checkout-index -a -f --prefix=<dir>/`) and run the Python
 checks there.
+
+## UI gallery
+
+`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once: dialogue box (short, three lines,
+stacked marks), interaction prompt, quest HUD, four button states, an empty panel and a two-entry tab.
+The page is 1280x720, four 640x360 screens, because the real scenes keep their in-game size and three
+dialogue boxes alone need 344 px of height. Sample text lives in the scene; `tests/support/ui_gallery.gd`
+only reveals the samples and takes focus. The page is excluded from the Web preset.
+
+- Automated: `scene_load_test.gd` checks the theme, visibility and layout of the samples.
+- Open it: `godot --path game res://scenes/tests/ui_gallery.tscn`.
+- Capture it: `godot --path game --script res://tests/tools/capture_ui_gallery.gd -- --out ../docs/art/ui_font_test`,
+  then compare `ui_gallery_{1x,2x}.png` with `docs/art/UI_STYLE.md`. Re-capture after any theme or UI scene change.
 
 ## Framework evaluation: GUT vs. GdUnit4
 
