@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/journal_slot.gd" id="1_slot"]
+[ext_resource type="Script" path="res://scripts/ui/ui_check_mark.gd" id="2_check"]
+
+[node name="JournalSlot" type="HBoxContainer"]
+custom_minimum_size = Vector2(0, 32)
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+script = ExtResource("1_slot")
+
+[node name="Check" type="Control" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 32)
+layout_mode = 2
+script = ExtResource("2_check")
+
+[node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiMetaLabel"
+text = "???"
+vertical_alignment = 1

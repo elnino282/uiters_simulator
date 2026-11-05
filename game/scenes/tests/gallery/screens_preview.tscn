@@ -1,0 +1,60 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/support/screens_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_screen.tscn" id="2_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="3_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/journal_screen.tscn" id="4_journal"]
+
+[node name="ScreensPreview" type="Control" node_paths=PackedStringArray("samples")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 360.0
+script = ExtResource("1_preview")
+samples = [NodePath("ScreenTitle/TitleScreen"), NodePath("ScreenPause/PauseMenu"), NodePath("ScreenJournal/JournalScreen")]
+
+[node name="ScreenTitle" type="Control" parent="."]
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+
+[node name="TitleScreen" parent="ScreenTitle" instance=ExtResource("2_title")]
+layout_mode = 1
+auto_focus = false
+
+[node name="ScreenPause" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 640.0
+offset_right = 1280.0
+offset_bottom = 360.0
+
+[node name="FakeWorld" type="ColorRect" parent="ScreenPause"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="FakeHud" type="Label" parent="ScreenPause"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 328.0
+offset_bottom = 84.0
+theme_type_variation = &"UiHudLabel"
+text = "Nhiệm vụ: Mẫu
+• Bước mẫu"
+
+[node name="PauseMenu" parent="ScreenPause" instance=ExtResource("3_pause")]
+layout_mode = 1
+
+[node name="ScreenJournal" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 1280.0
+offset_right = 1920.0
+offset_bottom = 360.0
+
+[node name="JournalScreen" parent="ScreenJournal" instance=ExtResource("4_journal")]
+layout_mode = 1
