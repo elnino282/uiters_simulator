@@ -76,6 +76,15 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 - migrating the older suites to `SceneTreeTest`;
 - snake_case names for the PascalCase campus scenes and scripts.
 
+## Known issues
+
+- `python tools/art/render_phase03_art.py --check` does not only compare: it re-renders and
+  overwrites the published files in place (tileset `.tres`, palettes, `docs/art/manifests/*`,
+  `docs/art/ASSET_MANIFEST.json`) and then reports the difference. On Windows it also rewrites
+  those files with LF endings, which shows up as LF→CRLF churn in `git status`. Do not run it on
+  a working tree with uncommitted work; restore with `git checkout -- docs/art game/art_source/palettes`
+  (and re-save the tileset only through the generator). The script is not fixed yet.
+
 ## Risks
 
 | Risk | Mitigation |
