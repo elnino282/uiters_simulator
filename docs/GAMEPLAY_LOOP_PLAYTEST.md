@@ -65,7 +65,8 @@ Dialogue and HUD, in the game (F5):
 5. Walk near a target at a screen edge: the [E] prompt stays 8 px inside the screen and follows the target.
 6. Complete a quest step: the step row flashes briefly. It does not flash when the quest starts.
 
-Screens are not in the game flow yet. Open the title screen directly:
+The game still starts on the campus (`run/main_scene` is `main.tscn`). The title screen opens from the pause menu, or
+directly:
 
 ```
 godot --path game res://scenes/ui/title_screen.tscn
@@ -73,9 +74,12 @@ godot --path game res://scenes/ui/title_screen.tscn
 
 7. Title: arrow keys move the ▸ cursor, including onto the locked Tiếp tục, which shows its reason and cannot be
    pressed. Enter on Bắt đầu loads the campus. Thoát closes the game.
-8. Pause: in the editor, open `main.tscn`, add `scenes/ui/pause_menu.tscn` as the last child of `HUD`, run it and do
-   not save. Esc opens the menu and stops the game behind the overlay; Esc or Tiếp tục closes it and the game resumes.
-   Esc with the campus map open closes the map first.
+8. Pause: run the game. Esc opens the menu and stops the game behind the overlay, even while a move key is held; Esc or
+   Tiếp tục closes it and the game resumes.
+   - During a dialogue: Esc freezes the typing and E does nothing. After resuming, the same line continues, and the key
+     that pressed Tiếp tục does not turn the page.
+   - With the campus map open (M): Esc closes the map and does not pause; the next Esc pauses. M does nothing while paused.
+   - Về màn hình chính opens the title screen. There is no save yet, so Bắt đầu starts a new game with the quest reset.
 9. Journal: it hides itself until `open()` is called and no key opens it yet, so a person can only see the static frame
    on the UI gallery. Tab and focus navigation is covered by `ui_screens_test.gd` only.
 
@@ -83,7 +87,8 @@ godot --path game res://scenes/ui/title_screen.tscn
 
 `gameplay_loop_test.gd` runs steps 2–9 and 11–13 on the real main scene through the `interact` action. It
 teleports between targets rather than walking. Reachability of the anchor points was probed
-separately with a player-sized grid search. `npc_interaction_test.gd`,
+separately with a player-sized grid search. `pause_flow_test.gd` runs step 8 of the UI list on the real main scene
+through real key events, including the way to the title screen and back. `npc_interaction_test.gd`,
 `dialogue_runner_test.gd` (including flag-conditioned lines), `quest_tracker_test.gd` and
 `gate_checkpoint_test.gd` (flags, gate rule and signals, a real Player blocked and released by the
 barrier) cover the components in isolation.

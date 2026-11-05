@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/campus/CampusPixelArt.tscn" id="1_campus"]
 [ext_resource type="Script" path="res://scripts/gameplay/gameplay_root.gd" id="2_gameplay"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/gate_barrier.tscn" id="17_gate_barrier"]
 [ext_resource type="Resource" path="res://data/dialogue/gate_no_card.tres" id="18_gate_no_card"]
 [ext_resource type="Resource" path="res://data/dialogue/gate_refused.tres" id="19_gate_refused"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="20_pause"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -87,6 +88,8 @@ refused_dialogue = ExtResource("19_gate_refused")
 [node name="InteractionPrompt" parent="HUD" instance=ExtResource("12_prompt")]
 
 [node name="DialogueBox" parent="HUD" instance=ExtResource("11_dialogue")]
+
+[node name="PauseMenu" parent="HUD" instance=ExtResource("20_pause")]
 
 [node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate")]
 script = ExtResource("2_gameplay")

@@ -112,7 +112,7 @@ Game (game.tscn, hand-owned, run/main_scene)
   and `World/NPCs`). `Gameplay` and the gameplay HUD children move to `game.tscn`. The generated
   `HUD/CampusMap` stays in the campus level; `toggle_map` does nothing in interiors.
 - Cost: one medium refactor (new main scene; `main.tscn` loses the gameplay nodes;
-  `scene_load_test.gd` and `gameplay_loop_test.gd` retarget `game.tscn`), plus a new level-swap
+  `scene_load_test.gd`, `gameplay_loop_test.gd` and `pause_flow_test.gd` retarget `game.tscn`), plus a new level-swap
   suite (same `GameState` instance after a swap, player at the target spawn, old level's signals
   disconnected). The implementing PR also updates `ARCHITECTURE.md`, `DESIGN_RATIONALE.md` and
   the `gameplay-feature`, `npc-development` and `godot-testing` skills, which still name `main.tscn`.
