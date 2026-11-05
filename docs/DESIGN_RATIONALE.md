@@ -44,11 +44,11 @@ Build none of these before the trigger occurs; an interface with one implementat
 | Pattern | Future design | Trigger | PD |
 |---|---|---|---|
 | Command | `Resource` effects (`StartQuestEffect`, `SetFlagEffect`…) with `apply(state)`, attached to dialogue endings or quest steps | 2+ kinds of side effects authored in data | 007 |
-| Memento | `GameState.to_snapshot()` / `restore()` with `schema_version`; `SaveService` writes JSON to `user://save_v1.json` (IndexedDB on Web); migrations keyed by version; round-trip tested; nodes never serialized | Sprint 02 save/load | 008 |
-| Singleton | One autoload (`GameState`), state only, never UI or logic | First scene change that must keep state, or save/load | 009 |
+| Memento | **Accepted for the MVP (PD-019, PD-022).** `GameState.to_snapshot()` / `restore()` with `schema_version`; `SaveService` writes JSON to `user://save_slot_1.json` (IndexedDB on Web); migrations keyed by version; round-trip tested; nodes never serialized | MVP save (fired) | 019 (was 008) |
+| Singleton | **Not adopted (PD-018).** State survives scene changes through the persistent `game.tscn` shell and `LevelHost`; no autoload | First scene change that must keep state, or save/load (fired) | 018 (was 009) |
 | GoF State | One object per NPC state with enter/exit/update | More than about 4 states or per-state logic | 006 |
 | Strategy | `NPCMovementBehavior` resources (stationary, route, schedule) | A second movement behaviour | 010 |
-| Factory Method | NPC spawner from roster data | NPCs come from data, or more than about 5 | 011 |
+| Factory Method | NPC spawner from per-level roster data; proposed as PD-023 | NPCs come from data, or more than about 5 (fired by the MVP cast) | 011, 023 |
 | Adapter + Proxy | `DialogueProvider` port: local `.tres` provider; remote adapter behind a caching/rate-limit/offline-fallback wrapper. Never call a model API from the client. | P2 server-side AI dialogue approved | 012 |
 
 ## Covered by the engine or a convention (PD-013)
@@ -74,7 +74,8 @@ Build none of these before the trigger occurs; an interface with one implementat
   NPCs reuse `player_animation.gd` through `update_motion(direction, velocity)`.
 - **Dependency injection** through `@export` node references and `bind(...)` / `configure(...)`.
 - **Generated vs. hand-owned nodes**, separated by meta tags (`campus_generated`, `demo_generated`).
-  Gameplay nodes go into the inherited `main.tscn`, never into `CampusPixelArt.tscn` (PD-017).
+  Gameplay nodes never go into `CampusPixelArt.tscn`. Today they are in the inherited `main.tscn`
+  (PD-017); PD-018 moves systems and HUD to the `game.tscn` shell and keeps level nodes in level scenes.
 - **Separate interaction layer:** interaction areas use physics layer 3 and never block bodies (PD-015).
 
 ## Known risks
