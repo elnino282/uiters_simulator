@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/campus/CampusPixelArt.tscn" id="1_campus"]
 [ext_resource type="Script" path="res://scripts/gameplay/gameplay_root.gd" id="2_gameplay"]
@@ -15,6 +15,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/quest_hud.tscn" id="13_hud"]
 [ext_resource type="Script" path="res://scripts/data/quest_definition.gd" id="14_quest_script"]
 [ext_resource type="Resource" path="res://data/quests/quest_orientation_day.tres" id="15_quest"]
+[ext_resource type="PackedScene" path="res://scenes/interaction/gate_checkpoint.tscn" id="16_gate_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/world/gate_barrier.tscn" id="17_gate_barrier"]
+[ext_resource type="Resource" path="res://data/dialogue/gate_no_card.tres" id="18_gate_no_card"]
+[ext_resource type="Resource" path="res://data/dialogue/gate_refused.tres" id="19_gate_refused"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -67,13 +71,24 @@ definition = ExtResource("9_binh")
 position = Vector2(-300, -248)
 definition = ExtResource("10_chi")
 
+[node name="GateA" type="Node2D" parent="World"]
+metadata/placement = "provisional: gameplay gate check in the gate A opening (GateAArtSet origin -4, -10); not a campus claim"
+
+[node name="Barrier" parent="World/GateA" instance=ExtResource("17_gate_barrier")]
+position = Vector2(-4, -10)
+
+[node name="Checkpoint" parent="World/GateA" instance=ExtResource("16_gate_checkpoint")]
+position = Vector2(78, -20)
+no_card_dialogue = ExtResource("18_gate_no_card")
+refused_dialogue = ExtResource("19_gate_refused")
+
 [node name="QuestHud" parent="HUD" instance=ExtResource("13_hud")]
 
 [node name="InteractionPrompt" parent="HUD" instance=ExtResource("12_prompt")]
 
 [node name="DialogueBox" parent="HUD" instance=ExtResource("11_dialogue")]
 
-[node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud")]
+[node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate")]
 script = ExtResource("2_gameplay")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
@@ -81,4 +96,7 @@ locations = NodePath("../World/Locations")
 dialogue_box = NodePath("../HUD/DialogueBox")
 prompt = NodePath("../HUD/InteractionPrompt")
 quest_hud = NodePath("../HUD/QuestHud")
+gate = NodePath("../World/GateA/Checkpoint")
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
+
+[connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]

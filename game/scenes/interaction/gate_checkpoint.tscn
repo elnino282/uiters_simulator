@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/gate_checkpoint.gd" id="1_gate"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 24.0
+
+[node name="GateCheckpoint" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_gate")
+subject_id = &"npc_gate_guard"
+prompt = "Trình giấy tờ"
+
+[node name="Reach" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_reach")

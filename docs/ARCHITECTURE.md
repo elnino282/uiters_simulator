@@ -49,6 +49,40 @@ The NPCs reuse `player_animation.gd` and the existing player frames with a tint.
 presentation, not new art (`metadata/art_status = "placeholder"`). No autoload, plugin or network
 dependency was added.
 
+## Gate check and conditional dialogue (MVP step 1, 2026-11-06)
+
+Implements `MVP_CAMPUS_TOUR.md` §5 and §10 item 1 without `Outside_Gate` (needs the PD-018 shell)
+and without the letter → card exchange (MVP step 2).
+
+- **`GameState` item flags.** `has_admission_letter` (starts `true`) and `has_student_card` (starts
+  `false`). Data refers to them by name through `has_flag(name)`; only names in
+  `GameState.ITEM_FLAGS` are valid (others log an error and read `false`).
+- **Conditional dialogue lines.** `DialogueLine.requires_flags` (all must be true) and
+  `blocks_flags` (none may be true), both empty by default, so existing dialogue is unchanged.
+  `DialogueRunner.new(state)` filters the lines when a conversation starts
+  (`available_lines(data)`); it never modifies the `DialogueData`. No state = every flag reads false.
+  If no line applies, `start()` returns `false` and emits nothing. `index`/`count` in `line_started`
+  refer to the filtered lines.
+- **`Interactable.current_dialogue()`.** The overridable default lines (returns `dialogue`).
+  `GameplayRoot` uses it after the quest override. When it returns `null` the interaction is
+  instant: `interact()` then `finish_interaction()`, no dialogue, no freeze, no `talked_to` event.
+- **`GateCheckpoint`** (`scripts/interaction/gate_checkpoint.gd`, `scenes/interaction/gate_checkpoint.tscn`):
+  an `Interactable` (`subject_id = npc_gate_guard`, prompt "Trình giấy tờ") that owns the card-check
+  rule. `configure(state)` injects `GameState`; `outcome()` is `PASS` (card), `GUIDED` (letter only)
+  or `REFUSED` (neither, also when unconfigured). The outcome is fixed at `interact()`.
+  Signals: `card_shown` + `passage_granted` at once on `PASS`; `passage_granted` after the
+  `gate_no_card` dialogue on `GUIDED`; `passage_refused` after `gate_refused` on `REFUSED`.
+- **`GateBarrier`** (`scripts/world/gate_barrier.gd`, `scenes/world/gate_barrier.tscn`): a
+  `StaticBody2D` on the world layer, collision only (no art yet). `open()`/`close()` toggle the
+  shape (deferred) and emit `opened`/`closed` once per change.
+- **Wiring.** `main.tscn` adds `World/GateA/{Barrier,Checkpoint}` in the gate A opening
+  (provisional placement) and connects `Checkpoint.passage_granted` → `Barrier.open` in the scene
+  file (PD-001). `GameplayRoot.gate` (optional export) receives `configure(state)`.
+
+Limits: the barrier's open state is per session and not in `GameState` (revisit with the save
+and day-change work); a quest objective that targets `npc_gate_guard` would override the gate
+dialogue, but the gate rule still runs at `interact()`.
+
 ## Campus scene (current world)
 
 `scenes/main/main.tscn` inherits the generated `scenes/campus/CampusPixelArt.tscn` and adds only the

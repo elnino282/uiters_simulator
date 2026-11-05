@@ -32,12 +32,32 @@ Open `game/project.godot` in Godot 4.7.2 and press **F5**, or run `godot --path 
 Also check that you cannot walk through NPCs, that they sort in front of and behind you correctly,
 and that the existing debug keys (O, [ / ], P, N, L, F, wheel) still work (shared through `CampusDebugKeys`).
 
+## Gate check (MVP step 1, 2026-11-06)
+
+The gate A opening (just south of the spawn) now has an invisible barrier and a gate check beside the
+guard booth (`World/GateA` in `main.tscn`). There is no barrier art yet, so the closed barrier is an
+invisible wall across the opening, and no card visual exists yet. A new game starts with the
+admission letter and no student card; there is no way to get the card in game yet.
+
+10. From the spawn, walk south to the opening. You cannot walk out to the street.
+11. Stand left of the guard booth, inside the opening. `[E] Trình giấy tờ` appears.
+12. Press **E**: the guard ("Bảo vệ") says 3 lines (`gate_no_card`). After the last line the barrier is
+    open and you can walk out through the opening and back.
+13. Other cases (change the flags while the game runs: Debugger → Remote scene tree → `Gameplay` →
+    `state`, or use the automated test):
+    - `has_admission_letter = false`, `has_student_card = false`, then close the barrier
+      (`World/GateA/Barrier`, call `close()` or restart): **E** plays the 2-line refusal
+      (`gate_refused`) and the barrier stays closed.
+    - `has_student_card = true`: **E** opens no dialogue box, the barrier opens at once and you keep control.
+
 ## Automated coverage
 
-`gameplay_loop_test.gd` runs steps 2–9 on the real main scene through the `interact` action. It
+`gameplay_loop_test.gd` runs steps 2–9 and 11–13 on the real main scene through the `interact` action. It
 teleports between targets rather than walking. Reachability of the anchor points was probed
 separately with a player-sized grid search. `npc_interaction_test.gd`,
-`dialogue_runner_test.gd` and `quest_tracker_test.gd` cover the components in isolation.
+`dialogue_runner_test.gd` (including flag-conditioned lines), `quest_tracker_test.gd` and
+`gate_checkpoint_test.gd` (flags, gate rule and signals, a real Player blocked and released by the
+barrier) cover the components in isolation.
 
 ## Results so far (2026-11-05, Windows, desktop renderer)
 

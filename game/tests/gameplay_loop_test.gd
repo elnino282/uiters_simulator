@@ -1,7 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/gameplay_loop_test.gd
 ## Integration on the real main scene: wiring, NPC/location placement, and the full Week 1 loop
-## (walk up -> E -> dialogue -> quest -> visit place -> talk -> return -> complete) via the interact action.
+## (walk up -> E -> dialogue -> quest -> visit place -> talk -> return -> complete) via the interact action,
+## then the gate check (letter -> gate_no_card -> barrier opens; no papers -> refused; card -> no dialogue).
 
 const QUEST_ID := &"quest_orientation_day"
 
@@ -12,6 +13,8 @@ var box: DialogueBox
 var prompt: InteractionPrompt
 var hud: QuestHud
 var locations: CampusLocations
+var checkpoint: GateCheckpoint
+var barrier: GateBarrier
 
 
 func run_tests() -> void:
@@ -24,9 +27,12 @@ func run_tests() -> void:
 	prompt = main.get_node("HUD/InteractionPrompt") as InteractionPrompt
 	hud = main.get_node("HUD/QuestHud") as QuestHud
 	locations = main.get_node("World/Locations") as CampusLocations
+	checkpoint = main.get_node("World/GateA/Checkpoint") as GateCheckpoint
+	barrier = main.get_node("World/GateA/Barrier") as GateBarrier
 	_test_wiring()
 	_test_placement()
 	await _test_loop()
+	await _test_gate()
 	main.queue_free()
 	await ticks(1)
 
@@ -38,6 +44,10 @@ func _test_wiring() -> void:
 	check(gameplay.prompt == prompt and gameplay.quest_hud == hud, "GameplayRoot resolves prompt and quest HUD")
 	check_eq(gameplay.quest_tracker.quests().size(), 1, "One quest registered")
 	check(main.get_node("World").y_sort_enabled and main.get_node("World/NPCs").y_sort_enabled, "NPCs Y-sort with the player")
+	check(checkpoint != null and gameplay.gate == checkpoint, "GameplayRoot resolves the gate checkpoint")
+	check(barrier != null and not barrier.is_open(), "Gate barrier starts closed")
+	check(gameplay.dialogue.state == gameplay.state, "DialogueRunner reads the gameplay GameState")
+	check(gameplay.state.has_admission_letter and not gameplay.state.has_student_card, "Game starts with the letter, no card")
 
 
 func _npc(id: StringName) -> NPC:
@@ -124,3 +134,44 @@ func _test_loop() -> void:
 
 	await _talk("thoải mái", 1)
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Completed quest stays completed")
+
+
+func _barrier_blocks_opening() -> bool:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = barrier.global_position
+	query.collision_mask = 2
+	return not player.get_world_2d().direct_space_state.intersect_point(query, 1).is_empty()
+
+
+func _test_gate() -> void:
+	var state := gameplay.state
+	var dialogue_starts := record(gameplay.dialogue.started)
+	check(_barrier_blocks_opening(), "Closed barrier blocks the gate opening")
+	await _go_to(checkpoint, Vector2(0, -14))
+	check(prompt.visible and prompt.text.contains(checkpoint.prompt), "Prompt offers the gate check")
+
+	# Letter only: the guard explains, then lets the player in.
+	await _talk("Tân sinh viên", 3)
+	check(barrier.is_open(), "Letter: barrier opens after gate_no_card")
+	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Letter: talking to the guard is recorded")
+	await ticks(2)
+	check(not _barrier_blocks_opening(), "Open barrier leaves the opening passable")
+
+	# No papers: refused, barrier stays closed.
+	barrier.close()
+	state.has_admission_letter = false
+	await ticks(2)
+	await _talk("thẻ sinh viên hoặc giấy báo", 2)
+	await ticks(2)
+	check(not barrier.is_open() and _barrier_blocks_opening(), "No papers: barrier stays closed")
+
+	# Student card: no dialogue at all, the barrier opens at once.
+	state.has_student_card = true
+	var starts_before := dialogue_starts.size()
+	await tap_action(&"interact")
+	check(not box.visible and not gameplay.dialogue.is_active(), "Card: no dialogue box")
+	check_eq(dialogue_starts.size(), starts_before, "Card: no conversation started")
+	check(barrier.is_open(), "Card: barrier opens at once")
+	check(player.controls_enabled and gameplay.detector.enabled, "Card: player keeps control")
+	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 2, "Card: showing the card is not a conversation")
+	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Gate checks leave the quest alone")

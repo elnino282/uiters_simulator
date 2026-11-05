@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/gate_barrier.gd" id="1_barrier"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_span"]
+size = Vector2(184, 6)
+
+[node name="GateBarrier" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_barrier")
+metadata/art_status = "none: collision only until approved barrier art exists"
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_span")
