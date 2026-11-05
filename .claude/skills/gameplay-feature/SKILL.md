@@ -14,8 +14,8 @@ architecture, without touching the campus layout or art.
 "new input action", or any change to the GDD core loop.
 
 ## Required context
-`AGENTS.md`; `docs/GDD.md` (P0/P1 scope); `docs/ARCHITECTURE_PROPOSAL.md` (the system's
-section and the dependency rules); `docs/PATTERN_DECISIONS.md` (only `Accepted` rows);
+`AGENTS.md`; `docs/GDD.md` (P0/P1 scope); `docs/ARCHITECTURE.md` (the system's
+current design); `docs/DESIGN_RATIONALE.md` (dependency rules); `docs/PATTERN_DECISIONS.md` (only `Accepted` rows);
 `docs/PROJECT_STATUS.md`; the existing scripts in the affected domain; and `scenes/main/main.tscn`.
 
 ## Inputs

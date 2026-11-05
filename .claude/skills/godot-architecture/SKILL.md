@@ -16,12 +16,12 @@ problem in this repository needs it, and record every structural decision.
 - A script would grow past about 200 lines, or a node starts finding siblings via tree lookups.
 
 ## Required context (read first)
-`AGENTS.md`; `docs/ARCHITECTURE.md` (current); `docs/ARCHITECTURE_PROPOSAL.md` (target);
-`docs/DESIGN_PATTERNS.md`; `docs/PATTERN_DECISIONS.md`; `docs/PROJECT_STATUS.md`; and every file
+`AGENTS.md`; `docs/ARCHITECTURE.md` (current); `docs/DESIGN_RATIONALE.md` (rationale,
+dependency rules, deferred patterns); `docs/PATTERN_DECISIONS.md`; `docs/PROJECT_STATUS.md`; and every file
 you will touch.
 
 ## Inputs
-The problem statement, the affected systems, and the requirement source (GDD / ROADMAP / issue).
+The problem statement, the affected systems, and the requirement source (GDD / PROJECT_STATUS sprint plan / issue).
 
 ## Workflow
 1. **State the problem** in one or two sentences, with file:line evidence. If you cannot
@@ -34,7 +34,7 @@ The problem statement, the affected systems, and the requirement source (GDD / R
 4. **Apply the adoption rules** (`AGENTS.md`, "Pattern selection rules"). Choose the
    simplest option that is still correct over the project lifetime, and write down the
    alternative you rejected.
-5. **Respect the dependency rules** (`docs/ARCHITECTURE_PROPOSAL.md`): data → nothing;
+5. **Respect the dependency rules** (`docs/DESIGN_RATIONALE.md`): data → nothing;
    simulation → data; world/UI → simulation via signals or injection; only the composition
    root knows everything; no new autoload without an accepted PD-009.
 6. **Record the decision**: add a new `PD-0xx` row with status `Proposed`, pattern,
@@ -48,5 +48,5 @@ The problem statement, the affected systems, and the requirement source (GDD / R
 
 ## Deliverables
 - A decision row in `docs/PATTERN_DECISIONS.md`.
-- An updated `docs/ARCHITECTURE.md` (what exists) and, if needed, `docs/ARCHITECTURE_PROPOSAL.md`.
+- An updated `docs/ARCHITECTURE.md` (what exists) and, if the rationale changed, `docs/DESIGN_RATIONALE.md`.
 - A short report: problem, options considered, decision, files, risks.

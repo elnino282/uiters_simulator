@@ -15,7 +15,7 @@ test baseline and next tasks: `docs/PROJECT_STATUS.md`.
 READ → ANALYZE → PLAN → IMPLEMENT → VERIFY → REVIEW → DOCUMENT.
 1. **Read before editing:** this file, `docs/PROJECT_STATUS.md`, `docs/GDD.md`,
    `docs/ARCHITECTURE.md`, the relevant proposal/decision
-   (`docs/ARCHITECTURE_PROPOSAL.md`, `docs/PATTERN_DECISIONS.md`), the issue, and
+   (`docs/DESIGN_RATIONALE.md`, `docs/PATTERN_DECISIONS.md`), the issue, and
    every file you will change.
 2. Identify affected files, acceptance criteria and regression risks before coding.
    State a plan for architectural changes. Work on one small, verifiable feature at a time.
@@ -40,7 +40,7 @@ it improves maintainability or extensibility, it is simpler than the alternative
 project lifetime, Godot does not already provide it, its behaviour can be verified, and
 existing code and assets stay safe. No empty interfaces, speculative frameworks or unused
 abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISIONS.md`.
-Rationale: `docs/DESIGN_PATTERNS.md`.
+Rationale: `docs/DESIGN_RATIONALE.md`.
 
 ## Coding conventions
 - Typed GDScript (`var x: T`, typed signals and returns). `class_name` for reusable types.

@@ -57,7 +57,7 @@ the [GUT store page](https://store.godotengine.org/asset/bitwes/gut/), the
 and the [Godot 4.7.2 release](https://godotengine.org/article/maintenance-release-godot-4-7-2/).
 
 **Recommendation (PD-016):** do not install a framework now. Add one small
-`SceneTreeTest` base (Template Method, `DESIGN_PATTERNS.md` §22). Re-evaluate in
+`SceneTreeTest` base (Template Method, PD-005). Re-evaluate in
 a separate spike branch if one of these happens:
 1. there are more than about 20 suites;
 2. test doubles become painful to write by hand;
@@ -77,8 +77,8 @@ a separate spike branch if one of these happens:
 | 7 | **Save/load serialization** | `restore(to_snapshot())` round-trips. An older `schema_version` migrates. A corrupt file fails safely. | Pure `GameState`. Write to a temporary `user://` path. | Sprint 02 |
 | 8 | Data integrity | Unique stable IDs. Every quest target refers to an existing NPC or location. No dangling `.tres` references. | GDScript test over `res://data/{npcs,quests,dialogue}` | With data |
 | 9 | Regression | All existing suites stay green, and generated scenes stay fresh | Existing CI. | Every change |
-| 10 | **Web export** | The build exports and boots in a desktop browser. JSON data loads. No console errors. Vietnamese glyphs render. | Add `export_presets.cfg` (Web, Compatibility, include filter `*.json` for `data/campus_3d/`). Install the 4.7.2 templates. Run `--export-release "Web"`, serve over HTTP and run a manual smoke test. Optional CI job later. | Phase B (preset), ROADMAP Day 6 |
-| 11 | Manual playtest | Feel, readability, input | `docs/*_PLAYTEST.md` checklist per feature (older ones in `docs/archive/`) | Each feature |
+| 10 | **Web export** | The build exports and boots in a desktop browser. JSON data loads. No console errors. Vietnamese glyphs render. | Add `export_presets.cfg` (Web, Compatibility, include filter `*.json` for `data/campus_3d/`). Install the 4.7.2 templates. Run `--export-release "Web"`, serve over HTTP and run a manual smoke test. Optional CI job later. | Phase B (preset), Sprint 01 |
+| 11 | Manual playtest | Feel, readability, input | `docs/*_PLAYTEST.md` checklist per feature | Each feature |
 
 ## Conventions for new GDScript tests
 
