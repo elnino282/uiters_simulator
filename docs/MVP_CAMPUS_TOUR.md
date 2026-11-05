@@ -117,6 +117,7 @@ Bản đồ trường chính, `Outside_Gate`, phần bên trong của tòa học
 
 ## 10. Thứ tự triển khai đề xuất
 1. Mở rộng `GameState` (cờ thẻ/giấy báo) + `GateCheckpoint` + thoại rẽ nhánh ở cổng.
+   *Xong 2026-11-06* (xem `ARCHITECTURE.md`): chưa có `Outside_Gate`, chưa đổi giấy báo → thẻ, chưa có hình thẻ (chỉ signal `card_shown`), barrier chỉ là collision.
 2. Mở rộng `quest_orientation_day` theo 6 bước + `TimeSystem`.
 3. `SaveService` (tự động lưu).
 4. `JournalSystem` + giao diện Sổ tay.

@@ -9,10 +9,12 @@ extends Node
 @export var dialogue_box: DialogueBox
 @export var prompt: InteractionPrompt
 @export var quest_hud: QuestHud
+## The campus gate check (optional; levels without a gate leave it empty).
+@export var gate: GateCheckpoint
 @export var quests: Array[QuestDefinition] = []
 
 var state := GameState.new()
-var dialogue := DialogueRunner.new()
+var dialogue := DialogueRunner.new(state)
 var quest_tracker: QuestTracker
 var _active_target: Interactable = null
 
@@ -25,13 +27,20 @@ func _ready() -> void:
 	dialogue.finished.connect(_on_dialogue_finished)
 	dialogue_box.bind(dialogue)
 	quest_hud.bind(quest_tracker)
+	if gate != null:
+		gate.configure(state)
 
 
 func _on_interaction_requested(target: Interactable) -> void:
 	var lines := quest_tracker.dialogue_for(target.subject_id)
 	if lines == null:
-		lines = target.dialogue
-	if lines == null or not dialogue.start(lines, target.subject_id):
+		lines = target.current_dialogue()
+	if lines == null:
+		# Nothing to say (e.g. a student card at the gate): an instant interaction.
+		target.interact(player)
+		target.finish_interaction()
+		return
+	if not dialogue.start(lines, target.subject_id):
 		return
 	_active_target = target
 	_set_exploring(false)

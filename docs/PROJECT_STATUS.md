@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-05. Keep this page short and current. History belongs in
+Updated 2026-11-06. Keep this page short and current. History belongs in
 `ARCHITECTURE.md` and the playtest docs.
 
 ## Where the project stands
@@ -9,7 +9,11 @@ Updated 2026-11-05. Keep this page short and current. History belongs in
   `CampusPixelArt.tscn`) plus the **first gameplay loop**:
   - three NPCs, an E interaction and dialogue;
   - one quest, "Ngày đầu đến trường", made of talk → visit → talk → return;
-  - a quest HUD and an interaction prompt.
+  - a quest HUD and an interaction prompt;
+  - MVP step 1 (2026-11-06): admission letter / student card flags in `GameState`, dialogue lines
+    conditioned on those flags, and a gate check at gate A (`GateCheckpoint` + invisible
+    `GateBarrier`): card → passes without dialogue, letter only → `gate_no_card` then passes,
+    neither → `gate_refused`.
 
   See [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md).
 - **Architecture:** the GoF-based proposal is accepted, with the review outcome recorded in
@@ -17,15 +21,15 @@ Updated 2026-11-05. Keep this page short and current. History belongs in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement, interiors, and a browser test of the Web build.
 
-## Test results (local, Windows, Godot 4.7.2, 2026-11-05, after the repository cleanup)
+## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after MVP step 1)
 
-All 16 Godot CI steps and the 4 Python checks pass locally (Python checks run on an LF export; see `TESTING_STRATEGY.md`).
+All 17 Godot CI steps and the 4 Python checks pass locally (Python checks run on an LF export; see `TESTING_STRATEGY.md`).
 
 | Group | Results |
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
-| Godot basics | Import/parse, smoke, scene loading (62 checks, 28 scenes) |
-| Gameplay suites | Dialogue runner (54), quest tracker (44), NPC + interaction (26), gameplay loop on the main scene (55) |
+| Godot basics | Import/parse, smoke, scene loading (66 checks) |
+| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (40, new), gameplay loop on the main scene (81) |
 | Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (97), pixel campus (139), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
 
@@ -66,8 +70,8 @@ completed player → NPC → quest loop.
 | C | Done | `Interactable`, `InteractionDetector`, `InteractionPrompt`, `CampusLocations`/`LocationTrigger`, `GameplayRoot` |
 | D | Done | `NPCDefinition`, `npc.tscn` (enum FSM), `DialogueData`/`DialogueLine`, `DialogueRunner`, `DialogueBox`, 3 NPCs |
 | E | Done (pending manual + browser playtest) | `GameState`, `QuestDefinition`/`QuestObjective`, `QuestTracker`, `QuestHud`, one quest |
-| **Next** | — | MVP step 1 below. Owner review of PD-023 before the NPC cast grows. Install the Web templates, run a browser smoke test, a manual playtest. |
-| F (MVP) | Planned (PD-018…022 accepted 2026-11-06) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) extend `GameState` (admission letter / student card flags) + `GateCheckpoint` + conditional gate dialogue; (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
+| **Next** | — | MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Install the Web templates, run a browser smoke test, a manual playtest. |
+| F (MVP) | In progress (PD-018…022 accepted 2026-11-06; step 1 done) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) **done 2026-11-06** (without `Outside_Gate` and without the letter → card exchange); (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
 | F+ (later) | Deferred | Clock and schedules (Strategy PD-010, GoF State), AI dialogue (below). NPC roster spawning is PD-023 (proposed; needed for the MVP cast). |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
 
@@ -95,6 +99,8 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 | `GameplayRoot` grows into a god object | About 150-line limit (currently about 50); split by feature |
 | NPC/location placement read as campus claims | Provisional flags in data and `CAMPUS_REFERENCE.md` |
 | NPC art is a tinted player placeholder | Replace through `pixel-art-integration` once approved art exists |
+| The gate barrier is an invisible wall (no art) and its open state is per session, not in `GameState` | Add art through `pixel-art-integration`; decide persistence with `SaveService` / day change |
+| A quest objective targeting `npc_gate_guard` would override the gate dialogue | Check in MVP step 2 (quest step 1 "talk to the guard") |
 | The headless smoke test exits 0 even on script errors | The gameplay loop suite asserts the wiring explicitly |
 
 ## Assumptions

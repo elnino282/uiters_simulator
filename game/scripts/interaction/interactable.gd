@@ -23,6 +23,12 @@ func _ready() -> void:
 	monitorable = true
 
 
+## The lines to play when no quest overrides them; null = an instant interaction with no dialogue.
+## Subtypes (GateCheckpoint) override this to choose from their own state.
+func current_dialogue() -> DialogueData:
+	return dialogue
+
+
 func interact(actor: Node2D) -> void:
 	interacted.emit(actor)
 

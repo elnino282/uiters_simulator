@@ -1,11 +1,14 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/dialogue_runner_test.gd
-## DialogueRunner unit + signal tests, and integrity of every authored dialogue resource.
+## DialogueRunner unit + signal tests (linear and flag-conditioned lines), and integrity of every
+## authored dialogue resource.
 
 
 func run_tests() -> void:
 	_test_linear_flow()
 	_test_guards()
+	_test_conditions()
+	_test_conditions_without_state()
 	_test_authored_dialogue()
 
 
@@ -18,6 +21,70 @@ func _make(count: int) -> DialogueData:
 		line.text = "line %d" % i
 		data.lines.append(line)
 	return data
+
+
+func _line(text: String, requires: Array[StringName] = [], blocks: Array[StringName] = []) -> DialogueLine:
+	var line := DialogueLine.new()
+	line.speaker = "S"
+	line.text = text
+	line.requires_flags = requires
+	line.blocks_flags = blocks
+	return line
+
+
+func _conditional() -> DialogueData:
+	var data := DialogueData.new()
+	data.dialogue_id = &"test_conditional"
+	data.lines.append(_line("always"))
+	data.lines.append(_line("letter", [&"has_admission_letter"]))
+	data.lines.append(_line("card", [&"has_student_card"]))
+	data.lines.append(_line("no card yet", [], [&"has_student_card"]))
+	data.lines.append(_line("letter, no card", [&"has_admission_letter"], [&"has_student_card"]))
+	return data
+
+
+func _texts(runner: DialogueRunner, data: DialogueData) -> Array[String]:
+	var texts: Array[String] = []
+	var lines := record(runner.line_started)
+	if not runner.start(data, &"npc_x"):
+		return texts
+	while runner.is_active():
+		runner.advance()
+	for call in lines:
+		texts.append((call[0] as DialogueLine).text)
+		if (call[2] as int) != lines.size():
+			texts.append("<bad count %d>" % call[2])
+	return texts
+
+
+func _test_conditions() -> void:
+	var state := GameState.new()
+	var runner := DialogueRunner.new(state)
+	check(runner.state == state, "Runner keeps the injected GameState")
+	var data := _conditional()
+	check_eq(_texts(runner, data), ["always", "letter", "no card yet", "letter, no card"] as Array[String], "New game (letter, no card)")
+	state.has_student_card = true
+	check_eq(_texts(runner, data), ["always", "letter", "card"] as Array[String], "Letter and card")
+	state.has_admission_letter = false
+	check_eq(_texts(runner, data), ["always", "card"] as Array[String], "Card only")
+	state.has_student_card = false
+	check_eq(_texts(runner, data), ["always", "no card yet"] as Array[String], "No papers")
+	check_eq(data.lines.size(), 5, "Filtering never changes the DialogueData")
+	check_eq(runner.available_lines(data).size(), 2, "available_lines matches what plays")
+	check(runner.available_lines(null).is_empty(), "available_lines(null) is empty")
+
+	var gated := DialogueData.new()
+	gated.lines.append(_line("card only", [&"has_student_card"]))
+	var started := record(runner.started)
+	check(not runner.start(gated, &"npc_x"), "start() fails when no line applies")
+	check(started.is_empty() and not runner.is_active(), "No signal and idle when no line applies")
+
+
+func _test_conditions_without_state() -> void:
+	var runner := DialogueRunner.new()
+	check(runner.state == null, "Default runner has no state")
+	check_eq(_texts(runner, _conditional()), ["always", "no card yet"] as Array[String], "Without state every flag reads false")
+	check_eq(_texts(runner, _make(2)), ["line 0", "line 1"] as Array[String], "Unconditional lines play unchanged")
 
 
 func _test_linear_flow() -> void:
@@ -69,3 +136,20 @@ func _test_authored_dialogue() -> void:
 		ids[data.dialogue_id] = true
 		for line in data.lines:
 			check(line != null and not line.speaker.is_empty() and not line.text.is_empty(), "Line has speaker and text: " + file)
+			if line == null:
+				continue
+			for flag in line.requires_flags + line.blocks_flags:
+				check(GameState.ITEM_FLAGS.has(flag), "Known flag '%s' in %s" % [flag, file])
+		# Every authored conversation still has at least one line for a new game.
+		check(not DialogueRunner.new(GameState.new()).available_lines(data).is_empty(), "Plays in a new game: " + file)
+	check(ids.has(&"gate_no_card") and ids.has(&"gate_refused"), "Gate dialogues exist")
+	var no_card := load("res://data/dialogue/gate_no_card.tres") as DialogueData
+	check_eq(no_card.lines[1].requires_flags, [&"has_admission_letter"] as Array[StringName], "gate_no_card uses a flag condition")
+	check_eq(DialogueRunner.new(GameState.new()).available_lines(no_card).size(), no_card.lines.size(), "gate_no_card plays in full with the letter")
+	for file in ["an_offer", "an_return", "an_completed", "binh_default", "binh_quest", "chi_default"]:
+		var old := load("res://data/dialogue/%s.tres" % file) as DialogueData
+		var conditional := false
+		for line in old.lines:
+			conditional = conditional or not line.requires_flags.is_empty() or not line.blocks_flags.is_empty()
+		check(not conditional, "Existing dialogue has no conditions: " + file)
+		check_eq(DialogueRunner.new(GameState.new()).available_lines(old), old.lines, "Existing dialogue plays every line: " + file)
