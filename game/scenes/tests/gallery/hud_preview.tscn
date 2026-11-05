@@ -1,0 +1,57 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/support/hud_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_hud.tscn" id="2_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="3_prompt"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
+
+[node name="HudPreview" type="Control" node_paths=PackedStringArray("samples", "hud", "center_prompt", "center_target", "edge_prompt", "edge_target")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("1_preview")
+samples = [NodePath("QuestHud"), NodePath("CenterPrompt"), NodePath("EdgePrompt")]
+hud = NodePath("QuestHud")
+center_prompt = NodePath("CenterPrompt")
+center_target = NodePath("CenterTarget")
+edge_prompt = NodePath("EdgePrompt")
+edge_target = NodePath("EdgeTarget")
+
+[node name="CenterTarget" type="Area2D" parent="."]
+position = Vector2(320, 200)
+script = ExtResource("4_interactable")
+prompt = "Nói chuyện với An"
+
+[node name="Body" type="ColorRect" parent="CenterTarget"]
+offset_left = -8.0
+offset_top = -16.0
+offset_right = 8.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.403922, 0.298039, 0.231373, 1)
+
+[node name="EdgeTarget" type="Area2D" parent="."]
+position = Vector2(624, 120)
+script = ExtResource("4_interactable")
+prompt = "Trình giấy báo nhập học"
+
+[node name="Body" type="ColorRect" parent="EdgeTarget"]
+offset_left = -8.0
+offset_top = -16.0
+offset_right = 8.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.403922, 0.298039, 0.231373, 1)
+
+[node name="QuestHud" parent="." instance=ExtResource("2_hud")]
+text ="Sáng · Nhiệm vụ
+Ngày đầu đến trường
+Trình giấy báo ở Cổng A"
+
+[node name="CenterPrompt" parent="." instance=ExtResource("3_prompt")]
+layout_mode = 1
+
+[node name="EdgePrompt" parent="." instance=ExtResource("3_prompt")]
+layout_mode = 1

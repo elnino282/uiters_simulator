@@ -1,15 +1,127 @@
 class_name InteractionPrompt
-extends Label
-## Shows "[E] <prompt>" for the focused Interactable; hidden when nothing is in reach.
+extends Control
+## Floats the [E] key and the action label above the focused Interactable and follows the camera.
+## Shows only what show_target() is told (InteractionDetector focus); null hides it.
+
+const KEY_PREFIX := "[E] "
+## Screen safe margin (UI_STYLE §4).
+const SAFE_MARGIN := 8.0
+const GAP_ABOVE_TARGET := 4.0
+## Shows rise and hides sink by whole pixels: alpha is reserved for the pause overlay (UI_STYLE §1).
+const SLIDE_PIXELS := 4.0
+const SLIDE_SECONDS := 0.08
+const BOB_SECONDS := 0.5
+
+## Height of the target's sprite top above its origin: 16 px for the 16x24 character sprite.
+@export var target_height: float = 16.0
+## "[E] <action>"; the prefix is optional when writing. Lets previews show a sample without a target.
+@export var text: String:
+	get:
+		return KEY_PREFIX + _action
+	set(value):
+		_action = value.trim_prefix(KEY_PREFIX)
+		_refresh_label()
+
+var _action: String = ""
+var _target: Interactable = null
+var _leaving: bool = false
+## Whole pixels added to y by the slide and bob.
+var _lift: int = 0
+var _tween: Tween = null
+
+@onready var _key: Control = %Key
+@onready var _tag: Label = %Tag
 
 
 func _ready() -> void:
 	hide()
+	_refresh_label()
 
 
-func show_target(target: Interactable) -> void:
+func _process(_delta: float) -> void:
+	_place()
+
+
+## Pass animate = false for a static result on the same frame (previews).
+func show_target(target: Interactable, animate: bool = true) -> void:
 	if target == null:
-		hide()
+		_leave(animate)
 		return
-	text = "[E] %s" % target.prompt
+	var entering := not visible or _leaving
+	_target = target
+	_leaving = false
+	text = target.prompt
+	if entering:
+		_enter(animate)
+	_place()
+
+
+func _enter(animate: bool) -> void:
+	_stop_tween()
 	show()
+	_lift = 0
+	if not animate:
+		return
+	_set_lift(SLIDE_PIXELS)
+	_tween = create_tween()
+	_tween.tween_method(_set_lift, SLIDE_PIXELS, 0.0, SLIDE_SECONDS)
+	_tween.tween_callback(_start_bob)
+
+
+func _start_bob() -> void:
+	_tween = create_tween().set_loops()
+	_tween.tween_callback(_set_lift.bind(-1.0)).set_delay(BOB_SECONDS)
+	_tween.tween_callback(_set_lift.bind(0.0)).set_delay(BOB_SECONDS)
+
+
+func _leave(animate: bool) -> void:
+	if not visible or _leaving:
+		return
+	_stop_tween()
+	if not animate:
+		_on_left()
+		return
+	_leaving = true
+	_tween = create_tween()
+	_tween.tween_method(_set_lift, float(_lift), SLIDE_PIXELS, SLIDE_SECONDS)
+	_tween.tween_callback(_on_left)
+
+
+func _on_left() -> void:
+	hide()
+	_leaving = false
+	_target = null
+	_lift = 0
+
+
+func _stop_tween() -> void:
+	if _tween != null:
+		_tween.kill()
+		_tween = null
+
+
+func _set_lift(pixels: float) -> void:
+	_lift = roundi(pixels)
+
+
+## Centers the prompt over the target's top, on whole pixels, inside the safe margin of the parent area.
+func _place() -> void:
+	if not is_instance_valid(_target) or not _target.is_inside_tree():
+		return
+	var top_on_canvas: Vector2 = _target.get_global_transform_with_canvas() * Vector2(0, -target_height)
+	var top: Vector2 = get_transform() * get_global_transform_with_canvas().affine_inverse() * top_on_canvas
+	var area := get_parent_area_size()
+	position = Vector2(
+		clampf(top.x - size.x / 2.0, SAFE_MARGIN, area.x - SAFE_MARGIN - size.x),
+		clampf(top.y - GAP_ABOVE_TARGET - size.y + _lift, SAFE_MARGIN, area.y - SAFE_MARGIN - size.y)
+	).round()
+
+
+func _refresh_label() -> void:
+	if not is_node_ready():
+		return
+	_tag.text = _action
+	_tag.visible = not _action.is_empty()
+	_tag.reset_size()
+	var right_edge: Control = _tag if _tag.visible else _key
+	size = Vector2(right_edge.get_rect().end.x, _tag.size.y)

@@ -1,0 +1,461 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/hud_widgets_test.gd
+## InteractionPrompt (placement over the target, camera follow, edge clamping, slide and bob without
+## alpha, detector focus) and QuestHud (rows, wrapping, flash on step change only, completion), the
+## preview page, and both widgets on the real main scene.
+
+const PROMPT_SCENE := "res://scenes/ui/interaction_prompt.tscn"
+const HUD_SCENE := "res://scenes/ui/quest_hud.tscn"
+const INTERACTABLE_SCENE := "res://scenes/interaction/interactable.tscn"
+const PREVIEW_SCENE := "res://scenes/tests/gallery/hud_preview.tscn"
+const SAFE_AREA := Rect2(8, 8, 624, 344)
+const LONG_LABEL := "Trình giấy báo nhập học ở Cổng A"
+## Frames that outlast the 0.08 s slide at 60 fps; the bob starts 0.5 s later.
+const SLIDE_TICKS := 8
+## Frames that outlast the 0.25 s flash at 60 fps.
+const FLASH_TICKS := 20
+
+var layer: CanvasLayer
+var ui: Control
+var world: Node2D
+
+
+func run_tests() -> void:
+	layer = CanvasLayer.new()
+	root.add_child(layer)
+	ui = Control.new()
+	ui.size = Vector2(640, 360)
+	layer.add_child(ui)
+	world = Node2D.new()
+	root.add_child(world)
+	_test_prompt_style()
+	await _test_prompt_position()
+	await _test_prompt_follows_camera()
+	await _test_prompt_clamps()
+	await _test_prompt_slide()
+	await _test_prompt_bob()
+	await _test_prompt_target_changes()
+	await _test_prompt_detector_focus()
+	await _test_hud_rows()
+	await _test_hud_flash()
+	await _test_hud_wrapping()
+	await _test_hud_completion()
+	await _test_hud_text_samples()
+	await _test_preview()
+	layer.free()
+	world.free()
+	await _test_main_scene()
+
+
+func _make_prompt() -> InteractionPrompt:
+	var prompt := (load(PROMPT_SCENE) as PackedScene).instantiate() as InteractionPrompt
+	ui.add_child(prompt)
+	return prompt
+
+
+func _make_target(at: Vector2, label: String) -> Interactable:
+	var target := Interactable.new()
+	target.position = at
+	target.prompt = label
+	world.add_child(target)
+	return target
+
+
+func _make_hud() -> QuestHud:
+	var hud := (load(HUD_SCENE) as PackedScene).instantiate() as QuestHud
+	ui.add_child(hud)
+	return hud
+
+
+func _make_quest(title: String, descriptions: Array[String]) -> QuestDefinition:
+	var quest := QuestDefinition.new()
+	quest.quest_id = &"quest_test"
+	quest.title = title
+	quest.giver_id = &"npc_giver"
+	for i in descriptions.size():
+		var objective := QuestObjective.new()
+		objective.kind = QuestObjective.Kind.VISIT
+		objective.target_id = StringName("loc_step_%d" % i)
+		objective.description = descriptions[i]
+		quest.objectives.append(objective)
+	return quest
+
+
+func _make_tracker(quest: QuestDefinition) -> QuestTracker:
+	var quests: Array[QuestDefinition] = [quest]
+	return QuestTracker.new(GameState.new(), quests)
+
+
+func _is_whole(point: Vector2) -> bool:
+	return point == point.round()
+
+
+func _test_prompt_style() -> void:
+	var prompt := _make_prompt()
+	var key := prompt.get_node("%Key") as ColorRect
+	var tag := prompt.get_node("%Tag") as Label
+	var glyph := key.get_node("Glyph") as Label
+	check_eq(key.color.to_html(false), "222034", "Key outline color")
+	check_eq((key.get_node("Face") as ColorRect).color.to_html(false), "c46c56", "Key face color")
+	check_eq((key.get_node("Shadow") as ColorRect).color.to_html(false), "914b4b", "Key shadow color")
+	check_eq(glyph.text, "E", "Key shows E")
+	check_eq(glyph.label_settings.font_color.to_html(false), "222034", "Key glyph color")
+	check_eq(glyph.label_settings.font_size, 25, "Key glyph stays on the pixel-grid size")
+	check_eq(tag.theme_type_variation, &"UiTagLabel", "Action label sits on the paper tag")
+	check_eq(tag.position.x - key.get_rect().end.x, 2.0, "Action label stands 2 px from the key")
+	check_eq(key.get_rect().end.y, tag.get_rect().end.y, "Key and tag share a bottom edge")
+	prompt.free()
+
+
+func _test_prompt_position() -> void:
+	var prompt := _make_prompt()
+	check(not prompt.visible, "Prompt starts hidden")
+	var target := _make_target(Vector2(320, 200), "Nói chuyện với An")
+	prompt.show_target(target)
+	await ticks(SLIDE_TICKS)
+	check(prompt.visible, "Prompt shows for a target")
+	check_eq(prompt.text, "[E] Nói chuyện với An", "Prompt names the action")
+	check_eq(prompt.get_rect().get_center().x, 320.0, "Prompt centers over the target")
+	check_eq(prompt.get_rect().end.y, 200.0 - prompt.target_height - 4.0, "Prompt stands 4 px above the sprite top")
+	target.position = Vector2(250.25, 150.75)
+	await ticks(1)
+	check(_is_whole(prompt.position), "Prompt stays on whole pixels for a fractional target")
+	check(absf(prompt.get_rect().get_center().x - 250.25) <= 0.75, "Prompt tracks the moving target")
+	prompt.free()
+	target.free()
+
+
+func _test_prompt_follows_camera() -> void:
+	var prompt := _make_prompt()
+	var target := _make_target(Vector2(320, 200), "Xem")
+	prompt.show_target(target)
+	await ticks(SLIDE_TICKS)
+	var settled := prompt.position
+	root.canvas_transform = Transform2D(0, Vector2(-40, 12))
+	await ticks(1)
+	check_eq(prompt.position, settled + Vector2(-40, 12), "Prompt follows the camera")
+	root.canvas_transform = Transform2D(0, Vector2(2, 2), 0, Vector2(-320, -200))
+	await ticks(1)
+	check_eq(prompt.get_rect().end.y, 200.0 - 2.0 * prompt.target_height - 4.0, "Sprite top scales with camera zoom")
+	root.canvas_transform = Transform2D.IDENTITY
+	prompt.free()
+	target.free()
+
+
+func _test_prompt_clamps() -> void:
+	var prompt := _make_prompt()
+	var target := _make_target(Vector2.ZERO, LONG_LABEL)
+	prompt.show_target(target)
+	await ticks(SLIDE_TICKS)
+	var spots: Array[Vector2] = [
+		Vector2(639, 180), Vector2(1, 180), Vector2(320, 0), Vector2(320, 420), Vector2(639, 0), Vector2(1, 420),
+		Vector2(-200, -200), Vector2(900, 900),
+	]
+	for spot in spots:
+		target.position = spot
+		await ticks(1)
+		check(SAFE_AREA.encloses(prompt.get_rect()), "Prompt stays in the safe margin at %s: %s" % [spot, prompt.get_rect()])
+		check(_is_whole(prompt.position), "Clamped prompt stays on whole pixels at %s" % spot)
+	target.position = Vector2(639, 180)
+	await ticks(1)
+	check_eq(prompt.get_rect().end.x, 632.0, "Long label stops at the right margin")
+	target.position = Vector2(1, 180)
+	await ticks(1)
+	check_eq(prompt.position.x, 8.0, "Long label stops at the left margin")
+	prompt.free()
+	target.free()
+
+
+func _test_prompt_slide() -> void:
+	var prompt := _make_prompt()
+	var target := _make_target(Vector2(320, 200), "Xem")
+	var rest := 200.0 - prompt.target_height - 4.0 - prompt.size.y
+	prompt.show_target(target)
+	check(prompt.visible, "Show starts at once")
+	check_eq(prompt.position.y, rest + 4.0, "Show starts 4 px low")
+	var last := prompt.position.y
+	for i in SLIDE_TICKS:
+		await ticks(1)
+		check(_is_whole(prompt.position), "Show slides on whole pixels")
+		check(prompt.position.y <= last, "Show only rises")
+		last = prompt.position.y
+	check_eq(last, rest, "Show settles at rest")
+	prompt.show_target(null)
+	check(prompt.visible, "Hide plays before it hides")
+	var hidden_after := -1
+	for i in SLIDE_TICKS:
+		await ticks(1)
+		check(_is_whole(prompt.position), "Hide slides on whole pixels")
+		if not prompt.visible and hidden_after < 0:
+			hidden_after = i
+		elif prompt.visible:
+			check(prompt.position.y >= last, "Hide only sinks")
+			last = prompt.position.y
+		check_eq(prompt.modulate, Color.WHITE, "Hide does not use alpha")
+		check_eq(prompt.self_modulate, Color.WHITE, "Hide does not use self alpha")
+	check(hidden_after >= 0, "Hide finishes")
+	prompt.show_target(target)
+	await ticks(2)
+	prompt.show_target(null)
+	await ticks(2)
+	prompt.show_target(target)
+	await ticks(SLIDE_TICKS)
+	check(prompt.visible and prompt.position.y == rest, "Coming back during a hide settles at rest")
+	prompt.show_target(null, false)
+	check(not prompt.visible, "Unanimated hide is immediate")
+	prompt.show_target(target, false)
+	check(prompt.visible and prompt.position.y == rest, "Unanimated show is at rest on the same frame")
+	await ticks(3)
+	check_eq(prompt.position.y, rest, "Unanimated show stays still")
+	prompt.free()
+	target.free()
+
+
+func _test_prompt_bob() -> void:
+	var prompt := _make_prompt()
+	var target := _make_target(Vector2(320, 200), "Xem")
+	var rest := 200.0 - prompt.target_height - 4.0 - prompt.size.y
+	prompt.show_target(target)
+	await ticks(SLIDE_TICKS)
+	var heights := {}
+	for i in 70:
+		await ticks(1)
+		heights[prompt.position.y] = true
+	check_eq(heights.size(), 2, "Bob uses two heights")
+	check(heights.has(rest) and heights.has(rest - 1.0), "Bob moves by 1 px")
+	prompt.free()
+	target.free()
+
+
+func _test_prompt_target_changes() -> void:
+	var prompt := _make_prompt()
+	var first := _make_target(Vector2(200, 200), "Một")
+	var second := _make_target(Vector2(400, 120), "Hai")
+	prompt.show_target(first)
+	await ticks(SLIDE_TICKS)
+	prompt.show_target(second)
+	check_eq(prompt.text, "[E] Hai", "Prompt switches label")
+	check_eq(prompt.get_rect().end.y, 120.0 - prompt.target_height - 4.0, "Switching targets does not replay the slide")
+	second.free()
+	await ticks(2)
+	check(prompt.visible, "A freed target leaves the prompt until focus changes")
+	prompt.show_target(null)
+	await ticks(SLIDE_TICKS)
+	check(not prompt.visible, "Prompt hides after a freed target")
+	var blank := _make_target(Vector2(320, 200), "")
+	prompt.show_target(blank)
+	check(not (prompt.get_node("%Tag") as Label).visible, "An empty action shows the key alone")
+	check_eq(prompt.size.x, (prompt.get_node("%Key") as Control).size.x, "Key alone keeps the prompt narrow")
+	prompt.free()
+	first.free()
+	blank.free()
+
+
+func _test_prompt_detector_focus() -> void:
+	var prompt := _make_prompt()
+	var detector := InteractionDetector.new()
+	var reach := CollisionShape2D.new()
+	reach.shape = CircleShape2D.new()
+	(reach.shape as CircleShape2D).radius = 20.0
+	detector.add_child(reach)
+	detector.position = Vector2(320, 200)
+	world.add_child(detector)
+	detector.focus_changed.connect(prompt.show_target)
+	var near := (load(INTERACTABLE_SCENE) as PackedScene).instantiate() as Interactable
+	near.prompt = "Gần"
+	near.position = Vector2(326, 200)
+	world.add_child(near)
+	var far := (load(INTERACTABLE_SCENE) as PackedScene).instantiate() as Interactable
+	far.prompt = "Xa"
+	far.position = Vector2(345, 200)
+	world.add_child(far)
+	await ticks(4)
+	check(prompt.visible and prompt.text.contains("Gần"), "Prompt shows only the detector's focus")
+	var focus_changes := record(detector.focus_changed)
+	detector.enabled = false
+	check_eq(focus_changes, [[null]], "Disabling the detector reports a null focus")
+	await ticks(SLIDE_TICKS)
+	check(not prompt.visible, "Prompt hides while the detector is disabled")
+	detector.enabled = true
+	await ticks(SLIDE_TICKS)
+	check(prompt.visible and prompt.text.contains("Gần"), "Prompt returns with the detector")
+	prompt.free()
+	detector.free()
+	near.free()
+	far.free()
+
+
+func _test_hud_rows() -> void:
+	var hud := _make_hud()
+	var quest := _make_quest("Ngày đầu đến trường", ["Đến trước Tòa A", "Gặp Bình"] as Array[String])
+	var tracker := _make_tracker(quest)
+	hud.bind(tracker)
+	await ticks(2)
+	check(not hud.visible, "HUD starts hidden")
+	var font := ThemeDB.get_project_theme().default_font
+	check(font.has_char("·".unicode_at(0)), "Font has the period separator")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	await ticks(2)
+	check(hud.visible, "HUD shows when the quest starts")
+	check_eq((hud.get_node("%Meta") as Label).text, "Sáng · Nhiệm vụ", "Row 1 is the period")
+	check_eq((hud.get_node("%Meta") as Label).theme_type_variation, &"UiMetaLabel", "Row 1 uses the secondary style")
+	check_eq((hud.get_node("%Title") as Label).text, "Ngày đầu đến trường", "Row 2 is the quest")
+	check_eq((hud.get_node("%Step") as Label).text, "Đến trước Tòa A", "Row 3 is the step")
+	check_eq(hud.text, "Sáng · Nhiệm vụ\nNgày đầu đến trường\nĐến trước Tòa A", "text reads the rows")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Three rows are 108 px tall")
+	var title := hud.get_node("%Title") as Control
+	var step := hud.get_node("%Step") as Control
+	check_eq(step.get_global_rect().position.y - title.get_global_rect().position.y, 32.0, "Rows keep the 32 px line pitch")
+	check_eq(title.get_global_rect().position.x - hud.position.x, 8.0, "Side padding is 8 px")
+	check_eq((hud.get_node("%Meta") as Control).get_global_rect().position.y - hud.position.y, 10.0, "Top padding is 10 px")
+	check_eq(hud.get_global_rect().end.y - step.get_global_rect().end.y, 9.0, "Bottom padding is 9 px")
+	hud.period = "Chiều"
+	check_eq((hud.get_node("%Meta") as Label).text, "Chiều · Nhiệm vụ", "Period setter updates row 1")
+	check(hud.text.ends_with("Đến trước Tòa A"), "Period setter leaves the quest rows alone")
+	hud.free()
+
+
+func _test_hud_flash() -> void:
+	var hud := _make_hud()
+	var quest := _make_quest("Tuần đầu", ["Một", "Hai", "Ba"] as Array[String])
+	var tracker := _make_tracker(quest)
+	hud.bind(tracker)
+	var flash := hud.get_node("%Flash") as ColorRect
+	var step := hud.get_node("%Step") as Label
+	check_eq(flash.color.to_html(false), "e5ac69", "Flash uses the highlight color")
+	check_eq(hud.flash_label_settings.font_color.to_html(false), "222034", "Flash text uses ink")
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	check(not flash.visible, "No flash when the quest starts")
+	await ticks(FLASH_TICKS)
+	check(not flash.visible and step.label_settings == null, "Still no flash after the quest starts")
+	tracker.record_event(QuestTracker.VISITED, &"loc_step_0")
+	check_eq(step.text, "Hai", "Step row shows the next step")
+	check(flash.visible, "Flash when the step changes")
+	check(step.label_settings == hud.flash_label_settings, "Flash text swaps to ink")
+	await ticks(2)
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Flash does not move the layout")
+	check_eq(step.modulate, Color.WHITE, "Flash does not use alpha")
+	await ticks(FLASH_TICKS)
+	check(not flash.visible and step.label_settings == null, "Flash returns to normal")
+	tracker.record_event(QuestTracker.VISITED, &"loc_step_1")
+	await ticks(10)
+	check(flash.visible, "Flash runs again on the next step")
+	tracker.record_event(QuestTracker.VISITED, &"loc_step_2")
+	check(not flash.visible and step.label_settings == null, "Completing a quest ends the flash")
+	await ticks(FLASH_TICKS)
+	check(not flash.visible, "Completion does not flash")
+	hud.free()
+
+
+func _test_hud_wrapping() -> void:
+	var hud := _make_hud()
+	var long_step := "Đi qua cổng rồi tìm phòng đào tạo ở tầng một"
+	var quest := _make_quest("Tuần đầu", [long_step, "Ngắn"] as Array[String])
+	var tracker := _make_tracker(quest)
+	hud.bind(tracker)
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	await ticks(3)
+	check_eq((hud.get_node("%Step") as Label).get_line_count(), 2, "Long step wraps")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 140), "Wrapped step adds one 32 px line")
+	tracker.record_event(QuestTracker.VISITED, &"loc_step_0")
+	await ticks(3)
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "HUD shrinks back after a short step")
+	hud.free()
+
+
+func _test_hud_completion() -> void:
+	var hud := _make_hud()
+	var quest := _make_quest("Tuần đầu", ["Một"] as Array[String])
+	var tracker := _make_tracker(quest)
+	hud.bind(tracker)
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	tracker.record_event(QuestTracker.VISITED, &"loc_step_0")
+	await ticks(3)
+	check(hud.visible, "HUD stays visible when the quest completes")
+	check_eq(hud.text, "Hoàn thành: Tuần đầu", "HUD shows completion")
+	check(not (hud.get_node("%Meta") as Label).visible, "Completion hides the period row")
+	check(not (hud.get_node("%Step") as Label).visible, "Completion hides the step row")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 44), "One line is 44 px tall")
+	hud.free()
+
+
+## Previews and the theme test write sample rows straight into `text`, before or after _ready.
+func _test_hud_text_samples() -> void:
+	var hud := (load(HUD_SCENE) as PackedScene).instantiate() as QuestHud
+	hud.text = "Sáng · Nhiệm vụ\nNgày đầu\nGặp An"
+	ui.add_child(hud)
+	hud.show()
+	await ticks(2)
+	check_eq((hud.get_node("%Step") as Label).text, "Gặp An", "Text set before _ready shows up")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Sample keeps three rows")
+	hud.text = "Ngày đầu\nGặp An"
+	await ticks(2)
+	check(not (hud.get_node("%Meta") as Label).visible, "Two lines have no period row")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "Two lines are 76 px tall")
+	hud.free()
+	var prompt := (load(PROMPT_SCENE) as PackedScene).instantiate() as InteractionPrompt
+	prompt.text = "[E] Trình giấy tờ"
+	ui.add_child(prompt)
+	check_eq((prompt.get_node("%Tag") as Label).text, "Trình giấy tờ", "Prompt text drops the key prefix")
+	check_eq(prompt.text, "[E] Trình giấy tờ", "Prompt text reads the prefix back")
+	prompt.free()
+
+
+## The preview embeds in a larger page, so it is tested away from the page origin.
+func _test_preview() -> void:
+	var host := Control.new()
+	host.position = Vector2(640, 360)
+	ui.add_child(host)
+	var preview := (load(PREVIEW_SCENE) as PackedScene).instantiate() as Control
+	host.add_child(preview)
+	await ticks(3)
+	check_eq(preview.size, Vector2(640, 360), "Preview is one screen")
+	check(preview.theme == null, "Preview inherits the project theme")
+	var samples: Array[Control] = preview.get("samples")
+	check_eq(samples.size(), 3, "Preview lists its samples")
+	var rects: Array[Rect2] = []
+	for sample in samples:
+		check(sample.is_visible_in_tree(), "Preview shows " + sample.name)
+		check(SAFE_AREA.encloses(sample.get_rect()), sample.name + " stays in the safe margin")
+		rects.append(sample.get_rect())
+	var hud := preview.get("hud") as QuestHud
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Preview HUD has three rows")
+	check_eq(hud.text.get_slice_count("\n"), 3, "Preview HUD text has three lines")
+	var center := preview.get("center_prompt") as InteractionPrompt
+	check_eq(center.get_rect().get_center().x, 320.0, "Preview prompt centers on its target")
+	check_eq(center.get_rect().end.y, 180.0, "Preview prompt stands on its target")
+	check_eq((preview.get("edge_prompt") as InteractionPrompt).get_rect().end.x, 632.0, "Preview edge prompt is clamped")
+	await ticks(3)
+	for i in samples.size():
+		check_eq(samples[i].get_rect(), rects[i], samples[i].name + " is static")
+	host.free()
+
+
+func _test_main_scene() -> void:
+	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate() as Node2D
+	root.add_child(main)
+	await ticks(3)
+	var player := main.get_node("World/Player") as Player
+	var prompt := main.get_node("HUD/InteractionPrompt") as InteractionPrompt
+	var hud := main.get_node("HUD/QuestHud") as QuestHud
+	var box := main.get_node("HUD/DialogueBox") as DialogueBox
+	var an := main.get_node("World/NPCs/GuideAn") as NPC
+	player.global_position = an.global_position + Vector2(0, 24)
+	await ticks(SLIDE_TICKS)
+	check(prompt.visible, "Main: prompt shows near An")
+	check_eq(prompt.get_parent_area_size(), Vector2(640, 360), "Main: prompt clamps against the 640x360 viewport")
+	var target := an.get_node("Interactable") as Interactable
+	var origin := target.get_global_transform_with_canvas().origin
+	check_eq(prompt.get_rect().get_center().x, origin.x, "Main: prompt centers over An under the real camera")
+	check_eq(prompt.get_rect().end.y, origin.y - prompt.target_height - 4.0, "Main: prompt stands above An under the real camera")
+	await tap_action(&"interact")
+	await ticks(SLIDE_TICKS)
+	check(box.visible, "Main: dialogue opens")
+	check(not prompt.visible, "Main: prompt is hidden while the dialogue is open")
+	for i in 3:
+		await tap_action(&"interact")
+	await ticks(SLIDE_TICKS)
+	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")
+	check(hud.visible and hud.text.begins_with("Sáng · Nhiệm vụ\n"), "Main: HUD shows the period row")
+	main.queue_free()
+	await ticks(1)
