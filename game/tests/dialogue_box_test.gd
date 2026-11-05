@@ -1,0 +1,436 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/dialogue_box_test.gd
+## DialogueBox over a real DialogueRunner and the real input pipeline (docs/art/UI_STYLE.md, "Hộp thoại"):
+## typing, the two-beat E, burst and echo presses, pages, the ▼ marker, the portrait slot, the gate
+## conversations and the gallery preview scene.
+
+const BOX_SCENE := "res://scenes/ui/dialogue_box.tscn"
+const PREVIEW_SCENE := "res://scenes/tests/gallery/dialogue_preview.tscn"
+const DIALOGUE_DIR := "res://data/dialogue"
+const BODY := "#c46c56"
+const SHADOW := "#914b4b"
+const TWO_LINES := "Chào bạn! Mình là An, tình nguyện viên đón tân sinh viên hôm nay. Bạn đi qua Cổng A nhé."
+## 10 characters: six of them fill one 608 px line, so N * 6 of them wrap to exactly N lines.
+const WORD := "Thư viện, "
+const BOX_SHORT := Rect2(8, 276, 624, 76)
+const BOX_TALL := Rect2(8, 244, 624, 108)
+
+var ui: Control
+var box: DialogueBox
+var text: Label
+var cursor: Control
+var portrait: TextureRect
+var runner: DialogueRunner
+
+
+func run_tests() -> void:
+	await _test_structure()
+	await _test_typing()
+	await _test_two_beats()
+	await _test_input_lock()
+	await _test_burst()
+	await _test_echo()
+	await _test_pages()
+	await _test_page_counts()
+	await _test_cursor()
+	await _test_portrait()
+	await _test_gate()
+	await _test_preview()
+
+
+func _open_box(state: GameState = null) -> void:
+	ui = Control.new()
+	ui.size = Vector2(640, 360)
+	root.add_child(ui)
+	box = (load(BOX_SCENE) as PackedScene).instantiate() as DialogueBox
+	ui.add_child(box)
+	text = box.get_node("%Text") as Label
+	cursor = box.get_node("%Cursor") as Control
+	portrait = box.get_node("%Portrait") as TextureRect
+	runner = DialogueRunner.new(state)
+	box.bind(runner)
+
+
+func _close_box() -> void:
+	ui.free()
+	await ticks(1)
+
+
+func _data(lines: Array[String]) -> DialogueData:
+	var data := DialogueData.new()
+	for line_text in lines:
+		var line := DialogueLine.new()
+		line.speaker = "An"
+		line.text = line_text
+		data.lines.append(line)
+	return data
+
+
+func _words(lines: int) -> String:
+	return WORD.repeat(lines * 6).strip_edges()
+
+
+func _unlocked() -> void:
+	while box.is_input_locked():
+		await ticks(1)
+
+
+func _typed() -> void:
+	while box.is_typing():
+		await ticks(1)
+
+
+## An accepted press: waits out the input lock first.
+func _press() -> void:
+	await _unlocked()
+	await tap_action(&"interact")
+
+
+func _test_structure() -> void:
+	_open_box()
+	check(box is PanelContainer, "DialogueBox stays a PanelContainer")
+	check(box.get_node_or_null("%Hint") == null, "The temporary hint is gone")
+	check(not box.visible and not cursor.visible and not portrait.visible, "Everything starts hidden")
+	check_eq(text.visible_characters_behavior, TextServer.VC_CHARS_AFTER_SHAPING, "Typing never changes the wrap")
+	runner.start(_data(["Chào bạn!"]), &"npc_x")
+	await ticks(3)
+	var speaker := box.get_node("%Speaker") as Label
+	check_eq(speaker.text, "An", "Speaker shows the name")
+	check_eq(speaker.theme_type_variation, &"UiSpeakerLabel", "Speaker uses the theme tag")
+	check_eq(box.get_rect(), BOX_SHORT, "One line keeps the short box")
+	check_eq(speaker.global_position, Vector2(24, 276 - 28), "Speaker tag sits 16 px in and 28 px above the box")
+	check_eq(speaker.size.y, 32.0, "Speaker tag is 32 px tall")
+	check_eq(text.get_global_rect(), Rect2(16, 286, 608, 57), "One line starts at the top of the text area")
+	await _close_box()
+
+
+func _test_typing() -> void:
+	_open_box()
+	box.chars_per_second = 30.0
+	var line := _words(3)
+	runner.start(_data([line]), &"npc_x")
+	await ticks(2)
+	check(box.visible and box.is_typing(), "A new line starts typing")
+	check_eq(text.text, line, "%Text keeps the whole line")
+	var lines := text.get_line_count()
+	var rect := box.get_rect()
+	var start := text.visible_characters
+	check(start >= 0 and start < 4, "Typing starts near the first character")
+	for i in 30:
+		await ticks(1)
+		check_eq(text.get_line_count(), lines, "Wrap stays put while typing")
+		check_eq(box.get_rect(), rect, "Box stays put while typing")
+		check(not cursor.visible, "Marker is hidden while typing")
+	check(absi(text.visible_characters - start - 15) <= 1, "30 characters per second over half a second (got %d)" % (text.visible_characters - start))
+	await _typed()
+	check_eq(text.visible_characters, -1, "Everything shows at the end")
+	check(cursor.visible, "Marker shows when typing ends")
+	check_eq(text.text, line, "%Text still holds the whole line")
+	await _close_box()
+
+	_open_box()
+	box.chars_per_second = 0.0
+	runner.start(_data([line]), &"npc_x")
+	check(not box.is_typing() and text.visible_characters == -1 and cursor.visible, "Speed 0 shows the page at once")
+	await _close_box()
+
+
+func _test_two_beats() -> void:
+	_open_box()
+	var lines := record(runner.line_started)
+	var finished := record(runner.finished)
+	runner.start(_data([TWO_LINES, "Hẹn gặp lại!"]), &"npc_x")
+	await _press()
+	check(not box.is_typing() and text.visible_characters == -1, "First E shows the whole line")
+	check_eq(lines.size(), 1, "First E does not move on")
+	await _press()
+	check_eq(lines.size(), 2, "Second E moves to the next line")
+	check(box.is_typing() and text.text == "Hẹn gặp lại!", "The next line types")
+	await _unlocked()
+	await tap_action(&"ui_accept")
+	check(not box.is_typing(), "ui_accept also finishes the typing")
+	check(finished.is_empty(), "Last line waits for a press")
+	await _press()
+	check_eq(finished.size(), 1, "Second E on the last line closes the dialogue")
+	check(not box.visible and not cursor.visible, "Box hides on finish")
+	await _close_box()
+
+
+func _test_input_lock() -> void:
+	_open_box()
+	var lines := record(runner.line_started)
+	runner.start(_data(["Chào bạn!", "Hẹn gặp lại!"]), &"npc_x")
+	check(box.is_input_locked(), "A new line locks input")
+	await tap_action(&"interact")
+	check(box.is_typing(), "A press during the lock does not finish the typing")
+	await _typed()
+	check(box.is_input_locked(), "Typing that ends by itself locks input")
+	await tap_action(&"interact")
+	check_eq(lines.size(), 1, "A press right after the text ends does not skip the line")
+	await _press()
+	check_eq(lines.size(), 2, "A press after the lock moves on")
+	await _close_box()
+
+
+## Mashing E: every line and page still shows in full, in order, before the box moves on.
+func _test_burst() -> void:
+	_open_box()
+	var lines := record(runner.line_started)
+	var conversation: Array[String] = [TWO_LINES, _words(4), "Hẹn gặp lại!"]
+	runner.start(_data(conversation), &"npc_x")
+	await _unlocked()
+	for i in 3:
+		var press := InputEventAction.new()
+		press.action = &"interact"
+		press.pressed = true
+		Input.parse_input_event(press)
+		var release := InputEventAction.new()
+		release.action = &"interact"
+		Input.parse_input_event(release)
+	await ticks(2)
+	check(not box.is_typing() and lines.size() == 1, "Three presses in one frame only finish the typing")
+
+	var read := {}
+	var taps := 0
+	while runner.is_active() and taps < 600:
+		await tap_action(&"interact")
+		taps += 1
+		if runner.is_active() and not box.is_typing():
+			var now := "%s/%d" % [runner.current_line().text, text.lines_skipped]
+			read[now] = true
+	check(not runner.is_active(), "Spam reaches the end")
+	check_eq(lines.size(), 3, "Spam keeps one line_started per line")
+	for i in lines.size():
+		check_eq((lines[i][0] as DialogueLine).text, conversation[i], "Spam keeps the authored order")
+	check(read.has("%s/0" % TWO_LINES), "Spam shows line 1 in full")
+	check(read.has("%s/0" % conversation[1]), "Spam shows page 1 of the long line in full")
+	check(read.has("%s/3" % conversation[1]), "Spam shows page 2 of the long line in full")
+	check(read.has("Hẹn gặp lại!/0"), "Spam shows the last line in full")
+	await _close_box()
+
+
+func _key(pressed: bool, echo: bool) -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_E
+	key.pressed = pressed
+	key.echo = echo
+	Input.parse_input_event(key)
+	await ticks(1)
+
+
+func _test_echo() -> void:
+	_open_box()
+	var lines := record(runner.line_started)
+	runner.start(_data(["Chào bạn!", "Hẹn gặp lại!"]), &"npc_x")
+	await _unlocked()
+	await _key(true, true)
+	check(box.is_typing(), "Echo does not finish the typing")
+	await _typed()
+	await _unlocked()
+	for i in 3:
+		await _key(true, true)
+	check_eq(lines.size(), 1, "Echo does not move on")
+	await _key(true, false)
+	await _key(false, false)
+	check_eq(lines.size(), 2, "The same key without echo moves on")
+	await _close_box()
+
+
+func _test_pages() -> void:
+	_open_box()
+	var lines := record(runner.line_started)
+	var finished := record(runner.finished)
+	var line := _words(4)
+	runner.start(_data([line]), &"npc_x")
+	await ticks(3)
+	check_eq(text.get_line_count(), 4, "The sample wraps to four lines")
+	check_eq(text.get_visible_line_count(), 3, "At most three lines show")
+	check_eq(text.lines_skipped, 0, "First page starts at the top")
+	check_eq(box.get_rect(), BOX_TALL, "Three lines grow the box upward by 32 px")
+	var speaker := box.get_node("%Speaker") as Label
+	check_eq(speaker.global_position.y, BOX_TALL.position.y - 28, "Speaker tag rises with the box")
+	await _press()
+	check(text.visible_characters == -1 and cursor.visible, "Marker shows at the end of a page")
+	await _press()
+	await ticks(3)
+	check_eq(lines.size(), 1, "Turning the page does not touch the runner")
+	check(finished.is_empty() and runner.is_active(), "Conversation goes on across pages")
+	check_eq(text.lines_skipped, 3, "Second page skips the first three lines")
+	check(box.is_typing() and not cursor.visible, "The next page types with the marker hidden")
+	check(text.visible_characters >= 180, "The next page starts after the first page's characters")
+	check_eq(text.text, line, "%Text keeps the whole line across pages")
+	check_eq(box.get_rect(), BOX_SHORT, "One line on the page: the box shrinks back")
+	await _press()
+	check(cursor.visible, "Marker shows at the end of the last page")
+	await _press()
+	check_eq(finished.size(), 1, "E on the last page advances the runner")
+	await _close_box()
+
+
+func _pages_of(line: String) -> int:
+	runner.start(_data([line]), &"npc_x")
+	await ticks(2)
+	var pages := 0
+	while runner.is_active():
+		pages += 1
+		await tap_action(&"interact")
+	return pages
+
+
+## Pages break exactly where %Text wraps, at the three-line boundaries too.
+func _test_page_counts() -> void:
+	_open_box()
+	box.chars_per_second = 0.0
+	box.input_lock_seconds = 0.0
+	var cases := {3: 1, 4: 2, 6: 2, 7: 3}
+	for count: int in cases:
+		var line := _words(count)
+		check_eq(await _pages_of(line), cases[count], "%d wrapped lines" % count)
+		check_eq(text.get_line_count(), count, "%%Text wraps to %d lines" % count)
+	check_eq(await _pages_of("Dòng một\nDòng hai\nDòng ba\nDòng bốn"), 2, "Line breaks in the text count as lines")
+	await _close_box()
+
+
+func _pixels(parts: Array[String]) -> Array[Vector2i]:
+	var pixels: Array[Vector2i] = []
+	for part in parts:
+		var rect := Rect2i((cursor.get_node(part) as ColorRect).get_rect())
+		for x in range(rect.position.x, rect.end.x):
+			for y in range(rect.position.y, rect.end.y):
+				pixels.append(Vector2i(x, y))
+	return pixels
+
+
+func _test_cursor() -> void:
+	_open_box()
+	box.chars_per_second = 0.0
+	box.cursor_blink_seconds = 0.1
+	check(not (load("res://assets/ui/ui_theme.tres") as Theme).default_font.has_char("▼".unicode_at(0)), "The font has no ▼, so the marker is drawn")
+	var body: Array[String] = ["Top", "Middle", "Tip"]
+	var shadow: Array[String] = ["ShadowTop", "ShadowMiddle", "ShadowTip"]
+	var expected: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(2, 2)]
+	check_eq(_pixels(body), expected, "Marker is a 5x3 pixel triangle")
+	var shifted: Array[Vector2i] = []
+	for pixel in expected:
+		shifted.append(pixel + Vector2i(0, 1))
+	check_eq(_pixels(shadow), shifted, "Marker shadow sits 1 px below")
+	for part in body:
+		check_eq((cursor.get_node(part) as ColorRect).color.to_html(false), Color(BODY).to_html(false), part + " color")
+	for part in shadow:
+		check_eq((cursor.get_node(part) as ColorRect).color.to_html(false), Color(SHADOW).to_html(false), part + " color")
+
+	runner.start(_data(["Chào bạn!"]), &"npc_x")
+	await ticks(3)
+	check_eq(cursor.size, Vector2(5, 4), "Marker with its shadow is 5x4 px")
+	check_eq(cursor.get_global_rect().end, text.get_global_rect().end, "Marker sits in the bottom right corner of the text area")
+	check_eq(text.size.x, 608.0, "Text area is 608 px wide")
+	var flips := 0
+	var was_visible := cursor.visible
+	for i in 40:
+		await ticks(1)
+		if cursor.visible != was_visible:
+			flips += 1
+			was_visible = cursor.visible
+		check_eq(cursor.modulate.a, 1.0, "Blinking does not use alpha")
+	check(flips >= 4 and flips <= 8, "Marker blinks every 0.1 s (%d flips in 40 frames)" % flips)
+	await _close_box()
+
+
+func _test_portrait() -> void:
+	_open_box()
+	var line := _words(2)
+	runner.start(_data([line]), &"npc_x")
+	await ticks(3)
+	check(not portrait.visible, "Portrait stays hidden without a texture")
+	check_eq(text.get_global_rect(), Rect2(16, 286, 608, 57), "A hidden portrait takes no room from the text")
+	check_eq(text.get_line_count(), 2, "Sample fits two lines without a portrait")
+	runner.advance()
+	await ticks(1)
+
+	var image := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+	var texture := ImageTexture.create_from_image(image)
+	box.set_portrait(texture)
+	runner.start(_data([line]), &"npc_x")
+	await ticks(3)
+	check(portrait.visible and portrait.texture == texture, "Portrait shows its texture")
+	check_eq(portrait.get_global_rect(), Rect2(16, 254, 48, 48), "Portrait sits at the left of the text area")
+	check_eq(text.get_global_rect().position.x, 68.0, "Text starts 4 px after the portrait")
+	check_eq(text.get_global_rect().end.x, 624.0, "Text keeps its right edge")
+	check_eq(text.get_line_count(), 3, "The narrower text wraps again")
+	check_eq(box.get_rect(), BOX_TALL, "Box height follows the narrower text")
+	await _press()
+	await _press()
+	check(not runner.is_active(), "Three lines beside the portrait stay one page")
+
+	box.set_portrait(null)
+	runner.start(_data([line]), &"npc_x")
+	await ticks(3)
+	check(not portrait.visible, "Null hides the portrait")
+	check_eq(text.get_global_rect(), Rect2(16, 286, 608, 57), "The text takes the room back")
+	await _press()
+	check(not box.is_typing(), "Typing finished before the portrait changes")
+	box.set_portrait(texture)
+	await ticks(3)
+	check(box.is_typing(), "A portrait set during a line wraps it again and restarts it")
+	check_eq(text.get_line_count(), 3, "The running line wraps to the new width")
+	await _close_box()
+
+
+func _play_gate(id: String, count: int) -> void:
+	var data := load(DIALOGUE_DIR.path_join(id + ".tres")) as DialogueData
+	var lines := record(runner.line_started)
+	var finished := record(runner.finished)
+	var authored := runner.available_lines(data)
+	check_eq(authored.size(), count, id + " line count")
+	check(runner.start(data, &"npc_gate_guard"), id + " starts")
+	for i in count:
+		await ticks(3)
+		check(box.visible, "%s line %d shows the box" % [id, i + 1])
+		check_eq(lines.size(), i + 1, "%s line %d is the current one" % [id, i + 1])
+		check_eq((box.get_node("%Speaker") as Label).text, "Bảo vệ", id + " shows the speaker")
+		check_eq(text.text, authored[i].text, id + " shows the line")
+		check_eq(box.get_rect(), BOX_SHORT, id + " keeps the box layout")
+		await _press()
+		check(not box.is_typing() and text.visible_characters == -1, id + " shows the whole line")
+		check(cursor.visible, id + " waits with the marker")
+		await _press()
+	check_eq(finished.size(), 1, id + " finishes once")
+	check(not box.visible and not runner.is_active(), id + " closes after %d lines" % count)
+
+
+func _test_gate() -> void:
+	var state := GameState.new()
+	_open_box(state)
+	await _play_gate("gate_no_card", 3)
+	state.has_admission_letter = false
+	await _play_gate("gate_refused", 2)
+	await _close_box()
+
+
+func _test_preview() -> void:
+	var preview := (load(PREVIEW_SCENE) as PackedScene).instantiate() as Control
+	check(preview.theme == null, "Preview inherits the project theme")
+	root.add_child(preview)
+	await process_frame
+	await process_frame
+	await process_frame
+	check_eq(preview.size, Vector2(1920, 360), "Preview is three screens wide")
+	var samples: Array[Control] = []
+	samples.assign(preview.get("samples"))
+	check_eq(samples.size(), 3, "Preview has three samples")
+	var rects: Array[Rect2] = [Rect2(8, 276, 624, 76), Rect2(648, 244, 624, 108), Rect2(1288, 276, 624, 76)]
+	var speakers: Array[String] = ["An", "An", "Bảo vệ"]
+	for frames in [0, 60]:
+		await ticks(frames)
+		for i in samples.size():
+			var sample := samples[i] as DialogueBox
+			check(sample.is_visible_in_tree(), "%s shows after %d frames" % [sample.name, frames])
+			check_eq(sample.get_global_rect(), rects[i], sample.name + " keeps its rect")
+			check(not sample.is_typing(), sample.name + " has finished typing")
+			check_eq((sample.get_node("%Text") as Label).visible_characters, -1, sample.name + " shows all its text")
+			check((sample.get_node("%Cursor") as Control).visible, sample.name + " shows a steady marker")
+			check_eq((sample.get_node("%Speaker") as Label).text, speakers[i], sample.name + " speaker")
+	check_eq((samples[1].get_node("%Text") as Label).get_line_count(), 3, "Long sample wraps to three lines")
+	check((samples[2].get_node("%Text") as Label).text.contains("Ẩ Ỗ ợ ữ Đ"), "Marks sample has stacked marks")
+	preview.free()
+	await ticks(1)

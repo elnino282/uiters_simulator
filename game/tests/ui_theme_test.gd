@@ -159,8 +159,6 @@ func _play_gate_lines(box: DialogueBox, runner: DialogueRunner, id: String, coun
 		check(box.visible, "%s line %d shows the box" % [id, i + 1])
 		check_eq((box.get_node("%Speaker") as Label).text, "Bảo vệ", id + " shows the speaker")
 		check_eq((box.get_node("%Text") as Label).text, runner.current_line().text, id + " shows the line")
-		var hint := "[E] tiếp (%d/%d)" % [i + 1, count] if i + 1 < count else "[E] đóng"
-		check_eq((box.get_node("%Hint") as Label).text, hint, id + " shows the hint")
 		check_eq(box.get_rect(), Rect2(8, 276, 624, DIALOGUE_HEIGHT), id + " keeps the box layout")
 		runner.advance()
 	check(not box.visible and not runner.is_active(), id + " closes after %d lines" % count)

@@ -1,0 +1,81 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://tests/support/dialogue_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_box"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="4_data"]
+
+[sub_resource type="Resource" id="Line_short"]
+script = ExtResource("3_line")
+speaker = "An"
+text = "Chào bạn!"
+
+[sub_resource type="Resource" id="Line_long"]
+script = ExtResource("3_line")
+speaker = "An"
+text = "Chào bạn! Mình là An, tình nguyện viên đón tân sinh viên hôm nay. Bạn đi qua Cổng A rồi tìm Bình ở trước Tòa A nhé, bạn ấy sẽ hướng dẫn các bước tiếp theo cho bạn."
+
+[sub_resource type="Resource" id="Line_marks"]
+script = ExtResource("3_line")
+speaker = "Bảo vệ"
+text = "Trường Đại học – Ẩ Ỗ ợ ữ Đ"
+
+[sub_resource type="Resource" id="Data_short"]
+script = ExtResource("4_data")
+dialogue_id = &"preview_short"
+lines = Array[ExtResource("3_line")]([SubResource("Line_short")])
+
+[sub_resource type="Resource" id="Data_long"]
+script = ExtResource("4_data")
+dialogue_id = &"preview_long"
+lines = Array[ExtResource("3_line")]([SubResource("Line_long")])
+
+[sub_resource type="Resource" id="Data_marks"]
+script = ExtResource("4_data")
+dialogue_id = &"preview_marks"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marks")])
+
+[node name="DialoguePreview" type="Control" node_paths=PackedStringArray("samples")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("1_preview")
+samples = [NodePath("ScreenShort/DialogueShort"), NodePath("ScreenLong/DialogueLong"), NodePath("ScreenMarks/DialogueMarks")]
+conversations = Array[ExtResource("4_data")]([SubResource("Data_short"), SubResource("Data_long"), SubResource("Data_marks")])
+
+[node name="ScreenShort" type="Control" parent="."]
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="DialogueShort" parent="ScreenShort" instance=ExtResource("2_box")]
+layout_mode = 1
+chars_per_second = 0.0
+cursor_blink_seconds = 0.0
+
+[node name="ScreenLong" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 640.0
+offset_right = 1280.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="DialogueLong" parent="ScreenLong" instance=ExtResource("2_box")]
+layout_mode = 1
+chars_per_second = 0.0
+cursor_blink_seconds = 0.0
+
+[node name="ScreenMarks" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 1280.0
+offset_right = 1920.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="DialogueMarks" parent="ScreenMarks" instance=ExtResource("2_box")]
+layout_mode = 1
+chars_per_second = 0.0
+cursor_blink_seconds = 0.0
