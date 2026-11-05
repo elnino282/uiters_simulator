@@ -52,6 +52,15 @@ Do not list hoped-for exports: planned assets may have an empty `files` array.
 All new runtime PNGs must be registered. Existing atlases are checked for their
 documented dimensions, but SVG alpha is not evaluated by the raster validator.
 
+## Fonts
+
+The schema registers images only, so a font manifest (for example `ui_font_vt323`) has an empty `files`
+array and stays at `review`; `approved` and `integrated` need a production PNG/SVG file record. Record the
+font path, SHA-256, version, author, source and licence in `provenance` and `rights`. Keep the licence text
+beside the font and add it to the Web preset's `include_filter`, because Godot does not export `.txt` files
+by default. `target` holds the font's main pixel size. Registering a font file directly needs a schema
+and validator change.
+
 ## Local checks (Python 3.11+)
 
 ```sh

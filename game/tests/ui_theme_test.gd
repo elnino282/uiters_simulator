@@ -1,0 +1,166 @@
+extends SceneTreeTest
+## godot --headless --path game --script res://tests/ui_theme_test.gd
+## The project UI theme follows docs/art/UI_STYLE.md: pixel font import, Vietnamese coverage, type scale,
+## colors, styleboxes and four button states; the UI scenes take all styling from it and fit the layout.
+
+const THEME_PATH := "res://assets/ui/ui_theme.tres"
+const FONT_IMPORT := "res://assets/ui/font/VT323-Regular.ttf.import"
+const DIALOGUE_DIR := "res://data/dialogue"
+const UI_SCENES: Array[String] = [
+	"res://scenes/ui/dialogue_box.tscn",
+	"res://scenes/ui/interaction_prompt.tscn",
+	"res://scenes/ui/quest_hud.tscn",
+]
+const VIETNAMESE := "ĂÂĐÊÔƠƯăâđêôơưÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
+const BODY_SIZE := 25
+const TITLE_SIZE := 50
+const DIALOGUE_HEIGHT := 76.0
+
+var theme: Theme
+
+
+func run_tests() -> void:
+	check_eq(ProjectSettings.get_setting("gui/theme/custom", ""), THEME_PATH, "Project uses the UI theme")
+	theme = load(THEME_PATH) as Theme
+	check(theme != null, "UI theme loads")
+	if theme == null:
+		return
+	_test_font_import()
+	_test_font_and_scale()
+	_test_panels()
+	_test_buttons()
+	_test_scenes_have_no_overrides()
+	await _test_layout()
+
+
+func _test_font_import() -> void:
+	var config := ConfigFile.new()
+	check_eq(config.load(FONT_IMPORT), OK, "Font import file loads")
+	check_eq(config.get_value("params", "antialiasing"), 0, "Font antialiasing is None")
+	check_eq(config.get_value("params", "hinting"), 0, "Font hinting is None")
+	check_eq(config.get_value("params", "subpixel_positioning"), 0, "Font subpixel positioning is Disabled")
+	check_eq(config.get_value("params", "multichannel_signed_distance_field"), false, "Font does not use MSDF")
+	check_eq(config.get_value("params", "allow_system_fallback"), false, "Font has no system fallback")
+
+
+func _test_font_and_scale() -> void:
+	var font := theme.default_font
+	check(font != null, "Theme has a default font")
+	if font == null:
+		return
+	for c in VIETNAMESE:
+		check(font.has_char(c.unicode_at(0)), "Font has " + c)
+	for file in DirAccess.get_files_at(DIALOGUE_DIR):
+		var data := load(DIALOGUE_DIR.path_join(file)) as DialogueData
+		for line in data.lines:
+			for c in line.speaker + line.text:
+				check(font.has_char(c.unicode_at(0)), "Font has '%s' from %s" % [c, file])
+	check_eq(theme.default_font_size, BODY_SIZE, "Body size is the 2x pixel-grid size")
+	check_eq(theme.get_font_size(&"font_size", &"UiTitleLabel"), TITLE_SIZE, "Title size is the 4x pixel-grid size")
+	check_eq(theme.get_constant(&"line_spacing", &"Label"), 7, "Body line pitch is 32 px")
+	check_eq(theme.get_color(&"font_color", &"Label").to_html(false), "3f3f55", "Body text color")
+	check_eq(theme.get_color(&"font_color", &"UiMetaLabel").to_html(false), "987051", "Secondary text color")
+	check_eq(theme.get_color(&"font_color", &"UiSpeakerLabel").to_html(false), "222034", "Speaker text color")
+
+
+func _test_panels() -> void:
+	_check_box(theme.get_stylebox(&"panel", &"PanelContainer"), "eee5cf", "222034", 1, "Panel outer line")
+	_check_box(theme.get_stylebox(&"panel", &"UiFrame"), "eee5cf", "674c3b", 3, "Panel wood frame")
+	_check_box(theme.get_stylebox(&"normal", &"UiHudLabel"), "eee5cf", "674c3b", 4, "HUD panel")
+	_check_box(theme.get_stylebox(&"normal", &"UiTagLabel"), "eee5cf", "222034", 1, "Paper tag")
+	_check_box(theme.get_stylebox(&"normal", &"UiSpeakerLabel"), "e5ac69", "222034", 1, "Speaker tag")
+	var outline := theme.get_stylebox(&"panel", &"UiOutline") as StyleBoxFlat
+	check(outline != null and not outline.draw_center, "Outline draws only its border")
+
+
+func _test_buttons() -> void:
+	_check_box(theme.get_stylebox(&"normal", &"Button"), "dfbf8a", "222034", 1, "Button normal")
+	_check_box(theme.get_stylebox(&"hover", &"Button"), "e5ac69", "222034", 1, "Button hover")
+	_check_box(theme.get_stylebox(&"focus", &"Button"), "e5ac69", "222034", 1, "Button focus")
+	_check_box(theme.get_stylebox(&"pressed", &"Button"), "c49a6c", "222034", 1, "Button pressed")
+	_check_box(theme.get_stylebox(&"disabled", &"Button"), "c7c7b3", "9b9c91", 1, "Button locked")
+	check_eq(theme.get_color(&"font_color", &"Button").to_html(false), "3f3f55", "Button text")
+	check_eq(theme.get_color(&"font_focus_color", &"Button").to_html(false), "222034", "Button focus text")
+	check_eq(theme.get_color(&"font_hover_color", &"Button").to_html(false), "222034", "Button hover text")
+	check_eq(theme.get_color(&"font_pressed_color", &"Button").to_html(false), "222034", "Button pressed text")
+	check_eq(theme.get_color(&"font_disabled_color", &"Button").to_html(false), "696a6a", "Button locked text")
+	var normal := theme.get_stylebox(&"normal", &"Button")
+	var pressed := theme.get_stylebox(&"pressed", &"Button")
+	check_eq(pressed.content_margin_top - normal.content_margin_top, 1.0, "Pressed label moves down 1 px")
+
+
+func _test_scenes_have_no_overrides() -> void:
+	for path in UI_SCENES:
+		check(not FileAccess.get_file_as_string(path).contains("theme_override"), "No theme overrides in " + path)
+
+
+func _test_layout() -> void:
+	var ui := Control.new()
+	ui.size = Vector2(640, 360)
+	root.add_child(ui)
+	var hud := (load(UI_SCENES[2]) as PackedScene).instantiate() as QuestHud
+	ui.add_child(hud)
+	hud.text = "Nhiệm vụ: Ngày đầu đến trường\n• Quay lại cổng gặp An"
+	hud.show()
+	var prompt := (load(UI_SCENES[1]) as PackedScene).instantiate() as InteractionPrompt
+	ui.add_child(prompt)
+	prompt.text = "[E] Nói chuyện với Bình"
+	prompt.show()
+	var box := (load(UI_SCENES[0]) as PackedScene).instantiate() as DialogueBox
+	ui.add_child(box)
+	box.show()
+	await process_frame
+	await process_frame
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "HUD sits at the safe margin with two lines")
+	check_eq(prompt.position.x, roundf(prompt.position.x), "Prompt stays on whole pixels")
+	check_eq(box.get_rect(), Rect2(8, 276, 624, DIALOGUE_HEIGHT), "Dialogue box sits at the safe margin")
+	var text := box.get_node("%Text") as Label
+	for file in DirAccess.get_files_at(DIALOGUE_DIR):
+		var data := load(DIALOGUE_DIR.path_join(file)) as DialogueData
+		for line in data.lines:
+			text.text = line.text
+			await process_frame
+			await process_frame
+			check_eq(box.size.y, DIALOGUE_HEIGHT, "Line fits the dialogue box: " + line.text)
+	await _test_gate_dialogue(box)
+	ui.free()
+
+
+## The themed box shows the gate conversations line by line through a real DialogueRunner.
+func _test_gate_dialogue(box: DialogueBox) -> void:
+	box.hide()
+	var state := GameState.new()
+	var runner := DialogueRunner.new(state)
+	box.bind(runner)
+	await _play_gate_lines(box, runner, "gate_no_card", 3)
+	state.has_admission_letter = false
+	await _play_gate_lines(box, runner, "gate_refused", 2)
+
+
+func _play_gate_lines(box: DialogueBox, runner: DialogueRunner, id: String, count: int) -> void:
+	var data := load(DIALOGUE_DIR.path_join(id + ".tres")) as DialogueData
+	check(runner.start(data, &"npc_gate_guard"), id + " starts")
+	for i in count:
+		await process_frame
+		await process_frame
+		check(box.visible, "%s line %d shows the box" % [id, i + 1])
+		check_eq((box.get_node("%Speaker") as Label).text, "Bảo vệ", id + " shows the speaker")
+		check_eq((box.get_node("%Text") as Label).text, runner.current_line().text, id + " shows the line")
+		var hint := "[E] tiếp (%d/%d)" % [i + 1, count] if i + 1 < count else "[E] đóng"
+		check_eq((box.get_node("%Hint") as Label).text, hint, id + " shows the hint")
+		check_eq(box.get_rect(), Rect2(8, 276, 624, DIALOGUE_HEIGHT), id + " keeps the box layout")
+		runner.advance()
+	check(not box.visible and not runner.is_active(), id + " closes after %d lines" % count)
+
+
+func _check_box(box: StyleBox, bg: String, border: String, width: int, label: String) -> void:
+	var flat := box as StyleBoxFlat
+	check(flat != null, label + " is a StyleBoxFlat")
+	if flat == null:
+		return
+	check_eq(flat.bg_color.to_html(false), bg, label + " background")
+	check_eq(flat.border_color.to_html(false), border, label + " border")
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		check_eq(flat.get_border_width(side), width, label + " border width")
+	check(not flat.anti_aliasing, label + " is not antialiased")
+	check_eq(flat.get_corner_radius(CORNER_TOP_LEFT), 0, label + " has square corners")

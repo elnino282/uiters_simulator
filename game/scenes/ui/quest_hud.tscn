@@ -4,12 +4,20 @@
 
 [node name="QuestHud" type="Label"]
 offset_left = 8.0
-offset_top = 6.0
-offset_right = 320.0
-offset_bottom = 40.0
+offset_top = 8.0
+offset_right = 328.0
+offset_bottom = 84.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.964706, 0.862745, 1)
-theme_override_colors/font_outline_color = Color(0.0901961, 0.168627, 0.196078, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 10
+theme_type_variation = &"UiHudLabel"
+autowrap_mode = 3
 script = ExtResource("1_hud")
+
+[node name="Outline" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"UiOutline"
