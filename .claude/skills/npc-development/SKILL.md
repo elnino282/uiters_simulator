@@ -6,15 +6,15 @@ description: Create or change an NPC in University Pixel Life — NPCDefinition 
 # NPC development
 
 ## Purpose
-Add NPCs with stable IDs, data-driven definitions and tested behaviour, following the NPC
-section of `docs/ARCHITECTURE_PROPOSAL.md`.
+Add NPCs with stable IDs, data-driven definitions and tested behaviour, following the gameplay layer in
+`docs/ARCHITECTURE.md` and the rules in `docs/DESIGN_RATIONALE.md`.
 
 ## Trigger conditions
 "Add an NPC", "make X talk", "NPC walks/idles/turns", "schedule", "roster", "relationship".
 
 ## Required context
-`AGENTS.md`; `docs/GDD.md` ("NPC design"); the NPC, Interaction and Dialogue sections of
-`docs/ARCHITECTURE_PROPOSAL.md`; PD-006, PD-010 and PD-011 in `docs/PATTERN_DECISIONS.md`;
+`AGENTS.md`; `docs/GDD.md` ("NPC design"); the gameplay layer in `docs/ARCHITECTURE.md` and
+`docs/DESIGN_RATIONALE.md`; PD-006, PD-010 and PD-011 in `docs/PATTERN_DECISIONS.md`;
 the existing `scripts/player/player_animation.gd` (reused for NPC presentation); and
 `docs/CAMPUS_REFERENCE.md` (placement claims).
 

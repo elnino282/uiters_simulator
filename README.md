@@ -83,7 +83,7 @@ In PowerShell, prefix a quoted executable path with `&`.
 Open `game/scenes/tests/fence_row_demo.tscn` and press **F6** to run the
 five-segment example. To build a row in another scene, instance
 `game/scenes/world/entrance/fence_row.tscn` and adjust **Segment Count** and
-**Spacing** in Inspector. See the [FenceRow guide](docs/FENCE_ROW.md).
+**Spacing** in Inspector. See the [FenceRow guide](docs/ARCHITECTURE.md#fencerow-component-2026-11-04).
 
 ## Development
 
@@ -164,17 +164,15 @@ and test it in a desktop browser; do not open `index.html` directly from disk.
 | Guide | Contents |
 | --- | --- |
 | [Game design](docs/GDD.md) | Vision, scope and intended gameplay |
-| [Architecture](docs/ARCHITECTURE.md) | Scene, data and module contracts |
-| [Campus research](docs/campus/UIT_RESEARCH.md) | Evidence and reference sources |
-| [Campus reference](docs/CAMPUS_REFERENCE.md) | Verified details and spatial unknowns |
+| [Architecture](docs/ARCHITECTURE.md) | Scene, data and module contracts, FenceRow guide |
+| [Design rationale](docs/DESIGN_RATIONALE.md) | Why the design looks like this; dependency rules; deferred patterns |
+| [Campus reference](docs/CAMPUS_REFERENCE.md) | Research sources, verified details and spatial unknowns |
 | [Campus blueprint](docs/campus/UIT_BLUEPRINT.png) | Schematic layout overview |
 | [Full pixel-art campus](docs/campus/FULL_CAMPUS_PIXEL.md) | Run, rebuild and edit the main campus |
 | [Gameplay playtest](docs/GAMEPLAY_LOOP_PLAYTEST.md) | NPCs, dialogue and the first quest |
 | [Testing strategy](docs/TESTING_STRATEGY.md) | Test layers, CI suites and local checks |
-| [FenceRow](docs/FENCE_ROW.md) | Build and validate modular fence rows |
-| [Project status](docs/PROJECT_STATUS.md) | Current state, test results, next steps |
-| [Roadmap](docs/ROADMAP.md) | Upcoming work |
-| [All docs](docs/README.md) | Index, including archived reports |
+| [Project status](docs/PROJECT_STATUS.md) | Current state, test results, sprint plan, next steps |
+| [All docs](docs/README.md) | Full index |
 
 ## Next milestones
 

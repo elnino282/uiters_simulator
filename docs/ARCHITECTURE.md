@@ -2,9 +2,9 @@
 
 ## Gameplay layer: interaction, NPCs, dialogue, first quest (2026-11-05)
 
-This implements [ARCHITECTURE_PROPOSAL.md](ARCHITECTURE_PROPOSAL.md) Phases B–E under the accepted
-decisions in [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). The pattern rationale is in
-[DESIGN_PATTERNS.md](DESIGN_PATTERNS.md), and current status and test results are in
+This implements Phases B–E under the accepted decisions in
+[PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). The design rationale and dependency rules are in
+[DESIGN_RATIONALE.md](DESIGN_RATIONALE.md), and current status and test results are in
 [PROJECT_STATUS.md](PROJECT_STATUS.md). The generated `CampusPixelArt.tscn`, the campus layout and
 all art are unchanged.
 
@@ -88,16 +88,37 @@ stay in each script. Debug keys are physical keycodes; gameplay keys are `InputM
 **Fence.** `FenceRow` (below) is the only fence component in use. It composes `fence_segment.tscn` and
 `fence_pillar.tscn`, which draw the approved fence PNGs in `game/assets/campus/fence/`.
 
-## Inspector-driven FenceRow — 2026-11-04
+## FenceRow component (2026-11-04)
 
-`scenes/world/entrance/fence_row.tscn` adds a separate opt-in `@tool` composer.
-Count N creates N span scenes and N+1 pillar scenes, each with independent
-ground collision. Inspector setters coalesce deferred rebuilds; generated nodes
-have no owner and never save as additional duplicate instances. The segment
-presentation repeats/crops the existing texture at native resolution as spacing
-changes. Root/piece Y sorting uses the existing ground-anchor convention.
-No existing campus/modular-fence scene or texture is changed. See `FENCE_ROW.md`
-for the standalone five-segment demo, pixel-grid constraints and validation.
+`scenes/world/entrance/fence_row.tscn` is an opt-in `@tool` composer. Demo:
+`scenes/tests/fence_row_demo.tscn` (F6; five segments, six pillars, beside the player).
+
+**Use in the editor.** Instance `fence_row.tscn` under a Y-sorted `Node2D`, then set **Segment Count**
+and **Spacing** in the Inspector; the script previews without running the game. Move the row by its
+root. Ctrl+D duplicates it with independent settings; Delete removes it and every collider. Settings
+rebuild the same arrangement after save and reopen.
+
+**Geometry.** The root is the first pillar's ground anchor and the row extends right. Count N (0–128)
+creates N segments and N+1 pillars (one pillar when N = 0). Spacing is the pillar-centre distance,
+16–512 px in 2 px steps (odd values round to even; default 104). Pillars are fixed 16x40 canvases with
+12x6 ground colliders and never overlap each other. Adjacent pieces overlap slightly at their joins to
+avoid visual or collision cracks. Segments use a repeating/cropped `Sprite2D` region of width
+`spacing - 8` (never a scaled sprite), so custom spacing can cut the picket pattern under a pillar:
+check non-default spacing visually. Every piece is its own `StaticBody2D` (layer 2 / mask 0) with
+nearest filtering and a bottom ground anchor, Y-sorted against the player.
+
+**Rules and limits.** Generated children have no scene owner, so they are never saved as duplicates;
+they rebuild after Inspector edits and on instancing. Do not hand-edit or delete them. For bespoke
+layouts, place `fence_pillar.tscn` and `fence_segment.tscn` individually. Only straight horizontal
+rows are supported: no corners, slopes, omitted pillars, or transform scaling/rotation.
+
+**Files.** `scripts/world/fence_row.gd` (deferred assembly), `scripts/world/fence_segment.gd`
+(native-pixel region and collision), `scenes/world/entrance/{fence_row,fence_pillar,fence_segment}.tscn`,
+`tests/fence_row_test.gd` (lifecycle, geometry, physics, duplicate isolation, pack/reinstantiate,
+deletion, zero segments, minimum spacing; `-- --preview` captures with the real renderer).
+
+**Known limit.** Running the test under `--editor --script` passes but reports shutdown leaks from that
+custom harness; the normal runtime run is clean. Inspector dragging and undo still need a human review.
 
 
 ## Stack and constraints
@@ -136,8 +157,7 @@ Godot 4.7.2 Standard / GDScript, Compatibility renderer, desktop Web target. 640
 ## Validation limits
 Headless editor validates script and resource import, and headless runtime performs a limited smoke test. Neither proves that movement and browser export function; playtest and browser smoke checks remain mandatory. The suite list and strategy are in [TESTING_STRATEGY.md](TESTING_STRATEGY.md).
 
-`game/tests/player_day2_test.gd` exercises keyboard events, diagonal displacement, facing, wall blocking/sliding, and camera configuration on an isolated player/rectangle fixture. Its optional `--visual` mode uses the real renderer to check animation playback and screen-space player stability over fractional diagonal movement. Manual checks and platform limits are in [archive/DAY2_PLAYTEST.md](archive/DAY2_PLAYTEST.md).
-
+`game/tests/player_day2_test.gd` exercises keyboard events, diagonal displacement, facing, wall blocking/sliding, and camera configuration on an isolated player/rectangle fixture. Its optional `--visual` mode uses the real renderer to check animation playback and screen-space player stability over fractional diagonal movement.
 ## History
 
 The project grew through Day 1–3 blockouts, a Phase 01 schematic campus (`main_legacy.tscn`,
@@ -147,4 +167,4 @@ the 2026-11-05 repository cleanup. They are recoverable from commit `7087b09`
 (`git show 7087b09:<path>`). The research layout they were compiled from,
 `data/campus/uit_layout.json`, is kept and still validated by `tools/build_uit_campus.py`, which now
 only produces `docs/campus/UIT_LANDMARKS.json` and `UIT_BLUEPRINT.png`. Historical design notes and
-playtests are in [archive/](archive/).
+playtests were removed in the docs consolidation and are recoverable from Git history.

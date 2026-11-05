@@ -40,8 +40,21 @@ Not run:
 - Removed the legacy schematic campus (`main_legacy.tscn` and everything only it reached) with its
   three suites, the test-only `ModularFence` and its suite, one unreferenced duplicate concept set,
   and dead helpers. Recoverable from `7087b09`.
-- Added `CampusDebugKeys` (shared inspection glue), `class_name` for the four glue helpers, and
-  moved one-off reports to [archive/](archive/). Index: [README.md](README.md).
+- Added `CampusDebugKeys` (shared inspection glue) and `class_name` for the four glue helpers.
+  One-off reports were archived, then deleted in the docs consolidation; recover them from Git
+  history (`git log -- docs/archive`). Index: [README.md](README.md).
+
+## Sprint plan (03–30 November 2026)
+
+| Sprint | Dates | Goal |
+|---|---|---|
+| 01 First Playable | 03–10 Nov | Player, campus, 3 NPCs, E interaction, dialogue, one quest, HUD, browser export, release v0.1.0 |
+| 02 Campus Alpha | 11–17 Nov | Wider campus, 10–20 NPC profiles, game clock, simple schedules, save/load |
+| 03 Student Life | 18–24 Nov | Academic schedule, relationships, event conditions; optional AI dialogue NPC via an opt-in server |
+| 04 Public Alpha | 25–30 Nov | Visual consistency, performance profiling, QA, campus accuracy review, browser release |
+
+**Scope control:** if behind schedule, cut NPC count and building interiors before cutting the
+completed player → NPC → quest loop.
 
 ## Phased roadmap
 

@@ -8,8 +8,7 @@ explores in eight directions, M opens the campus map, and the first gameplay loo
 E to talk, and one quest ("Ngày đầu đến trường": talk → visit → talk → return) with a quest HUD
 ([GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md)). There are no interiors, schedules or
 save/load yet. Building identities and relative order are evidence-backed; exact footprints, doors,
-fence, current access and metre scale remain unverified ([campus/UIT_RESEARCH.md](campus/UIT_RESEARCH.md),
-[CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). The Day 1–3 and Phase 01 sections below are history;
+fence, current access and metre scale remain unverified ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). The Day 1–3 and Phase 01 sections below are history;
 that schematic campus was removed in the 2026-11-05 cleanup.
 
 Status: draft v0.1, 2026-11-03. Owner: solo developer.
@@ -57,7 +56,7 @@ Detailed campus accuracy, advanced NPCs, classes, inventory, save/load, audio, m
 The player moves in eight directions with WASD or arrows at the same cardinal and diagonal speed. Four facing directions each have idle and walk animations; releasing movement retains facing, and pressing into an obstacle faces it without walking in place. Diagonal facing uses the horizontal direction. The camera follows on whole pixels with configurable zoom and future world limits. Original placeholder sprites and the abstract Day 1 obstacles remain temporary. No NPC or quest features are part of Day 2.
 
 ## Day 3 playable behavior (historical)
-The outdoor campus blockout includes verified building names A–E in an explicitly provisional gameplay arrangement. A continuous road loop, pedestrian paths, plaza and lawn connect accessible entrance aprons and eight stable destination markers. Walls and a closed fence prevent passage; the camera follows within the map. Interiors remain closed. Building positions, footprints, entrances, vegetation and boundary geometry are unverified and visibly marked as provisional; screen directions are not geographic bearings. See `CAMPUS_REFERENCE.md` and [archive/DAY3_PLAYTEST.md](archive/DAY3_PLAYTEST.md). No NPC, academic or quest system is part of Day 3.
+The outdoor campus blockout includes verified building names A–E in an explicitly provisional gameplay arrangement. A continuous road loop, pedestrian paths, plaza and lawn connect accessible entrance aprons and eight stable destination markers. Walls and a closed fence prevent passage; the camera follows within the map. Interiors remain closed. Building positions, footprints, entrances, vegetation and boundary geometry are unverified and visibly marked as provisional; screen directions are not geographic bearings. See `CAMPUS_REFERENCE.md`. No NPC, academic or quest system is part of Day 3.
 
 ## UIT entrance prototype (historical)
 
@@ -78,5 +77,4 @@ above E, D by the upper secondary entrance. Existing placeholder building forms
 and entrance props remain. Data resources own placement and route geometry;
 scale, exact footprints/doors, boundary and outdoor anchors remain provisional.
 No new final or placeholder art, interiors or external transition is added.
-See [archive/campus/UIT_LAYOUT.md](archive/campus/UIT_LAYOUT.md) for source evidence and playtest instructions;
-the earlier Day 3 description above records the historical abstract arrangement.
+Source evidence is in [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md); the earlier Day 3 description above records the historical abstract arrangement.

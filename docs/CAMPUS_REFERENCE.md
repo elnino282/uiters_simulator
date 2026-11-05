@@ -29,25 +29,62 @@ no placement, campus mapping claim or Godot integration is authorized by them.
 
 ## Phase 01 research — 2026-11-04
 
-The official diagram is now cross-referenced against rendered tour viewpoints,
-an independent north-up map and historical official planning context. Geographic
-north is estimated toward screen lower-left; no calibrated bearing/metre scale
-or current boundary vertices were obtained. OpenStreetMap returned a server-load
-error. See [research](campus/UIT_RESEARCH.md) and the generated
-[landmark inventory](campus/UIT_LANDMARKS.json) for field-level confidence.
+A playable **schematic reconstruction**, not a survey or a current access guide. Names and broad
+topology have evidence; exact geometry is provisional. (Merged from the former
+`campus/UIT_RESEARCH.md`.)
 
-New parking, sports, service, tree and rear-gate representations are provisional.
-The tour service/canteen correspondence is UNKNOWN. Generic court markings,
-shelters, tree positions, rear-gate texture and rectangular enclosure do not
-claim faithful geometry, equipment, species or current access. No third-party
-imagery is a runtime texture. Canonical editable game data is
-`data/campus/uit_layout.json`. Exact geometry flags remain unverified.
+### Sources
+
+| Source | Use | Limit |
+| --- | --- | --- |
+| [UIT Tour 360](https://tuyensinh.uit.edu.vn/uit-tour-360/) | Rendered outdoor/semi-outdoor views | Undated; no coordinates or dimensions |
+| [Official exam guidance](https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit), 2026-03-31, with its [bottom-gate diagram](https://www.uit.edu.vn/media/657461366_1425929469573053_2768421340059651027_n_dfb55234d9.jpg) | Building/gate identities and broad topology | Event schematic; no measured scale or compass |
+| [North-up map](https://www.google.com/maps/@10.8700089,106.8030541,18z) | Labels for A/B/C/D/E, gates A/B, canteen; confirms rotation | Approximate footprints; nothing traced or downloaded |
+| [Planning information](https://www.uit.edu.vn/bai-viet/thong-tin-quy-hoach-truong-dh-cntt-dhqg-hcm) | Neighbours: USSH north, Security University east, highway south, software park west | 133,900 m² planned area is not a boundary or scale |
+| [Facilities overview](https://banqlcs.uit.edu.vn/so-do-tong-cac-toa-nha-truong-dai-hoc-cong-nghe-thong-tin), 2024-08-21 | Campus photography | Oblique; capture date unknown |
+| [OpenStreetMap](https://www.openstreetmap.org/#map=18/10.8700/106.8030) | Attempted | Server overload; no geometry obtained |
+
+Reference copies and provenance are in `game/references/uit_layout/` (`.gdignore`, redistribution
+rights unknown). No access control was bypassed, and no third-party image is a runtime texture.
+
+### Orientation, scale and topology
+
+- The game keeps the official diagram with main gate A at screen bottom. Geographic north is
+  **estimated toward screen lower-left** (JSON records the qualitative vector (-0.8, 0.6), not a
+  calibration). The rectangular enclosure and internal gate gaps are game accommodations.
+- Scale stays **16 px tile / 1280×896 world / 640×360 viewport**. `metres_per_tile`, surveyed
+  footprints and the geotransform are null; the map coordinate is only a reference pin.
+- A is left of the main approach/E and below B; B is left of C; C is above E; D is by the rear
+  gate beyond C. Collision shells (including rectangular B) are simplified proxies.
+- Parking (A/front-left) and sports (outer C/rear) follow the diagram; their extents, shelters,
+  markings, trees and rear-gate appearance are generic and unverified. The tour's service viewpoint
+  vs. the map's canteen label is **UNKNOWN**; a labelled service proxy reserves the area.
+
+### Confidence model
+
+[UIT_LANDMARKS.json](campus/UIT_LANDMARKS.json) (generated from `data/campus/uit_layout.json`) records
+36 stable IDs with separate identity and geometry confidence: **VERIFIED** (supported identity or
+named relative relationship), **ESTIMATED** (interpreted placement or game proxy), **UNKNOWN** (no
+evidence; every exact footprint). A verified identity never promotes its coordinates.
+
+### Tour coverage
+
+Of 46 tour entries, the 26 outdoor, semi-outdoor or ambiguous ones were opened (gates 1, 2, 31;
+A/E frontage 3–5; C lobby 6–7; sports, service and parking roadsides 11–14; A thresholds 15–16, 18,
+42; E lobbies 20, 22, 30; B forecourt and corridors 33–36, 41; 43; E roof 46). The 20 named indoor
+rooms were screened out. Numbers are menu order, not coordinates. Coverage does not prove dimensions.
+
+### Next evidence for a local reviewer
+
+Current gate access and fence outline; scaled footprints and door sides; service/canteen identity;
+parking and sports extents; construction after March 2026. A current labelled orthographic plan or
+measured field notes should precede metre calibration and detailed sprites.
 
 ## Layout correction — 2026-11-04
 
 The labeled diagrams in the [official 2026 exam article](https://www.uit.edu.vn/bai-viet/danhgianangluc2026-thi-sinh-luu-y-khi-tham-du-ky-thi-danh-gia-nang-luc-2026-tai-uit) now establish relative A–E placement and the main/secondary gate relationships. The rendered article exposed content omitted by text fetching. The bottom-main-gate diagram is the game orientation: A left/E right near arrival, B above A, C right of B/above E, D beside the upper secondary gate. This supersedes the historical statement below that no labeled plan was verified.
 
-See [UIT_LAYOUT.md](archive/campus/UIT_LAYOUT.md) for citations, landmark evidence, data coordinates, tests and uncertainties. Reference-only diagram copies and hashes are under `game/references/uit_layout/`; redistribution rights are unknown. No reference image is a runtime asset. Exact footprints, entrance sides, scale, geographic bearings, boundary and current access remain unverified. `placement_verified` stays false for exact geometry; placement resources record the narrower relative evidence. Existing gate props and all art remain unchanged.
+Reference-only diagram copies and hashes are under `game/references/uit_layout/`; redistribution rights are unknown. No reference image is a runtime asset. Exact footprints, entrance sides, scale, geographic bearings, boundary and current access remain unverified. `placement_verified` stays false for exact geometry; placement resources record the narrower relative evidence. Existing gate props and all art remain unchanged.
 
 ## UIT entrance concept references — 2026-11-04
 
@@ -70,7 +107,7 @@ not a surveyed entrance or a claim of current contact/address details. No tree
 or glass-building replacement was generated. Photo redistribution rights and
 final production visual review remain open; manifests stay at review while
 recording runtime files and integration links. The 16px runtime baseline remains
-unchanged; concepts use a 32px reference. See [archive/UIT_ENTRANCE_PLAYTEST.md](archive/UIT_ENTRANCE_PLAYTEST.md).
+unchanged; concepts use a 32px reference.
 
 ## Historical Day 3 evidence review — 2026-11-03
 
@@ -136,4 +173,4 @@ production campus, and makes no new campus claims:
   from its labels (Cổng A – Hàn Thuyên, Cổng B – Xa lộ Hà Nội). Entrances are unknown.
 - 335 Phase 01 records are flagged for review (unidentified structures, surfaces and furniture).
 
-See `docs/campus/COORDINATE_SYSTEM.md`, `docs/campus/LAYOUT_WORKFLOW.md` and `docs/archive/campus/PHASE_02_VALIDATION.md`.
+See `docs/campus/COORDINATE_SYSTEM.md` and `docs/campus/LAYOUT_WORKFLOW.md`.
