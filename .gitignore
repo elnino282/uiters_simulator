@@ -56,3 +56,9 @@ mono_crash.*.json
 /assets/campus/**/doctor_utf8.json
 /game/art_source/**/doctor.json
 /game/art_source/**/doctor_utf8.json
+
+# IDE / merge leftovers (shared .vscode settings stay tracked)
+.idea/
+.vs/
+*.orig
+*.rej
