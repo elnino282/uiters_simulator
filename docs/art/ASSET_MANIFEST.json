@@ -20,7 +20,7 @@
   },
   "counts": {
     "approved": 2,
-    "draft": 17,
+    "draft": 18,
     "missing": 2,
     "reference_ready": 2,
     "review": 7
@@ -298,6 +298,33 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/building_07_draft_v01.json"
+    },
+    {
+      "id": "shirt_polo_uit_v01",
+      "category": "ui",
+      "description": "Áo polo UIT mặt trước, trắng phối xanh, có logo UIT trên ngực. Dùng làm mẫu chung cho các áo khoa sau này; chưa gắn vào UI.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Vẽ trong Pixelorama qua Pixelorama-MCP theo ảnh mẫu do người dùng cung cấp (phần PIXEL GUIDE). Project chỉnh sửa: game/art_source/shirt_polo_uit_v01/shirt_polo_uit_v01.pxo. Màu lấy từ ảnh mẫu, chưa remap về upl_core_v1."
+      },
+      "editable_source": "game/art_source/shirt_polo_uit_v01/shirt_polo_uit_v01_4x.png",
+      "exported_png": "game/assets/ui/shirts/shirt_polo_uit_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 96,
+        "frame_width": 96,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "",
+      "rights": "Hình vẽ theo mẫu áo do người dùng cung cấp; logo UIT thuộc Trường Đại học Công nghệ Thông tin, chưa ghi nhận giấy phép sử dụng.",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/shirt_polo_uit_v01.json"
     },
     {
       "id": "ui_font_vt323",
