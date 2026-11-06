@@ -54,7 +54,5 @@
   "depends_on": [
     "uit_gate_concepts"
   ],
-  "integration": [
-    "game/scenes/world/entrance/guard_booth.tscn"
-  ]
+  "integration": []
 }

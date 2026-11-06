@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_gate_retractable_gate_v04",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Retractable gate leaf v04 (11 bays) parked beside the opening. Replaces uit_gate_retractable_gate.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 72,
+    "height": 21,
+    "frame_width": 72,
+    "frame_height": 21
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (retractable_gate_v04.py), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png.",
+  "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+  "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/uit_gate/uit_gate_retractable_leaf_left_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 72,
+        "height": 21,
+        "frame_width": 72,
+        "frame_height": 21
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_gate_retractable_gate"
+  ],
+  "integration": [
+    "game/scenes/world/entrance/retractable_gate.tscn"
+  ]
+}

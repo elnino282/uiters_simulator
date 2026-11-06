@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_gate_retractable_closed_v04",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Retractable gate leaves v04 (15 bays) that span the opening while GateBarrier is closed.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 96,
+    "height": 21,
+    "frame_width": 96,
+    "frame_height": 21
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (retractable_gate_v04.py), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png.",
+  "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+  "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/uit_gate/uit_gate_retractable_leaf_left_closed_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 21,
+        "frame_width": 96,
+        "frame_height": 21
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/campus/uit_gate/uit_gate_retractable_leaf_right_closed_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 21,
+        "frame_width": 96,
+        "frame_height": 21
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/world/gate_barrier.tscn"
+  ]
+}

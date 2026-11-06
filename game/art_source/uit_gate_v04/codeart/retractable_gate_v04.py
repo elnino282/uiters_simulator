@@ -95,6 +95,9 @@ def main():
     L, R = gate_leaf(bays, "left"), gate_leaf(bays, "right")
     L.save(OUT / "uit_gate_retractable_leaf_left_v04.png")
     R.save(OUT / "uit_gate_retractable_leaf_right_v04.png")
+    # the game opening is 184 px between pillars, wider than the 11 px/m scene: 15 bays -> 96 px per closed leaf
+    for side in ("left", "right"):
+        gate_leaf(15, side).save(OUT / f"uit_gate_retractable_leaf_{side}_closed_v04.png")
     head().save(OUT / "uit_gate_retractable_head_v04.png")
     leaf(1).save(OUT / "uit_gate_retractable_bay_v04.png")
     # preview: grass, curb, road + pillars + leaves + mannequin

@@ -16,6 +16,8 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     conditioned on those flags, and a gate check at gate A (`GateCheckpoint` + invisible
     `GateBarrier`): card → passes without dialogue, letter only → `gate_no_card` then passes,
     neither → `gate_refused`;
+  - gate A in the v04 art (2026-11-06): booth, stone sign, pillars and leaves at 1x, closed leaves that follow
+    `GateBarrier`, and **E** at the stone sign for a close-up with all five lines (`ReadableSign` + `SignView`);
   - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
     a running dialogue waits behind the menu. "Về màn hình chính" leads to `title_screen.tscn`.
 
@@ -28,17 +30,17 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement, interiors, and a browser test of the Web build.
 
-## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after wiring the pause menu into `main.tscn`)
+## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after wiring the gate A v04 art)
 
-All 22 Godot CI steps pass locally. `validate_repo.py` and the asset index `--check` pass on the checkout. On the CRLF
+All 23 Godot CI steps pass locally. `validate_repo.py` and the asset index `--check` pass on the checkout. On the CRLF
 checkout, `build_uit_campus.py --check` and `test_campus_layout` fail on line endings only; both pass on an LF copy
 (see `TESTING_STRATEGY.md`).
 
 | Group | Results |
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
-| Godot basics | Import/parse, smoke, scene loading (118 checks) |
-| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (40), gameplay loop on the main scene (81), pause flow on the main scene (51, new) |
+| Godot basics | Import/parse, smoke, scene loading (124 checks) |
+| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (43), gameplay loop on the main scene (81), pause flow on the main scene (51), readable sign on the main scene (44, new) |
 | UI suites | UI theme (1323), dialogue box (310), HUD widgets (168), UI screens (648) |
 | Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (97), pixel campus (139), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
@@ -104,6 +106,7 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
   `SaveService` (MVP step 3) or a confirmation step would fix it.
 - UI gaps against `UI_STYLE.md`: plain `Button`s and tabs still have no inner wood line (only `UiMenuButton` draws
   one); the HUD period is a fixed "Sáng" until `TimeSystem` exists; the ✓ on a finished quest step is not done.
+- The opening of the gate is instant: the closed leaves disappear and the parked leaves stay, with no retract animation.
 - `InteractionPrompt.target_height` (16 px) is one value for all targets, so the prompt over `GateCheckpoint`, which has
   no sprite, sits by its origin. A per-target height on `Interactable` would fix it.
 - Godot suites can report `0 failures` and exit 0 after a script error in an awaited function, with the remaining
@@ -121,7 +124,9 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 | `GameplayRoot` grows into a god object | About 150-line limit (currently about 50); split by feature |
 | NPC/location placement read as campus claims | Provisional flags in data and `CAMPUS_REFERENCE.md` |
 | NPC art is a tinted player placeholder | Replace through `pixel-art-integration` once approved art exists |
-| The gate barrier is an invisible wall (no art) and its open state is per session, not in `GameState` | Add art through `pixel-art-integration`; decide persistence with `SaveService` / day change |
+| The gate barrier's open state is per session, not in `GameState` | Decide persistence with `SaveService` / day change |
+| `main.tscn` hides three generated layout placeholders by name (`court_or_plaza_7e32a67b`, `gate_structure_9b643db3`, `gate_structure_ba398992`) that the smaller v04 art no longer covers | If the campus is regenerated with new IDs they show again; `readable_sign_test.gd` checks they stay hidden |
+| Stone sign lettering comes from the owner's photo and is not verified | `CAMPUS_REFERENCE.md`; `campus_verified` is false in the manifests |
 | A quest objective targeting `npc_gate_guard` would override the gate dialogue | Check in MVP step 2 (quest step 1 "talk to the guard") |
 | The headless smoke test exits 0 even on script errors | The gameplay loop suite asserts the wiring explicitly |
 
