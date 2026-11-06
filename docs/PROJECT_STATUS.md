@@ -28,8 +28,8 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     a running dialogue waits behind the menu. "Về màn hình chính" leads to `title_screen.tscn`.
 
   See [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md).
-- **Partly in the game flow (UI wave 2, 2026-11-06):** the title screen is reached only from the pause menu, because
-  `run/main_scene` is still `main.tscn` (open item 8). The journal frame `journal_screen.tscn` is not instanced and has
+- **Game flow:** the game starts on the title screen (`run/main_scene`, 2026-11-07); Bắt đầu enters the campus.
+- **Partly in the game flow (UI wave 2, 2026-11-06):** the journal frame `journal_screen.tscn` is not instanced and has
   no key and no data yet.
 - **Architecture:** the GoF-based proposal is accepted, with the review outcome recorded in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
@@ -97,7 +97,7 @@ completed player → NPC → quest loop.
 | C | Done | `Interactable`, `InteractionDetector`, `InteractionPrompt`, `CampusLocations`/`LocationTrigger`, `GameplayRoot` |
 | D | Done | `NPCDefinition`, `npc.tscn` (enum FSM), `DialogueData`/`DialogueLine`, `DialogueRunner`, `DialogueBox`, 3 NPCs |
 | E | Done (pending manual + browser playtest) | `GameState`, `QuestDefinition`/`QuestObjective`, `QuestTracker`, `QuestHud`, one quest |
-| **Next** | — | Decide the title screen as the entry point (open item 8). MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Host the Web build and test it on another browser and a slower machine. A manual playtest. |
+| **Next** | — | MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Host the Web build and test it on another browser and a slower machine. A manual playtest. |
 | F (MVP) | In progress (PD-018…022 accepted 2026-11-06; step 1 done) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) **done 2026-11-06** (without `Outside_Gate` and without the letter → card exchange); (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
 | F+ (later) | Deferred | Clock and schedules (Strategy PD-010, GoF State), AI dialogue (below). NPC roster spawning is PD-023 (proposed; needed for the MVP cast). |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
@@ -170,6 +170,3 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
    the larger panels in a playtest and record the download source.
 7. PD-007 (Command) watch: if the MVP authors effects in quest/dialogue data (letter → card, period
    change, journal unlock: 2 or more effect kinds), its trigger fires and needs a decision first.
-8. Entry point: set `run/main_scene` to `title_screen.tscn`? It changes how the game starts and what the smoke test
-   loads, so it waits for the owner. The title screen already works: it starts the campus and is reached from the
-   pause menu.

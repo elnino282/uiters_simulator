@@ -65,8 +65,7 @@ Dialogue and HUD, in the game (F5):
 5. Walk near a target at a screen edge: the [E] prompt stays 8 px inside the screen and follows the target.
 6. Complete a quest step: the step row flashes briefly. It does not flash when the quest starts.
 
-The game still starts on the campus (`run/main_scene` is `main.tscn`). The title screen opens from the pause menu, or
-directly:
+The game starts on the title screen (`run/main_scene`), and Bắt đầu enters the campus. To open it directly:
 
 ```
 godot --path game res://scenes/ui/title_screen.tscn

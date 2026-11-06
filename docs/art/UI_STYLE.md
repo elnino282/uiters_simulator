@@ -162,7 +162,7 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 - `scenes/ui/title_screen.tscn`: panel chuẩn trên nền `#674c3b`, tên game bậc Tiêu đề, các nút Bắt đầu / Tiếp tục
   (khóa cho đến khi có `SaveService`) / Thoát. Thoát ẩn trên Web. Dòng trống dưới các nút dành cho lý do khóa.
-  Chưa phải `run/main_scene`: hiện chỉ vào được từ nút "Về màn hình chính" của menu tạm dừng.
+  Đây là `run/main_scene`; nút "Về màn hình chính" của menu tạm dừng cũng quay về đây.
 
 ### Menu tạm dừng
 
