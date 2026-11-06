@@ -50,6 +50,11 @@ func _run() -> void:
 	await _shot("sort_slope_outside_3x.png", Vector2(-500, 150), Vector2i(480, 240), 3.0)
 	await _shot("end_left_1x.png", Vector2(-2100, 290), Vector2i(640, 360), 1.0)
 	await _shot("end_right_1x.png", Vector2(700, 40), Vector2i(640, 360), 1.0)
+	player.position = Vector2(-620, 165)
+	await _shot("sidewalk_left_2x.png", Vector2(-560, 190), Vector2i(1000, 500), 2.0)
+	await _shot("corner_left_2x.png", Vector2(-300, 200), Vector2i(1000, 620), 2.0)
+	await _shot("road_gate_1x.png", Vector2(0, 170), Vector2i(1280, 720), 1.0)
+	await _shot("road_right_1x.png", Vector2(560, 130), Vector2i(1000, 460), 1.0)
 	await _shot("frontage_half.png", Vector2(-700, 150), Vector2i(1800, 500), 0.5)
 	quit(0)
 

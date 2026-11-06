@@ -24,8 +24,15 @@
 [ext_resource type="Texture2D" uid="uid://mulpdjaxdpjf" path="res://assets/campus/uit_gate/uit_gate_stone_sign_closeup_v04.png" id="22_closeup"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sign_view.tscn" id="23_sign_view"]
 [ext_resource type="PackedScene" path="res://scenes/world/entrance/fence_run.tscn" id="24_fence_run"]
-[ext_resource type="Texture2D" path="res://assets/tiles/uit_street_asphalt_v01.png" id="25_asphalt"]
-[ext_resource type="PackedScene" path="res://scenes/world/entrance/gate_ground_patch.tscn" id="26_ground_patch"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/gate_street.tscn" id="25_street"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/prop_row.tscn" id="26_prop_row"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_street.tscn" id="30_tree_street"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_flame.tscn" id="31_tree_flame"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_pit.tscn" id="32_tree_pit"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_street_lamp.tscn" id="33_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_road_sign.tscn" id="34_road_sign"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_street_bin.tscn" id="35_bin"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_notice_board.tscn" id="36_board"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn" id="27_shrub_bed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_round.tscn" id="28_tree_round"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_tall.tscn" id="29_tree_tall"]
@@ -252,6 +259,91 @@ position = Vector2(672, 4)
 [node name="Tree19" parent="World/GateFrontage/Trees" instance=ExtResource("29_tree_tall")]
 position = Vector2(730, -20)
 
+[node name="Flame00" parent="World/GateFrontage/Trees" instance=ExtResource("31_tree_flame")]
+position = Vector2(-365, 100)
+
+[node name="Flame01" parent="World/GateFrontage/Trees" instance=ExtResource("31_tree_flame")]
+position = Vector2(-505, 116)
+
+[node name="Flame02" parent="World/GateFrontage/Trees" instance=ExtResource("31_tree_flame")]
+position = Vector2(395, 8)
+
+[node name="Flame03" parent="World/GateFrontage/Trees" instance=ExtResource("31_tree_flame")]
+position = Vector2(575, -6)
+
+[node name="Street" type="Node2D" parent="World/GateFrontage"]
+y_sort_enabled = true
+metadata/placement = "provisional: rows follow the frontage; species, spacing and furniture positions are a game-art choice from the owner's photos, see docs/CAMPUS_REFERENCE.md"
+
+[node name="PitsLeft" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("32_tree_pit")
+from = Vector2(-2150, 349)
+to = Vector2(-350, 169)
+step = 60
+
+[node name="TreesLeft" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-2150, 349)
+to = Vector2(-350, 169)
+step = 60
+
+[node name="PitsRight" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("32_tree_pit")
+from = Vector2(330, 104)
+to = Vector2(750, 62)
+step = 60
+
+[node name="TreesRight" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(330, 104)
+to = Vector2(750, 62)
+step = 60
+
+[node name="LampsLeft" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("33_lamp")
+from = Vector2(-2120, 346)
+to = Vector2(-440, 178)
+step = 240
+
+[node name="LampsRight" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("33_lamp")
+from = Vector2(360, 101)
+to = Vector2(600, 77)
+step = 240
+
+[node name="MedianTreesLeft" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-2690, 523)
+to = Vector2(-350, 289)
+step = 120
+
+[node name="MedianTreesRight" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(350, 222)
+to = Vector2(1250, 132)
+step = 120
+
+[node name="FarTrees" parent="World/GateFrontage/Street" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-2690, 681)
+to = Vector2(1300, 282)
+step = 90
+
+[node name="NoticeBoard" parent="World/GateFrontage/Street" instance=ExtResource("36_board")]
+position = Vector2(-300, 134)
+
+[node name="StreetBin" parent="World/GateFrontage/Street" instance=ExtResource("35_bin")]
+position = Vector2(-262, 130)
+
+[node name="RoadSign" parent="World/GateFrontage/Street" instance=ExtResource("34_road_sign")]
+position = Vector2(-334, 166)
+
+[node name="CornerLampLeft" parent="World/GateFrontage/Street" instance=ExtResource("33_lamp")]
+position = Vector2(-244, 156)
+
+[node name="CornerLampRight" parent="World/GateFrontage/Street" instance=ExtResource("33_lamp")]
+position = Vector2(250, 70)
+
 [node name="HUD" parent="." index="6" unique_id=1699159294]
 
 [node name="QuestHud" parent="HUD" index="1" unique_id=466489468 instance=ExtResource("13_hud")]
@@ -278,15 +370,7 @@ gate = NodePath("../World/GateA/Checkpoint")
 sign_view = NodePath("../HUD/SignView")
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
 
-[node name="GateGroundPatch" parent="." instance=ExtResource("26_ground_patch")]
-
-[node name="StreetBackdrop" type="Polygon2D" parent="."]
-z_index = -60
-texture_filter = 1
-texture_repeat = 2
-texture = ExtResource("25_asphalt")
-polygon = PackedVector2Array(-2700, 362, -268, 119, -228, 119, -100, -9, 92, -9, 220, 3, 284, 67, 1300, -35, 1300, 700, -2700, 700)
-metadata/note = "Display only, below Ground: fills the area outside the campus until the Outside_Gate scene exists (docs/MVP_CAMPUS_TOUR.md)."
+[node name="GateStreet" parent="." instance=ExtResource("25_street")]
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]
 [connection signal="read_requested" from="World/GateA/StoneSignReader" to="HUD/SignView" method="show_sign"]

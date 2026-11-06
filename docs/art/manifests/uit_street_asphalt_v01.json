@@ -3,7 +3,7 @@
   "asset_id": "uit_street_asphalt_v01",
   "kind": "tileset",
   "status": "integrated",
-  "description": "Repeating asphalt for StreetBackdrop, the display-only road outside the campus. Matches the asphalt colours and mark density of uit_ground_wang_v01.",
+  "description": "Repeating asphalt for the road in gate_street.tscn. Matches the asphalt colours and mark density of uit_ground_wang_v01.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -31,6 +31,6 @@
   ],
   "depends_on": [],
   "integration": [
-    "game/scenes/main/main.tscn"
+    "game/scenes/world/entrance/gate_street.tscn"
   ]
 }

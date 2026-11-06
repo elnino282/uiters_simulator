@@ -105,9 +105,15 @@ runs follow the 3D site's fence data within a few pixels. They lie on one straig
 100 px behind it through a funnel. The left funnel follows the data. The right funnel starts at the stone sign, about
 80 px from the data line, because the owner placed the booth and sign in line with the gate. The photos show a
 slight flare, not its exact angle. The fence style follows `user_fence_photo.png`. Post spacing, funnel angles and the
-folded leaf size are unverified. `StreetBackdrop` is plain asphalt: the real road, its median and sidewalk are not
-modelled. The shrub bed and the twenty trees in `World/GateFrontage` follow the photos in spirit only; species, count
-and positions are a game-art choice.
+folded leaf size are unverified.
+
+Hàn Thuyên in `gate_street.tscn` (2026-11-06) follows the owner's photos in `game/references/uit_sidewalk/`, the "Cổng trước
+UIT" view of the tour and the Google Maps satellite view: square pavers that follow the fence corner, a red curb with a
+white edge line, street trees in long pits, a median with trees that opens in front of the gate, and two crossings.
+Nothing was traced. Sidewalk and lane widths, tree spacing, the median gap and the far side are game choices. The real
+far side has other buildings. Positions of the sign, bin, board and lamps are not surveyed, and the photos' exact
+locations are not recorded. The tree species is not identified. The shrub bed and the trees behind the fence follow the
+photos in spirit only; species, count and positions are a game-art choice.
 
 Two built-in image_gen concepts are registered in `uit_gate_concepts.json`.
 The user selected A and subsequently requested individual props and Godot

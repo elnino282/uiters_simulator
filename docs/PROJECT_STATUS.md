@@ -20,9 +20,10 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     `GateBarrier`, and **E** at the stone sign for a close-up with all five lines (`ReadableSign` + `SignView`);
   - the gate A frontage (2026-11-06): one continuous low fence from the west to the east edge of the ground, in a new
     Pixelorama kit (`FenceRun`, `World/GateFrontage`), leaves that fold against the pillars when the gate opens, a
-    display-only road (`StreetBackdrop`), a patch over the asphalt pockets in the pavement (`GateGroundPatch`), a shrub
-    bed at the stone sign, twenty trees behind the fence, and the gate labels, markers and scale-test figures hidden in
+    shrub bed at the stone sign, trees behind the fence, and the gate labels, markers and scale-test figures hidden in
     `main.tscn` (L still shows the labels). Screenshots: `docs/campus/gate_frontage/`;
+  - Hàn Thuyên in front of the gate (2026-11-06, display only): paved sidewalks, a red curb, street trees in pits, lamps,
+    a sign, a bin and a notice board, a median with trees, lane marks and two crossings (`GateStreet`, `PropRow`);
   - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
     a running dialogue waits behind the menu. "Về màn hình chính" leads to `title_screen.tscn`.
 
@@ -33,7 +34,7 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
 - **Architecture:** the GoF-based proposal is accepted, with the review outcome recorded in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
-- **Not started:** save/load, clock and schedules, NPC movement, interiors, and a browser test of the Web build.
+- **Not started:** save/load, clock and schedules, NPC movement and interiors.
 
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after the gate A frontage)
 
@@ -44,19 +45,27 @@ checkout, `build_uit_campus.py --check` and `test_campus_layout` fail on line en
 | Group | Results |
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
-| Godot basics | Import/parse, smoke, scene loading (130 checks) |
-| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (43), gameplay loop on the main scene (81), pause flow on the main scene (51), readable sign on the main scene (44), gate frontage on the main scene (57, new) |
+| Godot basics | Import/parse, smoke, scene loading (146 checks) |
+| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (43), gameplay loop on the main scene (81), pause flow on the main scene (51), readable sign on the main scene (44), gate frontage on the main scene (74, new) |
 | UI suites | UI theme (1323), dialogue box (310), HUD widgets (168), UI screens (648) |
-| Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (98), pixel campus (139), campus debug keys (24) |
+| Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (105), pixel campus (139), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
 
 Not run:
-- the Web export (the preset exists, but the 4.7.2 Web export templates are not installed). Only
-  `--export-pack "Web"` was run: it succeeds (includes `data/campus_3d/*.json`, the UI theme, font and
-  `OFL.txt`; nothing from `tests/` or `scenes/tests/`);
+- the Web build on other browsers, on slower machines, on a real host, or in fullscreen (see "Web build" below);
 - a manual keyboard playtest by a person, including the UI wave 2 steps in `GAMEPLAY_LOOP_PLAYTEST.md`. The pause menu
   on the main scene was driven by synthetic key events only (`pause_flow_test.gd`, plus one windowed capture). The
   frontage was checked with a physics sweep, the suites and screenshots, not by walking it by hand.
+
+### Web build (2026-11-06, release export, Chromium in the Claude desktop app, this Windows machine, localhost)
+
+- Export: exit 0, no errors. 45 MB on disk, about 11 MB with gzip (`index.wasm` 38 MB, `index.pck` 7.4 MB). A host must
+  compress `.wasm` and `.pck`, or players download all 45 MB.
+- Boots on WebGL 2.0 with the Compatibility renderer. No console errors in the whole run.
+- Works: movement, the [E] prompt, dialogue, the quest HUD, the gate check and folded leaves, walking the street, the M map
+  (runtime JSON), Esc pause, leaving for the title screen and starting again. Vietnamese text renders correctly.
+- Frame time while walking the street, the densest area: 6.1 ms median, 6.3 ms worst, at the browser's 165 Hz.
+  This machine is fast; slower machines were not measured. Keys were synthetic browser events, not a person playing.
 
 ### Repository cleanup (2026-11-05)
 - Removed the legacy schematic campus (`main_legacy.tscn` and everything only it reached) with its
@@ -88,7 +97,7 @@ completed player → NPC → quest loop.
 | C | Done | `Interactable`, `InteractionDetector`, `InteractionPrompt`, `CampusLocations`/`LocationTrigger`, `GameplayRoot` |
 | D | Done | `NPCDefinition`, `npc.tscn` (enum FSM), `DialogueData`/`DialogueLine`, `DialogueRunner`, `DialogueBox`, 3 NPCs |
 | E | Done (pending manual + browser playtest) | `GameState`, `QuestDefinition`/`QuestObjective`, `QuestTracker`, `QuestHud`, one quest |
-| **Next** | — | Decide the title screen as the entry point (open item 8). MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Install the Web templates, run a browser smoke test, a manual playtest. |
+| **Next** | — | Decide the title screen as the entry point (open item 8). MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Host the Web build and test it on another browser and a slower machine. A manual playtest. |
 | F (MVP) | In progress (PD-018…022 accepted 2026-11-06; step 1 done) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) **done 2026-11-06** (without `Outside_Gate` and without the letter → card exchange); (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
 | F+ (later) | Deferred | Clock and schedules (Strategy PD-010, GoF State), AI dialogue (below). NPC roster spawning is PD-023 (proposed; needed for the MVP cast). |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
@@ -113,8 +122,8 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 - UI gaps against `UI_STYLE.md`: plain `Button`s and tabs still have no inner wood line (only `UiMenuButton` draws
   one); the HUD period is a fixed "Sáng" until `TimeSystem` exists; the ✓ on a finished quest step is not done.
 - The opening of the gate is instant: the closed leaves are swapped for the folded stacks, with no retract animation.
-- The ground edge along the frontage keeps its generated 16 px steps. `Ground` is generated, so `StreetBackdrop` only
-  fills what lies below it. Asphalt pockets elsewhere on the campus (for example near gate B) are not patched.
+- Asphalt pockets elsewhere on the campus (for example near gate B) remain; `GateStreet` only covers the gate A frontage.
+- The sidewalk and road run on past the fence ends over the grey area at the west and east edges of the world.
 - `InteractionPrompt.target_height` (16 px) is one value for all targets, so the prompt over `GateCheckpoint`, which has
   no sprite, sits by its origin. A per-target height on `Interactable` would fix it.
 - Godot suites can report `0 failures` and exit 0 after a script error in an awaited function, with the remaining
@@ -126,8 +135,8 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 
 | Risk | Mitigation |
 |---|---|
-| Esc may be kept by the browser in fullscreen, so `pause` could need a second key on Web | Check in the browser smoke test |
-| Web performance of a 4,763-node main scene plus runtime JSON parsing in the map | Browser smoke test next; measure before optimizing |
+| Esc may be kept by the browser in fullscreen, so `pause` could need a second key on Web (works in a window, 2026-11-06) | Check in fullscreen on a hosted build |
+| Web performance on slower machines: the main scene has about 5,000 nodes, and only one fast machine was measured | Measure on a slower laptop before optimizing |
 | A builder renaming `World`/`HUD` breaks the gameplay additions | `scene_load_test.gd` asserts the inherited paths |
 | `GameplayRoot` grows into a god object | About 150-line limit (currently about 50); split by feature |
 | NPC/location placement read as campus claims | Provisional flags in data and `CAMPUS_REFERENCE.md` |
@@ -148,8 +157,8 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 
 ## Open items for the owner
 
-1. Install the Godot 4.7.2 Web export templates (Editor → Manage Export Templates), or allow the agent
-   to download them, then run the browser smoke test.
+1. Choose a host for the Web build (it must serve `.wasm` and `.pck` compressed), then test it on another browser and a
+   slower machine.
 2. Do a manual playtest of [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md) and give feedback on
    NPC positions, dialogue text and pacing.
 3. Review the defaults applied in `PATTERN_DECISIONS.md` ("Review outcome"). Each can be superseded.
