@@ -1,0 +1,29 @@
+{
+  "_note": "Text transcribed from user-supplied photos of the gate A stone sign (2026-11-06). 'current' = silver letters on terracotta stone (new address). 'classic' = navy letters on sand stone (older address).",
+  "variants": {
+    "current": {
+      "lines": [
+        "ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH",
+        "TRƯỜNG ĐẠI HỌC",
+        "CÔNG NGHỆ THÔNG TIN",
+        "Đ/C: KHU PHỐ 6, P. LINH XUÂN, TP. HỒ CHÍ MINH",
+        "ĐT: 028 37252002 - FAX: 028 37252003 - Website: www.uit.edu.vn"
+      ],
+      "stone": ["c49a6c", "987051", "dfbf8a"],
+      "letter": ["eee5cf", "c7c7b3", "674c3b"],
+      "url": ["eee5cf", "c7c7b3", "674c3b"]
+    },
+    "classic": {
+      "lines": [
+        "ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH",
+        "TRƯỜNG ĐẠI HỌC",
+        "CÔNG NGHỆ THÔNG TIN",
+        "ĐC: KP 6 P. LINH TRUNG TP THỦ ĐỨC, TP. HCM",
+        "ĐT: 028.37252002   FAX: 028.37252148   Website: www.uit.edu.vn"
+      ],
+      "stone": ["dfbf8a", "c49a6c", "eee5cf"],
+      "letter": ["35566b", "35566b", "222034"],
+      "url": ["527a49", "527a49", "222034"]
+    }
+  }
+}
