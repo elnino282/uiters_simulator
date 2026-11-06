@@ -34,9 +34,9 @@ and that the existing debug keys (O, [ / ], P, N, L, F, wheel) still work (share
 
 ## Gate check (MVP step 1, 2026-11-06)
 
-The gate A opening (just south of the spawn) now has an invisible barrier and a gate check beside the
-guard booth (`World/GateA` in `main.tscn`). There is no barrier art yet, so the closed barrier is an
-invisible wall across the opening, and no card visual exists yet. A new game starts with the
+The gate A opening (just south of the spawn) now has a barrier and a gate check beside the
+guard booth (`World/GateA` in `main.tscn`). The closed barrier shows the v04 gate leaves, which disappear
+when it opens. No card visual exists yet. A new game starts with the
 admission letter and no student card; there is no way to get the card in game yet.
 
 10. From the spawn, walk south to the opening. You cannot walk out to the street.
@@ -92,6 +92,15 @@ through real key events, including the way to the title screen and back. `npc_in
 `dialogue_runner_test.gd` (including flag-conditioned lines), `quest_tracker_test.gd` and
 `gate_checkpoint_test.gd` (flags, gate rule and signals, a real Player blocked and released by the
 barrier) cover the components in isolation.
+
+## Stone sign close-up (2026-11-06)
+
+1. Pass the gate and walk to the stone sign, right of the opening on the street side. `[E] Xem biển` appears.
+2. Press **E**: the close-up shows all five lines, and the player cannot move.
+3. Press **E** again: the close-up closes and the player can move.
+4. Open it again and press **Esc**: it closes and the pause menu does not open. The next **Esc** pauses.
+
+`readable_sign_test.gd` drives these steps with synthetic key events.
 
 ## Results so far (2026-11-05, Windows, desktop renderer)
 

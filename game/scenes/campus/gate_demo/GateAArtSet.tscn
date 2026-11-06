@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/entrance/retractable_gate.tscn" id="1_gate"]
 [ext_resource type="PackedScene" path="res://scenes/world/entrance/guard_booth.tscn" id="2_booth"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bin.tscn" id="8_bin"]
 [ext_resource type="Texture2D" path="res://assets/campus/gate_demo/uit_scale_test_16x24.png" id="9_fig24"]
 [ext_resource type="Texture2D" path="res://assets/campus/gate_demo/uit_scale_test_16x32.png" id="10_fig32"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/gate_pillar.tscn" id="11_pillar"]
 
 [node name="GateAArtSet" type="Node2D"]
 y_sort_enabled = true
@@ -22,16 +23,24 @@ y_sort_enabled = true
 metadata/campus_basis = "Opening width from Phase 01 fence ends (184.6 px). Leaves are retracted beside the opening; their exact parking position is unverified."
 
 [node name="LeftGateLeaf" parent="Gate" instance=ExtResource("1_gate")]
-position = Vector2(-146, 0)
+position = Vector2(-136, 0)
 metadata/campus_verified = false
 
 [node name="RightGateLeaf" parent="Gate" instance=ExtResource("1_gate")]
-position = Vector2(146, 8)
+position = Vector2(136, 0)
 scale = Vector2(-1, 1)
 metadata/campus_verified = false
 
+[node name="LeftPillar" parent="Gate" instance=ExtResource("11_pillar")]
+position = Vector2(-96, 1)
+metadata/campus_verified = false
+
+[node name="RightPillar" parent="Gate" instance=ExtResource("11_pillar")]
+position = Vector2(96, 1)
+metadata/campus_verified = false
+
 [node name="GuardBooth" parent="." instance=ExtResource("2_booth")]
-position = Vector2(134, 1)
+position = Vector2(130, -18)
 metadata/campus_basis = "Placed on the Phase 01 flat blue structure court_or_plaza_7e32a67b just inside the right end of the opening; matches the photos (booth on the right) but the identification is an inference."
 metadata/campus_verified = false
 

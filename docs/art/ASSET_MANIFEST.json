@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 2,
+    "approved": 8,
     "draft": 18,
     "missing": 2,
     "reference_ready": 2,
@@ -682,9 +682,38 @@
         "frame_width": 64,
         "frame_height": 80
       },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_gate_guard_booth.json"
+    },
+    {
+      "id": "uit_gate_guard_booth_v04",
+      "category": "prop",
+      "description": "Guard booth for gate A, v04. Replaces uit_gate_guard_booth in the art set.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_guard_booth"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (gate_a_props_v04.py), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_guard_booth_v04.png",
+      "expected_size": {
+        "width": 31,
+        "height": 56,
+        "frame_width": 31,
+        "frame_height": 56
+      },
       "pivot": {
-        "x": 32.0,
-        "y": 72.0,
+        "x": 15.0,
+        "y": 55.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
@@ -696,13 +725,52 @@
       "godot_scenes": [
         "game/scenes/world/entrance/guard_booth.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
-      "rights": "unknown",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+      "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
       "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/uit_gate_guard_booth.json"
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_guard_booth_v04.json"
+    },
+    {
+      "id": "uit_gate_pillar_v04",
+      "category": "prop",
+      "description": "Yellow gate pillar v04, one at each end of the gate A opening.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (retractable_gate_v04.py), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_pillar_v04.png",
+      "expected_size": {
+        "width": 7,
+        "height": 24,
+        "frame_width": 7,
+        "frame_height": 24
+      },
+      "pivot": {
+        "x": 3.0,
+        "y": 23.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/gate_pillar.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/gate_pillar.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+      "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_pillar_v04.json"
     },
     {
       "id": "uit_gate_post_left",
@@ -763,6 +831,45 @@
       "manifest": "docs/art/manifests/uit_gate_post_right.json"
     },
     {
+      "id": "uit_gate_retractable_closed_v04",
+      "category": "prop",
+      "description": "Retractable gate leaves v04 (15 bays) that span the opening while GateBarrier is closed.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (retractable_gate_v04.py), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_retractable_leaf_left_closed_v04.png",
+      "expected_size": {
+        "width": 96,
+        "height": 21,
+        "frame_width": 96,
+        "frame_height": 21
+      },
+      "pivot": {
+        "x": 96.0,
+        "y": 20.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/gate_barrier.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/gate_barrier.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+      "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_retractable_closed_v04.json"
+    },
+    {
       "id": "uit_gate_retractable_gate",
       "category": "prop",
       "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
@@ -781,9 +888,38 @@
         "frame_width": 128,
         "frame_height": 48
       },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
+      "rights": "unknown",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_gate_retractable_gate.json"
+    },
+    {
+      "id": "uit_gate_retractable_gate_v04",
+      "category": "prop",
+      "description": "Retractable gate leaf v04 (11 bays) parked beside the opening. Replaces uit_gate_retractable_gate.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_retractable_gate"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (retractable_gate_v04.py), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_retractable_leaf_left_v04.png",
+      "expected_size": {
+        "width": 72,
+        "height": 21,
+        "frame_width": 72,
+        "frame_height": 21
+      },
       "pivot": {
-        "x": 64.0,
-        "y": 40.0,
+        "x": 36.0,
+        "y": 20.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
@@ -795,13 +931,13 @@
       "godot_scenes": [
         "game/scenes/world/entrance/retractable_gate.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
-      "rights": "unknown",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+      "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
       "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/uit_gate_retractable_gate.json"
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_retractable_gate_v04.json"
     },
     {
       "id": "uit_gate_stone_sign",
@@ -835,6 +971,37 @@
       "manifest": "docs/art/manifests/uit_gate_stone_sign.json"
     },
     {
+      "id": "uit_gate_stone_sign_closeup_v04",
+      "category": "prop",
+      "description": "Close-up of the gate A stone sign with all five lines, shown by the sign viewer. Lettering transcribed from the user's photo; not verified against the campus.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_stone_sign_v04"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (sign_v04.py and touchup/), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_stone_sign_closeup_v04.png",
+      "expected_size": {
+        "width": 384,
+        "height": 148,
+        "frame_width": 384,
+        "frame_height": 148
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+      "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified. Sign lettering: DejaVu Serif (free licence, game/art_source/fonts/) and a hand-drawn bitmap font.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_stone_sign_closeup_v04.json"
+    },
+    {
       "id": "uit_gate_stone_sign_v02",
       "category": "prop",
       "description": "Reuse existing 256x160 sign sprite instead of twice-reduced 128x80 variant; same 128x80 world canvas and 120x10 collision.",
@@ -853,20 +1020,8 @@
         "frame_width": 256,
         "frame_height": 160
       },
-      "pivot": {
-        "x": 128.0,
-        "y": 144.0,
-        "units": "texture px",
-        "scene_scale": [
-          0.5,
-          0.5
-        ],
-        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
-        "scene": "game/scenes/world/entrance/stone_sign.tscn"
-      },
-      "godot_scenes": [
-        "game/scenes/world/entrance/stone_sign.tscn"
-      ],
+      "pivot": null,
+      "godot_scenes": [],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "User requested sharper existing sign integration on 2026-11-04; visual approval pending.",
@@ -874,6 +1029,47 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/uit_gate_stone_sign_v02.json"
+    },
+    {
+      "id": "uit_gate_stone_sign_v04",
+      "category": "prop",
+      "description": "Stone sign for gate A, v04 'current' variant at world size; only lines 2-3 are legible. Replaces uit_gate_stone_sign_v02.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_stone_sign_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (sign_v04.py and touchup/), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_stone_sign_v04.png",
+      "expected_size": {
+        "width": 77,
+        "height": 37,
+        "frame_width": 77,
+        "frame_height": 37
+      },
+      "pivot": {
+        "x": 38.0,
+        "y": 36.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/stone_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/stone_sign.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+      "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified. Sign lettering: DejaVu Serif (free licence, game/art_source/fonts/) and a hand-drawn bitmap font.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_stone_sign_v04.json"
     },
     {
       "id": "uit_ground_wang_v01",

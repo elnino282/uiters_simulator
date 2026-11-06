@@ -83,11 +83,19 @@ and without the letter → card exchange (MVP step 2).
   Signals: `card_shown` + `passage_granted` at once on `PASS`; `passage_granted` after the
   `gate_no_card` dialogue on `GUIDED`; `passage_refused` after `gate_refused` on `REFUSED`.
 - **`GateBarrier`** (`scripts/world/gate_barrier.gd`, `scenes/world/gate_barrier.tscn`): a
-  `StaticBody2D` on the world layer, collision only (no art yet). `open()`/`close()` toggle the
-  shape (deferred) and emit `opened`/`closed` once per change.
-- **Wiring.** `main.tscn` adds `World/GateA/{Barrier,Checkpoint}` in the gate A opening
+  `StaticBody2D` on the world layer. `open()`/`close()` toggle the shape (deferred) and the child
+  `ClosedArt` (the two v04 leaves that span the opening) and emit `opened`/`closed` once per change.
+- **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
+  an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
+  dialogue, so `GameplayRoot` treats it as an instant interaction.
+- **`SignView`** (`scripts/ui/sign_view.gd`, `scenes/ui/sign_view.tscn`): the full-screen close-up in
+  `HUD`, before `PauseMenu`. `show_sign(texture)` and `close()` emit `opened`/`closed`; `interact` or
+  `pause` closes it in `_unhandled_key_input`, so Esc never reaches the pause menu while it is open.
+- **Wiring.** `main.tscn` adds `World/GateA/{Barrier,Checkpoint,StoneSignReader}` at gate A
   (provisional placement) and connects `Checkpoint.passage_granted` → `Barrier.open` in the scene
   file (PD-001). `GameplayRoot.gate` (optional export) receives `configure(state)`.
+  `StoneSignReader.read_requested` → `SignView.show_sign` is also connected in the scene file;
+  `GameplayRoot.sign_view` (optional export) holds the player while the view is open.
 
 Limits: the barrier's open state is per session and not in `GameState` (revisit with the save
 and day-change work); a quest objective that targets `npc_gate_guard` would override the gate

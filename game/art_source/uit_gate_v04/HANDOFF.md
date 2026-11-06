@@ -20,7 +20,7 @@
 - Ảnh thật: `game/references/uit_gate/gate_a_*.png`.
 
 ## Việc còn mở
-- Biển: ở 77 px không thể đọc đủ 5 dòng (dòng 5 có 62 ký tự, cần ~230 px với font 3×5). Đủ 5 dòng hiện chỉ có ở bản cận cảnh; trong game cần hiện bản này khi nhấn E (hoặc tự hiện khi đứng trước biển), chưa làm.
+- Biển: ở 77 px không thể đọc đủ 5 dòng (dòng 5 có 62 ký tự, cần ~230 px với font 3×5). Đủ 5 dòng chỉ có ở bản cận cảnh; trong game nhấn E trước biển để xem.
 - Biến thể `classic` chưa có overlay nên N/M/G ở dòng 1 và 4 còn dính nét; chỉ giữ để tham chiếu.
 - Chỉnh tay trong Pixelorama nếu cần: chữ "Cổng A" trên trụ.
-- G-5: đưa vào Godot bằng skill `pixel-art-integration`, giữ nguyên GateCheckpoint / thoại cổng.
+- G-5 xong (06/11/2026): bản runtime ở `game/assets/campus/uit_gate/*_v04.png`, là bản chép từ `export_draft/`. Sửa art thì chép lại và đổi tên `_vNN` theo STYLE_GUIDE. Cánh đóng 15 khoang (96 px) vì lối đi trong game rộng 184 px. Hàng rào v04 chưa dùng; game vẫn dùng `uit_fence_*_v01`.

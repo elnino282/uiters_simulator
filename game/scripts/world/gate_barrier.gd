@@ -1,7 +1,7 @@
 class_name GateBarrier
 extends StaticBody2D
-## A gate barrier on the world layer: closed it blocks bodies, open it lets them pass.
-## Collision only for now (no approved barrier art yet); a sprite child can be added later.
+## A gate barrier on the world layer: closed it blocks bodies and shows the closed leaves, open it
+## lets them pass and hides the leaves.
 
 signal opened
 signal closed
@@ -12,6 +12,7 @@ const WORLD_LAYER: int = 2
 
 var _open: bool = false
 @onready var _shape: CollisionShape2D = $Shape
+@onready var _closed_art: Node2D = $ClosedArt
 
 
 func _ready() -> void:
@@ -39,3 +40,4 @@ func close() -> void:
 func _apply(value: bool) -> void:
 	_open = value
 	_shape.set_deferred(&"disabled", value)
+	_closed_art.visible = not value

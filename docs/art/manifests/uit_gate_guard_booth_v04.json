@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_gate_guard_booth_v04",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Guard booth for gate A, v04. Replaces uit_gate_guard_booth in the art set.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 31,
+    "height": 56,
+    "frame_width": 31,
+    "frame_height": 56
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow by Claude Code at the user's request: game/art_source/uit_gate_v04/codeart/ (gate_a_props_v04.py), palette upl_core_v1 only, binary alpha, no image model and no paid API. Layout measured from the user's Blender model uit_gate_v04.blend. Photo references: game/references/uit_gate/gate_a_*.png.",
+  "rights": "Original code-drawn art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+  "reviewer": "elnino282 approved draft v04 for in-game use by requesting integration (G-5), 2026-11-06; campus placement unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/uit_gate/uit_gate_guard_booth_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 31,
+        "height": 56,
+        "frame_width": 31,
+        "frame_height": 56
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_gate_guard_booth"
+  ],
+  "integration": [
+    "game/scenes/world/entrance/guard_booth.tscn"
+  ]
+}

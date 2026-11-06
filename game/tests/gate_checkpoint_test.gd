@@ -61,6 +61,7 @@ func _test_scene_setup() -> void:
 	check(not checkpoint.prompt.is_empty(), "Checkpoint has a prompt")
 	check(barrier.collision_layer == GateBarrier.WORLD_LAYER and barrier.collision_mask == 0, "Barrier is world-solid")
 	check(not barrier.is_open(), "Barrier starts closed")
+	check((barrier.get_node("ClosedArt") as Node2D).visible, "Closed barrier shows its leaves")
 
 
 func _test_unconfigured() -> void:
@@ -134,6 +135,7 @@ func _test_barrier() -> void:
 	checkpoint.interact(player)
 	checkpoint.finish_interaction()
 	check(barrier.is_open() and opened.size() == 1, "passage_granted opens the barrier")
+	check(not (barrier.get_node("ClosedArt") as Node2D).visible, "Open barrier hides its leaves")
 	barrier.open()
 	check_eq(opened.size(), 1, "open() is idempotent")
 	await _walk_up(40)
@@ -142,6 +144,7 @@ func _test_barrier() -> void:
 	barrier.close()
 	barrier.close()
 	check(not barrier.is_open() and closed.size() == 1, "close() closes once")
+	check((barrier.get_node("ClosedArt") as Node2D).visible, "Closed again: the leaves are back")
 	player.global_position = Vector2(0, 40)
 	await ticks(2)
 	await _walk_up(40)

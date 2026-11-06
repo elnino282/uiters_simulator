@@ -11,6 +11,8 @@ extends Node
 @export var quest_hud: QuestHud
 ## The campus gate check (optional; levels without a gate leave it empty).
 @export var gate: GateCheckpoint
+## The close-up viewer for readable signs (optional).
+@export var sign_view: SignView
 @export var quests: Array[QuestDefinition] = []
 
 var state := GameState.new()
@@ -29,6 +31,9 @@ func _ready() -> void:
 	quest_hud.bind(quest_tracker)
 	if gate != null:
 		gate.configure(state)
+	if sign_view != null:
+		sign_view.opened.connect(_set_exploring.bind(false))
+		sign_view.closed.connect(_set_exploring.bind(true))
 
 
 func _on_interaction_requested(target: Interactable) -> void:

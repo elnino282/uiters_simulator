@@ -97,6 +97,9 @@ No overhead entrance arch is visible. This does not establish current conditions
 surveyed dimensions or a campus map. Main sign lettering is visible; fine contact
 details and historical address require human confirmation.
 
+The in-game sign close-up (`uit_gate_stone_sign_closeup_v04`, 2026-11-06) transcribes all five lines from the
+user's photo. Its address and contact lines are still unverified, as are the booth, sign and leaf positions.
+
 Two built-in image_gen concepts are registered in `uit_gate_concepts.json`.
 The user selected A and subsequently requested individual props and Godot
 integration. Requested delivery copies are under

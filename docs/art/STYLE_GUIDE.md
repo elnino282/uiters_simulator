@@ -79,8 +79,7 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
 
 ### Pixel density and scale
 
-- 1 texel = 1 game pixel. Sprites render at scale 1. The only exception, kept from Phase 01, is the in-review
-  `uit_gate_stone_sign_v02` (256×160 drawn at 0.5); fix this when that sign is repainted at 128×80.
+- 1 texel = 1 game pixel. Sprites render at scale 1. The stone sign exception ended with `uit_gate_stone_sign_v04` (77×37).
 - 16×16 terrain tiles (measured: the Wang ground set tiles seamlessly at 16 px).
 - **Characters, measured scale test:**
   - Player and 16×24 mannequin: 24 px tall.

@@ -32,7 +32,5 @@
   "depends_on": [
     "uit_gate_stone_sign"
   ],
-  "integration": [
-    "game/scenes/world/entrance/stone_sign.tscn"
-  ]
+  "integration": []
 }
