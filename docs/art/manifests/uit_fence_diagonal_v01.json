@@ -3,7 +3,7 @@
   "asset_id": "uit_fence_diagonal_v01",
   "kind": "prop",
   "status": "planned",
-  "description": "Fence pieces for non-horizontal fence runs. MISSING: FenceRow and the approved pillar/segment art are front-facing; the Phase 01 fences next to gate A are not horizontal in the demo frame. Needs a 3/4 side-facing segment and a corner pillar.",
+  "description": "Gap record, closed 2026-11-06 on the main scene by the v02 kit (uit_fence_panel_diag_left_v02, uit_fence_panel_diag_right_v02, uit_fence_panel_slope_v02, drawn by FenceRun). Still open for FenceRow, which stays front-facing in the generated demo scene.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_shrub_bed_v01",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Low shrub bed with a stone kerb, the width of the stone sign, placed along its base as in the gate A photos.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 76,
+    "height": 14,
+    "frame_width": 76,
+    "frame_height": 14
+  },
+  "campus_verified": false,
+  "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request: seeded clumps drawn by a GDScript routine run inside Pixelorama. Source: game/art_source/uit_fence_v02/uit_shrub_bed_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. Photo references: game/references/uit_gate/gate_a_*.png.",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+  "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/gate_demo/uit_shrub_bed_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 76,
+        "height": 14,
+        "frame_width": 76,
+        "frame_height": 14
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/gate_demo/props/uit_shrub_bed.tscn"
+  ]
+}

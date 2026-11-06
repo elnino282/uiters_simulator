@@ -84,7 +84,17 @@ and without the letter → card exchange (MVP step 2).
   `gate_no_card` dialogue on `GUIDED`; `passage_refused` after `gate_refused` on `REFUSED`.
 - **`GateBarrier`** (`scripts/world/gate_barrier.gd`, `scenes/world/gate_barrier.tscn`): a
   `StaticBody2D` on the world layer. `open()`/`close()` toggle the shape (deferred) and the child
-  `ClosedArt` (the two v04 leaves that span the opening) and emit `opened`/`closed` once per change.
+  `ClosedArt` (the two v04 leaves that span the opening) and `OpenArt` (the same leaves folded against
+  the pillars, with small always-on footprints), and emit `opened`/`closed` once per change.
+- **`FenceRun`** (`scripts/world/fence_run.gd`, `scenes/world/entrance/fence_run.tscn`): a fence along a
+  polyline of ground points. It builds v02 panels and v04 pillars as transient children (like `FenceRow`) and one
+  body with overlapping collision shapes, so corners have no gap. It draws flat, 1:10 rising-right and 1:1 segments;
+  other shapes keep collision only and warn. `World/GateFrontage` in `main.tscn` holds three runs and the invisible
+  `EndStops`. `main.tscn` takes the generated `World/FenceRows` and the two data fence bodies out of physics with
+  `process_mode = disabled`, so no generated file changes. `FenceRow` stays in use in the generated demo scene.
+- **`GateGroundPatch`** (`scenes/world/entrance/gate_ground_patch.tscn`): a `TileMapLayer` one z level above `Ground`
+  that turns the small asphalt pockets along the frontage into pavement, using the builder's own corner lookup. It is
+  a built file: run `tests/tools/build_ground_patch.gd` again if the campus ground is regenerated.
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.
@@ -114,6 +124,7 @@ Main (inherits CampusPixelArt, script campus_pixel_art.gd)
 │  ├─ Player (player.tscn)        ├─ BuildingArt (draft building sprites)
 │  ├─ Trees / DataProps            ├─ FenceRows (fence_row.tscn instances)
 │  ├─ GateAArtSet (hand-editable; gate, booth, sign, props)
+│  ├─ GateFrontage (main.tscn only: fence_run.tscn instances; replaces FenceRows there)
 │  ├─ Locations (CampusLocations facade + LocationTrigger areas)   ← gameplay layer
 │  └─ NPCs (3 × npc.tscn)                                          ← gameplay layer
 ├─ Phase02 (Phase 02 placeholder buildings/fences/gates: collision source; P toggles the review layer)

@@ -68,7 +68,7 @@ func _test_placeholders_hidden() -> void:
 
 
 func _test_reachable_on_foot() -> void:
-	player.global_position = Vector2(60, 70)
+	player.global_position = Vector2(60, 14)
 	await ticks(2)
 	Input.action_press(&"move_right")
 	for i in 240:
