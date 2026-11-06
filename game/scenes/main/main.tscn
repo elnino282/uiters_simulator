@@ -108,6 +108,13 @@ visible = false
 [node name="building_07" parent="World/BuildingArt"]
 texture = ExtResource("37_toa_a")
 
+[node name="SpawnPoint" parent="."]
+position = Vector2(-4, 70)
+metadata/note = "The game starts outside gate A, facing it (MVP_CAMPUS_TOUR.md section 5)."
+
+[node name="Player" parent="World"]
+start_facing = Vector2(0, -1)
+
 [node name="GuardBooth" parent="World/GateAArtSet" parent_id_path=PackedInt32Array(1931907256) index="1"]
 position = Vector2(153, -25)
 
@@ -161,7 +168,7 @@ metadata/placement = "provisional: gameplay gate check in the gate A opening (Ga
 position = Vector2(-4, -10)
 
 [node name="Checkpoint" parent="World/GateA" index="1" unique_id=800192979 instance=ExtResource("16_gate_checkpoint")]
-position = Vector2(78, -20)
+position = Vector2(-4, 6)
 no_card_dialogue = ExtResource("18_gate_no_card")
 refused_dialogue = ExtResource("19_gate_refused")
 

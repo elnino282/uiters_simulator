@@ -161,7 +161,7 @@ func _test_gate() -> void:
 	var state := gameplay.state
 	var dialogue_starts := record(gameplay.dialogue.started)
 	check(_barrier_blocks_opening(), "Closed barrier blocks the gate opening")
-	await _go_to(checkpoint, Vector2(0, -14))
+	await _go_to(checkpoint, Vector2(0, 14))
 	check(prompt.visible and prompt.text.contains(checkpoint.prompt), "Prompt offers the gate check")
 
 	# Letter only: the guard explains, then lets the player in.

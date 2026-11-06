@@ -30,7 +30,8 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     a running dialogue waits behind the menu. "Về màn hình chính" leads to `title_screen.tscn`.
 
   See [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md).
-- **Game flow:** the game starts on the title screen (`run/main_scene`, 2026-11-07); Bắt đầu enters the campus.
+- **Game flow:** the game starts on the title screen (`run/main_scene`, 2026-11-07); Bắt đầu puts the player outside gate A,
+  facing it, and the gate check in front of the gate lets them in.
 - **Partly in the game flow (UI wave 2, 2026-11-06):** the journal frame `journal_screen.tscn` is not instanced and has
   no key and no data yet.
 - **Architecture:** the GoF-based proposal is accepted, with the review outcome recorded in
@@ -48,7 +49,7 @@ checkout, `build_uit_campus.py --check` and `test_campus_layout` fail on line en
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
 | Godot basics | Import/parse, smoke, scene loading (150 checks) |
-| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (43), gameplay loop on the main scene (81), pause flow on the main scene (51), readable sign on the main scene (44), gate frontage on the main scene (75), Tòa A forecourt on the main scene (20, new) |
+| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (43), gameplay loop on the main scene (81), pause flow on the main scene (51), readable sign on the main scene (44), gate frontage on the main scene (81), Tòa A forecourt on the main scene (20, new) |
 | UI suites | UI theme (1323), dialogue box (310), HUD widgets (168), UI screens (648) |
 | Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (106), pixel campus (140), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
