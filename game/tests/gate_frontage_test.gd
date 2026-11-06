@@ -60,6 +60,7 @@ func run_tests() -> void:
 	await ticks(3)
 	check(not (barrier.get_node("OpenArt") as CanvasItem).visible, "Closing hides the folded leaves")
 	check((barrier.get_node("ClosedArt") as CanvasItem).visible, "Closing shows the closed leaves")
+	await _test_start_outside()
 	check(true, "Ran to the end")
 	current_scene.queue_free()
 	await ticks(1)
@@ -134,6 +135,29 @@ func _sprite(run: FenceRun, prefix: String) -> Sprite2D:
 		if String(child.name).begins_with(prefix):
 			return child as Sprite2D
 	return null
+
+
+## The real start of a game: outside the gate, facing it, then a walk up to the gate and through it.
+func _test_start_outside() -> void:
+	var player := main.get_node("World/Player") as Player
+	var detector := main.get_node("Gameplay").get("detector") as InteractionDetector
+	var checkpoint := main.get_node("World/GateA/Checkpoint") as GateCheckpoint
+	check_eq(player.global_position, Vector2(-4, 70), "The game starts outside the gate")
+	check_eq((player.get_node("AnimatedSprite2D") as PlayerAnimation).facing, &"up", "The player starts facing the gate")
+	check(detector.focus != checkpoint, "The gate check waits until the player walks up")
+	Input.action_press(&"move_up")
+	for i in 120:
+		await ticks(1)
+		if detector.focus == checkpoint:
+			break
+	check_eq(detector.focus, checkpoint, "Walking straight up reaches the gate check (y %.0f)" % player.global_position.y)
+	await ticks(60)
+	check(player.global_position.y > -10.0, "The closed gate stops the player (y %.0f)" % player.global_position.y)
+	barrier.open()
+	await ticks(90)
+	Input.action_release(&"move_up")
+	await ticks(1)
+	check(player.global_position.y < -40.0, "The open gate lets the player into the campus (y %.0f)" % player.global_position.y)
 
 
 func _test_art() -> void:

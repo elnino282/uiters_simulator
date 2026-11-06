@@ -16,7 +16,8 @@ Open `game/project.godot` in Godot 4.7.2 and press **F5**, or run `godot --path 
 
 ## Steps and expected results
 
-1. **Spawn** just inside Gate A. Two tinted NPCs stand a few steps north (An is the nearer one, to the right).
+1. **Spawn** outside Gate A, facing it. Walk up and pass the gate check (steps 10–12 below). Two tinted NPCs stand a few
+   steps north of the gate (An is the nearer one, to the right).
 2. Walk next to **An**. The [E] key and `Nói chuyện với An` appear above An.
 3. Press **E**. A dialogue box opens with An's first line, An turns to face you, and WASD no longer moves you.
 4. Press **E** three times. The box closes, movement returns, and the top-left HUD shows
@@ -34,15 +35,15 @@ and that the existing debug keys (O, [ / ], P, N, L, F, wheel) still work (share
 
 ## Gate check (MVP step 1, 2026-11-06)
 
-The gate A opening (just south of the spawn) now has a barrier and a gate check beside the
-guard booth (`World/GateA` in `main.tscn`). The closed barrier shows the v04 gate leaves, which disappear
+The gate A opening (just north of the spawn) has a barrier and a gate check in front of it
+(`World/GateA` in `main.tscn`). The closed barrier shows the v04 gate leaves, which disappear
 when it opens. No card visual exists yet. A new game starts with the
 admission letter and no student card; there is no way to get the card in game yet.
 
-10. From the spawn, walk south to the opening. You cannot walk out to the street.
-11. Stand left of the guard booth, inside the opening. `[E] Trình giấy tờ` appears.
+10. From the spawn, walk north to the gate. The closed gate stops you.
+11. `[E] Trình giấy tờ` appears a few steps before the gate.
 12. Press **E**: the guard ("Bảo vệ") says 3 lines (`gate_no_card`). After the last line the barrier is
-    open and you can walk out through the opening and back.
+    open and you can walk through the opening into the campus and back.
 13. Other cases (change the flags while the game runs: Debugger → Remote scene tree → `Gameplay` →
     `state`, or use the automated test):
     - `has_admission_letter = false`, `has_student_card = false`, then close the barrier

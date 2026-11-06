@@ -5,8 +5,15 @@ extends CharacterBody2D
 signal motion_updated(direction: Vector2, actual_velocity: Vector2)
 
 @export_range(0.0, 600.0, 1.0) var move_speed: float = 120.0
+## Direction the player faces on start. Zero keeps the animation's default.
+@export var start_facing: Vector2 = Vector2.ZERO
 ## False while dialogue or menus own the input; the body then stands still.
 var controls_enabled: bool = true
+
+
+func _ready() -> void:
+    if not start_facing.is_zero_approx():
+        motion_updated.emit(start_facing, Vector2.ZERO)
 
 
 func set_controls_enabled(enabled: bool) -> void:
