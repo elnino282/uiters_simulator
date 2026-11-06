@@ -92,6 +92,8 @@ func _test_fixtures() -> void:
 	check_eq((row.get_child(1) as Node2D).position, Vector2(60, 6), "PropRow follows its line")
 	var reverse_row := await _row(Vector2(120, 0), Vector2(0, 12), 60)
 	check_eq((reverse_row.get_child(2) as Node2D).position, Vector2(0, 12), "PropRow may run right to left")
+	var column := await _row(Vector2(5, 0), Vector2(5, 120), 60)
+	check_eq(column.get_child_count(), 3, "PropRow steps along the longer axis")
 	var uneven := await _row(Vector2(0, 0), Vector2(100, 7), 60)
 	check_eq(uneven.get_child_count(), 2, "PropRow stops before the end when the step does not fit")
 	check_eq((uneven.get_child(1) as Node2D).position, (uneven.get_child(1) as Node2D).position.round(), "PropRow stays on whole pixels")

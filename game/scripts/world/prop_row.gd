@@ -11,7 +11,7 @@ const GENERATED: StringName = &"prop_row_generated"
 		scene = value
 		_schedule_rebuild()
 
-## First and last ground point of the row, in local pixels. Steps are measured along x.
+## First and last ground point of the row, in local pixels. Steps are measured along the longer axis.
 @export var from: Vector2 = Vector2.ZERO:
 	set(value):
 		from = value
@@ -53,12 +53,12 @@ func _rebuild() -> void:
 			child.queue_free()
 	if scene == null:
 		return
-	var width := absf(to.x - from.x)
-	var count := int(floor(width / step)) + 1
+	var span := maxf(absf(to.x - from.x), absf(to.y - from.y))
+	var count := int(floor(span / step)) + 1
 	for index in count:
 		var piece := scene.instantiate() as Node2D
 		piece.name = "Item_%03d" % index
-		var weight := 0.0 if width == 0.0 else float(index * step) / width
+		var weight := 0.0 if span == 0.0 else float(index * step) / span
 		piece.position = from.lerp(to, weight).round()
 		piece.set_meta(GENERATED, true)
 		add_child(piece)

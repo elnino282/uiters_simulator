@@ -107,6 +107,11 @@ runs follow the 3D site's fence data within a few pixels. They lie on one straig
 slight flare, not its exact angle. The fence style follows `user_fence_photo.png`. Post spacing, funnel angles and the
 folded leaf size are unverified.
 
+Tòa A (`uit_building_toa_a_v01`, 2026-11-07) follows the satellite view and the tour's Nhà A views: a green roof over two
+octagonal wings with round skylights, white walls with louvred windows, a ground-floor gallery, stepping slabs with grass
+joints, patterned plaza tiles and white benches. The footprint is still the 3D site's. Window rhythm, skylight size,
+entrances, the plaza and path shapes and all planting are game choices. The real entrance positions are unverified.
+
 Hàn Thuyên in `gate_street.tscn` (2026-11-06) follows the owner's photos in `game/references/uit_sidewalk/`, the "Cổng trước
 UIT" view of the tour and the Google Maps satellite view: square pavers that follow the fence corner, a red curb with a
 white edge line, street trees in long pits, a median with trees that opens in front of the gate, and two crossings.
