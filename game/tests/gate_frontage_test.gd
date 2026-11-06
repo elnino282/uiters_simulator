@@ -1,18 +1,32 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/gate_frontage_test.gd
 ## The gate A frontage on the real main scene: FenceRun art at 1x, a sealed fence line from world edge to world edge,
-## the older fence pieces out of physics, the gate's open art, the debug dressing hidden, the ground patch and the
-## planting. Also FenceRun on fixtures.
+## the older fence pieces out of physics, the gate's open art, the debug dressing hidden, the street, its rows of
+## props and a clear walk along the sidewalk. Also FenceRun and PropRow on fixtures.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const FENCE_RUN := "res://scenes/world/entrance/fence_run.tscn"
+const PROP_ROW := "res://scenes/world/entrance/prop_row.tscn"
+const ROW_ITEM := "res://scenes/campus/gate_demo/props/uit_road_dash.tscn"
 const WORLD_LAYER := 2
 const PLAYER_BOX := Vector2(13, 14)
 const SWEEP_REACH := 24.0
 const ASPHALT := 0
 const PAVEMENT := 1
-## Asphalt pockets in the generated ground, one near the gate and one on the long left run.
-const POCKETS: Array[Vector2] = [Vector2(148, 4), Vector2(212, 52), Vector2(-460, 164)]
+## First grid vertex of every asphalt pocket that the generated ground leaves along the frontage.
+const POCKETS: Array[Vector2] = [
+	Vector2(144, 0), Vector2(208, 48), Vector2(288, 64), Vector2(432, 48), Vector2(608, 32), Vector2(-288, 144),
+	Vector2(-464, 160), Vector2(-608, 176), Vector2(-768, 192), Vector2(-944, 208), Vector2(-1088, 224),
+	Vector2(-1248, 240), Vector2(-1408, 256), Vector2(-1584, 272), Vector2(-1728, 288), Vector2(-1920, 304),
+	Vector2(-2064, 320),
+]
+## Three pockets start just above the fence line, where the fence base hides them.
+const FENCE_BASE_COVER := Vector2(0, 6)
+## Row name -> expected number of props.
+const ROWS := {
+	"PitsLeft": 31, "TreesLeft": 31, "PitsRight": 8, "TreesRight": 8, "LampsLeft": 8, "LampsRight": 2,
+	"MedianTreesLeft": 20, "MedianTreesRight": 8, "FarTrees": 45,
+}
 ## The frontage line, west wall to east wall.
 const LINE: Array[Vector2] = [
 	Vector2(-2304, 307), Vector2(-2178, 310), Vector2(-268, 119), Vector2(-228, 119), Vector2(-100, -9),
@@ -35,8 +49,9 @@ func run_tests() -> void:
 	_test_dressing_hidden()
 	_test_old_fence_is_gone()
 	_test_street()
-	_test_ground_patch()
+	_test_rows()
 	_test_planting()
+	_test_sidewalk_is_clear()
 	check_eq(_leaks(), PackedInt32Array(), "With the gate closed the frontage has no gap a player fits through")
 	barrier.open()
 	await ticks(3)
@@ -72,6 +87,14 @@ func _test_fixtures() -> void:
 	var odd := await _fixture(PackedVector2Array([Vector2(0, 0), Vector2(60, 25)]))
 	check_eq(_count(odd, "Panel_"), 0, "An unsupported slope has no art")
 	check_eq((odd.get_node("Collision") as Node).get_child_count(), 1, "An unsupported slope keeps its collision")
+	var row := await _row(Vector2(0, 12), Vector2(120, 0), 60)
+	check_eq(row.get_child_count(), 3, "PropRow: both ends and the step between")
+	check_eq((row.get_child(1) as Node2D).position, Vector2(60, 6), "PropRow follows its line")
+	var reverse_row := await _row(Vector2(120, 0), Vector2(0, 12), 60)
+	check_eq((reverse_row.get_child(2) as Node2D).position, Vector2(0, 12), "PropRow may run right to left")
+	var uneven := await _row(Vector2(0, 0), Vector2(100, 7), 60)
+	check_eq(uneven.get_child_count(), 2, "PropRow stops before the end when the step does not fit")
+	check_eq((uneven.get_child(1) as Node2D).position, (uneven.get_child(1) as Node2D).position.round(), "PropRow stays on whole pixels")
 
 
 func _fixture(points: PackedVector2Array, pillar_at_start: bool = true) -> FenceRun:
@@ -82,6 +105,18 @@ func _fixture(points: PackedVector2Array, pillar_at_start: bool = true) -> Fence
 	await ticks(1)
 	run.queue_free()
 	return run
+
+
+func _row(from: Vector2, to: Vector2, step: int) -> PropRow:
+	var row := (load(PROP_ROW) as PackedScene).instantiate() as PropRow
+	row.scene = load(ROW_ITEM) as PackedScene
+	row.from = from
+	row.to = to
+	row.step = step
+	root.add_child(row)
+	await ticks(1)
+	row.queue_free()
+	return row
 
 
 func _count(run: FenceRun, prefix: String) -> int:
@@ -137,9 +172,46 @@ func _test_old_fence_is_gone() -> void:
 
 
 func _test_street() -> void:
-	var street := main.get_node("StreetBackdrop") as Polygon2D
-	check(street.z_index < (main.get_node("Ground") as CanvasItem).z_index, "The street is drawn below the ground")
-	check_eq(street.get_child_count(), 0, "The street is display only")
+	var street := main.get_node("GateStreet") as Node2D
+	check(street.z_index > (main.get_node("Ground") as CanvasItem).z_index, "The street is drawn above the ground")
+	check(street.z_index < 0, "The street is drawn below the world")
+	check_eq(street.find_children("*", "CollisionObject2D", true, false).size(), 0, "The street is display only")
+	check((street.get_node("ZebraLeft") as Sprite2D).texture != null, "Crossing on the left of the gate")
+	check((street.get_node("ZebraRight") as Sprite2D).texture != null, "Crossing on the right of the gate")
+	var open := PackedStringArray()
+	for pocket in POCKETS:
+		var covered := false
+		for layer in ["Road", "SidewalkLeft", "SidewalkRight"]:
+			covered = covered or Geometry2D.is_point_in_polygon(pocket + FENCE_BASE_COVER, (street.get_node(layer) as Polygon2D).polygon)
+		if not covered:
+			open.append(str(pocket))
+	check_eq(open, PackedStringArray(), "The street or the fence base covers every asphalt pocket")
+
+
+func _test_rows() -> void:
+	var street := main.get_node("World/GateFrontage/Street") as Node2D
+	check(street.y_sort_enabled, "The street furniture sorts with the player")
+	for row_name: String in ROWS:
+		var row := street.get_node(row_name) as PropRow
+		check_eq(row.get_child_count(), ROWS[row_name], "%s has its props" % row_name)
+	for prop in ["NoticeBoard", "StreetBin", "RoadSign", "CornerLampLeft", "CornerLampRight"]:
+		check(street.has_node(prop), "%s stands on the sidewalk" % prop)
+
+
+## A player-sized box walks the length of each long sidewalk without meeting a tree, a lamp or the fence.
+func _test_sidewalk_is_clear() -> void:
+	var space := main.get_world_2d().direct_space_state
+	var box := RectangleShape2D.new()
+	box.size = PLAYER_BOX
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = box
+	query.collision_mask = WORLD_LAYER
+	for walk: Array in [[Vector2(-2150, 325), Vector2(-350, 145)], [Vector2(320, 80), Vector2(750, 37)]]:
+		var start: Vector2 = walk[0]
+		var end: Vector2 = walk[1]
+		query.transform = Transform2D(0.0, start)
+		query.motion = end - start
+		check_eq(space.cast_motion(query)[0], 1.0, "The sidewalk is clear from %s to %s" % [start, end])
 
 
 func _test_open_gate() -> void:
@@ -151,22 +223,10 @@ func _test_open_gate() -> void:
 	check(leaks[-1] - leaks[0] >= 120, "The opening stays wide (%d px)" % (leaks[-1] - leaks[0]))
 
 
-func _test_ground_patch() -> void:
-	var ground := main.get_node("Ground") as TileMapLayer
-	var patch := main.get_node("GateGroundPatch") as TileMapLayer
-	check(patch.z_index > ground.z_index, "The patch is drawn above the ground")
-	check_eq(patch.position, ground.position, "The patch shares the ground grid")
-	check_eq(patch.tile_set, ground.tile_set, "The patch shares the ground tiles")
-	for pocket in POCKETS:
-		var cell := patch.local_to_map(patch.to_local(pocket))
-		check_eq(_corners(ground, cell).has(ASPHALT), true, "The ground has an asphalt pocket at %s" % pocket)
-		check_eq(_corners(patch, cell).has(ASPHALT), false, "The patch covers the pocket at %s" % pocket)
-
-
 func _test_planting() -> void:
 	var ground := main.get_node("Ground") as TileMapLayer
 	var trees := main.get_node("World/GateFrontage/Trees").get_children()
-	check_eq(trees.size(), 20, "Twenty trees behind the frontage")
+	check_eq(trees.size(), 24, "Twenty trees and four flame trees behind the frontage")
 	var off_lawn := PackedStringArray()
 	for tree: Node2D in trees:
 		var corners := _corners(ground, ground.local_to_map(ground.to_local(tree.global_position)))

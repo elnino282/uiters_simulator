@@ -92,9 +92,13 @@ and without the letter → card exchange (MVP step 2).
   other shapes keep collision only and warn. `World/GateFrontage` in `main.tscn` holds three runs and the invisible
   `EndStops`. `main.tscn` takes the generated `World/FenceRows` and the two data fence bodies out of physics with
   `process_mode = disabled`, so no generated file changes. `FenceRow` stays in use in the generated demo scene.
-- **`GateGroundPatch`** (`scenes/world/entrance/gate_ground_patch.tscn`): a `TileMapLayer` one z level above `Ground`
-  that turns the small asphalt pockets along the frontage into pavement, using the builder's own corner lookup. It is
-  a built file: run `tests/tools/build_ground_patch.gd` again if the campus ground is regenerated.
+- **`GateStreet`** (`scenes/world/entrance/gate_street.tscn`, no script): the road, sidewalks and median in front of
+  gate A as `Polygon2D` and `Line2D` nodes at z -48, above `Ground`, so it also hides the stepped ground edge and the
+  asphalt pockets in it. Display only: no collision. The near curb is the fence line moved down 48 px, so the corners
+  line up without corner pieces.
+- **`PropRow`** (`scripts/world/prop_row.gd`, `scenes/world/entrance/prop_row.tscn`): places a scene at even steps along a
+  straight line, on whole pixels, as transient children. `World/GateFrontage/Street` uses it for trees, tree pits and
+  lamps, and `GateStreet` for lane marks.
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.

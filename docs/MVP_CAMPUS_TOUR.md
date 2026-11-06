@@ -51,7 +51,7 @@ Là một `Interactable` có sẵn cộng thêm script kiểm tra thẻ. Nhấn 
 
 Mỗi ngày mới bắt đầu ở **ngoài cổng**. MVP chỉ cần một dải nhỏ ngoài cổng (vỉa hè, cây, biển trạm xe buýt), làm thành **scene riêng `Outside_Gate`**, không vẽ chung vào bản đồ trường. Kiểm tra `scenes/world/entrance` có sẵn trước khi tạo mới.
 
-Ngoại lệ tạm (2026-11-06, chủ dự án đồng ý): `StreetBackdrop` trong `main.tscn` là một lớp nhựa đường chỉ để hiển thị, nằm dưới `Ground`, để không còn vùng xám trước cổng. Nó không phải khu ngoài cổng. Gỡ node này khi có `Outside_Gate`.
+Ngoại lệ tạm (2026-11-06, chủ dự án đồng ý): `gate_street.tscn` và `World/GateFrontage/Street` trong `main.tscn` vẽ đường Hàn Thuyên, vỉa hè và cây trước cổng. Phần này chỉ để hiển thị, chưa phải khu ngoài cổng của gameplay. Khi có `Outside_Gate`, hãy chuyển nó sang scene đó hoặc gỡ đi.
 
 ## 6. Sổ tay khám phá
 - **Địa điểm**: các tòa/khu, % hoàn thành theo từng khu.

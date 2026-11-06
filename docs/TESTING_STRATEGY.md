@@ -1,7 +1,7 @@
 # Testing and validation strategy
 
 Status: **accepted; layers 1–6 and 8–9 implemented** (2026-11-05). Layer 7 (save/load) waits for
-Sprint 02. For layer 10 (Web), the preset exists but no browser run has been done yet. Measured results for the
+Sprint 02. Layer 10 (Web) was first run in a browser on 2026-11-06, by hand; it has no CI job. Measured results for the
 current suites are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md). Never
 report a check as passing unless it was run.
 
@@ -17,7 +17,7 @@ report a check as passing unless it was run.
 | GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (19 suites) | All 19 in `validate.yml` |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |
-| Web export | `game/export_presets.cfg` (`Web` preset). Export templates are not installed on the dev machine, and there is no CI job yet. | — | No |
+| Web export | `game/export_presets.cfg` (`Web` preset). Templates are installed on the dev machine. There is no CI job yet. | — | No |
 
 **Strengths:** deterministic, dependency-free, pinned Godot download in CI,
 real physics walk tests, idempotent builder checks.
@@ -26,7 +26,7 @@ real physics walk tests, idempotent builder checks.
 - Older suites (`player_day2`, `fence_row`, `campus_2d_prototype`, `gate_pixel_art_demo`,
   `campus_pixel_art`) still carry their own check boilerplate instead of `SceneTreeTest` (PD-005:
   migrate when touched).
-- No Web export verification.
+- Web export is verified by hand only, on one browser and machine (`PROJECT_STATUS.md`, "Web build").
 - Visual checks are manual only.
 
 Closed: the shared `SceneTreeTest` base and the scene-load test exist (Phase B). The legacy suites

@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 15,
+    "approved": 25,
     "draft": 18,
     "missing": 2,
     "reference_ready": 2,
@@ -1269,6 +1269,45 @@
       "manifest": "docs/art/manifests/uit_ground_wang_v01.json"
     },
     {
+      "id": "uit_notice_board_v01",
+      "category": "prop",
+      "description": "Notice board with a blue header. Posters are colour blocks with no lettering.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_notice_board_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/street/uit_notice_board_v01.png",
+      "expected_size": {
+        "width": 36,
+        "height": 34,
+        "frame_width": 36,
+        "frame_height": 34
+      },
+      "pivot": {
+        "x": 18.0,
+        "y": 33.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_notice_board.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_notice_board.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_notice_board_v01.json"
+    },
+    {
       "id": "uit_planter_v01",
       "category": "prop",
       "description": "Generic concrete planter with shrub (illustrative).",
@@ -1306,6 +1345,113 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_planter_v01.json"
+    },
+    {
+      "id": "uit_road_dash_v01",
+      "category": "prop",
+      "description": "Lane dash on the 1:10 street slope.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_road_dash_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/street/uit_road_dash_v01.png",
+      "expected_size": {
+        "width": 24,
+        "height": 5,
+        "frame_width": 24,
+        "frame_height": 5
+      },
+      "pivot": {
+        "x": 12.0,
+        "y": 2.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_road_dash.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_road_dash.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_road_dash_v01.json"
+    },
+    {
+      "id": "uit_road_sign_v01",
+      "category": "prop",
+      "description": "Pole with a bend warning and a 40 speed limit disc, as in the owner's photos.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_road_sign_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/street/uit_road_sign_v01.png",
+      "expected_size": {
+        "width": 13,
+        "height": 40,
+        "frame_width": 13,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 7.0,
+        "y": 39.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_road_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_road_sign.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_road_sign_v01.json"
+    },
+    {
+      "id": "uit_road_zebra_v01",
+      "category": "prop",
+      "description": "Pedestrian crossing across the whole road, on the 1:10 street slope.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_road_zebra_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/street/uit_road_zebra_v01.png",
+      "expected_size": {
+        "width": 28,
+        "height": 223,
+        "frame_width": 28,
+        "frame_height": 223
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/entrance/gate_street.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_road_zebra_v01.json"
     },
     {
       "id": "uit_scale_test_16x24",
@@ -1425,9 +1571,43 @@
       "manifest": "docs/art/manifests/uit_shrub_bed_v01.json"
     },
     {
+      "id": "uit_sidewalk_pavers_v01",
+      "category": "terrain",
+      "description": "Repeating square pavers for the sidewalks in front of gate A.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_sidewalk_pavers_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_sidewalk_pavers_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/gate_street.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_sidewalk_pavers_v01.json"
+    },
+    {
       "id": "uit_street_asphalt_v01",
       "category": "terrain",
-      "description": "Repeating asphalt for StreetBackdrop, the display-only road outside the campus. Matches the asphalt colours and mark density of uit_ground_wang_v01.",
+      "description": "Repeating asphalt for the road in gate_street.tscn. Matches the asphalt colours and mark density of uit_ground_wang_v01.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -1448,7 +1628,7 @@
         "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
       },
       "godot_scenes": [
-        "game/scenes/main/main.tscn"
+        "game/scenes/world/entrance/gate_street.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -1457,6 +1637,79 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_street_asphalt_v01.json"
+    },
+    {
+      "id": "uit_street_bin_v01",
+      "category": "prop",
+      "description": "Green and yellow street bin.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_street_bin_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/street/uit_street_bin_v01.png",
+      "expected_size": {
+        "width": 12,
+        "height": 17,
+        "frame_width": 12,
+        "frame_height": 17
+      },
+      "pivot": {
+        "x": 6.0,
+        "y": 16.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_street_bin.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_street_bin.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_street_bin_v01.json"
+    },
+    {
+      "id": "uit_street_grass_v01",
+      "category": "terrain",
+      "description": "Repeating grass for the median and the far side of the road.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_street_grass_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_street_grass_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/gate_street.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_street_grass_v01.json"
     },
     {
       "id": "uit_street_lamp_v01",
@@ -1498,6 +1751,84 @@
       "manifest": "docs/art/manifests/uit_street_lamp_v01.json"
     },
     {
+      "id": "uit_tree_flame_v01",
+      "category": "prop",
+      "description": "Flame tree with a wide crown of red flowers over foliage.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_tree_flame_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/street/uit_tree_flame_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 56,
+        "frame_width": 48,
+        "frame_height": 56
+      },
+      "pivot": {
+        "x": 24.0,
+        "y": 55.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_tree_flame.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_tree_flame.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_tree_flame_v01.json"
+    },
+    {
+      "id": "uit_tree_pit_v01",
+      "category": "prop",
+      "description": "Long tree pit with a low kerb and ground cover, on the 1:10 street slope. A ground decal without collision.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_tree_pit_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/street/uit_tree_pit_v01.png",
+      "expected_size": {
+        "width": 44,
+        "height": 15,
+        "frame_width": 44,
+        "frame_height": 15
+      },
+      "pivot": {
+        "x": 22.0,
+        "y": 7.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_tree_pit.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_tree_pit.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_tree_pit_v01.json"
+    },
+    {
       "id": "uit_tree_round_v01",
       "category": "prop",
       "description": "Round-canopy tree, 3/4 view, ground pivot at the trunk base.",
@@ -1535,6 +1866,45 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_tree_round_v01.json"
+    },
+    {
+      "id": "uit_tree_street_v01",
+      "category": "prop",
+      "description": "Street tree with a slim trunk, level branches and loose tiers of leaves, as in the owner's photos.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_tree_street_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/street/uit_tree_street_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 64,
+        "frame_width": 48,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 24.0,
+        "y": 63.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_tree_street.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_tree_street.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_tree_street_v01.json"
     },
     {
       "id": "uit_tree_tall_v01",

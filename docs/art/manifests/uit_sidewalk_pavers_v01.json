@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_sidewalk_pavers_v01",
+  "kind": "tileset",
+  "status": "integrated",
+  "description": "Repeating square pavers for the sidewalks in front of gate A.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 64,
+    "frame_width": 64,
+    "frame_height": 64
+  },
+  "campus_verified": false,
+  "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request, with GDScript routines run inside Pixelorama. Source: game/art_source/uit_street_v01/uit_sidewalk_pavers_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. References: game/references/uit_sidewalk/*.png (owner's photos). The UIT Tour 360 and Google Maps satellite view were consulted, nothing downloaded or traced.",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+  "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+  "files": [
+    {
+      "path": "game/assets/tiles/uit_sidewalk_pavers_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/world/entrance/gate_street.tscn"
+  ]
+}

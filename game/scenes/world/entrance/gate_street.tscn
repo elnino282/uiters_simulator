@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_street_asphalt_v01.png" id="asphalt"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_sidewalk_pavers_v01.png" id="pavers"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_street_grass_v01.png" id="grass"]
+[ext_resource type="Texture2D" path="res://assets/campus/street/uit_road_zebra_v01.png" id="zebra"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/prop_row.tscn" id="row"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_road_dash.tscn" id="dash"]
+
+[node name="GateStreet" type="Node2D"]
+z_index = -48
+texture_filter = 1
+metadata/note = "Display only, above Ground: Han Thuyen road, sidewalks and median in front of gate A, until the Outside_Gate scene exists. The near curb is the frontage fence line moved down 48 px. See docs/CAMPUS_REFERENCE.md."
+
+[node name="Road" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("asphalt")
+polygon = PackedVector2Array(-2698, 410, -268, 167, -228, 167, -100, 39, -97, 24, -97, -6, 89, -6, 89, 24, 108, 41, 220, 51, 284, 115, 1304, 13, 1304, 900, -2698, 900)
+
+[node name="SidewalkLeft" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("pavers")
+polygon = PackedVector2Array(-2698, 362, -268, 119, -228, 119, -100, -9, -97, -6, -97, 24, -100, 39, -228, 167, -268, 167, -2698, 410)
+
+[node name="SidewalkRight" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("pavers")
+polygon = PackedVector2Array(89, -6, 92, -9, 214, -9, 220, 3, 284, 67, 1304, -35, 1304, 13, 284, 115, 220, 51, 108, 41, 89, 24)
+
+[node name="MedianLeft" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-2698, 506, -304, 266, -296, 270, -296, 298, -304, 302, -2698, 542)
+
+[node name="MedianRight" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(304, 209, 1304, 109, 1304, 145, 304, 245, 296, 241, 296, 213)
+
+[node name="FarLawn" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-2698, 668, 1304, 268, 1304, 900, -2698, 900)
+
+[node name="FarSidewalk" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("pavers")
+polygon = PackedVector2Array(-2698, 640, 1304, 240, 1304, 268, -2698, 668)
+
+[node name="CurbBaseLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 410, -268, 167, -228, 167, -100, 39, -97, 24, -97, -6)
+width = 6.0
+default_color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="CurbFaceLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 410, -268, 167, -228, 167, -100, 39, -97, 24, -97, -6)
+width = 3.0
+default_color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="CurbBaseRight" type="Line2D" parent="."]
+points = PackedVector2Array(89, -6, 89, 24, 108, 41, 220, 51, 284, 115, 1304, 13)
+width = 6.0
+default_color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="CurbFaceRight" type="Line2D" parent="."]
+points = PackedVector2Array(89, -6, 89, 24, 108, 41, 220, 51, 284, 115, 1304, 13)
+width = 3.0
+default_color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="MedianKerbLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 506, -304, 266, -296, 270, -296, 298, -304, 302, -2698, 542)
+closed = true
+width = 2.0
+default_color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="MedianKerbRight" type="Line2D" parent="."]
+points = PackedVector2Array(304, 209, 1304, 109, 1304, 145, 304, 245, 296, 241, 296, 213)
+closed = true
+width = 2.0
+default_color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="FarCurbBase" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 640, 1304, 240)
+width = 6.0
+default_color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="FarCurbFace" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 640, 1304, 240)
+width = 3.0
+default_color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="EdgeNearLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 416, -300, 176)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="EdgeNearRight" type="Line2D" parent="."]
+points = PackedVector2Array(316, 117, 1304, 19)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="EdgeMedianTopLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 500, -304, 260)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="EdgeMedianTopRight" type="Line2D" parent="."]
+points = PackedVector2Array(304, 203, 1304, 103)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="EdgeMedianBottomLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 548, -304, 308)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="EdgeMedianBottomRight" type="Line2D" parent="."]
+points = PackedVector2Array(304, 251, 1304, 151)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="EdgeFarLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-2698, 634, -296, 394)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="EdgeFarRight" type="Line2D" parent="."]
+points = PackedVector2Array(304, 334, 1304, 234)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="EdgeFarGap" type="Line2D" parent="."]
+points = PackedVector2Array(-264, 391, 268, 338)
+width = 1.0
+default_color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="LaneNearLeft" parent="." instance=ExtResource("row")]
+scene = ExtResource("dash")
+from = Vector2(-2690, 457)
+to = Vector2(-350, 223)
+step = 60
+
+[node name="LaneNearRight" parent="." instance=ExtResource("row")]
+scene = ExtResource("dash")
+from = Vector2(350, 156)
+to = Vector2(1300, 61)
+step = 60
+
+[node name="LaneFarLeft" parent="." instance=ExtResource("row")]
+scene = ExtResource("dash")
+from = Vector2(-2690, 589)
+to = Vector2(-350, 355)
+step = 60
+
+[node name="LaneFarRight" parent="." instance=ExtResource("row")]
+scene = ExtResource("dash")
+from = Vector2(350, 288)
+to = Vector2(1300, 193)
+step = 60
+
+[node name="LaneNearGap" parent="." instance=ExtResource("row")]
+scene = ExtResource("dash")
+from = Vector2(-240, 212)
+to = Vector2(240, 164)
+step = 60
+
+[node name="LaneFarGap" parent="." instance=ExtResource("row")]
+scene = ExtResource("dash")
+from = Vector2(-240, 344)
+to = Vector2(240, 296)
+step = 60
+
+[node name="ZebraLeft" type="Sprite2D" parent="."]
+position = Vector2(-292, 173)
+texture = ExtResource("zebra")
+centered = false
+
+[node name="ZebraRight" type="Sprite2D" parent="."]
+position = Vector2(268, 118)
+texture = ExtResource("zebra")
+centered = false
