@@ -22,6 +22,8 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     Pixelorama kit (`FenceRun`, `World/GateFrontage`), leaves that fold against the pillars when the gate opens, a
     shrub bed at the stone sign, trees behind the fence, and the gate labels, markers and scale-test figures hidden in
     `main.tscn` (L still shows the labels). Screenshots: `docs/campus/gate_frontage/`;
+  - Tòa A (2026-11-07): repainted building, plaza, stepping-slab path, benches and trees (`ToaAForecourtGround`,
+    `World/ToaAForecourt`). The other buildings are still drafts;
   - Hàn Thuyên in front of the gate (2026-11-06, display only): paved sidewalks, a red curb, street trees in pits, lamps,
     a sign, a bin and a notice board, a median with trees, lane marks and two crossings (`GateStreet`, `PropRow`);
   - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
@@ -38,17 +40,17 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
 
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after the gate A frontage)
 
-All 24 Godot CI steps pass locally. `validate_repo.py` and the asset index `--check` pass on the checkout. On the CRLF
+All 25 Godot CI steps pass locally. `validate_repo.py` and the asset index `--check` pass on the checkout. On the CRLF
 checkout, `build_uit_campus.py --check` and `test_campus_layout` fail on line endings only; both pass on an LF copy
 (see `TESTING_STRATEGY.md`).
 
 | Group | Results |
 |---|---|
 | Python | `validate_repo.py`, `build_uit_campus.py --check`, asset index `--check`, `unittest` (31/31) |
-| Godot basics | Import/parse, smoke, scene loading (146 checks) |
-| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (43), gameplay loop on the main scene (81), pause flow on the main scene (51), readable sign on the main scene (44), gate frontage on the main scene (74, new) |
+| Godot basics | Import/parse, smoke, scene loading (150 checks) |
+| Gameplay suites | Dialogue runner (104), quest tracker (44), NPC + interaction (26), gate checkpoint (43), gameplay loop on the main scene (81), pause flow on the main scene (51), readable sign on the main scene (44), gate frontage on the main scene (75), Tòa A forecourt on the main scene (20, new) |
 | UI suites | UI theme (1323), dialogue box (310), HUD widgets (168), UI screens (648) |
-| Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (105), pixel campus (139), campus debug keys (24) |
+| Other suites | Player (78), FenceRow (840), Phase 02 (741), gate demo (106), pixel campus (140), campus debug keys (24) |
 | Builder freshness | Re-import dry-run, gate demo, pixel campus: all "no changes" |
 
 Not run:
@@ -65,7 +67,10 @@ Not run:
 - Works: movement, the [E] prompt, dialogue, the quest HUD, the gate check and folded leaves, walking the street, the M map
   (runtime JSON), Esc pause, leaving for the title screen and starting again. Vietnamese text renders correctly.
 - Frame time while walking the street, the densest area: 6.1 ms median, 6.3 ms worst, at the browser's 165 Hz.
-  This machine is fast; slower machines were not measured. Keys were synthetic browser events, not a person playing.
+  This machine has an RTX 3060; slower machines were not measured. Keys were synthetic browser events, not a person playing.
+- 2026-11-07: the build starts on the title screen, Bắt đầu enters the campus, and the Tòa A area renders with the same
+  frame time and no console errors. A browser throttles a hidden page to about 1 frame per second, so measure with the
+  page in front.
 
 ### Repository cleanup (2026-11-05)
 - Removed the legacy schematic campus (`main_legacy.tscn` and everything only it reached) with its
@@ -122,6 +127,9 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 - UI gaps against `UI_STYLE.md`: plain `Button`s and tabs still have no inner wood line (only `UiMenuButton` draws
   one); the HUD period is a fixed "Sáng" until `TimeSystem` exists; the ✓ on a finished quest step is not done.
 - The opening of the gate is instant: the closed leaves are swapped for the folded stacks, with no retract animation.
+- A building sorts by its front-most ground point, so anything behind that point is drawn under the whole sprite. A
+  player against a wall in a recess, such as the Tòa A plaza, can lose the top of the head behind the wall. Props must stay
+  clear of the facade for the same reason. Splitting building sprites would fix it.
 - Asphalt pockets elsewhere on the campus (for example near gate B) remain; `GateStreet` only covers the gate A frontage.
 - The sidewalk and road run on past the fence ends over the grey area at the west and east edges of the world.
 - `InteractionPrompt.target_height` (16 px) is one value for all targets, so the prompt over `GateCheckpoint`, which has

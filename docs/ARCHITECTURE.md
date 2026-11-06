@@ -98,7 +98,10 @@ and without the letter → card exchange (MVP step 2).
   line up without corner pieces.
 - **`PropRow`** (`scripts/world/prop_row.gd`, `scenes/world/entrance/prop_row.tscn`): places a scene at even steps along a
   straight line, on whole pixels, as transient children. `World/GateFrontage/Street` uses it for trees, tree pits and
-  lamps, and `GateStreet` for lane marks.
+  lamps, `GateStreet` for lane marks, and `World/ToaAForecourt` for benches and trees.
+- **Tòa A area:** `main.tscn` overrides the texture of the generated `World/BuildingArt/building_07` with the repainted
+  art (same size, silhouette and anchor), adds the display-only `ToaAForecourtGround` (`scenes/world/toa_a_forecourt.tscn`,
+  no script) and the props in `World/ToaAForecourt`. No generated file changes.
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.

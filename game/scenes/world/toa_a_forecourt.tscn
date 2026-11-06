@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_plaza_tiles_v01.png" id="plaza"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_grass_v01.png" id="path"]
+
+[node name="ToaAForecourtGround" type="Node2D"]
+z_index = -48
+texture_filter = 1
+metadata/note = "Display only, above Ground: the plaza in front of Tòa A and the stepping-slab path to it. Shapes are a game choice, see docs/CAMPUS_REFERENCE.md."
+
+[node name="Plaza" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("plaza")
+polygon = PackedVector2Array(-790, -790, -276, -790, -400, -630, -790, -630)
+
+[node name="PlazaEdge" type="Line2D" parent="."]
+points = PackedVector2Array(-790, -630, -400, -630, -276, -790)
+width = 2.0
+default_color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="Path" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("path")
+polygon = PackedVector2Array(-750, -640, -690, -640, -690, -420, -450, -198, -570, -198, -750, -372)
+
+[node name="PathEdgeLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-750, -630, -750, -372, -570, -198)
+width = 2.0
+default_color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="PathEdgeRight" type="Line2D" parent="."]
+points = PackedVector2Array(-690, -630, -690, -420, -450, -198)
+width = 2.0
+default_color = Color(0.607843, 0.611765, 0.568627, 1)

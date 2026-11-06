@@ -33,6 +33,9 @@
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_road_sign.tscn" id="34_road_sign"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_street_bin.tscn" id="35_bin"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_notice_board.tscn" id="36_board"]
+[ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_toa_a_v01.png" id="37_toa_a"]
+[ext_resource type="PackedScene" path="res://scenes/world/toa_a_forecourt.tscn" id="38_forecourt"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bench.tscn" id="39_bench"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn" id="27_shrub_bed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_round.tscn" id="28_tree_round"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_tall.tscn" id="29_tree_tall"]
@@ -101,6 +104,9 @@ metadata/note = "Replaced by the folded stacks in GateBarrier/OpenArt."
 
 [node name="ScaleTest" parent="World/GateAArtSet"]
 visible = false
+
+[node name="building_07" parent="World/BuildingArt"]
+texture = ExtResource("37_toa_a")
 
 [node name="GuardBooth" parent="World/GateAArtSet" parent_id_path=PackedInt32Array(1931907256) index="1"]
 position = Vector2(153, -25)
@@ -344,6 +350,88 @@ position = Vector2(-244, 156)
 [node name="CornerLampRight" parent="World/GateFrontage/Street" instance=ExtResource("33_lamp")]
 position = Vector2(250, 70)
 
+[node name="ToaAForecourt" type="Node2D" parent="World"]
+y_sort_enabled = true
+metadata/placement = "provisional: benches, beds and trees follow the tour views in spirit; positions are a game-art choice, see docs/CAMPUS_REFERENCE.md"
+
+[node name="Benches" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
+scene = ExtResource("39_bench")
+from = Vector2(-640, -634)
+to = Vector2(-464, -634)
+step = 44
+
+[node name="PathTreesLeft" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-768, -560)
+to = Vector2(-768, -440)
+step = 60
+
+[node name="PathTreesRight" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-672, -600)
+to = Vector2(-672, -480)
+step = 60
+
+[node name="DiagonalTreesRight" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-620, -370)
+to = Vector2(-500, -255)
+step = 60
+
+[node name="DiagonalTreesLeft" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-720, -322)
+to = Vector2(-660, -264)
+step = 60
+
+[node name="BedRightWing" parent="World/ToaAForecourt" instance=ExtResource("27_shrub_bed")]
+position = Vector2(-536, -647)
+
+[node name="BedNose" parent="World/ToaAForecourt" instance=ExtResource("27_shrub_bed")]
+position = Vector2(-996, -450)
+
+[node name="Lawn00" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
+position = Vector2(-900, -330)
+
+[node name="Lawn01" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
+position = Vector2(-840, -260)
+
+[node name="Lawn02" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
+position = Vector2(-1000, -280)
+
+[node name="Lawn03" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1100, -340)
+
+[node name="Lawn04" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
+position = Vector2(-1180, -250)
+
+[node name="Lawn05" parent="World/ToaAForecourt" instance=ExtResource("31_tree_flame")]
+position = Vector2(-860, -390)
+
+[node name="Lawn06" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
+position = Vector2(-600, -560)
+
+[node name="Lawn07" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
+position = Vector2(-520, -480)
+
+[node name="Lawn08" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
+position = Vector2(-440, -560)
+
+[node name="Lawn09" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
+position = Vector2(-380, -450)
+
+[node name="Lawn10" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
+position = Vector2(-240, -400)
+
+[node name="Lawn11" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
+position = Vector2(-420, -330)
+
+[node name="Lawn12" parent="World/ToaAForecourt" instance=ExtResource("31_tree_flame")]
+position = Vector2(-500, -590)
+
+[node name="Lawn13" parent="World/ToaAForecourt" instance=ExtResource("31_tree_flame")]
+position = Vector2(-330, -570)
+
 [node name="HUD" parent="." index="6" unique_id=1699159294]
 
 [node name="QuestHud" parent="HUD" index="1" unique_id=466489468 instance=ExtResource("13_hud")]
@@ -369,6 +457,8 @@ quest_hud = NodePath("../HUD/QuestHud")
 gate = NodePath("../World/GateA/Checkpoint")
 sign_view = NodePath("../HUD/SignView")
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
+
+[node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
 
 [node name="GateStreet" parent="." instance=ExtResource("25_street")]
 
