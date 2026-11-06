@@ -64,6 +64,7 @@ godot --path game --script res://tests/tools/capture_campus_pixel.gd            
 - **Orientation:** the frame is rotated so Gate A's opening is horizontal (presentation only). North and real
   scale remain **unverified**.
 - **Missing art:** diagonal/vertical fence art, Gate B, shrubs, site furniture and court surfaces.
-- **No ground data outside the campus fence**, so the street side is empty.
+- **No ground data outside the campus fence**, so the street side is empty in `CampusPixelArt.tscn`. `main.tscn` covers
+  it with the display-only `StreetBackdrop`, and replaces the fence rows with `World/GateFrontage` (see `ARCHITECTURE.md`).
 - **Old features not ported:** the old scene's location anchors (`blockout_*`) and the old directory text are not
   part of this scene. The new M map draws the new layout.

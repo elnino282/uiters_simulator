@@ -24,3 +24,4 @@
 - Biến thể `classic` chưa có overlay nên N/M/G ở dòng 1 và 4 còn dính nét; chỉ giữ để tham chiếu.
 - Chỉnh tay trong Pixelorama nếu cần: chữ "Cổng A" trên trụ.
 - G-5 xong (06/11/2026): bản runtime ở `game/assets/campus/uit_gate/*_v04.png`, là bản chép từ `export_draft/`. Sửa art thì chép lại và đổi tên `_vNN` theo STYLE_GUIDE. Cánh đóng 15 khoang (96 px) vì lối đi trong game rộng 184 px. Hàng rào v04 chưa dùng; game vẫn dùng `uit_fence_*_v01`.
+- Mặt tiền xong (06/11/2026): `main.tscn` dùng bộ v02 trong `game/art_source/uit_fence_v02/` (Pixelorama, `.pxo`) qua `FenceRun`, thay cho `uit_fence_*_v01` và `uit_gate_fence_panel_v04`. Trụ vẫn là `uit_gate_pillar_v04`. Cánh đỗ v04 ẩn trong main; khi mở cổng hiện `uit_gate_retractable_stack_v01` sát trụ.

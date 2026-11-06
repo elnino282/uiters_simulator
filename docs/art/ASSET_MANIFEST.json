@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 8,
+    "approved": 15,
     "draft": 18,
     "missing": 2,
     "reference_ready": 2,
@@ -501,7 +501,7 @@
     {
       "id": "uit_fence_diagonal_v01",
       "category": "prop",
-      "description": "Fence pieces for non-horizontal fence runs. MISSING: FenceRow and the approved pillar/segment art are front-facing; the Phase 01 fences next to gate A are not horizontal in the demo frame. Needs a 3/4 side-facing segment and a corner pillar.",
+      "description": "Gap record, closed 2026-11-06 on the main scene by the v02 kit (uit_fence_panel_diag_left_v02, uit_fence_panel_diag_right_v02, uit_fence_panel_slope_v02, drawn by FenceRun). Still open for FenceRow, which stays front-facing in the generated demo scene.",
       "source_refs": {
         "depends_on": [
           "uit_fence_fence_review_v1",
@@ -566,6 +566,130 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_fence_fence_review_v1.json"
+    },
+    {
+      "id": "uit_fence_panel_diag_left_v02",
+      "category": "prop",
+      "description": "16 px diagonal module for a 1:1 fence that rises to the right (left funnel of gate A). Its face turns away from the light, so the second picket column, the rails and the base are one step darker.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_pillar_v04"
+        ],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request: the same column routine as uit_fence_panel_flat_v02, with a 1 px step per column. Source: game/art_source/uit_fence_v02/uit_fence_panel_diag_left_v02.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. Photo references: game/references/uit_fence_review_v1/user_fence_photo.png and game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/fence/uit_fence_panel_diag_left_v02.png",
+      "expected_size": {
+        "width": 16,
+        "height": 29,
+        "frame_width": 16,
+        "frame_height": 29
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/entrance/fence_run.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_fence_panel_diag_left_v02.json"
+    },
+    {
+      "id": "uit_fence_panel_diag_right_v02",
+      "category": "prop",
+      "description": "16 px diagonal module for a 1:1 fence that falls to the right (right funnel of gate A).",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_pillar_v04"
+        ],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request: the same column routine as uit_fence_panel_flat_v02, with a 1 px step per column. Source: game/art_source/uit_fence_v02/uit_fence_panel_diag_right_v02.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. Photo references: game/references/uit_fence_review_v1/user_fence_photo.png and game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/fence/uit_fence_panel_diag_right_v02.png",
+      "expected_size": {
+        "width": 16,
+        "height": 29,
+        "frame_width": 16,
+        "frame_height": 29
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/entrance/fence_run.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_fence_panel_diag_right_v02.json"
+    },
+    {
+      "id": "uit_fence_panel_flat_v02",
+      "category": "prop",
+      "description": "Low white picket panel on a dark stone base with a grey cap, for flat fence stretches. Goes with the v04 pillar.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_pillar_v04"
+        ],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request: pixel columns drawn by a GDScript routine run inside Pixelorama. Source: game/art_source/uit_fence_v02/uit_fence_panel_flat_v02.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. Photo references: game/references/uit_fence_review_v1/user_fence_photo.png and game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/fence/uit_fence_panel_flat_v02.png",
+      "expected_size": {
+        "width": 53,
+        "height": 14,
+        "frame_width": 53,
+        "frame_height": 14
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/entrance/fence_run.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_fence_panel_flat_v02.json"
+    },
+    {
+      "id": "uit_fence_panel_slope_v02",
+      "category": "prop",
+      "description": "The flat panel on a 1:10 ground slope that rises to the right, one 60 px bay. Pickets stay vertical.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_pillar_v04"
+        ],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request: the same column routine as uit_fence_panel_flat_v02. Source: game/art_source/uit_fence_v02/uit_fence_panel_slope_v02.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. Photo references: game/references/uit_fence_review_v1/user_fence_photo.png and game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/fence/uit_fence_panel_slope_v02.png",
+      "expected_size": {
+        "width": 53,
+        "height": 19,
+        "frame_width": 53,
+        "frame_height": 19
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/entrance/fence_run.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_fence_panel_slope_v02.json"
     },
     {
       "id": "uit_fence_pillar_review_v1",
@@ -940,6 +1064,45 @@
       "manifest": "docs/art/manifests/uit_gate_retractable_gate_v04.json"
     },
     {
+      "id": "uit_gate_retractable_stack_v01",
+      "category": "prop",
+      "description": "Retractable gate leaf folded against its pillar, shown while gate A is open. Flipped for the right side. The head copies the closed v04 leaf.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request: folded bays drawn by a GDScript routine run inside Pixelorama, head copied from uit_gate_retractable_leaf_left_closed_v04. Source: game/art_source/uit_fence_v02/uit_gate_retractable_stack_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. Photo references: game/references/uit_fence_review_v1/user_fence_photo.png and game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_retractable_stack_v01.png",
+      "expected_size": {
+        "width": 20,
+        "height": 21,
+        "frame_width": 20,
+        "frame_height": 21
+      },
+      "pivot": {
+        "x": 92.0,
+        "y": 20.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/gate_barrier.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/gate_barrier.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_retractable_stack_v01.json"
+    },
+    {
       "id": "uit_gate_stone_sign",
       "category": "prop",
       "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
@@ -1221,6 +1384,79 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_scale_test_16x32.json"
+    },
+    {
+      "id": "uit_shrub_bed_v01",
+      "category": "prop",
+      "description": "Low shrub bed with a stone kerb, the width of the stone sign, placed along its base as in the gate A photos.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request: seeded clumps drawn by a GDScript routine run inside Pixelorama. Source: game/art_source/uit_fence_v02/uit_shrub_bed_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. Photo references: game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/gate_demo/uit_shrub_bed_v01.png",
+      "expected_size": {
+        "width": 76,
+        "height": 14,
+        "frame_width": 76,
+        "frame_height": 14
+      },
+      "pivot": {
+        "x": 38.0,
+        "y": 13.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_shrub_bed.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_shrub_bed.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_shrub_bed_v01.json"
+    },
+    {
+      "id": "uit_street_asphalt_v01",
+      "category": "terrain",
+      "description": "Repeating asphalt for StreetBackdrop, the display-only road outside the campus. Matches the asphalt colours and mark density of uit_ground_wang_v01.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Drawn in Pixelorama through the MCP bridge by Claude Code at the user's request: seeded 1-3 px marks wrapped at the edges, drawn by a GDScript routine run inside Pixelorama. Source: game/art_source/uit_fence_v02/uit_street_asphalt_v01.pxo. Palette upl_core_v1 only, binary alpha, no image model and no paid API. Photo references: game/references/uit_fence_review_v1/user_fence_photo.png and game/references/uit_gate/gate_a_*.png."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_street_asphalt_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use, 2026-11-06; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-06. Reference photo rights unverified.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_street_asphalt_v01.json"
     },
     {
       "id": "uit_street_lamp_v01",

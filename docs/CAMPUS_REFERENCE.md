@@ -100,6 +100,15 @@ details and historical address require human confirmation.
 The in-game sign close-up (`uit_gate_stone_sign_closeup_v04`, 2026-11-06) transcribes all five lines from the
 user's photo. Its address and contact lines are still unverified, as are the booth, sign and leaf positions.
 
+The gate A frontage in `main.tscn` (`World/GateFrontage`, 2026-11-06) is a game layout, not a survey. The two long
+runs follow the 3D site's fence data within a few pixels. They lie on one straight 1:10 line, and the gate sits about
+100 px behind it through a funnel. The left funnel follows the data. The right funnel starts at the stone sign, about
+80 px from the data line, because the owner placed the booth and sign in line with the gate. The photos show a
+slight flare, not its exact angle. The fence style follows `user_fence_photo.png`. Post spacing, funnel angles and the
+folded leaf size are unverified. `StreetBackdrop` is plain asphalt: the real road, its median and sidewalk are not
+modelled. The shrub bed and the twenty trees in `World/GateFrontage` follow the photos in spirit only; species, count
+and positions are a game-art choice.
+
 Two built-in image_gen concepts are registered in `uit_gate_concepts.json`.
 The user selected A and subsequently requested individual props and Godot
 integration. Requested delivery copies are under
