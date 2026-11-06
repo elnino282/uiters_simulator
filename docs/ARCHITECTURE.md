@@ -32,7 +32,7 @@ needs no `GameplayRoot` wiring: it uses `get_tree().paused`, runs with `PROCESS_
 `_unhandled_input`. Everything else stops with the tree (player, detector, dialogue typing and input, prompt tweens,
 camera, debug keys), so a running dialogue simply waits behind the menu. Godot 4.7.2 delivers `_unhandled_key_input`
 before `_unhandled_input`, so an open campus map takes Esc first; `pause_flow_test.gd` holds that on the real scene.
-`title_screen.tscn` is reached only through "Về màn hình chính", because `run/main_scene` is still `main.tscn`. That
+`title_screen.tscn` is `run/main_scene`, and Bắt đầu enters `main.tscn`. "Về màn hình chính" returns to it. That
 button frees the campus, so with no save yet it discards progress, and Bắt đầu starts a new game. Title and pause report
 choices by signal, and their thin scene-change handlers switch off with `handle_navigation` once the PD-018 shell owns
 navigation. `journal_screen.tscn` exists and is tested, but no game scene instances it.

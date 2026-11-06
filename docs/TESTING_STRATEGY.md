@@ -13,7 +13,7 @@ report a check as passing unless it was run.
 | Generated data freshness | Canonical layout and asset index `--check` | `tools/build_uit_campus.py`, `tools/art/build_asset_index.py` | `assets.yml` |
 | Python unit tests | Layout, 3D data, phase 03 art | `tests/*.py` (`unittest`) | `assets.yml` |
 | Headless import/parse | `--editor --quit` | AGENTS.md command | `validate.yml` |
-| Headless smoke | `--quit-after 60` on the main scene | AGENTS.md command | `validate.yml` |
+| Headless smoke | `--quit-after 60` on `run/main_scene` (the title screen; `scene_load_test` loads `main.tscn`) | AGENTS.md command | `validate.yml` |
 | GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (19 suites) | All 19 in `validate.yml` |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |

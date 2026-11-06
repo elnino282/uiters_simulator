@@ -23,7 +23,7 @@ func run_tests() -> void:
 		check(node != null, "Instantiates: " + path)
 		if node != null:
 			node.free()
-	var main := (load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene).instantiate()
+	var main := (load(TitleScreen.GAME_SCENE) as PackedScene).instantiate()
 	for node_path in ["World", "World/Player", "HUD", "SpawnPoint", "Camera2D"]:
 		check(main.get_node_or_null(node_path) != null, "Main keeps inherited node " + node_path)
 	main.free()
