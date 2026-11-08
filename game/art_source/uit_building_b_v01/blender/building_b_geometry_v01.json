@@ -1,0 +1,181 @@
+{
+  "asset": "uit_building_b_v01",
+  "source": "NewMap.glb building_06 (Tòa B); see ref_toab_faces.json",
+  "frame": "gate_demo_conversion.tres: 256 px/unit, origin gate A, rotation -136.3398 deg; x right, y down (px)",
+  "scale_note": "1 model unit = 256 px horizontally and vertically. Metres per unit UNVERIFIED (≈23 assumed -> ≈11.1 px/m).",
+  "arc": {
+    "center_px": [
+      -778.19,
+      -1831.38
+    ],
+    "outer_radius_px": 379.52,
+    "inner_radius_px": 191.75,
+    "angle_deg": [
+      58.9,
+      224.0
+    ],
+    "angle_note": "screen angles, 0 = +x (right), 90 = +y (down, towards the camera)"
+  },
+  "floor_module": {
+    "ground_floor_px": [
+      0,
+      27
+    ],
+    "period_px": 32,
+    "bands_px_from_floor_base": {
+      "spandrel_mainblue": [
+        0,
+        8
+      ],
+      "window_glass": [
+        8,
+        24
+      ],
+      "sill_white": [
+        24,
+        32
+      ]
+    },
+    "parapet_px": 15
+  },
+  "blocks": [
+    {
+      "a0": 59.5,
+      "a1": 87.0,
+      "parapet_units": 1.29,
+      "pergola_top_units": null,
+      "upper_floors": 9,
+      "floors_total_estimated": 10,
+      "parapet_px": 330,
+      "pergola_top_px": null
+    },
+    {
+      "a0": 87.0,
+      "a1": 114.5,
+      "parapet_units": 1.165,
+      "pergola_top_units": 1.245,
+      "upper_floors": 8,
+      "floors_total_estimated": 9,
+      "parapet_px": 298,
+      "pergola_top_px": 319
+    },
+    {
+      "a0": 114.5,
+      "a1": 142.0,
+      "parapet_units": 1.04,
+      "pergola_top_units": 1.12,
+      "upper_floors": 7,
+      "floors_total_estimated": 8,
+      "parapet_px": 266,
+      "pergola_top_px": 287
+    },
+    {
+      "a0": 142.0,
+      "a1": 169.5,
+      "parapet_units": 0.915,
+      "pergola_top_units": 0.995,
+      "upper_floors": 6,
+      "floors_total_estimated": 7,
+      "parapet_px": 234,
+      "pergola_top_px": 255
+    },
+    {
+      "a0": 169.5,
+      "a1": 196.5,
+      "parapet_units": 0.79,
+      "pergola_top_units": 0.87,
+      "upper_floors": 5,
+      "floors_total_estimated": 6,
+      "parapet_px": 202,
+      "pergola_top_px": 223
+    },
+    {
+      "a0": 196.5,
+      "a1": 223.5,
+      "parapet_units": 0.665,
+      "pergola_top_units": 0.745,
+      "upper_floors": 4,
+      "floors_total_estimated": 5,
+      "parapet_px": 170,
+      "pergola_top_px": 191
+    }
+  ],
+  "outer_panes_deg": [
+    62.42,
+    63.98,
+    68.6,
+    70.15,
+    74.77,
+    76.32,
+    80.95,
+    82.49,
+    90.19,
+    91.73,
+    96.35,
+    97.89,
+    102.48,
+    103.82,
+    108.61,
+    110.15,
+    117.8,
+    119.33,
+    123.9,
+    125.43,
+    130.0,
+    131.52,
+    136.09,
+    137.6,
+    145.2,
+    146.72,
+    151.27,
+    152.78,
+    157.32,
+    158.83,
+    163.37,
+    164.88,
+    172.42,
+    173.93,
+    178.45,
+    179.97,
+    184.48,
+    185.98,
+    190.49,
+    192.0,
+    199.51,
+    201.01,
+    205.52,
+    207.03,
+    211.53,
+    213.02,
+    217.54,
+    219.04
+  ],
+  "footprint_layout_bbox_px": [
+    -1158.22,
+    -2093.99,
+    -583.65,
+    -1449.94
+  ],
+  "wall_bbox_px": [
+    -1159.29,
+    -2092.63,
+    -584.76,
+    -1450.56
+  ],
+  "pivot_px": [
+    -871,
+    -1450
+  ],
+  "pivot_rule": "bbox centre x, front-most y of the layout footprint (same as building_sprites.json)",
+  "render_sprite_px": {
+    "size": [
+      584,
+      814
+    ],
+    "top_left_game_px": [
+      -1161.7,
+      -2262.1
+    ]
+  },
+  "floors_basis": "estimated_from_model: ground floor + bands of 0.125 unit; not a verified floor count"
+}

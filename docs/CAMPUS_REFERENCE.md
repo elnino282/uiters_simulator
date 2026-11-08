@@ -112,6 +112,14 @@ octagonal wings with round skylights, white walls with louvred windows, a ground
 joints, patterned plaza tiles and white benches. The footprint is still the 3D site's. Window rhythm, skylight size,
 entrances, the plaza and path shapes and all planting are game choices. The real entrance positions are unverified.
 
+Tòa B draft (`building_b_v01`, 2026-11-08, not in any scene yet) is a half ring of six stepped blocks, measured from the
+3D site model (NewMap.glb). Floor counts (ground + 9 down to ground + 4) are estimated from the model's 0.125-unit storeys and
+are not verified. Colours follow the UIT Tour 360 "Sảnh nhà B" view (white walls, green plinth, teal glass strips, corridors
+with railings on the plaza side), which contradicts both the model's textures (pale blue/cyan) and the cs.uitmap.site
+rendering (navy). That view shows entrances at the foot of the plaza steps between blocks; which gap is the main lobby is
+unverified. No 360 view covers the convex side: its windows and the door there (requested by the owner so players coming
+from gate A find one) are game choices. The satellite view matches the footprint's shape; nothing was traced.
+
 Hàn Thuyên in `gate_street.tscn` (2026-11-06) follows the owner's photos in `game/references/uit_sidewalk/`, the "Cổng trước
 UIT" view of the tour and the Google Maps satellite view: square pavers that follow the fence corner, a red curb with a
 white edge line, street trees in long pits, a median with trees that opens in front of the gate, and two crossings.

@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "asset_id": "building_b_v01",
+  "kind": "building",
+  "status": "concept",
+  "description": "Tòa B draft v01: half-ring of six stepped blocks (ground + 9 down to ground + 4 floors, estimated from the 3D model), split into a base layer (wall pixels below 35 px, drawn under the player) and an upper layer (Y-sorted over the player) on one 575x814 canvas, pivot (289, 815) = game (-871, -1450). White walls, green plinth and teal glass strips after the UIT Tour 360 'Sảnh nhà B' view. Includes the footprint mask (JSON polygon beside it), landmarks JSON (main lobby on the concave side, a visible concave entry, a game-choice door on the convex side, info board) and surroundings: steps, two curved planters, paved apron decal and parked motorbikes.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 575,
+    "height": 814,
+    "frame_width": 575,
+    "frame_height": 814
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_b_v01/codeart/ (building_b_v01.py, surroundings_b_v01.py, review_b_v01.py; reusable modules in codeart/modules/). Geometry measured in Blender 5.2 (uit_building_b_v01.blend, built by blender/build_b_proj.py, measured by blender/measure_b.py -> blender/building_b_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Footprint = Phase 01 campus_layout.json building_06 in the gate_demo_conversion frame (256 px/unit, rotation -136.3398 deg). Colours and entrances follow the user's choices of 2026-11-08 after comparing the UIT Tour 360 (Sảnh nhà B), cs.uitmap.site and the Google Maps satellite view; these were viewed only, nothing downloaded or traced. Reused sprites (trees, lamp, bench, bin, notice board) are referenced by the surroundings layout, not copied. Palette upl_core_v1 only, binary alpha, checked on every save.",
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); 360 tour, cs.uitmap.site and satellite reference rights unverified (reference only).",
+  "reviewer": "elnino282 approved draft v01 for registration as concept, 2026-11-08; not approved for production. Floor counts, the convex-side door, window rhythm and all surroundings are unverified game choices.",
+  "files": [
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_building_b_base_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 575,
+        "height": 814,
+        "frame_width": 575,
+        "frame_height": 814
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_building_b_upper_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 575,
+        "height": 814,
+        "frame_width": 575,
+        "frame_height": 814
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_building_b_footprint_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 575,
+        "height": 814,
+        "frame_width": 575,
+        "frame_height": 814
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_building_b_apron_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 620,
+        "height": 541,
+        "frame_width": 620,
+        "frame_height": 541
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_steps_b_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 22,
+        "height": 13,
+        "frame_width": 22,
+        "frame_height": 13
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_planter_arc_b_right_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 233,
+        "height": 63,
+        "frame_width": 233,
+        "frame_height": 63
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_planter_arc_b_left_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 285,
+        "height": 307,
+        "frame_width": 285,
+        "frame_height": 307
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_motorbike_side_red_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 20,
+        "height": 14,
+        "frame_width": 20,
+        "frame_height": 14
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_motorbike_side_blue_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 20,
+        "height": 14,
+        "frame_width": 20,
+        "frame_height": 14
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/export_draft/uit_motorbike_front_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 9,
+        "height": 13,
+        "frame_width": 9,
+        "frame_height": 13
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/review/building_b_full_v01_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1189,
+        "height": 948,
+        "frame_width": 1189,
+        "frame_height": 948
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "building_06_draft_v01"
+  ],
+  "integration": []
+}

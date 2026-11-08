@@ -1,0 +1,42 @@
+{
+  "asset": "uit_building_b_footprint_v01",
+  "canvas": [
+    575,
+    814
+  ],
+  "units": "px, 1 texel = 1 game px",
+  "sprite_top_left_game_px": [
+    -1160.0,
+    -2265.0
+  ],
+  "pivot_sprite_px": [
+    289.0,
+    815.0
+  ],
+  "polygon_sprite_px": [
+    [
+      98.5,
+      689.0
+    ]
+  ],
+  "polygon_pivot_px": [
+    [
+      -190.5,
+      -126.0
+    ]
+  ],
+  "simplification": "Ramer-Douglas-Peucker 1.5 px of the Phase 01 footprint (campus_layout.json building_06)",
+  "arc_alternative": {
+    "center_pivot_px": [
+      92.81,
+      -381.38
+    ],
+    "outer_r": 379.52,
+    "inner_r": 191.75,
+    "angle_deg": [
+      59.5,
+      223.5
+    ]
+  },
+  "satellite_check": "Shape compared by eye with Google Maps satellite (2026-11-08): half ring, six roof segments, plaza on the concave side. Not traced; no scale calibration."
+}
