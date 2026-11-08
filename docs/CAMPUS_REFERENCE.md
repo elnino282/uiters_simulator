@@ -151,6 +151,27 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   edges so they read at 1x; the real letters stand straight along the edge. The campus's generated trees around E were
   kept, and the new props were placed in the gaps between them, so their positions are game choices.
 
+Tòa C draft (`building_c_v01`, 2026-11-08, not in any scene yet) is measured from the 3D site model (NewMap.glb,
+`building_02`):
+- Layout: two long parallel wings with open galleries round two courtyards, a lobby block with an open, pillared ground
+  floor (Sảnh C) and loggias above, a west block and three stair towers.
+- Storeys: three everywhere in the model (ground floor 35 px, two 32 px storeys), as "3 tầng" on the local UIT 3D site.
+  The real photo (`images/locations/toac/1.webp`, south side) seems to show four levels on one block. This conflict is
+  unresolved; the owner chose the model's heights.
+- Colours: they follow the local 360 panoramas "Sân trước tòa C" and "Sảnh tòa C" and the photo: sky-blue walls, darker
+  blue box sun hoods, white louvres on the gable ends, stone-clad lobby pillars. The roofs follow the Esri satellite view
+  (light wing roofs, red-orange roofs on the lobby and west blocks), not the model's textures.
+- Entrances: the open lobby goes through to both faces. The main entrance is the west opening on the north face (owner's
+  choice); the south exit is recorded but not drawn.
+- Shared with Tòa E, not drawn: a blue canopy walkway on posts that leaves the north face and runs past Tòa E's east end,
+  and a raised stone terrace with benches between the two buildings. Both come from the model and the 360 views; their
+  real extents are unverified.
+- Unverified (model or estimate): the lobby loggias, the stair towers' look, the lobby interior, a flat "glass" patch on
+  the ground in front of the lobby (meaning unknown), a small marking on the west block's north face, and all prop
+  positions.
+- Satellite view: it matches the model's layout (wings, courtyard, cross block, west block). Nothing was traced, and the
+  scale was not calibrated.
+
 Hàn Thuyên in `gate_street.tscn` (2026-11-06) follows the owner's photos in `game/references/uit_sidewalk/`, the "Cổng trước
 UIT" view of the tour and the Google Maps satellite view: square pavers that follow the fence corner, a red curb with a
 white edge line, street trees in long pits, a median with trees that opens in front of the gate, and two crossings.

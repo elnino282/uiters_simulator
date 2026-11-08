@@ -20,7 +20,7 @@
   },
   "counts": {
     "approved": 34,
-    "draft": 20,
+    "draft": 21,
     "missing": 2,
     "reference_ready": 2,
     "review": 7
@@ -327,6 +327,35 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/building_b_v01.json"
+    },
+    {
+      "id": "building_c_v01",
+      "category": "architecture",
+      "description": "Tòa C draft v01: the 3-storey block measured from the 3D model (ground floor 35 px, two 32 px storeys): two long parallel wings with open galleries round two courtyards, a lobby block with an open pillared ground floor (Sảnh C) and loggias above, a west block and three stair towers. Split into a base layer (ground floor storey, lobby pillars, below 35 px, drawn under the player) and an upper layer (Y-sorted) on one 907x977 canvas, pivot (452, 975) = game (43, -1375). Sky-blue walls, darker blue box sun hoods over every pair of windows, white louvres on the gable ends and stone-clad lobby pillars after the UIT 360 views 'Sân trước tòa C' and 'Sảnh tòa C' and the real photo on the UIT site; light wing roofs and red-orange lobby/west roofs after the satellite view. Includes the footprint mask with its courtyard holes (JSON polygon beside it), landmarks JSON (main entrance = west opening of the lobby on the north face, second opening, south exit recorded only, info board, the blue canopy link to Tòa E) and surroundings: a paved apron (walkway, lobby forecourt, west block strip) plus reused benches, bins, lamps, shrub beds and a notice board. The covered walkway and the raised terrace shared with Tòa E are not drawn.",
+      "source_refs": {
+        "depends_on": [
+          "building_02_draft_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_c_v01/codeart/ (building_c_v01.py, surroundings_c_v01.py, review_c_v01.py), using the shared kit game/art_source/_building_kit/codeart/building_kit/ (new modules sunshade and louver, optional mat= argument for window_bay.paint_bays; Tòa B and Tòa E outputs unchanged, re-run and byte-identical). Geometry measured in Blender 5.2 (uit_building_c_v01.blend, built by blender/build_c_proj.py, measured by blender/measure_c.py -> blender/building_c_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; heights 1:1 with the model at 32 px per storey (owner's choice 2026-11-08: heights from the model). Footprint = Phase 01 campus_layout.json building_02 in the gate_demo_conversion frame (256 px/unit, rotation -136.3398 deg). Colours, entrance and details follow the local UIT 360 panoramas ('Sân trước tòa C', 'Sảnh tòa C'), the real photo images/locations/toac/1.webp and the text of the local UIT 3D site ('3 tầng'), roofs the Esri World Imagery satellite view; all were viewed only, nothing downloaded, copied or traced. The review uses Tòa B v02, Tòa E v02, the generated campus trees and the gate A v04 strip read-only. Reused sprites (bench, bin, lamp, shrub bed, notice board) are referenced by the surroundings layout, not copied. Palette upl_core_v1 only, binary alpha, checked on every save."
+      },
+      "editable_source": "game/art_source/uit_building_c_v01/export_draft/uit_building_c_base_v01.png",
+      "exported_png": null,
+      "expected_size": {
+        "width": 907,
+        "height": 977,
+        "frame_width": 907,
+        "frame_height": 977
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "elnino282 approved draft v01 for registration as concept, 2026-11-08; not approved for production. Storey count (the real photo may show four levels on one block), lobby loggias, stair towers, lobby interior, the main entrance choice and every prop position are unverified (model or estimate). The canopy walkway and terrace shared with Tòa E are not drawn.",
+      "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); 360 tour, UIT site photo/text and satellite reference rights unverified (reference only).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_c_v01.json"
     },
     {
       "id": "building_e_v01",
