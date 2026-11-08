@@ -1,0 +1,156 @@
+{
+  "asset": "uit_building_c_landmarks_v01",
+  "frame": "game px of gate_demo_conversion (256 px/unit, origin gate A, y down); z = height px above Tòa C's ground (model y -0.05025)",
+  "pivot": {
+    "game_px": [
+      43,
+      -1375
+    ],
+    "sprite_px": [
+      452.0,
+      975.0
+    ],
+    "rule": "x = footprint bbox centre, y = footprint point nearest the camera (same rule as building_sprites.json)"
+  },
+  "base_upper_split": {
+    "height_px": 35,
+    "rule": "wall pixels whose 3D height < 35 px (the ground floor storey, the lobby pillars and the inner lobby) go to base; floors 2-3, roofs, hood tops and the towers go to upper. Both PNGs share one canvas and offset."
+  },
+  "y_sort_note": "Like Tòa E the building runs diagonally (long axis 44 deg on screen) and is 900 px wide, so one pivot cannot sort it. For integration, cut the upper into strips along the long axis, each sorted at its own point on the north face (PD-025 style). Tòa E stands in front of the middle of the north face and hides part of it from the camera.",
+  "landmarks": [
+    {
+      "id": "main_entrance",
+      "game_px": [
+        -201.7,
+        -1895.5
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        207.3,
+        454.5
+      ],
+      "pivot_px": [
+        -244.7,
+        -520.5
+      ],
+      "kind": "entrance",
+      "side": "north face, open ground floor of the lobby block (Sảnh C), west of the stair tower",
+      "facing_deg": 133.7,
+      "width_px": 50.9,
+      "verified": false,
+      "source": "UIT 360 'Sảnh tòa C' (open pillared hall, open to both sides) and 'Sân trước tòa C' (passage through the building beside the blue facade). Opening and pillar positions from NewMap.glb; which opening is the main one is a game choice (owner, 2026-11-08: north face)."
+    },
+    {
+      "id": "lobby_opening_east",
+      "game_px": [
+        -267.5,
+        -1958.2
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        141.5,
+        391.8
+      ],
+      "pivot_px": [
+        -310.5,
+        -583.2
+      ],
+      "kind": "entrance",
+      "side": "north face, east of the stair tower",
+      "facing_deg": 133.7,
+      "width_px": 50.9,
+      "verified": false,
+      "source": "Second opening of the open lobby in the model."
+    },
+    {
+      "id": "south_exit",
+      "game_px": [
+        -87.9,
+        -2079.9
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        321.1,
+        270.1
+      ],
+      "pivot_px": [
+        -130.9,
+        -704.9
+      ],
+      "kind": "entrance",
+      "side": "south face (hidden from the camera; not painted)",
+      "facing_deg": 313.7,
+      "verified": false,
+      "source": "The lobby is open through to the south (360 'Sảnh tòa C' back view: lawn and a red gate). Recorded only (owner, 2026-11-08)."
+    },
+    {
+      "id": "info_board",
+      "game_px": [
+        -138.7,
+        -1802.2
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        270.3,
+        547.8
+      ],
+      "pivot_px": [
+        -181.7,
+        -427.2
+      ],
+      "kind": "info_board",
+      "facing_deg": 133.7,
+      "verified": false,
+      "source": "Game choice: on the walkway west of the lobby opening. Sprite: reuse uit_notice_board_v01. No real board position is known."
+    },
+    {
+      "id": "link_canopy_to_toa_e",
+      "game_px": [
+        73.8,
+        -1621.5
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        482.8,
+        728.5
+      ],
+      "pivot_px": [
+        30.8,
+        -246.5
+      ],
+      "kind": "connection",
+      "verified": false,
+      "roof_z_px": 44.1,
+      "width_px": 51.2,
+      "run_uv": {
+        "u": [
+          937,
+          1092
+        ],
+        "v": [
+          -1233,
+          -712
+        ]
+      },
+      "source": "NewMap.glb: a blue canopy roof on posts (UIT_Wall_Azure_PBR, roof ~41-45 px) leaves the north face at this point and runs north past Tòa E's east end (run_uv includes a branch at Tòa E). Shared with Tòa E's surroundings: NOT drawn here (owner's rule: report, do not draw the shared part)."
+    }
+  ],
+  "neighbours": {
+    "raised_terrace": "campus_layout structure_unidentified_682910eb / court_or_plaza_a0bd1c64: a stone terrace up to ~33 px high between Tòa E and the north face (model x -3.67..-1.77, z 2.37..4.21), with steps and stone benches (360 'Sân trước tòa C'). It stops ~36 px short of the wing face, so it is not attached; shared ground, not drawn.",
+    "cafe_canopy": "Another blue canopy (roof ~59 px) at u 1944-2000 beside Café Vối, 180 px east of Tòa C's east end; not attached.",
+    "ground_glass_patch": "A flat UIT_window_glass patch on the ground in front of the lobby (u 1427-1573, out to 80 px north) in the model; meaning unknown (water? glass canopy?); not drawn."
+  },
+  "floors": {
+    "total": 3,
+    "ground_floor_px": 35,
+    "slabs_px": [
+      35,
+      67,
+      99
+    ],
+    "wing_roof_px": 103.7,
+    "lobby_roof_px": 112.8,
+    "west_roof_px": 98.6,
+    "basis": "model slabs; '3 tầng' on the UIT 3D site. The real photo seems to show four levels on one block (south side): not followed."
+  }
+}

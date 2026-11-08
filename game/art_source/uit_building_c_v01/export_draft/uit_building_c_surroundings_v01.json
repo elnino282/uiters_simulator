@@ -1,0 +1,211 @@
+{
+  "asset": "uit_building_c_surroundings_v01",
+  "origin": "Tòa C pivot (game px)",
+  "pivot_game_px": [
+    43,
+    -1375
+  ],
+  "draw_order": "apron, building base, props/players sorted by ground y (all props stand in front of the north face), building upper drawn before the props in front of it",
+  "not_drawn": [
+    "blue canopy walkway to Tòa E (shared, see landmarks link_canopy_to_toa_e)",
+    "raised stone terrace between Tòa C and Tòa E (shared)",
+    "trees: generated campus layer World/Trees"
+  ],
+  "placements": [
+    {
+      "sprite": "uit_building_c_apron_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -461.0,
+        -705.0
+      ],
+      "ground_pivot_px": [
+        -461.0,
+        -705.0
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Ground decal (draw under everything): walkway along the north face, granite forecourt in front of the open lobby, paving round the west block. Widths are game choices."
+    },
+    {
+      "sprite": "uit_bench_v01",
+      "reuse": "game/assets/campus/street/uit_bench_v01.png",
+      "top_left_pivot_px": [
+        -52.6,
+        -279.3
+      ],
+      "ground_pivot_px": [
+        -39.6,
+        -265.3
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches)."
+    },
+    {
+      "sprite": "uit_bench_v01",
+      "reuse": "game/assets/campus/street/uit_bench_v01.png",
+      "top_left_pivot_px": [
+        -96.0,
+        -320.7
+      ],
+      "ground_pivot_px": [
+        -83.0,
+        -306.7
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches)."
+    },
+    {
+      "sprite": "uit_bench_v01",
+      "reuse": "game/assets/campus/street/uit_bench_v01.png",
+      "top_left_pivot_px": [
+        -139.5,
+        -362.2
+      ],
+      "ground_pivot_px": [
+        -126.5,
+        -348.2
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches)."
+    },
+    {
+      "sprite": "uit_bench_v01",
+      "reuse": "game/assets/campus/street/uit_bench_v01.png",
+      "top_left_pivot_px": [
+        -197.3,
+        -417.4
+      ],
+      "ground_pivot_px": [
+        -184.3,
+        -403.4
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches)."
+    },
+    {
+      "sprite": "uit_bench_v01",
+      "reuse": "game/assets/campus/street/uit_bench_v01.png",
+      "top_left_pivot_px": [
+        -240.7,
+        -458.8
+      ],
+      "ground_pivot_px": [
+        -227.7,
+        -444.8
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches)."
+    },
+    {
+      "sprite": "uit_bin_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_bin_v01.png",
+      "top_left_pivot_px": [
+        -254.1,
+        -482.0
+      ],
+      "ground_pivot_px": [
+        -248.1,
+        -467.0
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Yellow bin at the corner of the terrace (360 'Sân trước tòa C')."
+    },
+    {
+      "sprite": "uit_bin_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_bin_v01.png",
+      "top_left_pivot_px": [
+        -375.3,
+        -615.6
+      ],
+      "ground_pivot_px": [
+        -369.3,
+        -600.6
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bin beside the lobby forecourt; position unverified."
+    },
+    {
+      "sprite": "uit_shrub_bed_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_shrub_bed_v01.png",
+      "top_left_pivot_px": [
+        97.7,
+        -128.9
+      ],
+      "ground_pivot_px": [
+        135.7,
+        -115.9
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Low shrub bed in front of the west part of the wing; estimate."
+    },
+    {
+      "sprite": "uit_shrub_bed_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_shrub_bed_v01.png",
+      "top_left_pivot_px": [
+        54.3,
+        -170.4
+      ],
+      "ground_pivot_px": [
+        92.3,
+        -157.4
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Low shrub bed in front of the west part of the wing; estimate."
+    },
+    {
+      "sprite": "uit_street_lamp_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_street_lamp_v01.png",
+      "top_left_pivot_px": [
+        46.8,
+        -253.4
+      ],
+      "ground_pivot_px": [
+        54.8,
+        -190.4
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Lamp on the walkway; positions unverified."
+    },
+    {
+      "sprite": "uit_street_lamp_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_street_lamp_v01.png",
+      "top_left_pivot_px": [
+        -380.1,
+        -660.7
+      ],
+      "ground_pivot_px": [
+        -372.1,
+        -597.7
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Lamp on the walkway; positions unverified."
+    },
+    {
+      "sprite": "uit_notice_board_v01",
+      "reuse": "game/assets/campus/street/uit_notice_board_v01.png",
+      "top_left_pivot_px": [
+        -199.7,
+        -460.2
+      ],
+      "ground_pivot_px": [
+        -181.7,
+        -427.2
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Info board marker from the landmarks JSON."
+    }
+  ]
+}

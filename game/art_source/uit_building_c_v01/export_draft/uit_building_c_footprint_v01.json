@@ -1,0 +1,45 @@
+{
+  "asset": "uit_building_c_footprint_v01",
+  "canvas": [
+    907,
+    977
+  ],
+  "units": "px, 1 texel = 1 game px",
+  "sprite_top_left_game_px": [
+    -409.0,
+    -2350.0
+  ],
+  "pivot_sprite_px": [
+    452.0,
+    975.0
+  ],
+  "polygon_sprite_px": [
+    [
+      231.0,
+      468.3
+    ]
+  ],
+  "polygon_pivot_px": [
+    [
+      -221.0,
+      -506.7
+    ]
+  ],
+  "holes_sprite_px": [
+    [
+      [
+        722.8,
+        785.4
+      ]
+    ],
+    [
+      [
+        141.8,
+        291.1
+      ]
+    ]
+  ],
+  "simplification": "Ramer-Douglas-Peucker 1.5 px of the Phase 01 footprint (campus_layout.json building_02); holes = the courtyards of the layout polygon",
+  "model_blocks_max_offset_px": 45.5,
+  "satellite_check": "Compared by eye with the Esri World Imagery satellite view (2026-11-08, viewed in the browser only; the Google Maps pane would not zoom): two long light-roofed wings round a dark courtyard, a red-orange roofed cross block towards the east end (the lobby), a small red-roofed block at the west end, Tòa E just north-west. Same layout as the model; not traced, no scale calibration."
+}
