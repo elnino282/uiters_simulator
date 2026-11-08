@@ -36,6 +36,7 @@ entry that supersedes it. Do not edit history.
 | PD-022 | `SaveService` (`RefCounted`, created by `GameplayRoot`): file I/O only (`save`, `load`, `has_save`, `is_persistent`). The path is injected. Writes go to a temp file and are then renamed. `GameplayRoot` (or a feature helper split from it) triggers autosave on quest step, period change and gate pass, at most once per frame. | — | Accepted (2026-11-06) | MVP step 3 (§8.3) |
 | PD-023 | NPCs come from per-level roster data (activates PD-011). An `NPCRoster` `Resource` per level lists entries (`NPCDefinition`, anchor `loc_*` ID, periods present). A hand-owned `NPCSpawner` node under each level's `World/NPCs` instantiates `npc.tscn` for the entries of the current period, places them through the level's `CampusLocations` anchors, and re-spawns on `period_changed`. No spawn state of its own: presence is derived from `GameState.period`. The three hand-placed NPCs move into the campus roster. | Factory Method | Proposed | Trigger of PD-011 met: MVP cast of 7–9 NPCs with per-period presence (§7, §8.4) |
 | PD-024 | Tòa B, a concave (half-ring) building the player can walk around and into: its art is a **base** layer (wall pixels below 35 px) drawn under the player (`z_index = -1`) and an **upper** layer split **per block** into six Y-sorted `Sprite2D`s, each placed at its own ground pivot (the block's front-most footprint point), all regions of one atlas. Hand-owned set `World/ToaB` in `main.tscn`; the generated `building_06` draft is hidden by an override. No new script type. | — | Accepted (2026-11-08) | Large concave buildings (Tòa B); other buildings keep one pivot until an occlusion error is shown |
+| PD-025 | Tòa E, a long slab seen diagonally (two visible faces): **base** layer (podium, wall pixels below 33 px) under the player (`z_index = -2`, so the entrance-stair decal at -1 draws over the podium); the **upper** layer split into Y-sorted `Sprite2D` regions of one atlas: 16 px **strips along the long axis**, each at the front-most point of the tower footprint inside the strip; the south-east short face in 16 px **rows across the slab**, each at its front-most point; the spiral stair and each round column as their own sprite at their front-most point. Hand-owned set `World/ToaE` in `main.tscn`; the generated `building_04` draft is hidden by an override. No new script type. Extends PD-024 to a convex diagonal slab. | — | Accepted (2026-11-08) | Tòa E; other diagonal slabs when an occlusion error is shown |
 
 ## Review outcome: 2026-11-05
 
@@ -208,3 +209,31 @@ blocks whose ground line is far from that pivot.
 **Open question.** In the 3/4 view the front blocks hide most of the plaza, so a player there is mostly
 covered, even though the sort is correct. Whether to fade the upper layers around the player (an occlusion
 fade) is a separate decision. Nothing is implemented for it.
+
+### PD-025: Y-sort for a diagonal slab (Accepted)
+
+**Problem.** Tòa E's long axis runs at 44° on screen, and two faces are visible: the long face towards the A–E
+courtyard (with the entrance stair) and the short south-east face (`game/art_source/uit_building_e_v01/HANDOFF.md`,
+"Việc còn mở"). With one pivot at the south corner, a player at the stair foot, about 100 px further up the screen,
+sorts behind the whole building and disappears under it.
+
+**Decision.** The owner chose this option in chat on 2026-11-08.
+- `codeart/building_e_v02.py` exports one atlas, `uit_building_e_v02.png`, plus a JSON with the regions:
+  - `base`: every wall pixel whose 3D height is below 33 px (the stone podium, the column feet), at the building pivot,
+    `z_index = -2`, so the entrance-stair decal (`z_index = -1`) draws over the podium and the apron (`-3`) under both;
+  - `upper_sNN`: 16 px strips across the long axis, each at the front-most point of the tower footprint inside the
+    strip. A player standing in front of the long face sorts in front of the strips around them, and the error is at
+    most one strip;
+  - `upper_eNN`: the south-east face in 16 px rows across the slab, each at its front-most point, so a player beside
+    that face sorts correctly too;
+  - `upper_spiral` and `upper_col1`…`upper_col6`: the spiral stair and the round columns, each at its front-most
+    point.
+- `main.tscn` gets a hand-owned, Y-sorted `World/ToaE`:
+  - one `Sprite2D` per region (`centered = false`, `region_enabled`, integer offsets);
+  - the decals (apron, stair) at negative `z_index`.
+- `World/BuildingArt/building_04` is hidden by an override. The generated scene and its builder are unchanged.
+- Collision stays the generated footprint placeholder (Phase 01 polygon of `building_04`).
+
+**Rejected alternatives.**
+- *One pivot* (as Tòa A): the long face, including the main entrance, sorts wrongly.
+- *A script that re-sorts the upper layer every frame*: precise, but it adds a new script type and per-frame work.

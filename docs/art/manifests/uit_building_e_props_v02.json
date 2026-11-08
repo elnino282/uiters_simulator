@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_building_e_props_v02",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Tòa E v02 props atlas: apron decal (z -3), entrance stair (z -1, 10 steps on an exact 45° axis, blue side walls with glass joints), round topiary, two palms (the second mirrored and shorter), flagpole with the national flag, UIT letter sculpture. Regions: game/art_source/uit_building_e_v01/export_draft/uit_building_e_props_v02.atlas.json; placements: uit_building_e_surroundings_v02.json (World/ToaE in main.tscn).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 435,
+    "height": 310,
+    "frame_width": 435,
+    "frame_height": 310
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request (game/art_source/uit_building_e_v01/codeart/surroundings_e_v02.py, re-using surroundings_e_v01.py and the shared kit); the stair touch-up (glass joints on the side walls) was computed and written as codeart/touchup/uit_steps_e_v02_touchup.png because the Pixelorama MCP bridge was unavailable after a crash; no .pxo exists for it yet. Stair size and position from NewMap.glb; flagpole, palms, topiaries and UIT letters after the UIT 360 views and the real photo on the UIT site (viewed only). Palette upl_core_v1 only, binary alpha.",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, UIT site photo/text, satellite) unverified, reference only.",
+  "reviewer": "elnino282 requested these props and their in-game use, 2026-11-08; visual review pending; every position except the stair's is an estimate.",
+  "files": [
+    {
+      "path": "game/assets/campus/toa_e/uit_building_e_props_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 435,
+        "height": 310,
+        "frame_width": 435,
+        "frame_height": 310
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "building_e_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

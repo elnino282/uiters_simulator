@@ -137,3 +137,66 @@ Tạo `.pxo` có hai layer `base_generated` và `touchup` như tòa B. Xuất ra
   cọ / bụi tỉa / tượng UIT / bảng tin.
 - `render_1x/building_e_cls.png` ra màu phẳng (lỗi vertex colour khi chạy Blender 5.2 không giao diện). Lỗi này có sẵn từ
   script B; việc đo không dùng ảnh này.
+
+## v02 và tích hợp (08/11/2026)
+
+### Quyết định
+- PD-025 (chủ dự án chọn ngày 08/11/2026): Y-sort cho khối slab chéo.
+  - `Base` (podium, cao < 33 px) có z −2.
+  - Upper cắt thành 19 dải 16 px dọc trục dài (`UpperS00`…`UpperS18`), mỗi dải ở điểm footprint gần camera nhất trong
+    dải đó.
+  - Mặt đông-nam cắt thành 7 hàng (`UpperE02`…`UpperE08`).
+  - Cầu thang xoắn và 6 cột là sprite riêng.
+  - Tất cả nằm trong một atlas `uit_building_e_v02.png`.
+
+### Thay đổi của v02
+- **Chữ trên mái:**
+  - mỗi chữ đứng thẳng, chân chữ xuống bậc theo mép mái che. Kiểu nghiêng hẳn theo mép đọc không ra ở 1x;
+  - hàng sau vẫn lật gương;
+  - khoảng cách giữa các từ là 2 px, chữ I rộng 1 px (tham số `slim_i` trong `sign_font`);
+  - chữ bắt đầu cách góc mái 2 px.
+- **Cầu thang xoắn:** trong phần hở có mũi bậc. Phần sửa tay trong Pixelorama thêm trụ giữa và viền nắp.
+- **Phần sửa tay:**
+  - nằm ở `codeart/touchup/building_e_touchup_v02.pxo`, gồm hai layer `base_generated` và `touchup` (531 pixel);
+  - `building_e_v02.py` đặt layer `touchup` lên sau cùng.
+- **Cầu thang chính:**
+  - dựng trên trục đúng 45°, 10 bậc lệch (2, −5) px mỗi bậc, nên mũi bậc là các đường chéo thẳng;
+  - mạch kính trên vách xanh nằm ở `codeart/touchup/uit_steps_e_v02_touchup.png` (128 pixel).
+  - **Chưa có `.pxo` cho cầu thang:** Pixelorama bị crash khi đang tạo canvas này. Sau khi mở lại, cổng bridge 7373
+    không lên, nên file PNG được ghi trực tiếp với đúng các pixel đó. Khi bật lại PixMcpBridge thì tạo
+    `uit_steps_e_v02.pxo` (`base_generated` = `uit_steps_e_v02_generated.png`).
+- **Đạo cụ v02:**
+  - cây cọ thứ hai lật gương và thấp hơn;
+  - cột cờ đặt trên bãi cỏ bên phải lối đi;
+  - tượng chữ UIT đặt trên bãi cỏ phía sân A–E;
+  - bảng tin, đèn và thùng rác cách trục lối đi ít nhất 20 px;
+  - không thêm cây: campus đã có cây sinh tự động sát chân cầu thang và ở góc nam (`World/Trees`).
+- **Thứ tự vẽ:** apron z −3, base z −2, cầu thang z −1 (để cầu thang vẽ đè lên podium), mọi thứ khác z 0 sort theo y.
+
+### File và thứ tự chạy
+```
+python building_e_v02.py && python surroundings_e_v02.py && python review_e_v02.py
+```
+- Chép `export_draft/uit_building_e_v02.png` sang `game/assets/campus/buildings/`, và
+  `export_draft/uit_building_e_props_v02.png` sang `game/assets/campus/toa_e/`.
+- `World/ToaE` trong `main.tscn` được sinh từ `uit_building_e_v02.atlas.json`, `uit_building_e_props_v02.atlas.json`
+  và `uit_building_e_surroundings_v02.json`. Khi đổi vị trí thì sửa các JSON này rồi cập nhật node tương ứng.
+- Review:
+  - `review/building_e_full_v02_{1x,4x}.png` vẽ đúng thứ tự Godot, có cây sinh tự động. Có 4 mannequin: chân cầu thang,
+    trước mặt dài, cạnh mặt đông-nam, sau lưng tòa (bị che hoàn toàn);
+  - `building_e_door_v02_4x.png` và `building_e_southeast_v02_4x.png`.
+
+### Trong game
+- `main.tscn` ẩn `World/BuildingArt/building_04` và thêm `World/ToaE`.
+- Collision của tòa vẫn là footprint sinh tự động `Phase02/Buildings/building_04`.
+- Mốc vị trí: `loc_toa_e_door` (chân cầu thang).
+- Test: `game/tests/toa_e_area_test.gd`, đã thêm vào CI.
+  - Kiểm sort bằng cách đọc pixel của atlas: player đứng trước mặt dài, ở chân cầu thang và cạnh mặt đông-nam phải vẽ đè
+    lên mọi sprite thực sự che họ; player đứng sau lưng tòa phải bị che.
+
+### Còn mở
+- Tạo `.pxo` cho cầu thang khi bridge Pixelorama hoạt động lại.
+- Các mục còn lại trong danh sách sửa tay v01: 4 (poster), 5 (góc vát lõi), 6 (gân mái che), 7 (mặt đông-nam),
+  8 (mũ cột), 9 (hộp đá cạnh cầu thang), 11–14.
+- Cây sinh tự động che một phần chân tòa ở góc nam. Muốn dời thì phải sửa dữ liệu bố cục của campus, nằm ngoài phạm vi
+  tòa E.

@@ -113,6 +113,17 @@ and without the letter → card exchange (MVP step 2).
   All art comes from two atlases (`assets/campus/buildings/uit_building_b_v02.png`,
   `assets/campus/toa_b/uit_building_b_props_v02.png`) through `region_rect`. The building's collision stays the generated
   `Phase02/Buildings/building_06` footprint. `World/Locations` gains `ToaBDoor` and `ToaBLobby`. No generated file changes.
+- **Tòa E area (PD-025):** `main.tscn` hides the generated `World/BuildingArt/building_04` and adds the hand-owned,
+  Y-sorted `World/ToaE`:
+  - `Base` at z -2: the stone podium storey and the column feet, always under the player;
+  - `UpperS00`…`UpperS18`: 16 px strips along the long axis, each at the front-most point of the tower footprint in
+    the strip; `UpperE02`…`UpperE08`: rows on the south-east face; `UpperSpiral` and `UpperCol1`…`UpperCol6`;
+  - the decals `Apron` (z -3) and `Stair` (z -1, over the podium);
+  - topiaries, palms, the flagpole and the UIT letters, each a `StaticBody2D` with its own footprint;
+  - reused prop scenes (lamps, bench, bin, notice board, shrub beds). The campus's generated trees around E stay.
+  All art comes from two atlases (`assets/campus/buildings/uit_building_e_v02.png`,
+  `assets/campus/toa_e/uit_building_e_props_v02.png`) through `region_rect`. The building's collision stays the generated
+  `Phase02/Buildings/building_04` footprint. `World/Locations` gains `ToaEDoor`. No generated file changes.
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.
@@ -144,6 +155,7 @@ Main (inherits CampusPixelArt, script campus_pixel_art.gd)
 │  ├─ GateAArtSet (hand-editable; gate, booth, sign, props)
 │  ├─ GateFrontage (main.tscn only: fence_run.tscn instances; replaces FenceRows there)
 │  ├─ ToaB (main.tscn only, PD-024: base + 6 per-block upper sprites, planters, bikes, props; hides BuildingArt/building_06)
+│  ├─ ToaE (main.tscn only, PD-025: base + 19 strips, 7 south-east rows, spiral, 6 columns, stair, props; hides BuildingArt/building_04)
 │  ├─ Locations (CampusLocations facade + LocationTrigger areas)   ← gameplay layer
 │  └─ NPCs (3 × npc.tscn)                                          ← gameplay layer
 ├─ Phase02 (Phase 02 placeholder buildings/fences/gates: collision source; P toggles the review layer)

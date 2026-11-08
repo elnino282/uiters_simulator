@@ -23,7 +23,9 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     shrub bed at the stone sign, trees behind the fence, and the gate labels, markers and scale-test figures hidden in
     `main.tscn` (L still shows the labels). Screenshots: `docs/campus/gate_frontage/`;
   - Tòa A (2026-11-07): repainted building, plaza, stepping-slab path, benches and trees (`ToaAForecourtGround`,
-    `World/ToaAForecourt`). The other buildings are still drafts;
+    `World/ToaAForecourt`);
+  - Tòa B (2026-11-08, PD-024) and Tòa E (2026-11-08, PD-025): code-drawn v02 art with Y-sorted upper layers, entrance
+    locations `loc_toa_b_door`, `loc_toa_b_lobby` and `loc_toa_e_door`. The other buildings are still drafts;
   - Hàn Thuyên in front of the gate (2026-11-06, display only): paved sidewalks, a red curb, street trees in pits, lamps,
     a sign, a bin and a notice board, a median with trees, lane marks and two crossings (`GateStreet`, `PropRow`);
   - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
@@ -38,6 +40,15 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement and interiors.
+
+## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the Tòa E integration)
+
+All 27 Godot CI steps pass locally, including the new `toa_e_area_test.gd` (171 checks; it also checks the PD-025 sort
+against the atlas pixels for players in front of, beside and behind the slab). Campus pixel art: 142 checks. Quest
+tracker: 47 checks. The builder freshness checks report no changes. `validate_repo.py` and the asset index `--check`
+pass. Tòa B's 29 code-drawn outputs and Tòa E v01's 16 are byte-identical after the kit changes. On this CRLF checkout,
+`test_campus_layout` still fails on line endings only (30/31 unittest). Visual check: windowed captures of Tòa E in
+`main.tscn` (overview, entrance, south-east face). There was no manual keyboard playtest.
 
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the Tòa B integration)
 

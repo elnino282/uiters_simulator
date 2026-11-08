@@ -24,8 +24,8 @@ same name would be shadowed by it. Requirements: Python 3, numpy and Pillow.
 | `curtain_wall` | glass curtain wall: ledge at every floor, spandrel, mullions, optional `transom` | E |
 | `solids` | `cylinder`, `box`, `ccw`, `edge_distance`, `inside` | E |
 | `stairs` | `flight()`: straight external stair with side walls in the z-buffer | E |
-| `helpers` | `tones`, `split` (base/upper by height), `rdp`, copied from Tòa B's script | E |
-| `sign_font` | Hand-drawn narrow 4×7 capitals with Vietnamese marks (TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN), `line_pixels(mirror=)` for letters seen from behind | E |
+| `helpers` | `tones`, `split` (base/upper by height), `rdp` (copied from Tòa B's v01 script), `pack` (atlas shelf packing, from B's v02 script), `fill_labels` (grow region labels into unlabelled pixels, no wrap-around) | E |
+| `sign_font` | Hand-drawn narrow 4×7 capitals with Vietnamese marks (TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN), per-letter `glyphs()`, `slim_i` (1 px I) and `line_pixels(mirror=)` for letters seen from behind | E |
 
 ## Rules
 - Tòa B's output must not change. `uit_building_b_v01/codeart/modules/*.py` are re-export shims. After any kit change,

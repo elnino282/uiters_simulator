@@ -30,10 +30,11 @@ _COMPOSED = {
 }
 
 
-def glyph(ch):
-    """(set of (x, y) pixels, advance width without tracking) for one capital."""
+def glyph(ch, slim_i=False):
+    """(set of (x, y) pixels, advance width without tracking) for one capital. slim_i: a 1 px wide I (saves 2 px a
+    letter, used to make room for wider word gaps)."""
     base, *marks = _COMPOSED.get(ch, (ch,))
-    rows = _G[base].split()
+    rows = ("# # # # # # #" if slim_i and base == "I" else _G[base]).split()
     pts = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == "#"}
     for m in marks:
         pts |= set(_MARKS[m])
@@ -41,21 +42,21 @@ def glyph(ch):
     return pts, w
 
 
-def glyphs(txt, tracking=1, space=1):
+def glyphs(txt, tracking=1, space=1, slim_i=False):
     """Yield (letter_x, pixels, width) per letter of one line."""
     x = 0
     for ch in txt:
         if ch == " ":
             x += space
             continue
-        pts, w = glyph(ch)
+        pts, w = glyph(ch, slim_i)
         yield x, pts, w
         x += w + tracking
 
 
-def line_width(txt, tracking=1, space=1):
+def line_width(txt, tracking=1, space=1, slim_i=False):
     w = 0
-    for x, _, gw in glyphs(txt, tracking, space):
+    for x, _, gw in glyphs(txt, tracking, space, slim_i):
         w = x + gw
     return w
 

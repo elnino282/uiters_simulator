@@ -146,6 +146,10 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   sculpture are estimates from the photo and the 360 views.
 - Satellite view: it shows the slab, a low wing and a rounded end; the building leans in the imagery, so the outline
   could not be checked closely. Nothing was traced, and a web search found nothing specific on Tòa E.
+- In the game (v02, 2026-11-08, PD-025): `World/ToaE` in `main.tscn` replaces the draft. Location `loc_toa_e_door` (the
+  stair foot) has `placement_verified = false`. The roof letters are drawn upright on stepped baselines along the canopy
+  edges so they read at 1x; the real letters stand straight along the edge. The campus's generated trees around E were
+  kept, and the new props were placed in the gaps between them, so their positions are game choices.
 
 Hàn Thuyên in `gate_street.tscn` (2026-11-06) follows the owner's photos in `game/references/uit_sidewalk/`, the "Cổng trước
 UIT" view of the tour and the Google Maps satellite view: square pavers that follow the fence corner, a red curb with a
