@@ -1,0 +1,83 @@
+{
+  "pivot_game_px": [
+    135,
+    -2471
+  ],
+  "props_atlas": "uit_building_d_props_v02.atlas.json",
+  "decals": [
+    {
+      "name": "Apron",
+      "region": "apron",
+      "node_pos_game_px": [
+        -14,
+        -2595
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "z_index": -3
+    }
+  ],
+  "props": [],
+  "reused": [
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn",
+      "node_pos_game_px": [
+        225,
+        -2456
+      ],
+      "note": "Low shrubs along the front wall (photo)."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn",
+      "node_pos_game_px": [
+        69,
+        -2509
+      ],
+      "note": "Low shrubs along the front wall (photo)."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bench.tscn",
+      "node_pos_game_px": [
+        99,
+        -2490
+      ],
+      "note": "Bench on the paved strip; position unverified."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bin.tscn",
+      "node_pos_game_px": [
+        194,
+        -2458
+      ],
+      "note": "Bin beside the porch; position unverified."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_street_lamp.tscn",
+      "node_pos_game_px": [
+        235,
+        -2440
+      ],
+      "note": "Lamp at the corner of the yard; position unverified."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_notice_board.tscn",
+      "node_pos_game_px": [
+        121,
+        -2487
+      ],
+      "note": "Info board marker from the landmarks JSON."
+    }
+  ],
+  "locations": {
+    "loc_toa_d_door": [
+      164,
+      -2460
+    ]
+  },
+  "not_placed": [
+    "banner board beside the building (photo; model posts behind the far end)",
+    "trees: generated campus layer World/Trees"
+  ]
+}

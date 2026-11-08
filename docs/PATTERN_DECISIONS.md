@@ -39,6 +39,7 @@ entry that supersedes it. Do not edit history.
 | PD-025 | Tòa E, a long slab seen diagonally (two visible faces): **base** layer (podium, wall pixels below 33 px) under the player (`z_index = -2`, so the entrance-stair decal at -1 draws over the podium); the **upper** layer split into Y-sorted `Sprite2D` regions of one atlas: 16 px **strips along the long axis**, each at the front-most point of the tower footprint inside the strip; the south-east short face in 16 px **rows across the slab**, each at its front-most point; the spiral stair and each round column as their own sprite at their front-most point. Hand-owned set `World/ToaE` in `main.tscn`; the generated `building_04` draft is hidden by an override. No new script type. Extends PD-024 to a convex diagonal slab. | — | Accepted (2026-11-08) | Tòa E; other diagonal slabs when an occlusion error is shown |
 | PD-026 | Tòa C, a long block with two wings round courtyards, seen diagonally (north faces and the west end visible): PD-025's method. **base** layer (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px) under the player (`z_index = -2`, the apron decal at -3); the **upper** layer split into Y-sorted `Sprite2D` regions of one atlas: 16 px **strips along the long axis**, each at the front-most ground point of the building's blocks inside the strip, and the west end of the west block in 16 px **rows**, each at its front-most point. Hand-owned set `World/ToaC` in `main.tscn`; the generated `building_02` draft is hidden by an override; collision stays the generated footprint. The canopy walkway and terrace shared with Tòa E are left for a separate task. No new script type. | — | Accepted (2026-11-08) | Tòa C |
 | PD-027 | Roofs the player can walk under (first: the C–E canopy walkway): the roof layer is its own `Sprite2D` at `z_index = 1`, so it always draws above the player; a small `CanopyFade` (`Area2D`, mask = player layer, roof injected by `@export`) tweens the roof's `modulate.a` to 0.35 in 0.2 s while a player body is inside the roof's ground footprint and back to 1 when the last one leaves (it counts bodies, emits `faded_changed`). Roof pixels that a nearer building hides are removed in the art, so the roof never covers them. Posts and beds Y-sort at their feet. No autoload, no tree lookups. | Observer (Godot signals) | Accepted (2026-11-08) | Canopies and other walk-under roofs; answers PD-024's occlusion-fade question for roofs only (building uppers still do not fade) |
+| PD-028 | Tòa D, a one-storey hall with a hipped roof, rotated 25° against Tòa C (front long face and one short end visible): PD-025/PD-026's method. **base** layer (lower walls below 12 px) under the player (`z_index = -2`, apron at -3); the **porch** (roof and two posts) as its own Y-sorted sprite at its front edge, so a player under it draws in front of the door wall and behind the porch; the visible short end in 16 px **rows**; the rest in 16 px **strips along the long axis**, each at the front-most point of the walls in the strip. Hand-owned `World/ToaD` in `main.tscn`; the generated `building_01` draft is hidden by an override (the generated scenes still use the draft PNG, so it is not deleted); collision stays the generated footprint. No new script type. | — | Accepted (2026-11-08) | Tòa D |
 
 ## Review outcome: 2026-11-05
 
@@ -292,3 +293,26 @@ drawing it above the player hides them completely while they are under it.
 - *A shader that dithers the roof around the player*: needs the player position every frame and a new shader for one
   roof.
 - *Fading building uppers too* (PD-024's open question): not asked for; it stays open for buildings.
+
+### PD-028: Y-sort for Tòa D (Accepted)
+
+**Problem.** Tòa D (`game/art_source/uit_building_d_v01/HANDOFF.md`) is a 256 px long hall rotated 25° against Tòa C,
+with a porch in front of its door. With the draft's single pivot, a player in front of the long face or under the porch
+sorts wrongly.
+
+**Decision.** The owner chose PD-025/PD-026's method for Tòa D in chat on 2026-11-08.
+- `codeart/building_d_v02.py` exports `uit_building_d_v02.png` plus a JSON with the regions:
+  - `base`: wall pixels below 12 px, at the building pivot, `z_index = -2` (the apron decal at `-3`);
+  - `upper_porch`: the porch roof and its two posts, at the porch's front edge: a player under the porch draws in front
+    of the door wall and behind the porch;
+  - `upper_eNN`: the visible short end in 16 px rows, each at its front-most point;
+  - `upper_sNN`: 16 px strips along the long axis, each at the front-most point of the walls in the strip.
+- `main.tscn` gets a hand-owned, Y-sorted `World/ToaD` and `World/Locations/ToaDDoor`. `World/BuildingArt/building_01` is
+  hidden by an override; the generated scenes (`CampusPixelArt.tscn`, `Campus2DPrototype.tscn`) still reference the
+  draft PNG, so the draft is kept.
+- Collision stays the generated footprint placeholder (Phase 01 polygon of `building_01`).
+
+**Rejected alternatives.**
+- *One pivot*: a player under the porch or in front of the long face sorts wrongly.
+- *The porch inside the strips*: the strip holding the porch would sort at the porch's front edge and draw the door wall
+  over a player standing under the porch.

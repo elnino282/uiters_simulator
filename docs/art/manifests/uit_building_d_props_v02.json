@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "campus_verified": false,
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photo, 360 tour and satellite reference rights unverified (reference only).",
+  "asset_id": "uit_building_d_props_v02",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Tòa D v02 props atlas: the apron decal (z -3): paved strip along the front face and the visible end, porch forecourt with its step edge. Placements and reused prop scenes: uit_building_d_surroundings_v02.json (World/ToaD in main.tscn).",
+  "target": {
+    "width": 307,
+    "height": 155,
+    "frame_width": 307,
+    "frame_height": 155
+  },
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_d_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new module pitched_roof; Tòa B, E, C and the C-E link outputs unchanged). Geometry measured in Blender 5.2 (uit_building_d_v01.blend, built by blender/build_d_proj.py, measured by blender/measure_d.py -> building_d_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Roof form (hipped) and porch (two posts in front of the front door) follow the real photo images/locations/toad/1.webp and the local 360 view 'Cổng B' (owner's choice 2026-11-08); colours after the photo. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Script: surroundings_d_v02.py.",
+  "reviewer": "elnino282 requested these props and their in-game use, 2026-11-08; positions are estimates.",
+  "files": [
+    {
+      "path": "game/assets/campus/toa_d/uit_building_d_props_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 307,
+        "height": 155,
+        "frame_width": 307,
+        "frame_height": 155
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "building_d_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

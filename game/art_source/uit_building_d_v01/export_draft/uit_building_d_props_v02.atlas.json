@@ -1,0 +1,18 @@
+{
+  "asset": "uit_building_d_props_v02",
+  "texture": "uit_building_d_props_v02.png",
+  "size": [
+    307,
+    155
+  ],
+  "regions": {
+    "apron": {
+      "region": [
+        0,
+        0,
+        307,
+        155
+      ]
+    }
+  }
+}

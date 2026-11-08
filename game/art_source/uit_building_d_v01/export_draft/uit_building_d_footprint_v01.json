@@ -1,0 +1,31 @@
+{
+  "asset": "uit_building_d_footprint_v01",
+  "canvas": [
+    300,
+    247
+  ],
+  "units": "px, 1 texel = 1 game px",
+  "sprite_top_left_game_px": [
+    -16.0,
+    -2710.0
+  ],
+  "pivot_sprite_px": [
+    151.0,
+    239.0
+  ],
+  "polygon_sprite_px": [
+    [
+      8.2,
+      154.5
+    ]
+  ],
+  "polygon_pivot_px": [
+    [
+      -142.8,
+      -84.5
+    ]
+  ],
+  "simplification": "Ramer-Douglas-Peucker 1.5 px of the Phase 01 footprint (campus_layout.json building_01)",
+  "model_walls_max_offset_px": 0.5,
+  "satellite_check": "Not checked closely: in the Esri satellite view (viewed only, 2026-11-08) the building is small and under trees. The footprint is the Phase 01 layout's (building_01), the wall box the model's."
+}

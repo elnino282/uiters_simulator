@@ -1,0 +1,139 @@
+{
+  "asset": "uit_building_d_landmarks_v01",
+  "frame": "game px of gate_demo_conversion; z = px above Tòa D's ground (model y -0.05007)",
+  "pivot": {
+    "game_px": [
+      135,
+      -2471
+    ],
+    "sprite_px": [
+      151.0,
+      239.0
+    ],
+    "rule": "x = footprint bbox centre, y = footprint point nearest the camera (same rule as building_sprites.json)"
+  },
+  "base_upper_split": {
+    "height_px": 12.0,
+    "rule": "wall pixels below 12 px (plinth, lower wall, sills) go to base; the rest of the walls, the porch, the fascia and the roof go to upper. One canvas."
+  },
+  "y_sort_note": "PD-028 (owner, 2026-11-08): at integration the upper is cut into 16 px strips along D's long axis, each sorted at its front-most ground point, as for Tòa C and Tòa E.",
+  "landmarks": [
+    {
+      "id": "main_entrance",
+      "game_px": [
+        163.8,
+        -2459.6
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        179.8,
+        250.4
+      ],
+      "pivot_px": [
+        28.8,
+        11.4
+      ],
+      "kind": "entrance",
+      "facing_deg": 108.8,
+      "width_px": 20.8,
+      "verified": false,
+      "source": "Real photo images/locations/toad/1.webp: a glass door under a white porch on two posts. Door position from NewMap.glb (the double door of the front long face); the porch in front of it is the owner's choice (2026-11-08). Ground point in front of the porch."
+    },
+    {
+      "id": "info_board",
+      "game_px": [
+        120.9,
+        -2486.8
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        136.9,
+        223.2
+      ],
+      "pivot_px": [
+        -14.1,
+        -15.8
+      ],
+      "kind": "info_board",
+      "facing_deg": 108.8,
+      "verified": false,
+      "source": "Game choice: beside the porch. Sprite: reuse uit_notice_board_v01. The photo shows a large blue 'SAY HI UIT K2025' board beside the building; the model has two 26 px posts behind the far end (see links)."
+    },
+    {
+      "id": "porch",
+      "game_px": [
+        170.9,
+        -2480.4
+      ],
+      "height_px": 25.5,
+      "sprite_px": [
+        186.9,
+        204.1
+      ],
+      "pivot_px": [
+        35.9,
+        -9.4
+      ],
+      "kind": "feature",
+      "verified": false,
+      "source": "White porch roof (23-25.5 px) on two posts with a red banner on its fascia (photo)."
+    }
+  ],
+  "model_porch_not_drawn": {
+    "u": [
+      828.2,
+      859.2
+    ],
+    "w": [
+      -2548.9,
+      -2410.3
+    ],
+    "z": [
+      25.6,
+      28.3
+    ],
+    "note": "porch canopy at the far short end in the model; not drawn (owner, 2026-11-08: a two-post porch in front of the front door, after the photo)"
+  },
+  "links": {
+    "items": [
+      {
+        "material": "Sree_Nails_4",
+        "u": [
+          936.2,
+          939.3
+        ],
+        "w": [
+          -2589.0,
+          -2585.9
+        ],
+        "z": [
+          25.6,
+          25.8
+        ]
+      },
+      {
+        "material": "Sree_Nails_4",
+        "u": [
+          887.6,
+          893.2
+        ],
+        "w": [
+          -2588.9,
+          -2585.8
+        ],
+        "z": [
+          25.6,
+          25.8
+        ]
+      }
+    ],
+    "note": "raised non-tree structures around D outside its footprint. No canopy or covered walkway connects D to Tòa C (the football field lies between them). The two 'Sree_Nails_4' items are 26 px posts behind the far end (a sign or billboard frame); not drawn."
+  },
+  "floors": {
+    "total": 1,
+    "wall_px": 26.0,
+    "eave_px": 28.0,
+    "ridge_px": 55.2,
+    "basis": "model wall box; roof form after the real photo (owner, 2026-11-08)"
+  }
+}

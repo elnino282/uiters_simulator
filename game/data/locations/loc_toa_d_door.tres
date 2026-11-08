@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_toa_d_door"
+display_name = "Lối vào Tòa D"
+identity_verified = true
+placement_verified = false
+notes = "In front of the white two-post porch over the double door of Tòa D's front long face (Văn phòng Đoàn - Hội). The real photo images/locations/toad/1.webp shows the porch over a glass door; the door position comes from the 3D site model (NewMap.glb) and the porch placement is the owner's choice (2026-11-08). Not surveyed."

@@ -171,6 +171,14 @@ Tòa C (`building_c_v01` draft, then v02 in the game, 2026-11-08) is measured fr
   positions.
 - Satellite view: it matches the model's layout (wings, courtyard, cross block, west block). Nothing was traced, and the
   scale was not calibrated.
+Tòa D (`building_d_v01` draft, then v02 in the game, 2026-11-08, PD-028), 'Văn phòng Đoàn - Hội', measured from the
+model (`building_01`): one storey, a 256 × 128 px wall box rotated 25° against Tòa C, one double door and three pairs
+of windows on the front long face. The model has a flat roof behind a blue fascia and a porch at the far short end;
+after the real photo (`images/locations/toad/1.webp`) and the 360 view 'Cổng B' the owner chose a hipped blue roof
+and a white two-post porch in front of the front door. The sign board and banner positions, the props and the porch
+position are game choices or estimates. Location `loc_toa_d_door` has `placement_verified = false`. Nothing connects
+D to Tòa C (the football field lies between them).
+
 - The C–E link (`c_e_link_v01`, 2026-11-08, PD-027): the blue canopy walkway and the stone terrace between Tòa C and
   Tòa E, measured from the model (10 bays and 20 posts, roof at 41–45 px, two 5-step flights rising towards Tòa E,
   planters, beds and six umbrellas). The umbrellas are blue after the 360 view 'Sân trước tòa C' (the model's are

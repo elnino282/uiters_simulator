@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "campus_verified": false,
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photo, 360 tour and satellite reference rights unverified (reference only).",
+  "asset_id": "building_d_v02",
+  "kind": "building",
+  "status": "integrated",
+  "description": "Tòa D v02 atlas (PD-028): region `base` (walls below 12 px, under the player at the pivot 135,-2471, z_index -2), `upper_porch` (porch roof and posts at the porch's front edge), 9 rows `upper_e00`..`upper_e08` on the visible short end and 17 strips `upper_s00`..`upper_s16` along the long axis, each Y-sorted at its front-most ground point. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up layer (eave shadow on the walls, lettering on the porch banner and the sign).",
+  "target": {
+    "width": 498,
+    "height": 570,
+    "frame_width": 498,
+    "frame_height": 570
+  },
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_d_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new module pitched_roof; Tòa B, E, C and the C-E link outputs unchanged). Geometry measured in Blender 5.2 (uit_building_d_v01.blend, built by blender/build_d_proj.py, measured by blender/measure_d.py -> building_d_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Roof form (hipped) and porch (two posts in front of the front door) follow the real photo images/locations/toad/1.webp and the local 360 view 'Cổng B' (owner's choice 2026-11-08); colours after the photo. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Then touched up in Pixelorama through the MCP bridge (a GDScript routine painting a separate `touchup` layer, 83 pixels); source codeart/touchup/building_d_touchup_v02.pxo (layers base_generated + touchup), applied last by building_d_v02.py.",
+  "reviewer": "elnino282 approved v01 and requested v02 and its in-game use (Tòa D integration, PD-028), 2026-11-08; visual review of the result pending.",
+  "files": [
+    {
+      "path": "game/assets/campus/buildings/uit_building_d_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 498,
+        "height": 570,
+        "frame_width": 498,
+        "frame_height": 570
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_d_v01/codeart/touchup/building_d_touchup_v02.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 300,
+        "height": 247,
+        "frame_width": 300,
+        "frame_height": 247
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_d_v01/review/building_d_full_v02_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 568,
+        "height": 552,
+        "frame_width": 568,
+        "frame_height": 552
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "building_d_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}
