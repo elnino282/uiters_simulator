@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_toa_b_door"
+display_name = "Cửa Tòa B (phía cổng A)"
+identity_verified = false
+placement_verified = false
+notes = "Game-only door on the convex side of the Tòa B draft, requested by the owner (2026-11-08) so players coming from gate A find an entrance. No 360 view covers this side; the real facade, door and position are unverified."

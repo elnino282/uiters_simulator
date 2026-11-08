@@ -39,12 +39,27 @@
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn" id="27_shrub_bed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_round.tscn" id="28_tree_round"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_tall.tscn" id="29_tree_tall"]
+[ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_b_v02.png" id="40_toa_b"]
+[ext_resource type="Texture2D" path="res://assets/campus/toa_b/uit_building_b_props_v02.png" id="41_toa_b_props"]
+[ext_resource type="Texture2D" path="res://assets/campus/toa_b/uit_motorbike_v01.png" id="42_motorbike"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bin.tscn" id="43_bin_small"]
+[ext_resource type="Resource" path="res://data/locations/loc_toa_b_door.tres" id="44_loc_toa_b_door"]
+[ext_resource type="Resource" path="res://data/locations/loc_toa_b_lobby.tres" id="45_loc_toa_b_lobby"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_toa_a"]
 radius = 40.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_toa_b_door"]
+radius = 32.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_toa_b_lobby"]
+radius = 32.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bike"]
+size = Vector2(16, 4)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_stop_west"]
 size = Vector2(132, 6)
@@ -108,6 +123,226 @@ visible = false
 [node name="building_07" parent="World/BuildingArt"]
 texture = ExtResource("37_toa_a")
 
+[node name="building_06" parent="World/BuildingArt"]
+visible = false
+metadata/note = "Tòa B draft, replaced by World/ToaB (PD-024). Collision stays on Phase02/Buildings/building_06."
+
+[node name="ToaB" type="Node2D" parent="World"]
+texture_filter = 1
+y_sort_enabled = true
+metadata/decision = "PD-024: base under the player (z -1), one Y-sorted upper sprite per block"
+metadata/placement = "provisional: Tòa B v02 code-drawn art; door on the convex side, planters, apron, bikes and props are game choices, see docs/CAMPUS_REFERENCE.md"
+metadata/source = "game/art_source/uit_building_b_v01/export_draft/uit_building_b_v02.atlas.json, uit_building_b_props_v02.atlas.json, uit_building_b_surroundings_v02.json"
+
+[node name="Apron" type="Sprite2D" parent="World/ToaB"]
+z_index = -2
+position = Vector2(-1182, -1969)
+texture = ExtResource("41_toa_b_props")
+centered = false
+offset = Vector2(0, 0)
+region_enabled = true
+region_rect = Rect2(0, 0, 620, 541)
+
+[node name="Base" type="Sprite2D" parent="World/ToaB"]
+z_index = -1
+position = Vector2(-871, -1450)
+texture = ExtResource("40_toa_b")
+centered = false
+offset = Vector2(-289, -815)
+region_enabled = true
+region_rect = Rect2(0, 0, 575, 814)
+
+[node name="Steps" type="Sprite2D" parent="World/ToaB"]
+z_index = -1
+position = Vector2(-849, -1451)
+texture = ExtResource("41_toa_b_props")
+centered = false
+offset = Vector2(-13, -9)
+region_enabled = true
+region_rect = Rect2(1144, 0, 26, 10)
+
+[node name="UpperB1" type="Sprite2D" parent="World/ToaB"]
+position = Vector2(-758, -1452)
+texture = ExtResource("40_toa_b")
+centered = false
+offset = Vector2(-12, -546)
+region_enabled = true
+region_rect = Rect2(577, 0, 185, 511)
+metadata/block = 1
+
+[node name="UpperB2" type="Sprite2D" parent="World/ToaB"]
+position = Vector2(-778, -1452)
+texture = ExtResource("40_toa_b")
+centered = false
+offset = Vector2(-159, -505)
+region_enabled = true
+region_rect = Rect2(764, 0, 178, 470)
+metadata/block = 2
+
+[node name="UpperB3" type="Sprite2D" parent="World/ToaB"]
+position = Vector2(-936, -1486)
+texture = ExtResource("40_toa_b")
+centered = false
+offset = Vector2(-142, -494)
+region_enabled = true
+region_rect = Rect2(944, 0, 207, 461)
+metadata/block = 3
+
+[node name="UpperB4" type="Sprite2D" parent="World/ToaB"]
+position = Vector2(-1077, -1598)
+texture = ExtResource("40_toa_b")
+centered = false
+offset = Vector2(-75, -433)
+region_enabled = true
+region_rect = Rect2(1153, 0, 208, 398)
+metadata/block = 4
+
+[node name="UpperB5" type="Sprite2D" parent="World/ToaB"]
+position = Vector2(-1151, -1762)
+texture = ExtResource("40_toa_b")
+centered = false
+offset = Vector2(-9, -381)
+region_enabled = true
+region_rect = Rect2(1363, 0, 198, 346)
+metadata/block = 5
+
+[node name="UpperB6" type="Sprite2D" parent="World/ToaB"]
+position = Vector2(-962, -1886)
+texture = ExtResource("40_toa_b")
+centered = false
+offset = Vector2(-171, -379)
+region_enabled = true
+region_rect = Rect2(0, 816, 217, 296)
+metadata/block = 6
+
+[node name="PlanterRight" type="StaticBody2D" parent="World/ToaB"]
+position = Vector2(-702, -1446)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="World/ToaB/PlanterRight"]
+texture = ExtResource("41_toa_b_props")
+centered = false
+offset = Vector2(-121, -55)
+region_enabled = true
+region_rect = Rect2(909, 0, 233, 63)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/ToaB/PlanterRight"]
+polygon = PackedVector2Array(111.1, -40.4, 102.3, -35.8, 93.4, -31.4, 84.4, -27.2, 75.3, -23.3, 66.1, -19.6, 56.9, -16.1, 47.5, -12.9, 38, -9.8, 28.5, -7.1, 18.9, -4.6, 9.3, -2.3, -0.5, -0.2, -10.2, 1.6, -20, 3.1, -29.8, 4.4, -39.7, 5.4, -49.6, 6.2, -59.5, 6.8, -69.4, 7.1, -79.3, 7.1, -89.2, 6.9, -99.2, 6.5, -109, 5.8, -118.9, 4.8, -118.2, -2.2, -108.5, -1.2, -98.7, -0.5, -89, -0.1, -79.3, 0.1, -69.5, 0.1, -59.8, -0.2, -50.1, -0.7, -40.4, -1.5, -30.7, -2.6, -21, -3.8, -11.4, -5.3, -1.8, -7.1, 7.7, -9.1, 17.2, -11.3, 26.6, -13.8, 36, -16.5, 45.3, -19.5, 54.5, -22.7, 63.6, -26.1, 72.6, -29.7, 81.6, -33.6, 90.4, -37.7, 99.1, -42, 107.8, -46.6)
+
+[node name="PlanterLeft" type="StaticBody2D" parent="World/ToaB"]
+position = Vector2(-1064, -1562)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="World/ToaB/PlanterLeft"]
+texture = ExtResource("41_toa_b_props")
+centered = false
+offset = Vector2(-100, -197)
+region_enabled = true
+region_rect = Rect2(622, 0, 285, 307)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/ToaB/PlanterLeft"]
+polygon = PackedVector2Array(182.6, 109.3, 165.4, 104.2, 148.5, 98.3, 131.8, 91.7, 115.5, 84.3, 99.6, 76.2, 84, 67.3, 68.9, 57.7, 54.2, 47.5, 40, 36.6, 26.3, 25.1, 13.1, 12.9, 0.5, 0.2, -11.5, -13.1, -22.9, -26.9, -33.6, -41.3, -43.7, -56.1, -53.1, -71.3, -61.8, -87, -69.7, -103, -76.9, -119.4, -83.4, -136.1, -89.1, -153.1, -94, -170.3, -98.1, -187.8, -91.3, -189.2, -87.2, -172.1, -82.4, -155.2, -76.8, -138.5, -70.5, -122.1, -63.4, -106, -55.6, -90.2, -47, -74.9, -37.8, -59.9, -27.9, -45.3, -17.4, -31.3, -6.2, -17.7, 5.6, -4.6, 18, 7.9, 30.9, 19.8, 44.3, 31.1, 58.3, 41.9, 72.7, 51.9, 87.6, 61.3, 102.9, 70, 118.6, 78, 134.6, 85.2, 150.9, 91.8, 167.5, 97.6, 184.4, 102.6)
+
+[node name="Bike0" type="StaticBody2D" parent="World/ToaB"]
+position = Vector2(-605, -1476)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_motorbike_v01"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/ToaB/Bike0"]
+texture = ExtResource("42_motorbike")
+centered = false
+offset = Vector2(-10, -13)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 14)
+
+[node name="Footprint" type="CollisionShape2D" parent="World/ToaB/Bike0"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_bike")
+
+[node name="Bike1" type="StaticBody2D" parent="World/ToaB"]
+position = Vector2(-627, -1466)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_motorbike_v01"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/ToaB/Bike1"]
+texture = ExtResource("42_motorbike")
+centered = false
+offset = Vector2(-10, -13)
+region_enabled = true
+region_rect = Rect2(20, 0, 20, 14)
+
+[node name="Footprint" type="CollisionShape2D" parent="World/ToaB/Bike1"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_bike")
+
+[node name="Bike2" type="StaticBody2D" parent="World/ToaB"]
+position = Vector2(-649, -1457)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_motorbike_v01"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/ToaB/Bike2"]
+texture = ExtResource("42_motorbike")
+centered = false
+offset = Vector2(-10, -13)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 14)
+
+[node name="Footprint" type="CollisionShape2D" parent="World/ToaB/Bike2"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_bike")
+
+[node name="Bike3" type="StaticBody2D" parent="World/ToaB"]
+position = Vector2(-672, -1450)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_motorbike_v01"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/ToaB/Bike3"]
+texture = ExtResource("42_motorbike")
+centered = false
+offset = Vector2(-10, -13)
+region_enabled = true
+region_rect = Rect2(20, 0, 20, 14)
+
+[node name="Footprint" type="CollisionShape2D" parent="World/ToaB/Bike3"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_bike")
+
+[node name="TreeTall0" parent="World/ToaB" instance=ExtResource("29_tree_tall")]
+position = Vector2(-705, -1414)
+
+[node name="TreeRound0" parent="World/ToaB" instance=ExtResource("28_tree_round")]
+position = Vector2(-977, -1457)
+
+[node name="TreeTall1" parent="World/ToaB" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1056, -1512)
+
+[node name="TreeRound1" parent="World/ToaB" instance=ExtResource("28_tree_round")]
+position = Vector2(-1121, -1582)
+
+[node name="TreeTall2" parent="World/ToaB" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1168, -1666)
+
+[node name="StreetLamp0" parent="World/ToaB" instance=ExtResource("33_lamp")]
+position = Vector2(-1013, -1496)
+
+[node name="StreetLamp1" parent="World/ToaB" instance=ExtResource("33_lamp")]
+position = Vector2(-1140, -1639)
+
+[node name="Bin0" parent="World/ToaB" instance=ExtResource("43_bin_small")]
+position = Vector2(-815, -1435)
+
+[node name="Bench0" parent="World/ToaB" instance=ExtResource("39_bench")]
+position = Vector2(-913, -1456)
+
+[node name="NoticeBoard0" parent="World/ToaB" instance=ExtResource("36_board")]
+position = Vector2(-798, -1418)
+
 [node name="SpawnPoint" parent="."]
 position = Vector2(-4, 70)
 metadata/note = "The game starts outside gate A, facing it (MVP_CAMPUS_TOUR.md section 5)."
@@ -144,6 +379,26 @@ location = ExtResource("6_loc_toa_a")
 
 [node name="Shape" type="CollisionShape2D" parent="World/Locations/ToaAFront" index="0" unique_id=460593939]
 shape = SubResource("CircleShape2D_toa_a")
+
+[node name="ToaBDoor" type="Area2D" parent="World/Locations"]
+position = Vector2(-853, -1435)
+collision_layer = 0
+monitorable = false
+script = ExtResource("4_trigger")
+location = ExtResource("44_loc_toa_b_door")
+
+[node name="Shape" type="CollisionShape2D" parent="World/Locations/ToaBDoor"]
+shape = SubResource("CircleShape2D_toa_b_door")
+
+[node name="ToaBLobby" type="Area2D" parent="World/Locations"]
+position = Vector2(-917, -1723)
+collision_layer = 0
+monitorable = false
+script = ExtResource("4_trigger")
+location = ExtResource("45_loc_toa_b_lobby")
+
+[node name="Shape" type="CollisionShape2D" parent="World/Locations/ToaBLobby"]
+shape = SubResource("CircleShape2D_toa_b_lobby")
 
 [node name="NPCs" type="Node2D" parent="World" parent_id_path=PackedInt32Array(1204588205) index="7" unique_id=644622951]
 y_sort_enabled = true

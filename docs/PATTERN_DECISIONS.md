@@ -35,6 +35,7 @@ entry that supersedes it. Do not edit history.
 | PD-021 | `JournalSystem` (`RefCounted`, created by `GameplayRoot`): rules only, no save functions of its own. Progress is stored in `GameState` (it reuses `event_counts`, plus new event kinds for signs and hidden details); per-zone percentages are computed from read-only location data. Emits `entry_unlocked` and `zone_progress_changed`. | Observer (signals only) | Accepted (2026-11-06) | MVP step 4 (§6, §8.2) |
 | PD-022 | `SaveService` (`RefCounted`, created by `GameplayRoot`): file I/O only (`save`, `load`, `has_save`, `is_persistent`). The path is injected. Writes go to a temp file and are then renamed. `GameplayRoot` (or a feature helper split from it) triggers autosave on quest step, period change and gate pass, at most once per frame. | — | Accepted (2026-11-06) | MVP step 3 (§8.3) |
 | PD-023 | NPCs come from per-level roster data (activates PD-011). An `NPCRoster` `Resource` per level lists entries (`NPCDefinition`, anchor `loc_*` ID, periods present). A hand-owned `NPCSpawner` node under each level's `World/NPCs` instantiates `npc.tscn` for the entries of the current period, places them through the level's `CampusLocations` anchors, and re-spawns on `period_changed`. No spawn state of its own: presence is derived from `GameState.period`. The three hand-placed NPCs move into the campus roster. | Factory Method | Proposed | Trigger of PD-011 met: MVP cast of 7–9 NPCs with per-period presence (§7, §8.4) |
+| PD-024 | Tòa B, a concave (half-ring) building the player can walk around and into: its art is a **base** layer (wall pixels below 35 px) drawn under the player (`z_index = -1`) and an **upper** layer split **per block** into six Y-sorted `Sprite2D`s, each placed at its own ground pivot (the block's front-most footprint point), all regions of one atlas. Hand-owned set `World/ToaB` in `main.tscn`; the generated `building_06` draft is hidden by an override. No new script type. | — | Accepted (2026-11-08) | Large concave buildings (Tòa B); other buildings keep one pivot until an occlusion error is shown |
 
 ## Review outcome: 2026-11-05
 
@@ -178,3 +179,32 @@ data lives only in scene files, and hidden NPCs still occupy the interaction lay
 one by one.
 
 **Open question.** Do passers-by need their own lines per period, or one line each for the MVP?
+
+## Building art: 2026-11-08
+
+### PD-024: Y-sort for a concave building (Accepted)
+
+**Problem.** Every building sprite sorts by one pivot, its front-most footprint point
+(`docs/campus/FULL_CAMPUS_PIXEL.md`, "Known limits"). Tòa B is a half ring of six stepped blocks around a plaza
+(`game/art_source/uit_building_b_v01/HANDOFF.md`, "Việc còn mở"). With one pivot at the front of the convex
+side, a player behind the east block, or in the plaza next to a back block, is drawn on the wrong side of
+blocks whose ground line is far from that pivot.
+
+**Decision.** The owner chose this option in chat on 2026-11-08.
+- `codeart/building_b_v02.py` exports one atlas, `uit_building_b_v02.png`, plus a JSON with the regions:
+  - `base`: every wall pixel whose 3D height is below 35 px, at the building pivot, `z_index = -1`;
+  - `upper_b1`…`upper_b6`: the rest of each block, each at that block's front-most footprint point.
+- `main.tscn` gets a hand-owned, Y-sorted `World/ToaB` holding:
+  - one `Sprite2D` per region (`centered = false`, `region_enabled`, integer offsets);
+  - the decals (apron, steps) at negative `z_index`.
+- `World/BuildingArt/building_06` is hidden by an override. The generated scene and its builder are unchanged.
+- Collision stays the generated footprint placeholder (same Phase 01 polygon).
+
+**Rejected alternatives.**
+- *One pivot* (as Tòa A): no new nodes, but the plaza and the east end sort wrongly.
+- *A script that re-sorts the upper layer every frame from the player position*: precise, but it adds a new
+  script type and per-frame work for one building.
+
+**Open question.** In the 3/4 view the front blocks hide most of the plaza, so a player there is mostly
+covered, even though the sort is correct. Whether to fade the upper layers around the player (an occlusion
+fade) is a separate decision. Nothing is implemented for it.

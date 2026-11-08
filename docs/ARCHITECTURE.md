@@ -102,6 +102,17 @@ and without the letter → card exchange (MVP step 2).
 - **Tòa A area:** `main.tscn` overrides the texture of the generated `World/BuildingArt/building_07` with the repainted
   art (same size, silhouette and anchor), adds the display-only `ToaAForecourtGround` (`scenes/world/toa_a_forecourt.tscn`,
   no script) and the props in `World/ToaAForecourt`. No generated file changes.
+- **Tòa B area (PD-024):** `main.tscn` hides the generated `World/BuildingArt/building_06` and adds the hand-owned,
+  Y-sorted `World/ToaB`:
+  - `Base` at z -1: the low wall band, always under the player;
+  - `UpperB1`…`UpperB6`: one sprite per block, each at that block's ground pivot;
+  - the decals `Apron` and `Steps`;
+  - curved planters and parked bikes, each a `StaticBody2D` with its own footprint;
+  - reused prop scenes.
+
+  All art comes from two atlases (`assets/campus/buildings/uit_building_b_v02.png`,
+  `assets/campus/toa_b/uit_building_b_props_v02.png`) through `region_rect`. The building's collision stays the generated
+  `Phase02/Buildings/building_06` footprint. `World/Locations` gains `ToaBDoor` and `ToaBLobby`. No generated file changes.
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.
@@ -132,6 +143,7 @@ Main (inherits CampusPixelArt, script campus_pixel_art.gd)
 │  ├─ Trees / DataProps            ├─ FenceRows (fence_row.tscn instances)
 │  ├─ GateAArtSet (hand-editable; gate, booth, sign, props)
 │  ├─ GateFrontage (main.tscn only: fence_run.tscn instances; replaces FenceRows there)
+│  ├─ ToaB (main.tscn only, PD-024: base + 6 per-block upper sprites, planters, bikes, props; hides BuildingArt/building_06)
 │  ├─ Locations (CampusLocations facade + LocationTrigger areas)   ← gameplay layer
 │  └─ NPCs (3 × npc.tscn)                                          ← gameplay layer
 ├─ Phase02 (Phase 02 placeholder buildings/fences/gates: collision source; P toggles the review layer)

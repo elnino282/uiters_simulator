@@ -61,6 +61,7 @@ godot --path game --script res://tests/tools/capture_campus_pixel.gd            
   reviewed art (`docs/art/PIXEL_ART_WORKFLOW.md`).
 - **Y-sort uses one pivot per building** (its front-most footprint point), so occlusion along long diagonal
   facades can be imperfect.
+  Tòa B is the exception (PD-024): `main.tscn` hides its draft and draws a base layer plus one upper sprite per block.
 - **Orientation:** the frame is rotated so Gate A's opening is horizontal (presentation only). North and real
   scale remain **unverified**.
 - **Missing art:** diagonal/vertical fence art, Gate B, shrubs, site furniture and court surfaces.

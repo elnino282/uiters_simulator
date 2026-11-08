@@ -90,3 +90,42 @@ Tạo `.pxo` mới có layer `base_generated` và `touchup` như cổng A. Xuấ
 - Manifest `docs/art/manifests/building_b_v01.json` đã ghi ngày 08/11/2026, status `concept` (hiển thị "draft"
   trong index). Có 11 file concept: 10 PNG trong `export_draft/` và ảnh review 1x. Chưa có file production; muốn
   dùng trong game phải chép sang `game/assets/campus/buildings/` rồi lên `review`/`approved`.
+
+## v02 và tích hợp (08/11/2026)
+
+### Đã sửa tay trong Pixelorama (3 mục ưu tiên)
+- File `codeart/touchup/building_b_touchup_v02.pxo` có hai layer:
+  - `base_generated`: ảnh render, nạp bằng `Image.load_from_file`;
+  - `touchup`: phần sửa tay. Riêng layer này được xuất ra `building_b_touchup_v02.png`.
+- `building_b_v02.py` phủ layer `touchup` lên sau cùng, nên chạy lại script không mất phần sửa tay.
+- Các chỗ đã sửa:
+  - **Bóng pergola** (mục 5): thêm pixel `#9b9c91` lệch (+2, +2) cạnh mỗi dầm, chỉ đặt lên mặt mái.
+  - **Đường nối giữa các khối** (mục 4): nét sẫm đã liền, không còn đứt ở những chỗ bậc lệch 1 px. Bỏ các sợi kính 1 px lọt ra ở mép.
+  - **Răng cưa chân tường** (mục 3, phần đáy mặt lồi): viền trên của dải xanh đã đều lại theo cung tròn thật.
+  - **Bậc thềm** (mục 1): vẽ lại thành `codeart/touchup/uit_steps_b_v02.pxo` (26×10, 2 bậc thấp, có bóng phải), đặt ngay dưới chân cửa nên cửa kính lộ hoàn toàn.
+
+### Y-sort (PD-024) và file runtime
+- Atlas `uit_building_b_v02.png` (1561×1112) gồm region `base` (z −1) và `upper_b1`…`upper_b6`.
+  - Mỗi upper đặt ở điểm footprint gần camera nhất của khối đó.
+  - Thông số đầy đủ trong `export_draft/uit_building_b_v02.atlas.json`.
+  - Script tự kiểm: ghép lại mọi region phải ra đúng ảnh gốc.
+- Atlas prop `uit_building_b_props_v02.png`: vỉa hè, bậc thềm, 2 bồn cây kèm polygon collision.
+- Sheet `uit_motorbike_v01.png`: 3 khung 20×14.
+- Bố trí: `export_draft/uit_building_b_surroundings_v02.json`. Đã bỏ cây đèn ở góc 90°, vì đèn sinh tự động `Lamp_street_lamp_03` đứng sát đó.
+- Thứ tự chạy:
+  ```
+  python building_b_v02.py && python surroundings_b_v02.py && python review_b_v02.py
+  ```
+  Rồi chép 3 PNG sang `game/assets/campus/{buildings,toa_b}/`. Đổi vị trí nào thì sửa tay `World/ToaB` trong `main.tscn`.
+- Review: `review/building_b_full_v02_{1x,4x}.png`, `building_b_door_v02_4x.png`, `building_b_plaza_v02_4x.png`.
+
+### Trong game
+- `main.tscn` ẩn `World/BuildingArt/building_06` và thêm `World/ToaB`.
+- Collision của tòa vẫn là placeholder sinh tự động. Test xác nhận nó khớp footprint trong phạm vi 2 px.
+- Mốc vị trí: `loc_toa_b_door` (cửa mặt lồi) và `loc_toa_b_lobby` (sảnh phía quảng trường).
+- Test: `game/tests/toa_b_area_test.gd`, đã thêm vào CI.
+
+### Còn mở
+- **Quảng trường bị che:** ở góc nhìn 3/4, các khối phía trước che gần hết quảng trường, nên player đứng ở sảnh gần như không nhìn thấy. Sort như vậy là đúng; muốn hiện player thì cần làm mờ (fade) upper quanh player. Đây là một quyết định riêng, ghi ở câu hỏi mở của PD-024.
+- Các mục 2, 6–12 trong danh sách sửa tay ở trên vẫn chưa làm.
+- Răng cưa ở mép mái các khối khác chưa sửa: lần này chỉ làm đáy mặt lồi và đường nối giữa các khối.

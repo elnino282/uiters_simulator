@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_building_b_v02",
+  "kind": "building",
+  "status": "integrated",
+  "description": "Tòa B v02 atlas (PD-024): region `base` (wall pixels below 35 px, drawn under the player at the building pivot -871,-1450) and regions `upper_b1`..`upper_b6` (one per stepped block, each Y-sorted at that block's front-most footprint point). Region rects, node positions and offsets: game/art_source/uit_building_b_v01/export_draft/uit_building_b_v02.atlas.json. v02 adds hand touch-ups: pergola shadows, continuous joint lines between blocks, a regular plinth line along the convex base.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1561,
+    "height": 1112,
+    "frame_width": 1561,
+    "frame_height": 1112
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API, then hand-touched in Pixelorama through the MCP bridge (GDScript routines run inside Pixelorama on a separate `touchup` layer). Palette upl_core_v1 only, binary alpha, checked on every save. Sources: game/art_source/uit_building_b_v01/codeart/building_b_v02.py (re-uses building_b_v01.py and the measured geometry from NewMap.glb, sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea, CC BY 4.0 by Heli Ton) and codeart/touchup/building_b_touchup_v02.pxo (layers base_generated + touchup; the touchup PNG is applied last by the script). Colours follow the UIT Tour 360 'Sảnh nhà B' view (viewed only).",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, cs.uitmap.site, satellite) unverified, reference only.",
+  "reviewer": "elnino282 requested this art, its v02 hand touch-up and its in-game use (Tòa B integration), 2026-11-08; visual review of the result pending; campus placement, floor counts and the convex-side door unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/buildings/uit_building_b_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 1561,
+        "height": 1112,
+        "frame_width": 1561,
+        "frame_height": 1112
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/codeart/touchup/building_b_touchup_v02.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 575,
+        "height": 814,
+        "frame_width": 575,
+        "frame_height": 814
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/review/building_b_full_v02_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1189,
+        "height": 948,
+        "frame_width": 1189,
+        "frame_height": 948
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "building_b_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}
