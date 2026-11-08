@@ -151,7 +151,7 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   edges so they read at 1x; the real letters stand straight along the edge. The campus's generated trees around E were
   kept, and the new props were placed in the gaps between them, so their positions are game choices.
 
-Tòa C draft (`building_c_v01`, 2026-11-08, not in any scene yet) is measured from the 3D site model (NewMap.glb,
+Tòa C (`building_c_v01` draft, then v02 in the game, 2026-11-08) is measured from the 3D site model (NewMap.glb,
 `building_02`):
 - Layout: two long parallel wings with open galleries round two courtyards, a lobby block with an open, pillared ground
   floor (Sảnh C) and loggias above, a west block and three stair towers.
@@ -171,6 +171,9 @@ Tòa C draft (`building_c_v01`, 2026-11-08, not in any scene yet) is measured fr
   positions.
 - Satellite view: it matches the model's layout (wings, courtyard, cross block, west block). Nothing was traced, and the
   scale was not calibrated.
+- In the game (v02, 2026-11-08, PD-026): `World/ToaC` in `main.tscn` replaces the draft. Location `loc_toa_c_door` (in
+  front of the lobby's west opening) has `placement_verified = false`. The notice board, lamps, benches and bins are
+  game choices; v02 moved the board, a lamp and the terrace-side benches so they do not block the walkway or the door.
 
 Hàn Thuyên in `gate_street.tscn` (2026-11-06) follows the owner's photos in `game/references/uit_sidewalk/`, the "Cổng trước
 UIT" view of the tour and the Google Maps satellite view: square pavers that follow the fence corner, a red curb with a

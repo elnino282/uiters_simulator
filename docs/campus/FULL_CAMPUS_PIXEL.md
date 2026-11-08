@@ -63,6 +63,7 @@ godot --path game --script res://tests/tools/capture_campus_pixel.gd            
   facades can be imperfect.
   Tòa B is the exception (PD-024): `main.tscn` hides its draft and draws a base layer plus one upper sprite per block.
   Tòa E too (PD-025): a base layer plus upper strips along the long axis, south-east rows, the spiral stair and the columns.
+  Tòa C too (PD-026): a base layer plus upper strips along the long axis and rows on the west end.
 - **Orientation:** the frame is rotated so Gate A's opening is horizontal (presentation only). North and real
   scale remain **unverified**.
 - **Missing art:** diagonal/vertical fence art, Gate B, shrubs, site furniture and court surfaces.

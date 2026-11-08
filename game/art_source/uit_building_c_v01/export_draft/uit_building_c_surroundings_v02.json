@@ -1,0 +1,132 @@
+{
+  "pivot_game_px": [
+    43,
+    -1375
+  ],
+  "props_atlas": "uit_building_c_props_v02.atlas.json",
+  "decals": [
+    {
+      "name": "Apron",
+      "region": "apron",
+      "node_pos_game_px": [
+        -418,
+        -2080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "z_index": -3
+    }
+  ],
+  "props": [],
+  "reused": [
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bench.tscn",
+      "node_pos_game_px": [
+        1,
+        -1638
+      ],
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches). Moved 3 px towards the terrace wall in v02 to keep the walkway clear."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bench.tscn",
+      "node_pos_game_px": [
+        -42,
+        -1680
+      ],
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches). Moved 3 px towards the terrace wall in v02 to keep the walkway clear."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bench.tscn",
+      "node_pos_game_px": [
+        -86,
+        -1721
+      ],
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches). Moved 3 px towards the terrace wall in v02 to keep the walkway clear."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bench.tscn",
+      "node_pos_game_px": [
+        -143,
+        -1776
+      ],
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches). Moved 3 px towards the terrace wall in v02 to keep the walkway clear."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bench.tscn",
+      "node_pos_game_px": [
+        -187,
+        -1818
+      ],
+      "note": "Bench along the terrace wall (360 'Sân trước tòa C': stone benches). Moved 3 px towards the terrace wall in v02 to keep the walkway clear."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bin.tscn",
+      "node_pos_game_px": [
+        -207,
+        -1840
+      ],
+      "note": "Yellow bin at the corner of the terrace (360 'Sân trước tòa C'). Moved 3 px towards the terrace wall in v02 to keep the walkway clear."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bin.tscn",
+      "node_pos_game_px": [
+        -326,
+        -1976
+      ],
+      "note": "Bin beside the lobby forecourt; position unverified."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn",
+      "node_pos_game_px": [
+        179,
+        -1491
+      ],
+      "note": "Low shrub bed in front of the west part of the wing; estimate."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn",
+      "node_pos_game_px": [
+        135,
+        -1532
+      ],
+      "note": "Low shrub bed in front of the west part of the wing; estimate."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_street_lamp.tscn",
+      "node_pos_game_px": [
+        90,
+        -1557
+      ],
+      "note": "Lamp on the walkway; positions unverified. Moved 12 px out of the walkway in v02."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_street_lamp.tscn",
+      "node_pos_game_px": [
+        -358,
+        -2000
+      ],
+      "note": "Lamp on the walkway; positions unverified. Moved 40 px east in v02 (it overlapped the bin)."
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_notice_board.tscn",
+      "node_pos_game_px": [
+        -337,
+        -1950
+      ],
+      "note": "Info board at the east corner of the lobby forecourt, clear of the way to both openings (moved in v02; game choice)."
+    }
+  ],
+  "locations": {
+    "loc_toa_c_door": [
+      -207,
+      -1890
+    ]
+  },
+  "not_placed": [
+    "blue canopy walkway to Tòa E (shared, see landmarks link_canopy_to_toa_e)",
+    "raised stone terrace between Tòa C and Tòa E (shared)",
+    "trees: generated campus layer World/Trees"
+  ]
+}

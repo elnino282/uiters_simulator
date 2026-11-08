@@ -163,3 +163,77 @@ Tạo `.pxo` có hai layer `base_generated` và `touchup` như B và E. Xuất r
   - vị trí bảng tin, ghế, thùng rác, đèn, bồn cây.
 - `render_1x/` chỉ để xem (ảnh render mô hình). Việc đo dùng `ref_toac_faces.json`, không dùng ảnh. Chưa kiểm
   `building_c_cls.png` có bị lỗi màu phẳng như ở B và E hay không.
+
+## v02 và tích hợp (08/11/2026)
+
+### Quyết định
+- PD-026 (chủ dự án chọn ngày 08/11/2026): Y-sort theo cách của PD-025.
+  - `Base` (tầng trệt, cột sảnh, lòng sảnh; cao < 35 px) có z −2; `Apron` có z −3.
+  - Upper cắt thành 70 dải 16 px dọc trục dài (`UpperS00`…`UpperS69`). Mỗi dải đặt ở điểm mặt đất gần camera nhất của
+    các khối trong dải.
+  - Mặt tây khối tây cắt thành 8 hàng (`UpperW00`…`UpperW07`).
+  - Tất cả nằm trong một atlas `uit_building_c_v02.png` (1581×2661).
+- Mái che xanh nối sang E và sân bậc đá: để thành task riêng, v02 không vẽ.
+
+### Thay đổi của v02 (trong generator, `building_c_v02.py`)
+- Lô-gia khối sảnh: lan can thấp có song đứng, tường trong có cửa, bóng dưới sàn tầng trên.
+- Lòng sảnh: nền gạch sáng, ánh sáng từ lối mở phía nam giữa các cột, bóng cột.
+- Hành lang quanh sân trong: lòng sáng hơn (`n2`), cửa khung xanh, lan can trắng song thưa, mép sàn ở dưới.
+- Mái ngói đỏ cam: hàng ngói đều dọc trục u, mạch so le.
+- Máy lạnh trên một số hộp che nắng tầng 1–2.
+- Bỏ hộp che nắng ở nhịp lẻ hẹp hơn nửa nhịp ở đầu khối, vì vây của nó thò ra ngoài mép cánh.
+  - Đây là tham số `min_hood` của `building_c_v01.build()`. Mặc định là 0, nên ảnh v01 không đổi.
+
+### Sửa tay trong Pixelorama: chưa có
+- Bridge Pixelorama (cổng 7373) không lên ngày 08/11/2026: Pixelorama mở được nhưng plugin PixMcpBridge không chạy.
+- Hai lỗi soi được ở 6x đã sửa trong generator (hai mục cuối ở trên), nên v02 không có pixel sửa tay
+  (`touchup_pixels = 0`) và chưa có `.pxo`.
+- Khi bridge chạy lại:
+  - tạo `codeart/touchup/building_c_touchup_v02.pxo` gồm hai layer, `base_generated` (= `building_c_generated_v02.png`)
+    và `touchup`;
+  - xuất layer `touchup` ra `building_c_touchup_v02.png`; script đã sẵn sàng phủ nó lên.
+- Các mục sửa tay còn lại từ danh sách v01: 3 (tháp thang), 6–12.
+
+### Prop (`surroundings_c_v02.py`)
+- Atlas `uit_building_c_props_v02.png` chỉ có `apron`. Các prop còn lại là scene dùng lại, đặt theo toạ độ v01, trừ những
+  chỗ sau:
+  - **bảng tin:** dời ra góc đông của sân trước sảnh. Ở v01 nó đứng giữa lối đi dọc mặt bắc và chặn đường tới cửa;
+  - **ghế và thùng rác cạnh tường sân bậc:** lùi 3 px về phía tường;
+  - **đèn ở u ≈ 1010:** dời 12 px ra khỏi lối đi;
+  - **đèn phía đông sảnh:** dời 40 px về phía đông, vì ở v01 nó chồng lên thùng rác.
+- `loc_toa_c_door` cách lối mở phía tây của sảnh 14 px ra phía bắc.
+
+### File và thứ tự chạy
+```
+python building_c_v02.py && python surroundings_c_v02.py && python review_c_v02.py
+```
+- Chép `export_draft/uit_building_c_v02.png` sang `game/assets/campus/buildings/`, và
+  `export_draft/uit_building_c_props_v02.png` sang `game/assets/campus/toa_c/`.
+- `World/ToaC` trong `main.tscn` được viết từ `uit_building_c_v02.atlas.json`, `uit_building_c_props_v02.atlas.json` và
+  `uit_building_c_surroundings_v02.json`. Khi đổi vị trí thì sửa các JSON này rồi cập nhật node tương ứng.
+- Chạy lại cho ra file giống hệt: 12/12 file v02 trùng sha256; v01 không đổi.
+- Review:
+  - `review/building_c_full_v02_{1x,4x}.png` vẽ đúng thứ tự Godot, có B, E, cây sinh tự động và 4 mannequin;
+  - `building_c_door_v02_4x.png`, `building_c_west_v02_4x.png`;
+  - `ingame_toa_c_entrance_v02.png`: ảnh chụp `main.tscn` trong Godot, player ở `loc_toa_c_door`.
+
+### Trong game
+- `main.tscn` ẩn `World/BuildingArt/building_02` và thêm `World/ToaC`.
+- Collision vẫn là footprint sinh tự động `Phase02/Buildings/building_02`.
+- Mốc vị trí: `loc_toa_c_door`.
+- Test: `game/tests/toa_c_area_test.gd` (334 check), đã thêm vào CI. Test kiểm:
+  - sort dựa trên pixel thật của atlas, với player ở cửa, trước cánh bắc, cạnh mặt tây và sau lưng tòa;
+  - collision;
+  - mốc vị trí nằm trên mặt đất trống;
+  - lối từ phía bắc và từ phía đông vào cửa thông thoáng.
+
+### Còn mở
+- **Gai va chạm:**
+  - footprint sinh tự động có một gai tường mảnh ở chỗ cánh bắc gặp sảnh (u ≈ 1427, ra khoảng 60 px), và một gai nữa ở
+    u ≈ 1573;
+  - vì vậy đi dọc lối mặt bắc từ phía tây không tới thẳng được cửa sảnh;
+  - đây là dữ liệu sinh tự động, PD-026 giữ nguyên collision. Muốn sửa thì phải sửa dữ liệu bố cục.
+- **Lối đi hẹp:** giữa collision của cánh bắc và ghế cạnh sân bậc chỉ còn khoảng 8 px dư cho player.
+- **Task riêng:** mái che xanh C–E và sân bậc đá.
+- **Pixelorama:** layer sửa tay và `.pxo` (xem trên).
+

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_toa_c_door"
+display_name = "Lối vào Tòa C"
+identity_verified = true
+placement_verified = false
+notes = "In front of the west opening of the open lobby (Sảnh C) on the north face, west of the stair tower. The UIT 360 views 'Sảnh tòa C' and 'Sân trước tòa C' show an open, pillared hall that goes through the building; the opening and pillar positions come from the 3D site model (NewMap.glb), which opening is the main one is a game choice (owner, 2026-11-08). Not surveyed."

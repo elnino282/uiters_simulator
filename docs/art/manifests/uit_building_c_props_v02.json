@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_building_c_props_v02",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Tòa C v02 props atlas: the apron decal (z -3): walkway along the north face, granite forecourt in front of the open lobby, paving round the west block. Region: game/art_source/uit_building_c_v01/export_draft/uit_building_c_props_v02.atlas.json; placements and the reused prop scenes (benches, bins, lamps, shrub beds, notice board): uit_building_c_surroundings_v02.json (World/ToaC in main.tscn).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 926,
+    "height": 729,
+    "frame_width": 926,
+    "frame_height": 729
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request (game/art_source/uit_building_c_v01/codeart/surroundings_c_v02.py, re-using surroundings_c_v01.py and the shared kit). Widths are game choices after the UIT 360 view 'Sân trước tòa C' (viewed only). Palette upl_core_v1 only, binary alpha.",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, UIT site photo/text, satellite) unverified, reference only.",
+  "reviewer": "elnino282 requested these props and their in-game use, 2026-11-08; visual review pending; every position is an estimate.",
+  "files": [
+    {
+      "path": "game/assets/campus/toa_c/uit_building_c_props_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 926,
+        "height": 729,
+        "frame_width": 926,
+        "frame_height": 729
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "building_c_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}
