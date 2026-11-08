@@ -131,7 +131,8 @@ def bay_u(u):
     return out
 
 
-def build():
+def build(min_hood: float = 0.0):
+    """min_hood > 0 (v02): skip hoods of partial bays narrower than that at the block ends."""
     polys = [rect(r) for r in WINGS + GALLERIES + [LOBBY, WEST] + TOWERS]
     pts = np.array([p for poly in polys for p in poly])
     x0 = math.floor(pts[:, 0].min()) - 12
@@ -165,6 +166,8 @@ def build():
         o = bay_origin(r)
         k0 = math.floor((ub - o) / PITCH)
         starts = [ua - (o + k * PITCH + PITCH) for k in range(k0, k0 + int((ua - ub) / PITCH) + 2)]
+        if min_hood > 0:
+            starts = [st for st in starts if min(st + PITCH - 1.2, ua - ub) - max(st + 1.2, 0.0) >= min_hood]
         hood_boxes(zb, uv(ua, vf), uv(ub, vf), starts, 1.2, PITCH - 2.4, FLOORS if r is not WEST else FLOORS[1:],
                    HOOD_Z, HOOD_D, fin_down=7.0, fin_w=2.0, data={"part": part})
         part += 1
@@ -344,9 +347,9 @@ def shade(zb: ZBuffer) -> np.ndarray:
     return out
 
 
-def render(post_shade=None):
+def render(post_shade=None, min_hood: float = 0.0):
     """Full / base / upper on the z-buffer canvas, cropped to the sprite. Returns (zb, full, base, upper, (cx0, cy0))."""
-    zb = build()
+    zb = build(min_hood)
     img = shade(zb)
     if post_shade:
         post_shade(zb, img)

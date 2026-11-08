@@ -37,6 +37,7 @@ entry that supersedes it. Do not edit history.
 | PD-023 | NPCs come from per-level roster data (activates PD-011). An `NPCRoster` `Resource` per level lists entries (`NPCDefinition`, anchor `loc_*` ID, periods present). A hand-owned `NPCSpawner` node under each level's `World/NPCs` instantiates `npc.tscn` for the entries of the current period, places them through the level's `CampusLocations` anchors, and re-spawns on `period_changed`. No spawn state of its own: presence is derived from `GameState.period`. The three hand-placed NPCs move into the campus roster. | Factory Method | Proposed | Trigger of PD-011 met: MVP cast of 7–9 NPCs with per-period presence (§7, §8.4) |
 | PD-024 | Tòa B, a concave (half-ring) building the player can walk around and into: its art is a **base** layer (wall pixels below 35 px) drawn under the player (`z_index = -1`) and an **upper** layer split **per block** into six Y-sorted `Sprite2D`s, each placed at its own ground pivot (the block's front-most footprint point), all regions of one atlas. Hand-owned set `World/ToaB` in `main.tscn`; the generated `building_06` draft is hidden by an override. No new script type. | — | Accepted (2026-11-08) | Large concave buildings (Tòa B); other buildings keep one pivot until an occlusion error is shown |
 | PD-025 | Tòa E, a long slab seen diagonally (two visible faces): **base** layer (podium, wall pixels below 33 px) under the player (`z_index = -2`, so the entrance-stair decal at -1 draws over the podium); the **upper** layer split into Y-sorted `Sprite2D` regions of one atlas: 16 px **strips along the long axis**, each at the front-most point of the tower footprint inside the strip; the south-east short face in 16 px **rows across the slab**, each at its front-most point; the spiral stair and each round column as their own sprite at their front-most point. Hand-owned set `World/ToaE` in `main.tscn`; the generated `building_04` draft is hidden by an override. No new script type. Extends PD-024 to a convex diagonal slab. | — | Accepted (2026-11-08) | Tòa E; other diagonal slabs when an occlusion error is shown |
+| PD-026 | Tòa C, a long block with two wings round courtyards, seen diagonally (north faces and the west end visible): PD-025's method. **base** layer (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px) under the player (`z_index = -2`, the apron decal at -3); the **upper** layer split into Y-sorted `Sprite2D` regions of one atlas: 16 px **strips along the long axis**, each at the front-most ground point of the building's blocks inside the strip, and the west end of the west block in 16 px **rows**, each at its front-most point. Hand-owned set `World/ToaC` in `main.tscn`; the generated `building_02` draft is hidden by an override; collision stays the generated footprint. The canopy walkway and terrace shared with Tòa E are left for a separate task. No new script type. | — | Accepted (2026-11-08) | Tòa C |
 
 ## Review outcome: 2026-11-05
 
@@ -237,3 +238,32 @@ sorts behind the whole building and disappears under it.
 **Rejected alternatives.**
 - *One pivot* (as Tòa A): the long face, including the main entrance, sorts wrongly.
 - *A script that re-sorts the upper layer every frame*: precise, but it adds a new script type and per-frame work.
+
+### PD-026: Y-sort for Tòa C (Accepted)
+
+**Problem.** Tòa C runs at 44° on screen like Tòa E, but it is 907 px wide and lower (3 storeys): two long wings round
+courtyards, an open lobby block with a stair tower in front, and a west block whose west end faces the camera
+(`game/art_source/uit_building_c_v01/HANDOFF.md`). With the draft's single pivot at the west end, a player anywhere in
+front of the north face sorts behind the whole building.
+
+**Decision.** The owner chose PD-025's method for Tòa C in chat on 2026-11-08.
+- `codeart/building_c_v02.py` exports one atlas, `uit_building_c_v02.png`, plus a JSON with the regions:
+  - `base`: every wall pixel whose 3D height is below 35 px (the ground-floor storey, the lobby pillars and the inner
+    lobby), at the building pivot, `z_index = -2`; the apron decal is at `-3`;
+  - `upper_sNN`: 16 px strips across the long axis, each at the front-most ground point of the building's blocks (wings,
+    lobby, west block, stair towers, as measured from the model) inside the strip;
+  - `upper_wNN`: the west end of the west block in 16 px rows, each at its front-most point, so a player beside that end
+    sorts correctly.
+- `main.tscn` gets a hand-owned, Y-sorted `World/ToaC` (one `Sprite2D` per region, `centered = false`, `region_enabled`,
+  integer offsets; the apron decal at `z_index = -3`; reused prop scenes).
+- `World/BuildingArt/building_02` is hidden by an override. The generated scene and its builder are unchanged.
+- Collision stays the generated footprint placeholder (Phase 01 polygon of `building_02`). Known limit: that polygon has
+  a thin wall spike where the north wing meets the lobby (about 60 px out of the face), so the walkway along the wing
+  does not lead straight to the lobby opening.
+- The blue canopy walkway from the north face to Tòa E and the raised terrace between the two buildings are shared
+  parts. They are not drawn here; they are a separate task.
+
+**Rejected alternatives.**
+- *Per-block sprites* (PD-024): a wing is 575 px long, so one sort point per block sorts a player in front of the middle
+  of the north face wrongly.
+- *One pivot*: the whole north face, including the lobby entrance, sorts wrongly.

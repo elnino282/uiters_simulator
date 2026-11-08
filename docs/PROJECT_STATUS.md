@@ -24,8 +24,10 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     `main.tscn` (L still shows the labels). Screenshots: `docs/campus/gate_frontage/`;
   - Tòa A (2026-11-07): repainted building, plaza, stepping-slab path, benches and trees (`ToaAForecourtGround`,
     `World/ToaAForecourt`);
-  - Tòa B (2026-11-08, PD-024) and Tòa E (2026-11-08, PD-025): code-drawn v02 art with Y-sorted upper layers, entrance
-    locations `loc_toa_b_door`, `loc_toa_b_lobby` and `loc_toa_e_door`. The other buildings are still drafts;
+  - Tòa B (2026-11-08, PD-024), Tòa E (2026-11-08, PD-025) and Tòa C (2026-11-08, PD-026): code-drawn v02 art with
+    Y-sorted upper layers, entrance locations `loc_toa_b_door`, `loc_toa_b_lobby`, `loc_toa_e_door` and
+    `loc_toa_c_door`. The canopy walkway and terrace between Tòa C and Tòa E are not drawn yet (separate task). The
+    other buildings are still drafts;
   - Hàn Thuyên in front of the gate (2026-11-06, display only): paved sidewalks, a red curb, street trees in pits, lamps,
     a sign, a bin and a notice board, a median with trees, lane marks and two crossings (`GateStreet`, `PropRow`);
   - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
@@ -40,6 +42,20 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement and interiors.
+
+## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the Tòa C integration)
+
+All 28 Godot CI steps pass locally, including the new `toa_c_area_test.gd`. It runs 334 checks, among them:
+- the PD-026 sort against the atlas pixels, for players at the lobby entrance, in front of the north wing, beside the
+  west end and behind the building;
+- the footprint collision;
+- the entrance anchor and the ways in from the north and the east.
+
+The builder freshness checks report no changes. `validate_repo.py` and the asset index `--check` pass. Tòa C v01's outputs
+are unchanged and v02's 12 outputs re-run byte-identical. On this CRLF checkout, `test_campus_layout` and
+`build_uit_campus.py --check` still fail on line endings only (30/31 unittest). Visual check: one in-game capture of
+the Tòa C entrance (`game/art_source/uit_building_c_v01/review/ingame_toa_c_entrance_v02.png`). There was no manual
+keyboard playtest.
 
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the Tòa E integration)
 
