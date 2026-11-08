@@ -1,0 +1,311 @@
+{
+  "asset": "uit_building_e_surroundings_v01",
+  "origin": "Tòa E pivot (game px)",
+  "pivot_game_px": [
+    37,
+    -1085
+  ],
+  "draw_order": "apron, building base, stair, props/players sorted by ground y (all props stand in front of the long face), building upper drawn before the props in front of it",
+  "placements": [
+    {
+      "sprite": "uit_building_e_apron_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -192.0,
+        -297.0
+      ],
+      "ground_pivot_px": [
+        -192.0,
+        -297.0
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Ground decal (draw under everything). Granite path and paved strip after the 360 view; widths are game choices."
+    },
+    {
+      "sprite": "uit_steps_e_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -114.0,
+        -179.0
+      ],
+      "ground_pivot_px": [
+        -101.8,
+        -106.5
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Entrance stair, 10 steps up to the lobby deck (32 px). Position/size from NewMap.glb, look (dark grey treads, blue side walls) from the 360 view. Y-sort at the foot."
+    },
+    {
+      "sprite": "uit_topiary_round_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -91.2,
+        -114.6
+      ],
+      "ground_pivot_px": [
+        -80.2,
+        -88.6
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Clipped round bush beside the stair foot (360: one on each side)."
+    },
+    {
+      "sprite": "uit_topiary_round_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -131.7,
+        -153.3
+      ],
+      "ground_pivot_px": [
+        -120.7,
+        -127.3
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Clipped round bush beside the stair foot (360: one on each side)."
+    },
+    {
+      "sprite": "uit_palm_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -71.8,
+        -151.1
+      ],
+      "ground_pivot_px": [
+        -55.8,
+        -88.1
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Palm in front of the glass (360: palms flank the entrance); count and spacing are estimates."
+    },
+    {
+      "sprite": "uit_palm_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -138.4,
+        -214.6
+      ],
+      "ground_pivot_px": [
+        -122.4,
+        -151.6
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Palm in front of the glass (360: palms flank the entrance); count and spacing are estimates."
+    },
+    {
+      "sprite": "uit_palm_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -50.1,
+        -130.4
+      ],
+      "ground_pivot_px": [
+        -34.1,
+        -67.4
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Palm in front of the glass (360: palms flank the entrance); count and spacing are estimates."
+    },
+    {
+      "sprite": "uit_flagpole_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -90.7,
+        -101.4
+      ],
+      "ground_pivot_px": [
+        -84.7,
+        -40.4
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Flagpole with the national flag in front of the lobby, among the palms (real photo on the UIT site, images/locations/toae/1.webp). Exact position is an estimate."
+    },
+    {
+      "sprite": "uit_letters_uit_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -96.6,
+        -20.9
+      ],
+      "ground_pivot_px": [
+        -76.6,
+        6.1
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "UIT letter sculpture on the lawn (360 right view from the entrance). Distance and facing are estimates; the sprite faces the camera."
+    },
+    {
+      "sprite": "uit_shrub_bed_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_shrub_bed_v01.png",
+      "top_left_pivot_px": [
+        -92.0,
+        -68.3
+      ],
+      "ground_pivot_px": [
+        -54.0,
+        -55.3
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Low shrub bed along the podium (360: dark green beds)."
+    },
+    {
+      "sprite": "uit_shrub_bed_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_shrub_bed_v01.png",
+      "top_left_pivot_px": [
+        -193.2,
+        -165.0
+      ],
+      "ground_pivot_px": [
+        -155.2,
+        -152.0
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Low shrub bed along the podium (360: dark green beds)."
+    },
+    {
+      "sprite": "uit_tree_tall_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_tree_tall_v01.png",
+      "top_left_pivot_px": [
+        -47.8,
+        -31.4
+      ],
+      "ground_pivot_px": [
+        -31.8,
+        15.6
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Shade tree on the lawn; species unknown."
+    },
+    {
+      "sprite": "uit_tree_round_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_tree_round_v01.png",
+      "top_left_pivot_px": [
+        -18.9,
+        -3.8
+      ],
+      "ground_pivot_px": [
+        -2.9,
+        43.2
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Shade tree on the lawn; species unknown."
+    },
+    {
+      "sprite": "uit_tree_tall_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_tree_tall_v01.png",
+      "top_left_pivot_px": [
+        10.1,
+        23.9
+      ],
+      "ground_pivot_px": [
+        26.1,
+        70.9
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Shade tree on the lawn; species unknown."
+    },
+    {
+      "sprite": "uit_tree_tall_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_tree_tall_v01.png",
+      "top_left_pivot_px": [
+        -209.9,
+        -158.4
+      ],
+      "ground_pivot_px": [
+        -193.9,
+        -111.4
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Shade tree towards Tòa A (360 left view); species unknown."
+    },
+    {
+      "sprite": "uit_street_lamp_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_street_lamp_v01.png",
+      "top_left_pivot_px": [
+        -123.0,
+        -126.8
+      ],
+      "ground_pivot_px": [
+        -115.0,
+        -63.8
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Lamp beside the path; positions unverified."
+    },
+    {
+      "sprite": "uit_street_lamp_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_street_lamp_v01.png",
+      "top_left_pivot_px": [
+        -157.5,
+        -90.6
+      ],
+      "ground_pivot_px": [
+        -149.5,
+        -27.6
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Lamp beside the path; positions unverified."
+    },
+    {
+      "sprite": "uit_bench_v01",
+      "reuse": "game/assets/campus/street/uit_bench_v01.png",
+      "top_left_pivot_px": [
+        -183.4,
+        -89.2
+      ],
+      "ground_pivot_px": [
+        -170.4,
+        -75.2
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bench beside the path."
+    },
+    {
+      "sprite": "uit_bin_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_bin_v01.png",
+      "top_left_pivot_px": [
+        -140.2,
+        -55.7
+      ],
+      "ground_pivot_px": [
+        -134.2,
+        -40.7
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bin beside the path."
+    },
+    {
+      "sprite": "uit_notice_board_v01",
+      "reuse": "game/assets/campus/street/uit_notice_board_v01.png",
+      "top_left_pivot_px": [
+        -172.0,
+        -134.1
+      ],
+      "ground_pivot_px": [
+        -154.0,
+        -101.1
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Info board marker from the landmarks JSON."
+    }
+  ]
+}
