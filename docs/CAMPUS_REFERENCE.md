@@ -130,6 +130,23 @@ rendering (navy). That view shows entrances at the foot of the plaza steps betwe
 unverified. No 360 view covers the convex side: its windows and the door there (requested by the owner so players coming
 from gate A find one) are game choices. The satellite view matches the footprint's shape; nothing was traced.
 
+Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey slab measured from the 3D site model
+(NewMap.glb, `building_04`):
+- Layout: a raised lobby on a stone podium, floors 2-12, round columns two storeys high, a roof canopy on posts, a spiral
+  stair at the south-east end and a white-silver volume at the north-west end.
+- Storeys: the model's storeys are 32 px like Tòa B's, and "12 tầng" matches the local UIT 3D site's text (Hội trường E
+  on floor 12). The floors were not counted on a photo.
+- Colours: they follow the UIT Tour 360 views "Lối vào tòa E" and "Sân giữa tòa nhà A – E" and the real photo on the UIT
+  site (`images/locations/toae/1.webp`): teal grid curtain glass, a light volume with small windows, a grey stone podium,
+  silver columns. The model's navy core does not match these sources and is not used.
+- Roof sign: the photo confirms the model's blue letters "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN" standing on the roof edge
+  along the glass facade. The back row exists only in the model.
+- Main entrance: the stair up to the lobby on the face towards the A–E courtyard (360 view, position from the model).
+- Unverified: the yellow UIT plate's place along the facade, the flagpole, the palms, the topiaries and the UIT letter
+  sculpture are estimates from the photo and the 360 views.
+- Satellite view: it shows the slab, a low wing and a rounded end; the building leans in the imagery, so the outline
+  could not be checked closely. Nothing was traced, and a web search found nothing specific on Tòa E.
+
 Hàn Thuyên in `gate_street.tscn` (2026-11-06) follows the owner's photos in `game/references/uit_sidewalk/`, the "Cổng trước
 UIT" view of the tour and the Google Maps satellite view: square pavers that follow the fence corner, a red curb with a
 white edge line, street trees in long pits, a median with trees that opens in front of the gate, and two crossings.

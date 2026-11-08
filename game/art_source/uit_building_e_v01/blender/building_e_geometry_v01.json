@@ -1,0 +1,591 @@
+{
+  "asset": "building_e_geometry_v01",
+  "source": "ref_toae_faces.json from NewMap.glb (sha256 adf68211...), building_04 footprint, build_e_proj.py",
+  "frame": "game px of gate_demo_conversion (256 px/unit, origin gate A, y down); z = height px",
+  "scale_note": "1 unit = 256 px. The model's storey module is 0.125 unit = 32 px, the same as Tòa B, so heights are kept 1:1 (owner's choice 2026-11-08: 32 px per storey like Tòa B).",
+  "axes": {
+    "long_axis_u": [
+      0.72342,
+      0.69041
+    ],
+    "front_normal_v": [
+      -0.69041,
+      0.72342
+    ],
+    "note": "u runs north-west -> south-east along the slab; v points out of the long face that faces the A-E courtyard (towards Tòa A). Both are visible from the game camera."
+  },
+  "levels_px": [
+    0,
+    3,
+    5,
+    14,
+    21,
+    29,
+    30,
+    31,
+    32,
+    35,
+    37,
+    69,
+    101,
+    133,
+    165,
+    197,
+    229,
+    261,
+    293,
+    325,
+    357,
+    389,
+    421,
+    432,
+    437,
+    439,
+    442
+  ],
+  "floor_module": {
+    "podium_top_px": 32,
+    "lobby_floor_px": [
+      32,
+      69
+    ],
+    "period_px": 32,
+    "upper_floors": 11,
+    "roof_px": 421,
+    "floors_total": 12,
+    "note": "Slab tops at 69, 101 ... 389 (32 px), roof 421: lobby (floor 1) from 32 to 69 above a 32 px podium reached by the external stair, then floors 2-12. Matches '12 tầng' on the UIT 3D site; the hall (Hội trường E) block on the roof reaches about 442."
+  },
+  "sections": {
+    "tower": {
+      "levels": [
+        415,
+        460
+      ],
+      "note": "slab, north-west core and roof: everything that reaches the roof (421)",
+      "polygon": [
+        [
+          -48.0,
+          -1316.0
+        ],
+        [
+          -70.5,
+          -1337.2
+        ],
+        [
+          -140.0,
+          -1279.5
+        ],
+        [
+          -133.0,
+          -1267.5
+        ],
+        [
+          -112.0,
+          -1255.0
+        ],
+        [
+          -86.2,
+          -1256.0
+        ],
+        [
+          -84.0,
+          -1254.0
+        ],
+        [
+          -82.2,
+          -1255.8
+        ],
+        [
+          -63.8,
+          -1234.2
+        ],
+        [
+          -57.8,
+          -1231.8
+        ],
+        [
+          52.5,
+          -1126.5
+        ],
+        [
+          93.2,
+          -1087.5
+        ],
+        [
+          152.0,
+          -1149.2
+        ],
+        [
+          147.8,
+          -1157.0
+        ],
+        [
+          146.8,
+          -1167.2
+        ],
+        [
+          152.5,
+          -1180.0
+        ],
+        [
+          161.8,
+          -1186.5
+        ],
+        [
+          175.2,
+          -1187.5
+        ],
+        [
+          177.2,
+          -1189.5
+        ],
+        [
+          -3.8,
+          -1362.2
+        ]
+      ]
+    },
+    "hall_canopy": {
+      "levels": [
+        430,
+        446
+      ],
+      "note": "raised metal roof on posts above the roof, with the sign letters",
+      "polygon": [
+        [
+          -35.5,
+          -1329.0
+        ],
+        [
+          3.2,
+          -1291.8
+        ],
+        [
+          -51.5,
+          -1234.5
+        ],
+        [
+          93.0,
+          -1096.8
+        ],
+        [
+          100.2,
+          -1104.2
+        ],
+        [
+          148.8,
+          -1155.0
+        ],
+        [
+          146.8,
+          -1167.2
+        ],
+        [
+          152.5,
+          -1180.0
+        ],
+        [
+          161.8,
+          -1186.5
+        ],
+        [
+          175.2,
+          -1187.5
+        ],
+        [
+          177.2,
+          -1189.5
+        ],
+        [
+          -3.8,
+          -1362.2
+        ]
+      ]
+    },
+    "podium": {
+      "levels": [
+        26,
+        40
+      ],
+      "note": "raised deck at the lobby floor (about 32 px) incl. the part under the tower",
+      "polygon": [
+        [
+          -117.0,
+          -1390.8
+        ],
+        [
+          -43.5,
+          -1320.8
+        ],
+        [
+          -48.0,
+          -1316.0
+        ],
+        [
+          -70.5,
+          -1337.2
+        ],
+        [
+          -137.2,
+          -1282.8
+        ],
+        [
+          -140.0,
+          -1280.0
+        ],
+        [
+          -139.0,
+          -1277.2
+        ],
+        [
+          -133.0,
+          -1267.5
+        ],
+        [
+          -112.0,
+          -1255.0
+        ],
+        [
+          -86.2,
+          -1256.0
+        ],
+        [
+          -84.0,
+          -1254.0
+        ],
+        [
+          -82.2,
+          -1255.8
+        ],
+        [
+          -63.8,
+          -1234.2
+        ],
+        [
+          -60.5,
+          -1234.2
+        ],
+        [
+          -46.2,
+          -1220.8
+        ],
+        [
+          -53.2,
+          -1213.5
+        ],
+        [
+          -43.0,
+          -1203.5
+        ],
+        [
+          -39.0,
+          -1199.8
+        ],
+        [
+          -32.0,
+          -1207.0
+        ],
+        [
+          53.2,
+          -1125.8
+        ],
+        [
+          93.2,
+          -1087.5
+        ],
+        [
+          152.0,
+          -1149.2
+        ],
+        [
+          147.8,
+          -1157.0
+        ],
+        [
+          146.8,
+          -1167.2
+        ],
+        [
+          152.5,
+          -1180.0
+        ],
+        [
+          161.8,
+          -1186.5
+        ],
+        [
+          175.2,
+          -1187.5
+        ],
+        [
+          177.2,
+          -1189.5
+        ],
+        [
+          -1.0,
+          -1359.5
+        ],
+        [
+          -4.0,
+          -1366.0
+        ],
+        [
+          -6.5,
+          -1363.5
+        ],
+        [
+          -4.5,
+          -1361.5
+        ],
+        [
+          -10.0,
+          -1359.8
+        ],
+        [
+          -81.5,
+          -1427.8
+        ]
+      ]
+    },
+    "pilotis": {
+      "columns": [
+        {
+          "center_game_px": [
+            -55.3,
+            -1234.0
+          ],
+          "radius_px": 6.0,
+          "z_px": [
+            3,
+            101
+          ]
+        },
+        {
+          "center_game_px": [
+            -17.6,
+            -1198.9
+          ],
+          "radius_px": 6.7,
+          "z_px": [
+            3,
+            101
+          ]
+        },
+        {
+          "center_game_px": [
+            19.0,
+            -1163.9
+          ],
+          "radius_px": 6.7,
+          "z_px": [
+            3,
+            101
+          ]
+        },
+        {
+          "center_game_px": [
+            56.4,
+            -1128.2
+          ],
+          "radius_px": 6.7,
+          "z_px": [
+            3,
+            101
+          ]
+        },
+        {
+          "center_game_px": [
+            93.0,
+            -1092.8
+          ],
+          "radius_px": 6.3,
+          "z_px": [
+            3,
+            101
+          ]
+        },
+        {
+          "center_game_px": [
+            121.4,
+            -1122.5
+          ],
+          "radius_px": 6.3,
+          "z_px": [
+            3,
+            101
+          ]
+        }
+      ],
+      "note": "Round columns, half set into the facade, from the podium to the floor-2 slab (101). 360 'Lối vào tòa E': the stair rises between two such silver columns."
+    },
+    "canopy_posts": {
+      "z": 427,
+      "rings": [
+        [
+          118.1,
+          -1132.0,
+          2.5
+        ],
+        [
+          92.9,
+          -1105.6,
+          2.6
+        ],
+        [
+          95.5,
+          -1153.5,
+          2.6
+        ],
+        [
+          50.5,
+          -1196.5,
+          2.5
+        ],
+        [
+          25.3,
+          -1170.1,
+          2.6
+        ],
+        [
+          27.9,
+          -1218.0,
+          2.6
+        ],
+        [
+          73.0,
+          -1175.0,
+          2.5
+        ],
+        [
+          47.8,
+          -1148.6,
+          2.6
+        ],
+        [
+          2.7,
+          -1191.6,
+          2.6
+        ],
+        [
+          5.4,
+          -1239.5,
+          2.5
+        ],
+        [
+          -19.8,
+          -1213.1,
+          2.6
+        ],
+        [
+          -17.1,
+          -1261.0,
+          2.5
+        ],
+        [
+          -42.3,
+          -1234.6,
+          2.6
+        ],
+        [
+          70.3,
+          -1127.1,
+          2.6
+        ],
+        [
+          -36.8,
+          -1324.2,
+          4.5
+        ]
+      ]
+    }
+  },
+  "spiral_stair": {
+    "center_game_px": [
+      170.3,
+      -1164.4
+    ],
+    "radius_px": 23.0,
+    "top_px": 451.2
+  },
+  "external_stair": {
+    "bottom_game_px": [
+      -60.2,
+      -1187.1
+    ],
+    "top_game_px": [
+      -45.2,
+      -1212.1
+    ],
+    "rise_px": [
+      7.3,
+      31.5
+    ],
+    "treads": 18,
+    "width_px": 25.2,
+    "note": "Treads use UIT_Road_Enhanced_Main in the model. Matches the UIT Tour 360 'Lối vào tòa E' stair up to the raised lobby; its position along the facade is the model's."
+  },
+  "roof_canopy": {
+    "z_bottom_px": 432,
+    "z_top_px": [
+      439,
+      442
+    ],
+    "posts_z_px": [
+      421,
+      432
+    ],
+    "note": "levels 432 (underside on the posts), 439 front strip and 442 back strip (levels_px)"
+  },
+  "roof_signs": {
+    "front": {
+      "from_game_px": [
+        -50.2,
+        -1229.4
+      ],
+      "to_game_px": [
+        88.2,
+        -1097.3
+      ],
+      "z_px": [
+        443.3,
+        453.6
+      ],
+      "text": "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN",
+      "source": "letters modelled in NewMap.glb; not checked against a photo"
+    },
+    "back": {
+      "from_game_px": [
+        36.0,
+        -1315.7
+      ],
+      "to_game_px": [
+        174.8,
+        -1184.1
+      ],
+      "z_px": [
+        443.0,
+        453.3
+      ],
+      "text": "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN",
+      "source": "letters modelled in NewMap.glb; not checked against a photo"
+    }
+  },
+  "footprint_layout_bbox_px": [
+    -120.9,
+    -1426.3,
+    194.4,
+    -1085.3
+  ],
+  "pivot_px": [
+    37,
+    -1085
+  ],
+  "pivot_rule": "x = footprint bbox centre, y = footprint point nearest the camera (same rule as building_sprites.json)",
+  "render_sprite_px": {
+    "size": [
+      334,
+      717
+    ],
+    "note": "1:1 model render without the 8 px margins"
+  }
+}

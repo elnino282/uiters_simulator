@@ -52,6 +52,8 @@
   ```
 - `blender/ref_toab_faces.json` (5.6 MB) là file trung gian sinh lại được, không cần commit.
 - `render_1x/`: render workbench để đo, gồm `building_b_cls.png` (mã màu theo vật liệu/hướng) và các bản raw.
+- Từ 08/11/2026, mã của các module đã chuyển sang thư viện chung `game/art_source/_building_kit/codeart/building_kit/`.
+  Các file trong `codeart/modules/` giờ chỉ re-export từ đó. Chạy lại script B vẫn ra ảnh y hệt (29/29 file trùng sha256).
 - `codeart/modules/` (dùng lại cho tòa khác):
   - `upl_pixel.py`: palette dạng chỉ số, lưu file kèm kiểm palette và alpha;
   - `projection.py`: z-buffer cho phép chiếu 3/4;

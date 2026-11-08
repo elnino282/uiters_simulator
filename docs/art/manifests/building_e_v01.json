@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "asset_id": "building_e_v01",
+  "kind": "building",
+  "status": "concept",
+  "description": "Tòa E draft v01: the 12-storey glass slab (lobby on a raised stone podium, floors 2-12, roof at 421 px, a metal roof canopy on posts) measured from the 3D model, split into a base layer (stone podium storey and column feet, below 33 px, drawn under the player) and an upper layer (Y-sorted) on one 332x719 canvas, pivot (179, 719) = game (37, -1085). Teal grid curtain glass, a white-silver aluminium volume at the north-west end, grey stone podium, blue lobby posters and silver round columns after the UIT 360 views and the real photo on the UIT site; spiral stair at the south-east end from the model. Roof sign 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN' as in the model and the photo: blue 4x7 letters standing along the canopy's front edge, plus the mirrored back row; yellow UIT plate at lobby level. Includes the footprint mask (JSON polygon beside it), landmarks JSON (stair foot = main entrance on the face towards the A-E courtyard, lobby door, info board, UIT plate, spiral stair, roof sign) and surroundings: entrance stair with blue side walls, round topiaries, palms, flagpole with the national flag, UIT letter sculpture and a paved path/apron.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 332,
+    "height": 719,
+    "frame_width": 332,
+    "frame_height": 719
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_e_v01/codeart/ (building_e_v01.py, surroundings_e_v01.py, review_e_v01.py), using the shared kit game/art_source/_building_kit/codeart/building_kit/ (moved from Tòa B's modules; Tòa B output unchanged, 29/29 files byte-identical). Geometry measured in Blender 5.2 (uit_building_e_v01.blend, built by blender/build_e_proj.py, measured by blender/measure_e.py -> blender/building_e_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; the model's 32 px storey module matches Tòa B, heights 1:1 (owner's choice 2026-11-08: 32 px per storey). Footprint = Phase 01 campus_layout.json building_04 in the gate_demo_conversion frame (256 px/unit, rotation -136.3398 deg). Colours, entrance and roof sign follow the owner's choices of 2026-11-08 after the local UIT Tour 360 tiles ('Lối vào tòa E', 'Sân giữa tòa nhà A - E'), the real photo images/locations/toae/1.webp and the text of the local UIT 3D site (12 floors, Hội trường E on floor 12), and a Google Maps satellite view; all were viewed only, nothing downloaded, copied or traced. Web search found nothing specific on Tòa E. The 4x7 sign font is hand-drawn here; the review uses Tòa B v02 and the gate A v04 strip read-only. Reused sprites (trees, lamp, bench, bin, notice board, shrub bed) are referenced by the surroundings layout, not copied. Palette upl_core_v1 only, binary alpha, checked on every save.",
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); 360 tour, UIT site photo/text and satellite reference rights unverified (reference only).",
+  "reviewer": "elnino282 approved draft v01 for registration as concept, 2026-11-08; not approved for production. Entrance position, flagpole, UIT plate, palms, topiaries and letter sculpture positions, the spiral stair, the roof canopy and the back sign row are unverified (model or estimate).",
+  "files": [
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_building_e_base_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 332,
+        "height": 719,
+        "frame_width": 332,
+        "frame_height": 719
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_building_e_upper_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 332,
+        "height": 719,
+        "frame_width": 332,
+        "frame_height": 719
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_building_e_footprint_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 332,
+        "height": 719,
+        "frame_width": 332,
+        "frame_height": 719
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_building_e_apron_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 241,
+        "height": 310,
+        "frame_width": 241,
+        "frame_height": 310
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_steps_e_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 43,
+        "height": 83,
+        "frame_width": 43,
+        "frame_height": 83
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_topiary_round_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 22,
+        "height": 27,
+        "frame_width": 22,
+        "frame_height": 27
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_palm_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 32,
+        "height": 64,
+        "frame_width": 32,
+        "frame_height": 64
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_flagpole_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 13,
+        "height": 62,
+        "frame_width": 13,
+        "frame_height": 62
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/export_draft/uit_letters_uit_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 40,
+        "height": 28,
+        "frame_width": 40,
+        "frame_height": 28
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/review/building_e_full_v01_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1531,
+        "height": 927,
+        "frame_width": 1531,
+        "frame_height": 927
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "building_04_draft_v01"
+  ],
+  "integration": []
+}

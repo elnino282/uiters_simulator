@@ -1,0 +1,154 @@
+{
+  "asset": "uit_building_e_landmarks_v01",
+  "frame": "game px of gate_demo_conversion (256 px/unit, origin gate A, y down); z = height px",
+  "pivot": {
+    "game_px": [
+      37,
+      -1085
+    ],
+    "sprite_px": [
+      179.0,
+      719.0
+    ],
+    "rule": "x = footprint bbox centre, y = footprint point nearest the camera (same rule as building_sprites.json)"
+  },
+  "base_upper_split": {
+    "height_px": 33,
+    "rule": "wall pixels whose 3D height < 33 px (the stone podium storey and the column feet) go to base; the lobby, the tower, roof, canopy, posts and the sign letters go to upper. Both PNGs share one canvas and offset."
+  },
+  "y_sort_note": "The slab runs diagonally (long axis 44 deg on screen). One pivot at the front-most footprint point (the south corner) sorts a player at the stair (about 100 px further up the screen) behind the whole upper. For integration, split the upper into strips along the long axis, each sorted at its own point on the front edge (PD-024 style), or use a sort line.",
+  "landmarks": [
+    {
+      "id": "main_entrance",
+      "game_px": [
+        -64.8,
+        -1191.5
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        77.2,
+        612.5
+      ],
+      "pivot_px": [
+        -101.8,
+        -106.5
+      ],
+      "kind": "entrance",
+      "side": "long face towards the A-E courtyard",
+      "facing_deg": 133.7,
+      "width_px": 25.2,
+      "verified": false,
+      "source": "UIT Tour 360 'Lối vào tòa E': a straight stair up to the raised lobby between two silver columns, Tòa A behind the camera. Stair position and size from NewMap.glb. Ground point where the player starts climbing."
+    },
+    {
+      "id": "lobby_door",
+      "game_px": [
+        -45.2,
+        -1212.1
+      ],
+      "height_px": 32,
+      "sprite_px": [
+        96.8,
+        559.9
+      ],
+      "pivot_px": [
+        -82.2,
+        -127.1
+      ],
+      "kind": "door",
+      "facing_deg": 133.7,
+      "width_px": 16,
+      "verified": false,
+      "source": "Top of the model's stair, between columns 1 and 2; door look is a game choice."
+    },
+    {
+      "id": "info_board",
+      "game_px": [
+        -117.0,
+        -1186.1
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        25.0,
+        617.9
+      ],
+      "pivot_px": [
+        -154.0,
+        -101.1
+      ],
+      "kind": "info_board",
+      "facing_deg": 133.7,
+      "verified": false,
+      "source": "Game choice: on the lawn beside the stair foot. Sprite: reuse uit_notice_board_v01. No real board position is known."
+    },
+    {
+      "id": "uit_plate",
+      "game_px": [
+        -4.8,
+        -1175.6
+      ],
+      "height_px": 9,
+      "sprite_px": [
+        137.2,
+        619.4
+      ],
+      "pivot_px": [
+        -41.8,
+        -90.6
+      ],
+      "kind": "sign",
+      "verified": false,
+      "text": "UNIVERSITY OF INFORMATION TECHNOLOGY",
+      "source": "Yellow plate at lobby level in the real photo (images/locations/toae/1.webp). Its exact place along the facade is an estimate (between columns 2 and 3); the text is not legible at 1x."
+    },
+    {
+      "id": "spiral_stair",
+      "game_px": [
+        170.3,
+        -1164.4
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        312.3,
+        639.6
+      ],
+      "pivot_px": [
+        133.3,
+        -79.4
+      ],
+      "kind": "feature",
+      "verified": false,
+      "source": "External spiral stair at the south-east end, model only (no 360 view). Not an entrance."
+    },
+    {
+      "id": "roof_sign",
+      "game_px": [
+        -50.2,
+        -1229.4
+      ],
+      "height_px": 443.3,
+      "sprite_px": [
+        91.8,
+        131.3
+      ],
+      "pivot_px": [
+        -87.2,
+        -144.4
+      ],
+      "kind": "sign",
+      "verified": false,
+      "text": "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN",
+      "rows": [
+        "front (towards the A-E courtyard)",
+        "back (mirrored from this side)"
+      ],
+      "source": "Letters on the roof canopy edges in NewMap.glb; the real photo on the UIT site (images/locations/toae/1.webp) shows the same blue letters standing on the roof edge along the glass facade. Drawn in a narrow 4x7 font to fit the ~145 px edge (owner, 2026-11-08)."
+    }
+  ],
+  "floors": {
+    "total": 12,
+    "lobby_floor_px": 32,
+    "roof_px": 421,
+    "basis": "model slabs every 32 px; '12 tầng' on the UIT 3D site"
+  }
+}

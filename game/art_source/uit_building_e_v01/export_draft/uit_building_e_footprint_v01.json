@@ -1,0 +1,31 @@
+{
+  "asset": "uit_building_e_footprint_v01",
+  "canvas": [
+    332,
+    719
+  ],
+  "units": "px, 1 texel = 1 game px",
+  "sprite_top_left_game_px": [
+    -142.0,
+    -1804.0
+  ],
+  "pivot_sprite_px": [
+    179.0,
+    719.0
+  ],
+  "polygon_sprite_px": [
+    [
+      85.1,
+      622.5
+    ]
+  ],
+  "polygon_pivot_px": [
+    [
+      -93.9,
+      -96.5
+    ]
+  ],
+  "simplification": "Ramer-Douglas-Peucker 1.5 px of the Phase 01 footprint (campus_layout.json building_04)",
+  "model_podium_max_offset_px": 32.6,
+  "satellite_check": "Compared by eye with the Google Maps satellite view (2026-11-08), viewed only: a long slab with a low wing, a rounded end and a pale roof structure, as in the model. The tall building leans in the imagery, so the outline could not be checked more closely. Not traced; no scale calibration."
+}
