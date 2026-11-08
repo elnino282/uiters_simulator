@@ -1,0 +1,209 @@
+{
+  "pivot_game_px": [
+    37,
+    -1085
+  ],
+  "props_atlas": "uit_building_e_props_v02.atlas.json",
+  "decals": [
+    {
+      "name": "Apron",
+      "region": "apron",
+      "node_pos_game_px": [
+        -155,
+        -1382
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "z_index": -3
+    },
+    {
+      "name": "Stair",
+      "region": "stair",
+      "node_pos_game_px": [
+        -65,
+        -1192
+      ],
+      "offset": [
+        -12,
+        -72
+      ],
+      "z_index": -1
+    }
+  ],
+  "props": [
+    {
+      "name": "TopiaryLeft",
+      "region": "topiary",
+      "node_pos_game_px": [
+        -84,
+        -1213
+      ],
+      "offset": [
+        -11,
+        -26
+      ],
+      "z_index": 0,
+      "collision": {
+        "circle": 8
+      }
+    },
+    {
+      "name": "TopiaryRight",
+      "region": "topiary",
+      "node_pos_game_px": [
+        -44,
+        -1174
+      ],
+      "offset": [
+        -11,
+        -26
+      ],
+      "z_index": 0,
+      "collision": {
+        "circle": 8
+      }
+    },
+    {
+      "name": "PalmLeft",
+      "region": "palm_a",
+      "node_pos_game_px": [
+        -85,
+        -1237
+      ],
+      "offset": [
+        -16,
+        -63
+      ],
+      "z_index": 0,
+      "collision": {
+        "circle": 2
+      }
+    },
+    {
+      "name": "PalmRight",
+      "region": "palm_b",
+      "node_pos_game_px": [
+        -19,
+        -1173
+      ],
+      "offset": [
+        -16,
+        -55
+      ],
+      "z_index": 0,
+      "collision": {
+        "circle": 2
+      }
+    },
+    {
+      "name": "PalmFar",
+      "region": "palm_a",
+      "node_pos_game_px": [
+        3,
+        -1152
+      ],
+      "offset": [
+        -16,
+        -63
+      ],
+      "z_index": 0,
+      "collision": {
+        "circle": 2
+      }
+    },
+    {
+      "name": "Flagpole",
+      "region": "flagpole",
+      "node_pos_game_px": [
+        -24,
+        -1119
+      ],
+      "offset": [
+        -6,
+        -61
+      ],
+      "z_index": 0,
+      "collision": {
+        "circle": 2
+      }
+    },
+    {
+      "name": "LettersUIT",
+      "region": "letters_uit",
+      "node_pos_game_px": [
+        -185,
+        -1182
+      ],
+      "offset": [
+        -20,
+        -27
+      ],
+      "z_index": 0,
+      "collision": {
+        "rect": [
+          38,
+          6
+        ]
+      }
+    }
+  ],
+  "reused": [
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_street_lamp.tscn",
+      "node_pos_game_px": [
+        -107,
+        -1177
+      ]
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_street_lamp.tscn",
+      "node_pos_game_px": [
+        -113,
+        -1113
+      ]
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bench.tscn",
+      "node_pos_game_px": [
+        -134,
+        -1161
+      ]
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_bin.tscn",
+      "node_pos_game_px": [
+        -147,
+        -1173
+      ]
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_notice_board.tscn",
+      "node_pos_game_px": [
+        -83,
+        -1124
+      ]
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn",
+      "node_pos_game_px": [
+        -119,
+        -1238
+      ]
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn",
+      "node_pos_game_px": [
+        -17,
+        -1141
+      ]
+    }
+  ],
+  "locations": {
+    "loc_toa_e_door": [
+      -75,
+      -1182
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_toa_e_door"
+display_name = "Lối vào Tòa E"
+identity_verified = true
+placement_verified = false
+notes = "Foot of the entrance stair up to the raised lobby, on the long face towards the A-E courtyard. The UIT Tour 360 'Lối vào tòa E' view shows this stair between two silver columns; its position comes from the 3D site model (NewMap.glb) and is not surveyed."

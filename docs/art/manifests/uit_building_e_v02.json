@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_building_e_v02",
+  "kind": "building",
+  "status": "integrated",
+  "description": "Tòa E v02 atlas (PD-025): region `base` (podium storey and column feet, wall pixels below 33 px, drawn under the player at the building pivot 37,-1085, z_index -2 so the entrance stair draws over it), 19 strips `upper_s00`..`upper_s18` along the long axis, 7 rows `upper_e02`..`upper_e08` on the south-east face, `upper_spiral` and `upper_col1`..`upper_col6`, each Y-sorted at its front-most ground point. Region rects, node positions and offsets: game/art_source/uit_building_e_v01/export_draft/uit_building_e_v02.atlas.json. v02 changes: roof letters 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN' upright on stepped baselines along the canopy edges (2 px word gaps), spiral stair treads, and a Pixelorama touch-up (spiral centre post, cap rim).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1544,
+    "height": 1236,
+    "frame_width": 1544,
+    "frame_height": 1236
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API, then touched up in Pixelorama through the MCP bridge (a GDScript routine painting a separate `touchup` layer). Palette upl_core_v1 only, binary alpha, checked on every save. Sources: game/art_source/uit_building_e_v01/codeart/building_e_v02.py (re-uses building_e_v01.py, the shared kit game/art_source/_building_kit/ and the geometry measured from NewMap.glb, sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea, CC BY 4.0 by Heli Ton) and codeart/touchup/building_e_touchup_v02.pxo (layers base_generated + touchup; the touchup PNG is applied last). Colours follow the UIT 360 views and the real photo on the UIT site (viewed only).",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, UIT site photo/text, satellite) unverified, reference only.",
+  "reviewer": "elnino282 requested this art, its v02 touch-up and its in-game use (Tòa E integration, PD-025), 2026-11-08; visual review of the result pending; floor count, entrance position, spiral stair, canopy and back sign row unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/buildings/uit_building_e_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 1544,
+        "height": 1236,
+        "frame_width": 1544,
+        "frame_height": 1236
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/codeart/touchup/building_e_touchup_v02.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 332,
+        "height": 719,
+        "frame_width": 332,
+        "frame_height": 719
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_e_v01/review/building_e_full_v02_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 427,
+        "height": 817,
+        "frame_width": 427,
+        "frame_height": 817
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "building_e_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

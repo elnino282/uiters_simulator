@@ -1,0 +1,66 @@
+{
+  "asset": "uit_building_e_props_v02",
+  "texture": "uit_building_e_props_v02.png",
+  "size": [
+    435,
+    310
+  ],
+  "regions": {
+    "apron": {
+      "region": [
+        0,
+        0,
+        241,
+        310
+      ]
+    },
+    "stair": {
+      "region": [
+        243,
+        0,
+        43,
+        83
+      ]
+    },
+    "palm_a": {
+      "region": [
+        288,
+        0,
+        32,
+        64
+      ]
+    },
+    "flagpole": {
+      "region": [
+        322,
+        0,
+        13,
+        62
+      ]
+    },
+    "palm_b": {
+      "region": [
+        337,
+        0,
+        32,
+        56
+      ]
+    },
+    "letters_uit": {
+      "region": [
+        371,
+        0,
+        40,
+        28
+      ]
+    },
+    "topiary": {
+      "region": [
+        413,
+        0,
+        22,
+        27
+      ]
+    }
+  }
+}

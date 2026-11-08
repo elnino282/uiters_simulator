@@ -294,13 +294,18 @@ def sign_layer(ox, oy, W, H):
     return lay
 
 
-def main():
+def render(sign_fn=None, post_shade=None):
+    """Full / base / upper on the z-buffer canvas with the roof sign merged, cropped to the sprite.
+    `sign_fn(ox, oy, W, H)` replaces sign_layer and `post_shade(zb, img)` may repaint parts before the split (v02).
+    Returns (zb, full, base, upper, (cx0, cy0)): the crop's top-left on the z-buffer canvas."""
     zb = build()
     img = shade(zb)
+    if post_shade:
+        post_shade(zb, img)
     full, base, upper = split(zb, img, BASE_TOP, upper_kinds=("roof", "canopy", "canopy_edge", "post", "post_top",
                                                               "spiral_top", "column_top"))
     # roof sign: drawn on the z-buffer canvas, merged into full and upper (it stands above everything on the roof)
-    sign = sign_layer(zb.x0, zb.y0, zb.w, zb.h)
+    sign = (sign_fn or sign_layer)(zb.x0, zb.y0, zb.w, zb.h)
     sky = (sign > 0) & (full == 0)
     rim = np.zeros_like(sky)
     rim[1:] |= sky[:-1]; rim[:-1] |= sky[1:]; rim[:, 1:] |= sky[:, :-1]; rim[:, :-1] |= sky[:, 1:]
@@ -317,7 +322,11 @@ def main():
     ys, xs = np.nonzero(full)
     cx0, cy0, cx1, cy1 = xs.min(), ys.min(), xs.max(), ys.max()
     crop = lambda a: a[cy0:cy1 + 1, cx0:cx1 + 1].copy()
-    full, base, upper = crop(full), crop(base), crop(upper)
+    return zb, crop(full), crop(base), crop(upper), (int(cx0), int(cy0))
+
+
+def main():
+    zb, full, base, upper, (cx0, cy0) = render()
     H, W = full.shape
     ox, oy = float(zb.x0 + cx0), float(zb.y0 + cy0)
     pivot_local = [PIVOT[0] - ox, PIVOT[1] - oy]
