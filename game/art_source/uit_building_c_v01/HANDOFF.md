@@ -184,15 +184,24 @@ Tạo `.pxo` có hai layer `base_generated` và `touchup` như B và E. Xuất r
 - Bỏ hộp che nắng ở nhịp lẻ hẹp hơn nửa nhịp ở đầu khối, vì vây của nó thò ra ngoài mép cánh.
   - Đây là tham số `min_hood` của `building_c_v01.build()`. Mặc định là 0, nên ảnh v01 không đổi.
 
-### Sửa tay trong Pixelorama: chưa có
-- Bridge Pixelorama (cổng 7373) không lên ngày 08/11/2026: Pixelorama mở được nhưng plugin PixMcpBridge không chạy.
-- Hai lỗi soi được ở 6x đã sửa trong generator (hai mục cuối ở trên), nên v02 không có pixel sửa tay
-  (`touchup_pixels = 0`) và chưa có `.pxo`.
-- Khi bridge chạy lại:
-  - tạo `codeart/touchup/building_c_touchup_v02.pxo` gồm hai layer, `base_generated` (= `building_c_generated_v02.png`)
-    và `touchup`;
-  - xuất layer `touchup` ra `building_c_touchup_v02.png`; script đã sẵn sàng phủ nó lên.
-- Các mục sửa tay còn lại từ danh sách v01: 3 (tháp thang), 6–12.
+### Sửa tay trong Pixelorama (08/11/2026)
+- File `codeart/touchup/building_c_touchup_v02.pxo` có hai layer:
+  - `base_generated`: ảnh `building_c_generated_v02.png`, nạp bằng `Image.load_from_file`;
+  - `touchup`: 963 pixel, vẽ bằng một đoạn GDScript chạy trong Pixelorama qua bridge.
+- `building_c_v02.py` phủ `touchup/building_c_touchup_v02.png` lên sau cùng. Các region của atlas không đổi.
+- Các chỗ đã sửa:
+  - bóng của khối sảnh trên mái cánh tây, dải 3 px dọc chân tường tây của sảnh (`n2`);
+  - bóng chân tháp thang khối tây trên mái ngói (`earth1`);
+  - gờ sáng dưới mỗi khe cửa sổ của ba tháp thang;
+  - gạch thông gió trên mặt khuất (mặt tây) của các tháp. Đây là lựa chọn của game; không có ảnh 360 nào thấy tháp.
+- Mép tường chắn mái và chỗ vây hộp che nắng kề nhau: soi ở 4x thấy đã đều, không sửa.
+- Các mục sửa tay còn lại từ danh sách v01: 7 (đồ trên mái), 8 (cửa mặt tây khối tây), 9 (lam gió), 11 (ranh
+  base/upper), 12 (mảng nhỏ trên mặt bắc khối tây).
+- **Nếu bridge không lên sau khi Pixelorama bị crash:**
+  - Pixelorama tự chuyển extension sang `%APPDATA%/Pixelorama/give_in_bug_report/`, nhưng `config.ini` vẫn ghi
+    `PixMcpBridge=true`;
+  - chép `PixMcpBridge.pck` từ thư mục đó trở lại `%APPDATA%/Pixelorama/extensions/` rồi mở lại Pixelorama;
+  - log phải có `[pix-MCP] HTTP server listening on 127.0.0.1:7373`.
 
 ### Prop (`surroundings_c_v02.py`)
 - Atlas `uit_building_c_props_v02.png` chỉ có `apron`. Các prop còn lại là scene dùng lại, đặt theo toạ độ v01, trừ những
@@ -234,6 +243,7 @@ python building_c_v02.py && python surroundings_c_v02.py && python review_c_v02.
   - vì vậy đi dọc lối mặt bắc từ phía tây không tới thẳng được cửa sảnh;
   - đây là dữ liệu sinh tự động, PD-026 giữ nguyên collision. Muốn sửa thì phải sửa dữ liệu bố cục.
 - **Lối đi hẹp:** giữa collision của cánh bắc và ghế cạnh sân bậc chỉ còn khoảng 8 px dư cho player.
-- **Task riêng:** mái che xanh C–E và sân bậc đá.
-- **Pixelorama:** layer sửa tay và `.pxo` (xem trên).
+- **Mái che xanh C–E và sân bậc đá:** đã làm ngày 08/11/2026 (`game/art_source/uit_link_c_e_v01/`, PD-027). Landmarks
+  JSON của C v01 vẫn ghi "not drawn" vì đó là file sinh ra lúc làm v01, giữ nguyên.
+- **Pixelorama:** các mục sửa tay còn lại (xem trên).
 

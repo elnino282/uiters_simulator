@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "c_e_link_roof_v01",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "C-E link v01 roof layer (PD-027): the blue canopy roof, drawn above the player at z_index 1 inside World/LinkCE/CanopyFade, which fades it to alpha 0.35 while the player stands under it. Roof pixels hidden by Tòa C or Tòa E are left out.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 160,
+    "height": 207,
+    "frame_width": 160,
+    "frame_height": 207
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_link_c_e_v01/codeart/ (link_c_e_v01.py, review_link_v01.py) using the shared kit game/art_source/_building_kit/ (new modules canopy and terrace; Tòa B, E and C outputs unchanged). Geometry measured in Blender 5.2 (uit_link_c_e_v01.blend, built by blender/build_link_proj.py, measured by blender/measure_link.py -> link_c_e_geometry_v01.json and link_c_e_plan_v01.png) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Tòa C and Tòa E geometry JSONs used read-only as occluders. Umbrella colour after the local UIT 360 view 'Sân trước tòa C' (owner's choice 2026-11-08); the Esri satellite view was consulted. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save.",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, satellite) unverified, reference only.",
+  "reviewer": "elnino282 approved draft v01 and its integration (PD-027), 2026-11-08; umbrella positions, planter shapes and terrace levels are the model's and unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/c_e_link/c_e_link_roof_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 160,
+        "height": 207,
+        "frame_width": 160,
+        "frame_height": 207
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "c_e_link_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

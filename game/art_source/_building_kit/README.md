@@ -28,6 +28,8 @@ same name would be shadowed by it. Requirements: Python 3, numpy and Pillow.
 | `sign_font` | Hand-drawn narrow 4×7 capitals with Vietnamese marks (TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN), per-letter `glyphs()`, `slim_i` (1 px I) and `line_pixels(mirror=)` for letters seen from behind | E |
 | `sunshade` | `hood_boxes()`: box sun hoods (slab under each floor line + two side fins) as small 3D parts along any straight facade, one per bay and storey. Kinds `hood`, `hood_top`, `hood_fin`, `hood_fin_top` | C |
 | `louver` | `paint_louvers()`: framed panels of horizontal ventilation slats on a facade (slat / dark gap / frame ramps with a prefix) | C |
+| `canopy` | `roof_slab()` (roof slab over a plan polygon), `posts()` (rows of thin square posts, one part per post), `paint_roof()` (sheet with a rib per bay, lit line beside it) | C–E link |
+| `terrace` | `paint_pavers()` / `paint_treads()` (paving and stair treads drawn flat on a ground decal), `raised_bed()` / `paint_bed()` (low planters, beds, curbs with rim and soil) | C–E link |
 
 ## Rules
 - Tòa B's output must not change. `uit_building_b_v01/codeart/modules/*.py` are re-export shims. After any kit change,

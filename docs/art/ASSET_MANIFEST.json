@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 36,
+    "approved": 39,
     "draft": 21,
     "missing": 2,
     "reference_ready": 2,
@@ -387,6 +387,110 @@
       "manifest": "docs/art/manifests/building_e_v01.json"
     },
     {
+      "id": "c_e_link_props_v01",
+      "category": "prop",
+      "description": "C-E link v01 props atlas: canopy posts, raised planters, the bed on the retaining wall, plaza planters, the wall edge and six blue umbrellas, one region each with its ground pivot and collision polygon (c_e_link_props_v01.atlas.json). Parts wholly hidden by Tòa E have collision only.",
+      "source_refs": {
+        "depends_on": [
+          "c_e_link_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_link_c_e_v01/codeart/ (link_c_e_v01.py, review_link_v01.py) using the shared kit game/art_source/_building_kit/ (new modules canopy and terrace; Tòa B, E and C outputs unchanged). Geometry measured in Blender 5.2 (uit_link_c_e_v01.blend, built by blender/build_link_proj.py, measured by blender/measure_link.py -> link_c_e_geometry_v01.json and link_c_e_plan_v01.png) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Tòa C and Tòa E geometry JSONs used read-only as occluders. Umbrella colour after the local UIT 360 view 'Sân trước tòa C' (owner's choice 2026-11-08); the Esri satellite view was consulted. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/c_e_link/c_e_link_props_v01.png",
+      "expected_size": {
+        "width": 486,
+        "height": 511,
+        "frame_width": 486,
+        "frame_height": 511
+      },
+      "pivot": {
+        "x": 5.0,
+        "y": 395.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/main/main.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v01 and its integration (PD-027), 2026-11-08; umbrella positions, planter shapes and terrace levels are the model's and unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, satellite) unverified, reference only.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/c_e_link_props_v01.json"
+    },
+    {
+      "id": "c_e_link_roof_v01",
+      "category": "prop",
+      "description": "C-E link v01 roof layer (PD-027): the blue canopy roof, drawn above the player at z_index 1 inside World/LinkCE/CanopyFade, which fades it to alpha 0.35 while the player stands under it. Roof pixels hidden by Tòa C or Tòa E are left out.",
+      "source_refs": {
+        "depends_on": [
+          "c_e_link_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_link_c_e_v01/codeart/ (link_c_e_v01.py, review_link_v01.py) using the shared kit game/art_source/_building_kit/ (new modules canopy and terrace; Tòa B, E and C outputs unchanged). Geometry measured in Blender 5.2 (uit_link_c_e_v01.blend, built by blender/build_link_proj.py, measured by blender/measure_link.py -> link_c_e_geometry_v01.json and link_c_e_plan_v01.png) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Tòa C and Tòa E geometry JSONs used read-only as occluders. Umbrella colour after the local UIT 360 view 'Sân trước tòa C' (owner's choice 2026-11-08); the Esri satellite view was consulted. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/c_e_link/c_e_link_roof_v01.png",
+      "expected_size": {
+        "width": 160,
+        "height": 207,
+        "frame_width": 160,
+        "frame_height": 207
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v01 and its integration (PD-027), 2026-11-08; umbrella positions, planter shapes and terrace levels are the model's and unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, satellite) unverified, reference only.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/c_e_link_roof_v01.json"
+    },
+    {
+      "id": "c_e_link_v01",
+      "category": "prop",
+      "description": "Tòa C - Tòa E link v01 (PD-027): the blue canopy walkway from Tòa C's north face along Tòa E's east face (roof layer at z_index 1, fades to alpha 0.35 while the player is under it; 10 bays, 20 thin posts) and the stone terrace between the buildings as a flat ground decal (z_index -4) with two 5-step flights, plus raised planters, the bed on the retaining wall, plaza planters and six blue umbrellas as Y-sorted bodies with small footprints. Pixels hidden by Tòa C or Tòa E are left out of the art; parts wholly hidden by Tòa E's tower keep their collision without a sprite. Layout: game/art_source/uit_link_c_e_v01/export_draft/c_e_link_layout_v01.json and c_e_link_props_v01.atlas.json. This manifest holds the terrace decal; the roof and the props atlas have their own manifests (c_e_link_roof_v01, c_e_link_props_v01).",
+      "source_refs": {
+        "depends_on": [
+          "uit_building_c_v02",
+          "uit_building_e_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_link_c_e_v01/codeart/ (link_c_e_v01.py, review_link_v01.py) using the shared kit game/art_source/_building_kit/ (new modules canopy and terrace; Tòa B, E and C outputs unchanged). Geometry measured in Blender 5.2 (uit_link_c_e_v01.blend, built by blender/build_link_proj.py, measured by blender/measure_link.py -> link_c_e_geometry_v01.json and link_c_e_plan_v01.png) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Tòa C and Tòa E geometry JSONs used read-only as occluders. Umbrella colour after the local UIT 360 view 'Sân trước tòa C' (owner's choice 2026-11-08); the Esri satellite view was consulted. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save."
+      },
+      "editable_source": "game/art_source/uit_link_c_e_v01/review/c_e_link_v01_1x.png",
+      "exported_png": "game/assets/campus/c_e_link/c_e_link_terrace_v01.png",
+      "expected_size": {
+        "width": 713,
+        "height": 714,
+        "frame_width": 713,
+        "frame_height": 714
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved draft v01 and its integration (PD-027), 2026-11-08; umbrella positions, planter shapes and terrace levels are the model's and unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, satellite) unverified, reference only.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/c_e_link_v01.json"
+    },
+    {
       "id": "shirt_polo_uit_v01",
       "category": "ui",
       "description": "Áo polo UIT mặt trước, trắng phối xanh, có logo UIT trên ngực. Dùng làm mẫu chung cho các áo khoa sau này; chưa gắn vào UI.",
@@ -685,15 +789,15 @@
     {
       "id": "uit_building_c_v02",
       "category": "architecture",
-      "description": "Tòa C v02 atlas (PD-026): region `base` (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px, drawn under the player at the building pivot 43,-1375, z_index -2), 70 strips `upper_sNN` along the long axis, each at the front-most ground point of the building in the strip, and 8 rows `upper_wNN` on the west end of the west block, each at its front-most point. Region rects, node positions and offsets: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json. v02 changes against v01: lobby loggias with a low baluster railing, inner wall, doors and slab shadow; a lit, tiled open lobby with pillar shadows; lighter courtyard galleries with blue-framed doors and white railings; even roof-tile courses; a few air-conditioner units on the sun hoods; no hood on half bays at the block ends.",
+      "description": "Tòa C v02 atlas (PD-026): region `base` (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px, drawn under the player at the building pivot 43,-1375, z_index -2), 70 strips `upper_sNN` along the long axis, each at the front-most ground point of the building in the strip, and 8 rows `upper_wNN` on the west end of the west block, each at its front-most point. Region rects, node positions and offsets: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json. v02 changes against v01: lobby loggias with a low baluster railing, inner wall, doors and slab shadow; a lit, tiled open lobby with pillar shadows; lighter courtyard galleries with blue-framed doors and white railings; even roof-tile courses; a few air-conditioner units on the sun hoods; no hood on half bays at the block ends; a Pixelorama touch-up layer (shadows at the wing–lobby join and under the west stair tower, tower sills and ventilation blocks).",
       "source_refs": {
         "depends_on": [
           "building_c_v01"
         ],
         "reference_files": [],
-        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API. Palette upl_core_v1 only, binary alpha, checked on every save. Sources: game/art_source/uit_building_c_v01/codeart/building_c_v02.py (re-uses building_c_v01.py, the shared kit game/art_source/_building_kit/ and the geometry measured from NewMap.glb, sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea, CC BY 4.0 by Heli Ton). No Pixelorama touch-up layer: the Pixelorama MCP bridge did not come up on 2026-11-08 (Pixelorama started, port 7373 closed), so building_c_v02.py applies no touch-up pixels and no .pxo exists yet; the two defects found at 6x (hoods of half bays, air-conditioners on the top hoods) were fixed in the generator instead. Colours follow the UIT 360 views and the real photo on the UIT site, roofs the satellite view (viewed only)."
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API. Palette upl_core_v1 only, binary alpha, checked on every save. Sources: game/art_source/uit_building_c_v01/codeart/building_c_v02.py (re-uses building_c_v01.py, the shared kit game/art_source/_building_kit/ and the geometry measured from NewMap.glb, sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea, CC BY 4.0 by Heli Ton). The two defects found at 6x (hoods of half bays, air-conditioners on the top hoods) were fixed in the generator. Then touched up in Pixelorama through the MCP bridge (a GDScript routine painting a separate `touchup` layer, 963 pixels: the lobby's shadow on the west wing roofs, the west stair tower's contact shadow on the tile roof, sills under the tower slots and ventilation blocks on the towers' shaded faces); source codeart/touchup/building_c_touchup_v02.pxo (layers base_generated + touchup), the touchup PNG is applied last. Colours follow the UIT 360 views and the real photo on the UIT site, roofs the satellite view (viewed only)."
       },
-      "editable_source": "game/art_source/uit_building_c_v01/review/building_c_full_v02_1x.png",
+      "editable_source": "game/art_source/uit_building_c_v01/codeart/touchup/building_c_touchup_v02.png",
       "exported_png": "game/assets/campus/buildings/uit_building_c_v02.png",
       "expected_size": {
         "width": 1581,

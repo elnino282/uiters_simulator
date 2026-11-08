@@ -26,8 +26,8 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     `World/ToaAForecourt`);
   - Tòa B (2026-11-08, PD-024), Tòa E (2026-11-08, PD-025) and Tòa C (2026-11-08, PD-026): code-drawn v02 art with
     Y-sorted upper layers, entrance locations `loc_toa_b_door`, `loc_toa_b_lobby`, `loc_toa_e_door` and
-    `loc_toa_c_door`. The canopy walkway and terrace between Tòa C and Tòa E are not drawn yet (separate task). The
-    other buildings are still drafts;
+    `loc_toa_c_door`. Between Tòa C and Tòa E, the canopy walkway and the stone terrace (2026-11-08, PD-027) have a
+    roof that fades while the player stands under it. The other buildings are still drafts;
   - Hàn Thuyên in front of the gate (2026-11-06, display only): paved sidewalks, a red curb, street trees in pits, lamps,
     a sign, a bin and a notice board, a median with trees, lane marks and two crossings (`GateStreet`, `PropRow`);
   - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
@@ -42,6 +42,20 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement and interiors.
+
+## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the C–E link integration)
+
+All 30 Godot CI steps pass locally, including the two new suites:
+- `canopy_fade_test.gd` (10 checks): the PD-027 fade on its own;
+- `c_e_link_test.gd` (112 checks), on `main.tscn`:
+  - layers and footprints;
+  - both 5-step flights and the path under the canopy can be walked, while the wall bed blocks;
+  - the roof fades while the player is under it and comes back after;
+  - the roof edges meet Tòa C and Tòa E within 1 px.
+
+Tòa B, Tòa E and Tòa C outputs re-run byte-identical after the kit additions; the link re-runs byte-identical. Python
+checks as before (CRLF-only failures). Visual check: in-game captures under the canopy (faded) and at the east steps
+(`game/art_source/uit_link_c_e_v01/review/ingame_c_e_link_*_v01.png`). There was no manual keyboard playtest.
 
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the Tòa C integration)
 

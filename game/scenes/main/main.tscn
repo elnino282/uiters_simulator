@@ -51,6 +51,10 @@
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_c_v02.png" id="49_toa_c"]
 [ext_resource type="Texture2D" path="res://assets/campus/toa_c/uit_building_c_props_v02.png" id="50_toa_c_props"]
 [ext_resource type="Resource" path="res://data/locations/loc_toa_c_door.tres" id="51_loc_toa_c_door"]
+[ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_roof_v01.png" id="52_link_roof"]
+[ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_props_v01.png" id="53_link_props"]
+[ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_terrace_v01.png" id="54_link_terrace"]
+[ext_resource type="Script" path="res://scripts/world/canopy_fade.gd" id="55_canopy_fade"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -1494,6 +1498,589 @@ position = Vector2(-358, -2000)
 
 [node name="NoticeBoard0" parent="World/ToaC" instance=ExtResource("36_board")]
 position = Vector2(-337, -1950)
+
+[node name="LinkCE" type="Node2D" parent="World"]
+texture_filter = 1
+y_sort_enabled = true
+metadata/decision = "PD-027: blue canopy walkway and stone terrace shared by Tòa C and Tòa E; the roof layer is drawn above the player (z 1) and fades while the player is under it; terrace and steps are a flat ground decal (z -4)"
+metadata/placement = "provisional: C-E link v01 code-drawn art; canopy, posts, steps, beds and umbrellas from the 3D model, umbrella colour from the UIT 360 view, see docs/CAMPUS_REFERENCE.md"
+metadata/source = "game/art_source/uit_link_c_e_v01/export_draft/c_e_link_layout_v01.json, c_e_link_props_v01.atlas.json"
+
+[node name="Terrace" type="Sprite2D" parent="World/LinkCE"]
+z_index = -4
+position = Vector2(-621, -1948)
+texture = ExtResource("54_link_terrace")
+centered = false
+
+[node name="Bed0" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-399, -1402)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:bed_0"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed0"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-5, -395)
+region_enabled = true
+region_rect = Rect2(0, 0, 245, 396)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed0"]
+polygon = PackedVector2Array(238.6, -223.9, 67.1, -387.5, -2.6, -314.4, 2.6, -305.3, 64.1, -368.3, 82.1, -351.1, 89.2, -351.2, 108, -333.3, 108.2, -326.2, 127, -308.3, 134.1, -308.4, 152.9, -290.5, 153, -283.4, 171.9, -265.5, 173.5, -255.6, 167.3, -249.1, 174.5, -242.2, 182.1, -248.7, 190.8, -240.4, 191, -233.4, 214.9, -210.6, 218.5, -205.7, 164.7, -149.3, 139.2, -148.7, 76.4, -82.9, 67.7, -89.7, 60.8, -82.5, 68.1, -74.2, -1.6, -1.1, -0.2, 0.3, 113.1, -118.4, 126.8, -106.7)
+
+[node name="Bed1" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-422, -1424)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:bed_1"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed1"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-127, -141)
+region_enabled = true
+region_rect = Rect2(247, 0, 134, 142)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed1"]
+polygon = PackedVector2Array(-115.2, -132.9, -118, -132.9, -125, -128.5, -114.7, -113.1, -112.5, -106.8, -0.3, 0.2, 5.9, -7.7, -1.4, -14.7, -7.6, -9.6, -33.7, -34.4, -28.9, -40.9, -57.1, -67.8, -63.3, -62.7, -89.4, -87.6, -84.6, -94, -104.8, -113.4)
+
+[node name="Bed2" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-222, -1588)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:bed_2"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed2"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -44)
+region_enabled = true
+region_rect = Rect2(416, 398, 39, 45)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed2"]
+polygon = PackedVector2Array(18.2, -18.5, 0.1, -35.7, -17.8, -16.9, 0.3, 0.3)
+
+[node name="Bed3" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-346, -1709)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:bed_3"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed3"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-13, -34)
+region_enabled = true
+region_rect = Rect2(457, 398, 29, 35)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed3"]
+polygon = PackedVector2Array(11.3, -22.4, 2, -25.7, -6.4, -22.7, -10.5, -15.6, -8.9, -5.7, -6.7, -3.6, -0.2, -0.2, 8.9, -1.2, 13.8, -6.2, 15, -11.9, 14.9, -16.1)
+
+[node name="Bed4" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-265, -1632)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:bed_4"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed4"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-12, -33)
+region_enabled = true
+region_rect = Rect2(0, 477, 28, 34)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed4"]
+polygon = PackedVector2Array(11.3, -22.1, 2, -25.4, -3.6, -23.9, -10.5, -15.2, -8.8, -5.4, -6.7, -3.3, -3.8, -0.5, -0.2, 0.1, 9, -0.8, 13.8, -5.9, 15.1, -11.6, 15, -15.8)
+
+[node name="Bed5" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-306, -1671)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:bed_5"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed5"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-12, -33)
+region_enabled = true
+region_rect = Rect2(30, 477, 29, 34)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed5"]
+polygon = PackedVector2Array(11.8, -21.8, 2.5, -25.1, -3.1, -23.5, -10, -14.9, -8.3, -5, -6.2, -3, -3.3, -0.2, 0.3, 0.4, 9.4, -0.5, 14.3, -5.6, 15.6, -11.2, 15.5, -15.5)
+
+[node name="Bed6" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-466, -1694)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:bed_6"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed6"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(2, -24)
+region_enabled = true
+region_rect = Rect2(88, 477, 31, 24)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed6"]
+polygon = PackedVector2Array(30.6, -16, -1.8, -9.6, -0.1, 0.3, 32.3, -6.1)
+
+[node name="Bed7" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-567, -1585)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:bed_7"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed7"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -45)
+region_enabled = true
+region_rect = Rect2(321, 398, 30, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed7"]
+polygon = PackedVector2Array(-9.9, -37.5, -12.7, -37.4, -18.3, -31.6, -17.5, -29.5, 0.2, -0.2, 5.7, -3.2, 9.2, -5.4, 2.6, -15.9, -5.1, -13.6, -10.2, -21.2, -10.3, -24, -4.7, -27)
+
+[node name="Planter0" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-28, -1556)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:planter_0"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Planter0"]
+polygon = PackedVector2Array(26.3, -27.6, -1.9, -54.5, -20.3, -54.1, -48.5, -81, -56.3, -54, 0.1, -0.1)
+
+[node name="Planter1" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-89, -1614)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:planter_1"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Planter1"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-58, -61)
+region_enabled = true
+region_rect = Rect2(121, 477, 7, 12)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Planter1"]
+polygon = PackedVector2Array(12.8, -40.7, -16.1, -68.3, -56.1, -54, -42.4, -40.8, 0.3, -0.1)
+
+[node name="Planter2" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-149, -1671)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:planter_2"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Planter2"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-59, -103)
+region_enabled = true
+region_rect = Rect2(383, 0, 70, 104)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Planter2"]
+polygon = PackedVector2Array(-2.4, -55.5, -45.1, -96.3, -56.9, -55, -35.2, -34.2, 0.3, -0.4, 26.9, -9.5, -2, -37.1)
+
+[node name="Planter3" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-209, -1729)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:planter_3"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Planter3"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-60, -76)
+region_enabled = true
+region_rect = Rect2(0, 398, 72, 77)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Planter3"]
+polygon = PackedVector2Array(11.3, -41.7, -16.9, -68.6, -57.6, -54.9, -43.2, -41.1, -0.5, -0.4)
+
+[node name="Post00" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-258, -1240)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_00"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post00"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(353, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post00"]
+polygon = PackedVector2Array(-1.5, -3.9, 2.5, -3.9, 2.5, 0.1, -1.5, 0.1)
+
+[node name="Post01" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-290, -1271)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_01"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post01"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(360, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post01"]
+polygon = PackedVector2Array(-1.7, -3.7, 2.3, -3.7, 2.3, 0.3, -1.7, 0.3)
+
+[node name="Post02" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-222, -1277)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_02"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post02"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(367, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post02"]
+polygon = PackedVector2Array(-2.2, -3.9, 1.8, -3.9, 1.8, 0.1, -2.2, 0.1)
+
+[node name="Post03" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-254, -1308)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_03"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post03"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(374, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post03"]
+polygon = PackedVector2Array(-2.4, -3.6, 1.6, -3.6, 1.6, 0.4, -2.4, 0.4)
+
+[node name="Post04" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-219, -1345)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_04"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post04"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(381, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post04"]
+polygon = PackedVector2Array(-2.1, -3.6, 1.9, -3.6, 1.9, 0.4, -2.1, 0.4)
+
+[node name="Post05" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-187, -1314)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_05"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post05"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(388, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post05"]
+polygon = PackedVector2Array(-1.9, -3.9, 2.1, -3.9, 2.1, 0.1, -1.9, 0.1)
+
+[node name="Post06" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-151, -1351)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_06"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post06"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(395, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post06"]
+polygon = PackedVector2Array(-2.5, -4.1, 1.5, -4.1, 1.5, -0.1, -2.5, -0.1)
+
+[node name="Post07" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-184, -1382)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_07"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post07"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(402, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post07"]
+polygon = PackedVector2Array(-1.7, -3.8, 2.3, -3.8, 2.3, 0.2, -1.7, 0.2)
+
+[node name="Post08" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-116, -1388)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_08"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post08"]
+polygon = PackedVector2Array(-2.2, -4, 1.8, -4, 1.8, -0, -2.2, -0)
+
+[node name="Post09" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-148, -1419)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_09"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Post09"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(409, 398, 5, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post09"]
+polygon = PackedVector2Array(-2.4, -3.8, 1.6, -3.8, 1.6, 0.2, -2.4, 0.2)
+
+[node name="Post10" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-81, -1425)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_10"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post10"]
+polygon = PackedVector2Array(-1.9, -4, 2.1, -4, 2.1, 0, -1.9, 0)
+
+[node name="Post11" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-113, -1456)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_11"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post11"]
+polygon = PackedVector2Array(-2.1, -3.7, 1.9, -3.7, 1.9, 0.3, -2.1, 0.3)
+
+[node name="Post12" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-45, -1462)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_12"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post12"]
+polygon = PackedVector2Array(-2.5, -4.1, 1.5, -4.1, 1.5, -0.1, -2.5, -0.1)
+
+[node name="Post13" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-78, -1493)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_13"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post13"]
+polygon = PackedVector2Array(-1.7, -3.8, 2.3, -3.8, 2.3, 0.2, -1.7, 0.2)
+
+[node name="Post14" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-10, -1499)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_14"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post14"]
+polygon = PackedVector2Array(-2.1, -4.2, 1.9, -4.2, 1.9, -0.2, -2.1, -0.2)
+
+[node name="Post15" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-42, -1530)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_15"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post15"]
+polygon = PackedVector2Array(-2.3, -3.9, 1.7, -3.9, 1.7, 0.1, -2.3, 0.1)
+
+[node name="Post16" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(25, -1536)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_16"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post16"]
+polygon = PackedVector2Array(-1.8, -4.2, 2.2, -4.2, 2.2, -0.2, -1.8, -0.2)
+
+[node name="Post17" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-7, -1567)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_17"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post17"]
+polygon = PackedVector2Array(-2, -3.9, 2, -3.9, 2, 0.1, -2, 0.1)
+
+[node name="Post18" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(61, -1573)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_18"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post18"]
+polygon = PackedVector2Array(-2.4, -4.2, 1.6, -4.2, 1.6, -0.2, -2.4, -0.2)
+
+[node name="Post19" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(28, -1604)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:post_19"
+metadata/note = "Hidden from the camera by Tòa E: collision only, no sprite."
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Post19"]
+polygon = PackedVector2Array(-1.6, -4, 2.4, -4, 2.4, 0, -1.6, 0)
+
+[node name="Umbrella0" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-267, -1687)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:umbrella_0"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella0"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -50)
+region_enabled = true
+region_rect = Rect2(157, 398, 39, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella0"]
+polygon = PackedVector2Array(-2.1, -4.2, 1.9, -4.2, 1.9, -0.2, -2.1, -0.2)
+
+[node name="Umbrella1" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-482, -1674)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:umbrella_1"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella1"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -51)
+region_enabled = true
+region_rect = Rect2(74, 398, 39, 51)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella1"]
+polygon = PackedVector2Array(-1.7, -4.4, 2.3, -4.4, 2.3, -0.4, -1.7, -0.4)
+
+[node name="Umbrella2" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-358, -1470)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:umbrella_2"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella2"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -50)
+region_enabled = true
+region_rect = Rect2(198, 398, 39, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella2"]
+polygon = PackedVector2Array(-2.2, -3.7, 1.8, -3.7, 1.8, 0.3, -2.2, 0.3)
+
+[node name="Umbrella3" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-556, -1611)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:umbrella_3"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella3"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-21, -51)
+region_enabled = true
+region_rect = Rect2(115, 398, 40, 51)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella3"]
+polygon = PackedVector2Array(-2.4, -4.3, 1.6, -4.3, 1.6, -0.3, -2.4, -0.3)
+
+[node name="Umbrella4" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-454, -1494)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:umbrella_4"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella4"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -50)
+region_enabled = true
+region_rect = Rect2(239, 398, 39, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella4"]
+polygon = PackedVector2Array(-1.9, -4.3, 2.1, -4.3, 2.1, -0.3, -1.9, -0.3)
+
+[node name="Umbrella5" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-478, -1517)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:umbrella_5"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Umbrella5"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-20, -50)
+region_enabled = true
+region_rect = Rect2(280, 398, 39, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Umbrella5"]
+polygon = PackedVector2Array(-2.2, -4.4, 1.8, -4.4, 1.8, -0.4, -2.2, -0.4)
+
+[node name="WallEdge" type="StaticBody2D" parent="World/LinkCE"]
+position = Vector2(-58, -1521)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "c_e_link_props_v01:wall_edge"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/WallEdge"]
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(-107, -108)
+region_enabled = true
+region_rect = Rect2(61, 477, 25, 30)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/WallEdge"]
+polygon = PackedVector2Array(2.6, -2.6, -103.4, -103.8, -106.2, -100.9, -0.2, 0.2)
+
+[node name="CanopyFade" type="Area2D" parent="World/LinkCE" node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("55_canopy_fade")
+roof = NodePath("Roof")
+faded_alpha = 0.35
+duration = 0.2
+
+[node name="Roof" type="Sprite2D" parent="World/LinkCE/CanopyFade"]
+z_index = 1
+position = Vector2(-300, -1481)
+texture = ExtResource("52_link_roof")
+centered = false
+
+[node name="Shape" type="CollisionPolygon2D" parent="World/LinkCE/CanopyFade"]
+polygon = PackedVector2Array(92.3, -1603.8, 55.2, -1639.2, -297.6, -1269.4, -260.6, -1234.1)
 
 [node name="SpawnPoint" parent="."]
 position = Vector2(-4, 70)

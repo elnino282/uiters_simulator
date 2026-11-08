@@ -3,7 +3,7 @@
   "asset_id": "uit_building_c_v02",
   "kind": "building",
   "status": "integrated",
-  "description": "Tòa C v02 atlas (PD-026): region `base` (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px, drawn under the player at the building pivot 43,-1375, z_index -2), 70 strips `upper_sNN` along the long axis, each at the front-most ground point of the building in the strip, and 8 rows `upper_wNN` on the west end of the west block, each at its front-most point. Region rects, node positions and offsets: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json. v02 changes against v01: lobby loggias with a low baluster railing, inner wall, doors and slab shadow; a lit, tiled open lobby with pillar shadows; lighter courtyard galleries with blue-framed doors and white railings; even roof-tile courses; a few air-conditioner units on the sun hoods; no hood on half bays at the block ends.",
+  "description": "Tòa C v02 atlas (PD-026): region `base` (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px, drawn under the player at the building pivot 43,-1375, z_index -2), 70 strips `upper_sNN` along the long axis, each at the front-most ground point of the building in the strip, and 8 rows `upper_wNN` on the west end of the west block, each at its front-most point. Region rects, node positions and offsets: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json. v02 changes against v01: lobby loggias with a low baluster railing, inner wall, doors and slab shadow; a lit, tiled open lobby with pillar shadows; lighter courtyard galleries with blue-framed doors and white railings; even roof-tile courses; a few air-conditioner units on the sun hoods; no hood on half bays at the block ends; a Pixelorama touch-up layer (shadows at the wing–lobby join and under the west stair tower, tower sills and ventilation blocks).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -13,7 +13,7 @@
     "frame_height": 2661
   },
   "campus_verified": false,
-  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API. Palette upl_core_v1 only, binary alpha, checked on every save. Sources: game/art_source/uit_building_c_v01/codeart/building_c_v02.py (re-uses building_c_v01.py, the shared kit game/art_source/_building_kit/ and the geometry measured from NewMap.glb, sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea, CC BY 4.0 by Heli Ton). No Pixelorama touch-up layer: the Pixelorama MCP bridge did not come up on 2026-11-08 (Pixelorama started, port 7373 closed), so building_c_v02.py applies no touch-up pixels and no .pxo exists yet; the two defects found at 6x (hoods of half bays, air-conditioners on the top hoods) were fixed in the generator instead. Colours follow the UIT 360 views and the real photo on the UIT site, roofs the satellite view (viewed only).",
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API. Palette upl_core_v1 only, binary alpha, checked on every save. Sources: game/art_source/uit_building_c_v01/codeart/building_c_v02.py (re-uses building_c_v01.py, the shared kit game/art_source/_building_kit/ and the geometry measured from NewMap.glb, sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea, CC BY 4.0 by Heli Ton). The two defects found at 6x (hoods of half bays, air-conditioners on the top hoods) were fixed in the generator. Then touched up in Pixelorama through the MCP bridge (a GDScript routine painting a separate `touchup` layer, 963 pixels: the lobby's shadow on the west wing roofs, the west stair tower's contact shadow on the tile roof, sills under the tower slots and ventilation blocks on the towers' shaded faces); source codeart/touchup/building_c_touchup_v02.pxo (layers base_generated + touchup), the touchup PNG is applied last. Colours follow the UIT 360 views and the real photo on the UIT site, roofs the satellite view (viewed only).",
   "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, UIT site photo/text, satellite) unverified, reference only.",
   "reviewer": "elnino282 requested this art and its in-game use (Tòa C integration, PD-026), 2026-11-08; visual review of the result pending; storey count, loggias, stair towers, lobby interior and entrance choice unverified. The canopy walkway and terrace shared with Tòa E are not drawn (separate task).",
   "files": [
@@ -25,6 +25,17 @@
         "height": 2661,
         "frame_width": 1581,
         "frame_height": 2661
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_c_v01/codeart/touchup/building_c_touchup_v02.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 907,
+        "height": 977,
+        "frame_width": 907,
+        "frame_height": 977
       },
       "transparency": true
     },
