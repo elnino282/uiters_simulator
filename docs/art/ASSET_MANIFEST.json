@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 29,
+    "approved": 32,
     "draft": 19,
     "missing": 2,
     "reference_ready": 2,
@@ -500,6 +500,88 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_bollard_v01.json"
+    },
+    {
+      "id": "uit_building_b_props_v02",
+      "category": "prop",
+      "description": "Tòa B surroundings atlas: `apron` (paved ring decal, z -2), `steps` (v02, lower profile so the convex door shows, z -1), `planter_right` and `planter_left` (curved planters with arc collision). Rects, node positions, offsets and collision polygons: export_draft/uit_building_b_props_v02.atlas.json.",
+      "source_refs": {
+        "depends_on": [
+          "building_b_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API, then hand-touched in Pixelorama through the MCP bridge (GDScript routines run inside Pixelorama on a separate `touchup` layer). Palette upl_core_v1 only, binary alpha, checked on every save. Sources: codeart/surroundings_b_v02.py (apron and planters from surroundings_b_v01.py) and codeart/touchup/uit_steps_b_v02.pxo (steps drawn in Pixelorama). Placements are game choices, not surveyed."
+      },
+      "editable_source": "game/art_source/uit_building_b_v01/codeart/touchup/uit_steps_b_v02.png",
+      "exported_png": "game/assets/campus/toa_b/uit_building_b_props_v02.png",
+      "expected_size": {
+        "width": 1170,
+        "height": 541,
+        "frame_width": 1170,
+        "frame_height": 541
+      },
+      "pivot": {
+        "x": 0.0,
+        "y": 0.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/main/main.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art, its v02 hand touch-up and its in-game use (Tòa B integration), 2026-11-08; visual review of the result pending; campus placement, floor counts and the convex-side door unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, cs.uitmap.site, satellite) unverified, reference only.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_building_b_props_v02.json"
+    },
+    {
+      "id": "uit_building_b_v02",
+      "category": "architecture",
+      "description": "Tòa B v02 atlas (PD-024): region `base` (wall pixels below 35 px, drawn under the player at the building pivot -871,-1450) and regions `upper_b1`..`upper_b6` (one per stepped block, each Y-sorted at that block's front-most footprint point). Region rects, node positions and offsets: game/art_source/uit_building_b_v01/export_draft/uit_building_b_v02.atlas.json. v02 adds hand touch-ups: pergola shadows, continuous joint lines between blocks, a regular plinth line along the convex base.",
+      "source_refs": {
+        "depends_on": [
+          "building_b_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API, then hand-touched in Pixelorama through the MCP bridge (GDScript routines run inside Pixelorama on a separate `touchup` layer). Palette upl_core_v1 only, binary alpha, checked on every save. Sources: game/art_source/uit_building_b_v01/codeart/building_b_v02.py (re-uses building_b_v01.py and the measured geometry from NewMap.glb, sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea, CC BY 4.0 by Heli Ton) and codeart/touchup/building_b_touchup_v02.pxo (layers base_generated + touchup; the touchup PNG is applied last by the script). Colours follow the UIT Tour 360 'Sảnh nhà B' view (viewed only)."
+      },
+      "editable_source": "game/art_source/uit_building_b_v01/codeart/touchup/building_b_touchup_v02.png",
+      "exported_png": "game/assets/campus/buildings/uit_building_b_v02.png",
+      "expected_size": {
+        "width": 1561,
+        "height": 1112,
+        "frame_width": 1561,
+        "frame_height": 1112
+      },
+      "pivot": {
+        "x": 289.0,
+        "y": 815.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/main/main.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art, its v02 hand touch-up and its in-game use (Tòa B integration), 2026-11-08; visual review of the result pending; campus placement, floor counts and the convex-side door unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, cs.uitmap.site, satellite) unverified, reference only.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_building_b_v02.json"
     },
     {
       "id": "uit_building_toa_a_v01",
@@ -1366,6 +1448,45 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_ground_wang_v01.json"
+    },
+    {
+      "id": "uit_motorbike_v01",
+      "category": "prop",
+      "description": "Parked motorbike sheet, three 20x14 frames: side red, side blue, front (centred). Ground pivot = bottom centre of the frame. Generic, reusable.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API. Palette upl_core_v1 only, binary alpha, checked on every save. Source: codeart/surroundings_b_v01.py (BIKE_SIDE, BIKE_FRONT rows), packed by surroundings_b_v02.py."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/toa_b/uit_motorbike_v01.png",
+      "expected_size": {
+        "width": 60,
+        "height": 14,
+        "frame_width": 20,
+        "frame_height": 14
+      },
+      "pivot": {
+        "x": 10.0,
+        "y": 13.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/main/main.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art, its v02 hand touch-up and its in-game use (Tòa B integration), 2026-11-08; visual review of the result pending; campus placement, floor counts and the convex-side door unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, cs.uitmap.site, satellite) unverified, reference only.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_motorbike_v01.json"
     },
     {
       "id": "uit_notice_board_v01",

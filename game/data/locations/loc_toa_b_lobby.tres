@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_toa_b_lobby"
+display_name = "Sảnh Tòa B"
+identity_verified = false
+placement_verified = false
+notes = "Plaza side of Tòa B, at the foot of the steps between blocks 3 and 4. The UIT Tour 360 view 'Sảnh nhà B' shows entrances between blocks on the plaza side; which gap is the main lobby, and this point, are unverified game choices."

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_motorbike_v01",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Parked motorbike sheet, three 20x14 frames: side red, side blue, front (centred). Ground pivot = bottom centre of the frame. Generic, reusable.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 60,
+    "height": 14,
+    "frame_width": 20,
+    "frame_height": 14
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API. Palette upl_core_v1 only, binary alpha, checked on every save. Source: codeart/surroundings_b_v01.py (BIKE_SIDE, BIKE_FRONT rows), packed by surroundings_b_v02.py.",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, cs.uitmap.site, satellite) unverified, reference only.",
+  "reviewer": "elnino282 requested this art, its v02 hand touch-up and its in-game use (Tòa B integration), 2026-11-08; visual review of the result pending; campus placement, floor counts and the convex-side door unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/toa_b/uit_motorbike_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 60,
+        "height": 14,
+        "frame_width": 20,
+        "frame_height": 14
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

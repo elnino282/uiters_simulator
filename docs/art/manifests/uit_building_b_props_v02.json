@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_building_b_props_v02",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Tòa B surroundings atlas: `apron` (paved ring decal, z -2), `steps` (v02, lower profile so the convex door shows, z -1), `planter_right` and `planter_left` (curved planters with arc collision). Rects, node positions, offsets and collision polygons: export_draft/uit_building_b_props_v02.atlas.json.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1170,
+    "height": 541,
+    "frame_width": 1170,
+    "frame_height": 541
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API, then hand-touched in Pixelorama through the MCP bridge (GDScript routines run inside Pixelorama on a separate `touchup` layer). Palette upl_core_v1 only, binary alpha, checked on every save. Sources: codeart/surroundings_b_v02.py (apron and planters from surroundings_b_v01.py) and codeart/touchup/uit_steps_b_v02.pxo (steps drawn in Pixelorama). Placements are game choices, not surveyed.",
+  "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, cs.uitmap.site, satellite) unverified, reference only.",
+  "reviewer": "elnino282 requested this art, its v02 hand touch-up and its in-game use (Tòa B integration), 2026-11-08; visual review of the result pending; campus placement, floor counts and the convex-side door unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/toa_b/uit_building_b_props_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 1170,
+        "height": 541,
+        "frame_width": 1170,
+        "frame_height": 541
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_b_v01/codeart/touchup/uit_steps_b_v02.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 26,
+        "height": 10,
+        "frame_width": 26,
+        "frame_height": 10
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "building_b_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

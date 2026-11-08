@@ -39,6 +39,15 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement and interiors.
 
+## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the Tòa B integration)
+
+All 26 Godot CI steps pass locally, including the new `toa_b_area_test.gd` (70 checks). Pixel campus: 141 checks. Quest
+tracker: 46 checks. The other counts are the same as on 2026-11-06 below. The builder freshness checks report no
+changes. `validate_repo.py` and the asset index `--check` pass. On this CRLF checkout, `build_uit_campus.py --check` and
+`test_campus_layout` still fail on line endings only (30/31 unittest). A separate `.gitattributes` fix is pending on its
+own branch. Visual check: windowed captures of Tòa B in `main.tscn` (overview, convex door, east end, plaza). There was
+no manual keyboard playtest.
+
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-06, after the gate A frontage)
 
 All 25 Godot CI steps pass locally. `validate_repo.py` and the asset index `--check` pass on the checkout. On the CRLF

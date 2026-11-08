@@ -16,6 +16,16 @@ them is a claim about the real campus:
 All NPCs, names and dialogue are fictional. `placement_verified` stays false for these
 locations, and quest text only names the documented building identity ("Tòa A").
 
+Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
+
+| ID | Position (main-scene px) | Basis |
+|---|---|---|
+| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. |
+| `loc_toa_b_lobby` | (-917, -1723), r 32 | On the plaza side, at the foot of the steps between blocks 3 and 4. The tour view "Sảnh nhà B" shows entrances between blocks there; which gap is the main lobby is unverified. |
+
+The apron, the curved planters, the parked motorbikes and the trees, lamps, bench, bin and notice board around Tòa B are
+game choices. Their species, count and positions are not surveyed.
+
 ## Fence sprite reference review — 2026-11-04
 
 The user supplied a fence photograph for two modular art candidates, preserved
