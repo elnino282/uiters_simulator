@@ -1,0 +1,165 @@
+{
+  "asset": "uit_building_b_landmarks_v01",
+  "frame": "gate_demo_conversion.tres: 256 px/unit, origin gate A, rotation -136.3398 deg; x right, y down (px)",
+  "pivot": {
+    "game_px": [
+      -871,
+      -1450
+    ],
+    "sprite_px": [
+      289.0,
+      815.0
+    ],
+    "rule": "bbox centre x, front-most y of the layout footprint (same as building_sprites.json)"
+  },
+  "base_upper_split": {
+    "height_px": 35,
+    "rule": "wall pixels whose 3D height < 35 px go to base; roofs, pergolas and everything higher go to upper. Both PNGs share one canvas and offset."
+  },
+  "landmarks": [
+    {
+      "id": "main_entrance",
+      "game_px": [
+        -929.3,
+        -1713.3
+      ],
+      "sprite_px": [
+        230.7,
+        551.7
+      ],
+      "pivot_px": [
+        -58.3,
+        -263.3
+      ],
+      "kind": "entrance",
+      "side": "concave (plaza)",
+      "facing_deg": 322.0,
+      "width_px": 18,
+      "verified": false,
+      "source": "UIT Tour 360 'Sảnh nhà B': entrances at the foot of the plaza steps between blocks. Which gap is the main lobby is not verified; the middle gap is a game choice. Hidden from the default camera; not painted."
+    },
+    {
+      "id": "courtyard_entrance_west",
+      "game_px": [
+        -962.0,
+        -1885.8
+      ],
+      "sprite_px": [
+        198.0,
+        379.2
+      ],
+      "pivot_px": [
+        -91.0,
+        -435.8
+      ],
+      "kind": "entrance",
+      "side": "concave (plaza)",
+      "facing_deg": 16.5,
+      "width_px": 18,
+      "verified": false,
+      "source": "Same 360 view (entrances between blocks); this gap is visible from the game camera and painted."
+    },
+    {
+      "id": "convex_door",
+      "game_px": [
+        -849.0,
+        -1458.5
+      ],
+      "sprite_px": [
+        311.0,
+        806.5
+      ],
+      "pivot_px": [
+        22.0,
+        -8.5
+      ],
+      "kind": "entrance",
+      "side": "convex (towards gate A)",
+      "facing_deg": 100.75,
+      "width_px": 18,
+      "verified": false,
+      "source": "Game choice requested by the owner (2026-11-08) so players arriving from gate A find a door. No 360 view covers the convex side; the model shows continuous glazing there."
+    },
+    {
+      "id": "info_board",
+      "game_px": [
+        -798.0,
+        -1418.3
+      ],
+      "sprite_px": [
+        362.0,
+        846.7
+      ],
+      "pivot_px": [
+        73.0,
+        31.7
+      ],
+      "kind": "info_board",
+      "facing_deg": 100.75,
+      "verified": false,
+      "source": "Game choice: beside the path from the convex door, on the grass. Sprite: reuse uit_notice_board_v01. No real board position is known."
+    }
+  ],
+  "blocks": [
+    {
+      "index": 0,
+      "angle_deg": [
+        59.5,
+        87.0
+      ],
+      "parapet_px": 330,
+      "floors_estimated": 10,
+      "pergola": false
+    },
+    {
+      "index": 1,
+      "angle_deg": [
+        87.0,
+        114.5
+      ],
+      "parapet_px": 298,
+      "floors_estimated": 9,
+      "pergola": true
+    },
+    {
+      "index": 2,
+      "angle_deg": [
+        114.5,
+        142.0
+      ],
+      "parapet_px": 266,
+      "floors_estimated": 8,
+      "pergola": true
+    },
+    {
+      "index": 3,
+      "angle_deg": [
+        142.0,
+        169.5
+      ],
+      "parapet_px": 234,
+      "floors_estimated": 7,
+      "pergola": true
+    },
+    {
+      "index": 4,
+      "angle_deg": [
+        169.5,
+        196.5
+      ],
+      "parapet_px": 202,
+      "floors_estimated": 6,
+      "pergola": true
+    },
+    {
+      "index": 5,
+      "angle_deg": [
+        196.5,
+        223.5
+      ],
+      "parapet_px": 170,
+      "floors_estimated": 5,
+      "pergola": true
+    }
+  ]
+}

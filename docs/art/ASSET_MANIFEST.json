@@ -20,7 +20,7 @@
   },
   "counts": {
     "approved": 29,
-    "draft": 18,
+    "draft": 19,
     "missing": 2,
     "reference_ready": 2,
     "review": 7
@@ -298,6 +298,35 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/building_07_draft_v01.json"
+    },
+    {
+      "id": "building_b_v01",
+      "category": "architecture",
+      "description": "Tòa B draft v01: half-ring of six stepped blocks (ground + 9 down to ground + 4 floors, estimated from the 3D model), split into a base layer (wall pixels below 35 px, drawn under the player) and an upper layer (Y-sorted over the player) on one 575x814 canvas, pivot (289, 815) = game (-871, -1450). White walls, green plinth and teal glass strips after the UIT Tour 360 'Sảnh nhà B' view. Includes the footprint mask (JSON polygon beside it), landmarks JSON (main lobby on the concave side, a visible concave entry, a game-choice door on the convex side, info board) and surroundings: steps, two curved planters, paved apron decal and parked motorbikes.",
+      "source_refs": {
+        "depends_on": [
+          "building_06_draft_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_b_v01/codeart/ (building_b_v01.py, surroundings_b_v01.py, review_b_v01.py; reusable modules in codeart/modules/). Geometry measured in Blender 5.2 (uit_building_b_v01.blend, built by blender/build_b_proj.py, measured by blender/measure_b.py -> blender/building_b_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Footprint = Phase 01 campus_layout.json building_06 in the gate_demo_conversion frame (256 px/unit, rotation -136.3398 deg). Colours and entrances follow the user's choices of 2026-11-08 after comparing the UIT Tour 360 (Sảnh nhà B), cs.uitmap.site and the Google Maps satellite view; these were viewed only, nothing downloaded or traced. Reused sprites (trees, lamp, bench, bin, notice board) are referenced by the surroundings layout, not copied. Palette upl_core_v1 only, binary alpha, checked on every save."
+      },
+      "editable_source": "game/art_source/uit_building_b_v01/export_draft/uit_building_b_base_v01.png",
+      "exported_png": null,
+      "expected_size": {
+        "width": 575,
+        "height": 814,
+        "frame_width": 575,
+        "frame_height": 814
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "elnino282 approved draft v01 for registration as concept, 2026-11-08; not approved for production. Floor counts, the convex-side door, window rhythm and all surroundings are unverified game choices.",
+      "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); 360 tour, cs.uitmap.site and satellite reference rights unverified (reference only).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_b_v01.json"
     },
     {
       "id": "shirt_polo_uit_v01",
