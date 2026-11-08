@@ -1,0 +1,526 @@
+{
+  "asset": "uit_canteen_v02",
+  "texture": "uit_canteen_v02.png",
+  "size": [
+    503,
+    1103
+  ],
+  "decision": "PD-029: base under the player (z_index -2, over the apron decal at -3); the upper layer in 16 px screen columns, each at the front-most ground point of the walls in its column",
+  "sprite_top_left_game_px": [
+    -1695.0,
+    -2636.0
+  ],
+  "touchup_pixels": 323,
+  "regions": {
+    "base": {
+      "region": [
+        0,
+        0,
+        467,
+        573
+      ],
+      "node_pos_game_px": [
+        -1468,
+        -2092
+      ],
+      "offset": [
+        -227,
+        -544
+      ],
+      "z_index": -2
+    },
+    "upper_c00": {
+      "region": [
+        450,
+        575,
+        16,
+        105
+      ],
+      "node_pos_game_px": [
+        -1680,
+        -2260
+      ],
+      "offset": [
+        -15,
+        -120
+      ],
+      "z_index": 0
+    },
+    "upper_c01": {
+      "region": [
+        432,
+        575,
+        16,
+        138
+      ],
+      "node_pos_game_px": [
+        -1664,
+        -2245
+      ],
+      "offset": [
+        -15,
+        -152
+      ],
+      "z_index": 0
+    },
+    "upper_c02": {
+      "region": [
+        414,
+        575,
+        16,
+        196
+      ],
+      "node_pos_game_px": [
+        -1648,
+        -2199
+      ],
+      "offset": [
+        -15,
+        -214
+      ],
+      "z_index": 0
+    },
+    "upper_c03": {
+      "region": [
+        378,
+        575,
+        16,
+        241
+      ],
+      "node_pos_game_px": [
+        -1632,
+        -2174
+      ],
+      "offset": [
+        -15,
+        -256
+      ],
+      "z_index": 0
+    },
+    "upper_c04": {
+      "region": [
+        342,
+        575,
+        16,
+        272
+      ],
+      "node_pos_game_px": [
+        -1616,
+        -2161
+      ],
+      "offset": [
+        -15,
+        -286
+      ],
+      "z_index": 0
+    },
+    "upper_c05": {
+      "region": [
+        306,
+        575,
+        16,
+        297
+      ],
+      "node_pos_game_px": [
+        -1600,
+        -2153
+      ],
+      "offset": [
+        -15,
+        -311
+      ],
+      "z_index": 0
+    },
+    "upper_c06": {
+      "region": [
+        270,
+        575,
+        16,
+        318
+      ],
+      "node_pos_game_px": [
+        -1584,
+        -2149
+      ],
+      "offset": [
+        -15,
+        -332
+      ],
+      "z_index": 0
+    },
+    "upper_c07": {
+      "region": [
+        234,
+        575,
+        16,
+        336
+      ],
+      "node_pos_game_px": [
+        -1575,
+        -2148
+      ],
+      "offset": [
+        -8,
+        -350
+      ],
+      "z_index": 0
+    },
+    "upper_c08": {
+      "region": [
+        198,
+        575,
+        16,
+        362
+      ],
+      "node_pos_game_px": [
+        -1552,
+        -2138
+      ],
+      "offset": [
+        -15,
+        -376
+      ],
+      "z_index": 0
+    },
+    "upper_c09": {
+      "region": [
+        180,
+        575,
+        16,
+        394
+      ],
+      "node_pos_game_px": [
+        -1536,
+        -2122
+      ],
+      "offset": [
+        -15,
+        -409
+      ],
+      "z_index": 0
+    },
+    "upper_c10": {
+      "region": [
+        126,
+        575,
+        16,
+        509
+      ],
+      "node_pos_game_px": [
+        -1520,
+        -2107
+      ],
+      "offset": [
+        -15,
+        -524
+      ],
+      "z_index": 0
+    },
+    "upper_c11": {
+      "region": [
+        54,
+        575,
+        16,
+        524
+      ],
+      "node_pos_game_px": [
+        -1504,
+        -2092
+      ],
+      "offset": [
+        -15,
+        -539
+      ],
+      "z_index": 0
+    },
+    "upper_c12": {
+      "region": [
+        469,
+        0,
+        16,
+        529
+      ],
+      "node_pos_game_px": [
+        -1501,
+        -2090
+      ],
+      "offset": [
+        -2,
+        -542
+      ],
+      "z_index": 0
+    },
+    "upper_c13": {
+      "region": [
+        108,
+        575,
+        16,
+        513
+      ],
+      "node_pos_game_px": [
+        -1487,
+        -2104
+      ],
+      "offset": [
+        0,
+        -528
+      ],
+      "z_index": 0
+    },
+    "upper_c14": {
+      "region": [
+        162,
+        575,
+        16,
+        498
+      ],
+      "node_pos_game_px": [
+        -1456,
+        -2120
+      ],
+      "offset": [
+        -15,
+        -512
+      ],
+      "z_index": 0
+    },
+    "upper_c15": {
+      "region": [
+        144,
+        575,
+        16,
+        509
+      ],
+      "node_pos_game_px": [
+        -1440,
+        -2110
+      ],
+      "offset": [
+        -15,
+        -523
+      ],
+      "z_index": 0
+    },
+    "upper_c16": {
+      "region": [
+        90,
+        575,
+        16,
+        517
+      ],
+      "node_pos_game_px": [
+        -1424,
+        -2102
+      ],
+      "offset": [
+        -15,
+        -531
+      ],
+      "z_index": 0
+    },
+    "upper_c17": {
+      "region": [
+        72,
+        575,
+        16,
+        523
+      ],
+      "node_pos_game_px": [
+        -1408,
+        -2097
+      ],
+      "offset": [
+        -15,
+        -537
+      ],
+      "z_index": 0
+    },
+    "upper_c18": {
+      "region": [
+        36,
+        575,
+        16,
+        526
+      ],
+      "node_pos_game_px": [
+        -1392,
+        -2094
+      ],
+      "offset": [
+        -15,
+        -540
+      ],
+      "z_index": 0
+    },
+    "upper_c19": {
+      "region": [
+        487,
+        0,
+        16,
+        528
+      ],
+      "node_pos_game_px": [
+        -1376,
+        -2094
+      ],
+      "offset": [
+        -15,
+        -541
+      ],
+      "z_index": 0
+    },
+    "upper_c20": {
+      "region": [
+        0,
+        575,
+        16,
+        528
+      ],
+      "node_pos_game_px": [
+        -1375,
+        -2094
+      ],
+      "offset": [
+        0,
+        -541
+      ],
+      "z_index": 0
+    },
+    "upper_c21": {
+      "region": [
+        18,
+        575,
+        16,
+        528
+      ],
+      "node_pos_game_px": [
+        -1359,
+        -2095
+      ],
+      "offset": [
+        0,
+        -541
+      ],
+      "z_index": 0
+    },
+    "upper_c22": {
+      "region": [
+        216,
+        575,
+        16,
+        352
+      ],
+      "node_pos_game_px": [
+        -1343,
+        -2098
+      ],
+      "offset": [
+        0,
+        -366
+      ],
+      "z_index": 0
+    },
+    "upper_c23": {
+      "region": [
+        252,
+        575,
+        16,
+        332
+      ],
+      "node_pos_game_px": [
+        -1327,
+        -2103
+      ],
+      "offset": [
+        0,
+        -346
+      ],
+      "z_index": 0
+    },
+    "upper_c24": {
+      "region": [
+        288,
+        575,
+        16,
+        308
+      ],
+      "node_pos_game_px": [
+        -1311,
+        -2111
+      ],
+      "offset": [
+        0,
+        -322
+      ],
+      "z_index": 0
+    },
+    "upper_c25": {
+      "region": [
+        324,
+        575,
+        16,
+        283
+      ],
+      "node_pos_game_px": [
+        -1295,
+        -2122
+      ],
+      "offset": [
+        0,
+        -297
+      ],
+      "z_index": 0
+    },
+    "upper_c26": {
+      "region": [
+        360,
+        575,
+        16,
+        252
+      ],
+      "node_pos_game_px": [
+        -1279,
+        -2137
+      ],
+      "offset": [
+        0,
+        -267
+      ],
+      "z_index": 0
+    },
+    "upper_c27": {
+      "region": [
+        396,
+        575,
+        16,
+        205
+      ],
+      "node_pos_game_px": [
+        -1263,
+        -2159
+      ],
+      "offset": [
+        0,
+        -222
+      ],
+      "z_index": 0
+    },
+    "upper_c28": {
+      "region": [
+        468,
+        575,
+        2,
+        98
+      ],
+      "node_pos_game_px": [
+        -1247,
+        -2205
+      ],
+      "offset": [
+        0,
+        -133
+      ],
+      "z_index": 0
+    }
+  }
+}

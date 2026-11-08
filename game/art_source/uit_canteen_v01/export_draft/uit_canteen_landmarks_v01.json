@@ -1,0 +1,201 @@
+{
+  "asset": "uit_canteen_landmarks_v01",
+  "frame": "game px of gate_demo_conversion; z = px above Nhà ăn's ground (model y 0.03471)",
+  "pivot": {
+    "game_px": [
+      -1468,
+      -2092
+    ],
+    "sprite_px": [
+      227.0,
+      544.0
+    ],
+    "rule": "x = footprint bbox centre, y = footprint point nearest the camera (same rule as building_sprites.json)"
+  },
+  "base_upper_split": {
+    "height_px": 12.0,
+    "rule": "wall pixels below 12 px (plinth, lower ground-floor wall), and the railing go to base; the rest of the walls, the fins and the roof go to upper. One canvas."
+  },
+  "y_sort_note": "Proposed PD-029: at integration the upper is cut into 16 px strips, each sorted at its front-most ground point (as PD-026/PD-028). The walkway roof is its own sprite at z_index 1 and fades when the player is under it (PD-027); the arch legs and the easel are Y-sorted props.",
+  "landmarks": [
+    {
+      "id": "main_entrance",
+      "game_px": [
+        -1119.2,
+        -2193.1
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        575.8,
+        442.9
+      ],
+      "pivot_px": [
+        348.8,
+        -101.1
+      ],
+      "kind": "entrance",
+      "facing_deg": 43.9,
+      "verified": false,
+      "source": "Owner (2026-11-09): the entrance point is the walkway's outer end by the steps, where the 360 'Trước nhà phục vụ sinh viên' stands; ground point in front of the steps."
+    },
+    {
+      "id": "visited_trigger",
+      "game_px": [
+        -1119.2,
+        -2193.1
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        575.8,
+        442.9
+      ],
+      "pivot_px": [
+        348.8,
+        -101.1
+      ],
+      "kind": "trigger",
+      "radius_px": 32,
+      "verified": false,
+      "source": "Centre of the loc_nha_an_door LocationTrigger (circle r 32, as the other doors)."
+    },
+    {
+      "id": "info_board",
+      "game_px": [
+        -1127.3,
+        -2223.5
+      ],
+      "height_px": 17.0,
+      "sprite_px": [
+        567.7,
+        395.5
+      ],
+      "pivot_px": [
+        340.7,
+        -131.5
+      ],
+      "kind": "info_board",
+      "facing_deg": 43.9,
+      "verified": false,
+      "source": "360 photo: a white board on an easel at the walkway's mouth, right-hand side looking in."
+    },
+    {
+      "id": "canteen_staff_spot",
+      "game_px": [
+        -1137.9,
+        -2176.5
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        557.1,
+        459.5
+      ],
+      "pivot_px": [
+        330.1,
+        -84.5
+      ],
+      "kind": "npc_spot",
+      "facing_deg": 43.9,
+      "verified": false,
+      "source": "Game choice: beside the steps on the south-west side, in front of the walkway roof, so the NPC is never under the fading roof. Not a campus claim."
+    },
+    {
+      "id": "real_door",
+      "game_px": [
+        -1322.1,
+        -2388.7
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        372.9,
+        247.3
+      ],
+      "pivot_px": [
+        145.9,
+        -296.7
+      ],
+      "kind": "door_hidden",
+      "verified": false,
+      "source": "The walkway's inner end at the building (model). Hidden from the game camera by the large drum; not interactive (owner, 2026-11-09)."
+    }
+  ],
+  "walkway": {
+    "inner_end_px": [
+      -1325.0,
+      -2391.5
+    ],
+    "outer_end_px": [
+      -1135.0,
+      -2208.4
+    ],
+    "width_px": 52.5,
+    "crown_px": 29.7,
+    "sheet_from_z_px": 10.0,
+    "ribs_s_px": [
+      1.0,
+      51.9,
+      103.9,
+      153.9,
+      205.9,
+      262.9
+    ],
+    "fade_area_game_px": [
+      [
+        -1351.5,
+        -2364.0
+      ],
+      [
+        -1158.7,
+        -2178.0
+      ],
+      [
+        -1113.9,
+        -2224.5
+      ],
+      [
+        -1306.8,
+        -2410.4
+      ]
+    ],
+    "note": "model plan and height, photo form (owner, 2026-11-09). The fade area is the walkway plus 12 px on the camera side, where the sheet edge would otherwise cover a player's head."
+  },
+  "steps": {
+    "run_px": 12.0,
+    "count": 3,
+    "from_s_px": 263.9,
+    "note": "drawn flat on the ground decal (surroundings), with low granite cheeks as Y-sorted props (cheek_ne, cheek_sw)"
+  },
+  "floors": {
+    "total": 2,
+    "plinth_px": 7.0,
+    "glass_px": [
+      [
+        14,
+        31
+      ],
+      [
+        49,
+        65
+      ]
+    ],
+    "ledges_px": [
+      [
+        38.0,
+        41.5
+      ],
+      [
+        73.0,
+        76.5
+      ]
+    ],
+    "parapet_px": [
+      88.0,
+      91.0
+    ],
+    "basis": "model storey bands (canteen_geometry_v01.json storeys)"
+  },
+  "not_drawn": [
+    "The sign over the real door (hidden).",
+    "Potted plants inside the walkway mouth (360 photo).",
+    "Floodlight on the parapet (360 photo)."
+  ]
+}

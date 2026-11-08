@@ -19,8 +19,8 @@
     }
   },
   "counts": {
-    "approved": 41,
-    "draft": 22,
+    "approved": 43,
+    "draft": 23,
     "missing": 2,
     "reference_ready": 2,
     "review": 7
@@ -561,6 +561,74 @@
       "manifest": "docs/art/manifests/c_e_link_v01.json"
     },
     {
+      "id": "canteen_v01",
+      "category": "architecture",
+      "description": "Nhà ăn draft v01: two storeys (glass bands 14-31 and 49-65 px, white louvre fins at 38-41.5, 73-76.5 and 88-91 px, flat apricot roof at 91 px) on the building_05 footprint with its drums as fitted circles; base (plinth, walls below 12 px, railing) and upper on one 467x573 canvas, pivot (227, 544) = game (-1468, -2092). Covered walkway roof (z 1, fades), arch legs, easel and step cheeks; footprint mask; landmarks (entrance, visited trigger, info board, canteen staff spot, hidden real door); ground decal from the model's ground (ring, pavements, slope, walkway floor).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_canteen_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new modules awning and easel; no existing module changed, so the Tòa B, C, D, E and C-E link outputs are unchanged). Geometry measured in Blender 5.2 (uit_canteen_v01.blend, built by blender/build_canteen_proj.py, measured by blender/measure_canteen.py -> canteen_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; building_05 of the Phase 01 layout. Covered walkway: the model's plan and height with the form of the UIT 360 view 'Trước nhà phục vụ sinh viên' (red round arches, white sheets), and the entrance point at its outer end (owner's choices 2026-11-09); colours, louvre fins, blinds, railing, steps, turf-block slope and lily bed after that 360 view and images/locations/nhaan/2. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Scripts: building_canteen_v01.py, surroundings_canteen_v01.py, review_canteen_v01.py."
+      },
+      "editable_source": "game/art_source/uit_canteen_v01/export_draft/uit_canteen_base_v01.png",
+      "exported_png": null,
+      "expected_size": {
+        "width": 467,
+        "height": 573,
+        "frame_width": 467,
+        "frame_height": 573
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "elnino282 approved draft v01 without changes (2026-11-09) and asked for v02; not approved for production. The pine position, the two coloured patches south-west of the small drum and the canteen staff spot are estimates.",
+      "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photos, 360 tour and satellite reference rights unverified (reference only).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/canteen_v01.json"
+    },
+    {
+      "id": "canteen_v02",
+      "category": "architecture",
+      "description": "Nhà ăn v02 atlas (PD-029): region `base` (plinth, walls below 12 px and the railing, under the player at the pivot -1468,-2092, z_index -2) and 29 upper columns `upper_c00`..`upper_c28`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_canteen_v01/export_draft/uit_canteen_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up (the parapet edge straightened over three jogs of the footprint on the north-east wall).",
+      "source_refs": {
+        "depends_on": [
+          "canteen_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_canteen_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new modules awning and easel; no existing module changed, so the Tòa B, C, D, E and C-E link outputs are unchanged). Geometry measured in Blender 5.2 (uit_canteen_v01.blend, built by blender/build_canteen_proj.py, measured by blender/measure_canteen.py -> canteen_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; building_05 of the Phase 01 layout. Covered walkway: the model's plan and height with the form of the UIT 360 view 'Trước nhà phục vụ sinh viên' (red round arches, white sheets), and the entrance point at its outer end (owner's choices 2026-11-09); colours, louvre fins, blinds, railing, steps, turf-block slope and lily bed after that 360 view and images/locations/nhaan/2. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Then touched up in Pixelorama through the MCP bridge: layers `touchup` (145 pixels) and `erase` (178 pixels) over `base_generated` in codeart/touchup/canteen_touchup_v02.pxo, exported as canteen_touchup_v02.png / canteen_erase_v02.png and applied last by building_canteen_v02.py."
+      },
+      "editable_source": "game/art_source/uit_canteen_v01/codeart/touchup/canteen_touchup_v02.png",
+      "exported_png": "game/assets/campus/buildings/uit_canteen_v02.png",
+      "expected_size": {
+        "width": 503,
+        "height": 1103,
+        "frame_width": 503,
+        "frame_height": 1103
+      },
+      "pivot": {
+        "x": 227.0,
+        "y": 544.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/main/main.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved v01 and requested v02 and its in-game use (Nhà ăn integration, PD-029), 2026-11-09; visual review of the result pending.",
+      "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photos, 360 tour and satellite reference rights unverified (reference only).",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/canteen_v02.json"
+    },
+    {
       "id": "shirt_polo_uit_v01",
       "category": "ui",
       "description": "Áo polo UIT mặt trước, trắng phối xanh, có logo UIT trên ngực. Dùng làm mẫu chung cho các áo khoa sau này; chưa gắn vào UI.",
@@ -1050,6 +1118,37 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_building_toa_a_v01.json"
+    },
+    {
+      "id": "uit_canteen_props_v02",
+      "category": "prop",
+      "description": "Nhà ăn v02 props atlas: the ground decal `apron` (z -3), the covered walkway roof `walkway_roof` (z 1 under a CanopyFade, PD-027), the red arch legs, the easel with its white board and the two granite step cheeks (Y-sorted StaticBody2D props with small footprints). Placements, railing collision runs, reused trees, loc_nha_an_door and the Interactable door_nha_an: uit_canteen_surroundings_v02.json (World/NhaAn in main.tscn).",
+      "source_refs": {
+        "depends_on": [
+          "canteen_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_canteen_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new modules awning and easel; no existing module changed, so the Tòa B, C, D, E and C-E link outputs are unchanged). Geometry measured in Blender 5.2 (uit_canteen_v01.blend, built by blender/build_canteen_proj.py, measured by blender/measure_canteen.py -> canteen_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; building_05 of the Phase 01 layout. Covered walkway: the model's plan and height with the form of the UIT 360 view 'Trước nhà phục vụ sinh viên' (red round arches, white sheets), and the entrance point at its outer end (owner's choices 2026-11-09); colours, louvre fins, blinds, railing, steps, turf-block slope and lily bed after that 360 view and images/locations/nhaan/2. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Script: surroundings_canteen_v02.py (repacks the v01 outputs)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/nha_an/uit_canteen_props_v02.png",
+      "expected_size": {
+        "width": 653,
+        "height": 719,
+        "frame_width": 653,
+        "frame_height": 719
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested these props and their in-game use, 2026-11-09; the pine and the coloured patches are estimates.",
+      "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photos, 360 tour and satellite reference rights unverified (reference only).",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_canteen_props_v02.json"
     },
     {
       "id": "uit_concrete_flat_v01",

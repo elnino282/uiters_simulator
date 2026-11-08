@@ -59,6 +59,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/c_e_link_test.gd
       - name: Toa D area (main scene)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/toa_d_area_test.gd
+      - name: Nha an area (main scene)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/canteen_area_test.gd
       - name: Player regression
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/player_day2_test.gd
       - name: Fence row regression

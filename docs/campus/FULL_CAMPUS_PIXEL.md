@@ -65,6 +65,7 @@ godot --path game --script res://tests/tools/capture_campus_pixel.gd            
   Tòa E too (PD-025): a base layer plus upper strips along the long axis, south-east rows, the spiral stair and the columns.
   Tòa C too (PD-026): a base layer plus upper strips along the long axis and rows on the west end.
   Tòa D too (PD-028): a base layer, the porch, upper strips along the long axis and rows on the visible short end.
+  Nhà ăn too (PD-029): a base layer and 16 px upper screen columns; its walkway roof fades (PD-027).
 - **Orientation:** the frame is rotated so Gate A's opening is horizontal (presentation only). North and real
   scale remain **unverified**.
 - **Missing art:** diagonal/vertical fence art, Gate B, shrubs, site furniture and court surfaces.

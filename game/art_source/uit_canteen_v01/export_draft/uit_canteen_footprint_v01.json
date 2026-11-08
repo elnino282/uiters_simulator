@@ -1,0 +1,31 @@
+{
+  "asset": "uit_canteen_footprint_v01",
+  "canvas": [
+    467,
+    573
+  ],
+  "units": "px, 1 texel = 1 game px",
+  "sprite_top_left_game_px": [
+    -1695.0,
+    -2636.0
+  ],
+  "pivot_sprite_px": [
+    227.0,
+    544.0
+  ],
+  "polygon_sprite_px": [
+    [
+      57.1,
+      452.0
+    ]
+  ],
+  "polygon_pivot_px": [
+    [
+      -169.9,
+      -92.0
+    ]
+  ],
+  "simplification": "Ramer-Douglas-Peucker 1.5 px of the Phase 01 footprint (campus_layout.json building_05)",
+  "model_walls_max_offset_px": 0.9,
+  "satellite_check": "Esri satellite view (viewed only, 2026-11-09): the drum-shaped roof and the long covered walkway on the north-east side agree with the Phase 01 footprint and the model. The footprint is the Phase 01 layout's (building_05); the drum arcs are fitted circles (max error 1.1 px)."
+}

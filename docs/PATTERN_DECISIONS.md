@@ -40,6 +40,7 @@ entry that supersedes it. Do not edit history.
 | PD-026 | Tòa C, a long block with two wings round courtyards, seen diagonally (north faces and the west end visible): PD-025's method. **base** layer (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px) under the player (`z_index = -2`, the apron decal at -3); the **upper** layer split into Y-sorted `Sprite2D` regions of one atlas: 16 px **strips along the long axis**, each at the front-most ground point of the building's blocks inside the strip, and the west end of the west block in 16 px **rows**, each at its front-most point. Hand-owned set `World/ToaC` in `main.tscn`; the generated `building_02` draft is hidden by an override; collision stays the generated footprint. The canopy walkway and terrace shared with Tòa E are left for a separate task. No new script type. | — | Accepted (2026-11-08) | Tòa C |
 | PD-027 | Roofs the player can walk under (first: the C–E canopy walkway): the roof layer is its own `Sprite2D` at `z_index = 1`, so it always draws above the player; a small `CanopyFade` (`Area2D`, mask = player layer, roof injected by `@export`) tweens the roof's `modulate.a` to 0.35 in 0.2 s while a player body is inside the roof's ground footprint and back to 1 when the last one leaves (it counts bodies, emits `faded_changed`). Roof pixels that a nearer building hides are removed in the art, so the roof never covers them. Posts and beds Y-sort at their feet. No autoload, no tree lookups. | Observer (Godot signals) | Accepted (2026-11-08) | Canopies and other walk-under roofs; answers PD-024's occlusion-fade question for roofs only (building uppers still do not fade) |
 | PD-028 | Tòa D, a one-storey hall with a hipped roof, rotated 25° against Tòa C (front long face and one short end visible): PD-025/PD-026's method. **base** layer (lower walls below 12 px) under the player (`z_index = -2`, apron at -3); the **porch** (roof and two posts) as its own Y-sorted sprite at its front edge, so a player under it draws in front of the door wall and behind the porch; the visible short end in 16 px **rows**; the rest in 16 px **strips along the long axis**, each at the front-most point of the walls in the strip. Hand-owned `World/ToaD` in `main.tscn`; the generated `building_01` draft is hidden by an override (the generated scenes still use the draft PNG, so it is not deleted); collision stays the generated footprint. No new script type. | — | Accepted (2026-11-08) | Tòa D |
+| PD-029 | Nhà ăn, a two-storey block of two drums, a V between them and a back block, with a covered walkway on its north-east side: PD-025…PD-028's method, cut by **screen columns** because the front is curved. **base** layer (plinth, walls below 12 px and the railing) under the player (`z_index = -2`, apron at -3); the **upper** layer in 16 px **screen columns**, each Y-sorted at the front-most ground point of the walls (with the 2 px fins) in its column. The walkway roof follows PD-027 (`z_index = 1` under a `CanopyFade`, roof pixels the large drum hides are left out); its arch legs, the easel and the step cheeks are Y-sorted props with small footprints; the railing has thin collision bands. Hand-owned `World/NhaAn` in `main.tscn`; the generated `building_05` draft is hidden by an override (kept: the generated scenes use it); collision stays the generated footprint. No new script type. | — | Accepted (2026-11-09) | Nhà ăn |
 
 ## Review outcome: 2026-11-05
 
@@ -316,3 +317,28 @@ sorts wrongly.
 - *One pivot*: a player under the porch or in front of the long face sorts wrongly.
 - *The porch inside the strips*: the strip holding the porch would sort at the porch's front edge and draw the door wall
   over a player standing under the porch.
+
+### PD-029: Y-sort for Nhà ăn (Accepted)
+
+**Problem.** Nhà ăn (`game/art_source/uit_canteen_v01/HANDOFF.md`) is 443 × 449 px on the ground and 91 px tall, with a
+curved front of two drums and a V between them. With the draft's single pivot, a player beside a drum, on the paved ring
+in front of it or behind the back block sorts wrongly. Strips along one long axis (PD-026, PD-028) do not fit a front
+made of arcs.
+
+**Decision.** The owner approved the proposal with the v01 review in chat on 2026-11-09.
+- `codeart/building_canteen_v02.py` exports `uit_canteen_v02.png` plus a JSON with the regions:
+  - `base`: the plinth, wall pixels below 12 px and the railing, at the building pivot, `z_index = -2` (the apron decal
+    at `-3`);
+  - `upper_cNN`: 16 px screen columns of the rest, each at the front-most ground point of the walls (offset by the 2 px
+    fins) inside the column.
+- The covered walkway uses PD-027 unchanged: `World/NhaAn/CanopyFade` with `Roof` at `z_index = 1`. Its arch legs, the
+  easel and the two step cheeks are `StaticBody2D` props Y-sorted at their feet; the railing on the paved ring has thin
+  collision bands and no sprite of its own (it is drawn in the base layer).
+- `main.tscn` gets a hand-owned, Y-sorted `World/NhaAn` and `World/Locations/NhaAnDoor`; `World/BuildingArt/building_05`
+  is hidden by an override and the draft PNG is kept.
+- Collision stays the generated footprint placeholder (Phase 01 polygon of `building_05`).
+
+**Rejected alternatives.**
+- *Strips along one axis*: the two drums and the V face different ways; a strip would mix front and side walls.
+- *One sprite per drum and block*: the V and the drums overlap on screen, so one block's sprite would cover a player
+  standing in front of the other.

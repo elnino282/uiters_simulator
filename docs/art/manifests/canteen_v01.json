@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "campus_verified": false,
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photos, 360 tour and satellite reference rights unverified (reference only).",
+  "asset_id": "canteen_v01",
+  "kind": "building",
+  "status": "concept",
+  "description": "Nhà ăn draft v01: two storeys (glass bands 14-31 and 49-65 px, white louvre fins at 38-41.5, 73-76.5 and 88-91 px, flat apricot roof at 91 px) on the building_05 footprint with its drums as fitted circles; base (plinth, walls below 12 px, railing) and upper on one 467x573 canvas, pivot (227, 544) = game (-1468, -2092). Covered walkway roof (z 1, fades), arch legs, easel and step cheeks; footprint mask; landmarks (entrance, visited trigger, info board, canteen staff spot, hidden real door); ground decal from the model's ground (ring, pavements, slope, walkway floor).",
+  "target": {
+    "width": 467,
+    "height": 573,
+    "frame_width": 467,
+    "frame_height": 573
+  },
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_canteen_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new modules awning and easel; no existing module changed, so the Tòa B, C, D, E and C-E link outputs are unchanged). Geometry measured in Blender 5.2 (uit_canteen_v01.blend, built by blender/build_canteen_proj.py, measured by blender/measure_canteen.py -> canteen_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; building_05 of the Phase 01 layout. Covered walkway: the model's plan and height with the form of the UIT 360 view 'Trước nhà phục vụ sinh viên' (red round arches, white sheets), and the entrance point at its outer end (owner's choices 2026-11-09); colours, louvre fins, blinds, railing, steps, turf-block slope and lily bed after that 360 view and images/locations/nhaan/2. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Scripts: building_canteen_v01.py, surroundings_canteen_v01.py, review_canteen_v01.py.",
+  "reviewer": "elnino282 approved draft v01 without changes (2026-11-09) and asked for v02; not approved for production. The pine position, the two coloured patches south-west of the small drum and the canteen staff spot are estimates.",
+  "files": [
+    {
+      "path": "game/art_source/uit_canteen_v01/export_draft/uit_canteen_base_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 467,
+        "height": 573,
+        "frame_width": 467,
+        "frame_height": 573
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_canteen_v01/export_draft/uit_canteen_upper_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 467,
+        "height": 573,
+        "frame_width": 467,
+        "frame_height": 573
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_canteen_v01/export_draft/uit_canteen_footprint_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 467,
+        "height": 573,
+        "frame_width": 467,
+        "frame_height": 573
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_canteen_v01/export_draft/uit_canteen_walkway_roof_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 151,
+        "height": 186,
+        "frame_width": 151,
+        "frame_height": 186
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_canteen_v01/export_draft/uit_canteen_walkway_props_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 98,
+        "height": 26,
+        "frame_width": 98,
+        "frame_height": 26
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_canteen_v01/export_draft/uit_canteen_apron_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 653,
+        "height": 531,
+        "frame_width": 653,
+        "frame_height": 531
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_canteen_v01/review/canteen_v01_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1420,
+        "height": 1000,
+        "frame_width": 1420,
+        "frame_height": 1000
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/uit_canteen_v01/review/canteen_layers_v01_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1433,
+        "height": 589,
+        "frame_width": 1433,
+        "frame_height": 589
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": []
+}

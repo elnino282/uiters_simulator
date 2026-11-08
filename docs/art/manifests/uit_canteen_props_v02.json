@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "campus_verified": false,
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photos, 360 tour and satellite reference rights unverified (reference only).",
+  "asset_id": "uit_canteen_props_v02",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Nhà ăn v02 props atlas: the ground decal `apron` (z -3), the covered walkway roof `walkway_roof` (z 1 under a CanopyFade, PD-027), the red arch legs, the easel with its white board and the two granite step cheeks (Y-sorted StaticBody2D props with small footprints). Placements, railing collision runs, reused trees, loc_nha_an_door and the Interactable door_nha_an: uit_canteen_surroundings_v02.json (World/NhaAn in main.tscn).",
+  "target": {
+    "width": 653,
+    "height": 719,
+    "frame_width": 653,
+    "frame_height": 719
+  },
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_canteen_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new modules awning and easel; no existing module changed, so the Tòa B, C, D, E and C-E link outputs are unchanged). Geometry measured in Blender 5.2 (uit_canteen_v01.blend, built by blender/build_canteen_proj.py, measured by blender/measure_canteen.py -> canteen_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; building_05 of the Phase 01 layout. Covered walkway: the model's plan and height with the form of the UIT 360 view 'Trước nhà phục vụ sinh viên' (red round arches, white sheets), and the entrance point at its outer end (owner's choices 2026-11-09); colours, louvre fins, blinds, railing, steps, turf-block slope and lily bed after that 360 view and images/locations/nhaan/2. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Script: surroundings_canteen_v02.py (repacks the v01 outputs).",
+  "reviewer": "elnino282 requested these props and their in-game use, 2026-11-09; the pine and the coloured patches are estimates.",
+  "files": [
+    {
+      "path": "game/assets/campus/nha_an/uit_canteen_props_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 653,
+        "height": 719,
+        "frame_width": 653,
+        "frame_height": 719
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "canteen_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}
