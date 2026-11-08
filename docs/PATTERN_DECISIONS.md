@@ -38,6 +38,7 @@ entry that supersedes it. Do not edit history.
 | PD-024 | Tòa B, a concave (half-ring) building the player can walk around and into: its art is a **base** layer (wall pixels below 35 px) drawn under the player (`z_index = -1`) and an **upper** layer split **per block** into six Y-sorted `Sprite2D`s, each placed at its own ground pivot (the block's front-most footprint point), all regions of one atlas. Hand-owned set `World/ToaB` in `main.tscn`; the generated `building_06` draft is hidden by an override. No new script type. | — | Accepted (2026-11-08) | Large concave buildings (Tòa B); other buildings keep one pivot until an occlusion error is shown |
 | PD-025 | Tòa E, a long slab seen diagonally (two visible faces): **base** layer (podium, wall pixels below 33 px) under the player (`z_index = -2`, so the entrance-stair decal at -1 draws over the podium); the **upper** layer split into Y-sorted `Sprite2D` regions of one atlas: 16 px **strips along the long axis**, each at the front-most point of the tower footprint inside the strip; the south-east short face in 16 px **rows across the slab**, each at its front-most point; the spiral stair and each round column as their own sprite at their front-most point. Hand-owned set `World/ToaE` in `main.tscn`; the generated `building_04` draft is hidden by an override. No new script type. Extends PD-024 to a convex diagonal slab. | — | Accepted (2026-11-08) | Tòa E; other diagonal slabs when an occlusion error is shown |
 | PD-026 | Tòa C, a long block with two wings round courtyards, seen diagonally (north faces and the west end visible): PD-025's method. **base** layer (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px) under the player (`z_index = -2`, the apron decal at -3); the **upper** layer split into Y-sorted `Sprite2D` regions of one atlas: 16 px **strips along the long axis**, each at the front-most ground point of the building's blocks inside the strip, and the west end of the west block in 16 px **rows**, each at its front-most point. Hand-owned set `World/ToaC` in `main.tscn`; the generated `building_02` draft is hidden by an override; collision stays the generated footprint. The canopy walkway and terrace shared with Tòa E are left for a separate task. No new script type. | — | Accepted (2026-11-08) | Tòa C |
+| PD-027 | Roofs the player can walk under (first: the C–E canopy walkway): the roof layer is its own `Sprite2D` at `z_index = 1`, so it always draws above the player; a small `CanopyFade` (`Area2D`, mask = player layer, roof injected by `@export`) tweens the roof's `modulate.a` to 0.35 in 0.2 s while a player body is inside the roof's ground footprint and back to 1 when the last one leaves (it counts bodies, emits `faded_changed`). Roof pixels that a nearer building hides are removed in the art, so the roof never covers them. Posts and beds Y-sort at their feet. No autoload, no tree lookups. | Observer (Godot signals) | Accepted (2026-11-08) | Canopies and other walk-under roofs; answers PD-024's occlusion-fade question for roofs only (building uppers still do not fade) |
 
 ## Review outcome: 2026-11-05
 
@@ -267,3 +268,27 @@ front of the north face sorts behind the whole building.
 - *Per-block sprites* (PD-024): a wing is 575 px long, so one sort point per block sorts a player in front of the middle
   of the north face wrongly.
 - *One pivot*: the whole north face, including the lobby entrance, sorts wrongly.
+
+### PD-027: Fading roofs the player walks under (Accepted)
+
+**Problem.** The blue canopy between Tòa C and Tòa E (`game/art_source/uit_link_c_e_v01/HANDOFF.md`) is a roof the
+player walks under. Y-sorting it like a building upper would draw it under a player standing at its far side, and
+drawing it above the player hides them completely while they are under it.
+
+**Decision.** The owner chose this option in chat on 2026-11-08 (Area2D + alpha tween, alpha 0.35, 0.2 s).
+- The roof layer is a `Sprite2D` at `z_index = 1`: always above the player and every Y-sorted sprite.
+- `CanopyFade` (`scripts/world/canopy_fade.gd`, `Area2D`): `collision_layer = 0`, `collision_mask` = the player
+  layer, `@export var roof: CanvasItem`, `faded_alpha = 0.35`, `duration = 0.2`. Its shape is the roof's ground
+  footprint. It counts bodies inside, tweens `roof.modulate:a` to `faded_alpha` on the first entry and back to 1 on the
+  last exit, and emits `faded_changed(faded)`.
+- The art leaves out every roof pixel that Tòa C or Tòa E hides from the camera (both are occluders in the z-buffer when
+  the roof is drawn), so a roof above everything never covers a nearer building.
+- Posts, beds and umbrellas stand on the ground as Y-sorted `StaticBody2D`s with small footprints; the terrace and its
+  steps are a flat decal (`z_index = -4`) and block nothing.
+- Tests: `tests/canopy_fade_test.gd` (unit) and `tests/c_e_link_test.gd` (on `main.tscn`).
+
+**Rejected alternatives.**
+- *Y-sorting the roof at one point*: wrong on one side of the walkway or the other.
+- *A shader that dithers the roof around the player*: needs the player position every frame and a new shader for one
+  roof.
+- *Fading building uppers too* (PD-024's open question): not asked for; it stays open for buildings.

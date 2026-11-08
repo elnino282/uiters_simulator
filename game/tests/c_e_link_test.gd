@@ -1,0 +1,140 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/c_e_link_test.gd
+## The C-E link on the real main scene (PD-027): the scene loads with World/LinkCE; the terrace is a flat decal under
+## the C and E aprons and blocks nothing (both 5-step flights can be walked); posts and umbrella poles have small
+## footprints; beds and the wall edge block; the roof is drawn above the player and fades while the player stands
+## under it, then comes back; the roof meets Tòa C's north face and runs along Tòa E's east face.
+
+const MAIN_SCENE := "res://scenes/main/main.tscn"
+const ROOF_TEX := "res://assets/campus/c_e_link/c_e_link_roof_v01.png"
+const PROPS_TEX := "res://assets/campus/c_e_link/c_e_link_props_v01.png"
+const TERRACE_TEX := "res://assets/campus/c_e_link/c_e_link_terrace_v01.png"
+const WORLD_LAYER := 2
+const PLAYER_BOX := Vector2(13, 14)
+## Tòa C's facade axes (building_c_geometry_v01.json): game point = u * LONG_AXIS + v * FRONT_NORMAL.
+const LONG_AXIS := Vector2(-0.72345, -0.69038)
+const FRONT_NORMAL := Vector2(-0.69038, 0.72345)
+const C_FACE_V := -1224.0
+const E_EAST_FACE_U := 1041.1
+const FADE_TICKS := 30
+
+var main: Node2D
+
+
+func run_tests() -> void:
+	var scene := (load(MAIN_SCENE) as PackedScene).instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	await ticks(3)
+	main = scene as Node2D
+	_test_nodes()
+	_test_props()
+	_test_roof_edges()
+	_test_walkable()
+	await _test_fade()
+	check(true, "Ran to the end")
+	current_scene.queue_free()
+	await ticks(1)
+
+
+func _uv(u: float, v: float) -> Vector2:
+	return LONG_AXIS * u + FRONT_NORMAL * v
+
+
+func _link() -> Node2D:
+	return main.get_node("World/LinkCE") as Node2D
+
+
+func _test_nodes() -> void:
+	var link := _link()
+	check(link != null and link.y_sort_enabled, "World/LinkCE exists and sorts with the player")
+	var terrace := link.get_node("Terrace") as Sprite2D
+	check_eq(terrace.texture.resource_path, TERRACE_TEX, "The terrace uses its decal")
+	var apron_c := main.get_node("World/ToaC/Apron") as Sprite2D
+	var apron_e := main.get_node("World/ToaE/Apron") as Sprite2D
+	check(terrace.z_index < apron_c.z_index and terrace.z_index < apron_e.z_index,
+			"The terrace decal draws under the C and E aprons")
+	check(terrace.find_children("*", "CollisionObject2D").is_empty(), "The terrace itself has no collision")
+	var fade := link.get_node("CanopyFade") as CanopyFade
+	var roof := fade.get_node("Roof") as Sprite2D
+	check_eq(fade.roof, roof, "CanopyFade fades the roof sprite")
+	check_eq(roof.texture.resource_path, ROOF_TEX, "The roof uses its layer")
+	check(roof.z_index > 0, "The roof is drawn above the player")
+	check_eq(fade.collision_mask, 1, "The fade area watches the player layer")
+
+
+func _test_props() -> void:
+	var posts := 0
+	var hidden := 0
+	for child in _link().get_children():
+		if not child is StaticBody2D:
+			continue
+		var body := child as StaticBody2D
+		check_eq(body.collision_layer, WORLD_LAYER, "%s blocks on the world layer" % body.name)
+		var poly := body.get_node("Footprint") as CollisionPolygon2D
+		var box := Rect2(poly.polygon[0], Vector2.ZERO)
+		for p in poly.polygon:
+			box = box.expand(p)
+		var name := String(body.name)
+		if name.begins_with("Post") or name.begins_with("Umbrella"):
+			check(box.size.x <= 4.0 and box.size.y <= 4.0, "%s has a small footprint at its foot (%s)" % [name, box.size])
+		if name.begins_with("Post"):
+			posts += 1
+		var sprite := body.get_node_or_null("Sprite2D") as Sprite2D
+		if sprite == null:
+			hidden += 1
+		else:
+			check_eq(sprite.texture.resource_path, PROPS_TEX, "%s uses the props atlas" % name)
+	check_eq(posts, 20, "20 canopy posts (2 rows x 10)")
+	check(hidden > 0, "Parts hidden behind Tòa E keep their collision without a sprite")
+
+
+func _test_roof_edges() -> void:
+	var shape := _link().get_node("CanopyFade/Shape") as CollisionPolygon2D
+	var u_min := INF
+	var v_min := INF
+	for p in shape.polygon:
+		u_min = minf(u_min, p.dot(LONG_AXIS))
+		v_min = minf(v_min, p.dot(FRONT_NORMAL))
+	check(absf(v_min - C_FACE_V) <= 1.0, "The roof meets Tòa C's north face (v %.1f)" % v_min)
+	check(absf(u_min - E_EAST_FACE_U) <= 1.0, "The roof runs along Tòa E's east face (u %.1f)" % u_min)
+
+
+func _test_walkable() -> void:
+	# up both 5-step flights (they rise north, +v) and along the path under the canopy, between the post rows
+	_walk([_uv(1500, -1100), _uv(1500, -1040)], "east steps", true)
+	_walk([_uv(1066, -1100), _uv(1066, -1040), _uv(1066, -780)], "canopy steps and path", true)
+	# the bed on top of the retaining wall blocks a straight line from the walkway onto the plaza
+	_walk([_uv(1350, -1100), _uv(1350, -1020)], "retaining wall", false)
+
+
+func _walk(points: Array[Vector2], label: String, clear: bool) -> void:
+	var space := main.get_world_2d().direct_space_state
+	var box := RectangleShape2D.new()
+	box.size = PLAYER_BOX
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = box
+	query.collision_mask = WORLD_LAYER
+	var free := true
+	for index in points.size() - 1:
+		query.transform = Transform2D(0.0, points[index])
+		query.motion = points[index + 1] - points[index]
+		free = free and space.cast_motion(query)[0] >= 1.0
+	if clear:
+		check(free, "The way over the %s is clear" % label)
+	else:
+		check(not free, "The %s blocks the way" % label)
+
+
+func _test_fade() -> void:
+	var fade := _link().get_node("CanopyFade") as CanopyFade
+	var roof := fade.get_node("Roof") as Sprite2D
+	var player := main.get_node("World/Player") as Node2D
+	player.global_position = _uv(1066, -760)
+	await ticks(FADE_TICKS)
+	check(fade.is_faded(), "The player under the canopy fades the roof")
+	check(is_equal_approx(roof.modulate.a, fade.faded_alpha), "The roof alpha is %s under it" % roof.modulate.a)
+	player.global_position = _uv(1160, -760)
+	await ticks(FADE_TICKS)
+	check(not fade.is_faded(), "Leaving the canopy clears the fade")
+	check(is_equal_approx(roof.modulate.a, 1.0), "The roof is opaque again (%s)" % roof.modulate.a)

@@ -133,8 +133,14 @@ and without the letter → card exchange (MVP step 2).
   - reused prop scenes (benches, bins, lamps, shrub beds, notice board). The campus's generated trees around C stay.
   All art comes from two atlases (`assets/campus/buildings/uit_building_c_v02.png`,
   `assets/campus/toa_c/uit_building_c_props_v02.png`) through `region_rect`. The building's collision stays the generated
-  `Phase02/Buildings/building_02` footprint. `World/Locations` gains `ToaCDoor`. No generated file changes. The canopy
-  walkway and terrace shared with Tòa E are not in the scene yet.
+  `Phase02/Buildings/building_02` footprint. `World/Locations` gains `ToaCDoor`. No generated file changes.
+- **C–E link (PD-027):** `main.tscn` adds the hand-owned, Y-sorted `World/LinkCE` between Tòa C and Tòa E:
+  - `Terrace` at z -4: the stone terrace, its paths and two 5-step flights as one flat ground decal (blocks nothing);
+  - `Post00`…`Post19`, `Planter*`, `Bed*`, `WallEdge`, `Umbrella0`…`Umbrella5`: `StaticBody2D`s on the world layer,
+    each with a `Footprint` polygon and, unless Tòa E hides it from the camera, a `Sprite2D` from the props atlas;
+  - `CanopyFade` (`scripts/world/canopy_fade.gd`, `Area2D` on the roof's ground footprint) with `Roof` (`Sprite2D`,
+    z 1): the roof always draws above the player and fades to alpha 0.35 while the player stands under it.
+  Art: `assets/campus/c_e_link/` (roof, props atlas, terrace decal). No generated file changes.
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.
@@ -168,6 +174,7 @@ Main (inherits CampusPixelArt, script campus_pixel_art.gd)
 │  ├─ ToaB (main.tscn only, PD-024: base + 6 per-block upper sprites, planters, bikes, props; hides BuildingArt/building_06)
 │  ├─ ToaE (main.tscn only, PD-025: base + 19 strips, 7 south-east rows, spiral, 6 columns, stair, props; hides BuildingArt/building_04)
 │  ├─ ToaC (main.tscn only, PD-026: base + 70 strips, 8 west-end rows, apron, props; hides BuildingArt/building_02)
+│  ├─ LinkCE (main.tscn only, PD-027: terrace decal, posts, beds, umbrellas, CanopyFade + Roof at z 1)
 │  ├─ Locations (CampusLocations facade + LocationTrigger areas)   ← gameplay layer
 │  └─ NPCs (3 × npc.tscn)                                          ← gameplay layer
 ├─ Phase02 (Phase 02 placeholder buildings/fences/gates: collision source; P toggles the review layer)

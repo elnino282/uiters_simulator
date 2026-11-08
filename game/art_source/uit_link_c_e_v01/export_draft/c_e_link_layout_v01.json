@@ -1,0 +1,142 @@
+{
+  "asset": "c_e_link_layout_v01",
+  "frame": "game px (gate_demo_conversion)",
+  "decision": "PD-027",
+  "geometry": "../blender/link_c_e_geometry_v01.json",
+  "nodes": [],
+  "roof": {
+    "texture": "c_e_link_roof_v01.png",
+    "node_pos_game_px": [
+      -300,
+      -1481
+    ],
+    "z_index": 1,
+    "fade_area_game_px": [
+      [
+        92.3,
+        -1603.8
+      ],
+      [
+        55.2,
+        -1639.2
+      ],
+      [
+        -297.6,
+        -1269.4
+      ],
+      [
+        -260.6,
+        -1234.1
+      ]
+    ],
+    "faded_alpha": 0.35,
+    "fade_seconds": 0.2,
+    "note": "roof slab 41-45 px over the walkway; pixels hidden by Tòa C / Tòa E are left out"
+  },
+  "terrace": {
+    "texture": "c_e_link_terrace_v01.png",
+    "node_pos_game_px": [
+      -621,
+      -1948
+    ],
+    "z_index": -4,
+    "note": "flat ground decal (walkable, nothing blocks); under the C and E aprons (z -3)"
+  },
+  "steps": [
+    {
+      "u": [
+        1041,
+        1092
+      ],
+      "v": [
+        -1081,
+        -1061
+      ],
+      "treads": [
+        {
+          "z_px": 5.3,
+          "v": [
+            -1081.0,
+            -1076.0
+          ]
+        },
+        {
+          "z_px": 7.8,
+          "v": [
+            -1076.0,
+            -1071.0
+          ]
+        },
+        {
+          "z_px": 10.4,
+          "v": [
+            -1071.0,
+            -1066.0
+          ]
+        },
+        {
+          "z_px": 12.9,
+          "v": [
+            -1066.0,
+            -1061.0
+          ]
+        }
+      ],
+      "bottom_z_px": 2.6,
+      "top_z_px": 15.4,
+      "steps": 5,
+      "rises_towards": "+v (north, towards Tòa E and the camera)",
+      "note": "risers face Tòa C (away from the camera); from the game camera only the treads show"
+    },
+    {
+      "u": [
+        1475,
+        1525
+      ],
+      "v": [
+        -1081,
+        -1061
+      ],
+      "treads": [
+        {
+          "z_px": 5.3,
+          "v": [
+            -1081.0,
+            -1076.0
+          ]
+        },
+        {
+          "z_px": 7.8,
+          "v": [
+            -1076.0,
+            -1071.0
+          ]
+        },
+        {
+          "z_px": 10.4,
+          "v": [
+            -1071.0,
+            -1066.0
+          ]
+        },
+        {
+          "z_px": 12.9,
+          "v": [
+            -1066.0,
+            -1061.0
+          ]
+        }
+      ],
+      "bottom_z_px": 2.6,
+      "top_z_px": 15.4,
+      "steps": 5,
+      "rises_towards": "+v (north, towards Tòa E and the camera)",
+      "note": "risers face Tòa C (away from the camera); from the game camera only the treads show"
+    }
+  ],
+  "edges": {
+    "toa_c_north_face_v": -1224.0,
+    "toa_e_east_face_u": 1041.1,
+    "note": "the canopy's west edge (u ~1040) runs along Tòa E's east face; its south end meets Tòa C's north wing face"
+  }
+}

@@ -171,6 +171,12 @@ Tòa C (`building_c_v01` draft, then v02 in the game, 2026-11-08) is measured fr
   positions.
 - Satellite view: it matches the model's layout (wings, courtyard, cross block, west block). Nothing was traced, and the
   scale was not calibrated.
+- The C–E link (`c_e_link_v01`, 2026-11-08, PD-027): the blue canopy walkway and the stone terrace between Tòa C and
+  Tòa E, measured from the model (10 bays and 20 posts, roof at 41–45 px, two 5-step flights rising towards Tòa E,
+  planters, beds and six umbrellas). The umbrellas are blue after the 360 view 'Sân trước tòa C' (the model's are
+  yellow, red and blue). The game ground is flat, so the terrace levels and steps are drawn on the ground. Tòa E's
+  tower hides most of the canopy from the game camera. Umbrella positions, planter shapes and the terrace levels are
+  the model's and are not surveyed.
 - In the game (v02, 2026-11-08, PD-026): `World/ToaC` in `main.tscn` replaces the draft. Location `loc_toa_c_door` (in
   front of the lobby's west opening) has `placement_verified = false`. The notice board, lamps, benches and bins are
   game choices; v02 moved the board, a lamp and the terrace-side benches so they do not block the walkway or the door.
