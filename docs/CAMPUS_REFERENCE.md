@@ -179,6 +179,18 @@ and a white two-post porch in front of the front door. The sign board and banner
 position are game choices or estimates. Location `loc_toa_d_door` has `placement_verified = false`. Nothing connects
 D to Tòa C (the football field lies between them).
 
+Nhà ăn (`canteen_v01` draft, then v02 in the game, 2026-11-09, PD-029), 'nhà phục vụ sinh viên', measured from the
+model (`building_05`): two storeys, a large drum (r 128.7 px) and a small drum (r 78.9 px) joined by a V, a straight
+north-west wall and a back block; glass bands, white floor ledges and a parapet; a covered walkway 264 × 52.5 px along
+the north-east side (crown 29.7 px). The real door is at the walkway's inner end, hidden from the game camera by the
+large drum; the entrance point `loc_nha_an_door` is at the walkway's outer end by the steps, where the 360 view 'Trước
+nhà phục vụ sinh viên' stands (owner, 2026-11-09). The walkway's form (round red arches, white sheets), the louvre fins,
+the blinds, the railing, the steps, the turf-block slope and the lily bed follow that 360 view; the roof colour is the
+model's. Unverified: the pine (position estimated from the photo, drawn with the generic tall tree), the two coloured
+patches south-west of the small drum (model materials of unknown purpose, drawn as planting beds), the canteen staff
+spot (a game choice) and the easel's exact place. `loc_nha_an_door` has `placement_verified = false`. Quest step 4
+("visited căng tin") and the canteen NPC do not exist yet (MVP step 2).
+
 - The C–E link (`c_e_link_v01`, 2026-11-08, PD-027): the blue canopy walkway and the stone terrace between Tòa C and
   Tòa E, measured from the model (10 bays and 20 posts, roof at 41–45 px, two 5-step flights rising towards Tòa E,
   planters, beds and six umbrellas). The umbrellas are blue after the 360 view 'Sân trước tòa C' (the model's are

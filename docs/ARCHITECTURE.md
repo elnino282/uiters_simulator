@@ -149,6 +149,16 @@ and without the letter → card exchange (MVP step 2).
   - reused prop scenes (shrub beds, bench, bin, lamp, notice board).
   Art: `assets/campus/buildings/uit_building_d_v02.png`, `assets/campus/toa_d/uit_building_d_props_v02.png`. Collision
   stays the generated `Phase02/Buildings/building_01` footprint. `World/Locations` gains `ToaDDoor`.
+- **Nhà ăn area (PD-029):** `main.tscn` hides the generated `World/BuildingArt/building_05` and adds the hand-owned,
+  Y-sorted `World/NhaAn`:
+  - `Base` at z -2 (plinth, lower walls, railing), `Apron` at z -3 (ground decal);
+  - `UpperC00`…`UpperC28` (16 px screen columns, each at the front-most ground point of its walls);
+  - the covered walkway: `CanopyFade` with `Roof` at z 1 (PD-027), `StaticBody2D` props for the arch legs, the easel and
+    the step cheeks, `Rail0`…`Rail2` (collision only);
+  - two reused tree scenes and `DoorInteract` (an `interactable.tscn` instance, subject `door_nha_an`, dialogue
+    `nha_an_preparing`: "Đang chuẩn bị" until the interior exists).
+  Art: `assets/campus/buildings/uit_canteen_v02.png`, `assets/campus/nha_an/uit_canteen_props_v02.png`. Collision stays
+  the generated `Phase02/Buildings/building_05` footprint. `World/Locations` gains `NhaAnDoor` (`loc_nha_an_door`).
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.
@@ -184,6 +194,7 @@ Main (inherits CampusPixelArt, script campus_pixel_art.gd)
 │  ├─ ToaC (main.tscn only, PD-026: base + 70 strips, 8 west-end rows, apron, props; hides BuildingArt/building_02)
 │  ├─ LinkCE (main.tscn only, PD-027: terrace decal, posts, beds, umbrellas, CanopyFade + Roof at z 1)
 │  ├─ ToaD (main.tscn only, PD-028: base + porch + 17 strips + 9 end rows, apron, props; hides BuildingArt/building_01)
+│  ├─ NhaAn (main.tscn only, PD-029: base + 29 columns, apron, walkway CanopyFade + Roof, props, door Interactable; hides BuildingArt/building_05)
 │  ├─ Locations (CampusLocations facade + LocationTrigger areas)   ← gameplay layer
 │  └─ NPCs (3 × npc.tscn)                                          ← gameplay layer
 ├─ Phase02 (Phase 02 placeholder buildings/fences/gates: collision source; P toggles the review layer)

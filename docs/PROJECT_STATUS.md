@@ -28,7 +28,9 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     Y-sorted upper layers, entrance locations `loc_toa_b_door`, `loc_toa_b_lobby`, `loc_toa_e_door` and
     `loc_toa_c_door`. Between Tòa C and Tòa E, the canopy walkway and the stone terrace (2026-11-08, PD-027) have a
     roof that fades while the player stands under it. Tòa D (2026-11-08, PD-028): code-drawn v02 with a hipped roof
-    and a porch, location `loc_toa_d_door`. The other buildings are still drafts;
+    and a porch, location `loc_toa_d_door`. Nhà ăn (2026-11-09, PD-029): code-drawn v02 with a covered walkway whose
+    roof fades, location `loc_nha_an_door` and an entrance Interactable `door_nha_an` ("Đang chuẩn bị"; quest step 4
+    and the canteen NPC are MVP step 2). The other buildings are still drafts;
   - Hàn Thuyên in front of the gate (2026-11-06, display only): paved sidewalks, a red curb, street trees in pits, lamps,
     a sign, a bin and a notice board, a median with trees, lane marks and two crossings (`GateStreet`, `PropRow`);
   - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
@@ -43,6 +45,18 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement and interiors.
+
+## Test results (local, Windows, Godot 4.7.2, 2026-11-09, after the Nhà ăn integration)
+
+All 32 Godot CI steps pass locally, including the new `canteen_area_test.gd` (187 checks), `gameplay_loop_test.gd`
+(81, unchanged 3-step loop) and `quest_tracker_test.gd` (50). The new suite loads `main.tscn` and checks the PD-029 sort
+against the atlas pixels for players at the entrance, in front of the railing, on the paved ring, beside the small drum,
+behind the back block and in the walkway's inner part; the walkway roof fade; the footprint collision; the railing
+blocking; the entrance anchor and the way into the walkway; and the `door_nha_an` Interactable's placeholder line.
+The kit gained two new modules only (`awning`, `easel`), so the Tòa B, C, D, E and C–E link outputs are unchanged; the
+Nhà ăn scripts re-run byte-identical (28/28). Python checks as before (CRLF-only failures). Visual check: in-game
+captures at the entrance and under the walkway roof (`game/art_source/uit_canteen_v01/review/ingame_nha_an_*_v02.png`).
+There was no manual keyboard playtest.
 
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the Tòa D integration)
 
@@ -164,7 +178,7 @@ completed player → NPC → quest loop.
 | D | Done | `NPCDefinition`, `npc.tscn` (enum FSM), `DialogueData`/`DialogueLine`, `DialogueRunner`, `DialogueBox`, 3 NPCs |
 | E | Done (pending manual + browser playtest) | `GameState`, `QuestDefinition`/`QuestObjective`, `QuestTracker`, `QuestHud`, one quest |
 | **Next** | — | MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Host the Web build and test it on another browser and a slower machine. A manual playtest. |
-| F (MVP) | In progress (PD-018…022 accepted 2026-11-06; step 1 done) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) **done 2026-11-06** (without `Outside_Gate` and without the letter → card exchange); (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
+| F (MVP) | In progress (PD-018…022 accepted 2026-11-06; step 1 done) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) **done 2026-11-06** (without `Outside_Gate` and without the letter → card exchange); (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020; the canteen step visits `loc_nha_an_door`, and the canteen NPC can stand at `canteen_staff_spot` in `uit_canteen_landmarks_v01.json`); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
 | F+ (later) | Deferred | Clock and schedules (Strategy PD-010, GoF State), AI dialogue (below). NPC roster spawning is PD-023 (proposed; needed for the MVP cast). |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
 

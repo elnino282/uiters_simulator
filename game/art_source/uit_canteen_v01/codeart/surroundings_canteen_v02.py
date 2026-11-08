@@ -1,0 +1,130 @@
+"""Nhà ăn v02 surroundings: one props atlas and the placement layout used by main.tscn, the review and the test.
+
+- uit_canteen_props_v02.png (+ .atlas.json): the v01 apron decal (region `apron`, z -3 under the building base at -2),
+  the walkway roof (region `walkway_roof`, z 1 under a CanopyFade, PD-027), the arch legs, the easel and the two step
+  cheeks (Y-sorted props at their ground points, each a StaticBody2D with a small footprint).
+- uit_canteen_surroundings_v02.json: the decal, the roof and its fade area, the props with collision polygons, the
+  railing collision runs (thin bands along the drawn railing, so the player cannot walk through it), the reused trees,
+  the location anchor loc_nha_an_door and the Interactable door_nha_an.
+Run from this folder after building_canteen_v01.py and surroundings_canteen_v01.py:  python surroundings_canteen_v02.py
+"""
+import json, math
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+import building_canteen_v01 as V1
+from building_kit.upl_pixel import save, from_rgba                     # noqa: E402
+from building_kit.helpers import pack, rdp                             # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "export_draft"
+LEG_FOOT = [(-1.5, -2.5), (1.5, -2.5), (1.5, 0.5), (-1.5, 0.5)]
+EASEL_FOOT = [(-4.0, -3.0), (4.0, -3.0), (4.0, 1.0), (-4.0, 1.0)]
+
+
+def load(name):
+    return from_rgba(Image.open(OUT / name))
+
+
+def ipt(p):
+    return [int(round(float(p[0]))), int(round(float(p[1])))]
+
+
+def railing_runs():
+    """Runs of the drawn railing (same rule as building_canteen_v01.railing), as game px polylines."""
+    walk = V1.offset_polygon(V1.WALKWAY, 6)
+    from building_kit.solids import inside
+    front_y = min(c[1] for c, _ in V1.DRUMS.values()) - 10
+    runs, cur = [], []
+    m = len(V1.RING)
+    for i in range(m):
+        p, q = np.array(V1.RING[i]), np.array(V1.RING[(i + 1) % m])
+        L = float(np.hypot(*(q - p)))
+        n = np.array([-(q - p)[1], (q - p)[0]]) / max(L, 1e-9)
+        ok = n[1] >= 0.15 and min(p[1], q[1]) >= front_y
+        mid = (p + q) / 2
+        ok = ok and not bool(inside(np.array([mid[0]]), np.array([mid[1]]), walk)[0])
+        if ok:
+            if not cur:
+                cur = [tuple(p)]
+            cur.append(tuple(q))
+        elif cur:
+            runs.append(cur); cur = []
+    if cur:
+        runs.append(cur)
+    return [rdp(r, 0.5) for r in runs if len(r) >= 2]
+
+
+def band(poly, half=1.0):
+    """Closed thin polygon around an open polyline."""
+    pts = np.array(poly, float)
+    left, right = [], []
+    for i, p in enumerate(pts):
+        a = pts[max(i - 1, 0)]; b = pts[min(i + 1, len(pts) - 1)]
+        d = b - a; d /= max(np.linalg.norm(d), 1e-9)
+        n = np.array([-d[1], d[0]])
+        left.append(p + n * half); right.append(p - n * half)
+    return left + right[::-1]
+
+
+def main():
+    s1 = json.loads((OUT / "uit_canteen_surroundings_v01.json").read_text(encoding="utf-8"))
+    wk = json.loads((OUT / "uit_canteen_walkway_v01.json").read_text(encoding="utf-8"))
+    patlas = load(wk["props_atlas"])
+    regions = {"apron": load(s1["decals"][0]["texture"]), "walkway_roof": load(wk["roof"]["texture"])}
+    for n, r in wk["props"].items():
+        if "region" in r:
+            x, y, w, h = r["region"]
+            regions[n] = patlas[y:y + h, x:x + w]
+    atlas, rects = pack(regions, min_width=512)
+    size = save(atlas, OUT / "uit_canteen_props_v02.png")
+    meta = {"asset": "uit_canteen_props_v02", "texture": "uit_canteen_props_v02.png", "size": list(size),
+            "regions": {n: {"region": r} for n, r in rects.items()}}
+
+    cheeks = {"cheek_ne": V1.CHEEKS[0], "cheek_sw": V1.CHEEKS[1]}
+    props = []
+    for n in sorted(k for k in wk["props"] if "region" in wk["props"][k]):
+        r = wk["props"][n]
+        node = r["node_pos_game_px"]
+        if n.startswith("leg"):
+            foot = LEG_FOOT
+        elif n == "easel":
+            foot = EASEL_FOOT
+        else:
+            foot = [(round(x - node[0], 1), round(y - node[1], 1)) for x, y in cheeks[n]]
+        props.append({"name": n, "region": n, "node_pos_game_px": node, "offset": r["offset"], "z_index": 0,
+                      "collision_polygon_local": [list(p) for p in foot]})
+    rails = []
+    for k, run in enumerate(railing_runs()):
+        origin = ipt(run[0])
+        rails.append({"name": f"rail_{k}", "node_pos_game_px": origin,
+                      "collision_polygon_local": [[round(x - origin[0], 1), round(y - origin[1], 1)] for x, y in band(run)]})
+    door = s1["locations"]["loc_nha_an_door"]
+    place = {"asset": "uit_canteen_surroundings_v02", "pivot_game_px": V1.PIVOT,
+             "props_atlas": "uit_canteen_props_v02.atlas.json",
+             "decals": [{"name": "Apron", "region": "apron", "node_pos_game_px": s1["decals"][0]["node_pos_game_px"],
+                         "offset": [0, 0], "z_index": -3}],
+             "walkway_roof": {"region": "walkway_roof", "node_pos_game_px": wk["roof"]["node_pos_game_px"], "z_index": 1,
+                              "fade_area_game_px": wk["roof"]["fade_area_game_px"], "faded_alpha": 0.35,
+                              "fade_seconds": 0.2},
+             "props": props, "railing": rails,
+             "reused": s1["reused"], "locations": s1["locations"],
+             "interactables": {"door_nha_an": dict(s1["interactables"]["door_nha_an"], prompt="Vào Nhà ăn",
+                                                   dialogue_id="nha_an_preparing")},
+             "not_placed": s1["not_placed"]}
+    # nothing may block the way from the pavement to the entrance and on into the walkway
+    d = np.array(door, float)
+    for p in props:
+        g = np.array(p["node_pos_game_px"], float)
+        ds, dt = float((g - V1.A) @ V1.AX), float((g - V1.A) @ V1.NV) / (V1.WID / 2)
+        assert not (ds > V1.LEN - 30 and abs(dt) < 0.4), f"prop blocks the middle of the walkway mouth: {p['name']}"
+    assert float(np.hypot(*(d - np.array(V1.wk(V1.LEN + V1.STEP_RUN + 10, 0))))) < 1.0
+    (OUT / "uit_canteen_props_v02.atlas.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    (OUT / "uit_canteen_surroundings_v02.json").write_text(json.dumps(place, indent=2, ensure_ascii=False), encoding="utf-8")
+    print("props atlas", size, "props", len(props), "railing runs", len(rails),
+          [len(r["collision_polygon_local"]) for r in rails], "door", door)
+
+
+if __name__ == "__main__":
+    main()

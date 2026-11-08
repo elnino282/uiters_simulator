@@ -58,6 +58,11 @@
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_d_v02.png" id="56_toa_d"]
 [ext_resource type="Texture2D" path="res://assets/campus/toa_d/uit_building_d_props_v02.png" id="57_toa_d_props"]
 [ext_resource type="Resource" path="res://data/locations/loc_toa_d_door.tres" id="58_loc_toa_d_door"]
+[ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_canteen_v02.png" id="59_nha_an"]
+[ext_resource type="Texture2D" path="res://assets/campus/nha_an/uit_canteen_props_v02.png" id="60_nha_an_props"]
+[ext_resource type="Resource" path="res://data/locations/loc_nha_an_door.tres" id="61_loc_nha_an_door"]
+[ext_resource type="Resource" path="res://data/dialogue/nha_an_preparing.tres" id="62_nha_an_preparing"]
+[ext_resource type="PackedScene" path="res://scenes/interaction/interactable.tscn" id="63_interactable"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -81,6 +86,9 @@ radius = 32.0
 radius = 32.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_toa_d_door"]
+radius = 32.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_nha_an_door"]
 radius = 32.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_toa_e_topiary"]
@@ -169,6 +177,10 @@ metadata/note = "Tòa C draft, replaced by World/ToaC (PD-026). Collision stays 
 [node name="building_01" parent="World/BuildingArt"]
 visible = false
 metadata/note = "Tòa D draft, replaced by World/ToaD (PD-028). Collision stays on Phase02/Buildings/building_01."
+
+[node name="building_05" parent="World/BuildingArt"]
+visible = false
+metadata/note = "Nhà ăn draft, replaced by World/NhaAn (PD-029). Collision stays on Phase02/Buildings/building_05."
 
 [node name="ToaB" type="Node2D" parent="World"]
 texture_filter = 1
@@ -2351,6 +2363,484 @@ position = Vector2(235, -2440)
 [node name="NoticeBoard0" parent="World/ToaD" instance=ExtResource("36_board")]
 position = Vector2(121, -2487)
 
+[node name="NhaAn" type="Node2D" parent="World"]
+texture_filter = 1
+y_sort_enabled = true
+metadata/decision = "PD-029: base under the player (z -2), the upper layer in 16 px screen columns each at the front-most ground point of its walls; the walkway roof above the player (z 1) fades while the player is under it (PD-027); arch legs, easel and step cheeks are Y-sorted props"
+metadata/placement = "provisional: Nhà ăn v02 code-drawn art; building, walkway and ground from the 3D model, forms and colours after the UIT 360 view (owner, 2026-11-09); the pine and the canteen staff spot are estimates, see docs/CAMPUS_REFERENCE.md"
+metadata/source = "game/art_source/uit_canteen_v01/export_draft/uit_canteen_v02.atlas.json, uit_canteen_props_v02.atlas.json, uit_canteen_surroundings_v02.json"
+
+[node name="Apron" type="Sprite2D" parent="World/NhaAn"]
+z_index = -3
+position = Vector2(-1746, -2567)
+texture = ExtResource("60_nha_an_props")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 653, 531)
+
+[node name="Base" type="Sprite2D" parent="World/NhaAn"]
+z_index = -2
+position = Vector2(-1468, -2092)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-227, -544)
+region_enabled = true
+region_rect = Rect2(0, 0, 467, 573)
+
+[node name="UpperC00" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1680, -2260)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -120)
+region_enabled = true
+region_rect = Rect2(450, 575, 16, 105)
+
+[node name="UpperC01" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1664, -2245)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -152)
+region_enabled = true
+region_rect = Rect2(432, 575, 16, 138)
+
+[node name="UpperC02" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1648, -2199)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -214)
+region_enabled = true
+region_rect = Rect2(414, 575, 16, 196)
+
+[node name="UpperC03" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1632, -2174)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -256)
+region_enabled = true
+region_rect = Rect2(378, 575, 16, 241)
+
+[node name="UpperC04" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1616, -2161)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -286)
+region_enabled = true
+region_rect = Rect2(342, 575, 16, 272)
+
+[node name="UpperC05" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1600, -2153)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -311)
+region_enabled = true
+region_rect = Rect2(306, 575, 16, 297)
+
+[node name="UpperC06" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1584, -2149)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -332)
+region_enabled = true
+region_rect = Rect2(270, 575, 16, 318)
+
+[node name="UpperC07" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1575, -2148)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-8, -350)
+region_enabled = true
+region_rect = Rect2(234, 575, 16, 336)
+
+[node name="UpperC08" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1552, -2138)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -376)
+region_enabled = true
+region_rect = Rect2(198, 575, 16, 362)
+
+[node name="UpperC09" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1536, -2122)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -409)
+region_enabled = true
+region_rect = Rect2(180, 575, 16, 394)
+
+[node name="UpperC10" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1520, -2107)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -524)
+region_enabled = true
+region_rect = Rect2(126, 575, 16, 509)
+
+[node name="UpperC11" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1504, -2092)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -539)
+region_enabled = true
+region_rect = Rect2(54, 575, 16, 524)
+
+[node name="UpperC12" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1501, -2090)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-2, -542)
+region_enabled = true
+region_rect = Rect2(469, 0, 16, 529)
+
+[node name="UpperC13" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1487, -2104)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -528)
+region_enabled = true
+region_rect = Rect2(108, 575, 16, 513)
+
+[node name="UpperC14" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1456, -2120)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -512)
+region_enabled = true
+region_rect = Rect2(162, 575, 16, 498)
+
+[node name="UpperC15" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1440, -2110)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -523)
+region_enabled = true
+region_rect = Rect2(144, 575, 16, 509)
+
+[node name="UpperC16" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1424, -2102)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -531)
+region_enabled = true
+region_rect = Rect2(90, 575, 16, 517)
+
+[node name="UpperC17" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1408, -2097)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -537)
+region_enabled = true
+region_rect = Rect2(72, 575, 16, 523)
+
+[node name="UpperC18" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1392, -2094)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -540)
+region_enabled = true
+region_rect = Rect2(36, 575, 16, 526)
+
+[node name="UpperC19" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1376, -2094)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(-15, -541)
+region_enabled = true
+region_rect = Rect2(487, 0, 16, 528)
+
+[node name="UpperC20" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1375, -2094)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -541)
+region_enabled = true
+region_rect = Rect2(0, 575, 16, 528)
+
+[node name="UpperC21" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1359, -2095)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -541)
+region_enabled = true
+region_rect = Rect2(18, 575, 16, 528)
+
+[node name="UpperC22" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1343, -2098)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -366)
+region_enabled = true
+region_rect = Rect2(216, 575, 16, 352)
+
+[node name="UpperC23" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1327, -2103)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -346)
+region_enabled = true
+region_rect = Rect2(252, 575, 16, 332)
+
+[node name="UpperC24" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1311, -2111)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -322)
+region_enabled = true
+region_rect = Rect2(288, 575, 16, 308)
+
+[node name="UpperC25" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1295, -2122)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -297)
+region_enabled = true
+region_rect = Rect2(324, 575, 16, 283)
+
+[node name="UpperC26" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1279, -2137)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -267)
+region_enabled = true
+region_rect = Rect2(360, 575, 16, 252)
+
+[node name="UpperC27" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1263, -2159)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -222)
+region_enabled = true
+region_rect = Rect2(396, 575, 16, 205)
+
+[node name="UpperC28" type="Sprite2D" parent="World/NhaAn"]
+position = Vector2(-1247, -2205)
+texture = ExtResource("59_nha_an")
+centered = false
+offset = Vector2(0, -133)
+region_enabled = true
+region_rect = Rect2(468, 575, 2, 98)
+
+[node name="CheekNe" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1108, -2219)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:cheek_ne"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/CheekNe"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-10, -20)
+region_enabled = true
+region_rect = Rect2(164, 533, 15, 21)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/CheekNe"]
+polygon = PackedVector2Array(-8.8, -8.3, -0.1, 0.1, 4, -4.3, -4.6, -12.6)
+
+[node name="CheekSw" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1149, -2177)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:cheek_sw"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/CheekSw"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-10, -18)
+region_enabled = true
+region_rect = Rect2(181, 533, 15, 19)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/CheekSw"]
+polygon = PackedVector2Array(-8.4, -8.1, 0.3, 0.2, 4.4, -4.1, -4.2, -12.5)
+
+[node name="Easel" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1127, -2224)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:easel"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/Easel"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-5, -21)
+region_enabled = true
+region_rect = Rect2(153, 533, 9, 26)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Easel"]
+polygon = PackedVector2Array(-4, -3, 4, -3, 4, 1, -4, 1)
+
+[node name="Leg02Ne" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1232, -2338)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:leg_02_ne"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/Leg02Ne"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-3, -10)
+region_enabled = true
+region_rect = Rect2(231, 533, 6, 11)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Leg02Ne"]
+polygon = PackedVector2Array(-1.5, -2.5, 1.5, -2.5, 1.5, 0.5, -1.5, 0.5)
+
+[node name="Leg03Ne" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1196, -2304)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:leg_03_ne"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/Leg03Ne"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-4, -11)
+region_enabled = true
+region_rect = Rect2(214, 533, 7, 13)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Leg03Ne"]
+polygon = PackedVector2Array(-1.5, -2.5, 1.5, -2.5, 1.5, 0.5, -1.5, 0.5)
+
+[node name="Leg03Sw" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1232, -2266)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:leg_03_sw"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/Leg03Sw"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-4, -11)
+region_enabled = true
+region_rect = Rect2(206, 533, 6, 14)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Leg03Sw"]
+polygon = PackedVector2Array(-1.5, -2.5, 1.5, -2.5, 1.5, 0.5, -1.5, 0.5)
+
+[node name="Leg04Ne" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1159, -2268)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:leg_04_ne"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/Leg04Ne"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-3, -10)
+region_enabled = true
+region_rect = Rect2(223, 533, 6, 12)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Leg04Ne"]
+polygon = PackedVector2Array(-1.5, -2.5, 1.5, -2.5, 1.5, 0.5, -1.5, 0.5)
+
+[node name="Leg04Sw" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1195, -2230)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:leg_04_sw"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/Leg04Sw"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-4, -12)
+region_enabled = true
+region_rect = Rect2(198, 533, 6, 15)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Leg04Sw"]
+polygon = PackedVector2Array(-1.5, -2.5, 1.5, -2.5, 1.5, 0.5, -1.5, 0.5)
+
+[node name="Leg05Ne" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1117, -2228)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:leg_05_ne"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/Leg05Ne"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-4, -10)
+region_enabled = true
+region_rect = Rect2(239, 533, 5, 11)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Leg05Ne"]
+polygon = PackedVector2Array(-1.5, -2.5, 1.5, -2.5, 1.5, 0.5, -1.5, 0.5)
+
+[node name="Leg05Sw" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1154, -2190)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_canteen_props_v02:leg_05_sw"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/NhaAn/Leg05Sw"]
+texture = ExtResource("60_nha_an_props")
+centered = false
+offset = Vector2(-3, -12)
+region_enabled = true
+region_rect = Rect2(246, 533, 5, 9)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Leg05Sw"]
+polygon = PackedVector2Array(-1.5, -2.5, 1.5, -2.5, 1.5, 0.5, -1.5, 0.5)
+
+[node name="Rail0" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1670, -2212)
+collision_layer = 2
+collision_mask = 0
+metadata/note = "collision of the white railing drawn in the base layer (no sprite of its own)"
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Rail0"]
+polygon = PackedVector2Array(-0.5, 0.4, 1.7, 10.2, 4.9, 19.9, 9.1, 29.1, 14.3, 38, 23.5, 50, 30.7, 57.2, 38.6, 63.7, 51.5, 71.8, 60.8, 76, 70.4, 79.4, 85.3, 82.4, 95.5, 83.2, 105.6, 82.9, 105.5, 80.9, 95.5, 81.2, 85.6, 80.4, 70.9, 77.4, 61.5, 74.2, 52.5, 70, 39.8, 62.1, 32.1, 55.8, 25.1, 48.7, 15.9, 36.8, 10.9, 28.2, 6.8, 19.1, 3.6, 9.7, 1.4, -0.1)
+
+[node name="Rail1" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1569, -2130)
+collision_layer = 2
+collision_mask = 0
+metadata/note = "collision of the white railing drawn in the base layer (no sprite of its own)"
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Rail1"]
+polygon = PackedVector2Array(-0.8, 1.1, 68.5, 67.1, 106.2, 28.4, 104.8, 27, 69, 65.2, 0.6, -0.3)
+
+[node name="Rail2" type="StaticBody2D" parent="World/NhaAn"]
+position = Vector2(-1473, -2110)
+collision_layer = 2
+collision_mask = 0
+metadata/note = "collision of the white railing drawn in the base layer (no sprite of its own)"
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/NhaAn/Rail2"]
+polygon = PackedVector2Array(-0.2, 0.3, 12, 9.7, 32, 21.2, 53.6, 29.6, 68.6, 33.2, 83.9, 35.4, 107, 35.6, 129.9, 32.2, 144.8, 28, 166, 18.9, 185.6, 6.6, 203.1, -8.5, 213.4, -20, 222.4, -32.6, 233.4, -52.9, 239, -67.3, 244.4, -89.7, 242.5, -90.2, 237.1, -67.9, 231.6, -53.7, 220.7, -33.6, 211.8, -21.3, 201.7, -9.9, 184.4, 5, 165.1, 17.1, 144.1, 26.1, 129.5, 30.2, 106.9, 33.6, 84, 33.4, 69, 31.3, 54.2, 27.7, 32.9, 19.4, 13.1, 8, 1, -1.3)
+
+[node name="TreeRound0" parent="World/NhaAn" instance=ExtResource("28_tree_round")]
+position = Vector2(-1040, -2172)
+metadata/note = "model tree (canopy cells round (-1040, -2172), top 78 px)"
+
+[node name="TreeTall0" parent="World/NhaAn" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1196, -2170)
+metadata/note = "the pine left of the walkway in the 360 'Trước nhà phục vụ sinh viên'; position estimated from the photo, not in the model (unverified)"
+
+[node name="DoorInteract" parent="World/NhaAn" instance=ExtResource("63_interactable")]
+position = Vector2(-1119, -2193)
+subject_id = &"door_nha_an"
+prompt = "Vào Nhà ăn"
+dialogue = ExtResource("62_nha_an_preparing")
+metadata/note = "Entrance of Nhà ăn: placeholder line until the interior exists (owner, 2026-11-09)"
+
+[node name="CanopyFade" type="Area2D" parent="World/NhaAn" node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("55_canopy_fade")
+roof = NodePath("Roof")
+faded_alpha = 0.35
+duration = 0.2
+
+[node name="Roof" type="Sprite2D" parent="World/NhaAn/CanopyFade"]
+z_index = 1
+position = Vector2(-1267, -2383)
+texture = ExtResource("60_nha_an_props")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 533, 151, 186)
+
+[node name="Shape" type="CollisionPolygon2D" parent="World/NhaAn/CanopyFade"]
+polygon = PackedVector2Array(-1351.5, -2364, -1158.7, -2178, -1113.9, -2224.5, -1306.8, -2410.4)
+
 [node name="SpawnPoint" parent="."]
 position = Vector2(-4, 70)
 metadata/note = "The game starts outside gate A, facing it (MVP_CAMPUS_TOUR.md section 5)."
@@ -2437,6 +2927,16 @@ location = ExtResource("58_loc_toa_d_door")
 
 [node name="Shape" type="CollisionShape2D" parent="World/Locations/ToaDDoor"]
 shape = SubResource("CircleShape2D_toa_d_door")
+
+[node name="NhaAnDoor" type="Area2D" parent="World/Locations"]
+position = Vector2(-1119, -2193)
+collision_layer = 0
+monitorable = false
+script = ExtResource("4_trigger")
+location = ExtResource("61_loc_nha_an_door")
+
+[node name="Shape" type="CollisionShape2D" parent="World/Locations/NhaAnDoor"]
+shape = SubResource("CircleShape2D_nha_an_door")
 
 [node name="NPCs" type="Node2D" parent="World" parent_id_path=PackedInt32Array(1204588205) index="7" unique_id=644622951]
 y_sort_enabled = true

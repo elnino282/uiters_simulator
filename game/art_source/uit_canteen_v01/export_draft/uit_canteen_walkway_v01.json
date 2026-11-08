@@ -1,0 +1,220 @@
+{
+  "asset": "uit_canteen_walkway_v01",
+  "frame": "game px",
+  "roof": {
+    "texture": "uit_canteen_walkway_roof_v01.png",
+    "node_pos_game_px": [
+      -1267,
+      -2383
+    ],
+    "z_index": 1,
+    "fade_area_game_px": [
+      [
+        -1351.5,
+        -2364.0
+      ],
+      [
+        -1158.7,
+        -2178.0
+      ],
+      [
+        -1113.9,
+        -2224.5
+      ],
+      [
+        -1306.8,
+        -2410.4
+      ]
+    ],
+    "faded_alpha": 0.35,
+    "fade_seconds": 0.2
+  },
+  "props_atlas": "uit_canteen_walkway_props_v01.png",
+  "props": {
+    "leg_00_ne": {
+      "hidden_by": "the large drum"
+    },
+    "leg_00_sw": {
+      "hidden_by": "the large drum"
+    },
+    "leg_01_ne": {
+      "hidden_by": "the large drum"
+    },
+    "leg_01_sw": {
+      "hidden_by": "the large drum"
+    },
+    "leg_02_ne": {
+      "node_pos_game_px": [
+        -1232,
+        -2338
+      ],
+      "offset": [
+        -3,
+        -10
+      ],
+      "z_index": 0,
+      "region": [
+        78,
+        0,
+        6,
+        11
+      ]
+    },
+    "leg_02_sw": {
+      "hidden_by": "the large drum"
+    },
+    "leg_03_ne": {
+      "node_pos_game_px": [
+        -1196,
+        -2304
+      ],
+      "offset": [
+        -4,
+        -11
+      ],
+      "z_index": 0,
+      "region": [
+        61,
+        0,
+        7,
+        13
+      ]
+    },
+    "leg_03_sw": {
+      "node_pos_game_px": [
+        -1232,
+        -2266
+      ],
+      "offset": [
+        -4,
+        -11
+      ],
+      "z_index": 0,
+      "region": [
+        53,
+        0,
+        6,
+        14
+      ]
+    },
+    "leg_04_ne": {
+      "node_pos_game_px": [
+        -1159,
+        -2268
+      ],
+      "offset": [
+        -3,
+        -10
+      ],
+      "z_index": 0,
+      "region": [
+        70,
+        0,
+        6,
+        12
+      ]
+    },
+    "leg_04_sw": {
+      "node_pos_game_px": [
+        -1195,
+        -2230
+      ],
+      "offset": [
+        -4,
+        -12
+      ],
+      "z_index": 0,
+      "region": [
+        45,
+        0,
+        6,
+        15
+      ]
+    },
+    "leg_05_ne": {
+      "node_pos_game_px": [
+        -1117,
+        -2228
+      ],
+      "offset": [
+        -4,
+        -10
+      ],
+      "z_index": 0,
+      "region": [
+        86,
+        0,
+        5,
+        11
+      ]
+    },
+    "leg_05_sw": {
+      "node_pos_game_px": [
+        -1154,
+        -2190
+      ],
+      "offset": [
+        -3,
+        -12
+      ],
+      "z_index": 0,
+      "region": [
+        93,
+        0,
+        5,
+        9
+      ]
+    },
+    "easel": {
+      "node_pos_game_px": [
+        -1127,
+        -2224
+      ],
+      "offset": [
+        -5,
+        -21
+      ],
+      "z_index": 0,
+      "region": [
+        0,
+        0,
+        9,
+        26
+      ]
+    },
+    "cheek_ne": {
+      "node_pos_game_px": [
+        -1108,
+        -2219
+      ],
+      "offset": [
+        -10,
+        -20
+      ],
+      "z_index": 0,
+      "region": [
+        11,
+        0,
+        15,
+        21
+      ]
+    },
+    "cheek_sw": {
+      "node_pos_game_px": [
+        -1149,
+        -2177
+      ],
+      "offset": [
+        -10,
+        -18
+      ],
+      "z_index": 0,
+      "region": [
+        28,
+        0,
+        15,
+        19
+      ]
+    }
+  }
+}

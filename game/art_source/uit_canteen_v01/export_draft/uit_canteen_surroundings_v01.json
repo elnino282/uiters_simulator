@@ -1,0 +1,53 @@
+{
+  "asset": "uit_canteen_surroundings_v01",
+  "frame": "game px",
+  "decals": [
+    {
+      "name": "Apron",
+      "texture": "uit_canteen_apron_v01.png",
+      "node_pos_game_px": [
+        -1746,
+        -2567
+      ],
+      "z_index": -3
+    }
+  ],
+  "reused": [
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_tree_round.tscn",
+      "node_pos_game_px": [
+        -1040,
+        -2172
+      ],
+      "note": "model tree (canopy cells round (-1040, -2172), top 78 px)"
+    },
+    {
+      "scene": "res://scenes/campus/gate_demo/props/uit_tree_tall.tscn",
+      "node_pos_game_px": [
+        -1196,
+        -2170
+      ],
+      "note": "the pine left of the walkway in the 360 'Trước nhà phục vụ sinh viên'; position estimated from the photo, not in the model (unverified)"
+    }
+  ],
+  "locations": {
+    "loc_nha_an_door": [
+      -1119,
+      -2193
+    ]
+  },
+  "interactables": {
+    "door_nha_an": {
+      "game_px": [
+        -1119,
+        -2193
+      ],
+      "dialogue": "Đang chuẩn bị",
+      "note": "placeholder until the interior exists (owner)"
+    }
+  },
+  "not_placed": [
+    "Potted plants in the walkway mouth (360 photo)",
+    "The far model tree at (-1379, -1853): Tòa B's area"
+  ]
+}
