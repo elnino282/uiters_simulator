@@ -19,8 +19,8 @@
     }
   },
   "counts": {
-    "approved": 39,
-    "draft": 21,
+    "approved": 41,
+    "draft": 22,
     "missing": 2,
     "reference_ready": 2,
     "review": 7
@@ -356,6 +356,76 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/building_c_v01.json"
+    },
+    {
+      "id": "building_d_v01",
+      "category": "architecture",
+      "description": "Tòa D draft v01: one storey (walls 26 px, eaves 28 px, ridge 55 px) with a hipped blue roof and a white two-post porch in front of the double door, base (walls below 12 px) and upper layers on one 300x247 canvas, pivot (151, 239) = game (135, -2471). Footprint mask, landmarks JSON (door, info board, porch, the model's porch and the posts behind the far end recorded, not drawn) and surroundings (apron, reused props).",
+      "source_refs": {
+        "depends_on": [
+          "building_01_draft_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_d_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new module pitched_roof; Tòa B, E, C and the C-E link outputs unchanged). Geometry measured in Blender 5.2 (uit_building_d_v01.blend, built by blender/build_d_proj.py, measured by blender/measure_d.py -> building_d_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Roof form (hipped) and porch (two posts in front of the front door) follow the real photo images/locations/toad/1.webp and the local 360 view 'Cổng B' (owner's choice 2026-11-08); colours after the photo. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Scripts: building_d_v01.py, surroundings_d_v01.py, review_d_v01.py."
+      },
+      "editable_source": "game/art_source/uit_building_d_v01/export_draft/uit_building_d_base_v01.png",
+      "exported_png": null,
+      "expected_size": {
+        "width": 300,
+        "height": 247,
+        "frame_width": 300,
+        "frame_height": 247
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
+      "reviewer": "elnino282 approved draft v01 (2026-11-08) and asked for v02; not approved for production. Roof form and porch position follow the photo, not the model; sign, banner and prop positions are estimates.",
+      "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photo, 360 tour and satellite reference rights unverified (reference only).",
+      "campus_verified": false,
+      "pipeline_status": "concept",
+      "manifest": "docs/art/manifests/building_d_v01.json"
+    },
+    {
+      "id": "building_d_v02",
+      "category": "architecture",
+      "description": "Tòa D v02 atlas (PD-028): region `base` (walls below 12 px, under the player at the pivot 135,-2471, z_index -2), `upper_porch` (porch roof and posts at the porch's front edge), 9 rows `upper_e00`..`upper_e08` on the visible short end and 17 strips `upper_s00`..`upper_s16` along the long axis, each Y-sorted at its front-most ground point. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up layer (eave shadow on the walls, lettering on the porch banner and the sign).",
+      "source_refs": {
+        "depends_on": [
+          "building_d_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_d_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new module pitched_roof; Tòa B, E, C and the C-E link outputs unchanged). Geometry measured in Blender 5.2 (uit_building_d_v01.blend, built by blender/build_d_proj.py, measured by blender/measure_d.py -> building_d_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Roof form (hipped) and porch (two posts in front of the front door) follow the real photo images/locations/toad/1.webp and the local 360 view 'Cổng B' (owner's choice 2026-11-08); colours after the photo. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Then touched up in Pixelorama through the MCP bridge (a GDScript routine painting a separate `touchup` layer, 83 pixels); source codeart/touchup/building_d_touchup_v02.pxo (layers base_generated + touchup), applied last by building_d_v02.py."
+      },
+      "editable_source": "game/art_source/uit_building_d_v01/codeart/touchup/building_d_touchup_v02.png",
+      "exported_png": "game/assets/campus/buildings/uit_building_d_v02.png",
+      "expected_size": {
+        "width": 498,
+        "height": 570,
+        "frame_width": 498,
+        "frame_height": 570
+      },
+      "pivot": {
+        "x": 151.0,
+        "y": 239.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/main/main.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved v01 and requested v02 and its in-game use (Tòa D integration, PD-028), 2026-11-08; visual review of the result pending.",
+      "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photo, 360 tour and satellite reference rights unverified (reference only).",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/building_d_v02.json"
     },
     {
       "id": "building_e_v01",
@@ -826,6 +896,47 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_building_c_v02.json"
+    },
+    {
+      "id": "uit_building_d_props_v02",
+      "category": "prop",
+      "description": "Tòa D v02 props atlas: the apron decal (z -3): paved strip along the front face and the visible end, porch forecourt with its step edge. Placements and reused prop scenes: uit_building_d_surroundings_v02.json (World/ToaD in main.tscn).",
+      "source_refs": {
+        "depends_on": [
+          "building_d_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_d_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new module pitched_roof; Tòa B, E, C and the C-E link outputs unchanged). Geometry measured in Blender 5.2 (uit_building_d_v01.blend, built by blender/build_d_proj.py, measured by blender/measure_d.py -> building_d_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read. Roof form (hipped) and porch (two posts in front of the front door) follow the real photo images/locations/toad/1.webp and the local 360 view 'Cổng B' (owner's choice 2026-11-08); colours after the photo. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Script: surroundings_d_v02.py."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/toa_d/uit_building_d_props_v02.png",
+      "expected_size": {
+        "width": 307,
+        "height": 155,
+        "frame_width": 307,
+        "frame_height": 155
+      },
+      "pivot": {
+        "x": 0.0,
+        "y": 0.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/main/main.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested these props and their in-game use, 2026-11-08; positions are estimates.",
+      "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photo, 360 tour and satellite reference rights unverified (reference only).",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_building_d_props_v02.json"
     },
     {
       "id": "uit_building_e_props_v02",

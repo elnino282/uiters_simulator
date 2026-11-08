@@ -1,0 +1,149 @@
+{
+  "asset": "building_d_geometry_v01",
+  "source": "ref_toad_faces.json and ref_toad_links.json from NewMap.glb (sha256 adf68211...), building_01, build_d_proj.py",
+  "frame": "game px of gate_demo_conversion; z = px above Tòa D's ground (model y -0.05007)",
+  "axes": {
+    "long_axis_u": [
+      -0.94682,
+      -0.32175
+    ],
+    "front_normal_w": [
+      -0.32175,
+      0.94682
+    ],
+    "model_rotation_deg": 24.89,
+    "note": "game point = u * long_axis_u + w * front_normal_w. Visible from the game camera: the front long face (largest w) and the short end at the smallest u."
+  },
+  "box": {
+    "u": [
+      572.1,
+      828.4
+    ],
+    "w": [
+      -2543.6,
+      -2415.5
+    ],
+    "wall_top_px": 25.7
+  },
+  "eave": {
+    "z_px": 28.3,
+    "overhang_px": 5.1
+  },
+  "model_roof": {
+    "flat_z_px": 41.0,
+    "parapet_top_px": 55.2,
+    "note": "the model has a flat roof behind a blue fascia; the owner chose a pitched (hipped) blue roof after the real photo and the 360 'Cổng B' view (2026-11-08): eaves at the wall top, ridge at the model's parapet top"
+  },
+  "front_face": {
+    "w": -2415.5,
+    "doors": [
+      {
+        "u": [
+          625.9,
+          646.7
+        ],
+        "z": [
+          0.2,
+          17.7
+        ]
+      }
+    ],
+    "windows": [
+      {
+        "u": [
+          583.1,
+          604.0
+        ],
+        "z": [
+          5.4,
+          17.7
+        ]
+      },
+      {
+        "u": [
+          668.5,
+          689.3
+        ],
+        "z": [
+          5.4,
+          17.7
+        ]
+      },
+      {
+        "u": [
+          711.2,
+          732.0
+        ],
+        "z": [
+          5.4,
+          17.7
+        ]
+      }
+    ]
+  },
+  "model_porch": {
+    "u": [
+      828.2,
+      859.2
+    ],
+    "w": [
+      -2548.9,
+      -2410.3
+    ],
+    "z": [
+      25.6,
+      28.3
+    ],
+    "note": "porch canopy at the far short end in the model; not drawn (owner, 2026-11-08: a two-post porch in front of the front door, after the photo)"
+  },
+  "links": {
+    "items": [
+      {
+        "material": "Sree_Nails_4",
+        "u": [
+          936.2,
+          939.3
+        ],
+        "w": [
+          -2589.0,
+          -2585.9
+        ],
+        "z": [
+          25.6,
+          25.8
+        ]
+      },
+      {
+        "material": "Sree_Nails_4",
+        "u": [
+          887.6,
+          893.2
+        ],
+        "w": [
+          -2588.9,
+          -2585.8
+        ],
+        "z": [
+          25.6,
+          25.8
+        ]
+      }
+    ],
+    "note": "raised non-tree structures around D outside its footprint. No canopy or covered walkway connects D to Tòa C (the football field lies between them)."
+  },
+  "footprint_layout_bbox_px": [
+    -7.8,
+    -2676.0,
+    277.4,
+    -2470.7
+  ],
+  "pivot_px": [
+    135,
+    -2471
+  ],
+  "pivot_rule": "x = footprint bbox centre, y = footprint point nearest the camera (same rule as building_sprites.json)",
+  "render_frame_px": [
+    496,
+    270
+  ]
+}

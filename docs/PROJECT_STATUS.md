@@ -27,7 +27,8 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   - Tòa B (2026-11-08, PD-024), Tòa E (2026-11-08, PD-025) and Tòa C (2026-11-08, PD-026): code-drawn v02 art with
     Y-sorted upper layers, entrance locations `loc_toa_b_door`, `loc_toa_b_lobby`, `loc_toa_e_door` and
     `loc_toa_c_door`. Between Tòa C and Tòa E, the canopy walkway and the stone terrace (2026-11-08, PD-027) have a
-    roof that fades while the player stands under it. The other buildings are still drafts;
+    roof that fades while the player stands under it. Tòa D (2026-11-08, PD-028): code-drawn v02 with a hipped roof
+    and a porch, location `loc_toa_d_door`. The other buildings are still drafts;
   - Hàn Thuyên in front of the gate (2026-11-06, display only): paved sidewalks, a red curb, street trees in pits, lamps,
     a sign, a bin and a notice board, a median with trees, lane marks and two crossings (`GateStreet`, `PropRow`);
   - a pause menu (`pause_menu.tscn`, last child of `HUD`, action `pause` = Esc). An open campus map takes Esc first, and
@@ -42,6 +43,15 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement and interiors.
+
+## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the Tòa D integration)
+
+All 31 Godot CI steps pass locally, including the new `toa_d_area_test.gd` (110 checks). It loads `main.tscn` and checks
+the PD-028 sort against the atlas pixels for players at the door, under the porch, in front of the long face, beside
+the short end and behind the building, plus the footprint collision, the door anchor and the way in. Tòa B, C, E and the
+C–E link outputs re-run byte-identical after the kit addition (`pitched_roof`); Tòa D re-runs byte-identical (19/19).
+Python checks as before (CRLF-only failures). Visual check: in-game capture at Tòa D's door
+(`game/art_source/uit_building_d_v01/review/ingame_toa_d_entrance_v02.png`). There was no manual keyboard playtest.
 
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-08, after the C–E link integration)
 

@@ -141,6 +141,14 @@ and without the letter → card exchange (MVP step 2).
   - `CanopyFade` (`scripts/world/canopy_fade.gd`, `Area2D` on the roof's ground footprint) with `Roof` (`Sprite2D`,
     z 1): the roof always draws above the player and fades to alpha 0.35 while the player stands under it.
   Art: `assets/campus/c_e_link/` (roof, props atlas, terrace decal). No generated file changes.
+- **Tòa D area (PD-028):** `main.tscn` hides the generated `World/BuildingArt/building_01` and adds the hand-owned,
+  Y-sorted `World/ToaD`:
+  - `Base` at z -2 (lower walls), `Apron` at z -3;
+  - `UpperPorch` (porch roof and posts at the porch's front edge), `UpperE00`…`UpperE08` (rows on the visible short
+    end), `UpperS00`…`UpperS16` (strips along the long axis);
+  - reused prop scenes (shrub beds, bench, bin, lamp, notice board).
+  Art: `assets/campus/buildings/uit_building_d_v02.png`, `assets/campus/toa_d/uit_building_d_props_v02.png`. Collision
+  stays the generated `Phase02/Buildings/building_01` footprint. `World/Locations` gains `ToaDDoor`.
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.
@@ -175,6 +183,7 @@ Main (inherits CampusPixelArt, script campus_pixel_art.gd)
 │  ├─ ToaE (main.tscn only, PD-025: base + 19 strips, 7 south-east rows, spiral, 6 columns, stair, props; hides BuildingArt/building_04)
 │  ├─ ToaC (main.tscn only, PD-026: base + 70 strips, 8 west-end rows, apron, props; hides BuildingArt/building_02)
 │  ├─ LinkCE (main.tscn only, PD-027: terrace decal, posts, beds, umbrellas, CanopyFade + Roof at z 1)
+│  ├─ ToaD (main.tscn only, PD-028: base + porch + 17 strips + 9 end rows, apron, props; hides BuildingArt/building_01)
 │  ├─ Locations (CampusLocations facade + LocationTrigger areas)   ← gameplay layer
 │  └─ NPCs (3 × npc.tscn)                                          ← gameplay layer
 ├─ Phase02 (Phase 02 placeholder buildings/fences/gates: collision source; P toggles the review layer)

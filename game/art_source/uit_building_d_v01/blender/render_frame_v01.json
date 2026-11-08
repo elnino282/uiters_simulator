@@ -1,0 +1,14 @@
+{
+  "canvas_px": [
+    496,
+    270
+  ],
+  "origin_px": [
+    -169.436,
+    2448.09
+  ],
+  "note": "render pixel (i, j) covers game x = origin_x + i, screen-up = origin_u + (H - j); screen-up = -game_y + height_px",
+  "objects_building": 6,
+  "objects_context": 10,
+  "faces": 2414
+}

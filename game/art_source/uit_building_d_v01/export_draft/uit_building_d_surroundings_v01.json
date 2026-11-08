@@ -1,0 +1,120 @@
+{
+  "asset": "uit_building_d_surroundings_v01",
+  "origin": "Tòa D pivot (game px)",
+  "pivot_game_px": [
+    135,
+    -2471
+  ],
+  "draw_order": "apron, building base, props/players sorted by ground y, building upper before the props in front",
+  "not_drawn": [
+    "banner board beside the building (photo; model posts behind the far end)",
+    "trees: generated campus layer World/Trees"
+  ],
+  "placements": [
+    {
+      "sprite": "uit_building_d_apron_v01",
+      "reuse": null,
+      "top_left_pivot_px": [
+        -149.0,
+        -124.0
+      ],
+      "ground_pivot_px": [
+        -149.0,
+        -124.0
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Ground decal: paved strip along the front face and the visible end, porch forecourt with its step edge. Widths are game choices."
+    },
+    {
+      "sprite": "uit_shrub_bed_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_shrub_bed_v01.png",
+      "top_left_pivot_px": [
+        52.0,
+        2.3
+      ],
+      "ground_pivot_px": [
+        90.0,
+        15.3
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Low shrubs along the front wall (photo)."
+    },
+    {
+      "sprite": "uit_shrub_bed_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_shrub_bed_v01.png",
+      "top_left_pivot_px": [
+        -104.1,
+        -50.7
+      ],
+      "ground_pivot_px": [
+        -66.1,
+        -37.7
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Low shrubs along the front wall (photo)."
+    },
+    {
+      "sprite": "uit_bench_v01",
+      "reuse": "game/assets/campus/street/uit_bench_v01.png",
+      "top_left_pivot_px": [
+        -49.2,
+        -33.1
+      ],
+      "ground_pivot_px": [
+        -36.2,
+        -19.1
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bench on the paved strip; position unverified."
+    },
+    {
+      "sprite": "uit_bin_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_bin_v01.png",
+      "top_left_pivot_px": [
+        53.2,
+        -1.7
+      ],
+      "ground_pivot_px": [
+        59.2,
+        13.3
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Bin beside the porch; position unverified."
+    },
+    {
+      "sprite": "uit_street_lamp_v01",
+      "reuse": "game/assets/campus/gate_demo/uit_street_lamp_v01.png",
+      "top_left_pivot_px": [
+        92.3,
+        -31.5
+      ],
+      "ground_pivot_px": [
+        100.3,
+        31.5
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Lamp at the corner of the yard; position unverified."
+    },
+    {
+      "sprite": "uit_notice_board_v01",
+      "reuse": "game/assets/campus/street/uit_notice_board_v01.png",
+      "top_left_pivot_px": [
+        -32.1,
+        -48.8
+      ],
+      "ground_pivot_px": [
+        -14.1,
+        -15.8
+      ],
+      "ground_height_px": 0.0,
+      "verified": false,
+      "note": "Info board marker from the landmarks JSON."
+    }
+  ]
+}
