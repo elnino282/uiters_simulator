@@ -10,34 +10,32 @@ size = Vector2(3, 3)
 [sub_resource type="RectangleShape2D" id="Shape_under_roof"]
 size = Vector2(96, 26)
 
-[node name="BikeShed" type="Node2D"]
+[node name="BikeShed" type="StaticBody2D"]
 texture_filter = 1
-metadata/asset_id = "uit_bike_shed_roof_v01"
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_bike_shed_posts_v01"
 metadata/art_status = "draft"
 metadata/note = "Open motorbike shed, 96 px wide: four posts with footprints and a roof drawn above the player that fades while they stand under it (PD-027). Origin = ground line of the front posts, centre."
 
-[node name="Posts" type="StaticBody2D" parent="."]
-collision_layer = 2
-collision_mask = 0
-
-[node name="Sprite2D" type="Sprite2D" parent="Posts"]
+[node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("1_posts")
 centered = false
 offset = Vector2(-48, -26)
 
-[node name="Post0" type="CollisionShape2D" parent="Posts"]
+[node name="Post0" type="CollisionShape2D" parent="."]
 position = Vector2(-45, -1)
 shape = SubResource("Footprint_post")
 
-[node name="Post1" type="CollisionShape2D" parent="Posts"]
+[node name="Post1" type="CollisionShape2D" parent="."]
 position = Vector2(-15, -1)
 shape = SubResource("Footprint_post")
 
-[node name="Post2" type="CollisionShape2D" parent="Posts"]
+[node name="Post2" type="CollisionShape2D" parent="."]
 position = Vector2(14, -1)
 shape = SubResource("Footprint_post")
 
-[node name="Post3" type="CollisionShape2D" parent="Posts"]
+[node name="Post3" type="CollisionShape2D" parent="."]
 position = Vector2(44, -1)
 shape = SubResource("Footprint_post")
 

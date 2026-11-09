@@ -31,8 +31,6 @@
   ],
   "depends_on": [],
   "integration": [
-    "game/scenes/main/main.tscn",
-    "game/scenes/campus/gate_demo/props/uit_motorbike_red.tscn",
-    "game/scenes/campus/gate_demo/props/uit_motorbike_blue.tscn"
+    "game/scenes/main/main.tscn"
   ]
 }

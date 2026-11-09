@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_motorbike_blue_v01",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Parked motorbike, blue, side view; stand-alone copy of a frame of the Tòa B motorbike sheet.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 20,
+    "height": 14,
+    "frame_width": 20,
+    "frame_height": 14
+  },
+  "campus_verified": false,
+  "provenance": "Republished unchanged from game/assets/campus/toa_b/uit_motorbike_v01.png (code-drawn by Claude Code, 2026-11-08) by game/art_source/uit_landscape_v01/draw_landscape_v01.py, so each prop scene has its own texture. Palette upl_core_v1 only, binary alpha; no image model and no paid API.",
+  "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+  "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/landscape/uit_motorbike_blue_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 20,
+        "height": 14,
+        "frame_width": 20,
+        "frame_height": 14
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_motorbike_v01"
+  ],
+  "integration": [
+    "game/scenes/campus/gate_demo/props/uit_motorbike_blue.tscn"
+  ]
+}
