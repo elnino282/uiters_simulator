@@ -1,0 +1,940 @@
+[
+ {
+  "file": "assets/campus/buildings/building_01_draft_v01.png",
+  "size": [
+   291,
+   244
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 43620,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/building_02_draft_v01.png",
+  "size": [
+   905,
+   973
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 328111,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/building_03_draft_v01.png",
+  "size": [
+   273,
+   340
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 49390,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/building_04_draft_v01.png",
+  "size": [
+   321,
+   731
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 170655,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/building_05_draft_v01.png",
+  "size": [
+   449,
+   519
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 155656,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/building_06_draft_v01.png",
+  "size": [
+   581,
+   938
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 333325,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/building_07_draft_v01.png",
+  "size": [
+   995,
+   940
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 466568,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/uit_building_b_v02.png",
+  "size": [
+   1561,
+   1112
+  ],
+  "colours": 13,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 310717,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/uit_building_c_v02.png",
+  "size": [
+   1581,
+   2661
+  ],
+  "colours": 12,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 324993,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/uit_building_d_v02.png",
+  "size": [
+   498,
+   570
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 43973,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/uit_building_e_v02.png",
+  "size": [
+   1544,
+   1236
+  ],
+  "colours": 12,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 185126,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/uit_building_toa_a_v01.png",
+  "size": [
+   995,
+   940
+  ],
+  "colours": 11,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 466568,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/uit_cafe_voi_v02.png",
+  "size": [
+   503,
+   378
+  ],
+  "colours": 8,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 40535,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/buildings/uit_canteen_v02.png",
+  "size": [
+   503,
+   1103
+  ],
+  "colours": 10,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 173617,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/c_e_link/c_e_link_props_v01.png",
+  "size": [
+   486,
+   511
+  ],
+  "colours": 12,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 34095,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/c_e_link/c_e_link_roof_v01.png",
+  "size": [
+   160,
+   207
+  ],
+  "colours": 5,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 11589,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/c_e_link/c_e_link_terrace_v01.png",
+  "size": [
+   713,
+   714
+  ],
+  "colours": 6,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 251849,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/cafe_voi/uit_cafe_voi_props_v02.png",
+  "size": [
+   475,
+   368
+  ],
+  "colours": 14,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 25423,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/fence/uit_fence_fence_v01.png",
+  "size": [
+   96,
+   32
+  ],
+  "colours": 15,
+  "off_palette_colours": 15,
+  "off_palette_px": 1774,
+  "soft_alpha_px": 0,
+  "opaque_px": 1774,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/fence/uit_fence_panel_diag_left_v02.png",
+  "size": [
+   16,
+   29
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 172,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": false
+ },
+ {
+  "file": "assets/campus/fence/uit_fence_panel_diag_right_v02.png",
+  "size": [
+   16,
+   29
+  ],
+  "colours": 5,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 172,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": false
+ },
+ {
+  "file": "assets/campus/fence/uit_fence_panel_flat_v02.png",
+  "size": [
+   53,
+   14
+  ],
+  "colours": 5,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 573,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": false
+ },
+ {
+  "file": "assets/campus/fence/uit_fence_panel_slope_v02.png",
+  "size": [
+   53,
+   19
+  ],
+  "colours": 5,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 573,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": false
+ },
+ {
+  "file": "assets/campus/fence/uit_fence_pillar_v01.png",
+  "size": [
+   16,
+   40
+  ],
+  "colours": 5,
+  "off_palette_colours": 5,
+  "off_palette_px": 448,
+  "soft_alpha_px": 0,
+  "opaque_px": 448,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_bin_v01.png",
+  "size": [
+   12,
+   16
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 136,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_bollard_v01.png",
+  "size": [
+   8,
+   16
+  ],
+  "colours": 6,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 86,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_planter_v01.png",
+  "size": [
+   24,
+   18
+  ],
+  "colours": 8,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 364,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_scale_test_16x24.png",
+  "size": [
+   16,
+   24
+  ],
+  "colours": 8,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 204,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_scale_test_16x32.png",
+  "size": [
+   16,
+   32
+  ],
+  "colours": 8,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 274,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_shrub_bed_v01.png",
+  "size": [
+   76,
+   14
+  ],
+  "colours": 8,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 798,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_street_lamp_v01.png",
+  "size": [
+   16,
+   64
+  ],
+  "colours": 6,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 302,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_tree_round_v01.png",
+  "size": [
+   32,
+   48
+  ],
+  "colours": 7,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 744,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/gate_demo/uit_tree_tall_v01.png",
+  "size": [
+   32,
+   48
+  ],
+  "colours": 7,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 642,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/nha_an/uit_canteen_props_v02.png",
+  "size": [
+   653,
+   719
+  ],
+  "colours": 11,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 66746,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_bench_v01.png",
+  "size": [
+   26,
+   15
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 306,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_notice_board_v01.png",
+  "size": [
+   36,
+   34
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 924,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_road_dash_v01.png",
+  "size": [
+   24,
+   5
+  ],
+  "colours": 2,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 48,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_road_sign_v01.png",
+  "size": [
+   13,
+   40
+  ],
+  "colours": 6,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 236,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_road_zebra_v01.png",
+  "size": [
+   28,
+   223
+  ],
+  "colours": 2,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 3080,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_street_bin_v01.png",
+  "size": [
+   12,
+   17
+  ],
+  "colours": 6,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 200,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_tree_flame_v01.png",
+  "size": [
+   48,
+   56
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 1213,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_tree_pit_v01.png",
+  "size": [
+   44,
+   15
+  ],
+  "colours": 7,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 484,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/street/uit_tree_street_v01.png",
+  "size": [
+   48,
+   64
+  ],
+  "colours": 7,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 1156,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/toa_b/uit_building_b_props_v02.png",
+  "size": [
+   1170,
+   541
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 33870,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/toa_b/uit_motorbike_v01.png",
+  "size": [
+   60,
+   14
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 396,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/toa_c/uit_building_c_props_v02.png",
+  "size": [
+   926,
+   729
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 25883,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/toa_d/uit_building_d_props_v02.png",
+  "size": [
+   307,
+   155
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 7312,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/toa_e/uit_building_e_props_v02.png",
+  "size": [
+   435,
+   310
+  ],
+  "colours": 19,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 12299,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_guard_booth.png",
+  "size": [
+   64,
+   80
+  ],
+  "colours": 20,
+  "off_palette_colours": 20,
+  "off_palette_px": 2624,
+  "soft_alpha_px": 0,
+  "opaque_px": 2624,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": false
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_guard_booth_v04.png",
+  "size": [
+   31,
+   56
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 1582,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_pillar_v04.png",
+  "size": [
+   7,
+   24
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 149,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_retractable_gate.png",
+  "size": [
+   128,
+   48
+  ],
+  "colours": 21,
+  "off_palette_colours": 21,
+  "off_palette_px": 1408,
+  "soft_alpha_px": 0,
+  "opaque_px": 1408,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": false
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_retractable_leaf_left_closed_v04.png",
+  "size": [
+   96,
+   21
+  ],
+  "colours": 11,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 947,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_retractable_leaf_left_v04.png",
+  "size": [
+   72,
+   21
+  ],
+  "colours": 11,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 727,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_retractable_leaf_right_closed_v04.png",
+  "size": [
+   96,
+   21
+  ],
+  "colours": 11,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 947,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_retractable_stack_v01.png",
+  "size": [
+   20,
+   21
+  ],
+  "colours": 11,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 325,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_stone_sign.png",
+  "size": [
+   128,
+   80
+  ],
+  "colours": 22,
+  "off_palette_colours": 22,
+  "off_palette_px": 7017,
+  "soft_alpha_px": 0,
+  "opaque_px": 7017,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": false
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_stone_sign_closeup_v04.png",
+  "size": [
+   384,
+   148
+  ],
+  "colours": 7,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 56832,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_stone_sign_v02.png",
+  "size": [
+   256,
+   160
+  ],
+  "colours": 22,
+  "off_palette_colours": 22,
+  "off_palette_px": 27934,
+  "soft_alpha_px": 0,
+  "opaque_px": 27934,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": false
+ },
+ {
+  "file": "assets/campus/uit_gate/uit_gate_stone_sign_v04.png",
+  "size": [
+   77,
+   37
+  ],
+  "colours": 9,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 2843,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/tiles/uit_concrete_flat_v01.png",
+  "size": [
+   64,
+   16
+  ],
+  "colours": 3,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 1024,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/tiles/uit_ground_wang_v01.png",
+  "size": [
+   144,
+   576
+  ],
+  "colours": 10,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 82944,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/tiles/uit_paver_grass_v01.png",
+  "size": [
+   64,
+   64
+  ],
+  "colours": 7,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 4096,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/tiles/uit_plaza_tiles_v01.png",
+  "size": [
+   64,
+   64
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 4096,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/tiles/uit_sidewalk_pavers_v01.png",
+  "size": [
+   64,
+   64
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 4096,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/tiles/uit_street_asphalt_v01.png",
+  "size": [
+   64,
+   64
+  ],
+  "colours": 3,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 4096,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ },
+ {
+  "file": "assets/tiles/uit_street_grass_v01.png",
+  "size": [
+   64,
+   64
+  ],
+  "colours": 4,
+  "off_palette_colours": 0,
+  "off_palette_px": 0,
+  "soft_alpha_px": 0,
+  "opaque_px": 4096,
+  "import_lossless_no_mipmaps": true,
+  "used_in_scenes": true
+ }
+]
