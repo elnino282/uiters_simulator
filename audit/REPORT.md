@@ -123,6 +123,9 @@ CI list, and stop before commit for approval.
 | ID | Status |
 |---|---|
 | F-01 | **Fixed in P3a** (2026-11-10): lawn below the ground tiles, edge blocker and tree rows; clear colour no longer visible. See `audit/after/p3a/overview_half.png`. |
+| F-02 | **Fixed in P3b** (2026-11-10): courts, parking pads and plazas are textured surfaces from `ground_v02_surfaces.json`; `Phase02/GroundLayer` is hidden. |
+| F-03 | **Fixed in P3b**: ground v02 polygon overlay (PD-031) with straight diagonal edges, kerbs and paved verges. See `audit/after/p3b/overview_half.png`. |
+| F-11 | **Partly fixed in P3b**: paver, granite slab, court, parking and grass-block textures exist; granite is used on Sân gạch, pavers elsewhere. |
 | F-12 | **Accepted by the owner**: `loc_toa_b_lobby` stays; noted in `docs/CAMPUS_REFERENCE.md`. |
 
 ## 7. Not covered

@@ -204,6 +204,10 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 
 ## Known issues
 
+- Fixed 2026-11-10 (P3b, PD-031): stair-stepped road edges and the blue court and parking placeholders are replaced by
+  the ground v02 polygon overlay. One 12-point walkway sliver (`walkway_d88ad6ef`) is not drawn. Yellow Phase 02
+  site-furniture marks are still visible in a few places.
+
 - Fixed 2026-11-10 (P3a): the grey area beyond the ground at the west, north and east edges is now lawn with a tree
   line, and the player can no longer walk onto it. A few asphalt slivers remain along the north edge.
 

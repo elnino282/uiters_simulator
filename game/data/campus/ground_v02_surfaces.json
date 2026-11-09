@@ -1,0 +1,25 @@
+{
+  "schema": "upl.ground_v02_surfaces/1",
+  "note": "Surface of every Phase 01 court_or_plaza record for the ground v02 overlay (PD-031). 'court' = green surround with a blue playing surface; 'none' = not drawn. 'basis' says what supports the choice; 'game choice' means no source shows what the real surface is. Read by res://scripts/campus/campus_ground_v02_builder.gd.",
+  "courts": {
+    "court_or_plaza_1355dcb5": {"surface": "court", "basis": "court rectangle beside Nhà phục vụ sinh viên; sports courts there in the 3D site and panoramas 26-29"},
+    "court_or_plaza_1736d837": {"surface": "court", "basis": "as above"},
+    "court_or_plaza_22ede3f7": {"surface": "court", "basis": "as above"},
+    "court_or_plaza_5c441083": {"surface": "court", "basis": "as above"},
+    "court_or_plaza_84e3f98d": {"surface": "court", "basis": "as above"},
+    "court_or_plaza_4a61f474": {"surface": "court", "basis": "as above"},
+    "court_or_plaza_96fd0bea": {"surface": "court", "basis": "as above; carries court markings in the model"},
+    "court_or_plaza_ea31bca0": {"surface": "court", "basis": "court rectangle with markings in the model; game choice for the colour"},
+    "court_or_plaza_f087a84d": {"surface": "court", "basis": "court rectangle with markings in the model; game choice for the colour"},
+    "court_or_plaza_2f155981": {"surface": "court", "basis": "game choice: rectangular field with bay lines in the model"},
+    "court_or_plaza_3f2de18b": {"surface": "parking", "basis": "long strip with serrated bays beside the entrance road: the model's parking shed (Nhà xe)"},
+    "court_or_plaza_2e10ddfb": {"surface": "parking", "basis": "game choice: service strip at the west edge"},
+    "court_or_plaza_15730009": {"surface": "parking", "basis": "game choice: small strip at the west edge"},
+    "court_or_plaza_3e061c18": {"surface": "parking", "basis": "game choice: small pad beside the road"},
+    "court_or_plaza_a0bd1c64": {"surface": "granite", "basis": "Sân gạch between Tòa C and Tòa E: large granite slabs (panorama 19)"},
+    "court_or_plaza_315260bc": {"surface": "paver", "basis": "game choice: small paved patch"},
+    "court_or_plaza_8d07ca1f": {"surface": "paver", "basis": "game choice: small paved patch"},
+    "court_or_plaza_7705013d": {"surface": "paver", "basis": "game choice: small paved patch near the Canteen"},
+    "court_or_plaza_7e32a67b": {"surface": "none", "basis": "under the Gate A guard booth; already hidden in main.tscn"}
+  }
+}

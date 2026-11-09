@@ -2,7 +2,7 @@
   "schema_version": 1,
   "asset_id": "uit_court_blue_v02",
   "kind": "tileset",
-  "status": "review",
+  "status": "integrated",
   "description": "Repeating blue acrylic sports-court surface (ground v02).",
   "palette": "upl_core_v1",
   "tile_size": 16,
@@ -15,7 +15,7 @@
   "campus_verified": false,
   "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced.",
   "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
-  "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+  "reviewer": "elnino282 requested ground v02 and its in-game use (P3b, PD-031), 2026-11-10; visual review of the result pending; campus placement unverified.",
   "files": [
     {
       "path": "game/assets/tiles/uit_court_blue_v02.png",
@@ -31,6 +31,7 @@
   ],
   "depends_on": [],
   "integration": [
+    "game/scenes/campus/CampusGroundV02.tscn",
     "game/scenes/tests/scale_prototype.tscn"
   ]
 }

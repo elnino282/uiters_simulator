@@ -42,6 +42,7 @@ entry that supersedes it. Do not edit history.
 | PD-028 | Tòa D, a one-storey hall with a hipped roof, rotated 25° against Tòa C (front long face and one short end visible): PD-025/PD-026's method. **base** layer (lower walls below 12 px) under the player (`z_index = -2`, apron at -3); the **porch** (roof and two posts) as its own Y-sorted sprite at its front edge, so a player under it draws in front of the door wall and behind the porch; the visible short end in 16 px **rows**; the rest in 16 px **strips along the long axis**, each at the front-most point of the walls in the strip. Hand-owned `World/ToaD` in `main.tscn`; the generated `building_01` draft is hidden by an override (the generated scenes still use the draft PNG, so it is not deleted); collision stays the generated footprint. No new script type. | — | Accepted (2026-11-08) | Tòa D |
 | PD-029 | Nhà ăn, a two-storey block of two drums, a V between them and a back block, with a covered walkway on its north-east side: PD-025…PD-028's method, cut by **screen columns** because the front is curved. **base** layer (plinth, walls below 12 px and the railing) under the player (`z_index = -2`, apron at -3); the **upper** layer in 16 px **screen columns**, each Y-sorted at the front-most ground point of the walls (with the 2 px fins) in its column. The walkway roof follows PD-027 (`z_index = 1` under a `CanopyFade`, roof pixels the large drum hides are left out); its arch legs, the easel and the step cheeks are Y-sorted props with small footprints; the railing has thin collision bands. Hand-owned `World/NhaAn` in `main.tscn`; the generated `building_05` draft is hidden by an override (kept: the generated scenes use it); collision stays the generated footprint. No new script type. | — | Accepted (2026-11-09) | Nhà ăn |
 | PD-030 | Café Vối, a tall one-storey hall with a gable roof, a front strip of tables under the eaves and a tarp at the north-east end: PD-029's method. **base** layer (walls below 12 px) under the player (`z_index = -2`, apron at -3); the **upper** layer in 16 px **screen columns**, each Y-sorted at the front-most ground point of the walls (hall, back annex, south-west lean-to) in its column, not of the layout footprint. The three umbrellas and the tarp follow PD-027 (each its own `Sprite2D` at `z_index = 1` under a `CanopyFade` on its ground area). Tables, chairs, poles, planters, counter, board and tarp posts are Y-sorted `StaticBody2D` props with small footprints; the pots are plain sprites. Hand-owned `World/CafeVoi` in `main.tscn`; the generated `building_03` draft is hidden by an override (kept); collision stays the generated footprint. The counter and the board are plain `Interactable`s (no new script type). | — | Accepted (2026-11-09) | Café Vối |
+| PD-031 | Roads run at about 45° to the 16 px grid, so the v01 tile ground shows 16 px stair-steps, and courts and parking are flat placeholder fills | Builder (existing pattern) | Accepted (2026-11-10) | Ground v02: a generated, display-only polygon overlay |
 
 ## Review outcome: 2026-11-05
 
@@ -368,3 +369,29 @@ on the strip or under the umbrellas sort wrongly, and nothing shows the umbrella
 **Rejected alternatives.**
 - *Columns anchored at the layout footprint*: equal here, but would break wherever a footprint includes a terrace.
 - *One Y-sorted sprite per table group*: chairs on both sides of a table would sort as one.
+
+### PD-031: Ground v02 as a generated polygon overlay (Accepted)
+
+**Problem.** 58 % of the road edge length lies within 5° of 45° in the game frame, and the corner Wang tileset has only
+axis-aligned transitions, so every diagonal edge is a 16 px staircase (audit F-03). Courts, plazas and parking were flat
+Phase 02 fills in an off-palette colour (F-02). The tile generator has no diagonal tiles and caps a corner set at three
+materials.
+
+**Decision (owner, 2026-11-10).** `scenes/campus/CampusGroundV02.tscn` is a new generated scene, built by
+`scripts/campus/campus_ground_v02_cli.gd` (`CampusGroundV02Builder`) from the same Phase 01 records and the same
+`gate_demo_conversion.tres` as the pixel-art campus. Each lawn, paving, court and road record becomes a `Polygon2D` with a
+repeating 64 px v02 texture; outlines are simplified (3 px, roads 5 px) so long edges are straight; every road gets a 2 px
+kerb and a 12 px paved verge. `data/campus/ground_v02_surfaces.json` names the surface of each court or plaza record with
+its basis. `main.tscn` instances the scene at z −49 and hides `Phase02/GroundLayer`.
+
+**What does not change.** The v01 tile ground (`uit_campus_tileset_v01.tres`, `Ground` in the generated campus scenes) stays
+underneath, untouched: tests and props keep reading its terrain bits. The overlay has no collision and no gameplay role.
+The 3D-to-2D conversion is not extended; no new script type beyond one builder and its CLI, mirroring the existing builders.
+
+**Verification.** `tests/campus_ground_v02_test.gd` (display only, z order, coverage, surface table, freshness) and the CI
+step `campus_ground_v02_cli.gd -- --check`.
+
+**Rejected alternatives.**
+- *A v02 tileset with diagonal tiles*: not supported by the generator; four or more materials need N⁴ corner tiles.
+- *Hand-drawn polygons per area*: 60 road records and 44 paving records; most roads would stay stepped.
+- *Changing the builder of `CampusPixelArt.tscn`*: touches both generated scenes and every test that reads terrain bits.
