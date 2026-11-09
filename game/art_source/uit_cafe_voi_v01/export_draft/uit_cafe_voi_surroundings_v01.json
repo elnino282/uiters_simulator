@@ -1,0 +1,50 @@
+{
+  "asset": "uit_cafe_voi_surroundings_v01",
+  "frame": "game px",
+  "decals": [
+    {
+      "name": "Apron",
+      "texture": "uit_cafe_voi_apron_v01.png",
+      "node_pos_game_px": [
+        -736,
+        -2497
+      ],
+      "z_index": -3
+    }
+  ],
+  "reused": [],
+  "locations": {
+    "loc_cafe_voi": [
+      -492,
+      -2278
+    ]
+  },
+  "interactables": {
+    "counter_cafe_voi": {
+      "game_px": [
+        -491,
+        -2305
+      ],
+      "dialogue_id": "cafe_voi_counter_preparing",
+      "prompt": "Gọi món",
+      "lines": [
+        "Đang chuẩn bị"
+      ]
+    },
+    "board_cafe_voi": {
+      "game_px": [
+        -506,
+        -2270
+      ],
+      "dialogue_id": "cafe_voi_board",
+      "prompt": "Đọc bảng",
+      "lines": [
+        "Không gian thư giãn, gặp gỡ và nghỉ ngơi quen thuộc của sinh viên UIT.",
+        "Có phục vụ nhiều loại đồ ăn nhẹ và thức uống dành cho sinh viên.",
+        "Không gian có chỗ ngồi thoáng mát, phù hợp để nghỉ ngơi, trò chuyện hoặc ngồi học giữa các buổi."
+      ],
+      "source": "public text of cs.uitmap.site (source-data.ts, building_03)"
+    }
+  },
+  "trees": "generated campus trees (World/Trees in CampusPixelArt.tscn) stand in front; none added"
+}

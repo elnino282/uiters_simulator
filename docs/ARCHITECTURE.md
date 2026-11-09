@@ -159,6 +159,17 @@ and without the letter → card exchange (MVP step 2).
     `nha_an_preparing`: "Đang chuẩn bị" until the interior exists).
   Art: `assets/campus/buildings/uit_canteen_v02.png`, `assets/campus/nha_an/uit_canteen_props_v02.png`. Collision stays
   the generated `Phase02/Buildings/building_05` footprint. `World/Locations` gains `NhaAnDoor` (`loc_nha_an_door`).
+- **Café Vối area (PD-030):** `main.tscn` hides the generated `World/BuildingArt/building_03` and adds the hand-owned,
+  Y-sorted `World/CafeVoi`:
+  - `Base` at z -2, `Apron` at z -3, `UpperC00`…`UpperC16` (16 px screen columns at the front-most wall point);
+  - `StaticBody2D` props with small footprints (tables, chairs, umbrella poles, planters, counter, board, tarp posts) and
+    two pot sprites;
+  - `FadeUmbrella0`…`2` and `FadeTarp` (`CanopyFade` + `Roof` at z 1, PD-027);
+  - `CounterInteract` (`counter_cafe_voi`, dialogue `cafe_voi_counter_preparing`: "Đang chuẩn bị") and `BoardInteract`
+    (`board_cafe_voi`, dialogue `cafe_voi_board`: the café's public description). Reading the board is recorded as
+    `TALKED_TO(board_cafe_voi)` by `GameplayRoot`; the JournalSystem (PD-021) is meant to count it as visited.
+  Art: `assets/campus/buildings/uit_cafe_voi_v02.png`, `assets/campus/cafe_voi/uit_cafe_voi_props_v02.png`. Collision
+  stays the generated `Phase02/Buildings/building_03` footprint. `World/Locations` gains `CafeVoiDoor` (`loc_cafe_voi`).
 - **`ReadableSign`** (`scripts/interaction/readable_sign.gd`, `scenes/interaction/readable_sign.tscn`):
   an `Interactable` with a `closeup` texture. `interact()` emits `read_requested(closeup)`. It has no
   dialogue, so `GameplayRoot` treats it as an instant interaction.
@@ -195,6 +206,7 @@ Main (inherits CampusPixelArt, script campus_pixel_art.gd)
 │  ├─ LinkCE (main.tscn only, PD-027: terrace decal, posts, beds, umbrellas, CanopyFade + Roof at z 1)
 │  ├─ ToaD (main.tscn only, PD-028: base + porch + 17 strips + 9 end rows, apron, props; hides BuildingArt/building_01)
 │  ├─ NhaAn (main.tscn only, PD-029: base + 29 columns, apron, walkway CanopyFade + Roof, props, door Interactable; hides BuildingArt/building_05)
+│  ├─ CafeVoi (main.tscn only, PD-030: base + 17 columns, apron, tables/chairs/umbrellas, 4 CanopyFade roofs, counter + board Interactables; hides BuildingArt/building_03)
 │  ├─ Locations (CampusLocations facade + LocationTrigger areas)   ← gameplay layer
 │  └─ NPCs (3 × npc.tscn)                                          ← gameplay layer
 ├─ Phase02 (Phase 02 placeholder buildings/fences/gates: collision source; P toggles the review layer)

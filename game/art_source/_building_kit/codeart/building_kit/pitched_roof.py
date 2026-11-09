@@ -39,3 +39,23 @@ def paint_tiles(out, mask, z, tone, course: float = 3.0, ridge_mask=None, prefix
     paint(out, mask & (np.mod(np.floor(z), course) == 0), prefix + "_course", tone)
     if ridge_mask is not None:
         paint(out, mask & ridge_mask, prefix + "_ridge", tone)
+
+
+def gable_roof(zb, centre, eu, ev, length: float, width: float, z_eave: float, z_ridge: float, overhang: float,
+               end_overhang: float, data: dict, prefix: str = "roof") -> None:
+    """Gable roof over the rectangle centre +- eu * length/2 +- ev * width/2 (game px): two slopes from the eaves
+    (grown by `overhang` across and `end_overhang` along) to a ridge along eu, and the two gable triangles on the end
+    walls (kind prefix + "_gable", from the eave line to the ridge at the wall line). First used by Café Vối."""
+    c, eu, ev = np.asarray(centre, float), np.asarray(eu, float), np.asarray(ev, float)
+    hl, hw = length / 2 + end_overhang, width / 2 + overhang
+    p = lambda a, b, z: (*(c + eu * a + ev * b), z)
+    faces = {"front": [p(-hl, hw, z_eave), p(hl, hw, z_eave), p(hl, 0, z_ridge), p(-hl, 0, z_ridge)],
+             "back": [p(hl, -hw, z_eave), p(-hl, -hw, z_eave), p(-hl, 0, z_ridge), p(hl, 0, z_ridge)]}
+    for name, pts in faces.items():
+        zb.add(pts, Surface(prefix + "_slope", _normal(*pts[:3]), dict(data, face=name)))
+    w2 = width / 2
+    z_wall = z_eave + (z_ridge - z_eave) * overhang / (w2 + overhang)    # roof height above the wall line
+    for name, a, sign in (("end_a", -length / 2, -1.0), ("end_b", length / 2, 1.0)):
+        pts = [p(a, -w2, z_wall), p(a, w2, z_wall), p(a, 0, z_ridge)]
+        n = (float(eu[0] * sign), float(eu[1] * sign), 0.0)
+        zb.add(pts, Surface(prefix + "_gable", n, dict(data, face=name, nx=n[0], ny=n[1])))

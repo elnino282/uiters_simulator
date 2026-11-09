@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "campus_verified": false,
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photos, 360 tour and satellite reference rights unverified (reference only).",
+  "asset_id": "cafe_voi_v01",
+  "kind": "building",
+  "status": "concept",
+  "description": "Café Vối draft v01: a tall one-storey hall with a blue corrugated gable roof (eaves 46 px, ridge 66.5 px above the terrace), the back annex and the south-west lean-to, a double door and five windows on the front; base and upper on one 269x284 canvas, pivot (121, 282) = game (-553, -2229). Outdoor atlas: drum tables, yellow chairs, umbrella poles, brick planters, counter, info board, pots, tarp posts, three umbrella canopies and the north-east tarp; landmarks (entrance, visited trigger, counter, info board, stair foot); ground decal from the model's ground.",
+  "target": {
+    "width": 269,
+    "height": 284,
+    "frame_width": 269,
+    "frame_height": 284
+  },
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_cafe_voi_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new functions pitched_roof.gable_roof and awning.shed, new modules parasol, dining, counter and planter_pot; no existing function changed, and the Nhà ăn and Tòa D scripts re-run byte-identical). Geometry measured in Blender 5.2 (uit_cafe_voi_v01.blend, built by blender/build_cafe_voi_proj.py, measured by blender/measure_cafe_voi.py -> cafe_voi_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; building_03 of the Phase 01 layout. Seating, umbrellas, stair, landing and tarp placed after images/locations/voicafe/1 and the owner's 360 frame (owner's layout 2026-11-09); colours after those photos. No sign and no lettering: the only text in the photos is brand text on the umbrellas. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Scripts: building_cafe_voi_v01.py, surroundings_cafe_voi_v01.py, review_cafe_voi_v01.py.",
+  "reviewer": "elnino282 approved draft v01 without changes (2026-11-09) and asked for v02; not approved for production. Counter and board positions, the number of tables and umbrellas and the stair's run are estimates.",
+  "files": [
+    {
+      "path": "game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_base_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 269,
+        "height": 284,
+        "frame_width": 269,
+        "frame_height": 284
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_upper_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 269,
+        "height": 284,
+        "frame_width": 269,
+        "frame_height": 284
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_footprint_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 269,
+        "height": 284,
+        "frame_width": 269,
+        "frame_height": 284
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_outdoor_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 251,
+        "height": 85,
+        "frame_width": 251,
+        "frame_height": 85
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_apron_v01.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 367,
+        "height": 318,
+        "frame_width": 367,
+        "frame_height": 318
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_cafe_voi_v01/review/cafe_voi_v01_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 840,
+        "height": 880,
+        "frame_width": 840,
+        "frame_height": 880
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/uit_cafe_voi_v01/review/cafe_voi_layers_v01_1x.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 839,
+        "height": 300,
+        "frame_width": 839,
+        "frame_height": 300
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": []
+}

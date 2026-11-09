@@ -1,0 +1,1055 @@
+{
+  "asset": "uit_cafe_voi_surroundings_v02",
+  "pivot_game_px": [
+    -553,
+    -2229
+  ],
+  "props_atlas": "uit_cafe_voi_props_v02.atlas.json",
+  "decals": [
+    {
+      "name": "Apron",
+      "region": "apron",
+      "node_pos_game_px": [
+        -736,
+        -2497
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "z_index": -3
+    }
+  ],
+  "canopies": [
+    {
+      "name": "tarp",
+      "region": "tarp",
+      "node_pos_game_px": [
+        -454,
+        -2500
+      ],
+      "z_index": 1,
+      "fade_area_game_px": [
+        [
+          -416.9,
+          -2393.2
+        ],
+        [
+          -396.2,
+          -2414.9
+        ],
+        [
+          -448.3,
+          -2464.6
+        ],
+        [
+          -469.0,
+          -2442.9
+        ]
+      ],
+      "faded_alpha": 0.35,
+      "fade_seconds": 0.2
+    },
+    {
+      "name": "umbrella_0",
+      "region": "umbrella_0",
+      "node_pos_game_px": [
+        -570,
+        -2258
+      ],
+      "z_index": 1,
+      "fade_area_game_px": [
+        [
+          -559.2,
+          -2235.3
+        ],
+        [
+          -566.2,
+          -2232.2
+        ],
+        [
+          -569.0,
+          -2225.1
+        ],
+        [
+          -565.9,
+          -2218.1
+        ],
+        [
+          -558.7,
+          -2215.3
+        ],
+        [
+          -551.7,
+          -2218.4
+        ],
+        [
+          -549.0,
+          -2225.6
+        ],
+        [
+          -552.1,
+          -2232.6
+        ]
+      ],
+      "faded_alpha": 0.35,
+      "fade_seconds": 0.2
+    },
+    {
+      "name": "umbrella_1",
+      "region": "umbrella_1",
+      "node_pos_game_px": [
+        -486,
+        -2346
+      ],
+      "z_index": 1,
+      "fade_area_game_px": [
+        [
+          -475.0,
+          -2323.6
+        ],
+        [
+          -482.0,
+          -2320.5
+        ],
+        [
+          -484.7,
+          -2313.4
+        ],
+        [
+          -481.7,
+          -2306.3
+        ],
+        [
+          -474.5,
+          -2303.6
+        ],
+        [
+          -467.5,
+          -2306.7
+        ],
+        [
+          -464.8,
+          -2313.8
+        ],
+        [
+          -467.8,
+          -2320.8
+        ]
+      ],
+      "faded_alpha": 0.35,
+      "fade_seconds": 0.2
+    },
+    {
+      "name": "umbrella_2",
+      "region": "umbrella_2",
+      "node_pos_game_px": [
+        -438,
+        -2396
+      ],
+      "z_index": 1,
+      "fade_area_game_px": [
+        [
+          -426.7,
+          -2374.2
+        ],
+        [
+          -433.7,
+          -2371.1
+        ],
+        [
+          -436.4,
+          -2364.0
+        ],
+        [
+          -433.3,
+          -2357.0
+        ],
+        [
+          -426.2,
+          -2354.2
+        ],
+        [
+          -419.2,
+          -2357.3
+        ],
+        [
+          -416.4,
+          -2364.5
+        ],
+        [
+          -419.5,
+          -2371.5
+        ]
+      ],
+      "faded_alpha": 0.35,
+      "fade_seconds": 0.2
+    }
+  ],
+  "props": [
+    {
+      "name": "chair_0a",
+      "kind": "chair",
+      "region": "chair_0a",
+      "node_pos_game_px": [
+        -567,
+        -2226
+      ],
+      "offset": [
+        -4,
+        -9
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.9,
+          0.9
+        ],
+        [
+          0.2,
+          -1.3
+        ],
+        [
+          2.3,
+          0.8
+        ],
+        [
+          0.3,
+          2.9
+        ]
+      ]
+    },
+    {
+      "name": "chair_0b",
+      "kind": "chair",
+      "region": "chair_0b",
+      "node_pos_game_px": [
+        -560,
+        -2234
+      ],
+      "offset": [
+        2,
+        -9
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.3,
+          0.9
+        ],
+        [
+          0.8,
+          -1.3
+        ],
+        [
+          2.9,
+          0.8
+        ],
+        [
+          0.9,
+          3.0
+        ]
+      ]
+    },
+    {
+      "name": "chair_1a",
+      "kind": "chair",
+      "region": "chair_1a",
+      "node_pos_game_px": [
+        -527,
+        -2268
+      ],
+      "offset": [
+        -4,
+        -9
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.9,
+          0.9
+        ],
+        [
+          0.2,
+          -1.3
+        ],
+        [
+          2.4,
+          0.8
+        ],
+        [
+          0.3,
+          3.0
+        ]
+      ]
+    },
+    {
+      "name": "chair_1b",
+      "kind": "chair",
+      "region": "chair_1b",
+      "node_pos_game_px": [
+        -520,
+        -2276
+      ],
+      "offset": [
+        -2,
+        -11
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.3,
+          1.0
+        ],
+        [
+          0.8,
+          -1.2
+        ],
+        [
+          3.0,
+          0.9
+        ],
+        [
+          0.9,
+          3.0
+        ]
+      ]
+    },
+    {
+      "name": "chair_2a",
+      "kind": "chair",
+      "region": "chair_2a",
+      "node_pos_game_px": [
+        -483,
+        -2314
+      ],
+      "offset": [
+        -4,
+        -9
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.7,
+          0.6
+        ],
+        [
+          0.4,
+          -1.6
+        ],
+        [
+          2.6,
+          0.5
+        ],
+        [
+          0.5,
+          2.7
+        ]
+      ]
+    },
+    {
+      "name": "chair_2b",
+      "kind": "chair",
+      "region": "chair_2b",
+      "node_pos_game_px": [
+        -475,
+        -2322
+      ],
+      "offset": [
+        -3,
+        -10
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -2.1,
+          0.7
+        ],
+        [
+          -0.0,
+          -1.5
+        ],
+        [
+          2.2,
+          0.6
+        ],
+        [
+          0.1,
+          2.7
+        ]
+      ]
+    },
+    {
+      "name": "chair_3a",
+      "kind": "chair",
+      "region": "chair_3a",
+      "node_pos_game_px": [
+        -443,
+        -2356
+      ],
+      "offset": [
+        -4,
+        -9
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.6,
+          0.7
+        ],
+        [
+          0.4,
+          -1.5
+        ],
+        [
+          2.6,
+          0.6
+        ],
+        [
+          0.5,
+          2.7
+        ]
+      ]
+    },
+    {
+      "name": "chair_3b",
+      "kind": "chair",
+      "region": "chair_3b",
+      "node_pos_game_px": [
+        -435,
+        -2364
+      ],
+      "offset": [
+        -2,
+        -12
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -2.0,
+          0.7
+        ],
+        [
+          0.0,
+          -1.5
+        ],
+        [
+          2.2,
+          0.6
+        ],
+        [
+          0.1,
+          2.8
+        ]
+      ]
+    },
+    {
+      "name": "chair_4a",
+      "kind": "chair",
+      "region": "chair_4a",
+      "node_pos_game_px": [
+        -426,
+        -2373
+      ],
+      "offset": [
+        -5,
+        -9
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -2.1,
+          0.3
+        ],
+        [
+          0.0,
+          -1.9
+        ],
+        [
+          2.2,
+          0.2
+        ],
+        [
+          0.1,
+          2.4
+        ]
+      ]
+    },
+    {
+      "name": "chair_4b",
+      "kind": "chair",
+      "region": "chair_4b",
+      "node_pos_game_px": [
+        -419,
+        -2381
+      ],
+      "offset": [
+        -2,
+        -12
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.5,
+          0.3
+        ],
+        [
+          0.6,
+          -1.8
+        ],
+        [
+          2.8,
+          0.2
+        ],
+        [
+          0.7,
+          2.4
+        ]
+      ]
+    },
+    {
+      "name": "info_board",
+      "kind": "board",
+      "region": "info_board",
+      "node_pos_game_px": [
+        -510,
+        -2274
+      ],
+      "offset": [
+        -4,
+        -18
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -4.4,
+          0.5
+        ],
+        [
+          0.4,
+          -4.5
+        ],
+        [
+          3.3,
+          -1.8
+        ],
+        [
+          -1.5,
+          3.3
+        ]
+      ]
+    },
+    {
+      "name": "planter_0",
+      "kind": "planter",
+      "region": "planter_0",
+      "node_pos_game_px": [
+        -575,
+        -2197
+      ],
+      "offset": [
+        -3,
+        -40
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          1.4,
+          -0.8
+        ],
+        [
+          29.8,
+          -30.4
+        ],
+        [
+          28.0,
+          -32.1
+        ],
+        [
+          -0.4,
+          -2.5
+        ]
+      ]
+    },
+    {
+      "name": "planter_1",
+      "kind": "planter",
+      "region": "planter_1",
+      "node_pos_game_px": [
+        -538,
+        -2236
+      ],
+      "offset": [
+        -3,
+        -46
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          1.4,
+          -0.5
+        ],
+        [
+          35.9,
+          -36.5
+        ],
+        [
+          34.1,
+          -38.3
+        ],
+        [
+          -0.4,
+          -2.3
+        ]
+      ]
+    },
+    {
+      "name": "planter_2",
+      "kind": "planter",
+      "region": "planter_2",
+      "node_pos_game_px": [
+        -488,
+        -2288
+      ],
+      "offset": [
+        -4,
+        -50
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          1.2,
+          -0.7
+        ],
+        [
+          38.9,
+          -40.1
+        ],
+        [
+          37.1,
+          -41.8
+        ],
+        [
+          -0.6,
+          -2.4
+        ]
+      ]
+    },
+    {
+      "name": "planter_3",
+      "kind": "planter",
+      "region": "planter_3",
+      "node_pos_game_px": [
+        -435,
+        -2344
+      ],
+      "offset": [
+        -4,
+        -43
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          1.2,
+          -0.2
+        ],
+        [
+          32.4,
+          -32.8
+        ],
+        [
+          30.6,
+          -34.5
+        ],
+        [
+          -0.6,
+          -1.9
+        ]
+      ]
+    },
+    {
+      "name": "pot_0",
+      "kind": "pot",
+      "region": "pot_0",
+      "node_pos_game_px": [
+        -520,
+        -2288
+      ],
+      "offset": [
+        -3,
+        -12
+      ],
+      "z_index": 0,
+      "collision_polygon_local": null
+    },
+    {
+      "name": "pot_1",
+      "kind": "pot",
+      "region": "pot_1",
+      "node_pos_game_px": [
+        -504,
+        -2305
+      ],
+      "offset": [
+        -4,
+        -12
+      ],
+      "z_index": 0,
+      "collision_polygon_local": null
+    },
+    {
+      "name": "table_0",
+      "kind": "table",
+      "region": "table_0",
+      "node_pos_game_px": [
+        -563,
+        -2230
+      ],
+      "offset": [
+        -4,
+        -11
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -3.2,
+          1.3
+        ],
+        [
+          0.3,
+          -2.3
+        ],
+        [
+          3.2,
+          0.4
+        ],
+        [
+          -0.3,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "table_1",
+      "kind": "table",
+      "region": "table_1",
+      "node_pos_game_px": [
+        -523,
+        -2272
+      ],
+      "offset": [
+        -4,
+        -11
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -3.1,
+          1.3
+        ],
+        [
+          0.3,
+          -2.3
+        ],
+        [
+          3.2,
+          0.5
+        ],
+        [
+          -0.2,
+          4.1
+        ]
+      ]
+    },
+    {
+      "name": "table_2",
+      "kind": "table",
+      "region": "table_2",
+      "node_pos_game_px": [
+        -479,
+        -2318
+      ],
+      "offset": [
+        -4,
+        -11
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -2.9,
+          1.0
+        ],
+        [
+          0.5,
+          -2.6
+        ],
+        [
+          3.4,
+          0.2
+        ],
+        [
+          -0.0,
+          3.8
+        ]
+      ]
+    },
+    {
+      "name": "table_3",
+      "kind": "table",
+      "region": "table_3",
+      "node_pos_game_px": [
+        -439,
+        -2360
+      ],
+      "offset": [
+        -4,
+        -11
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -2.9,
+          1.1
+        ],
+        [
+          0.6,
+          -2.6
+        ],
+        [
+          3.5,
+          0.2
+        ],
+        [
+          -0.0,
+          3.8
+        ]
+      ]
+    },
+    {
+      "name": "table_4",
+      "kind": "table",
+      "region": "table_4",
+      "node_pos_game_px": [
+        -423,
+        -2377
+      ],
+      "offset": [
+        -3,
+        -11
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -2.3,
+          0.7
+        ],
+        [
+          1.1,
+          -2.9
+        ],
+        [
+          4.0,
+          -0.2
+        ],
+        [
+          0.6,
+          3.5
+        ]
+      ]
+    },
+    {
+      "name": "tarp_post_0",
+      "kind": "post",
+      "region": "tarp_post_0",
+      "node_pos_game_px": [
+        -398,
+        -2415
+      ],
+      "offset": [
+        -2,
+        -35
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.0,
+          -2.0
+        ],
+        [
+          1.0,
+          -2.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "tarp_post_1",
+      "kind": "post",
+      "region": "tarp_post_1",
+      "node_pos_game_px": [
+        -449,
+        -2464
+      ],
+      "offset": [
+        -2,
+        -35
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.0,
+          -2.0
+        ],
+        [
+          1.0,
+          -2.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "umbrella_pole_0",
+      "kind": "umbrella_pole",
+      "region": "umbrella_pole_0",
+      "node_pos_game_px": [
+        -559,
+        -2226
+      ],
+      "offset": [
+        -3,
+        -23
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.4,
+          0.7
+        ],
+        [
+          -0.0,
+          -0.7
+        ],
+        [
+          1.4,
+          0.6
+        ],
+        [
+          0.1,
+          2.1
+        ]
+      ]
+    },
+    {
+      "name": "umbrella_pole_1",
+      "kind": "umbrella_pole",
+      "region": "umbrella_pole_1",
+      "node_pos_game_px": [
+        -475,
+        -2314
+      ],
+      "offset": [
+        -2,
+        -23
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -1.2,
+          0.4
+        ],
+        [
+          0.2,
+          -1.0
+        ],
+        [
+          1.7,
+          0.4
+        ],
+        [
+          0.3,
+          1.8
+        ]
+      ]
+    },
+    {
+      "name": "umbrella_pole_2",
+      "kind": "umbrella_pole",
+      "region": "umbrella_pole_2",
+      "node_pos_game_px": [
+        -427,
+        -2365
+      ],
+      "offset": [
+        -2,
+        -23
+      ],
+      "z_index": 0,
+      "collision_polygon_local": [
+        [
+          -0.8,
+          0.8
+        ],
+        [
+          0.5,
+          -0.6
+        ],
+        [
+          2.0,
+          0.7
+        ],
+        [
+          0.6,
+          2.2
+        ]
+      ]
+    }
+  ],
+  "locations": {
+    "loc_cafe_voi": [
+      -492,
+      -2278
+    ]
+  },
+  "interactables": {
+    "counter_cafe_voi": {
+      "game_px": [
+        -498,
+        -2298
+      ],
+      "dialogue_id": "cafe_voi_counter_preparing",
+      "prompt": "Gọi món",
+      "lines": [
+        "Đang chuẩn bị"
+      ]
+    },
+    "board_cafe_voi": {
+      "game_px": [
+        -502,
+        -2275
+      ],
+      "dialogue_id": "cafe_voi_board",
+      "prompt": "Đọc bảng",
+      "lines": [
+        "Không gian thư giãn, gặp gỡ và nghỉ ngơi quen thuộc của sinh viên UIT.",
+        "Có phục vụ nhiều loại đồ ăn nhẹ và thức uống dành cho sinh viên.",
+        "Không gian có chỗ ngồi thoáng mát, phù hợp để nghỉ ngơi, trò chuyện hoặc ngồi học giữa các buổi."
+      ],
+      "source": "public text of cs.uitmap.site (source-data.ts, building_03)"
+    }
+  },
+  "trees": "generated campus trees (World/Trees in CampusPixelArt.tscn) stand in front; none added"
+}

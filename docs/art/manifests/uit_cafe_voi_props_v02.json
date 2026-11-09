@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "campus_verified": false,
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photos, 360 tour and satellite reference rights unverified (reference only).",
+  "asset_id": "uit_cafe_voi_props_v02",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Café Vối v02 props atlas: the ground decal `apron` (z -3), three umbrella canopies and the north-east tarp (z 1, each under a CanopyFade, PD-027), and the Y-sorted props with small footprints: 5 drum tables, 10 chairs, 3 umbrella poles, 4 brick planters (collision 1.5 px shorter at each end so the door gap passes), the counter, the info board on an easel, 2 tarp posts and 2 pots (no collision). v02 change: the third table and the middle umbrella sit at u 1346 instead of 1338, so no chair stands in front of the counter. Placements, loc_cafe_voi and the Interactables counter_cafe_voi and board_cafe_voi: uit_cafe_voi_surroundings_v02.json (World/CafeVoi in main.tscn).",
+  "target": {
+    "width": 475,
+    "height": 368,
+    "frame_width": 475,
+    "frame_height": 368
+  },
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_cafe_voi_v01/codeart/ using the shared kit game/art_source/_building_kit/ (new functions pitched_roof.gable_roof and awning.shed, new modules parasol, dining, counter and planter_pot; no existing function changed, and the Nhà ăn and Tòa D scripts re-run byte-identical). Geometry measured in Blender 5.2 (uit_cafe_voi_v01.blend, built by blender/build_cafe_voi_proj.py, measured by blender/measure_cafe_voi.py -> cafe_voi_geometry_v01.json) from NewMap.glb (UIT 3D campus website model by Heli Ton, CC BY 4.0; sha256 adf68211b928db256156293e661db59fea708c921f279199f98d9baf01deabea), which was only read; building_03 of the Phase 01 layout. Seating, umbrellas, stair, landing and tarp placed after images/locations/voicafe/1 and the owner's 360 frame (owner's layout 2026-11-09); colours after those photos. No sign and no lettering: the only text in the photos is brand text on the umbrellas. Viewed only; nothing downloaded, copied or traced. Palette upl_core_v1 only, binary alpha, checked on every save. Script: surroundings_cafe_voi_v02.py (re-renders the v01 outdoor parts with the v02 table change).",
+  "reviewer": "elnino282 requested these props and their in-game use, 2026-11-09; counter and board positions are game choices.",
+  "files": [
+    {
+      "path": "game/assets/campus/cafe_voi/uit_cafe_voi_props_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 475,
+        "height": 368,
+        "frame_width": 475,
+        "frame_height": 368
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "cafe_voi_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

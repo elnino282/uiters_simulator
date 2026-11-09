@@ -30,9 +30,13 @@ same name would be shadowed by it. Requirements: Python 3, numpy and Pillow.
 | `louver` | `paint_louvers()`: framed panels of horizontal ventilation slats on a facade (slat / dark gap / frame ramps with a prefix) | C |
 | `canopy` | `roof_slab()` (roof slab over a plan polygon), `posts()` (rows of thin square posts, one part per post), `paint_roof()` (sheet with a rib per bay, lit line beside it) | C–E link |
 | `terrace` | `paint_pavers()` / `paint_treads()` (paving and stair treads drawn flat on a ground decal), `raised_bed()` / `paint_bed()` (low planters, beds, curbs with rim and soil) | C–E link |
-| `pitched_roof` | `hip_roof()` (hipped roof over any rotated rectangle: two trapezoid slopes, two hip triangles, eave overhang, ridge height), `paint_tiles()` (tile courses and a light ridge / hip line) | D |
-| `awning` | Arched walkway awning: `sheet()` (vaulted sheet from a given height up, half-ellipse section, top and underside facets), `arches()` (round arches whose legs reach the ground, one part per arch), `coords()` (distance along / position across the walkway per pixel), `paint_awning()` (sheet, purlins, underside, arches) | Nhà ăn (meant for Café Vối too) |
+| `pitched_roof` | `hip_roof()` (hipped roof over any rotated rectangle: two trapezoid slopes, two hip triangles, eave overhang, ridge height), `paint_tiles()` (tile courses and a light ridge / hip line; pass the long-axis coordinate instead of z for corrugated sheet ribs), `gable_roof()` (two slopes and the gable triangles) | D, Café Vối |
+| `awning` | Arched walkway awning (Nhà ăn) and `shed()` (flat or single-pitch tarp with a valance, Café Vối): `sheet()` (vaulted sheet from a given height up, half-ellipse section, top and underside facets), `arches()` (round arches whose legs reach the ground, one part per arch), `coords()` (distance along / position across the walkway per pixel), `paint_awning()` (sheet, purlins, underside, arches) | Nhà ăn (meant for Café Vối too) |
 | `easel` | `easel_board()`: a board on an A-frame easel (front, back, three legs) | Nhà ăn |
+| `parasol` | `parasol()`: patio umbrella (octagonal canopy, valance, pole; panels in `data['panel']`; no lettering) | Café Vối |
+| `dining` | `drum_table()` (barrel table), `chair()` (seat block + thin back, facing a table) | Café Vối |
+| `counter` | `counter()`: service counter along a wall (body, top slab with a lip) | Café Vối |
+| `planter_pot` | `potted_plant()`, `hanging_basket()` | Café Vối |
 
 ## Rules
 - Tòa B's output must not change. `uit_building_b_v01/codeart/modules/*.py` are re-export shims. After any kit change,
