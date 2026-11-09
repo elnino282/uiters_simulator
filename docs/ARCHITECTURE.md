@@ -92,6 +92,10 @@ and without the letter → card exchange (MVP step 2).
   other shapes keep collision only and warn. `World/GateFrontage` in `main.tscn` holds three runs and the invisible
   `EndStops`. `main.tscn` takes the generated `World/FenceRows` and the two data fence bodies out of physics with
   `process_mode = disabled`, so no generated file changes. `FenceRow` stays in use in the generated demo scene.
+- **Map edge (P3a):** `CampusBoundaryGround` (`scenes/world/campus_boundary.tscn`, z −51, display only) is a lawn below the
+  ground tiles, so cells without tiles never show the clear colour. `World/Boundary` holds the edge `Blocker`
+  (StaticBody2D, layer 2, five rotated rectangles along the painted edge) and `Trees` (PropRows). Seven placeholder
+  fragments at Gate B are hidden by name. Guarded by `tests/campus_boundary_test.gd`.
 - **`GateStreet`** (`scenes/world/entrance/gate_street.tscn`, no script): the road, sidewalks and median in front of
   gate A as `Polygon2D` and `Line2D` nodes at z -48, above `Ground`, so it also hides the stepped ground edge and the
   asphalt pockets in it. Display only: no collision. The near curb is the fence line moved down 48 px, so the corners

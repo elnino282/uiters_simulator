@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_street_grass_v01.png" id="grass"]
+
+[node name="CampusBoundaryGround" type="Node2D"]
+z_index = -51
+texture_filter = 1
+metadata/note = "Display only, below Ground (z -50): lawn under the whole campus frame and 640 px beyond it, so cells without ground tiles show grass instead of the clear colour. No collision; the blocker and the tree rows are World/Boundary in main.tscn."
+
+[node name="Lawn" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-2944, -3616, 1488, -3616, 1488, 1040, -2944, 1040)

@@ -69,3 +69,5 @@ ref/raw/
 # Phase 2 audit: per-tile captures are reproducible (game/tests/tools/capture_campus_audit.gd)
 /audit/captures/tiles/
 /audit/captures/tiles_collision/
+/audit/after/*/tiles/
+/audit/after/*/tiles_collision/
