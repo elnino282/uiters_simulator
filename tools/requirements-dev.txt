@@ -1,3 +1,6 @@
 # Build-time only; no Godot runtime dependencies.
 Pillow>=11.0,<13
 jsonschema>=4.23,<5
+# Used by tests/test_ground_v02.py and by tools/art/render_building_drafts.py,
+# tools/prepare_uit_fence.py and tools/audit/check_assets.py.
+numpy>=1.26,<3
