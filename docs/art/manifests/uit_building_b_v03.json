@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_building_b_v03",
+  "kind": "building",
+  "status": "integrated",
+  "description": "Tòa B atlas with the 2026 light-blue walls: the v02 geometry and atlas regions rendered with cool_3 wall faces, cool_2 slab lines and trims and darker glazing. Green base band, white roofs and railings unchanged. Regions, pivots and offsets are identical to v02.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1561,
+    "height": 1112,
+    "frame_width": 1561,
+    "frame_height": 1112
+  },
+  "campus_verified": false,
+  "provenance": "Rendered by game/art_source/uit_building_b_v01/codeart/building_b_v03.py, which re-runs the v02 pipeline (building_b_v02.py, including the Pixelorama touch-up overlay) with the wall, wall_line, glass, glass_hi and frame ramps overridden for this process only, so no other building that uses the shared kit changes. Code-drawn with Python + numpy + Pillow; no image model and no paid API. Appearance after the owner's 2026 panorama \"Sân khấu B\" of cs.uitmap.site (docs/campus/SOURCES.md S28); nothing traced.",
+  "rights": "Original art made for this project at the user's request; owner authorized the 2026 repaint of Tòa A and Tòa B, 2026-11-10. Reference rights (cs.uitmap.site panoramas, 3D model CC BY 4.0) unverified, reference only.",
+  "reviewer": "elnino282 authorized the repaint to the 2026 light-blue walls, 2026-11-10; visual review of the result pending; campus placement and wall colours of the other facades unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/buildings/uit_building_b_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 1561,
+        "height": 1112,
+        "frame_width": 1561,
+        "frame_height": 1112
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_building_b_v02"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

@@ -133,6 +133,14 @@ runs follow the 3D site's fence data within a few pixels. They lie on one straig
 slight flare, not its exact angle. The fence style follows `user_fence_photo.png`. Post spacing, funnel angles and the
 folded leaf size are unverified.
 
+Repaint of Tòa A and Tòa B (2026-11-10, owner authorized): both buildings now have the light-blue walls of the 2026
+panoramas of cs.uitmap.site (`docs/campus/SOURCES.md` S27, S28; CONFLICTS C-21, C-22). `uit_building_toa_a_v02`
+recolours the v01 wall faces and floor bands and keeps the white louvres, the glass gallery, the silhouette and the
+green roof; the roof is **unverified, not confirmed** — no source shows it from above. `uit_building_b_v03` re-renders
+the v02 geometry with blue wall ramps and keeps the green base band, the white roofs and the railings. The exact hues
+are a game choice within `upl_core_v1`: the panoramas are heavily saturated, so only the hue family is evidence. The
+colours of the facades no panorama covers (the convex side of Tòa B, the other sides of Tòa A) are unverified.
+
 Tòa A (`uit_building_toa_a_v01`, 2026-11-07) follows the satellite view and the tour's Nhà A views: a green roof over two
 octagonal wings with round skylights, white walls with louvred windows, a ground-floor gallery, stepping slabs with grass
 joints, patterned plaza tiles and white benches. The footprint is still the 3D site's. Window rhythm, skylight size,

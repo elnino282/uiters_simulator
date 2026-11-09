@@ -5,7 +5,7 @@ extends SceneTreeTest
 ## footprint collision, and the convex door and the plaza lobby are reachable and registered as locations.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const ART := "res://assets/campus/buildings/uit_building_b_v02.png"
+const ART := "res://assets/campus/buildings/uit_building_b_v03.png"
 const PROPS := "res://assets/campus/toa_b/uit_building_b_props_v02.png"
 const BIKES := "res://assets/campus/toa_b/uit_motorbike_v01.png"
 const WORLD_LAYER := 2
@@ -14,7 +14,7 @@ const PLAYER_BOX := Vector2(13, 14)
 const CENTER := Vector2(-778.19, -1831.38)
 const R_OUT := 379.52
 const R_IN := 191.75
-## Building pivot and, per block, the front-most footprint point (uit_building_b_v02.atlas.json).
+## Building pivot and, per block, the front-most footprint point (uit_building_b_v03.atlas.json; the regions are identical to v02).
 const PIVOT := Vector2(-871, -1450)
 const BLOCK_PIVOTS: Array[Vector2] = [Vector2(-758, -1452), Vector2(-778, -1452), Vector2(-936, -1486),
 		Vector2(-1077, -1598), Vector2(-1151, -1762), Vector2(-962, -1886)]

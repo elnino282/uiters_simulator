@@ -144,19 +144,27 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 - **Proposed resolution:** Carry the attribution string (SOURCES §Attribution) in `PROVENANCE.md` and any credits screen. No other action.
 - **User verification required:** No.
 
-## C-21 — Tòa A wall colours: game cream/white vs 2026 panorama light blue  — `OPEN` (art; rank in Phase 2)
+## C-21 — Tòa A wall colours: game cream/white vs 2026 panorama light blue  — `RESOLVED`
 - **Evidence:** Owner screenshot of the 3D site's panorama 03 "Đường vào tòa nhà A" (S27, 2026): three storeys, **light-blue walls with darker blue horizontal bands** at the floor lines and plinth, **white louvred window panels**, a recessed open passage as the main entrance, a granite-paved approach lined with white concrete benches lettered "UIT JOB FAIR" / "UIT Career Day", large shade trees and lawns. The game's Tòa A (`uit_building_toa_a_v01`, 2026-11-07) draws **cream/white walls** with louvred windows under a green roof, after the satellite view and the older Việt Panorama tour (S01). The owner confirms the panorama shows the same main entrance the game's forecourt leads to.
 - **Interpretation:** With the campus date fixed at August 2026 (C-18), the wall colour of the game's Tòa A is out of date; form, louvres, entrance position and bench row agree.
 - **Proposed resolution:** No change now. Rank in the Phase 2 audit; a repaint (new `_vNN`, palette `upl_core_v1` cool ramp) needs explicit owner authorization because it alters integrated art.
 - **Remaining uncertainty:** Colours of the other facades of Tòa A; roof colour from the ground is not visible in this view.
 - **User verification required:** Authorization for a repaint, when Phase 2 ranks it.
+- **Owner decision (2026-11-10):** repaint authorized and done. `uit_building_toa_a_v02` recolours the v01 wall faces to
+  cool_3 and the floor lines, sills and bands to cool_2; the white louvred panels, the glass gallery and the silhouette
+  are unchanged, and the v01 file is kept. **The green roof is unchanged**: no source shows the roof from above, so the
+  roof and its round skylights stay unverified rather than disproved.
 
-## C-22 — Tòa B wall colours: game white with green plinth vs 2026 panorama light blue with green base  — `OPEN` (art; rank in Phase 2)
+## C-22 — Tòa B wall colours: game white with green plinth vs 2026 panorama light blue with green base  — `RESOLVED`
 - **Evidence:** Owner screenshot of the 3D site's panorama 21 "Sân khấu B" (S28, 2026), concave side: stepped blocks with **light-blue walls**, **darker blue vertical trims** around glazed stair strips, a **green base band**, open galleries with metal railings on every floor, small square windows on the solid ends, wide steps down to a paved stage area, a blue letter "B". The game's Tòa B (`uit_building_b_v02`, PD-024) follows the Việt Panorama view "Sảnh nhà B" (S01, ≤2024): **white walls**, green plinth, teal glass strips. The 3D model's own textures are pale blue/cyan (S09), which the v01 hand-off had rejected.
 - **Interpretation:** The building appears to have been repainted between the older tour and 2026, or the older panorama's white balance misled. For an August 2026 campus the walls should be light blue. Structure (stepped blocks, galleries, stair strips, green base, steps) agrees with the sprite.
 - **Proposed resolution:** No change now. Rank in the Phase 2 audit; repaint only with explicit authorization (integrated art).
 - **Remaining uncertainty:** The convex side's colours (no source yet); exact hue under the panorama's wide-angle exposure.
 - **User verification required:** Authorization for a repaint, when Phase 2 ranks it.
+- **Owner decision (2026-11-10):** repaint authorized and done. `uit_building_b_v03` re-renders the v02 geometry with the
+  wall ramp in cool_3/cool_2, the slab lines and trims in cool_2/cool_1 and darker glazing, so the walls read blue
+  against the glass. The green base band, the white roofs and the railings are unchanged, and the atlas regions, pivots
+  and offsets are identical to v02, so no scene node moved. The convex side still has no source (C-14 note stands).
 
 ## C-23 — Tòa C: centre block levels, roofs and ornament  — `OPEN` (art; rank in Phase 2)
 - **Evidence:** Panorama 40 "Sân bóng đá" (S29): the field-side centre block has **4 levels** (ground with red doors, two levels of blue triangular fins, an open top level), terracotta lattice panels, red parapet letters "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN"; wings are 3 storeys; the left wing's upper floors are unpainted grey. Panoramas 35, 40, 53: no red or orange roof visible from the ground. Game (PD-026): 3 storeys throughout, red-orange roofs on the lobby and west blocks after the Esri satellite view.
