@@ -346,6 +346,9 @@ made of arcs.
 
 ### PD-030: Y-sort for Café Vối (Accepted)
 
+Note (2026-11-10): the owner renamed this building "Canteen" for display. Ids, node names, files and assets keep
+`cafe_voi`, and this decision is unchanged.
+
 **Problem.** Café Vối (`game/art_source/uit_cafe_voi_v01/HANDOFF.md`) is a 232 px long hall seen diagonally, with tables,
 chairs and umbrellas on a 23 px front strip and a tarp over the north-east end. With the draft's single pivot, players
 on the strip or under the umbrellas sort wrongly, and nothing shows the umbrellas over a player.

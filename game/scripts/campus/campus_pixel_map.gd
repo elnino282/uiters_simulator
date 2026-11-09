@@ -4,6 +4,8 @@ extends Control
 ## frame as the world (gate_demo_conversion.tres), so it matches the pixel-art campus. UI only: no physics.
 
 const PANEL := Rect2(16, 16, 608, 328)
+## Display names that differ from the Phase 01 export (which is byte-pinned and never edited). Keyed by record id.
+const LABEL_OVERRIDES := {"building_03": "Canteen"}
 const COLORS := {
 	"lawn": Color("527a49"), "road": Color("3f3f55"), "pavement": Color("c7c7b3"), "walkway": Color("9b9c91"),
 	"court_or_plaza": Color("558999"), "building": Color("c49a6c"),
@@ -40,10 +42,15 @@ func configure(world_area: Rect2, actor: Node2D) -> void:
 				if not Geometry2D.triangulate_polygon(ring).is_empty():
 					_shapes.append([category, ring])
 			if category == "building":
-				_labels.append([String(rec.name).get_slice(" (", 0), _to_map(conv.position_to_2d(rec.transform.position))])
+				_labels.append([label_for(String(rec.id), String(rec.name)), _to_map(conv.position_to_2d(rec.transform.position))])
 	for g in result.records_in(["gate"]):
 		_gates.append([String(g.name), _to_map(conv.position_to_2d(g.transform.position))])
 	queue_redraw()
+
+
+## Map label of a building record: the owner's display name if there is one, else the export name without its suffix.
+static func label_for(id: String, export_name: String) -> String:
+	return LABEL_OVERRIDES.get(id, export_name.get_slice(" (", 0))
 
 
 func _to_map(p: Vector2) -> Vector2:

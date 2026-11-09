@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
-speaker = "Café Vối"
+speaker = "Canteen"
 text = "Đang chuẩn bị"
 
 [resource]

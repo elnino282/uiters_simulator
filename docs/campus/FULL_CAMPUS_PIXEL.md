@@ -14,7 +14,7 @@ All new art in this scene is **code-drawn draft art** (no image model). It stand
 | Layer | Content | Source |
 |---|---|---|
 | Ground | 34,488 16 px tiles (asphalt / pavement / grass, seam-proven Wang set) | Phase 01 road, pavement, walkway, court and lawn polygons |
-| Buildings | 7 code-drawn 3/4 drafts (Tòa A–E, Nhà ăn, Café Vối) | Real ground footprints. Facade 32 px per floor; floors estimated from 3D height (E 12, B 9, A/C 3, Nhà ăn/Café 2, D 1) |
+| Buildings | 7 code-drawn 3/4 drafts (Tòa A–E, Nhà ăn, Canteen, formerly Café Vối) | Real ground footprints. Facade 32 px per floor; floors estimated from 3D height (E 12, B 9, A/C 3, Nhà ăn/Café 2, D 1) |
 | Trees | 58 tree props on the data tree positions | Phase 01 tree records |
 | Street lamps | 16 lamps on their data positions | Phase 01 lamp nodes |
 | Gate A | Existing gate leaves, booth and sign (`GateAArtSet`) | Phase 03 slice |

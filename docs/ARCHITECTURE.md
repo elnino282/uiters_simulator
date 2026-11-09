@@ -159,7 +159,8 @@ and without the letter → card exchange (MVP step 2).
     `nha_an_preparing`: "Đang chuẩn bị" until the interior exists).
   Art: `assets/campus/buildings/uit_canteen_v02.png`, `assets/campus/nha_an/uit_canteen_props_v02.png`. Collision stays
   the generated `Phase02/Buildings/building_05` footprint. `World/Locations` gains `NhaAnDoor` (`loc_nha_an_door`).
-- **Café Vối area (PD-030):** `main.tscn` hides the generated `World/BuildingArt/building_03` and adds the hand-owned,
+- **Canteen area (PD-030; shown as Café Vối until 2026-11-10, ids keep `cafe_voi`; the map label comes from
+  `CampusPixelMap.LABEL_OVERRIDES` because the Phase 01 export is byte-pinned):** `main.tscn` hides the generated `World/BuildingArt/building_03` and adds the hand-owned,
   Y-sorted `World/CafeVoi`:
   - `Base` at z -2, `Apron` at z -3, `UpperC00`…`UpperC16` (16 px screen columns at the front-most wall point);
   - `StaticBody2D` props with small footprints (tables, chairs, umbrella poles, planters, counter, board, tarp posts) and
