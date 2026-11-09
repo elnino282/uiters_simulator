@@ -97,6 +97,11 @@ and without the letter → card exchange (MVP step 2).
   textured polygons with straight diagonal edges, kerbs and paved verges. The v01 tile `Ground` stays below it as data.
   Surfaces of courts and plazas: `data/campus/ground_v02_surfaces.json`. Rebuild after changing the textures table,
   the surfaces file or the conversion. Guarded by `tests/campus_ground_v02_test.gd` and the CLI `--check`.
+- **Landscaping (P3c):** `World/Landscape` (Y-sorted) holds one node per area: `GateA`, `ToaA`, `SanCo`, `ToaC`,
+  `North`, `Parking`, `Lawns`. Rows use `PropRow`; props are the scenes in `scenes/campus/gate_demo/props/`
+  (new: lettered bench, dolphin bin, round planter, sign post, hedge, palm, flagpole, bike shed, red and blue
+  motorbike). The bike shed roof fades with `CanopyFade` (PD-027). `Phase02/Details` (placeholder marks) is hidden.
+  Guarded by `tests/landscape_test.gd`.
 - **Map edge (P3a):** `CampusBoundaryGround` (`scenes/world/campus_boundary.tscn`, z −51, display only) is a lawn below the
   ground tiles, so cells without tiles never show the clear colour. `World/Boundary` holds the edge `Blocker`
   (StaticBody2D, layer 2, five rotated rectangles along the painted edge) and `Trees` (PropRows). Seven placeholder

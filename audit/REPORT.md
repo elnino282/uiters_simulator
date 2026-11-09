@@ -126,6 +126,10 @@ CI list, and stop before commit for approval.
 | F-02 | **Fixed in P3b** (2026-11-10): courts, parking pads and plazas are textured surfaces from `ground_v02_surfaces.json`; `Phase02/GroundLayer` is hidden. |
 | F-03 | **Fixed in P3b**: ground v02 polygon overlay (PD-031) with straight diagonal edges, kerbs and paved verges. See `audit/after/p3b/overview_half.png`. |
 | F-11 | **Partly fixed in P3b**: paver, granite slab, court, parking and grass-block textures exist; granite is used on Sân gạch, pavers elsewhere. |
+| F-04 | **Addressed in P3c** (2026-11-10): about 100 scattered lawn trees and tree rows along the entrance road; positions are game choices. See `audit/after/p3c/overview_half.png`. |
+| F-10 | **Partly addressed in P3c**: lettered benches, dolphin bins, planters, flagpoles, palms, hedges, signs and motorbike sheds exist and are placed. Not drawn: Sân cờ letters and sculpture, court fences, ATM kiosk, stone tables. |
+| F-05, F-06, F-07, F-08, F-09 | **Open**: repaint of Tòa A and B, Gate B art, Tòa C and D differences. Need owner authorization or confirmation. |
+| F-13 | **Open**: legacy off-palette images still in the repository (not visible in the game). |
 | F-12 | **Accepted by the owner**: `loc_toa_b_lobby` stays; noted in `docs/CAMPUS_REFERENCE.md`. |
 
 ## 7. Not covered

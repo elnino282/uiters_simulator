@@ -202,6 +202,15 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 - migrating the older suites to `SceneTreeTest`;
 - snake_case names for the PascalCase campus scenes and scripts.
 
+## Phase 3 campus pass (2026-11-10)
+
+Audit baseline (`audit/REPORT.md`), then: map edge (P3a), ground v02 textures and polygon overlay (P3b, PD-031), outdoor
+prop kit and landscaping in seven areas (P3c). Local results on the last branch: every Godot step of `validate.yml`
+exits 0 (including the new `campus_boundary_test`, `campus_ground_v02_test`, `landscape_test` and the ground v02
+freshness check); Python checks pass except the known CRLF-only `test_campus_layout` case. Not done: repaint of Tòa A
+and Tòa B to the 2026 light-blue walls (needs owner authorization), Gate B art, building moves, a manual playtest and
+the Web export.
+
 ## Known issues
 
 - Fixed 2026-11-10 (P3b, PD-031): stair-stepped road edges and the blue court and parking placeholders are replaced by
