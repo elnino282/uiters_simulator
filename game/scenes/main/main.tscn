@@ -37,6 +37,16 @@
 [ext_resource type="PackedScene" path="res://scenes/world/toa_a_forecourt.tscn" id="38_forecourt"]
 [ext_resource type="PackedScene" path="res://scenes/world/campus_boundary.tscn" id="70_boundary"]
 [ext_resource type="PackedScene" path="res://scenes/campus/CampusGroundV02.tscn" id="71_ground_v02"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bench_lettered.tscn" id="72_bench_lettered"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_dolphin_bin.tscn" id="73_dolphin_bin"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_planter_round.tscn" id="74_planter_round"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_sign_post.tscn" id="75_sign_post"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_hedge.tscn" id="76_hedge"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_palm.tscn" id="77_palm"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_flagpole.tscn" id="78_flagpole"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bike_shed.tscn" id="79_bike_shed"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_motorbike_red.tscn" id="80_motorbike_red"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_motorbike_blue.tscn" id="81_motorbike_blue"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bench.tscn" id="39_bench"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn" id="27_shrub_bed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_round.tscn" id="28_tree_round"]
@@ -210,6 +220,10 @@ metadata/note = "Nhà ăn draft, replaced by World/NhaAn (PD-029). Collision sta
 [node name="building_03" parent="World/BuildingArt"]
 visible = false
 metadata/note = "Canteen (formerly Café Vối) draft, replaced by World/CafeVoi (PD-030). Collision stays on Phase02/Buildings/building_03."
+
+[node name="Details" parent="Phase02"]
+visible = false
+metadata/note = "Phase 02 site-furniture placeholder marks, replaced by World/Landscape (P3c)."
 
 [node name="GroundLayer" parent="Phase02"]
 visible = false
@@ -3582,6 +3596,12 @@ start_facing = Vector2(0, -1)
 [node name="GuardBooth" parent="World/GateAArtSet" parent_id_path=PackedInt32Array(1931907256) index="1"]
 position = Vector2(153, -25)
 
+[node name="TreeA" parent="World/GateAArtSet/Dressing"]
+position = Vector2(-196, -40)
+
+[node name="TreeB" parent="World/GateAArtSet/Dressing"]
+position = Vector2(-200, -215)
+
 [node name="StoneSign" parent="World/GateAArtSet/Dressing" index="0"]
 position = Vector2(180, 5)
 
@@ -4068,6 +4088,461 @@ scene = ExtResource("29_tree_tall")
 from = Vector2(800, -2416)
 to = Vector2(800, 4)
 step = 48
+
+[node name="Landscape" type="Node2D" parent="World"]
+y_sort_enabled = true
+metadata/note = "Outdoor landscaping (P3c): props placed area by area after docs/campus/APPEARANCE_EVIDENCE.md. Kinds of props follow the 2026 panoramas; exact positions and counts are game choices, see docs/CAMPUS_REFERENCE.md."
+
+[node name="GateA" type="Node2D" parent="World/Landscape"]
+y_sort_enabled = true
+metadata/note = "Gate A and the entrance road: shade trees on both sides, a hedge, direction signs, lettered benches, a dolphin bin."
+
+[node name="EntranceTreesEast" parent="World/Landscape/GateA" instance=ExtResource("26_prop_row")]
+scene = ExtResource("28_tree_round")
+from = Vector2(128, -240)
+to = Vector2(128, -720)
+step = 80
+
+[node name="EntranceTreesWest" parent="World/Landscape/GateA" instance=ExtResource("26_prop_row")]
+scene = ExtResource("29_tree_tall")
+from = Vector2(-168, -260)
+to = Vector2(-168, -740)
+step = 80
+
+[node name="JunctionHedge" parent="World/Landscape/GateA" instance=ExtResource("26_prop_row")]
+scene = ExtResource("76_hedge")
+from = Vector2(-430, -222)
+to = Vector2(-238, -222)
+step = 32
+
+[node name="SignJunction" parent="World/Landscape/GateA" instance=ExtResource("75_sign_post")]
+position = Vector2(-118, -196)
+
+[node name="SignToaA" parent="World/Landscape/GateA" instance=ExtResource("75_sign_post")]
+position = Vector2(-440, -216)
+
+[node name="Bench0" parent="World/Landscape/GateA" instance=ExtResource("72_bench_lettered")]
+position = Vector2(170, -300)
+
+[node name="Bench1" parent="World/Landscape/GateA" instance=ExtResource("72_bench_lettered")]
+position = Vector2(170, -460)
+
+[node name="DolphinBin0" parent="World/Landscape/GateA" instance=ExtResource("73_dolphin_bin")]
+position = Vector2(112, -215)
+
+[node name="ToaA" type="Node2D" parent="World/Landscape"]
+y_sort_enabled = true
+metadata/note = "Approach to Tòa A: lettered benches along the path and bowl planters on the plaza edge (panorama 03)."
+
+[node name="Bench0" parent="World/Landscape/ToaA" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-628, -600)
+
+[node name="Bench1" parent="World/Landscape/ToaA" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-628, -520)
+
+[node name="Bench2" parent="World/Landscape/ToaA" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-628, -440)
+
+[node name="Planter0" parent="World/Landscape/ToaA" instance=ExtResource("74_planter_round")]
+position = Vector2(-500, -642)
+
+[node name="Planter1" parent="World/Landscape/ToaA" instance=ExtResource("74_planter_round")]
+position = Vector2(-440, -642)
+
+[node name="SanCo" type="Node2D" parent="World/Landscape"]
+y_sort_enabled = true
+metadata/note = "Sân cờ and the Tòa E forecourt: flagpoles, bowl planters, palms, lettered benches (panoramas 02, 41)."
+
+[node name="Flagpole0" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
+position = Vector2(-70, -975)
+
+[node name="Flagpole1" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
+position = Vector2(40, -975)
+
+[node name="Planter0" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(-112, -978)
+
+[node name="Planter1" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(82, -978)
+
+[node name="Palm0" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(-176, -1062)
+
+[node name="Palm1" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(-176, -992)
+
+[node name="Bench0" parent="World/Landscape/SanCo" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-112, -1088)
+
+[node name="Bench1" parent="World/Landscape/SanCo" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-112, -1040)
+
+[node name="DolphinBin0" parent="World/Landscape/SanCo" instance=ExtResource("73_dolphin_bin")]
+position = Vector2(92, -1010)
+
+[node name="ToaC" type="Node2D" parent="World/Landscape"]
+y_sort_enabled = true
+metadata/note = "Front yard of Tòa C: conifers on the lawn beside the terrace (panoramas 34, 40)."
+
+[node name="Conifer0" parent="World/Landscape/ToaC" instance=ExtResource("29_tree_tall")]
+position = Vector2(-470, -1850)
+
+[node name="Conifer1" parent="World/Landscape/ToaC" instance=ExtResource("29_tree_tall")]
+position = Vector2(-430, -1815)
+
+[node name="Conifer2" parent="World/Landscape/ToaC" instance=ExtResource("29_tree_tall")]
+position = Vector2(-395, -1850)
+
+[node name="North" type="Node2D" parent="World/Landscape"]
+y_sort_enabled = true
+metadata/note = "Behind Tòa B, Nhà phục vụ sinh viên and the Canteen: lettered benches and a dolphin bin (panoramas 24, 25)."
+
+[node name="BenchB0" parent="World/Landscape/North" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-940, -2312)
+
+[node name="BenchB1" parent="World/Landscape/North" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-860, -2312)
+
+[node name="BenchNhaAn0" parent="World/Landscape/North" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-1105, -2262)
+
+[node name="BenchNhaAn1" parent="World/Landscape/North" instance=ExtResource("72_bench_lettered")]
+position = Vector2(-1075, -2240)
+
+[node name="DolphinBinNhaAn" parent="World/Landscape/North" instance=ExtResource("73_dolphin_bin")]
+position = Vector2(-1150, -2165)
+
+[node name="Parking" type="Node2D" parent="World/Landscape"]
+y_sort_enabled = true
+metadata/note = "Motorbike parking on the strip beside the entrance road (the model parking shed): open sheds with fading roofs and rows of parked motorbikes."
+
+[node name="Sheds" parent="World/Landscape/Parking" instance=ExtResource("26_prop_row")]
+scene = ExtResource("79_bike_shed")
+from = Vector2(-2010, 44)
+to = Vector2(-1050, 44)
+step = 96
+
+[node name="BikesRed" parent="World/Landscape/Parking" instance=ExtResource("26_prop_row")]
+scene = ExtResource("80_motorbike_red")
+from = Vector2(-2046, 38)
+to = Vector2(-1014, 38)
+step = 48
+
+[node name="BikesBlue" parent="World/Landscape/Parking" instance=ExtResource("26_prop_row")]
+scene = ExtResource("81_motorbike_blue")
+from = Vector2(-2022, 38)
+to = Vector2(-1038, 38)
+step = 48
+
+[node name="Lawns" type="Node2D" parent="World/Landscape"]
+y_sort_enabled = true
+metadata/note = "Scattered trees on the open lawns (audit F-04). Laid out by game/art_source/uit_landscape_v01/scatter_lawn_trees.py; a game choice."
+
+[node name="Tree000" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-2085, -2756)
+
+[node name="Tree001" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1980, -2756)
+
+[node name="Tree002" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1722, -2786)
+
+[node name="Tree003" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1426, -2789)
+
+[node name="Tree004" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-990, -2741)
+
+[node name="Tree005" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-763, -2762)
+
+[node name="Tree006" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1970, -2612)
+
+[node name="Tree007" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1666, -2656)
+
+[node name="Tree008" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1427, -2668)
+
+[node name="Tree009" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1220, -2612)
+
+[node name="Tree010" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1115, -2662)
+
+[node name="Tree011" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-896, -2667)
+
+[node name="Tree012" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-654, -2639)
+
+[node name="Tree013" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-459, -2668)
+
+[node name="Tree014" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-343, -2641)
+
+[node name="Tree015" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-244, -2625)
+
+[node name="Tree016" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-2091, -2521)
+
+[node name="Tree017" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1950, -2511)
+
+[node name="Tree018" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1858, -2506)
+
+[node name="Tree019" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1739, -2564)
+
+[node name="Tree020" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1619, -2514)
+
+[node name="Tree021" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1297, -2539)
+
+[node name="Tree022" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1087, -2516)
+
+[node name="Tree023" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-890, -2513)
+
+[node name="Tree024" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-795, -2534)
+
+[node name="Tree025" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-553, -2527)
+
+[node name="Tree026" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-422, -2555)
+
+[node name="Tree027" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-972, -2434)
+
+[node name="Tree028" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-128, -2458)
+
+[node name="Tree029" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(30, -2426)
+
+[node name="Tree030" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(332, -2403)
+
+[node name="Tree031" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(89, -2323)
+
+[node name="Tree032" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(244, -2293)
+
+[node name="Tree033" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(463, -2300)
+
+[node name="Tree034" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-774, -2176)
+
+[node name="Tree035" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(428, -2128)
+
+[node name="Tree036" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(582, -2067)
+
+[node name="Tree037" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1418, -1885)
+
+[node name="Tree038" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-537, -1897)
+
+[node name="Tree039" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(639, -1908)
+
+[node name="Tree040" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1401, -1642)
+
+[node name="Tree041" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1623, -1525)
+
+[node name="Tree042" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-2054, -1428)
+
+[node name="Tree043" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1445, -1446)
+
+[node name="Tree044" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1306, -1419)
+
+[node name="Tree045" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1173, -1414)
+
+[node name="Tree046" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1676, -1336)
+
+[node name="Tree047" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1416, -1293)
+
+[node name="Tree048" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1214, -1306)
+
+[node name="Tree049" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1116, -1328)
+
+[node name="Tree050" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(331, -1301)
+
+[node name="Tree051" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1864, -1234)
+
+[node name="Tree052" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1756, -1192)
+
+[node name="Tree053" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1631, -1216)
+
+[node name="Tree054" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1966, -1086)
+
+[node name="Tree055" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1842, -1116)
+
+[node name="Tree056" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1997, -1001)
+
+[node name="Tree057" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1866, -1012)
+
+[node name="Tree058" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1768, -1025)
+
+[node name="Tree059" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1522, -971)
+
+[node name="Tree060" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1338, -1023)
+
+[node name="Tree061" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(527, -995)
+
+[node name="Tree062" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(659, -1026)
+
+[node name="Tree063" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1881, -852)
+
+[node name="Tree064" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1729, -864)
+
+[node name="Tree065" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1612, -886)
+
+[node name="Tree066" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(342, -878)
+
+[node name="Tree067" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1631, -798)
+
+[node name="Tree068" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1519, -788)
+
+[node name="Tree069" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(467, -809)
+
+[node name="Tree070" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(575, -764)
+
+[node name="Tree071" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1877, -697)
+
+[node name="Tree072" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1746, -684)
+
+[node name="Tree073" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1651, -639)
+
+[node name="Tree074" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1559, -672)
+
+[node name="Tree075" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-246, -693)
+
+[node name="Tree076" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(200, -683)
+
+[node name="Tree077" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(342, -682)
+
+[node name="Tree078" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(556, -643)
+
+[node name="Tree079" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1865, -561)
+
+[node name="Tree080" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1413, -536)
+
+[node name="Tree081" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1183, -537)
+
+[node name="Tree082" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(226, -570)
+
+[node name="Tree083" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(329, -569)
+
+[node name="Tree084" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1990, -463)
+
+[node name="Tree085" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-567, -430)
+
+[node name="Tree086" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-463, -474)
+
+[node name="Tree087" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-331, -450)
+
+[node name="Tree088" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(365, -453)
+
+[node name="Tree089" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(646, -428)
+
+[node name="Tree090" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-2005, -306)
+
+[node name="Tree091" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1411, -307)
+
+[node name="Tree092" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(-1294, -304)
+
+[node name="Tree093" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-775, -308)
+
+[node name="Tree094" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(141, -329)
+
+[node name="Tree095" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(637, -327)
+
+[node name="Tree096" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1621, -233)
+
+[node name="Tree097" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-1505, -215)
+
+[node name="Tree098" parent="World/Landscape/Lawns" instance=ExtResource("31_tree_flame")]
+position = Vector2(-1213, -209)
+
+[node name="Tree099" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
+position = Vector2(-769, -218)
+
+[node name="Tree100" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(469, -201)
+
+[node name="Tree101" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
+position = Vector2(219, -113)
 
 [node name="HUD" parent="." index="6" unique_id=1699159294]
 

@@ -31,6 +31,14 @@ invisible blocker along the painted ground edge on the west, north and east side
 and a lawn under the whole frame (`campus_boundary.tscn`). The real boundary, its fences and the neighbouring plots are
 not represented.
 
+Outdoor landscaping (2026-11-10, P3c, `World/Landscape` in `main.tscn`): the kinds of props follow the 2026 panoramas of
+cs.uitmap.site (`docs/campus/APPEARANCE_EVIDENCE.md`): white lettered concrete benches, dolphin bins, bowl planters,
+flagpoles and palms at Sân cờ, hedges, shade trees, motorbike sheds. **Every position, count and spacing is a game
+choice.** In particular: the parking sheds stand on the strip the 3D model shows beside the entrance road; the trees
+on the open lawns were laid out by a jittered grid (`game/art_source/uit_landscape_v01/scatter_lawn_trees.py`); the
+direction signs carry no text; the ATM kiosk at Gate A, the Sân cờ letters and sculpture, the court fences and the
+stone tables at Tòa C seen in the panoramas are not drawn. Two Gate A dressing trees were moved off the road.
+
 The apron, the curved planters, the parked motorbikes and the trees, lamps, bench, bin and notice board around Tòa B are
 game choices. Their species, count and positions are not surveyed.
 
