@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/campus/landscape/uit_hedge_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint_uit_hedge"]
+resource_local_to_scene = true
+size = Vector2(32, 6)
+
+[node name="Hedge" type="StaticBody2D"]
+texture_filter = 1
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_hedge_v01"
+metadata/art_status = "draft"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-16, -14)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("Footprint_uit_hedge")

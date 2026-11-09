@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_bike_shed_posts_v01",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Four steel posts of the motorbike shed, 96x26.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 96,
+    "height": 26,
+    "frame_width": 96,
+    "frame_height": 26
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_landscape_v01/draw_landscape_v01.py. Palette upl_core_v1 only, binary alpha. After the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced.",
+  "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+  "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/landscape/uit_bike_shed_posts_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 26,
+        "frame_width": 96,
+        "frame_height": 26
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/gate_demo/props/uit_bike_shed.tscn"
+  ]
+}
