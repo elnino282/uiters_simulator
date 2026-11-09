@@ -63,6 +63,11 @@
 [ext_resource type="Resource" path="res://data/locations/loc_nha_an_door.tres" id="61_loc_nha_an_door"]
 [ext_resource type="Resource" path="res://data/dialogue/nha_an_preparing.tres" id="62_nha_an_preparing"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/interactable.tscn" id="63_interactable"]
+[ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_cafe_voi_v02.png" id="64_cafe_voi"]
+[ext_resource type="Texture2D" path="res://assets/campus/cafe_voi/uit_cafe_voi_props_v02.png" id="65_cafe_voi_props"]
+[ext_resource type="Resource" path="res://data/locations/loc_cafe_voi.tres" id="66_loc_cafe_voi"]
+[ext_resource type="Resource" path="res://data/dialogue/cafe_voi_counter_preparing.tres" id="67_cafe_voi_counter"]
+[ext_resource type="Resource" path="res://data/dialogue/cafe_voi_board.tres" id="68_cafe_voi_board"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -89,6 +94,9 @@ radius = 32.0
 radius = 32.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nha_an_door"]
+radius = 32.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cafe_voi"]
 radius = 32.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_toa_e_topiary"]
@@ -181,6 +189,10 @@ metadata/note = "Tòa D draft, replaced by World/ToaD (PD-028). Collision stays 
 [node name="building_05" parent="World/BuildingArt"]
 visible = false
 metadata/note = "Nhà ăn draft, replaced by World/NhaAn (PD-029). Collision stays on Phase02/Buildings/building_05."
+
+[node name="building_03" parent="World/BuildingArt"]
+visible = false
+metadata/note = "Café Vối draft, replaced by World/CafeVoi (PD-030). Collision stays on Phase02/Buildings/building_03."
 
 [node name="ToaB" type="Node2D" parent="World"]
 texture_filter = 1
@@ -2841,6 +2853,676 @@ region_rect = Rect2(0, 533, 151, 186)
 [node name="Shape" type="CollisionPolygon2D" parent="World/NhaAn/CanopyFade"]
 polygon = PackedVector2Array(-1351.5, -2364, -1158.7, -2178, -1113.9, -2224.5, -1306.8, -2410.4)
 
+[node name="CafeVoi" type="Node2D" parent="World"]
+texture_filter = 1
+y_sort_enabled = true
+metadata/decision = "PD-030: base under the player (z -2), the upper layer in 16 px screen columns each at the front-most ground point of the footprint in its column (PD-029); umbrellas and the tarp above the player (z 1) fade while the player is under them (PD-027); tables, chairs, poles, planters, counter, board, pots and tarp posts are Y-sorted props with small footprints"
+metadata/placement = "provisional: Café Vối v02 code-drawn art; building, door, windows and planters from the 3D model; seating, umbrellas, stair and tarp placed after the photos (owner, 2026-11-09); counter and board are game choices, see docs/CAMPUS_REFERENCE.md"
+metadata/source = "game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_v02.atlas.json, uit_cafe_voi_props_v02.atlas.json, uit_cafe_voi_surroundings_v02.json"
+
+[node name="Apron" type="Sprite2D" parent="World/CafeVoi"]
+z_index = -3
+position = Vector2(-736, -2497)
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 367, 318)
+
+[node name="Base" type="Sprite2D" parent="World/CafeVoi"]
+z_index = -2
+position = Vector2(-553, -2229)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(-121, -282)
+region_enabled = true
+region_rect = Rect2(0, 0, 269, 284)
+
+[node name="UpperC00" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-659, -2287)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(-15, -73)
+region_enabled = true
+region_rect = Rect2(51, 286, 16, 61)
+
+[node name="UpperC01" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-643, -2272)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(-15, -104)
+region_enabled = true
+region_rect = Rect2(0, 286, 16, 92)
+
+[node name="UpperC02" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-635, -2264)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(-7, -129)
+region_enabled = true
+region_rect = Rect2(487, 0, 16, 117)
+
+[node name="UpperC03" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-611, -2258)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(-15, -152)
+region_enabled = true
+region_rect = Rect2(433, 0, 16, 140)
+
+[node name="UpperC04" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-595, -2242)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(-15, -184)
+region_enabled = true
+region_rect = Rect2(379, 0, 16, 172)
+
+[node name="UpperC05" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-580, -2229)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(-14, -214)
+region_enabled = true
+region_rect = Rect2(343, 0, 16, 203)
+
+[node name="UpperC06" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-578, -2231)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -229)
+region_enabled = true
+region_rect = Rect2(289, 0, 16, 217)
+
+[node name="UpperC07" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-562, -2247)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -230)
+region_enabled = true
+region_rect = Rect2(271, 0, 16, 218)
+
+[node name="UpperC08" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-546, -2264)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -229)
+region_enabled = true
+region_rect = Rect2(307, 0, 16, 217)
+
+[node name="UpperC09" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-530, -2281)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -229)
+region_enabled = true
+region_rect = Rect2(325, 0, 16, 217)
+
+[node name="UpperC10" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-514, -2298)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -213)
+region_enabled = true
+region_rect = Rect2(361, 0, 16, 201)
+
+[node name="UpperC11" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-498, -2314)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -183)
+region_enabled = true
+region_rect = Rect2(397, 0, 16, 170)
+
+[node name="UpperC12" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-482, -2331)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -171)
+region_enabled = true
+region_rect = Rect2(415, 0, 16, 159)
+
+[node name="UpperC13" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-466, -2348)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -152)
+region_enabled = true
+region_rect = Rect2(451, 0, 16, 140)
+
+[node name="UpperC14" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-450, -2365)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -130)
+region_enabled = true
+region_rect = Rect2(469, 0, 16, 118)
+
+[node name="UpperC15" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-434, -2382)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(0, -103)
+region_enabled = true
+region_rect = Rect2(18, 286, 16, 91)
+
+[node name="UpperC16" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-434, -2382)
+texture = ExtResource("64_cafe_voi")
+centered = false
+offset = Vector2(16, -77)
+region_enabled = true
+region_rect = Rect2(36, 286, 13, 71)
+
+[node name="Chair0a" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-567, -2226)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_0a"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair0a"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -9)
+region_enabled = true
+region_rect = Rect2(315, 320, 6, 11)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair0a"]
+polygon = PackedVector2Array(-1.9, 0.9, 0.2, -1.3, 2.3, 0.8, 0.3, 2.9)
+
+[node name="Chair0b" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-560, -2234)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_0b"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair0b"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(2, -9)
+region_enabled = true
+region_rect = Rect2(349, 320, 2, 10)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair0b"]
+polygon = PackedVector2Array(-1.3, 0.9, 0.8, -1.3, 2.9, 0.8, 0.9, 3)
+
+[node name="Chair1a" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-527, -2268)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_1a"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair1a"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -9)
+region_enabled = true
+region_rect = Rect2(323, 320, 6, 11)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair1a"]
+polygon = PackedVector2Array(-1.9, 0.9, 0.2, -1.3, 2.4, 0.8, 0.3, 3)
+
+[node name="Chair1b" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-520, -2276)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_1b"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair1b"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-2, -11)
+region_enabled = true
+region_rect = Rect2(297, 320, 7, 14)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair1b"]
+polygon = PackedVector2Array(-1.3, 1, 0.8, -1.2, 3, 0.9, 0.9, 3)
+
+[node name="Chair2a" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-483, -2314)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_2a"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair2a"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -9)
+region_enabled = true
+region_rect = Rect2(331, 320, 7, 11)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair2a"]
+polygon = PackedVector2Array(-1.7, 0.6, 0.4, -1.6, 2.6, 0.5, 0.5, 2.7)
+
+[node name="Chair2b" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-475, -2322)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_2b"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair2b"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-3, -10)
+region_enabled = true
+region_rect = Rect2(340, 320, 7, 11)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair2b"]
+polygon = PackedVector2Array(-2.1, 0.7, 0, -1.5, 2.2, 0.6, 0.1, 2.7)
+
+[node name="Chair3a" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-443, -2356)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_3a"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair3a"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -9)
+region_enabled = true
+region_rect = Rect2(353, 320, 7, 10)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair3a"]
+polygon = PackedVector2Array(-1.6, 0.7, 0.4, -1.5, 2.6, 0.6, 0.5, 2.7)
+
+[node name="Chair3b" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-435, -2364)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_3b"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair3b"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-2, -12)
+region_enabled = true
+region_rect = Rect2(225, 320, 6, 15)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair3b"]
+polygon = PackedVector2Array(-2, 0.7, 0, -1.5, 2.2, 0.6, 0.1, 2.8)
+
+[node name="Chair4a" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-426, -2373)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_4a"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair4a"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-5, -9)
+region_enabled = true
+region_rect = Rect2(362, 320, 8, 10)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair4a"]
+polygon = PackedVector2Array(-2.1, 0.3, 0, -1.9, 2.2, 0.2, 0.1, 2.4)
+
+[node name="Chair4b" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-419, -2381)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:chair_4b"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Chair4b"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-2, -12)
+region_enabled = true
+region_rect = Rect2(233, 320, 6, 15)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Chair4b"]
+polygon = PackedVector2Array(-1.5, 0.3, 0.6, -1.8, 2.8, 0.2, 0.7, 2.4)
+
+[node name="InfoBoard" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-510, -2274)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:info_board"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/InfoBoard"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -18)
+region_enabled = true
+region_rect = Rect2(215, 320, 8, 19)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/InfoBoard"]
+polygon = PackedVector2Array(-4.4, 0.5, 0.4, -4.5, 3.3, -1.8, -1.5, 3.3)
+
+[node name="Planter0" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-575, -2197)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:planter_0"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Planter0"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-3, -40)
+region_enabled = true
+region_rect = Rect2(83, 320, 35, 41)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Planter0"]
+polygon = PackedVector2Array(1.4, -0.8, 29.8, -30.4, 28, -32.1, -0.4, -2.5)
+
+[node name="Planter1" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-538, -2236)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:planter_1"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Planter1"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-3, -46)
+region_enabled = true
+region_rect = Rect2(0, 320, 41, 48)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Planter1"]
+polygon = PackedVector2Array(1.4, -0.5, 35.9, -36.5, 34.1, -38.3, -0.4, -2.3)
+
+[node name="Planter2" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-488, -2288)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:planter_2"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Planter2"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -50)
+region_enabled = true
+region_rect = Rect2(430, 0, 45, 51)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Planter2"]
+polygon = PackedVector2Array(1.2, -0.7, 38.9, -40.1, 37.1, -41.8, -0.6, -2.4)
+
+[node name="Planter3" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-435, -2344)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:planter_3"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Planter3"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -43)
+region_enabled = true
+region_rect = Rect2(43, 320, 38, 45)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Planter3"]
+polygon = PackedVector2Array(1.2, -0.2, 32.4, -32.8, 30.6, -34.5, -0.6, -1.9)
+
+[node name="Pot0" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-520, -2288)
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-3, -12)
+region_enabled = true
+region_rect = Rect2(306, 320, 7, 14)
+metadata/asset_id = "uit_cafe_voi_props_v02:pot_0"
+
+[node name="Pot1" type="Sprite2D" parent="World/CafeVoi"]
+position = Vector2(-504, -2305)
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -12)
+region_enabled = true
+region_rect = Rect2(241, 320, 8, 15)
+metadata/asset_id = "uit_cafe_voi_props_v02:pot_1"
+
+[node name="Table0" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-563, -2230)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:table_0"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Table0"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -11)
+region_enabled = true
+region_rect = Rect2(251, 320, 6, 15)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Table0"]
+polygon = PackedVector2Array(-3.2, 1.3, 0.3, -2.3, 3.2, 0.4, -0.3, 4)
+
+[node name="Table1" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-523, -2272)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:table_1"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Table1"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -11)
+region_enabled = true
+region_rect = Rect2(259, 320, 8, 15)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Table1"]
+polygon = PackedVector2Array(-3.1, 1.3, 0.3, -2.3, 3.2, 0.5, -0.2, 4.1)
+
+[node name="Table2" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-479, -2318)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:table_2"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Table2"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -11)
+region_enabled = true
+region_rect = Rect2(269, 320, 7, 15)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Table2"]
+polygon = PackedVector2Array(-2.9, 1, 0.5, -2.6, 3.4, 0.2, 0, 3.8)
+
+[node name="Table3" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-439, -2360)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:table_3"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Table3"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-4, -11)
+region_enabled = true
+region_rect = Rect2(278, 320, 8, 15)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Table3"]
+polygon = PackedVector2Array(-2.9, 1.1, 0.6, -2.6, 3.5, 0.2, 0, 3.8)
+
+[node name="Table4" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-423, -2377)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:table_4"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/Table4"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-3, -11)
+region_enabled = true
+region_rect = Rect2(288, 320, 7, 15)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/Table4"]
+polygon = PackedVector2Array(-2.3, 0.7, 1.1, -2.9, 4, -0.2, 0.6, 3.5)
+
+[node name="TarpPost0" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-398, -2415)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:tarp_post_0"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/TarpPost0"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-2, -35)
+region_enabled = true
+region_rect = Rect2(120, 320, 4, 37)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/TarpPost0"]
+polygon = PackedVector2Array(-1, -2, 1, -2, 1, 0, -1, 0)
+
+[node name="TarpPost1" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-449, -2464)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:tarp_post_1"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/TarpPost1"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-2, -35)
+region_enabled = true
+region_rect = Rect2(372, 320, 4, 6)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/TarpPost1"]
+polygon = PackedVector2Array(-1, -2, 1, -2, 1, 0, -1, 0)
+
+[node name="UmbrellaPole0" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-559, -2226)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:umbrella_pole_0"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/UmbrellaPole0"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-3, -23)
+region_enabled = true
+region_rect = Rect2(126, 320, 5, 25)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/UmbrellaPole0"]
+polygon = PackedVector2Array(-1.4, 0.7, 0, -0.7, 1.4, 0.6, 0.1, 2.1)
+
+[node name="UmbrellaPole1" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-475, -2314)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:umbrella_pole_1"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/UmbrellaPole1"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-2, -23)
+region_enabled = true
+region_rect = Rect2(133, 320, 4, 25)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/UmbrellaPole1"]
+polygon = PackedVector2Array(-1.2, 0.4, 0.2, -1, 1.7, 0.4, 0.3, 1.8)
+
+[node name="UmbrellaPole2" type="StaticBody2D" parent="World/CafeVoi"]
+position = Vector2(-427, -2365)
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_cafe_voi_props_v02:umbrella_pole_2"
+
+[node name="Sprite2D" type="Sprite2D" parent="World/CafeVoi/UmbrellaPole2"]
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+offset = Vector2(-2, -23)
+region_enabled = true
+region_rect = Rect2(139, 320, 4, 25)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="World/CafeVoi/UmbrellaPole2"]
+polygon = PackedVector2Array(-0.8, 0.8, 0.5, -0.6, 2, 0.7, 0.6, 2.2)
+
+[node name="CounterInteract" parent="World/CafeVoi" instance=ExtResource("63_interactable")]
+position = Vector2(-498, -2298)
+subject_id = &"counter_cafe_voi"
+prompt = "Gọi món"
+dialogue = ExtResource("67_cafe_voi_counter")
+
+[node name="BoardInteract" parent="World/CafeVoi" instance=ExtResource("63_interactable")]
+position = Vector2(-502, -2275)
+subject_id = &"board_cafe_voi"
+prompt = "Đọc bảng"
+dialogue = ExtResource("68_cafe_voi_board")
+
+[node name="FadeTarp" type="Area2D" parent="World/CafeVoi" node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("55_canopy_fade")
+roof = NodePath("Roof")
+faded_alpha = 0.35
+duration = 0.2
+
+[node name="Roof" type="Sprite2D" parent="World/CafeVoi/FadeTarp"]
+z_index = 1
+position = Vector2(-454, -2500)
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+region_enabled = true
+region_rect = Rect2(369, 0, 59, 60)
+
+[node name="Shape" type="CollisionPolygon2D" parent="World/CafeVoi/FadeTarp"]
+polygon = PackedVector2Array(-416.9, -2393.2, -396.2, -2414.9, -448.3, -2464.6, -469, -2442.9)
+
+[node name="FadeUmbrella0" type="Area2D" parent="World/CafeVoi" node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("55_canopy_fade")
+roof = NodePath("Roof")
+faded_alpha = 0.35
+duration = 0.2
+
+[node name="Roof" type="Sprite2D" parent="World/CafeVoi/FadeUmbrella0"]
+z_index = 1
+position = Vector2(-570, -2258)
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+region_enabled = true
+region_rect = Rect2(145, 320, 21, 23)
+
+[node name="Shape" type="CollisionPolygon2D" parent="World/CafeVoi/FadeUmbrella0"]
+polygon = PackedVector2Array(-559.2, -2235.3, -566.2, -2232.2, -569, -2225.1, -565.9, -2218.1, -558.7, -2215.3, -551.7, -2218.4, -549, -2225.6, -552.1, -2232.6)
+
+[node name="FadeUmbrella1" type="Area2D" parent="World/CafeVoi" node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("55_canopy_fade")
+roof = NodePath("Roof")
+faded_alpha = 0.35
+duration = 0.2
+
+[node name="Roof" type="Sprite2D" parent="World/CafeVoi/FadeUmbrella1"]
+z_index = 1
+position = Vector2(-486, -2346)
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+region_enabled = true
+region_rect = Rect2(168, 320, 21, 23)
+
+[node name="Shape" type="CollisionPolygon2D" parent="World/CafeVoi/FadeUmbrella1"]
+polygon = PackedVector2Array(-475, -2323.6, -482, -2320.5, -484.7, -2313.4, -481.7, -2306.3, -474.5, -2303.6, -467.5, -2306.7, -464.8, -2313.8, -467.8, -2320.8)
+
+[node name="FadeUmbrella2" type="Area2D" parent="World/CafeVoi" node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("55_canopy_fade")
+roof = NodePath("Roof")
+faded_alpha = 0.35
+duration = 0.2
+
+[node name="Roof" type="Sprite2D" parent="World/CafeVoi/FadeUmbrella2"]
+z_index = 1
+position = Vector2(-438, -2396)
+texture = ExtResource("65_cafe_voi_props")
+centered = false
+region_enabled = true
+region_rect = Rect2(191, 320, 22, 23)
+
+[node name="Shape" type="CollisionPolygon2D" parent="World/CafeVoi/FadeUmbrella2"]
+polygon = PackedVector2Array(-426.7, -2374.2, -433.7, -2371.1, -436.4, -2364, -433.3, -2357, -426.2, -2354.2, -419.2, -2357.3, -416.4, -2364.5, -419.5, -2371.5)
+
 [node name="SpawnPoint" parent="."]
 position = Vector2(-4, 70)
 metadata/note = "The game starts outside gate A, facing it (MVP_CAMPUS_TOUR.md section 5)."
@@ -2937,6 +3619,16 @@ location = ExtResource("61_loc_nha_an_door")
 
 [node name="Shape" type="CollisionShape2D" parent="World/Locations/NhaAnDoor"]
 shape = SubResource("CircleShape2D_nha_an_door")
+
+[node name="CafeVoiDoor" type="Area2D" parent="World/Locations"]
+position = Vector2(-492, -2278)
+collision_layer = 0
+monitorable = false
+script = ExtResource("4_trigger")
+location = ExtResource("66_loc_cafe_voi")
+
+[node name="Shape" type="CollisionShape2D" parent="World/Locations/CafeVoiDoor"]
+shape = SubResource("CircleShape2D_cafe_voi")
 
 [node name="NPCs" type="Node2D" parent="World" parent_id_path=PackedInt32Array(1204588205) index="7" unique_id=644622951]
 y_sort_enabled = true

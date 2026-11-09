@@ -99,3 +99,26 @@ def paint_awning(out, sheet_mask, under_mask, arch_mask, s, t, tone, purlins=(-0
     paint(out, sheet_mask & pur, prefix + "_purlin", tone)
     paint(out, under_mask, prefix + "_under", tone)
     paint(out, arch_mask, prefix + "_arch", tone)
+
+
+def shed(zb, a, ax, length: float, depth: float, z_back: float, z_front: float, data: dict, valance: float = 0.0,
+         kind: str = "tarp", under_kind: str = "tarp_under") -> None:
+    """A flat or single-pitch tarp: from the back edge a .. a + ax * length (at z_back) out `depth` px on the nv side to
+    the front edge (at z_front), with an optional vertical valance `valance` px deep under the front and side edges
+    (kind + "_valance"). Posts: canopy.posts. Added for Café Vối; sheet() and arches() are unchanged."""
+    p = lambda s, d, z: _pt(a, ax, s, d, z)
+    pts = [p(0, 0, z_back), p(length, 0, z_back), p(length, depth, z_front), p(0, depth, z_front)]
+    up = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[3], pts[0]))
+    up = up if up[2] > 0 else -up
+    _quad(zb, pts, kind, data, tuple(up))
+    _quad(zb, pts, under_kind, data, tuple(-up))
+    if valance > 0:
+        axv = np.asarray(ax, float)
+        nv = _nv(ax)
+        edges = [((0, depth), (length, depth), (nv[0], nv[1], 0.0)), ((0, 0), (0, depth), (-axv[0], -axv[1], 0.0)),
+                 ((length, 0), (length, depth), (axv[0], axv[1], 0.0))]
+        for (s0, d0), (s1, d1), out in edges:
+            z0 = z_back + (z_front - z_back) * d0 / depth
+            z1 = z_back + (z_front - z_back) * d1 / depth
+            q = [p(s0, d0, z0 - valance), p(s1, d1, z1 - valance), p(s1, d1, z1), p(s0, d0, z0)]
+            _quad(zb, q, kind + "_valance", dict(data, nx=out[0], ny=out[1]), out)

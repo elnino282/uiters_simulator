@@ -1,0 +1,180 @@
+{
+  "asset": "cafe_voi_geometry_v01",
+  "source": "ref_cafe_voi_faces.json / ref_cafe_voi_context.json / ref_cafe_voi_trees.json from NewMap.glb (sha256 adf68211...), building_03, build_cafe_voi_proj.py",
+  "frame": "game px of gate_demo_conversion; z = px above the café's terrace (model y -0.05025 + 12.9 px)",
+  "axes": {
+    "long_axis_u": [
+      0.69038,
+      -0.72345
+    ],
+    "front_normal_w": [
+      0.72345,
+      0.69038
+    ],
+    "note": "game point = u * long_axis_u + w * front_normal_w. Visible from the game camera: the front long face (largest w, south-east) and the south-west end (smallest u)."
+  },
+  "terrace_z_above_model_px": 12.9,
+  "main_hall": {
+    "u": [
+      1211.8,
+      1443.5
+    ],
+    "w": [
+      -2021.8,
+      -1957.8
+    ],
+    "eave_z": 46.0,
+    "ridge_z": 66.5,
+    "ridge_w": -1989.9,
+    "eave_overhang_px": 13.0,
+    "gable_overhang_px": 7.0,
+    "note": "gable roof along u, eaves 13 px beyond the front and back walls, 7 px beyond the ends"
+  },
+  "back_annex": {
+    "u": [
+      1212.4,
+      1442.9
+    ],
+    "w": [
+      -2085.9,
+      -2021.8
+    ],
+    "roof_z": [
+      25.5,
+      30.8
+    ],
+    "note": "lean-to rooms behind the hall (hidden from the camera); a lower flat patch at u 1270-1328"
+  },
+  "west_lean_to": {
+    "u": [
+      1199.8,
+      1212.4
+    ],
+    "w": [
+      -2069.8,
+      -2021.8
+    ],
+    "roof_z": [
+      12.7,
+      17.9
+    ]
+  },
+  "ne_end_canopy": {
+    "u": [
+      1442.9,
+      1450.5
+    ],
+    "w": [
+      -2021.8,
+      -1957.8
+    ],
+    "z": [
+      20.5,
+      25.5
+    ],
+    "note": "small roof on the north-east end: the landing of the outdoor stair (owner, 2026-11-09)"
+  },
+  "front_face": {
+    "w": -1957.8,
+    "windows_u": [
+      [
+        1217.5,
+        1226.7
+      ],
+      [
+        1236.8,
+        1245.9
+      ],
+      [
+        1337.6,
+        1356.2
+      ],
+      [
+        1376.0,
+        1394.7
+      ],
+      [
+        1414.4,
+        1433.1
+      ]
+    ],
+    "windows_z": [
+      4.0,
+      17.7
+    ],
+    "door_u": [
+      1299.1,
+      1317.9
+    ],
+    "door_z": [
+      0.0,
+      21.5
+    ]
+  },
+  "planters": {
+    "u": [
+      1192.5,
+      1443.0
+    ],
+    "w": [
+      -1934.7,
+      -1932.2
+    ],
+    "z": [
+      0.0,
+      5.1
+    ],
+    "segments_u": [
+      [
+        1192.5,
+        1236.5
+      ],
+      [
+        1246.1,
+        1298.9
+      ],
+      [
+        1318.2,
+        1375.7
+      ],
+      [
+        1394.9,
+        1443.0
+      ]
+    ],
+    "note": "brick-red planter boxes along the front strip's outer edge (photo: red brick planters)"
+  },
+  "trees": [
+    {
+      "game_px": [
+        -531.1,
+        -2250.8
+      ],
+      "top_z_px": 68.9,
+      "cells": 27
+    },
+    {
+      "game_px": [
+        -459.7,
+        -2323.4
+      ],
+      "top_z_px": 66.5,
+      "cells": 27
+    }
+  ],
+  "footprint_layout_bbox_px": [
+    -686.9,
+    -2498.6,
+    -419.3,
+    -2228.8
+  ],
+  "pivot_px": [
+    -553,
+    -2229
+  ],
+  "pivot_rule": "x = footprint bbox centre, y = footprint point nearest the camera (same rule as building_sprites.json)",
+  "render_frame_px": [
+    313,
+    342
+  ]
+}

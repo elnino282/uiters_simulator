@@ -41,6 +41,7 @@ entry that supersedes it. Do not edit history.
 | PD-027 | Roofs the player can walk under (first: the C–E canopy walkway): the roof layer is its own `Sprite2D` at `z_index = 1`, so it always draws above the player; a small `CanopyFade` (`Area2D`, mask = player layer, roof injected by `@export`) tweens the roof's `modulate.a` to 0.35 in 0.2 s while a player body is inside the roof's ground footprint and back to 1 when the last one leaves (it counts bodies, emits `faded_changed`). Roof pixels that a nearer building hides are removed in the art, so the roof never covers them. Posts and beds Y-sort at their feet. No autoload, no tree lookups. | Observer (Godot signals) | Accepted (2026-11-08) | Canopies and other walk-under roofs; answers PD-024's occlusion-fade question for roofs only (building uppers still do not fade) |
 | PD-028 | Tòa D, a one-storey hall with a hipped roof, rotated 25° against Tòa C (front long face and one short end visible): PD-025/PD-026's method. **base** layer (lower walls below 12 px) under the player (`z_index = -2`, apron at -3); the **porch** (roof and two posts) as its own Y-sorted sprite at its front edge, so a player under it draws in front of the door wall and behind the porch; the visible short end in 16 px **rows**; the rest in 16 px **strips along the long axis**, each at the front-most point of the walls in the strip. Hand-owned `World/ToaD` in `main.tscn`; the generated `building_01` draft is hidden by an override (the generated scenes still use the draft PNG, so it is not deleted); collision stays the generated footprint. No new script type. | — | Accepted (2026-11-08) | Tòa D |
 | PD-029 | Nhà ăn, a two-storey block of two drums, a V between them and a back block, with a covered walkway on its north-east side: PD-025…PD-028's method, cut by **screen columns** because the front is curved. **base** layer (plinth, walls below 12 px and the railing) under the player (`z_index = -2`, apron at -3); the **upper** layer in 16 px **screen columns**, each Y-sorted at the front-most ground point of the walls (with the 2 px fins) in its column. The walkway roof follows PD-027 (`z_index = 1` under a `CanopyFade`, roof pixels the large drum hides are left out); its arch legs, the easel and the step cheeks are Y-sorted props with small footprints; the railing has thin collision bands. Hand-owned `World/NhaAn` in `main.tscn`; the generated `building_05` draft is hidden by an override (kept: the generated scenes use it); collision stays the generated footprint. No new script type. | — | Accepted (2026-11-09) | Nhà ăn |
+| PD-030 | Café Vối, a tall one-storey hall with a gable roof, a front strip of tables under the eaves and a tarp at the north-east end: PD-029's method. **base** layer (walls below 12 px) under the player (`z_index = -2`, apron at -3); the **upper** layer in 16 px **screen columns**, each Y-sorted at the front-most ground point of the walls (hall, back annex, south-west lean-to) in its column, not of the layout footprint. The three umbrellas and the tarp follow PD-027 (each its own `Sprite2D` at `z_index = 1` under a `CanopyFade` on its ground area). Tables, chairs, poles, planters, counter, board and tarp posts are Y-sorted `StaticBody2D` props with small footprints; the pots are plain sprites. Hand-owned `World/CafeVoi` in `main.tscn`; the generated `building_03` draft is hidden by an override (kept); collision stays the generated footprint. The counter and the board are plain `Interactable`s (no new script type). | — | Accepted (2026-11-09) | Café Vối |
 
 ## Review outcome: 2026-11-05
 
@@ -342,3 +343,25 @@ made of arcs.
 - *Strips along one axis*: the two drums and the V face different ways; a strip would mix front and side walls.
 - *One sprite per drum and block*: the V and the drums overlap on screen, so one block's sprite would cover a player
   standing in front of the other.
+
+### PD-030: Y-sort for Café Vối (Accepted)
+
+**Problem.** Café Vối (`game/art_source/uit_cafe_voi_v01/HANDOFF.md`) is a 232 px long hall seen diagonally, with tables,
+chairs and umbrellas on a 23 px front strip and a tarp over the north-east end. With the draft's single pivot, players
+on the strip or under the umbrellas sort wrongly, and nothing shows the umbrellas over a player.
+
+**Decision.** The owner approved the proposal with the v01 review in chat on 2026-11-09.
+- `codeart/building_cafe_voi_v02.py` exports `uit_cafe_voi_v02.png` plus a JSON with the regions: `base` (walls below
+  12 px, `z_index = -2`, the apron at -3) and `upper_cNN` (16 px screen columns, each at the front-most ground point of
+  the walls in the column). The anchor is the walls, not the Phase 01 footprint, whose silhouette is the same here; it
+  keeps a player on the front strip in front of the wall.
+- The umbrellas and the tarp use PD-027 unchanged: one `CanopyFade` + `Roof` (`z_index = 1`) each.
+- Outdoor props are `StaticBody2D`s with small footprints (tables 5 × 4, chairs 3 × 3, poles 2 × 2 in the café's axes);
+  the brick planters' collision is 1.5 px shorter at each end, so the player's box passes the 19 px door gap; the pots
+  against the wall have no collision.
+- `main.tscn` gets a hand-owned, Y-sorted `World/CafeVoi` and `World/Locations/CafeVoiDoor`; `building_03` is hidden by
+  an override and the draft PNG is kept. Collision stays the generated footprint (it ends at the front wall).
+
+**Rejected alternatives.**
+- *Columns anchored at the layout footprint*: equal here, but would break wherever a footprint includes a terrace.
+- *One Y-sorted sprite per table group*: chairs on both sides of a table would sort as one.

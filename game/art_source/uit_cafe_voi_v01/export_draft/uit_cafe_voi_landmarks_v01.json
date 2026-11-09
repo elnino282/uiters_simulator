@@ -1,0 +1,171 @@
+{
+  "asset": "uit_cafe_voi_landmarks_v01",
+  "frame": "game px of gate_demo_conversion; z = px above the café's terrace (model y -0.05025 + 12.9 px)",
+  "pivot": {
+    "game_px": [
+      -553,
+      -2229
+    ],
+    "sprite_px": [
+      121.0,
+      282.0
+    ],
+    "rule": "x = footprint bbox centre, y = footprint point nearest the camera (same rule as building_sprites.json)"
+  },
+  "base_upper_split": {
+    "height_px": 12.0,
+    "rule": "wall pixels below 12 px and the stair's lower steps go to base; the rest of the walls, the roofs, the landing and its rails go to upper. One canvas."
+  },
+  "y_sort_note": "Proposed PD-030: PD-029's method for the building (base under the player, 16 px upper screen columns); umbrellas and the tarp at z 1 under CanopyFade areas (PD-027); tables, chairs, poles, planters, counter, pots and the board are Y-sorted props with small footprints.",
+  "landmarks": [
+    {
+      "id": "main_entrance",
+      "game_px": [
+        -504.3,
+        -2290.0
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        169.7,
+        221.0
+      ],
+      "pivot_px": [
+        48.7,
+        -61.0
+      ],
+      "kind": "entrance",
+      "facing_deg": 43.7,
+      "verified": false,
+      "source": "The double door of the front face (model, u 1299-1318); ground point on the front strip in front of it."
+    },
+    {
+      "id": "visited_trigger",
+      "game_px": [
+        -491.6,
+        -2277.8
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        182.4,
+        233.2
+      ],
+      "pivot_px": [
+        61.4,
+        -48.8
+      ],
+      "kind": "trigger",
+      "radius_px": 32,
+      "verified": false,
+      "source": "Centre of the loc_cafe_voi LocationTrigger: the gap in the brick planters in front of the door."
+    },
+    {
+      "id": "counter",
+      "game_px": [
+        -491.0,
+        -2305.4
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        183.0,
+        205.6
+      ],
+      "pivot_px": [
+        62.0,
+        -76.4
+      ],
+      "kind": "counter",
+      "facing_deg": 43.7,
+      "verified": false,
+      "source": "Game choice: a counter against the front wall beside the door; the photos do not show it."
+    },
+    {
+      "id": "info_board",
+      "game_px": [
+        -505.5,
+        -2269.8
+      ],
+      "height_px": 14.0,
+      "sprite_px": [
+        168.5,
+        227.2
+      ],
+      "pivot_px": [
+        47.5,
+        -40.8
+      ],
+      "kind": "info_board",
+      "facing_deg": 43.7,
+      "verified": false,
+      "source": "Game choice: a white board on an easel at the door gap (kit easel)."
+    },
+    {
+      "id": "stair_foot",
+      "game_px": [
+        -406.6,
+        -2389.5
+      ],
+      "height_px": 0.0,
+      "sprite_px": [
+        267.4,
+        121.5
+      ],
+      "pivot_px": [
+        146.4,
+        -160.5
+      ],
+      "kind": "feature",
+      "verified": false,
+      "source": "Owner (2026-11-09): stair, landing and tarp at the north-east end, where the model's small roof is; the run is a game choice."
+    }
+  ],
+  "tables": [
+    {
+      "name": "table_0",
+      "game_px": [
+        -563.0,
+        -2229.2
+      ]
+    },
+    {
+      "name": "table_1",
+      "game_px": [
+        -522.9,
+        -2271.1
+      ]
+    },
+    {
+      "name": "table_2",
+      "game_px": [
+        -484.3,
+        -2311.6
+      ]
+    },
+    {
+      "name": "table_3",
+      "game_px": [
+        -438.7,
+        -2359.4
+      ]
+    },
+    {
+      "name": "table_4",
+      "game_px": [
+        -422.2,
+        -2376.7
+      ]
+    }
+  ],
+  "floors": {
+    "total": 1,
+    "wall_top_px": 51.9,
+    "eave_px": 46.0,
+    "ridge_px": 66.5,
+    "landing_px": 20.5,
+    "basis": "model hall and roof; landing from the model's small roof"
+  },
+  "not_drawn": [
+    "Lettering on the umbrellas' valances (brand text)",
+    "Hanging baskets (too small at this scale)",
+    "The lamp post at the south-west corner (model)"
+  ]
+}

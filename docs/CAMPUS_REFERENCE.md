@@ -191,6 +191,16 @@ patches south-west of the small drum (model materials of unknown purpose, drawn 
 spot (a game choice) and the easel's exact place. `loc_nha_an_door` has `placement_verified = false`. Quest step 4
 ("visited căng tin") and the canteen NPC do not exist yet (MVP step 2).
 
+Café Vối (`cafe_voi_v01` draft, then v02 in the game, 2026-11-09, PD-030), 'nhà phục vụ sinh viên' building_03,
+measured from the model: a tall one-storey hall 232 × 64 px with a blue gable roof (eaves 46 px, ridge 66.5 px above its
+terrace), lean-to rooms behind and on the south-west end, a double door and five windows on the front, four brick-red
+planters along a 23 px front strip (the gap in front of the door is the model's). Tables, chairs, umbrellas, the
+outdoor stair, the landing and the dark tarp are placed after `voicafe/1` and the owner's 360 frame (owner's layout,
+2026-11-09): seating on the front strip, stair, landing and tarp at the north-east end where the model has a small roof.
+Unverified: the number and spacing of tables and umbrellas, the stair's run, the counter beside the door and the info
+board at the door gap (game choices; the photos show neither). No sign is drawn (the photos show none); the umbrellas'
+brand lettering is left out. `loc_cafe_voi` has `placement_verified = false`.
+
 - The C–E link (`c_e_link_v01`, 2026-11-08, PD-027): the blue canopy walkway and the stone terrace between Tòa C and
   Tòa E, measured from the model (10 bays and 20 posts, roof at 41–45 px, two 5-step flights rising towards Tòa E,
   planters, beds and six umbrellas). The umbrellas are blue after the 360 view 'Sân trước tòa C' (the model's are

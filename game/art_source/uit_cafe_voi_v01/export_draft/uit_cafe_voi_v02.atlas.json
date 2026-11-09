@@ -1,0 +1,322 @@
+{
+  "asset": "uit_cafe_voi_v02",
+  "texture": "uit_cafe_voi_v02.png",
+  "size": [
+    503,
+    378
+  ],
+  "decision": "PD-030 (PD-029's method): base under the player (z_index -2, over the apron decal at -3); the upper layer in 16 px screen columns, each at the front-most ground point of the walls in its column",
+  "sprite_top_left_game_px": [
+    -674.0,
+    -2511.0
+  ],
+  "touchup_pixels": 291,
+  "regions": {
+    "base": {
+      "region": [
+        0,
+        0,
+        269,
+        284
+      ],
+      "node_pos_game_px": [
+        -553,
+        -2229
+      ],
+      "offset": [
+        -121,
+        -282
+      ],
+      "z_index": -2
+    },
+    "upper_c00": {
+      "region": [
+        51,
+        286,
+        16,
+        61
+      ],
+      "node_pos_game_px": [
+        -659,
+        -2287
+      ],
+      "offset": [
+        -15,
+        -73
+      ],
+      "z_index": 0
+    },
+    "upper_c01": {
+      "region": [
+        0,
+        286,
+        16,
+        92
+      ],
+      "node_pos_game_px": [
+        -643,
+        -2272
+      ],
+      "offset": [
+        -15,
+        -104
+      ],
+      "z_index": 0
+    },
+    "upper_c02": {
+      "region": [
+        487,
+        0,
+        16,
+        117
+      ],
+      "node_pos_game_px": [
+        -635,
+        -2264
+      ],
+      "offset": [
+        -7,
+        -129
+      ],
+      "z_index": 0
+    },
+    "upper_c03": {
+      "region": [
+        433,
+        0,
+        16,
+        140
+      ],
+      "node_pos_game_px": [
+        -611,
+        -2258
+      ],
+      "offset": [
+        -15,
+        -152
+      ],
+      "z_index": 0
+    },
+    "upper_c04": {
+      "region": [
+        379,
+        0,
+        16,
+        172
+      ],
+      "node_pos_game_px": [
+        -595,
+        -2242
+      ],
+      "offset": [
+        -15,
+        -184
+      ],
+      "z_index": 0
+    },
+    "upper_c05": {
+      "region": [
+        343,
+        0,
+        16,
+        203
+      ],
+      "node_pos_game_px": [
+        -580,
+        -2229
+      ],
+      "offset": [
+        -14,
+        -214
+      ],
+      "z_index": 0
+    },
+    "upper_c06": {
+      "region": [
+        289,
+        0,
+        16,
+        217
+      ],
+      "node_pos_game_px": [
+        -578,
+        -2231
+      ],
+      "offset": [
+        0,
+        -229
+      ],
+      "z_index": 0
+    },
+    "upper_c07": {
+      "region": [
+        271,
+        0,
+        16,
+        218
+      ],
+      "node_pos_game_px": [
+        -562,
+        -2247
+      ],
+      "offset": [
+        0,
+        -230
+      ],
+      "z_index": 0
+    },
+    "upper_c08": {
+      "region": [
+        307,
+        0,
+        16,
+        217
+      ],
+      "node_pos_game_px": [
+        -546,
+        -2264
+      ],
+      "offset": [
+        0,
+        -229
+      ],
+      "z_index": 0
+    },
+    "upper_c09": {
+      "region": [
+        325,
+        0,
+        16,
+        217
+      ],
+      "node_pos_game_px": [
+        -530,
+        -2281
+      ],
+      "offset": [
+        0,
+        -229
+      ],
+      "z_index": 0
+    },
+    "upper_c10": {
+      "region": [
+        361,
+        0,
+        16,
+        201
+      ],
+      "node_pos_game_px": [
+        -514,
+        -2298
+      ],
+      "offset": [
+        0,
+        -213
+      ],
+      "z_index": 0
+    },
+    "upper_c11": {
+      "region": [
+        397,
+        0,
+        16,
+        170
+      ],
+      "node_pos_game_px": [
+        -498,
+        -2314
+      ],
+      "offset": [
+        0,
+        -183
+      ],
+      "z_index": 0
+    },
+    "upper_c12": {
+      "region": [
+        415,
+        0,
+        16,
+        159
+      ],
+      "node_pos_game_px": [
+        -482,
+        -2331
+      ],
+      "offset": [
+        0,
+        -171
+      ],
+      "z_index": 0
+    },
+    "upper_c13": {
+      "region": [
+        451,
+        0,
+        16,
+        140
+      ],
+      "node_pos_game_px": [
+        -466,
+        -2348
+      ],
+      "offset": [
+        0,
+        -152
+      ],
+      "z_index": 0
+    },
+    "upper_c14": {
+      "region": [
+        469,
+        0,
+        16,
+        118
+      ],
+      "node_pos_game_px": [
+        -450,
+        -2365
+      ],
+      "offset": [
+        0,
+        -130
+      ],
+      "z_index": 0
+    },
+    "upper_c15": {
+      "region": [
+        18,
+        286,
+        16,
+        91
+      ],
+      "node_pos_game_px": [
+        -434,
+        -2382
+      ],
+      "offset": [
+        0,
+        -103
+      ],
+      "z_index": 0
+    },
+    "upper_c16": {
+      "region": [
+        36,
+        286,
+        13,
+        71
+      ],
+      "node_pos_game_px": [
+        -434,
+        -2382
+      ],
+      "offset": [
+        16,
+        -77
+      ],
+      "z_index": 0
+    }
+  }
+}
