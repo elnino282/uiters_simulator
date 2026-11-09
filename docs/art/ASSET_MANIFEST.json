@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 45,
+    "approved": 52,
     "draft": 24,
     "missing": 2,
     "reference_ready": 2,
-    "review": 15
+    "review": 8
   },
   "assets": [
     {
@@ -776,14 +776,15 @@
         "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
       },
       "godot_scenes": [
+        "game/scenes/campus/CampusGroundV02.tscn",
         "game/scenes/tests/scale_prototype.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested ground v02 and its in-game use (P3b, PD-031), 2026-11-10; visual review of the result pending; campus placement unverified.",
       "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_asphalt_v02.json"
     },
     {
@@ -1341,14 +1342,15 @@
         "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
       },
       "godot_scenes": [
+        "game/scenes/campus/CampusGroundV02.tscn",
         "game/scenes/tests/scale_prototype.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested ground v02 and its in-game use (P3b, PD-031), 2026-11-10; visual review of the result pending; campus placement unverified.",
       "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_court_blue_v02.json"
     },
     {
@@ -1375,14 +1377,15 @@
         "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
       },
       "godot_scenes": [
+        "game/scenes/campus/CampusGroundV02.tscn",
         "game/scenes/tests/scale_prototype.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested ground v02 and its in-game use (P3b, PD-031), 2026-11-10; visual review of the result pending; campus placement unverified.",
       "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_court_green_v02.json"
     },
     {
@@ -2176,14 +2179,15 @@
         "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
       },
       "godot_scenes": [
+        "game/scenes/campus/CampusGroundV02.tscn",
         "game/scenes/tests/scale_prototype.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested ground v02 and its in-game use (P3b, PD-031), 2026-11-10; visual review of the result pending; campus placement unverified.",
       "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_granite_slab_v02.json"
     },
     {
@@ -2244,14 +2248,15 @@
         "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
       },
       "godot_scenes": [
+        "game/scenes/campus/CampusGroundV02.tscn",
         "game/scenes/tests/scale_prototype.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested ground v02 and its in-game use (P3b, PD-031), 2026-11-10; visual review of the result pending; campus placement unverified.",
       "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_grass_v02.json"
     },
     {
@@ -2390,14 +2395,15 @@
         "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
       },
       "godot_scenes": [
+        "game/scenes/campus/CampusGroundV02.tscn",
         "game/scenes/tests/scale_prototype.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested ground v02 and its in-game use (P3b, PD-031), 2026-11-10; visual review of the result pending; campus placement unverified.",
       "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_v02.json"
     },
     {
@@ -2458,14 +2464,15 @@
         "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
       },
       "godot_scenes": [
+        "game/scenes/campus/CampusGroundV02.tscn",
         "game/scenes/tests/scale_prototype.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested ground v02 and its in-game use (P3b, PD-031), 2026-11-10; visual review of the result pending; campus placement unverified.",
       "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_paver_v02.json"
     },
     {

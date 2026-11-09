@@ -83,3 +83,7 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_pixel_art_test.gd
       - name: Full campus scene is up to date
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/campus_pixel_cli.gd -- --check
+      - name: Ground v02 overlay (main scene)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_ground_v02_test.gd
+      - name: Ground v02 overlay is up to date
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/campus_ground_v02_cli.gd -- --check

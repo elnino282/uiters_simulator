@@ -36,6 +36,7 @@
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_toa_a_v01.png" id="37_toa_a"]
 [ext_resource type="PackedScene" path="res://scenes/world/toa_a_forecourt.tscn" id="38_forecourt"]
 [ext_resource type="PackedScene" path="res://scenes/world/campus_boundary.tscn" id="70_boundary"]
+[ext_resource type="PackedScene" path="res://scenes/campus/CampusGroundV02.tscn" id="71_ground_v02"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bench.tscn" id="39_bench"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn" id="27_shrub_bed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_round.tscn" id="28_tree_round"]
@@ -209,6 +210,10 @@ metadata/note = "Nhà ăn draft, replaced by World/NhaAn (PD-029). Collision sta
 [node name="building_03" parent="World/BuildingArt"]
 visible = false
 metadata/note = "Canteen (formerly Café Vối) draft, replaced by World/CafeVoi (PD-030). Collision stays on Phase02/Buildings/building_03."
+
+[node name="GroundLayer" parent="Phase02"]
+visible = false
+metadata/note = "Phase 02 court and plaza placeholder fills, replaced by CampusGroundV02 (PD-031)."
 
 [node name="gate_structure_804867fd" parent="Phase02/Gate"]
 visible = false
@@ -4091,6 +4096,8 @@ sign_view = NodePath("../HUD/SignView")
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
 
 [node name="CampusBoundaryGround" parent="." instance=ExtResource("70_boundary")]
+
+[node name="CampusGroundV02" parent="." instance=ExtResource("71_ground_v02")]
 
 [node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
 
