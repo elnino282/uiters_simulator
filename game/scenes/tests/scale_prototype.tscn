@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_asphalt_v02.png" id="uit_asphalt_v02"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v02.png" id="uit_paver_v02"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_granite_slab_v02.png" id="uit_granite_slab_v02"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_grass_v02.png" id="uit_grass_v02"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_grass_block_v02.png" id="uit_grass_block_v02"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_court_blue_v02.png" id="uit_court_blue_v02"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_court_green_v02.png" id="uit_court_green_v02"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_parking_v02.png" id="uit_parking_v02"]
+[ext_resource type="Texture2D" path="res://assets/campus/gate_demo/uit_scale_test_16x24.png" id="mannequin"]
+
+[node name="ScalePrototype" type="Node2D"]
+texture_filter = 1
+metadata/note = "Ground v02 review scene (P3b-1, PD-031). Not part of the game: scenes/tests is excluded from the export. Top: the eight repeating textures. Bottom: a 45-degree road with footpaths and kerb lines, a court, and the 16x24 scale mannequin."
+
+[node name="Swatches" type="Node2D" parent="."]
+
+[node name="uit_asphalt_v02" type="Polygon2D" parent="Swatches"]
+texture_repeat = 2
+texture = ExtResource("uit_asphalt_v02")
+polygon = PackedVector2Array(16, 16, 152, 16, 152, 152, 16, 152)
+
+[node name="uit_paver_v02" type="Polygon2D" parent="Swatches"]
+texture_repeat = 2
+texture = ExtResource("uit_paver_v02")
+polygon = PackedVector2Array(168, 16, 304, 16, 304, 152, 168, 152)
+
+[node name="uit_granite_slab_v02" type="Polygon2D" parent="Swatches"]
+texture_repeat = 2
+texture = ExtResource("uit_granite_slab_v02")
+polygon = PackedVector2Array(320, 16, 456, 16, 456, 152, 320, 152)
+
+[node name="uit_grass_v02" type="Polygon2D" parent="Swatches"]
+texture_repeat = 2
+texture = ExtResource("uit_grass_v02")
+polygon = PackedVector2Array(472, 16, 608, 16, 608, 152, 472, 152)
+
+[node name="uit_grass_block_v02" type="Polygon2D" parent="Swatches"]
+texture_repeat = 2
+texture = ExtResource("uit_grass_block_v02")
+polygon = PackedVector2Array(16, 168, 152, 168, 152, 304, 16, 304)
+
+[node name="uit_court_blue_v02" type="Polygon2D" parent="Swatches"]
+texture_repeat = 2
+texture = ExtResource("uit_court_blue_v02")
+polygon = PackedVector2Array(168, 168, 304, 168, 304, 304, 168, 304)
+
+[node name="uit_court_green_v02" type="Polygon2D" parent="Swatches"]
+texture_repeat = 2
+texture = ExtResource("uit_court_green_v02")
+polygon = PackedVector2Array(320, 168, 456, 168, 456, 304, 320, 304)
+
+[node name="uit_parking_v02" type="Polygon2D" parent="Swatches"]
+texture_repeat = 2
+texture = ExtResource("uit_parking_v02")
+polygon = PackedVector2Array(472, 168, 608, 168, 608, 304, 472, 304)
+
+[node name="DiagonalRoad" type="Node2D" parent="."]
+
+[node name="Lawn" type="Polygon2D" parent="DiagonalRoad"]
+texture_repeat = 2
+texture = ExtResource("uit_grass_v02")
+polygon = PackedVector2Array(16, 328, 624, 328, 624, 600, 16, 600)
+
+[node name="Footpath" type="Polygon2D" parent="DiagonalRoad"]
+texture_repeat = 2
+texture = ExtResource("uit_paver_v02")
+polygon = PackedVector2Array(16, 520, 208, 328, 320, 328, 48, 600, 16, 600)
+
+[node name="Road" type="Polygon2D" parent="DiagonalRoad"]
+texture_repeat = 2
+texture = ExtResource("uit_asphalt_v02")
+polygon = PackedVector2Array(48, 600, 320, 328, 432, 328, 160, 600)
+
+[node name="FootpathFar" type="Polygon2D" parent="DiagonalRoad"]
+texture_repeat = 2
+texture = ExtResource("uit_paver_v02")
+polygon = PackedVector2Array(160, 600, 432, 328, 464, 328, 192, 600)
+
+[node name="KerbNear" type="Line2D" parent="DiagonalRoad"]
+points = PackedVector2Array(48, 600, 320, 328)
+width = 2.0
+default_color = Color(0.608, 0.612, 0.569, 1)
+
+[node name="KerbFar" type="Line2D" parent="DiagonalRoad"]
+points = PackedVector2Array(160, 600, 432, 328)
+width = 2.0
+default_color = Color(0.608, 0.612, 0.569, 1)
+
+[node name="Court" type="Polygon2D" parent="DiagonalRoad"]
+texture_repeat = 2
+texture = ExtResource("uit_court_green_v02")
+polygon = PackedVector2Array(430, 470, 520, 380, 610, 470, 520, 560)
+
+[node name="CourtInner" type="Polygon2D" parent="DiagonalRoad"]
+texture_repeat = 2
+texture = ExtResource("uit_court_blue_v02")
+polygon = PackedVector2Array(450, 470, 520, 400, 590, 470, 520, 540)
+
+[node name="Mannequin" type="Sprite2D" parent="DiagonalRoad"]
+position = Vector2(130, 470)
+texture = ExtResource("mannequin")
+centered = false
+offset = Vector2(-8, -24)
+
+[node name="MannequinOnRoad" type="Sprite2D" parent="DiagonalRoad"]
+position = Vector2(250, 480)
+texture = ExtResource("mannequin")
+centered = false
+offset = Vector2(-8, -24)

@@ -23,7 +23,7 @@
     "draft": 24,
     "missing": 2,
     "reference_ready": 2,
-    "review": 7
+    "review": 15
   },
   "assets": [
     {
@@ -753,6 +753,40 @@
       "manifest": "docs/art/manifests/ui_font_vt323.json"
     },
     {
+      "id": "uit_asphalt_v02",
+      "category": "terrain",
+      "description": "Repeating asphalt for campus roads (ground v02).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_asphalt_v02.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/tests/scale_prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_asphalt_v02.json"
+    },
+    {
       "id": "uit_bench_v01",
       "category": "prop",
       "description": "White bench, as in the row by the plaza in the tour views.",
@@ -1282,6 +1316,74 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_concrete_flat_v01.json"
+    },
+    {
+      "id": "uit_court_blue_v02",
+      "category": "terrain",
+      "description": "Repeating blue acrylic sports-court surface (ground v02).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_court_blue_v02.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/tests/scale_prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_court_blue_v02.json"
+    },
+    {
+      "id": "uit_court_green_v02",
+      "category": "terrain",
+      "description": "Repeating green sports-court surround (ground v02).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_court_green_v02.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/tests/scale_prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_court_green_v02.json"
     },
     {
       "id": "uit_entrance_preview",
@@ -2051,6 +2153,108 @@
       "manifest": "docs/art/manifests/uit_gate_stone_sign_v04.json"
     },
     {
+      "id": "uit_granite_slab_v02",
+      "category": "terrain",
+      "description": "Repeating granite slabs in a staggered bond for plazas (ground v02).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_granite_slab_v02.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/tests/scale_prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_granite_slab_v02.json"
+    },
+    {
+      "id": "uit_grass_block_v02",
+      "category": "terrain",
+      "description": "Repeating grass-block paving for slopes (ground v02).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_grass_block_v02.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/tests/scale_prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_grass_block_v02.json"
+    },
+    {
+      "id": "uit_grass_v02",
+      "category": "terrain",
+      "description": "Repeating lawn grass (ground v02).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_grass_v02.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/tests/scale_prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_grass_v02.json"
+    },
+    {
       "id": "uit_ground_wang_v01",
       "category": "terrain",
       "description": "Three-material Wang corner tileset (asphalt, pavement, grass): 81 corner keys x 4 variants, 16 px.",
@@ -2163,6 +2367,40 @@
       "manifest": "docs/art/manifests/uit_notice_board_v01.json"
     },
     {
+      "id": "uit_parking_v02",
+      "category": "terrain",
+      "description": "Repeating cast concrete with expansion joints for parking areas (ground v02).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_parking_v02.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/tests/scale_prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_v02.json"
+    },
+    {
       "id": "uit_paver_grass_v01",
       "category": "terrain",
       "description": "Repeating stepping slabs with grass joints for the path to Tòa A.",
@@ -2195,6 +2433,40 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_paver_grass_v01.json"
+    },
+    {
+      "id": "uit_paver_v02",
+      "category": "terrain",
+      "description": "Repeating square concrete pavers with a diamond motif for footpaths (ground v02).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_ground_v02/draw_ground_v02.py. Palette upl_core_v1 only, opaque, seamless by construction. Appearance after the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/tiles/uit_paver_v02.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/tests/scale_prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested ground v02 (P3b), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 ground v02, 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_paver_v02.json"
     },
     {
       "id": "uit_planter_v01",
