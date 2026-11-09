@@ -192,7 +192,7 @@ metadata/note = "Nhà ăn draft, replaced by World/NhaAn (PD-029). Collision sta
 
 [node name="building_03" parent="World/BuildingArt"]
 visible = false
-metadata/note = "Café Vối draft, replaced by World/CafeVoi (PD-030). Collision stays on Phase02/Buildings/building_03."
+metadata/note = "Canteen (formerly Café Vối) draft, replaced by World/CafeVoi (PD-030). Collision stays on Phase02/Buildings/building_03."
 
 [node name="ToaB" type="Node2D" parent="World"]
 texture_filter = 1
@@ -2857,7 +2857,7 @@ polygon = PackedVector2Array(-1351.5, -2364, -1158.7, -2178, -1113.9, -2224.5, -
 texture_filter = 1
 y_sort_enabled = true
 metadata/decision = "PD-030: base under the player (z -2), the upper layer in 16 px screen columns each at the front-most ground point of the footprint in its column (PD-029); umbrellas and the tarp above the player (z 1) fade while the player is under them (PD-027); tables, chairs, poles, planters, counter, board, pots and tarp posts are Y-sorted props with small footprints"
-metadata/placement = "provisional: Café Vối v02 code-drawn art; building, door, windows and planters from the 3D model; seating, umbrellas, stair and tarp placed after the photos (owner, 2026-11-09); counter and board are game choices, see docs/CAMPUS_REFERENCE.md"
+metadata/placement = "provisional: Canteen (formerly Café Vối) v02 code-drawn art; building, door, windows and planters from the 3D model; seating, umbrellas, stair and tarp placed after the photos (owner, 2026-11-09); counter and board are game choices, see docs/CAMPUS_REFERENCE.md"
 metadata/source = "game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_v02.atlas.json, uit_cafe_voi_props_v02.atlas.json, uit_cafe_voi_surroundings_v02.json"
 
 [node name="Apron" type="Sprite2D" parent="World/CafeVoi"]

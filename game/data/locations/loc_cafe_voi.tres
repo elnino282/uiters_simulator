@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_location")
 location_id = &"loc_cafe_voi"
-display_name = "Café Vối"
+display_name = "Canteen"
 identity_verified = true
 placement_verified = false
-notes = "In the gap of the brick-red planters in front of the double door of Café Vối (nhà phục vụ sinh viên, building_03), on the front strip facing the road towards gate B. Door and planters from the 3D site model (NewMap.glb); not surveyed. Visited trigger for the café; reading the info board (board_cafe_voi) is recorded as TALKED_TO and is meant to count as visited for the Sổ tay (JournalSystem, MVP step 4)."
+notes = "In the gap of the brick-red planters in front of the double door of the Canteen (building_03; shown as Café Vối until 2026-11-10, ids keep cafe_voi), on the front strip facing the road towards gate B. Door and planters from the 3D site model (NewMap.glb); not surveyed. Visited trigger for the café; reading the info board (board_cafe_voi) is recorded as TALKED_TO and is meant to count as visited for the Sổ tay (JournalSystem, MVP step 4)."

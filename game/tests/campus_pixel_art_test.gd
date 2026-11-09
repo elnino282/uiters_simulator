@@ -34,6 +34,7 @@ func _run() -> void:
 	_test_buildings()
 	_test_props_and_gates()
 	_test_pixel_settings()
+	_test_map_labels()
 	await _test_reachability()
 	_test_rebuild(config)
 	print("CAMPUS PIXEL ART: %d checks, %d failures" % [checks, failures])
@@ -98,6 +99,14 @@ func _under_building(p: Vector2) -> bool:
 
 func conv_ring(rec: Dictionary) -> PackedVector2Array:
 	return builder.conv.ring_to_2d(rec.footprint.polygons[0].outer)
+
+
+func _test_map_labels() -> void:
+	var labels := {}
+	for rec in result.records_in(["building"]):
+		labels[rec.id] = CampusPixelMap.label_for(String(rec.id), String(rec.name))
+	_check(labels["building_03"] == "Canteen", "Map shows building_03 as Canteen (%s)" % labels["building_03"])
+	_check(labels["building_05"] == "Nhà ăn" and labels["building_07"] == "Tòa A", "Other map labels come from the export (%s, %s)" % [labels["building_05"], labels["building_07"]])
 
 
 func _test_buildings() -> void:

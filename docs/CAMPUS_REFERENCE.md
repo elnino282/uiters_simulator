@@ -179,6 +179,10 @@ and a white two-post porch in front of the front door. The sign board and banner
 position are game choices or estimates. Location `loc_toa_d_door` has `placement_verified = false`. Nothing connects
 D to Tòa C (the football field lies between them).
 
+Naming (owner, 2026-11-10): the drum-fronted building beside Tòa B (`building_05`) is 'Nhà phục vụ sinh viên', also
+called Nhà ăn; the game label stays "Nhà ăn". The hall beside Tòa C (`building_03`) is shown in the game as
+"Canteen"; it was labelled Café Vối after the 3D site until then, and its ids, files and assets keep `cafe_voi`.
+
 Nhà ăn (`canteen_v01` draft, then v02 in the game, 2026-11-09, PD-029), 'nhà phục vụ sinh viên', measured from the
 model (`building_05`): two storeys, a large drum (r 128.7 px) and a small drum (r 78.9 px) joined by a V, a straight
 north-west wall and a back block; glass bands, white floor ledges and a parapet; a covered walkway 264 × 52.5 px along
@@ -191,7 +195,7 @@ patches south-west of the small drum (model materials of unknown purpose, drawn 
 spot (a game choice) and the easel's exact place. `loc_nha_an_door` has `placement_verified = false`. Quest step 4
 ("visited căng tin") and the canteen NPC do not exist yet (MVP step 2).
 
-Café Vối (`cafe_voi_v01` draft, then v02 in the game, 2026-11-09, PD-030), 'nhà phục vụ sinh viên' building_03,
+Canteen, formerly Café Vối (`cafe_voi_v01` draft, then v02 in the game, 2026-11-09, PD-030), building_03,
 measured from the model: a tall one-storey hall 232 × 64 px with a blue gable roof (eaves 46 px, ridge 66.5 px above its
 terrace), lean-to rooms behind and on the south-west end, a double door and five windows on the front, four brick-red
 planters along a 23 px front strip (the gap in front of the door is the model's). Tables, chairs, umbrellas, the

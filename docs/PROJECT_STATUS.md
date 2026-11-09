@@ -30,7 +30,7 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
     roof that fades while the player stands under it. Tòa D (2026-11-08, PD-028): code-drawn v02 with a hipped roof
     and a porch, location `loc_toa_d_door`. Nhà ăn (2026-11-09, PD-029): code-drawn v02 with a covered walkway whose
     roof fades, location `loc_nha_an_door` and an entrance Interactable `door_nha_an` ("Đang chuẩn bị"; quest step 4
-    and the canteen NPC are MVP step 2). Café Vối (2026-11-09, PD-030): code-drawn v02 with tables, umbrellas and a
+    and the canteen NPC are MVP step 2). Canteen (2026-11-09, PD-030; shown as Café Vối until the owner renamed it on 2026-11-10, ids keep `cafe_voi`): code-drawn v02 with tables, umbrellas and a
     tarp that fade, location `loc_cafe_voi`, Interactables `counter_cafe_voi` ("Đang chuẩn bị") and `board_cafe_voi`
     (its public description; reading it is recorded as `TALKED_TO` for the Sổ tay). The other buildings are still drafts;
   - Hàn Thuyên in front of the gate (2026-11-06, display only): paved sidewalks, a red curb, street trees in pits, lamps,
