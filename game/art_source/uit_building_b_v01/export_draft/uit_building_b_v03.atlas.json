@@ -1,0 +1,166 @@
+{
+  "asset": "uit_building_b_v03",
+  "texture": "uit_building_b_v03.png",
+  "size": [
+    1561,
+    1112
+  ],
+  "decision": "PD-024: base under the player (z_index -1); one Y-sorted upper per block, each at its own ground pivot",
+  "sprite_top_left_game_px": [
+    -1160.0,
+    -2265.0
+  ],
+  "touchup_pixels": 4222,
+  "regions": {
+    "base": {
+      "region": [
+        0,
+        0,
+        575,
+        814
+      ],
+      "node_pos_game_px": [
+        -871,
+        -1450
+      ],
+      "offset": [
+        -289,
+        -815
+      ],
+      "z_index": -1
+    },
+    "upper_b1": {
+      "region": [
+        577,
+        0,
+        185,
+        511
+      ],
+      "node_pos_game_px": [
+        -758,
+        -1452
+      ],
+      "offset": [
+        -12,
+        -546
+      ],
+      "z_index": 0,
+      "block": 1,
+      "angle_deg": [
+        59.5,
+        87.0
+      ]
+    },
+    "upper_b2": {
+      "region": [
+        764,
+        0,
+        178,
+        470
+      ],
+      "node_pos_game_px": [
+        -778,
+        -1452
+      ],
+      "offset": [
+        -159,
+        -505
+      ],
+      "z_index": 0,
+      "block": 2,
+      "angle_deg": [
+        87.0,
+        114.5
+      ]
+    },
+    "upper_b3": {
+      "region": [
+        944,
+        0,
+        207,
+        461
+      ],
+      "node_pos_game_px": [
+        -936,
+        -1486
+      ],
+      "offset": [
+        -142,
+        -494
+      ],
+      "z_index": 0,
+      "block": 3,
+      "angle_deg": [
+        114.5,
+        142.0
+      ]
+    },
+    "upper_b4": {
+      "region": [
+        1153,
+        0,
+        208,
+        398
+      ],
+      "node_pos_game_px": [
+        -1077,
+        -1598
+      ],
+      "offset": [
+        -75,
+        -433
+      ],
+      "z_index": 0,
+      "block": 4,
+      "angle_deg": [
+        142.0,
+        169.5
+      ]
+    },
+    "upper_b5": {
+      "region": [
+        1363,
+        0,
+        198,
+        346
+      ],
+      "node_pos_game_px": [
+        -1151,
+        -1762
+      ],
+      "offset": [
+        -9,
+        -381
+      ],
+      "z_index": 0,
+      "block": 5,
+      "angle_deg": [
+        169.5,
+        196.5
+      ]
+    },
+    "upper_b6": {
+      "region": [
+        0,
+        816,
+        217,
+        296
+      ],
+      "node_pos_game_px": [
+        -962,
+        -1886
+      ],
+      "offset": [
+        -171,
+        -379
+      ],
+      "z_index": 0,
+      "block": 6,
+      "angle_deg": [
+        196.5,
+        223.5
+      ]
+    }
+  },
+  "note": "v03 = v02 geometry with the 2026 light-blue wall ramps (CONFLICTS C-22); regions identical to v02."
+}

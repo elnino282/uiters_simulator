@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_building_toa_a_v02",
+  "kind": "building",
+  "status": "integrated",
+  "description": "Tòa A repainted with the 2026 light-blue walls: the v01 sprite with its wall faces in cool_3, the floor lines, sills and bands in cool_2, and the white louvred panels, green roof, glass gallery and silhouette unchanged.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 995,
+    "height": 940,
+    "frame_width": 995,
+    "frame_height": 940
+  },
+  "campus_verified": false,
+  "provenance": "Recoloured from uit_building_toa_a_v01.png by game/art_source/uit_toa_a_v01/repaint_toa_a_v02.py (Python + numpy + Pillow, building kit upl_pixel), because the Pixelorama bridge was not running; no image model and no paid API. Only wall pixels change; the script separates the louvre panels from the wall bands by their neutral_1 slat lines. Appearance after the owner's 2026 panorama \"Đường vào tòa nhà A\" of cs.uitmap.site (docs/campus/SOURCES.md S27); nothing traced. The v01 pixels come from game/art_source/uit_toa_a_v01/uit_building_toa_a_v01.pxo.",
+  "rights": "Original art made for this project at the user's request; owner authorized the 2026 repaint of Tòa A and Tòa B, 2026-11-10. Reference rights (cs.uitmap.site panoramas, 3D model CC BY 4.0) unverified, reference only.",
+  "reviewer": "elnino282 authorized the repaint to the 2026 light-blue walls, 2026-11-10; visual review of the result pending; campus placement and wall colours of the other facades unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/buildings/uit_building_toa_a_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 995,
+        "height": 940,
+        "frame_width": 995,
+        "frame_height": 940
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_building_toa_a_v01"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

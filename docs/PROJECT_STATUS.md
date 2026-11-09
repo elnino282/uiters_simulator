@@ -207,9 +207,12 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 Audit baseline (`audit/REPORT.md`), then: map edge (P3a), ground v02 textures and polygon overlay (P3b, PD-031), outdoor
 prop kit and landscaping in seven areas (P3c). Local results on the last branch: every Godot step of `validate.yml`
 exits 0 (including the new `campus_boundary_test`, `campus_ground_v02_test`, `landscape_test` and the ground v02
-freshness check); Python checks pass except the known CRLF-only `test_campus_layout` case. Not done: repaint of Tòa A
-and Tòa B to the 2026 light-blue walls (needs owner authorization), Gate B art, building moves, a manual playtest and
-the Web export.
+freshness check); Python checks pass except the known CRLF-only `test_campus_layout` case.
+
+Then the owner authorized the repaint (2026-11-10): Tòa A (`uit_building_toa_a_v02`) and Tòa B (`uit_building_b_v03`)
+now have the 2026 light-blue walls; the cream v01/v02 files are kept and their manifests are `approved`, not
+`integrated`. Not done: Gate B art, building moves, the Tòa C centre block and Tòa D roof differences (C-23, C-24),
+a manual playtest and the Web export.
 
 ## Known issues
 

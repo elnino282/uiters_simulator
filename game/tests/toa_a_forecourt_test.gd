@@ -1,10 +1,10 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_a_forecourt_test.gd
-## The Tòa A area on the real main scene: the repainted building keeps the draft's silhouette, the forecourt ground is
+## The Tòa A area on the real main scene: the v02 repaint keeps the draft's silhouette, the forecourt ground is
 ## display only, every tree stands on the lawn, and the path from the campus road to the plaza stays clear.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const ART := "res://assets/campus/buildings/uit_building_toa_a_v01.png"
+const ART := "res://assets/campus/buildings/uit_building_toa_a_v02.png"
 const DRAFT := "res://assets/campus/buildings/building_07_draft_v01.png"
 const WORLD_LAYER := 2
 const PLAYER_BOX := Vector2(13, 14)

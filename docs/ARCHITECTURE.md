@@ -113,7 +113,7 @@ and without the letter → card exchange (MVP step 2).
 - **`PropRow`** (`scripts/world/prop_row.gd`, `scenes/world/entrance/prop_row.tscn`): places a scene at even steps along a
   straight line, on whole pixels, as transient children. `World/GateFrontage/Street` uses it for trees, tree pits and
   lamps, `GateStreet` for lane marks, and `World/ToaAForecourt` for benches and trees.
-- **Tòa A area:** `main.tscn` overrides the texture of the generated `World/BuildingArt/building_07` with the repainted
+- **Tòa A area** (texture `uit_building_toa_a_v02.png` since the 2026 repaint, C-21): `main.tscn` overrides the texture of the generated `World/BuildingArt/building_07` with the repainted
   art (same size, silhouette and anchor), adds the display-only `ToaAForecourtGround` (`scenes/world/toa_a_forecourt.tscn`,
   no script) and the props in `World/ToaAForecourt`. No generated file changes.
 - **Tòa B area (PD-024):** `main.tscn` hides the generated `World/BuildingArt/building_06` and adds the hand-owned,
@@ -124,7 +124,7 @@ and without the letter → card exchange (MVP step 2).
   - curved planters and parked bikes, each a `StaticBody2D` with its own footprint;
   - reused prop scenes.
 
-  All art comes from two atlases (`assets/campus/buildings/uit_building_b_v02.png`,
+  All art comes from two atlases (`assets/campus/buildings/uit_building_b_v03.png`,
   `assets/campus/toa_b/uit_building_b_props_v02.png`) through `region_rect`. The building's collision stays the generated
   `Phase02/Buildings/building_06` footprint. `World/Locations` gains `ToaBDoor` and `ToaBLobby`. No generated file changes.
 - **Tòa E area (PD-025):** `main.tscn` hides the generated `World/BuildingArt/building_04` and adds the hand-owned,

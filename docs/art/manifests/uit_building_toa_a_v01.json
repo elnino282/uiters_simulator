@@ -2,8 +2,8 @@
   "schema_version": 1,
   "asset_id": "uit_building_toa_a_v01",
   "kind": "building",
-  "status": "integrated",
-  "description": "Tòa A repainted from building_07_draft_v01 with the same silhouette and anchor: green roof with two round skylights, white walls with louvred windows, and a ground-floor gallery with columns.",
+  "status": "approved",
+  "description": "Tòa A repainted from building_07_draft_v01 with the same silhouette and anchor: green roof with two round skylights, white walls with louvred windows, and a ground-floor gallery with columns. Superseded in main.tscn by uit_building_toa_a_v02 (the 2026 light-blue repaint, 2026-11-10); kept as the approved cream version.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,7 +32,5 @@
   "depends_on": [
     "building_07_draft_v01"
   ],
-  "integration": [
-    "game/scenes/main/main.tscn"
-  ]
+  "integration": []
 }
