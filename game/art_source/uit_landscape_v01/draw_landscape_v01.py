@@ -196,6 +196,14 @@ def main() -> None:
         shutil.copyfile(src, OUT / f"{name}.png")
         images.append(Image.open(src).convert("RGBA"))
         print(name, images[-1].size, "(republished)")
+    # Red and blue parked motorbikes: the first two 20x14 frames of the Tòa B sheet, as stand-alone files.
+    sheet_src = Image.open(ROOT / "game/assets/campus/toa_b/uit_motorbike_v01.png").convert("RGBA")
+    for k, name in enumerate(("uit_motorbike_red_v01", "uit_motorbike_blue_v01")):
+        frame = sheet_src.crop((k * 20, 0, k * 20 + 20, 14))
+        frame.save(OUT / f"{name}.png")
+        up.check_png(OUT / f"{name}.png")
+        images.append(frame)
+        print(name, frame.size, "(republished)")
     width = sum(im.width + 6 for im in images) + 6
     height = max(im.height for im in images) + 12
     sheet = Image.new("RGBA", (width, height), (82, 122, 73, 255))
