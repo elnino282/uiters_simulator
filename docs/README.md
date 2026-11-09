@@ -24,6 +24,11 @@ repository rules in [AGENTS.md](../AGENTS.md).
 | [FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md) | The main-scene pixel-art campus: run, rebuild, edit |
 | [LAYOUT_WORKFLOW.md](campus/LAYOUT_WORKFLOW.md) | `Campus2DPrototype` re-import workflow |
 | [COORDINATE_SYSTEM.md](campus/COORDINATE_SYSTEM.md) | 3D export → 2D conversion reference |
+| [PREFLIGHT.md](campus/PREFLIGHT.md) | Phase 0 preflight (2026-11-09): architecture, conventions, inventory, 11 px/m status, dependency risks, stale-doc log |
+| [SOURCES.md](campus/SOURCES.md) | Phase 1 source register: every campus reference with dates, rights and reliability |
+| [CONFLICTS.md](campus/CONFLICTS.md) | Phase 1 conflict and decision register (evidence / interpretation / proposal / open) |
+| [APPEARANCE_EVIDENCE.md](campus/APPEARANCE_EVIDENCE.md) | What the 2026 panoramas show per building, gate and outdoor area, next to what the game draws |
+| [LAYOUT_REVIEW.md](campus/LAYOUT_REVIEW.md), `campus_layout.json` | Phase 1 evidence-based layout proposal, scale calibration and approval questions (review only; nothing applied) |
 | `UIT_BLUEPRINT.png`, `UIT_LANDMARKS.json` | Generated from `data/campus/uit_layout.json` by `tools/build_uit_campus.py` |
 
 ### Art (`art/`)

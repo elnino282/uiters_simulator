@@ -62,3 +62,6 @@ mono_crash.*.json
 .vs/
 *.orig
 *.rej
+
+# Local reference captures with unknown redistribution rights (docs/campus/SOURCES.md)
+ref/raw/
