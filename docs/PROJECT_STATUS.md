@@ -204,6 +204,9 @@ constant and legacy-stack removal were done in the 2026-11-05 cleanup):
 
 ## Known issues
 
+- Fixed 2026-11-10 (P3a): the grey area beyond the ground at the west, north and east edges is now lawn with a tree
+  line, and the player can no longer walk onto it. A few asphalt slivers remain along the north edge.
+
 - `python tools/art/render_phase03_art.py --check` does not only compare: it re-renders and
   overwrites the published files in place (tileset `.tres`, palettes, `docs/art/manifests/*`,
   `docs/art/ASSET_MANIFEST.json`) and then reports the difference. On Windows it also rewrites

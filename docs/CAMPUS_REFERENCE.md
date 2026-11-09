@@ -23,6 +23,14 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 | `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. |
 | `loc_toa_b_lobby` | (-917, -1723), r 32 | On the plaza side, at the foot of the steps between blocks 3 and 4. The tour view "Sảnh nhà B" shows entrances between blocks there; which gap is the main lobby is unverified. |
 
+`loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
+player is hidden behind the building there. No quest uses the point.
+
+Map edge (2026-11-10, P3a): the campus data has no perimeter fence. `World/Boundary` in `main.tscn` is a game choice: an
+invisible blocker along the painted ground edge on the west, north and east sides, two staggered tree rows outside it,
+and a lawn under the whole frame (`campus_boundary.tscn`). The real boundary, its fences and the neighbouring plots are
+not represented.
+
 The apron, the curved planters, the parked motorbikes and the trees, lamps, bench, bin and notice board around Tòa B are
 game choices. Their species, count and positions are not surveyed.
 

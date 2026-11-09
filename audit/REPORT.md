@@ -118,6 +118,13 @@ exports through the existing codeart scripts; the Tòa C centre block (F-08).
 Each PR will state its file boundary, give 1× and 4× before/after frames from the capture tool, run the full
 CI list, and stop before commit for approval.
 
+## Status of findings
+
+| ID | Status |
+|---|---|
+| F-01 | **Fixed in P3a** (2026-11-10): lawn below the ground tiles, edge blocker and tree rows; clear colour no longer visible. See `audit/after/p3a/overview_half.png`. |
+| F-12 | **Accepted by the owner**: `loc_toa_b_lobby` stays; noted in `docs/CAMPUS_REFERENCE.md`. |
+
 ## 7. Not covered
 
 Interiors, HUD, player, NPCs (out of scope). Roof tops of A–D (no evidence). Per-road width checks (no
