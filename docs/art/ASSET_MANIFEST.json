@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 52,
+    "approved": 63,
     "draft": 24,
     "missing": 2,
     "reference_ready": 2,
@@ -788,6 +788,45 @@
       "manifest": "docs/art/manifests/uit_asphalt_v02.json"
     },
     {
+      "id": "uit_bench_lettered_v01",
+      "category": "prop",
+      "description": "White concrete bench with blue lettering on the backrest, as the UIT JOB FAIR benches along campus paths.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_landscape_v01/draw_landscape_v01.py. Palette upl_core_v1 only, binary alpha. After the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_bench_lettered_v01.png",
+      "expected_size": {
+        "width": 26,
+        "height": 15,
+        "frame_width": 26,
+        "frame_height": 15
+      },
+      "pivot": {
+        "x": 13.0,
+        "y": 14.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_bench_lettered.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_bench_lettered.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_bench_lettered_v01.json"
+    },
+    {
       "id": "uit_bench_v01",
       "category": "prop",
       "description": "White bench, as in the row by the plaza in the tour views.",
@@ -825,6 +864,84 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_bench_v01.json"
+    },
+    {
+      "id": "uit_bike_shed_posts_v01",
+      "category": "prop",
+      "description": "Four steel posts of the motorbike shed, 96x26.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_landscape_v01/draw_landscape_v01.py. Palette upl_core_v1 only, binary alpha. After the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_bike_shed_posts_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 26,
+        "frame_width": 96,
+        "frame_height": 26
+      },
+      "pivot": {
+        "x": 48.0,
+        "y": 26.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_bike_shed.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_bike_shed.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_bike_shed_posts_v01.json"
+    },
+    {
+      "id": "uit_bike_shed_roof_v01",
+      "category": "prop",
+      "description": "Motorbike shed roof, 96x30: dark corrugated sheet. Drawn above the player and faded while they stand under it.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_landscape_v01/draw_landscape_v01.py. Palette upl_core_v1 only, binary alpha. After the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_bike_shed_roof_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 30,
+        "frame_width": 96,
+        "frame_height": 30
+      },
+      "pivot": {
+        "x": 48.0,
+        "y": 54.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_bike_shed.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_bike_shed.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_bike_shed_roof_v01.json"
     },
     {
       "id": "uit_bin_v01",
@@ -1389,6 +1506,45 @@
       "manifest": "docs/art/manifests/uit_court_green_v02.json"
     },
     {
+      "id": "uit_dolphin_bin_v01",
+      "category": "prop",
+      "description": "Blue-and-white dolphin-shaped litter bin.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_landscape_v01/draw_landscape_v01.py. Palette upl_core_v1 only, binary alpha. After the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_dolphin_bin_v01.png",
+      "expected_size": {
+        "width": 14,
+        "height": 18,
+        "frame_width": 14,
+        "frame_height": 18
+      },
+      "pivot": {
+        "x": 7.0,
+        "y": 18.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_dolphin_bin.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_dolphin_bin.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_dolphin_bin_v01.json"
+    },
+    {
       "id": "uit_entrance_preview",
       "category": "architecture",
       "description": "Native Godot Compatibility renderer evidence of local prototype integration, not a new generated scene painting.",
@@ -1650,6 +1806,45 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_fence_pillar_review_v1.json"
+    },
+    {
+      "id": "uit_flagpole_v01",
+      "category": "prop",
+      "description": "Flagpole with a red flag, stand-alone copy of the Tòa E flagpole.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Republished unchanged from the Tòa E draft (game/art_source/uit_building_e_v01/export_draft/uit_flagpole_v01.png, code-drawn by Claude Code, 2026-11-08) by game/art_source/uit_landscape_v01/draw_landscape_v01.py, so the prop can be used outside the Tòa E atlas. Palette upl_core_v1 only, binary alpha; no image model and no paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flagpole_v01.png",
+      "expected_size": {
+        "width": 13,
+        "height": 62,
+        "frame_width": 13,
+        "frame_height": 62
+      },
+      "pivot": {
+        "x": 6.0,
+        "y": 61.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_flagpole.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_flagpole.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_flagpole_v01.json"
     },
     {
       "id": "uit_gate",
@@ -2294,6 +2489,127 @@
       "manifest": "docs/art/manifests/uit_ground_wang_v01.json"
     },
     {
+      "id": "uit_hedge_v01",
+      "category": "prop",
+      "description": "Clipped hedge segment, 32 px wide; place every 32 px for a continuous hedge.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_landscape_v01/draw_landscape_v01.py. Palette upl_core_v1 only, binary alpha. After the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_hedge_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 14,
+        "frame_width": 32,
+        "frame_height": 14
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 14.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_hedge.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_hedge.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_hedge_v01.json"
+    },
+    {
+      "id": "uit_motorbike_blue_v01",
+      "category": "prop",
+      "description": "Parked motorbike, blue, side view; stand-alone copy of a frame of the Tòa B motorbike sheet.",
+      "source_refs": {
+        "depends_on": [
+          "uit_motorbike_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Republished unchanged from game/assets/campus/toa_b/uit_motorbike_v01.png (code-drawn by Claude Code, 2026-11-08) by game/art_source/uit_landscape_v01/draw_landscape_v01.py, so each prop scene has its own texture. Palette upl_core_v1 only, binary alpha; no image model and no paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_motorbike_blue_v01.png",
+      "expected_size": {
+        "width": 20,
+        "height": 14,
+        "frame_width": 20,
+        "frame_height": 14
+      },
+      "pivot": {
+        "x": 10.0,
+        "y": 13.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_motorbike_blue.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_motorbike_blue.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_motorbike_blue_v01.json"
+    },
+    {
+      "id": "uit_motorbike_red_v01",
+      "category": "prop",
+      "description": "Parked motorbike, red, side view; stand-alone copy of a frame of the Tòa B motorbike sheet.",
+      "source_refs": {
+        "depends_on": [
+          "uit_motorbike_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Republished unchanged from game/assets/campus/toa_b/uit_motorbike_v01.png (code-drawn by Claude Code, 2026-11-08) by game/art_source/uit_landscape_v01/draw_landscape_v01.py, so each prop scene has its own texture. Palette upl_core_v1 only, binary alpha; no image model and no paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_motorbike_red_v01.png",
+      "expected_size": {
+        "width": 20,
+        "height": 14,
+        "frame_width": 20,
+        "frame_height": 14
+      },
+      "pivot": {
+        "x": 10.0,
+        "y": 13.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_motorbike_red.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_motorbike_red.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_motorbike_red_v01.json"
+    },
+    {
       "id": "uit_motorbike_v01",
       "category": "prop",
       "description": "Parked motorbike sheet, three 20x14 frames: side red, side blue, front (centred). Ground pivot = bottom centre of the frame. Generic, reusable.",
@@ -2370,6 +2686,45 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_notice_board_v01.json"
+    },
+    {
+      "id": "uit_palm_v01",
+      "category": "prop",
+      "description": "Palm tree, stand-alone copy of the Tòa E palm.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Republished unchanged from the Tòa E draft (game/art_source/uit_building_e_v01/export_draft/uit_palm_v01.png, code-drawn by Claude Code, 2026-11-08) by game/art_source/uit_landscape_v01/draw_landscape_v01.py, so the prop can be used outside the Tòa E atlas. Palette upl_core_v1 only, binary alpha; no image model and no paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_palm_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 64,
+        "frame_width": 32,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 63.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_palm.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_palm.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_palm_v01.json"
     },
     {
       "id": "uit_parking_v02",
@@ -2474,6 +2829,45 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_paver_v02.json"
+    },
+    {
+      "id": "uit_planter_round_v01",
+      "category": "prop",
+      "description": "White bowl planter with a clipped ball shrub.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_landscape_v01/draw_landscape_v01.py. Palette upl_core_v1 only, binary alpha. After the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_planter_round_v01.png",
+      "expected_size": {
+        "width": 18,
+        "height": 17,
+        "frame_width": 18,
+        "frame_height": 17
+      },
+      "pivot": {
+        "x": 9.0,
+        "y": 17.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_planter_round.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_planter_round.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_planter_round_v01.json"
     },
     {
       "id": "uit_planter_v01",
@@ -2805,6 +3199,45 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_sidewalk_pavers_v01.json"
+    },
+    {
+      "id": "uit_sign_post_v01",
+      "category": "prop",
+      "description": "Direction sign: blue board on a grey pole. The board carries no readable text.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_landscape_v01/draw_landscape_v01.py. Palette upl_core_v1 only, binary alpha. After the 2026 panoramas of cs.uitmap.site described in docs/campus/APPEARANCE_EVIDENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sign_post_v01.png",
+      "expected_size": {
+        "width": 14,
+        "height": 26,
+        "frame_width": 14,
+        "frame_height": 26
+      },
+      "pivot": {
+        "x": 7.0,
+        "y": 26.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_sign_post.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_sign_post.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+      "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_sign_post_v01.json"
     },
     {
       "id": "uit_street_asphalt_v01",

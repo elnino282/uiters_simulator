@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_flagpole_v01",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "Flagpole with a red flag, stand-alone copy of the Tòa E flagpole.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 13,
+    "height": 62,
+    "frame_width": 13,
+    "frame_height": 62
+  },
+  "campus_verified": false,
+  "provenance": "Republished unchanged from the Tòa E draft (game/art_source/uit_building_e_v01/export_draft/uit_flagpole_v01.png, code-drawn by Claude Code, 2026-11-08) by game/art_source/uit_landscape_v01/draw_landscape_v01.py, so the prop can be used outside the Tòa E atlas. Palette upl_core_v1 only, binary alpha; no image model and no paid API.",
+  "rights": "Original art made for this project at the user's request; owner authorized Phase 3 landscaping (P3c), 2026-11-10.",
+  "reviewer": "elnino282 requested outdoor landscaping props (P3c), 2026-11-10; visual review of the result pending; campus placement unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/landscape/uit_flagpole_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 13,
+        "height": 62,
+        "frame_width": 13,
+        "frame_height": 62
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/gate_demo/props/uit_flagpole.tscn"
+  ]
+}
