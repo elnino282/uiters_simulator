@@ -47,6 +47,8 @@
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bike_shed.tscn" id="79_bike_shed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_motorbike_red.tscn" id="80_motorbike_red"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_motorbike_blue.tscn" id="81_motorbike_blue"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/GateBArtSet.tscn" id="82_gate_b_art"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/gate_b_apron.tscn" id="83_gate_b_apron"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bench.tscn" id="39_bench"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_shrub_bed.tscn" id="27_shrub_bed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_tree_round.tscn" id="28_tree_round"]
@@ -231,31 +233,31 @@ metadata/note = "Phase 02 court and plaza placeholder fills, replaced by CampusG
 
 [node name="gate_structure_804867fd" parent="Phase02/Gate"]
 visible = false
-metadata/note = "Layout placeholder fragment at Gate B, hidden until Gate B has art (P3a)."
+metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBArtSet."
 
 [node name="gate_structure_c037ff82" parent="Phase02/Gate"]
 visible = false
-metadata/note = "Layout placeholder fragment at Gate B, hidden until Gate B has art (P3a)."
+metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBArtSet."
 
 [node name="gate_structure_2e96adff" parent="Phase02/Gate"]
 visible = false
-metadata/note = "Layout placeholder fragment at Gate B, hidden until Gate B has art (P3a)."
+metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBArtSet."
 
 [node name="court_marking_fe5cea6a" parent="Phase02/GroundLayer"]
 visible = false
-metadata/note = "Layout placeholder fragment at Gate B, hidden until Gate B has art (P3a)."
+metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBArtSet."
 
 [node name="site_furniture_7f3a8d56" parent="Phase02/Details"]
 visible = false
-metadata/note = "Layout placeholder fragment at Gate B, hidden until Gate B has art (P3a)."
+metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBArtSet."
 
 [node name="site_furniture_b121ddfa" parent="Phase02/Details"]
 visible = false
-metadata/note = "Layout placeholder fragment at Gate B, hidden until Gate B has art (P3a)."
+metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBArtSet."
 
 [node name="site_furniture_ebc0c200" parent="Phase02/Details"]
 visible = false
-metadata/note = "Layout placeholder fragment at Gate B, hidden until Gate B has art (P3a)."
+metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBArtSet."
 
 [node name="ToaB" type="Node2D" parent="World"]
 texture_filter = 1
@@ -4570,7 +4572,14 @@ gate = NodePath("../World/GateA/Checkpoint")
 sign_view = NodePath("../HUD/SignView")
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
 
+[node name="GateBArtSet" parent="World" instance=ExtResource("82_gate_b_art")]
+position = Vector2(-32, -2741)
+metadata/note = "Gate B art set (F-07), placed on the gate_b data anchor rounded to whole pixels. The seven Phase 02 placeholder fragments it replaces stay hidden; World/Boundary still owns the collision that keeps the player inside, and there is no checkpoint here."
+
 [node name="CampusBoundaryGround" parent="." instance=ExtResource("70_boundary")]
+
+[node name="GateBApron" parent="." instance=ExtResource("83_gate_b_apron")]
+position = Vector2(-32, -2741)
 
 [node name="CampusGroundV02" parent="." instance=ExtResource("71_ground_v02")]
 

@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 65,
+    "approved": 71,
     "draft": 24,
     "missing": 2,
     "reference_ready": 2,
@@ -1930,6 +1930,240 @@
       "campus_verified": false,
       "pipeline_status": "planned",
       "manifest": "docs/art/manifests/uit_gate.json"
+    },
+    {
+      "id": "uit_gate_b_booth_v01",
+      "category": "prop",
+      "description": "Gate B guard booth: a cream single-storey box with a flat roof, two yellow window grilles and a dark doorway on the campus side.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_gate_b_v01/draw_gate_b_v01.py. Palette upl_core_v1 only, binary alpha. After panorama 53 \"Cổng B\" of cs.uitmap.site as recorded in docs/campus/APPEARANCE_EVIDENCE.md and CONFLICTS.md C-17; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_b_booth_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 42,
+        "frame_width": 32,
+        "frame_height": 42
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 42.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/gate_b_booth.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/gate_b_booth.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 authorized a closed Gate B set with booth, sign and small dressing, 2026-11-10; visual review of the result pending. Sources disagree on colour: S01 (undated) calls the leaves orange and the booth yellow, panorama 53 (2026-08) calls them yellow steel bars and a cream booth; the owner dates the campus to August 2026, so panorama 53 was followed. Gate B position stays provisional ±30 m (CONFLICTS C-06).",
+      "rights": "Original art made for this project at the user's request; owner authorized the Gate B art set (F-07), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_b_booth_v01.json"
+    },
+    {
+      "id": "uit_gate_b_chair_v01",
+      "category": "prop",
+      "description": "White plastic stacking chair, the kind parked under the Gate B parasol.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_gate_b_v01/draw_gate_b_v01.py. Palette upl_core_v1 only, binary alpha. After panorama 53 \"Cổng B\" of cs.uitmap.site as recorded in docs/campus/APPEARANCE_EVIDENCE.md and CONFLICTS.md C-17; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_b_chair_v01.png",
+      "expected_size": {
+        "width": 10,
+        "height": 14,
+        "frame_width": 10,
+        "frame_height": 14
+      },
+      "pivot": {
+        "x": 5.0,
+        "y": 14.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_plastic_chair.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_plastic_chair.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 authorized a closed Gate B set with booth, sign and small dressing, 2026-11-10; visual review of the result pending. Sources disagree on colour: S01 (undated) calls the leaves orange and the booth yellow, panorama 53 (2026-08) calls them yellow steel bars and a cream booth; the owner dates the campus to August 2026, so panorama 53 was followed. Gate B position stays provisional ±30 m (CONFLICTS C-06).",
+      "rights": "Original art made for this project at the user's request; owner authorized the Gate B art set (F-07), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_b_chair_v01.json"
+    },
+    {
+      "id": "uit_gate_b_leaf_v01",
+      "category": "prop",
+      "description": "Gate B leaf: one closed half of the yellow steel bar gate, a framed panel of vertical bars. The right half is the same file mirrored in the scene.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_gate_b_v01/draw_gate_b_v01.py. Palette upl_core_v1 only, binary alpha. After panorama 53 \"Cổng B\" of cs.uitmap.site as recorded in docs/campus/APPEARANCE_EVIDENCE.md and CONFLICTS.md C-17; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_b_leaf_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 24,
+        "frame_width": 48,
+        "frame_height": 24
+      },
+      "pivot": {
+        "x": 24.0,
+        "y": 24.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/gate_b_leaf.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/gate_b_leaf.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 authorized a closed Gate B set with booth, sign and small dressing, 2026-11-10; visual review of the result pending. Sources disagree on colour: S01 (undated) calls the leaves orange and the booth yellow, panorama 53 (2026-08) calls them yellow steel bars and a cream booth; the owner dates the campus to August 2026, so panorama 53 was followed. Gate B position stays provisional ±30 m (CONFLICTS C-06).",
+      "rights": "Original art made for this project at the user's request; owner authorized the Gate B art set (F-07), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_b_leaf_v01.json"
+    },
+    {
+      "id": "uit_gate_b_parasol_v01",
+      "category": "prop",
+      "description": "Red market parasol with panel seams on a short pole, as it stands beside the Gate B booth.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_gate_b_v01/draw_gate_b_v01.py. Palette upl_core_v1 only, binary alpha. After panorama 53 \"Cổng B\" of cs.uitmap.site as recorded in docs/campus/APPEARANCE_EVIDENCE.md and CONFLICTS.md C-17; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_b_parasol_v01.png",
+      "expected_size": {
+        "width": 30,
+        "height": 30,
+        "frame_width": 30,
+        "frame_height": 30
+      },
+      "pivot": {
+        "x": 15.0,
+        "y": 30.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/gate_demo/props/uit_parasol.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/gate_demo/props/uit_parasol.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 authorized a closed Gate B set with booth, sign and small dressing, 2026-11-10; visual review of the result pending. Sources disagree on colour: S01 (undated) calls the leaves orange and the booth yellow, panorama 53 (2026-08) calls them yellow steel bars and a cream booth; the owner dates the campus to August 2026, so panorama 53 was followed. Gate B position stays provisional ±30 m (CONFLICTS C-06).",
+      "rights": "Original art made for this project at the user's request; owner authorized the Gate B art set (F-07), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_b_parasol_v01.json"
+    },
+    {
+      "id": "uit_gate_b_pillar_v01",
+      "category": "prop",
+      "description": "Gate B pier: a tan brick pillar with a lit cap and brick courses, lit from the upper left.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_gate_b_v01/draw_gate_b_v01.py. Palette upl_core_v1 only, binary alpha. After panorama 53 \"Cổng B\" of cs.uitmap.site as recorded in docs/campus/APPEARANCE_EVIDENCE.md and CONFLICTS.md C-17; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_b_pillar_v01.png",
+      "expected_size": {
+        "width": 9,
+        "height": 34,
+        "frame_width": 9,
+        "frame_height": 34
+      },
+      "pivot": {
+        "x": 4.0,
+        "y": 34.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/gate_b_pillar.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/gate_b_pillar.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 authorized a closed Gate B set with booth, sign and small dressing, 2026-11-10; visual review of the result pending. Sources disagree on colour: S01 (undated) calls the leaves orange and the booth yellow, panorama 53 (2026-08) calls them yellow steel bars and a cream booth; the owner dates the campus to August 2026, so panorama 53 was followed. Gate B position stays provisional ±30 m (CONFLICTS C-06).",
+      "rights": "Original art made for this project at the user's request; owner authorized the Gate B art set (F-07), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_b_pillar_v01.json"
+    },
+    {
+      "id": "uit_gate_b_sign_v01",
+      "category": "prop",
+      "description": "Gate B stone sign: a brown granite board on the pier. The lettering is drawn as bars and carries no readable text (STYLE_GUIDE: no text below 5 px).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow (building kit upl_pixel) by Claude Code at the user's request, because the Pixelorama bridge was not running; no image model and no paid API. Source: game/art_source/uit_gate_b_v01/draw_gate_b_v01.py. Palette upl_core_v1 only, binary alpha. After panorama 53 \"Cổng B\" of cs.uitmap.site as recorded in docs/campus/APPEARANCE_EVIDENCE.md and CONFLICTS.md C-17; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/uit_gate/uit_gate_b_sign_v01.png",
+      "expected_size": {
+        "width": 28,
+        "height": 16,
+        "frame_width": 28,
+        "frame_height": 16
+      },
+      "pivot": {
+        "x": 14.0,
+        "y": 16.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/entrance/gate_b_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/entrance/gate_b_sign.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 authorized a closed Gate B set with booth, sign and small dressing, 2026-11-10; visual review of the result pending. Sources disagree on colour: S01 (undated) calls the leaves orange and the booth yellow, panorama 53 (2026-08) calls them yellow steel bars and a cream booth; the owner dates the campus to August 2026, so panorama 53 was followed. Gate B position stays provisional ±30 m (CONFLICTS C-06).",
+      "rights": "Original art made for this project at the user's request; owner authorized the Gate B art set (F-07), 2026-11-10.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/uit_gate_b_sign_v01.json"
     },
     {
       "id": "uit_gate_concepts",

@@ -106,6 +106,7 @@ and without the letter → card exchange (MVP step 2).
   ground tiles, so cells without tiles never show the clear colour. `World/Boundary` holds the edge `Blocker`
   (StaticBody2D, layer 2, five rotated rectangles along the painted edge) and `Trees` (PropRows). Seven placeholder
   fragments at Gate B are hidden by name. Guarded by `tests/campus_boundary_test.gd`.
+- **Gate B (F-07):** `World/GateBArtSet` (`scenes/campus/gate_demo/GateBArtSet.tscn`) is the hand-owned rear-gate set, instanced on the `gate_b` data anchor `(-32, -2741)`; its pieces live in `scenes/world/entrance/gate_b_*.tscn` and follow the usual prop contract (StaticBody2D, layer 2 / mask 0, bottom-centre pivot, separate `Footprint`). The gate is closed and there is **no checkpoint** there: `World/Boundary` still owns the collision that keeps the player inside. `GateBApron` (`scenes/world/entrance/gate_b_apron.tscn`, z −48) paints the concrete apron and the lane out to Xa lộ Hà Nội. Guarded by `tests/gate_b_test.gd`.
 - **`GateStreet`** (`scenes/world/entrance/gate_street.tscn`, no script): the road, sidewalks and median in front of
   gate A as `Polygon2D` and `Line2D` nodes at z -48, above `Ground`, so it also hides the stepped ground edge and the
   asphalt pockets in it. Display only: no collision. The near curb is the fence line moved down 48 px, so the corners
