@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v02.png" id="pavers"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_street_asphalt_v01.png" id="asphalt"]
+
+[node name="GateBApron" type="Node2D"]
+z_index = -48
+texture_filter = 1
+metadata/note = "Display only, above Ground and CampusGroundV02: the concrete apron and the lane out to Xa lo Ha Noi at gate B. Instanced in main.tscn at the gate_b anchor, so these polygons are local to the gate. Panorama 53 shows a cracked concrete apron; the extent is a game choice (docs/campus/APPEARANCE_EVIDENCE.md)."
+
+[node name="Apron" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("pavers")
+polygon = PackedVector2Array(-112, 46, -104, -34, 104, -34, 112, 46)
+
+[node name="Verge" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("pavers")
+polygon = PackedVector2Array(-56, -20, -46, -250, 46, -250, 56, -20)
+
+[node name="Lane" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("asphalt")
+polygon = PackedVector2Array(-46, -20, -36, -250, 36, -250, 46, -20)

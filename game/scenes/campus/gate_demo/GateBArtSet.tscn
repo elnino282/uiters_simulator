@@ -1,0 +1,72 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/gate_b_pillar.tscn" id="1_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/gate_b_leaf.tscn" id="2_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/gate_b_booth.tscn" id="3_booth"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance/gate_b_sign.tscn" id="4_sign"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_parasol.tscn" id="5_parasol"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_plastic_chair.tscn" id="6_chair"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_road_sign.tscn" id="7_road_sign"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_street_bin.tscn" id="8_bin"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_hedge.tscn" id="9_hedge"]
+
+[node name="GateBArtSet" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+metadata/gate_id = &"gate_b"
+metadata/note = "Hand-owned art set for gate B (F-07). Origin = the gate_b data anchor; local +x runs along the opening, the campus is down (+y) and Xa lo Ha Noi is up (-y). The real gate line lies about 17 deg off horizontal; the set is drawn horizontal because STYLE_GUIDE forbids rotated sprites, and that is a game choice the owner accepted on 2026-11-10. Gate B position stays provisional +/-30 m (CONFLICTS C-06)."
+
+[node name="Gate" type="Node2D" parent="."]
+y_sort_enabled = true
+metadata/campus_basis = "Opening 96 px wide, from the two gate_structure bar fragments beside the anchor (804867fd about 45 px and c037ff82 about 51 px long). Those fragments sit about 22 px east of the anchor; the set is centred on the anchor by the owner's decision. opening_geometry is still unverified in docs/campus/campus_layout.json."
+
+[node name="LeftLeaf" parent="Gate" instance=ExtResource("2_leaf")]
+position = Vector2(-24, 0)
+metadata/campus_verified = false
+
+[node name="RightLeaf" parent="Gate" instance=ExtResource("2_leaf")]
+position = Vector2(24, 0)
+scale = Vector2(-1, 1)
+metadata/campus_verified = false
+
+[node name="LeftPillar" parent="Gate" instance=ExtResource("1_pillar")]
+position = Vector2(-52, 1)
+metadata/campus_verified = false
+
+[node name="RightPillar" parent="Gate" instance=ExtResource("1_pillar")]
+position = Vector2(52, 1)
+metadata/campus_verified = false
+
+[node name="GuardBooth" parent="." instance=ExtResource("3_booth")]
+position = Vector2(-72, -6)
+metadata/campus_basis = "West of the opening, just outside the gate line. Panorama 53 and CONFLICTS C-17 put the guard house on the right of someone entering from the highway, which is west here; the three hidden site_furniture fragments at gate B cluster at the same side (local x about -51, y about -14)."
+metadata/campus_verified = false
+
+[node name="Dressing" type="Node2D" parent="."]
+y_sort_enabled = true
+metadata/campus_verified = false
+metadata/note = "Illustrative dressing from panorama 53: stone sign on a pier, red parasol with plastic chairs by the booth, a warning sign, a bin and two hedge blocks. Exact positions are a game-art choice and are kept inside the tree-free gap that World/Boundary leaves at this edge (world x -120..90)."
+
+[node name="StoneSign" parent="Dressing" instance=ExtResource("4_sign")]
+position = Vector2(64, -2)
+
+[node name="Parasol" parent="Dressing" instance=ExtResource("5_parasol")]
+position = Vector2(-78, 26)
+
+[node name="ChairA" parent="Dressing" instance=ExtResource("6_chair")]
+position = Vector2(-88, 30)
+
+[node name="ChairB" parent="Dressing" instance=ExtResource("6_chair")]
+position = Vector2(-68, 30)
+
+[node name="WarningSign" parent="Dressing" instance=ExtResource("7_road_sign")]
+position = Vector2(88, 22)
+
+[node name="Bin" parent="Dressing" instance=ExtResource("8_bin")]
+position = Vector2(-54, 24)
+
+[node name="HedgeWest" parent="Dressing" instance=ExtResource("9_hedge")]
+position = Vector2(-84, 36)
+
+[node name="HedgeEast" parent="Dressing" instance=ExtResource("9_hedge")]
+position = Vector2(84, 36)
