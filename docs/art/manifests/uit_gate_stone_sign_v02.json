@@ -2,8 +2,8 @@
   "schema_version": 1,
   "asset_id": "uit_gate_stone_sign_v02",
   "kind": "prop",
-  "status": "review",
-  "description": "Reuse existing 256x160 sign sprite instead of twice-reduced 128x80 variant; same 128x80 world canvas and 120x10 collision.",
+  "status": "concept",
+  "description": "Reuse existing 256x160 sign sprite instead of twice-reduced 128x80 variant; same 128x80 world canvas and 120x10 collision. Runtime copy removed from game/assets on 2026-11-10 (audit F-13: off-palette, no scene used it; superseded by uit_gate_stone_sign_v04). The identical 256x160 pixels remain in game/art_source/uit_gate/props_v01/pixel_sign/clean.png, registered by uit_gate_stone_sign.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -16,19 +16,7 @@
   "provenance": "Existing Codex-generated concept A sprite copied byte-for-byte from assets/campus/uit_gate/sprites/uit_gate_stone_sign_v01.png. No generation, sharpening, new lettering or recoloring. Original 1536x1024 source inspected; historical lettering is inherited, not a verified current address. Original and former runtime files retained. Sprite2D half-scale preserves original world size/anchor; native 640x360 viewport still limits small text readability.",
   "rights": "unknown",
   "reviewer": "User requested sharper existing sign integration on 2026-11-04; visual approval pending.",
-  "files": [
-    {
-      "path": "game/assets/campus/uit_gate/uit_gate_stone_sign_v02.png",
-      "role": "production",
-      "dimensions": {
-        "width": 256,
-        "height": 160,
-        "frame_width": 256,
-        "frame_height": 160
-      },
-      "transparency": true
-    }
-  ],
+  "files": [],
   "depends_on": [
     "uit_gate_stone_sign"
   ],

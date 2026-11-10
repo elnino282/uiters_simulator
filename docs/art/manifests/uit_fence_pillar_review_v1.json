@@ -2,8 +2,8 @@
   "schema_version": 1,
   "asset_id": "uit_fence_pillar_review_v1",
   "kind": "prop",
-  "status": "integrated",
-  "description": "Approved clean UIT pillar; native half-size runtime copy, ground-anchored modular entrance test.",
+  "status": "approved",
+  "description": "Approved clean UIT pillar; native half-size runtime copy, ground-anchored modular entrance test. Superseded in fence_pillar.tscn by uit_fence_pillar_v02 (palette remap, audit F-13, 2026-11-10); kept as the approved v01 file.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -41,7 +41,5 @@
     }
   ],
   "depends_on": [],
-  "integration": [
-    "game/scenes/world/entrance/fence_pillar.tscn"
-  ]
+  "integration": []
 }

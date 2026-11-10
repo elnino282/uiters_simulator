@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 71,
-    "draft": 24,
+    "approved": 73,
+    "draft": 28,
     "missing": 2,
     "reference_ready": 2,
-    "review": 8
+    "review": 4
   },
   "assets": [
     {
@@ -1666,7 +1666,7 @@
     {
       "id": "uit_fence_fence_review_v1",
       "category": "prop",
-      "description": "Approved clean UIT fence; native half-size runtime copy, ground-anchored modular entrance test.",
+      "description": "Approved clean UIT fence; native half-size runtime copy, ground-anchored modular entrance test. Superseded in fence_segment.tscn by uit_fence_fence_v02 (palette remap, audit F-13, 2026-11-10); kept as the approved v01 file.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -1674,6 +1674,35 @@
       },
       "editable_source": "game/art_source/uit_fence_review_v1/pixel_finished_v2/uit_fence_fence_v01.png",
       "exported_png": "game/assets/campus/fence/uit_fence_fence_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 32,
+        "frame_width": 96,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "User approved sprites and requested local Godot integration, 2026-11-04; placement review pending.",
+      "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/uit_fence_fence_review_v1.json"
+    },
+    {
+      "id": "uit_fence_fence_v02",
+      "category": "prop",
+      "description": "The approved UIT fence (uit_fence_fence_review_v1) with its colours snapped to upl_core_v1 (audit F-13); every pixel keeps its place, so the design, size, pivot and collision are unchanged.",
+      "source_refs": {
+        "depends_on": [
+          "uit_fence_fence_review_v1"
+        ],
+        "reference_files": [],
+        "provenance": "Remapped by game/art_source/uit_fence_review_v1/remap_v02.py (Python + numpy + Pillow, building kit upl_pixel): each opaque v01 colour becomes the nearest upl_core_v1 colour in OKLab, with five manual overrides recorded in the script (two greys that snapped to blue, and the yellow pillar that snapped to a skin tone, now on the sand ramp). No image model, no paid API, no redraw. Source: game/assets/campus/fence/uit_fence_fence_v01.png, itself a Codex image_gen sprite; see the provenance of uit_fence_fence_review_v1."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/fence/uit_fence_fence_v02.png",
       "expected_size": {
         "width": 96,
         "height": 32,
@@ -1696,11 +1725,11 @@
       ],
       "art_status": "approved",
       "review_status": "approved",
-      "reviewer": "User approved sprites and requested local Godot integration, 2026-11-04; placement review pending.",
-      "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified.",
+      "reviewer": "elnino282 approved the v01 appearance (2026-11-04) and chose a palette remap that keeps it (audit F-13), 2026-11-10; visual review of the remap pending.",
+      "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified. Remapping does not change these rights.",
       "campus_verified": false,
       "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/uit_fence_fence_review_v1.json"
+      "manifest": "docs/art/manifests/uit_fence_fence_v02.json"
     },
     {
       "id": "uit_fence_panel_diag_left_v02",
@@ -1829,7 +1858,7 @@
     {
       "id": "uit_fence_pillar_review_v1",
       "category": "prop",
-      "description": "Approved clean UIT pillar; native half-size runtime copy, ground-anchored modular entrance test.",
+      "description": "Approved clean UIT pillar; native half-size runtime copy, ground-anchored modular entrance test. Superseded in fence_pillar.tscn by uit_fence_pillar_v02 (palette remap, audit F-13, 2026-11-10); kept as the approved v01 file.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -1837,6 +1866,35 @@
       },
       "editable_source": "game/art_source/uit_fence_review_v1/pixel_finished_v2/uit_fence_pillar_v01.png",
       "exported_png": "game/assets/campus/fence/uit_fence_pillar_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 40,
+        "frame_width": 16,
+        "frame_height": 40
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "User approved sprites and requested local Godot integration, 2026-11-04; placement review pending.",
+      "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/uit_fence_pillar_review_v1.json"
+    },
+    {
+      "id": "uit_fence_pillar_v02",
+      "category": "prop",
+      "description": "The approved UIT pillar (uit_fence_pillar_review_v1) with its colours snapped to upl_core_v1 (audit F-13); every pixel keeps its place, so the design, size, pivot and collision are unchanged.",
+      "source_refs": {
+        "depends_on": [
+          "uit_fence_pillar_review_v1"
+        ],
+        "reference_files": [],
+        "provenance": "Remapped by game/art_source/uit_fence_review_v1/remap_v02.py (Python + numpy + Pillow, building kit upl_pixel): each opaque v01 colour becomes the nearest upl_core_v1 colour in OKLab, with five manual overrides recorded in the script (two greys that snapped to blue, and the yellow pillar that snapped to a skin tone, now on the sand ramp). No image model, no paid API, no redraw. Source: game/assets/campus/fence/uit_fence_pillar_v01.png, itself a Codex image_gen sprite; see the provenance of uit_fence_pillar_review_v1."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/fence/uit_fence_pillar_v02.png",
       "expected_size": {
         "width": 16,
         "height": 40,
@@ -1859,11 +1917,11 @@
       ],
       "art_status": "approved",
       "review_status": "approved",
-      "reviewer": "User approved sprites and requested local Godot integration, 2026-11-04; placement review pending.",
-      "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified.",
+      "reviewer": "elnino282 approved the v01 appearance (2026-11-04) and chose a palette remap that keeps it (audit F-13), 2026-11-10; visual review of the remap pending.",
+      "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified. Remapping does not change these rights.",
       "campus_verified": false,
       "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/uit_fence_pillar_review_v1.json"
+      "manifest": "docs/art/manifests/uit_fence_pillar_v02.json"
     },
     {
       "id": "uit_flagpole_v01",
@@ -2198,7 +2256,7 @@
     {
       "id": "uit_gate_guard_booth",
       "category": "prop",
-      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
+      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open. Runtime copy removed from game/assets on 2026-11-10 (audit F-13: off-palette, no scene used it; superseded by the v04 code-art set). The identical pixels remain in game/art_source.",
       "source_refs": {
         "depends_on": [
           "uit_gate_concepts"
@@ -2207,7 +2265,7 @@
         "provenance": "Codex built-in image_gen, art_source=host_image, model/seed/estimateUsd not exposed. User selected A and authorized continuation on 2026-11-04. References in game/references/uit_gate/. Prompts, original RGBA source, Forge processing and QA in game/art_source/uit_gate/props_v01/. Requested 32px concept reference; 16px is unchanged runtime baseline. The learned 32-color shared_palette is a proposed art palette, not certified upl_core_v1 conformity. Native-alpha cleanup floor 127, Lanczos source fitting, box size reduction then OKLab palette snapping. Ground anchor 64,144; no collision geometry. Fine sign text loses readability at game scale. Runtime variant reduced by 1/2 with box filtering then re-quantized to shared palette; unit runtime scale, no mipmaps. Local prototype use authorized by user; status remains review because reference rights and final visual approval are unresolved."
       },
       "editable_source": "game/art_source/uit_gate/props_v01/raw/uit_gate_guard_booth_v01.png",
-      "exported_png": "game/assets/campus/uit_gate/uit_gate_guard_booth.png",
+      "exported_png": null,
       "expected_size": {
         "width": 64,
         "height": 80,
@@ -2216,12 +2274,12 @@
       },
       "pivot": null,
       "godot_scenes": [],
-      "art_status": "review",
-      "review_status": "in_review",
+      "art_status": "draft",
+      "review_status": "not_reviewed",
       "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
       "rights": "unknown",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_gate_guard_booth.json"
     },
     {
@@ -2404,7 +2462,7 @@
     {
       "id": "uit_gate_retractable_gate",
       "category": "prop",
-      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
+      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open. Runtime copy removed from game/assets on 2026-11-10 (audit F-13: off-palette, no scene used it; superseded by the v04 code-art set). The identical pixels remain in game/art_source.",
       "source_refs": {
         "depends_on": [
           "uit_gate_concepts"
@@ -2413,7 +2471,7 @@
         "provenance": "Codex built-in image_gen, art_source=host_image, model/seed/estimateUsd not exposed. User selected A and authorized continuation on 2026-11-04. References in game/references/uit_gate/. Prompts, original RGBA source, Forge processing and QA in game/art_source/uit_gate/props_v01/. Requested 32px concept reference; 16px is unchanged runtime baseline. The learned 32-color shared_palette is a proposed art palette, not certified upl_core_v1 conformity. Native-alpha cleanup floor 127, Lanczos source fitting, box size reduction then OKLab palette snapping. Ground anchor 128,80; no collision geometry. Fine sign text loses readability at game scale. Runtime variant reduced by 1/2 with box filtering then re-quantized to shared palette; unit runtime scale, no mipmaps. Local prototype use authorized by user; status remains review because reference rights and final visual approval are unresolved."
       },
       "editable_source": "game/art_source/uit_gate/props_v01/raw/uit_gate_retractable_gate_v01.png",
-      "exported_png": "game/assets/campus/uit_gate/uit_gate_retractable_gate.png",
+      "exported_png": null,
       "expected_size": {
         "width": 128,
         "height": 48,
@@ -2422,12 +2480,12 @@
       },
       "pivot": null,
       "godot_scenes": [],
-      "art_status": "review",
-      "review_status": "in_review",
+      "art_status": "draft",
+      "review_status": "not_reviewed",
       "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
       "rights": "unknown",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_gate_retractable_gate.json"
     },
     {
@@ -2513,7 +2571,7 @@
     {
       "id": "uit_gate_stone_sign",
       "category": "prop",
-      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
+      "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open. Runtime copy removed from game/assets on 2026-11-10 (audit F-13: off-palette, no scene used it; superseded by the v04 code-art set). The identical pixels remain in game/art_source.",
       "source_refs": {
         "depends_on": [
           "uit_gate_concepts"
@@ -2522,7 +2580,7 @@
         "provenance": "Codex built-in image_gen, art_source=host_image, model/seed/estimateUsd not exposed. User selected A and authorized continuation on 2026-11-04. References in game/references/uit_gate/. Prompts, original RGBA source, Forge processing and QA in game/art_source/uit_gate/props_v01/. Requested 32px concept reference; 16px is unchanged runtime baseline. The learned 32-color shared_palette is a proposed art palette, not certified upl_core_v1 conformity. Native-alpha cleanup floor 127, Lanczos source fitting, box size reduction then OKLab palette snapping. Ground anchor 128,144; no collision geometry. Fine sign text loses readability at game scale. Runtime variant reduced by 1/2 with box filtering then re-quantized to shared palette; unit runtime scale, no mipmaps. Local prototype use authorized by user; status remains review because reference rights and final visual approval are unresolved."
       },
       "editable_source": "game/art_source/uit_gate/props_v01/raw/uit_gate_stone_sign_v01.png",
-      "exported_png": "game/assets/campus/uit_gate/uit_gate_stone_sign.png",
+      "exported_png": null,
       "expected_size": {
         "width": 128,
         "height": 80,
@@ -2530,15 +2588,13 @@
         "frame_height": 80
       },
       "pivot": null,
-      "godot_scenes": [
-        "game/scenes/world/entrance/stone_sign.tscn"
-      ],
-      "art_status": "review",
-      "review_status": "in_review",
+      "godot_scenes": [],
+      "art_status": "draft",
+      "review_status": "not_reviewed",
       "reviewer": "User selected concept A and requested Godot integration, 2026-11-04",
       "rights": "unknown",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_gate_stone_sign.json"
     },
     {
@@ -2575,7 +2631,7 @@
     {
       "id": "uit_gate_stone_sign_v02",
       "category": "prop",
-      "description": "Reuse existing 256x160 sign sprite instead of twice-reduced 128x80 variant; same 128x80 world canvas and 120x10 collision.",
+      "description": "Reuse existing 256x160 sign sprite instead of twice-reduced 128x80 variant; same 128x80 world canvas and 120x10 collision. Runtime copy removed from game/assets on 2026-11-10 (audit F-13: off-palette, no scene used it; superseded by uit_gate_stone_sign_v04). The identical 256x160 pixels remain in game/art_source/uit_gate/props_v01/pixel_sign/clean.png, registered by uit_gate_stone_sign.",
       "source_refs": {
         "depends_on": [
           "uit_gate_stone_sign"
@@ -2584,7 +2640,7 @@
         "provenance": "Existing Codex-generated concept A sprite copied byte-for-byte from assets/campus/uit_gate/sprites/uit_gate_stone_sign_v01.png. No generation, sharpening, new lettering or recoloring. Original 1536x1024 source inspected; historical lettering is inherited, not a verified current address. Original and former runtime files retained. Sprite2D half-scale preserves original world size/anchor; native 640x360 viewport still limits small text readability."
       },
       "editable_source": null,
-      "exported_png": "game/assets/campus/uit_gate/uit_gate_stone_sign_v02.png",
+      "exported_png": null,
       "expected_size": {
         "width": 256,
         "height": 160,
@@ -2593,12 +2649,12 @@
       },
       "pivot": null,
       "godot_scenes": [],
-      "art_status": "review",
-      "review_status": "in_review",
+      "art_status": "draft",
+      "review_status": "not_reviewed",
       "reviewer": "User requested sharper existing sign integration on 2026-11-04; visual approval pending.",
       "rights": "unknown",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_gate_stone_sign_v02.json"
     },
     {

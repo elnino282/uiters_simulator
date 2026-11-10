@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://df2ug7w1soguc"
-path="res://.godot/imported/uit_gate_stone_sign.png-1fac02436bbb49464249d03959ce0077.ctex"
+uid="uid://ftcdfolg3dg2"
+path="res://.godot/imported/uit_fence_fence_v02.png-6f529e5abe1fa0e8b156d0868865af45.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/campus/uit_gate/uit_gate_stone_sign.png"
-dest_files=["res://.godot/imported/uit_gate_stone_sign.png-1fac02436bbb49464249d03959ce0077.ctex"]
+source_file="res://assets/campus/fence/uit_fence_fence_v02.png"
+dest_files=["res://.godot/imported/uit_fence_fence_v02.png-6f529e5abe1fa0e8b156d0868865af45.ctex"]
 
 [params]
 

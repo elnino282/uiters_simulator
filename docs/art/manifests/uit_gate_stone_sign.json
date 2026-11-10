@@ -2,8 +2,8 @@
   "schema_version": 1,
   "asset_id": "uit_gate_stone_sign",
   "kind": "prop",
-  "status": "review",
-  "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open.",
+  "status": "concept",
+  "description": "Concept A prop used in user-authorized local prototype; production visual and reference rights review remains open. Runtime copy removed from game/assets on 2026-11-10 (audit F-13: off-palette, no scene used it; superseded by the v04 code-art set). The identical pixels remain in game/art_source.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -40,8 +40,8 @@
       "transparency": true
     },
     {
-      "path": "game/assets/campus/uit_gate/uit_gate_stone_sign.png",
-      "role": "production",
+      "path": "game/art_source/uit_gate/runtime_v01/pixel_sign/clean.png",
+      "role": "concept",
       "dimensions": {
         "width": 128,
         "height": 80,
@@ -54,7 +54,5 @@
   "depends_on": [
     "uit_gate_concepts"
   ],
-  "integration": [
-    "game/scenes/world/entrance/stone_sign.tscn"
-  ]
+  "integration": []
 }
