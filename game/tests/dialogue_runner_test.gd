@@ -139,14 +139,14 @@ func _test_authored_dialogue() -> void:
 			if line == null:
 				continue
 			for flag in line.requires_flags + line.blocks_flags:
-				check(GameState.ITEM_FLAGS.has(flag), "Known flag '%s' in %s" % [flag, file])
+				check(GameState.is_known_flag(flag), "Known flag '%s' in %s" % [flag, file])
 		# Every authored conversation still has at least one line for a new game.
 		check(not DialogueRunner.new(GameState.new()).available_lines(data).is_empty(), "Plays in a new game: " + file)
 	check(ids.has(&"gate_no_card") and ids.has(&"gate_refused"), "Gate dialogues exist")
 	var no_card := load("res://data/dialogue/gate_no_card.tres") as DialogueData
 	check_eq(no_card.lines[1].requires_flags, [&"has_admission_letter"] as Array[StringName], "gate_no_card uses a flag condition")
 	check_eq(DialogueRunner.new(GameState.new()).available_lines(no_card).size(), no_card.lines.size(), "gate_no_card plays in full with the letter")
-	for file in ["an_offer", "an_return", "an_completed", "binh_default", "binh_quest", "chi_default"]:
+	for file in ["an_completed", "binh_default", "chi_default"]:
 		var old := load("res://data/dialogue/%s.tres" % file) as DialogueData
 		var conditional := false
 		for line in old.lines:

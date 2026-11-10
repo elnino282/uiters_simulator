@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-06. Keep this page short and current. History belongs in
+Updated 2026-11-11. Keep this page short and current. History belongs in
 `ARCHITECTURE.md` and the playtest docs.
 
 ## Where the project stands
@@ -47,6 +47,49 @@ Updated 2026-11-06. Keep this page short and current. History belongs in
   [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Phases B0–E are implemented, as described in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement and interiors.
+
+## Chapter 1 (decided 2026-11-11)
+
+The owner approved the Chapter 1 design "Nhập học và khám phá khuôn viên" ([CHAPTER_1.md](CHAPTER_1.md)) and the
+decisions PD-032…036. It replaces the MVP quest of `MVP_CAMPUS_TOUR.md` §4 and folds MVP steps 2–5 below into its own slices. In short:
+- the card desk is in the A–E courtyard;
+- An stays at the desk;
+- there is a minimal key-item bag, quest-step rewards, a `ModeController`, photo mode and an album on the journal, and
+  autosave.
+
+VS0 (decisions, docs, baseline) is done. **PR 1.1 is done (2026-11-11, not committed):** key items and `InventorySystem`,
+story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0–2 (gate → card desk in the A–E courtyard → An gives
+the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
+after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
+
+## UX pass (2026-11-11, not committed)
+
+[UX_AUDIT.md](UX_AUDIT.md) records the audit. Changes:
+- **Quest tracker:** a two-row card (320×76 instead of 320×140). It peeks for 6 s on every quest change, then folds to
+  a 136×44 "Tab Nhiệm vụ" chip. **Tab** opens or folds it. It hides during dialogue, signs and the map.
+- **`ModeController` (PD-033):** the map cannot open over a dialogue, and an open map freezes the player.
+- **Pause menu:** a key list, and a confirm step before leaving for the title screen.
+
+All 40 Godot CI steps exit 0 locally (new `mode_controller_test` 13; `hud_widgets_test` 185; `gameplay_loop_test`
+103; `ui_screens_test` 714; `pause_flow_test` 52; `quest_tracker_test` 62). Windowed captures checked the card, the
+chip, dialogue without the tracker, M during dialogue and the pause menu. No manual playtest yet.
+
+## Test results (local, macOS, Godot 4.7.2, 2026-11-11, after Chapter 1 PR 1.1)
+
+All 39 Godot steps of `validate.yml` exit 0, including the new `inventory_system_test` (47 checks) and the updated
+`gameplay_loop_test` (91), `quest_tracker_test` (59), `dialogue_runner_test` (118: three removed dialogues are no
+longer listed), `scene_load_test` (194), `hud_widgets_test` (168) and `pause_flow_test` (51). No `FAIL` or script error
+in any log; the builder freshness checks report no changes; no `.import` churn. Visual check: one windowed capture of
+the card desk (An and Huy draw behind the benches and in front of the Tòa A wall). Python checks as in the VS0 baseline
+below. There was no manual keyboard playtest and no Web build.
+
+## Test results (local, macOS, Godot 4.7.2, 2026-11-11, VS0 baseline on `main` @ f87a96c)
+
+All 38 Godot steps of `validate.yml` exit 0 with Godot 4.7.2.stable on macOS:
+import, smoke, the 32 suites (for example `gameplay_loop_test` 81, `quest_tracker_test` 51, `dialogue_runner_test` 124,
+`scene_load_test` 192, `campus_pixel_art_test` 150 checks, 0 failures each), and the four builder freshness checks
+("no changes"). The only `ERROR` line in the logs is the deliberate unknown-flag check in `gate_checkpoint_test`.
+No `.import` churn. Python: `build_asset_index.py --check` passes; `validate_repo.py`, `build_uit_campus.py --check` and 4 unittest cases need Pillow, which is not installed on this Mac (not run). There was no manual keyboard playtest.
 
 ## Test results (local, Windows, Godot 4.7.2, 2026-11-09, after the Café Vối integration)
 
@@ -191,7 +234,7 @@ completed player → NPC → quest loop.
 | C | Done | `Interactable`, `InteractionDetector`, `InteractionPrompt`, `CampusLocations`/`LocationTrigger`, `GameplayRoot` |
 | D | Done | `NPCDefinition`, `npc.tscn` (enum FSM), `DialogueData`/`DialogueLine`, `DialogueRunner`, `DialogueBox`, 3 NPCs |
 | E | Done (pending manual + browser playtest) | `GameState`, `QuestDefinition`/`QuestObjective`, `QuestTracker`, `QuestHud`, one quest |
-| **Next** | — | MVP step 2 below. Owner review of PD-023 before the NPC cast grows. Host the Web build and test it on another browser and a slower machine. A manual playtest. |
+| **Next** | — | Chapter 1 PR 1.1 ([CHAPTER_1.md](CHAPTER_1.md) §8); its slices take over MVP steps 2–5 below. Owner review of PD-023 before the NPC cast grows. Host the Web build and test it on another browser and a slower machine. A manual playtest. |
 | F (MVP) | In progress (PD-018…022 accepted 2026-11-06; step 1 done) | [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) §10, in this order: (1) **done 2026-11-06** (without `Outside_Gate` and without the letter → card exchange); (2) extend `quest_orientation_day` to 6 steps + `TimeSystem` (PD-020; the canteen step visits `loc_nha_an_door`, and the canteen NPC can stand at `canteen_staff_spot` in `uit_canteen_landmarks_v01.json`); (3) `SaveService` autosave, 1 slot (PD-019, PD-022); (4) `JournalSystem` + journal UI (PD-021; reading an info board such as `board_cafe_voi` is already recorded as `TALKED_TO` and should count as visiting its place); (5) full campus map (`toggle_map`, M; not inside buildings) + objective markers; (6) minimal character creation. Interiors and `Outside_Gate` first need the PD-018 shell (`game.tscn` + `LevelHost`). |
 | F+ (later) | Deferred | Clock and schedules (Strategy PD-010, GoF State), AI dialogue (below). NPC roster spawning is PD-023 (proposed; needed for the MVP cast). |
 | G (P2) | Deferred | Optional server-side AI dialogue (Adapter/Proxy PD-012) |
@@ -235,8 +278,8 @@ and Tòa D roof differences (C-23, C-24), a manual playtest and the Web export.
   a working tree with uncommitted work; restore with `git checkout -- docs/art game/art_source/palettes`
   (and re-save the tileset only through the generator). The script is not fixed yet.
 
-- "Về màn hình chính" discards all progress without asking, because the campus is freed and there is no save yet.
-  `SaveService` (MVP step 3) or a confirmation step would fix it.
+- "Về màn hình chính" still discards all progress, but since 2026-11-11 it asks for a second press first. `SaveService`
+  (VS6) removes the loss.
 - UI gaps against `UI_STYLE.md`: plain `Button`s and tabs still have no inner wood line (only `UiMenuButton` draws
   one); the HUD period is a fixed "Sáng" until `TimeSystem` exists; the ✓ on a finished quest step is not done.
 - The opening of the gate is instant: the closed leaves are swapped for the folded stacks, with no retract animation.
@@ -285,9 +328,9 @@ and Tòa D roof differences (C-23, C-24), a manual playtest and the Web export.
 3. Review the defaults applied in `PATTERN_DECISIONS.md` ("Review outcome"). Each can be superseded.
 4. Review PD-023 (NPC roster spawning; the PD-011 trigger is met by the MVP cast of 7–9 NPCs) and its
    open question in `PATTERN_DECISIONS.md`, then mark it `Accepted` or `Rejected`.
-5. Map key: replace the physical `KEY_M` check in `game/scripts/campus/campus_pixel_map.gd:63` with the
+5. Map key: replace the physical `KEY_M` check in `game/scripts/campus/campus_pixel_map.gd:70` with the
    `toggle_map` `InputMap` action (PD-014; decided 2026-11-06, MVP step 5). Not changed yet.
 6. VT323 UI font (manifest `ui_font_vt323`, status `review`): the 25 px size was confirmed on 2026-11-06. Check
    the larger panels in a playtest and record the download source.
-7. PD-007 (Command) watch: if the MVP authors effects in quest/dialogue data (letter → card, period
+7. *Resolved 2026-11-11 by PD-032 (typed reward fields, no Command classes).* PD-007 (Command) watch: if the MVP authors effects in quest/dialogue data (letter → card, period
    change, journal unlock: 2 or more effect kinds), its trigger fires and needs a decision first.

@@ -52,3 +52,49 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.898039, 0.67451, 0.411765, 1)
+
+[node name="Chip" type="HBoxContainer" parent="Frame/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Key" type="ColorRect" parent="Frame/Rows/Chip"]
+custom_minimum_size = Vector2(36, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 1)
+
+[node name="Face" type="ColorRect" parent="Frame/Rows/Chip/Key"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 35.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="Shadow" type="ColorRect" parent="Frame/Rows/Chip/Key"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 22.0
+offset_right = 35.0
+offset_bottom = 23.0
+mouse_filter = 2
+color = Color(0.568627, 0.294118, 0.294118, 1)
+
+[node name="Glyph" type="Label" parent="Frame/Rows/Chip/Key"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = -2.0
+offset_right = 33.0
+offset_bottom = 23.0
+theme_type_variation = &"UiInkLabel"
+text = "Tab"
+
+[node name="Label" type="Label" parent="Frame/Rows/Chip"]
+layout_mode = 2
+theme_type_variation = &"UiMetaLabel"
+text = "Nhiệm vụ"

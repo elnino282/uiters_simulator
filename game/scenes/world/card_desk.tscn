@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bench_lettered.tscn" id="1_table"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_plastic_chair.tscn" id="2_chair"]
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_notice_board.tscn" id="3_banner"]
+
+[node name="CardDesk" type="Node2D"]
+y_sort_enabled = true
+metadata/art_status = "placeholder"
+metadata/asset_id = "prop_help_desk_v01 (planned)"
+metadata/note = "Chapter 1 student-card desk for two staff (PD-036), assembled from existing props until prop_help_desk_v01 is approved. The origin is the ground line of the desk front. The staff NPCs stand behind it in World/NPCs."
+
+[node name="TableLeft" parent="." instance=ExtResource("1_table")]
+position = Vector2(-12, 0)
+
+[node name="TableRight" parent="." instance=ExtResource("1_table")]
+position = Vector2(12, 0)
+
+[node name="ChairLeft" parent="." instance=ExtResource("2_chair")]
+position = Vector2(-12, -26)
+
+[node name="ChairRight" parent="." instance=ExtResource("2_chair")]
+position = Vector2(12, -26)
+
+[node name="Banner" parent="." instance=ExtResource("3_banner")]
+position = Vector2(-46, 2)

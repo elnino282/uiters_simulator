@@ -117,9 +117,12 @@ func _test_authored_quests() -> void:
 		check(String(quest.quest_id) == file.get_basename() and not quest_ids.has(quest.quest_id), "Unique quest id matches file: " + file)
 		quest_ids[quest.quest_id] = true
 		check(npc_ids.has(quest.giver_id), "Quest giver exists: " + file)
-		check(quest.offer_dialogue != null and not quest.objectives.is_empty(), "Quest has offer and objectives: " + file)
+		check(quest.auto_start or quest.offer_dialogue != null, "Quest has an offer unless it starts by itself: " + file)
+		check(not quest.objectives.is_empty(), "Quest has objectives: " + file)
 		for objective in quest.objectives:
 			var known := npc_ids if objective.kind == QuestObjective.Kind.TALK_TO else location_ids
 			check(known.has(objective.target_id), "Objective target exists: %s in %s" % [objective.target_id, file])
 			check(not objective.description.is_empty(), "Objective has a description: " + file)
+			# The HUD card is 30 VT323 characters wide; one line keeps it two rows tall (docs/art/UI_STYLE.md).
+			check(objective.description.length() <= 30, "Objective fits one HUD line: '%s' in %s" % [objective.description, file])
 	check(quest_ids.size() >= 1, "At least one authored quest")

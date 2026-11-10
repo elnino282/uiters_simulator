@@ -43,6 +43,11 @@ entry that supersedes it. Do not edit history.
 | PD-029 | Nhà ăn, a two-storey block of two drums, a V between them and a back block, with a covered walkway on its north-east side: PD-025…PD-028's method, cut by **screen columns** because the front is curved. **base** layer (plinth, walls below 12 px and the railing) under the player (`z_index = -2`, apron at -3); the **upper** layer in 16 px **screen columns**, each Y-sorted at the front-most ground point of the walls (with the 2 px fins) in its column. The walkway roof follows PD-027 (`z_index = 1` under a `CanopyFade`, roof pixels the large drum hides are left out); its arch legs, the easel and the step cheeks are Y-sorted props with small footprints; the railing has thin collision bands. Hand-owned `World/NhaAn` in `main.tscn`; the generated `building_05` draft is hidden by an override (kept: the generated scenes use it); collision stays the generated footprint. No new script type. | — | Accepted (2026-11-09) | Nhà ăn |
 | PD-030 | Café Vối, a tall one-storey hall with a gable roof, a front strip of tables under the eaves and a tarp at the north-east end: PD-029's method. **base** layer (walls below 12 px) under the player (`z_index = -2`, apron at -3); the **upper** layer in 16 px **screen columns**, each Y-sorted at the front-most ground point of the walls (hall, back annex, south-west lean-to) in its column, not of the layout footprint. The three umbrellas and the tarp follow PD-027 (each its own `Sprite2D` at `z_index = 1` under a `CanopyFade` on its ground area). Tables, chairs, poles, planters, counter, board and tarp posts are Y-sorted `StaticBody2D` props with small footprints; the pots are plain sprites. Hand-owned `World/CafeVoi` in `main.tscn`; the generated `building_03` draft is hidden by an override (kept); collision stays the generated footprint. The counter and the board are plain `Interactable`s (no new script type). | — | Accepted (2026-11-09) | Café Vối |
 | PD-031 | Roads run at about 45° to the 16 px grid, so the v01 tile ground shows 16 px stair-steps, and courts and parking are flat placeholder fills | Builder (existing pattern) | Accepted (2026-11-10) | Ground v02: a generated, display-only polygon overlay |
+| PD-032 | Quest-step rewards are typed fields on `QuestObjective` (`give_items`, `take_items`, `set_flags`), applied by `QuestTracker` when the step completes. No effect classes. Supersedes PD-007 for quest-step effects. | — (data fields; Command rejected) | Accepted (owner, 2026-11-11) | Chapter 1: card + map unlock at the desk, shirt on return |
+| PD-033 | `ModeController` (`RefCounted`, created by `GameplayRoot`): one gameplay mode at a time (`EXPLORE`, `DIALOGUE`, `MAP`, `PHOTO`, `MENU`), entered only from `EXPLORE`; emits `mode_changed`. Player, detector, map, photo overlay, bag and album follow it. Pause stays on `get_tree().paused` above every mode. | State (enum) | Accepted (owner, 2026-11-11) | Chapter 1: five overlays would otherwise each lock the player |
+| PD-034 | Minimal key-item bag: `ItemDefinition` resources (`item_*`), item IDs in `GameState.items`, rules in `InventorySystem` (`RefCounted`): give, take, equip outfit. No grid, stacks, use or trade. Supersedes "Inventory is not planned" in `DESIGN_RATIONALE.md`. | — | Accepted (owner, 2026-11-11) | Chapter 1: admission letter, student card, UIT shirt |
+| PD-035 | Photo mode checks framing with pure rules (`PhotoRules`); a valid shot records `PHOTOGRAPHED(loc_*)`. The album shows a curated image per landmark (an `AtlasTexture` of existing art); runtime screenshots are never saved. The album is the "Địa điểm" page of the journal (PD-021). | — | Accepted (owner, 2026-11-11) | Chapter 1 photo and album |
+| PD-036 | Chapter 1 "Nhập học và khám phá khuôn viên" replaces the MVP quest "Tuần đầu tân sinh viên" (`MVP_CAMPUS_TOUR.md` §4) and keeps the id `quest_orientation_day`. An is a **stationary** desk NPC (supersedes MVP §2 #5). The card desk stands in the A–E courtyard, all outdoors, so PD-018 is not needed for Chapter 1. `TimeSystem` (PD-020) moves to Chapter 2. | — | Accepted (owner, 2026-11-11) | Chapter 1 scope |
 
 ## Review outcome: 2026-11-05
 
@@ -395,3 +400,79 @@ step `campus_ground_v02_cli.gd -- --check`.
 - *A v02 tileset with diagonal tiles*: not supported by the generator; four or more materials need N⁴ corner tiles.
 - *Hand-drawn polygons per area*: 60 road records and 44 paving records; most roads would stay stepped.
 - *Changing the builder of `CampusPixelArt.tscn`*: touches both generated scenes and every test that reads terrain bits.
+
+## Chapter 1: 2026-11-11
+
+Source: the Chapter 1 audit and plan (owner review in chat on 2026-11-11, answers to 12 questions). The owner accepted
+PD-032…036 in that review. Implementation follows the vertical slices VS0–VS7: VS0 is these decisions and a test
+baseline; PR 1.1 adds items and quest effects; PR 1.2 dialogue choices; PR 1.3 `ModeController` and the map lock; PR 1.4
+photo mode and the album.
+
+### PD-032: quest-step rewards as typed fields (Accepted)
+
+**Problem.** Chapter 1 hands out a student card and unlocks the map when the player talks to An, and hands out the UIT
+shirt on the return. These are 3 effect kinds authored per quest step, so the PD-007 trigger ("2 or more effect kinds
+authored in data") has fired.
+
+**Decision.** `QuestObjective` gains `give_items`, `take_items` and `set_flags` (`Array[StringName]`, empty by default).
+`QuestTracker._advance` applies them in that order when the step completes, through the injected `InventorySystem`
+(PD-034) and `GameState` flags. Existing `.tres` files keep their behaviour because every new field is empty.
+
+**Rejected alternative.** PD-007's `Resource` effect commands (`GiveItemEffect.apply(state)`…): more types for 3 cases
+that the fields cover. Revisit if effects need parameters beyond an ID or conditional execution.
+
+### PD-033: ModeController (Accepted)
+
+**Problem.** Chapter 1 adds a map lock, photo mode, a bag and an album next to dialogue and the sign view. Today each
+overlay freezes the player itself (`GameplayRoot._set_exploring`, `SignView`, `CampusPixelMap` does not freeze at all),
+and Esc is handled in three places. Two overlays opening or closing at once can release the player at the wrong time.
+
+**Decision.** `scripts/gameplay/mode_controller.gd` (`RefCounted`, owned by `GameplayRoot`):
+`enum Mode { EXPLORE, DIALOGUE, MAP, PHOTO, MENU }`, `request(mode) -> bool` (only from `EXPLORE`),
+`release(mode)` (only the current mode), `current()`, signal `mode_changed(mode)`. Player controls and the detector are
+on only in `EXPLORE`. In `PHOTO` the inspection camera's zoom input is off and the zoom is 1:1 (the owner keeps the
+debug keys in release builds). Pause is unchanged: `get_tree().paused` over any mode.
+
+**Rejected alternative.** Each overlay locks the player itself (status quo): no new type, but the lock rule is copied
+into five places.
+
+### PD-034: minimal key-item bag (Accepted)
+
+**Decision.**
+- `ItemDefinition` (`scripts/data/item_definition.gd`, `data/items/item_*.tres`): `item_id`, `display_name`,
+  `description`, `icon` (null shows text), `kind` (`DOCUMENT`, `KEY_ITEM`, `OUTFIT`).
+- `GameState.items: Array[StringName]`, `GameState.equipped_outfit`, and `GameState.flags` for non-item flags
+  (`map_unlocked`, `chapter_1_completed`…). `has_admission_letter` and `has_student_card` stay readable as before (derived
+  from `items`), so `GateCheckpoint` and dialogue conditions do not change.
+- `InventorySystem` (`RefCounted`): `give`, `take`, `equip(id) -> bool` (owned `OUTFIT` only); signals `item_added`,
+  `item_removed`, `outfit_changed`.
+- No grid, stacks, quantities, use or trade.
+
+### PD-035: photo mode and curated album (Accepted)
+
+**Decision.** `PhotoRules` (static, pure) accepts a shot when the player is within the landmark's `photo_radius` and
+its `photo_subject` point is inside the central frame. A valid shot records `PHOTOGRAPHED(loc_*)` once per landmark.
+`CampusLocation` gains album fields (`album_title`, `album_note`, `album_image`, `photo_subject`, `photo_radius`,
+`fact_source_url`, `fact_verified`). The album image is an `AtlasTexture` region of existing art. A runtime screenshot may
+flash on screen but is never written to disk (Web storage is IndexedDB). The album is the "Địa điểm" page of
+`JournalScreen`, driven by `JournalSystem` (PD-021).
+
+**Album rules.** Titles use verified names (UIT 360 scene names, SOURCES S29). One line of appearance from
+`docs/campus/APPEARANCE_EVIDENCE.md`. One "ghi chú tân sinh viên" line that is fictional and marked as such. No office or
+department functions until a source is recorded.
+
+### PD-036: Chapter 1 scope (Accepted)
+
+**Decision.**
+- Chapter 1 replaces the MVP quest "Tuần đầu tân sinh viên" and keeps the id `quest_orientation_day`. Steps: show the
+  admission letter at gate A → go to the card desk → talk to An (card, map) → photograph the Tòa E entrance → photograph
+  3 of 5 landmarks → return to An (shirt) → wear the shirt.
+- An is a stationary desk NPC, not a guide who follows the player (supersedes `MVP_CAMPUS_TOUR.md` §2 #5).
+- The card desk (two staff) stands in the A–E courtyard by Tòa A's side entrance facing Tòa E. The place is the UIT 360
+  scene 07 "Sân giữa tòa nhà A - E" (SOURCES S29); the desk is a fictional enrolment event. New anchor
+  `loc_courtyard_a_e` with `identity_verified = true`, `placement_verified = false`.
+- Everything is outdoors, so the PD-018 shell is not needed for Chapter 1. `TimeSystem` (PD-020) moves to Chapter 2; the
+  HUD period stays "Sáng".
+- Autosave (PD-019/022) is in scope. Character creation and Android/touch are deferred.
+- Cast: at most 5 NPCs (guard, An, a second desk staff member, Bình, Chi), so PD-023 is not needed yet.
+- Keys: M map, I bag, C photo, J journal/album (all `InputMap` actions).

@@ -9,7 +9,7 @@ them is a claim about the real campus:
 |---|---|---|
 | `loc_gate_a_arrival` | (-4, -150) | Just inside Gate A spawn; convenience point |
 | `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
-| `npc_guide_an` | (40, -168) | Near spawn, for the quest giver |
+| `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; since PR 1.1 behind the Chapter 1 card desk (below) |
 | `npc_student_binh` | (-660, -428) | Near `loc_toa_a_front` |
 | `npc_student_chi` | (-300, -248) | Ambient, on the paved area between the gate and Tòa A |
 
@@ -25,6 +25,21 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 
 `loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
 player is hidden behind the building there. No quest uses the point.
+
+Chapter 1 placements (decided 2026-11-11, PD-036; built in PR 1.1):
+
+| ID | Position | Basis |
+|---|---|---|
+| `loc_courtyard_a_e` | (-250, -828), r 40; desk `World/CardDesk` at (-250, -852), An (-262, -866), Huy (-238, -866). In the paving in front of the Tòa A facade that faces the A–E courtyard (its ground line runs about (-443, -755) → (-228, -910)), near its Tòa E end. The art has no drawn side entrance there | **Place verified:** UIT 360 scene 07 "Sân giữa tòa nhà A - E" (SOURCES S29; `campus/APPEARANCE_EVIDENCE.md`: dark granite steps with yellow-black nosings, red carpet, wood-panelled lobby). **Fictional:** the two-person student-card desk is a game enrolment event, chosen by the owner on 2026-11-11. `identity_verified = true`, `placement_verified = false`. |
+
+- Album titles use the 360 scene names (S29). Tòa B is photographed from `loc_toa_b_door` with the title "Tòa nhà B",
+  not from `loc_toa_b_lobby`, where the player is hidden behind the building.
+- **Not found** (searched 2026-11-11): the real location of the student-card desk or the Phòng Công tác Sinh viên, and
+  an official source for a "new-student uniform". The UIT polo (`shirt_polo_uit_v01`, white with blue collar and cuffs
+  and the UIT logo) follows the owner's sample, and the owner confirmed it as the school shirt and allowed the UIT
+  lettering and logo on it (2026-11-11). The logo belongs to UIT.
+- **Verified rule** used in the guard's lines: students must wear the student card on campus; without it they may be
+  refused or asked for their national ID ([UIT CITD, 2024-01-10](https://en.uit.edu.vn/article/citd-guidance-students-entering-and-exiting-main-campus-thu-duc)).
 
 Map edge (2026-11-10, P3a): the campus data has no perimeter fence. `World/Boundary` in `main.tscn` is a game choice: an
 invisible blocker along the painted ground edge on the west, north and east sides, two staggered tree rows outside it,

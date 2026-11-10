@@ -59,6 +59,59 @@ The NPCs reuse `player_animation.gd` and the existing player frames with a tint.
 presentation, not new art (`metadata/art_status = "placeholder"`). No autoload, plugin or network
 dependency was added.
 
+## UX pass: quest tracker, ModeController, pause (2026-11-11)
+
+Audit and sources: [UX_AUDIT.md](UX_AUDIT.md).
+- **`ModeController`** (PD-033, `scripts/gameplay/mode_controller.gd`, `RefCounted`, owned by `GameplayRoot` as
+  `modes`): `Mode { EXPLORE, DIALOGUE, MAP, PHOTO, MENU }`, `request(mode) -> bool` (only from EXPLORE),
+  `release(mode)`, signal `mode_changed`. `GameplayRoot` requests DIALOGUE when a conversation starts, MENU while the
+  sign close-up is open, and MAP when the campus map becomes visible (the map is hidden again if the request fails). On
+  every change it gives the player and the detector the controls only in EXPLORE, hides the quest tracker outside
+  EXPLORE, and leaves the map's keys on only in EXPLORE and MAP, so M cannot open the map over a dialogue.
+  `_set_exploring()` is gone. `GameplayRoot.campus_map` is a new optional export (`HUD/CampusMap`).
+- **`QuestHud`** views `HIDDEN`, `CHIP`, `CARD`: the card is two rows ("<period> · <quest>", step). It peeks for
+  `peek_seconds` (6 s) on start, step and completion, then folds to the "[Tab] Nhiệm vụ" chip (or hides when no quest
+  is active). `toggle_quest` (Tab, new InputMap action) pins it open or folds it; `set_suppressed()` hides it. `text` still
+  takes 1–3 rows for previews.
+- **`PauseMenu`**: a key list under the buttons; "Về màn hình chính" needs a second press (`CONFIRM_TEXT`), and closing
+  the menu cancels.
+- Tests: new `mode_controller_test.gd` (CI); `hud_widgets_test` (two-row card, views, Tab, suppression),
+  `gameplay_loop_test` (M blocked during dialogue, the map freezes the player), `ui_screens_test` and `pause_flow_test`
+  (confirm step, key list), `quest_tracker_test` (authored steps ≤ 30 characters).
+
+## Chapter 1, PR 1.1: key items, quest rewards, card desk (2026-11-11)
+
+Implements PD-032, PD-034 and the first three steps of PD-036 ([CHAPTER_1.md](CHAPTER_1.md)).
+
+- **Items (PD-034).** `ItemDefinition` (`scripts/data/item_definition.gd`; `data/items/item_admission_letter.tres`,
+  `item_student_card.tres`): `item_id`, `display_name`, `description`, `icon`. `GameState.items` holds the owned ids; a
+  new game owns the letter. `has_admission_letter` and `has_student_card` are now properties derived from `items` (their
+  setters add or remove the item), so `GateCheckpoint`, dialogue conditions and existing tests read them unchanged.
+  `InventorySystem` (`scripts/inventory/inventory_system.gd`, `RefCounted`, created by `GameplayRoot` from its
+  `items` export): `give`, `take`, `has_item`, `definition`; signals `item_added`, `item_removed`. No bag UI yet (VS5).
+- **Story flags.** `GameState.STORY_FLAGS` (`map_unlocked`, `letter_processed`) live in `GameState.flags`;
+  `set_flag()` accepts only those. `has_flag()` and `GameState.is_known_flag()` know item and story flags, so dialogue
+  conditions may use both.
+- **Quest rewards (PD-032).** `QuestObjective.take_items`, `give_items`, `set_flags` (empty by default).
+  `QuestTracker._advance` applies them through the injected `InventorySystem` before it emits `quest_updated` or
+  `quest_completed`.
+- **Auto-start.** `QuestDefinition.auto_start`; `QuestTracker.start_auto_quests()` starts those quests. `GameplayRoot`
+  calls it right after `QuestHud.bind`, so the HUD shows step 0 from the first frame.
+- **Quest data.** `quest_orientation_day` is now "Chương 1: Nhập học" with steps 0–2: talk to `npc_gate_guard` (the
+  objective has no dialogue, so the gate's own `gate_no_card` plays), visit `loc_courtyard_a_e`, talk to An (`an_card`;
+  rewards: the card, `map_unlocked`, `letter_processed`). The quest completes after step 2 until the later slices add
+  steps 3–6. The unused `an_offer`, `an_return` and `binh_quest` dialogues were removed.
+- **Card desk.** `scenes/world/card_desk.tscn` (placeholder from existing props: two lettered benches, two plastic
+  chairs, a notice board; Y-sorted) at `World/CardDesk` (-250, -852), in front of the Tòa A facade that faces the A–E
+  courtyard. An (`World/NPCs/GuideAn`, moved from the gate) and the new `DeskStaff` (`npc_desk_staff`, "Huy", a
+  provisional name) stand behind it at (-262, -866) and (-238, -866). `World/Locations/CourtyardAE`
+  (`loc_courtyard_a_e`, r 40) is the step 1 trigger. `npc_gate_guard.tres` defines the guard for data checks; the
+  guard figure comes in PR 1.2.
+- **Tests.** New `inventory_system_test.gd` (CI). `quest_tracker_test` (auto-start quests need no offer),
+  `dialogue_runner_test` (known flags), `gameplay_loop_test` (Chapter 1 steps 0–2, the card at the gate, and an 8 px
+  flood fill that proves the desk is reachable on foot from the gate), `hud_widgets_test` and `pause_flow_test` (An's
+  new spot and one-line default) were updated on purpose.
+
 ## Gate check and conditional dialogue (MVP step 1, 2026-11-06)
 
 Implements `MVP_CAMPUS_TOUR.md` §5 and §10 item 1 without `Outside_Gate` (needs the PD-018 shell)

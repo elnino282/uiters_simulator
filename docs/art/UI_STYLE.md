@@ -95,10 +95,9 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 ```
 0,0 ───────────────────────────────────────────────────────── 640
-│ ┌ HUD quest (8,8) 320×76 ┐                                   │
-│ │ Sáng · Nhiệm vụ        │                                   │
-│ │ Tuần đầu tân sinh viên │                                   │
-│ │ Nhận thẻ sinh viên     │            ┌─┐                    │
+│ ┌ HUD quest (8,8) 320×76 ┐  thu gọn: [Tab] Nhiệm vụ 136×44  │
+│ │ Sáng · Chương 1: …     │                                   │
+│ │ Trình giấy báo ở cổng A│            ┌─┐                    │
 │ └────────────────────────┘            │E│  ← prompt          │
 │                                       └─┘                    │
 │                                       [NPC]                  │
@@ -114,10 +113,15 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 - Vị trí (8, 8), rộng 320 (20 ô), cao 76 cho 2 dòng; mỗi dòng thêm 32 px. Lề trong: trên 10, dưới 9, hai
   bên 8 px (đã gồm khung 4 px).
-- Đã triển khai: dòng 1 "<Buổi> · Nhiệm vụ" bậc Nhãn `#987051`, dòng 2 tên quest, dòng 3 bước hiện tại, cao
-  108 px. "Buổi" tạm là `QuestHud.period` (mặc định "Sáng") cho đến khi có `TimeSystem`.
-- Hoàn thành quest: HUD còn một dòng "Hoàn thành: <tên quest>", cao 44 px.
-- Chữ dài thì xuống dòng và panel cao thêm.
+- Đã triển khai (gọn lại 11/11/2026, [UX_AUDIT.md](../UX_AUDIT.md)): **thẻ** 2 dòng, dòng 1 "<Buổi> · <tên quest>"
+  bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 76 px. "Buổi" tạm là `QuestHud.period` (mặc định "Sáng") cho đến khi
+  có `TimeSystem`.
+- Mô tả bước tối đa 30 ký tự (một dòng); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng (panel cao thêm
+  32 px) nhưng không được viết như vậy.
+- **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (6 s) thu về **chip**
+  "[Tab] Nhiệm vụ" (phím kiểu prompt [E], 136×44). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
+  Không còn quest đang làm thì ẩn hẳn. Ẩn toàn bộ khi hộp thoại, biển đọc hoặc bản đồ đang mở (PD-033).
+- Hoàn thành quest: thẻ một dòng "Hoàn thành: <tên quest>", cao 44 px, rồi ẩn sau `peek_seconds`.
 - Đổi bước: dòng bước nháy nền `#e5ac69`, chữ `#222034` trong 0,25 s (đổi màu, không dùng alpha); không nháy
   khi quest vừa bắt đầu. Dấu ✓ trước dòng 3 và thanh tiến độ cao 4 px chưa làm.
 
@@ -169,6 +173,8 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 - Lớp phủ `#222034` alpha 0.70 phủ toàn màn chơi (HUD quest cũng bị phủ).
 - Panel chuẩn ở giữa màn, tiêu đề bậc Tiêu đề `#3f3f55`, các nút theo mục 7 xếp dọc cách nhau 4 px.
 - `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Là con cuối của `HUD` trong `main.tscn`.
+- Dưới các nút là bảng phím bậc Nhãn, 2 dòng: "E tương tác · M bản đồ" / "Tab nhiệm vụ · Esc đóng". Panel 272×236.
+- "Về màn hình chính" hỏi lại: lần bấm đầu đổi nhãn thành "Chưa lưu! Bấm lần nữa"; đóng menu thì huỷ.
 
 ## 7. Bốn trạng thái nút
 

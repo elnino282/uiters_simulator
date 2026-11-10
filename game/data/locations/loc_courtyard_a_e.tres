@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_courtyard_a_e"
+display_name = "Sân giữa tòa nhà A - E"
+identity_verified = true
+placement_verified = false
+notes = "The courtyard is UIT 360 scene 07 'Sân giữa tòa nhà A - E' (SOURCES S29, S30). The point stands in front of the Tòa A facade that faces the courtyard, near its Tòa E end; the student-card desk there is a fictional enrolment event (PD-036). Position is a game choice, not surveyed."
