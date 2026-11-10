@@ -321,6 +321,12 @@ production campus, and makes no new campus claims:
 - Real-world scale (metres per unit) and geographic north: **UNVERIFIED**. 256 px/unit is a game choice.
 - Building identities (Tòa A–E, Café, Nhà ăn) come from the 3D site's confirmed hitboxes; gate names come
   from its labels (Cổng A – Hàn Thuyên, Cổng B – Xa lộ Hà Nội). Entrances are unknown.
+- Gate B art (2026-11-10, `World/GateBArtSet`) follows panorama 53 for its look: tan brick piers, a yellow steel
+  bar gate, a cream booth with yellow grilles, a brown stone sign, a red parasol and plastic chairs. The gate is
+  drawn **closed** and has no gameplay. Its position is the model anchor, still provisional ±30 m (C-06); the
+  96 px opening is inferred from two model fragments and the opening geometry stays **unverified**; the real gate
+  line is about 17° off the screen horizontal and the art is horizontal, which is a game choice. Which side the
+  booth stands on follows the panorama; the exact dressing positions do not.
 - 335 Phase 01 records are flagged for review (unidentified structures, surfaces and furniture).
 
 See `docs/campus/COORDINATE_SYSTEM.md` and `docs/campus/LAYOUT_WORKFLOW.md`.

@@ -18,7 +18,7 @@ All new art in this scene is **code-drawn draft art** (no image model). It stand
 | Trees | 58 tree props on the data tree positions | Phase 01 tree records |
 | Street lamps | 16 lamps on their data positions | Phase 01 lamp nodes |
 | Gate A | Existing gate leaves, booth and sign (`GateAArtSet`) | Phase 03 slice |
-| Gate B | Phase 02 marker and label only | No verified gate art |
+| Gate B | Closed gate, piers, booth, sign and dressing (`GateBArtSet` in `main.tscn`) | Panorama 53; position provisional ±30 m (C-06) |
 | Fences | 12 FenceRow chunks on runs within ±10° of horizontal | Phase 01 fence lines. Sloped runs are split into steps that stay within 12 px of the line; the exact data collision is kept under stepped runs |
 | Courts, markings, shrubs, site furniture | Phase 02 coloured placeholders | No art yet |
 | Collision | Building footprints, fences, gate pieces, bounds | Phase 02 data (never derived from art) |
@@ -69,7 +69,7 @@ godot --path game --script res://tests/tools/capture_campus_pixel.gd            
   Café Vối too (PD-030): a base layer and 16 px upper screen columns; its umbrellas and tarp fade (PD-027).
 - **Orientation:** the frame is rotated so Gate A's opening is horizontal (presentation only). North and real
   scale remain **unverified**.
-- **Missing art:** diagonal/vertical fence art, Gate B, shrubs, site furniture and court surfaces.
+- **Missing art:** diagonal/vertical fence art, shrubs and site furniture. Gate B has art since 2026-11-10, but only in `main.tscn`: `CampusPixelArt.tscn` still shows the Phase 02 marker there.
 - **No ground data outside the campus fence**, so the street side is empty in `CampusPixelArt.tscn`. `main.tscn` covers
   it with the display-only `gate_street.tscn`, and replaces the fence rows with `World/GateFrontage` (see `ARCHITECTURE.md`).
 - **Old features not ported:** the old scene's location anchors (`blockout_*`) and the old directory text are not

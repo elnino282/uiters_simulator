@@ -47,12 +47,14 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 - **User verification required:** Yes (Q5).
 - **Owner decision (2026-11-10):** Keep Tòa E as is for now (Q5). Revisit only with new evidence.
 
-## C-06 — Gate B position: model anchor vs Google pin differ by ≈30 m  — `OPEN`
+## C-06 — Gate B position: model anchor vs Google pin differ by ≈30 m  — `DECIDED`
 - **Evidence:** Fit residual 29.8 m. The model `gate_b` anchor is a landmark point (no footprint). The Google pin "UIT - Cổng B" sits on a lane leading to Đường Song Hành Xa lộ Hà Nội (S03). Gate-to-gate distance using the pins (255.66 m) still gives a consistent 23.9 m/unit.
 - **Interpretation:** Either the pin is on the lane rather than the gate line, or the model's gate B is misplaced. Gate B has no art and no gameplay, so nothing depends on it yet.
 - **Proposed resolution:** Keep the model anchor; mark `gate_b` position provisional ±30 m; resolve when Gate B art is planned.
 - **Remaining uncertainty:** 30 m.
-- **User verification required:** Later (before any Gate B art).
+- **User verification required:** No (answered 2026-11-10).
+- **Owner decision (2026-11-10):** Gate B art was authorized and built as `World/GateBArtSet`. The set is centred on the **model anchor**, so the Google pin is not followed and the position stays `provisional ±30 m`; nothing in the game depends on the exact metre. If a survey later moves the gate, only the one instance position in `main.tscn` changes.
+
 
 ## C-07 — Tòa A and Nhà ăn positions: residuals ≈20 m  — `RECORDED`
 - **Evidence:** Fit residuals 20.6 m (A) and 19.1 m (Nhà ăn) (S03 vs S09). A's reading was the roof centre of the two octagonal wings; Nhà ăn's was the red-roofed drum centre.
@@ -122,11 +124,13 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 - **Proposed resolution:** Record; do not use any of them for scale.
 - **User verification required:** No.
 
-## C-17 — Gate B appearance in the game (none) vs the 360 view  — `RECORDED` (future art input)
+## C-17 — Gate B appearance in the game (none) vs the 360 view  — `RESOLVED`
 - **Evidence:** 360 "Công sau UIT" (S01): two tan/yellow-brick pillars, orange-painted metal swing gate, brown stone sign "ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH / TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN" with address lines on the left pillar, yellow single-storey guard house on the right, narrow hẻm outside. The model has three `gate_structure` records near `gate_b`. The game shows a Phase 02 marker and label only.
 - **Interpretation:** Enough visual evidence exists for a Gate B art task; none for its exact position (C-06).
 - **Proposed resolution:** Out of Phase 3 scope unless the owner adds it; keep the record for the art backlog.
 - **User verification required:** No.
+- **Owner decision (2026-11-10):** built as `World/GateBArtSet` — two tan brick piers, a **closed** yellow steel bar gate, a cream guard booth with yellow grilles west of the opening, the brown stone sign on the east pier, a red parasol with plastic chairs, a warning sign, a bin, two hedge blocks and a concrete apron with a lane out to the highway. Where the two sources disagree the 2026 panorama wins (yellow bars and a cream booth, not S01's orange leaves and yellow guard house), because the campus is depicted as of August 2026. **Not drawn:** the grey lattice shed, the green wheelie bins and the anniversary banner outside the gate, and the hẻm and viaduct beyond it. The gate opening is 96 px wide, taken from the two `gate_structure` bar fragments; the real gate line sits about 17° off horizontal and the set is drawn horizontal because `STYLE_GUIDE.md` forbids rotated sprites.
+
 
 ## C-18 — Source dates: Việt Panorama tour (≤2024-06) vs 3D site and its panoramas (2026-08) vs Ban QLCS photos (pre-2015 construction visible) vs model (SketchUp, published 2026-08)  — `DECIDED`
 - **Evidence:** S01 server `lastModified` 2024-06-04, smaller trees, no pickleball courts; S10 `social-preview-20260812`, 53 newer panoramas incl. "Sân pickleball"; S05 photos show E/B under construction; S23 model published 2026-08-06.

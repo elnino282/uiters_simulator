@@ -148,7 +148,7 @@ Game: one-storey hall with a blue gable roof, brick-red planters, tables, umbrel
 | Cổng B booth | cream single-storey, flat roof, yellow grilles; red parasol, plastic chairs, warning sign | 53 | high |
 | Cổng B surroundings | grey shed with lattice grille, green wheelie bins, cracked concrete apron, anniversary banner ("20"), viaduct beyond | 53 | medium-high |
 
-The game has no Gate B art; the rows above are the evidence for a future art task.
+The rows above are the evidence behind `World/GateBArtSet` (2026-11-10, F-07). Drawn: the piers, the closed yellow bar gate, the booth with its parasol and chairs, the stone sign and the concrete apron. Left out: the grey lattice shed, the green wheelie bins, the anniversary banner and the viaduct beyond the gate.
 
 ## Paths, plazas, courts, furniture
 
