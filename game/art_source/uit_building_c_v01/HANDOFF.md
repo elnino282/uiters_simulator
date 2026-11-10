@@ -247,3 +247,13 @@ python building_c_v02.py && python surroundings_c_v02.py && python review_c_v02.
   JSON của C v01 vẫn ghi "not drawn" vì đó là file sinh ra lúc làm v01, giữ nguyên.
 - **Pixelorama:** các mục sửa tay còn lại (xem trên).
 
+## v03 (10/11/2026): khối sảnh cao thêm một tầng
+- Pano 40 "Sân bóng đá" cho thấy khối giữa cao hơn hai cánh một tầng. Chủ dự án cho nâng riêng khối sảnh thêm 32 px
+  (mái ở 144.8 thay vì 112.8), không vẽ gì khác: nan, lam đất nung, chữ đỏ nằm ở mặt quay ra sân bóng, tức mặt sau của C,
+  camera không thấy.
+- `codeart/building_c_v03.py`: chạy nguyên pipeline v02, chỉ đổi `LOBBY["roof_z"]` trong tiến trình (file geometry JSON
+  không đổi, nên mái che C–E không bị ảnh hưởng) và tô tầng thêm (99–131 px) bằng chính mẫu tầng của sảnh (khung xanh,
+  lô-gia). Canvas 907×977, touch-up v02, tên vùng và vị trí node đều giữ nguyên (script assert); 15 vùng cao lên nên
+  atlas xếp lại, `region_rect` và `offset` trong `World/ToaC` được viết lại từ `export_draft/uit_building_c_v03.atlas.json`.
+- Chạy: `python building_c_v03.py` (không dùng `-I`). Script tự chép atlas sang `game/assets/campus/buildings/`.
+- Ghi nhận: tháp cầu thang trước sảnh (124.1 px) giờ thấp hơn sảnh; giữ nguyên vì không có bằng chứng.

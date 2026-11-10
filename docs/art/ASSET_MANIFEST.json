@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 74,
+    "approved": 75,
     "draft": 28,
     "missing": 2,
     "reference_ready": 2,
@@ -1205,7 +1205,7 @@
     {
       "id": "uit_building_c_v02",
       "category": "architecture",
-      "description": "Tòa C v02 atlas (PD-026): region `base` (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px, drawn under the player at the building pivot 43,-1375, z_index -2), 70 strips `upper_sNN` along the long axis, each at the front-most ground point of the building in the strip, and 8 rows `upper_wNN` on the west end of the west block, each at its front-most point. Region rects, node positions and offsets: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json. v02 changes against v01: lobby loggias with a low baluster railing, inner wall, doors and slab shadow; a lit, tiled open lobby with pillar shadows; lighter courtyard galleries with blue-framed doors and white railings; even roof-tile courses; a few air-conditioner units on the sun hoods; no hood on half bays at the block ends; a Pixelorama touch-up layer (shadows at the wing–lobby join and under the west stair tower, tower sills and ventilation blocks).",
+      "description": "Tòa C v02 atlas (PD-026): region `base` (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px, drawn under the player at the building pivot 43,-1375, z_index -2), 70 strips `upper_sNN` along the long axis, each at the front-most ground point of the building in the strip, and 8 rows `upper_wNN` on the west end of the west block, each at its front-most point. Region rects, node positions and offsets: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json. v02 changes against v01: lobby loggias with a low baluster railing, inner wall, doors and slab shadow; a lit, tiled open lobby with pillar shadows; lighter courtyard galleries with blue-framed doors and white railings; even roof-tile courses; a few air-conditioner units on the sun hoods; no hood on half bays at the block ends; a Pixelorama touch-up layer (shadows at the wing–lobby join and under the west stair tower, tower sills and ventilation blocks). Superseded in main.tscn by uit_building_c_v03 (lobby block one storey taller, 2026-11-10); kept as the approved model-height version.",
       "source_refs": {
         "depends_on": [
           "building_c_v01"
@@ -1220,6 +1220,35 @@
         "height": 2661,
         "frame_width": 1581,
         "frame_height": 2661
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 requested this art and its in-game use (Tòa C integration, PD-026), 2026-11-08; visual review of the result pending; storey count, loggias, stair towers, lobby interior and entrance choice unverified. The canopy walkway and terrace shared with Tòa E are not drawn (separate task).",
+      "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, UIT site photo/text, satellite) unverified, reference only.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/uit_building_c_v02.json"
+    },
+    {
+      "id": "uit_building_c_v03",
+      "category": "architecture",
+      "description": "Tòa C v03 atlas (PD-026, the same 79 regions at the same node positions as v02: `base`, 70 strips `upper_sNN`, 8 rows `upper_wNN`; region rects and offsets differ). v03 raises the lobby block, the centre block, by one 32 px storey (roof at 144.8 px instead of 112.8), as panorama 40 shows it one level above the 3-storey wings (CONFLICTS C-23, owner 2026-11-10). The new storey repeats the lobby's blue frame and loggias; the solid parapet band and the white coping move up with the roof. The fins, terracotta lattice and red letters of the panorama are on the field side, the back of Tòa C, and are not drawn. Regions: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v03.atlas.json.",
+      "source_refs": {
+        "depends_on": [
+          "uit_building_c_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_c_v01/codeart/building_c_v03.py runs building_c_v02's pipeline unchanged (geometry measured from NewMap.glb, CC BY 4.0 by Heli Ton; shading; the v02 Pixelorama touch-up overlay, 963 px, on the same 907 x 977 canvas) with the lobby's roof_z raised by one storey in that process only and the added storey painted with the lobby's own storey pattern. Appearance after panorama 40 'Sân bóng đá' of cs.uitmap.site (docs/campus/APPEARANCE_EVIDENCE.md), viewed only; nothing traced. Palette upl_core_v1 only, binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/buildings/uit_building_c_v03.png",
+      "expected_size": {
+        "width": 1580,
+        "height": 2698,
+        "frame_width": 1580,
+        "frame_height": 2698
       },
       "pivot": {
         "x": 452.0,
@@ -1237,11 +1266,11 @@
       ],
       "art_status": "approved",
       "review_status": "approved",
-      "reviewer": "elnino282 requested this art and its in-game use (Tòa C integration, PD-026), 2026-11-08; visual review of the result pending; storey count, loggias, stair towers, lobby interior and entrance choice unverified. The canopy walkway and terrace shared with Tòa E are not drawn (separate task).",
+      "reviewer": "elnino282 authorized raising the Tòa C centre block one storey, without the back-face ornament, 2026-11-10; visual review of the result pending. Roof colour, the stair tower heights and the lobby's camera-facing storey pattern remain unverified.",
       "rights": "Original art made for this project at the user's request; owner authorized use in the game, 2026-11-08. Reference rights (3D model CC BY 4.0; 360 tour, UIT site photo/text, satellite) unverified, reference only.",
       "campus_verified": false,
       "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/uit_building_c_v02.json"
+      "manifest": "docs/art/manifests/uit_building_c_v03.json"
     },
     {
       "id": "uit_building_d_props_v02",
