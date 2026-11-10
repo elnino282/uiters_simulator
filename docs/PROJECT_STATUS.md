@@ -220,8 +220,8 @@ checkpoint at gate B and `World/Boundary` keeps the player inside.
 
 Then (2026-11-10): the four unused off-palette gate images left `game/assets` and `FenceRow` draws a palette-remapped
 fence (F-13); Tòa D is `building_d_v03`, a flat roof behind a stepped parapet with a slab porch on round columns, after
-the owner confirmed panorama 53 shows it (C-24, F-09). Not done: building moves, the Tòa C centre block (C-23), a
-manual playtest and the Web export.
+the owner confirmed panorama 53 shows it (C-24, F-09); and Tòa C is `uit_building_c_v03`, its lobby block one storey
+taller than the wings (C-23, F-08). Not done: building moves, a manual playtest and the Web export.
 
 ## Known issues
 

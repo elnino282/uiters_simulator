@@ -74,7 +74,7 @@ Game: white walls, green plinth, teal glass strips, galleries on the plaza side.
 | Lobby | dark granite steps, light-blue walls with green dado, white-framed glass doors | 20 | medium |
 
 ## Tòa C
-Game: sky-blue walls, darker blue sun hoods, red-orange roofs on the lobby and west blocks, 3 storeys.
+Game: sky-blue walls, darker blue sun hoods, red-orange roofs on the lobby and west blocks, 3 storeys; since v03 (2026-11-10) the lobby block (centre block) has 4.
 
 | Fact | Value | Scene | Conf. |
 |---|---|---|---|
@@ -176,7 +176,7 @@ The rows above are the evidence behind `World/GateBArtSet` (2026-11-10, F-07). D
 |---|---|---|---|---|
 | 1 | Tòa A | light-blue walls, blue bands | cream/white | C-21 |
 | 2 | Tòa B | light-blue walls (mid blue at rear) | white | C-22 |
-| 3 | Tòa C | centre block 4 levels with fins and lattice, red parapet letters; no red roofs seen; left wing unpainted above | 3 storeys, red-orange roofs | C-23 |
+| 3 | Tòa C | centre block 4 levels with fins and lattice, red parapet letters; no red roofs seen; left wing unpainted above | **height resolved in v03**; fins, lattice and letters are on the back face (not drawn); red-orange roofs kept | C-23 |
 | 4 | Tòa D | stepped flat parapet, slab porch on round columns | **resolved in v03** (flat roof, stepped parapet, slab porch) | C-24 |
 | 5 | Tòa E | straight entrance stair; spiral stair not seen | white spiral stair at the SE end | C-25 |
 | 6 | Canteen | no umbrellas seen | umbrellas | C-26 |

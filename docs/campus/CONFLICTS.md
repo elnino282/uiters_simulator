@@ -38,6 +38,7 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 - **Remaining uncertainty:** None material.
 - **User verification required:** No.
 - **Update (2026-11-10):** panorama 40 shows the centre block one level taller than the 3-storey wings, which explains the photo (see C-23).
+- **Update (2026-11-10, v03):** the game now draws the centre block with 4 storeys; the wings keep 3.
 
 ## C-05 — Tòa E position and size: model vs OSM/satellite  — `DEFERRED`
 - **Evidence:** Google roof-centre reading (S03) → residual 40 m, but the 12-storey roof is displaced in oblique imagery. OSM way 693343289 (S15, `name=E`, levels 12) centre 10.86975, 106.80260 → residual **24.6 m** under the OSM fit, still the largest. OSM footprint **49×17 m** vs model 37×17 m (at 24.7 m/unit). Tòa A and Tòa D fit within 6 m. Real height 46 m (S20) vs model 43.8 m.
@@ -170,11 +171,12 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
   against the glass. The green base band, the white roofs and the railings are unchanged, and the atlas regions, pivots
   and offsets are identical to v02, so no scene node moved. The convex side still has no source (C-14 note stands).
 
-## C-23 — Tòa C: centre block levels, roofs and ornament  — `OPEN` (art; rank in Phase 2)
+## C-23 — Tòa C: centre block levels, roofs and ornament  — `RESOLVED` (height; ornament not drawn)
 - **Evidence:** Panorama 40 "Sân bóng đá" (S29): the field-side centre block has **4 levels** (ground with red doors, two levels of blue triangular fins, an open top level), terracotta lattice panels, red parapet letters "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN"; wings are 3 storeys; the left wing's upper floors are unpainted grey. Panoramas 35, 40, 53: no red or orange roof visible from the ground. Game (PD-026): 3 storeys throughout, red-orange roofs on the lobby and west blocks after the Esri satellite view.
 - **Interpretation:** This explains C-04: the wings have 3 storeys (room codes C1xx–C3xx) and the centre block rises one level higher. Roof colour cannot be judged from the ground; the satellite view remains the only roof evidence.
 - **Proposed resolution:** Keep C-04 at "3 storeys for the wings"; record the taller centre block and its ornament as art differences for Phase 2.
 - **User verification required:** Only if a repaint is ranked.
+- **Owner decision (2026-11-10):** raise the centre block (the lobby block) by one 32 px storey and draw nothing else. Done as `uit_building_c_v03`: the lobby roof is at 144.8 px instead of the model's 112.8, and the added storey repeats the lobby's blue frame and loggias. The football pitch lies between Tòa C and Tòa D, so the field side of panorama 40 is the **back** of Tòa C, facing away from the game camera: its fins, terracotta lattice, red parapet letters and the unpainted left wing are not drawn. Still unverified: the roof colour (red-orange stays, after the satellite view), the stair tower heights (the tower in front of the lobby is now lower than it), and what the added storey looks like on the camera-facing side.
 
 ## C-24 — Tòa D roof and porch  — `RESOLVED`
 - **Evidence:** Panorama 53 "Cổng B" (S29): the single-storey building just inside the gate has light-blue walls, a stepped flat parapet front with blue trim and a flat slab porch on round columns. Game (PD-028): hipped blue roof and a white two-post porch, chosen by the owner from photo `toad/1` and the older 360 view.

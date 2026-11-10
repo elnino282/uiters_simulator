@@ -2,8 +2,8 @@
   "schema_version": 1,
   "asset_id": "uit_building_c_v02",
   "kind": "building",
-  "status": "integrated",
-  "description": "Tòa C v02 atlas (PD-026): region `base` (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px, drawn under the player at the building pivot 43,-1375, z_index -2), 70 strips `upper_sNN` along the long axis, each at the front-most ground point of the building in the strip, and 8 rows `upper_wNN` on the west end of the west block, each at its front-most point. Region rects, node positions and offsets: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json. v02 changes against v01: lobby loggias with a low baluster railing, inner wall, doors and slab shadow; a lit, tiled open lobby with pillar shadows; lighter courtyard galleries with blue-framed doors and white railings; even roof-tile courses; a few air-conditioner units on the sun hoods; no hood on half bays at the block ends; a Pixelorama touch-up layer (shadows at the wing–lobby join and under the west stair tower, tower sills and ventilation blocks).",
+  "status": "approved",
+  "description": "Tòa C v02 atlas (PD-026): region `base` (ground-floor storey, lobby pillars and inner lobby, wall pixels below 35 px, drawn under the player at the building pivot 43,-1375, z_index -2), 70 strips `upper_sNN` along the long axis, each at the front-most ground point of the building in the strip, and 8 rows `upper_wNN` on the west end of the west block, each at its front-most point. Region rects, node positions and offsets: game/art_source/uit_building_c_v01/export_draft/uit_building_c_v02.atlas.json. v02 changes against v01: lobby loggias with a low baluster railing, inner wall, doors and slab shadow; a lit, tiled open lobby with pillar shadows; lighter courtyard galleries with blue-framed doors and white railings; even roof-tile courses; a few air-conditioner units on the sun hoods; no hood on half bays at the block ends; a Pixelorama touch-up layer (shadows at the wing–lobby join and under the west stair tower, tower sills and ventilation blocks). Superseded in main.tscn by uit_building_c_v03 (lobby block one storey taller, 2026-11-10); kept as the approved model-height version.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -54,7 +54,5 @@
   "depends_on": [
     "building_c_v01"
   ],
-  "integration": [
-    "game/scenes/main/main.tscn"
-  ]
+  "integration": []
 }

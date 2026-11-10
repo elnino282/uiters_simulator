@@ -1,13 +1,13 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_c_area_test.gd
-## The Tòa C area on the real main scene (PD-026): the generated draft is hidden; the v02 art is a base layer under the
+## The Tòa C area on the real main scene (PD-026): the generated draft is hidden; the v03 art is a base layer under the
 ## player plus Y-sorted upper sprites (16 px strips along the long axis, rows on the west end of the west block); the
 ## building keeps the Phase 01 footprint collision; the lobby entrance is free, reachable and registered; and players in
 ## front of the north face, at the entrance, beside the west end and behind the building sort on the right side of the
 ## pixels that actually cover them.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const ART := "res://assets/campus/buildings/uit_building_c_v02.png"
+const ART := "res://assets/campus/buildings/uit_building_c_v03.png"
 const PROPS := "res://assets/campus/toa_c/uit_building_c_props_v02.png"
 const WORLD_LAYER := 2
 const PLAYER_BOX := Vector2(13, 14)
@@ -72,7 +72,7 @@ func _test_layers() -> void:
 	var set := _toa_c()
 	check(set.y_sort_enabled, "World/ToaC sorts with the player")
 	var base := set.get_node("Base") as Sprite2D
-	check_eq(base.texture.resource_path, ART, "Base uses the v02 atlas")
+	check_eq(base.texture.resource_path, ART, "Base uses the v03 atlas")
 	check_eq(base.position, PIVOT, "Base sits at the building pivot")
 	check(base.region_enabled and not base.centered, "Base is an atlas region with a top-left offset")
 	var apron := set.get_node("Apron") as Sprite2D
@@ -82,7 +82,7 @@ func _test_layers() -> void:
 	var counts := {"UpperS": 0, "UpperW": 0}
 	var strip_pivots: Array[Vector2] = []
 	for upper in _uppers():
-		check_eq(upper.texture.resource_path, ART, "%s uses the v02 atlas" % upper.name)
+		check_eq(upper.texture.resource_path, ART, "%s uses the v03 atlas" % upper.name)
 		check_eq(upper.z_index, 0, "%s sorts with the player" % upper.name)
 		check(upper.region_enabled and not upper.centered, "%s is an atlas region" % upper.name)
 		for key in ["UpperS", "UpperW"]:

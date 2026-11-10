@@ -146,7 +146,7 @@ and without the letter → card exchange (MVP step 2).
     strip; `UpperW00`…`UpperW07`: rows on the west end of the west block;
   - the decal `Apron` (z -3);
   - reused prop scenes (benches, bins, lamps, shrub beds, notice board). The campus's generated trees around C stay.
-  All art comes from two atlases (`assets/campus/buildings/uit_building_c_v02.png`,
+  All art comes from two atlases (`assets/campus/buildings/uit_building_c_v03.png` since 2026-11-10, C-23,
   `assets/campus/toa_c/uit_building_c_props_v02.png`) through `region_rect`. The building's collision stays the generated
   `Phase02/Buildings/building_02` footprint. `World/Locations` gains `ToaCDoor`. No generated file changes.
 - **C–E link (PD-027):** `main.tscn` adds the hand-owned, Y-sorted `World/LinkCE` between Tòa C and Tòa E:

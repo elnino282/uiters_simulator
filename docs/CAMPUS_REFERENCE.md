@@ -175,6 +175,10 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   edges so they read at 1x; the real letters stand straight along the edge. The campus's generated trees around E were
   kept, and the new props were placed in the gaps between them, so their positions are game choices.
 
+Tòa C v03 (2026-11-10, `uit_building_c_v03`): the lobby block (the centre block) is one storey taller than the model,
+as panorama 40 shows; the wings keep the model's 3 storeys. The fins, lattice and red letters of that panorama face
+the football pitch, which is the back of Tòa C, away from the camera, so they are not drawn (CONFLICTS C-23).
+
 Tòa C (`building_c_v01` draft, then v02 in the game, 2026-11-08) is measured from the 3D site model (NewMap.glb,
 `building_02`):
 - Layout: two long parallel wings with open galleries round two courtyards, a lobby block with an open, pillared ground
