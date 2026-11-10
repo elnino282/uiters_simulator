@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "campus_verified": false,
+  "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photo, 360 tour and satellite reference rights unverified (reference only).",
+  "asset_id": "building_d_v03",
+  "kind": "building",
+  "status": "integrated",
+  "description": "Tòa D v03 atlas (PD-028, same regions as v02: `base`, `upper_porch`, 9 rows `upper_e00`..`upper_e08` on the visible short end, 17 strips `upper_s00`..`upper_s16`). v03 follows panorama 53 and the 3D model (owner, 2026-11-10, CONFLICTS C-24): a flat roof behind a parapet with blue trim, stepped up twice over the door bay, a blue water tank on the roof, and a flat slab porch on three light-blue round columns, still in front of the double door (position a game choice). The banner over the door is blue. Walls, windows, the door and the sign are v02's. Parapet, step and tank heights are game choices. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v03.atlas.json.",
+  "target": {
+    "width": 491,
+    "height": 569,
+    "frame_width": 491,
+    "frame_height": 569
+  },
+  "provenance": "Code-drawn with Python + Pillow + numpy by Claude Code at the user's request, no image model and no paid API: game/art_source/uit_building_d_v01/codeart/building_d_v03.py reuses building_d_v01.py (wall box, openings, wall shading; geometry measured from NewMap.glb, CC BY 4.0 by Heli Ton) with its build() swapped in-process for a flat roof, a stepped parapet, a tank and a slab porch on columns, and building_d_v02.py's PD-028 region code. Appearance after panorama 53 'Cổng B' of cs.uitmap.site (docs/campus/APPEARANCE_EVIDENCE.md), viewed only; nothing traced. The v02 Pixelorama touch-up (83 px, all on the sign and the banner) is carried over in place, its red banner field turned blue. Palette upl_core_v1 only, binary alpha, checked on every save.",
+  "reviewer": "elnino282 confirmed on 2026-11-10 that the building in panorama 53 is Tòa D and chose a flat roof with a stepped parapet, the porch kept in front of the door; visual review of the result pending. The roof itself is not seen in any source (flat per the 3D model).",
+  "files": [
+    {
+      "path": "game/assets/campus/buildings/uit_building_d_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 491,
+        "height": 569,
+        "frame_width": 491,
+        "frame_height": 569
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/uit_building_d_v01/codeart/touchup/building_d_touchup_v03.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 287,
+        "height": 254,
+        "frame_width": 287,
+        "frame_height": 254
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "building_d_v02"
+  ],
+  "integration": [
+    "game/scenes/main/main.tscn"
+  ]
+}

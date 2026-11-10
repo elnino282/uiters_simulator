@@ -216,8 +216,12 @@ now have the 2026 light-blue walls; the cream v01/v02 files are kept and their m
 Gate B then got its art (2026-11-10, F-07): `World/GateBArtSet` is a closed steel bar gate between two brick piers
 with a guard booth, stone sign and small dressing, on the `gate_b` data anchor, plus a `GateBApron` ground scene.
 Six new `uit_gate_b_*_v01` sprites, a new `gate_b_test.gd` suite in CI, and no gameplay change: there is still no
-checkpoint at gate B and `World/Boundary` keeps the player inside. Not done: building moves, the Tòa C centre block
-and Tòa D roof differences (C-23, C-24), a manual playtest and the Web export.
+checkpoint at gate B and `World/Boundary` keeps the player inside.
+
+Then (2026-11-10): the four unused off-palette gate images left `game/assets` and `FenceRow` draws a palette-remapped
+fence (F-13); Tòa D is `building_d_v03`, a flat roof behind a stepped parapet with a slab porch on round columns, after
+the owner confirmed panorama 53 shows it (C-24, F-09). Not done: building moves, the Tòa C centre block (C-23), a
+manual playtest and the Web export.
 
 ## Known issues
 

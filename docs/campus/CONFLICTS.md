@@ -176,11 +176,12 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 - **Proposed resolution:** Keep C-04 at "3 storeys for the wings"; record the taller centre block and its ornament as art differences for Phase 2.
 - **User verification required:** Only if a repaint is ranked.
 
-## C-24 — Tòa D roof and porch  — `OPEN` (identity inferred)
+## C-24 — Tòa D roof and porch  — `RESOLVED`
 - **Evidence:** Panorama 53 "Cổng B" (S29): the single-storey building just inside the gate has light-blue walls, a stepped flat parapet front with blue trim and a flat slab porch on round columns. Game (PD-028): hipped blue roof and a white two-post porch, chosen by the owner from photo `toad/1` and the older 360 view.
 - **Interpretation:** Either the roof behind the parapet is hipped and hidden from this angle, or the panorama shows a different small building. No sign was legible.
 - **Proposed resolution:** No change. Ask the owner to confirm which building this is before Phase 2 ranks it.
 - **User verification required:** Yes, later.
+- **Owner decision (2026-11-10):** the building in panorama 53 **is Tòa D**. Redrawn as `building_d_v03`: a flat roof (the 3D model's) behind a parapet with blue trim, stepped up twice over the door bay, a blue water tank on the roof, and a flat slab porch on three light-blue round columns, kept in front of the double door of the front long face (the model's porch at the far short end faces away from the camera). The banner over the door is blue. This replaces the hipped roof and two-post porch chosen on 2026-11-08. The roof itself is still not seen in any source; the parapet, step and tank heights and the porch position are game choices.
 
 ## C-25 — Tòa E spiral stair  — `RECORDED`
 - **Evidence:** Panorama 41 "Lối vào tòa nhà E" shows a straight granite entrance stair; no spiral stair was visible in any viewed scene. The game draws a white spiral stair at the south-east end (from the model; the older tour showed an external white stair on the flank).

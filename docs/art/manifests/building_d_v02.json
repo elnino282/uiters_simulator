@@ -6,8 +6,8 @@
   "rights": "Original code-drawn art made for this project at the user's request. 3D model reference CC BY 4.0 (Heli Ton); UIT site photo, 360 tour and satellite reference rights unverified (reference only).",
   "asset_id": "building_d_v02",
   "kind": "building",
-  "status": "integrated",
-  "description": "Tòa D v02 atlas (PD-028): region `base` (walls below 12 px, under the player at the pivot 135,-2471, z_index -2), `upper_porch` (porch roof and posts at the porch's front edge), 9 rows `upper_e00`..`upper_e08` on the visible short end and 17 strips `upper_s00`..`upper_s16` along the long axis, each Y-sorted at its front-most ground point. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up layer (eave shadow on the walls, lettering on the porch banner and the sign).",
+  "status": "approved",
+  "description": "Tòa D v02 atlas (PD-028): region `base` (walls below 12 px, under the player at the pivot 135,-2471, z_index -2), `upper_porch` (porch roof and posts at the porch's front edge), 9 rows `upper_e00`..`upper_e08` on the visible short end and 17 strips `upper_s00`..`upper_s16` along the long axis, each Y-sorted at its front-most ground point. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up layer (eave shadow on the walls, lettering on the porch banner and the sign). Superseded in main.tscn by building_d_v03 (flat roof and slab porch after panorama 53, 2026-11-10); kept as the approved hipped-roof version.",
   "target": {
     "width": 498,
     "height": 570,
@@ -54,7 +54,5 @@
   "depends_on": [
     "building_d_v01"
   ],
-  "integration": [
-    "game/scenes/main/main.tscn"
-  ]
+  "integration": []
 }

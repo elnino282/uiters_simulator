@@ -113,5 +113,19 @@ python building_d_v02.py && python surroundings_d_v02.py && python review_d_v02.
 - Test `game/tests/toa_d_area_test.gd` (110 check), đã thêm vào CI.
 - Manifest:
   - `building_d_v01.json` (concept);
-  - `building_d_v02.json` (atlas tòa, integrated);
+  - `building_d_v02.json` (atlas tòa, approved từ 10/11/2026, không còn trong main.tscn);
+  - `building_d_v03.json` (atlas tòa, integrated);
   - `uit_building_d_props_v02.json`.
+
+## v03 (10/11/2026): mái bằng, gờ bậc, hiên trên cột tròn
+- Chủ dự án xác nhận nhà một tầng ngay trong cổng B ở pano 53 chính là Tòa D, và chọn theo pano + mô hình 3D: mái bằng
+  sau gờ viền xanh, gờ nâng hai bậc trên khoang cửa, bồn nước xanh trên mái, hiên tấm phẳng trên 3 cột tròn xanh nhạt,
+  vẫn đặt trước cửa đôi. Băng rôn trên hiên đổi sang xanh. Thay cho mái hông và hiên hai cột ngày 08/11.
+- `codeart/building_d_v03.py`: dùng lại `building_d_v01.py` (khối tường, cửa, cửa sổ, biển) với `build()` thay trong tiến
+  trình, và mã chia vùng PD-028 của `building_d_v02.py`. `V1.OVERHANG = 0` nên lưới dải bắt đầu từ tường (24 pivot dời
+  ~5 px). Mái tô một bậc tối hơn `paint_flat_roof` để không lẫn với nền lát quanh nhà.
+- Touch-up v02 (83 px, đều nằm trên biển và băng rôn) được chép sang canvas mới theo toạ độ game; nền đỏ của băng rôn
+  đổi sang xanh. Lưu ở `codeart/touchup/building_d_touchup_v03.png`.
+- Chạy: `python building_d_v03.py` (không dùng `-I`, vì script import file cùng thư mục). Script tự chép atlas sang
+  `game/assets/campus/buildings/`. `World/ToaD` được viết lại từ `export_draft/uit_building_d_v03.atlas.json`.
+- Cao độ gờ (40 / 44 / 52 px), bồn nước (58 px) và vị trí hiên là lựa chọn của game.
