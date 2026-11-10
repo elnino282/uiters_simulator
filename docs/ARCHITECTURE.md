@@ -247,7 +247,8 @@ no autoload): inspection-camera setup and the common debug keys O (reference ove
 stay in each script. Debug keys are physical keycodes; gameplay keys are `InputMap` actions (PD-014).
 
 **Fence.** `FenceRow` (below) is the only fence component in use. It composes `fence_segment.tscn` and
-`fence_pillar.tscn`, which draw the approved fence PNGs in `game/assets/campus/fence/`.
+`fence_pillar.tscn`, which draw `uit_fence_fence_v02.png` and `uit_fence_pillar_v02.png` in `game/assets/campus/fence/`
+(the approved v01 design remapped onto `upl_core_v1`, audit F-13, 2026-11-10; same size and pivot).
 
 ## FenceRow component (2026-11-04)
 

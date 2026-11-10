@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0evj1js17wft"
-path="res://.godot/imported/uit_gate_retractable_gate.png-b782de946a5c1c67d3c27c235fa43709.ctex"
+uid="uid://dh7rqb1kupqol"
+path="res://.godot/imported/uit_fence_pillar_v02.png-c1c89933308dfeb71042967e864968b7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/campus/uit_gate/uit_gate_retractable_gate.png"
-dest_files=["res://.godot/imported/uit_gate_retractable_gate.png-b782de946a5c1c67d3c27c235fa43709.ctex"]
+source_file="res://assets/campus/fence/uit_fence_pillar_v02.png"
+dest_files=["res://.godot/imported/uit_fence_pillar_v02.png-c1c89933308dfeb71042967e864968b7.ctex"]
 
 [params]
 

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_fence_fence_v02",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "The approved UIT fence (uit_fence_fence_review_v1) with its colours snapped to upl_core_v1 (audit F-13); every pixel keeps its place, so the design, size, pivot and collision are unchanged.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 96,
+    "height": 32,
+    "frame_width": 96,
+    "frame_height": 32
+  },
+  "campus_verified": false,
+  "provenance": "Remapped by game/art_source/uit_fence_review_v1/remap_v02.py (Python + numpy + Pillow, building kit upl_pixel): each opaque v01 colour becomes the nearest upl_core_v1 colour in OKLab, with five manual overrides recorded in the script (two greys that snapped to blue, and the yellow pillar that snapped to a skin tone, now on the sand ramp). No image model, no paid API, no redraw. Source: game/assets/campus/fence/uit_fence_fence_v01.png, itself a Codex image_gen sprite; see the provenance of uit_fence_fence_review_v1.",
+  "rights": "User authorized local prototype use of generated sprites; external reference rights and redistribution permission remain unverified. Remapping does not change these rights.",
+  "reviewer": "elnino282 approved the v01 appearance (2026-11-04) and chose a palette remap that keeps it (audit F-13), 2026-11-10; visual review of the remap pending.",
+  "files": [
+    {
+      "path": "game/assets/campus/fence/uit_fence_fence_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 32,
+        "frame_width": 96,
+        "frame_height": 32
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_fence_fence_review_v1"
+  ],
+  "integration": [
+    "game/scenes/world/entrance/fence_segment.tscn"
+  ]
+}
