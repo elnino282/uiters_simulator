@@ -1,13 +1,13 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_d_area_test.gd
-## The Tòa D area on the real main scene (PD-028): the scene loads; the generated draft is hidden; the v02 art is a base
+## The Tòa D area on the real main scene (PD-028): the scene loads; the generated draft is hidden; the v03 art is a base
 ## layer under the player plus Y-sorted upper sprites (16 px strips along the long axis, rows on the visible short end,
 ## the porch on its own); the building keeps the Phase 01 footprint collision; the door is free, reachable and
 ## registered; and players at the door, under the porch, in front of the long face, beside the end and behind the
 ## building sort on the right side of the pixels that actually cover them.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const ART := "res://assets/campus/buildings/uit_building_d_v02.png"
+const ART := "res://assets/campus/buildings/uit_building_d_v03.png"
 const PROPS := "res://assets/campus/toa_d/uit_building_d_props_v02.png"
 const WORLD_LAYER := 2
 const PLAYER_BOX := Vector2(13, 14)
@@ -71,7 +71,7 @@ func _test_layers() -> void:
 	var set := _toa_d()
 	check(set.y_sort_enabled, "World/ToaD sorts with the player")
 	var base := set.get_node("Base") as Sprite2D
-	check_eq(base.texture.resource_path, ART, "Base uses the v02 atlas")
+	check_eq(base.texture.resource_path, ART, "Base uses the v03 atlas")
 	check_eq(base.position, PIVOT, "Base sits at the building pivot")
 	var apron := set.get_node("Apron") as Sprite2D
 	check(base.z_index < 0, "Base is drawn under the player")
@@ -79,7 +79,7 @@ func _test_layers() -> void:
 	check_eq(apron.texture.resource_path, PROPS, "The apron uses the props atlas")
 	var counts := {"UpperS": 0, "UpperE": 0, "UpperPorch": 0}
 	for upper in _uppers():
-		check_eq(upper.texture.resource_path, ART, "%s uses the v02 atlas" % upper.name)
+		check_eq(upper.texture.resource_path, ART, "%s uses the v03 atlas" % upper.name)
 		check_eq(upper.z_index, 0, "%s sorts with the player" % upper.name)
 		check(upper.region_enabled and not upper.centered, "%s is an atlas region" % upper.name)
 		for key in ["UpperPorch", "UpperS", "UpperE"]:

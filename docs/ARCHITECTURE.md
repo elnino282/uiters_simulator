@@ -162,7 +162,8 @@ and without the letter → card exchange (MVP step 2).
   - `UpperPorch` (porch roof and posts at the porch's front edge), `UpperE00`…`UpperE08` (rows on the visible short
     end), `UpperS00`…`UpperS16` (strips along the long axis);
   - reused prop scenes (shrub beds, bench, bin, lamp, notice board).
-  Art: `assets/campus/buildings/uit_building_d_v02.png`, `assets/campus/toa_d/uit_building_d_props_v02.png`. Collision
+  Art: `assets/campus/buildings/uit_building_d_v03.png` (flat roof and slab porch since 2026-11-10, C-24),
+  `assets/campus/toa_d/uit_building_d_props_v02.png`. Collision
   stays the generated `Phase02/Buildings/building_01` footprint. `World/Locations` gains `ToaDDoor`.
 - **Nhà ăn area (PD-029):** `main.tscn` hides the generated `World/BuildingArt/building_05` and adds the hand-owned,
   Y-sorted `World/NhaAn`:

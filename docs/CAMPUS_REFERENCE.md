@@ -195,6 +195,12 @@ Tòa C (`building_c_v01` draft, then v02 in the game, 2026-11-08) is measured fr
   positions.
 - Satellite view: it matches the model's layout (wings, courtyard, cross block, west block). Nothing was traced, and the
   scale was not calibrated.
+Tòa D v03 (2026-11-10, `building_d_v03`): the owner confirmed that the single-storey building just inside Cổng B in
+panorama 53 is Tòa D, so the hipped roof and two-post porch below were replaced by a flat roof (the model's) behind a
+parapet with blue trim, stepped up twice over the door bay, a blue water tank and a flat slab porch on three
+light-blue round columns, still in front of the double door. The roof is **unverified** (no source sees it); the
+parapet, step and tank heights and the porch position are game choices (CONFLICTS C-24).
+
 Tòa D (`building_d_v01` draft, then v02 in the game, 2026-11-08, PD-028), 'Văn phòng Đoàn - Hội', measured from the
 model (`building_01`): one storey, a 256 × 128 px wall box rotated 25° against Tòa C, one double door and three pairs
 of windows on the front long face. The model has a flat roof behind a blue fascia and a porch at the far short end;

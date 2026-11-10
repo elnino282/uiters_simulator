@@ -7,7 +7,7 @@ panoramas outrank the older Việt Panorama tour for appearance.
 
 **Read this first**
 - Colours are **hue families**, not values: the panoramas are heavily saturated.
-- Two identities are **inferred from position**, not read from signs: the Canteen hall and Tòa D.
+- Two identities were **inferred from position**, not read from signs: the Canteen hall and Tòa D. The owner confirmed Tòa D on 2026-11-10.
 - Roof tops of Tòa A, B, C and D are not visible from the ground. "Not seen" is not "disproved".
 - Nothing here authorises an art change. Differences are inputs for the Phase 2 audit ranking.
 
@@ -102,8 +102,8 @@ Game: teal curtain glass, grey stone podium, white spiral stair, blue roof lette
 | Rooftop lettering | blue, not legible | 01, 40 | medium |
 | Spiral stair, storey count | not visible / not counted | — | — |
 
-## Tòa D (identity inferred: the single-storey building just inside Cổng B)
-Game: light building with a hipped blue roof and a white two-post porch.
+## Tòa D (the single-storey building just inside Cổng B; identity confirmed by the owner, 2026-11-10)
+Game (v03, 2026-11-10): flat roof behind a stepped parapet with blue trim, blue water tank, slab porch on round columns, blue banner. Until then: a hipped blue roof and a white two-post porch.
 
 | Fact | Value | Scene | Conf. |
 |---|---|---|---|
@@ -177,7 +177,7 @@ The rows above are the evidence behind `World/GateBArtSet` (2026-11-10, F-07). D
 | 1 | Tòa A | light-blue walls, blue bands | cream/white | C-21 |
 | 2 | Tòa B | light-blue walls (mid blue at rear) | white | C-22 |
 | 3 | Tòa C | centre block 4 levels with fins and lattice, red parapet letters; no red roofs seen; left wing unpainted above | 3 storeys, red-orange roofs | C-23 |
-| 4 | Tòa D | stepped flat parapet, slab porch on round columns (identity inferred) | hipped blue roof, two-post porch | C-24 |
+| 4 | Tòa D | stepped flat parapet, slab porch on round columns | **resolved in v03** (flat roof, stepped parapet, slab porch) | C-24 |
 | 5 | Tòa E | straight entrance stair; spiral stair not seen | white spiral stair at the SE end | C-25 |
 | 6 | Canteen | no umbrellas seen | umbrellas | C-26 |
 

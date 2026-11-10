@@ -130,7 +130,8 @@ CI list, and stop before commit for approval.
 | F-10 | **Partly addressed in P3c**: lettered benches, dolphin bins, planters, flagpoles, palms, hedges, signs and motorbike sheds exist and are placed. Not drawn: Sân cờ letters and sculpture, court fences, ATM kiosk, stone tables. |
 | F-05, F-06 | **Fixed** (2026-11-10, owner authorized): Tòa A is `uit_building_toa_a_v02` and Tòa B is `uit_building_b_v03`, both with the 2026 light-blue walls. See `audit/after/repaint/overview_half.png`. |
 | F-07 | **Fixed** (2026-11-10, owner authorized): `World/GateBArtSet` — a closed steel bar gate between two brick piers, a guard booth, the stone sign and small dressing on the `gate_b` anchor, with a `GateBApron` ground scene. See `audit/after/gate-b/poi/gate_b_1x.png`. |
-| F-08, F-09 | **Open**: Tòa C centre block, Tòa D roof and porch. Need owner authorization or confirmation. |
+| F-09 | **Fixed** (2026-11-10, owner confirmed the identity): Tòa D is `building_d_v03`, a flat roof behind a stepped parapet, a water tank and a slab porch on round columns. See `audit/after/toa-d-v03/overview_half.png`. |
+| F-08 | **Open**: Tòa C centre block. |
 | F-13 | **Fixed for every image a scene uses** (2026-11-10): the four unused `uit_gate/*` runtime images are removed from `game/assets` (their manifests stay as `concept` records pointing at the identical pixels in `game/art_source`, because the v04 manifests depend on them), and `FenceRow` now draws `uit_fence_{fence,pillar}_v02`, the approved v01 design remapped onto `upl_core_v1`. The two v01 fence files are kept on disk as approved, unreferenced exports, so `check_assets.py` still lists them; `tools/prepare_uit_fence.py` still writes those v01 names. |
 | F-12 | **Accepted by the owner**: `loc_toa_b_lobby` stays; noted in `docs/CAMPUS_REFERENCE.md`. |
 
