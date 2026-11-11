@@ -9,6 +9,13 @@ extends Camera2D
 @export_range(1.05, 2.0, 0.01) var zoom_step: float = 1.25
 
 var target: Node2D
+## Photo mode (CHAPTER_1 §4): back to 1:1 and the zoom keys and wheel do nothing. The debug zoom works otherwise.
+var zoom_locked: bool = false:
+	set(value):
+		zoom_locked = value
+		if zoom_locked:
+			_fit_mode = false
+			set_zoom_level(1.0)
 var _fit_mode: bool = false
 
 
@@ -47,6 +54,8 @@ func fit_frame() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if zoom_locked:
+		return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			set_zoom_level(zoom.x * zoom_step)

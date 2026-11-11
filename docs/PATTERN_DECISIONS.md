@@ -458,6 +458,13 @@ its `photo_subject` point is inside the central frame. A valid shot records `PHO
 flash on screen but is never written to disk (Web storage is IndexedDB). The album is the "Địa điểm" page of
 `JournalScreen`, driven by `JournalSystem` (PD-021).
 
+**Amendment (owner, 2026-11-11, PR 1.4).**
+- No aiming: the viewfinder stays centred on the player, so `PhotoRules` checks only the distance to `photo_subject`
+  (OK within `photo_radius`, a "come closer" hint within 3 radii).
+- `CampusLocation` also gets `album_appearance`, for the appearance line below.
+- The Tòa E art is split into strips, so the album image is an `AtlasTexture` of a sheet cropped from the in-game render
+  of existing art (`album_sheet_cli.gd`), not of one building atlas.
+
 **Album rules.** Titles use verified names (UIT 360 scene names, SOURCES S29). One line of appearance from
 `docs/campus/APPEARANCE_EVIDENCE.md`. One "ghi chú tân sinh viên" line that is fictional and marked as such. No office or
 department functions until a source is recorded.

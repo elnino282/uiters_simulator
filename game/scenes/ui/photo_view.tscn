@@ -1,0 +1,60 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/photo_view.gd" id="1_photo"]
+
+[node name="PhotoView" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_photo")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Frame" type="PanelContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiFrame"
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Frame"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Result" type="Label" parent="Panel/Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Panel/Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiMetaLabel"
+text = "E: chụp · C / Esc: thoát"
+horizontal_alignment = 1
+
+[node name="Flash" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)

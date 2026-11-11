@@ -34,13 +34,14 @@ func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointe
 		detector.focus_changed.connect(func(target: Interactable) -> void: pointer.focus = target)
 
 
-## The node the current objective points at: its marker location, else the VISIT location, else the TALK_TO NPC.
+## The node the current objective points at: its marker location, else the VISIT/PHOTOGRAPH location, else the
+## TALK_TO NPC.
 func target_node() -> Node2D:
 	var objective := _tracker.active_objective()
 	if objective == null:
 		return null
 	var location := objective.marker_location_id
-	if location.is_empty() and objective.kind == QuestObjective.Kind.VISIT:
+	if location.is_empty() and objective.kind != QuestObjective.Kind.TALK_TO:
 		location = objective.target_id
 	if not location.is_empty():
 		return _locations.get_location_anchor(location)

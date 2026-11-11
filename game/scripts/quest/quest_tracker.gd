@@ -9,6 +9,8 @@ signal quest_completed(quest: QuestDefinition)
 
 const TALKED_TO: StringName = &"talked_to"
 const VISITED: StringName = &"visited"
+## A valid photo of a landmark (PD-035), recorded by JournalSystem.
+const PHOTOGRAPHED: StringName = &"photographed"
 
 var state: GameState
 var _quests: Array[QuestDefinition] = []
@@ -73,7 +75,7 @@ func dialogue_for(subject_id: StringName) -> DialogueData:
 	return null
 
 
-## Feeds one gameplay event (TALKED_TO npc_id / VISITED loc_id) into every quest.
+## Feeds one gameplay event (TALKED_TO npc_id / VISITED loc_id / PHOTOGRAPHED loc_id) into every quest.
 func record_event(kind: StringName, id: StringName) -> void:
 	state.record(kind, id)
 	for quest in _quests:
@@ -95,6 +97,8 @@ func _matches(objective: QuestObjective, kind: StringName, id: StringName) -> bo
 			return kind == TALKED_TO
 		QuestObjective.Kind.VISIT:
 			return kind == VISITED
+		QuestObjective.Kind.PHOTOGRAPH:
+			return kind == PHOTOGRAPHED
 	return false
 
 
@@ -114,6 +118,10 @@ func _advance(quest: QuestDefinition) -> void:
 	else:
 		state.quest_step[quest.quest_id] = step
 		quest_updated.emit(quest, step)
+		# A landmark photographed before its step came up already counts (CHAPTER_1 §7: no soft lock).
+		var next := quest.objectives[step]
+		if next.kind == QuestObjective.Kind.PHOTOGRAPH and state.count_of(PHOTOGRAPHED, next.target_id) > 0:
+			_advance(quest)
 
 
 ## Rewards of a completed step, applied before the quest signals so observers see the new state.

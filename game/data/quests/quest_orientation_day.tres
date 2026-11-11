@@ -25,6 +25,12 @@ dialogue = ExtResource("4_card")
 give_items = Array[StringName]([&"item_student_card"])
 set_flags = Array[StringName]([&"map_unlocked", &"letter_processed"])
 
+[sub_resource type="Resource" id="Objective_photo_e"]
+script = ExtResource("1_objective")
+kind = 2
+target_id = &"loc_toa_e_door"
+description = "Chụp lối vào Tòa E (nhấn C)"
+
 [resource]
 script = ExtResource("2_quest")
 quest_id = &"quest_orientation_day"
@@ -32,4 +38,4 @@ title = "Chương 1: Nhập học"
 giver_id = &"npc_guide_an"
 auto_start = true
 completed_dialogue = ExtResource("3_done")
-objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_desk"), SubResource("Objective_card")])
+objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_desk"), SubResource("Objective_card"), SubResource("Objective_photo_e")])

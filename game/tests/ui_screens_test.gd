@@ -39,6 +39,7 @@ func run_tests() -> void:
 	await _test_journal_slots()
 	await _test_journal_progress()
 	await _test_journal_layout()
+	await _test_journal_album()
 	await _test_menu_button_look()
 	await _test_preview()
 	await _test_navigation_handlers()
@@ -330,6 +331,39 @@ func _test_journal_layout() -> void:
 	await tap_action(&"ui_right")
 	await ticks(2)
 	_check_screen(screen, "Journal second page")
+	cell.free()
+
+
+## PR 1.4: the album card shows the focused place slot; undiscovered slots show ??? whatever they are given.
+func _test_journal_album() -> void:
+	var cell := await _mount(JOURNAL_SCREEN)
+	var screen := cell.get_child(0) as JournalScreen
+	var location := load("res://data/locations/loc_toa_e_door.tres") as CampusLocation
+	var title := screen.get_node("%CardTitle") as Label
+	var image := screen.get_node("%CardImage") as TextureRect
+	screen.set_place(0, location.album_title, true, location.album_image, location.album_appearance, location.album_note)
+	screen.set_place(1, "Bí mật", false, location.album_image, "lộ", "lộ")
+	screen.open()
+	await ticks(2)
+	check_eq(title.text, location.album_title, "The card shows slot 1 at first")
+	check(image.texture == location.album_image, "with its picture")
+	check_eq((screen.get_node("%CardAppearance") as Label).text, location.album_appearance, "and its appearance line")
+	check_eq((screen.get_node("%CardNote") as Label).text, JournalScreen.FICTION_FORMAT % location.album_note, "and the note marked as fiction")
+	var grid := screen.get_node("%PlacesGrid") as GridContainer
+	check_eq(grid.columns, 3, "Places sit in three columns")
+	var second := grid.get_child(1) as JournalSlot
+	check_eq((second.get_node("%Title") as Label).text, "???", "An undiscovered slot hides its name")
+	second.grab_focus()
+	await ticks(1)
+	check_eq(screen.selected_place(), 1, "Focusing a slot selects it")
+	check(title.text == "???" and image.texture == null, "The card hides an undiscovered place")
+	check_eq((screen.get_node("%CardAppearance") as Label).text, JournalScreen.NOT_TAKEN, "and says it is not taken yet")
+	check_eq((second.get_node("%Title") as Label).theme_type_variation, &"UiInkLabel", "The focused slot uses ink text on the highlight")
+	await tap_action(&"ui_left")
+	check_eq(screen.selected_place(), 0, "Arrow keys move between slots")
+	_check_screen(screen, "Journal album")
+	var page := (screen.get_node("%PlacesPage") as Control).get_global_rect()
+	check(page.encloses((screen.get_node("%Card") as Control).get_global_rect()), "The card fits on the page")
 	cell.free()
 
 

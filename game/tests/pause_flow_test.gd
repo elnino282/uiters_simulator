@@ -22,6 +22,7 @@ func run_tests() -> void:
 	await _test_world_stops()
 	await _test_dialogue_survives_pause()
 	await _test_map_takes_esc_first()
+	await _test_photo_and_journal_take_esc_first()
 	await _test_to_title_and_back()
 	check(true, "Ran to the end")
 	current_scene.queue_free()
@@ -143,6 +144,29 @@ func _test_map_takes_esc_first() -> void:
 	check(not campus_map.visible, "M does nothing while paused")
 	await _tap_key(KEY_ESCAPE)
 	check(not paused and not menu.visible and not campus_map.visible, "Esc resumes with the map still closed")
+
+
+## Photo mode and the Sổ tay close on Esc before the pause menu sees it (PR 1.4).
+func _test_photo_and_journal_take_esc_first() -> void:
+	var photo := current_scene.get_node("HUD/PhotoView") as PhotoView
+	var journal := current_scene.get_node("HUD/JournalScreen") as JournalScreen
+	for step: Array in [[KEY_C, photo, "photo mode"], [KEY_J, journal, "the Sổ tay"]]:
+		var view := step[1] as Control
+		await _tap_key(step[0])
+		check(view.visible, "The key opens %s" % step[2])
+		await _tap_key(KEY_ESCAPE)
+		check(not view.visible, "Esc closes %s" % step[2])
+		check(not paused and not menu.visible, "That Esc does not pause the game (%s)" % step[2])
+		if paused:
+			menu.close()
+		check(gameplay.modes.is_exploring(), "Closing %s returns to EXPLORE" % step[2])
+	await _tap_key(KEY_ESCAPE)
+	check(paused and menu.visible, "The next Esc pauses")
+	await _tap_key(KEY_C)
+	await _tap_key(KEY_J)
+	check(not photo.visible and not journal.visible, "C and J do nothing while paused")
+	await _tap_key(KEY_ESCAPE)
+	check(not paused and not menu.visible, "Esc resumes")
 
 
 ## No save exists yet, so leaving for the title screen starts a new game on return.

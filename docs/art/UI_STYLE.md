@@ -171,7 +171,21 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 - Mục chưa khám phá hiện "???" bằng `#987051`, chỉ trên nền `#eee5cf`.
 - Mục đã xong: ✓ `#527a49`.
 - Đã triển khai khung `scenes/ui/journal_screen.tscn`: 2 tab, ô mục (`journal_slot.tscn`), thanh % theo mục 8, nút
-  Đóng; nội dung là ô chờ cho đến khi có `JournalSystem` (PD-021), chưa có phím mở.
+  Đóng. Phím mở: J (`toggle_journal`); Esc hoặc J đóng.
+- **Album (trang "Địa điểm", PR 1.4, 11/11/2026):** nút Đóng nằm cùng hàng với tiêu đề "Sổ tay" để nhường chỗ.
+  - 6 ô theo lưới 3 cột × 2 hàng. Ô nhận focus (phím mũi tên, rê chuột, click); ô đang focus có nền `#e5ac69`, chữ
+    `#222034`.
+  - **Thẻ album** dưới lưới cho ô đang focus: ảnh 160×96 trên nền `#dfbf8a`, rồi 3 dòng: tên (≤ 16 ký tự), một dòng
+    ngoại hình, một dòng "(Hư cấu) …". Hai dòng sau dùng chữ phụ `#987051`, mỗi dòng ≤ 44 ký tự.
+  - Ô chưa chụp: tên "???", thẻ không có ảnh và ghi "Chưa chụp".
+
+### Chế độ chụp ảnh (PR 1.4, 11/11/2026)
+
+- Bốn góc khung ngắm quanh tâm màn hình (người chơi), khung (176, 92, 288, 176). Mỗi góc là chữ L dài 16 px, nét
+  2 px `#eee5cf` có viền 1 px `#222034`.
+- Khung chuẩn ở đáy giữa màn, cách đáy 8 px: dòng gợi ý "E: chụp · C / Esc: thoát" (chữ phụ) và dòng kết quả phía
+  trên khi chụp hỏng.
+- Chụp được: chớp trắng `#eee5cf` phủ màn 0,1 s rồi đóng. Không dùng alpha.
 
 ### Màn hình tiêu đề
 

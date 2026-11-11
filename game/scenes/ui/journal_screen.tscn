@@ -36,13 +36,27 @@ theme_type_variation = &"UiFrame"
 layout_mode = 2
 theme_type_variation = &"UiVStackLoose"
 
-[node name="Title" type="Label" parent="Panel/Frame/Content"]
+[node name="TitleRow" type="HBoxContainer" parent="Panel/Frame/Content"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Title" type="Label" parent="Panel/Frame/Content/TitleRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"UiTitleLabel"
 text = "Sổ tay"
 vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Panel/Frame/Content/TitleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+text = "Đóng"
+script = ExtResource("2_button")
 
 [node name="Pages" type="Control" parent="Panel/Frame/Content"]
 layout_mode = 2
@@ -88,7 +102,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiGridTight"
-columns = 2
+columns = 3
 
 [node name="Slot1" parent="Panel/Frame/Content/Pages/PlacesPage/PlacesGrid" instance=ExtResource("5_slot")]
 layout_mode = 2
@@ -107,6 +121,47 @@ layout_mode = 2
 
 [node name="Slot6" parent="Panel/Frame/Content/Pages/PlacesPage/PlacesGrid" instance=ExtResource("5_slot")]
 layout_mode = 2
+
+[node name="Card" type="HBoxContainer" parent="Panel/Frame/Content/Pages/PlacesPage"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Photo" type="ColorRect" parent="Panel/Frame/Content/Pages/PlacesPage/Card"]
+custom_minimum_size = Vector2(160, 96)
+layout_mode = 2
+color = Color(0.87451, 0.74902, 0.541176, 1)
+
+[node name="CardImage" type="TextureRect" parent="Panel/Frame/Content/Pages/PlacesPage/Card/Photo"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch_mode = 2
+
+[node name="Text" type="VBoxContainer" parent="Panel/Frame/Content/Pages/PlacesPage/Card"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="CardTitle" type="Label" parent="Panel/Frame/Content/Pages/PlacesPage/Card/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "???"
+
+[node name="CardAppearance" type="Label" parent="Panel/Frame/Content/Pages/PlacesPage/Card/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiMetaLabel"
+text = "Chưa chụp"
+
+[node name="CardNote" type="Label" parent="Panel/Frame/Content/Pages/PlacesPage/Card/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiMetaLabel"
 
 [node name="PeoplePage" type="VBoxContainer" parent="Panel/Frame/Content/Pages"]
 unique_name_in_owner = true
@@ -143,13 +198,6 @@ layout_mode = 2
 [node name="Slot6" parent="Panel/Frame/Content/Pages/PeoplePage/PeopleGrid" instance=ExtResource("5_slot")]
 layout_mode = 2
 
-[node name="Close" type="Button" parent="Panel/Frame/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 32)
-layout_mode = 2
-size_flags_horizontal = 8
-text = "Đóng"
-script = ExtResource("2_button")
 
 [node name="Tabs" type="TabBar" parent="."]
 unique_name_in_owner = true
