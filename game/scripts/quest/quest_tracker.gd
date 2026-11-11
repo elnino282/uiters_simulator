@@ -11,6 +11,8 @@ const TALKED_TO: StringName = &"talked_to"
 const VISITED: StringName = &"visited"
 ## A valid photo of a landmark (PD-035), recorded by JournalSystem.
 const PHOTOGRAPHED: StringName = &"photographed"
+## A wearable item put on from the bag (CHAPTER_1 step 6).
+const EQUIPPED: StringName = &"equipped"
 
 var state: GameState
 var _quests: Array[QuestDefinition] = []
@@ -75,7 +77,8 @@ func dialogue_for(subject_id: StringName) -> DialogueData:
 	return null
 
 
-## Feeds one gameplay event (TALKED_TO npc_id / VISITED loc_id / PHOTOGRAPHED loc_id) into every quest.
+## Feeds one gameplay event (TALKED_TO npc_id / VISITED loc_id / PHOTOGRAPHED loc_id / EQUIPPED item_id) into
+## every quest.
 func record_event(kind: StringName, id: StringName) -> void:
 	state.record(kind, id)
 	for quest in _quests:
@@ -123,6 +126,8 @@ func _matches(objective: QuestObjective, kind: StringName, id: StringName) -> bo
 			return kind == TALKED_TO
 		QuestObjective.Kind.VISIT:
 			return kind == VISITED
+		QuestObjective.Kind.EQUIP:
+			return kind == EQUIPPED
 	return false
 
 

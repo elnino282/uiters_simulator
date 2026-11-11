@@ -40,7 +40,8 @@ func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointe
 ## TALK_TO NPC.
 func target_node() -> Node2D:
 	var objective := _tracker.active_objective()
-	if objective == null:
+	if objective == null or objective.kind == QuestObjective.Kind.EQUIP:
+		# Nothing to walk to: an EQUIP step is done in the bag.
 		return null
 	if objective.kind == QuestObjective.Kind.PHOTOGRAPH and objective.marker_location_id.is_empty():
 		return _nearest(_pending_anchors(objective))

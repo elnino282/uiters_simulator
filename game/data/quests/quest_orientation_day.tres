@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://gxtqornvsmys" path="res://scripts/data/quest_definition.gd" id="2_quest"]
 [ext_resource type="Resource" uid="uid://01ofn3bdeneb" path="res://data/dialogue/an_completed.tres" id="3_done"]
 [ext_resource type="Resource" path="res://data/dialogue/an_card.tres" id="4_card"]
+[ext_resource type="Resource" path="res://data/dialogue/an_shirt.tres" id="5_shirt"]
 
 [sub_resource type="Resource" id="Objective_gate"]
 script = ExtResource("1_objective")
@@ -38,6 +39,20 @@ description = "Chụp ảnh 3 địa điểm"
 target_ids = Array[StringName]([&"loc_gate_a_arrival", &"loc_toa_b_door", &"loc_toa_c_door", &"loc_nha_an_door", &"loc_cafe_voi"])
 required_count = 3
 
+[sub_resource type="Resource" id="Objective_return"]
+script = ExtResource("1_objective")
+target_id = &"npc_guide_an"
+description = "Quay lại gặp chị An"
+dialogue = ExtResource("5_shirt")
+give_items = Array[StringName]([&"item_uit_shirt"])
+
+[sub_resource type="Resource" id="Objective_wear"]
+script = ExtResource("1_objective")
+kind = 3
+target_id = &"item_uit_shirt"
+description = "Mặc áo đồng phục (nhấn I)"
+set_flags = Array[StringName]([&"chapter_1_completed"])
+
 [resource]
 script = ExtResource("2_quest")
 quest_id = &"quest_orientation_day"
@@ -45,4 +60,4 @@ title = "Chương 1: Nhập học"
 giver_id = &"npc_guide_an"
 auto_start = true
 completed_dialogue = ExtResource("3_done")
-objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_desk"), SubResource("Objective_card"), SubResource("Objective_photo_e"), SubResource("Objective_photo_three")])
+objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_desk"), SubResource("Objective_card"), SubResource("Objective_photo_e"), SubResource("Objective_photo_three"), SubResource("Objective_return"), SubResource("Objective_wear")])

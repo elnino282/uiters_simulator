@@ -8,12 +8,16 @@ enum QuestStatus { NOT_STARTED, ACTIVE, COMPLETED }
 ## Item flags that data (dialogue conditions) may refer to by name. Each one is a bool property below.
 const ITEM_FLAGS: Array[StringName] = [&"has_admission_letter", &"has_student_card"]
 ## Story flags that quest rewards may set (PD-032) and data may read. Stored in `flags`.
-const STORY_FLAGS: Array[StringName] = [&"map_unlocked", &"letter_processed"]
+const STORY_FLAGS: Array[StringName] = [&"map_unlocked", &"letter_processed", &"chapter_1_completed"]
 const ADMISSION_LETTER: StringName = &"item_admission_letter"
 const STUDENT_CARD: StringName = &"item_student_card"
 
 ## Owned key items by id (PD-034). A new student starts with the admission letter only (CHAPTER_1 §5).
 var items: Array[StringName] = [ADMISSION_LETTER]
+## The wearable item the player has on; empty for the starting clothes.
+var outfit: StringName = &""
+## Time played in this game, in seconds (paused time does not count).
+var play_seconds: float = 0.0
 ## Story flags that are set, by name (only STORY_FLAGS).
 var flags: Dictionary[StringName, bool] = {}
 ## Derived from `items`; kept so the gate rule and dialogue conditions read them unchanged.

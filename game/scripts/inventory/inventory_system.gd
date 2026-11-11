@@ -5,6 +5,8 @@ extends RefCounted
 
 signal item_added(item_id: StringName)
 signal item_removed(item_id: StringName)
+## The player put on a wearable item (GameState.outfit).
+signal outfit_changed(item_id: StringName)
 
 var state: GameState
 var _definitions: Dictionary[StringName, ItemDefinition] = {}
@@ -46,3 +48,17 @@ func take(item_id: StringName) -> bool:
 	state.items.erase(item_id)
 	item_removed.emit(item_id)
 	return true
+
+
+## Puts on an owned wearable item. Returns true when the outfit changed. There is no taking it off yet.
+func wear(item_id: StringName) -> bool:
+	var item := definition(item_id)
+	if item == null or not item.wearable or not has_item(item_id) or is_worn(item_id):
+		return false
+	state.outfit = item_id
+	outfit_changed.emit(item_id)
+	return true
+
+
+func is_worn(item_id: StringName) -> bool:
+	return state.outfit == item_id

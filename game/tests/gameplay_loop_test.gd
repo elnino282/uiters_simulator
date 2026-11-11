@@ -251,18 +251,73 @@ func _test_loop() -> void:
 	await _test_photo(door)
 	check_eq(state.step_of(QUEST_ID), 4, "The Tòa E photo leads to step 4")
 	await _test_three_landmarks()
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Three landmarks complete the quest for now")
+	check_eq(state.step_of(QUEST_ID), 5, "Three landmarks lead back to An")
+	check(hud.text.contains("Quay lại gặp chị An"), "HUD shows the return step")
+	check(pointer.target == an, "Step 5 guides to An")
+	await _test_album(door)
+	# Step 5: An gives the shirt.
+	await _go_to(an, Vector2(0, 30))
+	await _talk("ảnh", 2)
+	check(state.items.has(&"item_uit_shirt"), "An gives the UIT shirt")
+	check_eq(state.step_of(QUEST_ID), 6, "Step 6: wear it")
+	check(hud.text.contains("nhấn I"), "HUD says how to open the bag")
+	await ticks(2)
+	check(pointer.target == null and not map.has_objective(), "Nothing to walk to for the EQUIP step")
+	await _test_bag_and_chapter_end()
+	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Wearing the shirt completes Chapter 1")
+	check(state.has_flag(&"chapter_1_completed"), "Chapter 1 flag set")
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 	await ticks(2)
 	check(pointer.target == null and pointer.shown == ObjectivePointer.Shown.NONE, "No guidance once the quest is done")
 	check(not map.has_objective(), "No map marker once the quest is done")
-	await _test_album(door)
 
 	await _go_to(an, Vector2(0, 30))
 	await _talk("thoải mái", 1)
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Completed quest stays completed")
 	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 30))
 	await _talk("chị An", 2)
+
+
+## Step 6 (VS5): the bag (I) lists the items; "Mặc" puts the shirt on, which ends the chapter.
+func _test_bag_and_chapter_end() -> void:
+	var state := gameplay.state
+	var bag := main.get_node("HUD/BagScreen") as BagScreen
+	var chapter := main.get_node("HUD/ChapterCompleteScreen") as ChapterCompleteScreen
+	check(gameplay.bag_screen == bag and gameplay.chapter_screen == chapter, "GameplayRoot resolves the bag and the chapter screen")
+	var toast := main.get_node("HUD/Toast") as Toast
+	await _wait_toast_idle(toast)
+	await _tap_key(KEY_I)
+	check(bag.visible and gameplay.modes.current() == ModeController.Mode.MENU, "I opens the bag")
+	var items := bag.get_node("%Items") as VBoxContainer
+	check_eq(items.get_child_count(), 3, "Letter, card and shirt are in the bag")
+	var shirt_row := state.items.find(&"item_uit_shirt")
+	(items.get_child(shirt_row) as Control).grab_focus()
+	await ticks(1)
+	check_eq(bag.selected_item(), &"item_uit_shirt", "Focusing a row selects it")
+	var action := bag.get_node("%Action") as UiMenuButton
+	check(action.visible and action.text == BagScreen.WEAR and not action.disabled, "The shirt offers Mặc")
+	check(not player.is_wearing_uniform(), "The player starts in the default clothes")
+	var started := state.play_seconds
+	check(started > 0.0, "Play time is counted (%s s)" % started)
+	action.grab_focus()
+	await tap_action(&"ui_accept")
+	await ticks(2)
+	check_eq(state.outfit, &"item_uit_shirt", "The shirt is worn")
+	check(player.is_wearing_uniform(), "The player shows the uniform")
+	check(not bag.visible and chapter.visible, "The bag closes and the chapter screen opens")
+	check_eq(gameplay.modes.current(), ModeController.Mode.MENU, "The chapter screen holds the controls")
+	check_eq((chapter.get_node("%Photos") as Label).text, "Ảnh: 4/6", "The screen counts the photos")
+	check((chapter.get_node("%Time") as Label).text.begins_with("Thời gian: "), "and shows the play time")
+	await tap_action(&"ui_accept")
+	check(chapter.visible, "The key press that ended the chapter cannot close it at once")
+	await create_timer(ChapterCompleteScreen.ARM_SECONDS + 0.1).timeout
+	await tap_action(&"ui_accept")
+	check(not chapter.visible and gameplay.modes.is_exploring(), "Tiếp tục khám phá returns to the campus")
+	await _tap_key(KEY_I)
+	check(bag.visible, "The bag opens again")
+	check(action.text == BagScreen.WORN and action.disabled, "The shirt now shows Đang mặc (locked)")
+	await _tap_key(KEY_ESCAPE)
+	check(not bag.visible and gameplay.modes.is_exploring(), "Esc closes the bag")
 
 
 ## Takes a photo from where the player stands (C, E) and waits for the view to close.

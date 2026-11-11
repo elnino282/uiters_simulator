@@ -1,0 +1,92 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/bag_screen.gd" id="1_bag"]
+[ext_resource type="Script" path="res://scripts/ui/ui_menu_button.gd" id="2_button"]
+
+[node name="BagScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_bag")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Frame" type="PanelContainer" parent="Panel"]
+layout_mode = 2
+theme_type_variation = &"UiFrame"
+
+[node name="Content" type="VBoxContainer" parent="Panel/Frame"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="TitleRow" type="HBoxContainer" parent="Panel/Frame/Content"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Title" type="Label" parent="Panel/Frame/Content/TitleRow"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiTitleLabel"
+text = "Túi đồ"
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Panel/Frame/Content/TitleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+text = "Đóng"
+script = ExtResource("2_button")
+
+[node name="Body" type="HBoxContainer" parent="Panel/Frame/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Items" type="VBoxContainer" parent="Panel/Frame/Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Detail" type="VBoxContainer" parent="Panel/Frame/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="ItemName" type="Label" parent="Panel/Frame/Content/Body/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Panel/Frame/Content/Body/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 75)
+layout_mode = 2
+theme_type_variation = &"UiMetaLabel"
+autowrap_mode = 3
+
+[node name="Action" type="Button" parent="Panel/Frame/Content/Body/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Mặc"
+script = ExtResource("2_button")

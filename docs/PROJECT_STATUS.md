@@ -62,7 +62,26 @@ story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0–2 (gate �
 the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
 after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
 
-## VS4 (2026-11-11, branch `feat/chapter1-vs4`, not committed)
+## VS5 (2026-11-11, branch `feat/chapter1-vs5`, not committed)
+
+- Chapter 1 now runs to the end:
+  - step 5: An gives the UIT shirt;
+  - step 6: open the bag (**I**) and press "Mặc";
+  - then "Chương 1 hoàn thành" (photos x/6, play time, a hook to Chapter 2) with "Tiếp tục khám phá".
+- The uniform is a temporary palette swap on the placeholder player: the yellow shirt turns white. The polo's blue
+  trim is not shown until real player art exists.
+- The bag shows names and descriptions; there are no item icons yet.
+- Autosave and "Tiếp tục" on the title screen are VS6.
+
+Tests: all 45 Godot steps of `validate.yml` exit 0 locally:
+- the new `bag_screen_test` (178 checks);
+- `gameplay_loop_test` (211: steps 5–6 and the chapter end);
+- `inventory_system_test` (64), `pause_flow_test` (68), `quest_tracker_test` (87) and `ui_theme_test` (2062).
+
+The builder freshness checks report no changes, and the Python checks pass. Captures checked the bag, the chapter
+screen and the uniform swap. No manual playtest, no Web build.
+
+## VS4 (2026-11-11, PR #49)
 
 - Chapter 1 step 4: photograph any 3 of 5 landmarks (Cổng A, Tòa B, Sảnh C, Nhà ăn, Canteen).
   - The HUD shows "(x/3)".

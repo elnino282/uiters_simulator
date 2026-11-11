@@ -7,3 +7,5 @@ extends Resource
 @export_multiline var description: String
 ## Null until approved item art exists; the bag then shows the name only.
 @export var icon: Texture2D
+## Clothes the player can put on from the bag (CHAPTER_1 step 6). GameState.outfit holds what is worn.
+@export var wearable: bool = false

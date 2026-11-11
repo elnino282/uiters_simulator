@@ -76,6 +76,46 @@ dependency was added.
   - `gameplay_loop_test`: M refused at the start, notices for the card and the map;
   - `pause_flow_test`: it pressed M at the start of a game, so it now unlocks the map first.
 
+## Bag, UIT shirt and the chapter end (VS5, 2026-11-11)
+
+- **Rules:**
+  - `ItemDefinition.wearable`; `item_uit_shirt` (wearable).
+  - `GameState.outfit`, `GameState.play_seconds`, and the story flag `chapter_1_completed`.
+  - `InventorySystem.wear()` and `is_worn()`, signal `outfit_changed`.
+  - `QuestObjective.Kind.EQUIP` with `QuestTracker.EQUIPPED`. `GuidanceWiring` shows no target for EQUIP: the
+    step happens in the bag.
+- **Quest:**
+  - step 5 "Quay lại gặp chị An" (TALK_TO An, `an_shirt`, gives the shirt);
+  - step 6 "Mặc áo đồng phục (nhấn I)" (EQUIP, sets `chapter_1_completed`).
+- **`BagScreen`** (`scenes/ui/bag_screen.tscn`, HUD index 10): a view only.
+  - I (`toggle_bag`) and Esc. One `UiMenuButton` per item. The chosen item shows its name and description, and a
+    wearable item adds "Mặc" (or a locked "Đang mặc").
+  - `set_items(rows)`, signal `wear_requested`.
+- **`ChapterCompleteScreen`** (HUD index 11):
+  - "Chương 1 hoàn thành", photos x/6, the time as m:ss, a hook line, and "Tiếp tục khám phá".
+  - Esc also closes it.
+  - The button takes focus only after 0.4 s, so the press that ended the chapter cannot close the screen.
+- **`ChapterWiring`** (`scripts/gameplay/chapter_wiring.gd`, method connections only):
+  - fills the bag when it opens;
+  - `wear_requested` → `wear()` → `EQUIPPED`;
+  - `outfit_changed` → `Player.set_uniform()`;
+  - `quest_completed` with the chapter flag → closes the bag, then opens the chapter screen.
+- **`GameplayRoot`:**
+  - exports `bag_screen` and `chapter_screen`, both MENU overlays;
+  - the I, J and Esc keys of the Sổ tay, the bag and the chapter screen work only while exploring or while that
+    screen is open;
+  - `_process` adds to `play_seconds`.
+- **Uniform look:** `Player.uniform_material`, a `ShaderMaterial` with `assets/player/player_uniform_swap.gdshader`.
+  It swaps only the placeholder's yellow shirt (#efb84f) for #eee5cf; the brown backpack is left alone. It is
+  presentation only: what is worn lives in `GameState.outfit`.
+- **Tests:**
+  - new `bag_screen_test` (bag and chapter screen);
+  - `inventory_system_test` (wear, EQUIP);
+  - `gameplay_loop_test` (steps 5–6 and the chapter end);
+  - `pause_flow_test` (Esc closes the bag first);
+  - `quest_tracker_test` (EQUIP targets are items);
+  - `ui_theme_test`.
+
 ## Step 4, the full album and the side NPCs (VS4, 2026-11-11)
 
 - **Any-of photo step:** `QuestObjective.target_ids` plus `required_count` (default 1; empty `target_ids` means

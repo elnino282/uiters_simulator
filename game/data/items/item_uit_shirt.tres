@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"item_uit_shirt"
+display_name = "Áo đồng phục UIT"
+description = "Áo polo trắng, cổ và viền tay xanh, logo UIT trên ngực."
+wearable = true
