@@ -2,11 +2,28 @@
 
 [ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
 [ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="Choice_0"]
+script = ExtResource("3_choice")
+text = "Dạ, em có giấy báo ạ"
+reply = PackedStringArray("Ngoan. Đưa chú coi nào.")
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("3_choice")
+text = "Em là sinh viên năm... 0"
+reply = PackedStringArray("Năm không là tân sinh viên đó con. Giấy báo đâu?")
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("3_choice")
+text = "Mặt em là dân IT mà chú"
+reply = PackedStringArray("Mặt ai vô đây cũng là dân IT hết con ơi. Giấy tờ đâu?")
 
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Bảo vệ"
 text = "Chào em! Tân sinh viên phải không? Em có thẻ sinh viên chưa?"
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_0"), SubResource("Choice_1"), SubResource("Choice_2")])
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")

@@ -1,0 +1,178 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "created": "2026-11-11T00:53:28.026Z",
+  "name": "npc_gate_guard_v01",
+  "subject": "a middle-aged Vietnamese university security guard, full body, standing",
+  "identity_recap": "middle-aged Vietnamese security guard in a navy peaked cap, light-blue uniform shirt with navy epaulettes, navy trousers",
+  "facing": "front",
+  "view": "top-down three-quarter view (camera above and in front, like a 16-bit RPG)",
+  "finish": "pixel",
+  "class": "hero",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      287,
+      138,
+      737,
+      926
+    ],
+    "anchor": [
+      512.5,
+      926.0
+    ],
+    "opaque_area_px": 257267,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "239bc6b592a3844320bf0904be05d152876d3fca461bfd9d07074744ca0ec635",
+      "bytes": 279276,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "94081eb378821869b6069f92765d15773bdde7391402758ba2166d9c48741c74",
+      "bytes": 324853,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "3c16a056df0818fcf723a97b2fee5c334b0ddc43db48c52167260894bc6566aa",
+      "bytes": 1256401,
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "41821f2add32701f8126c6959ea2265bff0f15ae3d22e10113e375c3801c40be",
+      "bytes": 1730
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "5bc3c51ef6fff2b7cc2f7d9e657e21dbdb27e89d75bea30585d38a88c12a2384",
+      "bytes": 2363
+    }
+  },
+  "references": [
+    {
+      "role": "style",
+      "path": "../specs/ingame_style_ref.png",
+      "sha256": "1778f4edadb6975ceb1f2e46a26c3727582f85ac94c30f3b2fc2cc25c1e430e7",
+      "bytes": 27263,
+      "what": "an in-game screenshot of the target game"
+    }
+  ],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_subject_bbox": [
+      336,
+      141,
+      917,
+      1159
+    ],
+    "crop_box": [
+      330,
+      135,
+      923,
+      1165
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.7740667976424361,
+    "offset": [
+      27.047151277013768,
+      28.8565815324165
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 2509,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "local:codex-cli",
+  "provenance": {
+    "command": "generate",
+    "run": "../guard_gen",
+    "take": 1,
+    "source_name": "generated.png",
+    "source_sha256": "3c16a056df0818fcf723a97b2fee5c334b0ddc43db48c52167260894bc6566aa",
+    "media": {
+      "status": "ok",
+      "route": "local:codex-cli",
+      "sha256": "3c16a056df0818fcf723a97b2fee5c334b0ddc43db48c52167260894bc6566aa",
+      "estimateUsd": 0.0,
+      "kind": "image",
+      "label": "Codex (local CLI)",
+      "model": "codex-image_gen",
+      "verifiedBefore": true
+    },
+    "media_cli_source": "sibling",
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        252.0,
+        3.0,
+        250.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.7255538258434254,
+      "distance_from_declared": 6.56
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.010469039927729254,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 430603
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.0,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

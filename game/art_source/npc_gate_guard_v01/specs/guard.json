@@ -1,0 +1,16 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "npc_gate_guard_v01",
+  "subject": "a middle-aged Vietnamese university security guard, full body, standing",
+  "identity": "About fifty, kind and slightly stern face with a small moustache, warm tan skin, short greying black hair under a navy peaked security cap with a small badge. Light-blue short-sleeved uniform shirt with navy shoulder epaulettes, two chest pockets and a small badge patch on the left sleeve (no readable text), navy trousers with a black belt, black shoes, a black walkie-talkie clipped to the belt. Stocky, upright, hands relaxed at his sides.",
+  "pose": "standing straight, arms relaxed, a friendly but watchful expression",
+  "recap": "middle-aged Vietnamese security guard in a navy peaked cap, light-blue uniform shirt with navy epaulettes, navy trousers",
+  "facing": "front",
+  "view": "top-down three-quarter view (camera above and in front, like a 16-bit RPG)",
+  "class": "hero",
+  "finish": "pixel",
+  "pronoun": "he",
+  "genre": "a cozy top-down pixel-art university life game in the style of Stardew Valley",
+  "style_ref": {"path": "ingame_style_ref.png", "what": "an in-game screenshot of the target game", "do_not_copy": "the characters, benches, board or the floor"},
+  "extra": "Chunky readable silhouette with a big head (about one third of the body height) so it still reads at 16x24 pixels; dark outline; soft warm palette. The guard is fictional and generic, not a real person."
+}

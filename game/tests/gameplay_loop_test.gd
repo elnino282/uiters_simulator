@@ -103,8 +103,11 @@ func _test_placement() -> void:
 		query.collision_mask = 2
 		query.exclude = [n.get_rid()]
 		check(space.intersect_shape(query, 1).is_empty(), "NPC does not overlap campus solids: " + npc.name)
-	for id in [&"npc_guide_an", &"npc_desk_staff", &"npc_student_binh", &"npc_student_chi"]:
+	for id in [&"npc_guide_an", &"npc_desk_staff", &"npc_student_binh", &"npc_student_chi", &"npc_gate_guard"]:
 		check(ids.has(id), "NPC placed: " + id)
+	var guard := _npc(&"npc_gate_guard")
+	check(not guard.interactive and guard.interactable.collision_layer == 0, "The gate guard is display only")
+	check(_reachable(locations.get_location_anchor(&"loc_gate_a_check").global_position + Vector2(0, 14), main.get_node("SpawnPoint").global_position), "The guard leaves the way from the spawn to the gate check open")
 	for id in [&"loc_gate_a_arrival", &"loc_toa_a_front", &"loc_courtyard_a_e"]:
 		check(locations.get_location_ids().has(id) and locations.get_location_anchor(id) != null, "Location anchor exists: " + id)
 	var an := _npc(&"npc_guide_an")
@@ -180,7 +183,21 @@ func _test_loop() -> void:
 	# Step 0: the letter check at the gate.
 	await _go_to(checkpoint, Vector2(0, 14))
 	check(prompt.visible and prompt.text.contains(checkpoint.prompt), "Prompt offers the gate check")
-	await _talk("Tân sinh viên", 3)
+	await tap_action(&"interact")
+	check(box.visible and box.get_node("%Text").text.contains("Tân sinh viên"), "The guard greets the new student")
+	await _input_unlocked()
+	if box.is_typing():
+		await tap_action(&"interact")
+		await _input_unlocked()
+	await ticks(1)
+	check(box.is_choosing(), "The guard's question offers choices")
+	await tap_action(&"ui_down")
+	await tap_action(&"interact")
+	await ticks(2)
+	check(box.get_node("%Text").text.contains("Năm không"), "The guard answers the chosen joke")
+	for i in 3:
+		await _next_line()
+	check(not box.visible and player.controls_enabled, "The gate dialogue ends after the reply and two lines")
 	check(barrier.is_open(), "Letter: barrier opens after gate_no_card")
 	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Letter: talking to the guard is recorded")
 	check_eq(state.step_of(QUEST_ID), 1, "The gate check completes step 0")
@@ -204,7 +221,7 @@ func _test_loop() -> void:
 
 	# Step 2: An takes the letter, hands over the card and the map.
 	await _go_to(an, Vector2(0, 30))
-	await _talk("giấy báo nhập học", 4)
+	await _talk("giấy báo nhập học", 5)  # 4 lines + the reply to the first (default) choice
 	check(state.has_student_card and state.has_admission_letter, "An gives the card; the letter stays")
 	check(state.has_flag(&"map_unlocked") and state.has_flag(&"letter_processed"), "Map unlocked and letter processed")
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Steps 0–2 complete the quest for now")

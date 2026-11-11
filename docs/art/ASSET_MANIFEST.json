@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 2,
-    "review": 8
+    "review": 9
   },
   "assets": [
     {
@@ -727,6 +727,36 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/npc_desk_staff_v01.json"
+    },
+    {
+      "id": "npc_gate_guard_v01",
+      "category": "character",
+      "description": "Gate A security guard (fictional, display only): navy peaked cap with a badge, grey sideburns and moustache, light-blue uniform shirt with navy epaulettes, navy trousers. 16x24, 4 directions (down, up, left; right mirrored), idle only.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Master still: Agent Sprite Forge generate2dsprite master_still.py via generate2dmedia route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend); the owner chose take 1 on 2026-11-11. Left and back views are master_still.py edits (game/art_source/npc_gate_guard_v01/guard_left, game/art_source/npc_gate_guard_v01/guard_back). Reduced with game/art_source/npc_gate_guard_v01/build_frames.py (majority vote on a small palette), then finished pixel by pixel by hand (Claude Code) in game/art_source/npc_gate_guard_v01/handpixel/frames.py. Colours: upl_core_v1."
+      },
+      "editable_source": "game/art_source/npc_gate_guard_v01/guard_master/master_rgba.png",
+      "exported_png": "game/assets/npc/npc_gate_guard_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 16,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/npc/npc_gate_guard_v01_frames.tres",
+        "game/data/npcs/npc_gate_guard.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art. The guard is a fictional, generic character; the uniform is not a claim about UIT's real security staff.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/npc_gate_guard_v01.json"
     },
     {
       "id": "npc_guide_an_v01",

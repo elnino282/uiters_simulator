@@ -62,7 +62,17 @@ story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0â€“2 (gate â†
 the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
 after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
 
-## Guidance pass (2026-11-11, branch `feat/chapter1-guidance`, not committed)
+## PR 1.2 (2026-11-11, branch `feat/chapter1-pr1-2`, stacked on #45, not committed)
+
+- One-level dialogue choices: `DialogueChoice`, runner rules, and a choice menu in the dialogue box.
+- Jokes at the gate (three answers) and at An's desk (two answers). Choices change no state.
+- A display-only gate guard with new art (`npc_gate_guard_v01`, master take 1 chosen by the owner).
+
+Tests: all 41 Godot steps of `validate.yml` exit 0 locally (`dialogue_runner_test` 144, `dialogue_box_test` 335,
+`gameplay_loop_test` 122, `ui_theme_test` 1751). The Python checks pass. Captures checked the choice menu and the guard
+at the gate. No manual playtest, no Web build.
+
+## Guidance pass (2026-11-11, branch `feat/chapter1-guidance`, PR #45)
 
 The owner's playtest feedback is fixed in code (PD-037):
 - a "!" over the objective and an edge arrow when it is off screen;

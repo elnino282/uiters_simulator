@@ -100,7 +100,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 |---|---|
 | VS0 | Quyết định PD-032…036, tài liệu này, baseline test (xong 2026-11-11) |
 | PR 1.1 | `ItemDefinition`, `InventorySystem`, `GameState.items/flags`, quest `auto_start` + phần thưởng, bước 0–2, bàn phát thẻ (prop tạm) — xong 2026-11-11 |
-| PR 1.2 | Lựa chọn hội thoại một tầng, bảo vệ hiển thị ở booth |
+| PR 1.2 | Lựa chọn hội thoại một tầng, bảo vệ đứng cạnh chốt cổng (chỉ hiển thị, có art) — xong 2026-11-11 |
 | PR 1.3 | `ModeController`, `toggle_map`, khoá/mở bản đồ, marker, toast |
 | PR 1.4 | Chụp ảnh lối vào Tòa E, `JournalSystem`, Album tối thiểu |
 | VS4 | Đủ 6 landmark, NPC phụ |
@@ -120,7 +120,7 @@ Trong lúc chờ art, dùng placeholder (tint, prop có sẵn, chữ). Khi art x
 
 | Ưu tiên | Asset |
 |---|---|
-| P0 | `prop_help_desk_v01` + `prop_desk_banner_v01` (bàn 2 chỗ, băng rôn "CHÀO MỪNG TÂN SINH VIÊN", khăn có chữ UIT), `npc_guide_an_v01`, `npc_desk_staff_v01` — **đã làm 2026-11-11** (manifest `review`); `npc_gate_guard_v01` còn lại |
+| P0 | `prop_help_desk_v01` + `prop_desk_banner_v01` (bàn 2 chỗ, băng rôn "CHÀO MỪNG TÂN SINH VIÊN", khăn có chữ UIT), `npc_guide_an_v01`, `npc_desk_staff_v01` — **đã làm 2026-11-11** (manifest `review`); `npc_gate_guard_v01` đã làm ở PR 1.2 |
 | P0 | `char_player_uniform_v01` (player mặc polo UIT; dùng palette-swap shader tạm cho tới khi xong) |
 | P1 | Icon `item_admission_letter_v01`, `item_student_card_v01`, `item_uit_shirt_v01`; `ui_photo_viewfinder_v01`, `ui_polaroid_frame_v01`, `ui_map_marker_v01` |
 | P2 | Portrait 48×48 cho An và bảo vệ; SFX màn trập |

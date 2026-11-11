@@ -22,7 +22,10 @@ check (10–13) and UI checks still apply.
 1. Title → **Bắt đầu**. You spawn outside gate A. The quest card shows `Sáng · Chương 1: Nhập học` / `Trình giấy báo ở
    cổng A` at once. After about 4 s it folds to a small `Tab Nhiệm vụ` chip. **Tab** opens the card and keeps it open;
    **Tab** again folds it.
-2. Walk to the gate, press **E** at `[E] Trình giấy tờ`: the guard's 3 lines (`gate_no_card`) play, the barrier opens and
+2. Walk to the gate. A guard in a cap stands beside the gate check (you cannot talk to him directly). Press **E** at
+   `[E] Trình giấy tờ`. After his first line a menu of three answers opens above the box. Pick one with ↑/↓ and
+   E/Enter, or click it; mashing E while it opens picks nothing. He answers that joke, then the two usual lines
+   (`gate_no_card`) play, the barrier opens and
    the card opens by itself with `Đến bàn phát thẻ ở sân A - E` (the step row flashes), then folds again. During the
    dialogue the tracker is hidden, and **M** does nothing.
 3. Walk north-west to the paved courtyard in front of the Tòa A facade that faces Tòa E (open **M** if needed). A desk

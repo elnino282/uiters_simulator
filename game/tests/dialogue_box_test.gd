@@ -35,6 +35,7 @@ func run_tests() -> void:
 	await _test_cursor()
 	await _test_portrait()
 	await _test_gate()
+	await _test_choices()
 	await _test_preview()
 
 
@@ -383,17 +384,25 @@ func _play_gate(id: String, count: int) -> void:
 	var authored := runner.available_lines(data)
 	check_eq(authored.size(), count, id + " line count")
 	check(runner.start(data, &"npc_gate_guard"), id + " starts")
-	for i in count:
+	var replies := 0
+	var i := 0
+	while runner.is_active():
 		await ticks(3)
 		check(box.visible, "%s line %d shows the box" % [id, i + 1])
 		check_eq(lines.size(), i + 1, "%s line %d is the current one" % [id, i + 1])
 		check_eq((box.get_node("%Speaker") as Label).text, "Bảo vệ", id + " shows the speaker")
-		check_eq(text.text, authored[i].text, id + " shows the line")
 		check_eq(box.get_rect(), BOX_SHORT, id + " keeps the box layout")
 		await _press()
 		check(not box.is_typing() and text.visible_characters == -1, id + " shows the whole line")
-		check(cursor.visible, id + " waits with the marker")
+		if box.is_choosing():
+			# The first choice is focused once the menu arms; its reply is one more line.
+			check(not cursor.visible, id + " shows the choice menu instead of the marker")
+			replies += runner.current_choices()[0].reply.size()
+		else:
+			check(cursor.visible, id + " waits with the marker")
 		await _press()
+		i += 1
+	check_eq(i, count + replies, id + " plays every authored line and the chosen reply")
 	check_eq(finished.size(), 1, id + " finishes once")
 	check(not box.visible and not runner.is_active(), id + " closes after %d lines" % count)
 
@@ -434,3 +443,80 @@ func _test_preview() -> void:
 	check((samples[2].get_node("%Text") as Label).text.contains("Ẩ Ỗ ợ ữ Đ"), "Marks sample has stacked marks")
 	preview.free()
 	await ticks(1)
+
+
+func _choice_data() -> DialogueData:
+	var data := _data(["Em có thẻ sinh viên chưa?", "Vào đi em!"] as Array[String])
+	for label in ["Dạ, em có giấy báo ạ", "Em là sinh viên năm... 0", "Mặt em là dân IT mà chú"]:
+		var choice := DialogueChoice.new()
+		choice.text = label
+		choice.reply = PackedStringArray(["Đáp: " + label])
+		data.lines[0].choices.append(choice)
+	return data
+
+
+func _test_choices() -> void:
+	_open_box()
+	var made := record(runner.choice_made)
+	check(runner.start(_choice_data(), &"npc_test"), "Choice dialogue starts")
+	await ticks(2)
+	check(not box.is_choosing(), "No menu while the line types")
+	await _press()
+	check(box.is_choosing() and not cursor.visible, "The menu replaces the marker once the line is read")
+	var buttons := box.choice_buttons()
+	check_eq(buttons.size(), 3, "One button per choice")
+	check(buttons.all(func(b: Button) -> bool: return not b.has_focus()), "No button is focused during the lock")
+	await tap_action(&"interact")
+	check(made.is_empty() and box.is_choosing(), "A press during the lock picks nothing")
+	await _unlocked()
+	await ticks(1)
+	check(buttons[0].has_focus(), "The first choice is focused once the menu arms")
+	var menu := box.get_node("%Choices") as Control
+	var rect := menu.get_global_rect()
+	check(Rect2(8, 8, 624, 344).encloses(rect), "The menu stays in the safe margin (%s)" % rect)
+	check_eq(rect.position, rect.position.round(), "The menu sits on whole pixels")
+	check(rect.end.y <= box.get_global_rect().position.y + 4.0, "The menu sits above the box")
+	await tap_action(&"ui_down")
+	check(buttons[1].has_focus(), "ui_down moves to the next choice")
+	# A pause (the pause menu takes focus) disarms the menu; it comes back on the same row after a fresh lock.
+	paused = true
+	await ticks(1)
+	buttons[1].release_focus()
+	paused = false
+	await ticks(1)
+	check(box.is_input_locked() and not buttons[1].has_focus(), "Resuming re-locks the menu")
+	await tap_action(&"interact")
+	check(made.is_empty(), "The key that closes the pause menu picks nothing")
+	await _unlocked()
+	await ticks(1)
+	check(buttons[1].has_focus(), "The focused row comes back after the pause")
+	await tap_action(&"interact")
+	check_eq(made.size(), 1, "E picks the focused choice")
+	check_eq(made[0][0], 1, "The second choice was picked")
+	await ticks(2)
+	check(not box.is_choosing(), "The menu closes after a pick")
+	check_eq(text.text, "Đáp: Em là sinh viên năm... 0", "The reply plays next")
+	# Mouse: the same menu, picked by a click.
+	await _press()
+	await _press()
+	await _press()
+	await _press()
+	check(not runner.is_active(), "The conversation finishes")
+	check(runner.start(_choice_data(), &"npc_test"), "Choice dialogue starts again")
+	await ticks(2)
+	await _press()
+	await _unlocked()
+	await ticks(1)
+	var third := box.choice_buttons()[2]
+	var at := third.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = at
+		click.global_position = at
+		Input.parse_input_event(click)
+		await ticks(1)
+	check_eq(made.size(), 2, "A click picks a choice")
+	check_eq(made[1][0], 2, "The clicked choice was picked")
+	await _close_box()

@@ -8,3 +8,5 @@ extends Resource
 @export var requires_flags: Array[StringName] = []
 ## Hidden if any listed GameState flag is true. Empty = never hidden.
 @export var blocks_flags: Array[StringName] = []
+## Answers offered once this line has been read (DialogueChoice). Empty = the line just advances.
+@export var choices: Array[DialogueChoice] = []

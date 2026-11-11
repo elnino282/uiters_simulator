@@ -91,6 +91,7 @@
 [ext_resource type="Resource" path="res://data/locations/loc_gate_a_check.tres" id="90_loc_gate_check"]
 [ext_resource type="PackedScene" path="res://scenes/ui/objective_pointer.tscn" id="91_pointer"]
 [ext_resource type="PackedScene" path="res://scenes/ui/interact_hints.tscn" id="92_hints"]
+[ext_resource type="Resource" path="res://data/npcs/npc_gate_guard.tres" id="93_guard"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -3756,6 +3757,12 @@ definition = ExtResource("10_chi")
 [node name="DeskStaff" parent="World/NPCs" instance=ExtResource("7_npc")]
 position = Vector2(-208, -862)
 definition = ExtResource("85_desk_staff")
+
+[node name="GateGuard" parent="World/NPCs" instance=ExtResource("7_npc")]
+position = Vector2(22, 8)
+definition = ExtResource("93_guard")
+interactive = false
+metadata/placement = "provisional: beside the gate A check, outside the closed gate; display only (the check is World/GateA/Checkpoint)"
 
 [node name="GateA" type="Node2D" parent="World" parent_id_path=PackedInt32Array(1204588205) index="8" unique_id=129929459]
 y_sort_enabled = true
