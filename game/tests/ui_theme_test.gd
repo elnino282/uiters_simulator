@@ -14,6 +14,7 @@ const UI_SCENES: Array[String] = [
 	"res://scenes/ui/pause_menu.tscn",
 	"res://scenes/ui/journal_screen.tscn",
 	"res://scenes/ui/journal_slot.tscn",
+	"res://scenes/ui/photo_view.tscn",
 ]
 const VIETNAMESE := "ĂÂĐÊÔƠƯăâđêôơưÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
 const BODY_SIZE := 25

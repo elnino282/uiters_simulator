@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 2,
-    "review": 9
+    "review": 10
   },
   "assets": [
     {
@@ -896,6 +896,40 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/shirt_polo_uit_v01.json"
+    },
+    {
+      "id": "ui_album_places_v01",
+      "category": "ui",
+      "description": "Album picture sheet for the Sổ tay \"Địa điểm\" page (PD-035): six 160x96 cells in album order (CHAPTER_1 §4). PR 1.4 fills cell 1 (Lối vào Tòa E); the other cells stay empty until VS4. The album AtlasTextures cut their regions from this sheet.",
+      "source_refs": {
+        "depends_on": [
+          "uit_building_e_v02",
+          "uit_building_e_props_v02",
+          "uit_palm_v01",
+          "uit_street_lamp_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Not new art: crops of the in-game render (1:1, nearest, HUD and player hidden) of existing campus art around each landmark, made by game/scripts/journal/album_sheet_cli.gd on 2026-11-11. The Tòa E building art is split into Y-sorted strips, so no single atlas region shows the entrance."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/album/album_places_v01.png",
+      "expected_size": {
+        "width": 960,
+        "height": 96,
+        "frame_width": 160,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/locations/loc_toa_e_door.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Derived from the project's own campus art (see depends_on).",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_album_places_v01.json"
     },
     {
       "id": "ui_font_vt323",

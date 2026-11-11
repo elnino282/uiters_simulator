@@ -1,8 +1,9 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/gameplay_loop_test.gd
-## Integration on the real main scene: wiring, NPC/location placement, and the Chapter 1 steps 0–2 via the
-## interact action (gate letter check -> card desk in the A–E courtyard -> An gives the student card), then the gate
-## check for the other papers (card -> no dialogue; no papers -> refused).
+## Integration on the real main scene: wiring, NPC/location placement, and the Chapter 1 steps 0–3 via the
+## interact action (gate letter check -> card desk in the A–E courtyard -> An gives the student card -> photo of the
+## Tòa E entrance and the Sổ tay album), then the gate check for the other papers (card -> no dialogue; no papers
+## -> refused).
 
 const QUEST_ID := &"quest_orientation_day"
 
@@ -238,16 +239,103 @@ func _test_loop() -> void:
 			break
 	check(notices.has("Nhận: Thẻ sinh viên"), "A notice for the card (%s)" % [notices])
 	check(notices.has(Toast.MAP_UNLOCKED), "A notice that the map is available (%s)" % [notices])
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Steps 0–2 complete the quest for now")
+	check_eq(state.step_of(QUEST_ID), 3, "The card step leads to the Tòa E photo")
+	check(hud.text.contains("Tòa E"), "HUD shows the photo step")
+	var door := locations.get_location_anchor(&"loc_toa_e_door")
+	check(pointer.target == door, "Step 3 guides to the Tòa E entrance")
+	await _test_photo(door)
+	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "The Tòa E photo completes the quest for now")
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 	await ticks(2)
 	check(pointer.target == null and pointer.shown == ObjectivePointer.Shown.NONE, "No guidance once the quest is done")
 	check(not map.has_objective(), "No map marker once the quest is done")
+	await _test_album(door)
 
+	await _go_to(an, Vector2(0, 30))
 	await _talk("thoải mái", 1)
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Completed quest stays completed")
 	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 30))
 	await _talk("chị An", 2)
+
+
+func _photo_result(photo: PhotoView) -> String:
+	var label := photo.get_node("%Result") as Label
+	return label.text if label.visible else ""
+
+
+func _wait_toast_idle(toast: Toast) -> void:
+	while toast.visible:
+		await ticks(10)
+
+
+## Step 3 (PD-035): C opens photo mode with the zoom locked at 1:1; a shot counts only near the landmark.
+func _test_photo(door: Node2D) -> void:
+	var photo := main.get_node("HUD/PhotoView") as PhotoView
+	var camera := main.get_node("Camera2D") as PrototypeCamera
+	var toast := main.get_node("HUD/Toast") as Toast
+	var state := gameplay.state
+	check(gameplay.photo_view == photo and gameplay.camera == camera, "GameplayRoot resolves the photo view and camera")
+	# At the desk, far from every landmark: the shot fails and says why, and nothing is recorded.
+	await _tap_key(KEY_C)
+	check(photo.visible and gameplay.modes.current() == ModeController.Mode.PHOTO, "C opens photo mode")
+	check(not player.controls_enabled and not gameplay.detector.enabled and not hud.visible, "Photo mode freezes the player and hides the tracker")
+	await tap_action(&"interact")
+	check(photo.visible and _photo_result(photo) == PhotoView.NOTHING, "Far away: '%s'" % _photo_result(photo))
+	await _tap_key(KEY_C)
+	check(not photo.visible and gameplay.modes.is_exploring(), "C closes photo mode")
+	# In sight of the entrance but too far: come closer.
+	await _go_to(door, Vector2(0, 150))
+	await _tap_key(KEY_C)
+	await tap_action(&"interact")
+	check_eq(_photo_result(photo), PhotoView.TOO_FAR % "Lối vào Tòa E", "Too far: the view names the landmark")
+	check_eq(state.count_of(QuestTracker.PHOTOGRAPHED, &"loc_toa_e_door"), 0, "Failed shots record nothing")
+	check_eq(state.step_of(QUEST_ID), 3, "Failed shots do not advance the quest")
+	await _tap_key(KEY_C)
+	# At the entrance: debug zoom locked to 1:1 while photo mode is open, and the shot is valid.
+	camera.set_zoom_level(2.0)
+	await _go_to(door, Vector2.ZERO)
+	await _wait_toast_idle(toast)
+	await _tap_key(KEY_C)
+	check(camera.zoom_locked and camera.zoom == Vector2.ONE, "Photo mode locks the zoom at 1:1")
+	await _tap_key(KEY_EQUAL)
+	check_eq(camera.zoom, Vector2.ONE, "Zoom keys do nothing in photo mode")
+	await tap_action(&"interact")
+	check(photo.is_flashing(), "A valid shot flashes")
+	await ticks(12)
+	check(not photo.visible and gameplay.modes.is_exploring(), "The view closes after the flash")
+	check_eq(state.count_of(QuestTracker.PHOTOGRAPHED, &"loc_toa_e_door"), 1, "The photo is recorded once")
+	check(gameplay.journal.has_photo(&"loc_toa_e_door"), "JournalSystem has the photo")
+	check_eq(toast.current(), Toast.PHOTO_SAVED % "Lối vào Tòa E", "A notice names the album entry")
+	check(not camera.zoom_locked, "The zoom unlocks after photo mode")
+	await _tap_key(KEY_EQUAL)
+	check(camera.zoom.x > 1.0, "The debug zoom works again")
+	camera.set_zoom_level(1.0)
+
+
+## The Sổ tay (J) shows the photo in the album; a second shot is not a new entry.
+func _test_album(door: Node2D) -> void:
+	var screen := main.get_node("HUD/JournalScreen") as JournalScreen
+	var toast := main.get_node("HUD/Toast") as Toast
+	var location := (door as LocationTrigger).location
+	check(gameplay.journal_screen == screen, "GameplayRoot resolves the Sổ tay")
+	await _tap_key(KEY_J)
+	check(screen.visible and gameplay.modes.current() == ModeController.Mode.MENU, "J opens the Sổ tay")
+	var first := (screen.get_node("%PlacesGrid") as GridContainer).get_child(0)
+	check_eq((first.get_node("%Title") as Label).text, "Lối vào Tòa E", "The first album slot is the Tòa E entrance")
+	check((first.get_node("%Check") as UiCheckMark).checked, "It is checked")
+	check_eq((screen.get_node("%CardTitle") as Label).text, "Lối vào Tòa E", "The card shows it")
+	check((screen.get_node("%CardImage") as TextureRect).texture == location.album_image, "The card shows the curated picture")
+	check((screen.get_node("%CardNote") as Label).text.begins_with("(Hư cấu)"), "The note is marked as fiction")
+	check_eq((screen.get_node("%Percent") as Label).text, "17%", "1 of 6 places")
+	check_eq(((screen.get_node("%PlacesGrid") as GridContainer).get_child(1).get_node("%Title") as Label).text, "???", "Other slots stay ???")
+	await _tap_key(KEY_J)
+	check(not screen.visible and gameplay.modes.is_exploring(), "J closes the Sổ tay")
+	await _wait_toast_idle(toast)
+	await _tap_key(KEY_C)
+	await tap_action(&"interact")
+	await ticks(12)
+	check_eq(toast.current(), Toast.PHOTO_AGAIN, "A second photo says it is already in the album")
+	check_eq(gameplay.journal.photo_count(), 1, "Still one album entry")
 
 
 func _barrier_blocks_opening() -> bool:

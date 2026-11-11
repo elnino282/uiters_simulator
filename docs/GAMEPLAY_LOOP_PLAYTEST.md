@@ -13,6 +13,8 @@ Open `game/project.godot` in Godot 4.7.2 and press **F5**, or run `godot --path 
 | E | Talk to the NPC in reach. In dialogue: the first press shows the whole page, the next moves on |
 | Enter / Space | Same as E in dialogue |
 | M | Campus map |
+| C | Photo mode (E takes the photo, C / Esc closes) |
+| J | Sổ tay (album) |
 
 ## Chapter 1, steps 0–2 (2026-11-11, replaces steps 1–9 below)
 
@@ -31,8 +33,16 @@ check (10–13) and UI checks still apply.
 3. Walk north-west to the paved courtyard in front of the Tòa A facade that faces Tòa E (open **M** if needed). A desk
    of two lettered benches with a notice board stands there; An and Huy stand behind it. Reaching the desk changes the
    HUD to `Gặp chị An ở bàn phát thẻ`.
-4. Talk to **An** (4 lines, `an_card`): the HUD shows `Hoàn thành: Chương 1: Nhập học` (temporary until steps 3–6
-   exist). Talk again: one closing line. Talk to **Huy**: 2 lines, no quest change.
+4. Talk to **An** (4 lines, `an_card`). The HUD shows `Chụp lối vào Tòa E (nhấn C)` and the ! / arrow points
+   at the Tòa E entrance stair. Talk to **Huy**: 2 lines, no quest change.
+4b. (PR 1.4) Press **C** at the desk: the viewfinder corners and the hint row appear, the player cannot move, and
+   the zoom keys do nothing. Press **E**: "Không có gì để chụp ở đây". Press **C** to close. Walk to the foot of
+   the Tòa E stair, press **C**, then **E**: a short white flash, the view closes, and the notice "Album: Lối vào
+   Tòa E" appears. The HUD shows `Hoàn thành: Chương 1: Nhập học`; this is temporary until steps 4–6 exist. A bit
+   farther away the view says "Lại gần hơn: Lối vào Tòa E" instead.
+   Press **J**: the "Địa điểm" page shows `Lối vào Tòa E` ✓ in the first slot, with the picture, the appearance
+   line and a "(Hư cấu)" note, and 17%. Arrow keys move between slots; the other slots show ??? and "Chưa chụp".
+   **Esc** or **J** closes it. Talk to An again: one closing line.
 5. Walk back out through the gate and press **E** again: the card opens the barrier at once, with no dialogue.
 
 Guidance (PD-037): a gold **!** floats over the gate check (it can sit under the card for the first 4 s). After the

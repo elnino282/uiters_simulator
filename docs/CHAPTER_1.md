@@ -1,6 +1,6 @@
 # Chương 1 – Nhập học và khám phá khuôn viên
 
-Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm PR 1.1 (bước 0–2); các bước 3–6 chưa có.** Quyết định: PD-032…036 trong
+Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm bước 0–3 (PR 1.1–1.4); các bước 4–6 chưa có.** Quyết định: PD-032…036 trong
 [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Tài liệu này thay §4 của [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md).
 Mọi NPC, tên và lời thoại đều hư cấu.
 
@@ -19,7 +19,7 @@ Mọi NPC, tên và lời thoại đều hư cấu.
 | 0 | TALK_TO | `npc_gate_guard` (dùng thoại của cổng; objective không gắn dialogue) | — (bản đồ còn khoá) | — | Trình giấy báo ở cổng A |
 | 1 | VISIT | `loc_courtyard_a_e` | — | — | Đến bàn phát thẻ ở sân A - E |
 | 2 | TALK_TO | `npc_guide_an` | `loc_courtyard_a_e` | `give_items = [item_student_card]`, `set_flags = [map_unlocked, letter_processed]` | Gặp chị An ở bàn phát thẻ |
-| 3 | PHOTOGRAPH | `loc_toa_e_door` | `loc_toa_e_door` | — | Chụp ảnh lối vào Tòa E (nhấn C) |
+| 3 | PHOTOGRAPH | `loc_toa_e_door` | `loc_toa_e_door` | — | Chụp lối vào Tòa E (nhấn C) |
 | 4 | PHOTOGRAPH | 3 trong `[loc_gate_a_arrival, loc_toa_b_door, loc_toa_c_door, loc_nha_an_door, loc_cafe_voi]` | landmark chưa chụp | — | Chụp ảnh 3 địa điểm trên bản đồ (x/3) |
 | 5 | TALK_TO | `npc_guide_an` | `loc_courtyard_a_e` | `give_items = [item_uit_shirt]` | Quay lại bàn phát thẻ gặp chị An |
 | 6 | EQUIP | `item_uit_shirt` | — | `set_flags = [chapter_1_completed]` | Mở Túi đồ (I) và mặc áo đồng phục |
@@ -60,7 +60,8 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
   - **1 dòng "ghi chú tân sinh viên"** hư cấu, ghi rõ là hư cấu.
 - Không ghi chức năng phòng ban.
 - Ảnh trong Album là `AtlasTexture` cắt từ art có sẵn. Không lưu ảnh chụp ra đĩa.
-- Chụp thành công khi người chơi ở trong `photo_radius` và `photo_subject` nằm trong khung giữa.
+- Chụp thành công khi người chơi đứng trong `photo_radius` quanh `photo_subject`. Khung ngắm cố định quanh người chơi,
+  không phải ngắm (owner, 2026-11-11).
 - Chụp hỏng thì hiện lý do, không phạt.
 - Khi chụp ảnh, camera khoá zoom 1:1. Các phím debug zoom vẫn bật ở chế độ khác (owner).
 
@@ -102,7 +103,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 | PR 1.1 | `ItemDefinition`, `InventorySystem`, `GameState.items/flags`, quest `auto_start` + phần thưởng, bước 0–2, bàn phát thẻ (prop tạm) — xong 2026-11-11 |
 | PR 1.2 | Lựa chọn hội thoại một tầng, bảo vệ đứng cạnh chốt cổng (chỉ hiển thị, có art) — xong 2026-11-11 |
 | PR 1.3 | `ModeController` và marker (làm sớm ở vòng UX/PD-037); `toggle_map`, khoá bản đồ đến khi có thẻ, toast — xong 2026-11-11 |
-| PR 1.4 | Chụp ảnh lối vào Tòa E, `JournalSystem`, Album tối thiểu |
+| PR 1.4 | Chụp ảnh lối vào Tòa E, `JournalSystem`, Album tối thiểu — xong 2026-11-11 (tạm thời quest hoàn thành sau ảnh Tòa E, cho tới VS4) |
 | VS4 | Đủ 6 landmark, NPC phụ |
 | VS5 | Túi đồ, áo, trang bị, màn hoàn thành chương |
 | VS6 | Autosave, nút "Tiếp tục" |

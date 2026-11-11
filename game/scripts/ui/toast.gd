@@ -7,6 +7,8 @@ extends PanelContainer
 const ITEM_FORMAT := "Nhận: %s"
 const MAP_UNLOCKED := "Đã có bản đồ: nhấn M"
 const MAP_LOCKED := "Nhận bản đồ ở bàn phát thẻ"
+const PHOTO_SAVED := "Album: %s"
+const PHOTO_AGAIN := "Đã có trong Album"
 ## One row of 25 px VT323 inside the frame (10 px per character).
 const MAX_CHARS := 28
 

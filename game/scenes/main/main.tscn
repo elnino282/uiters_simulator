@@ -93,6 +93,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/interact_hints.tscn" id="92_hints"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gate_guard.tres" id="93_guard"]
 [ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="94_toast"]
+[ext_resource type="PackedScene" path="res://scenes/ui/photo_view.tscn" id="95_photo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/journal_screen.tscn" id="96_journal"]
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="97_location_script"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4613,9 +4616,13 @@ grow_vertical = 2
 
 [node name="SignView" parent="HUD" index="7" unique_id=1852591852 instance=ExtResource("23_sign_view")]
 
-[node name="PauseMenu" parent="HUD" index="8" unique_id=48225651 instance=ExtResource("20_pause")]
+[node name="PhotoView" parent="HUD" index="8" instance=ExtResource("95_photo")]
 
-[node name="Gameplay" type="Node" parent="." index="9" unique_id=380839325 node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate", "sign_view", "campus_map", "objective_pointer", "interact_hints", "hint_sensor", "npcs", "toast")]
+[node name="JournalScreen" parent="HUD" index="9" instance=ExtResource("96_journal")]
+
+[node name="PauseMenu" parent="HUD" index="10" unique_id=48225651 instance=ExtResource("20_pause")]
+
+[node name="Gameplay" type="Node" parent="." index="9" unique_id=380839325 node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate", "sign_view", "campus_map", "objective_pointer", "interact_hints", "hint_sensor", "npcs", "toast", "camera", "photo_view", "journal_screen")]
 script = ExtResource("2_gameplay")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
@@ -4631,6 +4638,10 @@ interact_hints = NodePath("../HUD/InteractHints")
 hint_sensor = NodePath("../World/Player/InteractionHintSensor")
 npcs = NodePath("../World/NPCs")
 toast = NodePath("../HUD/Toast")
+camera = NodePath("../Camera2D")
+photo_view = NodePath("../HUD/PhotoView")
+journal_screen = NodePath("../HUD/JournalScreen")
+album = Array[ExtResource("97_location_script")]([ExtResource("48_loc_toa_e_door"), ExtResource("5_loc_gate"), ExtResource("44_loc_toa_b_door"), ExtResource("51_loc_toa_c_door"), ExtResource("61_loc_nha_an_door"), ExtResource("66_loc_cafe_voi")])
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
 items = Array[ExtResource("87_item_script")]([ExtResource("88_item_letter"), ExtResource("89_item_card")])
 

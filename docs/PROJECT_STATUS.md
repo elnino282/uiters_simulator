@@ -62,7 +62,22 @@ story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0–2 (gate �
 the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
 after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
 
-## PR 1.3 (2026-11-11, branch `feat/chapter1-pr1-3`, not committed)
+## PR 1.4 (2026-11-11, branch `feat/chapter1-pr1-4`, not committed)
+
+- Chapter 1 step 3: photograph the Tòa E entrance. **C** opens photo mode with the zoom locked at 1:1. **E** takes
+  the photo, which counts when the player stands near the landmark; otherwise the view says why.
+- `JournalSystem` (PD-021) and the album on the Sổ tay "Địa điểm" page (**J**): 6 slots, and a card with the picture,
+  the verified name, an appearance line and a fictional note. Only Tòa E has content until VS4.
+- The quest completes after the Tòa E photo for now; VS4 adds steps 4–6.
+- Album picture sheet `ui_album_places_v01` (`review`): a crop of the in-game render of existing art, not new art.
+
+Tests: all 44 Godot steps of `validate.yml` exit 0 locally, including the new `album_test` (33 checks) and
+`photo_view_test` (75), and `gameplay_loop_test` (159), `pause_flow_test` (64) and `ui_screens_test` (1063). The builder
+freshness checks report no changes, and the Python checks pass. Captures checked the viewfinder and the album card. No
+manual playtest, no Web build. The exit-time ObjectDB leak warnings in suites that load `main.tscn` were already there
+before this PR (baseline PR 1.3).
+
+## PR 1.3 (2026-11-11, PR #47)
 
 - M is now the `toggle_map` InputMap action; this closes open item 5 below.
 - The map stays locked until An gives the card, and pressing M before that explains why.

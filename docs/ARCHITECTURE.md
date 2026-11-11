@@ -76,6 +76,43 @@ dependency was added.
   - `gameplay_loop_test`: M refused at the start, notices for the card and the map;
   - `pause_flow_test`: it pressed M at the start of a game, so it now unlocks the map first.
 
+## Photo mode, JournalSystem and the album (PR 1.4, 2026-11-11)
+
+- **Quest kind `PHOTOGRAPH`** (`QuestObjective.Kind`, target a `loc_*`). `QuestTracker.PHOTOGRAPHED` is a new
+  event kind. A photo step that becomes current when its landmark was already photographed completes at once
+  (CHAPTER_1 §7). Chapter 1 step 3 photographs `loc_toa_e_door`; the quest completes there until VS4 adds steps 4–6.
+- **`CampusLocation` album fields** (PD-035): `album_title`, `album_appearance`, `album_note` (fiction),
+  `album_image`, `photo_subject` (offset from the anchor), `photo_radius` (0 = not photographable),
+  `fact_source_url`, `fact_verified`. All default to empty, so other locations are unchanged.
+- **`PhotoRules`** (`scripts/photo/photo_rules.gd`, static, pure): the nearest photographable landmark. The result is
+  `OK` within its radius, `TOO_FAR` within 3 radii and `NOTHING` beyond that. The viewfinder is fixed on the player
+  (owner, 2026-11-11), so there is no framing check.
+- **`JournalSystem`** (`scripts/journal/journal_system.gd`, `RefCounted`, PD-021): the album slots in order, photo
+  count and percentage, `photograph(id)` (records `PHOTOGRAPHED` through the tracker, so quests see it, and emits
+  `entry_unlocked` the first time). It has no state of its own: a photo is the event count in `GameState`.
+- **`PhotoView`** (`scenes/ui/photo_view.tscn`, HUD index 8): it opens and closes itself with C (`photo`) like the
+  map. Esc (`pause`, in `_unhandled_key_input`) closes it before the pause menu. E (`interact`, in
+  `_unhandled_input`) emits `shutter_pressed`. `finish_shot()` flashes and closes; `show_result()` shows a reason.
+- **`JournalScreen`** (HUD index 9): J (`toggle_journal`) and Esc. The places page is the album: focusable slots and a
+  card (`set_place()`, `select_place()`).
+- **`AlbumWiring`** (`scripts/gameplay/album_wiring.gd`, split from `GameplayRoot`, PD-002): shutter → `PhotoRules`
+  (anchors from `CampusLocations`) → `JournalSystem.photograph()` → toast "Album: <name>" or "Đã có trong Album". It
+  refills the album page when it opens and when a photo is added.
+- **`GameplayRoot`:** new exports `camera`, `photo_view`, `journal_screen` and `album` (6 `CampusLocation`s,
+  CHAPTER_1 §4). The map, photo view and Sổ tay share one helper that holds a mode while the overlay is visible:
+  MAP, PHOTO and MENU respectively. `PrototypeCamera.zoom_locked` is on only in PHOTO: 1:1, and the debug zoom keys
+  and wheel are ignored.
+- **Album picture:** `assets/ui/album/album_places_v01.png` is a 960×96 sheet of 160×96 cells, one per slot. It is a
+  crop of the in-game render of existing art, made by `scripts/journal/album_sheet_cli.gd` (needs a renderer).
+  The Tòa E art is split into strips, so no single atlas region shows the entrance. The album entries are
+  `AtlasTexture`s cut from it. Manifest: `ui_album_places_v01` (`review`).
+- **Tests:**
+  - new `album_test` (rules, photo step, journal, authored album data);
+  - new `photo_view_test` (keys, shutter, flash, layout, zoom lock);
+  - `gameplay_loop_test` (step 3, the album);
+  - `pause_flow_test` (Esc closes the photo view and the Sổ tay first);
+  - `ui_screens_test` (album card).
+
 ## Dialogue choices and the gate guard (PR 1.2, 2026-11-11)
 
 - **`DialogueChoice`** (`scripts/data/dialogue_choice.gd`): `text` (≤ 26 characters) and `reply`

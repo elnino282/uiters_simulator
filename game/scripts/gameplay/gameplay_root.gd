@@ -21,8 +21,14 @@ extends Node
 @export var interact_hints: InteractHints
 @export var hint_sensor: InteractionHintSensor
 @export var npcs: Node2D
-## Short notices (optional): items received, the map becoming available or still locked.
+## Short notices (optional): items received, the map becoming available or still locked, photos.
 @export var toast: Toast
+## Photo mode and the Sổ tay album (PD-035), all optional. The camera's debug zoom is locked in photo mode.
+@export var camera: PrototypeCamera
+@export var photo_view: PhotoView
+@export var journal_screen: JournalScreen
+## Album slots in order (CHAPTER_1 §4).
+@export var album: Array[CampusLocation] = []
 @export var quests: Array[QuestDefinition] = []
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
@@ -33,6 +39,8 @@ var inventory: InventorySystem
 var quest_tracker: QuestTracker
 var modes := ModeController.new()
 var guidance: GuidanceWiring
+var journal: JournalSystem
+var album_wiring: AlbumWiring
 var _active_target: Interactable = null
 
 
@@ -54,6 +62,8 @@ func _ready() -> void:
 		guidance.map_unlocked.connect(toast.show_message.bind(Toast.MAP_UNLOCKED))
 		if campus_map != null:
 			campus_map.open_refused.connect(toast.show_message.bind(Toast.MAP_LOCKED))
+	journal = JournalSystem.new(state, quest_tracker, album)
+	album_wiring = AlbumWiring.new(journal, locations, player, photo_view, journal_screen, toast)
 	quest_tracker.start_auto_quests()
 	if gate != null:
 		gate.configure(state)
@@ -61,8 +71,10 @@ func _ready() -> void:
 	if sign_view != null:
 		sign_view.opened.connect(func() -> void: modes.request(ModeController.Mode.MENU))
 		sign_view.closed.connect(modes.release.bind(ModeController.Mode.MENU))
-	if campus_map != null:
-		campus_map.visibility_changed.connect(_on_map_visibility_changed)
+	for overlay: Array in [[campus_map, ModeController.Mode.MAP], [photo_view, ModeController.Mode.PHOTO],
+			[journal_screen, ModeController.Mode.MENU]]:
+		if overlay[0] != null:
+			_bind_overlay(overlay[0], overlay[1])
 	_on_mode_changed(modes.current())
 
 
@@ -94,14 +106,17 @@ func _on_location_entered(location_id: StringName) -> void:
 	quest_tracker.record_event(QuestTracker.VISITED, location_id)
 
 
-func _on_map_visibility_changed() -> void:
-	if not campus_map.visible:
-		modes.release(ModeController.Mode.MAP)
-	elif not modes.request(ModeController.Mode.MAP):
-		campus_map.hide()
+## An overlay that opens itself (map, photo view, Sổ tay) holds `mode` while visible, and closes again if another
+## overlay already holds the controls.
+func _bind_overlay(view: CanvasItem, mode: ModeController.Mode) -> void:
+	view.visibility_changed.connect(func() -> void:
+		if not view.visible:
+			modes.release(mode)
+		elif not modes.request(mode):
+			view.hide())
 
 
-## Only EXPLORE gives the player the controls; the map keeps its keys while it is open so M and Esc close it.
+## Only EXPLORE gives the player the controls; an open overlay keeps its keys so its key and Esc close it.
 func _on_mode_changed(mode: ModeController.Mode) -> void:
 	var exploring := mode == ModeController.Mode.EXPLORE
 	player.set_controls_enabled(exploring)
@@ -110,3 +125,9 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	guidance.set_active(exploring)
 	if campus_map != null:
 		campus_map.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.MAP)
+	if photo_view != null:
+		photo_view.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.PHOTO)
+	if journal_screen != null:
+		journal_screen.set_process_unhandled_key_input(exploring or journal_screen.visible)
+	if camera != null:
+		camera.zoom_locked = mode == ModeController.Mode.PHOTO
