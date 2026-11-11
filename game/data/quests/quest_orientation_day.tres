@@ -31,6 +31,13 @@ kind = 2
 target_id = &"loc_toa_e_door"
 description = "Chụp lối vào Tòa E (nhấn C)"
 
+[sub_resource type="Resource" id="Objective_photo_three"]
+script = ExtResource("1_objective")
+kind = 2
+description = "Chụp ảnh 3 địa điểm"
+target_ids = Array[StringName]([&"loc_gate_a_arrival", &"loc_toa_b_door", &"loc_toa_c_door", &"loc_nha_an_door", &"loc_cafe_voi"])
+required_count = 3
+
 [resource]
 script = ExtResource("2_quest")
 quest_id = &"quest_orientation_day"
@@ -38,4 +45,4 @@ title = "Chương 1: Nhập học"
 giver_id = &"npc_guide_an"
 auto_start = true
 completed_dialogue = ExtResource("3_done")
-objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_desk"), SubResource("Objective_card"), SubResource("Objective_photo_e")])
+objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_desk"), SubResource("Objective_card"), SubResource("Objective_photo_e"), SubResource("Objective_photo_three")])

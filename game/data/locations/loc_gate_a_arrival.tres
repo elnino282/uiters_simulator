@@ -1,6 +1,11 @@
-[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CampusLocation" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+[ext_resource type="Texture2D" path="res://assets/ui/album/album_places_v01.png" id="2_album"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_album"]
+atlas = ExtResource("2_album")
+region = Rect2(160, 0, 160, 96)
 
 [resource]
 script = ExtResource("1_location")
@@ -9,3 +14,11 @@ display_name = "Cổng A — khu đón"
 identity_verified = false
 placement_verified = false
 notes = "Game-only arrival point just inside Gate A on the pixel campus. Provisional placement; not surveyed."
+album_title = "Cổng A"
+album_appearance = "Biển đá granite chữ vàng, cổng xếp trắng"
+album_note = "Ai cũng chụp ở đây ngày nhập học"
+album_image = SubResource("AtlasTexture_album")
+photo_subject = Vector2(40, 90)
+photo_radius = 112.0
+fact_source_url = "https://cs.uitmap.site/"
+fact_verified = true

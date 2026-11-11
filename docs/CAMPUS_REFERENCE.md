@@ -10,8 +10,8 @@ them is a claim about the real campus:
 | `loc_gate_a_arrival` | (-4, -150) | Just inside Gate A spawn; convenience point |
 | `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
 | `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; since PR 1.1 behind the Chapter 1 card desk (below) |
-| `npc_student_binh` | (-660, -428) | Near `loc_toa_a_front` |
-| `npc_student_chi` | (-300, -248) | Ambient, on the paved area between the gate and Tòa A |
+| `npc_student_binh` | (-466, -2262) | Beside `loc_cafe_voi`, in front of the Canteen (VS4, 2026-11-11); game choice, not a campus claim |
+| `npc_student_chi` | (-1094, -2178) | Ambient, by `loc_nha_an_door` (VS4, 2026-11-11); game choice, not a campus claim |
 
 All NPCs, names and dialogue are fictional. `placement_verified` stays false for these
 locations, and quest text only names the documented building identity ("Tòa A").

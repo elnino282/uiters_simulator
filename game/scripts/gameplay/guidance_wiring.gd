@@ -17,16 +17,18 @@ var _npcs: Node
 var _pointer: ObjectivePointer
 var _hints: InteractHints
 var _map: CampusPixelMap
+var _player: Node2D
 
 
 func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointer: ObjectivePointer,
-		hints: InteractHints, map: CampusPixelMap, detector: InteractionDetector = null) -> void:
+		hints: InteractHints, map: CampusPixelMap, detector: InteractionDetector = null, player: Node2D = null) -> void:
 	_tracker = tracker
 	_locations = locations
 	_npcs = npcs
 	_pointer = pointer
 	_hints = hints
 	_map = map
+	_player = player
 	_tracker.quest_started.connect(func(_q: QuestDefinition) -> void: refresh())
 	_tracker.quest_updated.connect(func(_q: QuestDefinition, _s: int) -> void: refresh())
 	_tracker.quest_completed.connect(func(_q: QuestDefinition) -> void: refresh())
@@ -40,6 +42,8 @@ func target_node() -> Node2D:
 	var objective := _tracker.active_objective()
 	if objective == null:
 		return null
+	if objective.kind == QuestObjective.Kind.PHOTOGRAPH and objective.marker_location_id.is_empty():
+		return _nearest(_pending_anchors(objective))
 	var location := objective.marker_location_id
 	if location.is_empty() and objective.kind != QuestObjective.Kind.TALK_TO:
 		location = objective.target_id
@@ -60,11 +64,38 @@ func refresh() -> void:
 	if _hints != null:
 		_hints.exclude_point = node.global_position if node != null else Vector2.INF
 	if _map != null:
-		_map.set_objective(node.global_position if node != null else Vector2.ZERO, node != null)
+		var objective := _tracker.active_objective()
+		var marks := PackedVector2Array()
+		if objective != null and objective.kind == QuestObjective.Kind.PHOTOGRAPH and objective.marker_location_id.is_empty():
+			for anchor in _pending_anchors(objective):
+				marks.append(anchor.global_position)
+		elif node != null:
+			marks.append(node.global_position)
+		_map.set_objectives(marks)
 		var was_locked := _map.locked
 		_map.set_locked(not _tracker.state.has_flag(&"map_unlocked"))
 		if was_locked and not _map.locked:
 			map_unlocked.emit()
+
+
+## Anchors of the landmarks a photo step still accepts (CHAPTER_1 step 4: any of five).
+func _pending_anchors(objective: QuestObjective) -> Array[Node2D]:
+	var anchors: Array[Node2D] = []
+	for id in _tracker.pending_targets(objective):
+		var anchor := _locations.get_location_anchor(id)
+		if anchor != null:
+			anchors.append(anchor)
+	return anchors
+
+
+## The anchor nearest the player (the first one when there is no player).
+func _nearest(anchors: Array[Node2D]) -> Node2D:
+	var best: Node2D = null
+	for anchor in anchors:
+		if best == null or (_player != null and _player.global_position.distance_squared_to(anchor.global_position)
+				< _player.global_position.distance_squared_to(best.global_position)):
+			best = anchor
+	return best
 
 
 ## Guidance shows only while exploring (ModeController).

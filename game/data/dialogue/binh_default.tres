@@ -2,13 +2,35 @@
 
 [ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
 [ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="Choice_0"]
+script = ExtResource("3_choice")
+text = "Mình cũng mới tới"
+reply = PackedStringArray("Vậy là có đồng minh rồi!")
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("3_choice")
+text = "Bạn đứng đây làm gì?"
+reply = PackedStringArray("Canh chỗ ngồi đẹp nhất chứ gì nữa.")
 
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Bình"
-text = "Mình đang đợi một bạn tân sinh viên. Chắc sắp tới rồi."
+text = "Ê, bạn cũng tân sinh viên hả? Mình là Bình, cùng khoá nè."
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_0"), SubResource("Choice_1")])
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Đang săn ảnh cho Sổ tay đúng không? Cổng A, Sảnh C với Nhà ăn chụp đẹp lắm."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Nhấn C để chụp, J để xem Album. Chụp xong nhớ khoe mình nha."
 
 [resource]
 script = ExtResource("2_data")
 dialogue_id = &"binh_default"
-lines = Array[ExtResource("1_line")]([SubResource("Line_0")])
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])

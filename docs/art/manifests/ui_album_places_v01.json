@@ -3,7 +3,7 @@
   "asset_id": "ui_album_places_v01",
   "kind": "ui",
   "status": "review",
-  "description": "Album picture sheet for the Sổ tay \"Địa điểm\" page (PD-035): six 160x96 cells in album order (CHAPTER_1 §4). PR 1.4 fills cell 1 (Lối vào Tòa E); the other cells stay empty until VS4. The album AtlasTextures cut their regions from this sheet.",
+  "description": "Album picture sheet for the Sổ tay \"Địa điểm\" page (PD-035): six 160x96 cells in album order (CHAPTER_1 §4): Lối vào Tòa E, Cổng A, Tòa nhà B, Sảnh Tòa C, Nhà ăn, Canteen. The album AtlasTextures cut their regions from this sheet.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -13,7 +13,7 @@
     "frame_height": 96
   },
   "campus_verified": false,
-  "provenance": "Not new art: crops of the in-game render (1:1, nearest, HUD and player hidden) of existing campus art around each landmark, made by game/scripts/journal/album_sheet_cli.gd on 2026-11-11. The Tòa E building art is split into Y-sorted strips, so no single atlas region shows the entrance.",
+  "provenance": "Not new art: crops of the in-game render (1:1, nearest, HUD, player and NPCs hidden) of existing campus art around each landmark, made by game/scripts/journal/album_sheet_cli.gd on 2026-11-11 (cell 1 in PR 1.4, cells 2-6 in VS4). Building art is split into Y-sorted strips, so no single atlas region shows a landmark.",
   "rights": "Derived from the project's own campus art (see depends_on).",
   "reviewer": "",
   "files": [
@@ -26,16 +26,29 @@
         "frame_width": 160,
         "frame_height": 96
       },
-      "transparency": true
+      "transparency": false
     }
   ],
   "depends_on": [
     "uit_building_e_v02",
     "uit_building_e_props_v02",
     "uit_palm_v01",
-    "uit_street_lamp_v01"
+    "uit_street_lamp_v01",
+    "uit_gate_stone_sign_v04",
+    "uit_gate_guard_booth_v04",
+    "uit_gate_retractable_gate_v04",
+    "uit_building_b_v03",
+    "uit_building_c_v02",
+    "canteen_v02",
+    "uit_canteen_props_v02",
+    "cafe_voi_v02"
   ],
   "integration": [
-    "game/data/locations/loc_toa_e_door.tres"
+    "game/data/locations/loc_toa_e_door.tres",
+    "game/data/locations/loc_gate_a_arrival.tres",
+    "game/data/locations/loc_toa_b_door.tres",
+    "game/data/locations/loc_toa_c_door.tres",
+    "game/data/locations/loc_nha_an_door.tres",
+    "game/data/locations/loc_cafe_voi.tres"
   ]
 }

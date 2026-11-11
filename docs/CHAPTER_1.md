@@ -1,6 +1,6 @@
 # Chương 1 – Nhập học và khám phá khuôn viên
 
-Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm bước 0–3 (PR 1.1–1.4); các bước 4–6 chưa có.** Quyết định: PD-032…036 trong
+Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm bước 0–4 (PR 1.1–1.4, VS4); bước 5–6 chưa có (VS5).** Quyết định: PD-032…036 trong
 [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Tài liệu này thay §4 của [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md).
 Mọi NPC, tên và lời thoại đều hư cấu.
 
@@ -20,7 +20,7 @@ Mọi NPC, tên và lời thoại đều hư cấu.
 | 1 | VISIT | `loc_courtyard_a_e` | — | — | Đến bàn phát thẻ ở sân A - E |
 | 2 | TALK_TO | `npc_guide_an` | `loc_courtyard_a_e` | `give_items = [item_student_card]`, `set_flags = [map_unlocked, letter_processed]` | Gặp chị An ở bàn phát thẻ |
 | 3 | PHOTOGRAPH | `loc_toa_e_door` | `loc_toa_e_door` | — | Chụp lối vào Tòa E (nhấn C) |
-| 4 | PHOTOGRAPH | 3 trong `[loc_gate_a_arrival, loc_toa_b_door, loc_toa_c_door, loc_nha_an_door, loc_cafe_voi]` | landmark chưa chụp | — | Chụp ảnh 3 địa điểm trên bản đồ (x/3) |
+| 4 | PHOTOGRAPH | 3 trong `[loc_gate_a_arrival, loc_toa_b_door, loc_toa_c_door, loc_nha_an_door, loc_cafe_voi]` (`target_ids`, `required_count = 3`) | mọi landmark chưa chụp; ! chỉ cái gần nhất | — | Chụp ảnh 3 địa điểm (x/3) |
 | 5 | TALK_TO | `npc_guide_an` | `loc_courtyard_a_e` | `give_items = [item_uit_shirt]` | Quay lại bàn phát thẻ gặp chị An |
 | 6 | EQUIP | `item_uit_shirt` | — | `set_flags = [chapter_1_completed]` | Mở Túi đồ (I) và mặc áo đồng phục |
 
@@ -36,8 +36,8 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
   - Bảo vệ ở booth cổng A: chỉ để hiển thị; tương tác vẫn đi qua `GateCheckpoint`.
   - Chị An: `npc_guide_an`, chuyển từ cổng về bàn phát thẻ.
   - Nhân viên thứ hai ở bàn: tên hư cấu, chọn lúc viết thoại.
-  - Bình: bạn cùng khoá, gặp ở một landmark.
-  - Chi: ambient.
+  - Bình: bạn cùng khoá, đứng trước Canteen (VS4), gợi ý chỗ chụp ảnh.
+  - Chi: ambient, cạnh lối vào Nhà ăn (VS4).
 - **Giọng thoại:** nhân viên ấm áp; sinh viên hài hước. Lựa chọn hội thoại chỉ có một tầng và chỉ để tạo không khí,
   không làm thay đổi state.
 - Lời bảo vệ dựa trên quy định đã kiểm chứng: phải đeo thẻ SV khi vào trường; không có thẻ có thể bị từ chối hoặc phải
@@ -104,7 +104,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 | PR 1.2 | Lựa chọn hội thoại một tầng, bảo vệ đứng cạnh chốt cổng (chỉ hiển thị, có art) — xong 2026-11-11 |
 | PR 1.3 | `ModeController` và marker (làm sớm ở vòng UX/PD-037); `toggle_map`, khoá bản đồ đến khi có thẻ, toast — xong 2026-11-11 |
 | PR 1.4 | Chụp ảnh lối vào Tòa E, `JournalSystem`, Album tối thiểu — xong 2026-11-11 (tạm thời quest hoàn thành sau ảnh Tòa E, cho tới VS4) |
-| VS4 | Đủ 6 landmark, NPC phụ |
+| VS4 | Đủ 6 landmark, NPC phụ — xong 2026-11-11: bước 4, album đủ 6 ô, Bình ở Canteen, Chi ở Nhà ăn (tạm thời quest hoàn thành sau bước 4, cho tới VS5) |
 | VS5 | Túi đồ, áo, trang bị, màn hoàn thành chương |
 | VS6 | Autosave, nút "Tiếp tục" |
 | VS7 | Polish, playtest bấm giờ, build Web |

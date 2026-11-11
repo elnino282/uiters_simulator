@@ -15,6 +15,8 @@ enum View { HIDDEN, CHIP, CARD }
 
 const META_FORMAT := "%s · Nhiệm vụ"
 const HEADER_FORMAT := "%s · %s"
+## Appended to a step that needs several landmarks (CHAPTER_1 step 4).
+const PROGRESS_FORMAT := "%s (%d/%d)"
 const CARD_WIDTH := 320.0
 ## One short beat. The step row swaps palette colors instead of fading (no alpha, UI_STYLE §1).
 const FLASH_SECONDS := 0.25
@@ -126,7 +128,14 @@ func _on_completed(quest: QuestDefinition) -> void:
 func _show_objective(quest: QuestDefinition) -> void:
 	_quest = quest
 	var objective := _tracker.current_objective(quest)
-	text = "%s\n%s" % [HEADER_FORMAT % [period, quest.title], objective.description if objective else ""]
+	text = "%s\n%s" % [HEADER_FORMAT % [period, quest.title], step_text(objective) if objective else ""]
+
+
+## The step row: the description, with the progress when the step needs several landmarks.
+func step_text(objective: QuestObjective) -> String:
+	if objective.required_count <= 1:
+		return objective.description
+	return PROGRESS_FORMAT % [objective.description, _tracker.progress(objective), objective.required_count]
 
 
 ## Opens the card for `peek_seconds`, then folds it to the chip (or hides it when no quest is left).

@@ -6,6 +6,7 @@ extends SceneTreeTest
 func run_tests() -> void:
 	_test_rules()
 	_test_photograph_step()
+	_test_any_of_step()
 	_test_journal()
 	_test_authored_album()
 
@@ -76,6 +77,48 @@ func _test_photograph_step() -> void:
 	check_eq(updates.size(), 2, "Both steps are announced")
 
 
+## CHAPTER_1 step 4: any 2 of 3 landmarks; progress comes from the photo counts, so no new state.
+func _test_any_of_step() -> void:
+	var state := GameState.new()
+	var step := _objective(QuestObjective.Kind.PHOTOGRAPH, &"")
+	step.target_ids = [&"loc_a", &"loc_b", &"loc_c"] as Array[StringName]
+	step.required_count = 2
+	var quest := _quest([_objective(QuestObjective.Kind.VISIT, &"loc_start"), step] as Array[QuestObjective])
+	var tracker := QuestTracker.new(state, [quest] as Array[QuestDefinition])
+	var updates := record(tracker.quest_updated)
+	tracker.start_auto_quests()
+	tracker.record_event(QuestTracker.PHOTOGRAPHED, &"loc_b")
+	tracker.record_event(QuestTracker.VISITED, &"loc_start")
+	check_eq(state.step_of(quest.quest_id), 1, "The any-of step is current")
+	check_eq(tracker.progress(step), 1, "A photo taken before the step counts")
+	check_eq(tracker.pending_targets(step), [&"loc_a", &"loc_c"] as Array[StringName], "Pending landmarks in authored order")
+	check(not tracker.is_satisfied(step), "1 of 2 is not enough")
+	updates.clear()
+	tracker.record_event(QuestTracker.PHOTOGRAPHED, &"loc_b")
+	check(updates.is_empty(), "A repeat photo announces nothing")
+	tracker.record_event(QuestTracker.PHOTOGRAPHED, &"loc_x")
+	check(updates.is_empty() and tracker.progress(step) == 1, "Another landmark does not count")
+	var completed := record(tracker.quest_completed)
+	tracker.record_event(QuestTracker.PHOTOGRAPHED, &"loc_c")
+	check_eq(state.status_of(quest.quest_id), GameState.QuestStatus.COMPLETED, "The second landmark completes the step")
+	check_eq(completed.size(), 1, "quest_completed once")
+	check_eq(step.targets(), step.target_ids, "targets() is the list when there is one")
+	check_eq(_objective(QuestObjective.Kind.PHOTOGRAPH, &"loc_q").targets(), [&"loc_q"] as Array[StringName], "else the single target")
+	# A partial step announces its progress on the same step.
+	var state2 := GameState.new()
+	var step2 := _objective(QuestObjective.Kind.PHOTOGRAPH, &"")
+	step2.target_ids = [&"loc_a", &"loc_b", &"loc_c"] as Array[StringName]
+	step2.required_count = 3
+	var quest2 := _quest([step2] as Array[QuestObjective])
+	var tracker2 := QuestTracker.new(state2, [quest2] as Array[QuestDefinition])
+	tracker2.start_auto_quests()
+	var progress := record(tracker2.quest_updated)
+	tracker2.record_event(QuestTracker.PHOTOGRAPHED, &"loc_a")
+	check_eq(progress, [[quest2, 0]], "Progress re-announces the same step")
+	var hud_text := QuestHud.PROGRESS_FORMAT % [step2.description, tracker2.progress(step2), step2.required_count]
+	check_eq(hud_text, "x (1/3)", "HUD progress format")
+
+
 func _test_journal() -> void:
 	var state := GameState.new()
 	var quest := _quest([_objective(QuestObjective.Kind.PHOTOGRAPH, &"loc_a")] as Array[QuestObjective])
@@ -114,7 +157,8 @@ func _test_authored_album() -> void:
 		var note := JournalScreen.FICTION_FORMAT % location.album_note
 		check(not location.album_note.is_empty() and note.length() <= 44, "Fictional note fits the card: " + where)
 		check(location.fact_verified and location.fact_source_url.begins_with("https://"), "Album facts have a checked source: " + where)
-		check(location.identity_verified, "Only verified landmarks go in the album: " + where)
+		# The album facts are about the landmark (a UIT 360 scene); the anchor itself may be a game-only point
+		# (gate A arrival, the Tòa B door), so its identity_verified flag is not required here.
 		var image := location.album_image as AtlasTexture
 		check(image != null and image.get_size() == Vector2(160, 96), "Curated 160x96 picture cut from the album sheet: " + where)
 		var anchor := locations.get_location_anchor(location.location_id)
@@ -123,9 +167,10 @@ func _test_authored_album() -> void:
 	var quest := gameplay.quests[0]
 	for objective in quest.objectives:
 		if objective.kind == QuestObjective.Kind.PHOTOGRAPH:
-			var target: CampusLocation = null
-			for location in album:
-				if location.location_id == objective.target_id:
-					target = location
-			check(target != null and target.is_photographable(), "Photo step target is a photographable album slot: " + objective.target_id)
+			for id in objective.targets():
+				var target: CampusLocation = null
+				for location in album:
+					if location.location_id == id:
+						target = location
+				check(target != null and target.is_photographable(), "Photo step target is a photographable album slot: " + id)
 	main.free()

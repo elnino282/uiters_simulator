@@ -1,6 +1,11 @@
-[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CampusLocation" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+[ext_resource type="Texture2D" path="res://assets/ui/album/album_places_v01.png" id="2_album"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_album"]
+atlas = ExtResource("2_album")
+region = Rect2(640, 0, 160, 96)
 
 [resource]
 script = ExtResource("1_location")
@@ -9,3 +14,11 @@ display_name = "Lối vào Nhà ăn"
 identity_verified = true
 placement_verified = false
 notes = "In front of the three steps at the outer (south-east) end of the covered walkway with red arches that leads to Nhà ăn (nhà phục vụ sinh viên), where the UIT 360 view 'Trước nhà phục vụ sinh viên' stands. The real door is at the walkway's inner end, hidden from the game camera by the large drum; the entrance point at the steps is the owner's choice (2026-11-09). Walkway position and size from the 3D site model (NewMap.glb); not surveyed. Visited trigger for the canteen; quest step 4 and the canteen NPC are MVP step 2."
+album_title = "Nhà ăn"
+album_appearance = "Khối tròn kính, lối đi mái vòm khung đỏ"
+album_note = "Tới giờ trưa là đông vui hẳn"
+album_image = SubResource("AtlasTexture_album")
+photo_subject = Vector2(-60, -50)
+photo_radius = 96.0
+fact_source_url = "https://cs.uitmap.site/"
+fact_verified = true
