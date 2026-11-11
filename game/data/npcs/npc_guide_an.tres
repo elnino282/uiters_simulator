@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="NPCDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="NPCDefinition" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://data/dialogue/an_desk_default.tres" id="2_dialogue"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npc/npc_guide_an_v01_frames.tres" id="3_frames"]
 
 [resource]
 script = ExtResource("1_npc")
@@ -9,5 +11,6 @@ npc_id = &"npc_guide_an"
 display_name = "An"
 role = "Cán bộ bàn phát thẻ tân sinh viên ở sân giữa Tòa A và Tòa E, đứng yên tại bàn (PD-036; nhân vật hư cấu)."
 dialogue = ExtResource("2_dialogue")
-tint = Color(1, 0.85, 0.7, 1)
+sprite_frames = ExtResource("3_frames")
+tint = Color(1, 1, 1, 1)
 facing = Vector2(0, 1)

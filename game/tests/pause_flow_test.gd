@@ -171,8 +171,8 @@ func _test_to_title_and_back() -> void:
 
 func _start_dialogue() -> void:
 	var guide := _npc(GUIDE)
-	# In front of the card desk (An stands behind it since Chapter 1, PD-036).
-	player.global_position = guide.global_position + Vector2(0, 24)
+	# In front of the card desk: An stands 22 px behind the table front (Chapter 1, PD-036).
+	player.global_position = guide.global_position + Vector2(0, 30)
 	await ticks(4)
 	await _tap_key(KEY_E)
 	check(box.visible and gameplay.dialogue.is_active(), "E starts a dialogue")

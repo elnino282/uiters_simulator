@@ -9,6 +9,7 @@
 script = ExtResource("1_objective")
 target_id = &"npc_gate_guard"
 description = "Trình giấy báo ở cổng A"
+marker_location_id = &"loc_gate_a_check"
 
 [sub_resource type="Resource" id="Objective_desk"]
 script = ExtResource("1_objective")

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "asset_id": "npc_guide_an_v01",
+  "kind": "character",
+  "status": "review",
+  "description": "An, Chapter 1 card-desk staff (fictional): long black ponytail, white UIT polo with blue collar and cuffs, navy trousers. 16x24, 4 directions (down, up, left; right mirrored), idle only; walk columns repeat the idle pose because she stands at the desk.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 96,
+    "frame_width": 16,
+    "frame_height": 24
+  },
+  "campus_verified": false,
+  "provenance": "Master still: Agent Sprite Forge generate2dsprite master_still.py via generate2dmedia route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend); owner chose the take on 2026-11-11. Reduced with the scripts in its art_source folder (majority-vote downscale on a small palette), then finished pixel by pixel by hand (Claude Code) in the same scripts. Views: front = approved master, left and back = master_still.py edits of it (game/art_source/npc_staff_uit_v01/an_left, game/art_source/npc_staff_uit_v01/an_back). Pixel source: game/art_source/npc_staff_uit_v01/handpixel/frames.py (AN). Colours: upl_core_v1, including its UIT brand ramp (0f2c96, 0954d3, 7fa0e6; owner approved 2026-11-11). The frames were reduced on the then-proposed file game/art_source/palettes/upl_core_v1_uit_blue_proposal.gpl, which has the same colours.",
+  "rights": "Original game art. The UIT name and logo belong to the University of Information Technology; the owner allowed their use on the shirt and the desk on 2026-11-11. Characters are fictional.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/npc/npc_guide_an_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 16,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/npc_staff_uit_v01/an_master/master_rgba.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1024,
+        "height": 1024,
+        "frame_width": 1024,
+        "frame_height": 1024
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "shirt_polo_uit_v01"
+  ],
+  "integration": [
+    "game/assets/npc/npc_guide_an_v01_frames.tres",
+    "game/data/npcs/npc_guide_an.tres"
+  ]
+}

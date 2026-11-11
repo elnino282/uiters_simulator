@@ -1,26 +1,48 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bench_lettered.tscn" id="1_table"]
-[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_plastic_chair.tscn" id="2_chair"]
-[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_notice_board.tscn" id="3_banner"]
+[ext_resource type="Texture2D" path="res://assets/campus/card_desk/prop_help_desk_v01.png" id="1_front"]
+[ext_resource type="Texture2D" path="res://assets/campus/card_desk/prop_desk_banner_v01.png" id="2_banner"]
+
+[sub_resource type="RectangleShape2D" id="Footprint_table"]
+size = Vector2(48, 6)
+
+[sub_resource type="RectangleShape2D" id="Footprint_pole"]
+size = Vector2(2, 2)
 
 [node name="CardDesk" type="Node2D"]
 y_sort_enabled = true
-metadata/art_status = "placeholder"
-metadata/asset_id = "prop_help_desk_v01 (planned)"
-metadata/note = "Chapter 1 student-card desk for two staff (PD-036), assembled from existing props until prop_help_desk_v01 is approved. The origin is the ground line of the desk front. The staff NPCs stand behind it in World/NPCs."
+metadata/asset_id = "prop_help_desk_v01, prop_desk_banner_v01"
+metadata/note = "Chapter 1 student-card desk for two staff (PD-036). The origin is the ground line of the table front. Both sprites share one 62x59 canvas (bottom row at y 0): Table sorts at the origin, in front of the staff (who stand 22 px behind it); Banner sorts at y -24, behind them. Footprints are separate shapes on layer 2."
 
-[node name="TableLeft" parent="." instance=ExtResource("1_table")]
-position = Vector2(-12, 0)
+[node name="Banner" type="StaticBody2D" parent="."]
+position = Vector2(0, -24)
+collision_layer = 2
+collision_mask = 0
 
-[node name="TableRight" parent="." instance=ExtResource("1_table")]
-position = Vector2(12, 0)
+[node name="Sprite2D" type="Sprite2D" parent="Banner"]
+texture_filter = 1
+texture = ExtResource("2_banner")
+centered = false
+offset = Vector2(-31, -35)
 
-[node name="ChairLeft" parent="." instance=ExtResource("2_chair")]
-position = Vector2(-12, -26)
+[node name="PoleLeft" type="CollisionShape2D" parent="Banner"]
+position = Vector2(-28, 8)
+shape = SubResource("Footprint_pole")
 
-[node name="ChairRight" parent="." instance=ExtResource("2_chair")]
-position = Vector2(12, -26)
+[node name="PoleRight" type="CollisionShape2D" parent="Banner"]
+position = Vector2(27, 8)
+shape = SubResource("Footprint_pole")
 
-[node name="Banner" parent="." instance=ExtResource("3_banner")]
-position = Vector2(-46, 2)
+[node name="Table" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Table"]
+texture_filter = 1
+texture = ExtResource("1_front")
+centered = false
+offset = Vector2(-31, -59)
+
+[node name="Footprint" type="CollisionShape2D" parent="Table"]
+position = Vector2(0, -3)
+shape = SubResource("Footprint_table")

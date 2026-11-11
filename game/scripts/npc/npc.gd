@@ -35,6 +35,8 @@ func _apply_definition() -> void:
 	interactable.subject_id = definition.npc_id
 	interactable.prompt = "Nói chuyện với %s" % definition.display_name
 	interactable.dialogue = definition.dialogue
+	interactable.hint = Interactable.Hint.TALK
+	interactable.marker_height = 20.0
 	if definition.sprite_frames != null:
 		_sprite.sprite_frames = definition.sprite_frames
 	_sprite.modulate = definition.tint

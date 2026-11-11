@@ -118,7 +118,7 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
   có `TimeSystem`.
 - Mô tả bước tối đa 30 ký tự (một dòng); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng (panel cao thêm
   32 px) nhưng không được viết như vậy.
-- **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (6 s) thu về **chip**
+- **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (4 s) thu về **chip**
   "[Tab] Nhiệm vụ" (phím kiểu prompt [E], 136×44). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
   Không còn quest đang làm thì ẩn hẳn. Ẩn toàn bộ khi hộp thoại, biển đọc hoặc bản đồ đang mở (PD-033).
 - Hoàn thành quest: thẻ một dòng "Hoàn thành: <tên quest>", cao 44 px, rồi ẩn sau `peek_seconds`.

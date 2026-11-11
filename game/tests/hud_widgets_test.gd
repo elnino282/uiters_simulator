@@ -441,7 +441,7 @@ func _test_main_scene() -> void:
 	var hud := main.get_node("HUD/QuestHud") as QuestHud
 	var box := main.get_node("HUD/DialogueBox") as DialogueBox
 	var an := main.get_node("World/NPCs/GuideAn") as NPC
-	player.global_position = an.global_position + Vector2(0, 24)
+	player.global_position = an.global_position + Vector2(0, 30)
 	await ticks(SLIDE_TICKS)
 	check(prompt.visible, "Main: prompt shows near An")
 	check_eq(prompt.get_parent_area_size(), Vector2(640, 360), "Main: prompt clamps against the 640x360 viewport")

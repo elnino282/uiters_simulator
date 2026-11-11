@@ -111,7 +111,7 @@ func _test_placement() -> void:
 	var desk := main.get_node("World/CardDesk") as Node2D
 	check(desk != null and desk.y_sort_enabled, "The card desk is a Y-sorted world prop")
 	check(an.global_position.distance_to(locations.get_location_anchor(&"loc_courtyard_a_e").global_position) <= 48.0, "An stands at the courtyard desk")
-	var talk_spot := an.global_position + Vector2(0, 24)
+	var talk_spot := an.global_position + Vector2(0, 30)
 	var player_shape := (player.get_node("CollisionShape2D") as CollisionShape2D).shape
 	check(not _blocked(space, player_shape, talk_spot), "The player fits in front of the desk")
 	var arrival := locations.get_location_anchor(&"loc_gate_a_arrival").global_position
@@ -154,9 +154,15 @@ func _test_loop() -> void:
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.ACTIVE, "Chapter 1 starts with the game")
 	check_eq(state.step_of(QUEST_ID), 0, "Step 0 is current")
 	check(hud.visible and hud.text.contains("Trình giấy báo ở cổng A"), "HUD shows the gate step at once")
+	var pointer := gameplay.objective_pointer
+	var map := main.get_node("HUD/CampusMap") as CampusPixelMap
+	check(pointer != null and gameplay.interact_hints != null, "GameplayRoot resolves the guidance views")
+	check(pointer.target == locations.get_location_anchor(&"loc_gate_a_check"), "Step 0 guides to the gate check")
+	check(map.has_objective(), "The map marks the current objective")
+	check(not CampusPixelMap.TITLE.contains("chưa xác minh"), "The map title has no unverified-north note")
 
 	# Talking to An before the gate check is a default line and does not skip a step.
-	await _go_to(an, Vector2(0, 24))
+	await _go_to(an, Vector2(0, 30))
 	check(prompt.visible and prompt.text.contains("An"), "Prompt names the NPC in reach")
 	await tap_action(&"interact")
 	check(box.visible and gameplay.dialogue.current_line() != null, "E opens the dialogue")
@@ -179,23 +185,37 @@ func _test_loop() -> void:
 	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Letter: talking to the guard is recorded")
 	check_eq(state.step_of(QUEST_ID), 1, "The gate check completes step 0")
 	check(hud.text.contains("bàn phát thẻ"), "HUD shows the desk step")
+	check(pointer.target == locations.get_location_anchor(&"loc_courtyard_a_e"), "Step 1 guides to the card desk")
+	await ticks(2)
+	check_eq(pointer.shown, ObjectivePointer.Shown.ARROW, "From the gate the desk is off screen: edge arrow")
+	check(pointer.arrow_direction.y < 0, "The arrow points up the campus (%s)" % pointer.arrow_direction)
+	check_eq(map.player_marker_position(), map.player_marker_position().round(), "The map pin sits on whole pixels")
 
 	# Step 1: reach the desk in the A–E courtyard.
 	await _go_to(locations.get_location_anchor(&"loc_courtyard_a_e"), Vector2.ZERO)
 	check_eq(state.step_of(QUEST_ID), 2, "Reaching the courtyard desk advances the quest")
 	check(hud.text.contains("chị An"), "HUD shows the talk step")
+	check(pointer.target == an, "Step 2 guides to An herself")
+	await _go_to(an, Vector2(0, 30))
+	check_eq(pointer.shown, ObjectivePointer.Shown.NONE, "In front of An the [E] prompt replaces the !")
+	var hinted := gameplay.interact_hints.shown_targets()
+	check(hinted.has(_npc(&"npc_desk_staff").interactable), "Huy, near but not focused, gets a talk icon")
+	check(not hinted.has(an.interactable), "An (focused and guided) gets no icon")
 
 	# Step 2: An takes the letter, hands over the card and the map.
-	await _go_to(an, Vector2(0, 24))
+	await _go_to(an, Vector2(0, 30))
 	await _talk("giấy báo nhập học", 4)
 	check(state.has_student_card and state.has_admission_letter, "An gives the card; the letter stays")
 	check(state.has_flag(&"map_unlocked") and state.has_flag(&"letter_processed"), "Map unlocked and letter processed")
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Steps 0–2 complete the quest for now")
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
+	await ticks(2)
+	check(pointer.target == null and pointer.shown == ObjectivePointer.Shown.NONE, "No guidance once the quest is done")
+	check(not map.has_objective(), "No map marker once the quest is done")
 
 	await _talk("thoải mái", 1)
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Completed quest stays completed")
-	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 24))
+	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 30))
 	await _talk("chị An", 2)
 
 
@@ -253,7 +273,7 @@ func _tap_key(keycode: Key) -> void:
 func _test_modes() -> void:
 	var map := main.get_node("HUD/CampusMap") as CampusPixelMap
 	check(gameplay.campus_map == map, "GameplayRoot resolves the campus map")
-	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 24))
+	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 30))
 	await tap_action(&"interact")
 	check_eq(gameplay.modes.current(), ModeController.Mode.DIALOGUE, "Talking enters DIALOGUE")
 	check(not hud.visible, "The quest tracker hides during a dialogue")

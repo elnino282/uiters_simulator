@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 2,
-    "review": 4
+    "review": 8
   },
   "assets": [
     {
@@ -695,6 +695,150 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/canteen_v02.json"
+    },
+    {
+      "id": "npc_desk_staff_v01",
+      "category": "character",
+      "description": "Huy (provisional name), Chapter 1 card-desk staff (fictional): short black hair, white UIT polo with blue collar and cuffs, navy trousers. 16x24, 4 directions, idle only.",
+      "source_refs": {
+        "depends_on": [
+          "shirt_polo_uit_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Master still: Agent Sprite Forge generate2dsprite master_still.py via generate2dmedia route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend); owner chose the take on 2026-11-11. Reduced with the scripts in its art_source folder (majority-vote downscale on a small palette), then finished pixel by pixel by hand (Claude Code) in the same scripts. Views: front = approved master, left and back = master_still.py edits (game/art_source/npc_staff_uit_v01/huy_left, game/art_source/npc_staff_uit_v01/huy_back). Pixel source: game/art_source/npc_staff_uit_v01/handpixel/frames.py (HUY). Colours: upl_core_v1, including its UIT brand ramp (0f2c96, 0954d3, 7fa0e6; owner approved 2026-11-11). The frames were reduced on the then-proposed file game/art_source/palettes/upl_core_v1_uit_blue_proposal.gpl, which has the same colours."
+      },
+      "editable_source": "game/art_source/npc_staff_uit_v01/huy_master/master_rgba.png",
+      "exported_png": "game/assets/npc/npc_desk_staff_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 16,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/npc/npc_desk_staff_v01_frames.tres",
+        "game/data/npcs/npc_desk_staff.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art. The UIT name and logo belong to the University of Information Technology; the owner allowed their use on the shirt and the desk on 2026-11-11. Characters are fictional.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/npc_desk_staff_v01.json"
+    },
+    {
+      "id": "npc_guide_an_v01",
+      "category": "character",
+      "description": "An, Chapter 1 card-desk staff (fictional): long black ponytail, white UIT polo with blue collar and cuffs, navy trousers. 16x24, 4 directions (down, up, left; right mirrored), idle only; walk columns repeat the idle pose because she stands at the desk.",
+      "source_refs": {
+        "depends_on": [
+          "shirt_polo_uit_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Master still: Agent Sprite Forge generate2dsprite master_still.py via generate2dmedia route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend); owner chose the take on 2026-11-11. Reduced with the scripts in its art_source folder (majority-vote downscale on a small palette), then finished pixel by pixel by hand (Claude Code) in the same scripts. Views: front = approved master, left and back = master_still.py edits of it (game/art_source/npc_staff_uit_v01/an_left, game/art_source/npc_staff_uit_v01/an_back). Pixel source: game/art_source/npc_staff_uit_v01/handpixel/frames.py (AN). Colours: upl_core_v1, including its UIT brand ramp (0f2c96, 0954d3, 7fa0e6; owner approved 2026-11-11). The frames were reduced on the then-proposed file game/art_source/palettes/upl_core_v1_uit_blue_proposal.gpl, which has the same colours."
+      },
+      "editable_source": "game/art_source/npc_staff_uit_v01/an_master/master_rgba.png",
+      "exported_png": "game/assets/npc/npc_guide_an_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 16,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/npc/npc_guide_an_v01_frames.tres",
+        "game/data/npcs/npc_guide_an.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art. The UIT name and logo belong to the University of Information Technology; the owner allowed their use on the shirt and the desk on 2026-11-11. Characters are fictional.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/npc_guide_an_v01.json"
+    },
+    {
+      "id": "prop_desk_banner_v01",
+      "category": "prop",
+      "description": "Chapter 1 student-card desk, back part: banner 'CHÀO MỪNG / TÂN SINH VIÊN' (hand-set 3x5 pixel lettering) on two poles, and two blue chairs. Sorts behind the staff. Same 62x59 canvas as prop_help_desk_v01.",
+      "source_refs": {
+        "depends_on": [
+          "prop_help_desk_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Master still: Agent Sprite Forge generate2dsprite master_still.py via generate2dmedia route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend); owner chose the take on 2026-11-11. Reduced with the scripts in its art_source folder (majority-vote downscale on a small palette), then finished pixel by pixel by hand (Claude Code) in the same scripts. Pixel source: game/art_source/prop_help_desk_v01/handpixel/compose.py (banner, poles and lettering drawn by hand; chairs from the reduction). Colours: upl_core_v1, including its UIT brand ramp (0f2c96, 0954d3, 7fa0e6; owner approved 2026-11-11). The frames were reduced on the then-proposed file game/art_source/palettes/upl_core_v1_uit_blue_proposal.gpl, which has the same colours."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/card_desk/prop_desk_banner_v01.png",
+      "expected_size": {
+        "width": 62,
+        "height": 59,
+        "frame_width": 62,
+        "frame_height": 59
+      },
+      "pivot": {
+        "x": 31.0,
+        "y": 35.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/card_desk.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/card_desk.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art. The UIT name and logo belong to the University of Information Technology; the owner allowed their use on the shirt and the desk on 2026-11-11. Characters are fictional.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_desk_banner_v01.json"
+    },
+    {
+      "id": "prop_help_desk_v01",
+      "category": "prop",
+      "description": "Chapter 1 student-card desk, table part: cream table top with a laptop, ID cards and a pen cup, UIT-blue cloth with the UIT mark. Sorts at the desk's ground line, in front of the staff. Same 62x59 canvas as prop_desk_banner_v01.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Master still: Agent Sprite Forge generate2dsprite master_still.py via generate2dmedia route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend); owner chose the take on 2026-11-11. Reduced with the scripts in its art_source folder (majority-vote downscale on a small palette), then finished pixel by pixel by hand (Claude Code) in the same scripts. Pixel source: game/art_source/prop_help_desk_v01/handpixel/compose.py (table from the reduction, UIT mark redrawn, outline, split at the table top). Colours: upl_core_v1, including its UIT brand ramp (0f2c96, 0954d3, 7fa0e6; owner approved 2026-11-11). The frames were reduced on the then-proposed file game/art_source/palettes/upl_core_v1_uit_blue_proposal.gpl, which has the same colours."
+      },
+      "editable_source": "game/art_source/prop_help_desk_v01/desk_master/master_rgba.png",
+      "exported_png": "game/assets/campus/card_desk/prop_help_desk_v01.png",
+      "expected_size": {
+        "width": 62,
+        "height": 59,
+        "frame_width": 62,
+        "frame_height": 59
+      },
+      "pivot": {
+        "x": 31.0,
+        "y": 59.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/card_desk.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/card_desk.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art. The UIT name and logo belong to the University of Information Technology; the owner allowed their use on the shirt and the desk on 2026-11-11. Characters are fictional.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_help_desk_v01.json"
     },
     {
       "id": "shirt_polo_uit_v01",

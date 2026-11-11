@@ -4,7 +4,7 @@ extends PanelContainer
 ##
 ## Three views (progressive disclosure):
 ## - CARD: "<period> · <quest>" and the current step. It shows by itself when a quest starts, a step changes or a
-##   quest completes, then folds back after `peek_seconds`. Tab (`toggle_quest`) pins it open or folds it.
+##   quest completes, then folds back after `peek_seconds` (4 s). Tab (`toggle_quest`) pins it open or folds it.
 ## - CHIP: a small "[Tab] Nhiệm vụ" reminder while a quest is active and the card is folded.
 ## - HIDDEN: no active quest.
 ## While another overlay holds the controls (dialogue, sign, map, see ModeController) it hides completely.
@@ -31,7 +31,7 @@ const FLASH_LABEL := &"UiInkLabel"
 			_lines[0] = META_FORMAT % period
 			_show_lines()
 ## How long the card stays open by itself after a quest change.
-@export var peek_seconds: float = 6.0
+@export var peek_seconds: float = 4.0
 ## The visible card rows, joined by newlines.
 @export_multiline var text: String:
 	get:

@@ -1,0 +1,13 @@
+Create exactly ONE square image (1024x1024).
+
+Style: premium 16-bit pixel art (SNES era) for a cozy top-down pixel-art university life game in the style of Stardew Valley, crisp visible chunky pixels, limited palette, strong dark outline, 3-tone cel shading, no smooth gradients, no blur. No text, no letters, no numbers, no logo, no watermark, no signature, no UI, no border, no frame, no grid. The ONLY written character allowed anywhere is the small UIT logo on the shirt; nothing else carries any character, letter or symbol.
+
+Reference images: the FIRST attached image is the official UIT polo shirt he wears; copy the shirt design: white body, blue collar and cuffs, the UIT logo on the left chest exactly. The SECOND attached image is an approved in-game sprite from the same game (an in-game screenshot of the target game): match its pixel-art style, outline weight, shading, figure size and position on the canvas; do NOT copy the characters, benches, board or the floor.
+
+Subject: a young Vietnamese university staff man, full body, standing, top-down three-quarter view (camera above and in front, like a 16-bit RPG), clearly FACING THE VIEWER: his face, gaze and chest turn straight toward the viewer; forward is out of the picture and his back is never visible. Early twenties, easygoing grin, warm light-tan skin, short neat black hair with a light side part, small dark eyes. He wears the university polo shirt from the FIRST image: white body, royal-blue collar and royal-blue sleeve cuffs, a small blue UIT logo on his left chest. Dark navy trousers, simple black shoes. A lanyard with a staff card hangs on his chest. Medium build, upright, relaxed arms at her sides. Standing straight, arms relaxed, a gentle welcoming smile.
+
+Size and position: one single figure, the top of the figure (including hair, headgear, raised weapons and effects) about 14 percent below the top edge of the canvas and its lowest point about 14 percent above the bottom edge (the figure about 72 percent of the canvas height), centred horizontally, generous empty magenta margin on every side, nothing touching or crossing the edges. The whole figure is drawn with solid, fully opaque pixels: no transparency, no semi-transparent glow, no soft aura, nothing blended with the background.
+
+Chunky readable silhouette with a big head (about one third of the body height) so it still reads at 16x24 pixels; dark outline; soft warm palette with cream, navy and royal blue.
+
+Background: solid flat pure magenta #FF00FF everywhere outside the character, no shadow, no ground, no glow on the background.

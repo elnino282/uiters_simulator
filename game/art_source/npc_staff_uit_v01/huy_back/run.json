@@ -1,0 +1,84 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-10T21:15:29.269Z",
+  "name": "npc_desk_staff_v01",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "7cc84218476d7830b2f4252406a1e956d756c242a330c1050852076ac2af3f48",
+    "bytes": 1761
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "274197263450e2ff8036ccf4378bcffdb2f5a62b19761849b38b497741144a98",
+    "bytes": 1941
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../huy_master/master.png",
+      "sha256": "385e8588b1ed767315bf432be1bd6f3bcbda8af79a387711b4d1c6f1d61bb674",
+      "bytes": 216149
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "5f920b3c8f37118e144f40c1c021cba87b691413cd83cb4dc5437ad500df6562",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 38.771,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "8d11b647debdd404e8a6201d6bd91afeecb496af915d10ce21f0f3a6fc14a1e9",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "8d11b647debdd404e8a6201d6bd91afeecb496af915d10ce21f0f3a6fc14a1e9",
+        "bytes": 1272185,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../huy_master/master.png",
+      "sha256": "385e8588b1ed767315bf432be1bd6f3bcbda8af79a387711b4d1c6f1d61bb674",
+      "bytes": 216149
+    },
+    "change": "turn the character to face AWAY from the viewer: a back view from the same top-down three-quarter camera, we see the back of the head and hair and the back of the white polo with its blue collar; standing straight with arms relaxed; keep the same outfit, colours, proportions and size",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 34 percent from the left edge and its right-most point about 34 percent from the right edge"
+  },
+  "warnings": []
+}

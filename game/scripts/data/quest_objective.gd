@@ -10,6 +10,9 @@ enum Kind { TALK_TO, VISIT }
 @export var description: String
 ## Optional lines the target says while this objective is current (TALK_TO only).
 @export var dialogue: DialogueData
+## The `loc_*` anchor the guidance markers point at (PD-037). Empty: a VISIT points at its target location and a
+## TALK_TO at the NPC with that id.
+@export var marker_location_id: StringName
 ## Rewards applied when this step completes (PD-032), in this order: items taken, items given, flags set.
 @export var take_items: Array[StringName] = []
 @export var give_items: Array[StringName] = []

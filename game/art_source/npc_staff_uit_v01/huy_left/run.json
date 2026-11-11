@@ -1,0 +1,84 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-10T21:14:49.969Z",
+  "name": "npc_desk_staff_v01",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "334d6d0b3c2695dafd3ab7317084c224c180d13b89ae677dae7b780675fdc3f9",
+    "bytes": 1688
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "274197263450e2ff8036ccf4378bcffdb2f5a62b19761849b38b497741144a98",
+    "bytes": 1941
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../huy_master/master.png",
+      "sha256": "385e8588b1ed767315bf432be1bd6f3bcbda8af79a387711b4d1c6f1d61bb674",
+      "bytes": 216149
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "5f920b3c8f37118e144f40c1c021cba87b691413cd83cb4dc5437ad500df6562",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 62.588,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "2819d3801ac1b381b4c4b6714f5ac7bfcfc1d363dfd091181e35b740038964f9",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "2819d3801ac1b381b4c4b6714f5ac7bfcfc1d363dfd091181e35b740038964f9",
+        "bytes": 1231758,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../huy_master/master.png",
+      "sha256": "385e8588b1ed767315bf432be1bd6f3bcbda8af79a387711b4d1c6f1d61bb674",
+      "bytes": 216149
+    },
+    "change": "turn the character to face LEFT: a side view (profile to three-quarter) from the same top-down three-quarter camera, standing straight with arms relaxed; keep the same outfit, colours, hair, proportions and size",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 34 percent from the left edge and its right-most point about 34 percent from the right edge"
+  },
+  "warnings": []
+}

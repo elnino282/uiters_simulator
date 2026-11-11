@@ -1,0 +1,71 @@
+{
+  "status": "pass",
+  "method": "forge_palette.quantize_image: OKLab-nearest palette colour per pixel (exact palette colours kept), alpha binary at the threshold, then the written PNGs re-read and measured with forge_palette.fit_report against the palette",
+  "notProven": [
+    "Visual quality after snapping: compare an output with its input.",
+    "Indexed PNGs are engine exports; they are not checked by builders.",
+    "No --max-delta-e gate was set."
+  ],
+  "checks": [
+    {
+      "id": "output_off_palette_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "output_partial_alpha_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "max_delta_e",
+      "status": "skipped",
+      "value": 0.105815,
+      "threshold": null
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../desk_box_48.png",
+      "sha256": "0c8c72fdf6ff28f8c6c295b91fd14c6467b67bfa79b6e829ceb435d8e1c5ee60",
+      "bytes": 2800
+    },
+    {
+      "path": "../../../palettes/upl_core_v1_uit_blue_proposal.gpl",
+      "sha256": "01ccb8920322df0523b68d726355689bd40a031bc53459577570401ab5c386f6",
+      "bytes": 844
+    }
+  ],
+  "outputs": [
+    {
+      "path": "desk_box_48.png",
+      "sha256": "cf30013808e23be99eb67e70dddbca004e3d474aa118a371a7979b78a9be4977",
+      "bytes": 948
+    }
+  ],
+  "tool": {
+    "name": "palette_tool",
+    "version": "0.5.0"
+  },
+  "fit": {
+    "desk_box_48.png": {
+      "measured_px": 1377,
+      "alpha_threshold": 128,
+      "off_palette_px": 1377,
+      "partial_alpha_px": 0,
+      "colors": 732,
+      "palette_colors_used": 16,
+      "mean_delta_e": 0.038139,
+      "p95_delta_e": 0.070074,
+      "max_delta_e": 0.105815
+    }
+  },
+  "totals": {
+    "max_delta_e": 0.105815,
+    "worst_p95_delta_e": 0.070074,
+    "off_palette_px": 1377
+  },
+  "locked_inputs": []
+}

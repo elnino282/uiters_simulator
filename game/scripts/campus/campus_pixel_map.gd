@@ -2,8 +2,22 @@ class_name CampusPixelMap
 extends Control
 ## Campus map overlay for CampusPixelArt (M toggles, Esc closes). Drawn from the Phase 01 layout data in the same
 ## frame as the world (gate_demo_conversion.tres), so it matches the pixel-art campus. UI only: no physics.
+## Frame, title and legend follow docs/art/UI_STYLE.md; the "you are here" pin and the objective marker are drawn
+## last so nothing covers them (2026-11-11 feedback). Orientation and scale are unverified: see CAMPUS_REFERENCE.md.
 
 const PANEL := Rect2(16, 16, 608, 328)
+const TITLE := "Bản đồ khuôn viên UIT"
+const CLOSE_HINT := "M / Esc: đóng"
+const HEADER_HEIGHT := 36.0
+const FOOTER_HEIGHT := 30.0
+const UI_FONT_SIZE := 25
+const INK := Color("222034")
+const WOOD := Color("674c3b")
+const PAPER := Color("eee5cf")
+const MAP_GROUND := Color("172b32")
+const PIN := Color("e5ac69")
+const OBJECTIVE := Color("c46c56")
+const BLINK_SECONDS := 0.5
 ## Display names that differ from the Phase 01 export (which is byte-pinned and never edited). Keyed by record id.
 const LABEL_OVERRIDES := {"building_03": "Canteen"}
 const COLORS := {
@@ -18,6 +32,8 @@ var _labels: Array = []      # [text, map position]
 var _gates: Array = []
 var _scale := 1.0
 var _origin := Vector2.ZERO
+var _objective := Vector2.ZERO
+var _has_objective := false
 
 
 func configure(world_area: Rect2, actor: Node2D) -> void:
@@ -27,8 +43,8 @@ func configure(world_area: Rect2, actor: Node2D) -> void:
 	var result := CampusLayoutImporter.load_dir(config.data_dir)
 	var conv := CampusCoordinateConverter.from_metadata(result.metadata, config)
 	var inner := PANEL.grow(-12)
-	inner.position.y += 14
-	inner.size.y -= 14
+	inner.position.y += HEADER_HEIGHT - 12.0
+	inner.size.y -= HEADER_HEIGHT + FOOTER_HEIGHT - 24.0
 	_scale = minf(inner.size.x / area.size.x, inner.size.y / area.size.y)
 	_origin = inner.position + (inner.size - area.size * _scale) * 0.5
 	_shapes.clear()
@@ -51,6 +67,26 @@ func configure(world_area: Rect2, actor: Node2D) -> void:
 ## Map label of a building record: the owner's display name if there is one, else the export name without its suffix.
 static func label_for(id: String, export_name: String) -> String:
 	return LABEL_OVERRIDES.get(id, export_name.get_slice(" (", 0))
+
+
+## Shows the current quest target (world position) on the map, or hides the marker.
+func set_objective(world_position: Vector2, shown: bool) -> void:
+	_objective = world_position
+	_has_objective = shown
+	queue_redraw()
+
+
+func has_objective() -> bool:
+	return _has_objective
+
+
+## Where the "you are here" pin is drawn, in this control's space (whole pixels).
+func player_marker_position() -> Vector2:
+	return _to_map(player.global_position).round() if player != null else Vector2.INF
+
+
+func objective_marker_position() -> Vector2:
+	return _to_map(_objective).round()
 
 
 func _to_map(p: Vector2) -> Vector2:
@@ -81,18 +117,59 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(PANEL, Color("172b32ee"))
-	draw_rect(PANEL, Color("eee5cf"), false, 1.0)
-	var font := ThemeDB.fallback_font
-	draw_string(font, PANEL.position + Vector2(10, 18), "UIT — bản đồ khuôn viên (M để đóng) · hướng Bắc chưa xác minh", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("eee5cf"))
+	# Frame (UI_STYLE §3): 1 px ink, 3 px wood, then an opaque map ground. No alpha.
+	draw_rect(PANEL, INK)
+	draw_rect(PANEL.grow(-1), WOOD)
+	draw_rect(PANEL.grow(-4), MAP_GROUND)
+	var ui_font := get_theme_default_font()
+	var small := ThemeDB.fallback_font
+	draw_string(ui_font, PANEL.position + Vector2(12, 28), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 	for s in _shapes:
 		draw_colored_polygon(s[1], COLORS.get(s[0], Color.WHITE))
 	for l in _labels:
-		draw_string(font, l[1] + Vector2(-30, 4), l[0], HORIZONTAL_ALIGNMENT_CENTER, 60, 9, Color("222034"))
+		draw_string(small, l[1] + Vector2(-30, 4), l[0], HORIZONTAL_ALIGNMENT_CENTER, 60, 9, INK)
 	for g in _gates:
-		draw_circle(g[1], 3.0, Color("e5ac69"))
-		draw_string(font, g[1] + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("e5ac69"))
+		draw_circle(g[1], 3.0, PIN)
+		draw_string(small, g[1] + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, PIN)
+	_draw_legend(ui_font)
+	if _has_objective:
+		_draw_objective(objective_marker_position())
 	if player != null:
-		var p := _to_map(player.global_position)
-		draw_circle(p, 3.5, Color("222034"))
-		draw_circle(p, 2.5, Color("f1c9a0"))
+		_draw_pin(player_marker_position(), small)
+
+
+func _draw_legend(font: Font) -> void:
+	var y := PANEL.end.y - 10.0
+	var x := PANEL.position.x + 14.0
+	_draw_pin_dot(Vector2(x + 4, y - 8))
+	draw_string(font, Vector2(x + 14, y), "Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	_draw_objective(Vector2(x + 76, y - 8))
+	draw_string(font, Vector2(x + 86, y), "Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x
+	draw_string(font, Vector2(PANEL.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+
+
+## "You are here": a ring that blinks between two colours (no alpha), a pin with an ink outline and a "Bạn" tag.
+func _draw_pin(p: Vector2, font: Font) -> void:
+	var blink := int(Time.get_ticks_msec() / (BLINK_SECONDS * 1000.0)) % 2 == 0
+	draw_circle(p, 8.0, INK)
+	draw_circle(p, 7.0, PIN if blink else PAPER)
+	draw_circle(p, 5.0, INK)
+	_draw_pin_dot(p)
+	var tag := Rect2(p + Vector2(-11, -24), Vector2(22, 12))
+	draw_rect(tag, INK)
+	draw_rect(tag.grow(-1), PIN)
+	draw_string(font, tag.position + Vector2(0, 10), "Bạn", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 10, INK)
+
+
+func _draw_pin_dot(p: Vector2) -> void:
+	draw_circle(p, 4.0, INK)
+	draw_circle(p, 3.0, PIN)
+	draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), PAPER)
+
+
+func _draw_objective(p: Vector2) -> void:
+	var outer := PackedVector2Array([p + Vector2(0, -7), p + Vector2(7, 0), p + Vector2(0, 7), p + Vector2(-7, 0)])
+	var inner := PackedVector2Array([p + Vector2(0, -5), p + Vector2(5, 0), p + Vector2(0, 5), p + Vector2(-5, 0)])
+	draw_colored_polygon(outer, INK)
+	draw_colored_polygon(inner, OBJECTIVE)

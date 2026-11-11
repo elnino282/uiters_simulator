@@ -1,6 +1,6 @@
 """upl_core_v1 palette, indexed canvases and checks shared by the building codeart scripts.
 
-Images are numpy index arrays (H, W) of uint8: 0 = transparent, 1..24 = palette entry in upl_core_v1 order.
+Images are numpy index arrays (H, W) of uint8: 0 = transparent, 1..27 = palette entry in upl_core_v1 order.
 `to_rgba()` turns them into binary-alpha RGBA PIL images, so every export is palette-exact by construction.
 """
 import json
@@ -15,7 +15,8 @@ RGB = [(0, 0, 0)] + [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in _hex
 
 # short names, in upl_core_v1 order (index = position + 1)
 NAMES = ["ink", "ink2", "n1", "n2", "n3", "n4", "veg1", "veg2", "veg3", "veg4", "earth1", "earth2", "earth3", "earth4",
-         "cool1", "cool2", "cool3", "warm1", "warm2", "warm3", "skin1", "skin2", "skin3", "skin4"]
+         "cool1", "cool2", "cool3", "warm1", "warm2", "warm3", "skin1", "skin2", "skin3", "skin4",
+         "uit1", "uit2", "uit3"]  # UIT brand ramp (2026-11-11): UIT-branded items only
 assert len(NAMES) == len(_hex), "upl_core_v1 changed: update NAMES"
 P = {n: i + 1 for i, n in enumerate(NAMES)}
 P["none"] = 0

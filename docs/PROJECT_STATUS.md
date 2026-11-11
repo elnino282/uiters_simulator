@@ -62,7 +62,37 @@ story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0–2 (gate �
 the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
 after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
 
-## UX pass (2026-11-11, not committed)
+## Guidance pass (2026-11-11, branch `feat/chapter1-guidance`, not committed)
+
+The owner's playtest feedback is fixed in code (PD-037):
+- a "!" over the objective and an edge arrow when it is off screen;
+- talk/look icons over nearby interactables;
+- a map with a "Bạn" pin, an objective marker, a legend and a new title;
+- a 4 s quest card.
+
+Art (same day):
+- The card desk is now real art: a table with a UIT cloth, and a banner reading "CHÀO MỪNG TÂN SINH VIÊN".
+- An and Huy wear the UIT polo (16×24, 4 directions).
+- Route: the owner chose the Agent Sprite Forge masters (Codex local CLI, no API spend); the frames were then
+  reduced and finished by hand in pixel maps.
+- Manifests are `review`. The owner approved the UIT blue ramp (0f2c96, 0954d3, 7fa0e6); it is now part of
+  `upl_core_v1` (STYLE_GUIDE, `tools/art/render_phase03_art.py`).
+- The Pixelorama MCP bridge did not write pixels in this session, so there is no `.pxo` for these assets yet; their
+  editable sources are the pixel-map scripts.
+- A local `.venv` (Python 3.12, `tools/requirements-dev.txt`) was added on this Mac; `.forge/` (the Forge ledger) is
+  gitignored.
+
+Final local run (2026-11-11, after the art): all 41 Godot steps of `validate.yml` exit 0, with no `FAIL` or script
+error in any log. The Python checks also pass: `validate_repo.py`, `build_uit_campus.py --check`,
+`build_asset_index.py --check`, and `unittest` (35 tests, OK). No manual playtest.
+
+Tests: all 41 Godot steps of `validate.yml` exit 0 locally, including the new `guidance_test` (41 checks) and
+`gameplay_loop_test` (117). `campus_boundary_test` now skips `GateACheck`, which stands outside the closed gate by
+design. With the `.venv`, the Python checks pass for the first time on this Mac: `validate_repo.py`,
+`build_uit_campus.py --check`, `build_asset_index.py --check` and `unittest` (OK). Windowed captures checked the edge
+arrow, the "!", the icons and the map. No manual playtest yet.
+
+## UX pass (2026-11-11)
 
 [UX_AUDIT.md](UX_AUDIT.md) records the audit. Changes:
 - **Quest tracker:** a two-row card (320×76 instead of 320×140). It peeks for 6 s on every quest change, then folds to

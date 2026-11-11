@@ -1,0 +1,185 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "created": "2026-11-10T21:12:16.902Z",
+  "name": "npc_guide_an_v01",
+  "subject": "a young Vietnamese university staff woman, full body, standing",
+  "identity_recap": "young Vietnamese staff woman with a long black ponytail in a white UIT polo with blue collar and cuffs, navy trousers",
+  "facing": "front",
+  "view": "top-down three-quarter view (camera above and in front, like a 16-bit RPG)",
+  "finish": "pixel",
+  "class": "hero",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      357,
+      138,
+      667,
+      926
+    ],
+    "anchor": [
+      520.5,
+      926.0
+    ],
+    "opaque_area_px": 176203,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "b69c0f91eaa0259b75631be2ffe3ca0be402557685aedb21873931794c6cef71",
+      "bytes": 213245,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "384aebd06c9bba07799b27767bcd83119f96a07cddb511e42cd6f84150f08c8c",
+      "bytes": 249303,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "3b1b657894e5e9eaa8350954e522935434e37e715fbe754ae17622f8ca285849",
+      "bytes": 1240491,
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "4d9e5494c85a5990f65ff7a1f18495e9c3b4038fff6567ac9dc5ccd7c4d34a68",
+      "bytes": 1962
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "fea1f94349f36feee8260477fbe4d43b7e8344a40642e595cb4781d6f5b062ed",
+      "bytes": 2607
+    }
+  },
+  "references": [
+    {
+      "role": "identity",
+      "path": "../refs/shirt_ref.png",
+      "sha256": "88f486d03a71254acc64be2d765da38c228cf49595aed5a87c0ef98cc2052e1e",
+      "bytes": 2895,
+      "what": "the official UIT polo shirt she wears"
+    },
+    {
+      "role": "style",
+      "path": "../refs/ingame_style_ref.png",
+      "sha256": "1778f4edadb6975ceb1f2e46a26c3727582f85ac94c30f3b2fc2cc25c1e430e7",
+      "bytes": 27263,
+      "what": "an in-game screenshot of the target game"
+    }
+  ],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_subject_bbox": [
+      402,
+      90,
+      826,
+      1171
+    ],
+    "crop_box": [
+      396,
+      84,
+      832,
+      1177
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.72895467160037,
+    "offset": [
+      64.42183163737286,
+      72.3940795559667
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 2235,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "local:codex-cli",
+  "provenance": {
+    "command": "generate",
+    "run": "../an_gen",
+    "take": 1,
+    "source_name": "generated.png",
+    "source_sha256": "3b1b657894e5e9eaa8350954e522935434e37e715fbe754ae17622f8ca285849",
+    "media": {
+      "status": "ok",
+      "route": "local:codex-cli",
+      "sha256": "3b1b657894e5e9eaa8350954e522935434e37e715fbe754ae17622f8ca285849",
+      "estimateUsd": 0.0,
+      "kind": "image",
+      "label": "Codex (local CLI)",
+      "model": "codex-image_gen",
+      "verifiedBefore": false
+    },
+    "media_cli_source": "sibling",
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        252.0,
+        3.0,
+        251.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.78758944265114,
+      "distance_from_declared": 5.83
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.013863080317608033,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 333115
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.0,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

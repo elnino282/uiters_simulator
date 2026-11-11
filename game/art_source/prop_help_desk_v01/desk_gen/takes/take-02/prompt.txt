@@ -1,0 +1,13 @@
+Create exactly ONE square image (1024x1024).
+
+Style: premium 16-bit pixel art (SNES era) for a cozy top-down pixel-art university life game in the style of Stardew Valley, crisp visible chunky pixels, limited palette, strong dark outline, 3-tone cel shading, no smooth gradients, no blur. No text, no letters, no numbers, no logo, no watermark, no signature, no UI, no border, no frame, no grid. The ONLY written character allowed anywhere is the white UIT logo on the tablecloth; nothing else carries any character, letter or symbol.
+
+Reference images: the FIRST attached image is the UIT polo shirt, for the logo and the royal blue; copy the UIT logo shape and the royal-blue colour only exactly. The SECOND attached image is an approved in-game sprite from the same game (an in-game screenshot of the target game): match its pixel-art style, outline weight, shading, figure size and position on the canvas; do NOT copy the benches, the board, the characters or the floor.
+
+Subject: a long university welcome desk for new students, seen from a top-down three-quarter view, top-down three-quarter view (camera above and in front, like a 16-bit RPG). A long rectangular folding table (about three times as wide as it is deep) covered by a royal-blue tablecloth that hangs to the floor at the front; the front of the cloth shows a white UIT logo like the one on the shirt in the FIRST image. On the table top, from left to right: a small open laptop, a neat stack of white student ID cards, a pen cup with pens, a small desk sign stand. Behind the table stands a horizontal banner on two thin metal poles; the banner is cream with a blue border and is completely blank (no writing). Two simple blue chairs are tucked behind the table.
+
+Size and position: one single object, the top of the object (including every attached part) about 20 percent below the top edge of the canvas and its lowest point about 20 percent above the bottom edge (the object about 60 percent of the canvas height), centred horizontally, generous empty magenta margin on every side, nothing touching or crossing the edges. The whole object is drawn with solid, fully opaque pixels: no transparency, no semi-transparent glow, no soft aura, nothing blended with the background.
+
+Simple chunky shapes that still read at about 64x40 pixels; dark outline; flat soft shading with light from the upper left; no people.
+
+Background: solid flat pure magenta #FF00FF everywhere outside the object, no shadow, no ground, no glow on the background.

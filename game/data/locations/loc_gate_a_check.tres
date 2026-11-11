@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_gate_a_check"
+display_name = "Chốt kiểm tra cổng A"
+identity_verified = false
+placement_verified = false
+notes = "Game-only point at the gate A check (GateCheckpoint), outside the gate. Used as the guidance target of Chapter 1 step 0 (PD-037). The real guard post position is unverified."

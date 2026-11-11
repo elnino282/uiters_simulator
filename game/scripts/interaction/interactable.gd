@@ -9,11 +9,17 @@ signal interaction_finished
 ## Physics layer 3 "interaction" (bit value 4). Detectors scan it; bodies never collide with it.
 const INTERACTION_LAYER: int = 4
 
+## The icon shown above it while the player is near (InteractHints): a speech bubble or an eye.
+enum Hint { TALK, LOOK }
+
 ## Stable id of the subject (e.g. &"npc_guide_an"). Quests and dialogue refer to it.
 @export var subject_id: StringName
 @export var prompt: String = "Tương tác"
 ## Default lines when no quest overrides them. May be null.
 @export var dialogue: DialogueData
+@export var hint: Hint = Hint.LOOK
+## Height above the origin where hints and guidance markers sit (the top of the sprite).
+@export var marker_height: float = 16.0
 
 
 func _ready() -> void:
