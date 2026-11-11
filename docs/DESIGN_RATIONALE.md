@@ -13,7 +13,8 @@ replaces the former `ARCHITECTURE_PROPOSAL.md` and `DESIGN_PATTERNS.md` (accepte
   `Resource` data and injected dependencies.
 - Godot 4.7.2, Compatibility renderer, Web target. No plugins, network calls or new dependencies.
 - Out of scope: campus geometry, the 3D-to-2D pipeline, art replacement, interiors, multiplayer.
-  **Inventory is not planned** (a Day 1 non-goal); do not add one without a design change.
+  Inventory was a Day 1 non-goal. Since 2026-11-11, Chapter 1 has a **minimal key-item bag** (PD-034): item IDs in
+  `GameState`, no grid, stacks, use or trade. Anything beyond that needs a new decision.
 
 ## Dependency rules
 
@@ -43,7 +44,7 @@ Build none of these before the trigger occurs; an interface with one implementat
 
 | Pattern | Future design | Trigger | PD |
 |---|---|---|---|
-| Command | `Resource` effects (`StartQuestEffect`, `SetFlagEffect`…) with `apply(state)`, attached to dialogue endings or quest steps | 2+ kinds of side effects authored in data | 007 |
+| Command | `Resource` effects (`StartQuestEffect`, `SetFlagEffect`…) with `apply(state)`, attached to dialogue endings or quest steps. **Trigger fired 2026-11-11 and answered without Command:** quest-step rewards are typed fields on `QuestObjective` (PD-032) | 2+ kinds of side effects authored in data (fired) | 007, 032 |
 | Memento | **Accepted for the MVP (PD-019, PD-022).** `GameState.to_snapshot()` / `restore()` with `schema_version`; `SaveService` writes JSON to `user://save_slot_1.json` (IndexedDB on Web); migrations keyed by version; round-trip tested; nodes never serialized | MVP save (fired) | 019 (was 008) |
 | Singleton | **Not adopted (PD-018).** State survives scene changes through the persistent `game.tscn` shell and `LevelHost`; no autoload | First scene change that must keep state, or save/load (fired) | 018 (was 009) |
 | GoF State | One object per NPC state with enter/exit/update | More than about 4 states or per-state logic | 006 |

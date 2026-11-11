@@ -1,19 +1,19 @@
-[gd_resource type="Resource" script_class="DialogueData" format=3 uid="uid://hl6n3ugn6cu1"]
+[gd_resource type="Resource" script_class="DialogueData" format=3]
 
 [ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
 [ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
 
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
-speaker = "An"
-text = "Bạn tìm được Bình rồi à? Tuyệt quá!"
+speaker = "Huy"
+text = "Thẻ sinh viên thì qua chỗ chị An nha em."
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
-speaker = "An"
-text = "Vậy là xong buổi làm quen đầu tiên. Chúc bạn một học kỳ thật vui!"
+speaker = "Huy"
+text = "Anh ở đây giữ sổ ký tên với... giữ cái bàn khỏi bị gió thổi bay."
 
 [resource]
 script = ExtResource("2_data")
-dialogue_id = &"an_return"
+dialogue_id = &"desk_staff_default"
 lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1")])

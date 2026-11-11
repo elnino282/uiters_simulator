@@ -14,7 +14,31 @@ Open `game/project.godot` in Godot 4.7.2 and press **F5**, or run `godot --path 
 | Enter / Space | Same as E in dialogue |
 | M | Campus map |
 
-## Steps and expected results
+## Chapter 1, steps 0–2 (2026-11-11, replaces steps 1–9 below)
+
+Since PR 1.1 the old quest (An at the gate → Tòa A → Bình → An) is gone. Steps 1–9 below are kept as history; the gate
+check (10–13) and UI checks still apply.
+
+1. Title → **Bắt đầu**. You spawn outside gate A. The quest card shows `Sáng · Chương 1: Nhập học` / `Trình giấy báo ở
+   cổng A` at once. After about 6 s it folds to a small `Tab Nhiệm vụ` chip. **Tab** opens the card and keeps it open;
+   **Tab** again folds it.
+2. Walk to the gate, press **E** at `[E] Trình giấy tờ`: the guard's 3 lines (`gate_no_card`) play, the barrier opens and
+   the card opens by itself with `Đến bàn phát thẻ ở sân A - E` (the step row flashes), then folds again. During the
+   dialogue the tracker is hidden, and **M** does nothing.
+3. Walk north-west to the paved courtyard in front of the Tòa A facade that faces Tòa E (open **M** if needed). A desk
+   of two lettered benches with a notice board stands there; An and Huy stand behind it. Reaching the desk changes the
+   HUD to `Gặp chị An ở bàn phát thẻ`.
+4. Talk to **An** (4 lines, `an_card`): the HUD shows `Hoàn thành: Chương 1: Nhập học` (temporary until steps 3–6
+   exist). Talk again: one closing line. Talk to **Huy**: 2 lines, no quest change.
+5. Walk back out through the gate and press **E** again: the card opens the barrier at once, with no dialogue.
+
+Also check: **M** opens the map only while walking; with the map open you cannot move or talk and the tracker is hidden;
+**M** or **Esc** closes it. **Esc** opens the pause menu with the key list; "Về màn hình chính" asks for a second press.
+
+Expected while doing it: An and Huy are drawn behind the desk and in front of the Tòa A wall; you cannot walk through the
+desk, chairs or board; talking to An before the gate check gives one waiting line and changes nothing.
+
+## Steps and expected results (Week 1 loop, history)
 
 1. **Spawn** outside Gate A, facing it. Walk up and pass the gate check (steps 10–12 below). Two tinted NPCs stand a few
    steps north of the gate (An is the nearer one, to the right).

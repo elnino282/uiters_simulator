@@ -148,6 +148,8 @@ func _test_to_title_and_back() -> void:
 	await _tap_key(KEY_DOWN)
 	check((menu.get_node("%ToTitle") as Button).has_focus(), "Down moves focus to Về màn hình chính")
 	await _tap_key(KEY_ENTER)
+	check(paused and menu.visible, "The first Enter asks to confirm")
+	await _tap_key(KEY_ENTER)
 	await ticks(3)
 	check(current_scene is TitleScreen, "Về màn hình chính opens the title screen")
 	check(not paused, "The title screen is not paused")
@@ -169,7 +171,8 @@ func _test_to_title_and_back() -> void:
 
 func _start_dialogue() -> void:
 	var guide := _npc(GUIDE)
-	player.global_position = guide.global_position + Vector2(0, 14)
+	# In front of the card desk (An stands behind it since Chapter 1, PD-036).
+	player.global_position = guide.global_position + Vector2(0, 24)
 	await ticks(4)
 	await _tap_key(KEY_E)
 	check(box.visible and gameplay.dialogue.is_active(), "E starts a dialogue")

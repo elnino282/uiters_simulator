@@ -1,8 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/gameplay_loop_test.gd
-## Integration on the real main scene: wiring, NPC/location placement, and the full Week 1 loop
-## (walk up -> E -> dialogue -> quest -> visit place -> talk -> return -> complete) via the interact action,
-## then the gate check (letter -> gate_no_card -> barrier opens; no papers -> refused; card -> no dialogue).
+## Integration on the real main scene: wiring, NPC/location placement, and the Chapter 1 steps 0–2 via the
+## interact action (gate letter check -> card desk in the A–E courtyard -> An gives the student card), then the gate
+## check for the other papers (card -> no dialogue; no papers -> refused).
 
 const QUEST_ID := &"quest_orientation_day"
 
@@ -33,6 +33,7 @@ func run_tests() -> void:
 	_test_placement()
 	await _test_loop()
 	await _test_gate()
+	await _test_modes()
 	main.queue_free()
 	await ticks(1)
 
@@ -47,6 +48,8 @@ func _test_wiring() -> void:
 	check(checkpoint != null and gameplay.gate == checkpoint, "GameplayRoot resolves the gate checkpoint")
 	check(barrier != null and not barrier.is_open(), "Gate barrier starts closed")
 	check(gameplay.dialogue.state == gameplay.state, "DialogueRunner reads the gameplay GameState")
+	check(gameplay.inventory != null and gameplay.inventory.state == gameplay.state, "InventorySystem writes the gameplay GameState")
+	check(gameplay.inventory.definition(GameState.STUDENT_CARD) != null, "The student card is a known item")
 	check(gameplay.state.has_admission_letter and not gameplay.state.has_student_card, "Game starts with the letter, no card")
 
 
@@ -55,6 +58,35 @@ func _npc(id: StringName) -> NPC:
 		if npc is NPC and (npc as NPC).npc_id() == id:
 			return npc
 	return null
+
+
+func _blocked(space: PhysicsDirectSpaceState2D, shape: Shape2D, at: Vector2) -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0, at)
+	query.collision_mask = 2
+	return not space.intersect_shape(query, 1).is_empty()
+
+
+## Flood fill on an 8 px grid with the player's body: can it walk from `from` to within 8 px of `to`?
+func _reachable(from: Vector2, to: Vector2) -> bool:
+	var space := player.get_world_2d().direct_space_state
+	var shape := (player.get_node("CollisionShape2D") as CollisionShape2D).shape
+	var area := Rect2(from, Vector2.ZERO).expand(to).grow(160)
+	var seen := {from: true}
+	var open: Array[Vector2] = [from]
+	while not open.is_empty():
+		var cell: Vector2 = open.pop_back()
+		if cell.distance_to(to) <= 8.0:
+			return true
+		for step in [Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
+			var next: Vector2 = cell + step
+			if seen.has(next) or not area.has_point(next):
+				continue
+			seen[next] = true
+			if not _blocked(space, shape, next):
+				open.append(next)
+	return false
 
 
 func _test_placement() -> void:
@@ -71,10 +103,19 @@ func _test_placement() -> void:
 		query.collision_mask = 2
 		query.exclude = [n.get_rid()]
 		check(space.intersect_shape(query, 1).is_empty(), "NPC does not overlap campus solids: " + npc.name)
-	for id in [&"npc_guide_an", &"npc_student_binh", &"npc_student_chi"]:
+	for id in [&"npc_guide_an", &"npc_desk_staff", &"npc_student_binh", &"npc_student_chi"]:
 		check(ids.has(id), "NPC placed: " + id)
-	for id in [&"loc_gate_a_arrival", &"loc_toa_a_front"]:
+	for id in [&"loc_gate_a_arrival", &"loc_toa_a_front", &"loc_courtyard_a_e"]:
 		check(locations.get_location_ids().has(id) and locations.get_location_anchor(id) != null, "Location anchor exists: " + id)
+	var an := _npc(&"npc_guide_an")
+	var desk := main.get_node("World/CardDesk") as Node2D
+	check(desk != null and desk.y_sort_enabled, "The card desk is a Y-sorted world prop")
+	check(an.global_position.distance_to(locations.get_location_anchor(&"loc_courtyard_a_e").global_position) <= 48.0, "An stands at the courtyard desk")
+	var talk_spot := an.global_position + Vector2(0, 24)
+	var player_shape := (player.get_node("CollisionShape2D") as CollisionShape2D).shape
+	check(not _blocked(space, player_shape, talk_spot), "The player fits in front of the desk")
+	var arrival := locations.get_location_anchor(&"loc_gate_a_arrival").global_position
+	check(_reachable(arrival, talk_spot), "The desk is reachable on foot from the gate")
 
 
 func _go_to(target: Node2D, offset: Vector2) -> void:
@@ -110,44 +151,52 @@ func _talk(expected_first_line: String, line_count: int) -> void:
 func _test_loop() -> void:
 	var state := gameplay.state
 	var an := _npc(&"npc_guide_an")
-	var binh := _npc(&"npc_student_binh")
+	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.ACTIVE, "Chapter 1 starts with the game")
+	check_eq(state.step_of(QUEST_ID), 0, "Step 0 is current")
+	check(hud.visible and hud.text.contains("Trình giấy báo ở cổng A"), "HUD shows the gate step at once")
+
+	# Talking to An before the gate check is a default line and does not skip a step.
 	await _go_to(an, Vector2(0, 24))
 	check(prompt.visible and prompt.text.contains("An"), "Prompt names the NPC in reach")
-	# The interact press that opens the dialogue must not also advance it.
 	await tap_action(&"interact")
 	check(box.visible and gameplay.dialogue.current_line() != null, "E opens the dialogue")
-	check_eq(gameplay.dialogue.current_line().text, (load("res://data/dialogue/an_offer.tres") as DialogueData).lines[0].text, "Opening press shows line 1")
 	check_eq(an.mode, NPC.Mode.TALKING, "NPC is TALKING during dialogue")
 	var before := player.global_position
 	Input.action_press(&"move_left")
 	await ticks(6)
 	Input.action_release(&"move_left")
 	check(player.global_position.is_equal_approx(before), "Movement keys ignored during dialogue")
-	for i in 3:
-		await _next_line()
-	check(not box.visible and an.mode == NPC.Mode.IDLE, "Offer dialogue finished; NPC idle again")
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.ACTIVE, "Quest started by talking to An")
-	check(hud.visible and hud.text.contains("Tòa A"), "HUD shows the first objective")
+	await _next_line()
+	check(not box.visible and an.mode == NPC.Mode.IDLE, "Default dialogue finished; NPC idle again")
+	check_eq(state.step_of(QUEST_ID), 0, "Talking to An early does not skip the gate")
+	check(not state.has_student_card, "No card before the steps")
 
-	await _go_to(binh, Vector2(0, 24))
-	await _talk("đợi", 1)
-	check_eq(state.step_of(QUEST_ID), 0, "Talking to Bình early does not skip the visit")
+	# Step 0: the letter check at the gate.
+	await _go_to(checkpoint, Vector2(0, 14))
+	check(prompt.visible and prompt.text.contains(checkpoint.prompt), "Prompt offers the gate check")
+	await _talk("Tân sinh viên", 3)
+	check(barrier.is_open(), "Letter: barrier opens after gate_no_card")
+	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Letter: talking to the guard is recorded")
+	check_eq(state.step_of(QUEST_ID), 1, "The gate check completes step 0")
+	check(hud.text.contains("bàn phát thẻ"), "HUD shows the desk step")
 
-	await _go_to(locations.get_location_anchor(&"loc_toa_a_front"), Vector2.ZERO)
-	check_eq(state.step_of(QUEST_ID), 1, "Visiting the front of Tòa A advances the quest")
-	check(hud.text.contains("Bình"), "HUD shows the next objective")
+	# Step 1: reach the desk in the A–E courtyard.
+	await _go_to(locations.get_location_anchor(&"loc_courtyard_a_e"), Vector2.ZERO)
+	check_eq(state.step_of(QUEST_ID), 2, "Reaching the courtyard desk advances the quest")
+	check(hud.text.contains("chị An"), "HUD shows the talk step")
 
-	await _go_to(binh, Vector2(0, 24))
-	await _talk("An nhờ", 2)
-	check_eq(state.step_of(QUEST_ID), 2, "Talking to Bình advances the quest")
-
+	# Step 2: An takes the letter, hands over the card and the map.
 	await _go_to(an, Vector2(0, 24))
-	await _talk("tìm được Bình", 2)
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Quest completed")
+	await _talk("giấy báo nhập học", 4)
+	check(state.has_student_card and state.has_admission_letter, "An gives the card; the letter stays")
+	check(state.has_flag(&"map_unlocked") and state.has_flag(&"letter_processed"), "Map unlocked and letter processed")
+	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Steps 0–2 complete the quest for now")
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 
 	await _talk("thoải mái", 1)
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Completed quest stays completed")
+	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 24))
+	await _talk("chị An", 2)
 
 
 func _barrier_blocks_opening() -> bool:
@@ -160,32 +209,67 @@ func _barrier_blocks_opening() -> bool:
 func _test_gate() -> void:
 	var state := gameplay.state
 	var dialogue_starts := record(gameplay.dialogue.started)
+	barrier.close()
+	await ticks(2)
 	check(_barrier_blocks_opening(), "Closed barrier blocks the gate opening")
 	await _go_to(checkpoint, Vector2(0, 14))
-	check(prompt.visible and prompt.text.contains(checkpoint.prompt), "Prompt offers the gate check")
 
-	# Letter only: the guard explains, then lets the player in.
-	await _talk("Tân sinh viên", 3)
-	check(barrier.is_open(), "Letter: barrier opens after gate_no_card")
-	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Letter: talking to the guard is recorded")
+	# Student card (given by An): no dialogue at all, the barrier opens at once.
+	await tap_action(&"interact")
+	check(not box.visible and not gameplay.dialogue.is_active(), "Card: no dialogue box")
+	check(dialogue_starts.is_empty(), "Card: no conversation started")
+	check(barrier.is_open(), "Card: barrier opens at once")
+	check(player.controls_enabled and gameplay.detector.enabled, "Card: player keeps control")
+	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Card: showing the card is not a conversation")
 	await ticks(2)
 	check(not _barrier_blocks_opening(), "Open barrier leaves the opening passable")
 
 	# No papers: refused, barrier stays closed.
 	barrier.close()
+	state.has_student_card = false
 	state.has_admission_letter = false
 	await ticks(2)
 	await _talk("thẻ sinh viên hoặc giấy báo", 2)
 	await ticks(2)
 	check(not barrier.is_open() and _barrier_blocks_opening(), "No papers: barrier stays closed")
-
-	# Student card: no dialogue at all, the barrier opens at once.
-	state.has_student_card = true
-	var starts_before := dialogue_starts.size()
-	await tap_action(&"interact")
-	check(not box.visible and not gameplay.dialogue.is_active(), "Card: no dialogue box")
-	check_eq(dialogue_starts.size(), starts_before, "Card: no conversation started")
-	check(barrier.is_open(), "Card: barrier opens at once")
-	check(player.controls_enabled and gameplay.detector.enabled, "Card: player keeps control")
-	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 2, "Card: showing the card is not a conversation")
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Gate checks leave the quest alone")
+
+
+func _tap_key(keycode: Key) -> void:
+	var press := InputEventKey.new()
+	press.physical_keycode = keycode
+	press.keycode = keycode
+	press.pressed = true
+	Input.parse_input_event(press)
+	await ticks(1)
+	var release := press.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await ticks(1)
+
+
+## PD-033: one overlay at a time. The map cannot open over a dialogue; an open map freezes the player and hides the
+## quest tracker and the prompt, and closing it gives everything back.
+func _test_modes() -> void:
+	var map := main.get_node("HUD/CampusMap") as CampusPixelMap
+	check(gameplay.campus_map == map, "GameplayRoot resolves the campus map")
+	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 24))
+	await tap_action(&"interact")
+	check_eq(gameplay.modes.current(), ModeController.Mode.DIALOGUE, "Talking enters DIALOGUE")
+	check(not hud.visible, "The quest tracker hides during a dialogue")
+	await _tap_key(KEY_M)
+	check(not map.visible, "M does not open the map over a dialogue")
+	await _next_line()
+	await _next_line()
+	check(gameplay.modes.is_exploring() and not box.visible, "The dialogue ends in EXPLORE")
+	await _tap_key(KEY_M)
+	check(map.visible and gameplay.modes.current() == ModeController.Mode.MAP, "M opens the map while exploring")
+	check(not player.controls_enabled and not gameplay.detector.enabled, "The open map freezes the player")
+	check(not hud.visible, "The open map hides the tracker")
+	await ticks(8)
+	check(not prompt.visible, "The open map hides the prompt")
+	await tap_action(&"interact")
+	check(not box.visible, "E does not start a dialogue under the map")
+	await _tap_key(KEY_M)
+	check(not map.visible and gameplay.modes.is_exploring(), "M closes the map")
+	check(player.controls_enabled and gameplay.detector.enabled, "Closing the map gives the controls back")

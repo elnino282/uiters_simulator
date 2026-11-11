@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="NPCDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
+[ext_resource type="Resource" path="res://data/dialogue/desk_staff_default.tres" id="2_dialogue"]
+
+[resource]
+script = ExtResource("1_npc")
+npc_id = &"npc_desk_staff"
+display_name = "Huy"
+role = "Người thứ hai ở bàn phát thẻ tân sinh viên (nhân vật hư cấu; tên tạm, chờ owner duyệt)."
+dialogue = ExtResource("2_dialogue")
+tint = Color(0.75, 0.85, 1, 1)
+facing = Vector2(0, 1)

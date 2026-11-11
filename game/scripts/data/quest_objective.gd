@@ -10,3 +10,7 @@ enum Kind { TALK_TO, VISIT }
 @export var description: String
 ## Optional lines the target says while this objective is current (TALK_TO only).
 @export var dialogue: DialogueData
+## Rewards applied when this step completes (PD-032), in this order: items taken, items given, flags set.
+@export var take_items: Array[StringName] = []
+@export var give_items: Array[StringName] = []
+@export var set_flags: Array[StringName] = []

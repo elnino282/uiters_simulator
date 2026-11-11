@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"item_admission_letter"
+display_name = "Giấy báo nhập học"
+description = "Tờ giấy quyền lực nhất mùa nhập học. Đã gấp tư, mở ra, gấp lại khoảng 37 lần."

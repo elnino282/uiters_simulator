@@ -12,10 +12,13 @@ const VISITED: StringName = &"visited"
 
 var state: GameState
 var _quests: Array[QuestDefinition] = []
+## Applies item rewards (PD-032). Optional: quests without item rewards work without it.
+var _inventory: InventorySystem
 
 
-func _init(game_state: GameState, quests: Array[QuestDefinition] = []) -> void:
+func _init(game_state: GameState, quests: Array[QuestDefinition] = [], inventory: InventorySystem = null) -> void:
 	state = game_state
+	_inventory = inventory
 	for quest in quests:
 		add_quest(quest)
 
@@ -29,6 +32,13 @@ func add_quest(quest: QuestDefinition) -> void:
 
 func quests() -> Array[QuestDefinition]:
 	return _quests
+
+
+## Starts every not-yet-started quest marked `auto_start`. Call once observers are connected.
+func start_auto_quests() -> void:
+	for quest in _quests:
+		if quest.auto_start and state.status_of(quest.quest_id) == GameState.QuestStatus.NOT_STARTED:
+			_start(quest)
 
 
 func current_objective(quest: QuestDefinition) -> QuestObjective:
@@ -62,9 +72,7 @@ func record_event(kind: StringName, id: StringName) -> void:
 			GameState.QuestStatus.NOT_STARTED:
 				# Talking to the giver starts the quest; the same event never also satisfies step 0.
 				if kind == TALKED_TO and quest.giver_id == id:
-					state.quest_status[quest.quest_id] = GameState.QuestStatus.ACTIVE
-					state.quest_step[quest.quest_id] = 0
-					quest_started.emit(quest)
+					_start(quest)
 			GameState.QuestStatus.ACTIVE:
 				if _matches(current_objective(quest), kind, id):
 					_advance(quest)
@@ -81,7 +89,14 @@ func _matches(objective: QuestObjective, kind: StringName, id: StringName) -> bo
 	return false
 
 
+func _start(quest: QuestDefinition) -> void:
+	state.quest_status[quest.quest_id] = GameState.QuestStatus.ACTIVE
+	state.quest_step[quest.quest_id] = 0
+	quest_started.emit(quest)
+
+
 func _advance(quest: QuestDefinition) -> void:
+	_apply_rewards(current_objective(quest))
 	var step := state.step_of(quest.quest_id) + 1
 	if step >= quest.objectives.size():
 		state.quest_status[quest.quest_id] = GameState.QuestStatus.COMPLETED
@@ -90,3 +105,16 @@ func _advance(quest: QuestDefinition) -> void:
 	else:
 		state.quest_step[quest.quest_id] = step
 		quest_updated.emit(quest, step)
+
+
+## Rewards of a completed step, applied before the quest signals so observers see the new state.
+func _apply_rewards(objective: QuestObjective) -> void:
+	if _inventory == null and not (objective.take_items.is_empty() and objective.give_items.is_empty()):
+		push_error("QuestTracker: item rewards need an InventorySystem")
+	elif _inventory != null:
+		for item_id in objective.take_items:
+			_inventory.take(item_id)
+		for item_id in objective.give_items:
+			_inventory.give(item_id)
+	for flag in objective.set_flags:
+		state.set_flag(flag)

@@ -13,27 +13,39 @@ extends Node
 @export var gate: GateCheckpoint
 ## The close-up viewer for readable signs (optional).
 @export var sign_view: SignView
+## The campus map (optional; levels without a map leave it empty). It may open only while exploring.
+@export var campus_map: CampusPixelMap
 @export var quests: Array[QuestDefinition] = []
+## Every key item the game knows (PD-034).
+@export var items: Array[ItemDefinition] = []
 
 var state := GameState.new()
 var dialogue := DialogueRunner.new(state)
+var inventory: InventorySystem
 var quest_tracker: QuestTracker
+var modes := ModeController.new()
 var _active_target: Interactable = null
 
 
 func _ready() -> void:
-	quest_tracker = QuestTracker.new(state, quests)
+	inventory = InventorySystem.new(state, items)
+	quest_tracker = QuestTracker.new(state, quests, inventory)
 	detector.focus_changed.connect(prompt.show_target)
 	detector.interaction_requested.connect(_on_interaction_requested)
 	locations.location_entered.connect(_on_location_entered)
 	dialogue.finished.connect(_on_dialogue_finished)
 	dialogue_box.bind(dialogue)
 	quest_hud.bind(quest_tracker)
+	quest_tracker.start_auto_quests()
 	if gate != null:
 		gate.configure(state)
+	modes.mode_changed.connect(_on_mode_changed)
 	if sign_view != null:
-		sign_view.opened.connect(_set_exploring.bind(false))
-		sign_view.closed.connect(_set_exploring.bind(true))
+		sign_view.opened.connect(func() -> void: modes.request(ModeController.Mode.MENU))
+		sign_view.closed.connect(modes.release.bind(ModeController.Mode.MENU))
+	if campus_map != null:
+		campus_map.visibility_changed.connect(_on_map_visibility_changed)
+	_on_mode_changed(modes.current())
 
 
 func _on_interaction_requested(target: Interactable) -> void:
@@ -48,7 +60,7 @@ func _on_interaction_requested(target: Interactable) -> void:
 	if not dialogue.start(lines, target.subject_id):
 		return
 	_active_target = target
-	_set_exploring(false)
+	modes.request(ModeController.Mode.DIALOGUE)
 	target.interact(player)
 
 
@@ -56,7 +68,7 @@ func _on_dialogue_finished(subject_id: StringName) -> void:
 	if is_instance_valid(_active_target):
 		_active_target.finish_interaction()
 	_active_target = null
-	_set_exploring(true)
+	modes.release(ModeController.Mode.DIALOGUE)
 	quest_tracker.record_event(QuestTracker.TALKED_TO, subject_id)
 
 
@@ -64,6 +76,18 @@ func _on_location_entered(location_id: StringName) -> void:
 	quest_tracker.record_event(QuestTracker.VISITED, location_id)
 
 
-func _set_exploring(enabled: bool) -> void:
-	player.set_controls_enabled(enabled)
-	detector.enabled = enabled
+func _on_map_visibility_changed() -> void:
+	if not campus_map.visible:
+		modes.release(ModeController.Mode.MAP)
+	elif not modes.request(ModeController.Mode.MAP):
+		campus_map.hide()
+
+
+## Only EXPLORE gives the player the controls; the map keeps its keys while it is open so M and Esc close it.
+func _on_mode_changed(mode: ModeController.Mode) -> void:
+	var exploring := mode == ModeController.Mode.EXPLORE
+	player.set_controls_enabled(exploring)
+	detector.enabled = exploring
+	quest_hud.set_suppressed(not exploring)
+	if campus_map != null:
+		campus_map.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.MAP)

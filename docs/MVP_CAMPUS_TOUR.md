@@ -1,5 +1,9 @@
 # MVP – Tham quan trường UIT (Game Design Doc)
 
+> **2026-11-11:** Chương 1 "Nhập học và khám phá khuôn viên" ([CHAPTER_1.md](CHAPTER_1.md), PD-032…036) thay nhiệm vụ ở §4
+> (giữ id `quest_orientation_day`) và quyết định #5 (An là nhân viên đứng tại bàn phát thẻ). `TimeSystem` dời sang Chương 2.
+> Các mục khác của tài liệu này vẫn áp dụng khi không mâu thuẫn với Chương 1.
+
 ## 1. Tầm nhìn MVP
 - Mục tiêu: **khám phá trường và tương tác**. Chưa có GPA, lịch học, quan hệ, kinh tế (để mở rộng sau).
 - Động lực chơi: nhiệm vụ **"Tuần đầu tân sinh viên"** làm phần hướng dẫn, sau đó mở **Sổ tay khám phá** để người chơi tự do đi tiếp.
@@ -12,7 +16,7 @@
 | 2 | Động lực | Chuỗi nhiệm vụ dẫn đường + Sổ tay khám phá |
 | 3 | Tòa nhà | Một số tòa trọng điểm vào được bên trong, các tòa còn lại chỉ có bên ngoài kèm bảng thông tin |
 | 4 | Tương tác | Bảng thông tin, NPC, check-in/chi tiết ẩn |
-| 5 | Nhân vật | Tân sinh viên tự tạo; **không có NPC dẫn đường** |
+| 5 | Nhân vật | Tân sinh viên tự tạo; **không có NPC dẫn đường** (*2026-11-11: An là nhân viên đứng yên tại bàn phát thẻ, PD-036; tạo nhân vật dời sau Chương 1*) |
 | 6 | Tìm đường | Bản đồ toàn trường (phím M) + biển chỉ dẫn trong game. **Không** có bản đồ nhỏ góc màn hình, **không** có mũi tên |
 | 7 | Thời gian | Đổi buổi theo tiến trình nhiệm vụ (Sáng → Trưa → Chiều), không có đồng hồ chạy |
 | 8 | Cổng trường | Nhấn **E** để trình thẻ mới được vào |
@@ -28,6 +32,9 @@
 - MVP: ngành chỉ hiện trên thẻ sinh viên. Sau này: mở tuyến nhiệm vụ riêng theo ngành.
 
 ## 4. Nhiệm vụ "Tuần đầu tân sinh viên"
+
+> Thay bằng Chương 1 (PD-036). Bảng dưới giữ lại để tham khảo cho các chương sau.
+
 Làm bằng cách **mở rộng quest có sẵn `quest_orientation_day`**, không tạo quest mới. Người chơi bắt đầu với vật phẩm **Giấy báo nhập học**.
 
 | Buổi | Bước | Địa điểm | Sự kiện hoàn thành | Kết quả |

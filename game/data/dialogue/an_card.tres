@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "An"
+text = "Chào em! Tân sinh viên đúng không? Đưa chị xem giấy báo nhập học nha."
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("1_line")
+speaker = "An"
+text = "Đúng tên, đúng ngành, đúng luôn cái mặt hồi hộp. Chị đóng dấu \"Đã làm thủ tục\" rồi nè."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("1_line")
+speaker = "An"
+text = "Còn đây là thẻ sinh viên của em. Vào trường nhớ đeo thẻ, không là chú bảo vệ hỏi CCCD đó."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("1_line")
+speaker = "An"
+text = "Chị gửi em thêm bản đồ trường, nhấn M để xem. Đi một vòng làm quen đi em!"
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"an_card"
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])

@@ -40,6 +40,7 @@ func run_tests() -> void:
 	await _test_hud_flash()
 	await _test_hud_wrapping()
 	await _test_hud_completion()
+	await _test_hud_views()
 	await _test_hud_text_samples()
 	await _test_preview()
 	layer.free()
@@ -297,20 +298,20 @@ func _test_hud_rows() -> void:
 	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
 	await ticks(2)
 	check(hud.visible, "HUD shows when the quest starts")
-	check_eq((hud.get_node("%Meta") as Label).text, "Sáng · Nhiệm vụ", "Row 1 is the period")
+	check_eq((hud.get_node("%Meta") as Label).text, "Sáng · Ngày đầu đến trường", "Row 1 is the period and the quest")
 	check_eq((hud.get_node("%Meta") as Label).theme_type_variation, &"UiMetaLabel", "Row 1 uses the secondary style")
-	check_eq((hud.get_node("%Title") as Label).text, "Ngày đầu đến trường", "Row 2 is the quest")
-	check_eq((hud.get_node("%Step") as Label).text, "Đến trước Tòa A", "Row 3 is the step")
-	check_eq(hud.text, "Sáng · Nhiệm vụ\nNgày đầu đến trường\nĐến trước Tòa A", "text reads the rows")
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Three rows are 108 px tall")
-	var title := hud.get_node("%Title") as Control
+	check(not (hud.get_node("%Title") as Label).visible, "No separate quest row: the card is two rows")
+	check_eq((hud.get_node("%Step") as Label).text, "Đến trước Tòa A", "Row 2 is the step")
+	check_eq(hud.text, "Sáng · Ngày đầu đến trường\nĐến trước Tòa A", "text reads the rows")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "Two rows are 76 px tall")
+	var meta := hud.get_node("%Meta") as Control
 	var step := hud.get_node("%Step") as Control
-	check_eq(step.get_global_rect().position.y - title.get_global_rect().position.y, 32.0, "Rows keep the 32 px line pitch")
-	check_eq(title.get_global_rect().position.x - hud.position.x, 8.0, "Side padding is 8 px")
+	check_eq(step.get_global_rect().position.y - meta.get_global_rect().position.y, 32.0, "Rows keep the 32 px line pitch")
+	check_eq(meta.get_global_rect().position.x - hud.position.x, 8.0, "Side padding is 8 px")
 	check_eq((hud.get_node("%Meta") as Control).get_global_rect().position.y - hud.position.y, 10.0, "Top padding is 10 px")
 	check_eq(hud.get_global_rect().end.y - step.get_global_rect().end.y, 9.0, "Bottom padding is 9 px")
 	hud.period = "Chiều"
-	check_eq((hud.get_node("%Meta") as Label).text, "Chiều · Nhiệm vụ", "Period setter updates row 1")
+	check_eq((hud.get_node("%Meta") as Label).text, "Chiều · Ngày đầu đến trường", "Period setter updates row 1")
 	check(hud.text.ends_with("Đến trước Tòa A"), "Period setter leaves the quest rows alone")
 	hud.free()
 
@@ -333,7 +334,7 @@ func _test_hud_flash() -> void:
 	check(flash.visible, "Flash when the step changes")
 	check_eq(step.get_theme_color(&"font_color").to_html(false), "222034", "Flash text swaps to ink")
 	await ticks(2)
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Flash does not move the layout")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "Flash does not move the layout")
 	check_eq(step.modulate, Color.WHITE, "Flash does not use alpha")
 	await ticks(FLASH_TICKS)
 	check(not flash.visible and step.theme_type_variation == &"", "Flash returns to normal")
@@ -356,10 +357,10 @@ func _test_hud_wrapping() -> void:
 	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
 	await ticks(3)
 	check_eq((hud.get_node("%Step") as Label).get_line_count(), 2, "Long step wraps")
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 140), "Wrapped step adds one 32 px line")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Wrapped step adds one 32 px line")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step_0")
 	await ticks(3)
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "HUD shrinks back after a short step")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "HUD shrinks back after a short step")
 	hud.free()
 
 
@@ -390,7 +391,7 @@ func _test_hud_text_samples() -> void:
 	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Sample keeps three rows")
 	hud.text = "Ngày đầu\nGặp An"
 	await ticks(2)
-	check(not (hud.get_node("%Meta") as Label).visible, "Two lines have no period row")
+	check((hud.get_node("%Meta") as Label).visible and not (hud.get_node("%Title") as Label).visible, "Two lines are a header and a step")
 	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "Two lines are 76 px tall")
 	hud.free()
 	var prompt := (load(PROMPT_SCENE) as PackedScene).instantiate() as InteractionPrompt
@@ -452,11 +453,11 @@ func _test_main_scene() -> void:
 	await ticks(SLIDE_TICKS)
 	check(box.visible, "Main: dialogue opens")
 	check(not prompt.visible, "Main: prompt is hidden while the dialogue is open")
-	for i in 3:
-		await _next_line(box)
+	# An's line at the card desk before the gate check (an_desk_default, one line).
+	await _next_line(box)
 	await ticks(SLIDE_TICKS)
 	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")
-	check(hud.visible and hud.text.begins_with("Sáng · Nhiệm vụ\n"), "Main: HUD shows the period row")
+	check(hud.visible and hud.text.begins_with("Sáng · Chương 1"), "Main: HUD shows the period and the chapter")
 	main.queue_free()
 	await ticks(1)
 
@@ -470,3 +471,46 @@ func _next_line(box: DialogueBox) -> void:
 		while box.is_input_locked():
 			await ticks(1)
 	await tap_action(&"interact")
+
+
+## Progressive disclosure: the card peeks on every quest change, folds to the chip, Tab pins it, and the whole
+## tracker hides while another overlay holds the controls.
+func _test_hud_views() -> void:
+	var hud := _make_hud()
+	hud.peek_seconds = 0.2
+	var quest := _make_quest("Tuần đầu", ["Một", "Hai"] as Array[String])
+	var tracker := _make_tracker(quest)
+	hud.bind(tracker)
+	var chip := hud.get_node("%Chip") as Control
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	await ticks(2)
+	check(hud.visible and hud.view == QuestHud.View.CARD, "Starting a quest opens the card")
+	check(not chip.visible, "The card hides the chip")
+	await create_timer(0.3).timeout
+	await ticks(2)
+	check(hud.visible and hud.view == QuestHud.View.CHIP, "The card folds to the chip by itself")
+	check(chip.visible and not (hud.get_node("%Step") as Label).visible, "The chip shows no quest rows")
+	check(hud.get_rect().size.x < 160.0 and hud.get_rect().size.y == 44.0, "The chip is small (%s)" % hud.get_rect().size)
+	check(SAFE_AREA.encloses(hud.get_rect()), "The chip stays in the safe margin")
+	await tap_action(&"toggle_quest")
+	await ticks(2)
+	check_eq(hud.view, QuestHud.View.CARD, "Tab opens the card")
+	check_eq(hud.get_rect().size.x, 320.0, "The card is 320 px wide again")
+	await create_timer(0.3).timeout
+	check_eq(hud.view, QuestHud.View.CARD, "A card opened with Tab stays open")
+	await tap_action(&"toggle_quest")
+	check_eq(hud.view, QuestHud.View.CHIP, "Tab folds it again")
+	hud.set_suppressed(true)
+	check(not hud.visible, "Another overlay hides the tracker")
+	check(not hud.toggle(), "Tab does nothing while hidden")
+	hud.set_suppressed(false)
+	check(hud.visible and hud.view == QuestHud.View.CHIP, "The chip comes back after the overlay")
+	tracker.record_event(QuestTracker.VISITED, &"loc_step_0")
+	check(hud.view == QuestHud.View.CARD and (hud.get_node("%Flash") as ColorRect).visible, "A new step peeks and flashes")
+	tracker.record_event(QuestTracker.VISITED, &"loc_step_1")
+	check(hud.view == QuestHud.View.CARD and hud.text.begins_with("Hoàn thành"), "Completion peeks")
+	await create_timer(0.3).timeout
+	await ticks(2)
+	check(not hud.visible and hud.view == QuestHud.View.HIDDEN, "With no active quest the tracker hides after the peek")
+	check(not hud.toggle(), "Tab does nothing without a quest")
+	hud.free()

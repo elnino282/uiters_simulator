@@ -5,12 +5,28 @@ extends RefCounted
 
 enum QuestStatus { NOT_STARTED, ACTIVE, COMPLETED }
 
-## Item flags that data (dialogue conditions) may refer to by name. Each one is a bool var below.
+## Item flags that data (dialogue conditions) may refer to by name. Each one is a bool property below.
 const ITEM_FLAGS: Array[StringName] = [&"has_admission_letter", &"has_student_card"]
+## Story flags that quest rewards may set (PD-032) and data may read. Stored in `flags`.
+const STORY_FLAGS: Array[StringName] = [&"map_unlocked", &"letter_processed"]
+const ADMISSION_LETTER: StringName = &"item_admission_letter"
+const STUDENT_CARD: StringName = &"item_student_card"
 
-## A new student starts with the admission letter and no student card (MVP_CAMPUS_TOUR §4).
-var has_admission_letter: bool = true
-var has_student_card: bool = false
+## Owned key items by id (PD-034). A new student starts with the admission letter only (CHAPTER_1 §5).
+var items: Array[StringName] = [ADMISSION_LETTER]
+## Story flags that are set, by name (only STORY_FLAGS).
+var flags: Dictionary[StringName, bool] = {}
+## Derived from `items`; kept so the gate rule and dialogue conditions read them unchanged.
+var has_admission_letter: bool:
+	get:
+		return items.has(ADMISSION_LETTER)
+	set(value):
+		_set_owned(ADMISSION_LETTER, value)
+var has_student_card: bool:
+	get:
+		return items.has(STUDENT_CARD)
+	set(value):
+		_set_owned(STUDENT_CARD, value)
 var quest_status: Dictionary[StringName, QuestStatus] = {}
 var quest_step: Dictionary[StringName, int] = {}
 ## How often each subject/location was talked to or visited, keyed by event kind then id.
@@ -25,12 +41,26 @@ func step_of(quest_id: StringName) -> int:
 	return quest_step.get(quest_id, 0)
 
 
-## Reads an item flag by name. Unknown names are an authoring error and read as false.
+static func is_known_flag(flag: StringName) -> bool:
+	return ITEM_FLAGS.has(flag) or STORY_FLAGS.has(flag)
+
+
+## Reads an item or story flag by name. Unknown names are an authoring error and read as false.
 func has_flag(flag: StringName) -> bool:
-	if not ITEM_FLAGS.has(flag):
-		push_error("GameState: unknown flag '%s'" % flag)
-		return false
-	return bool(get(flag))
+	if ITEM_FLAGS.has(flag):
+		return bool(get(flag))
+	if STORY_FLAGS.has(flag):
+		return flags.get(flag, false)
+	push_error("GameState: unknown flag '%s'" % flag)
+	return false
+
+
+## Sets a story flag. Item flags change through items, so they are rejected here.
+func set_flag(flag: StringName, value: bool = true) -> void:
+	if not STORY_FLAGS.has(flag):
+		push_error("GameState: unknown story flag '%s'" % flag)
+		return
+	flags[flag] = value
 
 
 func record(kind: StringName, id: StringName) -> void:
@@ -40,3 +70,10 @@ func record(kind: StringName, id: StringName) -> void:
 
 func count_of(kind: StringName, id: StringName) -> int:
 	return int((event_counts.get(kind, {}) as Dictionary).get(id, 0))
+
+
+func _set_owned(item_id: StringName, owned: bool) -> void:
+	if owned and not items.has(item_id):
+		items.append(item_id)
+	elif not owned:
+		items.erase(item_id)
