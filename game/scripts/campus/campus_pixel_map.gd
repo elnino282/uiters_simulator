@@ -18,6 +18,13 @@ const MAP_GROUND := Color("172b32")
 const PIN := Color("e5ac69")
 const OBJECTIVE := Color("c46c56")
 const BLINK_SECONDS := 0.5
+
+## Pressed `toggle_map` while the map is locked (Chapter 1: before the student card).
+signal open_refused
+
+## A locked map does not open; GameplayRoot locks it until the map_unlocked flag (unlocked by default, so the
+## review scenes are unchanged).
+var locked: bool = false
 ## Display names that differ from the Phase 01 export (which is byte-pinned and never edited). Keyed by record id.
 const LABEL_OVERRIDES := {"building_03": "Canteen"}
 const COLORS := {
@@ -101,14 +108,27 @@ func _to_map_ring(ring: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
+func set_locked(on: bool) -> void:
+	locked = on
+	if locked:
+		hide()
+
+
+## `toggle_map` (M) opens and closes the map; `pause` (Esc) closes it before the pause menu sees it (PD-014).
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_M:
-			visible = not visible
-			get_viewport().set_input_as_handled()
-		elif event.physical_keycode == KEY_ESCAPE and visible:
+	if event.is_echo():
+		return
+	if event.is_action_pressed(&"toggle_map"):
+		get_viewport().set_input_as_handled()
+		if visible:
 			hide()
-			get_viewport().set_input_as_handled()
+		elif locked:
+			open_refused.emit()
+		else:
+			show()
+	elif event.is_action_pressed(&"pause") and visible:
+		hide()
+		get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:

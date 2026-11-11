@@ -162,6 +162,10 @@ func _test_loop() -> void:
 	check(pointer != null and gameplay.interact_hints != null, "GameplayRoot resolves the guidance views")
 	check(pointer.target == locations.get_location_anchor(&"loc_gate_a_check"), "Step 0 guides to the gate check")
 	check(map.has_objective(), "The map marks the current objective")
+	var toast := main.get_node("HUD/Toast") as Toast
+	check(gameplay.toast == toast and map.locked, "The map is locked before the student card")
+	await _tap_key(KEY_M)
+	check(not map.visible and toast.current() == Toast.MAP_LOCKED, "M explains where to get the map")
 	check(not CampusPixelMap.TITLE.contains("chưa xác minh"), "The map title has no unverified-north note")
 
 	# Talking to An before the gate check is a default line and does not skip a step.
@@ -224,6 +228,16 @@ func _test_loop() -> void:
 	await _talk("giấy báo nhập học", 5)  # 4 lines + the reply to the first (default) choice
 	check(state.has_student_card and state.has_admission_letter, "An gives the card; the letter stays")
 	check(state.has_flag(&"map_unlocked") and state.has_flag(&"letter_processed"), "Map unlocked and letter processed")
+	check(not map.locked, "The map unlocks with the card")
+	var notices: Array[String] = [toast.current()]
+	while toast.pending() > 0 or notices.size() < 3:
+		await ticks(10)
+		if toast.current() != notices.back() and toast.current() != "":
+			notices.append(toast.current())
+		if not toast.visible:
+			break
+	check(notices.has("Nhận: Thẻ sinh viên"), "A notice for the card (%s)" % [notices])
+	check(notices.has(Toast.MAP_UNLOCKED), "A notice that the map is available (%s)" % [notices])
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Steps 0–2 complete the quest for now")
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 	await ticks(2)

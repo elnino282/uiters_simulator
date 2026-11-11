@@ -101,7 +101,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 | VS0 | Quyết định PD-032…036, tài liệu này, baseline test (xong 2026-11-11) |
 | PR 1.1 | `ItemDefinition`, `InventorySystem`, `GameState.items/flags`, quest `auto_start` + phần thưởng, bước 0–2, bàn phát thẻ (prop tạm) — xong 2026-11-11 |
 | PR 1.2 | Lựa chọn hội thoại một tầng, bảo vệ đứng cạnh chốt cổng (chỉ hiển thị, có art) — xong 2026-11-11 |
-| PR 1.3 | `ModeController`, `toggle_map`, khoá/mở bản đồ, marker, toast |
+| PR 1.3 | `ModeController` và marker (làm sớm ở vòng UX/PD-037); `toggle_map`, khoá bản đồ đến khi có thẻ, toast — xong 2026-11-11 |
 | PR 1.4 | Chụp ảnh lối vào Tòa E, `JournalSystem`, Album tối thiểu |
 | VS4 | Đủ 6 landmark, NPC phụ |
 | VS5 | Túi đồ, áo, trang bị, màn hoàn thành chương |

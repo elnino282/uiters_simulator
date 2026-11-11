@@ -21,6 +21,8 @@ extends Node
 @export var interact_hints: InteractHints
 @export var hint_sensor: InteractionHintSensor
 @export var npcs: Node2D
+## Short notices (optional): items received, the map becoming available or still locked.
+@export var toast: Toast
 @export var quests: Array[QuestDefinition] = []
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
@@ -46,6 +48,12 @@ func _ready() -> void:
 	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector)
 	if interact_hints != null:
 		interact_hints.bind(hint_sensor, detector)
+	if toast != null:
+		inventory.item_added.connect(func(id: StringName) -> void:
+			toast.show_message(Toast.ITEM_FORMAT % inventory.definition(id).display_name))
+		guidance.map_unlocked.connect(toast.show_message.bind(Toast.MAP_UNLOCKED))
+		if campus_map != null:
+			campus_map.open_refused.connect(toast.show_message.bind(Toast.MAP_LOCKED))
 	quest_tracker.start_auto_quests()
 	if gate != null:
 		gate.configure(state)
