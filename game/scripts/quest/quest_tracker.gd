@@ -85,8 +85,34 @@ func record_event(kind: StringName, id: StringName) -> void:
 				if kind == TALKED_TO and quest.giver_id == id:
 					_start(quest)
 			GameState.QuestStatus.ACTIVE:
-				if _matches(current_objective(quest), kind, id):
+				var objective := current_objective(quest)
+				if objective.kind == QuestObjective.Kind.PHOTOGRAPH:
+					# Only the first photo of a landmark the step accepts counts.
+					if kind == PHOTOGRAPHED and objective.targets().has(id) and state.count_of(PHOTOGRAPHED, id) == 1:
+						if is_satisfied(objective):
+							_advance(quest)
+						else:
+							quest_updated.emit(quest, state.step_of(quest.quest_id))
+				elif _matches(objective, kind, id):
 					_advance(quest)
+
+
+## How many of a PHOTOGRAPH step's landmarks are photographed (photos taken before the step count too).
+func progress(objective: QuestObjective) -> int:
+	return objective.targets().size() - pending_targets(objective).size()
+
+
+## The landmarks of a PHOTOGRAPH step not photographed yet, in authored order.
+func pending_targets(objective: QuestObjective) -> Array[StringName]:
+	var pending: Array[StringName] = []
+	for id in objective.targets():
+		if state.count_of(PHOTOGRAPHED, id) == 0:
+			pending.append(id)
+	return pending
+
+
+func is_satisfied(objective: QuestObjective) -> bool:
+	return objective.kind == QuestObjective.Kind.PHOTOGRAPH and progress(objective) >= objective.required_count
 
 
 func _matches(objective: QuestObjective, kind: StringName, id: StringName) -> bool:
@@ -97,8 +123,6 @@ func _matches(objective: QuestObjective, kind: StringName, id: StringName) -> bo
 			return kind == TALKED_TO
 		QuestObjective.Kind.VISIT:
 			return kind == VISITED
-		QuestObjective.Kind.PHOTOGRAPH:
-			return kind == PHOTOGRAPHED
 	return false
 
 
@@ -118,9 +142,8 @@ func _advance(quest: QuestDefinition) -> void:
 	else:
 		state.quest_step[quest.quest_id] = step
 		quest_updated.emit(quest, step)
-		# A landmark photographed before its step came up already counts (CHAPTER_1 §7: no soft lock).
-		var next := quest.objectives[step]
-		if next.kind == QuestObjective.Kind.PHOTOGRAPH and state.count_of(PHOTOGRAPHED, next.target_id) > 0:
+		# Landmarks photographed before their step came up already count (CHAPTER_1 §7: no soft lock).
+		if is_satisfied(quest.objectives[step]):
 			_advance(quest)
 
 

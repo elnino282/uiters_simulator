@@ -17,3 +17,12 @@ enum Kind { TALK_TO, VISIT, PHOTOGRAPH }
 @export var take_items: Array[StringName] = []
 @export var give_items: Array[StringName] = []
 @export var set_flags: Array[StringName] = []
+## PHOTOGRAPH only: any `required_count` of these landmarks completes the step (CHAPTER_1 step 4). Empty: the step
+## is just `target_id`.
+@export var target_ids: Array[StringName] = []
+@export var required_count: int = 1
+
+
+## The landmarks this step accepts: `target_ids`, else `target_id`.
+func targets() -> Array[StringName]:
+	return target_ids if not target_ids.is_empty() else [target_id] as Array[StringName]

@@ -62,7 +62,23 @@ story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0–2 (gate �
 the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
 after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
 
-## PR 1.4 (2026-11-11, branch `feat/chapter1-pr1-4`, not committed)
+## VS4 (2026-11-11, branch `feat/chapter1-vs4`, not committed)
+
+- Chapter 1 step 4: photograph any 3 of 5 landmarks (Cổng A, Tòa B, Sảnh C, Nhà ăn, Canteen).
+  - The HUD shows "(x/3)".
+  - The map marks every landmark not yet photographed; the ! points at the nearest.
+  - The quest completes after step 4 until VS5.
+- The album has content in all 6 slots. The 5 new pictures are crops of the in-game render (sheet
+  `ui_album_places_v01` regenerated, still `review`); the notes are fictional drafts for the owner to edit.
+- Bình (in front of the Canteen, with photo tips and a choice) and Chi (by Nhà ăn) moved and got new lines. Their
+  looks are still placeholder.
+
+Tests: all 44 Godot steps of `validate.yml` exit 0 locally: `album_test` (79 checks, new any-of step tests),
+`gameplay_loop_test` (180: step 4, Bình, the album at 67%), `quest_tracker_test` (79), `ui_screens_test` (1063) and
+`pause_flow_test` (64). The builder freshness checks report no changes, and the Python checks pass. Captures checked
+the map markers, the 2/3 HUD, Bình at the Canteen and the album card. No manual playtest, no Web build.
+
+## PR 1.4 (2026-11-11, PR #48)
 
 - Chapter 1 step 3: photograph the Tòa E entrance. **C** opens photo mode with the zoom locked at 1:1. **E** takes
   the photo, which counts when the player stands near the landmark; otherwise the view says why.

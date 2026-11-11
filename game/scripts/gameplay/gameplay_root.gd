@@ -53,7 +53,7 @@ func _ready() -> void:
 	dialogue.finished.connect(_on_dialogue_finished)
 	dialogue_box.bind(dialogue)
 	quest_hud.bind(quest_tracker)
-	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector)
+	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector, player)
 	if interact_hints != null:
 		interact_hints.bind(hint_sensor, detector)
 	if toast != null:

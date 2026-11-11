@@ -121,10 +121,15 @@ func _test_authored_quests() -> void:
 		check(not quest.objectives.is_empty(), "Quest has objectives: " + file)
 		for objective in quest.objectives:
 			var known := npc_ids if objective.kind == QuestObjective.Kind.TALK_TO else location_ids
-			check(known.has(objective.target_id), "Objective target exists: %s in %s" % [objective.target_id, file])
+			for target in objective.targets():
+				check(known.has(target), "Objective target exists: %s in %s" % [target, file])
+			check(objective.required_count >= 1 and objective.required_count <= objective.targets().size(), "Required count fits the targets: " + file)
 			check(not objective.description.is_empty(), "Objective has a description: " + file)
 			# The HUD card is 30 VT323 characters wide; one line keeps it two rows tall (docs/art/UI_STYLE.md).
 			if not objective.marker_location_id.is_empty():
 				check(location_ids.has(objective.marker_location_id), "Marker location exists: %s in %s" % [objective.marker_location_id, file])
-			check(objective.description.length() <= 30, "Objective fits one HUD line: '%s' in %s" % [objective.description, file])
+			var row := objective.description
+			if objective.required_count > 1:
+				row = QuestHud.PROGRESS_FORMAT % [row, objective.required_count, objective.required_count]
+			check(row.length() <= 30, "Objective fits one HUD line: '%s' in %s" % [row, file])
 	check(quest_ids.size() >= 1, "At least one authored quest")

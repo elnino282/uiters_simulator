@@ -38,10 +38,14 @@ check (10–13) and UI checks still apply.
 4b. (PR 1.4) Press **C** at the desk: the viewfinder corners and the hint row appear, the player cannot move, and
    the zoom keys do nothing. Press **E**: "Không có gì để chụp ở đây". Press **C** to close. Walk to the foot of
    the Tòa E stair, press **C**, then **E**: a short white flash, the view closes, and the notice "Album: Lối vào
-   Tòa E" appears. The HUD shows `Hoàn thành: Chương 1: Nhập học`; this is temporary until steps 4–6 exist. A bit
-   farther away the view says "Lại gần hơn: Lối vào Tòa E" instead.
+   Tòa E" appears. The HUD shows `Chụp ảnh 3 địa điểm (0/3)`. A bit farther away the view says "Lại gần hơn: Lối vào
+   Tòa E" instead.
+4a. (VS4) The map (M) marks Cổng A, Tòa B, Sảnh C, Nhà ăn and Canteen with ◆; the ! / arrow points at the nearest
+   one. Photograph three of them (stand at each, C, E). The HUD goes 1/3, 2/3; a second photo of the same place says
+   "Đã có trong Album" and does not count; the third shows `Hoàn thành: Chương 1: Nhập học` (temporary until VS5).
+   Bình waits in front of the Canteen: three lines with a choice after the first. Chi stands by the Nhà ăn steps.
    Press **J**: the "Địa điểm" page shows `Lối vào Tòa E` ✓ in the first slot, with the picture, the appearance
-   line and a "(Hư cấu)" note, and 17%. Arrow keys move between slots; the other slots show ??? and "Chưa chụp".
+   line and a "(Hư cấu)" note, and 17% (67% after step 4a). Arrow keys move between slots; the other slots show ??? and "Chưa chụp".
    **Esc** or **J** closes it. Talk to An again: one closing line.
 5. Walk back out through the gate and press **E** again: the card opens the barrier at once, with no dialogue.
 

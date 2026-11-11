@@ -3751,11 +3751,11 @@ position = Vector2(-232, -862)
 definition = ExtResource("8_an")
 
 [node name="StudentBinh" parent="World/NPCs" index="1" unique_id=444396731 instance=ExtResource("7_npc")]
-position = Vector2(-660, -428)
+position = Vector2(-466, -2262)
 definition = ExtResource("9_binh")
 
 [node name="StudentChi" parent="World/NPCs" index="2" unique_id=9401102 instance=ExtResource("7_npc")]
-position = Vector2(-300, -248)
+position = Vector2(-1094, -2178)
 definition = ExtResource("10_chi")
 
 [node name="DeskStaff" parent="World/NPCs" instance=ExtResource("7_npc")]

@@ -120,6 +120,11 @@ func _test_placement() -> void:
 	check(not _blocked(space, player_shape, talk_spot), "The player fits in front of the desk")
 	var arrival := locations.get_location_anchor(&"loc_gate_a_arrival").global_position
 	check(_reachable(arrival, talk_spot), "The desk is reachable on foot from the gate")
+	for pair in [[&"npc_student_binh", &"loc_cafe_voi"], [&"npc_student_chi", &"loc_nha_an_door"]]:
+		var npc := _npc(pair[0])
+		var anchor := locations.get_location_anchor(pair[1]).global_position
+		check(npc.global_position.distance_to(anchor) <= 48.0, "%s stands at %s" % pair)
+		check(_reachable(anchor, npc.global_position + Vector2(0, 24)), "%s can be reached from %s" % pair)
 
 
 func _go_to(target: Node2D, offset: Vector2) -> void:
@@ -244,7 +249,9 @@ func _test_loop() -> void:
 	var door := locations.get_location_anchor(&"loc_toa_e_door")
 	check(pointer.target == door, "Step 3 guides to the Tòa E entrance")
 	await _test_photo(door)
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "The Tòa E photo completes the quest for now")
+	check_eq(state.step_of(QUEST_ID), 4, "The Tòa E photo leads to step 4")
+	await _test_three_landmarks()
+	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Three landmarks complete the quest for now")
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 	await ticks(2)
 	check(pointer.target == null and pointer.shown == ObjectivePointer.Shown.NONE, "No guidance once the quest is done")
@@ -256,6 +263,44 @@ func _test_loop() -> void:
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Completed quest stays completed")
 	await _go_to(_npc(&"npc_desk_staff"), Vector2(0, 30))
 	await _talk("chị An", 2)
+
+
+## Takes a photo from where the player stands (C, E) and waits for the view to close.
+func _shoot() -> void:
+	await _tap_key(KEY_C)
+	await tap_action(&"interact")
+	await ticks(12)
+
+
+## Step 4 (VS4): any three of five landmarks, with x/3 on the HUD; a repeat photo does not count.
+func _test_three_landmarks() -> void:
+	var state := gameplay.state
+	var pointer := gameplay.objective_pointer
+	var map := main.get_node("HUD/CampusMap") as CampusPixelMap
+	check(hud.text.contains("Chụp ảnh 3 địa điểm (0/3)"), "HUD shows step 4 with its progress (%s)" % hud.text)
+	check_eq(map.objective_count(), 5, "The map marks all five landmarks")
+	var gate := locations.get_location_anchor(&"loc_gate_a_arrival")
+	await _go_to(gate, Vector2.ZERO)
+	gameplay.guidance.refresh()
+	check(pointer.target == gate, "The ! points at the nearest landmark not yet photographed")
+	await _shoot()
+	check(hud.text.contains("(1/3)") and state.step_of(QUEST_ID) == 4, "One landmark: 1/3")
+	check_eq(map.objective_count(), 4, "The photographed landmark leaves the map")
+	check(pointer.target != gate, "The ! moves to another landmark")
+	await _shoot()
+	check(hud.text.contains("(1/3)"), "A repeat photo does not count")
+	await _go_to(locations.get_location_anchor(&"loc_nha_an_door"), Vector2.ZERO)
+	await _shoot()
+	check(hud.text.contains("(2/3)"), "Two landmarks: 2/3")
+	# Bình waits at the Canteen: one-level choice, no state change.
+	var binh := _npc(&"npc_student_binh")
+	var cafe := locations.get_location_anchor(&"loc_cafe_voi")
+	check(binh.global_position.distance_to(cafe.global_position) <= 48.0, "Bình waits at the Canteen")
+	await _go_to(binh, Vector2(0, 24))
+	await _talk("Bình", 4)  # 3 lines + the reply to the first choice
+	check_eq(state.step_of(QUEST_ID), 4, "Talking to Bình changes no quest step")
+	await _go_to(cafe, Vector2.ZERO)
+	await _shoot()
 
 
 func _photo_result(photo: PhotoView) -> String:
@@ -326,8 +371,10 @@ func _test_album(door: Node2D) -> void:
 	check_eq((screen.get_node("%CardTitle") as Label).text, "Lối vào Tòa E", "The card shows it")
 	check((screen.get_node("%CardImage") as TextureRect).texture == location.album_image, "The card shows the curated picture")
 	check((screen.get_node("%CardNote") as Label).text.begins_with("(Hư cấu)"), "The note is marked as fiction")
-	check_eq((screen.get_node("%Percent") as Label).text, "17%", "1 of 6 places")
-	check_eq(((screen.get_node("%PlacesGrid") as GridContainer).get_child(1).get_node("%Title") as Label).text, "???", "Other slots stay ???")
+	check_eq((screen.get_node("%Percent") as Label).text, "67%", "4 of 6 places")
+	var grid := screen.get_node("%PlacesGrid") as GridContainer
+	check_eq((grid.get_child(1).get_node("%Title") as Label).text, "Cổng A", "The gate slot is filled")
+	check_eq((grid.get_child(2).get_node("%Title") as Label).text, "???", "Tòa B, not photographed, stays ???")
 	await _tap_key(KEY_J)
 	check(not screen.visible and gameplay.modes.is_exploring(), "J closes the Sổ tay")
 	await _wait_toast_idle(toast)
@@ -335,7 +382,7 @@ func _test_album(door: Node2D) -> void:
 	await tap_action(&"interact")
 	await ticks(12)
 	check_eq(toast.current(), Toast.PHOTO_AGAIN, "A second photo says it is already in the album")
-	check_eq(gameplay.journal.photo_count(), 1, "Still one album entry")
+	check_eq(gameplay.journal.photo_count(), 4, "Still four album entries")
 
 
 func _barrier_blocks_opening() -> bool:

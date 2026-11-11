@@ -465,6 +465,12 @@ flash on screen but is never written to disk (Web storage is IndexedDB). The alb
 - The Tòa E art is split into strips, so the album image is an `AtlasTexture` of a sheet cropped from the in-game render
   of existing art (`album_sheet_cli.gd`), not of one building atlas.
 
+**VS4 (2026-11-11).**
+- A PHOTOGRAPH step may accept any `required_count` of `target_ids` (CHAPTER_1 step 4: 3 of 5).
+- Progress is derived from the PHOTOGRAPHED counts, so there is no new state. Photos taken before the step count too.
+- Each new landmark re-emits `quest_updated` for the same step, so the HUD shows "(x/3)" and guidance re-picks the
+  nearest landmark.
+
 **Album rules.** Titles use verified names (UIT 360 scene names, SOURCES S29). One line of appearance from
 `docs/campus/APPEARANCE_EVIDENCE.md`. One "ghi chú tân sinh viên" line that is fictional and marked as such. No office or
 department functions until a source is recorded.

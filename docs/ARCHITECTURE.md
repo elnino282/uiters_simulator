@@ -76,6 +76,28 @@ dependency was added.
   - `gameplay_loop_test`: M refused at the start, notices for the card and the map;
   - `pause_flow_test`: it pressed M at the start of a game, so it now unlocks the map first.
 
+## Step 4, the full album and the side NPCs (VS4, 2026-11-11)
+
+- **Any-of photo step:** `QuestObjective.target_ids` plus `required_count` (default 1; empty `target_ids` means
+  just `target_id`).
+  - `QuestTracker.progress()`, `pending_targets()` and `is_satisfied()` read the PHOTOGRAPHED counts in `GameState`,
+    so there is no new state.
+  - A new landmark re-emits `quest_updated` for the same step. A repeat photo or a landmark outside the list emits
+    nothing.
+  - `QuestHud.step_text()` appends "(x/k)".
+- **Guidance:**
+  - For a photo step, `GuidanceWiring.target_node()` is the pending landmark nearest the player (the player is
+    injected).
+  - The map gets every pending landmark through `CampusPixelMap.set_objectives()`. `set_objective()` remains for a
+    single target.
+- **Album:** the five other `loc_*` resources carry album data (appearance lines from `APPEARANCE_EVIDENCE.md`,
+  fictional notes) and an `AtlasTexture` cell of the regenerated `album_places_v01.png`. `album_sheet_cli.gd` now
+  also hides the NPCs.
+- **NPCs:**
+  - Bình moved beside `loc_cafe_voi`, with a one-level choice and photo tips.
+  - Chi moved beside `loc_nha_an_door` (ambient).
+  - Both keep their placeholder looks.
+
 ## Photo mode, JournalSystem and the album (PR 1.4, 2026-11-11)
 
 - **Quest kind `PHOTOGRAPH`** (`QuestObjective.Kind`, target a `loc_*`). `QuestTracker.PHOTOGRAPHED` is a new

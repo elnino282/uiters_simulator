@@ -6,12 +6,12 @@
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Chi"
-text = "Bạn cũng là tân sinh viên à? Mình mới tới, chưa quen đường lắm."
+text = "Bạn cũng tân sinh viên à? Mình đi lạc ba vòng mới tới được Nhà ăn."
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "Chi"
-text = "Nghe nói đi một vòng khuôn viên là nhớ hết thôi."
+text = "Nhấn M là thấy mình đang đứng đâu. Biết vậy mở bản đồ sớm hơn!"
 
 [resource]
 script = ExtResource("2_data")

@@ -39,8 +39,8 @@ var _labels: Array = []      # [text, map position]
 var _gates: Array = []
 var _scale := 1.0
 var _origin := Vector2.ZERO
-var _objective := Vector2.ZERO
-var _has_objective := false
+## Quest targets in world space: one for most steps, several while any of a few landmarks will do.
+var _objectives := PackedVector2Array()
 
 
 func configure(world_area: Rect2, actor: Node2D) -> void:
@@ -78,13 +78,21 @@ static func label_for(id: String, export_name: String) -> String:
 
 ## Shows the current quest target (world position) on the map, or hides the marker.
 func set_objective(world_position: Vector2, shown: bool) -> void:
-	_objective = world_position
-	_has_objective = shown
+	set_objectives(PackedVector2Array([world_position]) if shown else PackedVector2Array())
+
+
+## Marks every given quest target (world positions); an empty list hides the markers.
+func set_objectives(world_positions: PackedVector2Array) -> void:
+	_objectives = world_positions
 	queue_redraw()
 
 
 func has_objective() -> bool:
-	return _has_objective
+	return not _objectives.is_empty()
+
+
+func objective_count() -> int:
+	return _objectives.size()
 
 
 ## Where the "you are here" pin is drawn, in this control's space (whole pixels).
@@ -92,8 +100,9 @@ func player_marker_position() -> Vector2:
 	return _to_map(player.global_position).round() if player != null else Vector2.INF
 
 
-func objective_marker_position() -> Vector2:
-	return _to_map(_objective).round()
+## Where the first objective marker is drawn (whole pixels).
+func objective_marker_position(index: int = 0) -> Vector2:
+	return _to_map(_objectives[index]).round()
 
 
 func _to_map(p: Vector2) -> Vector2:
@@ -152,8 +161,8 @@ func _draw() -> void:
 		draw_circle(g[1], 3.0, PIN)
 		draw_string(small, g[1] + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, PIN)
 	_draw_legend(ui_font)
-	if _has_objective:
-		_draw_objective(objective_marker_position())
+	for i in _objectives.size():
+		_draw_objective(objective_marker_position(i))
 	if player != null:
 		_draw_pin(player_marker_position(), small)
 
