@@ -13,6 +13,10 @@ signal state_changed(from: Mode, to: Mode)
 		if is_node_ready():
 			_apply_definition()
 
+## False for a figure that only stands there (the gate guard: the gate check is its own Interactable). It keeps
+## its body and Y-sort but cannot be focused, talked to or hinted.
+@export var interactive: bool = true
+
 var mode: Mode = Mode.IDLE
 @onready var _sprite: PlayerAnimation = $AnimatedSprite2D
 @onready var interactable: Interactable = $Interactable
@@ -21,6 +25,9 @@ var mode: Mode = Mode.IDLE
 func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	interactable.interaction_finished.connect(_on_interaction_finished)
+	if not interactive:
+		interactable.collision_layer = 0
+		interactable.monitorable = false
 	_apply_definition()
 
 

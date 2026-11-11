@@ -59,6 +59,32 @@ The NPCs reuse `player_animation.gd` and the existing player frames with a tint.
 presentation, not new art (`metadata/art_status = "placeholder"`). No autoload, plugin or network
 dependency was added.
 
+## Dialogue choices and the gate guard (PR 1.2, 2026-11-11)
+
+- **`DialogueChoice`** (`scripts/data/dialogue_choice.gd`): `text` (≤ 26 characters) and `reply`
+  (`PackedStringArray`, spoken by the speaker of the offering line). The reply is plain text on purpose: a typed
+  `Array[DialogueLine]` made the two resource scripts reference each other and leaked at exit.
+  `DialogueLine.choices` defaults to empty, so existing dialogue is unchanged.
+- **`DialogueRunner`**:
+  - `current_choices()`; `choose(index) -> bool` inserts the reply lines after the current line, emits
+    `choice_made`, then advances;
+  - `advance()` waits while a choice is pending; `choices_offered` fires when such a line starts;
+  - `index` and `count` count the inserted lines. The `DialogueData` is never changed.
+- **`DialogueBox`**:
+  - once the last page of a line with choices is read, `Tags/Choices` (a framed list of `UiMenuButton`s, 288×32
+    each) opens above the box on the right;
+  - the buttons arm after the input lock, so a burst of E picks nothing; ↑/↓ move, E/Enter or a click pick;
+  - after a pause the menu re-locks and returns to the same row.
+- **Content:** `gate_no_card` line 1 offers three jokes, and `an_card` line 1 offers two. Choices change no state.
+- **`NPC.interactive`** (default `true`): `false` turns the Interactable off (layer 0, not monitorable).
+  `World/NPCs/GateGuard` (`npc_gate_guard`, at (22, 8) beside the gate check) is display only; the gate check stays
+  `World/GateA/Checkpoint`.
+- **Art:** `npc_gate_guard_v01` (16×24, 4 directions), made like the desk staff: an Agent Sprite Forge master
+  (owner chose take 1), then hand-finished in `game/art_source/npc_gate_guard_v01/handpixel/`. Manifest `review`.
+- **Tests:** `dialogue_runner_test` (choice rules, authored choices fit and have replies), `dialogue_box_test`
+  (menu, lock, keys, click, pause, layout), `gameplay_loop_test` (the gate joke, An's choice, the guard is display
+  only and leaves the way open), and `ui_theme_test`, whose themed gate playback now takes the first choice.
+
 ## Card desk art and staff sprites (2026-11-11)
 
 - `scenes/world/card_desk.tscn` now uses `prop_help_desk_v01` (`Table`, StaticBody2D at the origin, 48×6 footprint) and

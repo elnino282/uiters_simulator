@@ -10,6 +10,8 @@ func run_tests() -> void:
 	_test_conditions()
 	_test_conditions_without_state()
 	_test_authored_dialogue()
+	_test_choices()
+	_test_authored_choices()
 
 
 func _make(count: int) -> DialogueData:
@@ -153,3 +155,52 @@ func _test_authored_dialogue() -> void:
 			conditional = conditional or not line.requires_flags.is_empty() or not line.blocks_flags.is_empty()
 		check(not conditional, "Existing dialogue has no conditions: " + file)
 		check_eq(DialogueRunner.new(GameState.new()).available_lines(old), old.lines, "Existing dialogue plays every line: " + file)
+
+
+func _choice(label: String, reply: PackedStringArray) -> DialogueChoice:
+	var choice := DialogueChoice.new()
+	choice.text = label
+	choice.reply = reply
+	return choice
+
+
+func _test_choices() -> void:
+	var data := _make(2)
+	data.lines[0].choices = [_choice("A", PackedStringArray(["a1", "a2"])), _choice("B", PackedStringArray(["b1"]))] as Array[DialogueChoice]
+	var runner := DialogueRunner.new()
+	var offered := record(runner.choices_offered)
+	var made := record(runner.choice_made)
+	var lines := record(runner.line_started)
+	check(runner.start(data, &"npc_test"), "A conversation with choices starts")
+	check_eq(offered.size(), 1, "The first line offers its choices")
+	check_eq(runner.current_choices().size(), 2, "Two choices pending")
+	runner.advance()
+	check_eq(runner.current_line(), data.lines[0], "advance() waits while a choice is pending")
+	check(not runner.choose(5) and not runner.choose(-1), "Out-of-range choices are refused")
+	check(runner.choose(0), "A valid choice is taken")
+	check_eq(made, [[0, data.lines[0].choices[0]]], "choice_made reports the index and the choice")
+	check_eq(runner.current_line().text, "a1", "The reply plays next")
+	check_eq(runner.current_line().speaker, data.lines[0].speaker, "The reply keeps the speaker")
+	check_eq(lines.back()[2], 4, "count includes the inserted reply")
+	check(runner.current_choices().is_empty() and not runner.choose(0), "A reply line has no choices")
+	runner.advance()
+	check_eq(runner.current_line().text, "a2", "The whole reply plays")
+	runner.advance()
+	check_eq(runner.current_line(), data.lines[1], "Then the authored conversation goes on")
+	check_eq(data.lines.size(), 2, "The DialogueData is not changed")
+	runner.advance()
+	check(not runner.is_active(), "The conversation ends after the last line")
+
+
+func _test_authored_choices() -> void:
+	var with_choices := 0
+	for file in DirAccess.get_files_at("res://data/dialogue"):
+		if not file.ends_with(".tres"):
+			continue
+		var data := load("res://data/dialogue/" + file) as DialogueData
+		for line in data.lines:
+			for choice in line.choices:
+				with_choices += 1
+				check(not choice.text.is_empty() and choice.text.length() <= 26, "Choice fits one button (<= 26): '%s' in %s" % [choice.text, file])
+				check(not choice.reply.is_empty(), "Choice has a reply: '%s' in %s" % [choice.text, file])
+	check(with_choices >= 5, "The gate and the card desk offer choices (%d)" % with_choices)

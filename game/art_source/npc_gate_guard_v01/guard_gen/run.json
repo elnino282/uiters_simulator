@@ -1,0 +1,105 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "generate",
+  "created": "2026-11-11T00:51:31.675Z",
+  "name": "npc_gate_guard_v01",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "5bc3c51ef6fff2b7cc2f7d9e657e21dbdb27e89d75bea30585d38a88c12a2384",
+    "bytes": 2363
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "41821f2add32701f8126c6959ea2265bff0f15ae3d22e10113e375c3801c40be",
+    "bytes": 1730
+  },
+  "references": [
+    {
+      "role": "style",
+      "ordinal": "FIRST",
+      "path": "../specs/ingame_style_ref.png",
+      "sha256": "1778f4edadb6975ceb1f2e46a26c3727582f85ac94c30f3b2fc2cc25c1e430e7",
+      "bytes": 27263
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "5f920b3c8f37118e144f40c1c021cba87b691413cd83cb4dc5437ad500df6562",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 43.79,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "3c16a056df0818fcf723a97b2fee5c334b0ddc43db48c52167260894bc6566aa",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "3c16a056df0818fcf723a97b2fee5c334b0ddc43db48c52167260894bc6566aa",
+        "bytes": 1256401,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    },
+    {
+      "take": 2,
+      "exit_code": 0,
+      "seconds": 40.936,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "37f0b08dddc66b5073b52292649bc0b4213ff7e77b4b5cc014c38d25d05f3fb5",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-02/generated.png",
+        "sha256": "37f0b08dddc66b5073b52292649bc0b4213ff7e77b4b5cc014c38d25d05f3fb5",
+        "bytes": 1241221,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "warnings": [],
+  "contact": {
+    "path": "takes.png",
+    "sha256": "80bc83d613535a892d8ad532d07f6340f5489ec28d3bd9c458a3c55f478d92b0",
+    "bytes": 195815
+  }
+}

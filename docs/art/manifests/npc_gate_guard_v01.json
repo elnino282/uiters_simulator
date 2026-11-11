@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "asset_id": "npc_gate_guard_v01",
+  "kind": "character",
+  "status": "review",
+  "description": "Gate A security guard (fictional, display only): navy peaked cap with a badge, grey sideburns and moustache, light-blue uniform shirt with navy epaulettes, navy trousers. 16x24, 4 directions (down, up, left; right mirrored), idle only.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 96,
+    "frame_width": 16,
+    "frame_height": 24
+  },
+  "campus_verified": false,
+  "provenance": "Master still: Agent Sprite Forge generate2dsprite master_still.py via generate2dmedia route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend); the owner chose take 1 on 2026-11-11. Left and back views are master_still.py edits (game/art_source/npc_gate_guard_v01/guard_left, game/art_source/npc_gate_guard_v01/guard_back). Reduced with game/art_source/npc_gate_guard_v01/build_frames.py (majority vote on a small palette), then finished pixel by pixel by hand (Claude Code) in game/art_source/npc_gate_guard_v01/handpixel/frames.py. Colours: upl_core_v1.",
+  "rights": "Original game art. The guard is a fictional, generic character; the uniform is not a claim about UIT's real security staff.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/npc/npc_gate_guard_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 16,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/npc_gate_guard_v01/guard_master/master_rgba.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1024,
+        "height": 1024,
+        "frame_width": 1024,
+        "frame_height": 1024
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/assets/npc/npc_gate_guard_v01_frames.tres",
+    "game/data/npcs/npc_gate_guard.tres"
+  ]
+}

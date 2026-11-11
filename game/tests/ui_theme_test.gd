@@ -165,14 +165,22 @@ func _test_gate_dialogue(box: DialogueBox) -> void:
 func _play_gate_lines(box: DialogueBox, runner: DialogueRunner, id: String, count: int) -> void:
 	var data := load(DIALOGUE_DIR.path_join(id + ".tres")) as DialogueData
 	check(runner.start(data, &"npc_gate_guard"), id + " starts")
-	for i in count:
+	var shown := 0
+	while runner.is_active():
 		await process_frame
 		await process_frame
-		check(box.visible, "%s line %d shows the box" % [id, i + 1])
+		check(box.visible, "%s line %d shows the box" % [id, shown + 1])
 		check_eq((box.get_node("%Speaker") as Label).text, "Bảo vệ", id + " shows the speaker")
 		check_eq((box.get_node("%Text") as Label).text, runner.current_line().text, id + " shows the line")
 		check_eq(box.get_rect(), Rect2(8, 276, 624, DIALOGUE_HEIGHT), id + " keeps the box layout")
-		runner.advance()
+		# A line with choices (PR 1.2) takes the first one; its reply is shown in the same themed box.
+		if not runner.current_choices().is_empty():
+			count += runner.current_choices()[0].reply.size()
+			runner.choose(0)
+		else:
+			runner.advance()
+		shown += 1
+	check_eq(shown, count, id + " shows every line, with the reply of a choice")
 	check(not box.visible and not runner.is_active(), id + " closes after %d lines" % count)
 
 

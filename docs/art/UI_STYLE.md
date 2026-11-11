@@ -139,6 +139,11 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 - **▼** (5×3 px) ở góc dưới phải trong vùng chữ, `#c46c56` với bóng 1 px `#914b4b` lệch xuống; nhấp nháy bằng
   bật/tắt khi chờ người chơi bấm tiếp, ở cả cuối mỗi trang. Ẩn khi chữ còn đang chạy.
 
+- **Menu lựa chọn** (từ 11/11/2026): khung chuẩn nằm phía trên, bên phải hộp thoại, cách 6 px. Mỗi lựa chọn là một
+  `UiMenuButton` 288×32, xếp dọc cách nhau 4 px, nhãn tối đa 26 ký tự. Menu chỉ hiện khi đã đọc xong trang cuối, thay
+  cho ▼. Các nút nhận phím sau khoảng khoá input (0,15 s), nên bấm dồn E không chọn nhầm. ↑/↓ để chọn, E hoặc Enter
+  để xác nhận, rê chuột để focus, click để chọn.
+
 ### Prompt [E] (trên đầu đối tượng)
 
 - Phím 16×24 (lớn hơn thiết kế 11×11 ban đầu, vì 11×11 không chứa được VT323 cỡ 25): viền 1 px `#222034`, mặt

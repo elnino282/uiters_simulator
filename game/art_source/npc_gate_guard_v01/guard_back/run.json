@@ -1,0 +1,84 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "edit",
+  "created": "2026-11-11T00:55:11.403Z",
+  "name": "npc_gate_guard_v01",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "612fed0232081ff098c34d46369c7424e045a778dc9965069d45158281e436a6",
+    "bytes": 1650
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "41821f2add32701f8126c6959ea2265bff0f15ae3d22e10113e375c3801c40be",
+    "bytes": 1730
+  },
+  "references": [
+    {
+      "role": "edit",
+      "ordinal": "FIRST",
+      "path": "../guard_master/master.png",
+      "sha256": "239bc6b592a3844320bf0904be05d152876d3fca461bfd9d07074744ca0ec635",
+      "bytes": 279276
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "5f920b3c8f37118e144f40c1c021cba87b691413cd83cb4dc5437ad500df6562",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 40.33,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "0bce7259e3b53a13bf4e7da40214bdbc68ee46eedff5b1f7d5a0399d81887b43",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "0bce7259e3b53a13bf4e7da40214bdbc68ee46eedff5b1f7d5a0399d81887b43",
+        "bytes": 1257402,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "edit": {
+    "still": {
+      "path": "../guard_master/master.png",
+      "sha256": "239bc6b592a3844320bf0904be05d152876d3fca461bfd9d07074744ca0ec635",
+      "bytes": 279276
+    },
+    "change": "turn the character to face AWAY from the viewer: a back view from the same top-down three-quarter camera, we see the back of the cap, the back of the light-blue shirt with its navy epaulettes and the belt; standing straight with arms relaxed; keep the same colours, proportions and size",
+    "keep": "costume, colours, silhouette, proportions, pose, held items and framing",
+    "extra": [],
+    "framing": "the top of the figure about 13 percent below the top edge, its lowest point about 10 percent above the bottom edge, its left-most point about 28 percent from the left edge and its right-most point about 28 percent from the right edge"
+  },
+  "warnings": []
+}

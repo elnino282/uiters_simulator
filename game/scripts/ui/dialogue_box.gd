@@ -3,10 +3,15 @@ extends PanelContainer
 ## Renders a DialogueRunner's lines and turns `interact` / `ui_accept` into advance().
 ## Observes the runner; owns no dialogue state. Pages, typing and the blinking marker are display state.
 ## A press finishes the typing, the next one turns the page, and only the last page advances the runner.
+## A line with choices (DialogueChoice) opens a menu above the box once its last page is read: the buttons arm after
+## the input lock, so a burst of E cannot pick one unseen; ↑/↓ move, E/Enter or a click picks, and the runner
+## plays the chosen reply.
 
 ## At most this many lines show at once; a longer line is split into pages (docs/art/UI_STYLE.md).
 const MAX_LINES := 3
 const PORTRAIT_GAP := 4.0
+## Choice buttons: one row of the 25 px body text, wide enough for 26 characters plus the ▸ cursor.
+const CHOICE_SIZE := Vector2(288, 32)
 ## How Label wraps with AUTOWRAP_WORD_SMART, so pages break exactly where the text does.
 const WRAP_FLAGS := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE \
 		| TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
@@ -26,11 +31,16 @@ var _typing: bool = false
 var _typed: float = 0.0
 var _lock_left: float = 0.0
 var _blink_time: float = 0.0
+## The choice menu takes presses only once armed (after the input lock); the focused row survives a pause.
+var _choices_armed: bool = false
+var _choice_focus: int = 0
 @onready var _frame: PanelContainer = $Frame
 @onready var _speaker: Label = %Speaker
 @onready var _text: Label = %Text
 @onready var _cursor: Control = %Cursor
 @onready var _portrait: TextureRect = %Portrait
+@onready var _choices: Control = %Choices
+@onready var _choice_list: VBoxContainer = %ChoiceList
 
 
 func _ready() -> void:
@@ -63,10 +73,33 @@ func is_input_locked() -> bool:
 	return _lock_left > 0.0
 
 
+func is_choosing() -> bool:
+	return _choices.visible
+
+
+## The choice buttons, in order (for previews and tests).
+func choice_buttons() -> Array[Button]:
+	var buttons: Array[Button] = []
+	for child in _choice_list.get_children():
+		buttons.append(child as Button)
+	return buttons
+
+
+func _notification(what: int) -> void:
+	# The pause menu takes focus; coming back re-arms the menu after a fresh lock, so the key that closed the
+	# pause menu cannot pick a choice.
+	if what == NOTIFICATION_UNPAUSED and is_node_ready() and _choices.visible:
+		_disarm_choices()
+
+
 func _process(delta: float) -> void:
 	if not _is_open():
 		return
 	_lock_left = maxf(_lock_left - delta, 0.0)
+	if _choices.visible:
+		if not _choices_armed and not is_input_locked():
+			_arm_choices()
+		return
 	if _typing:
 		_typed += chars_per_second * delta
 		var shown := _page_bounds[_page] + int(_typed)
@@ -85,6 +118,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
 		if is_input_locked():
+			return
+		if _choices.visible:
+			var focused := get_viewport().gui_get_focus_owner()
+			if _choices_armed and focused is Button and _choice_list.is_ancestor_of(focused):
+				(focused as Button).pressed.emit()
 			return
 		if _typing:
 			_finish_page()
@@ -108,6 +146,7 @@ func _on_line_started(line: DialogueLine, _index: int, _count: int) -> void:
 func _on_finished(_subject_id: StringName) -> void:
 	_typing = false
 	_cursor.hide()
+	_close_choices()
 	hide()
 
 
@@ -136,7 +175,60 @@ func _finish_page() -> void:
 	_text.visible_characters = -1
 	_lock_left = input_lock_seconds
 	_blink_time = 0.0
-	_cursor.show()
+	var choices := _runner.current_choices() if _runner != null else ([] as Array[DialogueChoice])
+	if _page + 2 >= _page_bounds.size() and not choices.is_empty():
+		_open_choices(choices)
+	else:
+		_cursor.show()
+
+
+## Builds one UiMenuButton per choice. They take no focus and no clicks until _arm_choices().
+func _open_choices(choices: Array[DialogueChoice]) -> void:
+	_close_choices()
+	for i in choices.size():
+		var button := UiMenuButton.new()
+		button.text = choices[i].text
+		button.custom_minimum_size = CHOICE_SIZE
+		button.pressed.connect(_on_choice_pressed.bind(i))
+		button.focus_entered.connect(func() -> void: _choice_focus = i)
+		_choice_list.add_child(button)
+	_choice_focus = 0
+	_cursor.hide()
+	_choices.show()
+	_disarm_choices()
+
+
+func _disarm_choices() -> void:
+	_choices_armed = false
+	_lock_left = input_lock_seconds
+	for button in choice_buttons():
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _arm_choices() -> void:
+	_choices_armed = true
+	var buttons := choice_buttons()
+	for button in buttons:
+		button.focus_mode = Control.FOCUS_ALL
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+	if not buttons.is_empty():
+		buttons[clampi(_choice_focus, 0, buttons.size() - 1)].grab_focus()
+
+
+func _close_choices() -> void:
+	_choices_armed = false
+	for child in _choice_list.get_children():
+		_choice_list.remove_child(child)
+		child.queue_free()
+	_choices.hide()
+
+
+func _on_choice_pressed(index: int) -> void:
+	if not _choices_armed:
+		return
+	_close_choices()
+	_runner.choose(index)
 
 
 func _paginate() -> PackedInt32Array:
