@@ -74,12 +74,19 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 | Phím | Hành động |
 |---|---|
 | E | Tương tác, lật thoại, chụp ảnh khi đang ngắm |
-| Tab | Mở / thu gọn thẻ nhiệm vụ (đã làm 11/11, [UX_AUDIT.md](UX_AUDIT.md)) |
+| Tab | Mở / thu gọn thẻ nhiệm vụ (tự thu sau 4 s; [UX_AUDIT.md](UX_AUDIT.md)) |
 | M | Bản đồ (khoá cho tới khi nhận thẻ) |
 | C | Chế độ chụp ảnh |
 | I | Túi đồ |
 | J | Sổ tay / Album |
 | Esc | Đóng lớp đang mở, hoặc Pause |
+
+## 6b. Dẫn đường (PD-037, 2026-11-11)
+- Dấu **!** vàng nhấp nhô trên mục tiêu khi mục tiêu nằm trong màn hình. Khi đứng đủ gần để hiện [E] thì dấu ! ẩn.
+- **Mũi tên** ở mép màn hình (8 hướng) khi mục tiêu ngoài màn hình.
+- Bản đồ (M) có ghim **"Bạn"** nhấp nháy và dấu ◆ **Nhiệm vụ**.
+- Gợi ý tương tác: bóng thoại (người) hoặc con mắt (biển, quầy, cửa) trong khoảng 6 ô.
+- Mục tiêu theo bước: bước 0 → `loc_gate_a_check`; bước 1 → `loc_courtyard_a_e`; bước 2 → chị An.
 
 ## 7. Chống kẹt và khả năng tiếp cận
 - HUD luôn ghi rõ bước tiếp theo **kèm địa điểm**. Từ bước 2 trở đi có marker trên bản đồ.
@@ -113,7 +120,7 @@ Trong lúc chờ art, dùng placeholder (tint, prop có sẵn, chữ). Khi art x
 
 | Ưu tiên | Asset |
 |---|---|
-| P0 | `prop_help_desk_v01` (bàn 2 chỗ, băng rôn chào tân sinh viên có logo UIT); `npc_gate_guard_v01`, `npc_guide_an_v01`, `npc_desk_staff_v01` |
+| P0 | `prop_help_desk_v01` + `prop_desk_banner_v01` (bàn 2 chỗ, băng rôn "CHÀO MỪNG TÂN SINH VIÊN", khăn có chữ UIT), `npc_guide_an_v01`, `npc_desk_staff_v01` — **đã làm 2026-11-11** (manifest `review`); `npc_gate_guard_v01` còn lại |
 | P0 | `char_player_uniform_v01` (player mặc polo UIT; dùng palette-swap shader tạm cho tới khi xong) |
 | P1 | Icon `item_admission_letter_v01`, `item_student_card_v01`, `item_uit_shirt_v01`; `ui_photo_viewfinder_v01`, `ui_polaroid_frame_v01`, `ui_map_marker_v01` |
 | P2 | Portrait 48×48 cho An và bảo vệ; SFX màn trập |

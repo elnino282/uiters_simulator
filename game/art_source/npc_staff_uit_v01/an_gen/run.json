@@ -1,0 +1,112 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "command": "generate",
+  "created": "2026-11-10T21:04:48.647Z",
+  "name": "npc_guide_an_v01",
+  "class": "hero",
+  "finish": "pixel",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "fea1f94349f36feee8260477fbe4d43b7e8344a40642e595cb4781d6f5b062ed",
+    "bytes": 2607
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "4d9e5494c85a5990f65ff7a1f18495e9c3b4038fff6567ac9dc5ccd7c4d34a68",
+    "bytes": 1962
+  },
+  "references": [
+    {
+      "role": "identity",
+      "ordinal": "FIRST",
+      "path": "../refs/shirt_ref.png",
+      "sha256": "88f486d03a71254acc64be2d765da38c228cf49595aed5a87c0ef98cc2052e1e",
+      "bytes": 2895
+    },
+    {
+      "role": "style",
+      "ordinal": "SECOND",
+      "path": "../refs/ingame_style_ref.png",
+      "sha256": "1778f4edadb6975ceb1f2e46a26c3727582f85ac94c30f3b2fc2cc25c1e430e7",
+      "bytes": 27263
+    }
+  ],
+  "media": {
+    "cli": "route_media.py",
+    "cli_source": "sibling",
+    "cli_sha256": "5f920b3c8f37118e144f40c1c021cba87b691413cd83cb4dc5437ad500df6562",
+    "route_requested": null,
+    "size": "1024x1024",
+    "args": [],
+    "timeout_s": 1800.0
+  },
+  "takes": [
+    {
+      "take": 1,
+      "exit_code": 0,
+      "seconds": 44.129,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "3b1b657894e5e9eaa8350954e522935434e37e715fbe754ae17622f8ca285849",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": false
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-01/generated.png",
+        "sha256": "3b1b657894e5e9eaa8350954e522935434e37e715fbe754ae17622f8ca285849",
+        "bytes": 1240491,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    },
+    {
+      "take": 2,
+      "exit_code": 0,
+      "seconds": 69.422,
+      "media": {
+        "status": "ok",
+        "route": "local:codex-cli",
+        "sha256": "5927b8f39c239999727e8dd335fe9cd06ee11317eb85e590fc68667882ecde1c",
+        "estimateUsd": 0.0,
+        "kind": "image",
+        "label": "Codex (local CLI)",
+        "model": "codex-image_gen",
+        "verifiedBefore": true
+      },
+      "copied": false,
+      "artifact": {
+        "path": "takes/take-02/generated.png",
+        "sha256": "5927b8f39c239999727e8dd335fe9cd06ee11317eb85e590fc68667882ecde1c",
+        "bytes": 1260030,
+        "size": [
+          1254,
+          1254
+        ]
+      },
+      "status": "ok",
+      "route": "local:codex-cli"
+    }
+  ],
+  "status": "ok",
+  "warnings": [],
+  "contact": {
+    "path": "takes.png",
+    "sha256": "ccabe1f6217d91336a5c09a4ae03b22098e2052ec80d3c74f240f84b368f316d",
+    "bytes": 189022
+  }
+}

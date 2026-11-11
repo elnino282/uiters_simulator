@@ -136,7 +136,14 @@ func _near(p: Vector2, reach: int) -> bool:
 	return false
 
 
+## Locations that stand outside the closed gate on purpose. GateACheck is the gate check itself (PD-037 step 0 target);
+## gameplay_loop_test walks it from the spawn.
+const OUTSIDE_GATE: Array[String] = ["GateACheck"]
+
+
 func _test_campus_reachable() -> void:
 	for trigger in main.get_node("World/Locations").get_children():
+		if OUTSIDE_GATE.has(String(trigger.name)):
+			continue
 		check(_near((trigger as Node2D).global_position, 1), "%s is reachable from inside Gate A" % trigger.name)
 	check(_near((main.get_node("Phase02/Gate/gate_b") as Node2D).global_position, 3), "Gate B is still reachable")

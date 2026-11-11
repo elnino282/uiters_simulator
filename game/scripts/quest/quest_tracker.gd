@@ -41,6 +41,15 @@ func start_auto_quests() -> void:
 			_start(quest)
 
 
+## The current objective of the first active quest, or null. Guidance markers follow it (PD-037).
+func active_objective() -> QuestObjective:
+	for quest in _quests:
+		var objective := current_objective(quest)
+		if objective != null:
+			return objective
+	return null
+
+
 func current_objective(quest: QuestDefinition) -> QuestObjective:
 	if state.status_of(quest.quest_id) != GameState.QuestStatus.ACTIVE:
 		return null

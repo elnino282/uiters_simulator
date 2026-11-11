@@ -1,0 +1,32 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "npc_guide_an_v01",
+  "subject": "a young Vietnamese university staff woman, full body, standing",
+  "identity": "Early twenties, friendly smile, warm light-tan skin, long black hair tied in a low ponytail with a few loose strands, small dark eyes. She wears the university polo shirt from the FIRST image: white body, royal-blue collar and royal-blue sleeve cuffs, a small blue UIT logo on her left chest. Dark navy trousers, simple black shoes. A lanyard with a staff card hangs on her chest. Slim, upright, relaxed arms at her sides.",
+  "pose": "standing straight, arms relaxed, a gentle welcoming smile",
+  "recap": "young Vietnamese staff woman with a long black ponytail in a white UIT polo with blue collar and cuffs, navy trousers",
+  "facing": "front",
+  "facing_parts": null,
+  "view": "top-down three-quarter view (camera above and in front, like a 16-bit RPG)",
+  "class": "hero",
+  "finish": "pixel",
+  "key": "#FF00FF",
+  "genre": "a cozy top-down pixel-art university life game in the style of Stardew Valley",
+  "pronoun": "she",
+  "identity_ref": {
+    "path": "../refs/shirt_ref.png",
+    "sha256": "88f486d03a71254acc64be2d765da38c228cf49595aed5a87c0ef98cc2052e1e",
+    "what": "the official UIT polo shirt she wears",
+    "copy": "the shirt design: white body, blue collar and cuffs, the UIT logo on the left chest"
+  },
+  "style_ref": {
+    "path": "../refs/ingame_style_ref.png",
+    "sha256": "1778f4edadb6975ceb1f2e46a26c3727582f85ac94c30f3b2fc2cc25c1e430e7",
+    "what": "an in-game screenshot of the target game",
+    "do_not_copy": "the characters, benches, board or the floor"
+  },
+  "allowed_text": "the small UIT logo on the shirt",
+  "extra_bans": [],
+  "opaque_parts": null,
+  "extra": "Chunky readable silhouette with a big head (about one third of the body height) so it still reads at 16x24 pixels; dark outline; soft warm palette with cream, navy and royal blue."
+}

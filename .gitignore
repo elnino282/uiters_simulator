@@ -71,3 +71,6 @@ ref/raw/
 /audit/captures/tiles_collision/
 /audit/after/*/tiles/
 /audit/after/*/tiles_collision/
+
+# Agent Sprite Forge spend ledger and run state (local)
+.forge/

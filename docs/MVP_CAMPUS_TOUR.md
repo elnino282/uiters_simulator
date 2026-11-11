@@ -17,7 +17,7 @@
 | 3 | Tòa nhà | Một số tòa trọng điểm vào được bên trong, các tòa còn lại chỉ có bên ngoài kèm bảng thông tin |
 | 4 | Tương tác | Bảng thông tin, NPC, check-in/chi tiết ẩn |
 | 5 | Nhân vật | Tân sinh viên tự tạo; **không có NPC dẫn đường** (*2026-11-11: An là nhân viên đứng yên tại bàn phát thẻ, PD-036; tạo nhân vật dời sau Chương 1*) |
-| 6 | Tìm đường | Bản đồ toàn trường (phím M) + biển chỉ dẫn trong game. **Không** có bản đồ nhỏ góc màn hình, **không** có mũi tên |
+| 6 | Tìm đường | Bản đồ toàn trường (phím M) + biển chỉ dẫn trong game. **Không** có bản đồ nhỏ góc màn hình, **không** có mũi tên (*2026-11-11: thay bằng PD-037: dấu ! trên mục tiêu, mũi tên ở mép màn hình và dấu trên bản đồ*) |
 | 7 | Thời gian | Đổi buổi theo tiến trình nhiệm vụ (Sáng → Trưa → Chiều), không có đồng hồ chạy |
 | 8 | Cổng trường | Nhấn **E** để trình thẻ mới được vào |
 | 9 | Sổ tay | 2 mục: **Địa điểm** (% theo khu) và **Người quen** |

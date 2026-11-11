@@ -41,6 +41,8 @@ UPL_CORE_V1 = [
     ('cool_1', '#35566b'), ('cool_2', '#558999'), ('cool_3', '#8bbbc1'),
     ('warm_1', '#914b4b'), ('warm_2', '#c46c56'), ('warm_3', '#e5ac69'),
     ('skin_1', '#70483f'), ('skin_2', '#ad7560'), ('skin_3', '#d7a17d'), ('skin_4', '#f1c9a0'),
+    # UIT brand ramp, owner-approved 2026-11-11: only for UIT-branded items (polo, UIT mark, card desk).
+    ('uit_blue_1', '#0f2c96'), ('uit_blue_2', '#0954d3'), ('uit_blue_3', '#7fa0e6'),
 ]
 
 TILESET_SPEC = 'uit_ground_v01'

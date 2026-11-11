@@ -15,6 +15,12 @@ extends Node
 @export var sign_view: SignView
 ## The campus map (optional; levels without a map leave it empty). It may open only while exploring.
 @export var campus_map: CampusPixelMap
+## Guidance (PD-037), all optional: the "!"/edge arrow, the nearby-interactable icons and their sensor, and the NPC
+## container used to find TALK_TO targets.
+@export var objective_pointer: ObjectivePointer
+@export var interact_hints: InteractHints
+@export var hint_sensor: InteractionHintSensor
+@export var npcs: Node2D
 @export var quests: Array[QuestDefinition] = []
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
@@ -24,6 +30,7 @@ var dialogue := DialogueRunner.new(state)
 var inventory: InventorySystem
 var quest_tracker: QuestTracker
 var modes := ModeController.new()
+var guidance: GuidanceWiring
 var _active_target: Interactable = null
 
 
@@ -36,6 +43,9 @@ func _ready() -> void:
 	dialogue.finished.connect(_on_dialogue_finished)
 	dialogue_box.bind(dialogue)
 	quest_hud.bind(quest_tracker)
+	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector)
+	if interact_hints != null:
+		interact_hints.bind(hint_sensor, detector)
 	quest_tracker.start_auto_quests()
 	if gate != null:
 		gate.configure(state)
@@ -89,5 +99,6 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	player.set_controls_enabled(exploring)
 	detector.enabled = exploring
 	quest_hud.set_suppressed(not exploring)
+	guidance.set_active(exploring)
 	if campus_map != null:
 		campus_map.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.MAP)

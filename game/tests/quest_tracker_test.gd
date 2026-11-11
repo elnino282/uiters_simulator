@@ -124,5 +124,7 @@ func _test_authored_quests() -> void:
 			check(known.has(objective.target_id), "Objective target exists: %s in %s" % [objective.target_id, file])
 			check(not objective.description.is_empty(), "Objective has a description: " + file)
 			# The HUD card is 30 VT323 characters wide; one line keeps it two rows tall (docs/art/UI_STYLE.md).
+			if not objective.marker_location_id.is_empty():
+				check(location_ids.has(objective.marker_location_id), "Marker location exists: %s in %s" % [objective.marker_location_id, file])
 			check(objective.description.length() <= 30, "Objective fits one HUD line: '%s' in %s" % [objective.description, file])
 	check(quest_ids.size() >= 1, "At least one authored quest")

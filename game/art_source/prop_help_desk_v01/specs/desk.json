@@ -1,0 +1,16 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "prop_help_desk_v01",
+  "subject": "a long university welcome desk for new students, seen from a top-down three-quarter view",
+  "identity": "A long rectangular folding table (about three times as wide as it is deep) covered by a royal-blue tablecloth that hangs to the floor at the front; the front of the cloth shows a white UIT logo like the one on the shirt in the FIRST image. On the table top, from left to right: a small open laptop, a neat stack of white student ID cards, a pen cup with pens, a small desk sign stand. Behind the table stands a horizontal banner on two thin metal poles; the banner is cream with a blue border and is completely blank (no writing). Two simple blue chairs are tucked behind the table.",
+  "facing": "none",
+  "view": "top-down three-quarter view (camera above and in front, like a 16-bit RPG)",
+  "class": "prop",
+  "finish": "pixel",
+  "pronoun": "it",
+  "genre": "a cozy top-down pixel-art university life game in the style of Stardew Valley",
+  "identity_ref": {"path": "uit_logo_ref.png", "what": "the UIT polo shirt, for the logo and the royal blue", "copy": "the UIT logo shape and the royal-blue colour only"},
+  "style_ref": {"path": "ingame_style_ref.png", "what": "an in-game screenshot of the target game", "do_not_copy": "the benches, the board, the characters or the floor"},
+  "allowed_text": "the white UIT logo on the tablecloth",
+  "extra": "Simple chunky shapes that still read at about 64x40 pixels; dark outline; flat soft shading with light from the upper left; no people."
+}

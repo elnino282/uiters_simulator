@@ -59,6 +59,40 @@ The NPCs reuse `player_animation.gd` and the existing player frames with a tint.
 presentation, not new art (`metadata/art_status = "placeholder"`). No autoload, plugin or network
 dependency was added.
 
+## Card desk art and staff sprites (2026-11-11)
+
+- `scenes/world/card_desk.tscn` now uses `prop_help_desk_v01` (`Table`, StaticBody2D at the origin, 48×6 footprint) and
+  `prop_desk_banner_v01` (`Banner`, StaticBody2D at y -24 with two pole footprints), both on one 62×59 canvas
+  (`assets/campus/card_desk/`). The staff stand 22 px behind the table front, between the two sorts.
+- `World/CardDesk` is at (-220, -840), An at (-232, -862) and Huy at (-208, -862); the talk spot is 30 px in front of
+  them (the tests use `Vector2(0, 30)`).
+- An and Huy use `assets/npc/npc_guide_an_v01_frames.tres` and `npc_desk_staff_v01_frames.tres` (the player's frame
+  layout, 4 directions, idle repeated in the walk columns) and a white tint.
+- Sources: Agent Sprite Forge masters (Codex local CLI) and hand-finished pixel maps in
+  `game/art_source/npc_staff_uit_v01/handpixel/` and `game/art_source/prop_help_desk_v01/handpixel/`. Manifests are
+  `review`; the colours use the UIT brand ramp of `upl_core_v1` (approved 2026-11-11).
+
+## Guidance, interaction hints, map (PD-037, 2026-11-11)
+
+- **`QuestObjective.marker_location_id`** names the anchor the guidance points at. `QuestTracker.active_objective()`
+  returns the current objective of the first active quest. New location `loc_gate_a_check` (`World/Locations/GateACheck`
+  at the gate check) is step 0's target.
+- **`GuidanceWiring`** (`scripts/gameplay/guidance_wiring.gd`, RefCounted, created by `GameplayRoot`): resolves the
+  target as the marker location, else the VISIT location, else the TALK_TO NPC under `World/NPCs`. It hands the
+  target to the pointer, hints and map on every quest signal, passes the detector focus to the pointer, and is
+  switched on only in EXPLORE.
+- **`ObjectivePointer`** (`scenes/ui/objective_pointer.tscn`, HUD index 2): "!" above an on-screen target (hidden when
+  that target is focused), otherwise an edge arrow in 8 directions inside the 8 px safe margin; whole pixels.
+- **`InteractHints`** (`scenes/ui/interact_hints.tscn`, HUD index 1) and **`InteractionHintSensor`** (player child, r 96):
+  talk or look icons over nearby interactables. `Interactable.hint` (`TALK`/`LOOK`) and `marker_height`; NPCs set TALK
+  and 20 px.
+- Marks are bitmaps in `UiMarks` (`EXCLAIM`, `BUBBLE`, `EYE`) drawn in 2 px cells (`draw_bitmap`).
+- **`CampusPixelMap`** (script only; the generated scene is unchanged): UI frame, VT323 title "Bản đồ khuôn viên UIT",
+  legend and "M / Esc: đóng", a blinking "Bạn" pin drawn last, and `set_objective()` for the objective diamond.
+- **`QuestHud.peek_seconds`** is 4 s.
+- Tests: new `guidance_test.gd` (CI); `gameplay_loop_test` (step targets, edge arrow after the gate, hints at the desk,
+  no guidance after completion); `quest_tracker_test` (marker locations exist).
+
 ## UX pass: quest tracker, ModeController, pause (2026-11-11)
 
 Audit and sources: [UX_AUDIT.md](UX_AUDIT.md).
@@ -101,8 +135,8 @@ Implements PD-032, PD-034 and the first three steps of PD-036 ([CHAPTER_1.md](CH
   objective has no dialogue, so the gate's own `gate_no_card` plays), visit `loc_courtyard_a_e`, talk to An (`an_card`;
   rewards: the card, `map_unlocked`, `letter_processed`). The quest completes after step 2 until the later slices add
   steps 3–6. The unused `an_offer`, `an_return` and `binh_quest` dialogues were removed.
-- **Card desk.** `scenes/world/card_desk.tscn` (placeholder from existing props: two lettered benches, two plastic
-  chairs, a notice board; Y-sorted) at `World/CardDesk` (-250, -852), in front of the Tòa A facade that faces the A–E
+- **Card desk.** `scenes/world/card_desk.tscn` (first a placeholder from existing props; replaced by real art the same
+  day, see "Card desk art" above) at `World/CardDesk` (-250, -852, later -220, -840), in front of the Tòa A facade that faces the A–E
   courtyard. An (`World/NPCs/GuideAn`, moved from the gate) and the new `DeskStaff` (`npc_desk_staff`, "Huy", a
   provisional name) stand behind it at (-262, -866) and (-238, -866). `World/Locations/CourtyardAE`
   (`loc_courtyard_a_e`, r 40) is the step 1 trigger. `npc_gate_guard.tres` defines the guard for data checks; the

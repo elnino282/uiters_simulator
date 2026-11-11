@@ -46,9 +46,14 @@ criterion; the validator checks dimensions/transparency, not color aesthetics.
 | Cool accents / glass | `#35566b`, `#558999`, `#8bbbc1` |
 | Warm accents | `#914b4b`, `#c46c56`, `#e5ac69` |
 | Skin ramps | `#70483f`, `#ad7560`, `#d7a17d`, `#f1c9a0` |
+| UIT brand (approved 2026-11-11) | `#0f2c96`, `#0954d3`, `#7fa0e6` |
 
 Reuse ramps across assets. Propose palette additions with a comparison against
 the player and terrain at 1× before approval; never silently recolor user art.
+
+**UIT brand ramp** (owner approved 2026-11-11): the three blues of the owner's UIT polo sample
+(`shirt_polo_uit_v01`). Use them only for UIT-branded items: the polo's collar and cuffs, the UIT mark, the card-desk
+cloth and banner. Buildings and other blue things keep the cool ramp.
 
 ## Godot integration
 

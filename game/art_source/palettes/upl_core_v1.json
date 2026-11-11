@@ -96,6 +96,18 @@
     {
       "name": "skin_4",
       "hex": "#f1c9a0"
+    },
+    {
+      "name": "uit_blue_1",
+      "hex": "#0f2c96"
+    },
+    {
+      "name": "uit_blue_2",
+      "hex": "#0954d3"
+    },
+    {
+      "name": "uit_blue_3",
+      "hex": "#7fa0e6"
     }
   ]
 }

@@ -47,6 +47,7 @@ entry that supersedes it. Do not edit history.
 | PD-033 | `ModeController` (`RefCounted`, created by `GameplayRoot`): one gameplay mode at a time (`EXPLORE`, `DIALOGUE`, `MAP`, `PHOTO`, `MENU`), entered only from `EXPLORE`; emits `mode_changed`. Player, detector, map, photo overlay, bag and album follow it. Pause stays on `get_tree().paused` above every mode. | State (enum) | Accepted (owner, 2026-11-11) | Chapter 1: five overlays would otherwise each lock the player |
 | PD-034 | Minimal key-item bag: `ItemDefinition` resources (`item_*`), item IDs in `GameState.items`, rules in `InventorySystem` (`RefCounted`): give, take, equip outfit. No grid, stacks, use or trade. Supersedes "Inventory is not planned" in `DESIGN_RATIONALE.md`. | — | Accepted (owner, 2026-11-11) | Chapter 1: admission letter, student card, UIT shirt |
 | PD-035 | Photo mode checks framing with pure rules (`PhotoRules`); a valid shot records `PHOTOGRAPHED(loc_*)`. The album shows a curated image per landmark (an `AtlasTexture` of existing art); runtime screenshots are never saved. The album is the "Địa điểm" page of the journal (PD-021). | — | Accepted (owner, 2026-11-11) | Chapter 1 photo and album |
+| PD-037 | Guidance to the current objective: a "!" above the target while it is on screen, an 8-direction arrow at the screen edge while it is not, and an objective marker on the campus map, all fed by `QuestObjective.marker_location_id` (else the VISIT location or the TALK_TO NPC). Nearby interactables get a small talk/look icon. Supersedes `MVP_CAMPUS_TOUR.md` §2 #6 ("no arrows"). | — (presentation; `GuidanceWiring` split from `GameplayRoot`, PD-002) | Accepted (owner, 2026-11-11) | Owner playtest: after the gate the player did not know where to go |
 | PD-036 | Chapter 1 "Nhập học và khám phá khuôn viên" replaces the MVP quest "Tuần đầu tân sinh viên" (`MVP_CAMPUS_TOUR.md` §4) and keeps the id `quest_orientation_day`. An is a **stationary** desk NPC (supersedes MVP §2 #5). The card desk stands in the A–E courtyard, all outdoors, so PD-018 is not needed for Chapter 1. `TimeSystem` (PD-020) moves to Chapter 2. | — | Accepted (owner, 2026-11-11) | Chapter 1 scope |
 
 ## Review outcome: 2026-11-05
@@ -476,3 +477,21 @@ department functions until a source is recorded.
 - Autosave (PD-019/022) is in scope. Character creation and Android/touch are deferred.
 - Cast: at most 5 NPCs (guard, An, a second desk staff member, Bình, Chi), so PD-023 is not needed yet.
 - Keys: M map, I bag, C photo, J journal/album (all `InputMap` actions).
+
+### PD-037: guidance markers (Accepted)
+
+**Problem.** In the owner's playtest (2026-11-11) the player did not know where to go after the gate, could not tell
+what was interactable, and could not find themselves on the map. `MVP_CAMPUS_TOUR.md` §2 #6 ruled out arrows.
+
+**Decision** (owner choice among three options, 2026-11-11):
+- `ObjectivePointer` (HUD): a bobbing "!" above the target while it is on screen, hidden when the target is the
+  focused interactable (the [E] prompt takes over); off screen, an arrow at the edge in one of 8 fixed directions.
+- `InteractHints` (HUD) with `InteractionHintSensor` (player, 96 px): a talk or look icon above nearby interactables,
+  except the focused one and the guided one.
+- Campus map: "you are here" pin drawn last, an objective diamond, a legend and the UI frame; the "north unverified"
+  note left the title (it stays in `CAMPUS_REFERENCE.md`).
+- `QuestObjective.marker_location_id` picks the target; `GuidanceWiring` resolves it and feeds the three views; all
+  hide outside EXPLORE (PD-033).
+
+**Rejected alternatives.** A dotted trail on the ground (clutter, needs path data); "!" and map only, without the edge
+arrow (the owner wanted direction after the gate).

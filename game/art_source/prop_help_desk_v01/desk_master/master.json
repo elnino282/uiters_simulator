@@ -1,0 +1,185 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.5.0"
+  },
+  "created": "2026-11-10T21:12:18.417Z",
+  "name": "prop_help_desk_v01",
+  "subject": "a long university welcome desk for new students, seen from a top-down three-quarter view",
+  "identity_recap": "long university welcome desk for new students, seen from a top-down three-quarter view (A long rectangular folding table (about three times as wide as it is deep) covered by a royal-blue tablecloth that hangs to the floor at the front; the front of the cloth shows a white UIT logo like the one on the shirt in the FIRST image. On the table top, from left to right: a small open laptop, a neat stack of white student ID cards, a pen cup with pens, a small desk sign stand. Behind the table stands a horizontal banner on two thin metal poles; the banner is cream with a blue border and is completely blank (no writing). Two simple blue chairs are tucked behind the table)",
+  "facing": "none",
+  "view": "top-down three-quarter view (camera above and in front, like a 16-bit RPG)",
+  "finish": "pixel",
+  "class": "prop",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 614,
+    "top_margin_px": 205,
+    "lead_px": 0,
+    "preset": "prop",
+    "subject_bbox": [
+      117,
+      205,
+      907,
+      819
+    ],
+    "anchor": [
+      513.0,
+      819.0
+    ],
+    "opaque_area_px": 362711,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "ed4bb12559216d9cf8ab0a5c2b29a7a623c3e62a4cec930beedf6ae7738e4b9d",
+      "bytes": 334718,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "7cf92dd070c81356994804d5ed5947348453b4b587cf25449a8c75b1b748743a",
+      "bytes": 386293,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "a733b3a4aef1786f4c6e71325d6b0bafff17ef3288b5cc0a7e0d99014bb5cfed",
+      "bytes": 1252887,
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "52d25947a060930c323d9a1dc7b25b51e032860ea7295c7dc97792d3e8cc1cf5",
+      "bytes": 2599
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "12e4f3cc9a5a2d20f8bca516366eb201bb6bcd9b41d3c041aa0964a146435511",
+      "bytes": 2510
+    }
+  },
+  "references": [
+    {
+      "role": "identity",
+      "path": "../specs/uit_logo_ref.png",
+      "sha256": "88f486d03a71254acc64be2d765da38c228cf49595aed5a87c0ef98cc2052e1e",
+      "bytes": 2895,
+      "what": "the UIT polo shirt, for the logo and the royal blue"
+    },
+    {
+      "role": "style",
+      "path": "../specs/ingame_style_ref.png",
+      "sha256": "1778f4edadb6975ceb1f2e46a26c3727582f85ac94c30f3b2fc2cc25c1e430e7",
+      "bytes": 27263,
+      "what": "an in-game screenshot of the target game"
+    }
+  ],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1254,
+      1254
+    ],
+    "source_subject_bbox": [
+      97,
+      226,
+      1154,
+      1048
+    ],
+    "crop_box": [
+      91,
+      220,
+      1160,
+      1054
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.7469586374695864,
+    "offset": [
+      44.777372262773724,
+      36.18734793187349
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 4260,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "local:codex-cli",
+  "provenance": {
+    "command": "generate",
+    "run": "../desk_gen",
+    "take": 1,
+    "source_name": "generated.png",
+    "source_sha256": "a733b3a4aef1786f4c6e71325d6b0bafff17ef3288b5cc0a7e0d99014bb5cfed",
+    "media": {
+      "status": "ok",
+      "route": "local:codex-cli",
+      "sha256": "a733b3a4aef1786f4c6e71325d6b0bafff17ef3288b5cc0a7e0d99014bb5cfed",
+      "estimateUsd": 0.0,
+      "kind": "image",
+      "label": "Codex (local CLI)",
+      "model": "codex-image_gen",
+      "verifiedBefore": true
+    },
+    "media_cli_source": "sibling",
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        251.0,
+        3.0,
+        251.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.5841422281235931,
+      "distance_from_declared": 6.4
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.010787405554679112,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 652891
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.0,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

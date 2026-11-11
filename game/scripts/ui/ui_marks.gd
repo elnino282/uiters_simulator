@@ -37,3 +37,38 @@ static func draw_frame(item: CanvasItem, rect: Rect2, color: Color) -> void:
 	item.draw_rect(Rect2(rect.position.x, rect.end.y - 1, rect.size.x, 1), color)
 	item.draw_rect(Rect2(rect.position, Vector2(1, rect.size.y)), color)
 	item.draw_rect(Rect2(rect.end.x - 1, rect.position.y, 1, rect.size.y), color)
+
+
+## Pixel bitmaps for the world markers (PD-037): '#' ink, 'o' paper, 'g' highlight, '.' empty. One char is one
+## MARK_CELL (2 px, the size of a font pixel at 25 px), so the marks read as clearly as the UI text.
+const MARK_CELL := 2
+const PAPER := Color("eee5cf")
+const HIGHLIGHT := Color("e5ac69")
+const EXCLAIM: PackedStringArray = [
+	".###.", "#ggg#", "#ggg#", "#ggg#", "#ggg#", ".#g#.", ".#g#.", "..#..", ".###.", "#ggg#", ".###.",
+]
+const BUBBLE: PackedStringArray = [
+	".#######.", "#ooooooo#", "#o#o#o#o#", "#ooooooo#", ".#######.", "..#o#....", "..##.....",
+]
+const EYE: PackedStringArray = [
+	"..#####..", ".#ooooo#.", "#oo###oo#", "#oo###oo#", ".#ooooo#.", "..#####..",
+]
+
+
+## Size in pixels of `rows` drawn with draw_bitmap.
+static func bitmap_size(rows: PackedStringArray) -> Vector2:
+	return Vector2(rows[0].length(), rows.size()) * MARK_CELL
+
+
+## Draws `rows` with its bottom-centre at `anchor`, on whole pixels.
+static func draw_bitmap(item: CanvasItem, anchor: Vector2, rows: PackedStringArray) -> void:
+	var size := bitmap_size(rows)
+	var origin := (anchor - Vector2(size.x / 2.0, size.y)).floor()
+	var cell := Vector2.ONE * MARK_CELL
+	for y in rows.size():
+		for x in rows[y].length():
+			var c := rows[y][x]
+			if c == ".":
+				continue
+			var color := INK if c == "#" else (HIGHLIGHT if c == "g" else PAPER)
+			item.draw_rect(Rect2(origin + Vector2(x, y) * MARK_CELL, cell), color)

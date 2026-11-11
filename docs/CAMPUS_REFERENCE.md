@@ -30,7 +30,7 @@ Chapter 1 placements (decided 2026-11-11, PD-036; built in PR 1.1):
 
 | ID | Position | Basis |
 |---|---|---|
-| `loc_courtyard_a_e` | (-250, -828), r 40; desk `World/CardDesk` at (-250, -852), An (-262, -866), Huy (-238, -866). In the paving in front of the Tòa A facade that faces the A–E courtyard (its ground line runs about (-443, -755) → (-228, -910)), near its Tòa E end. The art has no drawn side entrance there | **Place verified:** UIT 360 scene 07 "Sân giữa tòa nhà A - E" (SOURCES S29; `campus/APPEARANCE_EVIDENCE.md`: dark granite steps with yellow-black nosings, red carpet, wood-panelled lobby). **Fictional:** the two-person student-card desk is a game enrolment event, chosen by the owner on 2026-11-11. `identity_verified = true`, `placement_verified = false`. |
+| `loc_courtyard_a_e` | (-220, -824), r 40; desk `World/CardDesk` at (-220, -840), An (-232, -862), Huy (-208, -862) (moved 2026-11-11 so the banner clears the Tòa A sprite). In the paving in front of the Tòa A facade that faces the A–E courtyard (its ground line runs about (-443, -755) → (-228, -910)), near its Tòa E end. The art has no drawn side entrance there | **Place verified:** UIT 360 scene 07 "Sân giữa tòa nhà A - E" (SOURCES S29; `campus/APPEARANCE_EVIDENCE.md`: dark granite steps with yellow-black nosings, red carpet, wood-panelled lobby). **Fictional:** the two-person student-card desk is a game enrolment event, chosen by the owner on 2026-11-11. `identity_verified = true`, `placement_verified = false`. |
 
 - Album titles use the 360 scene names (S29). Tòa B is photographed from `loc_toa_b_door` with the title "Tòa nhà B",
   not from `loc_toa_b_lobby`, where the player is hidden behind the building.
