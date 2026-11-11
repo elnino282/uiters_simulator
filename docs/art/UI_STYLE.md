@@ -207,7 +207,9 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 ### Màn hình tiêu đề
 
 - `scenes/ui/title_screen.tscn`: panel chuẩn trên nền `#674c3b`, tên game bậc Tiêu đề, các nút Bắt đầu / Tiếp tục
-  (khóa cho đến khi có `SaveService`) / Thoát. Thoát ẩn trên Web. Dòng trống dưới các nút dành cho lý do khóa.
+  / Thoát. Thoát ẩn trên Web. Dòng trống dưới các nút dành cho lý do khóa.
+- Tiếp tục (VS6, 11/11/2026): khóa ("Chưa có bản lưu") khi chưa có file lưu. Có bản lưu thì mở khóa và nhận focus đầu
+  tiên. Bắt đầu khi đã có bản lưu: lần bấm đầu đổi nhãn thành "Xoá bản lưu? Bấm lại", rời nút thì huỷ.
   Đây là `run/main_scene`; nút "Về màn hình chính" của menu tạm dừng cũng quay về đây.
 
 ### Menu tạm dừng
@@ -216,7 +218,7 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 - Panel chuẩn ở giữa màn, tiêu đề bậc Tiêu đề `#3f3f55`, các nút theo mục 7 xếp dọc cách nhau 4 px.
 - `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Là con cuối của `HUD` trong `main.tscn`.
 - Dưới các nút là bảng phím bậc Nhãn, 2 dòng: "E tương tác · M bản đồ" / "Tab nhiệm vụ · Esc đóng". Panel 272×236.
-- "Về màn hình chính" hỏi lại: lần bấm đầu đổi nhãn thành "Chưa lưu! Bấm lần nữa"; đóng menu thì huỷ.
+- "Về màn hình chính" lưu game rồi về màn tiêu đề ngay, không hỏi lại (VS6, 11/11/2026).
 
 ## 7. Bốn trạng thái nút
 

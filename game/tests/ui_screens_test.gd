@@ -28,6 +28,7 @@ func run_tests() -> void:
 	await _test_title_signals()
 	await _test_title_navigation()
 	await _test_title_web()
+	await _test_title_save()
 	await _test_title_layout()
 	_test_pause_action()
 	await _test_pause_open_close()
@@ -75,7 +76,7 @@ func _test_title_navigation() -> void:
 	var start_calls := record(screen.start_requested)
 	var quit_calls := record(screen.quit_requested)
 	var locked_calls := record(locked.pressed)
-	check(locked.disabled, "Tiếp tục is locked until SaveService exists")
+	check(locked.disabled, "Tiếp tục is locked without a save")
 	check_eq(hint.text, "", "No lock reason before the locked button has focus")
 	await tap_action(&"ui_down")
 	check(locked.has_focus(), "ui_down reaches the locked button")
@@ -168,16 +169,8 @@ func _test_pause_buttons() -> void:
 	check((menu.get_node("%Resume") as Button).has_focus(), "Reopening resets focus to Tiếp tục")
 	await tap_action(&"ui_down")
 	await tap_action(&"ui_accept")
-	check_eq(title_calls.size(), 0, "The first press only asks to confirm (progress is not saved)")
-	check(menu.visible and paused, "The menu stays open while it asks")
-	check_eq((menu.get_node("%ToTitle") as Button).text, PauseMenu.CONFIRM_TEXT, "The button asks for a second press")
-	menu.close()
-	menu.open()
-	check_eq((menu.get_node("%ToTitle") as Button).text, PauseMenu.TO_TITLE_TEXT, "Closing the menu cancels the question")
-	await tap_action(&"ui_down")
-	await tap_action(&"ui_accept")
-	await tap_action(&"ui_accept")
-	check_eq(title_calls.size(), 1, "The second press emits title_requested")
+	check_eq(title_calls.size(), 1, "One press emits title_requested (the game saves first, VS6)")
+	check_eq((menu.get_node("%ToTitle") as Button).text, "Về màn hình chính", "No second-press warning")
 	check(not menu.visible and not paused, "Leaving for the title screen resumes the tree")
 	check(ResourceLoader.exists(PauseMenu.TITLE_SCENE), "Về màn hình chính points at a real scene")
 	cell.free()
@@ -436,6 +429,35 @@ func _test_preview() -> void:
 	preview.free()
 
 
+## VS6: a save unlocks Tiếp tục and moves first focus to it; Bắt đầu over a save asks for a second press, and
+## leaving the button cancels the question.
+func _test_title_save() -> void:
+	var service := SaveService.new(SaveService.default_path())
+	check(service.save(GameState.new().to_snapshot()), "A test save is written")
+	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
+	var screen := cell.get_child(0) as TitleScreen
+	var start := screen.get_node("%Start") as UiMenuButton
+	var resume := screen.get_node("%Continue") as UiMenuButton
+	var starts := record(screen.start_requested)
+	var resumes := record(screen.continue_requested)
+	check(not resume.disabled and resume.has_focus(), "A save unlocks Tiếp tục and gives it first focus")
+	await tap_action(&"ui_accept")
+	check_eq(resumes.size(), 1, "Tiếp tục asks to resume")
+	start.grab_focus()
+	await tap_action(&"ui_accept")
+	check(starts.is_empty() and start.text == TitleScreen.CONFIRM_NEW_TEXT, "Bắt đầu over a save asks first")
+	resume.grab_focus()
+	check_eq(start.text, TitleScreen.START_TEXT, "Leaving the button cancels the question")
+	start.grab_focus()
+	await tap_action(&"ui_accept")
+	await tap_action(&"ui_accept")
+	check_eq(starts.size(), 1, "The second press starts a new game")
+	var font := start.get_theme_font(&"font")
+	check(font.get_string_size(TitleScreen.CONFIRM_NEW_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, start.get_theme_font_size(&"font_size")).x + 16 <= start.size.x, "The question fits the button with its cursor")
+	cell.free()
+	service.delete()
+
+
 ## The thin handlers really change scene: title -> campus, then pause menu -> title.
 func _test_navigation_handlers() -> void:
 	var cell := await _mount(TITLE_SCREEN)
@@ -448,7 +470,6 @@ func _test_navigation_handlers() -> void:
 	await ticks(1)
 	menu.open()
 	await tap_action(&"ui_down")
-	await tap_action(&"ui_accept")
 	await tap_action(&"ui_accept")
 	await ticks(3)
 	check(not paused, "Leaving for the title screen leaves the tree running")

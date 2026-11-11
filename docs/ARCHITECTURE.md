@@ -76,6 +76,38 @@ dependency was added.
   - `gameplay_loop_test`: M refused at the start, notices for the card and the map;
   - `pause_flow_test`: it pressed M at the start of a game, so it now unlocks the map first.
 
+## Save, autosave and Tiếp tục (VS6, 2026-11-11)
+
+- **Snapshot:** `GameState.to_snapshot()` and `restore()` (PD-019), plain JSON, `SCHEMA_VERSION` 1.
+  - Contents: items, story flags, outfit, play time, quest status and steps, event counts (album progress), player
+    position, level `campus`.
+  - `restore()` rejects other versions and malformed data without changing the state. It drops unknown flags and
+    statuses.
+- **`SaveService`** (`scripts/save/save_service.gd`, PD-022) handles file I/O only:
+  - `save()` writes a temp file and then renames it; `load()`, `has_save()`, `is_persistent()`;
+  - `quarantine()` moves an unreadable or newer save to `.bad.json` so it is never overwritten.
+  - `default_path()` is `user://save_slot_1.json`. While a test suite runs, `SceneTreeTest` redirects it to a
+    throwaway file.
+- **`SaveWiring`** (`scripts/gameplay/save_wiring.gd`, method connections only):
+  - autosaves after a quest change, a gate pass and a new album photo, coalesced to one save per frame;
+  - saves at once on `PauseMenu.title_requested`;
+  - `resume()` restores the state before the quests start, then places the player (deferred, after the level root
+    puts the player on the spawn point), shows the uniform, refreshes guidance and shows the quest card.
+  - A bad save is quarantined, the game starts fresh and a toast says so. A non-persistent Web store also gets a
+    toast.
+- **`GameplayRoot`:** exports `save_path` (empty = no saving, the default for `main.tscn` and the tests),
+  `resume_from_save` and `pause_menu`.
+- **`TitleScreen`:**
+  - unlocks Tiếp tục when a save exists and focuses it;
+  - Bắt đầu over a save asks for a second press;
+  - both buttons instance `main.tscn`, set the save fields and use `change_scene_to_node`.
+- **`PauseMenu`:** "Về màn hình chính" no longer asks twice.
+- **Tests:**
+  - new `save_test` (round trip, rejects, file I/O, quarantine, one save per frame, resume a real game, unreadable
+    save);
+  - `pause_flow_test` (title → play → leave → Tiếp tục resumes the step and position);
+  - `ui_screens_test` (title save states, pause leaves in one press).
+
 ## Bag, UIT shirt and the chapter end (VS5, 2026-11-11)
 
 - **Rules:**

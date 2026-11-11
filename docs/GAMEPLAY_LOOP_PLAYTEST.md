@@ -65,7 +65,14 @@ Before An gives you the card, **M** does not open the map: a notice in the top-r
 phát thẻ". After her lines two notices follow: "Nhận: Thẻ sinh viên", then "Đã có bản đồ: nhấn M".
 
 Also check: **M** opens the map only while walking; with the map open you cannot move or talk and the tracker is hidden;
-**M** or **Esc** closes it. **Esc** opens the pause menu with the key list; "Về màn hình chính" asks for a second press.
+**M** or **Esc** closes it. **Esc** opens the pause menu with the key list; "Về màn hình chính" saves and leaves at once.
+
+Save (VS6): start from the title (not from `main.tscn` directly, which never saves). The game autosaves after each
+quest step, a gate pass and a new album photo. Leave with Esc → "Về màn hình chính": the title now offers **Tiếp
+tục** (focused). It loads the same step, items, album and position, with no "Nhận:" notices. **Bắt đầu** over a save
+first changes to "Xoá bản lưu? Bấm lại"; a second press starts fresh, and the new game's first save replaces the old
+one. The save is `user://save_slot_1.json`; on macOS this is `~/Library/Application Support/Godot/app_userdata/
+University Pixel Life/`.
 
 Expected while doing it: An and Huy are drawn behind the desk and in front of the Tòa A wall; you cannot walk through the
 desk, chairs or board; talking to An before the gate check gives one waiting line and changes nothing.
@@ -135,7 +142,7 @@ godot --path game res://scenes/ui/title_screen.tscn
    - During a dialogue: Esc freezes the typing and E does nothing. After resuming, the same line continues, and the key
      that pressed Tiếp tục does not turn the page.
    - With the campus map open (M): Esc closes the map and does not pause; the next Esc pauses. M does nothing while paused.
-   - Về màn hình chính opens the title screen. There is no save yet, so Bắt đầu starts a new game with the quest reset.
+   - Về màn hình chính saves and opens the title screen; Tiếp tục resumes, Bắt đầu (pressed twice) starts over.
 9. Journal: it hides itself until `open()` is called and no key opens it yet, so a person can only see the static frame
    on the UI gallery. Tab and focus navigation is covered by `ui_screens_test.gd` only.
 

@@ -147,6 +147,18 @@ level cached, and dependency injection unchanged. B is cheaper today but costs m
 interior.
 
 ### PD-019 / PD-022: save game details
+
+**Implemented in VS6 (2026-11-11).**
+- `GameState.to_snapshot()` / `restore()`, schema version 1, level `campus`.
+- `SaveService` handles I/O only: temp file then rename, `quarantine()` to `.bad.json`.
+- `SaveWiring` (split from `GameplayRoot`) saves after a quest change, a gate pass and a new album photo, at most once
+  per frame, and at once on "Về màn hình chính".
+- Differences from the notes below:
+  - There is no `LevelHost` yet (PD-018 not built), so loading means the title screen instances `main.tscn` with
+    `save_path` and `resume_from_save` set.
+  - An empty `save_path` (main.tscn run directly, test suites) saves nothing.
+  - Test suites also redirect `SaveService.default_path()` to a throwaway file.
+  - No period yet (PD-020 is Chapter 2).
 - Snapshot: `GameState.to_snapshot() -> Dictionary` and `restore(snapshot: Dictionary) -> bool`,
   with plain JSON types only (`StringName` → `String`, `Vector2` → `[x, y]`, enums → names).
 - Contents: `schema_version`, quest status and step, event counts (journal), flags and items

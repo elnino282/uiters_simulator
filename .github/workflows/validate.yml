@@ -47,6 +47,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/album_test.gd
       - name: Bag and chapter end
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/bag_screen_test.gd
+      - name: Save, autosave and resume
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/save_test.gd
       - name: NPC and interaction
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/npc_interaction_test.gd
       - name: Gate checkpoint

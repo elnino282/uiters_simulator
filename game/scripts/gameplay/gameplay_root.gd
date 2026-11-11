@@ -32,6 +32,10 @@ extends Node
 ## The bag (I) and the chapter-end screen (CHAPTER_1 steps 5–6), optional.
 @export var bag_screen: BagScreen
 @export var chapter_screen: ChapterCompleteScreen
+## Saving (PD-019/022). An empty path saves nothing (main.tscn run directly, tests); the title screen sets both.
+@export var save_path: String = ""
+@export var resume_from_save: bool = false
+@export var pause_menu: PauseMenu
 @export var quests: Array[QuestDefinition] = []
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
@@ -45,6 +49,7 @@ var guidance: GuidanceWiring
 var journal: JournalSystem
 var album_wiring: AlbumWiring
 var chapter_wiring: ChapterWiring
+var save_wiring: SaveWiring
 var _active_target: Interactable = null
 
 
@@ -69,6 +74,10 @@ func _ready() -> void:
 	journal = JournalSystem.new(state, quest_tracker, album)
 	album_wiring = AlbumWiring.new(journal, locations, player, photo_view, journal_screen, toast)
 	chapter_wiring = ChapterWiring.new(inventory, quest_tracker, journal, player, bag_screen, chapter_screen)
+	save_wiring = SaveWiring.new(SaveService.new(save_path) if not save_path.is_empty() else null, state, player,
+		quest_tracker, journal, gate, pause_menu, guidance, quest_hud, toast)
+	if resume_from_save:
+		save_wiring.resume()
 	quest_tracker.start_auto_quests()
 	if gate != null:
 		gate.configure(state)

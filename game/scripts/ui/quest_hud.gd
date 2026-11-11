@@ -78,6 +78,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Shows the current quest at once, as when it starts (after loading a save, when no quest signal fires).
+func show_current() -> void:
+	for quest in _tracker.quests():
+		if _tracker.current_objective(quest) != null:
+			_on_started(quest)
+			return
+
+
 ## Tab: pins the card open, or folds it to the chip. Returns false when there is nothing to show.
 func toggle() -> bool:
 	if _suppressed or not has_active_quest():
