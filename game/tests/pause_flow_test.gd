@@ -125,6 +125,11 @@ func _test_dialogue_survives_pause() -> void:
 
 
 func _test_map_takes_esc_first() -> void:
+	# The map is locked until An hands over the student card (PR 1.3); unlock it the way the quest reward does.
+	await _tap_key(KEY_M)
+	check(not campus_map.visible, "M does not open the locked map at the start")
+	gameplay.state.set_flag(&"map_unlocked")
+	gameplay.guidance.refresh()
 	await _tap_key(KEY_M)
 	check(campus_map.visible, "M opens the campus map")
 	await _tap_key(KEY_ESCAPE)

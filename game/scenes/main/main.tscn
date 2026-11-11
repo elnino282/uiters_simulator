@@ -92,6 +92,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/objective_pointer.tscn" id="91_pointer"]
 [ext_resource type="PackedScene" path="res://scenes/ui/interact_hints.tscn" id="92_hints"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gate_guard.tres" id="93_guard"]
+[ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="94_toast"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4602,17 +4603,19 @@ position = Vector2(219, -113)
 
 [node name="QuestHud" parent="HUD" index="3" unique_id=466489468 instance=ExtResource("13_hud")]
 
-[node name="InteractionPrompt" parent="HUD" index="4" unique_id=2098979726 instance=ExtResource("12_prompt")]
+[node name="Toast" parent="HUD" index="4" instance=ExtResource("94_toast")]
+
+[node name="InteractionPrompt" parent="HUD" index="5" unique_id=2098979726 instance=ExtResource("12_prompt")]
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DialogueBox" parent="HUD" index="5" unique_id=567965479 instance=ExtResource("11_dialogue")]
+[node name="DialogueBox" parent="HUD" index="6" unique_id=567965479 instance=ExtResource("11_dialogue")]
 
-[node name="SignView" parent="HUD" index="6" unique_id=1852591852 instance=ExtResource("23_sign_view")]
+[node name="SignView" parent="HUD" index="7" unique_id=1852591852 instance=ExtResource("23_sign_view")]
 
-[node name="PauseMenu" parent="HUD" index="7" unique_id=48225651 instance=ExtResource("20_pause")]
+[node name="PauseMenu" parent="HUD" index="8" unique_id=48225651 instance=ExtResource("20_pause")]
 
-[node name="Gameplay" type="Node" parent="." index="9" unique_id=380839325 node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate", "sign_view", "campus_map", "objective_pointer", "interact_hints", "hint_sensor", "npcs")]
+[node name="Gameplay" type="Node" parent="." index="9" unique_id=380839325 node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate", "sign_view", "campus_map", "objective_pointer", "interact_hints", "hint_sensor", "npcs", "toast")]
 script = ExtResource("2_gameplay")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
@@ -4627,6 +4630,7 @@ objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 hint_sensor = NodePath("../World/Player/InteractionHintSensor")
 npcs = NodePath("../World/NPCs")
+toast = NodePath("../HUD/Toast")
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
 items = Array[ExtResource("87_item_script")]([ExtResource("88_item_letter"), ExtResource("89_item_card")])
 

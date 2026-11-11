@@ -125,6 +125,12 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 - Đổi bước: dòng bước nháy nền `#e5ac69`, chữ `#222034` trong 0,25 s (đổi màu, không dùng alpha); không nháy
   khi quest vừa bắt đầu. Dấu ✓ trước dòng 3 và thanh tiến độ cao 4 px chưa làm.
 
+### Toast (góc trên phải, từ 11/11/2026)
+
+- Một dòng chữ 25 px trong khung chuẩn, mép phải cách màn hình 8 px, mép trên cách 8 px. Rộng theo nội dung, tối đa
+  28 ký tự. Không đè thẻ nhiệm vụ ở góc trái.
+- Các tin xếp hàng, mỗi tin hiện 2,5 s. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
+
 ### Hộp thoại (đáy màn)
 
 - Vị trí (8, 276), rộng 624, cao 76; đáy cách mép 8 px. Vùng chữ rộng 608 px, 2 dòng bậc Thân (120 ký tự).

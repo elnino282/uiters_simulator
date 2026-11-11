@@ -1,0 +1,85 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/toast_test.gd
+## PR 1.3: the Toast (queue, timing, placement, pause, copy length) and the campus map lock (`toggle_map`, refusal,
+## Esc closes, unlocked by default).
+
+var ui: Control
+
+
+func run_tests() -> void:
+	ui = Control.new()
+	ui.size = Vector2(640, 360)
+	root.add_child(ui)
+	await _test_toast()
+	_test_copy()
+	await _test_map_lock()
+	ui.free()
+
+
+func _key(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await ticks(1)
+
+
+func _test_toast() -> void:
+	var toast := (load("res://scenes/ui/toast.tscn") as PackedScene).instantiate() as Toast
+	ui.add_child(toast)
+	toast.seconds = 0.2
+	await ticks(1)
+	check(not toast.visible, "Starts hidden")
+	toast.show_message(Toast.MAP_LOCKED)
+	toast.show_message("Nhận: Thẻ sinh viên")
+	await ticks(2)
+	check(toast.visible and toast.current() == Toast.MAP_LOCKED, "The first message shows at once")
+	check_eq(toast.pending(), 1, "The second waits in the queue")
+	var rect := toast.get_global_rect()
+	check(Rect2(8, 8, 624, 344).encloses(rect), "Inside the safe margin (%s)" % rect)
+	check_eq(rect.position, rect.position.round(), "On whole pixels")
+	check_eq(rect.end.x, 632.0, "Pinned to the right margin")
+	check(rect.position.x >= 336.0, "Clear of the 320 px quest card on the left")
+	paused = true
+	await create_timer(0.4, true).timeout
+	check_eq(toast.current(), Toast.MAP_LOCKED, "The timer stops while paused")
+	paused = false
+	await create_timer(0.3).timeout
+	await ticks(1)
+	check_eq(toast.current(), "Nhận: Thẻ sinh viên", "The next message follows")
+	await create_timer(0.3).timeout
+	await ticks(1)
+	check(not toast.visible and toast.current() == "", "Hidden when the queue is empty")
+	toast.free()
+
+
+func _test_copy() -> void:
+	for text in [Toast.MAP_UNLOCKED, Toast.MAP_LOCKED]:
+		check(text.length() <= Toast.MAX_CHARS, "Notice fits one row: " + text)
+	for file in DirAccess.get_files_at("res://data/items"):
+		if file.ends_with(".tres"):
+			var item := load("res://data/items/" + file) as ItemDefinition
+			var text := Toast.ITEM_FORMAT % item.display_name
+			check(text.length() <= Toast.MAX_CHARS, "Item notice fits one row: " + text)
+
+
+func _test_map_lock() -> void:
+	var map := CampusPixelMap.new()
+	map.hide()
+	ui.add_child(map)
+	var refused := record(map.open_refused)
+	check(not map.locked, "The map is unlocked by default (review scenes)")
+	await _key(KEY_M)
+	check(map.visible, "toggle_map (M) opens an unlocked map")
+	await _key(KEY_ESCAPE)
+	check(not map.visible, "Esc closes the map")
+	map.set_locked(true)
+	await _key(KEY_M)
+	check(not map.visible and refused.size() == 1, "A locked map refuses to open and says so")
+	map.set_locked(false)
+	map.show()
+	map.set_locked(true)
+	check(not map.visible, "Locking closes an open map")
+	map.free()

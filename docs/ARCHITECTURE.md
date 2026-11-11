@@ -59,6 +59,23 @@ The NPCs reuse `player_animation.gd` and the existing player frames with a tint.
 presentation, not new art (`metadata/art_status = "placeholder"`). No autoload, plugin or network
 dependency was added.
 
+## Map key, map lock and notices (PR 1.3, 2026-11-11)
+
+- **`toggle_map`** (InputMap, M) replaces the `KEY_M` literal in `CampusPixelMap._unhandled_key_input` (PD-014). Esc
+  closes the map through the `pause` action, still before the pause menu.
+- **Map lock.** `CampusPixelMap.locked`, `set_locked()` and the `open_refused` signal. The map is unlocked by
+  default, so the review scenes are unchanged. `GuidanceWiring.refresh()` locks it until the `map_unlocked` story
+  flag (set by An's step) and emits `map_unlocked` when it opens.
+- **`Toast`** (`scenes/ui/toast.tscn`, HUD index 4, top-right corner): queued one-line notices, 2.5 s each, paused
+  with the tree, no alpha. `GameplayRoot` wires three of them:
+  - `InventorySystem.item_added` → "Nhận: <item>";
+  - `map_unlocked` → "Đã có bản đồ: nhấn M";
+  - `open_refused` → "Nhận bản đồ ở bàn phát thẻ".
+- **Tests:**
+  - new `toast_test.gd` (CI): queue, timing, placement, pause, copy length, map lock;
+  - `gameplay_loop_test`: M refused at the start, notices for the card and the map;
+  - `pause_flow_test`: it pressed M at the start of a game, so it now unlocks the map first.
+
 ## Dialogue choices and the gate guard (PR 1.2, 2026-11-11)
 
 - **`DialogueChoice`** (`scripts/data/dialogue_choice.gd`): `text` (≤ 26 characters) and `reply`

@@ -62,7 +62,17 @@ story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0–2 (gate �
 the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
 after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
 
-## PR 1.2 (2026-11-11, branch `feat/chapter1-pr1-2`, stacked on #45, not committed)
+## PR 1.3 (2026-11-11, branch `feat/chapter1-pr1-3`, not committed)
+
+- M is now the `toggle_map` InputMap action; this closes open item 5 below.
+- The map stays locked until An gives the card, and pressing M before that explains why.
+- Top-right notices for items received and for the map.
+
+Tests: all 42 Godot steps of `validate.yml` exit 0 locally, including the new `toast_test` (19 checks) and
+`gameplay_loop_test` (127). The builder freshness checks report no changes, and the Python checks pass. A capture
+checked the notice beside the quest card. No manual playtest.
+
+## PR 1.2 (2026-11-11, PR #46)
 
 - One-level dialogue choices: `DialogueChoice`, runner rules, and a choice menu in the dialogue box.
 - Jokes at the gate (three answers) and at An's desk (two answers). Choices change no state.
@@ -368,8 +378,7 @@ and Tòa D roof differences (C-23, C-24), a manual playtest and the Web export.
 3. Review the defaults applied in `PATTERN_DECISIONS.md` ("Review outcome"). Each can be superseded.
 4. Review PD-023 (NPC roster spawning; the PD-011 trigger is met by the MVP cast of 7–9 NPCs) and its
    open question in `PATTERN_DECISIONS.md`, then mark it `Accepted` or `Rejected`.
-5. Map key: replace the physical `KEY_M` check in `game/scripts/campus/campus_pixel_map.gd:70` with the
-   `toggle_map` `InputMap` action (PD-014; decided 2026-11-06, MVP step 5). Not changed yet.
+5. *Done 2026-11-11 (PR 1.3):* the map key is the `toggle_map` InputMap action (PD-014).
 6. VT323 UI font (manifest `ui_font_vt323`, status `review`): the 25 px size was confirmed on 2026-11-06. Check
    the larger panels in a playtest and record the download source.
 7. *Resolved 2026-11-11 by PD-032 (typed reward fields, no Command classes).* PD-007 (Command) watch: if the MVP authors effects in quest/dialogue data (letter → card, period

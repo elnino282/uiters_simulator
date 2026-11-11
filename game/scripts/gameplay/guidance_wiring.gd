@@ -2,7 +2,11 @@ class_name GuidanceWiring
 extends RefCounted
 ## Guidance wiring (PD-037), split from GameplayRoot by feature (PD-002). Finds the node the current objective points
 ## at and hands it to the ObjectivePointer ("!" and edge arrow), the InteractHints (no icon on the guided target) and
-## the campus map (objective marker). Holds no game state; every view is optional.
+## the campus map (objective marker), and keeps the map locked until the map_unlocked story flag (PR 1.3).
+## Holds no game state; every view is optional.
+
+## The map just became available (the flag was set by a quest reward).
+signal map_unlocked
 
 ## Locations have no sprite: the "!" floats this high above the ground point (clear of gate leaves and desks).
 const LOCATION_MARK_HEIGHT := 28.0
@@ -56,6 +60,10 @@ func refresh() -> void:
 		_hints.exclude_point = node.global_position if node != null else Vector2.INF
 	if _map != null:
 		_map.set_objective(node.global_position if node != null else Vector2.ZERO, node != null)
+		var was_locked := _map.locked
+		_map.set_locked(not _tracker.state.has_flag(&"map_unlocked"))
+		if was_locked and not _map.locked:
+			map_unlocked.emit()
 
 
 ## Guidance shows only while exploring (ModeController).

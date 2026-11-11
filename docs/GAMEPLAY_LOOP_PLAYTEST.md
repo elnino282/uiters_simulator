@@ -40,6 +40,9 @@ gate a gold arrow at the screen edge points towards the A–E courtyard; at the 
 enough for [E], and Huy shows a speech-bubble icon. Signs, the canteen board and doors show an eye icon within about
 6 tiles. The map shows a blinking "Bạn" pin and a ◆ on the current target.
 
+Before An gives you the card, **M** does not open the map: a notice in the top-right corner says "Nhận bản đồ ở bàn
+phát thẻ". After her lines two notices follow: "Nhận: Thẻ sinh viên", then "Đã có bản đồ: nhấn M".
+
 Also check: **M** opens the map only while walking; with the map open you cannot move or talk and the tracker is hidden;
 **M** or **Esc** closes it. **Esc** opens the pause menu with the key list; "Về màn hình chính" asks for a second press.
 

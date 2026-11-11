@@ -34,8 +34,8 @@ Findings are marked **fixed** (done in this pass), **planned** (in a later Chapt
 | 8 | The map uses the engine fallback font and a translucent fill, unlike the UI style | Medium | **Fixed** 2026-11-11 for the frame, title and legend (UI frame, opaque, VT323). Building labels keep a small font. |
 | 9 | Inspection keys (wheel/+/−/F/1, P/N/L/O) work in the shipped game | Low | Kept by owner decision; locked while photo mode is open (PR 1.4) |
 | 10 | The [E] prompt has one height for every target, so over the gate check it floats low | Low | **Open** (known issue; per-target height on `Interactable`) |
-| 11 | The map is not locked before the student card, and has no objective markers | Medium | **Planned**: PR 1.3 |
-| 12 | No toast when an item is received (the card) | Medium | **Planned**: PR 1.3 toast |
+| 11 | The map is not locked before the student card, and has no objective markers | Medium | **Fixed**: markers (PD-037) and the lock with an explanation (PR 1.3) |
+| 12 | No toast when an item is received (the card) | Medium | **Fixed** (PR 1.3): top-right notices |
 | 13 | No settings: text speed, tracker auto-hide time, hold vs toggle, volume | Low | **Open**: `peek_seconds` and `chars_per_second` are exports, but there is no settings screen yet |
 | 14 | No audio feedback | Low | **Open** (asset track P2) |
 | 15 | After the gate the player did not know where to go (owner playtest) | High | **Fixed** (PD-037): "!" over the target, edge arrow when it is off screen, objective marker on the map |
