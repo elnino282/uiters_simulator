@@ -29,6 +29,9 @@ extends Node
 @export var journal_screen: JournalScreen
 ## Album slots in order (CHAPTER_1 §4).
 @export var album: Array[CampusLocation] = []
+## The bag (I) and the chapter-end screen (CHAPTER_1 steps 5–6), optional.
+@export var bag_screen: BagScreen
+@export var chapter_screen: ChapterCompleteScreen
 @export var quests: Array[QuestDefinition] = []
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
@@ -41,6 +44,7 @@ var modes := ModeController.new()
 var guidance: GuidanceWiring
 var journal: JournalSystem
 var album_wiring: AlbumWiring
+var chapter_wiring: ChapterWiring
 var _active_target: Interactable = null
 
 
@@ -64,6 +68,7 @@ func _ready() -> void:
 			campus_map.open_refused.connect(toast.show_message.bind(Toast.MAP_LOCKED))
 	journal = JournalSystem.new(state, quest_tracker, album)
 	album_wiring = AlbumWiring.new(journal, locations, player, photo_view, journal_screen, toast)
+	chapter_wiring = ChapterWiring.new(inventory, quest_tracker, journal, player, bag_screen, chapter_screen)
 	quest_tracker.start_auto_quests()
 	if gate != null:
 		gate.configure(state)
@@ -72,10 +77,16 @@ func _ready() -> void:
 		sign_view.opened.connect(func() -> void: modes.request(ModeController.Mode.MENU))
 		sign_view.closed.connect(modes.release.bind(ModeController.Mode.MENU))
 	for overlay: Array in [[campus_map, ModeController.Mode.MAP], [photo_view, ModeController.Mode.PHOTO],
-			[journal_screen, ModeController.Mode.MENU]]:
+			[journal_screen, ModeController.Mode.MENU], [bag_screen, ModeController.Mode.MENU],
+			[chapter_screen, ModeController.Mode.MENU]]:
 		if overlay[0] != null:
 			_bind_overlay(overlay[0], overlay[1])
 	_on_mode_changed(modes.current())
+
+
+## Play time for the chapter-end screen; stops while the tree is paused.
+func _process(delta: float) -> void:
+	state.play_seconds += delta
 
 
 func _on_interaction_requested(target: Interactable) -> void:
@@ -127,7 +138,8 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 		campus_map.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.MAP)
 	if photo_view != null:
 		photo_view.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.PHOTO)
-	if journal_screen != null:
-		journal_screen.set_process_unhandled_key_input(exploring or journal_screen.visible)
+	for menu: Control in [journal_screen, bag_screen, chapter_screen]:
+		if menu != null:
+			menu.set_process_unhandled_key_input(exploring or menu.visible)
 	if camera != null:
 		camera.zoom_locked = mode == ModeController.Mode.PHOTO

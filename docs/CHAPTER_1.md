@@ -1,6 +1,6 @@
 # Chương 1 – Nhập học và khám phá khuôn viên
 
-Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm bước 0–4 (PR 1.1–1.4, VS4); bước 5–6 chưa có (VS5).** Quyết định: PD-032…036 trong
+Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm đủ bước 0–6 và màn hoàn thành (PR 1.1–1.4, VS4, VS5); autosave là VS6.** Quyết định: PD-032…036 trong
 [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Tài liệu này thay §4 của [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md).
 Mọi NPC, tên và lời thoại đều hư cấu.
 
@@ -22,7 +22,7 @@ Mọi NPC, tên và lời thoại đều hư cấu.
 | 3 | PHOTOGRAPH | `loc_toa_e_door` | `loc_toa_e_door` | — | Chụp lối vào Tòa E (nhấn C) |
 | 4 | PHOTOGRAPH | 3 trong `[loc_gate_a_arrival, loc_toa_b_door, loc_toa_c_door, loc_nha_an_door, loc_cafe_voi]` (`target_ids`, `required_count = 3`) | mọi landmark chưa chụp; ! chỉ cái gần nhất | — | Chụp ảnh 3 địa điểm (x/3) |
 | 5 | TALK_TO | `npc_guide_an` | `loc_courtyard_a_e` | `give_items = [item_uit_shirt]` | Quay lại bàn phát thẻ gặp chị An |
-| 6 | EQUIP | `item_uit_shirt` | — | `set_flags = [chapter_1_completed]` | Mở Túi đồ (I) và mặc áo đồng phục |
+| 6 | EQUIP | `item_uit_shirt` | — | `set_flags = [chapter_1_completed]` | Mặc áo đồng phục (nhấn I) |
 
 Sau bước 6: màn "Chương 1 hoàn thành" (số ảnh x/6, thời gian chơi), autosave, và một câu móc sang Chương 2 (thời khoá
 biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`. Pause chồng lên mọi chế độ.
@@ -105,7 +105,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 | PR 1.3 | `ModeController` và marker (làm sớm ở vòng UX/PD-037); `toggle_map`, khoá bản đồ đến khi có thẻ, toast — xong 2026-11-11 |
 | PR 1.4 | Chụp ảnh lối vào Tòa E, `JournalSystem`, Album tối thiểu — xong 2026-11-11 (tạm thời quest hoàn thành sau ảnh Tòa E, cho tới VS4) |
 | VS4 | Đủ 6 landmark, NPC phụ — xong 2026-11-11: bước 4, album đủ 6 ô, Bình ở Canteen, Chi ở Nhà ăn (tạm thời quest hoàn thành sau bước 4, cho tới VS5) |
-| VS5 | Túi đồ, áo, trang bị, màn hoàn thành chương |
+| VS5 | Túi đồ, áo, trang bị, màn hoàn thành chương — xong 2026-11-11 (áo: shader đổi màu tạm; túi chưa có icon; màn kết chương một nút "Tiếp tục khám phá") |
 | VS6 | Autosave, nút "Tiếp tục" |
 | VS7 | Polish, playtest bấm giờ, build Web |
 

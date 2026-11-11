@@ -449,6 +449,12 @@ into five places.
   `item_removed`, `outfit_changed`.
 - No grid, stacks, quantities, use or trade.
 
+**PD-034 note (VS5, 2026-11-11).**
+- `ItemDefinition.wearable` and `GameState.outfit` (one worn item; no taking it off yet).
+- `InventorySystem.wear()` emits `outfit_changed`.
+- Quest kind `EQUIP` listens for `QuestTracker.EQUIPPED`, which `ChapterWiring` records after a successful `wear()`.
+- `GameState.play_seconds` counts unpaused play time for the chapter-end screen.
+
 ### PD-035: photo mode and curated album (Accepted)
 
 **Decision.** `PhotoRules` (static, pure) accepts a shot when the player is within the landmark's `photo_radius` and

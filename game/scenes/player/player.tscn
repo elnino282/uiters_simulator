@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_script"]
 [ext_resource type="SpriteFrames" path="res://assets/player/player_frames.tres" id="2_frames"]
@@ -6,6 +6,10 @@
 [ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/interaction/interaction_detector.gd" id="5_detector"]
 [ext_resource type="Script" path="res://scripts/interaction/interaction_hint_sensor.gd" id="6_hint_sensor"]
+[ext_resource type="Shader" path="res://assets/player/player_uniform_swap.gdshader" id="7_uniform"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uniform"]
+shader = ExtResource("7_uniform")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(13, 14)
 
@@ -19,6 +23,7 @@ radius = 96.0
 collision_layer = 1
 collision_mask = 2
 script = ExtResource("1_script")
+uniform_material = SubResource("ShaderMaterial_uniform")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_player")

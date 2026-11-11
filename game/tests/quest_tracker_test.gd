@@ -108,6 +108,10 @@ func _test_authored_quests() -> void:
 		if location != null and String(location.location_id).begins_with("loc_"):
 			check(not location.placement_verified, "New game locations stay provisional: " + file)
 			location_ids[location.location_id] = true
+	var item_ids := {}
+	for file in DirAccess.get_files_at("res://data/items"):
+		if file.ends_with(".tres"):
+			item_ids[StringName(file.get_basename())] = true
 	var quest_ids := {}
 	for file in DirAccess.get_files_at("res://data/quests"):
 		var quest := load("res://data/quests/" + file) as QuestDefinition
@@ -121,6 +125,8 @@ func _test_authored_quests() -> void:
 		check(not quest.objectives.is_empty(), "Quest has objectives: " + file)
 		for objective in quest.objectives:
 			var known := npc_ids if objective.kind == QuestObjective.Kind.TALK_TO else location_ids
+			if objective.kind == QuestObjective.Kind.EQUIP:
+				known = item_ids
 			for target in objective.targets():
 				check(known.has(target), "Objective target exists: %s in %s" % [target, file])
 			check(objective.required_count >= 1 and objective.required_count <= objective.targets().size(), "Required count fits the targets: " + file)

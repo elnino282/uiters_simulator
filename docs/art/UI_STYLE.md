@@ -179,6 +179,23 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
     ngoại hình, một dòng "(Hư cấu) …". Hai dòng sau dùng chữ phụ `#987051`, mỗi dòng ≤ 44 ký tự.
   - Ô chưa chụp: tên "???", thẻ không có ảnh và ghi "Chưa chụp".
 
+### Túi đồ (VS5, 11/11/2026)
+
+- Panel chuẩn phủ màn trong lề an toàn 8 px. Tiêu đề "Túi đồ" (bậc Tiêu đề) và nút Đóng cùng một hàng.
+- Bên trái: mỗi món là một `UiMenuButton` 240×32, chữ căn giữa (con trỏ ▸ nằm bên trái chữ).
+- Bên phải:
+  - tên món (chữ thân);
+  - mô tả (chữ phụ `#987051`, tối đa 3 dòng);
+  - nút "Mặc" 160×32 cho món mặc được, hoặc nút khoá "Đang mặc" khi đã mặc.
+- Chưa có icon món đồ.
+
+### Màn hoàn thành chương (VS5, 11/11/2026)
+
+- Panel chuẩn 464×256 ở giữa màn; không có lớp phủ, vì alpha chỉ dành cho menu tạm dừng.
+- Nội dung: tiêu đề "Chương 1 hoàn thành" (50 px), "Ảnh: x/6", "Thời gian: m:ss", câu dẫn sang Chương 2 (chữ phụ) và
+  nút "Tiếp tục khám phá" 240×32.
+- Nút chỉ nhận focus sau 0,4 s.
+
 ### Chế độ chụp ảnh (PR 1.4, 11/11/2026)
 
 - Bốn góc khung ngắm quanh tâm màn hình (người chơi), khung (176, 92, 288, 176). Mỗi góc là chữ L dài 16 px, nét

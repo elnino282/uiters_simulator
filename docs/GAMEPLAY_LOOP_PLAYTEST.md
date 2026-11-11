@@ -15,6 +15,7 @@ Open `game/project.godot` in Godot 4.7.2 and press **F5**, or run `godot --path 
 | M | Campus map |
 | C | Photo mode (E takes the photo, C / Esc closes) |
 | J | Sổ tay (album) |
+| I | Túi đồ (bag) |
 
 ## Chapter 1, steps 0–2 (2026-11-11, replaces steps 1–9 below)
 
@@ -42,7 +43,13 @@ check (10–13) and UI checks still apply.
    Tòa E" instead.
 4a. (VS4) The map (M) marks Cổng A, Tòa B, Sảnh C, Nhà ăn and Canteen with ◆; the ! / arrow points at the nearest
    one. Photograph three of them (stand at each, C, E). The HUD goes 1/3, 2/3; a second photo of the same place says
-   "Đã có trong Album" and does not count; the third shows `Hoàn thành: Chương 1: Nhập học` (temporary until VS5).
+   "Đã có trong Album" and does not count. After the third, the HUD shows `Quay lại gặp chị An` and the ! is over An.
+4c. (VS5) Talk to An: 2 lines, a notice "Nhận: Áo đồng phục UIT", and the HUD shows `Mặc áo đồng phục (nhấn I)` with
+   no ! or map marker. Press **I**: the bag lists the letter, the card and the shirt. Choose the shirt (↑/↓ and E,
+   or click), then **Mặc**. The bag closes, the player's yellow shirt turns white (the backpack stays brown), and
+   "Chương 1 hoàn thành" opens with `Ảnh: 4/6`, the play time and a line about tomorrow's timetable. Pressing E right
+   away does nothing; after a moment **Tiếp tục khám phá** (or Esc) returns to the campus. **I** again shows the
+   shirt as "Đang mặc".
    Bình waits in front of the Canteen: three lines with a choice after the first. Chi stands by the Nhà ăn steps.
    Press **J**: the "Địa điểm" page shows `Lối vào Tòa E` ✓ in the first slot, with the picture, the appearance
    line and a "(Hư cấu)" note, and 17% (67% after step 4a). Arrow keys move between slots; the other slots show ??? and "Chưa chụp".

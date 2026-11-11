@@ -11,6 +11,7 @@ func run_tests() -> void:
 	_test_auto_start()
 	_test_rewards()
 	_test_authored_items()
+	_test_wear()
 
 
 func _item(id: StringName) -> ItemDefinition:
@@ -162,3 +163,39 @@ func _test_authored_items() -> void:
 		wired[item.item_id] = true
 	check_eq(wired.size(), ids.size(), "GameplayRoot knows every authored item")
 	gameplay.free()
+
+
+## VS5 (CHAPTER_1 step 6): only an owned wearable item can be put on; EQUIP steps listen for EQUIPPED.
+func _test_wear() -> void:
+	var state := GameState.new()
+	var shirt := _item(&"item_shirt")
+	shirt.wearable = true
+	var inventory := InventorySystem.new(state, [_item(GameState.STUDENT_CARD), shirt] as Array[ItemDefinition])
+	var changes := record(inventory.outfit_changed)
+	check_eq(state.outfit, &"", "A new game wears the starting clothes")
+	check(not inventory.wear(&"item_shirt"), "A shirt not owned cannot be worn")
+	inventory.give(GameState.STUDENT_CARD)
+	check(not inventory.wear(GameState.STUDENT_CARD), "A card is not wearable")
+	inventory.give(&"item_shirt")
+	check(inventory.wear(&"item_shirt") and inventory.is_worn(&"item_shirt"), "An owned shirt can be worn")
+	check(not inventory.wear(&"item_shirt"), "Wearing it again changes nothing")
+	check_eq(changes, [[&"item_shirt"]], "outfit_changed once, with the id")
+	check(GameState.is_known_flag(&"chapter_1_completed"), "chapter_1_completed is a story flag")
+	check_eq(state.play_seconds, 0.0, "Play time starts at zero")
+	var quest := QuestDefinition.new()
+	quest.quest_id = &"quest_wear"
+	quest.auto_start = true
+	var step := QuestObjective.new()
+	step.kind = QuestObjective.Kind.EQUIP
+	step.target_id = &"item_shirt"
+	step.description = "Wear"
+	quest.objectives.append(step)
+	var tracker := QuestTracker.new(state, [quest] as Array[QuestDefinition])
+	tracker.start_auto_quests()
+	tracker.record_event(QuestTracker.EQUIPPED, &"item_other")
+	check_eq(state.status_of(quest.quest_id), GameState.QuestStatus.ACTIVE, "Another item does not count")
+	tracker.record_event(QuestTracker.EQUIPPED, &"item_shirt")
+	check_eq(state.status_of(quest.quest_id), GameState.QuestStatus.COMPLETED, "EQUIPPED completes the EQUIP step")
+	var authored := load("res://data/items/item_uit_shirt.tres") as ItemDefinition
+	check(authored != null and authored.wearable, "The UIT shirt is wearable")
+	check(not (load("res://data/items/item_student_card.tres") as ItemDefinition).wearable, "The card is not")

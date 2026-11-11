@@ -150,7 +150,8 @@ func _test_map_takes_esc_first() -> void:
 func _test_photo_and_journal_take_esc_first() -> void:
 	var photo := current_scene.get_node("HUD/PhotoView") as PhotoView
 	var journal := current_scene.get_node("HUD/JournalScreen") as JournalScreen
-	for step: Array in [[KEY_C, photo, "photo mode"], [KEY_J, journal, "the Sổ tay"]]:
+	var bag := current_scene.get_node("HUD/BagScreen") as BagScreen
+	for step: Array in [[KEY_C, photo, "photo mode"], [KEY_J, journal, "the Sổ tay"], [KEY_I, bag, "the bag"]]:
 		var view := step[1] as Control
 		await _tap_key(step[0])
 		check(view.visible, "The key opens %s" % step[2])
@@ -164,7 +165,8 @@ func _test_photo_and_journal_take_esc_first() -> void:
 	check(paused and menu.visible, "The next Esc pauses")
 	await _tap_key(KEY_C)
 	await _tap_key(KEY_J)
-	check(not photo.visible and not journal.visible, "C and J do nothing while paused")
+	await _tap_key(KEY_I)
+	check(not photo.visible and not journal.visible and not bag.visible, "C, J and I do nothing while paused")
 	await _tap_key(KEY_ESCAPE)
 	check(not paused and not menu.visible, "Esc resumes")
 
