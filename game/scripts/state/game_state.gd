@@ -5,6 +5,11 @@ extends RefCounted
 
 enum QuestStatus { NOT_STARTED, ACTIVE, COMPLETED }
 
+## Save format version (PD-019). Bump it and add a migration in restore() when the snapshot changes.
+const SCHEMA_VERSION := 1
+## The only level so far (PD-018 shell not built yet).
+const LEVEL_CAMPUS := "campus"
+
 ## Item flags that data (dialogue conditions) may refer to by name. Each one is a bool property below.
 const ITEM_FLAGS: Array[StringName] = [&"has_admission_letter", &"has_student_card"]
 ## Story flags that quest rewards may set (PD-032) and data may read. Stored in `flags`.
@@ -18,6 +23,8 @@ var items: Array[StringName] = [ADMISSION_LETTER]
 var outfit: StringName = &""
 ## Time played in this game, in seconds (paused time does not count).
 var play_seconds: float = 0.0
+## Where the player stands; copied from the Player node just before a save (PD-019).
+var player_position: Vector2 = Vector2.ZERO
 ## Story flags that are set, by name (only STORY_FLAGS).
 var flags: Dictionary[StringName, bool] = {}
 ## Derived from `items`; kept so the gate rule and dialogue conditions read them unchanged.
@@ -81,3 +88,88 @@ func _set_owned(item_id: StringName, owned: bool) -> void:
 		items.append(item_id)
 	elif not owned:
 		items.erase(item_id)
+
+
+## A plain-JSON copy of the state (PD-019): strings, numbers, arrays and dictionaries only.
+func to_snapshot() -> Dictionary:
+	var statuses := {}
+	for id in quest_status:
+		statuses[String(id)] = QuestStatus.keys()[quest_status[id]]
+	var steps := {}
+	for id in quest_step:
+		steps[String(id)] = quest_step[id]
+	var events := {}
+	for kind in event_counts:
+		var counts := {}
+		for id in event_counts[kind]:
+			counts[String(id)] = event_counts[kind][id]
+		events[String(kind)] = counts
+	var set_flags: Array[String] = []
+	for flag in flags:
+		if flags[flag]:
+			set_flags.append(String(flag))
+	return {
+		"schema_version": SCHEMA_VERSION,
+		"level_id": LEVEL_CAMPUS,
+		"items": Array(items).map(func(id: StringName) -> String: return String(id)),
+		"flags": set_flags,
+		"outfit": String(outfit),
+		"play_seconds": play_seconds,
+		"quest_status": statuses,
+		"quest_step": steps,
+		"event_counts": events,
+		"player_position": [player_position.x, player_position.y],
+	}
+
+
+## True for a snapshot of the current version with every field of the expected JSON type.
+static func is_valid_snapshot(snapshot: Dictionary) -> bool:
+	if int(snapshot.get("schema_version", -1)) != SCHEMA_VERSION or snapshot.get("level_id") != LEVEL_CAMPUS:
+		return false
+	for key in ["items", "flags"]:
+		if not snapshot.get(key) is Array:
+			return false
+	for key in ["quest_status", "quest_step", "event_counts"]:
+		if not snapshot.get(key) is Dictionary:
+			return false
+	var position: Variant = snapshot.get("player_position")
+	return position is Array and (position as Array).size() == 2 and snapshot.get("outfit") is String \
+		and (snapshot.get("play_seconds") is float or snapshot.get("play_seconds") is int)
+
+
+## Loads a snapshot made by to_snapshot() (possibly after a JSON round trip, which turns ints into floats).
+## Returns false and changes nothing when the snapshot is not a known version or is malformed. Unknown flags and
+## quest statuses are dropped.
+func restore(snapshot: Dictionary) -> bool:
+	if not is_valid_snapshot(snapshot):
+		return false
+	var restored_items: Array[StringName] = []
+	for id in snapshot["items"]:
+		if not restored_items.has(StringName(str(id))):
+			restored_items.append(StringName(str(id)))
+	items = restored_items
+	flags.clear()
+	for flag in snapshot["flags"]:
+		if STORY_FLAGS.has(StringName(str(flag))):
+			flags[StringName(str(flag))] = true
+	outfit = StringName(snapshot["outfit"])
+	play_seconds = float(snapshot["play_seconds"])
+	quest_status.clear()
+	for id in snapshot["quest_status"]:
+		var status := QuestStatus.keys().find(str(snapshot["quest_status"][id]))
+		if status != -1:
+			quest_status[StringName(id)] = status
+	quest_step.clear()
+	for id in snapshot["quest_step"]:
+		quest_step[StringName(id)] = int(snapshot["quest_step"][id])
+	event_counts.clear()
+	for kind in snapshot["event_counts"]:
+		var counts := {}
+		var source: Variant = snapshot["event_counts"][kind]
+		if source is Dictionary:
+			for id in source:
+				counts[StringName(id)] = int(source[id])
+		event_counts[StringName(kind)] = counts
+	var position: Array = snapshot["player_position"]
+	player_position = Vector2(float(position[0]), float(position[1]))
+	return true

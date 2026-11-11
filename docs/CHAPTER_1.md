@@ -1,6 +1,6 @@
 # Chương 1 – Nhập học và khám phá khuôn viên
 
-Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm đủ bước 0–6 và màn hoàn thành (PR 1.1–1.4, VS4, VS5); autosave là VS6.** Quyết định: PD-032…036 trong
+Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm đủ bước 0–6, màn hoàn thành và autosave (PR 1.1–1.4, VS4–VS6); còn VS7 (polish, playtest, Web).** Quyết định: PD-032…036 trong
 [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Tài liệu này thay §4 của [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md).
 Mọi NPC, tên và lời thoại đều hư cấu.
 
@@ -106,8 +106,8 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 | PR 1.4 | Chụp ảnh lối vào Tòa E, `JournalSystem`, Album tối thiểu — xong 2026-11-11 (tạm thời quest hoàn thành sau ảnh Tòa E, cho tới VS4) |
 | VS4 | Đủ 6 landmark, NPC phụ — xong 2026-11-11: bước 4, album đủ 6 ô, Bình ở Canteen, Chi ở Nhà ăn (tạm thời quest hoàn thành sau bước 4, cho tới VS5) |
 | VS5 | Túi đồ, áo, trang bị, màn hoàn thành chương — xong 2026-11-11 (áo: shader đổi màu tạm; túi chưa có icon; màn kết chương một nút "Tiếp tục khám phá") |
-| VS6 | Autosave, nút "Tiếp tục" |
-| VS7 | Polish, playtest bấm giờ, build Web |
+| VS6 | Autosave, nút "Tiếp tục" — xong 2026-11-11 ("Về bàn phát thẻ" chuyển sang VS7) |
+| VS7 | Polish, playtest bấm giờ, build Web, "Về bàn phát thẻ" trong menu tạm dừng (§7) |
 
 ## 9. Track asset (Pixelorama + Agent Sprite Forge; owner cho phép 2026-11-11)
 Quy trình:

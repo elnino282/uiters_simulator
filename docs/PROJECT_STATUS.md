@@ -62,7 +62,30 @@ story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0–2 (gate �
 the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
 after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
 
-## VS5 (2026-11-11, branch `feat/chapter1-vs5`, not committed)
+## VS6 (2026-11-11, branch `feat/chapter1-vs6`, not committed)
+
+- Autosave to `user://save_slot_1.json`:
+  - after every quest change, gate pass and new album photo, and when leaving for the title screen;
+  - at most once per frame;
+  - the file is written to a temp file and then renamed.
+- The title screen's **Tiếp tục** unlocks when a save exists and resumes the step, items, album, outfit, play time and
+  position. **Bắt đầu** over a save asks for a second press. The pause menu's "Về màn hình chính" saves and leaves
+  at once.
+- A save that cannot be read is moved aside (`.bad.json`), and the game starts fresh with a notice.
+- Only games started from the title save. Running `main.tscn` directly, and every test suite, never touches the
+  real slot.
+- "Về bàn phát thẻ" (anti-stuck) moved to VS7.
+
+Tests: all 46 Godot steps of `validate.yml` exit 0 locally:
+- the new `save_test` (48 checks);
+- `pause_flow_test` (74: title → play → leave → Tiếp tục resumes the step and position);
+- `ui_screens_test` (1067) and `gameplay_loop_test` (211).
+
+The builder freshness checks report no changes, and the Python checks pass. After the full run there was no
+`save_slot_1.json` or test file in the user data folder. A capture checked the title confirm. No manual playtest,
+no Web build (IndexedDB persistence untested).
+
+## VS5 (2026-11-11, PR #50)
 
 - Chapter 1 now runs to the end:
   - step 5: An gives the UIT shirt;

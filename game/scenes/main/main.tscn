@@ -4629,7 +4629,7 @@ grow_vertical = 2
 
 [node name="PauseMenu" parent="HUD" index="12" unique_id=48225651 instance=ExtResource("20_pause")]
 
-[node name="Gameplay" type="Node" parent="." index="9" unique_id=380839325 node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate", "sign_view", "campus_map", "objective_pointer", "interact_hints", "hint_sensor", "npcs", "toast", "camera", "photo_view", "journal_screen", "bag_screen", "chapter_screen")]
+[node name="Gameplay" type="Node" parent="." index="9" unique_id=380839325 node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate", "sign_view", "campus_map", "objective_pointer", "interact_hints", "hint_sensor", "npcs", "toast", "camera", "photo_view", "journal_screen", "bag_screen", "chapter_screen", "pause_menu")]
 script = ExtResource("2_gameplay")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
@@ -4650,6 +4650,7 @@ photo_view = NodePath("../HUD/PhotoView")
 journal_screen = NodePath("../HUD/JournalScreen")
 bag_screen = NodePath("../HUD/BagScreen")
 chapter_screen = NodePath("../HUD/ChapterCompleteScreen")
+pause_menu = NodePath("../HUD/PauseMenu")
 album = Array[ExtResource("97_location_script")]([ExtResource("48_loc_toa_e_door"), ExtResource("5_loc_gate"), ExtResource("44_loc_toa_b_door"), ExtResource("51_loc_toa_c_door"), ExtResource("61_loc_nha_an_door"), ExtResource("66_loc_cafe_voi")])
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
 items = Array[ExtResource("87_item_script")]([ExtResource("88_item_letter"), ExtResource("89_item_card"), ExtResource("100_item_shirt")])

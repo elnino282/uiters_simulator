@@ -9,6 +9,8 @@ const MAP_UNLOCKED := "Đã có bản đồ: nhấn M"
 const MAP_LOCKED := "Nhận bản đồ ở bàn phát thẻ"
 const PHOTO_SAVED := "Album: %s"
 const PHOTO_AGAIN := "Đã có trong Album"
+const SAVE_UNREADABLE := "Không đọc được bản lưu"
+const SAVE_NOT_PERSISTENT := "Không lưu được lâu dài"
 ## One row of 25 px VT323 inside the frame (10 px per character).
 const MAX_CHARS := 28
 

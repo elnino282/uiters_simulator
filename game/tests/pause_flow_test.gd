@@ -179,8 +179,6 @@ func _test_to_title_and_back() -> void:
 	await _tap_key(KEY_DOWN)
 	check((menu.get_node("%ToTitle") as Button).has_focus(), "Down moves focus to Về màn hình chính")
 	await _tap_key(KEY_ENTER)
-	check(paused and menu.visible, "The first Enter asks to confirm")
-	await _tap_key(KEY_ENTER)
 	await ticks(3)
 	check(current_scene is TitleScreen, "Về màn hình chính opens the title screen")
 	check(not paused, "The title screen is not paused")
@@ -198,6 +196,29 @@ func _test_to_title_and_back() -> void:
 	check(paused and menu.visible, "Esc still pauses after coming back")
 	await _tap_key(KEY_ESCAPE)
 	check(not paused and not menu.visible, "Esc still resumes after coming back")
+
+	# VS6: the game started from the title saves (to the suites' test slot); leaving and Tiếp tục resume it.
+	check(gameplay.save_wiring.is_enabled() and gameplay.save_path == SaveService.default_path(), "A game started from the title saves to the slot")
+	gameplay.quest_tracker.record_event(QuestTracker.TALKED_TO, &"npc_gate_guard")
+	var spot := Vector2(-4, -120)
+	player.global_position = spot
+	await ticks(2)
+	await _tap_key(KEY_ESCAPE)
+	await _tap_key(KEY_DOWN)
+	await _tap_key(KEY_ENTER)
+	await ticks(3)
+	check(current_scene is TitleScreen, "Leaving saves and returns to the title in one press")
+	if not current_scene is TitleScreen:
+		return
+	var resume := current_scene.get_node("%Continue") as UiMenuButton
+	check(not resume.disabled and resume.has_focus(), "The title offers Tiếp tục")
+	await _tap_key(KEY_ENTER)
+	await ticks(4)
+	check_eq(current_scene.scene_file_path, MAIN_SCENE, "Tiếp tục loads the campus")
+	_bind(current_scene)
+	check(gameplay.resume_from_save, "The game resumes from the save")
+	check_eq(gameplay.state.step_of(&"quest_orientation_day"), 1, "The quest step is back")
+	check(player.global_position.is_equal_approx(spot), "The player is where they left (%s)" % player.global_position)
 
 
 func _start_dialogue() -> void:
