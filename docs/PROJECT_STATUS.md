@@ -62,7 +62,24 @@ story flags, quest-step rewards and `auto_start`, Chapter 1 steps 0–2 (gate �
 the student card), and a placeholder desk with An and Huy ([ARCHITECTURE.md](ARCHITECTURE.md)). The quest completes
 after step 2 for now. Next is PR 1.2 (dialogue choices, the guard figure).
 
-## VS6 (2026-11-11, branch `feat/chapter1-vs6`, not committed)
+## VS7 (2026-11-11, branch `feat/chapter1-vs7`, not committed)
+
+- "Về bàn phát thẻ" in the pause menu: locked until the gate check (and while another overlay holds the controls).
+  It moves the player to the desk and saves.
+- A VISIT step completes at once when the player already stands in its area (CHAPTER_1 §7).
+- The pause menu lists C, J and I.
+- Owner playtest 2026-11-12: after the gate the quest card hid the edge arrow. The arrow now slides along its edge out
+  of the quest card and the toast.
+- Web build: see "Web build (2026-11-11)" below.
+- Timed playtest: the sheet is in `GAMEPLAY_LOOP_PLAYTEST.md`; it waits for the owner.
+
+Tests: all 47 Godot steps of `validate.yml` exit 0 locally:
+- the new `stuck_test` (15 checks);
+- `ui_screens_test` (1125), `pause_flow_test` (74), `gameplay_loop_test` (211) and `save_test` (48).
+
+The builder freshness checks report no changes, and the Python checks pass. No manual timed playtest yet.
+
+## VS6 (2026-11-11, PR #51)
 
 - Autosave to `user://save_slot_1.json`:
   - after every quest change, gate pass and new album photo, and when leaving for the title screen;
@@ -313,6 +330,26 @@ Not run:
 - a manual keyboard playtest by a person, including the UI wave 2 steps in `GAMEPLAY_LOOP_PLAYTEST.md`. The pause menu
   on the main scene was driven by synthetic key events only (`pause_flow_test.gd`, plus one windowed capture). The
   frontage was checked with a physics sweep, the suites and screenshots, not by walking it by hand.
+
+### Web build (2026-11-11, VS7, release export, this Mac, built-in browser of the Claude desktop app, localhost)
+
+- **Templates:** official `Godot_v4.7.2-stable_export_templates.tpz`; the SHA-512 matches the release's
+  `SHA512-SUMS.txt`. Only the Web templates were installed, to
+  `~/Library/Application Support/Godot/export_templates/4.7.2.stable/`.
+- **Export:** `godot --headless --path game --export-release "Web" ../builds/web/index.html`, no errors. 47 MB on disk,
+  about 12 MB with gzip (`index.wasm` 39.5 MB → 10.1 MB, `index.pck` 8.8 MB → 2.1 MB). A host must still compress
+  `.wasm` and `.pck`.
+- **Boot:** WebGL 2.0, Compatibility renderer, single-threaded. Title screen without Thoát; Tiếp tục locked with no
+  save.
+- **Flow:** Bắt đầu → campus with the quest card → Esc menu (Về bàn phát thẻ locked before the gate, three key rows)
+  → Về màn hình chính → Tiếp tục unlocked.
+- **Persistence:** after a full page reload (new server process, same origin), Tiếp tục was still unlocked and resumed
+  the game. The save lives in the browser's IndexedDB, and the "Không lưu được lâu dài" notice did not show.
+- **Console:** no errors. Two WebGL "framebuffer has zero size" warnings appeared while the pane was hidden.
+- **Frame time:** 8.3 ms median, 9.4 ms worst over 240 frames, on the title-to-campus scene at the display rate (Apple
+  M5 Pro).
+- **Not tested:** walking far with held keys (the tool sends taps; walking was covered in the 2026-11-06 run), other
+  browsers, slower machines, and a real host.
 
 ### Web build (2026-11-06, release export, Chromium in the Claude desktop app, this Windows machine, localhost)
 

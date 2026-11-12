@@ -76,6 +76,18 @@ dependency was added.
   - `gameplay_loop_test`: M refused at the start, notices for the card and the map;
   - `pause_flow_test`: it pressed M at the start of a game, so it now unlocks the map first.
 
+## Anti-stuck (VS7, 2026-11-11)
+
+- **`StuckWiring`** (`scripts/gameplay/stuck_wiring.gd`, method connections only):
+  - "Về bàn phát thẻ" (`PauseMenu.desk_requested`, `set_desk_available()`) unlocks after the gate check
+    (talked to the guard, or the card is owned) and only while exploring;
+  - it moves the player to the `loc_courtyard_a_e` anchor and requests a save.
+  - After `quest_started`/`quest_updated`, and after resuming a save, a current VISIT step whose area already holds
+    the player completes. The check waits two physics frames so the overlaps are current.
+- **Facade:** `LocationTrigger.contains_player()` and `CampusLocations.is_occupied(id)`.
+- **Pause menu:** a third button and a third key row ("C chụp · J sổ tay · I túi"); the panel is 272×308.
+- **Tests:** new `stuck_test`; `ui_screens_test` and `pause_flow_test` step over the new button.
+
 ## Save, autosave and Tiếp tục (VS6, 2026-11-11)
 
 - **Snapshot:** `GameState.to_snapshot()` and `restore()` (PD-019), plain JSON, `SCHEMA_VERSION` 1.
@@ -257,6 +269,8 @@ dependency was added.
   switched on only in EXPLORE.
 - **`ObjectivePointer`** (`scenes/ui/objective_pointer.tscn`, HUD index 2): "!" above an on-screen target (hidden when
   that target is focused), otherwise an edge arrow in 8 directions inside the 8 px safe margin; whole pixels.
+  The arrow slides along its edge out of any visible panel in `avoid` (wired in `main.tscn`: the quest card and the
+  toast), keeping its direction (owner playtest 2026-11-12: the card hid the arrow after the gate).
 - **`InteractHints`** (`scenes/ui/interact_hints.tscn`, HUD index 1) and **`InteractionHintSensor`** (player child, r 96):
   talk or look icons over nearby interactables. `Interactable.hint` (`TALK`/`LOOK`) and `marker_height`; NPCs set TALK
   and 20 px.

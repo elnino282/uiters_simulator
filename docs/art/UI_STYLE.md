@@ -125,6 +125,11 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 - Đổi bước: dòng bước nháy nền `#e5ac69`, chữ `#222034` trong 0,25 s (đổi màu, không dùng alpha); không nháy
   khi quest vừa bắt đầu. Dấu ✓ trước dòng 3 và thanh tiến độ cao 4 px chưa làm.
 
+### Mũi tên dẫn đường (PD-037; sửa 12/11/2026)
+
+- Mũi tên mép màn không bao giờ nằm dưới thẻ nhiệm vụ hay toast. Nếu điểm lý tưởng rơi vào một trong hai, mũi tên
+  trượt dọc theo cạnh màn hình ra ngoài panel, cách mép panel 4 px. Hướng vẫn giữ nguyên.
+
 ### Toast (góc trên phải, từ 11/11/2026)
 
 - Một dòng chữ 25 px trong khung chuẩn, mép phải cách màn hình 8 px, mép trên cách 8 px. Rộng theo nội dung, tối đa
@@ -217,7 +222,9 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 - Lớp phủ `#222034` alpha 0.70 phủ toàn màn chơi (HUD quest cũng bị phủ).
 - Panel chuẩn ở giữa màn, tiêu đề bậc Tiêu đề `#3f3f55`, các nút theo mục 7 xếp dọc cách nhau 4 px.
 - `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Là con cuối của `HUD` trong `main.tscn`.
-- Dưới các nút là bảng phím bậc Nhãn, 2 dòng: "E tương tác · M bản đồ" / "Tab nhiệm vụ · Esc đóng". Panel 272×236.
+- Ba nút: Tiếp tục / Về bàn phát thẻ (khóa "Qua cổng trước đã" cho tới khi qua cổng, VS7) / Về màn hình chính.
+- Dưới các nút là bảng phím bậc Nhãn, 3 dòng: "E tương tác · M bản đồ" / "Tab nhiệm vụ · Esc đóng" /
+  "C chụp · J sổ tay · I túi". Panel 272×308.
 - "Về màn hình chính" lưu game rồi về màn tiêu đề ngay, không hỏi lại (VS6, 11/11/2026).
 
 ## 7. Bốn trạng thái nút

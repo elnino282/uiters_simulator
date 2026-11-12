@@ -14,6 +14,7 @@ func run_tests() -> void:
 	ui.size = SCREEN
 	root.add_child(ui)
 	await _test_pointer()
+	await _test_arrow_avoids_panels()
 	await _test_hints()
 	_test_bitmaps()
 	_test_hud_peek_default()
@@ -72,6 +73,44 @@ func _test_pointer() -> void:
 	idle.refresh()
 	check_eq(idle.shown, ObjectivePointer.Shown.NONE, "No target shows nothing")
 	idle.free()
+
+
+## Owner playtest 2026-11-12: after the gate the arrow sat under the quest card. It now slides along its edge out of
+## any visible panel in `avoid`, keeping its direction, and comes back when the panel hides.
+func _test_arrow_avoids_panels() -> void:
+	var card := Panel.new()
+	card.position = Vector2(8, 8)
+	card.size = Vector2(320, 72)
+	ui.add_child(card)
+	var toast := Panel.new()
+	toast.position = Vector2(400, 8)
+	toast.size = Vector2(232, 40)
+	ui.add_child(toast)
+	await ticks(1)
+	var arrow_box := func(p: Vector2) -> Rect2:
+		return Rect2(p - Vector2.ONE * ObjectivePointer.ARROW_EXTENT, Vector2.ONE * ObjectivePointer.ARROW_EXTENT * 2.0)
+	for target_position: Vector2 in [Vector2(-300, -900), Vector2(-900, -300), Vector2(-900, -900), Vector2(900, -900)]:
+		var pointer := _pointer_at(target_position)
+		var ideal := pointer.mark_position
+		var direction := pointer.arrow_direction
+		pointer.avoid = [card, toast] as Array[Control]
+		pointer.refresh()
+		var box: Rect2 = arrow_box.call(pointer.mark_position)
+		var where := "%s -> %s" % [target_position, pointer.mark_position]
+		check(not box.intersects(card.get_global_rect()) and not box.intersects(toast.get_global_rect()), "The arrow is clear of the panels: " + where)
+		check_eq(pointer.arrow_direction, direction, "Same direction: " + where)
+		check(SAFE.encloses(box), "Still inside the safe margin: " + where)
+		check_eq(pointer.mark_position, pointer.mark_position.round(), "Whole pixels: " + where)
+		check(pointer.mark_position.x == ideal.x or pointer.mark_position.y == ideal.y, "It slid along its edge: " + where)
+		card.hide()
+		toast.hide()
+		pointer.refresh()
+		check_eq(pointer.mark_position, ideal, "Hidden panels: back to the ideal spot: " + where)
+		card.show()
+		toast.show()
+		_free_pointer(pointer)
+	card.free()
+	toast.free()
 
 
 func _interactable(at: Vector2, kind: Interactable.Hint) -> Interactable:

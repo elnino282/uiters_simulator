@@ -11,8 +11,15 @@ const SAFE_MARGIN := 8.0
 const ARROW_INSET := 11.0
 const BOB_SECONDS := 0.5
 const GAP_ABOVE_TARGET := 3.0
+## Half the arrow's box: the 10 px tip plus the 1 px bob.
+const ARROW_EXTENT := 11.0
+## Clear space between the arrow and a panel it avoids.
+const AVOID_GAP := 4.0
 const INK := Color("222034")
 const HIGHLIGHT := Color("e5ac69")
+
+## Panels the edge arrow must not hide under (the quest card, the toast). Wired in the scene.
+@export var avoid: Array[Control] = []
 
 var target: Node2D = null
 ## The Interactable the player can press E on. When it is the target, the [E] prompt takes over from the "!".
@@ -62,7 +69,33 @@ func refresh() -> void:
 	var box := safe.grow(-ARROW_INSET)
 	var half := box.size / 2.0
 	var t := minf(half.x / maxf(absf(away.x), 0.001), half.y / maxf(absf(away.y), 0.001))
-	mark_position = (centre + away * t).round()
+	mark_position = _clear_of_panels((centre + away * t).round(), box)
+
+
+## Slides the arrow along the screen edge it stands on until no visible `avoid` panel covers it. Keeps the
+## direction: the target is off screen, so a short slide still points the right way.
+func _clear_of_panels(at: Vector2, box: Rect2) -> Vector2:
+	for panel in avoid:
+		if not is_instance_valid(panel) or not panel.is_visible_in_tree():
+			continue
+		var blocked := Rect2(panel.global_position - global_position, panel.size).grow(AVOID_GAP + ARROW_EXTENT)
+		if not blocked.has_point(at):
+			continue
+		var options: Array[Vector2] = []
+		if is_equal_approx(at.y, box.position.y) or is_equal_approx(at.y, box.end.y):
+			options.append_array([Vector2(blocked.end.x, at.y), Vector2(blocked.position.x - 1.0, at.y)])
+		if is_equal_approx(at.x, box.position.x) or is_equal_approx(at.x, box.end.x):
+			options.append_array([Vector2(at.x, blocked.end.y), Vector2(at.x, blocked.position.y - 1.0)])
+		var best := at
+		var best_distance := INF
+		for option in options:
+			var inside := option.x >= box.position.x - 0.5 and option.x <= box.end.x + 0.5 \
+				and option.y >= box.position.y - 0.5 and option.y <= box.end.y + 0.5
+			if inside and option.distance_to(at) < best_distance:
+				best = option
+				best_distance = option.distance_to(at)
+		at = best.round()
+	return at
 
 
 func _draw() -> void:
