@@ -65,7 +65,29 @@ Before An gives you the card, **M** does not open the map: a notice in the top-r
 phát thẻ". After her lines two notices follow: "Nhận: Thẻ sinh viên", then "Đã có bản đồ: nhấn M".
 
 Also check: **M** opens the map only while walking; with the map open you cannot move or talk and the tracker is hidden;
-**M** or **Esc** closes it. **Esc** opens the pause menu with the key list; "Về màn hình chính" saves and leaves at once.
+**M** or **Esc** closes it. **Esc** opens the pause menu with the key list (now also C, J and I); "Về màn hình chính"
+saves and leaves at once. "Về bàn phát thẻ" is locked (grey) until you have shown the letter at the gate; after that
+it puts you in front of An's desk and saves. Standing in the A–E courtyard when the desk step starts completes it at
+once.
+
+## Chương 1 bấm giờ (VS7: owner fills this in)
+
+Play from the title with a stopwatch. Note the time when each step starts and anything that made you stop or search.
+
+| Step | Target | Your time | Notes (lost? dialogue too long/short?) |
+|---|---|---|---|
+| 0 Gate check | ~1 min | | |
+| 1 To the card desk | ~1 min | | |
+| 2 Talk to An | ~1 min | | |
+| 3 Photo of the Tòa E entrance | ~1 min | | |
+| 4 Three landmarks | ~3 min | | |
+| 5 Back to An | ~1 min | | |
+| 6 Wear the shirt (I) | < 1 min | | |
+| **Main path** | **~8 min** | | |
+| **With optional talks and photos** | **10–15 min** | | |
+
+Also note: where the ! / arrow was unclear, any text that did not fit, and whether the album and the chapter screen
+felt rewarding.
 
 Save (VS6): start from the title (not from `main.tscn` directly, which never saves). The game autosaves after each
 quest step, a gate pass and a new album photo. Leave with Esc → "Về màn hình chính": the title now offers **Tiếp

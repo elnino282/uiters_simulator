@@ -50,6 +50,7 @@ var journal: JournalSystem
 var album_wiring: AlbumWiring
 var chapter_wiring: ChapterWiring
 var save_wiring: SaveWiring
+var stuck_wiring: StuckWiring
 var _active_target: Interactable = null
 
 
@@ -76,8 +77,9 @@ func _ready() -> void:
 	chapter_wiring = ChapterWiring.new(inventory, quest_tracker, journal, player, bag_screen, chapter_screen)
 	save_wiring = SaveWiring.new(SaveService.new(save_path) if not save_path.is_empty() else null, state, player,
 		quest_tracker, journal, gate, pause_menu, guidance, quest_hud, toast)
-	if resume_from_save:
-		save_wiring.resume()
+	stuck_wiring = StuckWiring.new(state, quest_tracker, locations, player, modes, pause_menu, save_wiring)
+	if resume_from_save and save_wiring.resume():
+		stuck_wiring.check_current_visit()
 	quest_tracker.start_auto_quests()
 	if gate != null:
 		gate.configure(state)

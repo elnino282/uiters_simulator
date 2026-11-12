@@ -93,7 +93,9 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 - HUD luôn ghi rõ bước tiếp theo **kèm địa điểm**. Từ bước 2 trở đi có marker trên bản đồ.
 - Khi một mục tiêu VISIT/PHOTOGRAPH trở thành hiện tại, kiểm tra ngay người chơi có đang đứng trong vùng không. Trigger
   hiện tại chỉ bắt lúc đi vào vùng.
-- Pause có thêm "Về bàn phát thẻ". Autosave sau mỗi bước (PD-019/022).
+- Pause có thêm "Về bàn phát thẻ" (VS7): khoá cho tới khi qua cổng và khi đang có overlay khác; đưa người chơi về
+  trước bàn rồi lưu. Autosave sau mỗi bước (PD-019/022).
+- VS7: bước VISIT trở thành hiện tại khi người chơi đang đứng trong vùng thì xong ngay.
 - Lựa chọn thoại dùng được bằng phím (↑/↓, E/Enter) và bằng chuột. Không có giới hạn thời gian.
 
 ## 8. Lộ trình
@@ -107,7 +109,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 | VS4 | Đủ 6 landmark, NPC phụ — xong 2026-11-11: bước 4, album đủ 6 ô, Bình ở Canteen, Chi ở Nhà ăn (tạm thời quest hoàn thành sau bước 4, cho tới VS5) |
 | VS5 | Túi đồ, áo, trang bị, màn hoàn thành chương — xong 2026-11-11 (áo: shader đổi màu tạm; túi chưa có icon; màn kết chương một nút "Tiếp tục khám phá") |
 | VS6 | Autosave, nút "Tiếp tục" — xong 2026-11-11 ("Về bàn phát thẻ" chuyển sang VS7) |
-| VS7 | Polish, playtest bấm giờ, build Web, "Về bàn phát thẻ" trong menu tạm dừng (§7) |
+| VS7 | Polish, playtest bấm giờ, build Web, "Về bàn phát thẻ" trong menu tạm dừng (§7) — code và build Web xong 2026-11-11; playtest bấm giờ chờ owner |
 
 ## 9. Track asset (Pixelorama + Agent Sprite Forge; owner cho phép 2026-11-11)
 Quy trình:

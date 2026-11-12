@@ -22,6 +22,12 @@ func location_id() -> StringName:
 	return location.location_id if location != null else &""
 
 
+## True while the player stands in the area (it is the only body on the masked layer). Updated by physics, so a
+## teleport shows up one physics frame later.
+func contains_player() -> bool:
+	return has_overlapping_bodies()
+
+
 func _on_body_entered(_body: Node2D) -> void:
 	# Only the player occupies physics layer 1.
 	entered.emit(location_id())

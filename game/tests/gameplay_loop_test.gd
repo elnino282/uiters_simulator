@@ -216,6 +216,8 @@ func _test_loop() -> void:
 	await ticks(2)
 	check_eq(pointer.shown, ObjectivePointer.Shown.ARROW, "From the gate the desk is off screen: edge arrow")
 	check(pointer.arrow_direction.y < 0, "The arrow points up the campus (%s)" % pointer.arrow_direction)
+	var arrow_box := Rect2(pointer.mark_position - Vector2.ONE * ObjectivePointer.ARROW_EXTENT, Vector2.ONE * ObjectivePointer.ARROW_EXTENT * 2.0)
+	check(hud.visible and not arrow_box.intersects(hud.get_global_rect()), "The quest card does not hide the arrow (%s)" % pointer.mark_position)
 	check_eq(map.player_marker_position(), map.player_marker_position().round(), "The map pin sits on whole pixels")
 
 	# Step 1: reach the desk in the A–E courtyard.

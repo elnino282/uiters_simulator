@@ -8,6 +8,8 @@ extends Control
 signal opened
 signal closed
 signal title_requested
+## "Về bàn phát thẻ" (CHAPTER_1 §7): the menu closes first, then whoever listens moves the player.
+signal desk_requested
 
 const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
 
@@ -17,13 +19,26 @@ const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
 var _is_open: bool = false
 
 @onready var _resume: UiMenuButton = %Resume
+@onready var _desk: UiMenuButton = %Desk
 @onready var _to_title: UiMenuButton = %ToTitle
 
 
 func _ready() -> void:
 	hide()
 	_resume.pressed.connect(close)
+	_desk.pressed.connect(_on_desk_pressed)
 	_to_title.pressed.connect(_on_to_title_pressed)
+	set_desk_available(false)
+
+
+## Locks or unlocks "Về bàn phát thẻ" (locked until the gate check; see StuckWiring).
+func set_desk_available(on: bool) -> void:
+	_desk.disabled = not on
+
+
+func _on_desk_pressed() -> void:
+	close()
+	desk_requested.emit()
 
 
 func _exit_tree() -> void:

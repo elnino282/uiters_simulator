@@ -4605,7 +4605,8 @@ position = Vector2(219, -113)
 
 [node name="InteractHints" parent="HUD" index="1" instance=ExtResource("92_hints")]
 
-[node name="ObjectivePointer" parent="HUD" index="2" instance=ExtResource("91_pointer")]
+[node name="ObjectivePointer" parent="HUD" index="2" node_paths=PackedStringArray("avoid") instance=ExtResource("91_pointer")]
+avoid = [NodePath("../QuestHud"), NodePath("../Toast")]
 
 [node name="QuestHud" parent="HUD" index="3" unique_id=466489468 instance=ExtResource("13_hud")]
 

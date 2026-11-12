@@ -177,6 +177,7 @@ func _test_to_title_and_back() -> void:
 	await _tap_key(KEY_ESCAPE)
 	check(paused and gameplay.dialogue.is_active(), "Paused during a dialogue before leaving")
 	await _tap_key(KEY_DOWN)
+	await _tap_key(KEY_DOWN)
 	check((menu.get_node("%ToTitle") as Button).has_focus(), "Down moves focus to Về màn hình chính")
 	await _tap_key(KEY_ENTER)
 	await ticks(3)
@@ -204,6 +205,7 @@ func _test_to_title_and_back() -> void:
 	player.global_position = spot
 	await ticks(2)
 	await _tap_key(KEY_ESCAPE)
+	await _tap_key(KEY_DOWN)
 	await _tap_key(KEY_DOWN)
 	await _tap_key(KEY_ENTER)
 	await ticks(3)

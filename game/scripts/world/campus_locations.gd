@@ -22,6 +22,14 @@ func get_location_anchor(location_id: StringName) -> Node2D:
 	return null
 
 
+## True while the player stands in the location's trigger area (CHAPTER_1 §7).
+func is_occupied(location_id: StringName) -> bool:
+	for child in get_children():
+		if child is LocationTrigger and (child as LocationTrigger).location_id() == location_id:
+			return (child as LocationTrigger).contains_player()
+	return false
+
+
 func get_location_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for child in get_children():
