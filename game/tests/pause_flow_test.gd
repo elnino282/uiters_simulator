@@ -5,7 +5,8 @@ extends SceneTreeTest
 ## screen and back. The menu itself is covered in isolation by ui_screens_test.gd.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const GUIDE := &"npc_guide_an"
+## Any NPC with a plain, choice-free dialogue (Chi, by Nhà ăn).
+const GUIDE := &"npc_student_chi"
 
 var main: Node2D
 var gameplay: GameplayRoot
@@ -22,7 +23,7 @@ func run_tests() -> void:
 	await _test_world_stops()
 	await _test_dialogue_survives_pause()
 	await _test_map_takes_esc_first()
-	await _test_photo_and_journal_take_esc_first()
+	await _test_overlay_keys_out_of_flow()
 	await _test_to_title_and_back()
 	check(true, "Ran to the end")
 	current_scene.queue_free()
@@ -146,37 +147,24 @@ func _test_map_takes_esc_first() -> void:
 	check(not paused and not menu.visible and not campus_map.visible, "Esc resumes with the map still closed")
 
 
-## Photo mode and the Sổ tay close on Esc before the pause menu sees it (PR 1.4).
-func _test_photo_and_journal_take_esc_first() -> void:
-	var photo := current_scene.get_node("HUD/PhotoView") as PhotoView
-	var journal := current_scene.get_node("HUD/JournalScreen") as JournalScreen
-	var bag := current_scene.get_node("HUD/BagScreen") as BagScreen
-	for step: Array in [[KEY_C, photo, "photo mode"], [KEY_J, journal, "the Sổ tay"], [KEY_I, bag, "the bag"]]:
-		var view := step[1] as Control
-		await _tap_key(step[0])
-		check(view.visible, "The key opens %s" % step[2])
-		await _tap_key(KEY_ESCAPE)
-		check(not view.visible, "Esc closes %s" % step[2])
-		check(not paused and not menu.visible, "That Esc does not pause the game (%s)" % step[2])
-		if paused:
-			menu.close()
-		check(gameplay.modes.is_exploring(), "Closing %s returns to EXPLORE" % step[2])
+## G0b: photo mode, the Sổ tay and the bag are out of the flow, so C, J and I open nothing and Esc still pauses.
+func _test_overlay_keys_out_of_flow() -> void:
+	for path in ["HUD/PhotoView", "HUD/JournalScreen", "HUD/BagScreen", "HUD/ChapterCompleteScreen"]:
+		check(current_scene.get_node_or_null(path) == null, "%s is not in the main scene" % path)
+	for key: Key in [KEY_C, KEY_J, KEY_I]:
+		await _tap_key(key)
+		check(gameplay.modes.is_exploring() and player.controls_enabled, "Key %s leaves the player exploring" % OS.get_keycode_string(key))
 	await _tap_key(KEY_ESCAPE)
-	check(paused and menu.visible, "The next Esc pauses")
-	await _tap_key(KEY_C)
-	await _tap_key(KEY_J)
-	await _tap_key(KEY_I)
-	check(not photo.visible and not journal.visible and not bag.visible, "C, J and I do nothing while paused")
+	check(paused and menu.visible, "Esc pauses")
 	await _tap_key(KEY_ESCAPE)
 	check(not paused and not menu.visible, "Esc resumes")
 
 
-## No save exists yet, so leaving for the title screen starts a new game on return.
+## There is no local save (PD-048), so leaving for the title screen starts a new game on return.
 func _test_to_title_and_back() -> void:
 	await _start_dialogue()
 	await _tap_key(KEY_ESCAPE)
 	check(paused and gameplay.dialogue.is_active(), "Paused during a dialogue before leaving")
-	await _tap_key(KEY_DOWN)
 	await _tap_key(KEY_DOWN)
 	check((menu.get_node("%ToTitle") as Button).has_focus(), "Down moves focus to Về màn hình chính")
 	await _tap_key(KEY_ENTER)
@@ -198,34 +186,12 @@ func _test_to_title_and_back() -> void:
 	await _tap_key(KEY_ESCAPE)
 	check(not paused and not menu.visible, "Esc still resumes after coming back")
 
-	# VS6: the game started from the title saves (to the suites' test slot); leaving and Tiếp tục resume it.
-	check(gameplay.save_wiring.is_enabled() and gameplay.save_path == SaveService.default_path(), "A game started from the title saves to the slot")
-	gameplay.quest_tracker.record_event(QuestTracker.TALKED_TO, &"npc_gate_guard")
-	var spot := Vector2(-4, -120)
-	player.global_position = spot
-	await ticks(2)
-	await _tap_key(KEY_ESCAPE)
-	await _tap_key(KEY_DOWN)
-	await _tap_key(KEY_DOWN)
-	await _tap_key(KEY_ENTER)
-	await ticks(3)
-	check(current_scene is TitleScreen, "Leaving saves and returns to the title in one press")
-	if not current_scene is TitleScreen:
-		return
-	var resume := current_scene.get_node("%Continue") as UiMenuButton
-	check(not resume.disabled and resume.has_focus(), "The title offers Tiếp tục")
-	await _tap_key(KEY_ENTER)
-	await ticks(4)
-	check_eq(current_scene.scene_file_path, MAIN_SCENE, "Tiếp tục loads the campus")
-	_bind(current_scene)
-	check(gameplay.resume_from_save, "The game resumes from the save")
-	check_eq(gameplay.state.step_of(&"quest_orientation_day"), 1, "The quest step is back")
-	check(player.global_position.is_equal_approx(spot), "The player is where they left (%s)" % player.global_position)
+	check_eq(gameplay.state.step_of(&"quest_orientation_day"), 0, "The new game starts at the gate step")
+	check(gameplay.state.status_of(&"quest_orientation_day") == GameState.QuestStatus.ACTIVE, "The quest is active again")
 
 
 func _start_dialogue() -> void:
 	var guide := _npc(GUIDE)
-	# In front of the card desk: An stands 22 px behind the table front (Chapter 1, PD-036).
 	player.global_position = guide.global_position + Vector2(0, 30)
 	await ticks(4)
 	await _tap_key(KEY_E)

@@ -1,6 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/album_test.gd
 ## PR 1.4 (PD-035, PD-021): PhotoRules, the PHOTOGRAPH quest step, JournalSystem and the authored album data.
+## Photo mode and the album are out of the game flow since G0b; the code and data are kept and checked here.
 
 
 func run_tests() -> void:
@@ -139,38 +140,25 @@ func _test_journal() -> void:
 	check_eq(JournalSystem.new(state, tracker, [] as Array[CampusLocation]).percent(), 0, "An empty album is 0%")
 
 
+## The six album locations as authored (the Sổ tay order of CHAPTER_1 §4). main.tscn no longer lists them (G0b).
+const ALBUM_PATHS: Array[String] = [
+	"res://data/locations/loc_toa_e_door.tres", "res://data/locations/loc_gate_a_arrival.tres",
+	"res://data/locations/loc_toa_b_door.tres", "res://data/locations/loc_toa_c_door.tres",
+	"res://data/locations/loc_nha_an_door.tres", "res://data/locations/loc_cafe_voi.tres",
+]
+
+
 func _test_authored_album() -> void:
-	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
-	var gameplay := main.get_node("Gameplay") as GameplayRoot
-	var album := gameplay.album
-	var ids: Array[StringName] = []
-	for location in album:
-		ids.append(location.location_id)
-	check_eq(ids, [&"loc_toa_e_door", &"loc_gate_a_arrival", &"loc_toa_b_door", &"loc_toa_c_door", &"loc_nha_an_door", &"loc_cafe_voi"] as Array[StringName], "Album slots follow CHAPTER_1 §4")
-	var locations := main.get_node("World/Locations") as CampusLocations
-	for location in album:
-		if not location.is_photographable():
+	for path in ALBUM_PATHS:
+		var location := load(path) as CampusLocation
+		var where := path.get_file()
+		check(location != null and location.is_photographable(), "Photographable album location: " + where)
+		if location == null:
 			continue
-		var where := String(location.location_id)
 		check(not location.album_title.is_empty() and location.album_title.length() <= 16, "Title fits a slot: " + where)
 		check(not location.album_appearance.is_empty() and location.album_appearance.length() <= 44, "Appearance fits the card: " + where)
 		var note := JournalScreen.FICTION_FORMAT % location.album_note
 		check(not location.album_note.is_empty() and note.length() <= 44, "Fictional note fits the card: " + where)
 		check(location.fact_verified and location.fact_source_url.begins_with("https://"), "Album facts have a checked source: " + where)
-		# The album facts are about the landmark (a UIT 360 scene); the anchor itself may be a game-only point
-		# (gate A arrival, the Tòa B door), so its identity_verified flag is not required here.
 		var image := location.album_image as AtlasTexture
 		check(image != null and image.get_size() == Vector2(160, 96), "Curated 160x96 picture cut from the album sheet: " + where)
-		var anchor := locations.get_location_anchor(location.location_id)
-		check(anchor.global_position.distance_to(anchor.global_position + location.photo_subject) <= location.photo_radius, "The anchor is close enough to take the photo: " + where)
-	check(album[0].is_photographable(), "The Tòa E entrance can be photographed (step 3)")
-	var quest := gameplay.quests[0]
-	for objective in quest.objectives:
-		if objective.kind == QuestObjective.Kind.PHOTOGRAPH:
-			for id in objective.targets():
-				var target: CampusLocation = null
-				for location in album:
-					if location.location_id == id:
-						target = location
-				check(target != null and target.is_photographable(), "Photo step target is a photographable album slot: " + id)
-	main.free()

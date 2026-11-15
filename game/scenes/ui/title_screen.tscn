@@ -63,16 +63,6 @@ size_flags_horizontal = 4
 text = "Bắt đầu"
 script = ExtResource("2_button")
 
-[node name="Continue" type="Button" parent="Panel/Frame/Content/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 32)
-layout_mode = 2
-size_flags_horizontal = 4
-disabled = true
-text = "Tiếp tục"
-script = ExtResource("2_button")
-lock_reason = "Chưa có bản lưu"
-
 [node name="Quit" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 32)

@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-15 (G0). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-15 (G0b). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -16,11 +16,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
-- **Playable today:** title screen → Bắt đầu → gate A check → the full outdoor pixel-art campus with dialogue, NPCs,
-  the quest HUD, guidance markers, the M map and the Esc pause menu.
-- **Chapter 1 code is still in the repo** (VS0–VS7, PR #44–#52): card desk in the A–E courtyard, steps 3–6 of
-  `quest_orientation_day`, `ChapterWiring`, `StuckWiring`, `SaveService` autosave and Tiếp tục, photo mode and album.
-  G0b removes it or takes it out of the flow ([ONLINE_PLAN.md](ONLINE_PLAN.md) §3). What it keeps is listed there too.
+- **Playable today:** title screen (Bắt đầu, Thoát) → outside gate A → show the admission letter to the guard, which
+  completes the one-step quest "Trở thành Uiter" and unlocks the M map → walk the full outdoor pixel-art campus with
+  dialogue, NPCs, the quest HUD, guidance markers and the Esc pause menu.
+- **Chapter 1 code removed (G0b):** card desk, quest steps 1–6, `ChapterWiring`, `StuckWiring`, `SaveService` and
+  "Tiếp tục" are gone. Photo mode, the album, the Sổ tay and the bag are out of the flow with their files kept. There
+  is no local save: leaving for the title screen starts fresh. Details: [ARCHITECTURE.md](ARCHITECTURE.md), "Chapter 1
+  removed".
 - **No network, account, room or minigame code exists yet.**
 - Architecture of what exists: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -28,16 +30,19 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 | Step | Content | Status |
 |---|---|---|
-| G0 | Online docs in the repo, Chapter 1 docs archived, decisions recorded, basketball court IDs | **Done 2026-11-15** (not committed) |
-| G0b | Remove the Chapter 1 code, keep the tests green | **Next** |
-| G1 | Network spike: headless server, two clients see each other | Unblocked (PD-047 accepted) |
+| G0 | Online docs in the repo, Chapter 1 docs archived, decisions recorded, basketball court IDs | Done 2026-11-15 (PR #57) |
+| G0b | Remove the Chapter 1 code, keep the tests green | **Done 2026-11-15** (not committed) |
+| G1 | Network spike: headless server, two clients see each other | **Next** (PD-047 accepted) |
 | G2–G11 | Shell and rooms, Google sign-in (needs PD-048), avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
-- Last full local run (2026-11-11, VS7, macOS, Godot 4.7.2): all 47 Godot steps of `validate.yml` exit 0, the builder
-  freshness checks report no changes, and the Python checks pass. Details in the archived status.
-- G0 changed docs only. Its checks are reported in the G0 summary; no Godot suite was run for it.
+- G0b (2026-11-15, macOS, Godot 4.7.2): all 45 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log. Two steps were removed with their suites (`save_test`, `stuck_test`). Changed
+  suites: `gameplay_loop_test` 99 checks, `pause_flow_test` 63, `ui_screens_test` 1046, `hud_widgets_test` 185,
+  `inventory_system_test` 58, `album_test` 71, `bag_screen_test` 79, `ui_theme_test` 2061. The builder freshness checks
+  report no changes; the Python checks pass (`unittest` 35 OK). No `.import` churn.
+- Not done: a manual keyboard playtest of the new flow, and a Web build.
 
 ## Known issues (still valid)
 
@@ -53,7 +58,6 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 - `InteractionPrompt.target_height` is one value for all targets, so the prompt over `GateCheckpoint` sits by its origin.
 - `main.tscn` hides three generated layout placeholders and turns off two fence collisions by name; new data IDs would
   bring them back (`readable_sign_test.gd` and `gate_frontage_test.gd` check this).
-- `game/scenes/main/main.tscn` still has a metadata note pointing to `MVP_CAMPUS_TOUR.md` (now archived); G0b fixes it.
 
 ## Risks
 
@@ -62,7 +66,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | Network is the largest unknown (WebSocket latency, sync of 20 players per room on the Web) | G1 first, before other online work |
 | `godot-sqlite` is a GDExtension plugin | Check a 4.7.2 build for the macOS editor and the Linux server before G3 uses it |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
-| `GameplayRoot` grows into a god object (156 lines at VS7, limit about 150) | G0b removes three wirings; split by feature |
+| `GameplayRoot` grows into a god object (115 lines after G0b, limit about 150) | Split by feature (`*_wiring.gd`) |
 | Basketball paperdoll animation volume (about 18 frames × 4 directions × layers) | Greybox first; art only on request |
 | Placements read as campus claims | Provisional flags in data and `CAMPUS_REFERENCE.md` |
 

@@ -1,6 +1,6 @@
 class_name GateCheckpoint
 extends Interactable
-## The campus gate check (MVP_CAMPUS_TOUR §5): an Interactable that reads the player's papers from
+## The campus gate check (GDD §2 #5; first designed in docs/archive/MVP_CAMPUS_TOUR.md §5): an Interactable that reads the player's papers from
 ## the injected GameState and reports the result as typed signals. It owns the card-check rule
 ## (kept out of GameplayRoot and UI, PD-002) but no state of its own and no barrier: the level
 ## scene connects `passage_granted` to a GateBarrier.
