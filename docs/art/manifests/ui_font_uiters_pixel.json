@@ -3,7 +3,7 @@
   "asset_id": "ui_font_uiters_pixel",
   "kind": "ui",
   "status": "review",
-  "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. The G2b room screens use it now; step G2f switches the whole theme from VT323 (owner, 2026-11-16).",
+  "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. Since G2f it is the font of the whole project theme (owner, 2026-11-16): Regular 16 px for body text (18 px line pitch), Bold 16 px for buttons and tabs, Bold 32 px for titles. It has no glyphs for the ▸ ▼ ✓ marks, which UiMarks draws.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -42,6 +42,6 @@
   ],
   "depends_on": [],
   "integration": [
-    "game/assets/ui/ui_theme_online.tres"
+    "game/assets/ui/ui_theme.tres"
   ]
 }

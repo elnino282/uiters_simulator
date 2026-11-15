@@ -101,7 +101,7 @@ func _test_prompt_style() -> void:
 	check_eq((key.get_node("Shadow") as ColorRect).color.to_html(false), "914b4b", "Key shadow color")
 	check_eq(glyph.text, "E", "Key shows E")
 	check_eq(glyph.get_theme_color(&"font_color").to_html(false), "222034", "Key glyph color")
-	check_eq(glyph.get_theme_font_size(&"font_size"), 25, "Key glyph stays on the pixel-grid size")
+	check_eq(glyph.get_theme_font_size(&"font_size"), 16, "Key glyph stays on the font's native size")
 	check_eq(tag.theme_type_variation, &"UiTagLabel", "Action label sits on the paper tag")
 	check_eq(tag.position.x - key.get_rect().end.x, 2.0, "Action label stands 2 px from the key")
 	check_eq(key.get_rect().end.y, tag.get_rect().end.y, "Key and tag share a bottom edge")
@@ -303,13 +303,13 @@ func _test_hud_rows() -> void:
 	check(not (hud.get_node("%Title") as Label).visible, "No separate quest row: the card is two rows")
 	check_eq((hud.get_node("%Step") as Label).text, "Đến trước Tòa A", "Row 2 is the step")
 	check_eq(hud.text, "Sáng · Ngày đầu đến trường\nĐến trước Tòa A", "text reads the rows")
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "Two rows are 76 px tall")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 50), "Two rows are 50 px tall")
 	var meta := hud.get_node("%Meta") as Control
 	var step := hud.get_node("%Step") as Control
-	check_eq(step.get_global_rect().position.y - meta.get_global_rect().position.y, 32.0, "Rows keep the 32 px line pitch")
+	check_eq(step.get_global_rect().position.y - meta.get_global_rect().position.y, 18.0, "Rows keep the 18 px line pitch")
 	check_eq(meta.get_global_rect().position.x - hud.position.x, 8.0, "Side padding is 8 px")
-	check_eq((hud.get_node("%Meta") as Control).get_global_rect().position.y - hud.position.y, 10.0, "Top padding is 10 px")
-	check_eq(hud.get_global_rect().end.y - step.get_global_rect().end.y, 9.0, "Bottom padding is 9 px")
+	check_eq((hud.get_node("%Meta") as Control).get_global_rect().position.y - hud.position.y, 8.0, "Top padding is 8 px")
+	check_eq(hud.get_global_rect().end.y - step.get_global_rect().end.y, 8.0, "Bottom padding is 8 px")
 	hud.period = "Chiều"
 	check_eq((hud.get_node("%Meta") as Label).text, "Chiều · Ngày đầu đến trường", "Period setter updates row 1")
 	check(hud.text.ends_with("Đến trước Tòa A"), "Period setter leaves the quest rows alone")
@@ -334,7 +334,7 @@ func _test_hud_flash() -> void:
 	check(flash.visible, "Flash when the step changes")
 	check_eq(step.get_theme_color(&"font_color").to_html(false), "222034", "Flash text swaps to ink")
 	await ticks(2)
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "Flash does not move the layout")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 50), "Flash does not move the layout")
 	check_eq(step.modulate, Color.WHITE, "Flash does not use alpha")
 	await ticks(FLASH_TICKS)
 	check(not flash.visible and step.theme_type_variation == &"", "Flash returns to normal")
@@ -350,17 +350,17 @@ func _test_hud_flash() -> void:
 
 func _test_hud_wrapping() -> void:
 	var hud := _make_hud()
-	var long_step := "Đi qua cổng rồi tìm phòng đào tạo ở tầng một"
+	var long_step := "Đi qua cổng chính rồi tìm phòng đào tạo ở tầng một của Tòa A"
 	var quest := _make_quest("Tuần đầu", [long_step, "Ngắn"] as Array[String])
 	var tracker := _make_tracker(quest)
 	hud.bind(tracker)
 	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
 	await ticks(3)
 	check_eq((hud.get_node("%Step") as Label).get_line_count(), 2, "Long step wraps")
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Wrapped step adds one 32 px line")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 68), "Wrapped step adds one 18 px line")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step_0")
 	await ticks(3)
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "HUD shrinks back after a short step")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 50), "HUD shrinks back after a short step")
 	hud.free()
 
 
@@ -376,7 +376,7 @@ func _test_hud_completion() -> void:
 	check_eq(hud.text, "Hoàn thành: Tuần đầu", "HUD shows completion")
 	check(not (hud.get_node("%Meta") as Label).visible, "Completion hides the period row")
 	check(not (hud.get_node("%Step") as Label).visible, "Completion hides the step row")
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 44), "One line is 44 px tall")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 32), "One line is 32 px tall")
 	hud.free()
 
 
@@ -388,11 +388,11 @@ func _test_hud_text_samples() -> void:
 	hud.show()
 	await ticks(2)
 	check_eq((hud.get_node("%Step") as Label).text, "Gặp An", "Text set before _ready shows up")
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Sample keeps three rows")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 68), "Sample keeps three rows")
 	hud.text = "Ngày đầu\nGặp An"
 	await ticks(2)
 	check((hud.get_node("%Meta") as Label).visible and not (hud.get_node("%Title") as Label).visible, "Two lines are a header and a step")
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "Two lines are 76 px tall")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 50), "Two lines are 50 px tall")
 	hud.free()
 	var prompt := (load(PROMPT_SCENE) as PackedScene).instantiate() as InteractionPrompt
 	prompt.text = "[E] Trình giấy tờ"
@@ -420,7 +420,7 @@ func _test_preview() -> void:
 		check(SAFE_AREA.encloses(sample.get_rect()), sample.name + " stays in the safe margin")
 		rects.append(sample.get_rect())
 	var hud := preview.get("hud") as QuestHud
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Preview HUD has three rows")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 68), "Preview HUD has three rows")
 	check_eq(hud.text.get_slice_count("\n"), 3, "Preview HUD text has three lines")
 	var center := preview.get("center_prompt") as InteractionPrompt
 	check_eq(center.get_rect().get_center().x, 320.0, "Preview prompt centers on its target")
@@ -492,7 +492,7 @@ func _test_hud_views() -> void:
 	await ticks(2)
 	check(hud.visible and hud.view == QuestHud.View.CHIP, "The card folds to the chip by itself")
 	check(chip.visible and not (hud.get_node("%Step") as Label).visible, "The chip shows no quest rows")
-	check(hud.get_rect().size.x < 160.0 and hud.get_rect().size.y == 44.0, "The chip is small (%s)" % hud.get_rect().size)
+	check(hud.get_rect().size.x < 160.0 and hud.get_rect().size.y == 35.0, "The chip is small (%s)" % hud.get_rect().size)
 	check(SAFE_AREA.encloses(hud.get_rect()), "The chip stays in the safe margin")
 	await tap_action(&"toggle_quest")
 	await ticks(2)

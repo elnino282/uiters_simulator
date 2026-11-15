@@ -31,7 +31,7 @@
   ],
   "depends_on": [],
   "integration": [
-    "game/assets/ui/ui_theme_online.tres",
+    "game/assets/ui/ui_theme.tres",
     "game/scenes/ui/room_screen.tscn",
     "game/scenes/ui/room_panel.tscn"
   ]

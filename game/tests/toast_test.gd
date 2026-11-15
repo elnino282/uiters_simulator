@@ -57,12 +57,12 @@ func _test_toast() -> void:
 
 func _test_copy() -> void:
 	for text in [Toast.MAP_UNLOCKED, Toast.MAP_LOCKED]:
-		check(text.length() <= Toast.MAX_CHARS, "Notice fits one row: " + text)
+		check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "Notice fits one row: " + text)
 	for file in DirAccess.get_files_at("res://data/items"):
 		if file.ends_with(".tres"):
 			var item := load("res://data/items/" + file) as ItemDefinition
 			var text := Toast.ITEM_FORMAT % item.display_name
-			check(text.length() <= Toast.MAX_CHARS, "Item notice fits one row: " + text)
+			check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "Item notice fits one row: " + text)
 
 
 func _test_map_lock() -> void:

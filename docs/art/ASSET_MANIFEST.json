@@ -947,7 +947,7 @@
     {
       "id": "ui_font_uiters_pixel",
       "category": "ui",
-      "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. The G2b room screens use it now; step G2f switches the whole theme from VT323 (owner, 2026-11-16).",
+      "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. Since G2f it is the font of the whole project theme (owner, 2026-11-16): Regular 16 px for body text (18 px line pitch), Bold 16 px for buttons and tabs, Bold 32 px for titles. It has no glyphs for the ▸ ▼ ✓ marks, which UiMarks draws.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -963,7 +963,7 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/assets/ui/ui_theme_online.tres"
+        "game/assets/ui/ui_theme.tres"
       ],
       "art_status": "review",
       "review_status": "in_review",
@@ -976,7 +976,7 @@
     {
       "id": "ui_font_vt323",
       "category": "ui",
-      "description": "VT323 Regular, the main UI font. Runtime file game/assets/ui/font/VT323-Regular.ttf with its licence game/assets/ui/font/OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
+      "description": "VT323 Regular, the main UI font until G2f (2026-11-16), when the project theme switched to Uiters Pixel (ui_font_uiters_pixel). Kept in the repository with its licence for reference and the old size captures (game/tests/tools/capture_ui_font_sizes.gd); no scene or theme uses it. Runtime file game/assets/ui/font/VT323-Regular.ttf with its licence game/assets/ui/font/OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -991,9 +991,7 @@
         "frame_height": 25
       },
       "pivot": null,
-      "godot_scenes": [
-        "game/assets/ui/ui_theme.tres"
-      ],
+      "godot_scenes": [],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -1021,7 +1019,7 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/assets/ui/ui_theme_online.tres",
+        "game/assets/ui/ui_theme.tres",
         "game/scenes/ui/room_screen.tscn",
         "game/scenes/ui/room_panel.tscn"
       ],

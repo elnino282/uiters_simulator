@@ -23,6 +23,7 @@ var _flash_left: float = 0.0
 
 @onready var _result: Label = %Result
 @onready var _flash: ColorRect = %Flash
+@onready var _panel: Control = $Panel
 
 
 func _ready() -> void:
@@ -69,6 +70,9 @@ func close() -> void:
 func show_result(text: String) -> void:
 	_result.text = text
 	_result.visible = not text.is_empty()
+	# The proportional font gives odd widths; an even panel keeps the centred hint on whole pixels.
+	_panel.custom_minimum_size.x = 0.0
+	_panel.custom_minimum_size.x = ceilf(_panel.get_combined_minimum_size().x / 2.0) * 2.0
 
 
 ## The shot was valid: flash, then close.

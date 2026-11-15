@@ -1,6 +1,6 @@
 class_name UiMarks
 extends RefCounted
-## The marks VT323 has no glyph for (UI_STYLE §5) and a 1 px frame. Everything is filled rects on whole
+## The marks Uiters Pixel has no glyph for (UI_STYLE §5) and a 1 px frame. Everything is filled rects on whole
 ## pixels: no glyphs, no system font fallback, no antialiasing.
 
 const INK := Color("222034")

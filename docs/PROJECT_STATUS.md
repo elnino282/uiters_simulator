@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G2b). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G2f). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -39,13 +39,19 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G0b | Remove the Chapter 1 code, keep the tests green | Done 2026-11-15 (PR #58) |
 | G1 | Network spike: headless server, two clients see each other | Done 2026-11-16 (PR #59) |
 | G2a | Shell `game.tscn` with `LevelHost` and `LevelFacade` (PD-018) | Done 2026-11-16 (PR #60) |
-| G2b | Rooms (UIT + 6-character code, 20 max) and the room screen (Figma 15:548) | **Done 2026-11-16** (not committed) |
-| G2f | Font sync: Uiters Pixel replaces VT323 everywhere (theme, sizes 16/32, layouts and text-measuring tests, UI_STYLE) | **Next** (owner, 2026-11-16) |
-| G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | After G2f |
+| G2b | Rooms (UIT + 6-character code, 20 max) and the room screen (Figma 15:548) | Done 2026-11-16 (PR #61) |
+| G2f | Font sync: Uiters Pixel replaces VT323 everywhere (theme, sizes 16/32, layouts and text-measuring tests, UI_STYLE) | **Done 2026-11-16** (not committed) |
+| G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | **Next** |
 | G3–G11 | Google sign-in, avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
+- G2f (2026-11-16, macOS, Godot 4.7.2): all 49 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log. Changed suites: `ui_theme_test` 2068 checks, `dialogue_box_test` 335,
+  `hud_widgets_test` 185, `ui_screens_test` 1046, `scene_load_test` 232, `album_test` 89 (new: the real album copy fits
+  the Sổ tay), `dialogue_runner_test` 157, `quest_tracker_test` 59, `toast_test` 20, `photo_view_test` 75,
+  `room_screen_test` 126. The builder freshness checks report no changes; the Python checks pass (`unittest` 35 OK).
+  Captures: `docs/art/ui_font_test/ui_gallery_*.png`, `title_screen_*.png`, `docs/campus/full_pixel/campus_map.png`.
 - G1 (2026-11-16, macOS, Godot 4.7.2): all 46 Godot steps of `validate.yml` exit 0 with the CI flags, including the new
   `net_test` (43 checks: real WebSocket server and two clients in one process). The other suites have the same counts
   as G0b; the engine `ERROR` lines are the known ones (deliberate checks, exit-time leaks after loading `main.tscn`).
@@ -81,7 +87,6 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 | Risk | Mitigation |
 |---|---|
-| Two UI fonts until G2f (VT323 on the older screens, Uiters Pixel on the room screen) | G2f, right after G2b |
 | Network: latency and bandwidth with 20 players per room on the Web are not measured yet (G1 ran on one machine) | Measure in G2 with rooms; test through the tunnel |
 | `godot-sqlite` is a GDExtension plugin | Check a 4.7.2 build for the macOS editor and the Linux server before G3 uses it |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |

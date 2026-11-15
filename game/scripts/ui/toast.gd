@@ -9,8 +9,8 @@ const MAP_UNLOCKED := "Đã có bản đồ: nhấn M"
 const MAP_LOCKED := "Qua cổng để có bản đồ"
 const PHOTO_SAVED := "Album: %s"
 const PHOTO_AGAIN := "Đã có trong Album"
-## One row of 25 px VT323 inside the frame (10 px per character).
-const MAX_CHARS := 28
+## A notice is one row of text at most this wide (measured in the theme font; the toast keeps to the right half).
+const MAX_TEXT_WIDTH := 280.0
 
 @export var seconds: float = 2.5
 

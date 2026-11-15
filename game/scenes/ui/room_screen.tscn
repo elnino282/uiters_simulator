@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/ui/room_screen.gd" id="1_screen"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/ui_kit_wood_v1.png" id="2_kit"]
-[ext_resource type="Theme" path="res://assets/ui/ui_theme_online.tres" id="3_theme"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_mode"]
 
@@ -11,7 +10,6 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource("3_theme")
 script = ExtResource("1_screen")
 metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 15:548 (03 · Chọn phòng), half scale"
 
@@ -104,6 +102,7 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
+theme_type_variation = &"OnlineBar"
 max_value = 20.0
 value = 12.0
 show_percentage = false
@@ -268,6 +267,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+theme_type_variation = &"OnlineButton"
 text = "Vào phòng bạn"
 
 [node name="CardCreate" type="NinePatchRect" parent="."]
@@ -342,6 +342,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+theme_type_variation = &"OnlineButton"
 text = "Tạo mã phòng"
 
 [node name="NamePanel" type="NinePatchRect" parent="."]

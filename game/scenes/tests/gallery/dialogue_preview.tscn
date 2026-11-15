@@ -13,7 +13,7 @@ text = "Chào bạn!"
 [sub_resource type="Resource" id="Line_long"]
 script = ExtResource("3_line")
 speaker = "An"
-text = "Chào bạn! Mình là An, tình nguyện viên đón tân sinh viên hôm nay. Bạn đi qua Cổng A rồi tìm Bình ở trước Tòa A nhé, bạn ấy sẽ hướng dẫn các bước tiếp theo cho bạn."
+text = "Chào bạn! Mình là An, tình nguyện viên đón tân sinh viên hôm nay. Bạn đi qua Cổng A rồi tìm Bình ở trước Tòa A nhé, bạn ấy sẽ hướng dẫn các bước tiếp theo cho bạn. Nếu lạc đường, bạn cứ mở bản đồ bằng phím M hoặc hỏi bất kỳ ai mặc áo xanh nhé."
 
 [sub_resource type="Resource" id="Line_marks"]
 script = ExtResource("3_line")
