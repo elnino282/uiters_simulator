@@ -7,21 +7,23 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/emote_bar.tscn" id="5_emote_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="6_key_hints"]
 [ext_resource type="PackedScene" path="res://scenes/ui/login_screen.tscn" id="7_login"]
+[ext_resource type="PackedScene" path="res://scenes/ui/character_screen.tscn" id="8_character"]
 
-[node name="OnlinePreview" type="Control" node_paths=PackedStringArray("samples", "room_screen", "private_panel", "shared_panel", "chat_panel", "players", "login_screen")]
+[node name="OnlinePreview" type="Control" node_paths=PackedStringArray("samples", "room_screen", "private_panel", "shared_panel", "chat_panel", "players", "login_screen", "character_screen")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 360.0
 mouse_filter = 2
 script = ExtResource("1_preview")
-samples = [NodePath("ScreenRoom/RoomScreen"), NodePath("ScreenHud/PrivatePanel"), NodePath("ScreenHud/SharedPanel"), NodePath("ScreenHud/ChatPanel"), NodePath("ScreenHud/EmoteBar"), NodePath("ScreenHud/KeyHints"), NodePath("ScreenLogin/LoginScreen")]
+samples = [NodePath("ScreenRoom/RoomScreen"), NodePath("ScreenHud/PrivatePanel"), NodePath("ScreenHud/SharedPanel"), NodePath("ScreenHud/ChatPanel"), NodePath("ScreenHud/EmoteBar"), NodePath("ScreenHud/KeyHints"), NodePath("ScreenLogin/LoginScreen"), NodePath("ScreenCharacter/CharacterScreen")]
 room_screen = NodePath("ScreenRoom/RoomScreen")
 private_panel = NodePath("ScreenHud/PrivatePanel")
 shared_panel = NodePath("ScreenHud/SharedPanel")
 chat_panel = NodePath("ScreenHud/ChatPanel")
 players = NodePath("ScreenHud/Players")
 login_screen = NodePath("ScreenLogin/LoginScreen")
+character_screen = NodePath("ScreenCharacter/CharacterScreen")
 
 [node name="ScreenRoom" type="Control" parent="."]
 clip_contents = true
@@ -73,4 +75,20 @@ offset_right = 1920.0
 offset_bottom = 360.0
 
 [node name="LoginScreen" parent="ScreenLogin" instance=ExtResource("7_login")]
+layout_mode = 1
+
+[node name="ScreenCharacter" type="Control" parent="."]
+clip_contents = true
+anchors_preset = 0
+offset_top = 360.0
+offset_right = 640.0
+offset_bottom = 720.0
+
+[node name="Campus" type="ColorRect" parent="ScreenCharacter"]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.564706, 0.749020, 0.427451, 1)
+
+[node name="CharacterScreen" parent="ScreenCharacter" instance=ExtResource("8_character")]
 layout_mode = 1

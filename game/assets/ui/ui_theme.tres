@@ -316,9 +316,69 @@ border_width_bottom = 1
 border_color = Color(0.596078, 0.439216, 0.317647, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="avatar_slot"]
+content_margin_left = 4.0
+content_margin_top = 2.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
+bg_color = Color(0.87451, 0.74902, 0.541176, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.596078, 0.439216, 0.317647, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="avatar_swatch"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.596078, 0.439216, 0.317647, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="avatar_swatch_on"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.133333, 0.12549, 0.203922, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="card_header"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.403922, 0.298039, 0.231373, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="kit_panel_title"]
+content_margin_left = 11.0
+content_margin_top = 7.0
+content_margin_right = 11.0
+content_margin_bottom = 7.0
+texture = ExtResource("3_kit")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+region_rect = Rect2(0, 0, 48, 48)
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 16
+AvatarSlot/base_type = &"PanelContainer"
+AvatarSlot/styles/panel = SubResource("avatar_slot")
+AvatarSwatch/base_type = &"Button"
+AvatarSwatch/styles/disabled = SubResource("avatar_swatch")
+AvatarSwatch/styles/focus = SubResource("avatar_swatch_on")
+AvatarSwatch/styles/hover = SubResource("avatar_swatch_on")
+AvatarSwatch/styles/hover_pressed = SubResource("avatar_swatch_on")
+AvatarSwatch/styles/normal = SubResource("avatar_swatch")
+AvatarSwatch/styles/pressed = SubResource("avatar_swatch_on")
 Button/colors/font_color = Color(0.247059, 0.247059, 0.333333, 1)
 Button/colors/font_disabled_color = Color(0.411765, 0.415686, 0.415686, 1)
 Button/colors/font_focus_color = Color(0.133333, 0.12549, 0.203922, 1)
@@ -332,6 +392,8 @@ Button/styles/hover = SubResource("button_focus")
 Button/styles/hover_pressed = SubResource("button_pressed")
 Button/styles/normal = SubResource("button_normal")
 Button/styles/pressed = SubResource("button_pressed")
+CardHeader/base_type = &"PanelContainer"
+CardHeader/styles/panel = SubResource("card_header")
 ChatBubble/base_type = &"Label"
 ChatBubble/colors/font_color = Color(0.247059, 0.247059, 0.333333, 1)
 ChatBubble/styles/normal = SubResource("chat_bubble")
@@ -391,6 +453,8 @@ OnlinePrimary/styles/focus = SubResource("kit_empty")
 OnlinePrimary/styles/normal = SubResource("kit_button_hover")
 OnlineTitle/base_type = &"Label"
 OnlineTitle/fonts/font = ExtResource("2_bold")
+OnlineTitlePanel/base_type = &"PanelContainer"
+OnlineTitlePanel/styles/panel = SubResource("kit_panel_title")
 OnlineToggle/base_type = &"OnlineButton"
 OnlineToggle/styles/hover = SubResource("kit_button_normal")
 OnlineToggle/styles/hover_pressed = SubResource("kit_button_hover")

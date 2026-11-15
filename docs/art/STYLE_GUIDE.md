@@ -11,10 +11,12 @@ require repainting existing art.
 - 16×16 game-pixel base tiles. Large props span whole tiles; record their canvas,
   frame size, ground anchor and footprint in their manifest before production.
 - Reference viewport: 640×360. Work at native resolution; preview at integer zoom.
-- Characters: default 16×24 frames, roughly 8px head and 16px body/legs, with the
-  feet anchored at bottom center. A 16×32 character needs explicit art review.
-  Keep the same anchor and canvas across idle/walk directions. Existing player
-  atlas remains 64×96, four columns by four rows of 16×24 frames.
+- Characters: NPC art defaults to 16×24 frames, roughly 8px head and 16px body/legs,
+  with the feet anchored at bottom center. **Players and student NPCs are the 16×32
+  paperdoll** (`char_paperdoll_v02`, G4, approved by the owner 2026-11-16; GDD §5):
+  layered sheets of 7 × 4 frames (idle0, idle1, walk0–3, sit × down, left, right, up),
+  feet at the bottom centre. Keep the same anchor and canvas across idle/walk
+  directions. The old 64×96 placeholder atlas stays for the NPCs that still use it.
 - Architecture is gameplay-scaled, not a surveyed model. Do not infer gate
   dimensions, lettering, logos, entrances or building functions from this guide.
 
@@ -50,6 +52,15 @@ criterion; the validator checks dimensions/transparency, not color aesthetics.
 
 Reuse ramps across assets. Propose palette additions with a comparison against
 the player and terrain at 1× before approval; never silently recolor user art.
+
+## Avatar palette extension: upl_avatar_v1
+
+The palette file `game/art_source/palettes/upl_avatar_v1.*` (G4) holds the paperdoll's 4-step,
+hue-shifted ramps. Skin bases are the Figma 56:85 swatches `#f6cfa6`, `#e3a77d`, `#b9775a`; hair bases
+`#2b1d2a`, `#6e432b`, `#9b6440`, `#c99a5b`, `#8a8f99`, `#b5524a`; clothing ramps for the tee, shirt, hoodie,
+UIT polo (UIT brand blues), jeans, kaki and shoes. Outline `#222034`. The sheets are drawn with the
+`skin_light` and `hair_brown` ramps as keys; the game swaps them per player (`paperdoll_swap.gdshader`).
+Look: Asian students (narrow eyes, full bangs, black hair first).
 
 **UIT brand ramp** (owner approved 2026-11-11): the three blues of the owner's UIT polo sample
 (`shirt_polo_uit_v01`). Use them only for UIT-branded items: the polo's collar and cuffs, the UIT mark, the card-desk
@@ -91,8 +102,8 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
   - Existing gate leaf: 48 px. Guard booth: 80 px. Tree drafts: 48 px. Street lamp draft: 64 px.
   - 16×24 stays readable next to all of them and matches the existing player atlas.
   - 16×32 reads as clearly taller but would require redrawing every player frame.
-  - **Recommendation:** keep **16×24** as the character standard. Keep 16×32 only as a future NPC/adult test
-    until an art review says otherwise.
+  - Recommendation then: keep **16×24**. **Superseded for players by G4** (2026-11-16): the GDD's 16×32
+    paperdoll was drawn and approved; NPC art still defaults to 16×24.
 - **Building ↔ character ratio:**
   - The layout scale is about 8.5–12.8 px per metre horizontally (unverified 20–30 m per unit), so a 24 px
     character is ≈ 2–2.8 m. Characters are ~1.5× larger than the ground plan, intentionally, for readability.

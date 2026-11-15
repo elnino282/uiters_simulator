@@ -1,12 +1,13 @@
 extends SceneTree
 ## Renders the UI pages (needs a real renderer, not --headless):
 ##   godot --path game --script res://tests/tools/capture_ui_gallery.gd -- --out ../docs/art/ui_font_test
-## Writes ui_gallery_{1x,2x}.png (the 1920x1440 page, a grid of 640x360 screens; the fourth row since G2b) and
-## title_screen_{1x,2x}.png (one 640x360 screen). The 2x images are nearest-neighbor.
+## Writes ui_gallery_{1x,2x}.png (the 1920x1800 page, a grid of 640x360 screens; the online row since G2b, the
+## character creator below it since G4) and title_screen_{1x,2x}.png (one 640x360 screen). The 2x images are
+## nearest-neighbor.
 
 const GALLERY: PackedScene = preload("res://scenes/tests/ui_gallery.tscn")
 const TITLE: PackedScene = preload("res://scenes/ui/title_screen.tscn")
-const PAGE_SIZE := Vector2i(1920, 1440)
+const PAGE_SIZE := Vector2i(1920, 1800)
 const SCREEN_SIZE := Vector2i(640, 360)
 
 

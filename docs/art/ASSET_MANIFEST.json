@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 73,
+    "approved": 74,
     "draft": 28,
     "missing": 2,
     "reference_ready": 2,
@@ -695,6 +695,35 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/canteen_v02.json"
+    },
+    {
+      "id": "char_paperdoll_v02",
+      "category": "character",
+      "description": "Player paperdoll (G4): a 16x32 student drawn in layers that line up pixel for pixel, one 112x128 sheet per layer item (7 columns idle0, idle1, walk0-3, sit x 4 rows down, left, right, up; feet at the bottom centre). Body (3 skin tones by palette swap, eyes, shoes), bottoms (jeans, kaki), tops (tee, shirt, hoodie, UIT polo), lanyard with the student card, hair (short, side_part, curly, ponytail, long, bun; 6 colours by palette swap). Asian student look (narrow eyes, full bangs, black hair first). Colours: upl_avatar_v1 (game/art_source/palettes), which extends upl_core_v1 with the Figma 56:85 skin and hair swatches as 4-step ramps.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Python + Pillow) renders every sheet from region labels, an upgrade of the owner's paperdoll_v1 handoff script (ref/uiters_online_handoff/tools/make_paperdoll.py, 2026-11-15). Reviewed in Pixelorama (MCP bridge): no stray pixels or holes, binary alpha. Review sheets in game/art_source/char_paperdoll_v02/review/. Generated 2026-11-16."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_body.png",
+      "expected_size": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-16)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script; no third-party art. The UIT polo and lanyard use the STYLE_GUIDE UIT blues as a generic uniform, not a claim about real UIT merchandise.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/char_paperdoll_v02.json"
     },
     {
       "id": "npc_desk_staff_v01",

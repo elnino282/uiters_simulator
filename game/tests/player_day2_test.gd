@@ -7,7 +7,7 @@ const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"m
 var failures: int = 0
 var checks: int = 0
 var player: CharacterBody2D
-var sprite: AnimatedSprite2D
+var sprite: Paperdoll
 var camera: Camera2D
 
 
@@ -33,17 +33,15 @@ func _run() -> void:
     world.add_child(wall)
     root.add_child(world)
     player = world.get_node("Player") as CharacterBody2D
-    sprite = player.get_node("AnimatedSprite2D") as AnimatedSprite2D
+    sprite = player.get_node("Paperdoll") as Paperdoll
     camera = player.get_node("Camera2D") as Camera2D
     await _tick()
-    _check(sprite.animation == &"idle_down", "Starts idle facing down")
-    _check(sprite.is_playing(), "Idle animation is playing")
+    _check(_anim() == &"idle_down", "Starts idle facing down")
+    # G4: a 16x32 paperdoll; every direction has its own sheet row and a 4-step walk.
+    _check(sprite.layer_texture(&"body").get_size() == Vector2(16 * Paperdoll.COLUMNS, 32 * Paperdoll.ROWS), "Paperdoll sheet is 7 x 4 frames of 16x32")
+    _check(Paperdoll.WALK_COLUMNS.size() >= 3, "Walk has distinct poses")
     for direction in ["up", "down", "left", "right"]:
-        for state in ["idle", "walk"]:
-            var animation_name := StringName(state + "_" + direction)
-            _check(sprite.sprite_frames.has_animation(animation_name), "Animation exists: " + String(animation_name))
-            _check(sprite.sprite_frames.get_animation_loop(animation_name), "Animation loops: " + String(animation_name))
-        _check(sprite.sprite_frames.get_frame_count(StringName("walk_" + direction)) >= 3, "Walk has distinct poses: " + direction)
+        _check(Paperdoll.ROW_OF.has(StringName(direction)), "Direction has a row: " + direction)
 
     # Physical keyboard events exercise the real input map, not only action names.
     var keys: Array[Key] = [KEY_W, KEY_UP, KEY_S, KEY_DOWN, KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT]
@@ -54,13 +52,13 @@ func _run() -> void:
         _key(keys[index], true)
         await _tick()
         _check(player.velocity.is_equal_approx(directions[index] * player.move_speed), "Keyboard movement: " + OS.get_keycode_string(keys[index]))
-        _check(sprite.animation == StringName("walk_" + names[index]), "Walk facing: " + names[index])
+        _check(_anim() == StringName("walk_" + names[index]), "Walk facing: " + names[index])
         _key(keys[index], false)
         await _tick()
         var stopped_at := player.position
         await _tick()
         _check(player.position.is_equal_approx(stopped_at), "Release stops movement")
-        _check(sprite.animation == StringName("idle_" + names[index]), "Release retains facing: " + names[index])
+        _check(_anim() == StringName("idle_" + names[index]), "Release retains facing: " + names[index])
 
     var cardinal_distance: float = await _travel([&"move_right"], 12)
     for horizontal in [&"move_left", &"move_right"]:
@@ -69,12 +67,12 @@ func _run() -> void:
             _check(absf(diagonal_distance - cardinal_distance) < 0.05, "Diagonal distance matches cardinal: %s/%s" % [horizontal, vertical])
 
     # Opposing keys cancel without changing last facing.
-    var previous_animation: StringName = sprite.animation
+    var previous_animation: StringName = _anim()
     Input.action_press(&"move_left")
     Input.action_press(&"move_right")
     await _tick()
     _check(player.velocity.is_zero_approx(), "Opposing keys cancel")
-    _check(sprite.animation == previous_animation, "Opposing keys preserve idle facing")
+    _check(_anim() == previous_animation, "Opposing keys preserve idle facing")
     _release_actions()
 
     player.position = Vector2(260, 180)
@@ -83,13 +81,13 @@ func _run() -> void:
         await _tick()
     _check(player.position.x <= 273.6 and player.position.x >= 273.0, "Original obstacle blocks the original collision shape")
     _check(player.get_slide_collision_count() > 0, "Body reports wall collision")
-    _check(sprite.animation == &"idle_right", "Fully blocked movement idles facing the wall")
+    _check(_anim() == &"idle_right", "Fully blocked movement idles facing the wall")
     Input.action_press(&"move_down")
     var before_slide := player.position
     for step in 10:
         await _tick()
     _check(player.position.y > before_slide.y + 10.0 and player.position.x <= 273.6, "Diagonal motion slides along the wall")
-    _check(sprite.animation == &"walk_right", "Sliding animates with stable diagonal facing")
+    _check(_anim() == &"walk_right", "Sliding animates with stable diagonal facing")
     _release_actions()
     await _tick()
 
@@ -194,3 +192,8 @@ func _check(condition: bool, description: String) -> void:
     if not condition:
         failures += 1
         push_error(description)
+
+
+## The paperdoll's state as the old animation name (idle_/walk_ + facing).
+func _anim() -> StringName:
+    return StringName(("walk_" if sprite.walking else "idle_") + String(sprite.facing))

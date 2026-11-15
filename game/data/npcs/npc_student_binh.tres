@@ -9,5 +9,5 @@ npc_id = &"npc_student_binh"
 display_name = "Bình"
 role = "Sinh viên năm hai, bạn của An (nhân vật hư cấu)."
 dialogue = ExtResource("2_dialogue")
-tint = Color(0.75, 0.9, 1, 1)
+avatar_json = "{\"skin\":\"skin_medium\",\"hair_style\":\"side_part\",\"hair_colour\":\"hair_black\",\"top\":\"shirt\",\"bottom\":\"kaki\"}"
 facing = Vector2(0, 1)

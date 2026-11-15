@@ -285,10 +285,10 @@ func _test_isolation() -> void:
 
 
 func _test_scale_report() -> void:
-	var player_frames := (demo.get_node("World/Player/AnimatedSprite2D") as AnimatedSprite2D).sprite_frames
-	var frame := player_frames.get_frame_texture(&"idle_down", 0)
+	var doll := demo.get_node("World/Player/Paperdoll") as Paperdoll
+	var frame_size := doll.layer_texture(&"body").get_size() / Vector2(Paperdoll.COLUMNS, Paperdoll.ROWS)
 	var rows := [
-		["player frame", frame.get_size()],
+		["player frame", frame_size],
 		["scale test 16x24", (load("res://assets/campus/gate_demo/uit_scale_test_16x24.png") as Texture2D).get_size()],
 		["scale test 16x32", (load("res://assets/campus/gate_demo/uit_scale_test_16x32.png") as Texture2D).get_size()],
 		["retractable gate leaf", (load("res://assets/campus/uit_gate/uit_gate_retractable_leaf_left_v04.png") as Texture2D).get_size()],
@@ -300,7 +300,7 @@ func _test_scale_report() -> void:
 	]
 	for r in rows:
 		print("SCALE %-28s %s px" % [r[0], r[1]])
-	_check(frame.get_size() == Vector2(16, 24), "Player frames are 16x24 (style guide default)")
+	_check(frame_size == Vector2(16, 32), "Player frames are 16x32 (the G4 paperdoll, GDD §5)")
 
 
 func _test_rebuild_is_stable(result: CampusLayoutImporter.Result, config: CampusConversionConfig) -> void:

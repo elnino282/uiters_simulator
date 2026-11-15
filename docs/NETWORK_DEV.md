@@ -24,6 +24,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   than one a second (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
   announces "X đã vào phòng" / "X đã rời phòng".
 
+- **Character** (G4): the first login of an account opens the character creator (Figma 56:85: hair, colours, skin,
+  top, bottom, display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Every
+  player sees the others' looks.
 - **Login** (G3): after **Bắt đầu** the login screen (Figma 56:42) opens before the room screen. The Web build signs in
   with Google; only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs
   in with a name, and only on a server started with `--dev-login`. The server keeps one account per Google account in

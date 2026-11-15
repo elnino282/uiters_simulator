@@ -12,8 +12,10 @@ const SLIDE_PIXELS := 4.0
 const SLIDE_SECONDS := 0.08
 const BOB_SECONDS := 0.5
 
-## Height of the target's sprite top above its origin: 16 px for the 16x24 character sprite.
+## Height of the target's sprite top above its origin: 16 px for the 16x24 character sprite. A taller target (a
+## 16x32 paperdoll student, G4) raises it through its marker height (the marker floats 4 px above the head).
 @export var target_height: float = 16.0
+const MARKER_GAP := 4.0
 ## "[E] <action>"; the prefix is optional when writing. Lets previews show a sample without a target.
 @export var text: String:
 	get:
@@ -108,7 +110,8 @@ func _set_lift(pixels: float) -> void:
 func _place() -> void:
 	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		return
-	var top_on_canvas: Vector2 = _target.get_global_transform_with_canvas() * Vector2(0, -target_height)
+	var height := maxf(target_height, _target.marker_height - MARKER_GAP)
+	var top_on_canvas: Vector2 = _target.get_global_transform_with_canvas() * Vector2(0, -height)
 	var top: Vector2 = get_transform() * get_global_transform_with_canvas().affine_inverse() * top_on_canvas
 	var area := get_parent_area_size()
 	position = Vector2(

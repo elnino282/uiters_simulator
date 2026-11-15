@@ -11,4 +11,6 @@ extends Resource
 @export var sprite_frames: SpriteFrames
 ## Placeholder distinction until approved NPC art exists.
 @export var tint: Color = Color.WHITE
+## A student NPC drawn as a paperdoll (G4): an AvatarLook JSON. Empty keeps the frames above.
+@export var avatar_json: String = ""
 @export var facing: Vector2 = Vector2.DOWN

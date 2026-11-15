@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/avatar/paperdoll.gd" id="1_paperdoll"]
+[ext_resource type="Shader" path="res://assets/characters/paperdoll_swap.gdshader" id="2_swap"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_swap"]
+shader = ExtResource("2_swap")
+
+[node name="Paperdoll" type="Node2D"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_swap")
+script = ExtResource("1_paperdoll")
+
+[node name="Body" type="Sprite2D" parent="."]
+use_parent_material = true
+centered = false
+offset = Vector2(-8, -24)
+hframes = 7
+vframes = 4
+
+[node name="Bottom" type="Sprite2D" parent="."]
+use_parent_material = true
+centered = false
+offset = Vector2(-8, -24)
+hframes = 7
+vframes = 4
+
+[node name="Top" type="Sprite2D" parent="."]
+use_parent_material = true
+centered = false
+offset = Vector2(-8, -24)
+hframes = 7
+vframes = 4
+
+[node name="Lanyard" type="Sprite2D" parent="."]
+visible = false
+use_parent_material = true
+centered = false
+offset = Vector2(-8, -24)
+hframes = 7
+vframes = 4
+
+[node name="Hair" type="Sprite2D" parent="."]
+use_parent_material = true
+centered = false
+offset = Vector2(-8, -24)
+hframes = 7
+vframes = 4

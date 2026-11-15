@@ -2,14 +2,15 @@ extends Control
 ## Preview-only glue for scenes/tests/gallery/online_preview.tscn (G2b): the room screen with sample data and the HUD
 ## room panel for a private room and for the shared room. The UI scenes hide themselves in _ready; they are shown here.
 ## G2c adds the HUD of Figma 57:76: the chat box with the Figma lines, the emote bar, the key hints, and four players
-## (stand-in rects) with their name tags, one with a chat bubble. G3 adds the login screen (Figma 56:42) as a third
-## screen, in its desktop development mode.
+## (paperdolls since G4) with their name tags, one with a chat bubble. G3 adds the login screen (Figma 56:42) as a third
+## screen, in its desktop development mode. G4 adds the character creator (Figma 56:85) below the row.
 
+## Name, head-top point, look, chat bubble.
 const PLAYERS := [
-	["Minh Anh", Vector2(243, 236), Color("e3a77d"), "Ra sân bóng không?"],
-	["Bạn", Vector2(313, 226), Color("f4f6fb"), ""],
-	["Gia Huy", Vector2(408, 241), Color("9b6440"), ""],
-	["Thu Trang", Vector2(513, 246), Color("b5524a"), ""],
+	["Minh Anh", Vector2(243, 236), '{"skin":"skin_light","hair_style":"ponytail","top":"tee","bottom":"kaki"}', "Ra sân bóng không?"],
+	["Bạn", Vector2(313, 226), '{"skin":"skin_medium","hair_style":"short","top":"shirt","bottom":"jeans"}', ""],
+	["Gia Huy", Vector2(408, 241), '{"skin":"skin_tan","hair_style":"side_part","top":"hoodie","bottom":"jeans"}', ""],
+	["Thu Trang", Vector2(513, 246), '{"skin":"skin_light","hair_style":"long","hair_colour":"hair_dark_brown","top":"tee","bottom":"jeans"}', ""],
 ]
 
 @export var samples: Array[Control] = []
@@ -19,6 +20,7 @@ const PLAYERS := [
 @export var chat_panel: ChatPanel
 @export var players: Node2D
 @export var login_screen: LoginScreen
+@export var character_screen: CharacterScreen
 
 
 func _ready() -> void:
@@ -33,15 +35,17 @@ func _ready() -> void:
 	# G3: the login screen as a development server shows it on desktop.
 	login_screen.open(true, "", "Nguyễn Văn A", false)
 	login_screen.get_viewport().gui_release_focus()
+	# G4: the character creator (Figma 56:85), below the online row.
+	character_screen.open("Nguyễn Văn A", &"major_se")
+	character_screen.get_viewport().gui_release_focus()
 	chat_panel.add_message("Minh Anh", "ra sân bóng không?")
 	chat_panel.add_message("Gia Huy", "đợi tui đánh xong bài này")
 	chat_panel.add_system("Thu Trang đã vào phòng")
 	for entry: Array in PLAYERS:
-		var body := ColorRect.new()
-		body.color = entry[2]
-		body.position = (entry[1] as Vector2) + Vector2(-8, 0)
-		body.size = Vector2(16, 24)
+		var body := (load("res://scenes/characters/paperdoll.tscn") as PackedScene).instantiate() as Paperdoll
+		body.position = (entry[1] as Vector2) + Vector2(0, Paperdoll.HEAD_TOP)
 		players.add_child(body)
+		body.apply(AvatarLook.from_json(entry[2], body.catalog))
 		var overhead := (load("res://scenes/ui/overhead_labels.tscn") as PackedScene).instantiate() as OverheadLabels
 		overhead.position = entry[1]
 		overhead.bubble_seconds = INF

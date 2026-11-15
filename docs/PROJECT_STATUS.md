@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G3). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G4). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -23,12 +23,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   "Tiếp tục" are gone. Photo mode, the album, the Sổ tay and the bag are out of the flow with their files kept. There
   is no local save: leaving for the title screen starts fresh. Details: [ARCHITECTURE.md](ARCHITECTURE.md), "Chapter 1
   removed".
+- **Characters (G4):** the player, the other players and the students Bình and Chi are a 16x32 layered paperdoll
+  (Asian student look; 3 skin tones, 6 hair styles × 6 colours, tee/shirt/hoodie, jeans/kaki; UIT polo and lanyard
+  for G5). A new account creates its character after login; the look is stored on the server and everyone sees it.
 - **Network (G1–G3):** a headless Godot server and WebSocket clients. After Bắt đầu the login screen signs in with a
   Google `@gm.uit.edu.vn` account on the Web build (a name on a `--dev-login` server for desktop); accounts are stored
   on the server in SQLite. Then the room screen asks for a display name and a room (the shared room UIT, a private room by its 6-character code, or a new one); players see the
   others of their room walk on the campus with their names above their heads, and chat (T or Enter; messages in the
   bottom-left box and in bubbles, room only, 120 characters, one a second, basic word filter)
-  ([NETWORK_DEV.md](NETWORK_DEV.md)). No avatars, emotes or minigames yet.
+  ([NETWORK_DEV.md](NETWORK_DEV.md)). No emotes or minigames yet.
 - **Shell (G2a, PD-018):** Bắt đầu opens `game.tscn`, which keeps `Gameplay`, `Net` and the gameplay HUD and loads the
   campus level under `LevelHost`; systems reach the level through its `LevelFacade`.
 - Architecture of what exists: [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -44,12 +47,20 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G2b | Rooms (UIT + 6-character code, 20 max) and the room screen (Figma 15:548) | Done 2026-11-16 (PR #61) |
 | G2f | Font sync: Uiters Pixel replaces VT323 everywhere (theme, sizes 16/32, layouts and text-measuring tests, UI_STYLE) | Done 2026-11-16 (PR #62) |
 | G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | Done 2026-11-16 (PR #63) |
-| G3 | Google sign-in (UIT accounts), server token check, SQLite `players`, login screen (Figma 56:42) | **Done 2026-11-16** (not committed) |
-| G4 | Character creation (paperdoll), lanyard, wardrobe, appearance sync | **Next** |
-| G5–G11 | First quest, minigames, release | See ONLINE_PLAN §5 |
+| G3 | Google sign-in (UIT accounts), server token check, SQLite `players`, login screen (Figma 56:42) | Done 2026-11-16 (PR #64) |
+| G4 | Character creation (16x32 paperdoll, Figma 56:85), lanyard layer, appearance sync; wardrobe moved to G5 | **Done 2026-11-16** (not committed) |
+| G5 | First quest "Trở thành Uiter" (Tòa A interior, student card + lanyard, UIT polo, wardrobe) | **Next** |
+| G6–G11 | Minigames, versus, full UI, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
+- G4 (2026-11-16, macOS, Godot 4.7.2): all 55 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log. New suites: `avatar_test` 115 checks, `character_screen_test` 185 (with the
+  shell flow and a second client seeing the look). Changed: `auth_test` 85 (profiles), `player_day2_test` 63,
+  `gate_pixel_art_demo_test` 118 (16x32 frames), `hud_widgets_test` 186 (prompt over Chi's taller head),
+  `scene_load_test` 256. A fresh clone imports without rewriting tracked files and the new suites pass there. Python
+  checks pass (`unittest` 35 OK). Art reviewed in Pixelorama (no stray pixels or holes) and approved by the owner.
+  Not run by hand: the creator on the Web build with a real Google account, two desktop windows.
 - G2c (2026-11-16, macOS, Godot 4.7.2): all 51 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log. New suites: `chat_test` 34 checks (rules; three clients and a real server),
   `chat_panel_test` 71 (panel, layout, name tags and bubbles, the shell flow against a real server). `scene_load_test`
@@ -103,6 +114,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | Network: latency and bandwidth with 20 players per room on the Web are not measured yet (G1 ran on one machine) | Measure in G2 with rooms; test through the tunnel |
 | `godot-sqlite` is a GDExtension plugin (v4.9, binaries in the repository, about 13 MB) | Checked on Godot 4.7.2 (macOS editor, headless tests); the Linux server library runs in CI. Excluded from the Web export |
 | The OAuth app is in Google's "Testing" mode: only listed test users can sign in | Complete Branding and publish before players test (G11), or add testers to the list |
+| Guard, An and the desk staff are still 16x24 next to 16x32 players and students | Redraw them as 16x32 (art request) |
 | `NetServer` is 236 lines (login and chat already split out) | Split the join logic into its own helper before G5 adds progress |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
 | `GameplayRoot` grows into a god object (115 lines after G0b, limit about 150) | Split by feature (`*_wiring.gd`) |

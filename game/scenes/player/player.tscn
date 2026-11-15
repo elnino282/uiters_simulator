@@ -1,16 +1,12 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_script"]
-[ext_resource type="SpriteFrames" path="res://assets/player/player_frames.tres" id="2_frames"]
-[ext_resource type="Script" path="res://scripts/player/player_animation.gd" id="3_animation"]
 [ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/interaction/interaction_detector.gd" id="5_detector"]
 [ext_resource type="Script" path="res://scripts/interaction/interaction_hint_sensor.gd" id="6_hint_sensor"]
-[ext_resource type="Shader" path="res://assets/player/player_uniform_swap.gdshader" id="7_uniform"]
 [ext_resource type="PackedScene" path="res://scenes/ui/overhead_labels.tscn" id="8_overhead"]
+[ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="9_paperdoll"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_uniform"]
-shader = ExtResource("7_uniform")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(13, 14)
 
@@ -24,19 +20,14 @@ radius = 96.0
 collision_layer = 1
 collision_mask = 2
 script = ExtResource("1_script")
-uniform_material = SubResource("ShaderMaterial_uniform")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_player")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -4)
-sprite_frames = ExtResource("2_frames")
-animation = &"idle_down"
-script = ExtResource("3_animation")
+[node name="Paperdoll" parent="." instance=ExtResource("9_paperdoll")]
 
 [node name="OverheadLabels" parent="." instance=ExtResource("8_overhead")]
-position = Vector2(0, -16)
+position = Vector2(0, -24)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 process_physics_priority = 100
@@ -64,4 +55,4 @@ script = ExtResource("6_hint_sensor")
 [node name="Range" type="CollisionShape2D" parent="InteractionHintSensor"]
 shape = SubResource("CircleShape2D_hint_range")
 
-[connection signal="motion_updated" from="." to="AnimatedSprite2D" method="update_motion"]
+[connection signal="motion_updated" from="." to="Paperdoll" method="update_motion"]

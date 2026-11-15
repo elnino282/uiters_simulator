@@ -75,6 +75,8 @@ func start() -> Error:
 		add_child(google_keys)
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
 	lobby.login_requested.connect(_on_login_requested)
+	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
+		login.save_profile(peer_id, display_name, major, avatar_json))
 	api.peer_connected.connect(_on_peer_connected)
 	api.peer_disconnected.connect(_on_peer_disconnected)
 	lobby.rooms_requested.connect(_on_rooms_requested)
@@ -182,7 +184,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	if room_of(peer_id) != code:
 		return
 	var room := lobby.room(code)
-	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id])
+	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
 	for member in members(code):
 		if member == peer_id:

@@ -1,0 +1,72 @@
+class_name AvatarLook
+extends RefCounted
+## What a player looks like (G4): one option ID per kind, plus the lanyard that comes with the student card (G5).
+## Stored on the server as `players.avatar_json` (PD-048) and sent with each player's spawn (PD-047). Pure data:
+## AvatarCatalog says which IDs exist; Paperdoll draws it.
+
+const DEFAULTS := {
+	&"skin": &"skin_light", &"hair_style": &"short", &"hair_colour": &"hair_black", &"top": &"tee", &"bottom": &"jeans",
+}
+
+var ids: Dictionary = DEFAULTS.duplicate()
+## Worn once the player has the student card; only the server sets it.
+var lanyard: bool = false
+
+
+func get_id(kind: StringName) -> StringName:
+	return ids.get(kind, DEFAULTS.get(kind, &""))
+
+
+func set_id(kind: StringName, id: StringName) -> void:
+	ids[kind] = id
+
+
+func duplicate_look() -> AvatarLook:
+	var copy := AvatarLook.new()
+	copy.ids = ids.duplicate()
+	copy.lanyard = lanyard
+	return copy
+
+
+func equals(other: AvatarLook) -> bool:
+	return other != null and other.ids == ids and other.lanyard == lanyard
+
+
+func to_json() -> String:
+	var data := {}
+	for kind: StringName in AvatarCatalog.KINDS:
+		data[String(kind)] = String(get_id(kind))
+	data["lanyard"] = lanyard
+	return JSON.stringify(data)
+
+
+## A look from JSON. Lenient (default): unknown or missing IDs fall back to the defaults, so an old save never
+## breaks a spawn. Strict (the server checking a new profile): any unknown ID, or a locked option the player does
+## not own, makes it null.
+static func from_json(text: String, catalog: AvatarCatalog, strict: bool = false,
+		owned: Array[StringName] = []) -> AvatarLook:
+	var look := AvatarLook.new()
+	var json := JSON.new()
+	var data: Variant = json.data if not text.is_empty() and json.parse(text) == OK else null
+	if not data is Dictionary:
+		return null if strict else look
+	for kind: StringName in AvatarCatalog.KINDS:
+		var id := StringName(str(data.get(String(kind), "")))
+		var option := catalog.find(kind, id)
+		if option == null or (option.locked and not owned.has(id)):
+			if strict:
+				return null
+			continue
+		look.set_id(kind, id)
+	look.lanyard = data.get("lanyard", false) == true
+	return look
+
+
+## A random look from the options a new character may pick (the creator's "Ngẫu nhiên").
+static func random(catalog: AvatarCatalog, rng: RandomNumberGenerator) -> AvatarLook:
+	var look := AvatarLook.new()
+	for kind: StringName in AvatarCatalog.KINDS:
+		var choices := catalog.choosable(kind)
+		if not choices.is_empty():
+			look.set_id(kind, choices[rng.randi_range(0, choices.size() - 1)].id)
+	return look
