@@ -74,3 +74,13 @@ ref/raw/
 
 # Agent Sprite Forge spend ledger and run state (local)
 .forge/
+
+# Local-only Claude Code config, installed Agent Sprite Forge skills and handoff drops
+.claude/launch.json
+.claude/skills/.agent-sprite-forge.install.json
+.claude/skills/codeart2d/
+.claude/skills/generate2dmap/
+.claude/skills/generate2dmedia/
+.claude/skills/generate2dsprite/
+.claude/skills/video2dsprite/
+/ref/
