@@ -11,8 +11,10 @@ replaces the former `ARCHITECTURE_PROPOSAL.md` and `DESIGN_PATTERNS.md` (accepte
   goal → visit place → feedback**, without changing the campus layout, art or generated scenes.
 - Keep data, simulation, world and UI separate. Prefer small component scenes, typed signals,
   `Resource` data and injected dependencies.
-- Godot 4.7.2, Compatibility renderer, Web target. No plugins, network calls or new dependencies.
-- Out of scope: campus geometry, the 3D-to-2D pipeline, art replacement, interiors, multiplayer.
+- Godot 4.7.2, Compatibility renderer, Web target. No plugins, network calls or new dependencies, except those PD-047
+  and PD-048 accept for the online game (2026-11-15): the game server over WebSocket, Google sign-in and `godot-sqlite`
+  on the server.
+- Out of scope: campus geometry, the 3D-to-2D pipeline, art replacement, interiors. Multiplayer is in scope since 2026-11-15 (PD-047).
   Inventory was a Day 1 non-goal. Since 2026-11-11, Chapter 1 has a **minimal key-item bag** (PD-034): item IDs in
   `GameState`, no grid, stacks, use or trade. Anything beyond that needs a new decision.
 

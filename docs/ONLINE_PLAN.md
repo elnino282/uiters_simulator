@@ -23,8 +23,8 @@ Superseded ([PATTERN_DECISIONS.md](PATTERN_DECISIONS.md), mục "Online directio
 | PD-038 | **PD-044** | `ModeController` thêm `MINIGAME`; các overlay J/I/C/M bỏ qua phím khi mode khác EXPLORE | Accepted |
 | PD-039 | **PD-045** | Module `minigames/basketball/`, lõi RefCounted chạy headless, `BasketballWiring`, trận trong scene sân riêng | Accepted |
 | PD-040 | **PD-046** | Action `bb_*` chỉ chạy trong mode `MINIGAME` | Accepted |
-| PD-041 | **PD-047** | Mạng: server Godot headless, `WebSocketMultiplayerPeer`, nhiều phòng trong 1 tiến trình | Proposed |
-| PD-042 | **PD-048** | Dữ liệu tài khoản: SQLite trên server, chỉ server ghi | Proposed |
+| PD-041 | **PD-047** | Mạng: server Godot headless, `WebSocketMultiplayerPeer`, nhiều phòng trong 1 tiến trình | Accepted |
+| PD-042 | **PD-048** | Dữ liệu tài khoản: SQLite trên server, chỉ server ghi | Accepted |
 
 Mọi số PD trong tài liệu này, [GDD.md](GDD.md) và [BASKETBALL.md](BASKETBALL.md) đã đổi sang số trong repo.
 

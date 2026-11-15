@@ -10,7 +10,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 - Plan, roadmap G0–G11 and the prompt for each step: [ONLINE_PLAN.md](ONLINE_PLAN.md). Design: [GDD.md](GDD.md).
   Basketball: [BASKETBALL.md](BASKETBALL.md). The old designs are in [archive/](archive/).
 - Decisions ([PATTERN_DECISIONS.md](PATTERN_DECISIONS.md)): PD-044…046 accepted (minigame mode, basketball module,
-  `bb_*` actions). PD-047 (network) and PD-048 (account data) are **Proposed**. PD-036 (Chapter 1) and PD-038…043
+  `bb_*` actions). PD-047 (network) and PD-048 (account data) are accepted too. PD-036 (Chapter 1) and PD-038…043
   (the PR #55 basketball design) are superseded. The handoff numbered the new decisions PD-038…042; the mapping is in
   ONLINE_PLAN §1.
 
@@ -30,7 +30,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 |---|---|---|
 | G0 | Online docs in the repo, Chapter 1 docs archived, decisions recorded, basketball court IDs | **Done 2026-11-15** (not committed) |
 | G0b | Remove the Chapter 1 code, keep the tests green | **Next** |
-| G1 | Network spike: headless server, two clients see each other | Waits for PD-047 `Accepted` |
+| G1 | Network spike: headless server, two clients see each other | Unblocked (PD-047 accepted) |
 | G2–G11 | Shell and rooms, Google sign-in (needs PD-048), avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
@@ -60,7 +60,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | Risk | Mitigation |
 |---|---|
 | Network is the largest unknown (WebSocket latency, sync of 20 players per room on the Web) | G1 first, before other online work |
-| `godot-sqlite` is a GDExtension plugin | Check a 4.7.2 build for the Linux server before PD-048 is accepted |
+| `godot-sqlite` is a GDExtension plugin | Check a 4.7.2 build for the macOS editor and the Linux server before G3 uses it |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
 | `GameplayRoot` grows into a god object (156 lines at VS7, limit about 150) | G0b removes three wirings; split by feature |
 | Basketball paperdoll animation volume (about 18 frames × 4 directions × layers) | Greybox first; art only on request |
@@ -68,8 +68,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Open items for the owner
 
-1. Review PD-047 (network) and PD-048 (account data) and mark them `Accepted` or change them. G1 and G3 wait for them.
-2. Confirm the two basketball courts behind Tòa C and their order (`court_or_plaza_f087a84d` = court 1,
+1. Confirm the two basketball courts behind Tòa C and their order (`court_or_plaza_f087a84d` = court 1,
    `court_or_plaza_ea31bca0` = court 2) in [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md).
-3. PD-023 (NPC roster spawning) is still `Proposed`.
-4. The open questions marked [MỞ] in [GDD.md](GDD.md) §8, for example the server host and domain.
+2. PD-023 (NPC roster spawning) is still `Proposed`.
+3. The open questions marked [MỞ] in [GDD.md](GDD.md) §8, for example the server host and domain.

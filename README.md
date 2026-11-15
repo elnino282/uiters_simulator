@@ -49,7 +49,7 @@ Details: [project status](docs/PROJECT_STATUS.md) and the [online plan](docs/ONL
 | Git | Clone the repository |
 | Python **3.11+** | Development tooling and repository checks only |
 
-No service or API key is needed to play the current build. The online version will need a game server (PD-047, proposed).
+No service or API key is needed to play the current build. The online version will need a game server (PD-047).
 
 1. In **Godot Project Manager → Import**, select `game/project.godot`.
 2. Let the first asset import finish, then press **F5**.

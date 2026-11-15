@@ -572,9 +572,9 @@ Updated 2026-11-15 for the online direction ([GDD.md](GDD.md) §3, [ONLINE_PLAN.
 - Shell: `scenes/main/game.tscn` holds `GameplayRoot`, the HUD and a `LevelHost`; the campus and the Tòa A interior
   are levels (PD-018, step G2).
 - Net: a headless Godot server over `WebSocketMultiplayerPeer` (`wss`), rooms as child nodes of one process, a client
-  `NetClient` and `RemotePlayer` for other players (PD-047, proposed; steps G1–G2).
+  `NetClient` and `RemotePlayer` for other players (PD-047; steps G1–G2).
 - Accounts: Google sign-in for `@gm.uit.edu.vn`, server-side SQLite for players, scores, first-quest progress, items and
-  Elo; the client keeps only local settings (PD-048, proposed; step G3).
+  Elo; the client keeps only local settings (PD-048; step G3).
 - Minigames: one module per minigame (scene, scripts, data), entered through `ModeController.MINIGAME` (PD-044);
   basketball in `game/scripts/minigames/basketball/` (PD-045, PD-046); piano next (step G7).
 - World: TileMapLayer outdoor layers, building scenes, region transition and POIs.
