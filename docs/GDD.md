@@ -24,7 +24,9 @@ Status: draft v0.1, 2026-11-03. Owner: solo developer.
 Explore a recognizable top-down pixel-art reconstruction of the University of Information Technology (UIT), VNU-HCM, while role-playing student life with classes, peers, quests and events.
 
 ## Audience and platform
-Desktop browser first. Developer uses Windows and macOS. Single-player and keyboard-first. No account or backend required for the prototype.
+Desktop browser first. Developer uses Windows and macOS. Single-player and keyboard-first. No account or backend required for the prototype. Owner decision 2026-11-15
+(PD-041, PD-042): online play (a minimal room, then online basketball, then online campus) and an Android build come
+later, on a headless Godot server; see [ONLINE_DESIGN.md](minigames/basketball/ONLINE_DESIGN.md).
 
 ## Player fantasy
 Walk across campus, recognize destinations, meet memorable students, learn about schedules, and complete a short exploration quest.

@@ -48,6 +48,21 @@ Updated 2026-11-11. Keep this page short and current. History belongs in
   [ARCHITECTURE.md](ARCHITECTURE.md) ("Gameplay layer").
 - **Not started:** save/load, clock and schedules, NPC movement and interiors.
 
+## Basketball minigame (analysis, 2026-11-15)
+
+- Mechanics of the reference browser game analysed from its public build and by play: physics, shooting formula, AI
+  tiers, rules ([docs/minigames/basketball/](minigames/basketball/BASKETBALL_STARS_ANALYSIS.md)).
+- Godot design and phased plan G0–G9 (side view, offline first, super skills in G8); decisions PD-038…040 and PD-042 accepted (2026-11-15).
+- Figma "Uiters Online – Wireframe UI": new section "đề xuất v3" (12v3, 13v3, 15v3, 16v3, 19v3, review notes); the
+  old frames 01–19 are unchanged ([FIGMA_REVIEW.md](minigames/basketball/FIGMA_REVIEW.md)).
+- Owner decisions (2026-11-15): side view, super skills in G8, 2:00 + 15 s overtime, no passing, reference 3-point line,
+  no contest effect on shots, online and Android in scope after offline (PD-041 accepted for scope; G10–G11).
+- Online technical design drafted ([ONLINE_DESIGN.md](minigames/basketball/ONLINE_DESIGN.md)): server-authoritative
+  headless Godot over WebSocket, client prediction, anonymous token + Elo (PD-042 accepted; PD-043 deferred).
+- Owner (2026-11-15): server provided later (localhost/LAN until then), identity and Elo deferred, no Elo with NPC fill.
+- Online order (owner): minimal room (code + member list), then online basketball (N1–N3), then full online campus (01–10).
+- No code yet. Next: G1 (court + player movement in a test scene), see [IMPLEMENTATION_PLAN.md](minigames/basketball/IMPLEMENTATION_PLAN.md).
+
 ## Chapter 1 (decided 2026-11-11)
 
 The owner approved the Chapter 1 design "Nhập học và khám phá khuôn viên" ([CHAPTER_1.md](CHAPTER_1.md)) and the
