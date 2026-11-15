@@ -3,7 +3,8 @@ extends Node
 ## Root of scenes/main/game.tscn, the persistent shell (PD-018): it outlives levels and holds GameplayRoot (with the
 ## GameState), the network client and the gameplay HUD. On start it loads the first level under LevelHost; every
 ## loaded level is handed to the systems through its LevelFacade.
-## Online (G2b): once the client connects, the room screen holds the controls (MENU) until a room is joined; the
+## Online (G2b, G3): once the client connects it holds the controls (MENU): the login screen first (G3), then the
+## room screen until a room is joined; the
 ## joined room shows in the top-left panel and the quest card moves below it.
 ## Chat (G2c, Figma 57:76): in a room the chat box and the emote bar show at the bottom, with "Bạn" above the player's
 ## head; typing holds MENU. The bottom HUD (with the key hints) hides while another overlay holds the controls.
@@ -17,6 +18,7 @@ const SELF_NAME := "Bạn"
 @export var gameplay: GameplayRoot
 @export var net: NetClient
 @export var start_level: PackedScene
+@export var login_screen: LoginScreen
 @export var room_screen: RoomScreen
 @export var room_panel: RoomPanel
 @export var quest_hud: Control
@@ -37,6 +39,11 @@ func _ready() -> void:
 	level_host.level_loaded.connect(_on_level_loaded)
 	_quest_top = quest_hud.offset_top
 	net.connected.connect(_on_connected)
+	net.auth_info.connect(_on_auth_info)
+	net.logged_in.connect(_on_logged_in)
+	net.login_refused.connect(login_screen.show_refusal)
+	login_screen.dev_login_requested.connect(net.login_dev)
+	login_screen.token_received.connect(net.login_google)
 	net.disconnected.connect(_on_left_room)
 	net.room_info.connect(room_screen.set_room_info)
 	net.join_refused.connect(room_screen.show_refusal)
@@ -62,7 +69,16 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 
 func _on_connected() -> void:
 	gameplay.modes.request(ModeController.Mode.MENU)
-	room_screen.open(LocalSettings.new(settings_path).display_name())
+
+
+func _on_auth_info(dev_login: bool, client_id: String) -> void:
+	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
+
+
+## The account's name fills the room screen; a new account without one falls back to the name saved on this machine.
+func _on_logged_in(display_name: String, _major: String, _is_new: bool) -> void:
+	login_screen.close()
+	room_screen.open(display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name())
 	net.request_rooms()
 
 
@@ -87,6 +103,7 @@ func _on_room_joined(code: String) -> void:
 
 
 func _on_left_room() -> void:
+	login_screen.close()
 	room_screen.close()
 	room_panel.clear()
 	_in_room = false

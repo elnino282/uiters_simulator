@@ -2,7 +2,9 @@ class_name NetClient
 extends Node
 ## The client side of the network (PD-047). Not an autoload: it lives in the persistent shell (PD-018) and gets the
 ## level's player and NetLobby from the LevelFacade (bind_level), or by injection in tests. With a server URL it
-## connects over WebSocketMultiplayerPeer; after `connected` the room screen asks to join a room (G2b), and once
+## connects over WebSocketMultiplayerPeer; after `connected` the server sends how to log in (`auth_info`, G3), the
+## login screen logs in (Google ID token, or a name on a development server), then the room screen asks to join a room
+## (G2b), and once
 ## joined it sends the local player's position SEND_RATE times a second. Other players of the same room appear in the
 ## room's Players through its spawner. Without a URL (tests, the shell run directly) it does nothing and the game
 ## stays single-player. The title screen sets the URL. Chat (G2c): send_chat() goes to the joined room; the server
@@ -12,6 +14,10 @@ extends Node
 signal notice(text: String)
 signal connected
 signal disconnected
+## Login protocol (G3, relayed from the NetLobby).
+signal auth_info(dev_login: bool, client_id: String)
+signal logged_in(display_name: String, major: String, is_new: bool)
+signal login_refused(reason: LoginRules.Refusal)
 ## Join protocol (relayed from the NetLobby).
 signal room_info(count: int, names: PackedStringArray)
 signal room_joined(code: String)
@@ -66,7 +72,8 @@ func connect_to(url: String) -> Error:
 	api.connected_to_server.connect(_on_connected)
 	api.connection_failed.connect(_on_failed)
 	api.server_disconnected.connect(_on_lost)
-	for pair: Array in [[lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
+	for pair: Array in [[lobby.auth_info_received, auth_info.emit], [lobby.logged_in, logged_in.emit],
+			[lobby.login_refused, login_refused.emit], [lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
 			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
@@ -76,6 +83,18 @@ func connect_to(url: String) -> Error:
 func is_online() -> bool:
 	return api != null and api.multiplayer_peer != null \
 		and api.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+## Logs in with a Google ID token (Web).
+func login_google(token: String) -> void:
+	if is_online():
+		lobby.request_login(NetLobby.LOGIN_GOOGLE, token)
+
+
+## Logs in with a bare name; only a server started with --dev-login accepts it.
+func login_dev(display_name: String) -> void:
+	if is_online():
+		lobby.request_login(NetLobby.LOGIN_DEV, display_name)
 
 
 func request_rooms() -> void:

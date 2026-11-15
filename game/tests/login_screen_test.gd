@@ -1,0 +1,110 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/login_screen_test.gd
+## G3 UI (Figma 56:42): the login screen's layout and Figma copy, its desktop modes (dev name or "Web only"), the Web
+## mode without a client ID, refusals, and the shell flow against a real dev-login server: connect → login screen
+## holding the controls → log in → room screen with the account's name.
+
+const LOGIN_SCREEN := "res://scenes/ui/login_screen.tscn"
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const TEST_SETTINGS := "user://test_login_settings.cfg"
+const SAFE := Rect2(8, 8, 624, 344)
+const FIGMA_TEXT := {
+	"Logo": "UITERS", "Subtitle": "Đời sống sinh viên UIT · Online", "Panel/Rows/Greeting": "Chào Uiter!",
+	"Panel/Rows/Intro": "Đăng nhập bằng tài khoản trường để nhận thẻ sinh viên.",
+	"Panel/Rows/Google": "Đăng nhập Google UIT", "Panel/Rows/Footer": "Chỉ nhận email @gm.uit.edu.vn", "Version": "v0.1",
+}
+
+
+func run_tests() -> void:
+	await _test_screen()
+	await _test_shell_flow()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _fits(control: Control) -> bool:
+	var width := text_width(control.get("text"), control is Button or control.theme_type_variation in [&"OnlineTitle", &"OnlineLogo"])
+	if control.theme_type_variation == &"OnlineLogo":
+		width *= 3.0
+	var room := control.size.x
+	if control is Button:
+		room -= control.get_theme_stylebox(&"normal").get_minimum_size().x
+	return width <= room + 0.5
+
+
+func _test_screen() -> void:
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var screen := (load(LOGIN_SCREEN) as PackedScene).instantiate() as LoginScreen
+	cell.add_child(screen)
+	await ticks(2)
+	check(not screen.visible, "The login screen starts hidden")
+	for path: String in FIGMA_TEXT:
+		check_eq(screen.get_node(path).get("text"), FIGMA_TEXT[path], "Figma copy: " + path)
+	check(not (screen.get_node("Panel/Rows/Guest") as Control).visible, "The guest button is hidden")
+	check(not (screen.get_node("Settings") as Control).visible, "Cài đặt is hidden until G10")
+	var devs := record(screen.dev_login_requested)
+
+	screen.open(true, "", "Lan", false)
+	await ticks(2)
+	var dev_name := screen.get_node("%DevName") as LineEdit
+	check(screen.visible and (screen.get_node("%DevRow") as Control).visible, "Desktop + dev server: the name row shows")
+	check(not (screen.get_node("%Google") as Control).visible, "Desktop: no Google button")
+	check(dev_name.has_focus() and dev_name.text == "Lan", "The saved name is filled in and focused")
+	var panel := (screen.get_node("Panel") as Control).get_global_rect()
+	check(SAFE.encloses(panel), "The panel stays in the safe margin (%s)" % panel)
+	check_eq(panel.position, panel.position.round(), "The panel sits on whole pixels")
+	check_eq((screen.get_node("Panel") as Control).get_theme_stylebox(&"panel").region_rect, Rect2(0, 0, 48, 48), "The panel is the kit's wood frame")
+	for node in screen.find_children("*", "Control", true, false):
+		var control := node as Control
+		if control.is_visible_in_tree() and (control is Button or (control is Label and (control as Label).autowrap_mode == TextServer.AUTOWRAP_OFF)):
+			check(_fits(control), "Text fits: %s '%s'" % [control.name, control.get("text")])
+	check((screen.get_node("Panel/Rows/Intro") as Label).get_line_count() <= 2, "The intro needs at most two lines")
+	dev_name.text = "x"
+	(screen.get_node("%DevLogin") as Button).pressed.emit()
+	check(devs.is_empty() and screen.status_text() == LoginRules.refusal_text(LoginRules.Refusal.BAD_NAME), "A bad name is not sent")
+	dev_name.text = "  Lan   Anh "
+	(screen.get_node("%DevLogin") as Button).pressed.emit()
+	check_eq(devs, [["Lan Anh"]], "Vào (dev) sends the cleaned name")
+	check((screen.get_node("%DevLogin") as Button).disabled and screen.status_text() == LoginScreen.WAITING, "and waits for the answer")
+	screen.show_refusal(LoginRules.Refusal.ALREADY_ONLINE)
+	check(not (screen.get_node("%DevLogin") as Button).disabled and screen.status_text() == LoginRules.refusal_text(LoginRules.Refusal.ALREADY_ONLINE), "A refusal is shown and the button comes back")
+
+	screen.open(false, "", "", false)
+	await ticks(1)
+	check(not (screen.get_node("%DevRow") as Control).visible and screen.status_text() == LoginScreen.WEB_ONLY, "Desktop without dev login says Google is Web only")
+	screen.open(false, "", "", true)
+	await ticks(1)
+	check((screen.get_node("%Google") as Control).visible and screen.status_text() == LoginScreen.NO_CLIENT_ID, "Web without a client ID says so")
+	screen.open(false, "abc.apps.googleusercontent.com", "", true)
+	await ticks(1)
+	check((screen.get_node("%Google") as Control).visible and screen.status_text().is_empty(), "Web with a client ID shows the Google slot")
+	check(not (screen.get_node("%Status") as Control).visible, "An empty status takes no room")
+	screen.close()
+	check(not screen.visible, "close() hides the screen")
+	cell.free()
+
+
+func _test_shell_flow() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var server := NetTestSupport.start_server(self)
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.net.server_url = NetTestSupport.url(server)
+	root.add_child(game)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.login_screen.visible), "Connecting opens the login screen")
+	check(not game.room_screen.visible, "The room screen waits for the login")
+	check_eq(game.gameplay.modes.current(), ModeController.Mode.MENU, "The login screen holds the controls")
+	check((game.login_screen.get_node("%DevRow") as Control).visible, "A dev-login server offers the name row on desktop")
+	check(await NetTestSupport.login_shell(self, game, "Minh Anh"), "Logging in opens the room screen")
+	check(not game.login_screen.visible, "and closes the login screen")
+	check_eq((game.room_screen.get_node("%NameInput") as LineEdit).text, "Minh Anh", "The room screen shows the account's name")
+	check_eq(server.accounts.count(), 1, "The server made one account")
+	var focus := game.get_viewport().gui_get_focus_owner()
+	check(focus == null or not game.login_screen.is_ancestor_of(focus), "No field of the login screen keeps the keyboard")
+	server.stop()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.room_screen.visible), "Losing the server closes the screens")
+	check(game.gameplay.modes.is_exploring(), "and gives the controls back")
+	game.queue_free()
+	server.queue_free()
+	await ticks(2)

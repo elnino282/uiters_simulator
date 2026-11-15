@@ -3,7 +3,7 @@ extends RefCounted
 ## Room rules shared by the server and the room screen (G2b, PD-047): the shared room "UIT", private rooms with a
 ## 6-character code, at most 20 players, and the display name a player types before joining. Pure functions.
 
-enum Refusal { NONE, BAD_NAME, BAD_CODE, NO_SUCH_ROOM, FULL }
+enum Refusal { NONE, BAD_NAME, BAD_CODE, NO_SUCH_ROOM, FULL, NOT_LOGGED_IN }
 
 const PUBLIC_CODE := "UIT"
 const CODE_LENGTH := 6
@@ -18,6 +18,7 @@ const REFUSAL_TEXT := {
 	Refusal.BAD_CODE: "Mã phòng gồm 6 ký tự",
 	Refusal.NO_SUCH_ROOM: "Không có phòng nào mang mã này",
 	Refusal.FULL: "Phòng đã đủ 20 người",
+	Refusal.NOT_LOGGED_IN: "Cần đăng nhập trước khi vào phòng",
 }
 
 static var _name_pattern: RegEx

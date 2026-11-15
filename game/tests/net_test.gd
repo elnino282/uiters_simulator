@@ -79,6 +79,7 @@ func _test_network() -> void:
 	server.name = "Server"
 	server.start_on_ready = false
 	server.port = port
+	server.dev_login = true
 	root.add_child(server)
 	var joined := record(server.peer_joined)
 	var left := record(server.peer_left)
@@ -91,6 +92,7 @@ func _test_network() -> void:
 	var id_a: int = a.net.api.get_unique_id()
 	var id_b: int = b.net.api.get_unique_id()
 	check(await _wait(func() -> bool: return joined.size() == 2), "The server sees two peers")
+	check(await NetTestSupport.login(self, a, "Lan") and await NetTestSupport.login(self, b, "Minh"), "Both clients log in (G3)")
 	a.net.join("Lan", RoomRules.PUBLIC_CODE)
 	b.net.join("Minh", RoomRules.PUBLIC_CODE)
 	check(await _wait(func() -> bool: return a.net.room != null and b.net.room != null), "Both join the shared room")

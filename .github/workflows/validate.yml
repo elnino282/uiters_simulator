@@ -57,6 +57,10 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/chat_test.gd
       - name: Chat box, bottom HUD, name tags and bubbles in the shell (G2c)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/chat_panel_test.gd
+      - name: Accounts (Google ID tokens, SQLite store, login on the server, G3)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/auth_test.gd
+      - name: Login screen and logging in from the shell (G3)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/login_screen_test.gd
       - name: NPC and interaction
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/npc_interaction_test.gd
       - name: Gate checkpoint

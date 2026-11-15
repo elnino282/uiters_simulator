@@ -57,6 +57,8 @@ func _test_rooms() -> void:
 	var net_c := c.net as NetClient
 	var net_d := d.net as NetClient
 	var net_e := e.net as NetClient
+	for i in clients.size():
+		check(await NetTestSupport.login(self, clients[i], "Khach " + "ABCDE"[i]), "Client %d logs in (G3)" % i)
 
 	# The shared room.
 	var info := record(net_a.room_info)

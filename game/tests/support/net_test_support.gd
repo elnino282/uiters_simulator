@@ -2,6 +2,7 @@ class_name NetTestSupport
 extends RefCounted
 ## Shared helpers for the network suites: a real server and client branches in one process, each branch on its own
 ## MultiplayerAPI (SceneTree.set_multiplayer), and real-time waits (--fixed-fps runs frames faster than the clock).
+## Test servers allow dev login and keep their accounts in memory (G3); clients log in with login() before joining.
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
 const LOBBY_SCENE := "res://scenes/net/net_lobby.tscn"
@@ -14,6 +15,7 @@ static func start_server(tree: SceneTree, max_players: int = RoomRules.MAX_PLAYE
 	server.start_on_ready = false
 	server.port = 20000 + randi() % 20000
 	server.max_players = max_players
+	server.dev_login = true
 	tree.root.add_child(server)
 	server.start()
 	return server
@@ -40,6 +42,27 @@ static func make_client(tree: SceneTree, branch: String) -> Dictionary:
 	holder.add_child(net)
 	tree.root.add_child(holder)
 	return {"holder": holder, "lobby": lobby, "player": player, "net": net}
+
+
+## Logs a connected client in by name (dev login); true once the server accepted it.
+static func login(tree: SceneTree, client: Dictionary, display_name: String) -> bool:
+	var net := client.net as NetClient
+	var done := [false]
+	var on_logged_in := func(_name: String, _major: String, _is_new: bool) -> void: done[0] = true
+	net.logged_in.connect(on_logged_in)
+	net.login_dev(display_name)
+	var ok: bool = await wait_until(tree, func() -> bool: return done[0])
+	net.logged_in.disconnect(on_logged_in)
+	return ok
+
+
+## In a game shell connected to a dev-login server: logs in from the login screen; true once the room screen shows.
+static func login_shell(tree: SceneTree, game: GameShell, display_name: String) -> bool:
+	if not await wait_until(tree, func() -> bool: return game.login_screen.visible):
+		return false
+	(game.login_screen.get_node("%DevName") as LineEdit).text = display_name
+	(game.login_screen.get_node("%DevLogin") as Button).pressed.emit()
+	return await wait_until(tree, func() -> bool: return game.room_screen.visible)
 
 
 ## Waits up to TIMEOUT real seconds for `condition`.

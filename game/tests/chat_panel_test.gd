@@ -156,7 +156,7 @@ func _test_shell_flow() -> void:
 	var chat := game.chat_panel
 	var modes := game.gameplay.modes
 	await ticks(3)
-	check(await NetTestSupport.wait_until(self, func() -> bool: return game.room_screen.visible), "Connecting opens the room screen")
+	check(await NetTestSupport.login_shell(self, game, "Lan"), "Logging in opens the room screen (G3)")
 	check(not game.key_hints.visible, "The room screen hides the bottom HUD")
 	(game.room_screen.get_node("%NameInput") as LineEdit).text = "Lan"
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()

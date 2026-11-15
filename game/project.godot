@@ -111,4 +111,5 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [uiters]
 
+auth/google_client_id="667794766129-heq1e1acao97k7s3oejt2id2u3kac4he.apps.googleusercontent.com"
 network/server_url="ws://127.0.0.1:9080"
