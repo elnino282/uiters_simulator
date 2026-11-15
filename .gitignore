@@ -8,6 +8,9 @@ game/builds/
 .env
 .env.*
 !.env.example
+# Android signing keys (never commit; AGENTS.md)
+*.keystore
+*.jks
 # System/editor
 .DS_Store
 Thumbs.db
@@ -35,8 +38,8 @@ game/references/.cache/
 Desktop.ini
 
 # Local Python environments and tool reports
-venv/
-env/
+/venv/
+/env/
 .mypy_cache/
 .coverage.*
 
@@ -63,8 +66,10 @@ mono_crash.*.json
 *.orig
 *.rej
 
-# Local reference captures with unknown redistribution rights (docs/campus/SOURCES.md)
-ref/raw/
+# Local reference captures with unknown redistribution rights (docs/campus/SOURCES.md).
+# Everything in ref/ is local; only its README is tracked.
+/ref/*
+!/ref/README.md
 
 # Phase 2 audit: per-tile captures are reproducible (game/tests/tools/capture_campus_audit.gd)
 /audit/captures/tiles/
@@ -77,10 +82,9 @@ ref/raw/
 
 # Local-only Claude Code config, installed Agent Sprite Forge skills and handoff drops
 .claude/launch.json
-.claude/skills/.agent-sprite-forge.install.json
+.claude/skills/.*.install.json
 .claude/skills/codeart2d/
 .claude/skills/generate2dmap/
 .claude/skills/generate2dmedia/
 .claude/skills/generate2dsprite/
 .claude/skills/video2dsprite/
-/ref/
