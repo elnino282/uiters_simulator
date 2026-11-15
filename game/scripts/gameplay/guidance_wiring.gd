@@ -3,7 +3,8 @@ extends RefCounted
 ## Guidance wiring (PD-037), split from GameplayRoot by feature (PD-002). Finds the node the current objective points
 ## at and hands it to the ObjectivePointer ("!" and edge arrow), the InteractHints (no icon on the guided target) and
 ## the campus map (objective marker), and keeps the map locked until the map_unlocked story flag (PR 1.3).
-## Holds no game state; every view is optional.
+## Holds no game state; every view is optional. Method connections only, so release() can undo them when the level
+## changes (a lambda would also keep this object alive from the tracker).
 
 ## The map just became available (the flag was set by a quest reward).
 signal map_unlocked
@@ -29,11 +30,30 @@ func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointe
 	_hints = hints
 	_map = map
 	_player = player
-	_tracker.quest_started.connect(func(_q: QuestDefinition) -> void: refresh())
-	_tracker.quest_updated.connect(func(_q: QuestDefinition, _s: int) -> void: refresh())
-	_tracker.quest_completed.connect(func(_q: QuestDefinition) -> void: refresh())
+	_tracker.quest_started.connect(_on_quest_event)
+	_tracker.quest_updated.connect(_on_quest_updated)
+	_tracker.quest_completed.connect(_on_quest_event)
 	if detector != null and pointer != null:
-		detector.focus_changed.connect(func(target: Interactable) -> void: pointer.focus = target)
+		detector.focus_changed.connect(_on_focus_changed)
+
+
+## Stops listening to the tracker, which outlives levels (PD-018): call it before a new level gets its own wiring.
+func release() -> void:
+	_tracker.quest_started.disconnect(_on_quest_event)
+	_tracker.quest_updated.disconnect(_on_quest_updated)
+	_tracker.quest_completed.disconnect(_on_quest_event)
+
+
+func _on_quest_event(_quest: QuestDefinition) -> void:
+	refresh()
+
+
+func _on_quest_updated(_quest: QuestDefinition, _step: int) -> void:
+	refresh()
+
+
+func _on_focus_changed(target: Interactable) -> void:
+	_pointer.focus = target
 
 
 ## The node the current objective points at: its marker location, else the VISIT/PHOTOGRAPH location, else the

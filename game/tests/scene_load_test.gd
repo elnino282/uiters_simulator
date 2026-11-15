@@ -23,10 +23,14 @@ func run_tests() -> void:
 		check(node != null, "Instantiates: " + path)
 		if node != null:
 			node.free()
-	var main := (load(TitleScreen.GAME_SCENE) as PackedScene).instantiate()
-	for node_path in ["World", "World/Player", "HUD", "SpawnPoint", "Camera2D"]:
-		check(main.get_node_or_null(node_path) != null, "Main keeps inherited node " + node_path)
+	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	for node_path in ["World", "World/Player", "HUD", "SpawnPoint", "Camera2D", "LevelFacade"]:
+		check(main.get_node_or_null(node_path) != null, "The campus level keeps node " + node_path)
 	main.free()
+	var shell := (load(TitleScreen.GAME_SCENE) as PackedScene).instantiate()
+	for node_path in ["LevelHost", "Gameplay", "Net", "HUD/PauseMenu"]:
+		check(shell.get_node_or_null(node_path) != null, "The shell has " + node_path)
+	shell.free()
 	check(InputMap.has_action(&"interact"), "InputMap has the interact action")
 	check_eq(ProjectSettings.get_setting("layer_names/2d_physics/layer_3", ""), "interaction", "Physics layer 3 is named interaction")
 	await _test_ui_gallery(paths)

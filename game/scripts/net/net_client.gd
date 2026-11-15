@@ -1,7 +1,7 @@
 class_name NetClient
 extends Node
-## The client side of the network spike (PD-047). Not an autoload: it lives in the level scene and gets the player
-## and the room by injection. With a server URL it connects over WebSocketMultiplayerPeer and sends the local
+## The client side of the network spike (PD-047). Not an autoload: it lives in the persistent shell (PD-018) and gets
+## the level's player and room from the LevelFacade (bind_level), or by injection in tests. With a server URL it connects over WebSocketMultiplayerPeer and sends the local
 ## player's position SEND_RATE times a second; other players appear under the room through its spawner. Without a URL
 ## (main.tscn run directly, tests) it does nothing and the game stays single-player. The title screen sets the URL.
 
@@ -17,7 +17,7 @@ const LOST_TEXT := "Mất kết nối máy chủ"
 
 @export var player: Node2D
 @export var room: NetRoom
-## Empty: stay offline. Set before the node enters the tree, or call connect_to().
+## Empty: stay offline. Set it before the level is bound, or call connect_to().
 @export var server_url: String = ""
 
 var api: SceneMultiplayer
@@ -25,7 +25,16 @@ var _since_send: float = 0.0
 
 
 func _ready() -> void:
-	if not server_url.is_empty():
+	if not server_url.is_empty() and room != null:
+		connect_to(server_url)
+
+
+## Takes the player and room of a newly loaded level, and connects if a server URL was given. A level change while
+## online keeps the old connection for now (the first second level comes with G5).
+func bind_level(level: LevelFacade) -> void:
+	player = level.player
+	room = level.net_room
+	if not server_url.is_empty() and room != null and api == null:
 		connect_to(server_url)
 
 

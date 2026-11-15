@@ -27,7 +27,8 @@ The change under test, its acceptance criteria, and the path to the Godot 4.7.2 
    - Pure `RefCounted` logic → unit test.
    - Signals → capture with a lambda into an array, then assert order and count.
    - NPC/FSM → transition table test.
-   - Gameplay loop → integration test on `main.tscn` with `InputEventAction` and `await physics_frame`.
+   - Gameplay loop → integration test on the shell `game.tscn` (level at `LevelHost/Main`) with `InputEventAction`
+     and `await physics_frame`. Level-only checks (art, collision, World nodes) may load `main.tscn` directly.
    - Persistence → round-trip test.
 2. **Write the suite:** `game/tests/<feature>_test.gd`, extending `SceneTreeTest`
    (`game/tests/support/scene_tree_test.gd`: `run_tests()`, `check()`, `check_eq()`, `record(signal)`,

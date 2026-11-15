@@ -53,6 +53,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/npc_interaction_test.gd
       - name: Gate checkpoint
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gate_checkpoint_test.gd
+      - name: Game shell and level host (PD-018)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/game_shell_test.gd
       - name: Gameplay loop (main scene)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gameplay_loop_test.gd
       - name: Pause flow (main scene)

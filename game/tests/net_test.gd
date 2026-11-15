@@ -59,17 +59,19 @@ func _test_interpolation() -> void:
 	node.free()
 
 
-## main.tscn: the NetClient is wired to the player and the room, and stays offline without a URL (run directly, tests).
+## game.tscn: the NetClient in the shell gets the campus player and room from the level facade (PD-018), and stays
+## offline without a URL (tests, the shell run directly).
 func _test_main_wiring() -> void:
-	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
-	var net := main.get_node("Net") as NetClient
-	check(net != null and net.player == main.get_node("World/Player") and net.room == main.get_node("World/NetRoom"), "Net is wired to the player and the room")
-	check(net.server_url.is_empty(), "main.tscn has no server URL of its own")
-	check(main.get_node("World/NetRoom/Players").y_sort_enabled, "Other players Y-sort with the campus")
-	root.add_child(main)
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate()
+	var net := game.get_node("Net") as NetClient
+	check(net.server_url.is_empty(), "game.tscn has no server URL of its own")
+	root.add_child(game)
 	await ticks(2)
-	check(net.api == null and not net.is_online(), "Run directly, the game stays offline")
-	main.free()
+	var main := game.get_node("LevelHost/Main")
+	check(net.player == main.get_node("World/Player") and net.room == main.get_node("World/NetRoom"), "Net is bound to the level's player and room")
+	check(main.get_node("World/NetRoom/Players").y_sort_enabled, "Other players Y-sort with the campus")
+	check(net.api == null and not net.is_online(), "Without a URL the game stays offline")
+	game.free()
 
 
 func _test_network() -> void:

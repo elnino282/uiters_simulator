@@ -155,8 +155,8 @@ func _test_authored_items() -> void:
 				check(ids.has(item_id), "Reward item exists: %s in %s" % [item_id, file])
 			for flag in objective.set_flags:
 				check(GameState.STORY_FLAGS.has(flag), "Reward flag is a story flag: %s in %s" % [flag, file])
-	var main := load("res://scenes/main/main.tscn") as PackedScene
-	var gameplay := main.instantiate()
+	var game := load("res://scenes/main/game.tscn") as PackedScene
+	var gameplay := game.instantiate()
 	var root_items: Array[ItemDefinition] = (gameplay.get_node("Gameplay") as GameplayRoot).items
 	var wired := {}
 	for item in root_items:

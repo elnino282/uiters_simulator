@@ -31,8 +31,8 @@ the existing `scripts/player/player_animation.gd` (reused for NPC presentation);
 3. **Behaviour:** use the enum FSM in `npc.gd` with `state_changed(from, to)`. Add a state only
    with a transition test. If behaviour needs more than about 4 states or per-state logic, stop
    and use godot-architecture (trigger for PD-006 promotion and PD-010 Strategy).
-4. **Placement:** put it under `Main/World/NPCs` in `scenes/main/main.tscn` (Y-sorted with the
-   Player), at a `World/Locations` anchor. Mark provisional positions in `CAMPUS_REFERENCE.md`.
+4. **Placement:** put it under `Main/World/NPCs` in the campus level `scenes/main/main.tscn` (Y-sorted with the
+   Player), at a `World/Locations` anchor; the shell finds the NPCs through the level's `LevelFacade` (PD-018). Mark provisional positions in `CAMPUS_REFERENCE.md`.
    Never place NPCs inside the generated `CampusPixelArt.tscn`.
 5. **Dialogue:** reference a `DialogueData` resource on the `Interactable`. Side effects are
    routed by the composition root. NPCs never call the quest system directly.

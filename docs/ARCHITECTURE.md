@@ -5,6 +5,27 @@
 > for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
 > decisions are PD-044…048.
 
+## Game shell and level host (G2a, PD-018, 2026-11-16)
+
+- **`scenes/main/game.tscn`** (`GameShell`) is what the title screen's Bắt đầu opens (`TitleScreen.GAME_SCENE`); the
+  run/main scene is still the title screen. It holds, and never frees while playing:
+  - `LevelHost` (`scripts/world/level_host.gd`): `load_level(scene)` frees the current level, instances the new one as
+    its only child and emits `level_loaded(facade)`. Caching the campus while an interior is open comes with G5.
+  - `Gameplay` (`GameplayRoot`): `_ready` wires the HUD only; `bind_level(facade)` wires the level each time one is
+    loaded (detector → prompt and interactions, locations → VISITED, guidance, map and its toasts, gate state, every
+    `readable_signs` entry → `HUD/SignView`). `GuidanceWiring.release()` drops the old wiring's tracker connections; the
+    old level's own signals go with the freed level. `quests` and `items` are set here.
+  - `Net` (`NetClient`): `bind_level(facade)` takes the player and `net_room`, then connects if the title screen gave
+    a URL.
+  - `HUD` (CanvasLayer, layer 2, above the level's generated HUD with the campus map): InteractHints, ObjectivePointer,
+    QuestHud, Toast, InteractionPrompt, DialogueBox, SignView, PauseMenu (last child). `Net.notice` → `Toast`.
+- **`scenes/main/main.tscn`** is the campus level: the generated campus plus World content, `World/NetRoom`, and the
+  hand-owned **`LevelFacade`** (`scripts/world/level_facade.gd`): `level_id = level_campus`, player, detector, hint
+  sensor, locations, NPCs, gate, campus map, net room, readable signs. Systems reach the level only through it.
+- Tests: `game_shell_test.gd` (structure, binding, reloading the level keeps the GameState, rebinding leaves no old
+  connections). Suites that need gameplay load `game.tscn` and find the level at `LevelHost/Main`; level-only suites
+  still load `main.tscn`.
+
 ## Network spike (G1, 2026-11-16)
 
 PD-047. How to run it: [NETWORK_DEV.md](NETWORK_DEV.md).

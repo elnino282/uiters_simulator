@@ -140,7 +140,7 @@ func _sprite(run: FenceRun, prefix: String) -> Sprite2D:
 ## The real start of a game: outside the gate, facing it, then a walk up to the gate and through it.
 func _test_start_outside() -> void:
 	var player := main.get_node("World/Player") as Player
-	var detector := main.get_node("Gameplay").get("detector") as InteractionDetector
+	var detector := (main.get_node("LevelFacade") as LevelFacade).detector
 	var checkpoint := main.get_node("World/GateA/Checkpoint") as GateCheckpoint
 	check_eq(player.global_position, Vector2(-4, 70), "The game starts outside the gate")
 	check_eq((player.get_node("AnimatedSprite2D") as PlayerAnimation).facing, &"up", "The player starts facing the gate")
