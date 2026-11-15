@@ -15,6 +15,7 @@ repository rules in [AGENTS.md](../AGENTS.md).
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What exists: gameplay layer, campus scene tree and build pipeline, FenceRow guide, player |
 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) | Why: goals, dependency rules, patterns in use, deferred patterns and triggers |
 | [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) | Decision log (PD-001…048); only `Accepted` rows may be implemented |
+| [NETWORK_DEV.md](NETWORK_DEV.md) | Run the game server and two clients locally; Web build through a Cloudflare tunnel (G1) |
 | [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | Test layers, CI suites, Windows line-ending notes |
 | [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) | Evidence register: research sources, verified details and spatial unknowns |
 

@@ -90,6 +90,8 @@
 [ext_resource type="Resource" path="res://data/npcs/npc_gate_guard.tres" id="93_guard"]
 [ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="94_toast"]
 [ext_resource type="Resource" path="res://data/items/item_uit_shirt.tres" id="100_item_shirt"]
+[ext_resource type="PackedScene" path="res://scenes/net/net_room.tscn" id="101_net_room"]
+[ext_resource type="Script" path="res://scripts/net/net_client.gd" id="102_net_client"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4625,8 +4627,18 @@ position = Vector2(-32, -2741)
 
 [node name="GateStreet" parent="." instance=ExtResource("25_street")]
 
+[node name="NetRoom" parent="World" instance=ExtResource("101_net_room")]
+metadata/note = "Other players over the network (G1, PD-047); the client's MultiplayerAPI is rooted here."
+
+[node name="Net" type="Node" parent="." node_paths=PackedStringArray("player", "room")]
+script = ExtResource("102_net_client")
+player = NodePath("../World/Player")
+room = NodePath("../World/NetRoom")
+metadata/note = "NetClient: connects only when the title screen gives it a server URL (NetConfig)."
+
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]
 [connection signal="read_requested" from="World/GateA/StoneSignReader" to="HUD/SignView" method="show_sign"]
+[connection signal="notice" from="Net" to="HUD/Toast" method="show_message"]
 
 [editable path="Phase02/Buildings/building_01"]
 [editable path="Phase02/Buildings/building_02"]

@@ -1,0 +1,172 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
+## G1 network spike (PD-047): NetConfig, NetMovementRules, RemotePlayer interpolation, then a real WebSocket server
+## and two clients in this one process, each on its own MultiplayerAPI branch (SceneTree.set_multiplayer): spawn,
+## position sync, the server's speed limit and a disconnect.
+
+const SERVER_SCENE := "res://scenes/net/server_main.tscn"
+const ROOM_SCENE := "res://scenes/net/net_room.tscn"
+## Network waits are in real time: --fixed-fps runs frames faster than the clock.
+const TIMEOUT := 5.0
+
+
+func run_tests() -> void:
+	_test_config()
+	_test_rules()
+	await _test_interpolation()
+	await _test_main_wiring()
+	await _test_network()
+
+
+func _test_config() -> void:
+	var setting := NetConfig.DEFAULT_URL
+	check_eq(NetConfig.pick_url(PackedStringArray(), "", setting), setting, "No argument, no query: the project setting")
+	check_eq(NetConfig.pick_url(PackedStringArray(["--server", "ws://a:1"]), "wss://q", setting), "ws://a:1", "--server <url> wins")
+	check_eq(NetConfig.pick_url(PackedStringArray(["--server=ws://b:2"]), "", setting), "ws://b:2", "--server=<url> works")
+	check_eq(NetConfig.pick_url(PackedStringArray(), " wss://x.trycloudflare.com ", setting), "wss://x.trycloudflare.com", "The page query comes next")
+	check_eq(NetConfig.pick_url(PackedStringArray(["--server"]), "", setting), setting, "A --server without a value is ignored")
+	check_eq(NetConfig.pick_port(PackedStringArray(["--port", "9100"])), 9100, "--port <n>")
+	check_eq(NetConfig.pick_port(PackedStringArray(["--port=9101"])), 9101, "--port=<n>")
+	check_eq(NetConfig.pick_port(PackedStringArray(["--port", "70000"])), NetConfig.DEFAULT_PORT, "An out-of-range port falls back")
+	check_eq(NetConfig.pick_port(PackedStringArray()), 9080, "The default port is 9080")
+	check_eq(str(ProjectSettings.get_setting(NetConfig.SETTING)), "ws://127.0.0.1:9080", "The dev server URL is a project setting")
+
+
+func _test_rules() -> void:
+	var from := Vector2(10, 10)
+	check_eq(NetMovementRules.accept(from, from + Vector2(3, 0), 0.0), from + Vector2(3, 0), "A step within the slack is accepted")
+	check_eq(NetMovementRules.accept(from, from + Vector2(0, 8), 0.05), from + Vector2(0, 8), "A walking step is accepted")
+	var cut := NetMovementRules.accept(from, from + Vector2(500, 0), 0.05)
+	check(is_equal_approx(cut.x - from.x, 120.0 * 0.05 * 1.5 + 4.0) and is_equal_approx(cut.y, from.y), "A teleport is cut along its direction (%s)" % cut)
+	var idle := NetMovementRules.accept(from, from + Vector2(500, 0), 10.0)
+	check(idle.distance_to(from) <= 120.0 * 0.25 * 1.5 + 4.0 + 0.01, "A long silence does not allow a long jump (%s)" % idle)
+
+
+func _test_interpolation() -> void:
+	var node := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
+	check_eq(node.sample(1.0), Vector2.ZERO, "No snapshot: the replicated position")
+	node.push_snapshot(1.0, Vector2(0, 0))
+	node.push_snapshot(1.05, Vector2(10, 0))
+	node.push_snapshot(1.10, Vector2(10, 20))
+	check_eq(node.sample(0.5), Vector2(0, 0), "Before the first snapshot: the first")
+	check(node.sample(1.025).is_equal_approx(Vector2(5, 0)), "Halfway between two snapshots")
+	check(node.sample(1.075).is_equal_approx(Vector2(10, 10)), "Halfway between the next two")
+	check_eq(node.sample(2.0), Vector2(10, 20), "After the last snapshot: the last")
+	for i in RemotePlayer.MAX_SNAPSHOTS + 5:
+		node.push_snapshot(2.0 + i, Vector2(i, 0))
+	check_eq(node.sample(0.0), Vector2(5, 0), "Old snapshots are dropped")
+	check(is_equal_approx(RemotePlayer.INTERP_DELAY, 0.1), "Clients draw about 100 ms behind")
+	node.free()
+
+
+## main.tscn: the NetClient is wired to the player and the room, and stays offline without a URL (run directly, tests).
+func _test_main_wiring() -> void:
+	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	var net := main.get_node("Net") as NetClient
+	check(net != null and net.player == main.get_node("World/Player") and net.room == main.get_node("World/NetRoom"), "Net is wired to the player and the room")
+	check(net.server_url.is_empty(), "main.tscn has no server URL of its own")
+	check(main.get_node("World/NetRoom/Players").y_sort_enabled, "Other players Y-sort with the campus")
+	root.add_child(main)
+	await ticks(2)
+	check(net.api == null and not net.is_online(), "Run directly, the game stays offline")
+	main.free()
+
+
+func _test_network() -> void:
+	var port := 20000 + randi() % 20000
+	var server := (load(SERVER_SCENE) as PackedScene).instantiate() as NetServer
+	server.name = "Server"
+	server.start_on_ready = false
+	server.port = port
+	root.add_child(server)
+	var joined := record(server.peer_joined)
+	var left := record(server.peer_left)
+	check_eq(server.start(), OK, "The server listens on port %d" % port)
+	var a: Dictionary = _client("ClientA")
+	var b: Dictionary = _client("ClientB")
+	var url := "ws://127.0.0.1:%d" % port
+	check(a.net.connect_to(url) == OK and b.net.connect_to(url) == OK, "Both clients start connecting")
+	check(await _wait(func() -> bool: return a.net.is_online() and b.net.is_online()), "Both clients connect")
+	var id_a: int = a.net.api.get_unique_id()
+	var id_b: int = b.net.api.get_unique_id()
+	check(await _wait(func() -> bool: return joined.size() == 2), "The server sees two peers")
+
+	# Spawn: the server and both clients have a node per player, named by peer id.
+	var spawned := func() -> bool:
+		return server.room.players.get_child_count() == 2 and a.room.players.get_child_count() == 2 \
+			and b.room.players.get_child_count() == 2
+	check(await _wait(spawned), "Every side has two RemotePlayers")
+	var a_seen_by_b: RemotePlayer = b.room.player_node(id_a)
+	var b_seen_by_a: RemotePlayer = a.room.player_node(id_b)
+	check(a_seen_by_b != null and b_seen_by_a != null, "Nodes are named by peer id")
+	if a_seen_by_b == null or b_seen_by_a == null:
+		_cleanup(server, [a, b])
+		return
+	check(a_seen_by_b.peer_id == id_a and a_seen_by_b.visible, "B sees A")
+	check(not a.room.player_node(id_a).visible, "A's own node is hidden (the local Player draws A)")
+	check_eq(a_seen_by_b.net_position, NetServer.SPAWN, "A spawns at the campus spawn point")
+
+	# Sync: A walks 1 px per frame; B gets the server's position, then draws it after the interpolation delay.
+	for i in 60:
+		a.player.position += Vector2(1, 0)
+		await ticks(1)
+	var target := NetServer.SPAWN + Vector2(60, 0)
+	check(await _wait(func() -> bool: return a_seen_by_b.net_position.distance_to(target) < 0.5), "B receives A's position (%s)" % a_seen_by_b.net_position)
+	check(await _wait(func() -> bool: return a_seen_by_b.position.distance_to(target) < 0.5), "B draws A there after interpolating (%s)" % a_seen_by_b.position)
+	check(b_seen_by_a.net_position.distance_to(NetServer.SPAWN) < 0.5, "B, standing still, stays at the spawn for A")
+
+	# Speed limit: a teleport is cut by the server, and B never sees it.
+	var on_server := server.room.player_node(id_a)
+	var before := on_server.net_position
+	a.player.position = before + Vector2(0, -2000)
+	await _wait(func() -> bool: return not on_server.net_position.is_equal_approx(before))
+	var jump := on_server.net_position.distance_to(before)
+	check(jump > 0.0 and jump <= 120.0 * NetMovementRules.MAX_ELAPSED * NetMovementRules.TOLERANCE + NetMovementRules.SLACK + 0.01,
+		"The server cuts a teleport to a walking step (%.1f px)" % jump)
+	check(a_seen_by_b.net_position.distance_to(before) < 100.0, "B never sees the teleport")
+
+	# Disconnect: A leaves; the server and B drop A's node.
+	a.net.disconnect_from_server()
+	check(await _wait(func() -> bool: return left.size() == 1), "The server sees A leave")
+	check_eq(left[0] if not left.is_empty() else [], [id_a], "with A's id")
+	check(await _wait(func() -> bool: return b.room.player_node(id_a) == null and server.room.player_node(id_a) == null),
+		"A's node is gone on the server and on B")
+	check(b.room.player_node(id_b) != null and b.net.is_online(), "B stays connected")
+	_cleanup(server, [a, b])
+
+
+## A client branch: its own room, a stand-in for the local Player, and a NetClient.
+func _client(branch: String) -> Dictionary:
+	var holder := Node2D.new()
+	holder.name = branch
+	var room := (load(ROOM_SCENE) as PackedScene).instantiate() as NetRoom
+	var player := Node2D.new()
+	player.name = "Player"
+	player.position = NetServer.SPAWN  # where the level puts the local Player
+	var net := NetClient.new()
+	net.name = "Net"
+	net.room = room
+	net.player = player
+	holder.add_child(room)
+	holder.add_child(player)
+	holder.add_child(net)
+	root.add_child(holder)
+	return {"holder": holder, "room": room, "player": player, "net": net}
+
+
+## Waits up to TIMEOUT real seconds for `condition`.
+func _wait(condition: Callable) -> bool:
+	var deadline := Time.get_ticks_msec() + int(TIMEOUT * 1000.0)
+	while not condition.call():
+		if Time.get_ticks_msec() > deadline:
+			return false
+		await process_frame
+	return true
+
+
+func _cleanup(server: NetServer, clients: Array) -> void:
+	for client: Dictionary in clients:
+		(client.net as NetClient).disconnect_from_server()
+		(client.holder as Node).free()
+	server.stop()
+	server.free()
