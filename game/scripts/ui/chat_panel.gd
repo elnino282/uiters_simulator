@@ -1,0 +1,110 @@
+class_name ChatPanel
+extends PanelContainer
+## The chat box in the bottom-left corner (G2c, Figma 57:145): the latest room messages, the sender's name in the
+## secondary colour and system lines in green, over an input field. `chat_open` (T or Enter) opens the field while
+## `enabled`; Enter sends and keeps it open, Enter on an empty field or Esc closes it. Only a view: it emits
+## `message_submitted` and shows what it is given. The shell holds MENU while it is open (PD-033), so typing never
+## moves the player, and Esc closes the field before the pause menu sees it.
+
+signal opened
+signal closed
+signal message_submitted(text: String)
+
+## Messages kept in the log; older ones are dropped.
+const MAX_MESSAGES := 50
+
+## The shell turns it on while the player is in a room and exploring.
+var enabled: bool = false
+var _open: bool = false
+var _messages: int = 0
+
+@onready var _log: RichTextLabel = %Log
+@onready var _field: LineEdit = %Input
+
+
+func _ready() -> void:
+	_field.max_length = ChatRules.MAX_LENGTH
+	_field.text_submitted.connect(_on_text_submitted)
+	# A click on the field opens the chat like the key does, so the shell takes the controls.
+	_field.focus_entered.connect(func() -> void:
+		if not _open:
+			open())
+	_log.get_v_scroll_bar().modulate.a = 0.0
+
+
+## _unhandled_input, not _unhandled_key_input: the action may come from any event (tests send InputEventAction).
+func _unhandled_input(event: InputEvent) -> void:
+	if enabled and not _open and visible and event.is_action_pressed(&"chat_open") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		open()
+
+
+## Esc is read before the GUI and the pause menu: it only closes the field.
+func _input(event: InputEvent) -> void:
+	if _open and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func is_open() -> bool:
+	return _open
+
+
+func open() -> void:
+	if _open:
+		return
+	_open = true
+	_field.grab_focus()
+	opened.emit()
+
+
+## Closes the field and gives the keyboard back (an IME keeps keys away from the game while a field has focus).
+func close() -> void:
+	if not _open:
+		return
+	_open = false
+	_field.clear()
+	_field.release_focus()
+	closed.emit()
+
+
+func add_message(display_name: String, text: String) -> void:
+	_new_line()
+	_log.push_color(get_theme_color(&"name_color", &"ChatLog"))
+	_log.add_text(display_name + ": ")
+	_log.pop()
+	_log.add_text(text)
+
+
+func add_system(text: String) -> void:
+	_new_line()
+	_log.push_color(get_theme_color(&"system_color", &"ChatLog"))
+	_log.add_text(ChatRules.SYSTEM_NAME + ": " + text)
+	_log.pop()
+
+
+func clear_log() -> void:
+	_log.clear()
+	_messages = 0
+
+
+## The log as plain text, one message per line (tests, previews).
+func log_text() -> String:
+	return _log.get_parsed_text()
+
+
+func _new_line() -> void:
+	if _messages >= MAX_MESSAGES:
+		_log.remove_paragraph(0)
+		_messages -= 1
+	if _messages > 0:
+		_log.newline()
+	_messages += 1
+
+
+func _on_text_submitted(text: String) -> void:
+	if text.strip_edges().is_empty():
+		close()
+		return
+	message_submitted.emit(text)
+	_field.clear()

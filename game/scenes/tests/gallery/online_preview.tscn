@@ -3,18 +3,23 @@
 [ext_resource type="Script" path="res://tests/support/online_preview.gd" id="1_preview"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="2_room_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="3_room_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="4_chat"]
+[ext_resource type="PackedScene" path="res://scenes/ui/emote_bar.tscn" id="5_emote_bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="6_key_hints"]
 
-[node name="OnlinePreview" type="Control" node_paths=PackedStringArray("samples", "room_screen", "private_panel", "shared_panel")]
+[node name="OnlinePreview" type="Control" node_paths=PackedStringArray("samples", "room_screen", "private_panel", "shared_panel", "chat_panel", "players")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1280.0
 offset_bottom = 360.0
 mouse_filter = 2
 script = ExtResource("1_preview")
-samples = [NodePath("ScreenRoom/RoomScreen"), NodePath("ScreenHud/PrivatePanel"), NodePath("ScreenHud/SharedPanel")]
+samples = [NodePath("ScreenRoom/RoomScreen"), NodePath("ScreenHud/PrivatePanel"), NodePath("ScreenHud/SharedPanel"), NodePath("ScreenHud/ChatPanel"), NodePath("ScreenHud/EmoteBar"), NodePath("ScreenHud/KeyHints")]
 room_screen = NodePath("ScreenRoom/RoomScreen")
 private_panel = NodePath("ScreenHud/PrivatePanel")
 shared_panel = NodePath("ScreenHud/SharedPanel")
+chat_panel = NodePath("ScreenHud/ChatPanel")
+players = NodePath("ScreenHud/Players")
 
 [node name="ScreenRoom" type="Control" parent="."]
 clip_contents = true
@@ -49,3 +54,11 @@ color = Color(0.564706, 0.749020, 0.427451, 1)
 [node name="SharedPanel" parent="ScreenHud" instance=ExtResource("3_room_panel")]
 offset_top = 80.0
 offset_bottom = 133.0
+
+[node name="Players" type="Node2D" parent="ScreenHud"]
+
+[node name="ChatPanel" parent="ScreenHud" instance=ExtResource("4_chat")]
+
+[node name="EmoteBar" parent="ScreenHud" instance=ExtResource("5_emote_bar")]
+
+[node name="KeyHints" parent="ScreenHud" instance=ExtResource("6_key_hints")]

@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G2f). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G2c). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -25,8 +25,9 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   removed".
 - **Network (G1, G2b):** a headless Godot server and WebSocket clients. After Bắt đầu the room screen asks for a
   display name and a room (the shared room UIT, a private room by its 6-character code, or a new one); players see the
-  others of their room walk on the campus ([NETWORK_DEV.md](NETWORK_DEV.md)). No names above heads, chat, accounts or
-  minigames yet.
+  others of their room walk on the campus with their names above their heads, and chat (T or Enter; messages in the
+  bottom-left box and in bubbles, room only, 120 characters, one a second, basic word filter)
+  ([NETWORK_DEV.md](NETWORK_DEV.md)). No accounts, emotes or minigames yet.
 - **Shell (G2a, PD-018):** Bắt đầu opens `game.tscn`, which keeps `Gameplay`, `Net` and the gameplay HUD and loads the
   campus level under `LevelHost`; systems reach the level through its `LevelFacade`.
 - Architecture of what exists: [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -40,12 +41,21 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G1 | Network spike: headless server, two clients see each other | Done 2026-11-16 (PR #59) |
 | G2a | Shell `game.tscn` with `LevelHost` and `LevelFacade` (PD-018) | Done 2026-11-16 (PR #60) |
 | G2b | Rooms (UIT + 6-character code, 20 max) and the room screen (Figma 15:548) | Done 2026-11-16 (PR #61) |
-| G2f | Font sync: Uiters Pixel replaces VT323 everywhere (theme, sizes 16/32, layouts and text-measuring tests, UI_STYLE) | **Done 2026-11-16** (not committed) |
-| G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | **Next** |
-| G3–G11 | Google sign-in, avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
+| G2f | Font sync: Uiters Pixel replaces VT323 everywhere (theme, sizes 16/32, layouts and text-measuring tests, UI_STYLE) | Done 2026-11-16 (PR #62) |
+| G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | **Done 2026-11-16** (not committed) |
+| G3 | Google sign-in (UIT accounts), server token check, SQLite `players` | **Next** |
+| G4–G11 | Avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
+- G2c (2026-11-16, macOS, Godot 4.7.2): all 51 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log. New suites: `chat_test` 34 checks (rules; three clients and a real server),
+  `chat_panel_test` 71 (panel, layout, name tags and bubbles, the shell flow against a real server). `scene_load_test`
+  246 (the online preview gained the HUD samples). A fresh clone with these changes imports without rewriting any
+  tracked file, and the chat and theme suites pass there. Python checks pass (`unittest` 35 OK). A scripted capture
+  with a server, the game shell and a second client in one room (`docs/art/online_ui/hud_g2c_in_game_1x.png`) shows
+  "Bạn", the other player's name, both bubbles and the log. Not run: two or three separate game windows by hand, the
+  Web build.
 - G2f (2026-11-16, macOS, Godot 4.7.2): all 49 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log. Changed suites: `ui_theme_test` 2068 checks, `dialogue_box_test` 335,
   `hud_widgets_test` 185, `ui_screens_test` 1046, `scene_load_test` 232, `album_test` 89 (new: the real album copy fits
@@ -87,6 +97,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 | Risk | Mitigation |
 |---|---|
+| Chat bubbles of players standing close together overlap each other and the name tags | Accept for now; revisit with more players in a room |
 | Network: latency and bandwidth with 20 players per room on the Web are not measured yet (G1 ran on one machine) | Measure in G2 with rooms; test through the tunnel |
 | `godot-sqlite` is a GDExtension plugin | Check a 4.7.2 build for the macOS editor and the Linux server before G3 uses it |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |

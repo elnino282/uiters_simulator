@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="1_key"]
+
+[node name="EmoteBar" type="PanelContainer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 245.0
+offset_top = -8.0
+offset_right = 245.0
+offset_bottom = -8.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"OnlinePanel"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scale; the six slots wait for the owner's emote designs"
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Key" type="Control" parent="Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("1_key")
+text = "T"
+
+[node name="Slot1" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EmoteSlot"
+
+[node name="Slot2" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EmoteSlot"
+
+[node name="Slot3" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EmoteSlot"
+
+[node name="Slot4" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EmoteSlot"
+
+[node name="Slot5" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EmoteSlot"
+
+[node name="Slot6" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EmoteSlot"

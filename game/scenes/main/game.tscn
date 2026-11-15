@@ -21,8 +21,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="19_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="20_room_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="21_room_screen"]
+[ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="22_chat"]
+[ext_resource type="PackedScene" path="res://scenes/ui/emote_bar.tscn" id="23_emote_bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="24_key_hints"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -32,6 +35,9 @@ room_screen = NodePath("HUD/RoomScreen")
 room_panel = NodePath("HUD/RoomPanel")
 quest_hud = NodePath("HUD/QuestHud")
 toast = NodePath("HUD/Toast")
+chat_panel = NodePath("HUD/ChatPanel")
+emote_bar = NodePath("HUD/EmoteBar")
+key_hints = NodePath("HUD/KeyHints")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn)."
 
 [node name="LevelHost" type="Node" parent="."]
@@ -59,13 +65,21 @@ layer = 2
 [node name="InteractHints" parent="HUD" instance=ExtResource("12_hints")]
 
 [node name="ObjectivePointer" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("13_pointer")]
-avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel")]
+avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel"), NodePath("../ChatPanel"), NodePath("../EmoteBar"), NodePath("../KeyHints")]
 
 [node name="RoomPanel" parent="HUD" instance=ExtResource("20_room_panel")]
 
 [node name="QuestHud" parent="HUD" instance=ExtResource("14_quest_hud")]
 
 [node name="Toast" parent="HUD" instance=ExtResource("15_toast")]
+
+[node name="ChatPanel" parent="HUD" instance=ExtResource("22_chat")]
+visible = false
+
+[node name="EmoteBar" parent="HUD" instance=ExtResource("23_emote_bar")]
+visible = false
+
+[node name="KeyHints" parent="HUD" instance=ExtResource("24_key_hints")]
 
 [node name="InteractionPrompt" parent="HUD" instance=ExtResource("16_prompt")]
 grow_horizontal = 2

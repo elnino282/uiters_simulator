@@ -5,6 +5,34 @@
 > for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
 > decisions are PD-044…048.
 
+## Chat, name tags and the bottom HUD (G2c, PD-047, 2026-11-16)
+
+- **`ChatRules`** (`scripts/net/chat_rules.gd`, pure): `clean()` (no control characters, single spaces), `check()`
+  (EMPTY, TOO_LONG over 120 characters, TOO_FAST under 1 s since the last accepted message), `filter()` (whole words
+  from `data/chat/blocked_words.txt`, case ignored, replaced by `***`), the "Hệ thống" texts.
+- **`ServerChat`** (`scripts/net/server_chat.gd`, RefCounted, owned by `NetServer`): checks a message with the server
+  clock, remembers each player's last accepted time, filters, and sends the result to the members of the sender's room
+  (the sender included); a refusal gets a system line to the sender only. `NetServer` announces "X đã vào phòng" after
+  a player's room node is ready and "X đã rời phòng" when a member leaves.
+- **`NetRoom`** chat RPCs: `send_chat()` (client → server, reliable), `deliver_chat()` / `deliver_system()` (server →
+  one member), signals `chat_submitted`, `chat_received(sender_id, display_name, text)`, `system_received`. They live on
+  the room node, so only members (who hold `room_<CODE>`) can receive them.
+- **`RemotePlayer.display_name`** is set by the server before the spawn and replicated once with it; the node shows it
+  on its `OverheadLabels` and `say()` shows a bubble. The local `Player` has the same `OverheadLabels` (`overhead()`).
+- **`NetClient`**: `send_chat()`, `is_me()`, signals `chat_received` and `system_message` (forwarded from the room).
+- **UI** (`scenes/ui/`): `ChatPanel` (log + field; `chat_open` = T or Enter opens it while `enabled`; Enter sends,
+  Enter on empty or Esc closes; Esc is read in `_input` so the pause menu does not see it), `EmoteBar` (T + 6 empty
+  slots), `KeyHints` (M Bản đồ, Esc Menu), `KeyCap` (drawn key cap), `OverheadLabels` (name tag + 2-line bubble,
+  4 s). Theme variations `OnlinePanel`, `ChatLog`, `NameTag`, `ChatBubble`, `EmoteSlot`.
+- **`GameShell`** wires them: the chat panel's message goes to `NetClient.send_chat`; received messages go to the log
+  and to a bubble over the sender (the local player, or the sender's `RemotePlayer`); opening the field requests
+  `MENU` (closing releases it only if the chat held it); the chat box and emote bar show only in a room, the key hints
+  always, and all three only while exploring or typing. "Bạn" shows over the local player in a room.
+- Tests: `chat_test.gd` (rules; three clients: room-only delivery, refusals, filter, names, join and leave lines),
+  `chat_panel_test.gd` (panel, layout, overhead labels, the shell flow against a real server). Preview: the HUD half
+  of `scenes/tests/gallery/online_preview.tscn` (`docs/art/online_ui/online_preview_g2c_2x.png`); an in-game capture
+  with two players in one room: `docs/art/online_ui/hud_g2c_in_game_1x.png`.
+
 ## One theme, one font (G2f, 2026-11-16)
 
 - **`assets/ui/ui_theme.tres`** (the project theme) uses Uiters Pixel (BMFont `assets/ui/font/uiters_pixel_*.fnt`):

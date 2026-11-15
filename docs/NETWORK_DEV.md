@@ -5,7 +5,7 @@ through a Cloudflare quick tunnel. Design: PD-047 in [PATTERN_DECISIONS.md](PATT
 [ARCHITECTURE.md](ARCHITECTURE.md), "Network spike". Commands run from the repository root; use the full path of the
 Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Contents/MacOS/Godot`).
 
-## What it does (G1, rooms since G2b)
+## What it does (G1, rooms since G2b, chat since G2c)
 
 - A headless Godot server (`game/scenes/net/server_main.tscn`) accepts WebSocket clients, spawns one placeholder
   figure per player at the gate A spawn point, and decides every position: a step longer than walking speed allows is
@@ -16,8 +16,13 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character code, or
   **Tạo mã phòng** for a new private room. At most 20 players per room. The joined room shows top-left
   ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
-- Other players appear as the player placeholder sprite and move smoothly (about 100 ms behind). Names above heads
-  and chat are G2c.
+- Other players appear as the player placeholder sprite and move smoothly (about 100 ms behind), with their name on a
+  tag above the head; your own figure shows "Bạn".
+- **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
+  **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
+  show in the box and in a bubble over the sender for 4 s. The server refuses messages over 120 characters and more
+  than one a second (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
+  announces "X đã vào phòng" / "X đã rời phòng".
 
 ## Server address
 
@@ -52,7 +57,9 @@ godot --path game
 Each window shows "Đã kết nối máy chủ" and the room screen. To share a private room: in window 1 type a name and
 press **Tạo mã phòng**; the code shows top-left (**Sao chép mã** copies it). In window 2 type another name, enter the
 code and press **Vào phòng bạn**. Each window then shows the other player's figure at the gate. Walk in one window and watch the
-figure move in the other. To use another server, add `-- --server ws://HOST:PORT` to each command.
+figure move in the other. Press **T** in one window, type a message and press **Enter**: both windows show it in the
+chat box and in a bubble over the sender. A third window in the shared room UIT sees neither the figures nor the chat.
+To use another server, add `-- --server ws://HOST:PORT` to each command.
 
 From the editor: **Debug → Customize Run Instances**, enable 2 instances, then F5.
 
@@ -99,6 +106,10 @@ each other. A quick tunnel is for testing only: its address changes every time a
 ```sh
 godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 ```
+
+`net_rooms_test.gd` covers the rooms (G2b); `chat_test.gd` covers chat between three clients (room-only delivery, the
+length and rate limits, the word filter, names, join and leave lines); `chat_panel_test.gd` covers the chat box in the
+shell against a real server.
 
 ## Known limits (G1)
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/net/remote_player.gd" id="1_remote"]
 [ext_resource type="SpriteFrames" path="res://assets/player/player_frames.tres" id="2_frames"]
 [ext_resource type="Script" path="res://scripts/player/player_animation.gd" id="3_animation"]
+[ext_resource type="PackedScene" path="res://scenes/ui/overhead_labels.tscn" id="4_overhead"]
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_remote"]
 properties/0/path = NodePath(".:peer_id")
@@ -11,6 +12,9 @@ properties/0/replication_mode = 0
 properties/1/path = NodePath(".:net_position")
 properties/1/spawn = true
 properties/1/replication_mode = 1
+properties/2/path = NodePath(".:display_name")
+properties/2/spawn = true
+properties/2/replication_mode = 0
 
 [node name="RemotePlayer" type="Node2D"]
 script = ExtResource("1_remote")
@@ -20,6 +24,9 @@ position = Vector2(0, -4)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle_down"
 script = ExtResource("3_animation")
+
+[node name="OverheadLabels" parent="." instance=ExtResource("4_overhead")]
+position = Vector2(0, -16)
 
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
 root_path = NodePath("..")

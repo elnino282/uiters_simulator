@@ -176,6 +176,31 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; ẩn khi hộp thoại mở (detector phát
   `focus_changed(null)`). Ẩn khi menu mở chưa cần xử lý riêng: lớp phủ menu nằm trên.
 
+### HUD trong phòng (G2c, Figma 57:76)
+
+Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlinePanel` (`StyleBoxTexture`, vùng panel 48×48 của
+`ui_kit_wood_v1`, margin 8, lề trong 11). Ba khung dưới màn cách đáy 8 px; khung chat và phím nhanh cách mép trái/phải
+10 px như Figma. Cả ba ẩn khi hộp thoại, bản đồ, biển đọc hay màn Chọn phòng giữ điều khiển.
+
+- **Khung chat** (dưới trái, x 10, rộng 220): 3 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 52, bước dòng 18,
+  xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
+  nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất.
+  Chỉ hiện khi đã vào phòng. Tin là chữ thường, không phải BBCode.
+- **Thanh emote** (x 245): phím T và 6 ô trống 22×22 (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
+  4 px. Chưa bấm được; emote chờ chủ dự án thiết kế. Chỉ hiện khi đã vào phòng.
+- **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline.
+- **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,
+  rộng theo chữ, bề rộng chẵn. Figma vẽ chữ sáng trên phím; game giữ chữ mực như phím [E] để thống nhất và đủ tương
+  phản (mục 8).
+- **Tên trên đầu** (`OverheadLabels`, biến thể `NameTag`): nền `#222034`, chữ `#eee5cf`, lề 4/1, cao 18, căn giữa,
+  đáy cách đỉnh sprite 2 px. Figma để nền mờ 85%; game để nền đặc vì alpha chỉ dành cho lớp phủ menu tạm dừng (mục 1).
+  Người chơi của mình hiện "Bạn" khi đã vào phòng.
+- **Bong bóng chat** (`ChatBubble`): nền `#eee5cf`, viền 1 px `#222034`, lề 5/2 trong viền, chữ `#3f3f55`; rộng theo
+  chữ, tối đa 160 px rồi xuống dòng, tối đa 2 dòng; đáy cách nhãn tên 2 px; tự tắt sau 4 s. Tên và bong bóng vẽ trên
+  thế giới (`z_index` 100), cỡ chữ 16 như HUD vì camera zoom 1.
+- Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
+  Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
+
 ### Sổ tay
 
 - Panel chuẩn (mục 3). Tab đang chọn: nền `#eee5cf`, nối liền panel (không có viền dưới). Tab chưa chọn:

@@ -1,0 +1,19 @@
+# Từ bị lọc trong chat (G2c): mỗi dòng một từ, chữ thường. Server so khớp nguyên từ, không phân biệt hoa thường,
+# và thay bằng ***. Danh sách khởi đầu ngắn; chủ dự án bổ sung.
+đm
+dm
+đcm
+dcm
+vcl
+vkl
+vl
+đéo
+đếch
+địt
+lồn
+cặc
+buồi
+đĩ
+fuck
+shit
+bitch

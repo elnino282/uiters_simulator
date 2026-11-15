@@ -1,0 +1,93 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/chat_test.gd
+## G2c chat (PD-047): ChatRules, then a real server and three clients in one process: messages reach the sender's room
+## only (the sender included), too long and too fast messages are refused with a line to the sender, blocked words are
+## masked, system lines announce joins and leaves, and names reach the other players' nodes.
+
+var server: NetServer
+var clients: Array = []
+
+
+func run_tests() -> void:
+	_test_rules()
+	await _test_chat()
+
+
+func _test_rules() -> void:
+	check_eq(ChatRules.clean("  xin \t chào\n bạn  "), "xin chào bạn", "Clean drops control characters and extra spaces")
+	check_eq(ChatRules.check("", INF), ChatRules.Refusal.EMPTY, "An empty message is refused")
+	check_eq(ChatRules.check("a".repeat(120), INF), ChatRules.Refusal.NONE, "120 characters pass")
+	check_eq(ChatRules.check("a".repeat(121), INF), ChatRules.Refusal.TOO_LONG, "121 characters are too long")
+	check_eq(ChatRules.check("chào", 0.5), ChatRules.Refusal.TOO_FAST, "Half a second after the last one is too fast")
+	check_eq(ChatRules.check("chào", 1.0), ChatRules.Refusal.NONE, "One second later is fine")
+	var words := PackedStringArray(["vl", "đm"])
+	check_eq(ChatRules.filter("vl thật", words), "*** thật", "A blocked word is masked")
+	check_eq(ChatRules.filter("ĐM, thôi!", words), "***, thôi!", "Case is ignored and punctuation kept")
+	check_eq(ChatRules.filter("vlog đmx vl", words), "vlog đmx ***", "Only whole words are masked")
+	check_eq(ChatRules.filter("không có gì", PackedStringArray()), "không có gì", "No list, no change")
+	var list := ChatRules.load_words()
+	check(not list.is_empty(), "The blocked word list loads (%d words)" % list.size())
+	check(Array(list).all(func(w: String) -> bool: return w == w.to_lower() and not w.begins_with("#")), "Words are lower case, comments skipped")
+	for reason in [ChatRules.Refusal.TOO_LONG, ChatRules.Refusal.TOO_FAST]:
+		check(not ChatRules.refusal_text(reason).is_empty(), "Refusal %d has a message" % reason)
+
+
+func _test_chat() -> void:
+	server = NetTestSupport.start_server(self)
+	for branch in ["A", "B", "C"]:
+		var client: Dictionary = NetTestSupport.make_client(self, "Client" + branch)
+		clients.append(client)
+		(client.net as NetClient).connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return clients.all(func(c: Dictionary) -> bool: return (c.net as NetClient).is_online())), "Three clients connect")
+	var net_a := clients[0].net as NetClient
+	var net_b := clients[1].net as NetClient
+	var net_c := clients[2].net as NetClient
+
+	# B creates a private room, A joins it; C stays in UIT.
+	net_c.join("Chi", RoomRules.PUBLIC_CODE)
+	net_b.create_room("Bình", false)
+	check(await _wait(func() -> bool: return not net_b.room_code.is_empty() and net_c.room_code == RoomRules.PUBLIC_CODE), "B and C are in their rooms")
+	var b_system := record(net_b.system_message)
+	var c_system := record(net_c.system_message)
+	net_a.join("An", net_b.room_code)
+	check(await _wait(func() -> bool: return net_a.room_code == net_b.room_code), "A joins B's room")
+	check(await _wait(func() -> bool: return b_system.any(func(e: Array) -> bool: return e[0] == ChatRules.JOINED_FORMAT % "An")), "B reads 'An đã vào phòng'")
+	check(await _wait(func() -> bool: return net_b.room.players.get_node_or_null(str(net_a.api.get_unique_id())) != null), "B has A's node")
+	var a_on_b := net_b.room.players.get_node(str(net_a.api.get_unique_id())) as RemotePlayer
+	check_eq(a_on_b.display_name, "An", "A's name reaches B with the spawn")
+	check_eq(a_on_b.overhead().display_name(), "An", "and shows on the tag above A's head")
+
+	var a_chat := record(net_a.chat_received)
+	var b_chat := record(net_b.chat_received)
+	var c_chat := record(net_c.chat_received)
+	var a_system := record(net_a.system_message)
+	var a_id := net_a.api.get_unique_id()
+	net_a.send_chat("  Xin   chào ")
+	check(await _wait(func() -> bool: return a_chat.size() == 1 and b_chat.size() == 1), "The room gets A's message, A included")
+	check_eq(b_chat[0] if not b_chat.is_empty() else [], [a_id, "An", "Xin chào"], "With A's id, name and the cleaned text")
+	net_a.send_chat("Lại nữa")
+	check(await _wait(func() -> bool: return a_system.size() == 1), "A second message within a second is refused")
+	check_eq(a_system[0][0] if not a_system.is_empty() else "", ChatRules.refusal_text(ChatRules.Refusal.TOO_FAST), "A reads why")
+	# The server counts real seconds; --fixed-fps runs frames faster than the clock.
+	var later := Time.get_ticks_msec() + int((ChatRules.MIN_INTERVAL + 0.1) * 1000.0)
+	await _wait(func() -> bool: return Time.get_ticks_msec() >= later)
+	net_a.send_chat("x".repeat(ChatRules.MAX_LENGTH + 1))
+	check(await _wait(func() -> bool: return a_system.size() == 2), "A message over 120 characters is refused")
+	check_eq(a_system[1][0] if a_system.size() > 1 else "", ChatRules.refusal_text(ChatRules.Refusal.TOO_LONG), "A reads why")
+	net_a.send_chat("vl thật")
+	check(await _wait(func() -> bool: return b_chat.size() == 2), "The next message after a second goes through")
+	check_eq(b_chat[1][2] if b_chat.size() > 1 else "", "*** thật", "Blocked words are masked")
+	net_c.send_chat("Ai ở UIT không?")
+	check(await _wait(func() -> bool: return c_chat.size() == 1), "C chats in UIT")
+	await ticks(10)
+	check_eq(b_chat.size(), 2, "B never gets UIT messages")
+	check_eq(a_chat.size(), 2, "nor does A")
+	check(c_chat.size() == 1 and c_system.all(func(e: Array) -> bool: return not String(e[0]).contains("An")), "C never gets the private room's chat or its system lines")
+
+	net_a.disconnect_from_server()
+	check(await _wait(func() -> bool: return b_system.any(func(e: Array) -> bool: return e[0] == ChatRules.LEFT_FORMAT % "An")), "B reads 'An đã rời phòng'")
+	NetTestSupport.cleanup(server, clients)
+
+
+func _wait(condition: Callable) -> bool:
+	return await NetTestSupport.wait_until(self, condition)
