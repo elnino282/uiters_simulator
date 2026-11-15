@@ -8,6 +8,8 @@ signal start_requested
 signal quit_requested
 
 const GAME_SCENE := "res://scenes/main/main.tscn"
+## The NetClient inside GAME_SCENE, told which server to join (NetConfig).
+const NET_PATH := ^"Net"
 
 ## Off: the buttons only emit their signals.
 @export var handle_navigation: bool = true
@@ -43,7 +45,9 @@ func _show_lock_reason(button: UiMenuButton) -> void:
 func _on_start_pressed() -> void:
 	start_requested.emit()
 	if handle_navigation:
-		get_tree().change_scene_to_file(GAME_SCENE)
+		var game := (load(GAME_SCENE) as PackedScene).instantiate()
+		(game.get_node(NET_PATH) as NetClient).server_url = NetConfig.server_url()
+		get_tree().change_scene_to_node(game)
 
 
 func _on_quit_pressed() -> void:

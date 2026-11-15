@@ -5,6 +5,34 @@
 > for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
 > decisions are PD-044…048.
 
+## Network spike (G1, 2026-11-16)
+
+PD-047. How to run it: [NETWORK_DEV.md](NETWORK_DEV.md).
+- **One room branch on both sides.** `scenes/net/net_room.tscn` (`NetRoom`, Node2D, Y-sorted) holds `Players` and a
+  `MultiplayerSpawner` for `remote_player.tscn`, plus the RPC `_submit_position` (any peer → server, unreliable
+  ordered). The server and each client give *their* room its own `SceneMultiplayer` with
+  `SceneTree.set_multiplayer(api, room path)`, so replicated node paths are relative to the room and match whatever
+  scene the room sits in (the server scene, `main.tscn`, or a test branch). SceneTree has no way to unregister a
+  branch, so stopping closes the peer and leaves an inert API.
+- **Server** (`scenes/net/server_main.tscn`, `NetServer`): `WebSocketMultiplayerPeer` server on `-- --port`
+  (`NetConfig`, default 9080). On `peer_connected` it spawns a `RemotePlayer` named by the peer id at `NetServer.SPAWN`
+  ((-4, 70), `main.tscn`'s SpawnPoint); on `peer_disconnected` it frees it. Each submitted position goes through
+  `NetMovementRules.accept()` (120 px/s × elapsed × 1.5 + 4 px, elapsed capped at 0.25 s), measured in server time.
+  No campus collision on the server.
+- **`RemotePlayer`**: `peer_id` (spawn only) and `net_position` (always, every 0.05 s) through a
+  `MultiplayerSynchronizer` owned by the server. Clients keep up to 16 timestamped snapshots and draw the position
+  `INTERP_DELAY` (0.1 s) behind, interpolated; the placeholder sprite reuses `PlayerAnimation` with the drawn
+  movement. A client hides its own node; the local `Player` (unchanged) draws that player.
+- **Client** (`NetClient`, node `Net` in `main.tscn`, not an autoload): `@export player` and `room`
+  (`World/NetRoom`). With a `server_url` it connects, sends `room.to_local(player.global_position)` 20 times a second
+  while connected, and emits `notice(text)` (wired to `HUD/Toast` in the scene) on connect, failure and loss. Without
+  a URL it does nothing. The title screen's Bắt đầu instantiates `main.tscn`, sets `Net.server_url` from
+  `NetConfig.server_url()` (command line `--server`, Web page `?server=`, project setting
+  `uiters/network/server_url`), then changes scene; so `main.tscn` run directly and the test suites stay offline.
+- `GameplayRoot` is unchanged. Rooms, names and chat are G2; prediction and reconciliation are G9.
+- Test: `net_test.gd` (in CI): config, rules, interpolation, main-scene wiring, then a real server and two clients in
+  one process.
+
 ## Chapter 1 removed (G0b, 2026-11-15)
 
 [ONLINE_PLAN.md](ONLINE_PLAN.md) §3, with the owner's choices: the bag leaves the flow, and the map unlocks at the gate.

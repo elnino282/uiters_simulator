@@ -1,0 +1,84 @@
+class_name RemotePlayer
+extends Node2D
+## Another player as seen over the network (PD-047). The server spawns one per connected peer under
+## NetRoom/Players (MultiplayerSpawner) and owns `net_position`; a MultiplayerSynchronizer sends it to the clients
+## about 20 times a second. On a client the sprite shows the position as it was INTERP_DELAY ago, interpolated
+## between received snapshots, so movement looks smooth. The local player's own node is hidden: the local Player
+## draws that player. Presentation only; no input, no collision.
+
+## How far behind the newest snapshot the client draws (seconds).
+const INTERP_DELAY := 0.1
+## Snapshots kept for interpolation.
+const MAX_SNAPSHOTS := 16
+
+## The peer this node stands for (set by the server before the spawn).
+@export var peer_id: int = 0:
+	set(value):
+		peer_id = value
+		_update_visibility()
+## The server's accepted position; replicated to the clients.
+@export var net_position: Vector2 = Vector2.ZERO:
+	set(value):
+		net_position = value
+		_on_net_position(value)
+
+## [time_seconds, position] pairs, oldest first (clients only).
+var _snapshots: Array = []
+
+@onready var _sprite: PlayerAnimation = $AnimatedSprite2D
+
+
+func _ready() -> void:
+	position = net_position
+	_update_visibility()
+
+
+func _process(_delta: float) -> void:
+	if _is_server() or _snapshots.is_empty():
+		return
+	var before := position
+	position = sample(now() - INTERP_DELAY)
+	var moved := position - before
+	_sprite.update_motion(moved, moved)
+
+
+## Adds a snapshot received at time `at` (seconds).
+func push_snapshot(at: float, where: Vector2) -> void:
+	_snapshots.append([at, where])
+	while _snapshots.size() > MAX_SNAPSHOTS:
+		_snapshots.pop_front()
+
+
+## The interpolated position at time `at`: the first snapshot before them all, the last after them all.
+func sample(at: float) -> Vector2:
+	if _snapshots.is_empty():
+		return net_position
+	if at <= float(_snapshots[0][0]):
+		return _snapshots[0][1]
+	for i in range(1, _snapshots.size()):
+		var t1 := float(_snapshots[i][0])
+		if at <= t1:
+			var t0 := float(_snapshots[i - 1][0])
+			var weight := 0.0 if is_equal_approx(t1, t0) else (at - t0) / (t1 - t0)
+			return (_snapshots[i - 1][1] as Vector2).lerp(_snapshots[i][1], weight)
+	return _snapshots[-1][1]
+
+
+static func now() -> float:
+	return Time.get_ticks_usec() / 1_000_000.0
+
+
+func _on_net_position(value: Vector2) -> void:
+	if not is_inside_tree() or _is_server():
+		position = value
+		return
+	push_snapshot(now(), value)
+
+
+func _update_visibility() -> void:
+	if is_inside_tree() and multiplayer.has_multiplayer_peer() and not _is_server():
+		visible = peer_id != multiplayer.get_unique_id()
+
+
+func _is_server() -> bool:
+	return is_inside_tree() and multiplayer.has_multiplayer_peer() and multiplayer.is_server()

@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-15 (G0b). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -23,7 +23,8 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   "Tiếp tục" are gone. Photo mode, the album, the Sổ tay and the bag are out of the flow with their files kept. There
   is no local save: leaving for the title screen starts fresh. Details: [ARCHITECTURE.md](ARCHITECTURE.md), "Chapter 1
   removed".
-- **No network, account, room or minigame code exists yet.**
+- **Network spike (G1):** a headless Godot server and WebSocket clients; players started from the title screen see each
+  other walk on the campus ([NETWORK_DEV.md](NETWORK_DEV.md)). No rooms, names, chat, accounts or minigames yet.
 - Architecture of what exists: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Roadmap
@@ -31,12 +32,22 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | Step | Content | Status |
 |---|---|---|
 | G0 | Online docs in the repo, Chapter 1 docs archived, decisions recorded, basketball court IDs | Done 2026-11-15 (PR #57) |
-| G0b | Remove the Chapter 1 code, keep the tests green | **Done 2026-11-15** (not committed) |
-| G1 | Network spike: headless server, two clients see each other | **Next** (PD-047 accepted) |
-| G2–G11 | Shell and rooms, Google sign-in (needs PD-048), avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
+| G0b | Remove the Chapter 1 code, keep the tests green | Done 2026-11-15 (PR #58) |
+| G1 | Network spike: headless server, two clients see each other | **Done 2026-11-16** (not committed) |
+| G2 | Shell `game.tscn` (PD-018), rooms with a 6-character code, names, chat | **Next** |
+| G3–G11 | Google sign-in, avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
+- G1 (2026-11-16, macOS, Godot 4.7.2): all 46 Godot steps of `validate.yml` exit 0 with the CI flags, including the new
+  `net_test` (43 checks: real WebSocket server and two clients in one process). The other suites have the same counts
+  as G0b; the engine `ERROR` lines are the known ones (deliberate checks, exit-time leaks after loading `main.tscn`).
+  Python checks pass. Manual: a server on port 9090, two desktop windows and the Web build (local HTTP,
+  `?server=ws://127.0.0.1:9090`, built-in browser) all saw each other at the right relative positions, with no
+  console errors. Through a Cloudflare quick tunnel (`cloudflared` 2026.11.0, server on 9080): the Web build
+  (`?server=wss://….trycloudflare.com`) and a desktop window (`-- --server wss://…`) connected, showed "Đã kết nối máy
+  chủ" and saw each other at the right relative positions, with no console errors. Not run: a hosted server, other
+  browsers, a second machine.
 - G0b (2026-11-15, macOS, Godot 4.7.2): all 45 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log. Two steps were removed with their suites (`save_test`, `stuck_test`). Changed
   suites: `gameplay_loop_test` 99 checks, `pause_flow_test` 63, `ui_screens_test` 1046, `hud_widgets_test` 185,
@@ -63,7 +74,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 | Risk | Mitigation |
 |---|---|
-| Network is the largest unknown (WebSocket latency, sync of 20 players per room on the Web) | G1 first, before other online work |
+| Network: latency and bandwidth with 20 players per room on the Web are not measured yet (G1 ran on one machine) | Measure in G2 with rooms; test through the tunnel |
 | `godot-sqlite` is a GDExtension plugin | Check a 4.7.2 build for the macOS editor and the Linux server before G3 uses it |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
 | `GameplayRoot` grows into a god object (115 lines after G0b, limit about 150) | Split by feature (`*_wiring.gd`) |
