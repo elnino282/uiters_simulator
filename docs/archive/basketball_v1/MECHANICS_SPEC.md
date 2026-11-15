@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [BASKETBALL.md](../../BASKETBALL.md)
+
 # Đặc tả cơ chế: state machine và công thức
 
 Đặc tả này mô tả lại cơ chế đã phân tích ([BASKETBALL_STARS_ANALYSIS.md](BASKETBALL_STARS_ANALYSIS.md)) bằng lời và

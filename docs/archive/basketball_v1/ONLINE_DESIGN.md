@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [BASKETBALL.md](../../BASKETBALL.md)
+
 # Thiết kế kỹ thuật online: Đối kháng bóng rổ
 
 Trạng thái: **bản nháp đề xuất** (2026-11-15). Phạm vi online đã được owner chấp nhận (PD-041). Các lựa chọn kỹ thuật

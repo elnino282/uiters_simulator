@@ -1,5 +1,11 @@
 # Technical Architecture — v0.1
 
+> **Direction 2026-11-15: online only** ([ONLINE_PLAN.md](ONLINE_PLAN.md), [GDD.md](GDD.md)). This page describes the
+> code that exists. The Chapter 1 sections below (PR 1.1 to VS7) describe code that is still in the repo; step G0b
+> removes `ChapterWiring`, the chapter screen, `StuckWiring`, the card desk, quest steps 3–6 and the
+> `SaveService`/Tiếp tục flow, and takes photo mode and the album out of the flow ([ONLINE_PLAN.md](ONLINE_PLAN.md) §3).
+> No network, account or minigame code exists yet; their decisions are PD-044…048.
+
 ## Gameplay layer: interaction, NPCs, dialogue, first quest (2026-11-05)
 
 This implements Phases B–E under the accepted decisions in
@@ -303,7 +309,7 @@ Audit and sources: [UX_AUDIT.md](UX_AUDIT.md).
 
 ## Chapter 1, PR 1.1: key items, quest rewards, card desk (2026-11-11)
 
-Implements PD-032, PD-034 and the first three steps of PD-036 ([CHAPTER_1.md](CHAPTER_1.md)).
+Implements PD-032, PD-034 and the first three steps of PD-036 ([CHAPTER_1.md](archive/CHAPTER_1.md), archived).
 
 - **Items (PD-034).** `ItemDefinition` (`scripts/data/item_definition.gd`; `data/items/item_admission_letter.tres`,
   `item_student_card.tres`): `item_id`, `display_name`, `description`, `icon`. `GameState.items` holds the owned ids; a
@@ -562,15 +568,22 @@ custom harness; the normal runtime run is clean. Inspector dragging and undo sti
 Godot 4.7.2 Standard / GDScript, Compatibility renderer, desktop Web target. 640x360 canvas, 16px target grid. Primary test commands documented in AGENTS.md.
 
 ## Target modules (future)
+Updated 2026-11-15 for the online direction ([GDD.md](GDD.md) §3, [ONLINE_PLAN.md](ONLINE_PLAN.md) §5).
+- Shell: `scenes/main/game.tscn` holds `GameplayRoot`, the HUD and a `LevelHost`; the campus and the Tòa A interior
+  are levels (PD-018, step G2).
+- Net: a headless Godot server over `WebSocketMultiplayerPeer` (`wss`), rooms as child nodes of one process, a client
+  `NetClient` and `RemotePlayer` for other players (PD-047, proposed; steps G1–G2).
+- Accounts: Google sign-in for `@gm.uit.edu.vn`, server-side SQLite for players, scores, first-quest progress, items and
+  Elo; the client keeps only local settings (PD-048, proposed; step G3).
+- Minigames: one module per minigame (scene, scripts, data), entered through `ModeController.MINIGAME` (PD-044);
+  basketball in `game/scripts/minigames/basketball/` (PD-045, PD-046); piano next (step G7).
 - World: TileMapLayer outdoor layers, building scenes, region transition and POIs.
-- Player: movement, animation, interaction detector.
-- Time: deterministic in-game clock and day transitions.
-- NPC: profile data, schedules, logic/state, presentation and pathfinding.
+- Player: movement, animation, interaction detector; paperdoll avatar layers (step G4).
+- NPC: profile data, logic/state, presentation; run locally on each client.
 - Dialogue: deterministic content provider first; optional remote LLM adapter later.
-- Quest: data-defined triggers and progress tracking.
-- Academic: schedule, class attendance, grading and events.
-- Save: versioned schema with migrations as needed.
-- UI: HUD, journal, dialogue overlay.
+- Quest: data-defined triggers and progress tracking ("Trở thành Uiter", step G5).
+- Save: progress lives on the server (PD-048); the local `SaveService` flow is removed in G0b.
+- UI: HUD, the five-tab Esc menu, dialogue overlay, minigame screens (Figma, step G10).
 
 ## Rules
 1. Simulation state must not be stored only in visual nodes.

@@ -7,16 +7,15 @@ repository rules in [AGENTS.md](../AGENTS.md).
 
 | Doc | Contents |
 |---|---|
-| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Where the project stands, test baseline, sprint plan, phased roadmap, open owner items |
-| [GDD.md](GDD.md) | Game design: vision, scope, current playable behavior |
-| [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) | MVP game design (Vietnamese): campus tour, "Tuần đầu tân sinh viên" quest, journal, gate, save; build order in §10 |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Where the project stands, current roadmap step, test baseline, known issues, open owner items |
+| [ONLINE_PLAN.md](ONLINE_PLAN.md) | Online master plan (Vietnamese, 2026-11-15): decisions, what Chapter 1 code stays, roadmap G0–G11, Figma node IDs, prompts |
+| [GDD.md](GDD.md) | Online game design (Vietnamese draft, 2026-11-15): vision, decisions, first quest, piano, avatars, screens, technology |
+| [BASKETBALL.md](BASKETBALL.md) | Basketball minigame (Vietnamese, 2026-11-15): Ném bóng and Đối kháng, rules, controls, technical design, Figma 11–19, repo audit |
 | [UX_AUDIT.md](UX_AUDIT.md) | UX audit of the HUD, overlays and menus (2026-11-11): principles, findings, what was fixed |
-| [CHAPTER_1.md](CHAPTER_1.md) | Chapter 1 design (Vietnamese, approved 2026-11-11): quest flow, card desk, album landmarks, items, keys, slices, asset track; replaces the MVP quest |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What exists: gameplay layer, campus scene tree and build pipeline, FenceRow guide, player |
 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) | Why: goals, dependency rules, patterns in use, deferred patterns and triggers |
-| [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) | Decision log (PD-001…036); only `Accepted` rows may be implemented |
+| [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) | Decision log (PD-001…048); only `Accepted` rows may be implemented |
 | [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | Test layers, CI suites, Windows line-ending notes |
-| [GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md) | Manual playtest of NPCs, dialogue and the first quest |
 | [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) | Evidence register: research sources, verified details and spatial unknowns |
 
 ### Campus (`campus/`)
@@ -42,6 +41,19 @@ repository rules in [AGENTS.md](../AGENTS.md).
 | [ASSET_PIPELINE.md](art/ASSET_PIPELINE.md) | Folders, manifests, validation |
 | [PIXEL_ART_WORKFLOW.md](art/PIXEL_ART_WORKFLOW.md) | Phase 03 code-drawn art tooling |
 | `manifests/`, `ASSET_MANIFEST.json`, `asset_manifest.schema.json` | Art registry and its generated index |
+
+## Archive (`archive/`)
+
+Superseded on 2026-11-15 by the online plan. Kept for history; each file starts with a pointer to its replacement.
+
+| Doc | Contents |
+|---|---|
+| [GDD_OFFLINE.md](archive/GDD_OFFLINE.md) | The single-player GDD (v0.1) |
+| [MVP_CAMPUS_TOUR.md](archive/MVP_CAMPUS_TOUR.md) | MVP game design (Vietnamese): campus tour, "Tuần đầu tân sinh viên" quest, journal, gate, save |
+| [CHAPTER_1.md](archive/CHAPTER_1.md) | Chapter 1 design (Vietnamese, 2026-11-11): quest flow, card desk, album landmarks, items, keys |
+| [GAMEPLAY_LOOP_PLAYTEST.md](archive/GAMEPLAY_LOOP_PLAYTEST.md) | Manual playtest of NPCs, dialogue and the Chapter 1 quest |
+| [PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md) | Project status up to Chapter 1 VS7: every test run, Web build notes |
+| [basketball_v1/](archive/basketball_v1/GODOT_ARCHITECTURE.md) | The PR #55 basketball design (side view): reference analysis, mechanics, parameters, Godot architecture, online design, plan |
 
 ## History
 

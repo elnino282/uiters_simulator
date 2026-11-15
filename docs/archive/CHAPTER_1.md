@@ -1,7 +1,9 @@
+> Đã thay thế 15/11/2026 – xem [ONLINE_PLAN.md](../ONLINE_PLAN.md)
+
 # Chương 1 – Nhập học và khám phá khuôn viên
 
 Trạng thái: **thiết kế đã duyệt (owner, 2026-11-11). Đã làm đủ bước 0–6, màn hoàn thành và autosave (PR 1.1–1.4, VS4–VS6); còn VS7 (polish, playtest, Web).** Quyết định: PD-032…036 trong
-[PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Tài liệu này thay §4 của [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md).
+[PATTERN_DECISIONS.md](../PATTERN_DECISIONS.md). Tài liệu này thay §4 của [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md).
 Mọi NPC, tên và lời thoại đều hư cấu.
 
 ## 1. Mục tiêu trải nghiệm
@@ -41,7 +43,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 - **Giọng thoại:** nhân viên ấm áp; sinh viên hài hước. Lựa chọn hội thoại chỉ có một tầng và chỉ để tạo không khí,
   không làm thay đổi state.
 - Lời bảo vệ dựa trên quy định đã kiểm chứng: phải đeo thẻ SV khi vào trường; không có thẻ có thể bị từ chối hoặc phải
-  trình CCCD (UIT CITD, 2024-01-10; xem [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)).
+  trình CCCD (UIT CITD, 2024-01-10; xem [CAMPUS_REFERENCE.md](../CAMPUS_REFERENCE.md)).
 
 ## 4. Album (PD-035): 6 ô trên trang "Địa điểm" của Sổ tay
 
@@ -56,7 +58,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 
 - Mỗi trang Album có:
   - **tên đã xác minh**;
-  - **1 dòng mô tả ngoại hình** lấy từ [campus/APPEARANCE_EVIDENCE.md](campus/APPEARANCE_EVIDENCE.md);
+  - **1 dòng mô tả ngoại hình** lấy từ [campus/APPEARANCE_EVIDENCE.md](../campus/APPEARANCE_EVIDENCE.md);
   - **1 dòng "ghi chú tân sinh viên"** hư cấu, ghi rõ là hư cấu.
 - Không ghi chức năng phòng ban.
 - Ảnh trong Album là `AtlasTexture` cắt từ art có sẵn. Không lưu ảnh chụp ra đĩa.
@@ -75,7 +77,7 @@ biểu). Chế độ chơi (PD-033): `EXPLORE ⇄ DIALOGUE | MAP | PHOTO | MENU`
 | Phím | Hành động |
 |---|---|
 | E | Tương tác, lật thoại, chụp ảnh khi đang ngắm |
-| Tab | Mở / thu gọn thẻ nhiệm vụ (tự thu sau 4 s; [UX_AUDIT.md](UX_AUDIT.md)) |
+| Tab | Mở / thu gọn thẻ nhiệm vụ (tự thu sau 4 s; [UX_AUDIT.md](../UX_AUDIT.md)) |
 | M | Bản đồ (khoá cho tới khi nhận thẻ) |
 | C | Chế độ chụp ảnh |
 | I | Túi đồ |

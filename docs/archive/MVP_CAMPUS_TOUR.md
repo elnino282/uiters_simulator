@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [ONLINE_PLAN.md](../ONLINE_PLAN.md)
+
 # MVP – Tham quan trường UIT (Game Design Doc)
 
 > **2026-11-11:** Chương 1 "Nhập học và khám phá khuôn viên" ([CHAPTER_1.md](CHAPTER_1.md), PD-032…036) thay nhiệm vụ ở §4

@@ -48,13 +48,18 @@ entry that supersedes it. Do not edit history.
 | PD-034 | Minimal key-item bag: `ItemDefinition` resources (`item_*`), item IDs in `GameState.items`, rules in `InventorySystem` (`RefCounted`): give, take, equip outfit. No grid, stacks, use or trade. Supersedes "Inventory is not planned" in `DESIGN_RATIONALE.md`. | — | Accepted (owner, 2026-11-11) | Chapter 1: admission letter, student card, UIT shirt |
 | PD-035 | Photo mode checks framing with pure rules (`PhotoRules`); a valid shot records `PHOTOGRAPHED(loc_*)`. The album shows a curated image per landmark (an `AtlasTexture` of existing art); runtime screenshots are never saved. The album is the "Địa điểm" page of the journal (PD-021). | — | Accepted (owner, 2026-11-11) | Chapter 1 photo and album |
 | PD-037 | Guidance to the current objective: a "!" above the target while it is on screen, an 8-direction arrow at the screen edge while it is not, and an objective marker on the campus map, all fed by `QuestObjective.marker_location_id` (else the VISIT location or the TALK_TO NPC). Nearby interactables get a small talk/look icon. Supersedes `MVP_CAMPUS_TOUR.md` §2 #6 ("no arrows"). | — (presentation; `GuidanceWiring` split from `GameplayRoot`, PD-002) | Accepted (owner, 2026-11-11) | Owner playtest: after the gate the player did not know where to go |
-| PD-036 | Chapter 1 "Nhập học và khám phá khuôn viên" replaces the MVP quest "Tuần đầu tân sinh viên" (`MVP_CAMPUS_TOUR.md` §4) and keeps the id `quest_orientation_day`. An is a **stationary** desk NPC (supersedes MVP §2 #5). The card desk stands in the A–E courtyard, all outdoors, so PD-018 is not needed for Chapter 1. `TimeSystem` (PD-020) moves to Chapter 2. | — | Accepted (owner, 2026-11-11) | Chapter 1 scope |
-| PD-038 | Minigame host: `ModeController` gains `MINIGAME`; a court `Interactable` asks `BasketballWiring` (split from `GameplayRoot`, PD-002) to request the mode and open `HUD/BasketballMinigame` (a `CanvasLayer` in `main.tscn` until the PD-018 shell exists). The minigame emits `finished(result)`/`closed()`; the wiring records the result and releases the mode. | State (enum, extends PD-033) | Accepted (owner, 2026-11-15) | Basketball minigame ([docs/minigames/basketball/](minigames/basketball/GODOT_ARCHITECTURE.md)) |
-| PD-039 | The basketball match is a deterministic fixed-step simulation (`BasketballMatchSim`, `RefCounted`, seeded RNG, custom circle/box collisions, no physics bodies). Players are driven by interchangeable `BasketballInputSource`s (keyboard, AI, later network) that each return a `BasketballCommand` per step; views only read the sim. | Strategy (input sources); State (enum) for player, ball and match | Accepted (owner, 2026-11-15) | Basketball minigame |
-| PD-040 | `GameState.minigame_stats` (per mode and difficulty: played, won, lost, best score, streak) in the snapshot; `SCHEMA_VERSION` 1 → 2 with a migration that fills missing keys. Matches in progress are not saved. | Memento (extends PD-019) | Accepted (owner, 2026-11-15) | Basketball minigame G7 |
-| PD-041 | Online play (rooms, lobby, Elo, leaderboards) and an Android build, as drawn in the Figma "Uiters Online" wireframes, are **in scope** after the offline minigame (G10–G11). The owner allows a backend and network dependency in principle. No online work starts until a separate decision fixes the server, sync model (lockstep/rollback over `BasketballCommand`), accounts and Elo; until then the minigame stays offline and keeps a `BasketballNetInput` slot only. The GDD ("single-player, no backend") must be updated with that design. | — | Accepted (owner, 2026-11-15): scope only | Figma Uiters Online 01–19 |
-| PD-042 | Online basketball is server-authoritative: a headless Godot 4.7.2 server (same repo, same `BasketballMatchSim`) over WebSocket (`wss` behind a reverse proxy), raw binary packets through a `NetTransport` (WebSocket / loopback for tests), not SceneTree RPC. Clients predict only their own player and reconcile from 30 Hz snapshots; others and the ball are interpolated; steals and blocks use server-side lag compensation up to 150 ms. | Strategy (transport) | Accepted (owner, 2026-11-15) | PD-041 scope; [ONLINE_DESIGN.md](minigames/basketball/ONLINE_DESIGN.md) |
-| PD-043 | Online identity and rating: **deferred by the owner (2026-11-15)**; until then online players have a session-only display name and no stored profile. When resumed, the draft is an anonymous 128-bit server token in `user://`, a display name and faculty, no email or password; Elo (start 1200, K 40 for 10 matches then 24, team mean in 2v2; matches with an NPC fill do not count (owner); leaving loses); profiles in server-side JSON with atomic writes. | — | Proposed (2026-11-15), deferred | PD-041 scope; ONLINE_DESIGN.md §6 |
+| PD-036 | Chapter 1 "Nhập học và khám phá khuôn viên" replaces the MVP quest "Tuần đầu tân sinh viên" (`MVP_CAMPUS_TOUR.md` §4) and keeps the id `quest_orientation_day`. An is a **stationary** desk NPC (supersedes MVP §2 #5). The card desk stands in the A–E courtyard, all outdoors, so PD-018 is not needed for Chapter 1. `TimeSystem` (PD-020) moves to Chapter 2. | — | Superseded (owner, 2026-11-15: Chapter 1 dropped, the game is online only; [ONLINE_PLAN.md](ONLINE_PLAN.md)) | Chapter 1 scope |
+| PD-038 | Minigame host: `ModeController` gains `MINIGAME`; a court `Interactable` asks `BasketballWiring` (split from `GameplayRoot`, PD-002) to request the mode and open `HUD/BasketballMinigame` (a `CanvasLayer` in `main.tscn` until the PD-018 shell exists). The minigame emits `finished(result)`/`closed()`; the wiring records the result and releases the mode. | State (enum, extends PD-033) | Superseded by PD-044, PD-045 (2026-11-15) | Basketball minigame ([archive/basketball_v1/](archive/basketball_v1/GODOT_ARCHITECTURE.md)) |
+| PD-039 | The basketball match is a deterministic fixed-step simulation (`BasketballMatchSim`, `RefCounted`, seeded RNG, custom circle/box collisions, no physics bodies). Players are driven by interchangeable `BasketballInputSource`s (keyboard, AI, later network) that each return a `BasketballCommand` per step; views only read the sim. | Strategy (input sources); State (enum) for player, ball and match | Superseded by PD-045 (2026-11-15) | Basketball minigame |
+| PD-040 | `GameState.minigame_stats` (per mode and difficulty: played, won, lost, best score, streak) in the snapshot; `SCHEMA_VERSION` 1 → 2 with a migration that fills missing keys. Matches in progress are not saved. | Memento (extends PD-019) | Superseded (owner, 2026-11-15: no local progress save; [ONLINE_PLAN.md](ONLINE_PLAN.md) §3) | Basketball minigame G7 |
+| PD-041 | Online play (rooms, lobby, Elo, leaderboards) and an Android build, as drawn in the Figma "Uiters Online" wireframes, are **in scope** after the offline minigame (G10–G11). The owner allows a backend and network dependency in principle. No online work starts until a separate decision fixes the server, sync model (lockstep/rollback over `BasketballCommand`), accounts and Elo; until then the minigame stays offline and keeps a `BasketballNetInput` slot only. The GDD ("single-player, no backend") must be updated with that design. | — | Superseded (owner, 2026-11-15: the game is online only; design in PD-047, PD-048) | Figma Uiters Online 01–19 |
+| PD-042 | Online basketball is server-authoritative: a headless Godot 4.7.2 server (same repo, same `BasketballMatchSim`) over WebSocket (`wss` behind a reverse proxy), raw binary packets through a `NetTransport` (WebSocket / loopback for tests), not SceneTree RPC. Clients predict only their own player and reconcile from 30 Hz snapshots; others and the ball are interpolated; steals and blocks use server-side lag compensation up to 150 ms. | Strategy (transport) | Superseded (owner, 2026-11-15): replaced by PD-047 (Proposed) | PD-041 scope; [ONLINE_DESIGN.md](archive/basketball_v1/ONLINE_DESIGN.md) |
+| PD-043 | Online identity and rating: **deferred by the owner (2026-11-15)**; until then online players have a session-only display name and no stored profile. When resumed, the draft is an anonymous 128-bit server token in `user://`, a display name and faculty, no email or password; Elo (start 1200, K 40 for 10 matches then 24, team mean in 2v2; matches with an NPC fill do not count (owner); leaving loses); profiles in server-side JSON with atomic writes. | — | Superseded (owner, 2026-11-15): replaced by PD-048 (Proposed) | PD-041 scope; ONLINE_DESIGN.md §6 |
+| PD-044 | `ModeController` gains `MINIGAME` (extends PD-033: entered only from `EXPLORE`). The overlays on J, I, C and M (Sổ tay, bag, photo, map) ignore their keys while the mode is not `EXPLORE`. Entering a minigame is `request(MINIGAME)`, leaving it `release(MINIGAME)`. | State (enum, extends PD-033) | Accepted (owner, 2026-11-15) | Minigames; [BASKETBALL.md](BASKETBALL.md) §2.5, §4.2. Supersedes PD-038 |
+| PD-045 | Each minigame is a module. Basketball lives in `game/scripts/minigames/basketball/` (`core/`, `input/`, `ai/`, `view/`, `modes/`) with a headless `RefCounted` core (`BallSim`, `ShotSolver`, `MatchRules`, `AthleteState`, `MatchSim`): fixed 60 Hz step, own integration, no physics bodies, driven by `Intent`s from `LocalInput`/`AIInput`/`NetInput`. `BasketballWiring` (a `*_wiring.gd` split from `GameplayRoot`, PD-002) connects it. A match runs in its own court scene, never on the generated campus scene; parameters are `.tres` in `game/data/minigames/basketball/`. No autoload. | Mediator (existing wiring); Strategy (input sources) | Accepted (owner, 2026-11-15) | [BASKETBALL.md](BASKETBALL.md) §4.2–4.3. Supersedes PD-038, PD-039 |
+| PD-046 | Minigame keys are their own `InputMap` actions (`bb_*`: J throw, K steal, L/Space block, Shift dash, I pass) on the same physical keys as the overlays; they act only in `MINIGAME` mode. No new physical key (no U). | — (InputMap, PD-014) | Accepted (owner, 2026-11-15) | [BASKETBALL.md](BASKETBALL.md) §3.3 |
+| PD-047 | Network: a headless Godot 4.7.2 server (same repo) with `WebSocketMultiplayerPeer`, `wss` (TLS) only. Many rooms in one server process, each room a child node; sync is filtered per room by `MultiplayerSynchronizer` visibility. `MultiplayerSpawner`/`MultiplayerSynchronizer` for players. The server is authoritative (it validates positions and scores); minigames send only scores and events, except online versus matches, where the server runs `MatchSim` (60 Hz tick, 20 Hz snapshots). The local `Player` stays; others are a separate `RemotePlayer`. Client-side `NetClient` is not an autoload; the server address comes from configuration. | — (engine high-level multiplayer) | Proposed (2026-11-15) | G1, G2, G9 ([ONLINE_PLAN.md](ONLINE_PLAN.md), [GDD.md](GDD.md) §3). Replaces PD-042 |
+| PD-048 | Account data: SQLite on the server (`godot-sqlite` plugin) in a Docker volume with daily backup. Only the server writes; the client keeps no progress save (only local settings). Accounts are Google sign-in limited to `@gm.uit.edu.vn` (the server checks the ID token signature, `aud` and `hd`). Tables: `players(id, google_sub, name, major, avatar_json, created_at)`, `scores(player_id, game, song_id, score, accuracy, created_at)`, plus first-quest progress and items, and versus Elo with match history. Accepting this entry is also the owner's permission for the `godot-sqlite` plugin. | — | Proposed (2026-11-15) | G3, G5, G6, G9 ([GDD.md](GDD.md) §2 #3, §3). Replaces PD-043 |
 
 ## Review outcome: 2026-11-05
 
@@ -72,7 +77,7 @@ recommended defaults below were applied. Each is reversible with a new supersedi
 
 ## MVP campus tour review: 2026-11-05, decided 2026-11-06
 
-Source: [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md) (§ numbers below refer to it).
+Source: [MVP_CAMPUS_TOUR.md](archive/MVP_CAMPUS_TOUR.md) (§ numbers below refer to it).
 
 ### Owner decisions (2026-11-06)
 1. **PD-018:** option A. PD-018…022 are `Accepted`. PD-023 is `Proposed`.
@@ -499,7 +504,7 @@ flash on screen but is never written to disk (Web storage is IndexedDB). The alb
 `docs/campus/APPEARANCE_EVIDENCE.md`. One "ghi chú tân sinh viên" line that is fictional and marked as such. No office or
 department functions until a source is recorded.
 
-### PD-036: Chapter 1 scope (Accepted)
+### PD-036: Chapter 1 scope (Superseded 2026-11-15)
 
 **Decision.**
 - Chapter 1 replaces the MVP quest "Tuần đầu tân sinh viên" and keeps the id `quest_orientation_day`. Steps: show the
@@ -535,7 +540,7 @@ arrow (the owner wanted direction after the gate).
 
 ## Basketball minigame: 2026-11-15
 
-Analysis of the reference game and the Godot design: [docs/minigames/basketball/](minigames/basketball/GODOT_ARCHITECTURE.md).
+Analysis of the reference game and the Godot design: [docs/archive/basketball_v1/](archive/basketball_v1/GODOT_ARCHITECTURE.md) (archived 2026-11-15; see "Online direction" below).
 The owner chose a side view for matches and super skills in a later phase (2026-11-15). PD-038…PD-040 and PD-042 were accepted by the owner (2026-11-15). PD-041 is accepted for scope only; PD-043 is
 deferred.
 
@@ -551,3 +556,35 @@ deferred.
   and hosted backends such as Nakama or Firebase (external accounts, possible cost, not allowed without permission).
   Owner answers (2026-11-15): the server will be provided later (develop on localhost/LAN), identity and Elo later,
   no Elo with NPC fill. Order (owner): a minimal room (code and member list) first, then online basketball, then full online campus.
+
+## Online direction: 2026-11-15
+
+The owner dropped Chapter 1 and made the game online only ([ONLINE_PLAN.md](ONLINE_PLAN.md), [GDD.md](GDD.md)). The
+handoff numbered its decisions PD-038…042, but those numbers were already taken by the basketball design of PR #55
+(above, now in `archive/basketball_v1/`). The owner chose new numbers and superseding the old rows (G0, 2026-11-15):
+
+| Handoff | Repo | Old row it replaces |
+|---|---|---|
+| PD-038 | PD-044 | PD-038 |
+| PD-039 | PD-045 | PD-038, PD-039 |
+| PD-040 | PD-046 | — |
+| PD-041 | PD-047 (Proposed) | PD-041, PD-042 |
+| PD-042 | PD-048 (Proposed) | PD-040, PD-043 |
+
+PD-036 is superseded by the same owner decision; there is no replacement row.
+
+- **PD-044.** Rejected alternative: each overlay checking a flag of its own (five places to keep in sync; PD-033 already
+  owns "one mode at a time").
+- **PD-045.** Rejected alternatives: simulating the match on the campus map (the campus scene is generated and its layout
+  must not change) and `CharacterBody2D`/`RigidBody2D` (not deterministic, hard to test headless; kept from PD-039).
+  The court scene and the PD-038 `CanvasLayer` host differ only in where the match is drawn; G6 decides the host node.
+- **PD-046.** Rejected alternative: new physical keys for the minigame (more to learn, and the overlay keys are free while
+  a match runs).
+- **PD-047** (Proposed; G1 waits for it). Rejected alternatives: ENet/UDP (not available in browsers); PD-042's raw
+  binary packets over a custom `NetTransport` (more code than the engine's spawner and synchronizer for the campus); one
+  server process per room (harder to deploy); hosted backends such as Nakama or Firebase (external accounts, possible
+  cost). Risk: `MultiplayerSynchronizer` bandwidth with 20 players per room on the Web; G1 measures it.
+- **PD-048** (Proposed; G3 waits for it). Rejected alternatives: client save files (easy to edit, one account on two
+  devices) and server-side JSON profiles (PD-043; no queries for leaderboards). Postgres later if SQLite is too small.
+  Risk: `godot-sqlite` is a GDExtension; a build for Godot 4.7.2 and for the Linux headless server must be checked
+  before acceptance. AGENTS.md forbids plugins without permission, hence the explicit note in the row.
