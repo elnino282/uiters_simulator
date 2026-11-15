@@ -21,21 +21,25 @@
 Explore a pixel-art campus built from a 3D layout of UIT, meet NPCs and follow a short orientation-day quest.
 The project is a vertical slice: it favors a playable core over breadth.
 
+**Direction (2026-11-15): online only.** UIT students will sign in with their `@gm.uit.edu.vn` Google account, meet in
+rooms on the campus, chat and play minigames (piano, basketball). The single-player Chapter 1 is dropped. See the
+[online plan](docs/ONLINE_PLAN.md) and the [game design](docs/GDD.md).
+
 > **Accuracy.** Building names and the relative layout come from documented references. Scale, footprints,
 > entrances, access and boundaries are provisional. Do not use the game as a campus navigation guide.
 
 ## Status
 
-**Playable first loop.** Start on the title screen, enter through the gate A checkpoint and complete the quest
-"Ngày đầu đến trường".
+**Current build: offline campus slice.** Start on the title screen, enter through the gate A checkpoint and explore.
+The Chapter 1 quest code is still in the build until step G0b removes it.
 
 - Eight-direction movement, **E** to interact, typed dialogue and a quest HUD.
 - Three NPCs, a student-card check at gate A, a readable stone sign, a pause menu and a campus map.
 - Full outdoor campus in draft pixel art. Gate A and its frontage, Tòa A and Tòa B have dedicated art; the other
   buildings are placeholders.
-- Not started: save/load, an in-game clock and schedules, interiors.
+- Not started: the game server, rooms, chat, sign-in, minigames and interiors.
 
-Details: [project status](docs/PROJECT_STATUS.md) and the [playtest guide](docs/GAMEPLAY_LOOP_PLAYTEST.md).
+Details: [project status](docs/PROJECT_STATUS.md) and the [online plan](docs/ONLINE_PLAN.md).
 
 ## Getting started
 
@@ -45,7 +49,7 @@ Details: [project status](docs/PROJECT_STATUS.md) and the [playtest guide](docs/
 | Git | Clone the repository |
 | Python **3.11+** | Development tooling and repository checks only |
 
-No service or API key is needed to play.
+No service or API key is needed to play the current build. The online version will need a game server (PD-047).
 
 1. In **Godot Project Manager → Import**, select `game/project.godot`.
 2. Let the first asset import finish, then press **F5**.
@@ -120,7 +124,9 @@ headers are needed. Serve the build over HTTP(S); do not open `index.html` from 
 
 | Guide | Contents |
 | --- | --- |
-| [Game design](docs/GDD.md) | Vision, scope and intended gameplay |
+| [Online plan](docs/ONLINE_PLAN.md) | Roadmap G0–G11, decisions of 2026-11-15, prompts for each step |
+| [Game design](docs/GDD.md) | Online game design: vision, decisions, screens, technology |
+| [Basketball](docs/BASKETBALL.md) | Basketball minigame: Ném bóng and Đối kháng, repo audit |
 | [Architecture](docs/ARCHITECTURE.md) | Scene, data and module contracts |
 | [Design rationale](docs/DESIGN_RATIONALE.md) | Why the design looks like this; dependency rules |
 | [Pattern decisions](docs/PATTERN_DECISIONS.md) | Decision log; only `Accepted` entries are implemented |
@@ -131,6 +137,7 @@ headers are needed. Serve the build over HTTP(S); do not open `index.html` from 
 
 ## Roadmap
 
-- Browser smoke test of the Web build on other browsers and slower machines.
-- Save/load and an in-game clock.
-- Campus geometry and asset-rights review before broader distribution.
+Steps G0–G11 in the [online plan](docs/ONLINE_PLAN.md): remove the Chapter 1 code (G0b), a network spike (G1), rooms
+and chat (G2), Google sign-in (G3), avatars (G4), the first quest "Trở thành Uiter" (G5), basketball and piano
+minigames (G6–G9), the finished UI (G10) and release (G11). A campus geometry and asset-rights review is still needed
+before broader distribution.

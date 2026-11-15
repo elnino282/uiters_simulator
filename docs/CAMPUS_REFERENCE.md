@@ -41,6 +41,28 @@ Chapter 1 placements (decided 2026-11-11, PD-036; built in PR 1.1):
 - **Verified rule** used in the guard's lines: students must wear the student card on campus; without it they may be
   refused or asked for their national ID ([UIT CITD, 2024-01-10](https://en.uit.edu.vn/article/citd-guidance-students-entering-and-exiting-main-campus-thu-duc)).
 
+Basketball courts (G0, 2026-11-15): **"2 sân bóng rổ sau Tòa C – chủ dự án xác nhận 15/11/2026"**. The owner confirmed
+this on a screenshot of the game map (two blue court surfaces on the lawn behind the long Tòa C block). No other
+source shows what these courts are used for, so `placement_verified` stays false. They are drawn by the ground v02
+overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces.json`:
+
+| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Proposed entry point (G6) |
+|---|---|---|---|---|
+| `court_or_plaza_f087a84d` | (478, -1886) | x 390…566, y -1975…-1796 | (-3.8, 6.2) | `loc_basketball_court_1` |
+| `court_or_plaza_ea31bca0` | (324, -2032) | x 236…412, y -2122…-1943 | (-3.0, 6.2) | `loc_basketball_court_2` |
+
+How they were matched to Tòa C:
+- Tòa C is `building_02`: layout centre (-2.8, 4.7), 4.4 × 1.2 units, so it spans x -5.0…-0.6 and z 4.1…5.3.
+- Both courts lie within that x span at z 6.2, side by side along the long face. That face is opposite Tòa E, the C–E
+  canopy and the lobby entrance `loc_toa_c_door` at (-207, -1890).
+- Each court is about 177 × 74 px, rotated about -46°, square to Tòa C's walls. The ground v02 basis for both is
+  "court rectangle with markings in the model". The model's three `court_marking` records (`court_marking_3ca4a2c7`,
+  `_91f0c819`, `_944c36d8`) fall inside `f087a84d`.
+- These are the only two court surfaces near Tòa C. The other `court` records (`1355dcb5`, `1736d837`, `22ede3f7`,
+  `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`, `2f155981`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên.
+- Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. This order is
+  a proposal; the owner can swap it before G6 creates the two entry points.
+
 Map edge (2026-11-10, P3a): the campus data has no perimeter fence. `World/Boundary` in `main.tscn` is a game choice: an
 invisible blocker along the painted ground edge on the west, north and east sides, two staggered tree rows outside it,
 and a lawn under the whole frame (`campus_boundary.tscn`). The real boundary, its fences and the neighbouring plots are

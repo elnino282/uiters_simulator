@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [ONLINE_PLAN.md](../ONLINE_PLAN.md)
+
 # Gameplay loop playtest: first quest
 
 Covers the Week 1 loop: walk, then interact (E), then dialogue, then quest, then visit, then talk, then return. All

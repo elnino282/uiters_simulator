@@ -1,7 +1,7 @@
 # Phong cách UI: "Sổ tay gỗ" (UI-1)
 
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
-prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../MVP_CAMPUS_TOUR.md)). Đã triển khai: font
+prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../archive/MVP_CAMPUS_TOUR.md)). Đã triển khai: font
 VT323, `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại, prompt [E], HUD quest (UI-4,
 UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng đã gắn vào `main.tscn`; màn tiêu đề
 chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong

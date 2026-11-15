@@ -1,89 +1,153 @@
-# Game Design Document — University Pixel Life
+# Uiters Online – Bản nháp tổng hợp (GDD online)
 
-## Current playable behavior (2026-11-05)
+> Trạng thái: **NHÁP**, tổng hợp từ brainstorm 13–15/11/2026. Chưa chốt cứng; mục **[MỞ]** là phần còn thảo luận.
+> **15/11:** bỏ hẳn Chương 1 chơi một mình và chế độ chương. Game chỉ online. Code nào dùng lại, code nào gỡ: xem [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 3. Lộ trình và prompt: cùng file đó.
 
-The main scene is the full pixel-art campus, built offline from the Phase 01 campus layout with
-code-drawn draft art ([campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md)). The player
-explores in eight directions, M opens the campus map, and the first gameplay loop is in: three NPCs,
-E to talk, and one quest ("Ngày đầu đến trường": talk → visit → talk → return) with a quest HUD
-([GAMEPLAY_LOOP_PLAYTEST.md](GAMEPLAY_LOOP_PLAYTEST.md)). There are no interiors, schedules or
-save/load yet. Building identities and relative order are evidence-backed; exact footprints, doors,
-fence, current access and metre scale remain unverified ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). The Day 1–3 and Phase 01 sections below are history;
-that schematic campus was removed in the 2026-11-05 cleanup.
+## 1. Tầm nhìn
+- Game **online** mô phỏng khuôn viên UIT cho **sinh viên UIT thật**: đi khám phá trường, gặp bạn bè, chơi minigame.
+- Cảm hứng: **Gather Town** (khuôn viên thật làm nơi tụ họp) + **Play Together** (hub xã hội + minigame + phần thưởng).
+- Trụ cột trải nghiệm: (A) tụ họp, gặp gỡ · (B) minigame thi đua.
+- **Piano và bóng rổ chỉ là 2 minigame đầu tiên**; game sẽ có thêm minigame khác ở các địa điểm khác trong trường.
+- Mục tiêu nộp: **cuộc thi**, tiêu chí **ý tưởng + đồ họa**. Không đặt hạn ngày cho dự án.
+- Nền tảng: **Web, máy tính trước**; điện thoại để sau (xem 2b). Riêng Đối kháng bóng rổ có kế hoạch **APK Android** (xem 2c).
 
-**MVP design (2026-11-05):** the next playable target, the campus tour with the
-"Tuần đầu tân sinh viên" quest, the discovery journal, the gate card check and autosave, is
-specified in [MVP_CAMPUS_TOUR.md](MVP_CAMPUS_TOUR.md). Where it differs from the P1 list below
-(for example: no running clock, periods change with quest progress), the MVP document wins for
-the MVP. Its architecture follows PD-018…022 (accepted 2026-11-06) and the proposed PD-023 in
-[PATTERN_DECISIONS.md](PATTERN_DECISIONS.md).
+## 2. Các quyết định (nháp)
+| # | Hạng mục | Quyết định |
+|---|---|---|
+| 1 | Chế độ chơi | **Chỉ online.** Chương 1 chơi một mình, chế độ chương, save cục bộ: **bỏ** (15/11). Nhiệm vụ duy nhất là chuỗi ngắn "Trở thành Uiter" (2a). Ngoại lệ chạy trên máy: Ném bóng và Đấu NPC (điểm vẫn gửi server) |
+| 2 | Phòng | Phòng công khai "UIT" + **phòng riêng bằng mã** cho nhóm bạn, tối đa ~20 người/phòng; mở rộng ~50 sau. Màn chọn phòng có thêm danh sách **phòng bạn bè đang mở** |
+| 3 | Đăng nhập | **Google, chỉ `@gm.uit.edu.vn`** (server kiểm ID token + claim `hd`) |
+| 4 | Chế độ khách | **Hoãn – chưa làm ở bản đầu** (15/11). Ý tưởng giữ lại cho sau: dành cho test / giám khảo, điểm **không** lên BXH, thẻ "Khách tham quan", vẫn làm nhiệm vụ đầu |
+| 5 | Vào game | Đăng nhập → tạo avatar (**mặc định không có đồ UIT**) → chọn phòng → xuất hiện **ngoài cổng**. **Lần đầu:** trình **giấy báo nhập học** để vào, rồi làm nhiệm vụ "Trở thành Uiter" (2a). **Từ lần sau:** nhấn E trình **thẻ SV** (`GateCheckpoint` có sẵn) → đi bộ vào |
+| 6 | Khám phá | Dùng lại `Interactable`, `DialogueRunner`, bảng thông tin, NPC – chạy **cục bộ trên client**, không tốn mạng |
+| 7 | Chat | Gõ tay + emote; bong bóng trên đầu + khung chat; lọc từ, giới hạn độ dài/tần suất, mute |
+| 8 | Minigame: piano | **Piano nhịp điệu 7 phím** (Đô–Si, phím `A S D F J K L`), kiểu osu. Đàn đặt **phía trước lối vào sảnh tòa A**. Nhạc **cổ điển phạm vi công cộng**; bài demo trước, thêm bài sau |
+| 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11). Hai chế độ: **Ném bóng** – **kéo chuột để ngắm** (nhấn vào bóng, kéo ngược hướng ném, thả; kéo càng xa lực càng mạnh; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
+| 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: bảng trong thế giới cạnh chỗ chơi, ô kỷ lục trong màn chơi, bảng ở màn kết quả. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
+| 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
+| 12 | UI | **v2: bố cục kiểu Stardew + tông màu sổ tay gỗ cũ** (`ui-style-decisions.md`), **khung gỗ pixel nhiều lớp**, font **Uiters Pixel** (font tự làm) cho toàn bộ chữ trong game (xem 6a). Tông gỗ cam kiểu Stardew và bộ Handjet/VT323 đã thử và **bỏ** |
+| 13 | HUD trên phải | Cụm đồng hồ **giờ thật VN** (thứ, ngày, giờ, buổi + icon) – ánh sáng map đổi theo buổi thật; dưới là **% khám phá trường**. Chưa có tiền tệ |
+| 14 | Menu | **Một bảng có tab** (Esc; phím M mở thẳng tab Bản đồ): **Thẻ SV & Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt**. Không có tab Xếp hạng |
+| 15 | Chân dung | Người chơi: **tự động** – cắt đầu 16×16 của sprite, phóng ×4 = 64×64; sau này vẽ tay dần. NPC: chưa làm ở bản đầu |
+| 16 | Emote | **Chưa chốt** – người dùng sẽ tự thiết kế emote sau. HUD giữ thanh emote với ô trống |
+| 17 | Kết quả minigame | Mỗi minigame có màn kết quả: điểm/hạng, thống kê, kỷ lục mới, tiến độ mở khóa phụ kiện, nút Chơi lại / Rời; bên phải là BXH của minigame đó (tab Tuần này / Mọi lúc, dòng của mình được tô sáng) |
+| 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
+| 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
+| 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042; bảng đổi số ở [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 1 |
 
-Status: draft v0.1, 2026-11-03. Owner: solo developer.
+### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
+- **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
+- **Chuỗi:** ngoài cổng, trình **giấy báo nhập học** → vào **tòa A** nhận **thẻ SV kèm dây đeo thẻ** (đeo lên người ngay) → nhận **áo polo UIT** → mở khóa **mũ tân sinh viên** → tự do khám phá. Gói gọn ~3–5 phút.
+- **Địa điểm:** nhận thẻ và áo ở **địa điểm thật trong tòa A**. Đàn piano ở ngay trước sảnh tòa A → ra khỏi tòa là gặp minigame đầu tiên, nối tự nhiên sang phần chơi chính.
+- **Dấu hiệu nhận biết:** **dây đeo thẻ** – thẻ SV và dây là một vật phẩm, ai đã nhận thẻ thì **luôn đeo dây** (nhìn thấy trên sprite, không phụ thuộc áo đang mặc) → nhìn là biết ai đã là Uiter / ai còn là người mới vừa qua cổng.
+- **Áo UIT vào Tủ đồ**, người chơi **tự chọn có mặc hay không** (không ép đồng phục → giữ ý nghĩa tùy biến).
+- **Balo UIT: để sau** (cùng Mức 3), không nằm trong chuỗi bản đầu.
+- Thẻ SV: tên + ngành nhập ở màn tạo nhân vật, nhưng **vật phẩm thẻ** chỉ được trao trong nhiệm vụ; từ đó mới dùng thẻ ở cổng.
+- **Nội thất tòa A** (sảnh + chỗ nhận đồ): đồng ý làm, là tòa đầu tiên người chơi bước vào.
+- Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
+- [MỞ] Pin phòng / quầy cụ thể trong tòa A.
+- (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
-## Game vision
-Explore a recognizable top-down pixel-art reconstruction of the University of Information Technology (UIT), VNU-HCM, while role-playing student life with classes, peers, quests and events.
+### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)
+- Khả thi: chung server, chung tài khoản UIT → nhân vật, đồ, điểm đi theo người; người laptop và điện thoại gặp nhau trong cùng phòng.
+- Khác biệt cần xử lý: điều khiển cảm ứng (cần gạt ảo, nút chạm; piano 7 làn chạm), UI chữ/nút to hơn, BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱), một tài khoản vào 2 máy → máy sau đẩy máy trước ra.
+- Lộ trình: (1) bây giờ làm laptop, lưu mọi thứ theo tài khoản + UI co giãn; (2) điện thoại mở bản web qua trình duyệt; (3) app Android (APK) khi cần; iPhone để cuối.
 
-## Audience and platform
-Desktop browser first. Developer uses Windows and macOS. Single-player and keyboard-first. No account or backend required for the prototype. Owner decision 2026-11-15
-(PD-041, PD-042): online play (a minimal room, then online basketball, then online campus) and an Android build come
-later, on a headless Godot server; see [ONLINE_DESIGN.md](minigames/basketball/ONLINE_DESIGN.md).
+### 2c. Bóng rổ đối kháng (duyệt 15/11)
+- Chế độ: Đấu NPC 1v1 / 2v2 (Dễ, Vừa, Khó; chạy trên máy), Bạn bè 1v1 online trong phòng, 2v2 Online (NPC lấp chỗ trống).
+- Luật: **cả sân 2 rổ**, **chạm 11 điểm**, **2 / 3 điểm**, không phạm lỗi, không siêu cú, không kỹ năng ngành.
+- Ném: **kiểu Basketball Stars** (giữ/thả J theo vòng canh thời điểm). Chế độ Ném bóng vẫn kéo chuột. Hai chế độ dùng chung lõi `BallSim` / `ShotSolver`.
+- Phím PC: J ném, K cướp, L/Space chặn, Shift lướt, I chuyền; úp rổ = lướt + ném gần rổ. Là action riêng `bb_*`, chỉ chạy trong mode `MINIGAME` (PD-046).
+- Sân: 2 sân sau Tòa C. Ném bóng mỗi rổ 1 người; Đối kháng chiếm cả sân, mỗi sân 1 trận một lúc trong mỗi phòng.
+- BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Android xuất **APK**.
 
-## Player fantasy
-Walk across campus, recognize destinations, meet memorable students, learn about schedules, and complete a short exploration quest.
+## 3. Kỹ thuật
+- **Server:** Godot headless, `WebSocketMultiplayerPeer` (web không dùng ENet/UDP). Bắt buộc **WSS (TLS)**. (PD-047)
+- **Phòng:** nhiều phòng trong **1 tiến trình server**; mỗi phòng là một node con, lọc đồng bộ bằng visibility của `MultiplayerSynchronizer`.
+- **Đồng bộ:** `MultiplayerSpawner` / `MultiplayerSynchronizer` cho người chơi; minigame chỉ gửi điểm / sự kiện, server xác nhận. Riêng **trận đối kháng online** chạy `MatchSim` trên server (60 Hz, snapshot 20 Hz).
+- **Database:** **SQLite** trên server (plugin `godot-sqlite`), nằm trong Docker volume, sao lưu hằng ngày. Chỉ server được ghi. Client không giữ save tiến độ. (PD-048)
+  - `players(id, google_sub, name, major, avatar_json, created_at)`
+  - `scores(player_id, game, song_id, score, accuracy, created_at)` – cột `game` tách BXH theo từng minigame
+  - Cần thêm chỗ lưu **tiến độ nhiệm vụ đầu + vật phẩm đã nhận** (thẻ + dây thẻ, áo, mũ) theo người chơi.
+  - Cần thêm **Elo đối kháng** theo người chơi và lịch sử trận.
+  - Nâng lên Postgres khi cần.
+- **Deploy:** giai đoạn đầu chạy máy local + Cloudflare Tunnel để có `wss`; sau đó VPS + Docker + Caddy (tự cấp TLS). [MỞ] chọn VPS.
+- **Kiến trúc client:** shell `game.tscn` giữ `GameplayRoot`, HUD và `LevelHost` (PD-018); campus và nội thất tòa A là level. Không thêm autoload. Hệ thống tương tác, thoại, nhiệm vụ, `ModeController` dùng lại từ code cũ. Mỗi minigame là một module riêng (scene + script + dữ liệu) để dễ thêm minigame mới.
 
-## Core loop
-Explore -> notice NPC / point of interest -> interact -> receive goal -> visit place / take action -> receive feedback -> continue exploring.
+## 4. Piano – beatmap tự sinh
+- Tool Python ngoài game: **MIDI → JSON beatmap** (`mido`): gán nốt vào 7 làn theo nốt trắng, dồn nốt đen về nốt trắng gần nhất, lọc mật độ + gộp hợp âm → Dễ / Thường / Khó.
+- Godot **tự phát tiếng piano từ sample theo chart** → âm và nốt luôn khớp, không cần file nhạc.
+- Bắt buộc có **màn hiệu chỉnh độ trễ (offset)**; tính nhịp theo thời gian phát nhạc, không theo `delta`.
+- Nhạc: cổ điển phạm vi công cộng (ví dụ Mutopia Project); ghi lại giấy phép từng bài. [MỞ] chọn bài demo (Für Elise / Canon…).
 
-## Priority features
-- P0 (Day 1): playable scene, player movement, camera, collision and placeholder terrain.
-- P0 (Week 1): campus outdoor blockout, 3 NPCs, E interaction, dialogue, one quest, browser build.
-- P1 (Weeks 2-4): verified campus layout, more NPCs, in-game clock, schedules, first academic activity, save/load.
-- P2 (after first playable): dynamic friendships, deeper academics, AI-powered NPC dialogue using server proxy.
+## 5. Avatar & phong cách nhân vật
+- **Tham chiếu phong cách:** Stardew Valley – pixel 2D retro 16-bit, sprite 16×32, tỷ lệ stylized đầu tương đối lớn (~1/3), top-down 3/4, màu tươi ấm, đổ bóng theo cụm pixel, ít frame. Portrait (nếu có) 64×64. Chỉ học nguyên tắc, không chép tài nguyên của Stardew.
+- **Kích thước:** 16×32 (1×2 ô, ô map = 16×16).
+- **Hướng:** vẽ 4 hướng (xuống, lên, ngang; lật ngang), di chuyển 8 hướng.
+- **Hoạt ảnh:** đứng 2 khung, đi 4 khung, ngồi 1 khung. Sheet: 7 cột (idle0, idle1, walk0–3, sit) × 4 hàng (xuống, trái, phải, lên). Bóng rổ đối kháng cần thêm ~18 khung/hướng (dẫn bóng, lướt, nhảy ném, chặn, cướp, úp rổ, ăn mừng).
+- **Paperdoll:** thân → quần → áo → **dây đeo thẻ** → tóc → phụ kiện; đổi màu bằng shader palette swap.
+- **Áo đồng phục UIT:** polo trắng, cổ và viền tay áo xanh dương, logo UIT ở ngực trái (ở 16px thể hiện bằng 1 chấm xanh). **Không chọn được lúc tạo nhân vật** – nhận qua nhiệm vụ đầu, nằm trong Tủ đồ.
+- **Dây đeo thẻ:** lớp riêng vài pixel (dây quanh cổ + thẻ SV nhỏ trước ngực), vẽ đủ 4 hướng và mọi khung hoạt ảnh, phải nổi trên mọi màu áo; **luôn hiện từ khi nhận thẻ SV** (thẻ và dây là một vật phẩm).
+- **Mức 2 (làm trước):**
+  - 3 màu da · 6 kiểu tóc × 6 màu · 3 kiểu áo khi tạo nhân vật (thun, sơ mi, hoodie) + polo UIT nhận qua nhiệm vụ · 2 kiểu quần
+  - Huy hiệu ngành trên áo và thẻ (9 ngành)
+  - Dây đeo thẻ (nhận cùng thẻ SV)
+  - 3 phụ kiện mở khóa: tai nghe (piano hạng A+), băng đô (20 quả bóng rổ), mũ tân sinh viên (hoàn thành nhiệm vụ "Trở thành Uiter")
+- **Mức 3 (sau):** cửa hàng, balo (gồm balo UIT), thú cưng, đồ theo mùa.
+- **Quy trình art:** Claude thiết kế (theo ảnh/mô tả) bằng script sinh sprite → PNG mỗi lớp → người dùng mở Pixelorama duyệt / chỉnh.
+- **Trạng thái (15/11):** đã có **v1 nháp**: thân gốc + tóc ngắn + polo UIT + quần jeans, script `make_paperdoll.py` (bản sao cục bộ, không commit: `ref/uiters_online_handoff/paperdoll_v1/`). Cần tinh chỉnh: dáng nghiêng còn mảnh, frame ngồi, chưa có nhún người khi đi.
 
-## World scope
-Ultimate geography: entire UIT campus. Quality levels: L1 map blockout (all principal outdoor areas), L2 playable areas with interactions, L3 deep simulation. One area should be high fidelity before expanding the entire campus. All real-world placement must be reviewed against references.
+## 6. Luồng màn hình
+Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Online – UI v2" (bản cũ đã xóa), 10 màn 1280×720, tất cả dùng khung gỗ pixel. Node ID của từng màn: [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 6.4.
 
-## Art direction
-Top-down readable pixel art; 16x16 tiles; 16x24 characters (provisional standard in `art/STYLE_GUIDE.md`); nearest filtering; 640x360 reference resolution. Placeholder geometry is allowed until the art style guide is approved.
+1. **Vào game:** logo "UITERS", nền cổng UIT + mây; bảng gỗ: đăng nhập Google UIT / vào với tư cách khách (**nút khách ẩn ở bản đầu** – chế độ khách hoãn); góc dưới: phiên bản, Cài đặt.
+2. **Tạo nhân vật** (đã duyệt: khá ổn): Xem trước (sprite, xoay, Ngẫu nhiên) · Tùy biến (kiểu tóc, màu tóc, màu da, áo, quần, phụ kiện khóa) · Thẻ SV (chân dung tự động, tên hiển thị, ngành, Tiếp tục). **Cần sửa:** bỏ polo UIT khỏi lựa chọn áo (nhận qua nhiệm vụ).
+3. **Chọn phòng:** 3 thẻ – Phòng UIT chung (sĩ số, ai đang ở đây) · Nhập mã 6 ký tự · Tạo phòng riêng (Riêng tư/Công khai); dưới là **phòng bạn bè đang mở** (tên phòng, ai trong đó, sĩ số, Vào). Không có BXH.
+4. **HUD:** trên trái = phòng + mã + Sao chép mã; trên phải = đồng hồ giờ thật + buổi + % khám phá; dưới trái = chat; dưới giữa = phím T + 6 ô emote trống; dưới phải = M Bản đồ, Esc Menu; tên trên đầu, bong bóng chat; gợi ý [E] Chơi đàn piano; bảng BXH piano đặt trong thế giới cạnh đàn.
+5. **Piano:** trái = bài, độ khó, tiến độ, độ trễ + Hiệu chỉnh; giữa = khung đàn 7 làn, vạch đỏ, làn đang bấm sáng, PERFECT, phím + tên nốt; phải = điểm, combo, Perfect/Good/Miss, người đang xem; Esc tạm dừng.
+6. **Kết quả piano:** "Hoàn thành!"; hạng chữ (A), điểm, Kỷ lục mới, độ chính xác, combo dài nhất, Perfect/Good/Miss, phụ kiện vừa mở khóa; Chơi lại / Chọn bài khác / Rời đàn; phải = BXH bài đó.
+7. **Bóng rổ:** nhìn từ sau lưng về phía rổ; bóng trong tay, vòng lực quanh bóng ("Lực 78%"), đường kéo nét đứt tới con trỏ, quỹ đạo dự đoán (nửa đầu); trái = thời gian, vào rổ, liên tiếp, điểm; phải = kỷ lục; dưới = hướng dẫn kéo-thả.
+8. **Kết quả bóng rổ:** "Hết giờ!"; số quả vào/ném, điểm, tỉ lệ, chuỗi dài nhất, thưởng liên tiếp, bóng sạch; tiến độ mở khóa Băng đô; Chơi lại / Rời sân; phải = BXH bóng rổ.
+9. **Bản đồ (M):** tab Bản đồ của menu; bản đồ trường (tòa, cổng, điểm minigame, vị trí mình + bạn bè) – bố cục minh họa, khi làm thật dùng bản đồ UIT; phải = % khám phá tổng và từng khu, bạn bè đang ở đâu, Đặt điểm hẹn.
+10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh), tài khoản (đăng xuất); Khôi phục mặc định / Lưu.
 
-## NPC design
-- Background NPC: routes / schedule, low-cost offscreen simulation.
-- Interactive NPC: stable id, profile, relationship, schedule, canned/contextual dialogue.
-- AI-enabled NPC: optional server-based dialogue in a later phase; no AI calls per frame; deterministic game state remains authoritative.
+### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
+Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC/Android) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md) mục 5.
 
-## Day 1 exit criteria
-- Project opens in Godot 4.7.2.
-- F5 starts a scene with keyboard-controlled character and following camera.
-- At least one obstacle blocks movement.
-- Headless import and smoke test succeed on developer machine.
-- Code and docs are committed to Git; no secrets.
+### 6a. UI v2 (15/11)
+- **Phân tích tham khảo:** interfaceingame.com/games/stardew-valley – khung 9-slice pixel, font bitmap có bóng 1px, icon thay chữ, HUD tối giản, hội thoại có chân dung, menu tab overlay. Chỉ học nguyên tắc.
+- **Font: Uiters Pixel** (Regular + Bold, tự làm bằng `make_font.py`; 241 glyph, đủ 134 chữ có dấu tiếng Việt; ô 16px, chữ hoa 8px, rộng chủ yếu 5px). Bản sao cục bộ, không commit: `ref/uiters_online_handoff/fonts/`.
+  - Trong game: dùng **BMFont** (`.fnt` + `.png`) cho khớp pixel; TTF nếu cần (Antialiasing = None, Hinting = None, Subpixel = Disabled). Chỉ dùng cỡ 16 hoặc bội số; khoảng cách dòng 18px.
+  - Trong Figma (lớp 1280×720 = ×2): cần **cài TTF lên máy** để Figma thấy font. Ánh xạ text style dự kiến:
 
-## Explicit non-goals for Day 1
-Detailed campus accuracy, advanced NPCs, classes, inventory, save/load, audio, multiplayer, LLM backend, monetization.
+| Text style | Uiters Pixel | Cỡ |
+|---|---|---|
+| Logo | Bold | 128 (×8) |
+| Tiêu đề lớn (tên địa điểm, điểm số, PERFECT) | Bold | 64 (×4) |
+| Tiêu đề bảng | Bold | 32 (×2) |
+| Menu & nút | Bold | 32 |
+| Hội thoại & thông báo | Regular | 32, dòng 36 |
+| Văn bản dài | Regular | 32, dòng 36 |
 
-## Day 2 playable behavior (historical)
-The player moves in eight directions with WASD or arrows at the same cardinal and diagonal speed. Four facing directions each have idle and walk animations; releasing movement retains facing, and pressing into an obstacle faces it without walking in place. Diagonal facing uses the horizontal direction. The camera follows on whole pixels with configurable zoom and future world limits. Original placeholder sprites and the abstract Day 1 obstacles remain temporary. No NPC or quest features are part of Day 2.
+  - **Trạng thái:** Figma đang tạm dùng Handjet/VT323 trong text style; **đổi sang Uiters Pixel ngay khi font được cài** (đổi text style là toàn bộ màn đổi theo, gồm cả màn 11–19).
+- **Khung gỗ pixel trong Figma** (auto-layout lồng nhau, co giãn được): viền mực 2px → vát sáng trên–trái (`#dfbf8a`) → vát tối dưới–phải (`#674c3b`) → dải gỗ 4px (`#c49a6c`) có 4 đinh góc → viền trong mực 2px → nền giấy (`#eee5cf`). Nút, phím, ô, thanh: góc vuông, viền mực 2px.
+- **Bộ khung 9-slice cho Godot** (`ui_kit_wood_v1.png` + `.json` cho `NinePatchRect`, script `make_ui_kit.py`; bản sao cục bộ, không commit: `ref/uiters_online_handoff/ui_kit/`).
+- **Bảng màu (tông sổ tay gỗ cũ):** mực `#222034`; gỗ `#dfbf8a` / `#c49a6c` / `#987051` / `#674c3b`; giấy `#eee5cf`; nút thường `#dfbf8a`, hover `#e5ac69`, nhấn `#c49a6c`; phím/nút đóng `#c46c56` + bóng `#914b4b`; tiến độ `#a4bb72` / `#527a49`; chữ `#3f3f55`, chữ phụ `#987051`.
 
-## Day 3 playable behavior (historical)
-The outdoor campus blockout includes verified building names A–E in an explicitly provisional gameplay arrangement. A continuous road loop, pedestrian paths, plaza and lawn connect accessible entrance aprons and eight stable destination markers. Walls and a closed fence prevent passage; the camera follows within the map. Interiors remain closed. Building positions, footprints, entrances, vegetation and boundary geometry are unverified and visibly marked as provisional; screen directions are not geographic bearings. See `CAMPUS_REFERENCE.md`. No NPC, academic or quest system is part of Day 3.
+## 7. Thứ tự làm
+Theo [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 5 (G0–G11, khoảng 26–35 ngày): dọn tài liệu và gỡ Chương 1 → mạng → phòng + chat → đăng nhập → avatar → nhiệm vụ đầu → Ném bóng → piano → Đối kháng offline → Đối kháng online + BXH → hoàn thiện UI → phát hành. Chế độ khách để sau cùng.
 
-## UIT entrance prototype (historical)
-
-The arrival area contains concept-A low white retractable gates, a blue-white
-guard booth and brown-gold Vietnamese stone sign. The player can walk through
-the middle gap; prop bases block movement. Artwork derives from user-supplied
-photos; game position/size remain provisional. The surrounding A-E blockout is
-still abstract. This adds no external map exit, NPC, quest or generation service.
-
-## Risks
-Campus scale and artwork time; web performance; unverified locations; inconsistent AI art; scope creep; LLM cost/privacy. Mitigations: placeholder blockout, short tasks, human review, measure before optimization, server-side LLM later.
-
-## UIT relative layout — 2026-11-04 (historical)
-
-The outdoor blockout now uses the official March 2026 exam diagram with the main
-gate at screen bottom: A left/E right near arrival, B above A, C right of B and
-above E, D by the upper secondary entrance. Existing placeholder building forms
-and entrance props remain. Data resources own placement and route geometry;
-scale, exact footprints/doors, boundary and outdoor anchors remain provisional.
-No new final or placeholder art, interiors or external transition is added.
-Source evidence is in [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md); the earlier Day 3 description above records the historical abstract arrangement.
+## 8. Còn mở [MỞ]
+- Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
+- Thiết kế emote (người dùng tự làm).
+- Ý tưởng minigame tiếp theo và địa điểm của chúng.
+- Màn còn thiếu: Thẻ SV & Tủ đồ, Bạn bè, Sổ tay (tab menu), hiệu chỉnh độ trễ, chọn bài piano, tạm dừng piano, hộp thoại nhận vật phẩm (thẻ / áo).
+- Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
+- Chụp ảnh / album của Chương 1: có giữ cho tab Sổ tay không (hiện tắt khỏi luồng, code vẫn còn).
+- Chế độ khách: hoãn; khi làm lại cần chốt thẻ + dây của khách.
+- Icon pixel cho tab menu, nút HUD.
+- ~~Ghi ID polygon 2 sân bóng rổ sau Tòa C vào `CAMPUS_REFERENCE.md` (bước G0).~~ Xong 15/11: [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md).
+- Chọn bài piano demo.
+- Chọn VPS / tên miền.
+- Hỗ trợ điện thoại (sau) – hướng đề xuất ở 2b.
+- Đối kháng: giới hạn thời gian dự phòng cho trận online, zoom camera cả sân, hằng số Elo.

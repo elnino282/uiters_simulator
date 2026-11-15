@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [BASKETBALL.md](../../BASKETBALL.md)
+
 # Kiến trúc Godot đề xuất: minigame Đối kháng bóng rổ
 
 Trạng thái: **đã duyệt** (owner, 2026-11-15). Các quyết định cấu trúc PD-038, PD-039, PD-040, PD-042 là `Accepted`, PD-041 chấp nhận phạm vi trong

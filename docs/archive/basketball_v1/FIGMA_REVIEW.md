@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [BASKETBALL.md](../../BASKETBALL.md)
+
 # Rà soát Figma "Uiters Online – Wireframe UI"
 
 File: `x5P1rmDvcDGn8Jp3A7Yxiz`, trang "Page 1". Rà soát ngày 2026-11-15 sau khi phân tích cơ chế

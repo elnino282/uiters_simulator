@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [BASKETBALL.md](../../BASKETBALL.md)
+
 # Kế hoạch triển khai: minigame Đối kháng bóng rổ
 
 Mỗi giai đoạn là một PR nhỏ, kiểm được, theo READ → ANALYZE → PLAN → IMPLEMENT → VERIFY → REVIEW → DOCUMENT

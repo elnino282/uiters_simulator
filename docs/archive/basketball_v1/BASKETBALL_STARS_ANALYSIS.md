@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [BASKETBALL.md](../../BASKETBALL.md)
+
 # Phân tích cơ chế gameplay: Basketball Stars (Y8)
 
 Ngày phân tích: 2026-11-15. Mục đích: lấy cơ chế thể loại (bóng rổ đối kháng 1v1/2v2 góc nhìn ngang) làm tham chiếu

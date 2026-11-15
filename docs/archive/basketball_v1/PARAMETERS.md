@@ -1,3 +1,5 @@
+> Đã thay thế 15/11/2026 – xem [BASKETBALL.md](../../BASKETBALL.md)
+
 # Thông số vật lý và gameplay
 
 Nguồn và nhãn: xem [BASKETBALL_STARS_ANALYSIS.md](BASKETBALL_STARS_ANALYSIS.md#0-nhãn-độ-tin-cậy). Đơn vị gốc là
