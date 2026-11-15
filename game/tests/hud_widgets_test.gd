@@ -433,13 +433,14 @@ func _test_preview() -> void:
 
 
 func _test_main_scene() -> void:
-	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate() as Node2D
-	root.add_child(main)
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate()
+	root.add_child(game)
 	await ticks(3)
+	var main := game.get_node("LevelHost/Main") as Node2D
 	var player := main.get_node("World/Player") as Player
-	var prompt := main.get_node("HUD/InteractionPrompt") as InteractionPrompt
-	var hud := main.get_node("HUD/QuestHud") as QuestHud
-	var box := main.get_node("HUD/DialogueBox") as DialogueBox
+	var prompt := game.get_node("HUD/InteractionPrompt") as InteractionPrompt
+	var hud := game.get_node("HUD/QuestHud") as QuestHud
+	var box := game.get_node("HUD/DialogueBox") as DialogueBox
 	var chi := main.get_node("World/NPCs/StudentChi") as NPC
 	player.global_position = chi.global_position + Vector2(0, 30)
 	await ticks(SLIDE_TICKS)
@@ -459,7 +460,7 @@ func _test_main_scene() -> void:
 	await ticks(SLIDE_TICKS)
 	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")
 	check(hud.visible and hud.text.begins_with("Sáng · Trở thành Uiter"), "Main: HUD shows the period and the quest")
-	main.queue_free()
+	game.queue_free()
 	await ticks(1)
 
 

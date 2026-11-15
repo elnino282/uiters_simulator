@@ -8,7 +8,8 @@ extends SceneTreeTest
 ## registered and free; the counter and the info board are Interactables; reading the board through GameplayRoot is
 ## recorded as TALKED_TO(board_cafe_voi) and walking into the entrance as VISITED(loc_cafe_voi).
 
-const MAIN_SCENE := "res://scenes/main/main.tscn"
+## The shell (PD-018): the event checks need GameplayRoot; `main` is the campus level under it.
+const GAME_SCENE := "res://scenes/main/game.tscn"
 const ART := "res://assets/campus/buildings/uit_cafe_voi_v02.png"
 const PROPS := "res://assets/campus/cafe_voi/uit_cafe_voi_props_v02.png"
 const WORLD_LAYER := 2
@@ -33,11 +34,11 @@ var art: Image
 
 
 func run_tests() -> void:
-	var scene := (load(MAIN_SCENE) as PackedScene).instantiate()
+	var scene := (load(GAME_SCENE) as PackedScene).instantiate()
 	root.add_child(scene)
 	current_scene = scene
 	await ticks(3)
-	main = scene as Node2D
+	main = scene.get_node("LevelHost/Main") as Node2D
 	art = (load(ART) as Texture2D).get_image()
 	_test_draft_hidden()
 	_test_layers()
@@ -271,9 +272,9 @@ func _test_canopies() -> void:
 
 
 func _test_events() -> void:
-	var gameplay := main.get_node("Gameplay") as GameplayRoot
+	var gameplay := current_scene.get_node("Gameplay") as GameplayRoot
 	var player := main.get_node("World/Player") as Node2D
-	var box := main.get_node("HUD/DialogueBox") as DialogueBox
+	var box := current_scene.get_node("HUD/DialogueBox") as DialogueBox
 	var state := gameplay.state
 	player.global_position = _door()
 	await ticks(6)

@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main/game_shell.gd" id="1_shell"]
+[ext_resource type="Script" path="res://scripts/world/level_host.gd" id="2_level_host"]
+[ext_resource type="PackedScene" path="res://scenes/main/main.tscn" id="3_campus"]
+[ext_resource type="Script" uid="uid://cjg5sip732mo5" path="res://scripts/gameplay/gameplay_root.gd" id="4_gameplay"]
+[ext_resource type="Script" uid="uid://gxtqornvsmys" path="res://scripts/data/quest_definition.gd" id="5_quest_script"]
+[ext_resource type="Resource" uid="uid://b2hxjfve58uju" path="res://data/quests/quest_orientation_day.tres" id="6_quest"]
+[ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="7_item_script"]
+[ext_resource type="Resource" path="res://data/items/item_admission_letter.tres" id="8_item_letter"]
+[ext_resource type="Resource" path="res://data/items/item_student_card.tres" id="9_item_card"]
+[ext_resource type="Resource" path="res://data/items/item_uit_shirt.tres" id="10_item_shirt"]
+[ext_resource type="Script" path="res://scripts/net/net_client.gd" id="11_net_client"]
+[ext_resource type="PackedScene" path="res://scenes/ui/interact_hints.tscn" id="12_hints"]
+[ext_resource type="PackedScene" path="res://scenes/ui/objective_pointer.tscn" id="13_pointer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_hud.tscn" id="14_quest_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="15_toast"]
+[ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="16_prompt"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="17_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sign_view.tscn" id="18_sign_view"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="19_pause"]
+
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net")]
+script = ExtResource("1_shell")
+level_host = NodePath("LevelHost")
+gameplay = NodePath("Gameplay")
+net = NodePath("Net")
+start_level = ExtResource("3_campus")
+metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn)."
+
+[node name="LevelHost" type="Node" parent="."]
+script = ExtResource("2_level_host")
+
+[node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast")]
+script = ExtResource("4_gameplay")
+dialogue_box = NodePath("../HUD/DialogueBox")
+prompt = NodePath("../HUD/InteractionPrompt")
+quest_hud = NodePath("../HUD/QuestHud")
+sign_view = NodePath("../HUD/SignView")
+objective_pointer = NodePath("../HUD/ObjectivePointer")
+interact_hints = NodePath("../HUD/InteractHints")
+toast = NodePath("../HUD/Toast")
+quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
+items = Array[ExtResource("7_item_script")]([ExtResource("8_item_letter"), ExtResource("9_item_card"), ExtResource("10_item_shirt")])
+
+[node name="Net" type="Node" parent="."]
+script = ExtResource("11_net_client")
+metadata/note = "NetClient: gets the player and room from the level facade; connects only when the title screen gives it a server URL (NetConfig)."
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="InteractHints" parent="HUD" instance=ExtResource("12_hints")]
+
+[node name="ObjectivePointer" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("13_pointer")]
+avoid = [NodePath("../QuestHud"), NodePath("../Toast")]
+
+[node name="QuestHud" parent="HUD" instance=ExtResource("14_quest_hud")]
+
+[node name="Toast" parent="HUD" instance=ExtResource("15_toast")]
+
+[node name="InteractionPrompt" parent="HUD" instance=ExtResource("16_prompt")]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DialogueBox" parent="HUD" instance=ExtResource("17_dialogue")]
+
+[node name="SignView" parent="HUD" instance=ExtResource("18_sign_view")]
+
+[node name="PauseMenu" parent="HUD" instance=ExtResource("19_pause")]
+
+[connection signal="notice" from="Net" to="HUD/Toast" method="show_message"]

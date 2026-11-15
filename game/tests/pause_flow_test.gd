@@ -4,7 +4,7 @@ extends SceneTreeTest
 ## the menu, a running dialogue surviving a pause, the campus map taking Esc first, and the way out to the title
 ## screen and back. The menu itself is covered in isolation by ui_screens_test.gd.
 
-const MAIN_SCENE := "res://scenes/main/main.tscn"
+const GAME_SCENE := "res://scenes/main/game.tscn"
 ## Any NPC with a plain, choice-free dialogue (Chi, by Nhà ăn).
 const GUIDE := &"npc_student_chi"
 
@@ -30,8 +30,9 @@ func run_tests() -> void:
 	await ticks(1)
 
 
+## Loads the shell (PD-018); `main` is the campus level under its LevelHost.
 func _load_main() -> void:
-	var scene := (load(MAIN_SCENE) as PackedScene).instantiate()
+	var scene := (load(GAME_SCENE) as PackedScene).instantiate()
 	root.add_child(scene)
 	current_scene = scene
 	await ticks(3)
@@ -39,22 +40,22 @@ func _load_main() -> void:
 
 
 func _bind(scene: Node) -> void:
-	main = scene as Node2D
-	gameplay = main.get_node("Gameplay") as GameplayRoot
+	main = scene.get_node("LevelHost/Main") as Node2D
+	gameplay = scene.get_node("Gameplay") as GameplayRoot
 	player = main.get_node("World/Player") as Player
-	box = main.get_node("HUD/DialogueBox") as DialogueBox
-	menu = main.get_node("HUD/PauseMenu") as PauseMenu
+	box = scene.get_node("HUD/DialogueBox") as DialogueBox
+	menu = scene.get_node("HUD/PauseMenu") as PauseMenu
 	campus_map = main.get_node("HUD/CampusMap") as CampusPixelMap
 
 
 func _test_wiring() -> void:
-	var hud := main.get_node("HUD")
+	var hud := current_scene.get_node("HUD")
 	check(hud is CanvasLayer, "HUD is a CanvasLayer")
-	check(menu != null, "PauseMenu is in the main scene")
+	check(menu != null, "PauseMenu is in the shell HUD")
 	check_eq(menu.get_index(), hud.get_child_count() - 1, "PauseMenu is the last child of HUD, so it draws on top")
 	check_eq(menu.get_rect(), Rect2(0, 0, 640, 360), "PauseMenu covers the whole screen")
 	check_eq(menu.process_mode, Node.PROCESS_MODE_ALWAYS, "PauseMenu runs while the tree is paused")
-	check(menu.handle_navigation, "PauseMenu navigates by itself until the PD-018 shell exists")
+	check(menu.handle_navigation, "PauseMenu navigates to the title screen by itself")
 	check(not menu.visible and not menu.is_open(), "PauseMenu starts closed")
 	check(not paused, "The game starts running")
 
@@ -150,7 +151,7 @@ func _test_map_takes_esc_first() -> void:
 ## G0b: photo mode, the Sổ tay and the bag are out of the flow, so C, J and I open nothing and Esc still pauses.
 func _test_overlay_keys_out_of_flow() -> void:
 	for path in ["HUD/PhotoView", "HUD/JournalScreen", "HUD/BagScreen", "HUD/ChapterCompleteScreen"]:
-		check(current_scene.get_node_or_null(path) == null, "%s is not in the main scene" % path)
+		check(current_scene.get_node_or_null(path) == null and main.get_node_or_null(path) == null, "%s is not in the game" % path)
 	for key: Key in [KEY_C, KEY_J, KEY_I]:
 		await _tap_key(key)
 		check(gameplay.modes.is_exploring() and player.controls_enabled, "Key %s leaves the player exploring" % OS.get_keycode_string(key))
@@ -177,7 +178,7 @@ func _test_to_title_and_back() -> void:
 
 	await _tap_key(KEY_ENTER)
 	await ticks(3)
-	check_eq(current_scene.scene_file_path, MAIN_SCENE, "Bắt đầu loads the campus again")
+	check_eq(current_scene.scene_file_path, GAME_SCENE, "Bắt đầu loads the game again")
 	_bind(current_scene)
 	check(not gameplay.dialogue.is_active() and not box.visible, "The new game has no open dialogue")
 	check(player.controls_enabled and gameplay.detector.enabled, "The new game has free controls")

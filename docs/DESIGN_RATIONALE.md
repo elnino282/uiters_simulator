@@ -77,8 +77,8 @@ Build none of these before the trigger occurs; an interface with one implementat
   NPCs reuse `player_animation.gd` through `update_motion(direction, velocity)`.
 - **Dependency injection** through `@export` node references and `bind(...)` / `configure(...)`.
 - **Generated vs. hand-owned nodes**, separated by meta tags (`campus_generated`, `demo_generated`).
-  Gameplay nodes never go into `CampusPixelArt.tscn`. Today they are in the inherited `main.tscn`
-  (PD-017); PD-018 moves systems and HUD to the `game.tscn` shell and keeps level nodes in level scenes.
+  Gameplay nodes never go into `CampusPixelArt.tscn`. Since G2a (PD-018) systems and the gameplay HUD live in the
+  `game.tscn` shell, level nodes in level scenes (the inherited `main.tscn`), joined through each level's `LevelFacade`.
 - **Separate interaction layer:** interaction areas use physics layer 3 and never block bodies (PD-015).
 
 ## Known risks

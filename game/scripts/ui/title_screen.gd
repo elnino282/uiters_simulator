@@ -7,7 +7,8 @@ extends Control
 signal start_requested
 signal quit_requested
 
-const GAME_SCENE := "res://scenes/main/main.tscn"
+## The persistent shell (PD-018); it loads the campus level itself.
+const GAME_SCENE := "res://scenes/main/game.tscn"
 ## The NetClient inside GAME_SCENE, told which server to join (NetConfig).
 const NET_PATH := ^"Net"
 

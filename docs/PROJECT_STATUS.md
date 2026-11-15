@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G2a). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -25,6 +25,8 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   removed".
 - **Network spike (G1):** a headless Godot server and WebSocket clients; players started from the title screen see each
   other walk on the campus ([NETWORK_DEV.md](NETWORK_DEV.md)). No rooms, names, chat, accounts or minigames yet.
+- **Shell (G2a, PD-018):** Bắt đầu opens `game.tscn`, which keeps `Gameplay`, `Net` and the gameplay HUD and loads the
+  campus level under `LevelHost`; systems reach the level through its `LevelFacade`.
 - Architecture of what exists: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Roadmap
@@ -33,8 +35,10 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 |---|---|---|
 | G0 | Online docs in the repo, Chapter 1 docs archived, decisions recorded, basketball court IDs | Done 2026-11-15 (PR #57) |
 | G0b | Remove the Chapter 1 code, keep the tests green | Done 2026-11-15 (PR #58) |
-| G1 | Network spike: headless server, two clients see each other | **Done 2026-11-16** (not committed) |
-| G2 | Shell `game.tscn` (PD-018), rooms with a 6-character code, names, chat | **Next** |
+| G1 | Network spike: headless server, two clients see each other | Done 2026-11-16 (PR #59) |
+| G2a | Shell `game.tscn` with `LevelHost` and `LevelFacade` (PD-018) | **Done 2026-11-16** (not committed) |
+| G2b | Rooms (UIT + 6-character code, 20 max) and the room screen (Figma 15:548) | **Next** |
+| G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | After G2b |
 | G3–G11 | Google sign-in, avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
 
 ## Test baseline

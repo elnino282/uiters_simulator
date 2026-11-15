@@ -60,7 +60,7 @@ func _test_title_signals() -> void:
 	check_eq(quit_calls.size(), 1, "ui_accept on Thoát emits quit_requested")
 	check(ResourceLoader.exists(TitleScreen.GAME_SCENE), "Bắt đầu points at a real scene")
 	check_eq(ProjectSettings.get_setting("application/run/main_scene"), main_scene, "Main scene is unchanged")
-	check_eq(TitleScreen.GAME_SCENE, "res://scenes/main/main.tscn", "Bắt đầu enters the campus")
+	check_eq(TitleScreen.GAME_SCENE, "res://scenes/main/game.tscn", "Bắt đầu enters the game shell (PD-018)")
 	cell.free()
 
 

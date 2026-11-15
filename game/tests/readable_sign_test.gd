@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## The gate A stone sign on the real main scene, through real key events: E opens the close-up, the player is
 ## held while it shows, E and Esc close it, and Esc does not reach the pause menu. Also the v04 art at 1x.
 
-const MAIN_SCENE := "res://scenes/main/main.tscn"
+const GAME_SCENE := "res://scenes/main/game.tscn"
 const CLOSEUP := "res://assets/campus/uit_gate/uit_gate_stone_sign_closeup_v04.png"
 
 var main: Node2D
@@ -16,17 +16,17 @@ var menu: PauseMenu
 
 
 func run_tests() -> void:
-	var scene := (load(MAIN_SCENE) as PackedScene).instantiate()
+	var scene := (load(GAME_SCENE) as PackedScene).instantiate()
 	root.add_child(scene)
 	current_scene = scene
 	await ticks(3)
-	main = scene as Node2D
-	gameplay = main.get_node("Gameplay") as GameplayRoot
+	main = scene.get_node("LevelHost/Main") as Node2D
+	gameplay = scene.get_node("Gameplay") as GameplayRoot
 	player = main.get_node("World/Player") as Player
 	reader = main.get_node("World/GateA/StoneSignReader") as ReadableSign
-	view = main.get_node("HUD/SignView") as SignView
-	prompt = main.get_node("HUD/InteractionPrompt") as InteractionPrompt
-	menu = main.get_node("HUD/PauseMenu") as PauseMenu
+	view = scene.get_node("HUD/SignView") as SignView
+	prompt = scene.get_node("HUD/InteractionPrompt") as InteractionPrompt
+	menu = scene.get_node("HUD/PauseMenu") as PauseMenu
 	_test_wiring()
 	_test_art_scale()
 	_test_placeholders_hidden()

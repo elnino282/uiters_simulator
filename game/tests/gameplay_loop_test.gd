@@ -6,6 +6,8 @@ extends SceneTreeTest
 
 const QUEST_ID := &"quest_orientation_day"
 
+## The shell (PD-018) and the campus level under its LevelHost.
+var game: Node
 var main: Node2D
 var gameplay: GameplayRoot
 var player: Player
@@ -18,14 +20,15 @@ var barrier: GateBarrier
 
 
 func run_tests() -> void:
-	main = (load("res://scenes/main/main.tscn") as PackedScene).instantiate() as Node2D
-	root.add_child(main)
+	game = (load("res://scenes/main/game.tscn") as PackedScene).instantiate()
+	root.add_child(game)
 	await ticks(3)
-	gameplay = main.get_node("Gameplay") as GameplayRoot
+	main = game.get_node("LevelHost/Main") as Node2D
+	gameplay = game.get_node("Gameplay") as GameplayRoot
 	player = main.get_node("World/Player") as Player
-	box = main.get_node("HUD/DialogueBox") as DialogueBox
-	prompt = main.get_node("HUD/InteractionPrompt") as InteractionPrompt
-	hud = main.get_node("HUD/QuestHud") as QuestHud
+	box = game.get_node("HUD/DialogueBox") as DialogueBox
+	prompt = game.get_node("HUD/InteractionPrompt") as InteractionPrompt
+	hud = game.get_node("HUD/QuestHud") as QuestHud
 	locations = main.get_node("World/Locations") as CampusLocations
 	checkpoint = main.get_node("World/GateA/Checkpoint") as GateCheckpoint
 	barrier = main.get_node("World/GateA/Barrier") as GateBarrier
@@ -34,7 +37,7 @@ func run_tests() -> void:
 	await _test_loop()
 	await _test_gate()
 	await _test_modes()
-	main.queue_free()
+	game.queue_free()
 	await ticks(1)
 
 
@@ -163,7 +166,7 @@ func _test_loop() -> void:
 	check(pointer != null and gameplay.interact_hints != null, "GameplayRoot resolves the guidance views")
 	check(pointer.target == locations.get_location_anchor(&"loc_gate_a_check"), "Step 0 guides to the gate check")
 	check(map.has_objective(), "The map marks the current objective")
-	var toast := main.get_node("HUD/Toast") as Toast
+	var toast := game.get_node("HUD/Toast") as Toast
 	check(gameplay.toast == toast and map.locked, "The map is locked before the gate")
 	await _tap_key(KEY_M)
 	check(not map.visible and toast.current() == Toast.MAP_LOCKED, "M explains where to get the map")

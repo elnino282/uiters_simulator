@@ -64,8 +64,8 @@ Rationale: `docs/DESIGN_RATIONALE.md`.
     Phase 03 PNGs in `game/assets/{tiles,campus/gate_demo,campus/buildings}` (`python tools/art/render_phase03_art.py`).
 - Never add gameplay nodes to the generated campus scene. Gameplay systems and the gameplay HUD go in
   the persistent shell `scenes/main/game.tscn`; level-specific nodes (locations, NPCs, doors) go in
-  hand-owned level scenes (campus: the inherited `scenes/main/main.tscn`) (PD-018). Until PD-018 is
-  implemented, the shell does not exist and the gameplay layer is still in `main.tscn`.
+  hand-owned level scenes (campus: the inherited `scenes/main/main.tscn`) (PD-018). A level exposes what the shell
+  needs through its `LevelFacade` child; the shell binds to it when `LevelHost` loads the level.
 - Do not change the campus layout, extend the 3D-to-2D conversion, import external
   campus maps, or replace approved pixel art. No Three.js or React Three Fiber.
 - Headless import can rewrite `*.import` files. Do not commit that churn unless intended.
