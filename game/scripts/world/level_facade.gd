@@ -14,7 +14,7 @@ extends Node
 @export var gate: GateCheckpoint
 ## The level's map overlay, if any (the campus map is part of the generated campus HUD).
 @export var campus_map: CampusPixelMap
-## Where other players appear (G1, PD-047), if the level is online.
-@export var net_room: NetRoom
+## Root of the network branch (rooms of other players, PD-047), if the level is online.
+@export var net_lobby: NetLobby
 ## Signs that open the shell's SignView.
 @export var readable_signs: Array[ReadableSign] = []

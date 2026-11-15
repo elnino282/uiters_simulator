@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 2,
-    "review": 10
+    "review": 12
   },
   "assets": [
     {
@@ -945,6 +945,35 @@
       "manifest": "docs/art/manifests/ui_album_places_v01.json"
     },
     {
+      "id": "ui_font_uiters_pixel",
+      "category": "ui",
+      "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. The G2b room screens use it now; step G2f switches the whole theme from VT323 (owner, 2026-11-16).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Glyphs drawn row by row in game/art_source/ui_font_uiters_pixel/make_font.py (Python + Pillow + fontTools, no outside font), delivered in the owner's handoff ref/uiters_online_handoff/fonts on 2026-11-15; the .fnt files were copied with only the page file name changed to the snake_case PNG names on 2026-11-16. The TTF versions (for Figma) are kept beside the script. Page SHA-256: regular 9583fbe3a3a6c91dd1741fa3216b76e0d84302232c9e7ff1a66c180fdf4b8421, bold 36699c60c9dfcf8e495ce6e57cb8cf16c5f24b7e9a91c89c99df52e65eb7b440."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/font/uiters_pixel_regular.png",
+      "expected_size": {
+        "width": 320,
+        "height": 128,
+        "frame_width": 320,
+        "frame_height": 128
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/ui/ui_theme_online.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Project-owned: made for Uiters by the project's own script; no third-party font data.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_font_uiters_pixel.json"
+    },
+    {
       "id": "ui_font_vt323",
       "category": "ui",
       "description": "VT323 Regular, the main UI font. Runtime file game/assets/ui/font/VT323-Regular.ttf with its licence game/assets/ui/font/OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
@@ -972,6 +1001,37 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_font_vt323.json"
+    },
+    {
+      "id": "ui_kit_wood_v1",
+      "category": "ui",
+      "description": "Wood UI kit for the online screens (G2b onward): a 128x112 atlas of 9-slice regions (panel, dialogue, tabs, buttons normal/hover/pressed, slot, tooltip, progress bar background/fill, close, keycap, sun icon). Region rectangles and patch margins are in game/assets/ui/kit/ui_kit_wood_v1.json; NinePatchRects and theme StyleBoxTextures cut their regions from this sheet. Matches the 'UI gỗ' colours of the Figma file x5P1rmDvcDGn8Jp3A7Yxiz.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Generated for the project by game/art_source/ui_kit_wood_v1/make_ui_kit.py (Python + Pillow, every pixel drawn by code, no outside image), delivered in the owner's handoff ref/uiters_online_handoff/ui_kit on 2026-11-15 and copied unmodified on 2026-11-16 (SHA-256 61128785eb622a62b520f49ee4261ac8614f33d2de90ef2fab25910318691c41). Its colours (ink 222034, wood dfbf8a/c49a6c/987051/674c3b, paper eee5cf, key c46c56/914b4b, progress a4bb72/527a49) are the GDD §6a 'UI gỗ' palette, which extends upl_core_v1; the owner chose this kit for the G2 screens on 2026-11-16."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/kit/ui_kit_wood_v1.png",
+      "expected_size": {
+        "width": 128,
+        "height": 112,
+        "frame_width": 128,
+        "frame_height": 112
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/ui/ui_theme_online.tres",
+        "game/scenes/ui/room_screen.tscn",
+        "game/scenes/ui/room_panel.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Project-owned: made for Uiters by the project's own script; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_kit_wood_v1.json"
     },
     {
       "id": "uit_asphalt_v02",

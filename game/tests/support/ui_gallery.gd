@@ -2,7 +2,7 @@ extends Control
 ## Preview-only glue for scenes/tests/ui_gallery.tscn. The samples live in the scenes under
 ## scenes/tests/gallery/, which reveal themselves; focus can only be taken at runtime.
 
-const PAGE_SIZE := Vector2i(1920, 1080)
+const PAGE_SIZE := Vector2i(1920, 1440)
 
 ## The preview scenes on this page. Each lists its own `samples`.
 @export var previews: Array[Control] = []

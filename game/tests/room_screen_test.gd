@@ -1,0 +1,190 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/room_screen_test.gd
+## G2b UI (Figma 15:548, 57:76): the room screen (name and code checks, requests, refusals, layout and text fit), the
+## HUD room panel, and the shell flow against a real server: connect → room screen holds the controls → join → the
+## room panel shows and the quest card moves below it.
+
+const ROOM_SCREEN := "res://scenes/ui/room_screen.tscn"
+const ROOM_PANEL := "res://scenes/ui/room_panel.tscn"
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const TEST_SETTINGS := "user://test_settings.cfg"
+const SAFE := Rect2(8, 8, 624, 344)
+
+
+func run_tests() -> void:
+	await _test_screen()
+	await _test_layout()
+	await _test_panel()
+	_test_settings()
+	await _test_shell_flow()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _mount(path: String) -> Control:
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var scene := (load(path) as PackedScene).instantiate() as Control
+	cell.add_child(scene)
+	await ticks(2)
+	return scene
+
+
+func _test_screen() -> void:
+	var screen := await _mount(ROOM_SCREEN) as RoomScreen
+	check(not screen.visible, "The room screen starts hidden")
+	var joins := record(screen.join_requested)
+	var creates := record(screen.create_requested)
+	var name_input := screen.get_node("%NameInput") as LineEdit
+	var status := screen.get_node("%Status") as Label
+	var join_public := screen.get_node("%JoinPublic") as Button
+	screen.open("")
+	await ticks(1)
+	check(screen.visible and name_input.has_focus(), "Without a saved name the name field takes focus")
+	check_eq((screen.get_node("%Greeting") as Label).text, RoomScreen.GREETING_EMPTY, "Greeting without a name")
+	join_public.pressed.emit()
+	check(joins.is_empty() and status.text == RoomRules.refusal_text(RoomRules.Refusal.BAD_NAME), "An empty name is not sent")
+	screen.open("Lan")
+	await ticks(1)
+	check(join_public.has_focus(), "With a saved name, Vào phòng takes focus")
+	check_eq((screen.get_node("%Greeting") as Label).text, "Xin chào, Lan", "The greeting uses the name")
+	join_public.pressed.emit()
+	check_eq(joins, [["Lan", RoomRules.PUBLIC_CODE]], "Vào phòng asks for the shared room")
+	check(join_public.disabled and status.text == RoomScreen.WAITING, "The buttons wait for the answer")
+	screen.show_refusal(RoomRules.Refusal.FULL)
+	check(not join_public.disabled and status.text == RoomRules.refusal_text(RoomRules.Refusal.FULL), "A refusal is shown and the buttons come back")
+
+	var code_input := screen.get_node("%CodeInput") as LineEdit
+	(screen.get_node("%JoinCode") as Button).pressed.emit()
+	check(joins.size() == 1 and status.text == RoomRules.refusal_text(RoomRules.Refusal.BAD_CODE), "No code: not sent")
+	code_input.text = "k7f 2q-a9"
+	code_input.text_changed.emit(code_input.text)
+	var boxes := ""
+	for i in range(1, 7):
+		boxes += (screen.get_node("%%Code%d" % i) as Label).text
+	check_eq(boxes, "K7F2QA", "The six boxes show the code, upper-cased and filtered")
+	check_eq(screen.code(), "K7F2QA", "code() is the filtered code")
+	(screen.get_node("%JoinCode") as Button).pressed.emit()
+	check_eq(joins[-1], ["Lan", "K7F2QA"], "Vào phòng bạn asks for that room")
+	screen.show_refusal(RoomRules.Refusal.NO_SUCH_ROOM)
+
+	check(not screen.listed(), "A new room is Riêng tư by default")
+	(screen.get_node("%Listed") as Button).button_pressed = true
+	(screen.get_node("%Create") as Button).pressed.emit()
+	check_eq(creates, [["Lan", true]], "Tạo mã phòng asks for a Công khai room")
+	check(not (screen.get_node("%Private") as Button).button_pressed, "The two modes exclude each other")
+
+	screen.set_room_info(12, PackedStringArray(["Minh Anh", "Gia Huy", "Thu Trang", "Lan"]))
+	check_eq((screen.get_node("%OnlineCount") as Label).text, "12/20 người đang online", "Shared room count")
+	check_eq((screen.get_node("%OnlineNames") as Label).text, "Minh Anh, Gia Huy, Thu Trang…", "The first three names")
+	check_eq((screen.get_node("%OnlineBar") as ProgressBar).value, 12.0, "The bar shows the count")
+	screen.set_room_info(0, PackedStringArray())
+	check_eq((screen.get_node("%OnlineNames") as Label).text, RoomScreen.NOBODY, "An empty room says so")
+	screen.get_parent().free()
+
+
+func _fits(control: Control) -> bool:
+	var font := control.get_theme_font(&"font")
+	var size := control.get_theme_font_size(&"font_size")
+	var text: String = control.get("text")
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var room := control.size.x
+	if control is Button:
+		var style := control.get_theme_stylebox(&"normal")
+		room -= style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
+	return width <= room + 0.5
+
+
+func _test_layout() -> void:
+	var screen := await _mount(ROOM_SCREEN) as RoomScreen
+	screen.open("Nguyễn Văn A")
+	screen.set_room_info(12, PackedStringArray(["Minh Anh", "Gia Huy", "Thu Trang", "Lan"]))
+	await ticks(2)
+	check_eq(screen.theme.resource_path, "res://assets/ui/ui_theme_online.tres", "The room screen uses the wood theme")
+	var font := screen.get_theme_font(&"font")
+	check(font.resource_path.ends_with("uiters_pixel_regular.fnt"), "Text uses Uiters Pixel (%s)" % font.resource_path)
+	check_eq(screen.get_theme_font_size(&"font_size"), 16, "at 16 px")
+	for card_name in ["CardPublic", "CardCode", "CardCreate", "NamePanel", "TitleFrame"]:
+		var card := screen.get_node(card_name) as NinePatchRect
+		var rect := card.get_global_rect()
+		check(SAFE.encloses(rect), "%s stays inside the safe margin (%s)" % [card_name, rect])
+		check_eq(rect.position, rect.position.round(), card_name + " sits on whole pixels")
+		check_eq(card.region_rect, Rect2(0, 0, 48, 48), card_name + " is the kit's wood panel")
+		for node in card.find_children("*", "Control", true, false):
+			var control := node as Control
+			if not control.is_visible_in_tree() or control.size == Vector2.ZERO:
+				continue
+			check(rect.grow(0.5).encloses(control.get_global_rect()), "%s stays inside %s" % [control.name, card_name])
+			if (control is Label and (control as Label).autowrap_mode == TextServer.AUTOWRAP_OFF \
+					and (control as Label).text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING) or control is Button:
+				check(_fits(control), "Text fits: %s '%s'" % [control.name, control.get("text")])
+	for path in ["CardCode/Margin/Stack/CodeHint", "CardCreate/Margin/Stack/CreateHint"]:
+		check((screen.get_node(path) as Label).get_line_count() <= 2, path + " needs at most two lines")
+	check(_fits(screen.get_node("TitleFrame/Heading") as Control), "The heading fits its frame")
+	screen.get_parent().free()
+
+
+func _test_panel() -> void:
+	var panel := await _mount(ROOM_PANEL) as RoomPanel
+	check(not panel.visible, "The room panel starts hidden")
+	var copies := record(panel.code_copied)
+	panel.show_room("K7F2QA", 8)
+	await ticks(1)
+	var copy := panel.get_node("%CopyCode") as Button
+	check(panel.visible and copy.visible, "A private room shows its code and a copy button")
+	check_eq((panel.get_node("%RoomTitle") as Label).text, "Phòng K7F2QA", "Private room title")
+	check_eq((panel.get_node("%RoomCount") as Label).text, "8/20 người", "Member count")
+	copy.pressed.emit()
+	check_eq(copies, [["K7F2QA"]], "Sao chép mã reports the code")
+	check(SAFE.encloses(panel.get_global_rect()) and _fits(copy), "The panel fits the corner and its button text fits")
+	panel.show_room(RoomRules.PUBLIC_CODE, 12)
+	check(not copy.visible and (panel.get_node("%RoomTitle") as Label).text == RoomPanel.PUBLIC_TITLE, "The shared room has no code to copy")
+	panel.set_count(13)
+	check_eq((panel.get_node("%RoomCount") as Label).text, "13/20 người", "The count updates")
+	panel.clear()
+	check(not panel.visible, "Leaving hides the panel")
+	panel.get_parent().free()
+
+
+func _test_settings() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var settings := LocalSettings.new(TEST_SETTINGS)
+	check_eq(settings.display_name(), "", "No settings file: no name")
+	settings.set_display_name("Nguyễn Văn A")
+	check_eq(LocalSettings.new(TEST_SETTINGS).display_name(), "Nguyễn Văn A", "The name is remembered")
+
+
+## The shell against a real server: the room screen opens on connect and holds the controls; joining shows the panel.
+func _test_shell_flow() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var server := NetTestSupport.start_server(self)
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.net.server_url = NetTestSupport.url(server)
+	root.add_child(game)
+	var screen := game.room_screen
+	var panel := game.room_panel
+	var quest := game.quest_hud
+	var quest_top := quest.offset_top
+	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.visible), "Connecting opens the room screen")
+	check_eq(game.gameplay.modes.current(), ModeController.Mode.MENU, "The room screen holds the controls")
+	check(not game.gameplay.player.controls_enabled, "The player cannot walk behind it")
+	var name_input := screen.get_node("%NameInput") as LineEdit
+	name_input.grab_focus()
+	name_input.text = "Lan"
+	(screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not screen.visible), "Joining closes the room screen")
+	var focus_owner := game.get_viewport().gui_get_focus_owner()
+	check(focus_owner == null or not screen.is_ancestor_of(focus_owner), "No field of the closed room screen keeps the keyboard")
+	check(game.gameplay.modes.is_exploring() and game.gameplay.player.controls_enabled, "The player walks again")
+	check(panel.visible and panel.room_code == RoomRules.PUBLIC_CODE, "The room panel shows the shared room")
+	check(quest.offset_top >= panel.offset_bottom, "The quest card moves below the room panel (%s)" % quest.offset_top)
+	check_eq(LocalSettings.new(TEST_SETTINGS).display_name(), "Lan", "The typed name is remembered")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room != null and game.net.room.players.get_child_count() == 1), "The player's own node is spawned")
+	check(server.members(RoomRules.PUBLIC_CODE).size() == 1, "The server has one member in UIT")
+	server.stop()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not panel.visible), "Losing the server hides the panel")
+	check_eq(quest.offset_top, quest_top, "and puts the quest card back")
+	game.queue_free()
+	server.queue_free()
+	await ticks(2)

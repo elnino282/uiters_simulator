@@ -5,15 +5,19 @@ through a Cloudflare quick tunnel. Design: PD-047 in [PATTERN_DECISIONS.md](PATT
 [ARCHITECTURE.md](ARCHITECTURE.md), "Network spike". Commands run from the repository root; use the full path of the
 Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Contents/MacOS/Godot`).
 
-## What G1 does
+## What it does (G1, rooms since G2b)
 
 - A headless Godot server (`game/scenes/net/server_main.tscn`) accepts WebSocket clients, spawns one placeholder
   figure per player at the gate A spawn point, and decides every position: a step longer than walking speed allows is
   cut.
 - A client connects only when the game is started from the title screen (**Bắt đầu**). Running `main.tscn` directly
   and every test suite stay offline. Without a server the game still runs alone and shows "Không kết nối được máy chủ".
-- Other players appear as the player placeholder sprite and move smoothly (about 100 ms behind). One room only;
-  rooms, names and chat are G2.
+- Once connected, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters, remembered in
+  `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character code, or
+  **Tạo mã phòng** for a new private room. At most 20 players per room. The joined room shows top-left
+  ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
+- Other players appear as the player placeholder sprite and move smoothly (about 100 ms behind). Names above heads
+  and chat are G2c.
 
 ## Server address
 
@@ -45,7 +49,9 @@ godot --path game
 godot --path game
 ```
 
-Each window shows "Đã kết nối máy chủ" and the other player's figure at the gate. Walk in one window and watch the
+Each window shows "Đã kết nối máy chủ" and the room screen. To share a private room: in window 1 type a name and
+press **Tạo mã phòng**; the code shows top-left (**Sao chép mã** copies it). In window 2 type another name, enter the
+code and press **Vào phòng bạn**. Each window then shows the other player's figure at the gate. Walk in one window and watch the
 figure move in the other. To use another server, add `-- --server ws://HOST:PORT` to each command.
 
 From the editor: **Debug → Customize Run Instances**, enable 2 instances, then F5.

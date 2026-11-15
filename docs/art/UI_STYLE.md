@@ -1,5 +1,9 @@
 # Phong cách UI: "Sổ tay gỗ" (UI-1)
 
+> **16/11/2026:** font **Uiters Pixel** (cỡ 16/32, manifest `ui_font_uiters_pixel`) đã dùng cho màn Chọn phòng (G2b) và
+> sẽ thay VT323 cho toàn game ở bước **G2f** ([ONLINE_PLAN.md](../ONLINE_PLAN.md)); các số đo VT323 dưới đây được viết lại ở
+> bước đó.
+
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
 prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../archive/MVP_CAMPUS_TOUR.md)). Đã triển khai: font
 VT323, `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại, prompt [E], HUD quest (UI-4,

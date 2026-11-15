@@ -5,21 +5,22 @@
 [ext_resource type="PackedScene" path="res://scenes/tests/gallery/screens_preview.tscn" id="3_screens"]
 [ext_resource type="PackedScene" path="res://scenes/tests/gallery/dialogue_preview.tscn" id="4_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/tests/gallery/hud_preview.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://scenes/tests/gallery/online_preview.tscn" id="6_online"]
 
 [node name="UiGallery" type="Control" node_paths=PackedStringArray("previews", "focused_sample")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
-offset_bottom = 1080.0
+offset_bottom = 1440.0
 theme = ExtResource("1_theme")
 script = ExtResource("2_gallery")
-previews = [NodePath("ScreensPreview"), NodePath("DialoguePreview"), NodePath("HudPreview")]
+previews = [NodePath("ScreensPreview"), NodePath("DialoguePreview"), NodePath("HudPreview"), NodePath("OnlinePreview")]
 focused_sample = NodePath("ScreenWidgets/ButtonFocus")
 
 [node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 0
 offset_right = 1920.0
-offset_bottom = 1080.0
+offset_bottom = 1440.0
 color = Color(0.443137, 0.576471, 0.419608, 1)
 
 [node name="ScreensPreview" parent="." instance=ExtResource("3_screens")]
@@ -34,6 +35,11 @@ offset_bottom = 720.0
 layout_mode = 0
 offset_top = 720.0
 offset_bottom = 1080.0
+
+[node name="OnlinePreview" parent="." instance=ExtResource("6_online")]
+layout_mode = 0
+offset_top = 1080.0
+offset_bottom = 1440.0
 
 [node name="ScreenWidgets" type="Control" parent="."]
 anchors_preset = 0

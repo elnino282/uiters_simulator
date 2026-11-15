@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_kit_wood_v1",
+  "kind": "ui",
+  "status": "review",
+  "description": "Wood UI kit for the online screens (G2b onward): a 128x112 atlas of 9-slice regions (panel, dialogue, tabs, buttons normal/hover/pressed, slot, tooltip, progress bar background/fill, close, keycap, sun icon). Region rectangles and patch margins are in game/assets/ui/kit/ui_kit_wood_v1.json; NinePatchRects and theme StyleBoxTextures cut their regions from this sheet. Matches the 'UI gỗ' colours of the Figma file x5P1rmDvcDGn8Jp3A7Yxiz.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 128,
+    "height": 112,
+    "frame_width": 128,
+    "frame_height": 112
+  },
+  "campus_verified": false,
+  "provenance": "Generated for the project by game/art_source/ui_kit_wood_v1/make_ui_kit.py (Python + Pillow, every pixel drawn by code, no outside image), delivered in the owner's handoff ref/uiters_online_handoff/ui_kit on 2026-11-15 and copied unmodified on 2026-11-16 (SHA-256 61128785eb622a62b520f49ee4261ac8614f33d2de90ef2fab25910318691c41). Its colours (ink 222034, wood dfbf8a/c49a6c/987051/674c3b, paper eee5cf, key c46c56/914b4b, progress a4bb72/527a49) are the GDD §6a 'UI gỗ' palette, which extends upl_core_v1; the owner chose this kit for the G2 screens on 2026-11-16.",
+  "rights": "Project-owned: made for Uiters by the project's own script; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/ui/kit/ui_kit_wood_v1.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 112,
+        "frame_width": 128,
+        "frame_height": 112
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/assets/ui/ui_theme_online.tres",
+    "game/scenes/ui/room_screen.tscn",
+    "game/scenes/ui/room_panel.tscn"
+  ]
+}

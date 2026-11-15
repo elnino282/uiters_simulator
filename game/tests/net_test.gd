@@ -5,7 +5,6 @@ extends SceneTreeTest
 ## position sync, the server's speed limit and a disconnect.
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
-const ROOM_SCENE := "res://scenes/net/net_room.tscn"
 ## Network waits are in real time: --fixed-fps runs frames faster than the clock.
 const TIMEOUT := 5.0
 
@@ -68,8 +67,8 @@ func _test_main_wiring() -> void:
 	root.add_child(game)
 	await ticks(2)
 	var main := game.get_node("LevelHost/Main")
-	check(net.player == main.get_node("World/Player") and net.room == main.get_node("World/NetRoom"), "Net is bound to the level's player and room")
-	check(main.get_node("World/NetRoom/Players").y_sort_enabled, "Other players Y-sort with the campus")
+	check(net.player == main.get_node("World/Player") and net.lobby == main.get_node("World/NetLobby"), "Net is bound to the level's player and lobby")
+	check(net.lobby.y_sort_enabled and (load(NetTestSupport.LOBBY_SCENE) as PackedScene) != null, "Other players Y-sort with the campus")
 	check(net.api == null and not net.is_online(), "Without a URL the game stays offline")
 	game.free()
 
@@ -92,20 +91,24 @@ func _test_network() -> void:
 	var id_a: int = a.net.api.get_unique_id()
 	var id_b: int = b.net.api.get_unique_id()
 	check(await _wait(func() -> bool: return joined.size() == 2), "The server sees two peers")
+	a.net.join("Lan", RoomRules.PUBLIC_CODE)
+	b.net.join("Minh", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return a.net.room != null and b.net.room != null), "Both join the shared room")
+	var server_room := server.lobby.room(RoomRules.PUBLIC_CODE)
 
 	# Spawn: the server and both clients have a node per player, named by peer id.
 	var spawned := func() -> bool:
-		return server.room.players.get_child_count() == 2 and a.room.players.get_child_count() == 2 \
-			and b.room.players.get_child_count() == 2
+		return server_room.players.get_child_count() == 2 and a.net.room.players.get_child_count() == 2 \
+			and b.net.room.players.get_child_count() == 2
 	check(await _wait(spawned), "Every side has two RemotePlayers")
-	var a_seen_by_b: RemotePlayer = b.room.player_node(id_a)
-	var b_seen_by_a: RemotePlayer = a.room.player_node(id_b)
+	var a_seen_by_b: RemotePlayer = b.net.room.player_node(id_a)
+	var b_seen_by_a: RemotePlayer = a.net.room.player_node(id_b)
 	check(a_seen_by_b != null and b_seen_by_a != null, "Nodes are named by peer id")
 	if a_seen_by_b == null or b_seen_by_a == null:
 		_cleanup(server, [a, b])
 		return
 	check(a_seen_by_b.peer_id == id_a and a_seen_by_b.visible, "B sees A")
-	check(not a.room.player_node(id_a).visible, "A's own node is hidden (the local Player draws A)")
+	check(not a.net.room.player_node(id_a).visible, "A's own node is hidden (the local Player draws A)")
 	check_eq(a_seen_by_b.net_position, NetServer.SPAWN, "A spawns at the campus spawn point")
 
 	# Sync: A walks 1 px per frame; B gets the server's position, then draws it after the interpolation delay.
@@ -118,7 +121,7 @@ func _test_network() -> void:
 	check(b_seen_by_a.net_position.distance_to(NetServer.SPAWN) < 0.5, "B, standing still, stays at the spawn for A")
 
 	# Speed limit: a teleport is cut by the server, and B never sees it.
-	var on_server := server.room.player_node(id_a)
+	var on_server := server_room.player_node(id_a)
 	var before := on_server.net_position
 	a.player.position = before + Vector2(0, -2000)
 	await _wait(func() -> bool: return not on_server.net_position.is_equal_approx(before))
@@ -131,29 +134,14 @@ func _test_network() -> void:
 	a.net.disconnect_from_server()
 	check(await _wait(func() -> bool: return left.size() == 1), "The server sees A leave")
 	check_eq(left[0] if not left.is_empty() else [], [id_a], "with A's id")
-	check(await _wait(func() -> bool: return b.room.player_node(id_a) == null and server.room.player_node(id_a) == null),
+	check(await _wait(func() -> bool: return b.net.room.player_node(id_a) == null and server_room.player_node(id_a) == null),
 		"A's node is gone on the server and on B")
-	check(b.room.player_node(id_b) != null and b.net.is_online(), "B stays connected")
+	check(b.net.room.player_node(id_b) != null and b.net.is_online(), "B stays connected")
 	_cleanup(server, [a, b])
 
 
-## A client branch: its own room, a stand-in for the local Player, and a NetClient.
 func _client(branch: String) -> Dictionary:
-	var holder := Node2D.new()
-	holder.name = branch
-	var room := (load(ROOM_SCENE) as PackedScene).instantiate() as NetRoom
-	var player := Node2D.new()
-	player.name = "Player"
-	player.position = NetServer.SPAWN  # where the level puts the local Player
-	var net := NetClient.new()
-	net.name = "Net"
-	net.room = room
-	net.player = player
-	holder.add_child(room)
-	holder.add_child(player)
-	holder.add_child(net)
-	root.add_child(holder)
-	return {"holder": holder, "room": room, "player": player, "net": net}
+	return NetTestSupport.make_client(self, branch)
 
 
 ## Waits up to TIMEOUT real seconds for `condition`.

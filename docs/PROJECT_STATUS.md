@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G2a). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G2b). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -23,8 +23,10 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   "Tiếp tục" are gone. Photo mode, the album, the Sổ tay and the bag are out of the flow with their files kept. There
   is no local save: leaving for the title screen starts fresh. Details: [ARCHITECTURE.md](ARCHITECTURE.md), "Chapter 1
   removed".
-- **Network spike (G1):** a headless Godot server and WebSocket clients; players started from the title screen see each
-  other walk on the campus ([NETWORK_DEV.md](NETWORK_DEV.md)). No rooms, names, chat, accounts or minigames yet.
+- **Network (G1, G2b):** a headless Godot server and WebSocket clients. After Bắt đầu the room screen asks for a
+  display name and a room (the shared room UIT, a private room by its 6-character code, or a new one); players see the
+  others of their room walk on the campus ([NETWORK_DEV.md](NETWORK_DEV.md)). No names above heads, chat, accounts or
+  minigames yet.
 - **Shell (G2a, PD-018):** Bắt đầu opens `game.tscn`, which keeps `Gameplay`, `Net` and the gameplay HUD and loads the
   campus level under `LevelHost`; systems reach the level through its `LevelFacade`.
 - Architecture of what exists: [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -36,9 +38,10 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G0 | Online docs in the repo, Chapter 1 docs archived, decisions recorded, basketball court IDs | Done 2026-11-15 (PR #57) |
 | G0b | Remove the Chapter 1 code, keep the tests green | Done 2026-11-15 (PR #58) |
 | G1 | Network spike: headless server, two clients see each other | Done 2026-11-16 (PR #59) |
-| G2a | Shell `game.tscn` with `LevelHost` and `LevelFacade` (PD-018) | **Done 2026-11-16** (not committed) |
-| G2b | Rooms (UIT + 6-character code, 20 max) and the room screen (Figma 15:548) | **Next** |
-| G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | After G2b |
+| G2a | Shell `game.tscn` with `LevelHost` and `LevelFacade` (PD-018) | Done 2026-11-16 (PR #60) |
+| G2b | Rooms (UIT + 6-character code, 20 max) and the room screen (Figma 15:548) | **Done 2026-11-16** (not committed) |
+| G2f | Font sync: Uiters Pixel replaces VT323 everywhere (theme, sizes 16/32, layouts and text-measuring tests, UI_STYLE) | **Next** (owner, 2026-11-16) |
+| G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | After G2f |
 | G3–G11 | Google sign-in, avatar, first quest, minigames, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
@@ -78,6 +81,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 | Risk | Mitigation |
 |---|---|
+| Two UI fonts until G2f (VT323 on the older screens, Uiters Pixel on the room screen) | G2f, right after G2b |
 | Network: latency and bandwidth with 20 players per room on the Web are not measured yet (G1 ran on one machine) | Measure in G2 with rooms; test through the tunnel |
 | `godot-sqlite` is a GDExtension plugin | Check a 4.7.2 build for the macOS editor and the Linux server before G3 uses it |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |

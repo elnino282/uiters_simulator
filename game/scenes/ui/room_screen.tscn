@@ -1,0 +1,392 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/room_screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/ui_kit_wood_v1.png" id="2_kit"]
+[ext_resource type="Theme" path="res://assets/ui/ui_theme_online.tres" id="3_theme"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_mode"]
+
+[node name="RoomScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("3_theme")
+script = ExtResource("1_screen")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 15:548 (03 · Chọn phòng), half scale"
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.70)
+
+[node name="Greeting" type="Label" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"OnlineOnDark"
+text = "Xin chào!"
+layout_mode = 0
+offset_left = 24.0
+offset_top = 22.0
+offset_right = 244.0
+offset_bottom = 40.0
+
+[node name="TitleFrame" type="NinePatchRect" parent="."]
+layout_mode = 0
+offset_left = 232.0
+offset_top = 10.0
+offset_right = 408.0
+offset_bottom = 60.0
+texture = ExtResource("2_kit")
+region_rect = Rect2(0, 0, 48, 48)
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"OnlineHeading"
+text = "Chọn phòng"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardPublic" type="NinePatchRect" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 65.0
+offset_right = 212.0
+offset_bottom = 215.0
+texture = ExtResource("2_kit")
+region_rect = Rect2(0, 0, 48, 48)
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Margin" type="MarginContainer" parent="CardPublic"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Stack" type="VBoxContainer" parent="CardPublic/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="CardTitle" type="Label" parent="CardPublic/Margin/Stack"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Phòng UIT chung"
+
+[node name="OnlineCount" type="Label" parent="CardPublic/Margin/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "12/20 người đang online"
+
+[node name="OnlineNames" type="Label" parent="CardPublic/Margin/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Minh Anh, Gia Huy, Thu Trang…"
+text_overrun_behavior = 3
+
+[node name="OnlineBar" type="ProgressBar" parent="CardPublic/Margin/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+max_value = 20.0
+value = 12.0
+show_percentage = false
+
+[node name="Spacer" type="Control" parent="CardPublic/Margin/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="JoinPublic" type="Button" parent="CardPublic/Margin/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Vào phòng"
+
+[node name="CardCode" type="NinePatchRect" parent="."]
+layout_mode = 0
+offset_left = 224.0
+offset_top = 65.0
+offset_right = 412.0
+offset_bottom = 215.0
+texture = ExtResource("2_kit")
+region_rect = Rect2(0, 0, 48, 48)
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Margin" type="MarginContainer" parent="CardCode"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Stack" type="VBoxContainer" parent="CardCode/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="CardTitle" type="Label" parent="CardCode/Margin/Stack"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Nhập mã phòng"
+
+[node name="CodeHint" type="Label" parent="CardCode/Margin/Stack"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Bạn bè gửi mã 6 ký tự cho bạn"
+autowrap_mode = 3
+
+[node name="CodeRow" type="Control" parent="CardCode/Margin/Stack"]
+custom_minimum_size = Vector2(158, 28)
+layout_mode = 2
+
+[node name="Boxes" type="HBoxContainer" parent="CardCode/Margin/Stack/CodeRow"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Box1" type="PanelContainer" parent="CardCode/Margin/Stack/CodeRow/Boxes"]
+custom_minimum_size = Vector2(23, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineCodeBox"
+
+[node name="Code1" type="Label" parent="CardCode/Margin/Stack/CodeRow/Boxes/Box1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box2" type="PanelContainer" parent="CardCode/Margin/Stack/CodeRow/Boxes"]
+custom_minimum_size = Vector2(23, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineCodeBox"
+
+[node name="Code2" type="Label" parent="CardCode/Margin/Stack/CodeRow/Boxes/Box2"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box3" type="PanelContainer" parent="CardCode/Margin/Stack/CodeRow/Boxes"]
+custom_minimum_size = Vector2(23, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineCodeBox"
+
+[node name="Code3" type="Label" parent="CardCode/Margin/Stack/CodeRow/Boxes/Box3"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box4" type="PanelContainer" parent="CardCode/Margin/Stack/CodeRow/Boxes"]
+custom_minimum_size = Vector2(23, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineCodeBox"
+
+[node name="Code4" type="Label" parent="CardCode/Margin/Stack/CodeRow/Boxes/Box4"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box5" type="PanelContainer" parent="CardCode/Margin/Stack/CodeRow/Boxes"]
+custom_minimum_size = Vector2(23, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineCodeBox"
+
+[node name="Code5" type="Label" parent="CardCode/Margin/Stack/CodeRow/Boxes/Box5"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box6" type="PanelContainer" parent="CardCode/Margin/Stack/CodeRow/Boxes"]
+custom_minimum_size = Vector2(23, 28)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineCodeBox"
+
+[node name="Code6" type="Label" parent="CardCode/Margin/Stack/CodeRow/Boxes/Box6"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CodeInput" type="LineEdit" parent="CardCode/Margin/Stack/CodeRow"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+max_length = 12
+context_menu_enabled = false
+metadata/note = "Invisible but focusable: typing goes here and the six boxes show the filtered code."
+
+[node name="Spacer" type="Control" parent="CardCode/Margin/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="JoinCode" type="Button" parent="CardCode/Margin/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+text = "Vào phòng bạn"
+
+[node name="CardCreate" type="NinePatchRect" parent="."]
+layout_mode = 0
+offset_left = 424.0
+offset_top = 65.0
+offset_right = 612.0
+offset_bottom = 215.0
+texture = ExtResource("2_kit")
+region_rect = Rect2(0, 0, 48, 48)
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Margin" type="MarginContainer" parent="CardCreate"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Stack" type="VBoxContainer" parent="CardCreate/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="CardTitle" type="Label" parent="CardCreate/Margin/Stack"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tạo phòng riêng"
+
+[node name="CreateHint" type="Label" parent="CardCreate/Margin/Stack"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Tối đa 20 người · mã hiện ở góc màn hình"
+autowrap_mode = 3
+
+[node name="Modes" type="HBoxContainer" parent="CardCreate/Margin/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Private" type="Button" parent="CardCreate/Margin/Stack/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineToggle"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_mode")
+text = "Riêng tư"
+
+[node name="Listed" type="Button" parent="CardCreate/Margin/Stack/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineToggle"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_mode")
+text = "Công khai"
+
+[node name="Spacer" type="Control" parent="CardCreate/Margin/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Create" type="Button" parent="CardCreate/Margin/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+text = "Tạo mã phòng"
+
+[node name="NamePanel" type="NinePatchRect" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 239.0
+offset_right = 616.0
+offset_bottom = 291.0
+texture = ExtResource("2_kit")
+region_rect = Rect2(0, 0, 48, 48)
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Margin" type="MarginContainer" parent="NamePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="Row" type="HBoxContainer" parent="NamePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="NamePanel/Margin/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tên hiển thị"
+
+[node name="NameInput" type="LineEdit" parent="NamePanel/Margin/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+placeholder_text = "2–16 ký tự"
+max_length = 16
+
+[node name="Status" type="Label" parent="NamePanel/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text_overrun_behavior = 3
+
