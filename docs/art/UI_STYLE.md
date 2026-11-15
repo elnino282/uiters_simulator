@@ -1,13 +1,13 @@
 # Phong cách UI: "Sổ tay gỗ" (UI-1)
 
-> **16/11/2026:** font **Uiters Pixel** (cỡ 16/32, manifest `ui_font_uiters_pixel`) đã dùng cho màn Chọn phòng (G2b) và
-> sẽ thay VT323 cho toàn game ở bước **G2f** ([ONLINE_PLAN.md](../ONLINE_PLAN.md)); các số đo VT323 dưới đây được viết lại ở
-> bước đó.
+> **16/11/2026 (G2f):** toàn bộ UI dùng font **Uiters Pixel** (Regular/Bold 16, Bold 32; manifest `ui_font_uiters_pixel`)
+> thay cho VT323 ([ONLINE_PLAN.md](../ONLINE_PLAN.md)). Mọi số đo dưới đây là số đo mới; số đo VT323 cũ còn trong lịch sử
+> git.
 
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
 prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../archive/MVP_CAMPUS_TOUR.md)). Đã triển khai: font
-VT323, `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại, prompt [E], HUD quest (UI-4,
-UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng đã gắn vào `main.tscn`; màn tiêu đề
+Uiters Pixel (từ G2f; trước đó VT323), `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại,
+prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng đã gắn vào `main.tscn`; màn tiêu đề
 chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
@@ -55,51 +55,55 @@ Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`), nh�
   không scale lẻ.
 - Theme hiện tại: `PanelContainer` (viền `#222034`) bọc `UiFrame` (viền gỗ) trong hộp thoại, `QuestHud`, menu và
   Sổ tay. Khoảng cách trong container dùng biến thể theme: `UiVStackTight`/`UiHStackTight` (4 px),
-  `UiVStackLoose`/`UiHStackLoose` (8 px), `UiGridTight` (4 px), `UiHudRows` (7 px, giữ bước dòng 32 px).
+  `UiVStackLoose`/`UiHStackLoose` (8 px), `UiGridTight` (4 px), `UiHudRows` (2 px, giữ bước dòng 18 px).
+- Các màn online dùng khung gỗ `ui_kit_wood_v1` (`NinePatchRect` và `StyleBoxTexture`). Biến thể của chúng
+  (`OnlineButton`, `OnlinePrimary`, `OnlineToggle`, `OnlineBar`, `OnlineCodeBox`, `OnlineHeading`, `OnlineMeta`,
+  `OnlineOnDark`, `OnlineTitle`) nằm trong `ui_theme.tres` từ G2f; theme riêng `ui_theme_online.tres` đã bỏ, cả game
+  dùng một theme và một font.
 
 ## 4. Lưới và padding (viewport 640×360)
 
 - Đơn vị **4 px** (ước của ô 16 px). Token khoảng cách: `2, 4, 8, 12, 16`. Kích thước panel là bội 4.
 - Lề an toàn màn hình: **8 px** mọi phía.
 - Padding trong khung: 4 px (chữ cách mép ngoài 8 px). Khoảng giữa hai khối nội dung: 4 px; giữa hai nhóm: 8 px.
-- Khoảng giữa các nút trong danh sách: 4 px. Chiều cao nút: 32 px (2 ô), đủ cho chữ cỡ 25.
+- Khoảng giữa các nút trong danh sách: 4 px. Chiều cao nút: 24 px (1,5 ô), đủ cho chữ 16 px và viền. Hàng tiêu đề
+  (chữ 32 px) cao 40 px.
 
 ## 5. Thang cỡ chữ
 
-Font: **VT323** (OFL 1.1, manifest `ui_font_vt323`), import không khử răng cưa, không hinting, không
-subpixel, không MSDF, không system fallback. Lưới dọc của font là 80/1000 em, nên chỉ cỡ bội của 12,5 px
-mới khớp lưới: 25 px (mỗi pixel font = 2 px) và 50 px (= 4 px). Thay cho thang 8/16 px ban đầu, vì VT323
-không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày 06/11/2026.
+Font: **Uiters Pixel**, font bitmap của dự án (manifest `ui_font_uiters_pixel`): `uiters_pixel_regular.fnt` và
+`uiters_pixel_bold.fnt` (BMFont) với trang glyph PNG. Ô 16 px, đường cơ sở ở 12, chữ hoa cao 8 px; dấu chồng (Ỗ, Ặ)
+nằm trong 4 px phía trên chữ hoa và phần dưới dòng cũng nằm trong ô. Trang glyph import lossless, không mipmap, filter
+Nearest; font không có font dự phòng và không bật system fallback. Chỉ dùng cỡ 16 hoặc bội nguyên (32). Chủ dự án chọn
+thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compare_vt323_vs_uiters16_2x.png` và
+`font_compare_vt323_vs_uiters32_2x.png` trong `docs/art/ui_font_test/`.
 
-| Bậc | Cỡ | Bước dòng | Dùng cho | Theme |
+| Bậc | Font | Bước dòng | Dùng cho | Theme |
 |---|---|---|---|---|
-| Nhãn | 25 px | 32 px | buổi, nhãn, phím, "???", chú thích | `UiMetaLabel` (`#987051`) |
-| Thân | 25 px | 32 px | dòng thoại, bước quest, tên quest trên HUD, mục menu | `Label` |
-| Tiêu đề | 50 px | 64 px | tiêu đề menu tạm dừng, tiêu đề trang Sổ tay | `UiTitleLabel` |
+| Nhãn | Regular 16 | 18 px | buổi, nhãn, phím, "???", chú thích | `UiMetaLabel` (`#987051`) |
+| Thân | Regular 16 | 18 px | dòng thoại, bước quest, tên quest trên HUD | `Label` |
+| Nút, tab | Bold 16 | – | nút menu, tab, nút màn online | `Button`, `TabBar` |
+| Tiêu đề | Bold 32 | hàng 40 px | tiêu đề màn tiêu đề, menu tạm dừng, Sổ tay, Túi đồ, "Chọn phòng" | `UiTitleLabel`, `OnlineHeading` |
 
-Đo trên viewport 640×360 (`game/tests/tools/capture_ui_font_sizes.gd`, ảnh trong `docs/art/ui_font_test/`):
-
-| Cỡ | Nét đứng phổ biến (số đoạn) | Nét ngang phổ biến (số đoạn) | Rộng ký tự | Kết luận |
-|---|---|---|---|---|
-| 16 | 1 px: 52, 2 px: 42 | 1 px: 41 | 6 px | nét đứng không đều |
-| 20 | 1 px: 70, 2 px: 41 | 1 px: 27, 2 px: 24 | 8 px | không đều cả hai chiều |
-| 24 | 2 px: 128 | 1 px: 21, 2 px: 48 | 10 px | nét ngang không đều |
-| **25** | **2 px: 134** | **2 px: 72, không có 1 px hay 3 px** | 10 px | **khớp lưới** |
-| 32 | 3 px: 162 | 2 px: 25, 3 px: 69 | 13 px | nét ngang không đều |
-
-- Ở cỡ 25, dấu cao nhất (Ỗ) lên 26 px trên đường cơ sở, tức 6 px trên đỉnh dòng; dấu thấp nhất xuống 4 px.
-  Bước dòng 32 px chứa đủ dấu hai dòng kề nhau; padding trên của panel là 6 px thay vì 4 px để dấu không đè
-  lên khung. `Label` không cắt chữ.
-- VT323 là font đơn cách: mỗi ký tự rộng 10 px, nên một dòng 304 px chứa 30 ký tự, 608 px chứa 60 ký tự.
+- Bước dòng 18 px = ô 16 px + `line_spacing` 2. Dấu nằm trong ô nên hai dòng kề không chạm nhau; panel không cần
+  padding trên lớn hơn padding dưới. `Label` không cắt chữ.
+- Uiters Pixel là font **tỉ lệ**: phần lớn chữ rộng 6 px, câu tiếng Việt trung bình khoảng 5,5 px một ký tự; Bold rộng
+  hơn Regular 1 px mỗi chữ. Giới hạn độ dài chữ vì vậy là **bề rộng đo được**, không phải số ký tự: test dùng
+  `SceneTreeTest.text_width()` (bước quest ≤ 304 px, toast ≤ 280 px, lựa chọn thoại ≤ 268 px Bold) hoặc đặt chữ thật
+  vào scene rồi kiểm khung không bị đẩy rộng (album).
+- Bề rộng chữ có thể lẻ, làm phần tử căn giữa rơi vào nửa pixel. Prompt [E] và khung gợi ý chụp ảnh làm tròn bề rộng
+  lên số chẵn; các khung khác căn theo mép.
 - Không chữ nhỏ hơn 5 px (STYLE_GUIDE). Chữ là node `Label`, không nướng vào texture.
-- VT323 **không có** ▸ ▼ ✓, nên chúng được vẽ, không dùng ký tự và không bật system fallback: ▼ là các
+- Uiters Pixel **không có** ▸ ▼ ✓, nên chúng được vẽ, không dùng ký tự và không bật system fallback: ▼ là các
   `ColorRect` trong `dialogue_box.tscn`; ▸ (4×7 px) và ✓ (12×10 px) vẽ qua `scripts/ui/ui_marks.gd`.
+- VT323 (manifest `ui_font_vt323`, OFL 1.1) còn trong repo cùng giấy phép nhưng không scene hay theme nào dùng.
+  `game/tests/tools/capture_ui_font_sizes.gd` và ảnh `vt323_sizes_*.png` chỉ còn để tham khảo.
 
 ## 6. Bố cục
 
 ```
 0,0 ───────────────────────────────────────────────────────── 640
-│ ┌ HUD quest (8,8) 320×76 ┐  thu gọn: [Tab] Nhiệm vụ 136×44  │
+│ ┌ HUD quest (8,8) 320×50 ┐  thu gọn: [Tab] Nhiệm vụ 90×35   │
 │ │ Sáng · Chương 1: …     │                                   │
 │ │ Trình giấy báo ở cổng A│            ┌─┐                    │
 │ └────────────────────────┘            │E│  ← prompt          │
@@ -107,7 +111,7 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 │                                       [NPC]                  │
 │   ┌ Tên ┐                                                    │
 │ ┌─┴─────┴──────────────────────────────────────────────────┐ │
-│ │ Hộp thoại (8,276) 624×76                                 │ │
+│ │ Hộp thoại (8,302) 624×50                                 │ │
 │ │                                                       ▼  │ │
 │ └──────────────────────────────────────────────────────────┘ │
 360 ───────────────────────────────────────────────────────────
@@ -115,17 +119,17 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 ### HUD quest (góc trên trái)
 
-- Vị trí (8, 8), rộng 320 (20 ô), cao 76 cho 2 dòng; mỗi dòng thêm 32 px. Lề trong: trên 10, dưới 9, hai
-  bên 8 px (đã gồm khung 4 px).
+- Vị trí (8, 8), rộng 320 (20 ô), cao 50 cho 2 dòng; mỗi dòng thêm 18 px. Lề trong: 8 px mọi phía (đã gồm
+  khung).
 - Đã triển khai (gọn lại 11/11/2026, [UX_AUDIT.md](../UX_AUDIT.md)): **thẻ** 2 dòng, dòng 1 "<Buổi> · <tên quest>"
-  bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 76 px. "Buổi" tạm là `QuestHud.period` (mặc định "Sáng") cho đến khi
+  bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 50 px. "Buổi" tạm là `QuestHud.period` (mặc định "Sáng") cho đến khi
   có `TimeSystem`.
-- Mô tả bước tối đa 30 ký tự (một dòng); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng (panel cao thêm
-  32 px) nhưng không được viết như vậy.
+- Mô tả bước rộng tối đa 304 px (một dòng, đo bằng font); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng
+  (panel cao thêm 18 px) nhưng không được viết như vậy.
 - **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (4 s) thu về **chip**
-  "[Tab] Nhiệm vụ" (phím kiểu prompt [E], 136×44). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
+  "[Tab] Nhiệm vụ" (phím kiểu prompt [E] 24×19, chip 90×35). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
   Không còn quest đang làm thì ẩn hẳn. Ẩn toàn bộ khi hộp thoại, biển đọc hoặc bản đồ đang mở (PD-033).
-- Hoàn thành quest: thẻ một dòng "Hoàn thành: <tên quest>", cao 44 px, rồi ẩn sau `peek_seconds`.
+- Hoàn thành quest: thẻ một dòng "Hoàn thành: <tên quest>", cao 32 px, rồi ẩn sau `peek_seconds`.
 - Đổi bước: dòng bước nháy nền `#e5ac69`, chữ `#222034` trong 0,25 s (đổi màu, không dùng alpha); không nháy
   khi quest vừa bắt đầu. Dấu ✓ trước dòng 3 và thanh tiến độ cao 4 px chưa làm.
 
@@ -136,32 +140,33 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 
 ### Toast (góc trên phải, từ 11/11/2026)
 
-- Một dòng chữ 25 px trong khung chuẩn, mép phải cách màn hình 8 px, mép trên cách 8 px. Rộng theo nội dung, tối đa
-  28 ký tự. Không đè thẻ nhiệm vụ ở góc trái.
+- Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Rộng theo nội
+  dung, chữ rộng tối đa 280 px (`Toast.MAX_TEXT_WIDTH`). Không đè thẻ nhiệm vụ ở góc trái.
 - Các tin xếp hàng, mỗi tin hiện 2,5 s. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
 
 ### Hộp thoại (đáy màn)
 
-- Vị trí (8, 276), rộng 624, cao 76; đáy cách mép 8 px. Vùng chữ rộng 608 px, 2 dòng bậc Thân (120 ký tự).
-  Câu 3 dòng làm hộp cao thêm lên trên (108 px). Tối đa 3 dòng một trang; câu dài hơn tự chia trang, nên hộp có
+- Vị trí (8, 302), rộng 624, cao 50; đáy cách mép 8 px. Vùng chữ rộng 608 px, 2 dòng bậc Thân (khoảng 110 ký tự
+  tiếng Việt). Câu 3 dòng làm hộp cao thêm lên trên (68 px). Tối đa 3 dòng một trang; câu dài hơn tự chia trang, nên hộp có
   thể đổi cao khi sang trang cuối ngắn. `ui_theme_test.gd` kiểm mọi câu thoại hiện có vừa 2 dòng.
 - Chữ hiện dần (`chars_per_second`, mặc định 40). E lần 1 hiện hết trang, E lần 2 sang trang hoặc sang dòng.
   Bấm trong 0,15 s (`input_lock_seconds`) sau khi trang bắt đầu hoặc hiện hết bị bỏ qua, để spam E không mất dòng.
-- Chân dung (`set_portrait`): 48×48, cách chữ 4 px, căn trên, vùng chữ còn 556 px; ẩn khi chưa có texture.
-- **Ô tên người nói** nhô lên trên khung: cao 32, lệch trái 16 px so với mép hộp, đỉnh ô cao hơn cạnh trên
-  của hộp 28 px (đè 4 px vào khung). Nền `#e5ac69`, viền 1 px `#222034`, chữ bậc Nhãn `#222034`, padding
+- Chân dung (`set_portrait`): 48×48, cách chữ 4 px, căn trên, vùng chữ còn 556 px; ẩn khi chưa có texture. Có chân
+  dung thì hộp cao ít nhất 64 px.
+- **Ô tên người nói** nhô lên trên khung: cao 19, lệch trái 16 px so với mép hộp, đỉnh ô cao hơn cạnh trên
+  của hộp 15 px (đè 4 px vào khung). Nền `#e5ac69`, viền 1 px `#222034`, chữ bậc Nhãn `#222034`, padding
   ngang 4 px.
 - **▼** (5×3 px) ở góc dưới phải trong vùng chữ, `#c46c56` với bóng 1 px `#914b4b` lệch xuống; nhấp nháy bằng
   bật/tắt khi chờ người chơi bấm tiếp, ở cả cuối mỗi trang. Ẩn khi chữ còn đang chạy.
 
 - **Menu lựa chọn** (từ 11/11/2026): khung chuẩn nằm phía trên, bên phải hộp thoại, cách 6 px. Mỗi lựa chọn là một
-  `UiMenuButton` 288×32, xếp dọc cách nhau 4 px, nhãn tối đa 26 ký tự. Menu chỉ hiện khi đã đọc xong trang cuối, thay
+  `UiMenuButton` 288×24, xếp dọc cách nhau 4 px, nhãn rộng tối đa 268 px (Bold, chừa chỗ con trỏ ▸ hai bên). Menu chỉ hiện khi đã đọc xong trang cuối, thay
   cho ▼. Các nút nhận phím sau khoảng khoá input (0,15 s), nên bấm dồn E không chọn nhầm. ↑/↓ để chọn, E hoặc Enter
   để xác nhận, rê chuột để focus, click để chọn.
 
 ### Prompt [E] (trên đầu đối tượng)
 
-- Phím 16×24 (lớn hơn thiết kế 11×11 ban đầu, vì 11×11 không chứa được VT323 cỡ 25): viền 1 px `#222034`, mặt
+- Phím 14×19 (vừa chữ "E" Uiters 16; thiết kế 11×11 ban đầu không chứa được chữ): viền 1 px `#222034`, mặt
   `#c46c56`, bóng 1 px ở đáy `#914b4b`, ký tự "E" `#222034` (`UiInkLabel`).
 - Cả cụm căn giữa theo trục ngang của đối tượng, đáy cách đỉnh sprite 4 px (`target_height`, mặc định 16 px cho
   sprite 16×24). Kẹp trong lề an toàn 8 px. Nhún 1 px theo nhịp chậm; vị trí luôn nguyên pixel.
@@ -184,25 +189,26 @@ không có cỡ 8 px dùng được. Chủ dự án đã chốt cỡ 25 px ngày
 - **Album (trang "Địa điểm", PR 1.4, 11/11/2026):** nút Đóng nằm cùng hàng với tiêu đề "Sổ tay" để nhường chỗ.
   - 6 ô theo lưới 3 cột × 2 hàng. Ô nhận focus (phím mũi tên, rê chuột, click); ô đang focus có nền `#e5ac69`, chữ
     `#222034`.
-  - **Thẻ album** dưới lưới cho ô đang focus: ảnh 160×96 trên nền `#dfbf8a`, rồi 3 dòng: tên (≤ 16 ký tự), một dòng
-    ngoại hình, một dòng "(Hư cấu) …". Hai dòng sau dùng chữ phụ `#987051`, mỗi dòng ≤ 44 ký tự.
+  - **Thẻ album** dưới lưới cho ô đang focus: ảnh 160×96 trên nền `#dfbf8a`, rồi 3 dòng: tên, một dòng ngoại hình, một dòng
+    "(Hư cấu) …". Hai dòng sau dùng chữ phụ `#987051`. `album_test` đặt chữ thật vào Sổ tay và kiểm mỗi dòng nằm trong
+    khung mà không đẩy khung rộng ra.
   - Ô chưa chụp: tên "???", thẻ không có ảnh và ghi "Chưa chụp".
 
 ### Túi đồ (VS5, 11/11/2026)
 
 - Panel chuẩn phủ màn trong lề an toàn 8 px. Tiêu đề "Túi đồ" (bậc Tiêu đề) và nút Đóng cùng một hàng.
-- Bên trái: mỗi món là một `UiMenuButton` 240×32, chữ căn giữa (con trỏ ▸ nằm bên trái chữ).
+- Bên trái: mỗi món là một `UiMenuButton` 240×24, chữ căn giữa (con trỏ ▸ nằm bên trái chữ).
 - Bên phải:
   - tên món (chữ thân);
   - mô tả (chữ phụ `#987051`, tối đa 3 dòng);
-  - nút "Mặc" 160×32 cho món mặc được, hoặc nút khoá "Đang mặc" khi đã mặc.
+  - nút "Mặc" 160×24 cho món mặc được, hoặc nút khoá "Đang mặc" khi đã mặc.
 - Chưa có icon món đồ.
 
 ### Màn hoàn thành chương (VS5, 11/11/2026)
 
 - Panel chuẩn 464×256 ở giữa màn; không có lớp phủ, vì alpha chỉ dành cho menu tạm dừng.
-- Nội dung: tiêu đề "Chương 1 hoàn thành" (50 px), "Ảnh: x/6", "Thời gian: m:ss", câu dẫn sang Chương 2 (chữ phụ) và
-  nút "Tiếp tục khám phá" 240×32.
+- Nội dung: tiêu đề "Chương 1 hoàn thành" (cỡ Tiêu đề), "Ảnh: x/6", "Thời gian: m:ss", câu dẫn sang Chương 2 (chữ phụ) và
+  nút "Tiếp tục khám phá" 240×24.
 - Nút chỉ nhận focus sau 0,4 s.
 
 ### Chế độ chụp ảnh (PR 1.4, 11/11/2026)

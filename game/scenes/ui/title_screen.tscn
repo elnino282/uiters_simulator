@@ -29,9 +29,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -240.0
-offset_top = -120.0
+offset_top = -60.0
 offset_right = 240.0
-offset_bottom = 120.0
+offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -45,7 +45,7 @@ theme_type_variation = &"UiVStackLoose"
 
 [node name="Title" type="Label" parent="Panel/Frame/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_type_variation = &"UiTitleLabel"
 horizontal_alignment = 1
@@ -57,7 +57,7 @@ theme_type_variation = &"UiVStackTight"
 
 [node name="Start" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 32)
+custom_minimum_size = Vector2(240, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Bắt đầu"
@@ -65,7 +65,7 @@ script = ExtResource("2_button")
 
 [node name="Quit" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 32)
+custom_minimum_size = Vector2(240, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Thoát"
@@ -73,7 +73,7 @@ script = ExtResource("2_button")
 
 [node name="Hint" type="Label" parent="Panel/Frame/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 theme_type_variation = &"UiMetaLabel"
 horizontal_alignment = 1

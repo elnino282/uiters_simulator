@@ -12,8 +12,10 @@ const SHADOW := "#914b4b"
 const TWO_LINES := "Chào bạn! Mình là An, tình nguyện viên đón tân sinh viên hôm nay. Bạn đi qua Cổng A nhé."
 ## 10 characters: six of them fill one 608 px line, so N * 6 of them wrap to exactly N lines.
 const WORD := "Thư viện, "
-const BOX_SHORT := Rect2(8, 276, 624, 76)
-const BOX_TALL := Rect2(8, 244, 624, 108)
+const BOX_SHORT := Rect2(8, 302, 624, 50)
+const BOX_TALL := Rect2(8, 284, 624, 68)
+## Full-width text area: the box minus the panel and frame margins.
+const TEXT_WIDTH := 608.0
 
 var ui: Control
 var box: DialogueBox
@@ -67,8 +69,18 @@ func _data(lines: Array[String]) -> DialogueData:
 	return data
 
 
+## Words that fill exactly `lines` wrapped lines of the full-width text (measured with the theme font, G2f).
 func _words(lines: int) -> String:
-	return WORD.repeat(lines * 6).strip_edges()
+	return WORD.repeat(lines * _words_per_line()).strip_edges()
+
+
+func _words_per_line() -> int:
+	var font := text.get_theme_font(&"font")
+	var font_size := text.get_theme_font_size(&"font_size")
+	var count := 1
+	while font.get_string_size(WORD.repeat(count + 1).strip_edges(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= TEXT_WIDTH:
+		count += 1
+	return count
 
 
 func _unlocked() -> void:
@@ -99,9 +111,9 @@ func _test_structure() -> void:
 	check_eq(speaker.text, "An", "Speaker shows the name")
 	check_eq(speaker.theme_type_variation, &"UiSpeakerLabel", "Speaker uses the theme tag")
 	check_eq(box.get_rect(), BOX_SHORT, "One line keeps the short box")
-	check_eq(speaker.global_position, Vector2(24, 276 - 28), "Speaker tag sits 16 px in and 28 px above the box")
-	check_eq(speaker.size.y, 32.0, "Speaker tag is 32 px tall")
-	check_eq(text.get_global_rect(), Rect2(16, 286, 608, 57), "One line starts at the top of the text area")
+	check_eq(speaker.global_position, Vector2(24, BOX_SHORT.position.y - 15), "Speaker tag sits 16 px in and 15 px above the box")
+	check_eq(speaker.size.y, 19.0, "Speaker tag is 19 px tall")
+	check_eq(text.get_global_rect(), Rect2(16, 310, 608, 34), "One line starts at the top of the text area")
 	await _close_box()
 
 
@@ -247,9 +259,9 @@ func _test_pages() -> void:
 	check_eq(text.get_line_count(), 4, "The sample wraps to four lines")
 	check_eq(text.get_visible_line_count(), 3, "At most three lines show")
 	check_eq(text.lines_skipped, 0, "First page starts at the top")
-	check_eq(box.get_rect(), BOX_TALL, "Three lines grow the box upward by 32 px")
+	check_eq(box.get_rect(), BOX_TALL, "Three lines grow the box upward by 18 px")
 	var speaker := box.get_node("%Speaker") as Label
-	check_eq(speaker.global_position.y, BOX_TALL.position.y - 28, "Speaker tag rises with the box")
+	check_eq(speaker.global_position.y, BOX_TALL.position.y - 15, "Speaker tag rises with the box")
 	await _press()
 	check(text.visible_characters == -1 and cursor.visible, "Marker shows at the end of a page")
 	await _press()
@@ -258,7 +270,7 @@ func _test_pages() -> void:
 	check(finished.is_empty() and runner.is_active(), "Conversation goes on across pages")
 	check_eq(text.lines_skipped, 3, "Second page skips the first three lines")
 	check(box.is_typing() and not cursor.visible, "The next page types with the marker hidden")
-	check(text.visible_characters >= 180, "The next page starts after the first page's characters")
+	check(text.visible_characters >= 3 * _words_per_line() * WORD.length(), "The next page starts after the first page's characters")
 	check_eq(text.text, line, "%Text keeps the whole line across pages")
 	check_eq(box.get_rect(), BOX_SHORT, "One line on the page: the box shrinks back")
 	await _press()
@@ -343,7 +355,7 @@ func _test_portrait() -> void:
 	runner.start(_data([line]), &"npc_x")
 	await ticks(3)
 	check(not portrait.visible, "Portrait stays hidden without a texture")
-	check_eq(text.get_global_rect(), Rect2(16, 286, 608, 57), "A hidden portrait takes no room from the text")
+	check_eq(text.get_global_rect(), Rect2(16, 310, 608, 34), "A hidden portrait takes no room from the text")
 	check_eq(text.get_line_count(), 2, "Sample fits two lines without a portrait")
 	runner.advance()
 	await ticks(1)
@@ -354,7 +366,7 @@ func _test_portrait() -> void:
 	runner.start(_data([line]), &"npc_x")
 	await ticks(3)
 	check(portrait.visible and portrait.texture == texture, "Portrait shows its texture")
-	check_eq(portrait.get_global_rect(), Rect2(16, 254, 48, 48), "Portrait sits at the left of the text area")
+	check_eq(portrait.get_global_rect(), Rect2(16, 292, 48, 48), "Portrait sits at the left of the text area")
 	check_eq(text.get_global_rect().position.x, 68.0, "Text starts 4 px after the portrait")
 	check_eq(text.get_global_rect().end.x, 624.0, "Text keeps its right edge")
 	check_eq(text.get_line_count(), 3, "The narrower text wraps again")
@@ -367,7 +379,7 @@ func _test_portrait() -> void:
 	runner.start(_data([line]), &"npc_x")
 	await ticks(3)
 	check(not portrait.visible, "Null hides the portrait")
-	check_eq(text.get_global_rect(), Rect2(16, 286, 608, 57), "The text takes the room back")
+	check_eq(text.get_global_rect(), Rect2(16, 310, 608, 34), "The text takes the room back")
 	await _press()
 	check(not box.is_typing(), "Typing finished before the portrait changes")
 	box.set_portrait(texture)
@@ -427,7 +439,7 @@ func _test_preview() -> void:
 	var samples: Array[Control] = []
 	samples.assign(preview.get("samples"))
 	check_eq(samples.size(), 3, "Preview has three samples")
-	var rects: Array[Rect2] = [Rect2(8, 276, 624, 76), Rect2(648, 244, 624, 108), Rect2(1288, 276, 624, 76)]
+	var rects: Array[Rect2] = [Rect2(8, 302, 624, 50), Rect2(648, 284, 624, 68), Rect2(1288, 302, 624, 50)]
 	var speakers: Array[String] = ["An", "An", "Bảo vệ"]
 	for frames in [0, 60]:
 		await ticks(frames)

@@ -1,10 +1,11 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/ui_theme_test.gd
-## The project UI theme follows docs/art/UI_STYLE.md: pixel font import, Vietnamese coverage, type scale,
+## The project UI theme follows docs/art/UI_STYLE.md: pixel font import (Uiters Pixel BMFont, G2f), Vietnamese coverage, type scale,
 ## colors, styleboxes and four button states; the UI scenes take all styling from it and fit the layout.
 
 const THEME_PATH := "res://assets/ui/ui_theme.tres"
-const FONT_IMPORT := "res://assets/ui/font/VT323-Regular.ttf.import"
+const FONT_DIR := "res://assets/ui/font/"
+const FONTS: Array[String] = ["uiters_pixel_regular", "uiters_pixel_bold"]
 const DIALOGUE_DIR := "res://data/dialogue"
 const UI_SCENES: Array[String] = [
 	"res://scenes/ui/dialogue_box.tscn",
@@ -18,9 +19,9 @@ const UI_SCENES: Array[String] = [
 	"res://scenes/ui/bag_screen.tscn",
 ]
 const VIETNAMESE := "ĂÂĐÊÔƠƯăâđêôơưÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
-const BODY_SIZE := 25
-const TITLE_SIZE := 50
-const DIALOGUE_HEIGHT := 76.0
+const BODY_SIZE := 16
+const TITLE_SIZE := 32
+const DIALOGUE_HEIGHT := 50.0
 
 var theme: Theme
 
@@ -41,13 +42,16 @@ func run_tests() -> void:
 
 
 func _test_font_import() -> void:
-	var config := ConfigFile.new()
-	check_eq(config.load(FONT_IMPORT), OK, "Font import file loads")
-	check_eq(config.get_value("params", "antialiasing"), 0, "Font antialiasing is None")
-	check_eq(config.get_value("params", "hinting"), 0, "Font hinting is None")
-	check_eq(config.get_value("params", "subpixel_positioning"), 0, "Font subpixel positioning is Disabled")
-	check_eq(config.get_value("params", "multichannel_signed_distance_field"), false, "Font does not use MSDF")
-	check_eq(config.get_value("params", "allow_system_fallback"), false, "Font has no system fallback")
+	for font_name in FONTS:
+		var config := ConfigFile.new()
+		check_eq(config.load(FONT_DIR + font_name + ".fnt.import"), OK, font_name + ": font import file loads")
+		check_eq(config.get_value("remap", "importer"), "font_data_bmfont", font_name + " is imported as a BMFont")
+		check_eq(config.get_value("params", "fallbacks"), [], font_name + " has no fallback font")
+		var page := ConfigFile.new()
+		check_eq(page.load(FONT_DIR + font_name + ".png.import"), OK, font_name + ": page import file loads")
+		check_eq(page.get_value("params", "compress/mode"), 0, font_name + " page is lossless")
+		check_eq(page.get_value("params", "mipmaps/generate"), false, font_name + " page has no mipmaps")
+	check(theme.get_font(&"font", &"Button").resource_path.ends_with("uiters_pixel_bold.fnt"), "Buttons use Uiters Pixel Bold")
 
 
 func _test_font_and_scale() -> void:
@@ -62,14 +66,14 @@ func _test_font_and_scale() -> void:
 		for line in data.lines:
 			for c in line.speaker + line.text:
 				check(font.has_char(c.unicode_at(0)), "Font has '%s' from %s" % [c, file])
-	check_eq(theme.default_font_size, BODY_SIZE, "Body size is the 2x pixel-grid size")
-	check_eq(theme.get_font_size(&"font_size", &"UiTitleLabel"), TITLE_SIZE, "Title size is the 4x pixel-grid size")
-	check_eq(theme.get_constant(&"line_spacing", &"Label"), 7, "Body line pitch is 32 px")
+	check_eq(theme.default_font_size, BODY_SIZE, "Body size is the font's native 16 px")
+	check_eq(theme.get_font_size(&"font_size", &"UiTitleLabel"), TITLE_SIZE, "Title size is the font's 2x size")
+	check_eq(theme.get_constant(&"line_spacing", &"Label"), 2, "Body line pitch is 18 px")
 	check_eq(theme.get_color(&"font_color", &"Label").to_html(false), "3f3f55", "Body text color")
 	check_eq(theme.get_color(&"font_color", &"UiMetaLabel").to_html(false), "987051", "Secondary text color")
 	check_eq(theme.get_color(&"font_color", &"UiSpeakerLabel").to_html(false), "222034", "Speaker text color")
 	check_eq(theme.get_color(&"font_color", &"UiInkLabel").to_html(false), "222034", "Ink text color")
-	check_eq(theme.get_constant(&"separation", &"UiHudRows"), 7, "HUD rows keep the 32 px line pitch")
+	check_eq(theme.get_constant(&"separation", &"UiHudRows"), 2, "HUD rows keep the 18 px line pitch")
 	for variation: StringName in [&"UiVStackTight", &"UiHStackTight"]:
 		check_eq(theme.get_constant(&"separation", variation), 4, "Tight gap: " + variation)
 	for variation: StringName in [&"UiVStackLoose", &"UiHStackLoose"]:
@@ -138,9 +142,9 @@ func _test_layout() -> void:
 	box.show()
 	await process_frame
 	await process_frame
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 76), "HUD sits at the safe margin with two lines")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 50), "HUD sits at the safe margin with two lines")
 	check_eq(prompt.position.x, roundf(prompt.position.x), "Prompt stays on whole pixels")
-	check_eq(box.get_rect(), Rect2(8, 276, 624, DIALOGUE_HEIGHT), "Dialogue box sits at the safe margin")
+	check_eq(box.get_rect(), Rect2(8, 302, 624, DIALOGUE_HEIGHT), "Dialogue box sits at the safe margin")
 	var text := box.get_node("%Text") as Label
 	for file in DirAccess.get_files_at(DIALOGUE_DIR):
 		var data := load(DIALOGUE_DIR.path_join(file)) as DialogueData
@@ -174,7 +178,7 @@ func _play_gate_lines(box: DialogueBox, runner: DialogueRunner, id: String, coun
 		check(box.visible, "%s line %d shows the box" % [id, shown + 1])
 		check_eq((box.get_node("%Speaker") as Label).text, "Bảo vệ", id + " shows the speaker")
 		check_eq((box.get_node("%Text") as Label).text, runner.current_line().text, id + " shows the line")
-		check_eq(box.get_rect(), Rect2(8, 276, 624, DIALOGUE_HEIGHT), id + " keeps the box layout")
+		check_eq(box.get_rect(), Rect2(8, 302, 624, DIALOGUE_HEIGHT), id + " keeps the box layout")
 		# A line with choices (PR 1.2) takes the first one; its reply is shown in the same themed box.
 		if not runner.current_choices().is_empty():
 			count += runner.current_choices()[0].reply.size()

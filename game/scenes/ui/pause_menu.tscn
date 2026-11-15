@@ -32,9 +32,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -136.0
-offset_top = -154.0
+offset_top = -100.0
 offset_right = 136.0
-offset_bottom = 154.0
+offset_bottom = 100.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -48,7 +48,7 @@ theme_type_variation = &"UiVStackLoose"
 
 [node name="Title" type="Label" parent="Panel/Frame/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_type_variation = &"UiTitleLabel"
 text = "Tạm dừng"
@@ -61,7 +61,7 @@ theme_type_variation = &"UiVStackTight"
 
 [node name="Resume" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 32)
+custom_minimum_size = Vector2(240, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Tiếp tục"
@@ -69,7 +69,7 @@ script = ExtResource("2_button")
 
 [node name="ToTitle" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 32)
+custom_minimum_size = Vector2(240, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Về màn hình chính"
@@ -81,14 +81,14 @@ layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
 [node name="Move" type="Label" parent="Panel/Frame/Content/Keys"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 theme_type_variation = &"UiMetaLabel"
 text = "E tương tác · M bản đồ"
 horizontal_alignment = 1
 
 [node name="Panels" type="Label" parent="Panel/Frame/Content/Keys"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 theme_type_variation = &"UiMetaLabel"
 text = "Tab nhiệm vụ · Esc đóng"

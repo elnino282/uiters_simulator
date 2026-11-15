@@ -1,6 +1,8 @@
-[gd_resource type="Theme" load_steps=17 format=3]
+[gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/ui/font/VT323-Regular.ttf" id="1_font"]
+[ext_resource type="FontFile" path="res://assets/ui/font/uiters_pixel_regular.fnt" id="1_font"]
+[ext_resource type="FontFile" path="res://assets/ui/font/uiters_pixel_bold.fnt" id="2_bold"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/ui_kit_wood_v1.png" id="3_kit"]
 
 [sub_resource type="StyleBoxFlat" id="panel_outer"]
 content_margin_left = 1.0
@@ -17,9 +19,9 @@ anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="panel_frame"]
 content_margin_left = 7.0
-content_margin_top = 9.0
+content_margin_top = 7.0
 content_margin_right = 7.0
-content_margin_bottom = 8.0
+content_margin_bottom = 7.0
 bg_color = Color(0.933333, 0.898039, 0.811765, 1)
 border_width_left = 3
 border_width_top = 3
@@ -56,7 +58,7 @@ anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="tag_paper"]
 content_margin_left = 4.0
-content_margin_top = 6.0
+content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 1.0
 bg_color = Color(0.933333, 0.898039, 0.811765, 1)
@@ -69,7 +71,7 @@ anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="tag_speaker"]
 content_margin_left = 4.0
-content_margin_top = 6.0
+content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 1.0
 bg_color = Color(0.898039, 0.67451, 0.411765, 1)
@@ -198,15 +200,90 @@ border_width_bottom = 0
 border_color = Color(0.898039, 0.67451, 0.411765, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxTexture" id="kit_button_normal"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_kit")
+texture_margin_left = 5.0
+texture_margin_top = 4.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+region_rect = Rect2(0, 50, 32, 18)
+
+[sub_resource type="StyleBoxTexture" id="kit_button_hover"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_kit")
+texture_margin_left = 5.0
+texture_margin_top = 4.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+region_rect = Rect2(34, 50, 32, 18)
+
+[sub_resource type="StyleBoxTexture" id="kit_button_pressed"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_kit")
+texture_margin_left = 5.0
+texture_margin_top = 4.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+region_rect = Rect2(68, 50, 32, 18)
+
+[sub_resource type="StyleBoxTexture" id="kit_slot"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+texture = ExtResource("3_kit")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(0, 72, 20, 20)
+
+[sub_resource type="StyleBoxTexture" id="kit_bar_bg"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("3_kit")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+region_rect = Rect2(40, 72, 32, 8)
+
+[sub_resource type="StyleBoxTexture" id="kit_bar_fill"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("3_kit")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+region_rect = Rect2(40, 82, 32, 8)
+
+[sub_resource type="StyleBoxEmpty" id="kit_empty"]
+
 [resource]
 default_font = ExtResource("1_font")
-default_font_size = 25
+default_font_size = 16
 Button/colors/font_color = Color(0.247059, 0.247059, 0.333333, 1)
 Button/colors/font_disabled_color = Color(0.411765, 0.415686, 0.415686, 1)
 Button/colors/font_focus_color = Color(0.133333, 0.12549, 0.203922, 1)
 Button/colors/font_hover_color = Color(0.133333, 0.12549, 0.203922, 1)
 Button/colors/font_hover_pressed_color = Color(0.133333, 0.12549, 0.203922, 1)
 Button/colors/font_pressed_color = Color(0.133333, 0.12549, 0.203922, 1)
+Button/fonts/font = ExtResource("2_bold")
 Button/styles/disabled = SubResource("button_disabled")
 Button/styles/focus = SubResource("button_focus")
 Button/styles/hover = SubResource("button_focus")
@@ -214,8 +291,49 @@ Button/styles/hover_pressed = SubResource("button_pressed")
 Button/styles/normal = SubResource("button_normal")
 Button/styles/pressed = SubResource("button_pressed")
 Label/colors/font_color = Color(0.247059, 0.247059, 0.333333, 1)
-Label/constants/line_spacing = 7
+Label/constants/line_spacing = 2
+LineEdit/colors/caret_color = Color(0.133333, 0.12549, 0.203922, 1)
+LineEdit/colors/font_color = Color(0.247059, 0.247059, 0.333333, 1)
+LineEdit/colors/font_placeholder_color = Color(0.596078, 0.439216, 0.317647, 1)
+LineEdit/colors/selection_color = Color(0.898039, 0.67451, 0.411765, 1)
+LineEdit/styles/focus = SubResource("kit_empty")
+LineEdit/styles/normal = SubResource("kit_slot")
+LineEdit/styles/read_only = SubResource("kit_slot")
+OnlineBar/base_type = &"ProgressBar"
+OnlineBar/styles/background = SubResource("kit_bar_bg")
+OnlineBar/styles/fill = SubResource("kit_bar_fill")
+OnlineButton/base_type = &"Button"
+OnlineButton/styles/disabled = SubResource("kit_button_normal")
+OnlineButton/styles/focus = SubResource("kit_button_hover")
+OnlineButton/styles/hover = SubResource("kit_button_hover")
+OnlineButton/styles/hover_pressed = SubResource("kit_button_pressed")
+OnlineButton/styles/normal = SubResource("kit_button_normal")
+OnlineButton/styles/pressed = SubResource("kit_button_pressed")
+OnlineCodeBox/base_type = &"PanelContainer"
+OnlineCodeBox/styles/panel = SubResource("kit_slot")
+OnlineHeading/base_type = &"Label"
+OnlineHeading/colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+OnlineHeading/font_sizes/font_size = 32
+OnlineHeading/fonts/font = ExtResource("2_bold")
+OnlineMeta/base_type = &"Label"
+OnlineMeta/colors/font_color = Color(0.596078, 0.439216, 0.317647, 1)
+OnlineOnDark/base_type = &"Label"
+OnlineOnDark/colors/font_color = Color(0.933333, 0.898039, 0.811765, 1)
+OnlineOnDark/fonts/font = ExtResource("2_bold")
+OnlinePrimary/base_type = &"OnlineButton"
+OnlinePrimary/colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+OnlinePrimary/colors/font_focus_color = Color(0.133333, 0.12549, 0.203922, 1)
+OnlinePrimary/colors/font_hover_color = Color(0.133333, 0.12549, 0.203922, 1)
+OnlinePrimary/styles/focus = SubResource("kit_empty")
+OnlinePrimary/styles/normal = SubResource("kit_button_hover")
+OnlineTitle/base_type = &"Label"
+OnlineTitle/fonts/font = ExtResource("2_bold")
+OnlineToggle/base_type = &"OnlineButton"
+OnlineToggle/styles/hover = SubResource("kit_button_normal")
+OnlineToggle/styles/hover_pressed = SubResource("kit_button_hover")
+OnlineToggle/styles/pressed = SubResource("kit_button_hover")
 PanelContainer/styles/panel = SubResource("panel_outer")
+TabBar/fonts/font = ExtResource("2_bold")
 TabBar/colors/font_disabled_color = Color(0.411765, 0.415686, 0.415686, 1)
 TabBar/colors/font_hovered_color = Color(0.133333, 0.12549, 0.203922, 1)
 TabBar/colors/font_selected_color = Color(0.247059, 0.247059, 0.333333, 1)
@@ -238,7 +356,7 @@ UiHStackTight/constants/separation = 4
 UiHudLabel/base_type = &"Label"
 UiHudLabel/styles/normal = SubResource("hud_panel")
 UiHudRows/base_type = &"VBoxContainer"
-UiHudRows/constants/separation = 7
+UiHudRows/constants/separation = 2
 UiInkLabel/base_type = &"Label"
 UiInkLabel/colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
 UiMetaLabel/base_type = &"Label"
@@ -251,8 +369,9 @@ UiSpeakerLabel/styles/normal = SubResource("tag_speaker")
 UiTagLabel/base_type = &"Label"
 UiTagLabel/styles/normal = SubResource("tag_paper")
 UiTitleLabel/base_type = &"Label"
-UiTitleLabel/constants/line_spacing = 14
-UiTitleLabel/font_sizes/font_size = 50
+UiTitleLabel/constants/line_spacing = 2
+UiTitleLabel/font_sizes/font_size = 32
+UiTitleLabel/fonts/font = ExtResource("2_bold")
 UiVStackLoose/base_type = &"VBoxContainer"
 UiVStackLoose/constants/separation = 8
 UiVStackTight/base_type = &"VBoxContainer"

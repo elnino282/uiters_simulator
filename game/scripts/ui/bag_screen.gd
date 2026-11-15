@@ -11,7 +11,7 @@ signal wear_requested(item_id: StringName)
 const WEAR := "Mặc"
 const WORN := "Đang mặc"
 const EMPTY := "Túi đang trống"
-const ITEM_BUTTON_SIZE := Vector2(240, 32)
+const ITEM_BUTTON_SIZE := Vector2(240, 24)
 
 ## One dictionary per owned item: {id, name, description, wearable, worn}.
 var _rows: Array[Dictionary] = []

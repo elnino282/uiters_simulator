@@ -17,9 +17,8 @@ script = ExtResource("1_prompt")
 [node name="Key" type="ColorRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 8.0
-offset_right = 16.0
-offset_bottom = 32.0
+offset_right = 14.0
+offset_bottom = 19.0
 mouse_filter = 2
 color = Color(0.133333, 0.12549, 0.203922, 1)
 
@@ -27,33 +26,35 @@ color = Color(0.133333, 0.12549, 0.203922, 1)
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
-offset_right = 15.0
-offset_bottom = 22.0
+offset_right = 13.0
+offset_bottom = 17.0
 mouse_filter = 2
 color = Color(0.768627, 0.423529, 0.337255, 1)
 
 [node name="Shadow" type="ColorRect" parent="Key"]
 layout_mode = 0
 offset_left = 1.0
-offset_top = 22.0
-offset_right = 15.0
-offset_bottom = 23.0
+offset_top = 17.0
+offset_right = 13.0
+offset_bottom = 18.0
 mouse_filter = 2
 color = Color(0.568627, 0.294118, 0.294118, 1)
 
 [node name="Glyph" type="Label" parent="Key"]
-layout_mode = 0
-offset_left = 3.0
-offset_top = -2.0
-offset_right = 13.0
-offset_bottom = 23.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -1.0
+horizontal_alignment = 1
+vertical_alignment = 1
 text = "E"
 theme_type_variation = &"UiInkLabel"
 
 [node name="Tag" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 18.0
-offset_right = 18.0
-offset_bottom = 32.0
+offset_left = 16.0
+offset_right = 16.0
+offset_bottom = 19.0
 theme_type_variation = &"UiTagLabel"

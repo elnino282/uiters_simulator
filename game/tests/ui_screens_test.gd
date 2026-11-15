@@ -8,7 +8,7 @@ const PAUSE_MENU := "res://scenes/ui/pause_menu.tscn"
 const JOURNAL_SCREEN := "res://scenes/ui/journal_screen.tscn"
 const PREVIEW := "res://scenes/tests/gallery/screens_preview.tscn"
 const SCREEN_SIZE := Vector2(640, 360)
-const BUTTON_HEIGHT := 32.0
+const BUTTON_HEIGHT := 24.0
 const BUTTON_GAP := 4.0
 const SAFE_MARGIN := 8.0
 
@@ -378,7 +378,9 @@ func _test_menu_button_look() -> void:
 	check(not quit_button.shows_focus(), "Unfocused button has no cursor")
 	check_eq(UiMenuButton.INNER_BORDER.to_html(false), "674c3b", "Inner border colour")
 	check_eq(UiMarks.INK.to_html(false), "222034", "Cursor colour")
-	var text_left := (start.size.x - 10.0 * start.text.length()) / 2.0
+	var font_size := start.get_theme_font_size(&"font_size")
+	var text_width := start.get_theme_font(&"font").get_string_size(start.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var text_left := (start.size.x - text_width) / 2.0
 	var cursor := start.cursor_origin()
 	check(cursor.x + UiMarks.CURSOR_SIZE.x < text_left, "Cursor stands left of the label")
 	check(cursor.x >= 2.0, "Cursor stays inside the borders")
@@ -512,7 +514,7 @@ func _check_text(control: Control, where: String) -> void:
 			text += (control as TabBar).get_tab_title(i)
 	var font := control.get_theme_font(&"font")
 	for c in text:
-		check(font.has_char(c.unicode_at(0)), "%s: VT323 has '%s'" % [where, c])
+		check(font.has_char(c.unicode_at(0)), "%s: the font has '%s'" % [where, c])
 	if control is Label or control is Button:
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, control.get_theme_font_size(&"font_size")).x
 		check(width <= control.size.x, where + " text fits")

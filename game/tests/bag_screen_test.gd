@@ -103,5 +103,5 @@ func _check_fits(control: Control) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, control.get_theme_font_size(&"font_size")).x
 	check(width <= control.size.x, "Text fits: " + text)
 	for c in text:
-		check(font.has_char(c.unicode_at(0)), "VT323 has '%s'" % c)
+		check(font.has_char(c.unicode_at(0)), "The font has '%s'" % c)
 

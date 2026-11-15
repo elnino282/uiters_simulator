@@ -3,7 +3,7 @@
   "asset_id": "ui_font_vt323",
   "kind": "ui",
   "status": "review",
-  "description": "VT323 Regular, the main UI font. Runtime file game/assets/ui/font/VT323-Regular.ttf with its licence game/assets/ui/font/OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
+  "description": "VT323 Regular, the main UI font until G2f (2026-11-16), when the project theme switched to Uiters Pixel (ui_font_uiters_pixel). Kept in the repository with its licence for reference and the old size captures (game/tests/tools/capture_ui_font_sizes.gd); no scene or theme uses it. Runtime file game/assets/ui/font/VT323-Regular.ttf with its licence game/assets/ui/font/OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -18,7 +18,5 @@
   "reviewer": "",
   "files": [],
   "depends_on": [],
-  "integration": [
-    "game/assets/ui/ui_theme.tres"
-  ]
+  "integration": []
 }

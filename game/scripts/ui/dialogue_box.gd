@@ -10,8 +10,8 @@ extends PanelContainer
 ## At most this many lines show at once; a longer line is split into pages (docs/art/UI_STYLE.md).
 const MAX_LINES := 3
 const PORTRAIT_GAP := 4.0
-## Choice buttons: one row of the 25 px body text, wide enough for 26 characters plus the ▸ cursor.
-const CHOICE_SIZE := Vector2(288, 32)
+## Choice buttons: one row of the 16 px body text (G2f); the text must fit next to the ▸ cursor.
+const CHOICE_SIZE := Vector2(288, 24)
 ## How Label wraps with AUTOWRAP_WORD_SMART, so pages break exactly where the text does.
 const WRAP_FLAGS := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE \
 		| TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES

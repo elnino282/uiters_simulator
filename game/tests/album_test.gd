@@ -10,6 +10,7 @@ func run_tests() -> void:
 	_test_any_of_step()
 	_test_journal()
 	_test_authored_album()
+	await _test_album_fits()
 
 
 func _test_rules() -> void:
@@ -148,6 +149,32 @@ const ALBUM_PATHS: Array[String] = [
 ]
 
 
+## The album copy fits the Sổ tay at its measured widths (G2f): the title in a slot, one line each on the card.
+func _test_album_fits() -> void:
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var screen := (load("res://scenes/ui/journal_screen.tscn") as PackedScene).instantiate() as JournalScreen
+	cell.add_child(screen)
+	screen.open()
+	await ticks(2)
+	var panel := screen.get_node("Panel") as Control
+	var frame := panel.get_global_rect()
+	for i in ALBUM_PATHS.size():
+		var location := load(ALBUM_PATHS[i]) as CampusLocation
+		screen.set_place(i, location.album_title, true, null, location.album_appearance, location.album_note)
+	for i in ALBUM_PATHS.size():
+		screen.select_place(i)
+		await ticks(2)
+		var labels: Array[Label] = [screen.get_node("%CardTitle"), screen.get_node("%CardAppearance"), screen.get_node("%CardNote")]
+		labels.append((screen.get_node("%PlacesGrid").get_child(i) as Control).get_node("%Title") as Label)
+		# A label without wrapping grows to its text, so text that does not fit pushes the Sổ tay frame wider.
+		check_eq(panel.get_global_rect(), frame, "The Sổ tay keeps its frame with " + ALBUM_PATHS[i].get_file())
+		for label in labels:
+			check(frame.encloses(label.get_global_rect()), "%s fits: '%s' (%s)" % [label.name, label.text, ALBUM_PATHS[i].get_file()])
+	cell.free()
+
+
 func _test_authored_album() -> void:
 	for path in ALBUM_PATHS:
 		var location := load(path) as CampusLocation
@@ -155,10 +182,7 @@ func _test_authored_album() -> void:
 		check(location != null and location.is_photographable(), "Photographable album location: " + where)
 		if location == null:
 			continue
-		check(not location.album_title.is_empty() and location.album_title.length() <= 16, "Title fits a slot: " + where)
-		check(not location.album_appearance.is_empty() and location.album_appearance.length() <= 44, "Appearance fits the card: " + where)
-		var note := JournalScreen.FICTION_FORMAT % location.album_note
-		check(not location.album_note.is_empty() and note.length() <= 44, "Fictional note fits the card: " + where)
+		check(not location.album_title.is_empty() and not location.album_appearance.is_empty() and not location.album_note.is_empty(), "Album copy is filled in: " + where)
 		check(location.fact_verified and location.fact_source_url.begins_with("https://"), "Album facts have a checked source: " + where)
 		var image := location.album_image as AtlasTexture
 		check(image != null and image.get_size() == Vector2(160, 96), "Curated 160x96 picture cut from the album sheet: " + where)

@@ -4,6 +4,10 @@ extends SceneTreeTest
 ## authored dialogue resource.
 
 
+## A choice button's text room: the button minus the menu cursor and its gap on each side.
+const CHOICE_ROOM := DialogueBox.CHOICE_SIZE.x - 2.0 * (UiMenuButton.CURSOR_GAP + UiMarks.CURSOR_SIZE.x + 2.0)
+
+
 func run_tests() -> void:
 	_test_linear_flow()
 	_test_guards()
@@ -201,6 +205,6 @@ func _test_authored_choices() -> void:
 		for line in data.lines:
 			for choice in line.choices:
 				with_choices += 1
-				check(not choice.text.is_empty() and choice.text.length() <= 26, "Choice fits one button (<= 26): '%s' in %s" % [choice.text, file])
+				check(not choice.text.is_empty() and text_width(choice.text, true) <= CHOICE_ROOM, "Choice fits one button: '%s' in %s" % [choice.text, file])
 				check(not choice.reply.is_empty(), "Choice has a reply: '%s' in %s" % [choice.text, file])
 	check(with_choices >= 5, "The gate and the card desk offer choices (%d)" % with_choices)

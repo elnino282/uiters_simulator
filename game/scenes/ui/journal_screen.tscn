@@ -42,7 +42,7 @@ theme_type_variation = &"UiHStackLoose"
 
 [node name="Title" type="Label" parent="Panel/Frame/Content/TitleRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"UiTitleLabel"
@@ -51,7 +51,7 @@ vertical_alignment = 1
 
 [node name="Close" type="Button" parent="Panel/Frame/Content/TitleRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 32)
+custom_minimum_size = Vector2(120, 24)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
@@ -77,7 +77,7 @@ layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
 [node name="Caption" type="Label" parent="Panel/Frame/Content/Pages/PlacesPage/ProgressRow"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 text = "Tiến độ"
 vertical_alignment = 1
@@ -92,7 +92,7 @@ script = ExtResource("3_bar")
 
 [node name="Percent" type="Label" parent="Panel/Frame/Content/Pages/PlacesPage/ProgressRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 32)
+custom_minimum_size = Vector2(40, 24)
 layout_mode = 2
 text = "0%"
 horizontal_alignment = 2

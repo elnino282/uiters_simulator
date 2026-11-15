@@ -38,7 +38,7 @@ layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
 [node name="Title" type="Label" parent="Panel/Frame/Content/TitleRow"]
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"UiTitleLabel"
@@ -47,7 +47,7 @@ vertical_alignment = 1
 
 [node name="Close" type="Button" parent="Panel/Frame/Content/TitleRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 32)
+custom_minimum_size = Vector2(120, 24)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
@@ -72,20 +72,20 @@ theme_type_variation = &"UiVStackTight"
 
 [node name="ItemName" type="Label" parent="Panel/Frame/Content/Body/Detail"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 vertical_alignment = 1
 
 [node name="Description" type="Label" parent="Panel/Frame/Content/Body/Detail"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 75)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_type_variation = &"UiMetaLabel"
 autowrap_mode = 3
 
 [node name="Action" type="Button" parent="Panel/Frame/Content/Body/Detail"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 32)
+custom_minimum_size = Vector2(160, 24)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "Mặc"

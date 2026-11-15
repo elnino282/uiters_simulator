@@ -85,7 +85,7 @@ func _test_layout() -> void:
 		var width := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
 		check(width <= label.size.x, "Text fits: " + label.text)
 		for c in label.text:
-			check(font.has_char(c.unicode_at(0)), "VT323 has '%s'" % c)
+			check(font.has_char(c.unicode_at(0)), "The font has '%s'" % c)
 	view.free()
 
 

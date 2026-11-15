@@ -8,9 +8,10 @@ extends Control
 const PANEL := Rect2(16, 16, 608, 328)
 const TITLE := "Bản đồ khuôn viên UIT"
 const CLOSE_HINT := "M / Esc: đóng"
-const HEADER_HEIGHT := 36.0
-const FOOTER_HEIGHT := 30.0
-const UI_FONT_SIZE := 25
+const HEADER_HEIGHT := 30.0
+const FOOTER_HEIGHT := 24.0
+## Uiters Pixel, the project font, at its 16 px cell (G2f): title, legend, place names and the pin tag.
+const UI_FONT_SIZE := 16
 const INK := Color("222034")
 const WOOD := Color("674c3b")
 const PAPER := Color("eee5cf")
@@ -151,29 +152,29 @@ func _draw() -> void:
 	draw_rect(PANEL.grow(-1), WOOD)
 	draw_rect(PANEL.grow(-4), MAP_GROUND)
 	var ui_font := get_theme_default_font()
-	var small := ThemeDB.fallback_font
-	draw_string(ui_font, PANEL.position + Vector2(12, 28), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	draw_string(ui_font, PANEL.position + Vector2(12, 22), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 	for s in _shapes:
 		draw_colored_polygon(s[1], COLORS.get(s[0], Color.WHITE))
 	for l in _labels:
-		draw_string(small, l[1] + Vector2(-30, 4), l[0], HORIZONTAL_ALIGNMENT_CENTER, 60, 9, INK)
+		draw_string(ui_font, l[1] + Vector2(-40, 4), l[0], HORIZONTAL_ALIGNMENT_CENTER, 80, UI_FONT_SIZE, INK)
 	for g in _gates:
 		draw_circle(g[1], 3.0, PIN)
-		draw_string(small, g[1] + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, PIN)
+		draw_string(ui_font, g[1] + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PIN)
 	_draw_legend(ui_font)
 	for i in _objectives.size():
 		_draw_objective(objective_marker_position(i))
 	if player != null:
-		_draw_pin(player_marker_position(), small)
+		_draw_pin(player_marker_position(), ui_font)
 
 
 func _draw_legend(font: Font) -> void:
-	var y := PANEL.end.y - 10.0
+	var y := PANEL.end.y - 8.0
 	var x := PANEL.position.x + 14.0
-	_draw_pin_dot(Vector2(x + 4, y - 8))
+	_draw_pin_dot(Vector2(x + 4, y - 5))
 	draw_string(font, Vector2(x + 14, y), "Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
-	_draw_objective(Vector2(x + 76, y - 8))
-	draw_string(font, Vector2(x + 86, y), "Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	var next := x + 14.0 + font.get_string_size("Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x + 16.0
+	_draw_objective(Vector2(next, y - 5))
+	draw_string(font, Vector2(next + 10, y), "Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 	var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x
 	draw_string(font, Vector2(PANEL.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 
@@ -185,10 +186,10 @@ func _draw_pin(p: Vector2, font: Font) -> void:
 	draw_circle(p, 7.0, PIN if blink else PAPER)
 	draw_circle(p, 5.0, INK)
 	_draw_pin_dot(p)
-	var tag := Rect2(p + Vector2(-11, -24), Vector2(22, 12))
+	var tag := Rect2(p + Vector2(-13, -27), Vector2(26, 17))
 	draw_rect(tag, INK)
 	draw_rect(tag.grow(-1), PIN)
-	draw_string(font, tag.position + Vector2(0, 10), "Bạn", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 10, INK)
+	draw_string(font, tag.position + Vector2(0, 13), "Bạn", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, UI_FONT_SIZE, INK)
 
 
 func _draw_pin_dot(p: Vector2) -> void:

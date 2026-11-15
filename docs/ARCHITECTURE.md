@@ -5,6 +5,22 @@
 > for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
 > decisions are PD-044…048.
 
+## One theme, one font (G2f, 2026-11-16)
+
+- **`assets/ui/ui_theme.tres`** (the project theme) uses Uiters Pixel (BMFont `assets/ui/font/uiters_pixel_*.fnt`):
+  Regular 16 for text with an 18 px line pitch (`Label` `line_spacing` 2), Bold 16 for `Button` and `TabBar`, Bold 32
+  for `UiTitleLabel`. The online variations and the `ui_kit_wood_v1` styleboxes moved in from the removed
+  `ui_theme_online.tres`; the room screen and room panel set no theme of their own. VT323 is no longer referenced.
+- Layouts follow the 18 px line ([art/UI_STYLE.md](art/UI_STYLE.md) §4–6): quest card 320×50 (32 for one row, +18 a
+  row, chip 90×35), dialogue box 624×50 at (8, 302) and 68 for three lines, speaker tag 19 tall, [E] key 14×19, menu
+  buttons 24 tall, title rows 40, the title-screen panel fitted to its content. `CampusPixelMap` draws its title,
+  labels, legend and pin tag in the theme font at 16 px (no engine fallback font).
+- Centred widgets with a text-dependent width round it up to an even number (`InteractionPrompt._refresh_label`,
+  `PhotoView.show_result`), so they stay on whole pixels with the proportional font.
+- Copy limits are measured widths: `SceneTreeTest.text_width(text, bold)`, `Toast.MAX_TEXT_WIDTH` (280),
+  `quest_tracker_test` (304 for a step), `dialogue_runner_test` (choice room 268, Bold), and `album_test` places the
+  real album copy in the Sổ tay. `dialogue_box_test` measures how many sample words fill a line.
+
 ## Rooms and the room screen (G2b, PD-047, 2026-11-16)
 
 - **Branch root `NetLobby`** (`scenes/net/net_lobby.tscn`, `World/NetLobby` in the campus level, exposed as
@@ -26,8 +42,8 @@
   room they are sent to. "Riêng tư/Công khai" is stored per private room for the future friends list.
 - **`NetClient`**: `request_rooms()`, `join(name, code)`, `create_room(name, listed)`, signals `room_info`,
   `room_joined`, `join_refused`, `member_count_changed`; sends positions only after joining (`room`, `room_code`).
-- **UI** (Figma 15:548 and 57:76, half scale, theme `assets/ui/ui_theme_online.tres`: Uiters Pixel 16 px and the
-  `ui_kit_wood_v1` 9-slice regions; NinePatchRect frames):
+- **UI** (Figma 15:548 and 57:76, half scale; at G2b a separate `ui_theme_online.tres`, merged into the project theme
+  by G2f: Uiters Pixel 16 px and the `ui_kit_wood_v1` 9-slice regions; NinePatchRect frames):
   - `RoomScreen` (`HUD/RoomScreen` in the shell, before PauseMenu): greeting, "Chọn phòng", three cards (UIT with
     count, first names and a bar; code boxes fed by an invisible LineEdit; Riêng tư/Công khai and Tạo mã phòng) and a
     "Tên hiển thị" panel with the status line (where Figma has the friends list, which does not exist yet; "Đổi avatar"
@@ -389,7 +405,7 @@ dependency was added.
   talk or look icons over nearby interactables. `Interactable.hint` (`TALK`/`LOOK`) and `marker_height`; NPCs set TALK
   and 20 px.
 - Marks are bitmaps in `UiMarks` (`EXCLAIM`, `BUBBLE`, `EYE`) drawn in 2 px cells (`draw_bitmap`).
-- **`CampusPixelMap`** (script only; the generated scene is unchanged): UI frame, VT323 title "Bản đồ khuôn viên UIT",
+- **`CampusPixelMap`** (script only; the generated scene is unchanged): UI frame, theme-font title "Bản đồ khuôn viên UIT" (VT323 until G2f),
   legend and "M / Esc: đóng", a blinking "Bạn" pin drawn last, and `set_objective()` for the objective diamond.
 - **`QuestHud.peek_seconds`** is 4 s.
 - Tests: new `guidance_test.gd` (CI); `gameplay_loop_test` (step targets, edge arrow after the gate, hints at the desk,

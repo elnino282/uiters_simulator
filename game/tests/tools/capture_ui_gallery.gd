@@ -1,12 +1,12 @@
 extends SceneTree
 ## Renders the UI pages (needs a real renderer, not --headless):
 ##   godot --path game --script res://tests/tools/capture_ui_gallery.gd -- --out ../docs/art/ui_font_test
-## Writes ui_gallery_{1x,2x}.png (the 1920x1080 page, a 3x3 grid of 640x360 screens) and
+## Writes ui_gallery_{1x,2x}.png (the 1920x1440 page, a grid of 640x360 screens; the fourth row since G2b) and
 ## title_screen_{1x,2x}.png (one 640x360 screen). The 2x images are nearest-neighbor.
 
 const GALLERY: PackedScene = preload("res://scenes/tests/ui_gallery.tscn")
 const TITLE: PackedScene = preload("res://scenes/ui/title_screen.tscn")
-const PAGE_SIZE := Vector2i(1920, 1080)
+const PAGE_SIZE := Vector2i(1920, 1440)
 const SCREEN_SIZE := Vector2i(640, 360)
 
 
@@ -18,7 +18,8 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var k := args.find("--out")
 	var out_dir := args[k + 1] if k >= 0 and k + 1 < args.size() else "../docs/art/ui_font_test"
-	out_dir = ProjectSettings.globalize_path("res://" + out_dir).simplify_path()
+	if not out_dir.is_absolute_path():
+		out_dir = ProjectSettings.globalize_path("res://" + out_dir).simplify_path()
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	await _capture(GALLERY, PAGE_SIZE, out_dir.path_join("ui_gallery"))
 	await _capture(TITLE, SCREEN_SIZE, out_dir.path_join("title_screen"))

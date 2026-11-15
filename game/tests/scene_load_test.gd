@@ -55,12 +55,12 @@ func _test_ui_gallery(paths: PackedStringArray) -> void:
 			check(sample.is_visible_in_tree(), "UI gallery shows " + sample.name)
 			check(gallery.get_global_rect().encloses(sample.get_global_rect()), sample.name + " stays on the page")
 	var hud := gallery.get_node("HudPreview/QuestHud") as QuestHud
-	check_eq(hud.get_rect(), Rect2(8, 8, 320, 108), "Three-line quest HUD grows by one 32 px line")
+	check_eq(hud.get_rect(), Rect2(8, 8, 320, 68), "Three-line quest HUD grows by one 18 px line")
 	var long_box := gallery.get_node("DialoguePreview/ScreenLong/DialogueLong") as DialogueBox
-	check_eq(long_box.get_rect(), Rect2(8, 244, 624, 108), "Three-line dialogue grows upward by 32 px")
+	check_eq(long_box.get_rect(), Rect2(8, 284, 624, 68), "Three-line dialogue grows upward by 18 px")
 	check_eq((long_box.get_node("%Text") as Label).get_line_count(), 3, "Long sample wraps to three lines")
 	for path in ["DialoguePreview/ScreenShort/DialogueShort", "DialoguePreview/ScreenMarks/DialogueMarks"]:
-		check_eq((gallery.get_node(path) as Control).get_rect(), Rect2(8, 276, 624, 76), path + " keeps the box layout")
+		check_eq((gallery.get_node(path) as Control).get_rect(), Rect2(8, 302, 624, 50), path + " keeps the box layout")
 	check(not paused, "Previewing the pause menu leaves the tree running")
 	check((gallery.get_node("ScreenWidgets/ButtonFocus") as Button).has_focus(), "Focus sample holds focus")
 	check((gallery.get_node("ScreenWidgets/ButtonPressed") as Button).button_pressed, "Pressed sample stays down")

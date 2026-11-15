@@ -17,7 +17,7 @@ Findings are marked **fixed** (done in this pass), **planned** (in a later Chapt
 | Signs and feedback | Tell the player when something changes, then get out of the way | Hodent's usability pillars |
 | One focus at a time | Overlays should not stack; the player should know which layer owns the keys | Common HUD layering practice; PD-033 |
 | Toggle rather than hold | Prefer a toggle for anything the player may keep open | Game Accessibility Guidelines, Xbox Accessibility Guidelines |
-| Legible text, no colour-only cues | Keep the 25 px VT323 size; shorten copy instead of shrinking type | Xbox Accessibility Guidelines (text display), UI_STYLE.md |
+| Legible text, no colour-only cues | Keep Uiters Pixel at 16 px (VT323 25 px until G2f); shorten copy instead of shrinking type | Xbox Accessibility Guidelines (text display), UI_STYLE.md |
 | Confirm destructive actions | Ask before discarding progress | General usability practice |
 
 ## Findings

@@ -124,4 +124,5 @@ func _refresh_label() -> void:
 	_tag.visible = not _action.is_empty()
 	_tag.reset_size()
 	var right_edge: Control = _tag if _tag.visible else _key
-	size = Vector2(right_edge.get_rect().end.x, _tag.size.y)
+	# An even width keeps the centred prompt on whole pixels (the proportional font gives odd widths).
+	size = Vector2(ceilf(right_edge.get_rect().end.x / 2.0) * 2.0, _tag.size.y)

@@ -100,7 +100,7 @@ func _test_layout() -> void:
 	screen.open("Nguyễn Văn A")
 	screen.set_room_info(12, PackedStringArray(["Minh Anh", "Gia Huy", "Thu Trang", "Lan"]))
 	await ticks(2)
-	check_eq(screen.theme.resource_path, "res://assets/ui/ui_theme_online.tres", "The room screen uses the wood theme")
+	check(screen.theme == null, "The room screen uses the project theme (G2f: one theme, one font)")
 	var font := screen.get_theme_font(&"font")
 	check(font.resource_path.ends_with("uiters_pixel_regular.fnt"), "Text uses Uiters Pixel (%s)" % font.resource_path)
 	check_eq(screen.get_theme_font_size(&"font_size"), 16, "at 16 px")
