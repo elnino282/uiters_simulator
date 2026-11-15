@@ -49,6 +49,12 @@ entry that supersedes it. Do not edit history.
 | PD-035 | Photo mode checks framing with pure rules (`PhotoRules`); a valid shot records `PHOTOGRAPHED(loc_*)`. The album shows a curated image per landmark (an `AtlasTexture` of existing art); runtime screenshots are never saved. The album is the "Địa điểm" page of the journal (PD-021). | — | Accepted (owner, 2026-11-11) | Chapter 1 photo and album |
 | PD-037 | Guidance to the current objective: a "!" above the target while it is on screen, an 8-direction arrow at the screen edge while it is not, and an objective marker on the campus map, all fed by `QuestObjective.marker_location_id` (else the VISIT location or the TALK_TO NPC). Nearby interactables get a small talk/look icon. Supersedes `MVP_CAMPUS_TOUR.md` §2 #6 ("no arrows"). | — (presentation; `GuidanceWiring` split from `GameplayRoot`, PD-002) | Accepted (owner, 2026-11-11) | Owner playtest: after the gate the player did not know where to go |
 | PD-036 | Chapter 1 "Nhập học và khám phá khuôn viên" replaces the MVP quest "Tuần đầu tân sinh viên" (`MVP_CAMPUS_TOUR.md` §4) and keeps the id `quest_orientation_day`. An is a **stationary** desk NPC (supersedes MVP §2 #5). The card desk stands in the A–E courtyard, all outdoors, so PD-018 is not needed for Chapter 1. `TimeSystem` (PD-020) moves to Chapter 2. | — | Accepted (owner, 2026-11-11) | Chapter 1 scope |
+| PD-038 | Minigame host: `ModeController` gains `MINIGAME`; a court `Interactable` asks `BasketballWiring` (split from `GameplayRoot`, PD-002) to request the mode and open `HUD/BasketballMinigame` (a `CanvasLayer` in `main.tscn` until the PD-018 shell exists). The minigame emits `finished(result)`/`closed()`; the wiring records the result and releases the mode. | State (enum, extends PD-033) | Accepted (owner, 2026-11-15) | Basketball minigame ([docs/minigames/basketball/](minigames/basketball/GODOT_ARCHITECTURE.md)) |
+| PD-039 | The basketball match is a deterministic fixed-step simulation (`BasketballMatchSim`, `RefCounted`, seeded RNG, custom circle/box collisions, no physics bodies). Players are driven by interchangeable `BasketballInputSource`s (keyboard, AI, later network) that each return a `BasketballCommand` per step; views only read the sim. | Strategy (input sources); State (enum) for player, ball and match | Accepted (owner, 2026-11-15) | Basketball minigame |
+| PD-040 | `GameState.minigame_stats` (per mode and difficulty: played, won, lost, best score, streak) in the snapshot; `SCHEMA_VERSION` 1 → 2 with a migration that fills missing keys. Matches in progress are not saved. | Memento (extends PD-019) | Accepted (owner, 2026-11-15) | Basketball minigame G7 |
+| PD-041 | Online play (rooms, lobby, Elo, leaderboards) and an Android build, as drawn in the Figma "Uiters Online" wireframes, are **in scope** after the offline minigame (G10–G11). The owner allows a backend and network dependency in principle. No online work starts until a separate decision fixes the server, sync model (lockstep/rollback over `BasketballCommand`), accounts and Elo; until then the minigame stays offline and keeps a `BasketballNetInput` slot only. The GDD ("single-player, no backend") must be updated with that design. | — | Accepted (owner, 2026-11-15): scope only | Figma Uiters Online 01–19 |
+| PD-042 | Online basketball is server-authoritative: a headless Godot 4.7.2 server (same repo, same `BasketballMatchSim`) over WebSocket (`wss` behind a reverse proxy), raw binary packets through a `NetTransport` (WebSocket / loopback for tests), not SceneTree RPC. Clients predict only their own player and reconcile from 30 Hz snapshots; others and the ball are interpolated; steals and blocks use server-side lag compensation up to 150 ms. | Strategy (transport) | Accepted (owner, 2026-11-15) | PD-041 scope; [ONLINE_DESIGN.md](minigames/basketball/ONLINE_DESIGN.md) |
+| PD-043 | Online identity and rating: **deferred by the owner (2026-11-15)**; until then online players have a session-only display name and no stored profile. When resumed, the draft is an anonymous 128-bit server token in `user://`, a display name and faculty, no email or password; Elo (start 1200, K 40 for 10 matches then 24, team mean in 2v2; matches with an NPC fill do not count (owner); leaving loses); profiles in server-side JSON with atomic writes. | — | Proposed (2026-11-15), deferred | PD-041 scope; ONLINE_DESIGN.md §6 |
 
 ## Review outcome: 2026-11-05
 
@@ -526,3 +532,22 @@ what was interactable, and could not find themselves on the map. `MVP_CAMPUS_TOU
 
 **Rejected alternatives.** A dotted trail on the ground (clutter, needs path data); "!" and map only, without the edge
 arrow (the owner wanted direction after the gate).
+
+## Basketball minigame: 2026-11-15
+
+Analysis of the reference game and the Godot design: [docs/minigames/basketball/](minigames/basketball/GODOT_ARCHITECTURE.md).
+The owner chose a side view for matches and super skills in a later phase (2026-11-15). PD-038…PD-040 and PD-042 were accepted by the owner (2026-11-15). PD-041 is accepted for scope only; PD-043 is
+deferred.
+
+- **PD-038.** Rejected alternative: a separate scene swap via `change_scene_to_file` (loses campus state without the
+  PD-018 shell) and a new autoload (PD-009).
+- **PD-039.** Rejected alternative: `CharacterBody2D`/`RigidBody2D` (not deterministic across machines, hard to test
+  headless, and the reference sets most velocities directly anyway). Risk: hand-written ball–rim collisions need tuning.
+- **PD-040.** Rejected alternative: a separate stats file (two save paths to keep in sync).
+- **PD-041.** The owner answered the scope question (2026-11-15): online and Android are in. The technical design is
+  still open and needs its own `Proposed` entry (server hosting, sync model, accounts, Elo, Android export).
+- **PD-042 / PD-043** (2026-11-15). Rejected: deterministic lockstep (whole match waits for the slowest client, no
+  cross-platform float guarantee in GDScript, clients see full state), P2P rollback (needs WebRTC, a plugin on desktop),
+  and hosted backends such as Nakama or Firebase (external accounts, possible cost, not allowed without permission).
+  Owner answers (2026-11-15): the server will be provided later (develop on localhost/LAN), identity and Elo later,
+  no Elo with NPC fill. Order (owner): a minimal room (code and member list) first, then online basketball, then full online campus.
