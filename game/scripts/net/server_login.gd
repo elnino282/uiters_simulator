@@ -4,6 +4,8 @@ extends RefCounted
 ## GoogleKeys) or, on a development server, a bare name; loads or creates the account (AccountStore) and remembers
 ## which account each connected peer is. One peer per account at a time. Profiles (G4): a logged-in peer saves its
 ## display name, major and look; the server checks them (RoomRules, MajorList, AvatarLook strict) and stores them.
+## Progress (G5): after logged_in, ServerProgress loads and sends the account's progress; the look check allows the
+## clothes the player owns, and the lanyard follows the student card.
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -12,6 +14,8 @@ var dev_login: bool
 var client_id: String
 var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 var majors: MajorList = preload("res://data/avatar/majors.tres")
+## Set by NetServer once both exist.
+var progress: ServerProgress
 ## peer → account id, for logged-in peers.
 var _account_of: Dictionary[int, int] = {}
 
@@ -68,10 +72,12 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 		return _refuse(peer_id, LoginRules.Refusal.ALREADY_ONLINE)
 	_account_of[peer_id] = account.id
 	lobby.send_logged_in(peer_id, account.name, account.major, account.is_new, account.avatar_json)
+	if progress != null:
+		progress.load_player(peer_id)
 	return LoginRules.Refusal.NONE
 
 
-## The character creator's result. The lanyard is never taken from the client (the server gives it with the card).
+## The character creator's result. The lanyard is never taken from the client: it follows the student card.
 func save_profile(peer_id: int, display_name: String, major: String, avatar_json: String) -> LoginRules.Refusal:
 	if not is_logged_in(peer_id):
 		return _refuse_profile(peer_id, LoginRules.Refusal.NOT_LOGGED_IN)
@@ -80,10 +86,11 @@ func save_profile(peer_id: int, display_name: String, major: String, avatar_json
 		return _refuse_profile(peer_id, LoginRules.Refusal.BAD_NAME)
 	if not majors.has_id(StringName(major)):
 		return _refuse_profile(peer_id, LoginRules.Refusal.BAD_MAJOR)
-	var look := AvatarLook.from_json(avatar_json, catalog, true)
+	var owned: Array[StringName] = progress.owned_options(peer_id) if progress != null else []
+	var look := AvatarLook.from_json(avatar_json, catalog, true, owned)
 	if look == null:
 		return _refuse_profile(peer_id, LoginRules.Refusal.BAD_LOOK)
-	look.lanyard = AvatarLook.from_json(avatar_of(peer_id), catalog).lanyard
+	look.lanyard = progress.has_card(peer_id) if progress != null else AvatarLook.from_json(avatar_of(peer_id), catalog).lanyard
 	var stored := look.to_json()
 	accounts.set_profile(account_of(peer_id), name, major, stored)
 	lobby.send_profile_saved(peer_id, name, major, stored)
@@ -103,6 +110,8 @@ func remember_name(peer_id: int, name: String) -> void:
 
 func forget(peer_id: int) -> void:
 	_account_of.erase(peer_id)
+	if progress != null:
+		progress.forget(peer_id)
 
 
 func _refuse_profile(peer_id: int, reason: LoginRules.Refusal) -> LoginRules.Refusal:

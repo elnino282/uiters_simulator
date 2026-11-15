@@ -63,6 +63,12 @@ func _test_look() -> void:
 	check(AvatarLook.from_json(full.replace("tee", "uit_polo"), catalog, true) == null, "Strict: the polo needs to be owned")
 	var owned: Array[StringName] = [&"uit_polo"]
 	check(AvatarLook.from_json(full.replace("tee", "uit_polo"), catalog, true, owned) != null, "and is allowed once owned")
+	check_eq(AvatarLook.from_json(full.replace("tee", "uit_polo"), catalog).get_id(&"top"), &"uit_polo", "Lenient: a stored polo is drawn (the server gave it)")
+	var given := AvatarLook.new()
+	var inventory := InventorySystem.new(GameState.new(), [load("res://data/items/item_student_card.tres"), load("res://data/items/item_uit_shirt.tres"), load("res://data/items/item_freshman_cap.tres")] as Array[ItemDefinition])
+	check(given.receive_item(GameState.STUDENT_CARD, inventory, catalog) and given.lanyard, "receive_item: the card brings the lanyard")
+	check(given.receive_item(&"item_uit_shirt", inventory, catalog) and given.get_id(&"top") == &"uit_polo", "the shirt puts the UIT polo on")
+	check(not given.receive_item(&"item_freshman_cap", inventory, catalog), "the cap changes nothing until the wardrobe (G5b)")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
 	var all_valid := true

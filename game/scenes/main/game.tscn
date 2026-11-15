@@ -26,6 +26,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="24_key_hints"]
 [ext_resource type="PackedScene" path="res://scenes/ui/login_screen.tscn" id="25_login"]
 [ext_resource type="PackedScene" path="res://scenes/ui/character_screen.tscn" id="26_character"]
+[ext_resource type="Resource" path="res://data/items/item_freshman_cap.tres" id="27_item_cap"]
+[ext_resource type="Script" path="res://scripts/data/level_definition.gd" id="28_level_script"]
+[ext_resource type="Resource" path="res://data/levels/level_campus.tres" id="29_level_campus"]
+[ext_resource type="Resource" path="res://data/levels/level_toa_a.tres" id="30_level_toa_a"]
 
 [node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen")]
 script = ExtResource("1_shell")
@@ -42,10 +46,11 @@ emote_bar = NodePath("HUD/EmoteBar")
 key_hints = NodePath("HUD/KeyHints")
 login_screen = NodePath("HUD/LoginScreen")
 character_screen = NodePath("HUD/CharacterScreen")
-metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn)."
+metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, or the Tòa A interior; the campus stays cached while inside, PD-049)."
 
 [node name="LevelHost" type="Node" parent="."]
 script = ExtResource("2_level_host")
+levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a")])
 
 [node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast")]
 script = ExtResource("4_gameplay")
@@ -57,7 +62,7 @@ objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 toast = NodePath("../HUD/Toast")
 quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
-items = Array[ExtResource("7_item_script")]([ExtResource("8_item_letter"), ExtResource("9_item_card"), ExtResource("10_item_shirt")])
+items = Array[ExtResource("7_item_script")]([ExtResource("8_item_letter"), ExtResource("9_item_card"), ExtResource("10_item_shirt"), ExtResource("27_item_cap")])
 
 [node name="Net" type="Node" parent="."]
 script = ExtResource("11_net_client")

@@ -6,7 +6,8 @@ extends Node2D
 ## between received snapshots, so movement looks smooth. The local player's own node is hidden: the local Player
 ## draws that player. Presentation only; no input, no collision. Since G2c the server also sets `display_name` (sent
 ## once with the spawn), shown on a tag above the head, and `say()` shows a chat bubble there. G4 adds `avatar_json`,
-## also sent with the spawn: the node draws that look on its Paperdoll.
+## also sent with the spawn: the node draws that look on its Paperdoll. G5: the look is sent again when it changes
+## (the lanyard and polo from the first quest), and `away` hides the player while it is inside an interior.
 
 ## How far behind the newest snapshot the client draws (seconds).
 const INTERP_DELAY := 0.1
@@ -30,6 +31,11 @@ const MAX_SNAPSHOTS := 16
 		avatar_json = value
 		if is_node_ready():
 			_apply_look()
+## Inside an interior (G5): not drawn for the others.
+@export var away: bool = false:
+	set(value):
+		away = value
+		_update_visibility()
 ## The server's accepted position; replicated to the clients.
 @export var net_position: Vector2 = Vector2.ZERO:
 	set(value):
@@ -117,7 +123,7 @@ func _on_net_position(value: Vector2) -> void:
 
 func _update_visibility() -> void:
 	if is_inside_tree() and multiplayer.has_multiplayer_peer() and not _is_server():
-		visible = peer_id != multiplayer.get_unique_id()
+		visible = peer_id != multiplayer.get_unique_id() and not away
 
 
 func _is_server() -> bool:

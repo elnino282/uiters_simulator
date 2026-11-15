@@ -112,6 +112,12 @@ func _test_authored_quests() -> void:
 	for file in DirAccess.get_files_at("res://data/items"):
 		if file.ends_with(".tres"):
 			item_ids[StringName(file.get_basename())] = true
+	var levels := {}
+	for file in DirAccess.get_files_at("res://data/levels"):
+		var level := load("res://data/levels/" + file) as LevelDefinition
+		if level != null:
+			check(String(level.level_id) == file.get_basename() and level.scene != null, "Level id matches file and has a scene: " + file)
+			levels[level.level_id] = level
 	var quest_ids := {}
 	for file in DirAccess.get_files_at("res://data/quests"):
 		var quest := load("res://data/quests/" + file) as QuestDefinition
@@ -131,6 +137,14 @@ func _test_authored_quests() -> void:
 				check(known.has(target), "Objective target exists: %s in %s" % [target, file])
 			check(objective.required_count >= 1 and objective.required_count <= objective.targets().size(), "Required count fits the targets: " + file)
 			check(not objective.description.is_empty(), "Objective has a description: " + file)
+			check(levels.has(objective.level()), "Objective level exists: %s in %s" % [objective.level(), file])
+			if objective.level() != QuestObjective.CAMPUS and objective.kind == QuestObjective.Kind.TALK_TO and levels.has(objective.level()):
+				# Interiors are small: check the NPC really stands in the level the guidance sends the player to.
+				var scene := (levels[objective.level()] as LevelDefinition).scene.instantiate()
+				var npcs := (scene.get_node("LevelFacade") as LevelFacade).npcs
+				var found := npcs.get_children().any(func(n: Node) -> bool: return n is NPC and (n as NPC).definition.npc_id == objective.target_id)
+				check(found, "%s stands in %s (%s)" % [objective.target_id, objective.level(), file])
+				scene.free()
 			# The HUD card's text is 304 px wide (320 minus 8 px padding a side); one line keeps it two rows tall
 			# (docs/art/UI_STYLE.md).
 			if not objective.marker_location_id.is_empty():

@@ -4,7 +4,8 @@ extends RefCounted
 ## at and hands it to the ObjectivePointer ("!" and edge arrow), the InteractHints (no icon on the guided target) and
 ## the campus map (objective marker), and keeps the map locked until the map_unlocked story flag (PR 1.3).
 ## Holds no game state; every view is optional. Method connections only, so release() can undo them when the level
-## changes (a lambda would also keep this object alive from the tracker).
+## changes (a lambda would also keep this object alive from the tracker). A step in another level (G5) points at the
+## bound level's door that leads there.
 
 ## The map just became available (the flag was set by a quest reward).
 signal map_unlocked
@@ -19,10 +20,14 @@ var _pointer: ObjectivePointer
 var _hints: InteractHints
 var _map: CampusPixelMap
 var _player: Node2D
+var _detector: InteractionDetector
+## The bound level (null in tests without levels: every step is then taken to be here).
+var _level: LevelFacade
 
 
 func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointer: ObjectivePointer,
-		hints: InteractHints, map: CampusPixelMap, detector: InteractionDetector = null, player: Node2D = null) -> void:
+		hints: InteractHints, map: CampusPixelMap, detector: InteractionDetector = null, player: Node2D = null,
+		level: LevelFacade = null) -> void:
 	_tracker = tracker
 	_locations = locations
 	_npcs = npcs
@@ -30,10 +35,12 @@ func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointe
 	_hints = hints
 	_map = map
 	_player = player
+	_level = level
 	_tracker.quest_started.connect(_on_quest_event)
 	_tracker.quest_updated.connect(_on_quest_updated)
 	_tracker.quest_completed.connect(_on_quest_event)
 	if detector != null and pointer != null:
+		_detector = detector
 		detector.focus_changed.connect(_on_focus_changed)
 
 
@@ -42,6 +49,8 @@ func release() -> void:
 	_tracker.quest_started.disconnect(_on_quest_event)
 	_tracker.quest_updated.disconnect(_on_quest_updated)
 	_tracker.quest_completed.disconnect(_on_quest_event)
+	if is_instance_valid(_detector) and _detector.focus_changed.is_connected(_on_focus_changed):
+		_detector.focus_changed.disconnect(_on_focus_changed)
 
 
 func _on_quest_event(_quest: QuestDefinition) -> void:
@@ -56,13 +65,15 @@ func _on_focus_changed(target: Interactable) -> void:
 	_pointer.focus = target
 
 
-## The node the current objective points at: its marker location, else the VISIT/PHOTOGRAPH location, else the
-## TALK_TO NPC.
+## The node the current objective points at: the door towards its level when that is another level, else its marker
+## location, else the VISIT/PHOTOGRAPH location, else the TALK_TO NPC.
 func target_node() -> Node2D:
 	var objective := _tracker.active_objective()
 	if objective == null or objective.kind == QuestObjective.Kind.EQUIP:
 		# Nothing to walk to: an EQUIP step is done in the bag.
 		return null
+	if _level != null and objective.level() != _level.level_id:
+		return _level.exit_to(objective.level())
 	if objective.kind == QuestObjective.Kind.PHOTOGRAPH and objective.marker_location_id.is_empty():
 		return _nearest(_pending_anchors(objective))
 	var location := objective.marker_location_id
@@ -81,7 +92,8 @@ func refresh() -> void:
 	var node := target_node()
 	if _pointer != null:
 		_pointer.target = node
-		_pointer.target_height = (node as NPC).interactable.marker_height if node is NPC else LOCATION_MARK_HEIGHT
+		_pointer.target_height = (node as NPC).interactable.marker_height if node is NPC \
+				else (node as Interactable).marker_height if node is Interactable else LOCATION_MARK_HEIGHT
 	if _hints != null:
 		_hints.exclude_point = node.global_position if node != null else Vector2.INF
 	if _map != null:

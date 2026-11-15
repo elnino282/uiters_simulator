@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://307h0xt0bu0a" path="res://scripts/data/quest_objective.gd" id="1_objective"]
 [ext_resource type="Script" uid="uid://gxtqornvsmys" path="res://scripts/data/quest_definition.gd" id="2_quest"]
+[ext_resource type="Resource" path="res://data/dialogue/an_card.tres" id="3_an_card"]
+[ext_resource type="Resource" path="res://data/dialogue/desk_staff_shirt.tres" id="4_huy_shirt"]
 
 [sub_resource type="Resource" id="Objective_gate"]
 script = ExtResource("1_objective")
@@ -10,10 +12,27 @@ description = "Trình giấy báo ở cổng A"
 marker_location_id = &"loc_gate_a_check"
 set_flags = Array[StringName]([&"map_unlocked"])
 
+[sub_resource type="Resource" id="Objective_card"]
+script = ExtResource("1_objective")
+target_id = &"npc_guide_an"
+description = "Vào tòa A nhận thẻ sinh viên"
+dialogue = ExtResource("3_an_card")
+level_id = &"level_toa_a"
+take_items = Array[StringName]([&"item_admission_letter"])
+give_items = Array[StringName]([&"item_student_card"])
+
+[sub_resource type="Resource" id="Objective_shirt"]
+script = ExtResource("1_objective")
+target_id = &"npc_desk_staff"
+description = "Nhận áo polo UIT ở quầy"
+dialogue = ExtResource("4_huy_shirt")
+level_id = &"level_toa_a"
+give_items = Array[StringName]([&"item_uit_shirt", &"item_freshman_cap"])
+
 [resource]
 script = ExtResource("2_quest")
 quest_id = &"quest_orientation_day"
 title = "Trở thành Uiter"
 giver_id = &"npc_gate_guard"
 auto_start = true
-objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate")])
+objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_card"), SubResource("Objective_shirt")])

@@ -1,30 +1,116 @@
 class_name LevelHost
 extends Node
-## Holds the active level under the persistent shell (PD-018). load_level() frees the old level and instances the new
-## one as its only child, then reports the level's LevelFacade. Keeping the campus cached while an interior is active
-## comes with the first interior (G5).
+## Holds the active level under the persistent shell (PD-018). load_level() replaces every level with a new one (the
+## start of the game). enter() moves through a door to a level by ID (LevelDefinition): a `keep_loaded` level being
+## left (the campus) stays cached in the tree, hidden and not processing, so its collision leaves physics but its
+## NetLobby, set to process on its own, keeps the room and its RPC paths (PD-049); other levels are freed. Each
+## arrival places the player on the door's spawn, makes the level's camera current and reports the LevelFacade.
 
 signal level_loaded(facade: LevelFacade)
 
 ## Every level root has its facade as a direct child with this name.
 const FACADE_NAME := ^"LevelFacade"
 
+## The levels enter() can go to.
+@export var levels: Array[LevelDefinition] = []
+
 var current: Node = null
+## The cached level while another one is active (only one at a time).
+var cached: Node = null
+## The cached level's canvas layers that were visible (a hidden Node2D does not hide them).
+var _hidden_layers: Array[CanvasLayer] = []
 
 
 func load_level(scene: PackedScene) -> LevelFacade:
-	if current != null:
-		remove_child(current)
-		current.queue_free()
+	for level in [current, cached]:
+		if level != null:
+			_free(level)
+	cached = null
 	current = scene.instantiate()
 	add_child(current)
-	var level_facade := facade()
-	if level_facade == null:
-		push_error("LevelHost: %s has no LevelFacade child" % scene.resource_path)
+	return _arrive()
+
+
+## Moves to level `level_id`, with the player on spawn `spawn_id`. Null if the level or spawn is unknown.
+func enter(level_id: StringName, spawn_id: StringName) -> LevelFacade:
+	var definition := find_level(level_id)
+	if definition == null:
+		push_error("LevelHost: unknown level '%s'" % level_id)
 		return null
-	level_loaded.emit(level_facade)
-	return level_facade
+	var target: Node = null
+	if cached != null and _id_of(cached) == level_id:
+		target = cached
+		cached = null
+	if current != null:
+		var leaving := find_level(_id_of(current))
+		if leaving != null and leaving.keep_loaded:
+			if cached != null:
+				_free(cached)
+			_park(current)
+			cached = current
+		else:
+			_free(current)
+	if target == null:
+		target = definition.scene.instantiate()
+		current = target
+		add_child(target)
+		facade().place_player(spawn_id)
+	else:
+		current = target
+		facade().place_player(spawn_id)
+		_unpark(target)
+	return _arrive()
 
 
 func facade() -> LevelFacade:
 	return current.get_node_or_null(FACADE_NAME) as LevelFacade if current != null else null
+
+
+func find_level(level_id: StringName) -> LevelDefinition:
+	for definition in levels:
+		if definition.level_id == level_id:
+			return definition
+	return null
+
+
+func _arrive() -> LevelFacade:
+	var level_facade := facade()
+	if level_facade == null:
+		push_error("LevelHost: %s has no LevelFacade child" % current.scene_file_path)
+		return null
+	if level_facade.camera != null:
+		level_facade.camera.make_current()
+	level_loaded.emit(level_facade)
+	return level_facade
+
+
+func _id_of(level: Node) -> StringName:
+	var level_facade := level.get_node_or_null(FACADE_NAME) as LevelFacade
+	return level_facade.level_id if level_facade != null else &""
+
+
+func _free(level: Node) -> void:
+	remove_child(level)
+	level.queue_free()
+
+
+## Hides a level and stops it (its bodies and areas leave physics); its canvas layers are hidden too.
+func _park(level: Node) -> void:
+	level.process_mode = Node.PROCESS_MODE_DISABLED
+	if level is CanvasItem:
+		(level as CanvasItem).visible = false
+	_hidden_layers.clear()
+	for layer: CanvasLayer in level.find_children("*", "CanvasLayer", true, false):
+		if layer.visible:
+			layer.visible = false
+			_hidden_layers.append(layer)
+
+
+func _unpark(level: Node) -> void:
+	level.process_mode = Node.PROCESS_MODE_INHERIT
+	if level is CanvasItem:
+		(level as CanvasItem).visible = true
+	for layer in _hidden_layers:
+		if is_instance_valid(layer):
+			layer.visible = true
+	_hidden_layers.clear()

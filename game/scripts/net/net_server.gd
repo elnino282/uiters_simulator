@@ -9,6 +9,9 @@ extends Node
 ## checked, filtered and sent to the sender's room only, with system lines when a player joins or leaves a room.
 ## Accounts (G3): a peer must log in (ServerLogin: Google ID token, or a name with `--dev-login`) before it may join;
 ## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account.
+## Progress (G5): ServerProgress keeps each player's first-quest progress and items, replaying the quest events the
+## clients report; a look it changes (lanyard, polo) is set on the player's node, which sends it to the room. A player
+## inside an interior is `away`: hidden for the others.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -31,11 +34,15 @@ const SPAWN := Vector2(-4, 70)
 @export var db_path: String = AccountStore.MEMORY
 ## The OAuth client ID that Google ID tokens must be issued for.
 @export var client_id: String = ""
+## The quest and item data the server replays progress with (the same as the client's Gameplay).
+@export var quests: Array[QuestDefinition] = []
+@export var items: Array[ItemDefinition] = []
 
 var api: SceneMultiplayer
 var rng := RandomNumberGenerator.new()
 var chat: ServerChat
 var login: ServerLogin
+var progress: ServerProgress
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
@@ -74,6 +81,10 @@ func start() -> Error:
 		google_keys.name = "GoogleKeys"
 		add_child(google_keys)
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
+	progress = ServerProgress.new(lobby, accounts, login, quests, items)
+	login.progress = progress
+	progress.look_changed.connect(_on_look_changed)
+	lobby.quest_event_reported.connect(progress.report)
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		login.save_profile(peer_id, display_name, major, avatar_json))
@@ -121,6 +132,7 @@ func _open_room(code: String) -> NetRoom:
 	if not room.position_submitted.is_connected(_on_position_submitted):
 		room.position_submitted.connect(_on_position_submitted.bind(code))
 		room.chat_submitted.connect(_on_chat_submitted.bind(code))
+		room.away_submitted.connect(_on_away_submitted.bind(code))
 	return room
 
 
@@ -226,6 +238,21 @@ func _send_count(code: String) -> void:
 func _on_chat_submitted(peer_id: int, text: String, code: String) -> void:
 	if room_of(peer_id) == code:
 		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now())
+
+
+func _on_away_submitted(peer_id: int, away: bool, code: String) -> void:
+	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
+	if node != null:
+		node.away = away
+		_last_seen[peer_id] = RemotePlayer.now()
+
+
+## The player's node in its room shows the new look to the others (replicated on change).
+func _on_look_changed(peer_id: int, avatar_json: String) -> void:
+	var code := room_of(peer_id)
+	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
+	if node != null:
+		node.avatar_json = avatar_json
 
 
 func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:

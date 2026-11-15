@@ -2,8 +2,50 @@
 
 > **Direction 2026-11-15: online only** ([ONLINE_PLAN.md](ONLINE_PLAN.md), [GDD.md](GDD.md)). This page describes the
 > code that exists. G0b (below) removed most of Chapter 1; the dated sections after it (PR 1.1 to VS7) are history
-> for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
-> decisions are PD-044…048.
+> for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
+> minigames (PD-044…046) do not yet.
+
+## First quest, Tòa A interior and server progress (G5a, PD-018, PD-048, PD-049, 2026-11-16)
+
+- **Levels and doors (PD-049):**
+  - `LevelDefinition` (`scripts/data/level_definition.gd`): `level_id`, `scene`, `keep_loaded`. Data in
+    `data/levels/`: `level_campus` (main.tscn, kept loaded) and `level_toa_a` (`scenes/levels/toa_a_interior.tscn`).
+  - `LevelHost.levels` lists them (in `game.tscn`). `enter(level_id, spawn_id)` parks a `keep_loaded` level being left
+    (in the tree, hidden, `process_mode` disabled so its bodies and areas leave physics, its canvas layers hidden),
+    frees any other level, takes the target from the cache or instances it, places the player on the spawn, makes
+    the facade's `camera` current and emits `level_loaded`. The campus `World/NetLobby` is pausable on its own, so the
+    room keeps running while the campus is parked.
+  - `LevelExit` (`scenes/world/level_exit.tscn`, extends `Interactable`): `target_level`, `target_spawn`; E emits
+    `exit_requested`. `GameShell` connects every facade's `exits` and calls `LevelHost.enter` deferred.
+  - `LevelFacade` adds `spawns` (Marker2D children named by spawn ID, optional `facing` metadata), `exits` and
+    `camera`; `place_player()` and `exit_to()`.
+  - The campus door is `World/ToaADoor` (−712, −728) with spawn `World/Spawns/toa_a_door`; both are provisional.
+- **Tòa A interior** (hand-owned greybox): a 384×208 lobby in `upl_core_v1` colours, a fixed camera, the card desk
+  prop as the counter with An and Huy behind it, `loc_toa_a_lobby` and `loc_toa_a_counter`, spawn `entrance`, and
+  the `ExitDoor` back to `toa_a_door`. No map and no NetLobby: the player is `away` for the room inside.
+- **`GameplayRoot`** undoes the previous level's connections before binding a level (`_link` records each one), since
+  the cached campus is bound again. `record_event` now returns whether a quest changed; such events go out as
+  `quest_event(kind, id)`. `load_progress(json)` replaces the progress part of `GameState`.
+- **Quest** `quest_orientation_day`: gate (letter, unlocks the map) → An in Tòa A (takes the letter, gives
+  `item_student_card`) → Huy (gives `item_uit_shirt` and `item_freshman_cap`). `QuestObjective.level_id` (empty =
+  campus): in another level `GuidanceWiring` points at that level's door (`LevelFacade.exit_to`).
+- **Looks:** `ItemDefinition.avatar_option` (the shirt → `uit_polo`, the cap → `freshman_cap`).
+  `AvatarLook.receive_item()`: the card sets the lanyard, an item whose option is a top/bottom/hair is put on (the polo);
+  accessories wait for G5b. Lenient `from_json` now keeps locked options (the server gave them); strict still needs
+  them owned. `GameShell` applies `receive_item` on `item_added`, so the lanyard and polo show at once offline too.
+- **Server (PD-048):**
+  - `AccountStore` schema 2 adds `players.progress_json` (migrated in place from schema 1), `set_progress`, `set_avatar`.
+  - `GameState.to_progress_json` / `apply_progress_json`: items, story flags, quest status and step.
+  - `ServerProgress` (`scripts/net/server_progress.gd`): per logged-in peer a `GameState`, `InventorySystem` and
+    `QuestTracker` built from `server_main.tscn`'s `quests` and `items` (the same data as `game.tscn`). It loads or
+    starts the progress at login, replays each reported event, saves when its copy moves on, puts received clothes and
+    the lanyard into the stored look (`look_changed` → the player's node in its room), and always answers with its
+    progress. `ServerLogin.save_profile` allows owned options and takes the lanyard from the card.
+  - Protocol: `report_quest_event(kind, id)` (client → server), `progress(progress_json, avatar_json)` (server → client,
+    after `logged_in` and after each report), `NetRoom.send_away(bool)`. `RemotePlayer.avatar_json` and `away` are
+    replicated on change.
+- Tests: `level_swap_test.gd`, `orientation_quest_test.gd`, `progress_test.gd`; `gameplay_loop_test`,
+  `game_shell_test`, `quest_tracker_test` (levels), `avatar_test` and `scene_load_test` updated.
 
 ## Character creation and the paperdoll (G4, PD-047, PD-048, 2026-11-16)
 
@@ -34,7 +76,7 @@
   look opens the creator after login; saving applies the look to the local player and opens the room screen; an
   account with a look goes straight to the room screen. The look is re-applied when a level loads.
 - Tests: `avatar_test.gd`, `character_screen_test.gd` (with the shell flow and a second client seeing the look);
-  `auth_test.gd` covers profile saving. Wardrobe (Tủ đồ) and the polo/lanyard rewards are G5.
+  `auth_test.gd` covers profile saving. The polo/lanyard rewards came in G5a (above); the wardrobe (Tủ đồ) is G5b.
 
 ## Accounts and Google sign-in (G3, PD-048, 2026-11-16)
 
@@ -154,7 +196,8 @@
 - **`scenes/main/game.tscn`** (`GameShell`) is what the title screen's Bắt đầu opens (`TitleScreen.GAME_SCENE`); the
   run/main scene is still the title screen. It holds, and never frees while playing:
   - `LevelHost` (`scripts/world/level_host.gd`): `load_level(scene)` frees the current level, instances the new one as
-    its only child and emits `level_loaded(facade)`. Caching the campus while an interior is open comes with G5.
+    its only child and emits `level_loaded(facade)`. Since G5a `enter()` moves through doors and caches the campus
+    (PD-049, above).
   - `Gameplay` (`GameplayRoot`): `_ready` wires the HUD only; `bind_level(facade)` wires the level each time one is
     loaded (detector → prompt and interactions, locations → VISITED, guidance, map and its toasts, gate state, every
     `readable_signs` entry → `HUD/SignView`). `GuidanceWiring.release()` drops the old wiring's tracker connections; the

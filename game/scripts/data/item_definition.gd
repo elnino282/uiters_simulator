@@ -9,3 +9,6 @@ extends Resource
 @export var icon: Texture2D
 ## Clothes the player can put on from the bag (CHAPTER_1 step 6). GameState.outfit holds what is worn.
 @export var wearable: bool = false
+## The avatar option (AvatarCatalog ID) owning this item unlocks, e.g. the UIT polo or the freshman cap (G5); empty
+## for items that are not clothes.
+@export var avatar_option: StringName

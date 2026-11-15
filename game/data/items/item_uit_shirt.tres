@@ -8,3 +8,4 @@ item_id = &"item_uit_shirt"
 display_name = "Áo đồng phục UIT"
 description = "Áo polo trắng, cổ và viền tay xanh, logo UIT trên ngực."
 wearable = true
+avatar_option = &"uit_polo"

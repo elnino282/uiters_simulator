@@ -23,17 +23,17 @@ choices = Array[ExtResource("3_choice")]([SubResource("Choice_0"), SubResource("
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "An"
-text = "Đúng tên, đúng ngành, đúng luôn cái mặt hồi hộp. Chị đóng dấu \"Đã làm thủ tục\" rồi nè."
+text = "Đúng tên, đúng ngành, đúng luôn cái mặt hồi hộp. Giấy báo chị giữ lại làm hồ sơ nha."
 
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("1_line")
 speaker = "An"
-text = "Còn đây là thẻ sinh viên của em. Vào trường nhớ đeo thẻ, không là chú bảo vệ hỏi CCCD đó."
+text = "Còn đây là thẻ sinh viên của em, kèm dây đeo luôn. Từ giờ qua cổng chỉ cần quẹt thẻ thôi."
 
 [sub_resource type="Resource" id="Line_3"]
 script = ExtResource("1_line")
 speaker = "An"
-text = "Chị gửi em thêm bản đồ trường, nhấn M để xem. Đi một vòng làm quen đi em!"
+text = "Áo đồng phục thì em qua chỗ anh Huy bên cạnh nhận nha."
 
 [resource]
 script = ExtResource("2_data")

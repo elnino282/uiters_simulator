@@ -78,26 +78,31 @@ func dialogue_for(subject_id: StringName) -> DialogueData:
 
 
 ## Feeds one gameplay event (TALKED_TO npc_id / VISITED loc_id / PHOTOGRAPHED loc_id / EQUIPPED item_id) into
-## every quest.
-func record_event(kind: StringName, id: StringName) -> void:
+## every quest. True if it started, advanced or updated a quest (the server replays such events, G5).
+func record_event(kind: StringName, id: StringName) -> bool:
 	state.record(kind, id)
+	var changed := false
 	for quest in _quests:
 		match state.status_of(quest.quest_id):
 			GameState.QuestStatus.NOT_STARTED:
 				# Talking to the giver starts the quest; the same event never also satisfies step 0.
 				if kind == TALKED_TO and quest.giver_id == id:
 					_start(quest)
+					changed = true
 			GameState.QuestStatus.ACTIVE:
 				var objective := current_objective(quest)
 				if objective.kind == QuestObjective.Kind.PHOTOGRAPH:
 					# Only the first photo of a landmark the step accepts counts.
 					if kind == PHOTOGRAPHED and objective.targets().has(id) and state.count_of(PHOTOGRAPHED, id) == 1:
+						changed = true
 						if is_satisfied(objective):
 							_advance(quest)
 						else:
 							quest_updated.emit(quest, state.step_of(quest.quest_id))
 				elif _matches(objective, kind, id):
 					_advance(quest)
+					changed = true
+	return changed
 
 
 ## How many of a PHOTOGRAPH step's landmarks are photographed (photos taken before the step count too).

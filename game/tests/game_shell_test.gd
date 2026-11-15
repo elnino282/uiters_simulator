@@ -59,7 +59,7 @@ func _test_reload() -> void:
 	var tracker := gameplay.quest_tracker
 	var listeners := tracker.quest_updated.get_connections().size()
 	gameplay.quest_tracker.record_event(QuestTracker.TALKED_TO, &"npc_gate_guard")
-	check_eq(state.status_of(&"quest_orientation_day"), GameState.QuestStatus.COMPLETED, "The quest is done before the reload")
+	check_eq(state.step_of(&"quest_orientation_day"), 1, "The gate step is done before the reload")
 	gameplay.player.global_position = Vector2(300, -900)
 	var loads := record(game.level_host.level_loaded)
 	var facade := game.level_host.load_level(load(CAMPUS) as PackedScene)
@@ -67,7 +67,7 @@ func _test_reload() -> void:
 	check_eq(loads.size(), 1, "level_loaded fires once")
 	check(not is_instance_valid(old_level) or old_level.is_queued_for_deletion(), "The old level is freed")
 	check(gameplay.state == state, "The GameState survives the level change")
-	check_eq(state.status_of(&"quest_orientation_day"), GameState.QuestStatus.COMPLETED, "Quest progress survives")
+	check_eq(state.step_of(&"quest_orientation_day"), 1, "Quest progress survives")
 	check(gameplay.player == facade.player and is_instance_valid(gameplay.player), "Gameplay is bound to the new player")
 	check_eq(gameplay.player.global_position, SPAWN, "The new level puts the player on the spawn point")
 	check_eq(tracker.quest_updated.get_connections().size(), listeners, "No guidance wiring is left over from the old level")

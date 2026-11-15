@@ -6,12 +6,14 @@
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Huy"
-text = "Thẻ sinh viên thì qua chỗ chị An nha em."
+text = "Thẻ sinh viên thì qua chỗ chị An trước nha em."
+blocks_flags = Array[StringName]([&"has_student_card"])
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "Huy"
-text = "Anh ở đây giữ sổ ký tên với... giữ cái bàn khỏi bị gió thổi bay."
+text = "Áo polo hợp với em ghê. Đi khám phá trường vui nha!"
+requires_flags = Array[StringName]([&"has_student_card"])
 
 [resource]
 script = ExtResource("2_data")

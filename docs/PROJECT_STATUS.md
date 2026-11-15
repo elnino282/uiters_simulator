@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G4). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G5a). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -10,22 +10,29 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 - Plan, roadmap G0–G11 and the prompt for each step: [ONLINE_PLAN.md](ONLINE_PLAN.md). Design: [GDD.md](GDD.md).
   Basketball: [BASKETBALL.md](BASKETBALL.md). The old designs are in [archive/](archive/).
 - Decisions ([PATTERN_DECISIONS.md](PATTERN_DECISIONS.md)): PD-044…046 accepted (minigame mode, basketball module,
-  `bb_*` actions). PD-047 (network) and PD-048 (account data) are accepted too. PD-036 (Chapter 1) and PD-038…043
+  `bb_*` actions). PD-047 (network), PD-048 (account data) and PD-049 (the campus stays cached in the tree
+  while an interior is active) are accepted too. PD-036 (Chapter 1) and PD-038…043
   (the PR #55 basketball design) are superseded. The handoff numbered the new decisions PD-038…042; the mapping is in
   ONLINE_PLAN §1.
 
 ## Where the code stands
 
 - **Playable today:** title screen (Bắt đầu, Thoát) → outside gate A → show the admission letter to the guard, which
-  completes the one-step quest "Trở thành Uiter" and unlocks the M map → walk the full outdoor pixel-art campus with
-  dialogue, NPCs, the quest HUD, guidance markers and the Esc pause menu.
+  unlocks the M map → the "!" leads to the Tòa A door → E goes into a greybox lobby where An takes the letter and
+  gives the student card (the lanyard shows at once) and Huy gives the UIT polo (worn at once) and unlocks the freshman
+  cap → "Trở thành Uiter" is complete → E on the door goes back out → walk the full outdoor pixel-art campus with
+  dialogue, NPCs, the quest HUD, guidance markers and the Esc pause menu. Online, the server keeps the quest step and
+  items per account.
 - **Chapter 1 code removed (G0b):** card desk, quest steps 1–6, `ChapterWiring`, `StuckWiring`, `SaveService` and
   "Tiếp tục" are gone. Photo mode, the album, the Sổ tay and the bag are out of the flow with their files kept. There
   is no local save: leaving for the title screen starts fresh. Details: [ARCHITECTURE.md](ARCHITECTURE.md), "Chapter 1
   removed".
 - **Characters (G4):** the player, the other players and the students Bình and Chi are a 16x32 layered paperdoll
-  (Asian student look; 3 skin tones, 6 hair styles × 6 colours, tee/shirt/hoodie, jeans/kaki; UIT polo and lanyard
-  for G5). A new account creates its character after login; the look is stored on the server and everyone sees it.
+  (Asian student look; 3 skin tones, 6 hair styles × 6 colours, tee/shirt/hoodie, jeans/kaki; the UIT polo and the
+  lanyard come from the first quest). A new account creates its character after login; the look is stored on the
+  server and everyone sees it, including the lanyard and polo received mid-session.
+- **First quest (G5a):** levels and doors (`LevelHost.enter`, `LevelExit`), the Tòa A interior, the three-step quest,
+  and `ServerProgress` with `players.progress_json` (schema 2). The wardrobe and the cap's art are G5b.
 - **Network (G1–G3):** a headless Godot server and WebSocket clients. After Bắt đầu the login screen signs in with a
   Google `@gm.uit.edu.vn` account on the Web build (a name on a `--dev-login` server for desktop); accounts are stored
   on the server in SQLite. Then the room screen asks for a display name and a room (the shared room UIT, a private room by its 6-character code, or a new one); players see the
@@ -48,12 +55,21 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G2f | Font sync: Uiters Pixel replaces VT323 everywhere (theme, sizes 16/32, layouts and text-measuring tests, UI_STYLE) | Done 2026-11-16 (PR #62) |
 | G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | Done 2026-11-16 (PR #63) |
 | G3 | Google sign-in (UIT accounts), server token check, SQLite `players`, login screen (Figma 56:42) | Done 2026-11-16 (PR #64) |
-| G4 | Character creation (16x32 paperdoll, Figma 56:85), lanyard layer, appearance sync; wardrobe moved to G5 | **Done 2026-11-16** (not committed) |
-| G5 | First quest "Trở thành Uiter" (Tòa A interior, student card + lanyard, UIT polo, wardrobe) | **Next** |
+| G4 | Character creation (16x32 paperdoll, Figma 56:85), lanyard layer, appearance sync; wardrobe moved to G5 | Done 2026-11-16 (PR #65) |
+| G5a | First quest: Tòa A interior (greybox), doors and level cache (PD-049), card + lanyard, UIT polo, cap unlock, progress on the server | **Done 2026-11-16** (not committed) |
+| G5b | Wardrobe (Figma first, owner approves), freshman cap art in `make_paperdoll.py` | **Next** |
 | G6–G11 | Minigames, versus, full UI, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
+- G5a (2026-11-16, macOS, Godot 4.7.2): all 58 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log, in this checkout and in a fresh clone (whose import rewrote no tracked file).
+  New suites: `level_swap_test` 37 checks, `orientation_quest_test` 38 (the whole quest offline through E),
+  `progress_test` 56 (schema 2 migration, replayed events, a second client seeing the lanyard and polo, `away`,
+  logging in again, the shell's reports). Changed: `gameplay_loop_test` 102, `game_shell_test` 30,
+  `quest_tracker_test` 76 (levels), `avatar_test` 119, `scene_load_test` 269. Python checks pass (`unittest` 35 OK).
+  Scripted captures: `docs/art/online_ui/g5a_*_1x.png`. Not run by hand: two desktop windows against a dev server
+  (covered by `progress_test` with a real server and two clients), the Web build with a real Google account.
 - G4 (2026-11-16, macOS, Godot 4.7.2): all 55 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log. New suites: `avatar_test` 115 checks, `character_screen_test` 185 (with the
   shell flow and a second client seeing the look). Changed: `auth_test` 85 (profiles), `player_day2_test` 63,
@@ -115,9 +131,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | `godot-sqlite` is a GDExtension plugin (v4.9, binaries in the repository, about 13 MB) | Checked on Godot 4.7.2 (macOS editor, headless tests); the Linux server library runs in CI. Excluded from the Web export |
 | The OAuth app is in Google's "Testing" mode: only listed test users can sign in | Complete Branding and publish before players test (G11), or add testers to the list |
 | Guard, An and the desk staff are still 16x24 next to 16x32 players and students | Redraw them as 16x32 (art request) |
-| `NetServer` is 236 lines (login and chat already split out) | Split the join logic into its own helper before G5 adds progress |
+| `NetServer` is 266 lines (login, chat and progress split out; G5a added the away and look handlers) | Split the join logic into its own helper before G6 adds scores |
+| Tòa A is private: players inside do not see each other; the door and counter places are provisional | Shared interiors later; verify the counter (GDD §2a [MỞ]) |
+| The server trusts that a reported quest event happened (it checks only the order) | Acceptable for the first quest; minigame scores get server checks (PD-047) |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
-| `GameplayRoot` grows into a god object (115 lines after G0b, limit about 150) | Split by feature (`*_wiring.gd`) |
+| `GameplayRoot` grows into a god object (171 lines after G5a, PD-002 limit about 150) | Split the level binding out as a `*_wiring.gd` before it grows again |
 | Basketball paperdoll animation volume (about 18 frames × 4 directions × layers) | Greybox first; art only on request |
 | Placements read as campus claims | Provisional flags in data and `CAMPUS_REFERENCE.md` |
 

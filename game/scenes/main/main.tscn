@@ -77,6 +77,7 @@
 [ext_resource type="Resource" path="res://data/npcs/npc_gate_guard.tres" id="93_guard"]
 [ext_resource type="PackedScene" path="res://scenes/net/net_lobby.tscn" id="101_net_lobby"]
 [ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="103_facade"]
+[ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="104_level_exit"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4575,9 +4576,25 @@ position = Vector2(-32, -2741)
 [node name="GateStreet" parent="." instance=ExtResource("25_street")]
 
 [node name="NetLobby" parent="World" instance=ExtResource("101_net_lobby")]
-metadata/note = "Other players over the network (PD-047): the client's MultiplayerAPI is rooted here; the joined room is added as room_<CODE> (G2b)."
+process_mode = 1
+metadata/note = "Other players over the network (PD-047): the client's MultiplayerAPI is rooted here; the joined room is added as room_<CODE> (G2b). Pausable on its own (PD-049): it keeps running while the campus is cached and disabled during an interior."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs")]
+[node name="ToaADoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(-712, -728)
+subject_id = &"door_toa_a"
+prompt = "Vào tòa A"
+target_level = &"level_toa_a"
+target_spawn = &"entrance"
+metadata/placement = "provisional (G5): the middle of the Tòa A facade where the forecourt path meets the plaza; no real entrance is verified (CAMPUS_REFERENCE.md)"
+
+[node name="Spawns" type="Node2D" parent="World"]
+metadata/note = "Where doors put the player on the campus (LevelFacade.spawns, G5)."
+
+[node name="toa_a_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-712, -706)
+metadata/facing = Vector2(0, 1)
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera")]
 script = ExtResource("103_facade")
 level_id = &"level_campus"
 player = NodePath("../World/Player")
@@ -4589,6 +4606,9 @@ gate = NodePath("../World/GateA/Checkpoint")
 campus_map = NodePath("../HUD/CampusMap")
 net_lobby = NodePath("../World/NetLobby")
 readable_signs = [NodePath("../World/GateA/StoneSignReader")]
+spawns = NodePath("../World/Spawns")
+exits = [NodePath("../World/ToaADoor")]
+camera = NodePath("../Camera2D")
 metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost loads the campus."
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]

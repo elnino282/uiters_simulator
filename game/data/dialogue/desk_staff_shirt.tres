@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "Huy"
+text = "Có thẻ rồi hả? Chào mừng Uiter mới nha!"
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("1_line")
+speaker = "Huy"
+text = "Áo polo UIT của em nè. Mặc luôn cho đúng chất sinh viên."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("1_line")
+speaker = "Huy"
+text = "À, em còn mở khóa được mũ tân sinh viên nữa. Giờ đi khám phá trường thôi!"
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"desk_staff_shirt"
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])

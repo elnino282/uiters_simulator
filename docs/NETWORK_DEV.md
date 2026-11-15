@@ -27,6 +27,12 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Character** (G4): the first login of an account opens the character creator (Figma 56:85: hair, colours, skin,
   top, bottom, display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Every
   player sees the others' looks.
+- **First quest and progress** (G5a): the server keeps each account's quest step and items (`players.progress_json`,
+  schema 2; an older `uiters.db` is migrated in place when the server opens it). The client sends each quest event that
+  moved its quest on; the server replays it on its own copy and answers with its progress, so a client that went
+  wrong is put right. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the
+  look and the others see them at once. Inside Tòa A a player is hidden from the room and sends no position. Logging in
+  again restores the step and the items; the player always starts at the gate spawn.
 - **Login** (G3): after **Bắt đầu** the login screen (Figma 56:42) opens before the room screen. The Web build signs in
   with Google; only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs
   in with a name, and only on a server started with `--dev-login`. The server keeps one account per Google account in
@@ -139,7 +145,8 @@ godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 
 `net_rooms_test.gd` covers the rooms (G2b); `chat_test.gd` covers chat between three clients (room-only delivery, the
 length and rate limits, the word filter, names, join and leave lines); `chat_panel_test.gd` covers the chat box in the
-shell against a real server.
+shell against a real server. `progress_test.gd` covers the first quest's progress (G5a): the schema 2 migration,
+replayed events, the lanyard and polo seen by another client, `away`, and logging in again.
 
 ## 4. Google sign-in on the Web build
 
@@ -156,6 +163,9 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
 ## Known limits (G1)
 
 - The server checks speed only, not walls: it has no campus collision.
+- The server trusts that a reported quest event happened (it only checks that it is the current step): it has no
+  world to check a conversation or a visit against.
+- Interiors are private: players inside Tòa A do not see each other (G5a).
 - The local player is never corrected by the server (prediction and reconciliation come with online matches, G9).
 - Leaving for the title screen closes the connection; Bắt đầu connects again as a new player.
 - Several game windows on one machine all use the same server; a test suite that presses Bắt đầu also tries

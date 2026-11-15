@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_toa_a_counter"
+display_name = "Quầy nhận đồ tân sinh viên"
+identity_verified = false
+placement_verified = false
+notes = "Game-only counter in the Tòa A greybox lobby where An gives the student card and Huy the UIT polo (G5, GDD §2a). Which real room or counter in Tòa A hands these out is unverified ([MỞ] in GDD §2a)."

@@ -18,3 +18,36 @@ extends Node
 @export var net_lobby: NetLobby
 ## Signs that open the shell's SignView.
 @export var readable_signs: Array[ReadableSign] = []
+## Where doors put the player: Marker2D children named by spawn ID; an optional `facing` metadata (Vector2) turns
+## the player on arrival.
+@export var spawns: Node2D
+## Doors to other levels.
+@export var exits: Array[LevelExit] = []
+## Made current when the level becomes active (LevelHost).
+@export var camera: Camera2D
+
+
+func spawn_point(spawn_id: StringName) -> Marker2D:
+	return spawns.get_node_or_null(NodePath(spawn_id)) as Marker2D if spawns != null else null
+
+
+## Puts the player on spawn `spawn_id`, standing still. False if the level has no such spawn.
+func place_player(spawn_id: StringName) -> bool:
+	var marker := spawn_point(spawn_id)
+	if marker == null:
+		push_error("LevelFacade: %s has no spawn '%s'" % [level_id, spawn_id])
+		return false
+	player.global_position = marker.global_position
+	player.velocity = Vector2.ZERO
+	var facing: Vector2 = marker.get_meta(&"facing", Vector2.ZERO)
+	if not facing.is_zero_approx():
+		player.motion_updated.emit(facing, Vector2.ZERO)
+	return true
+
+
+## The door that leads to `target_level`, else the first door (an interior's way out), or null.
+func exit_to(target_level: StringName) -> LevelExit:
+	for door in exits:
+		if door.target_level == target_level:
+			return door
+	return exits[0] if not exits.is_empty() else null
