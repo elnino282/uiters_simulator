@@ -5,9 +5,13 @@ extends Node
 ## loaded level is handed to the systems through its LevelFacade.
 ## Online (G2b): once the client connects, the room screen holds the controls (MENU) until a room is joined; the
 ## joined room shows in the top-left panel and the quest card moves below it.
+## Chat (G2c, Figma 57:76): in a room the chat box and the emote bar show at the bottom, with "Bạn" above the player's
+## head; typing holds MENU. The bottom HUD (with the key hints) hides while another overlay holds the controls.
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
+## The tag above the player's own head (Figma 57:89).
+const SELF_NAME := "Bạn"
 
 @export var level_host: LevelHost
 @export var gameplay: GameplayRoot
@@ -17,10 +21,16 @@ const QUEST_GAP := 4.0
 @export var room_panel: RoomPanel
 @export var quest_hud: Control
 @export var toast: Toast
+@export var chat_panel: ChatPanel
+@export var emote_bar: Control
+@export var key_hints: Control
 ## Where the display name is remembered (tests use their own file).
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
 
 var _quest_top: float = 0.0
+var _in_room: bool = false
+## True while the chat field holds MENU (the room screen holds it too, so a close must not release theirs).
+var _chat_holds_menu: bool = false
 
 
 func _ready() -> void:
@@ -35,12 +45,19 @@ func _ready() -> void:
 	room_screen.join_requested.connect(_on_join_requested)
 	room_screen.create_requested.connect(_on_create_requested)
 	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
+	net.chat_received.connect(_on_chat_received)
+	net.system_message.connect(chat_panel.add_system)
+	chat_panel.message_submitted.connect(net.send_chat)
+	chat_panel.opened.connect(_on_chat_opened)
+	chat_panel.closed.connect(_on_chat_closed)
+	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
 	level_host.load_level(start_level)
 
 
 func _on_level_loaded(facade: LevelFacade) -> void:
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
+	_refresh_bottom_hud()
 
 
 func _on_connected() -> void:
@@ -64,13 +81,56 @@ func _on_room_joined(code: String) -> void:
 	gameplay.modes.release(ModeController.Mode.MENU)
 	room_panel.show_room(code)
 	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP)
+	_in_room = true
+	chat_panel.clear_log()
+	_refresh_bottom_hud()
 
 
 func _on_left_room() -> void:
 	room_screen.close()
 	room_panel.clear()
+	_in_room = false
+	chat_panel.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	_move_quest_hud(_quest_top)
+	_refresh_bottom_hud()
+
+
+func _on_chat_opened() -> void:
+	_chat_holds_menu = gameplay.modes.request(ModeController.Mode.MENU)
+	if not _chat_holds_menu:
+		chat_panel.close()
+	_refresh_bottom_hud()
+
+
+func _on_chat_closed() -> void:
+	if _chat_holds_menu:
+		_chat_holds_menu = false
+		gameplay.modes.release(ModeController.Mode.MENU)
+	_refresh_bottom_hud()
+
+
+## Adds the message to the log and shows it in a bubble over the sender: the local player, or the sender's node.
+func _on_chat_received(sender_id: int, display_name: String, text: String) -> void:
+	chat_panel.add_message(display_name, text)
+	if net.is_me(sender_id):
+		if gameplay.player != null:
+			gameplay.player.overhead().say(text)
+	elif net.room != null:
+		var sender := net.room.players.get_node_or_null(str(sender_id)) as RemotePlayer
+		if sender != null:
+			sender.say(text)
+
+
+## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room.
+func _refresh_bottom_hud() -> void:
+	var free := gameplay.modes.is_exploring() or _chat_holds_menu
+	chat_panel.enabled = _in_room and gameplay.modes.is_exploring()
+	chat_panel.visible = _in_room and free
+	emote_bar.visible = _in_room and free
+	key_hints.visible = free
+	if gameplay.player != null:
+		gameplay.player.overhead().set_display_name(SELF_NAME if _in_room else "")
 
 
 ## Moves the quest card to `top`, keeping its height (it grows downward with its lines).

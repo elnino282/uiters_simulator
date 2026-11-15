@@ -5,7 +5,8 @@ extends Node
 ## Listens with WebSocketMultiplayerPeer and runs every room in this one process (G2b): the shared room "UIT", always
 ## open, and private rooms with a 6-character code, freed when the last member leaves. A client joins with a display
 ## name (RoomRules); once its room node exists it gets a RemotePlayer at the campus spawn point, visible only to the
-## members of that room. The server decides every position (NetMovementRules).
+## members of that room. The server decides every position (NetMovementRules). Chat (G2c) goes through ServerChat:
+## checked, filtered and sent to the sender's room only, with system lines when a player joins or leaves a room.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -25,6 +26,7 @@ const SPAWN := Vector2(-4, 70)
 
 var api: SceneMultiplayer
 var rng := RandomNumberGenerator.new()
+var chat: ServerChat
 ## Members only: peer → room code, and peer → display name.
 var _room_of: Dictionary[int, String] = {}
 var _names: Dictionary[int, String] = {}
@@ -49,6 +51,7 @@ func start() -> Error:
 	api = SceneMultiplayer.new()
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
+	chat = ServerChat.new(lobby, ChatRules.load_words())
 	api.peer_connected.connect(_on_peer_connected)
 	api.peer_disconnected.connect(_on_peer_disconnected)
 	lobby.rooms_requested.connect(_on_rooms_requested)
@@ -91,6 +94,7 @@ func _open_room(code: String) -> NetRoom:
 	var room := lobby.ensure_room(code)
 	if not room.position_submitted.is_connected(_on_position_submitted):
 		room.position_submitted.connect(_on_position_submitted.bind(code))
+		room.chat_submitted.connect(_on_chat_submitted.bind(code))
 	return room
 
 
@@ -144,7 +148,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	if room_of(peer_id) != code:
 		return
 	var room := lobby.room(code)
-	var node := room.spawn_player(peer_id, SPAWN)
+	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id])
 	_last_seen[peer_id] = RemotePlayer.now()
 	for member in members(code):
 		if member == peer_id:
@@ -157,6 +161,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 			node.set_visible_to(member, true)
 			other.set_visible_to(peer_id, true)
 	_send_count(code)
+	chat.announce(code, members(code), ChatRules.JOINED_FORMAT % _names[peer_id])
 	room_joined.emit(peer_id, code)
 
 
@@ -166,18 +171,25 @@ func _leave(peer_id: int) -> void:
 		return
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
+	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
 	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():
 		lobby.remove_room(code)
 		_listed.erase(code)
 	else:
 		_send_count(code)
+		chat.announce(code, members(code), ChatRules.LEFT_FORMAT % _names[peer_id])
 
 
 func _send_count(code: String) -> void:
 	var list := members(code)
 	for member in list:
 		lobby.send_member_count(member, list.size())
+
+
+func _on_chat_submitted(peer_id: int, text: String, code: String) -> void:
+	if room_of(peer_id) == code:
+		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now())
 
 
 func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:

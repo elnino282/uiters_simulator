@@ -5,7 +5,8 @@ extends Node
 ## connects over WebSocketMultiplayerPeer; after `connected` the room screen asks to join a room (G2b), and once
 ## joined it sends the local player's position SEND_RATE times a second. Other players of the same room appear in the
 ## room's Players through its spawner. Without a URL (tests, the shell run directly) it does nothing and the game
-## stays single-player. The title screen sets the URL.
+## stays single-player. The title screen sets the URL. Chat (G2c): send_chat() goes to the joined room; the server
+## sends every accepted message back to the room, so the player's own messages arrive through chat_received too.
 
 ## A short line for the HUD notice (Toast).
 signal notice(text: String)
@@ -16,6 +17,9 @@ signal room_info(count: int, names: PackedStringArray)
 signal room_joined(code: String)
 signal join_refused(reason: RoomRules.Refusal)
 signal member_count_changed(count: int)
+## Chat of the joined room (relayed from its NetRoom).
+signal chat_received(sender_id: int, display_name: String, text: String)
+signal system_message(text: String)
 
 const SEND_RATE := 20.0
 const CONNECTED_TEXT := "Đã kết nối máy chủ"
@@ -85,6 +89,17 @@ func join(display_name: String, code: String) -> void:
 		lobby.request_join(display_name, code)
 
 
+## Sends a chat message to the joined room; the server checks it (ChatRules).
+func send_chat(text: String) -> void:
+	if room != null and is_online():
+		room.send_chat(text)
+
+
+## True for this client's own peer id.
+func is_me(peer_id: int) -> bool:
+	return api != null and api.get_unique_id() == peer_id
+
+
 ## Creates a private room and joins it; `listed` is "Công khai".
 func create_room(display_name: String, listed: bool) -> void:
 	if is_online():
@@ -139,6 +154,9 @@ func _on_room_info(count: int, names: PackedStringArray) -> void:
 func _on_joined(code: String, joined_room: NetRoom) -> void:
 	room = joined_room
 	room_code = code
+	if not room.chat_received.is_connected(chat_received.emit):
+		room.chat_received.connect(chat_received.emit)
+		room.system_received.connect(system_message.emit)
 	room_joined.emit(code)
 
 

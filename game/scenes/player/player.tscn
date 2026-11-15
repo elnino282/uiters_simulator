@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_script"]
 [ext_resource type="SpriteFrames" path="res://assets/player/player_frames.tres" id="2_frames"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/interaction_detector.gd" id="5_detector"]
 [ext_resource type="Script" path="res://scripts/interaction/interaction_hint_sensor.gd" id="6_hint_sensor"]
 [ext_resource type="Shader" path="res://assets/player/player_uniform_swap.gdshader" id="7_uniform"]
+[ext_resource type="PackedScene" path="res://scenes/ui/overhead_labels.tscn" id="8_overhead"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_uniform"]
 shader = ExtResource("7_uniform")
@@ -33,6 +34,9 @@ position = Vector2(0, -4)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle_down"
 script = ExtResource("3_animation")
+
+[node name="OverheadLabels" parent="." instance=ExtResource("8_overhead")]
+position = Vector2(0, -16)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 process_physics_priority = 100

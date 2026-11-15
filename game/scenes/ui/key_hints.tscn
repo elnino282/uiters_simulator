@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="1_key"]
+
+[node name="KeyHints" type="PanelContainer"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -10.0
+offset_top = -8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"OnlinePanel"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:184 (Phím nhanh, HUD 04), half scale"
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="MapKey" type="Control" parent="Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("1_key")
+text = "M"
+
+[node name="MapLabel" type="Label" parent="Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Bản đồ"
+
+[node name="MenuKey" type="Control" parent="Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("1_key")
+text = "Esc"
+
+[node name="MenuLabel" type="Label" parent="Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Menu"

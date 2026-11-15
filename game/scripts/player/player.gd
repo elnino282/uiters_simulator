@@ -31,6 +31,11 @@ func is_wearing_uniform() -> bool:
     return ($AnimatedSprite2D as CanvasItem).material != null
 
 
+## The name tag and chat bubble above the head (G2c); the shell shows "Bạn" while the player is in a room.
+func overhead() -> OverheadLabels:
+    return $OverheadLabels as OverheadLabels
+
+
 func _physics_process(_delta: float) -> void:
     var direction: Vector2 = Vector2.ZERO
     if controls_enabled:

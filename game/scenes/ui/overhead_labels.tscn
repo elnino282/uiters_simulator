@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/overhead_labels.gd" id="1_overhead"]
+
+[node name="OverheadLabels" type="Node2D"]
+z_index = 100
+z_as_relative = false
+script = ExtResource("1_overhead")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:89 (Tên), 57:94 (Bong bóng chat), half scale"
+
+[node name="Tag" type="Label" parent="."]
+offset_right = 8.0
+offset_bottom = 18.0
+mouse_filter = 2
+theme_type_variation = &"NameTag"
+
+[node name="Bubble" type="Label" parent="."]
+visible = false
+offset_right = 12.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_type_variation = &"ChatBubble"
+max_lines_visible = 2
+text_overrun_behavior = 3
