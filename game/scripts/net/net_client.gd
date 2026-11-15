@@ -1,14 +1,21 @@
 class_name NetClient
 extends Node
-## The client side of the network spike (PD-047). Not an autoload: it lives in the persistent shell (PD-018) and gets
-## the level's player and room from the LevelFacade (bind_level), or by injection in tests. With a server URL it connects over WebSocketMultiplayerPeer and sends the local
-## player's position SEND_RATE times a second; other players appear under the room through its spawner. Without a URL
-## (main.tscn run directly, tests) it does nothing and the game stays single-player. The title screen sets the URL.
+## The client side of the network (PD-047). Not an autoload: it lives in the persistent shell (PD-018) and gets the
+## level's player and NetLobby from the LevelFacade (bind_level), or by injection in tests. With a server URL it
+## connects over WebSocketMultiplayerPeer; after `connected` the room screen asks to join a room (G2b), and once
+## joined it sends the local player's position SEND_RATE times a second. Other players of the same room appear in the
+## room's Players through its spawner. Without a URL (tests, the shell run directly) it does nothing and the game
+## stays single-player. The title screen sets the URL.
 
 ## A short line for the HUD notice (Toast).
 signal notice(text: String)
 signal connected
 signal disconnected
+## Join protocol (relayed from the NetLobby).
+signal room_info(count: int, names: PackedStringArray)
+signal room_joined(code: String)
+signal join_refused(reason: RoomRules.Refusal)
+signal member_count_changed(count: int)
 
 const SEND_RATE := 20.0
 const CONNECTED_TEXT := "Đã kết nối máy chủ"
@@ -16,25 +23,28 @@ const FAILED_TEXT := "Không kết nối được máy chủ"
 const LOST_TEXT := "Mất kết nối máy chủ"
 
 @export var player: Node2D
-@export var room: NetRoom
+@export var lobby: NetLobby
 ## Empty: stay offline. Set it before the level is bound, or call connect_to().
 @export var server_url: String = ""
 
 var api: SceneMultiplayer
+## The joined room (null before joining).
+var room: NetRoom
+var room_code: String = ""
 var _since_send: float = 0.0
 
 
 func _ready() -> void:
-	if not server_url.is_empty() and room != null:
+	if not server_url.is_empty() and lobby != null:
 		connect_to(server_url)
 
 
-## Takes the player and room of a newly loaded level, and connects if a server URL was given. A level change while
+## Takes the player and lobby of a newly loaded level, and connects if a server URL was given. A level change while
 ## online keeps the old connection for now (the first second level comes with G5).
 func bind_level(level: LevelFacade) -> void:
 	player = level.player
-	room = level.net_room
-	if not server_url.is_empty() and room != null and api == null:
+	lobby = level.net_lobby
+	if not server_url.is_empty() and lobby != null and api == null:
 		connect_to(server_url)
 
 
@@ -47,17 +57,38 @@ func connect_to(url: String) -> Error:
 		return error
 	server_url = url
 	api = SceneMultiplayer.new()
-	get_tree().set_multiplayer(api, room.get_path())
+	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
 	api.connected_to_server.connect(_on_connected)
 	api.connection_failed.connect(_on_failed)
 	api.server_disconnected.connect(_on_lost)
+	for pair: Array in [[lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
+			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count]]:
+		if not (pair[0] as Signal).is_connected(pair[1]):
+			(pair[0] as Signal).connect(pair[1])
 	return OK
 
 
 func is_online() -> bool:
 	return api != null and api.multiplayer_peer != null \
 		and api.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+func request_rooms() -> void:
+	if is_online():
+		lobby.request_rooms()
+
+
+## Joins the shared room (code "UIT") or a private room by its code.
+func join(display_name: String, code: String) -> void:
+	if is_online():
+		lobby.request_join(display_name, code)
+
+
+## Creates a private room and joins it; `listed` is "Công khai".
+func create_room(display_name: String, listed: bool) -> void:
+	if is_online():
+		lobby.request_create(display_name, listed)
 
 
 func disconnect_from_server() -> void:
@@ -68,6 +99,8 @@ func disconnect_from_server() -> void:
 	if api.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
 		api.multiplayer_peer.close()
 	api = null
+	room = null
+	room_code = ""
 
 
 func _exit_tree() -> void:
@@ -75,7 +108,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_online():
+	if room == null or not is_online():
 		return
 	_since_send += delta
 	if _since_send >= 1.0 / SEND_RATE:
@@ -97,3 +130,21 @@ func _on_lost() -> void:
 	notice.emit(LOST_TEXT)
 	disconnect_from_server.call_deferred()
 	disconnected.emit()
+
+
+func _on_room_info(count: int, names: PackedStringArray) -> void:
+	room_info.emit(count, names)
+
+
+func _on_joined(code: String, joined_room: NetRoom) -> void:
+	room = joined_room
+	room_code = code
+	room_joined.emit(code)
+
+
+func _on_refused(reason: RoomRules.Refusal) -> void:
+	join_refused.emit(reason)
+
+
+func _on_member_count(count: int) -> void:
+	member_count_changed.emit(count)

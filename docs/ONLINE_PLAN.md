@@ -52,7 +52,7 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | `ModeController` | Giữ, thêm `MINIGAME` (PD-044) | |
 | `GuidanceWiring`, objective pointer | Giữ | Dẫn đường cho nhiệm vụ đầu |
 | `JournalSystem` | Giữ | % khám phá trên HUD và tab Sổ tay |
-| Pause menu, toast, theme, các control UI | Giữ | Sau này đổi sang menu 5 tab và font Uiters Pixel |
+| Pause menu, toast, theme, các control UI | Giữ | Font Uiters Pixel ở G2f; menu 5 tab ở G10 |
 | Chụp ảnh, album (`photo_*`, `album_wiring`) | **Tắt khỏi luồng, giữ code** | [MỞ] Có dùng cho tab Sổ tay không |
 | `SaveService`, slot `user://save_slot_1.json`, nút Tiếp tục | **Gỡ khỏi luồng** | Tiến độ lưu trên server. Chỉ còn lưu cài đặt cục bộ |
 | `ChapterWiring`, `chapter_complete_screen`, `StuckWiring` ("Về bàn phát thẻ"), bàn phát thẻ ở sân A–E, các bước 3–6 của Chương 1 | **Gỡ** | |
@@ -73,7 +73,8 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | **G0** | Đưa tài liệu vào repo, archive Chương 1, ghi PD-036 Superseded, PD-044…046 Accepted, PD-047…048 Proposed | 0,5 | Merge VS7 trước | – |
 | **G0b** | Gỡ code Chương 1 theo mục 3, giữ test xanh | 0,5–1 | G0 | – |
 | **G1** | Thử mạng: server headless + client, `WebSocketMultiplayerPeer`, 2 cửa sổ thấy nhau đi lại, chạy qua Cloudflare Tunnel (`wss`) | 1–2 | PD-047 Accepted | – |
-| **G2** | Shell `game.tscn` (PD-018), phòng + mã 6 ký tự, sĩ số 20, tên trên đầu, chat + bong bóng | 2 | G1 | 03, 04 |
+| **G2** | Shell `game.tscn` (PD-018), phòng + mã 6 ký tự, sĩ số 20, tên trên đầu, chat + bong bóng. Chia 3 PR: G2a shell, G2b phòng, G2c tên + chat | 2 | G1 | 03, 04 |
+| **G2f** | **Đồng bộ font:** Uiters Pixel thay VT323 cho toàn game (theme chung, cỡ 16/32, layout và test đo chữ, UI_STYLE). Làm sau G2b, trước G2c (chủ dự án, 16/11) | 1 | G2b | 10:32 (Kiểu chữ) |
 | **G3** | Đăng nhập Google `@gm.uit.edu.vn` (Web), server kiểm token, SQLite `players`; dev-login chỉ để test cục bộ | 1–2 | G2, PD-048, OAuth Client ID | 01 |
 | **G4** | Tạo nhân vật paperdoll (mức 2), dây đeo thẻ, Tủ đồ, đồng bộ ngoại hình | 2–3 | G3 | 02 + màn Tủ đồ (vẽ thêm) |
 | **G5** | Nhiệm vụ "Trở thành Uiter": cổng, nội thất tòa A (greybox), thẻ + dây, áo, mũ; tiến độ lưu server | 2 | G4 | – |
@@ -81,7 +82,7 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | **G7** | Piano 7 phím + tool MIDI → beatmap + hiệu chỉnh độ trễ | 2–3 | G6 | 05, 06 |
 | **G8** | Đối kháng offline (P1–P2): Athlete, luật, AI 3 mức, 2v2, HUD | 5–6 | G6 | 12, 13, 15, 16, 18, 19 |
 | **G9** | Đối kháng online (P3–P4), Elo, BXH SQLite cho mọi minigame, người xem | 4–6 | G8, G3 | 14, 19 |
-| **G10** | UI hoàn chỉnh: font Uiters Pixel, menu 5 tab, bản đồ M, cài đặt, các màn còn thiếu | 2–3 | – | 09, 10 + vẽ thêm |
+| **G10** | UI hoàn chỉnh: menu 5 tab, bản đồ M, cài đặt, các màn còn thiếu (font đã đồng bộ ở G2f) | 2–3 | – | 09, 10 + vẽ thêm |
 | **G11** | Deploy VPS (Docker + Caddy), bản Web, APK Android, playtest 20 người | 2–3 | Tất cả | 17 |
 
 **Tổng khoảng 26–35 ngày.** Rủi ro lớn nhất nằm ở G1 (mạng), nên làm sớm nhất. Lõi Ném bóng (G6) không phụ thuộc mạng, có thể làm song song ở một nhánh khác nếu muốn.
@@ -216,6 +217,24 @@ Test: tạo phòng, vào bằng mã, sai mã, phòng đầy, chat qua lại, tin
 Kiểm tra tay: 2 cửa sổ, cửa sổ 1 tạo phòng riêng, cửa sổ 2 nhập mã, chat thấy nhau.
 ```
 
+### G2f – Đồng bộ font Uiters Pixel (làm sau G2b, trước G2c)
+```
+Dùng skill pixel-art-integration rồi godot-testing. Font đã có trong repo: game/assets/ui/font/uiters_pixel_*.fnt
+(manifest ui_font_uiters_pixel, đăng ký ở G2b). Hiện có hai font: VT323 (ui_theme.tres, cỡ 25/50) cho các màn cũ,
+Uiters Pixel (ui_theme_online.tres, cỡ 16/32) cho màn Chọn phòng và khung phòng.
+- ui_theme.tres: font mặc định là Uiters Pixel Regular, Bold cho tiêu đề và nút; chỉ cỡ 16 hoặc bội số
+  (16 thân bài, 32 tiêu đề lớn); khoảng cách dòng theo GDD mục 6a. Gộp ui_theme_online.tres vào theme chung
+  nếu được, để chỉ còn một nguồn màu "UI gỗ".
+- Sửa layout đang tính theo VT323 (đơn cách 10 px/ký tự, cỡ 25/50, dòng 32 px): hộp thoại, quest HUD, prompt [E],
+  toast, menu tạm dừng, màn tiêu đề, bản đồ (CampusPixelMap đang dùng font dự phòng của engine), nhãn trong thế giới.
+- Ký tự ▸ ▼ ✓: kiểm Uiters Pixel có hay không; nếu không thì giữ cách vẽ hiện tại.
+- Cập nhật test đo chữ và kích thước (ui_theme_test, ui_screens_test, hud_widgets_test, dialogue_box_test,
+  quest_tracker_test, bag_screen_test, photo_view_test, room_screen_test) theo số đo mới; chữ tiếng Việt không tràn.
+- VT323 ra khỏi luồng (giữ file, OFL và manifest, ghi trạng thái); UI_STYLE.md cập nhật thang chữ.
+- Chụp lại ui_gallery, đối chiếu khung "Kiểu chữ" (Figma 10:32).
+Kiểm tra tay: màn tiêu đề, hội thoại ở cổng, quest HUD, toast, menu tạm dừng, bản đồ, màn Chọn phòng: cùng một font.
+```
+
 ### G3 – Đăng nhập Google UIT
 ```
 Dùng skill gameplay-feature. Chỉ làm khi PD-048 Accepted. Tôi cung cấp OAuth Client ID (Web) khi bạn hỏi;
@@ -303,8 +322,7 @@ Test: giả lập trễ 100–200 ms, mất gói, rời trận, tính Elo.
 
 ### G10 – Hoàn thiện UI
 ```
-Dùng skill pixel-art-integration rồi gameplay-feature.
-- Font Uiters Pixel (ref/uiters_online_handoff/fonts/) thay VT323 trong ui_theme.tres; đăng ký manifest.
+Dùng skill gameplay-feature. Font Uiters Pixel đã đồng bộ ở G2f.
 - Menu Esc 5 tab: Thẻ SV & Tủ đồ · Bản đồ (Figma 60:54) · Bạn bè · Sổ tay · Cài đặt (Figma 60:168). M mở thẳng Bản đồ.
 - HUD trên phải: giờ thật VN, buổi, % khám phá.
 Màn nào chưa có Figma thì dừng và báo tôi.

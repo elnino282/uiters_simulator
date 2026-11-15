@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://dc6r2qphgsvka"
+path="res://.godot/imported/uiters_pixel_regular.fnt-47e5b80828d608799567ec57d60ed182.fontdata"
+
+[deps]
+
+source_file="res://assets/ui/font/uiters_pixel_regular.fnt"
+dest_files=["res://.godot/imported/uiters_pixel_regular.fnt-47e5b80828d608799567ec57d60ed182.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

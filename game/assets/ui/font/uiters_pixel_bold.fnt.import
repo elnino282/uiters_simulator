@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cisokb0lgiw0g"
+path="res://.godot/imported/uiters_pixel_bold.fnt-766d98d353d4acd1a419cb10a04577e2.fontdata"
+
+[deps]
+
+source_file="res://assets/ui/font/uiters_pixel_bold.fnt"
+dest_files=["res://.godot/imported/uiters_pixel_bold.fnt-766d98d353d4acd1a419cb10a04577e2.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

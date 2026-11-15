@@ -1,0 +1,137 @@
+class_name RoomScreen
+extends Control
+## The room screen (Figma 15:548, G2b): shown after the client connects. Three cards (the shared room UIT, a private
+## room by its code, a new private room) and the display name. It checks the name and code with RoomRules before
+## asking, and shows the server's refusals. Emits requests only; GameShell passes them to the NetClient.
+
+signal join_requested(display_name: String, code: String)
+signal create_requested(display_name: String, listed: bool)
+
+const GREETING := "Xin chào, %s"
+const GREETING_EMPTY := "Xin chào!"
+const ONLINE_FORMAT := "%d/%d người đang online"
+const NOBODY := "Chưa có ai trong phòng"
+const WAITING := "Đang vào phòng…"
+const NAME_COUNT := 3
+
+@onready var _greeting: Label = %Greeting
+@onready var _count: Label = %OnlineCount
+@onready var _names: Label = %OnlineNames
+@onready var _bar: ProgressBar = %OnlineBar
+@onready var _join_public: Button = %JoinPublic
+@onready var _code_input: LineEdit = %CodeInput
+@onready var _code_boxes: Array[Label] = [%Code1, %Code2, %Code3, %Code4, %Code5, %Code6]
+@onready var _join_code: Button = %JoinCode
+@onready var _private: Button = %Private
+@onready var _listed: Button = %Listed
+@onready var _create: Button = %Create
+@onready var _name: LineEdit = %NameInput
+@onready var _status: Label = %Status
+
+
+func _ready() -> void:
+	hide()
+	_name.max_length = RoomRules.NAME_MAX
+	_name.text_changed.connect(_on_name_changed)
+	_code_input.text_changed.connect(_on_code_changed)
+	_join_public.pressed.connect(_on_join_public)
+	_join_code.pressed.connect(_on_join_code)
+	_create.pressed.connect(_on_create)
+	set_room_info(0, PackedStringArray())
+	_on_code_changed("")
+
+
+func open(display_name: String) -> void:
+	_name.text = display_name
+	_on_name_changed(display_name)
+	_status.text = ""
+	_set_busy(false)
+	show()
+	(_join_public if RoomRules.is_valid_name(display_name) else _name).grab_focus()
+
+
+## Gives keyboard focus back before hiding: a name or code field that kept focus would keep the OS text input on, and
+## the movement keys would go to it instead of the game.
+func close() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null and is_ancestor_of(focused):
+		focused.release_focus()
+	hide()
+
+
+## The shared room's player count and the first few names (from the server).
+func set_room_info(count: int, names: PackedStringArray) -> void:
+	_count.text = ONLINE_FORMAT % [count, RoomRules.MAX_PLAYERS]
+	var shown := Array(names).slice(0, NAME_COUNT)
+	_names.text = NOBODY if names.is_empty() else ", ".join(shown) + ("…" if names.size() > NAME_COUNT else "")
+	_bar.max_value = RoomRules.MAX_PLAYERS
+	_bar.value = count
+
+
+func show_refusal(reason: RoomRules.Refusal) -> void:
+	_status.text = RoomRules.refusal_text(reason)
+	_set_busy(false)
+
+
+func code() -> String:
+	return RoomRules.filter_code(_code_input.text)
+
+
+func listed() -> bool:
+	return _listed.button_pressed
+
+
+func _on_name_changed(text: String) -> void:
+	var name := RoomRules.clean_name(text)
+	_greeting.text = GREETING % name if not name.is_empty() else GREETING_EMPTY
+
+
+func _on_code_changed(text: String) -> void:
+	var filtered := RoomRules.filter_code(text)
+	if filtered != text:
+		_code_input.text = filtered
+		_code_input.caret_column = filtered.length()
+	for i in _code_boxes.size():
+		_code_boxes[i].text = filtered[i] if i < filtered.length() else ""
+
+
+func _checked_name() -> String:
+	var name := RoomRules.clean_name(_name.text)
+	if not RoomRules.is_valid_name(name):
+		show_refusal(RoomRules.Refusal.BAD_NAME)
+		_name.grab_focus()
+		return ""
+	return name
+
+
+func _on_join_public() -> void:
+	var name := _checked_name()
+	if not name.is_empty():
+		_set_busy(true)
+		join_requested.emit(name, RoomRules.PUBLIC_CODE)
+
+
+func _on_join_code() -> void:
+	var name := _checked_name()
+	if name.is_empty():
+		return
+	if not RoomRules.is_private_code(code()):
+		show_refusal(RoomRules.Refusal.BAD_CODE)
+		_code_input.grab_focus()
+		return
+	_set_busy(true)
+	join_requested.emit(name, code())
+
+
+func _on_create() -> void:
+	var name := _checked_name()
+	if not name.is_empty():
+		_set_busy(true)
+		create_requested.emit(name, listed())
+
+
+func _set_busy(busy: bool) -> void:
+	for button: Button in [_join_public, _join_code, _create]:
+		button.disabled = busy
+	if busy:
+		_status.text = WAITING

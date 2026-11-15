@@ -1,9 +1,9 @@
 class_name NetRoom
 extends Node2D
-## The part of the network shared by the server and every client (PD-047): the `Players` container that the
-## MultiplayerSpawner replicates, and the RPC endpoints. Server and clients each give this node its own
-## MultiplayerAPI (SceneTree.set_multiplayer with this node's path), so the relative node paths match on both sides
-## whatever scene the room sits in. No rules here: the server's NetServer and the client's NetClient listen to it.
+## One room of the network (PD-047, G2b): a child of the NetLobby named room_<CODE> on the server and on the clients
+## that joined it. It holds the `Players` container that its MultiplayerSpawner replicates (to the room's members only:
+## the server makes each RemotePlayer visible to them) and the position RPC. No rules here: NetServer and NetClient
+## listen to it.
 
 ## Server side: a client reported where its player stands.
 signal position_submitted(peer_id: int, where: Vector2)

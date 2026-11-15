@@ -117,7 +117,7 @@ Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối 
 ### 6a. UI v2 (15/11)
 - **Phân tích tham khảo:** interfaceingame.com/games/stardew-valley – khung 9-slice pixel, font bitmap có bóng 1px, icon thay chữ, HUD tối giản, hội thoại có chân dung, menu tab overlay. Chỉ học nguyên tắc.
 - **Font: Uiters Pixel** (Regular + Bold, tự làm bằng `make_font.py`; 241 glyph, đủ 134 chữ có dấu tiếng Việt; ô 16px, chữ hoa 8px, rộng chủ yếu 5px). Bản sao cục bộ, không commit: `ref/uiters_online_handoff/fonts/`.
-  - Trong game: dùng **BMFont** (`.fnt` + `.png`) cho khớp pixel; TTF nếu cần (Antialiasing = None, Hinting = None, Subpixel = Disabled). Chỉ dùng cỡ 16 hoặc bội số; khoảng cách dòng 18px.
+  - Trong game: BMFont đã có trong repo từ G2b (`game/assets/ui/font/uiters_pixel_*.fnt`, manifest `ui_font_uiters_pixel`); màn Chọn phòng dùng trước, **toàn game đổi sang ở bước G2f** (sau G2b, trước G2c; chủ dự án quyết định 16/11). Dùng **BMFont** (`.fnt` + `.png`) cho khớp pixel; TTF nếu cần (Antialiasing = None, Hinting = None, Subpixel = Disabled). Chỉ dùng cỡ 16 hoặc bội số; khoảng cách dòng 18px.
   - Trong Figma (lớp 1280×720 = ×2): cần **cài TTF lên máy** để Figma thấy font. Ánh xạ text style dự kiến:
 
 | Text style | Uiters Pixel | Cỡ |

@@ -2,24 +2,35 @@ class_name NetServer
 extends Node
 ## The headless game server (PD-047), root of scenes/net/server_main.tscn:
 ##   godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080
-## Listens with WebSocketMultiplayerPeer, spawns one RemotePlayer per connected peer at the campus spawn point, and
-## decides every position (NetMovementRules). One room for now (rooms are G2).
+## Listens with WebSocketMultiplayerPeer and runs every room in this one process (G2b): the shared room "UIT", always
+## open, and private rooms with a 6-character code, freed when the last member leaves. A client joins with a display
+## name (RoomRules); once its room node exists it gets a RemotePlayer at the campus spawn point, visible only to the
+## members of that room. The server decides every position (NetMovementRules).
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
 signal peer_left(peer_id: int)
+signal room_joined(peer_id: int, code: String)
 
 ## main.tscn's SpawnPoint: the local Player starts there too.
 const SPAWN := Vector2(-4, 70)
 
-@export var room: NetRoom
+@export var lobby: NetLobby
 ## 0 reads the port from the command line (NetConfig).
 @export var port: int = 0
 ## Off for tests, which call start() themselves.
 @export var start_on_ready: bool = true
+## Players per room (tests lower it).
+@export var max_players: int = RoomRules.MAX_PLAYERS
 
 var api: SceneMultiplayer
-## Server time (seconds) of each peer's last accepted position.
+var rng := RandomNumberGenerator.new()
+## Members only: peer → room code, and peer → display name.
+var _room_of: Dictionary[int, String] = {}
+var _names: Dictionary[int, String] = {}
+## Private rooms: code → listed ("Công khai"); kept for the friends list, which does not exist yet.
+var _listed: Dictionary[String, bool] = {}
+## Server time (seconds) of each member's last accepted position.
 var _last_seen: Dictionary[int, float] = {}
 
 
@@ -36,11 +47,14 @@ func start() -> Error:
 		push_error("NetServer: cannot listen on port %d (%s)" % [listen_port, error_string(error)])
 		return error
 	api = SceneMultiplayer.new()
-	get_tree().set_multiplayer(api, room.get_path())
+	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
 	api.peer_connected.connect(_on_peer_connected)
 	api.peer_disconnected.connect(_on_peer_disconnected)
-	room.position_submitted.connect(_on_position_submitted)
+	lobby.rooms_requested.connect(_on_rooms_requested)
+	lobby.join_requested.connect(_on_join_requested)
+	lobby.room_ready.connect(_on_room_ready)
+	_open_room(RoomRules.PUBLIC_CODE)
 	print("NetServer: listening on port %d" % listen_port)
 	started.emit(listen_port)
 	return OK
@@ -50,7 +64,7 @@ func stop() -> void:
 	if api == null:
 		return
 	# The branch keeps this API registered (SceneTree has no unregister). An offline peer makes it inert, so freeing
-	# the room's players afterwards sends nothing on the closed socket.
+	# the rooms' players afterwards sends nothing on the closed socket.
 	api.multiplayer_peer.close()
 	api.multiplayer_peer = OfflineMultiplayerPeer.new()
 	api = null
@@ -60,20 +74,116 @@ func _exit_tree() -> void:
 	stop()
 
 
+## The members of room `code`, in join order.
+func members(code: String) -> Array[int]:
+	var result: Array[int] = []
+	for peer in _room_of:
+		if _room_of[peer] == code:
+			result.append(peer)
+	return result
+
+
+func room_of(peer_id: int) -> String:
+	return _room_of.get(peer_id, "")
+
+
+func _open_room(code: String) -> NetRoom:
+	var room := lobby.ensure_room(code)
+	if not room.position_submitted.is_connected(_on_position_submitted):
+		room.position_submitted.connect(_on_position_submitted.bind(code))
+	return room
+
+
 func _on_peer_connected(peer_id: int) -> void:
-	room.spawn_player(peer_id, SPAWN)
-	_last_seen[peer_id] = RemotePlayer.now()
 	peer_joined.emit(peer_id)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
-	room.despawn_player(peer_id)
-	_last_seen.erase(peer_id)
+	_leave(peer_id)
 	peer_left.emit(peer_id)
 
 
-func _on_position_submitted(peer_id: int, where: Vector2) -> void:
-	var node := room.player_node(peer_id)
+func _on_rooms_requested(peer_id: int) -> void:
+	var names := PackedStringArray()
+	for member in members(RoomRules.PUBLIC_CODE):
+		names.append(_names[member])
+	lobby.send_room_info(peer_id, names.size(), names)
+
+
+func _on_join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool) -> void:
+	var name := RoomRules.clean_name(display_name)
+	var target := RoomRules.PUBLIC_CODE
+	if create:
+		if not RoomRules.is_valid_name(name):
+			lobby.send_refused(peer_id, RoomRules.Refusal.BAD_NAME)
+			return
+		var taken := {}
+		for child in lobby.get_children():
+			taken[String(child.name).trim_prefix(NetLobby.PREFIX)] = true
+		target = RoomRules.new_code(rng, taken)
+		_open_room(target)
+		_listed[target] = listed
+	elif RoomRules.normalize_code(code) != RoomRules.PUBLIC_CODE:
+		target = RoomRules.normalize_code(code)
+		if RoomRules.is_valid_name(name) and not RoomRules.is_private_code(target):
+			lobby.send_refused(peer_id, RoomRules.Refusal.BAD_CODE)
+			return
+	var others := members(target).filter(func(member: int) -> bool: return member != peer_id).size()
+	var reason := RoomRules.check_join(name, lobby.room(target) != null, others, max_players)
+	if reason != RoomRules.Refusal.NONE:
+		lobby.send_refused(peer_id, reason)
+		return
+	_leave(peer_id)
+	_room_of[peer_id] = target
+	_names[peer_id] = name
+	lobby.send_joined(peer_id, target, members(target).size())
+
+
+## The client has added the room node: spawn its player and show the room's members to each other.
+func _on_room_ready(peer_id: int, code: String) -> void:
+	if room_of(peer_id) != code:
+		return
+	var room := lobby.room(code)
+	var node := room.spawn_player(peer_id, SPAWN)
+	_last_seen[peer_id] = RemotePlayer.now()
+	for member in members(code):
+		if member == peer_id:
+			node.set_visible_to(member, true)
+			continue
+		# Only members whose room node exists (their own player is spawned): a member that joined but has not sent
+		# room_ready yet sees everyone when it does.
+		var other := room.player_node(member)
+		if other != null:
+			node.set_visible_to(member, true)
+			other.set_visible_to(peer_id, true)
+	_send_count(code)
+	room_joined.emit(peer_id, code)
+
+
+func _leave(peer_id: int) -> void:
+	var code := room_of(peer_id)
+	if code.is_empty():
+		return
+	_room_of.erase(peer_id)
+	_last_seen.erase(peer_id)
+	lobby.room(code).despawn_player(peer_id)
+	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():
+		lobby.remove_room(code)
+		_listed.erase(code)
+	else:
+		_send_count(code)
+
+
+func _send_count(code: String) -> void:
+	var list := members(code)
+	for member in list:
+		lobby.send_member_count(member, list.size())
+
+
+func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
+	if room_of(peer_id) != code:
+		return
+	var node := lobby.room(code).player_node(peer_id)
 	if node == null:
 		return
 	var at := RemotePlayer.now()

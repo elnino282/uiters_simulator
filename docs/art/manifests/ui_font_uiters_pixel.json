@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_font_uiters_pixel",
+  "kind": "ui",
+  "status": "review",
+  "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. The G2b room screens use it now; step G2f switches the whole theme from VT323 (owner, 2026-11-16).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 320,
+    "height": 128,
+    "frame_width": 320,
+    "frame_height": 128
+  },
+  "campus_verified": false,
+  "provenance": "Glyphs drawn row by row in game/art_source/ui_font_uiters_pixel/make_font.py (Python + Pillow + fontTools, no outside font), delivered in the owner's handoff ref/uiters_online_handoff/fonts on 2026-11-15; the .fnt files were copied with only the page file name changed to the snake_case PNG names on 2026-11-16. The TTF versions (for Figma) are kept beside the script. Page SHA-256: regular 9583fbe3a3a6c91dd1741fa3216b76e0d84302232c9e7ff1a66c180fdf4b8421, bold 36699c60c9dfcf8e495ce6e57cb8cf16c5f24b7e9a91c89c99df52e65eb7b440.",
+  "rights": "Project-owned: made for Uiters by the project's own script; no third-party font data.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/ui/font/uiters_pixel_regular.png",
+      "role": "production",
+      "dimensions": {
+        "width": 320,
+        "height": 128,
+        "frame_width": 320,
+        "frame_height": 128
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/font/uiters_pixel_bold.png",
+      "role": "production",
+      "dimensions": {
+        "width": 320,
+        "height": 128,
+        "frame_width": 320,
+        "frame_height": 128
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/assets/ui/ui_theme_online.tres"
+  ]
+}

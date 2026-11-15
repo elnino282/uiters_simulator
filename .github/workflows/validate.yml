@@ -49,6 +49,10 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/bag_screen_test.gd
       - name: Network spike (server and two clients, G1)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
+      - name: Rooms (UIT, private codes, full, isolation, G2b)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/net_rooms_test.gd
+      - name: Room screen, room panel and joining from the shell (G2b)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/room_screen_test.gd
       - name: NPC and interaction
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/npc_interaction_test.gd
       - name: Gate checkpoint

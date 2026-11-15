@@ -24,4 +24,5 @@ script = ExtResource("3_animation")
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
 root_path = NodePath("..")
 replication_interval = 0.05
+public_visibility = false
 replication_config = SubResource("SceneReplicationConfig_remote")

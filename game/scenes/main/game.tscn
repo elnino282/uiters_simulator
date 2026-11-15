@@ -19,13 +19,19 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="17_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sign_view.tscn" id="18_sign_view"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="19_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="20_room_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="21_room_screen"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
 net = NodePath("Net")
 start_level = ExtResource("3_campus")
+room_screen = NodePath("HUD/RoomScreen")
+room_panel = NodePath("HUD/RoomPanel")
+quest_hud = NodePath("HUD/QuestHud")
+toast = NodePath("HUD/Toast")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn)."
 
 [node name="LevelHost" type="Node" parent="."]
@@ -53,7 +59,9 @@ layer = 2
 [node name="InteractHints" parent="HUD" instance=ExtResource("12_hints")]
 
 [node name="ObjectivePointer" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("13_pointer")]
-avoid = [NodePath("../QuestHud"), NodePath("../Toast")]
+avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel")]
+
+[node name="RoomPanel" parent="HUD" instance=ExtResource("20_room_panel")]
 
 [node name="QuestHud" parent="HUD" instance=ExtResource("14_quest_hud")]
 
@@ -66,6 +74,8 @@ grow_vertical = 2
 [node name="DialogueBox" parent="HUD" instance=ExtResource("17_dialogue")]
 
 [node name="SignView" parent="HUD" instance=ExtResource("18_sign_view")]
+
+[node name="RoomScreen" parent="HUD" instance=ExtResource("21_room_screen")]
 
 [node name="PauseMenu" parent="HUD" instance=ExtResource("19_pause")]
 

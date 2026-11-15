@@ -1,0 +1,198 @@
+{
+ "panel": {
+  "region": [
+   0,
+   0,
+   48,
+   48
+  ],
+  "patch_margin_ltrb": [
+   8,
+   8,
+   8,
+   8
+  ]
+ },
+ "dialogue": {
+  "region": [
+   48,
+   0,
+   48,
+   48
+  ],
+  "patch_margin_ltrb": [
+   8,
+   8,
+   8,
+   8
+  ]
+ },
+ "tab_active": {
+  "region": [
+   96,
+   0,
+   24,
+   26
+  ],
+  "patch_margin_ltrb": [
+   6,
+   6,
+   6,
+   0
+  ]
+ },
+ "tab_idle": {
+  "region": [
+   96,
+   28,
+   24,
+   22
+  ],
+  "patch_margin_ltrb": [
+   6,
+   6,
+   6,
+   6
+  ]
+ },
+ "button_normal": {
+  "region": [
+   0,
+   50,
+   32,
+   18
+  ],
+  "patch_margin_ltrb": [
+   5,
+   4,
+   5,
+   5
+  ]
+ },
+ "button_hover": {
+  "region": [
+   34,
+   50,
+   32,
+   18
+  ],
+  "patch_margin_ltrb": [
+   5,
+   4,
+   5,
+   5
+  ]
+ },
+ "button_pressed": {
+  "region": [
+   68,
+   50,
+   32,
+   18
+  ],
+  "patch_margin_ltrb": [
+   5,
+   4,
+   5,
+   5
+  ]
+ },
+ "slot": {
+  "region": [
+   0,
+   72,
+   20,
+   20
+  ],
+  "patch_margin_ltrb": [
+   4,
+   4,
+   4,
+   4
+  ]
+ },
+ "tooltip": {
+  "region": [
+   22,
+   72,
+   16,
+   16
+  ],
+  "patch_margin_ltrb": [
+   4,
+   4,
+   4,
+   4
+  ]
+ },
+ "bar_bg": {
+  "region": [
+   40,
+   72,
+   32,
+   8
+  ],
+  "patch_margin_ltrb": [
+   3,
+   3,
+   3,
+   3
+  ]
+ },
+ "bar_fill": {
+  "region": [
+   40,
+   82,
+   32,
+   8
+  ],
+  "patch_margin_ltrb": [
+   3,
+   3,
+   3,
+   3
+  ]
+ },
+ "close": {
+  "region": [
+   74,
+   72,
+   13,
+   13
+  ],
+  "patch_margin_ltrb": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "keycap": {
+  "region": [
+   89,
+   72,
+   13,
+   13
+  ],
+  "patch_margin_ltrb": [
+   4,
+   4,
+   4,
+   4
+  ]
+ },
+ "icon_sun": {
+  "region": [
+   104,
+   72,
+   11,
+   11
+  ],
+  "patch_margin_ltrb": [
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}

@@ -47,7 +47,7 @@ func _test_ui_gallery(paths: PackedStringArray) -> void:
 	await process_frame
 	await process_frame
 	var previews: Array = gallery.get("previews")
-	check_eq(previews.size(), 3, "UI gallery holds the three preview scenes")
+	check_eq(previews.size(), 4, "UI gallery holds the four preview scenes (online screens since G2b)")
 	for preview: Control in previews:
 		var samples: Array = preview.get("samples")
 		check(not samples.is_empty(), preview.name + " lists its samples")

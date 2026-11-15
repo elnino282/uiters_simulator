@@ -5,6 +5,44 @@
 > for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
 > decisions are PD-044…048.
 
+## Rooms and the room screen (G2b, PD-047, 2026-11-16)
+
+- **Branch root `NetLobby`** (`scenes/net/net_lobby.tscn`, `World/NetLobby` in the campus level, exposed as
+  `LevelFacade.net_lobby`): each room is a `NetRoom` child named `room_<CODE>` (`room_UIT` for the shared room). The
+  server holds every room in one process; a client holds only the room it joined. Lobby RPCs: client → server
+  `_request_rooms`, `_join(name, code, create, listed)`, `_room_ready(code)`; server → client `_room_info(count, names)`,
+  `_joined(code, count)`, `_refused(reason)`, `_member_count(count)`.
+- **Join protocol:** the server checks the request (`RoomRules`), records the member and answers `_joined`. The client
+  removes any other room node, adds `room_<CODE>` and answers `_room_ready`; only then does the server spawn the
+  member's `RemotePlayer` and make the room's players visible to each other (`RemotePlayer.set_visible_to` →
+  `MultiplayerSynchronizer.set_visibility_for`; `public_visibility` is off, and the spawner follows it). So spawns
+  never reach a client without the room node, and players of other rooms are never sent.
+- **`RoomRules`** (`scripts/net/room_rules.gd`, pure): shared code "UIT"; private codes of 6 characters from
+  `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no I, O, 0, 1); 20 players per room; display names of 2–16 letters (Vietnamese
+  included), digits and single spaces; `check_join` → `Refusal` (BAD_NAME, BAD_CODE, NO_SUCH_ROOM, FULL) with the
+  Vietnamese message for each.
+- **`NetServer`**: opens room UIT at start; `members(code)`, `room_of(peer)`; a private room is freed when its last
+  member leaves; `max_players` (export, 20) can be lowered in tests; positions are accepted only from members of the
+  room they are sent to. "Riêng tư/Công khai" is stored per private room for the future friends list.
+- **`NetClient`**: `request_rooms()`, `join(name, code)`, `create_room(name, listed)`, signals `room_info`,
+  `room_joined`, `join_refused`, `member_count_changed`; sends positions only after joining (`room`, `room_code`).
+- **UI** (Figma 15:548 and 57:76, half scale, theme `assets/ui/ui_theme_online.tres`: Uiters Pixel 16 px and the
+  `ui_kit_wood_v1` 9-slice regions; NinePatchRect frames):
+  - `RoomScreen` (`HUD/RoomScreen` in the shell, before PauseMenu): greeting, "Chọn phòng", three cards (UIT with
+    count, first names and a bar; code boxes fed by an invisible LineEdit; Riêng tư/Công khai and Tạo mã phòng) and a
+    "Tên hiển thị" panel with the status line (where Figma has the friends list, which does not exist yet; "Đổi avatar"
+    is G4). Checks name and code with `RoomRules` before asking.
+  - `RoomPanel` (`HUD/RoomPanel`, top-left): room title, member count, "Sao chép mã" (`DisplayServer.clipboard_set`,
+    toast "Đã chép mã phòng"); no copy button for UIT. ObjectivePointer avoids it.
+- **`GameShell`** wires them: on `connected` the room screen opens and holds `MENU` (the player cannot walk behind
+  it) and asks for the room info; a join saves the name (`LocalSettings`, `user://settings.cfg`); `room_joined` closes
+  the screen, releases `MENU`, shows the panel and moves the quest card below it; a lost connection hides the panel
+  and puts the card back. Without a server nothing changes (offline, as in G1).
+- Tests: `net_rooms_test.gd` (rules; five clients: UIT, private room by code, wrong code and name, full room,
+  isolation, counts, a private room freed), `room_screen_test.gd` (screen, layout and text fit, panel, settings, and the
+  shell flow against a real server). Capture: `tests/tools/capture_online_preview.gd`
+  (`docs/art/online_ui/online_preview_g2b_2x.png`, at the 1280×720 Figma scale).
+
 ## Game shell and level host (G2a, PD-018, 2026-11-16)
 
 - **`scenes/main/game.tscn`** (`GameShell`) is what the title screen's Bắt đầu opens (`TitleScreen.GAME_SCENE`); the

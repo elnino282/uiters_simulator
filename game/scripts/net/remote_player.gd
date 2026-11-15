@@ -42,6 +42,12 @@ func _process(_delta: float) -> void:
 	_sprite.update_motion(moved, moved)
 
 
+## Server side: replicates this player (spawn and position) to `peer_id`, or stops. Rooms use it to show players only
+## to the members of their room (PD-047).
+func set_visible_to(peer_id: int, on: bool) -> void:
+	($Synchronizer as MultiplayerSynchronizer).set_visibility_for(peer_id, on)
+
+
 ## Adds a snapshot received at time `at` (seconds).
 func push_snapshot(at: float, where: Vector2) -> void:
 	_snapshots.append([at, where])

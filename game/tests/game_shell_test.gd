@@ -46,7 +46,7 @@ func _test_binding() -> void:
 	check(gameplay.player == facade.player and gameplay.detector == facade.detector, "Gameplay is bound to the level's player and detector")
 	check(gameplay.locations == facade.locations and gameplay.gate == facade.gate, "and to its locations and gate")
 	check(gameplay.campus_map == facade.campus_map and gameplay.npcs == facade.npcs, "and to its map and NPCs")
-	check(game.net.player == facade.player and game.net.room == facade.net_room, "Net is bound to the level's player and room")
+	check(game.net.player == facade.player and game.net.lobby == facade.net_lobby, "Net is bound to the level's player and lobby")
 	var view := game.get_node("HUD/SignView") as SignView
 	for reader in facade.readable_signs:
 		check(reader.read_requested.is_connected(view.show_sign), "A level sign opens the shell's SignView: " + reader.name)
@@ -85,4 +85,4 @@ func _test_reload() -> void:
 	gameplay.player.global_position = facade.locations.get_location_anchor(&"loc_cafe_voi").global_position
 	await ticks(6)
 	check(state.count_of(QuestTracker.VISITED, &"loc_cafe_voi") > before, "The new level's locations are recorded")
-	check(game.net.player == facade.player and game.net.room == facade.net_room, "Net follows the new level")
+	check(game.net.player == facade.player and game.net.lobby == facade.net_lobby, "Net follows the new level")

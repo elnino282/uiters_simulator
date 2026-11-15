@@ -1,0 +1,130 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/net_rooms_test.gd
+## G2b rooms (PD-047): RoomRules, then a real server and five clients in one process: the shared room "UIT", a
+## private room created and joined by its code, wrong codes and names, a full room, rooms that do not see each other,
+## member counts, and a private room freed when its last member leaves.
+
+var server: NetServer
+var clients: Array = []
+
+
+func run_tests() -> void:
+	_test_rules()
+	await _test_rooms()
+
+
+func _test_rules() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var code := RoomRules.new_code(rng, {})
+	check(code.length() == 6 and RoomRules.is_private_code(code), "A new code has 6 allowed characters (%s)" % code)
+	for c in "IO01":
+		check(not RoomRules.CODE_ALPHABET.contains(c), "Codes never use %s" % c)
+	rng.seed = 7
+	check(RoomRules.new_code(rng, {code: true}) != code, "A new code is not one already taken")
+	check_eq(RoomRules.normalize_code(" k7f 2q-a "), "K7F2QA", "Typed codes are upper-cased, spaces and dashes dropped")
+	check_eq(RoomRules.filter_code("k7f2qa9x"), "K7F2QA", "The code boxes keep 6 allowed characters")
+	check_eq(RoomRules.filter_code("io01"), "", "Confusable characters are not typed")
+	check(not RoomRules.is_private_code("UIT") and not RoomRules.is_private_code("K7F2Q"), "UIT and 5-character codes are not private codes")
+	check_eq(RoomRules.clean_name("  Nguyễn   Văn  A "), "Nguyễn Văn A", "Names are trimmed and spaces collapsed")
+	for good in ["Nguyễn Văn A", "Lan", "Đỗ 2026", "Thu Trang"]:
+		check(RoomRules.is_valid_name(good), "Valid name: " + good)
+	for bad in ["A", "", "   ", "Tên này dài quá mười sáu", "lan!", "<b>x</b>"]:
+		check(not RoomRules.is_valid_name(bad), "Invalid name: '%s'" % bad)
+	check_eq(RoomRules.check_join("x", true, 0), RoomRules.Refusal.BAD_NAME, "A bad name is refused first")
+	check_eq(RoomRules.check_join("Lan", false, 0), RoomRules.Refusal.NO_SUCH_ROOM, "An unknown room is refused")
+	check_eq(RoomRules.check_join("Lan", true, 20), RoomRules.Refusal.FULL, "The 21st player is refused")
+	check_eq(RoomRules.check_join("Lan", true, 19), RoomRules.Refusal.NONE, "The 20th player gets in")
+	for reason in [RoomRules.Refusal.BAD_NAME, RoomRules.Refusal.BAD_CODE, RoomRules.Refusal.NO_SUCH_ROOM, RoomRules.Refusal.FULL]:
+		check(not RoomRules.refusal_text(reason).is_empty(), "Every refusal has a message")
+
+
+func _test_rooms() -> void:
+	server = NetTestSupport.start_server(self, 3)
+	check(server.api != null and server.lobby.room(RoomRules.PUBLIC_CODE) != null, "The server opens the shared room")
+	for branch in ["A", "B", "C", "D", "E"]:
+		var client: Dictionary = NetTestSupport.make_client(self, "Client" + branch)
+		clients.append(client)
+		(client.net as NetClient).connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return clients.all(func(c: Dictionary) -> bool: return (c.net as NetClient).is_online())), "Five clients connect")
+	var a: Dictionary = clients[0]
+	var b: Dictionary = clients[1]
+	var c: Dictionary = clients[2]
+	var d: Dictionary = clients[3]
+	var e: Dictionary = clients[4]
+	var net_a := a.net as NetClient
+	var net_b := b.net as NetClient
+	var net_c := c.net as NetClient
+	var net_d := d.net as NetClient
+	var net_e := e.net as NetClient
+
+	# The shared room.
+	var info := record(net_a.room_info)
+	net_a.request_rooms()
+	check(await _wait(func() -> bool: return info.size() == 1), "The room screen gets the shared room's info")
+	check_eq(info[0][0] if not info.is_empty() else -1, 0, "Nobody is in UIT yet")
+	var a_counts := record(net_a.member_count_changed)
+	net_a.join("Lan", "uit")
+	check(await _wait(func() -> bool: return net_a.room_code == RoomRules.PUBLIC_CODE), "A joins UIT (any case)")
+	check(await _wait(func() -> bool: return net_a.room.players.get_child_count() == 1), "A sees its own node only")
+	check(not a_counts.is_empty() and a_counts[-1][0] == 1, "A's room has 1 player")
+
+	# A private room: B creates it, C joins with the code typed loosely.
+	net_b.create_room("Bình", false)
+	check(await _wait(func() -> bool: return not net_b.room_code.is_empty()), "B creates a private room")
+	var code := net_b.room_code
+	check(RoomRules.is_private_code(code), "The private room has a 6-character code (%s)" % code)
+	check(server.lobby.room(code) != null, "The server holds the new room")
+	net_c.join("Chi", " " + code.to_lower().insert(3, " "))
+	check(await _wait(func() -> bool: return net_c.room_code == code), "C joins by the code")
+	check(await _wait(func() -> bool: return net_b.room.players.get_child_count() == 2 and net_c.room.players.get_child_count() == 2), "B and C see each other")
+
+	# Rooms do not see each other.
+	await ticks(10)
+	check_eq(net_a.room.players.get_child_count(), 1, "A in UIT does not see B or C")
+	check((a.lobby as NetLobby).room(code) == null, "A's client never gets the private room")
+	check((b.lobby as NetLobby).room(RoomRules.PUBLIC_CODE) == null, "B's client has no UIT room")
+	check_eq(server.lobby.room(code).players.get_child_count(), 2, "The private room has B and C on the server")
+	var c_info := record(net_c.room_info)
+	net_c.request_rooms()
+	check(await _wait(func() -> bool: return c_info.size() == 1), "Room info can be asked from inside a room")
+	check(not c_info.is_empty() and c_info[0][0] == 1 and Array(c_info[0][1]) == ["Lan"], "UIT has 1 player, Lan")
+
+	# Wrong codes and names.
+	var refusals := record(net_d.join_refused)
+	net_d.join("Dũng", "ZZZZZZ")
+	check(await _wait(func() -> bool: return refusals.size() == 1), "An unknown code is refused")
+	check_eq(refusals[0][0] if refusals.size() > 0 else -1, RoomRules.Refusal.NO_SUCH_ROOM, "with 'no such room'")
+	net_d.join("Dũng", "AB")
+	check(await _wait(func() -> bool: return refusals.size() == 2), "A short code is refused")
+	check_eq(refusals[1][0] if refusals.size() > 1 else -1, RoomRules.Refusal.BAD_CODE, "with 'bad code'")
+	net_d.join("x", code)
+	check(await _wait(func() -> bool: return refusals.size() == 3), "A one-letter name is refused")
+	check_eq(refusals[2][0] if refusals.size() > 2 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	check(net_d.room == null, "D is in no room after refusals")
+
+	# A full room (max_players = 3 in this test).
+	var b_counts := record(net_b.member_count_changed)
+	net_d.join("Dũng", code)
+	check(await _wait(func() -> bool: return net_d.room_code == code), "D joins as the third player")
+	check(await _wait(func() -> bool: return not b_counts.is_empty() and b_counts[-1][0] == 3), "B's member count becomes 3")
+	var e_refusals := record(net_e.join_refused)
+	net_e.join("Em", code)
+	check(await _wait(func() -> bool: return e_refusals.size() == 1), "The fourth player is refused")
+	check_eq(e_refusals[0][0] if not e_refusals.is_empty() else -1, RoomRules.Refusal.FULL, "with 'room full'")
+
+	# The last member leaving frees a private room; UIT stays.
+	# One at a time: a peer that closes while the server still sends to it makes the engine log a send error.
+	for client: Dictionary in [b, c, d]:
+		var before := server.members(code).size()
+		(client.net as NetClient).disconnect_from_server()
+		await _wait(func() -> bool: return server.members(code).size() < before)
+	check(await _wait(func() -> bool: return server.lobby.room(code) == null), "The empty private room is freed")
+	net_a.disconnect_from_server()
+	check(await _wait(func() -> bool: return server.members(RoomRules.PUBLIC_CODE).is_empty()), "A leaves UIT")
+	check(server.lobby.room(RoomRules.PUBLIC_CODE) != null, "UIT stays open when empty")
+	NetTestSupport.cleanup(server, clients)
+
+
+func _wait(condition: Callable) -> bool:
+	return await NetTestSupport.wait_until(self, condition)
