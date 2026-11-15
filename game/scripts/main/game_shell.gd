@@ -8,6 +8,9 @@ extends Node
 ## joined room shows in the top-left panel and the quest card moves below it.
 ## Chat (G2c, Figma 57:76): in a room the chat box and the emote bar show at the bottom, with "Bạn" above the player's
 ## head; typing holds MENU. The bottom HUD (with the key hints) hides while another overlay holds the controls.
+## Doors (G5): a level's exits ask LevelHost to enter another level; inside a level without a NetLobby (an interior)
+## the player is away for the room. Progress (G5, PD-048): quest events go to the server, which answers with the
+## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
@@ -65,14 +68,49 @@ func _ready() -> void:
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
+	gameplay.quest_event.connect(net.report_quest_event)
+	gameplay.inventory.item_added.connect(_on_item_added)
+	net.progress_received.connect(_on_progress_received)
 	level_host.load_level(start_level)
 
 
 func _on_level_loaded(facade: LevelFacade) -> void:
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
+	net.set_away(facade.net_lobby == null)
+	# M opens the map only where the level has one (not indoors).
+	for hint in [^"Row/MapKey", ^"Row/MapLabel"]:
+		(key_hints.get_node(hint) as CanvasItem).visible = facade.campus_map != null
+	for door in facade.exits:
+		if not door.exit_requested.is_connected(_on_exit_requested):
+			door.exit_requested.connect(_on_exit_requested)
 	_apply_look()
 	_refresh_bottom_hud()
+
+
+## Swapping levels inside the door's own signal would free the interior under it: wait for the end of the frame.
+func _on_exit_requested(level_id: StringName, spawn_id: StringName) -> void:
+	level_host.enter.call_deferred(level_id, spawn_id)
+
+
+## The server's progress (after login and after each reported event) and the look that goes with it.
+func _on_progress_received(progress_json: String, avatar_json: String) -> void:
+	gameplay.load_progress(progress_json)
+	if not avatar_json.is_empty():
+		_avatar_json = avatar_json
+		_apply_look()
+
+
+## The card brings the lanyard and clothes are worn at once (GDD §2a). Online the server does the same and its look
+## replaces this one; offline this is the only look.
+func _on_item_added(item_id: StringName) -> void:
+	if gameplay.player == null:
+		return
+	var doll := gameplay.player.paperdoll()
+	var look := doll.look.duplicate_look() if _avatar_json.is_empty() else AvatarLook.from_json(_avatar_json, doll.catalog)
+	if look.receive_item(item_id, gameplay.inventory, doll.catalog):
+		_avatar_json = look.to_json()
+		_apply_look()
 
 
 func _on_connected() -> void:

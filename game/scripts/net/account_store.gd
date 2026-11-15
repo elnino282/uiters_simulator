@@ -1,11 +1,13 @@
 class_name AccountStore
 extends RefCounted
 ## Player accounts on the server (G3, PD-048): the only class that talks to SQLite (godot-sqlite). One row per Google
-## account in `players(id, google_sub, name, major, avatar_json, created_at)`; `meta` holds the schema version. Only
+## account in `players(id, google_sub, name, major, avatar_json, created_at, progress_json)`; `meta` holds the schema
+## version. Schema 2 (G5) adds `progress_json` (GameState.to_progress_json: first-quest steps and items); open()
+## migrates a schema 1 file in place. Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
 const DEFAULT_PATH := "user://uiters.db"
 const MEMORY := ":memory:"
 
@@ -31,9 +33,20 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		name TEXT NOT NULL DEFAULT '',
 		major TEXT NOT NULL DEFAULT '',
 		avatar_json TEXT NOT NULL DEFAULT '',
-		created_at TEXT NOT NULL)""")
+		created_at TEXT NOT NULL,
+		progress_json TEXT NOT NULL DEFAULT '')""")
 	_exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", [str(SCHEMA_VERSION)])
+	_migrate()
 	return true
+
+
+## Schema 1 (G3) → 2 (G5): adds players.progress_json; existing accounts keep their rows and start without progress.
+func _migrate() -> void:
+	if schema_version() < 2:
+		var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
+		if not columns.has("progress_json"):
+			_exec("ALTER TABLE players ADD COLUMN progress_json TEXT NOT NULL DEFAULT ''")
+	_exec("UPDATE meta SET value = ? WHERE key = 'schema_version'", [str(SCHEMA_VERSION)])
 
 
 func is_open() -> bool:
@@ -67,13 +80,22 @@ func set_profile(id: int, name: String, major: String, avatar_json: String) -> v
 	_exec("UPDATE players SET name = ?, major = ?, avatar_json = ? WHERE id = ?", [name, major, avatar_json, id])
 
 
+## The account's progress (G5): GameState.to_progress_json, or "" for a new player.
+func set_progress(id: int, progress_json: String) -> void:
+	_exec("UPDATE players SET progress_json = ? WHERE id = ?", [progress_json, id])
+
+
+func set_avatar(id: int, avatar_json: String) -> void:
+	_exec("UPDATE players SET avatar_json = ? WHERE id = ?", [avatar_json, id])
+
+
 func set_name(id: int, name: String) -> void:
 	_exec("UPDATE players SET name = ? WHERE id = ?", [name, id])
 
 
 ## The row of account `id` (empty if none).
 func player(id: int) -> Dictionary:
-	var rows := _select("SELECT id, google_sub, name, major, avatar_json, created_at FROM players WHERE id = ?", [id])
+	var rows := _select("SELECT id, google_sub, name, major, avatar_json, created_at, progress_json FROM players WHERE id = ?", [id])
 	return rows[0] if not rows.is_empty() else {}
 
 

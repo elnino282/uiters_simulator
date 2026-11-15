@@ -8,6 +8,8 @@ extends Node2D
 ## development server, a name; the server answers logged_in or login_refused. Joining a room needs a login.
 ## Profile (G4): a new account sends save_profile from the character creator; the server answers profile_saved or
 ## profile_refused.
+## Progress (G5): after logged_in the server sends progress (GameState JSON and look); a client reports each quest
+## event that moved a quest on (report_quest_event), and the server answers with its own progress.
 
 ## Server side.
 signal login_requested(peer_id: int, kind: String, value: String)
@@ -15,12 +17,14 @@ signal profile_save_requested(peer_id: int, display_name: String, major: String,
 signal rooms_requested(peer_id: int)
 signal join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool)
 signal room_ready(peer_id: int, code: String)
+signal quest_event_reported(peer_id: int, kind: String, id: String)
 ## Client side.
 signal auth_info_received(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
 signal profile_saved(display_name: String, major: String, avatar_json: String)
 signal profile_refused(reason: LoginRules.Refusal)
 signal login_refused(reason: LoginRules.Refusal)
+signal progress_received(progress_json: String, avatar_json: String)
 signal room_info_received(count: int, names: PackedStringArray)
 signal joined(code: String, room: NetRoom)
 signal refused(reason: RoomRules.Refusal)
@@ -81,6 +85,16 @@ func _save_profile(display_name: String, major: String, avatar_json: String) -> 
 		profile_save_requested.emit(multiplayer.get_remote_sender_id(), display_name, major, avatar_json)
 
 
+func report_quest_event(kind: String, id: String) -> void:
+	_report_quest_event.rpc_id(1, kind, id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _report_quest_event(kind: String, id: String) -> void:
+	if multiplayer.is_server():
+		quest_event_reported.emit(multiplayer.get_remote_sender_id(), kind, id)
+
+
 func request_rooms() -> void:
 	_request_rooms.rpc_id(1)
 
@@ -137,6 +151,15 @@ func _profile_saved(display_name: String, major: String, avatar_json: String) ->
 @rpc("authority", "call_remote", "reliable")
 func _profile_refused(reason: int) -> void:
 	profile_refused.emit(reason as LoginRules.Refusal)
+
+
+func send_progress(peer_id: int, progress_json: String, avatar_json: String) -> void:
+	_progress.rpc_id(peer_id, progress_json, avatar_json)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _progress(progress_json: String, avatar_json: String) -> void:
+	progress_received.emit(progress_json, avatar_json)
 
 
 func send_login_refused(peer_id: int, reason: LoginRules.Refusal) -> void:

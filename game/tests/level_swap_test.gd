@@ -1,0 +1,104 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/level_swap_test.gd
+## PD-018 / PD-049 (G5): going through a door swaps levels under the shell. Into Tòa A: the same GameState, the player
+## on the door's spawn, the interior's camera current, Gameplay and Net bound to the interior (Net keeps the campus
+## lobby and is away), the campus cached in the tree but hidden and not processing (its NetLobby still processes),
+## and M does nothing indoors. Back out: the interior is freed, the campus shows and runs again with the player at
+## the Tòa A door, and no connection is doubled by binding the campus twice.
+
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const INTERIOR := "res://scenes/levels/toa_a_interior.tscn"
+
+var game: GameShell
+var gameplay: GameplayRoot
+var host: LevelHost
+
+
+func run_tests() -> void:
+	game = (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	gameplay = game.gameplay
+	host = game.level_host
+	_test_definitions()
+	await _test_round_trip()
+	check(true, "Ran to the end")
+	game.queue_free()
+	await ticks(1)
+
+
+func _test_definitions() -> void:
+	check(host.find_level(&"level_campus") != null and host.find_level(&"level_campus").keep_loaded, "The campus is a level that stays loaded")
+	var toa_a := host.find_level(&"level_toa_a")
+	check(toa_a != null and toa_a.scene.resource_path == INTERIOR and not toa_a.keep_loaded, "Tòa A is an interior that is freed when left")
+	var interior := toa_a.scene.instantiate()
+	var facade := interior.get_node("LevelFacade") as LevelFacade
+	check(facade.level_id == &"level_toa_a" and facade.net_lobby == null and facade.campus_map == null, "The interior has no lobby and no map")
+	check(facade.spawn_point(&"entrance") != null and facade.exit_to(&"level_campus") != null, "It has an entrance spawn and a way out")
+	interior.free()
+
+
+func _connections(sig: Signal) -> int:
+	return sig.get_connections().size()
+
+
+func _test_round_trip() -> void:
+	var campus := host.current
+	var campus_facade := host.facade()
+	var lobby := campus_facade.net_lobby
+	var state := gameplay.state
+	var tracker_listeners := _connections(gameplay.quest_tracker.quest_updated)
+	var detector_listeners := _connections(campus_facade.detector.interaction_requested)
+	var focus_listeners := _connections(campus_facade.detector.focus_changed)
+	var map_listeners := _connections(campus_facade.campus_map.visibility_changed)
+	var door_listeners := _connections(campus_facade.exits[0].exit_requested)
+	var loads := record(host.level_loaded)
+
+	var facade := host.enter(&"level_toa_a", &"entrance")
+	await ticks(3)
+	check(facade != null and facade.level_id == &"level_toa_a" and host.current != campus, "The door enters Tòa A")
+	check_eq(loads.size(), 1, "level_loaded fires once")
+	check(gameplay.state == state, "The GameState survives")
+	check(gameplay.player == facade.player and gameplay.detector == facade.detector and gameplay.locations == facade.locations, "Gameplay is bound to the interior")
+	check_eq(facade.player.global_position, facade.spawn_point(&"entrance").global_position, "The player stands on the entrance spawn")
+	check(facade.camera.is_current(), "The interior's camera is current")
+	check(campus.is_inside_tree() and host.cached == campus, "The campus stays cached in the tree")
+	check(not (campus as CanvasItem).visible and not campus.can_process(), "hidden and not processing")
+	check(not (campus.get_node("HUD") as CanvasLayer).visible, "with its canvas layers hidden")
+	check(lobby.can_process(), "Its NetLobby still processes (PD-049)")
+	check(game.net.player == facade.player and game.net.lobby == lobby and game.net.away, "Net keeps the campus lobby and is away")
+	check(gameplay.campus_map == null, "No map indoors")
+	check(not (game.key_hints.get_node("Row/MapKey") as CanvasItem).visible, "and no M hint at the bottom")
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_M
+	press.pressed = true
+	Input.parse_input_event(press)
+	await ticks(1)
+	var release := press.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await ticks(1)
+	check(not campus_facade.campus_map.visible, "M does not open the campus map indoors")
+	check(not PhysicsServer2D.body_get_space(campus_facade.player.get_rid()).is_valid(), "The cached campus player has left physics")
+	check(PhysicsServer2D.body_get_space(facade.player.get_rid()).is_valid(), "and the interior player is in it")
+
+	var interior := host.current
+	var back := host.enter(&"level_campus", &"toa_a_door")
+	await ticks(3)
+	check(back == campus_facade and host.current == campus and host.cached == null, "The way out returns to the cached campus")
+	check(not is_instance_valid(interior) or interior.is_queued_for_deletion(), "The interior is freed")
+	check((campus as CanvasItem).visible and campus.can_process(), "The campus shows and runs again")
+	check((campus.get_node("HUD") as CanvasLayer).visible, "with its canvas layers")
+	check_eq(campus_facade.player.global_position, campus_facade.spawn_point(&"toa_a_door").global_position, "The player stands at the Tòa A door")
+	check(campus_facade.camera.is_current(), "The campus camera is current again")
+	check(PhysicsServer2D.body_get_space(campus_facade.player.get_rid()).is_valid(), "The campus player is back in physics")
+	check(gameplay.player == campus_facade.player and gameplay.campus_map == campus_facade.campus_map, "Gameplay is bound to the campus again")
+	check(not game.net.away and game.net.lobby == lobby, "Net is back in the room")
+	check((game.key_hints.get_node("Row/MapKey") as CanvasItem).visible, "The M hint is back")
+	check_eq(_connections(gameplay.quest_tracker.quest_updated), tracker_listeners, "No guidance wiring is left over")
+	check_eq(_connections(campus_facade.detector.interaction_requested), detector_listeners, "The detector is connected once")
+	check_eq(_connections(campus_facade.detector.focus_changed), focus_listeners, "Its focus is connected once")
+	check_eq(_connections(campus_facade.campus_map.visibility_changed), map_listeners, "The map overlay is connected once")
+	check_eq(_connections(campus_facade.exits[0].exit_requested), door_listeners, "The door is connected once")
+	check_eq(host.get_child_count(), 1, "Only the campus is left under LevelHost")

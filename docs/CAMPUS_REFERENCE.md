@@ -32,6 +32,13 @@ Chapter 1 placements (decided 2026-11-11, PD-036; built in PR 1.1):
 |---|---|---|
 | `loc_courtyard_a_e` | (-220, -824), r 40; desk `World/CardDesk` at (-220, -840), An (-232, -862), Huy (-208, -862) (moved 2026-11-11 so the banner clears the Tòa A sprite). In the paving in front of the Tòa A facade that faces the A–E courtyard (its ground line runs about (-443, -755) → (-228, -910)), near its Tòa E end. The art has no drawn side entrance there | **Place verified:** UIT 360 scene 07 "Sân giữa tòa nhà A - E" (SOURCES S29; `campus/APPEARANCE_EVIDENCE.md`: dark granite steps with yellow-black nosings, red carpet, wood-panelled lobby). **Fictional:** the two-person student-card desk is a game enrolment event, chosen by the owner on 2026-11-11. `identity_verified = true`, `placement_verified = false`. |
 
+Tòa A door and interior (G5a, 2026-11-16, game-only and unverified):
+
+| ID | Position | Basis |
+|---|---|---|
+| `World/ToaADoor` (`door_toa_a`), spawn `World/Spawns/toa_a_door` | door (-712, -728), spawn (-712, -706) | The middle of the Tòa A facade where the forecourt path meets the plaza, chosen because the path leads there. The art shows glass at ground level but no verified entrance. |
+| `level_toa_a`: `loc_toa_a_lobby`, `loc_toa_a_counter`, An and Huy | interior px: lobby (0, 64), counter (0, -24), An (-12, -62), Huy (12, -62) | A greybox lobby with one counter for the student card and the UIT polo (GDD §2a). The real room or counter in Tòa A that hands these out is **not found** (GDD §2a [MỞ]); the 360 scene 07 lobby (wood panels, red carpet) is not copied. |
+
 - Album titles use the 360 scene names (S29). Tòa B is photographed from `loc_toa_b_door` with the title "Tòa nhà B",
   not from `loc_toa_b_lobby`, where the player is hidden behind the building.
 - **Not found** (searched 2026-11-11): the real location of the student-card desk or the Phòng Công tác Sinh viên, and

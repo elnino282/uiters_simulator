@@ -4,6 +4,9 @@ extends Resource
 
 enum Kind { TALK_TO, VISIT, PHOTOGRAPH, EQUIP }
 
+## The level a step happens in when `level_id` is empty.
+const CAMPUS: StringName = &"level_campus"
+
 @export var kind: Kind = Kind.TALK_TO
 ## npc_* id for TALK_TO, loc_* id for VISIT and PHOTOGRAPH, item_* id for EQUIP.
 @export var target_id: StringName
@@ -13,6 +16,8 @@ enum Kind { TALK_TO, VISIT, PHOTOGRAPH, EQUIP }
 ## The `loc_*` anchor the guidance markers point at (PD-037). Empty: a VISIT points at its target location and a
 ## TALK_TO at the NPC with that id.
 @export var marker_location_id: StringName
+## The `level_*` the target is in (G5); empty for the campus. In another level the guidance points at the door there.
+@export var level_id: StringName
 ## Rewards applied when this step completes (PD-032), in this order: items taken, items given, flags set.
 @export var take_items: Array[StringName] = []
 @export var give_items: Array[StringName] = []
@@ -26,3 +31,7 @@ enum Kind { TALK_TO, VISIT, PHOTOGRAPH, EQUIP }
 ## The landmarks this step accepts: `target_ids`, else `target_id`.
 func targets() -> Array[StringName]:
 	return target_ids if not target_ids.is_empty() else [target_id] as Array[StringName]
+
+
+func level() -> StringName:
+	return level_id if not level_id.is_empty() else CAMPUS

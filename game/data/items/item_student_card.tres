@@ -6,4 +6,4 @@
 script = ExtResource("1_item")
 item_id = &"item_student_card"
 display_name = "Thẻ sinh viên"
-description = "Thẻ sinh viên UIT. Đeo khi vào trường, kẻo chú bảo vệ hỏi CCCD."
+description = "Thẻ sinh viên UIT kèm dây đeo. Đeo khi vào trường, kẻo chú bảo vệ hỏi CCCD."

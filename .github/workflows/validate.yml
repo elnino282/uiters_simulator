@@ -73,6 +73,12 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/game_shell_test.gd
       - name: Gameplay loop (main scene)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gameplay_loop_test.gd
+      - name: Level swap (G5)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/level_swap_test.gd
+      - name: First quest (G5)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/orientation_quest_test.gd
+      - name: Server progress (G5)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/progress_test.gd
       - name: Pause flow (main scene)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/pause_flow_test.gd
       - name: Readable sign (main scene)

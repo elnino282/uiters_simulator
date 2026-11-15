@@ -9,7 +9,7 @@
 script = ExtResource("1_npc")
 npc_id = &"npc_guide_an"
 display_name = "An"
-role = "Cán bộ bàn phát thẻ tân sinh viên ở sân giữa Tòa A và Tòa E, đứng yên tại bàn (PD-036; nhân vật hư cấu)."
+role = "Cán bộ quầy nhận thẻ tân sinh viên trong sảnh tòa A, đứng yên sau quầy; trao thẻ sinh viên kèm dây đeo (G5; nhân vật hư cấu, vị trí quầy chưa xác minh)."
 dialogue = ExtResource("2_dialogue")
 sprite_frames = ExtResource("3_frames")
 tint = Color(1, 1, 1, 1)

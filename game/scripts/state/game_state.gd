@@ -1,6 +1,7 @@
 class_name GameState
 extends RefCounted
-## All mutable gameplay state, as plain typed data (no node references). There is no local save (PD-048).
+## All mutable gameplay state, as plain typed data (no node references). There is no local save (PD-048): online,
+## the server keeps the progress part (items, flags, quest steps) per account as JSON (to_progress_json, G5).
 ## Owned by GameplayRoot and passed by injection; not an autoload (PD-009 deferred).
 
 enum QuestStatus { NOT_STARTED, ACTIVE, COMPLETED }
@@ -72,6 +73,50 @@ func record(kind: StringName, id: StringName) -> void:
 
 func count_of(kind: StringName, id: StringName) -> int:
 	return int((event_counts.get(kind, {}) as Dictionary).get(id, 0))
+
+
+## The part the server keeps per account (G5): items, story flags and quest status and step. Event counts are not kept.
+func to_progress_json() -> String:
+	var statuses := {}
+	for quest_id in quest_status:
+		statuses[String(quest_id)] = int(quest_status[quest_id])
+	var steps := {}
+	for quest_id in quest_step:
+		steps[String(quest_id)] = quest_step[quest_id]
+	var set_flags: Array[String] = []
+	for flag in flags:
+		if flags[flag]:
+			set_flags.append(String(flag))
+	set_flags.sort()
+	return JSON.stringify({"items": items.map(func(id: StringName) -> String: return String(id)), "flags": set_flags,
+			"quest_status": statuses, "quest_step": steps}, "", true)
+
+
+## Replaces the progress part with `json` (to_progress_json); unknown flags and bad entries are dropped. False for
+## text that is not a progress object (the state is then unchanged).
+func apply_progress_json(json: String) -> bool:
+	var data: Variant = JSON.parse_string(json) if not json.is_empty() else null
+	if not data is Dictionary:
+		return false
+	items.clear()
+	for id: Variant in data.get("items", []):
+		if not items.has(StringName(str(id))):
+			items.append(StringName(str(id)))
+	flags.clear()
+	for flag: Variant in data.get("flags", []):
+		if STORY_FLAGS.has(StringName(str(flag))):
+			flags[StringName(str(flag))] = true
+	quest_status.clear()
+	quest_step.clear()
+	var statuses: Variant = data.get("quest_status", {})
+	var steps: Variant = data.get("quest_step", {})
+	if statuses is Dictionary:
+		for quest_id: Variant in statuses:
+			quest_status[StringName(str(quest_id))] = clampi(int(statuses[quest_id]), 0, QuestStatus.COMPLETED) as QuestStatus
+	if steps is Dictionary:
+		for quest_id: Variant in steps:
+			quest_step[StringName(str(quest_id))] = maxi(int(steps[quest_id]), 0)
+	return true
 
 
 func _set_owned(item_id: StringName, owned: bool) -> void:

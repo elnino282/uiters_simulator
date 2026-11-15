@@ -9,6 +9,8 @@ extends Node2D
 signal position_submitted(peer_id: int, where: Vector2)
 ## Server side: a member sent a chat message.
 signal chat_submitted(peer_id: int, text: String)
+## Server side: a member went inside an interior, or came back out (G5).
+signal away_submitted(peer_id: int, away: bool)
 ## Client side: a message of the room (the player's own included), or a system line.
 signal chat_received(sender_id: int, display_name: String, text: String)
 signal system_received(text: String)
@@ -21,6 +23,17 @@ const REMOTE_PLAYER := preload("res://scenes/net/remote_player.tscn")
 ## Client side: sends the local player's position to the server (unreliable: a newer one follows soon).
 func send_position(where: Vector2) -> void:
 	_submit_position.rpc_id(1, where)
+
+
+## Client side: the local player went inside an interior (true) or came back out.
+func send_away(away: bool) -> void:
+	_submit_away.rpc_id(1, away)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _submit_away(away: bool) -> void:
+	if multiplayer.is_server():
+		away_submitted.emit(multiplayer.get_remote_sender_id(), away)
 
 
 ## Server side: the replicated node of `peer_id`, or null.

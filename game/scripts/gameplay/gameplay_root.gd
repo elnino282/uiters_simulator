@@ -3,7 +3,12 @@ extends Node
 ## Composition root / mediator (PD-002): creates the simulation objects and wires signals between
 ## systems. Holds no game rules and no game state of its own. Keep under ~150 lines.
 ## Lives in the persistent shell (PD-018): the HUD is wired once in _ready, the level's nodes in bind_level() each time
-## LevelHost loads a level.
+## LevelHost loads a level (the previous level's connections are undone first: the cached campus is bound again).
+## Online (G5, PD-048) the server keeps the progress: quest_event reports each event that moved a quest on, and
+## load_progress() takes the server's state.
+
+## A gameplay event changed a quest (started or advanced it); the shell reports it to the server.
+signal quest_event(kind: StringName, id: StringName)
 
 @export var dialogue_box: DialogueBox
 @export var prompt: InteractionPrompt
@@ -34,6 +39,8 @@ var campus_map: CampusPixelMap
 var hint_sensor: InteractionHintSensor
 var npcs: Node2D
 var _active_target: Interactable = null
+## [Signal, Callable] pairs connected to the bound level, undone by the next bind_level().
+var _level_links: Array[Array] = []
 
 
 func _ready() -> void:
@@ -52,11 +59,9 @@ func _ready() -> void:
 		sign_view.closed.connect(modes.release.bind(ModeController.Mode.MENU))
 
 
-## Wires a newly loaded level (PD-018). The previous level was freed, so its signals are gone; only the guidance,
-## which listens to the long-lived tracker, has to be released.
+## Wires a newly loaded level (PD-018), after undoing the previous level's connections and guidance.
 func bind_level(level: LevelFacade) -> void:
-	if guidance != null:
-		guidance.release()
+	_unbind_level()
 	player = level.player
 	detector = level.detector
 	locations = level.locations
@@ -64,25 +69,50 @@ func bind_level(level: LevelFacade) -> void:
 	campus_map = level.campus_map
 	hint_sensor = level.hint_sensor
 	npcs = level.npcs
-	detector.focus_changed.connect(prompt.show_target)
-	detector.interaction_requested.connect(_on_interaction_requested)
-	locations.location_entered.connect(_on_location_entered)
-	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector, player)
+	_link(detector.focus_changed, prompt.show_target)
+	_link(detector.interaction_requested, _on_interaction_requested)
+	_link(locations.location_entered, _on_location_entered)
+	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector, player, level)
 	if interact_hints != null:
 		interact_hints.bind(hint_sensor, detector)
 	if toast != null:
 		guidance.map_unlocked.connect(toast.show_message.bind(Toast.MAP_UNLOCKED))
 		if campus_map != null:
-			campus_map.open_refused.connect(toast.show_message.bind(Toast.MAP_LOCKED))
+			_link(campus_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
 	if gate != null:
 		gate.configure(state)
 	if sign_view != null:
 		for reader in level.readable_signs:
-			reader.read_requested.connect(sign_view.show_sign)
+			_link(reader.read_requested, sign_view.show_sign)
 	if campus_map != null:
 		_bind_overlay(campus_map, ModeController.Mode.MAP)
 	guidance.refresh()
 	_on_mode_changed(modes.current())
+
+
+## Takes the server's progress (G5): items, flags and quest steps, without the reward notices.
+func load_progress(json: String) -> void:
+	state.apply_progress_json(json)
+	quest_hud.show_current()
+	if guidance != null:
+		guidance.refresh()
+
+
+func _link(sig: Signal, callable: Callable) -> void:
+	sig.connect(callable)
+	_level_links.append([sig, callable])
+
+
+func _unbind_level() -> void:
+	for link in _level_links:
+		var sig: Signal = link[0]
+		if is_instance_valid(sig.get_object()) and sig.is_connected(link[1]):
+			sig.disconnect(link[1])
+	_level_links.clear()
+	if guidance != null:
+		guidance.release()
+	prompt.show_target(null)
+	_active_target = null
 
 
 func _on_interaction_requested(target: Interactable) -> void:
@@ -106,17 +136,22 @@ func _on_dialogue_finished(subject_id: StringName) -> void:
 		_active_target.finish_interaction()
 	_active_target = null
 	modes.release(ModeController.Mode.DIALOGUE)
-	quest_tracker.record_event(QuestTracker.TALKED_TO, subject_id)
+	_record(QuestTracker.TALKED_TO, subject_id)
 
 
 func _on_location_entered(location_id: StringName) -> void:
-	quest_tracker.record_event(QuestTracker.VISITED, location_id)
+	_record(QuestTracker.VISITED, location_id)
+
+
+func _record(kind: StringName, id: StringName) -> void:
+	if quest_tracker.record_event(kind, id):
+		quest_event.emit(kind, id)
 
 
 ## An overlay that opens itself (the map) holds `mode` while visible, and closes again if another
 ## overlay already holds the controls.
 func _bind_overlay(view: CanvasItem, mode: ModeController.Mode) -> void:
-	view.visibility_changed.connect(func() -> void:
+	_link(view.visibility_changed, func() -> void:
 		if not view.visible:
 			modes.release(mode)
 		elif not modes.request(mode):

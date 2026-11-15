@@ -1,0 +1,148 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/orientation_quest_test.gd
+## G5, GDD §2a: the whole first quest "Trở thành Uiter" offline in the shell, through the interact action. After the
+## gate check the guidance points at the Tòa A door; E on it goes inside, where the "!" is over An. An takes the
+## admission letter and gives the student card, and the lanyard shows on the player at once; Huy gives the UIT polo,
+## worn at once, and unlocks the freshman cap; the quest completes. E on the way out returns to the campus at the
+## door, and the card now opens the gate with no conversation.
+
+const QUEST_ID := &"quest_orientation_day"
+
+var game: GameShell
+var gameplay: GameplayRoot
+var box: DialogueBox
+var prompt: InteractionPrompt
+var hud: QuestHud
+var toast: Toast
+
+
+func run_tests() -> void:
+	game = (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	gameplay = game.gameplay
+	box = game.get_node("HUD/DialogueBox") as DialogueBox
+	prompt = game.get_node("HUD/InteractionPrompt") as InteractionPrompt
+	hud = game.get_node("HUD/QuestHud") as QuestHud
+	toast = game.get_node("HUD/Toast") as Toast
+	_test_data()
+	await _test_chain()
+	check(true, "Ran to the end")
+	game.queue_free()
+	await ticks(1)
+
+
+func _test_data() -> void:
+	var quest := gameplay.quest_tracker.quests()[0]
+	check_eq(quest.objectives.map(func(o: QuestObjective) -> StringName: return o.target_id),
+			[&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"], "Gate, An, Huy")
+	check_eq(quest.objectives.map(func(o: QuestObjective) -> StringName: return o.level()),
+			[&"level_campus", &"level_toa_a", &"level_toa_a"], "The card and polo steps are inside Tòa A")
+	check_eq(quest.objectives[1].give_items, [GameState.STUDENT_CARD] as Array[StringName], "An gives the student card")
+	check_eq(quest.objectives[1].take_items, [GameState.ADMISSION_LETTER] as Array[StringName], "and keeps the letter")
+	check_eq(quest.objectives[2].give_items, [&"item_uit_shirt", &"item_freshman_cap"] as Array[StringName], "Huy gives the polo and the cap")
+	check_eq(gameplay.inventory.definition(&"item_uit_shirt").avatar_option, &"uit_polo", "The shirt unlocks the UIT polo")
+	check_eq(gameplay.inventory.definition(&"item_freshman_cap").avatar_option, &"freshman_cap", "The cap unlocks the freshman cap")
+
+
+func _input_unlocked() -> void:
+	while box.is_input_locked():
+		await ticks(1)
+
+
+## Plays a whole conversation with E: finishes typing, takes the first choice, and moves on until the box closes.
+func _talk_through() -> void:
+	await tap_action(&"interact")
+	var guard := 0
+	while box.visible and guard < 40:
+		guard += 1
+		await _input_unlocked()
+		if box.is_typing():
+			await tap_action(&"interact")
+			await _input_unlocked()
+		await ticks(1)
+		await tap_action(&"interact")
+		await ticks(2)
+
+
+func _stand(at: Vector2) -> void:
+	gameplay.player.global_position = at
+	await ticks(6)
+
+
+func _use_door(door: LevelExit) -> void:
+	var text := door.prompt
+	await _stand(door.global_position + Vector2(0, 14))
+	check(prompt.visible and prompt.text.contains(text), "The prompt offers '%s'" % text)
+	var loads := record(game.level_host.level_loaded)
+	await tap_action(&"interact")
+	await ticks(4)
+	check_eq(loads.size(), 1, "E on '%s' changes the level" % text)
+
+
+func _npc(id: StringName) -> NPC:
+	for npc in gameplay.npcs.get_children():
+		if npc is NPC and (npc as NPC).npc_id() == id:
+			return npc
+	return null
+
+
+func _test_chain() -> void:
+	var state := gameplay.state
+	var campus := game.level_host.facade()
+	var door := campus.exits[0]
+	# Step 0 is played through in gameplay_loop_test; here its event comes straight from the dialogue's end.
+	gameplay._on_dialogue_finished(&"npc_gate_guard")
+	await ticks(2)
+	check_eq(state.step_of(QUEST_ID), 1, "After the gate the card step is current")
+	check(gameplay.objective_pointer.target == door, "The guidance points at the Tòa A door")
+	check(hud.text.contains("Vào tòa A nhận thẻ sinh viên"), "HUD: Vào tòa A nhận thẻ sinh viên")
+
+	await _use_door(door)
+	var inside := game.level_host.facade()
+	check(inside.level_id == &"level_toa_a" and gameplay.player == inside.player, "The player is inside Tòa A")
+	var an := _npc(&"npc_guide_an")
+	var huy := _npc(&"npc_desk_staff")
+	check(an != null and huy != null, "An and Huy stand at the counter")
+	await ticks(2)
+	check(gameplay.objective_pointer.target == an, "The guidance points at An")
+	var doll := gameplay.player.paperdoll()
+	check(not doll.look.lanyard, "No lanyard before the card")
+
+	await _stand(an.global_position + Vector2(0, 30))
+	check(prompt.visible and prompt.text.contains("An"), "In front of the counter the prompt names An")
+	await _talk_through()
+	check(state.has_student_card and not state.has_admission_letter, "An takes the letter and gives the card")
+	check_eq(state.step_of(QUEST_ID), 2, "The polo step is current")
+	check(doll.look.lanyard and doll.layer_texture(&"lanyard") != null, "The lanyard shows on the player at once")
+	check(toast.current() == Toast.ITEM_FORMAT % "Thẻ sinh viên" or toast.pending() > 0, "A notice names the card")
+	check(gameplay.objective_pointer.target == huy, "The guidance moves to Huy")
+	check(hud.text.contains("Nhận áo polo UIT ở quầy"), "HUD: Nhận áo polo UIT ở quầy")
+
+	await _stand(huy.global_position + Vector2(0, 30))
+	check(prompt.visible and prompt.text.contains("Huy"), "The prompt names Huy")
+	await _talk_through()
+	check(state.items.has(&"item_uit_shirt") and state.items.has(&"item_freshman_cap"), "Huy gives the polo and the cap")
+	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "The quest is complete")
+	check(doll.look.get_id(&"top") == &"uit_polo" and doll.look.lanyard, "The polo is worn at once, over the lanyard's card")
+	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
+	await ticks(2)
+	check(gameplay.objective_pointer.target == null, "No guidance once the quest is done")
+	var notices := PackedStringArray()
+	for i in 60:
+		if toast.visible and not notices.has(toast.current()):
+			notices.append(toast.current())
+		await ticks(10)
+		if not toast.visible and toast.pending() == 0:
+			break
+	check(notices.has(Toast.ITEM_FORMAT % "Mũ tân sinh viên"), "A notice names the freshman cap (%s)" % [notices])
+	await _talk_through()
+	check(state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "Talking to Huy again changes nothing")
+
+	await _use_door(inside.exits[0])
+	var outside := game.level_host.facade()
+	check(outside == campus and gameplay.player == campus.player, "Back on the campus")
+	check(campus.player.global_position.distance_to(door.global_position) <= 30.0, "standing at the Tòa A door")
+	check(campus.player.paperdoll().look.lanyard and campus.player.paperdoll().look.get_id(&"top") == &"uit_polo", "The campus player wears the lanyard and polo too")
+	check_eq(campus.gate.outcome(), GateCheckpoint.Outcome.PASS, "The card now opens the gate")

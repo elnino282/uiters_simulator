@@ -1,8 +1,9 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/gameplay_loop_test.gd
-## Integration on the real main scene: wiring, NPC/location placement, and the one-step quest "Trở thành Uiter"
-## left after G0b (show the admission letter at gate A, which unlocks the map) via the interact action, then the gate
-## check for the other papers (card -> no dialogue; no papers -> refused). G5 rewrites the quest.
+## Integration on the real main scene: wiring, NPC/location placement, and the first step of "Trở thành Uiter" (show
+## the admission letter at gate A, which unlocks the map and sends the player to the Tòa A door) via the interact
+## action, then the gate check for the other papers (card -> no dialogue; no papers -> refused). The Tòa A part of the
+## quest (G5) is in orientation_quest_test.
 
 const QUEST_ID := &"quest_orientation_day"
 
@@ -109,8 +110,13 @@ func _test_placement() -> void:
 	for id in [&"npc_student_binh", &"npc_student_chi", &"npc_gate_guard"]:
 		check(ids.has(id), "NPC placed: " + id)
 	for id in [&"npc_guide_an", &"npc_desk_staff"]:
-		check(not ids.has(id), "The card desk staff are not on the campus (G0b): " + id)
+		check(not ids.has(id), "The counter staff are inside Tòa A, not on the campus (G5): " + id)
 	check(main.get_node_or_null("World/CardDesk") == null, "No card desk in the A–E courtyard (G0b)")
+	var door := main.get_node("World/ToaADoor") as LevelExit
+	var spawn := main.get_node("World/Spawns/toa_a_door") as Marker2D
+	check(door != null and door.target_level == &"level_toa_a" and door.prompt == "Vào tòa A", "The Tòa A door leads into Tòa A")
+	check(_reachable(Vector2(-720, -640), spawn.global_position), "The door's spawn is reachable from the forecourt path")
+	check(spawn.global_position.distance_to(door.global_position) <= 30.0, "Coming out, the player stands at the door")
 	var guard := _npc(&"npc_gate_guard")
 	check(not guard.interactive and guard.interactable.collision_layer == 0, "The gate guard is display only")
 	check(_reachable(locations.get_location_anchor(&"loc_gate_a_check").global_position + Vector2(0, 14), main.get_node("SpawnPoint").global_position), "The guard leaves the way from the spawn to the gate check open")
@@ -158,7 +164,7 @@ func _test_loop() -> void:
 	var state := gameplay.state
 	var chi := _npc(&"npc_student_chi")
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.ACTIVE, "The quest starts with the game")
-	check_eq(gameplay.quest_tracker.quests()[0].objectives.size(), 1, "One step is left until G5")
+	check_eq(gameplay.quest_tracker.quests()[0].objectives.size(), 3, "Gate, card, polo (G5)")
 	check_eq(state.step_of(QUEST_ID), 0, "Step 0 is current")
 	check(hud.visible and hud.text.contains("Trình giấy báo ở cổng A"), "HUD shows the gate step at once")
 	var pointer := gameplay.objective_pointer
@@ -208,8 +214,8 @@ func _test_loop() -> void:
 	check(not box.visible and player.controls_enabled, "The gate dialogue ends after the reply and two lines")
 	check(barrier.is_open(), "Letter: barrier opens after gate_no_card")
 	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Letter: talking to the guard is recorded")
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "The gate check completes the quest")
-	check(state.has_admission_letter and not state.has_student_card, "The letter stays; the card comes in G5")
+	check(state.status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and state.step_of(QUEST_ID) == 1, "The gate check moves on to the card")
+	check(state.has_admission_letter and not state.has_student_card, "The letter stays until the counter in Tòa A")
 	check(state.has_flag(&"map_unlocked") and not map.locked, "The gate step unlocks the map")
 	var notices: Array[String] = [toast.current()]
 	while toast.pending() > 0 or notices.size() < 2:
@@ -219,17 +225,17 @@ func _test_loop() -> void:
 		if not toast.visible:
 			break
 	check(notices.has(Toast.MAP_UNLOCKED), "A notice that the map is available (%s)" % [notices])
-	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
+	check(hud.text.contains("Vào tòa A nhận thẻ sinh viên"), "HUD shows the card step")
 	await ticks(2)
-	check(pointer.target == null and pointer.shown == ObjectivePointer.Shown.NONE, "No guidance once the quest is done")
-	check(not map.has_objective(), "No map marker once the quest is done")
+	check(pointer.target == main.get_node("World/ToaADoor"), "The guidance points at the Tòa A door")
+	check(map.has_objective(), "The map marks the door")
 	check_eq(map.player_marker_position(), map.player_marker_position().round(), "The map pin sits on whole pixels")
 
 	# Bình waits at the Canteen: one-level choice, no state change.
 	var binh := _npc(&"npc_student_binh")
 	await _go_to(binh, Vector2(0, 24))
 	await _talk("Bình", 4)  # 3 lines + the reply to the first choice
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Completed quest stays completed")
+	check_eq(state.step_of(QUEST_ID), 1, "Talking to Bình does not move the quest")
 
 
 func _barrier_blocks_opening() -> bool:
@@ -247,7 +253,7 @@ func _test_gate() -> void:
 	check(_barrier_blocks_opening(), "Closed barrier blocks the gate opening")
 	await _go_to(checkpoint, Vector2(0, 14))
 
-	# Student card (G5 will give it in Tòa A): no dialogue at all, the barrier opens at once.
+	# Student card (given in Tòa A, orientation_quest_test): no dialogue at all, the barrier opens at once.
 	state.has_student_card = true
 	await tap_action(&"interact")
 	check(not box.visible and not gameplay.dialogue.is_active(), "Card: no dialogue box")
@@ -266,7 +272,7 @@ func _test_gate() -> void:
 	await _talk("thẻ sinh viên hoặc giấy báo", 2)
 	await ticks(2)
 	check(not barrier.is_open() and _barrier_blocks_opening(), "No papers: barrier stays closed")
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "Gate checks leave the quest alone")
+	check_eq(state.step_of(QUEST_ID), 1, "Gate checks leave the quest alone")
 
 
 func _tap_key(keycode: Key) -> void:

@@ -26,7 +26,13 @@ func run_tests() -> void:
 	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	for node_path in ["World", "World/Player", "HUD", "SpawnPoint", "Camera2D", "LevelFacade"]:
 		check(main.get_node_or_null(node_path) != null, "The campus level keeps node " + node_path)
+	for node_path in ["World/ToaADoor", "World/Spawns/toa_a_door"]:
+		check(main.get_node_or_null(node_path) != null, "The campus level keeps node " + node_path)
 	main.free()
+	var interior := (load("res://scenes/levels/toa_a_interior.tscn") as PackedScene).instantiate()
+	for node_path in ["LevelFacade", "World/Player", "World/NPCs", "Locations", "Spawns/entrance", "ExitDoor", "Camera2D"]:
+		check(interior.get_node_or_null(node_path) != null, "The Tòa A interior has node " + node_path)
+	interior.free()
 	var shell := (load(TitleScreen.GAME_SCENE) as PackedScene).instantiate()
 	for node_path in ["LevelHost", "Gameplay", "Net", "HUD/PauseMenu"]:
 		check(shell.get_node_or_null(node_path) != null, "The shell has " + node_path)

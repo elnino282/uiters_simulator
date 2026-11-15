@@ -45,7 +45,8 @@
 - Thẻ SV: tên + ngành nhập ở màn tạo nhân vật, nhưng **vật phẩm thẻ** chỉ được trao trong nhiệm vụ; từ đó mới dùng thẻ ở cổng.
 - **Nội thất tòa A** (sảnh + chỗ nhận đồ): đồng ý làm, là tòa đầu tiên người chơi bước vào.
 - Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
-- [MỞ] Pin phòng / quầy cụ thể trong tòa A.
+- [MỞ] Pin phòng / quầy cụ thể trong tòa A. G5a (16/11) dùng tạm **một quầy greybox trong sảnh tòa A**, chưa xác minh với tòa A thật ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)).
+- Đã làm ở G5a (16/11): chuỗi cổng → An (thẻ + dây, lấy giấy báo) → Huy (áo polo mặc ngay, mở khóa mũ tân SV), tiến độ và vật phẩm lưu trên server. Mũ chưa có art và chưa đội được: chờ Tủ đồ ở G5b.
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
 ### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)

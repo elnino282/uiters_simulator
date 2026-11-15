@@ -2,9 +2,19 @@
 
 [ext_resource type="Script" path="res://scripts/net/net_server.gd" id="1_server"]
 [ext_resource type="PackedScene" path="res://scenes/net/net_lobby.tscn" id="2_lobby"]
+[ext_resource type="Script" uid="uid://gxtqornvsmys" path="res://scripts/data/quest_definition.gd" id="3_quest_script"]
+[ext_resource type="Resource" uid="uid://b2hxjfve58uju" path="res://data/quests/quest_orientation_day.tres" id="4_quest"]
+[ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="5_item_script"]
+[ext_resource type="Resource" path="res://data/items/item_admission_letter.tres" id="6_item_letter"]
+[ext_resource type="Resource" path="res://data/items/item_student_card.tres" id="7_item_card"]
+[ext_resource type="Resource" path="res://data/items/item_uit_shirt.tres" id="8_item_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_freshman_cap.tres" id="9_item_cap"]
 
 [node name="ServerMain" type="Node" node_paths=PackedStringArray("lobby")]
 script = ExtResource("1_server")
 lobby = NodePath("NetLobby")
+quests = Array[ExtResource("3_quest_script")]([ExtResource("4_quest")])
+items = Array[ExtResource("5_item_script")]([ExtResource("6_item_letter"), ExtResource("7_item_card"), ExtResource("8_item_shirt"), ExtResource("9_item_cap")])
+metadata/note = "The quest and item data must match game.tscn's Gameplay: the server replays the first quest's progress with it (G5)."
 
 [node name="NetLobby" parent="." instance=ExtResource("2_lobby")]
