@@ -1,0 +1,15 @@
+[configuration]
+
+entry_symbol = "sqlite_library_init"
+compatibility_minimum = "4.7"
+
+; Uiters (G3): only the game server uses SQLite (AccountStore). The repository keeps the debug libraries for the
+; editor and the test suites on macOS, Windows and Linux, and the Linux release library for an exported server.
+; Upstream (godot-sqlite v4.9, MIT) also ships Android, iOS, Web and the other release builds.
+
+[libraries]
+
+macos.debug = "res://addons/godot-sqlite/bin/libgdsqlite.macos.template_debug.framework"
+windows.debug.x86_64 = "res://addons/godot-sqlite/bin/libgdsqlite.windows.template_debug.x86_64.dll"
+linux.debug.x86_64 = "res://addons/godot-sqlite/bin/libgdsqlite.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://addons/godot-sqlite/bin/libgdsqlite.linux.template_release.x86_64.so"

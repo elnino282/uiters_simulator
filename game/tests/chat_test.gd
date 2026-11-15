@@ -42,6 +42,8 @@ func _test_chat() -> void:
 	var net_a := clients[0].net as NetClient
 	var net_b := clients[1].net as NetClient
 	var net_c := clients[2].net as NetClient
+	for i in clients.size():
+		check(await NetTestSupport.login(self, clients[i], "Khach " + "ABC"[i]), "Client %d logs in (G3)" % i)
 
 	# B creates a private room, A joins it; C stays in UIT.
 	net_c.join("Chi", RoomRules.PUBLIC_CODE)

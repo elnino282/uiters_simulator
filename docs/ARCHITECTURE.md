@@ -5,6 +5,37 @@
 > for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
 > decisions are PD-044…048.
 
+## Accounts and Google sign-in (G3, PD-048, 2026-11-16)
+
+- **Server only:**
+  - `GoogleIdToken` (`scripts/net/google_id_token.gd`, pure): checks an ID token (RS256 signature with the key of its
+    `kid`, `iss`, `aud` = OAuth client ID, `exp` with 60 s skew, `hd = gm.uit.edu.vn`, a verified `@gm.uit.edu.vn`
+    email) and builds a public key from a JWK (`key_from_jwk`: DER SubjectPublicKeyInfo → PEM → `CryptoKey`).
+  - `GoogleKeys` (Node under the server): fetches Google's JWKS with `HTTPRequest`, caches it for its `max-age`,
+    refetches on an unknown `kid` at most once a minute; tests call `set_keys()` with `fetch_enabled = false`.
+  - `AccountStore` (RefCounted, the only class that uses SQLite through `godot-sqlite`, untyped so clients never need
+    the extension): `players(id, google_sub, name, major, avatar_json, created_at)` and `meta(schema_version)`;
+    `find_or_create`, `set_name`, `player`. File from `--db` (default `user://uiters.db`); tests use `:memory:`.
+  - `ServerLogin` (RefCounted, owned by `NetServer`): greets a new peer with `auth_info(dev_login, client_id)`, checks
+    `login(kind, value)` (Google token, or a bare name with `--dev-login`, never in a release build), keeps
+    peer → account, one peer per account, and saves the name a player joins with.
+  - `NetServer` refuses `join`/`create` before login (`RoomRules.Refusal.NOT_LOGGED_IN`); `--dev-login`, `--db` and
+    `--google-client-id` come from `NetConfig` when it starts on ready. `LoginRules` holds the login refusals and texts.
+- **Protocol** (`NetLobby`): `request_login(kind, value)` → `logged_in(name, major, is_new)` or
+  `login_refused(reason)`; `auth_info` comes first. `NetClient` relays them (`auth_info`, `logged_in`,
+  `login_refused`, `login_google()`, `login_dev()`).
+- **Client:** `LoginScreen` (`scenes/ui/login_screen.tscn`, Figma 56:42 at half scale, in the shell HUD before
+  RoomScreen): on the Web build `GoogleSignInWeb` asks the page (`game/web/shell.html`, the Web export's custom HTML
+  shell) to draw Google's own button over the "Đăng nhập Google UIT" slot (game coordinates; the page maps them to the
+  canvas) and gets the ID token through a `JavaScriptBridge` callback; a desktop build shows a "Tên (dev)" row when the
+  server allows dev login. `GameShell`: connect → MENU → `auth_info` opens the login screen → `logged_in` opens the
+  room screen with the account's name.
+- The Web export excludes `addons/godot-sqlite/*` (no GDExtension on the Web build). The OAuth client ID is the project
+  setting `uiters/auth/google_client_id`; no secret is used.
+- Tests: `auth_test.gd` (tokens signed with an RSA key generated at run time, JWK conversion, AccountStore in memory
+  and on a file, NetConfig, and the server's login flow), `login_screen_test.gd` (layout, modes, refusals, the shell
+  flow). The other network suites log in first (`NetTestSupport.login`, `login_shell`).
+
 ## Chat, name tags and the bottom HUD (G2c, PD-047, 2026-11-16)
 
 - **`ChatRules`** (`scripts/net/chat_rules.gd`, pure): `clean()` (no control characters, single spaces), `check()`

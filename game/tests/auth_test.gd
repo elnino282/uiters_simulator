@@ -1,0 +1,223 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/auth_test.gd
+## G3 accounts (PD-048): Google ID tokens signed with an RSA key made at run time (no key is stored in the repo) and
+## checked by GoogleIdToken; the JWKS → key conversion; AccountStore on SQLite (memory and a file that survives a
+## reopen); NetConfig; and a real server: dev login off, joining before login, Google login creating and reloading an
+## account, one peer per account, refused domains and expired tokens, and the joined name saved to the account.
+
+const CLIENT_ID := "test-client.apps.googleusercontent.com"
+const KID := "test-kid"
+const TEST_DB := "user://test_accounts.db"
+
+var _private: CryptoKey
+var _public: CryptoKey
+
+
+func run_tests() -> void:
+	_make_keys()
+	_test_tokens()
+	_test_rules_and_config()
+	_test_store()
+	await _test_server()
+
+
+## A fresh 2048-bit key; its public half goes through the JWK path (n, e) like Google's keys do.
+func _make_keys() -> void:
+	var crypto := Crypto.new()
+	_private = crypto.generate_rsa(2048)
+	var jwk := _jwk_of(_private)
+	_public = GoogleIdToken.key_from_jwk(jwk.n, jwk.e)
+	check(_public != null, "A public key is rebuilt from the JWK's n and e")
+	check_eq(_public.save_to_string(true), _private.save_to_string(true), "and matches the private key's public half")
+
+
+func _claims(overrides: Dictionary = {}) -> Dictionary:
+	var claims := {
+		"iss": "https://accounts.google.com", "aud": CLIENT_ID, "sub": "1234567890", "hd": GoogleIdToken.DOMAIN,
+		"email": "23520001@gm.uit.edu.vn", "email_verified": true, "name": "Nguyễn Văn A",
+		"iat": int(Time.get_unix_time_from_system()), "exp": int(Time.get_unix_time_from_system()) + 3600,
+	}
+	claims.merge(overrides, true)
+	return claims
+
+
+func _token(claims: Dictionary, header: Dictionary = {"alg": "RS256", "kid": KID, "typ": "JWT"}) -> String:
+	var head := GoogleIdToken.base64url_encode(JSON.stringify(header).to_utf8_buffer())
+	var body := GoogleIdToken.base64url_encode(JSON.stringify(claims).to_utf8_buffer())
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update((head + "." + body).to_ascii_buffer())
+	var signature := Crypto.new().sign(HashingContext.HASH_SHA256, hashing.finish(), _private)
+	return head + "." + body + "." + GoogleIdToken.base64url_encode(signature)
+
+
+func _verify(token: String, client_id: String = CLIENT_ID) -> GoogleIdToken.Reason:
+	return GoogleIdToken.verify(token, {KID: _public}, client_id, Time.get_unix_time_from_system()).reason
+
+
+func _test_tokens() -> void:
+	var good := _token(_claims())
+	var result := GoogleIdToken.verify(good, {KID: _public}, CLIENT_ID, Time.get_unix_time_from_system())
+	check_eq(result.reason, GoogleIdToken.Reason.NONE, "A signed @gm.uit.edu.vn token is accepted")
+	check_eq(result.claims.get("sub"), "1234567890", "and its claims are read")
+	check_eq(GoogleIdToken.key_id(good), KID, "The kid is read from the header")
+	check_eq(_verify(_token(_claims({"hd": "gmail.com"}))), GoogleIdToken.Reason.WRONG_DOMAIN, "Another hosted domain is refused")
+	check_eq(_verify(_token(_claims({"email": "a@gmail.com"}))), GoogleIdToken.Reason.WRONG_DOMAIN, "An email outside @gm.uit.edu.vn is refused")
+	check_eq(_verify(_token(_claims({"email_verified": false}))), GoogleIdToken.Reason.UNVERIFIED_EMAIL, "An unverified email is refused")
+	var past := int(Time.get_unix_time_from_system()) - 600
+	check_eq(_verify(_token(_claims({"exp": past}))), GoogleIdToken.Reason.EXPIRED, "An expired token is refused")
+	var just_now := int(Time.get_unix_time_from_system()) - 30
+	check_eq(_verify(_token(_claims({"exp": just_now}))), GoogleIdToken.Reason.NONE, "A token expired within the 60 s skew passes")
+	check_eq(_verify(_token(_claims({"aud": "other-client"}))), GoogleIdToken.Reason.BAD_AUDIENCE, "A token for another client is refused")
+	check_eq(_verify(good, ""), GoogleIdToken.Reason.BAD_AUDIENCE, "No client ID configured: refused")
+	check_eq(_verify(_token(_claims({"iss": "https://evil.example"}))), GoogleIdToken.Reason.BAD_ISSUER, "Another issuer is refused")
+	var parts := good.split(".")
+	var forged := GoogleIdToken.base64url_encode(JSON.stringify(_claims({"email": "x@gm.uit.edu.vn", "sub": "999"})).to_utf8_buffer())
+	check_eq(_verify(parts[0] + "." + forged + "." + parts[2]), GoogleIdToken.Reason.BAD_SIGNATURE, "Changed claims break the signature")
+	check_eq(_verify(_token(_claims(), {"alg": "RS256", "kid": "other"})), GoogleIdToken.Reason.UNKNOWN_KEY, "An unknown kid is refused")
+	check_eq(_verify(_token(_claims(), {"alg": "none", "kid": KID})), GoogleIdToken.Reason.BAD_ALGORITHM, "alg none is refused")
+	check_eq(_verify("not.a-token"), GoogleIdToken.Reason.MALFORMED, "A malformed token is refused")
+
+
+func _test_rules_and_config() -> void:
+	check_eq(LoginRules.from_token(GoogleIdToken.Reason.EXPIRED), LoginRules.Refusal.EXPIRED, "Expired maps to its message")
+	check_eq(LoginRules.from_token(GoogleIdToken.Reason.UNVERIFIED_EMAIL), LoginRules.Refusal.WRONG_DOMAIN, "Unverified email reads as the domain rule")
+	check_eq(LoginRules.from_token(GoogleIdToken.Reason.BAD_SIGNATURE), LoginRules.Refusal.BAD_TOKEN, "Other token problems read as one message")
+	for reason: int in LoginRules.REFUSAL_TEXT:
+		check(not LoginRules.refusal_text(reason).is_empty(), "Login refusal %d has a message" % reason)
+	check_eq(LoginRules.default_name("  Nguyễn  Văn A "), "Nguyễn Văn A", "Google's name becomes the default display name")
+	check_eq(LoginRules.default_name("Nguyễn Hoàng Phương Thảo Nhi"), "", "A name over 16 characters is left for the player to type")
+	check_eq(GoogleKeys.max_age(PackedStringArray(["Cache-Control: public, max-age=19800, must-revalidate"])), 19800.0, "Key cache time comes from max-age")
+	check(NetConfig.dev_login(PackedStringArray(["--dev-login"]), false), "--dev-login turns dev login on")
+	check(not NetConfig.dev_login(PackedStringArray(["--dev-login"]), true), "but never in a release build")
+	check(not NetConfig.dev_login(PackedStringArray(), false), "Off by default")
+	check_eq(NetConfig.db_path(PackedStringArray(["--db", "/srv/uiters.db"])), "/srv/uiters.db", "--db picks the database file")
+	check_eq(NetConfig.db_path(PackedStringArray()), AccountStore.DEFAULT_PATH, "Default database file")
+	check_eq(NetConfig.google_client_id(PackedStringArray(["--google-client-id=abc"])), "abc", "--google-client-id overrides the setting")
+
+
+func _test_store() -> void:
+	var store := AccountStore.new()
+	check(store.open(AccountStore.MEMORY), "An in-memory database opens")
+	check_eq(store.schema_version(), AccountStore.SCHEMA_VERSION, "Schema version is recorded")
+	var first := store.find_or_create("google:1", "Lan")
+	check(first.is_new and first.id > 0 and first.name == "Lan", "A new account is created")
+	var again := store.find_or_create("google:1", "Khác")
+	check(not again.is_new and again.id == first.id and again.name == "Lan", "The same subject finds the same account")
+	store.set_name(first.id, "Lan Anh")
+	check_eq(store.player(first.id).get("name"), "Lan Anh", "The name can change")
+	check_eq(store.find_or_create("google:2", "Minh").id, first.id + 1, "Another subject gets another account")
+	check_eq(store.count(), 2, "Two accounts")
+	store.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DB))
+	var file_store := AccountStore.new()
+	check(file_store.open(TEST_DB), "A database file opens")
+	var id: int = file_store.find_or_create("google:3", "Thu").id
+	file_store.close()
+	var reopened := AccountStore.new()
+	reopened.open(TEST_DB)
+	check_eq(reopened.player(id).get("name"), "Thu", "Accounts survive closing and reopening the file (a server restart)")
+	reopened.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DB))
+
+
+func _test_server() -> void:
+	var server := (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
+	server.name = "Server"
+	server.start_on_ready = false
+	server.port = 20000 + randi() % 20000
+	server.client_id = CLIENT_ID
+	var keys := GoogleKeys.new()
+	keys.fetch_enabled = false
+	keys.set_keys({KID: _public})
+	server.google_keys = keys
+	server.add_child(keys)
+	root.add_child(server)
+	server.start()
+	var clients: Array = []
+	for branch in ["A", "B", "C"]:
+		var client: Dictionary = NetTestSupport.make_client(self, "Client" + branch)
+		clients.append(client)
+	var a := clients[0].net as NetClient
+	var b := clients[1].net as NetClient
+	var c := clients[2].net as NetClient
+	var a_info := record(a.auth_info)
+	var a_refused := record(a.login_refused)
+	var a_in := record(a.logged_in)
+	var a_join_refused := record(a.join_refused)
+	a.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return a_info.size() == 1), "On connect the server says how to log in")
+	check_eq(a_info[0] if not a_info.is_empty() else [], [false, CLIENT_ID], "No dev login, and the OAuth client ID")
+	a.join("Lan", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return a_join_refused.size() == 1), "Joining before login is refused")
+	check_eq(a_join_refused[0][0] if not a_join_refused.is_empty() else -1, RoomRules.Refusal.NOT_LOGGED_IN, "with 'log in first'")
+	a.login_dev("Lan")
+	check(await _wait(func() -> bool: return a_refused.size() == 1), "Dev login is refused when the server has it off")
+	check_eq(a_refused[0][0] if not a_refused.is_empty() else -1, LoginRules.Refusal.DEV_LOGIN_OFF, "with its reason")
+	a.login_google(_token(_claims({"hd": "gmail.com", "email": "a@gmail.com"})))
+	check(await _wait(func() -> bool: return a_refused.size() == 2), "A token from another domain is refused")
+	check_eq(a_refused[1][0] if a_refused.size() > 1 else -1, LoginRules.Refusal.WRONG_DOMAIN, "with the domain message")
+	a.login_google(_token(_claims({"exp": int(Time.get_unix_time_from_system()) - 600})))
+	check(await _wait(func() -> bool: return a_refused.size() == 3), "An expired token is refused")
+	check_eq(a_refused[2][0] if a_refused.size() > 2 else -1, LoginRules.Refusal.EXPIRED, "with the expiry message")
+	var token := _token(_claims())
+	a.login_google(token)
+	check(await _wait(func() -> bool: return a_in.size() == 1), "A valid token logs in")
+	check_eq(a_in[0] if not a_in.is_empty() else [], ["Nguyễn Văn A", "", true], "A new account named after the Google profile")
+	check_eq(server.accounts.count(), 1, "The server stored one account")
+
+	var b_refused := record(b.login_refused)
+	b.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return b.is_online()), "B connects")
+	b.login_google(token)
+	check(await _wait(func() -> bool: return b_refused.size() == 1), "The same account cannot be in the game twice")
+	check_eq(b_refused[0][0] if not b_refused.is_empty() else -1, LoginRules.Refusal.ALREADY_ONLINE, "with its reason")
+
+	a.join("Lan Anh", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return a.room_code == RoomRules.PUBLIC_CODE), "After login A joins UIT")
+	var account_id := server.login.account_of(server.members(RoomRules.PUBLIC_CODE)[0])
+	check_eq(server.accounts.player(account_id).get("name"), "Lan Anh", "The name A joined with is saved to the account")
+	a.disconnect_from_server()
+	check(await _wait(func() -> bool: return server.members(RoomRules.PUBLIC_CODE).is_empty()), "A leaves")
+	var c_in := record(c.logged_in)
+	c.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return c.is_online()), "C connects")
+	c.login_google(token)
+	check(await _wait(func() -> bool: return c_in.size() == 1), "The same Google account logs in again from another window")
+	check_eq(c_in[0] if not c_in.is_empty() else [], ["Lan Anh", "", false], "and gets its saved account back")
+	check_eq(server.accounts.count(), 1, "No second account is created")
+	NetTestSupport.cleanup(server, clients)
+
+
+func _wait(condition: Callable) -> bool:
+	return await NetTestSupport.wait_until(self, condition)
+
+
+## n and e of an RSA key, as base64url, read from its SubjectPublicKeyInfo DER.
+func _jwk_of(key: CryptoKey) -> Dictionary:
+	var pem := key.save_to_string(true)
+	var body := ""
+	for line in pem.split("\n"):
+		if not line.begins_with("-----"):
+			body += line.strip_edges()
+	var der := Marshalls.base64_to_raw(body)
+	var info := _read(der, 0)  # SEQUENCE
+	var algorithm := _read(der, info.start)  # SEQUENCE (algorithm)
+	var bits := _read(der, algorithm.end)  # BIT STRING
+	var rsa := _read(der, bits.start + 1)  # SEQUENCE { n, e }
+	var n := _read(der, rsa.start)
+	var e := _read(der, n.end)
+	return {"n": GoogleIdToken.base64url_encode(der.slice(n.start, n.end)), "e": GoogleIdToken.base64url_encode(der.slice(e.start, e.end))}
+
+
+## One DER element at `at`: where its content starts and where the element ends.
+func _read(der: PackedByteArray, at: int) -> Dictionary:
+	var length := der[at + 1]
+	var start := at + 2
+	if length & 0x80:
+		var count := length & 0x7F
+		length = 0
+		for i in count:
+			length = (length << 8) | der[start + i]
+		start += count
+	return {"start": start, "end": start + length}

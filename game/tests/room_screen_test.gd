@@ -166,7 +166,8 @@ func _test_shell_flow() -> void:
 	var panel := game.room_panel
 	var quest := game.quest_hud
 	var quest_top := quest.offset_top
-	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.visible), "Connecting opens the room screen")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.login_screen.visible), "Connecting opens the login screen (G3)")
+	check(await NetTestSupport.login_shell(self, game, "Lan"), "Logging in opens the room screen")
 	check_eq(game.gameplay.modes.current(), ModeController.Mode.MENU, "The room screen holds the controls")
 	check(not game.gameplay.player.controls_enabled, "The player cannot walk behind it")
 	var name_input := screen.get_node("%NameInput") as LineEdit

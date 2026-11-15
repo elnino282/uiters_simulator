@@ -7,6 +7,8 @@ extends Node
 ## name (RoomRules); once its room node exists it gets a RemotePlayer at the campus spawn point, visible only to the
 ## members of that room. The server decides every position (NetMovementRules). Chat (G2c) goes through ServerChat:
 ## checked, filtered and sent to the sender's room only, with system lines when a player joins or leaves a room.
+## Accounts (G3): a peer must log in (ServerLogin: Google ID token, or a name with `--dev-login`) before it may join;
+## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -23,10 +25,19 @@ const SPAWN := Vector2(-4, 70)
 @export var start_on_ready: bool = true
 ## Players per room (tests lower it).
 @export var max_players: int = RoomRules.MAX_PLAYERS
+## Login by bare name (development only). Read from the command line when the server starts on ready.
+@export var dev_login: bool = false
+## The accounts database; tests keep the in-memory default.
+@export var db_path: String = AccountStore.MEMORY
+## The OAuth client ID that Google ID tokens must be issued for.
+@export var client_id: String = ""
 
 var api: SceneMultiplayer
 var rng := RandomNumberGenerator.new()
 var chat: ServerChat
+var login: ServerLogin
+var accounts := AccountStore.new()
+var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
 var _room_of: Dictionary[int, String] = {}
 var _names: Dictionary[int, String] = {}
@@ -38,6 +49,10 @@ var _last_seen: Dictionary[int, float] = {}
 
 func _ready() -> void:
 	if start_on_ready:
+		var args := OS.get_cmdline_user_args()
+		dev_login = NetConfig.dev_login(args)
+		db_path = NetConfig.db_path(args)
+		client_id = NetConfig.google_client_id(args)
 		start()
 
 
@@ -52,13 +67,21 @@ func start() -> Error:
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
 	chat = ServerChat.new(lobby, ChatRules.load_words())
+	if not accounts.is_open() and not accounts.open(db_path):
+		push_error("NetServer: cannot open the accounts database at %s; logins will be refused" % db_path)
+	if google_keys == null:
+		google_keys = GoogleKeys.new()
+		google_keys.name = "GoogleKeys"
+		add_child(google_keys)
+	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
+	lobby.login_requested.connect(_on_login_requested)
 	api.peer_connected.connect(_on_peer_connected)
 	api.peer_disconnected.connect(_on_peer_disconnected)
 	lobby.rooms_requested.connect(_on_rooms_requested)
 	lobby.join_requested.connect(_on_join_requested)
 	lobby.room_ready.connect(_on_room_ready)
 	_open_room(RoomRules.PUBLIC_CODE)
-	print("NetServer: listening on port %d" % listen_port)
+	print("NetServer: listening on port %d%s" % [listen_port, " (dev login on)" if dev_login else ""])
 	started.emit(listen_port)
 	return OK
 
@@ -71,6 +94,7 @@ func stop() -> void:
 	api.multiplayer_peer.close()
 	api.multiplayer_peer = OfflineMultiplayerPeer.new()
 	api = null
+	accounts.close()
 
 
 func _exit_tree() -> void:
@@ -99,12 +123,18 @@ func _open_room(code: String) -> NetRoom:
 
 
 func _on_peer_connected(peer_id: int) -> void:
+	login.greet(peer_id)
 	peer_joined.emit(peer_id)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	_leave(peer_id)
+	login.forget(peer_id)
 	peer_left.emit(peer_id)
+
+
+func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
+	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
 
 
 func _on_rooms_requested(peer_id: int) -> void:
@@ -115,6 +145,9 @@ func _on_rooms_requested(peer_id: int) -> void:
 
 
 func _on_join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool) -> void:
+	if not login.is_logged_in(peer_id):
+		lobby.send_refused(peer_id, RoomRules.Refusal.NOT_LOGGED_IN)
+		return
 	var name := RoomRules.clean_name(display_name)
 	var target := RoomRules.PUBLIC_CODE
 	if create:
@@ -140,6 +173,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 	_leave(peer_id)
 	_room_of[peer_id] = target
 	_names[peer_id] = name
+	login.remember_name(peer_id, name)
 	lobby.send_joined(peer_id, target, members(target).size())
 
 

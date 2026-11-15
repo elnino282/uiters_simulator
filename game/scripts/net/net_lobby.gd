@@ -4,12 +4,18 @@ extends Node2D
 ## room_<CODE> ("room_UIT" for the shared room). The server holds every room; a client holds only the room it joined,
 ## added before the server spawns anyone in it, so replicated paths match. The lobby RPCs below are the join protocol;
 ## NetServer decides (RoomRules) and NetClient relays the answers. No rules or state of its own.
+## Login (G3) comes first: on connect the server sends auth_info; the client logs in with a Google ID token or, on a
+## development server, a name; the server answers logged_in or login_refused. Joining a room needs a login.
 
 ## Server side.
+signal login_requested(peer_id: int, kind: String, value: String)
 signal rooms_requested(peer_id: int)
 signal join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool)
 signal room_ready(peer_id: int, code: String)
 ## Client side.
+signal auth_info_received(dev_login: bool, client_id: String)
+signal logged_in(display_name: String, major: String, is_new: bool)
+signal login_refused(reason: LoginRules.Refusal)
 signal room_info_received(count: int, names: PackedStringArray)
 signal joined(code: String, room: NetRoom)
 signal refused(reason: RoomRules.Refusal)
@@ -17,6 +23,8 @@ signal member_count_changed(count: int)
 
 const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")
 const PREFIX := "room_"
+const LOGIN_GOOGLE := "google"
+const LOGIN_DEV := "dev"
 
 
 static func room_name(code: String) -> String:
@@ -46,6 +54,17 @@ func remove_room(code: String) -> void:
 
 
 # --- client → server ---
+
+## `kind` is LOGIN_GOOGLE (value: the ID token) or LOGIN_DEV (value: a name; development servers only).
+func request_login(kind: String, value: String) -> void:
+	_login.rpc_id(1, kind, value)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _login(kind: String, value: String) -> void:
+	if multiplayer.is_server():
+		login_requested.emit(multiplayer.get_remote_sender_id(), kind, value)
+
 
 func request_rooms() -> void:
 	_request_rooms.rpc_id(1)
@@ -78,6 +97,33 @@ func _room_ready(code: String) -> void:
 
 
 # --- server → client ---
+
+func send_auth_info(peer_id: int, dev_login: bool, client_id: String) -> void:
+	_auth_info.rpc_id(peer_id, dev_login, client_id)
+
+
+func send_logged_in(peer_id: int, display_name: String, major: String, is_new: bool) -> void:
+	_logged_in.rpc_id(peer_id, display_name, major, is_new)
+
+
+func send_login_refused(peer_id: int, reason: LoginRules.Refusal) -> void:
+	_login_refused.rpc_id(peer_id, reason)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _auth_info(dev_login: bool, client_id: String) -> void:
+	auth_info_received.emit(dev_login, client_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _logged_in(display_name: String, major: String, is_new: bool) -> void:
+	logged_in.emit(display_name, major, is_new)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _login_refused(reason: int) -> void:
+	login_refused.emit(reason as LoginRules.Refusal)
+
 
 func send_room_info(peer_id: int, count: int, names: PackedStringArray) -> void:
 	_room_info.rpc_id(peer_id, count, names)

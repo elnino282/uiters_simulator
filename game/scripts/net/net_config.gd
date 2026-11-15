@@ -3,10 +3,14 @@ extends RefCounted
 ## Where the game server is (PD-047). The address comes from configuration, never from code: first the command line
 ## (`godot --path game -- --server ws://host:port`), then the page URL of a Web build (`?server=wss://…`), then the
 ## project setting below. The server reads its port the same way (`-- --port 9080`).
+## Accounts (G3): the server reads `--db <path>` (SQLite file), `--google-client-id <id>` (else the project setting
+## below) and `--dev-login`, which lets players log in with a bare name and is ignored in a release build.
 
 const SETTING := "uiters/network/server_url"
 const DEFAULT_URL := "ws://127.0.0.1:9080"
 const DEFAULT_PORT := 9080
+## The OAuth client ID (Web) that Google ID tokens must be issued for. Public, not a secret.
+const CLIENT_ID_SETTING := "uiters/auth/google_client_id"
 
 
 ## The server URL for this run.
@@ -31,6 +35,23 @@ static func pick_url(args: PackedStringArray, query: String, setting: String) ->
 	if not query.strip_edges().is_empty():
 		return query.strip_edges()
 	return setting
+
+
+## The SQLite file of the accounts: `--db <path>`, else AccountStore.DEFAULT_PATH.
+static func db_path(args: PackedStringArray) -> String:
+	var value := _arg(args, "--db")
+	return value if not value.is_empty() else AccountStore.DEFAULT_PATH
+
+
+## `--google-client-id <id>`, else the project setting.
+static func google_client_id(args: PackedStringArray) -> String:
+	var value := _arg(args, "--google-client-id")
+	return value if not value.is_empty() else str(ProjectSettings.get_setting(CLIENT_ID_SETTING, ""))
+
+
+## `--dev-login` on the command line, never in a release export.
+static func dev_login(args: PackedStringArray, is_release: bool = OS.has_feature("template_release")) -> bool:
+	return args.has("--dev-login") and not is_release
 
 
 ## `--port <n>` / `--port=<n>` in `args`, else DEFAULT_PORT. A value outside 1…65535 is ignored.

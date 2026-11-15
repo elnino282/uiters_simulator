@@ -24,6 +24,31 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   than one a second (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
   announces "X đã vào phòng" / "X đã rời phòng".
 
+- **Login** (G3): after **Bắt đầu** the login screen (Figma 56:42) opens before the room screen. The Web build signs in
+  with Google; only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs
+  in with a name, and only on a server started with `--dev-login`. The server keeps one account per Google account in
+  SQLite (`players`); the name typed on the room screen is saved to it. One window per account at a time.
+
+## Accounts and Google sign-in (G3)
+
+- **Database:** SQLite through the `godot-sqlite` addon (v4.9, MIT, `game/addons/godot-sqlite/`; the repository keeps
+  only the debug libraries for macOS, Windows and Linux and the Linux release library, because only the server uses
+  it). The file is `user://uiters.db` beside the server (on macOS `~/Library/Application Support/Godot/app_userdata/
+  University Pixel Life/uiters.db`), or `-- --db /path/file.db`. Back it up by copying the file while the server is
+  stopped.
+- **OAuth client:** Google Cloud project `uiters`, Google Auth Platform → Clients → "Uiters Web" (Web application).
+  Its client ID is the project setting `uiters/auth/google_client_id`; the server may override it with
+  `-- --google-client-id ID`. The client secret is not used and is stored nowhere. Authorised JavaScript origins:
+  `http://localhost:8060` and `http://localhost`; a hosted Web build adds its own `https://` origin (G11).
+- **Testing mode:** the OAuth app is in "Testing", so only the test users listed under Google Auth Platform →
+  Audience can sign in (the owner's UIT account is there). To let every UIT student in, complete Branding and press
+  **Publish app**; the `openid email profile` scopes need no Google review.
+- **How the server checks a token:** it downloads Google's public keys (`https://www.googleapis.com/oauth2/v3/certs`,
+  cached for the `max-age` Google sends) and checks the RS256 signature, `iss`, `aud` (the client ID), `exp` (60 s
+  skew), `hd = gm.uit.edu.vn` and a verified `@gm.uit.edu.vn` email. The server needs internet access for the keys.
+- **Dev login:** `--dev-login` lets anyone log in with a bare name (account `dev:<name>`). Never use it on a server
+  other people can reach; a release export ignores it.
+
 ## Server address
 
 The client picks the first of:
@@ -37,10 +62,11 @@ The server listens on `-- --port N` (default 9080).
 ## 1. Run the server
 
 ```sh
-godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080
+godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login
 ```
 
-It prints `NetServer: listening on port 9080`. Stop it with Ctrl+C.
+It prints `NetServer: listening on port 9080 (dev login on)`. Drop `--dev-login` to allow Google sign-in only (desktop
+windows then cannot log in). Stop it with Ctrl+C.
 
 ## 2. Run two clients
 
@@ -54,7 +80,8 @@ godot --path game
 godot --path game
 ```
 
-Each window shows "Đã kết nối máy chủ" and the room screen. To share a private room: in window 1 type a name and
+Each window shows "Đã kết nối máy chủ" and the login screen: type a name in "Tên (dev)" and press **Vào (dev)** (each
+window its own name), then the room screen opens. To share a private room: in window 1 type a name and
 press **Tạo mã phòng**; the code shows top-left (**Sao chép mã** copies it). In window 2 type another name, enter the
 code and press **Vào phòng bạn**. Each window then shows the other player's figure at the gate. Walk in one window and watch the
 figure move in the other. Press **T** in one window, type a message and press **Enter**: both windows show it in the
@@ -110,6 +137,18 @@ godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 `net_rooms_test.gd` covers the rooms (G2b); `chat_test.gd` covers chat between three clients (room-only delivery, the
 length and rate limits, the word filter, names, join and leave lines); `chat_panel_test.gd` covers the chat box in the
 shell against a real server.
+
+## 4. Google sign-in on the Web build
+
+1. Start the server (step 1; `--dev-login` is optional) and export the Web build (section 3, its export command).
+2. Serve `builds/web` on port 8060 (section 3, step 4) and open `http://localhost:8060/index.html?server=ws://127.0.0.1:9080`
+   in a normal browser (Chrome, Safari, Edge). Use `localhost`, not `127.0.0.1`: only the registered origin works.
+   The built-in browser of the Claude desktop app blocks Google's sign-in popup.
+3. Press **Bắt đầu**, then Google's **Đăng nhập bằng Google** button in the panel, and pick a test-user UIT account.
+   The room screen opens with the Google name filled in (empty if it is longer than 16 characters).
+
+Checked on 2026-11-16: the owner's UIT account signed in from the owner's default browser, the room screen opened, and the server stored one
+`google:` account in SQLite.
 
 ## Known limits (G1)
 
