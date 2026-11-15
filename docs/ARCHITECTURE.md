@@ -1,10 +1,31 @@
 # Technical Architecture — v0.1
 
 > **Direction 2026-11-15: online only** ([ONLINE_PLAN.md](ONLINE_PLAN.md), [GDD.md](GDD.md)). This page describes the
-> code that exists. The Chapter 1 sections below (PR 1.1 to VS7) describe code that is still in the repo; step G0b
-> removes `ChapterWiring`, the chapter screen, `StuckWiring`, the card desk, quest steps 3–6 and the
-> `SaveService`/Tiếp tục flow, and takes photo mode and the album out of the flow ([ONLINE_PLAN.md](ONLINE_PLAN.md) §3).
-> No network, account or minigame code exists yet; their decisions are PD-044…048.
+> code that exists. G0b (below) removed most of Chapter 1; the dated sections after it (PR 1.1 to VS7) are history
+> for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
+> decisions are PD-044…048.
+
+## Chapter 1 removed (G0b, 2026-11-15)
+
+[ONLINE_PLAN.md](ONLINE_PLAN.md) §3, with the owner's choices: the bag leaves the flow, and the map unlocks at the gate.
+- **Deleted:** `ChapterWiring`, `ChapterCompleteScreen` (script and scene), `StuckWiring` and the pause menu's "Về bàn
+  phát thẻ", `SaveWiring`, `SaveService` (`scripts/save/`), the title screen's "Tiếp tục" and its confirm step, and
+  in `GameState` the snapshot code (`to_snapshot`, `restore`, `SCHEMA_VERSION`), `play_seconds`, `player_position` and the
+  `chapter_1_completed` flag. Suites `save_test` and `stuck_test` are gone; `SceneTreeTest` no longer redirects a save
+  slot.
+- **Out of `main.tscn`, files kept:** the card desk (`scenes/world/card_desk.tscn`), An and Huy (`npc_guide_an`,
+  `npc_desk_staff`, their dialogues, art and manifests, for G5's Tòa A counter), the `loc_courtyard_a_e` trigger, and
+  the HUD overlays `PhotoView`, `JournalScreen` and `BagScreen`. `AlbumWiring`, `PhotoRules`, `JournalSystem`,
+  `InventorySystem.wear()` and `Player.set_uniform()` stay with their unit suites (`photo_view_test`, `album_test`,
+  `bag_screen_test`, `inventory_system_test`). The C, J and I actions stay in the InputMap and do nothing while their
+  overlays are out of the scene (PD-046 reuses the keys).
+- **`GameplayRoot`** (115 lines) no longer creates `JournalSystem`, `AlbumWiring` or the three removed wirings and has no
+  `camera`, `photo_view`, `journal_screen`, `album`, `bag_screen`, `chapter_screen`, `save_path`, `resume_from_save`
+  or `pause_menu` exports. Only the campus map is bound as an overlay.
+- **`quest_orientation_day`** is "Trở thành Uiter" with one step: show the admission letter to the gate guard. Its
+  reward sets `map_unlocked`, so the map opens after the gate; `giver_id` is `npc_gate_guard` and there is no completed
+  dialogue. G5 rewrites the quest. The locked-map toast reads "Qua cổng để có bản đồ".
+- Leaving for the title screen starts the next game fresh: there is no local save (PD-048).
 
 ## Gameplay layer: interaction, NPCs, dialogue, first quest (2026-11-05)
 
@@ -342,7 +363,7 @@ Implements PD-032, PD-034 and the first three steps of PD-036 ([CHAPTER_1.md](ar
 
 ## Gate check and conditional dialogue (MVP step 1, 2026-11-06)
 
-Implements `MVP_CAMPUS_TOUR.md` §5 and §10 item 1 without `Outside_Gate` (needs the PD-018 shell)
+Implements `MVP_CAMPUS_TOUR.md` (now `archive/`) §5 and §10 item 1 without `Outside_Gate` (needs the PD-018 shell)
 and without the letter → card exchange (MVP step 2).
 
 - **`GameState` item flags.** `has_admission_letter` (starts `true`) and `has_student_card` (starts

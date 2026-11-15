@@ -21,21 +21,8 @@ extends Node
 @export var interact_hints: InteractHints
 @export var hint_sensor: InteractionHintSensor
 @export var npcs: Node2D
-## Short notices (optional): items received, the map becoming available or still locked, photos.
+## Short notices (optional): items received, the map becoming available or still locked.
 @export var toast: Toast
-## Photo mode and the Sổ tay album (PD-035), all optional. The camera's debug zoom is locked in photo mode.
-@export var camera: PrototypeCamera
-@export var photo_view: PhotoView
-@export var journal_screen: JournalScreen
-## Album slots in order (CHAPTER_1 §4).
-@export var album: Array[CampusLocation] = []
-## The bag (I) and the chapter-end screen (CHAPTER_1 steps 5–6), optional.
-@export var bag_screen: BagScreen
-@export var chapter_screen: ChapterCompleteScreen
-## Saving (PD-019/022). An empty path saves nothing (main.tscn run directly, tests); the title screen sets both.
-@export var save_path: String = ""
-@export var resume_from_save: bool = false
-@export var pause_menu: PauseMenu
 @export var quests: Array[QuestDefinition] = []
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
@@ -46,11 +33,6 @@ var inventory: InventorySystem
 var quest_tracker: QuestTracker
 var modes := ModeController.new()
 var guidance: GuidanceWiring
-var journal: JournalSystem
-var album_wiring: AlbumWiring
-var chapter_wiring: ChapterWiring
-var save_wiring: SaveWiring
-var stuck_wiring: StuckWiring
 var _active_target: Interactable = null
 
 
@@ -72,14 +54,6 @@ func _ready() -> void:
 		guidance.map_unlocked.connect(toast.show_message.bind(Toast.MAP_UNLOCKED))
 		if campus_map != null:
 			campus_map.open_refused.connect(toast.show_message.bind(Toast.MAP_LOCKED))
-	journal = JournalSystem.new(state, quest_tracker, album)
-	album_wiring = AlbumWiring.new(journal, locations, player, photo_view, journal_screen, toast)
-	chapter_wiring = ChapterWiring.new(inventory, quest_tracker, journal, player, bag_screen, chapter_screen)
-	save_wiring = SaveWiring.new(SaveService.new(save_path) if not save_path.is_empty() else null, state, player,
-		quest_tracker, journal, gate, pause_menu, guidance, quest_hud, toast)
-	stuck_wiring = StuckWiring.new(state, quest_tracker, locations, player, modes, pause_menu, save_wiring)
-	if resume_from_save and save_wiring.resume():
-		stuck_wiring.check_current_visit()
 	quest_tracker.start_auto_quests()
 	if gate != null:
 		gate.configure(state)
@@ -87,17 +61,9 @@ func _ready() -> void:
 	if sign_view != null:
 		sign_view.opened.connect(func() -> void: modes.request(ModeController.Mode.MENU))
 		sign_view.closed.connect(modes.release.bind(ModeController.Mode.MENU))
-	for overlay: Array in [[campus_map, ModeController.Mode.MAP], [photo_view, ModeController.Mode.PHOTO],
-			[journal_screen, ModeController.Mode.MENU], [bag_screen, ModeController.Mode.MENU],
-			[chapter_screen, ModeController.Mode.MENU]]:
-		if overlay[0] != null:
-			_bind_overlay(overlay[0], overlay[1])
+	if campus_map != null:
+		_bind_overlay(campus_map, ModeController.Mode.MAP)
 	_on_mode_changed(modes.current())
-
-
-## Play time for the chapter-end screen; stops while the tree is paused.
-func _process(delta: float) -> void:
-	state.play_seconds += delta
 
 
 func _on_interaction_requested(target: Interactable) -> void:
@@ -128,7 +94,7 @@ func _on_location_entered(location_id: StringName) -> void:
 	quest_tracker.record_event(QuestTracker.VISITED, location_id)
 
 
-## An overlay that opens itself (map, photo view, Sổ tay) holds `mode` while visible, and closes again if another
+## An overlay that opens itself (the map) holds `mode` while visible, and closes again if another
 ## overlay already holds the controls.
 func _bind_overlay(view: CanvasItem, mode: ModeController.Mode) -> void:
 	view.visibility_changed.connect(func() -> void:
@@ -147,10 +113,3 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	guidance.set_active(exploring)
 	if campus_map != null:
 		campus_map.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.MAP)
-	if photo_view != null:
-		photo_view.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.PHOTO)
-	for menu: Control in [journal_screen, bag_screen, chapter_screen]:
-		if menu != null:
-			menu.set_process_unhandled_key_input(exploring or menu.visible)
-	if camera != null:
-		camera.zoom_locked = mode == ModeController.Mode.PHOTO

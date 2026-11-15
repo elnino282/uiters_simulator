@@ -28,7 +28,6 @@ func run_tests() -> void:
 	await _test_title_signals()
 	await _test_title_navigation()
 	await _test_title_web()
-	await _test_title_save()
 	await _test_title_layout()
 	_test_pause_action()
 	await _test_pause_open_close()
@@ -57,7 +56,6 @@ func _test_title_signals() -> void:
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size(), 1, "ui_accept on Bắt đầu emits start_requested")
 	await tap_action(&"ui_down")
-	await tap_action(&"ui_down")
 	await tap_action(&"ui_accept")
 	check_eq(quit_calls.size(), 1, "ui_accept on Thoát emits quit_requested")
 	check(ResourceLoader.exists(TitleScreen.GAME_SCENE), "Bắt đầu points at a real scene")
@@ -66,36 +64,37 @@ func _test_title_signals() -> void:
 	cell.free()
 
 
+## G0b: the title has no Tiếp tục (PD-048). A locked button (UiMenuButton.lock_reason) is still checked here by
+## locking Thoát for the test.
 func _test_title_navigation() -> void:
 	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
 	var screen := cell.get_child(0) as TitleScreen
 	var start := screen.get_node("%Start") as UiMenuButton
-	var locked := screen.get_node("%Continue") as UiMenuButton
 	var quit_button := screen.get_node("%Quit") as UiMenuButton
 	var hint := screen.get_node("%Hint") as Label
-	var start_calls := record(screen.start_requested)
-	var quit_calls := record(screen.quit_requested)
-	var locked_calls := record(locked.pressed)
-	check(locked.disabled, "Tiếp tục is locked without a save")
-	check_eq(hint.text, "", "No lock reason before the locked button has focus")
+	check(screen.get_node_or_null("%Continue") == null, "No Tiếp tục: there is no local save")
 	await tap_action(&"ui_down")
-	check(locked.has_focus(), "ui_down reaches the locked button")
-	check(locked.shows_focus(), "Focused locked button shows the cursor")
-	check(not hint.text.is_empty() and hint.text == locked.lock_reason, "Focused locked button shows why it is locked")
-	await tap_action(&"ui_accept")
-	check_eq(locked_calls.size() + start_calls.size() + quit_calls.size(), 0, "Locked button does not press")
-	await tap_action(&"ui_down")
-	check(quit_button.has_focus(), "ui_down moves past the locked button")
-	check_eq(hint.text, "", "Lock reason clears when focus leaves")
+	check(quit_button.has_focus(), "ui_down reaches Thoát")
 	await tap_action(&"ui_down")
 	check(quit_button.has_focus(), "ui_down stops at the last button")
-	await tap_action(&"ui_up")
 	await tap_action(&"ui_up")
 	check(start.has_focus(), "ui_up returns to the first button")
 	await tap_action(&"ui_left")
 	check(start.has_focus(), "ui_left stays in the column")
 	await tap_action(&"ui_right")
 	check(start.has_focus(), "ui_right stays in the column")
+	quit_button.disabled = true
+	quit_button.lock_reason = "Khoá để thử"
+	var start_calls := record(screen.start_requested)
+	var quit_calls := record(screen.quit_requested)
+	check_eq(hint.text, "", "No lock reason before the locked button has focus")
+	await tap_action(&"ui_down")
+	check(quit_button.has_focus() and quit_button.shows_focus(), "A focused locked button shows the cursor")
+	check_eq(hint.text, quit_button.lock_reason, "A focused locked button shows why it is locked")
+	await tap_action(&"ui_accept")
+	check_eq(start_calls.size() + quit_calls.size(), 0, "A locked button does not press")
+	await tap_action(&"ui_up")
+	check(start.has_focus() and hint.text.is_empty(), "The lock reason clears when focus leaves")
 	cell.free()
 
 
@@ -107,8 +106,7 @@ func _test_title_web() -> void:
 	screen.apply_platform(true)
 	check(not quit_button.visible, "Thoát hides on Web")
 	await tap_action(&"ui_down")
-	await tap_action(&"ui_down")
-	check((screen.get_node("%Continue") as Button).has_focus(), "Focus never lands on the hidden Thoát")
+	check((screen.get_node("%Start") as Button).has_focus(), "Focus never lands on the hidden Thoát")
 	cell.free()
 
 
@@ -118,7 +116,7 @@ func _test_title_layout() -> void:
 	check_eq((screen.get_node("Background") as ColorRect).color.to_html(false), "674c3b", "Background is the wood colour")
 	check_eq((screen.get_node("%Title") as Label).theme_type_variation, &"UiTitleLabel", "Game title uses the title tier")
 	check_eq((screen.get_node("%Hint") as Label).theme_type_variation, &"UiMetaLabel", "Lock reason uses the label tier")
-	_check_list([screen.get_node("%Start"), screen.get_node("%Continue"), screen.get_node("%Quit")], "Title")
+	_check_list([screen.get_node("%Start"), screen.get_node("%Quit")], "Title")
 	_check_screen(screen, "Title")
 	cell.free()
 
@@ -142,10 +140,6 @@ func _test_pause_open_close() -> void:
 	check(menu.visible and menu.is_open(), "pause opens the menu")
 	check(paused, "Opening pauses the tree")
 	check((menu.get_node("%Resume") as Button).has_focus(), "Tiếp tục takes first focus")
-	await tap_action(&"ui_down")
-	var desk := menu.get_node("%Desk") as UiMenuButton
-	check(desk.has_focus() and desk.disabled, "ui_down reaches Về bàn phát thẻ, locked by default (VS7)")
-	check_eq(desk.lock_reason, "Qua cổng trước đã", "The desk button says why it is locked")
 	await tap_action(&"ui_down")
 	check((menu.get_node("%ToTitle") as Button).has_focus(), "ui_down works while paused")
 	await tap_action(&"pause")
@@ -171,18 +165,10 @@ func _test_pause_buttons() -> void:
 	check_eq(title_calls.size(), 0, "Tiếp tục does not leave the game")
 	menu.open()
 	check((menu.get_node("%Resume") as Button).has_focus(), "Reopening resets focus to Tiếp tục")
-	var desk_calls := record(menu.desk_requested)
+	check(menu.get_node_or_null("%Desk") == null, "No Về bàn phát thẻ (G0b)")
 	await tap_action(&"ui_down")
 	await tap_action(&"ui_accept")
-	check(desk_calls.is_empty() and menu.visible, "The locked desk button does nothing")
-	menu.set_desk_available(true)
-	await tap_action(&"ui_accept")
-	check(desk_calls.size() == 1 and not menu.visible and not paused, "Về bàn phát thẻ closes the menu, then asks")
-	menu.open()
-	await tap_action(&"ui_down")
-	await tap_action(&"ui_down")
-	await tap_action(&"ui_accept")
-	check_eq(title_calls.size(), 1, "One press emits title_requested (the game saves first, VS6)")
+	check_eq(title_calls.size(), 1, "One press emits title_requested")
 	check_eq((menu.get_node("%ToTitle") as Button).text, "Về màn hình chính", "No second-press warning")
 	check(not menu.visible and not paused, "Leaving for the title screen resumes the tree")
 	check(ResourceLoader.exists(PauseMenu.TITLE_SCENE), "Về màn hình chính points at a real scene")
@@ -202,13 +188,13 @@ func _test_pause_layout() -> void:
 	check_eq(panel.get_center(), SCREEN_SIZE / 2.0, "Panel sits in the middle of the screen")
 	check_eq((menu.get_node("%Title") as Label).theme_type_variation, &"UiTitleLabel", "Pause title uses the title tier")
 	check_eq((menu.get_node("%Title") as Label).text, "Tạm dừng", "Pause title text")
-	_check_list([menu.get_node("%Resume"), menu.get_node("%Desk"), menu.get_node("%ToTitle")], "Pause")
+	_check_list([menu.get_node("%Resume"), menu.get_node("%ToTitle")], "Pause")
 	var key_text := ""
 	for row in (menu.get_node("%Keys") as Control).get_children():
 		check_eq((row as Label).theme_type_variation, &"UiMetaLabel", "The key list uses the label tier")
 		key_text += (row as Label).text + "\n"
 	check(key_text.contains("Tab") and key_text.contains("M bản đồ") and key_text.contains("E tương tác"), "Pause lists the game keys")
-	check(key_text.contains("C chụp") and key_text.contains("J sổ tay") and key_text.contains("I túi"), "Pause lists the menu keys (VS7)")
+	check(not key_text.contains("C chụp") and not key_text.contains("I túi"), "Pause does not list the keys of overlays out of the flow (G0b)")
 	_check_screen(menu, "Pause")
 	menu.close()
 	cell.free()
@@ -378,8 +364,11 @@ func _test_menu_button_look() -> void:
 	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
 	var screen := cell.get_child(0) as TitleScreen
 	var start := screen.get_node("%Start") as UiMenuButton
-	var locked := screen.get_node("%Continue") as UiMenuButton
 	var quit_button := screen.get_node("%Quit") as UiMenuButton
+	var locked := quit_button.duplicate() as UiMenuButton
+	locked.disabled = true
+	start.add_sibling(locked)
+	await ticks(1)
 	check(start.get_theme_stylebox(&"focus") is StyleBoxEmpty, "The focus style cannot paint over other states")
 	check_eq(_bg(start, &"normal"), "e5ac69", "Focused button uses the focus colour")
 	check_eq(start.get_theme_color(&"font_color").to_html(false), "222034", "Focused button uses the ink text")
@@ -443,35 +432,6 @@ func _test_preview() -> void:
 	preview.free()
 
 
-## VS6: a save unlocks Tiếp tục and moves first focus to it; Bắt đầu over a save asks for a second press, and
-## leaving the button cancels the question.
-func _test_title_save() -> void:
-	var service := SaveService.new(SaveService.default_path())
-	check(service.save(GameState.new().to_snapshot()), "A test save is written")
-	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
-	var screen := cell.get_child(0) as TitleScreen
-	var start := screen.get_node("%Start") as UiMenuButton
-	var resume := screen.get_node("%Continue") as UiMenuButton
-	var starts := record(screen.start_requested)
-	var resumes := record(screen.continue_requested)
-	check(not resume.disabled and resume.has_focus(), "A save unlocks Tiếp tục and gives it first focus")
-	await tap_action(&"ui_accept")
-	check_eq(resumes.size(), 1, "Tiếp tục asks to resume")
-	start.grab_focus()
-	await tap_action(&"ui_accept")
-	check(starts.is_empty() and start.text == TitleScreen.CONFIRM_NEW_TEXT, "Bắt đầu over a save asks first")
-	resume.grab_focus()
-	check_eq(start.text, TitleScreen.START_TEXT, "Leaving the button cancels the question")
-	start.grab_focus()
-	await tap_action(&"ui_accept")
-	await tap_action(&"ui_accept")
-	check_eq(starts.size(), 1, "The second press starts a new game")
-	var font := start.get_theme_font(&"font")
-	check(font.get_string_size(TitleScreen.CONFIRM_NEW_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, start.get_theme_font_size(&"font_size")).x + 16 <= start.size.x, "The question fits the button with its cursor")
-	cell.free()
-	service.delete()
-
-
 ## The thin handlers really change scene: title -> campus, then pause menu -> title.
 func _test_navigation_handlers() -> void:
 	var cell := await _mount(TITLE_SCREEN)
@@ -483,7 +443,6 @@ func _test_navigation_handlers() -> void:
 	current_scene.add_child(menu)
 	await ticks(1)
 	menu.open()
-	await tap_action(&"ui_down")
 	await tap_action(&"ui_down")
 	await tap_action(&"ui_accept")
 	await ticks(3)

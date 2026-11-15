@@ -440,24 +440,25 @@ func _test_main_scene() -> void:
 	var prompt := main.get_node("HUD/InteractionPrompt") as InteractionPrompt
 	var hud := main.get_node("HUD/QuestHud") as QuestHud
 	var box := main.get_node("HUD/DialogueBox") as DialogueBox
-	var an := main.get_node("World/NPCs/GuideAn") as NPC
-	player.global_position = an.global_position + Vector2(0, 30)
+	var chi := main.get_node("World/NPCs/StudentChi") as NPC
+	player.global_position = chi.global_position + Vector2(0, 30)
 	await ticks(SLIDE_TICKS)
-	check(prompt.visible, "Main: prompt shows near An")
+	check(prompt.visible, "Main: prompt shows near Chi")
 	check_eq(prompt.get_parent_area_size(), Vector2(640, 360), "Main: prompt clamps against the 640x360 viewport")
-	var target := an.get_node("Interactable") as Interactable
+	var target := chi.get_node("Interactable") as Interactable
 	var origin := target.get_global_transform_with_canvas().origin
-	check_eq(prompt.get_rect().get_center().x, origin.x, "Main: prompt centers over An under the real camera")
-	check_eq(prompt.get_rect().end.y, origin.y - prompt.target_height - 4.0, "Main: prompt stands above An under the real camera")
+	check_eq(prompt.get_rect().get_center().x, origin.x, "Main: prompt centers over Chi under the real camera")
+	check_eq(prompt.get_rect().end.y, origin.y - prompt.target_height - 4.0, "Main: prompt stands above Chi under the real camera")
 	await tap_action(&"interact")
 	await ticks(SLIDE_TICKS)
 	check(box.visible, "Main: dialogue opens")
 	check(not prompt.visible, "Main: prompt is hidden while the dialogue is open")
-	# An's line at the card desk before the gate check (an_desk_default, one line).
+	# Chi's two lines by Nhà ăn (chi_default).
+	await _next_line(box)
 	await _next_line(box)
 	await ticks(SLIDE_TICKS)
 	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")
-	check(hud.visible and hud.text.begins_with("Sáng · Chương 1"), "Main: HUD shows the period and the chapter")
+	check(hud.visible and hud.text.begins_with("Sáng · Trở thành Uiter"), "Main: HUD shows the period and the quest")
 	main.queue_free()
 	await ticks(1)
 

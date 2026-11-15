@@ -165,7 +165,7 @@ func _test_authored_items() -> void:
 	gameplay.free()
 
 
-## VS5 (CHAPTER_1 step 6): only an owned wearable item can be put on; EQUIP steps listen for EQUIPPED.
+## VS5: only an owned wearable item can be put on; EQUIP steps listen for EQUIPPED.
 func _test_wear() -> void:
 	var state := GameState.new()
 	var shirt := _item(&"item_shirt")
@@ -180,8 +180,6 @@ func _test_wear() -> void:
 	check(inventory.wear(&"item_shirt") and inventory.is_worn(&"item_shirt"), "An owned shirt can be worn")
 	check(not inventory.wear(&"item_shirt"), "Wearing it again changes nothing")
 	check_eq(changes, [[&"item_shirt"]], "outfit_changed once, with the id")
-	check(GameState.is_known_flag(&"chapter_1_completed"), "chapter_1_completed is a story flag")
-	check_eq(state.play_seconds, 0.0, "Play time starts at zero")
 	var quest := QuestDefinition.new()
 	quest.quest_id = &"quest_wear"
 	quest.auto_start = true

@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/bag_screen_test.gd
-## VS5: the bag (rows, selection, Mặc / Đang mặc, keys, layout) and the chapter-end screen (numbers, time format,
-## arming, Esc, layout).
+## The bag (rows, selection, Mặc / Đang mặc, keys, layout). The bag is out of the game flow since G0b; its view is
+## kept for the Tủ đồ (G4).
 
 const SAFE := Rect2(8, 8, 624, 344)
 
@@ -14,8 +14,6 @@ func run_tests() -> void:
 	root.add_child(ui)
 	await _test_bag()
 	await _test_bag_layout()
-	_test_time_format()
-	await _test_chapter_screen()
 	ui.free()
 
 
@@ -107,38 +105,3 @@ func _check_fits(control: Control) -> void:
 	for c in text:
 		check(font.has_char(c.unicode_at(0)), "VT323 has '%s'" % c)
 
-
-func _test_time_format() -> void:
-	check_eq(ChapterCompleteScreen.format_time(0.0), "0:00", "0 s")
-	check_eq(ChapterCompleteScreen.format_time(65.9), "1:05", "65.9 s")
-	check_eq(ChapterCompleteScreen.format_time(754.0), "12:34", "754 s")
-
-
-func _test_chapter_screen() -> void:
-	var screen := (load("res://scenes/ui/chapter_complete_screen.tscn") as PackedScene).instantiate() as ChapterCompleteScreen
-	ui.add_child(screen)
-	await ticks(2)
-	var closes := record(screen.closed)
-	var button := screen.get_node("%Continue") as UiMenuButton
-	check(not screen.visible, "Starts hidden")
-	screen.open(4, 6, 754.0)
-	await ticks(2)
-	check(screen.visible, "open() shows it")
-	check_eq((screen.get_node("%Photos") as Label).text, "Ảnh: 4/6", "Photos")
-	check_eq((screen.get_node("%Time") as Label).text, "Thời gian: 12:34", "Time")
-	check(not button.has_focus(), "The button is not armed at once")
-	await create_timer(ChapterCompleteScreen.ARM_SECONDS + 0.1).timeout
-	check(button.has_focus(), "It takes focus after the arming delay")
-	for control: Control in [screen.get_node("%Panel"), screen.get_node("%Photos"), screen.get_node("%Time"), screen.get_node("%Hook"), button]:
-		var rect := control.get_global_rect()
-		check(SAFE.encloses(rect), "%s stays inside the safe margin (%s)" % [control.name, rect])
-		check_eq(rect.position, rect.position.round(), "%s on whole pixels" % control.name)
-	for control: Control in [screen.get_node("Panel/Frame/Content/Title"), screen.get_node("%Hook"), button]:
-		_check_fits(control)
-	await _key(KEY_ESCAPE)
-	check(not screen.visible and closes.size() == 1, "Esc closes it")
-	screen.open(1, 6, 1.0)
-	await create_timer(ChapterCompleteScreen.ARM_SECONDS + 0.1).timeout
-	await tap_action(&"ui_accept")
-	check(not screen.visible and closes.size() == 2, "Tiếp tục khám phá closes it")
-	screen.free()

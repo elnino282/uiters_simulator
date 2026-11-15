@@ -67,15 +67,6 @@ size_flags_horizontal = 4
 text = "Tiếp tục"
 script = ExtResource("2_button")
 
-[node name="Desk" type="Button" parent="Panel/Frame/Content/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 32)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Về bàn phát thẻ"
-script = ExtResource("2_button")
-lock_reason = "Qua cổng trước đã"
-
 [node name="ToTitle" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 32)
@@ -101,11 +92,4 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme_type_variation = &"UiMetaLabel"
 text = "Tab nhiệm vụ · Esc đóng"
-horizontal_alignment = 1
-
-[node name="Menus" type="Label" parent="Panel/Frame/Content/Keys"]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-theme_type_variation = &"UiMetaLabel"
-text = "C chụp · J sổ tay · I túi"
 horizontal_alignment = 1

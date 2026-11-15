@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://data/locations/loc_gate_a_arrival.tres" id="5_loc_gate"]
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_front.tres" id="6_loc_toa_a"]
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="7_npc"]
-[ext_resource type="Resource" path="res://data/npcs/npc_guide_an.tres" id="8_an"]
 [ext_resource type="Resource" path="res://data/npcs/npc_student_binh.tres" id="9_binh"]
 [ext_resource type="Resource" path="res://data/npcs/npc_student_chi.tres" id="10_chi"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="11_dialogue"]
@@ -82,9 +81,6 @@
 [ext_resource type="Resource" path="res://data/locations/loc_cafe_voi.tres" id="66_loc_cafe_voi"]
 [ext_resource type="Resource" path="res://data/dialogue/cafe_voi_counter_preparing.tres" id="67_cafe_voi_counter"]
 [ext_resource type="Resource" path="res://data/dialogue/cafe_voi_board.tres" id="68_cafe_voi_board"]
-[ext_resource type="Resource" path="res://data/locations/loc_courtyard_a_e.tres" id="84_loc_courtyard"]
-[ext_resource type="Resource" path="res://data/npcs/npc_desk_staff.tres" id="85_desk_staff"]
-[ext_resource type="PackedScene" path="res://scenes/world/card_desk.tscn" id="86_card_desk"]
 [ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="87_item_script"]
 [ext_resource type="Resource" path="res://data/items/item_admission_letter.tres" id="88_item_letter"]
 [ext_resource type="Resource" path="res://data/items/item_student_card.tres" id="89_item_card"]
@@ -93,11 +89,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/interact_hints.tscn" id="92_hints"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gate_guard.tres" id="93_guard"]
 [ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="94_toast"]
-[ext_resource type="PackedScene" path="res://scenes/ui/photo_view.tscn" id="95_photo"]
-[ext_resource type="PackedScene" path="res://scenes/ui/journal_screen.tscn" id="96_journal"]
-[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="97_location_script"]
-[ext_resource type="PackedScene" path="res://scenes/ui/bag_screen.tscn" id="98_bag"]
-[ext_resource type="PackedScene" path="res://scenes/ui/chapter_complete_screen.tscn" id="99_chapter"]
 [ext_resource type="Resource" path="res://data/items/item_uit_shirt.tres" id="100_item_shirt"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
@@ -159,9 +150,6 @@ size = Vector2(843, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_boundary_4"]
 size = Vector2(2482, 16)
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_courtyard_a_e"]
-radius = 40.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_gate_check"]
 radius = 12.0
@@ -3613,7 +3601,7 @@ polygon = PackedVector2Array(-426.7, -2374.2, -433.7, -2371.1, -436.4, -2364, -4
 
 [node name="SpawnPoint" parent="."]
 position = Vector2(-4, 70)
-metadata/note = "The game starts outside gate A, facing it (MVP_CAMPUS_TOUR.md section 5)."
+metadata/note = "The game starts outside gate A, facing it (GDD.md section 2, decision 5)."
 
 [node name="Player" parent="World"]
 start_facing = Vector2(0, -1)
@@ -3735,35 +3723,16 @@ metadata/placement = "provisional: the gate A check outside the gate, guidance t
 [node name="Shape" type="CollisionShape2D" parent="World/Locations/GateACheck"]
 shape = SubResource("CircleShape2D_gate_check")
 
-[node name="CourtyardAE" type="Area2D" parent="World/Locations"]
-position = Vector2(-220, -824)
-collision_layer = 0
-monitorable = false
-script = ExtResource("4_trigger")
-location = ExtResource("84_loc_courtyard")
-metadata/placement = "provisional: in front of the card desk, in the A-E courtyard (PD-036); not a campus claim"
-
-[node name="Shape" type="CollisionShape2D" parent="World/Locations/CourtyardAE"]
-shape = SubResource("CircleShape2D_courtyard_a_e")
-
 [node name="NPCs" type="Node2D" parent="World" parent_id_path=PackedInt32Array(1204588205) index="7" unique_id=644622951]
 y_sort_enabled = true
 
-[node name="GuideAn" parent="World/NPCs" index="0" unique_id=1992893295 instance=ExtResource("7_npc")]
-position = Vector2(-232, -862)
-definition = ExtResource("8_an")
-
-[node name="StudentBinh" parent="World/NPCs" index="1" unique_id=444396731 instance=ExtResource("7_npc")]
+[node name="StudentBinh" parent="World/NPCs" index="0" unique_id=444396731 instance=ExtResource("7_npc")]
 position = Vector2(-466, -2262)
 definition = ExtResource("9_binh")
 
-[node name="StudentChi" parent="World/NPCs" index="2" unique_id=9401102 instance=ExtResource("7_npc")]
+[node name="StudentChi" parent="World/NPCs" index="1" unique_id=9401102 instance=ExtResource("7_npc")]
 position = Vector2(-1094, -2178)
 definition = ExtResource("10_chi")
-
-[node name="DeskStaff" parent="World/NPCs" instance=ExtResource("7_npc")]
-position = Vector2(-208, -862)
-definition = ExtResource("85_desk_staff")
 
 [node name="GateGuard" parent="World/NPCs" instance=ExtResource("7_npc")]
 position = Vector2(22, 8)
@@ -4620,17 +4589,9 @@ grow_vertical = 2
 
 [node name="SignView" parent="HUD" index="7" unique_id=1852591852 instance=ExtResource("23_sign_view")]
 
-[node name="PhotoView" parent="HUD" index="8" instance=ExtResource("95_photo")]
+[node name="PauseMenu" parent="HUD" index="8" unique_id=48225651 instance=ExtResource("20_pause")]
 
-[node name="JournalScreen" parent="HUD" index="9" instance=ExtResource("96_journal")]
-
-[node name="BagScreen" parent="HUD" index="10" instance=ExtResource("98_bag")]
-
-[node name="ChapterCompleteScreen" parent="HUD" index="11" instance=ExtResource("99_chapter")]
-
-[node name="PauseMenu" parent="HUD" index="12" unique_id=48225651 instance=ExtResource("20_pause")]
-
-[node name="Gameplay" type="Node" parent="." index="9" unique_id=380839325 node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate", "sign_view", "campus_map", "objective_pointer", "interact_hints", "hint_sensor", "npcs", "toast", "camera", "photo_view", "journal_screen", "bag_screen", "chapter_screen", "pause_menu")]
+[node name="Gameplay" type="Node" parent="." index="9" unique_id=380839325 node_paths=PackedStringArray("player", "detector", "locations", "dialogue_box", "prompt", "quest_hud", "gate", "sign_view", "campus_map", "objective_pointer", "interact_hints", "hint_sensor", "npcs", "toast")]
 script = ExtResource("2_gameplay")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
@@ -4646,18 +4607,8 @@ interact_hints = NodePath("../HUD/InteractHints")
 hint_sensor = NodePath("../World/Player/InteractionHintSensor")
 npcs = NodePath("../World/NPCs")
 toast = NodePath("../HUD/Toast")
-camera = NodePath("../Camera2D")
-photo_view = NodePath("../HUD/PhotoView")
-journal_screen = NodePath("../HUD/JournalScreen")
-bag_screen = NodePath("../HUD/BagScreen")
-chapter_screen = NodePath("../HUD/ChapterCompleteScreen")
-pause_menu = NodePath("../HUD/PauseMenu")
-album = Array[ExtResource("97_location_script")]([ExtResource("48_loc_toa_e_door"), ExtResource("5_loc_gate"), ExtResource("44_loc_toa_b_door"), ExtResource("51_loc_toa_c_door"), ExtResource("61_loc_nha_an_door"), ExtResource("66_loc_cafe_voi")])
 quests = Array[ExtResource("14_quest_script")]([ExtResource("15_quest")])
 items = Array[ExtResource("87_item_script")]([ExtResource("88_item_letter"), ExtResource("89_item_card"), ExtResource("100_item_shirt")])
-
-[node name="CardDesk" parent="World" instance=ExtResource("86_card_desk")]
-position = Vector2(-220, -840)
 
 [node name="GateBArtSet" parent="World" instance=ExtResource("82_gate_b_art")]
 position = Vector2(-32, -2741)

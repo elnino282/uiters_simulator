@@ -5,22 +5,16 @@ extends SceneTree
 ##   godot --headless --path game --fixed-fps 60 --script res://tests/<suite>_test.gd
 ## Prints "<SUITE>: N checks, M failures" and exits non-zero on any failure.
 
-## Every suite saves to this throwaway slot, never the player's real one (SaveService.default_path()).
-const TEST_SAVE_PATH := "user://test_save_slot.json"
-
 var checks: int = 0
 var failures: int = 0
 
 
 func _initialize() -> void:
-	SaveService.test_path_override = TEST_SAVE_PATH
-	SaveService.new(TEST_SAVE_PATH).delete()
 	call_deferred(&"_main")
 
 
 func _main() -> void:
 	await run_tests()
-	SaveService.new(TEST_SAVE_PATH).delete()
 	print("%s: %d checks, %d failures" % [suite_name(), checks, failures])
 	quit(0 if failures == 0 else 1)
 
