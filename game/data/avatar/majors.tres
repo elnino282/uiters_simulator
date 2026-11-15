@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MajorList" format=3]
+
+[ext_resource type="Script" path="res://scripts/avatar/major_list.gd" id="1_majors"]
+
+[resource]
+script = ExtResource("1_majors")
+ids = Array[StringName]([&"major_it", &"major_is", &"major_cs", &"major_se", &"major_ce", &"major_network", &"major_security", &"major_ecommerce", &"major_data_science", &"major_ai", &"major_ic_design", &"major_multimedia"])
+names = PackedStringArray("Công nghệ Thông tin", "Hệ thống Thông tin", "Khoa học Máy tính", "Kỹ thuật Phần mềm", "Kỹ thuật Máy tính", "Mạng máy tính & Truyền thông Dữ liệu", "An toàn Thông tin", "Thương mại Điện tử", "Khoa học Dữ liệu", "Trí tuệ Nhân tạo", "Thiết kế Vi mạch", "Truyền thông Đa phương tiện")
+short_names = PackedStringArray("Công nghệ TT", "Hệ thống TT", "Khoa học MT", "Kỹ thuật PM", "Kỹ thuật MT", "Mạng MT & TTDL", "An toàn TT", "Thương mại ĐT", "Khoa học DL", "Trí tuệ NT", "Thiết kế VM", "Đa phương tiện")
+source_url = "https://tuyensinh.uit.edu.vn/nganh-dao-tao"
+checked_on = "2026-11-16"

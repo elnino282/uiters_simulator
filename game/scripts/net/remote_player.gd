@@ -5,7 +5,8 @@ extends Node2D
 ## about 20 times a second. On a client the sprite shows the position as it was INTERP_DELAY ago, interpolated
 ## between received snapshots, so movement looks smooth. The local player's own node is hidden: the local Player
 ## draws that player. Presentation only; no input, no collision. Since G2c the server also sets `display_name` (sent
-## once with the spawn), shown on a tag above the head, and `say()` shows a chat bubble there.
+## once with the spawn), shown on a tag above the head, and `say()` shows a chat bubble there. G4 adds `avatar_json`,
+## also sent with the spawn: the node draws that look on its Paperdoll.
 
 ## How far behind the newest snapshot the client draws (seconds).
 const INTERP_DELAY := 0.1
@@ -23,6 +24,12 @@ const MAX_SNAPSHOTS := 16
 		display_name = value
 		if is_node_ready():
 			_overhead.set_display_name(value)
+## The player's look (AvatarLook JSON), set by the server before the spawn.
+@export var avatar_json: String = "":
+	set(value):
+		avatar_json = value
+		if is_node_ready():
+			_apply_look()
 ## The server's accepted position; replicated to the clients.
 @export var net_position: Vector2 = Vector2.ZERO:
 	set(value):
@@ -32,13 +39,14 @@ const MAX_SNAPSHOTS := 16
 ## [time_seconds, position] pairs, oldest first (clients only).
 var _snapshots: Array = []
 
-@onready var _sprite: PlayerAnimation = $AnimatedSprite2D
+@onready var _sprite: Paperdoll = $Paperdoll
 @onready var _overhead: OverheadLabels = $OverheadLabels
 
 
 func _ready() -> void:
 	position = net_position
 	_overhead.set_display_name(display_name)
+	_apply_look()
 	_update_visibility()
 
 
@@ -49,6 +57,14 @@ func say(text: String) -> void:
 
 func overhead() -> OverheadLabels:
 	return _overhead
+
+
+func paperdoll() -> Paperdoll:
+	return _sprite
+
+
+func _apply_look() -> void:
+	_sprite.apply(AvatarLook.from_json(avatar_json, _sprite.catalog))
 
 
 func _process(_delta: float) -> void:

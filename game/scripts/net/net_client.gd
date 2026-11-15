@@ -16,7 +16,9 @@ signal connected
 signal disconnected
 ## Login protocol (G3, relayed from the NetLobby).
 signal auth_info(dev_login: bool, client_id: String)
-signal logged_in(display_name: String, major: String, is_new: bool)
+signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
+signal profile_saved(display_name: String, major: String, avatar_json: String)
+signal profile_refused(reason: LoginRules.Refusal)
 signal login_refused(reason: LoginRules.Refusal)
 ## Join protocol (relayed from the NetLobby).
 signal room_info(count: int, names: PackedStringArray)
@@ -73,7 +75,8 @@ func connect_to(url: String) -> Error:
 	api.connection_failed.connect(_on_failed)
 	api.server_disconnected.connect(_on_lost)
 	for pair: Array in [[lobby.auth_info_received, auth_info.emit], [lobby.logged_in, logged_in.emit],
-			[lobby.login_refused, login_refused.emit], [lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
+			[lobby.login_refused, login_refused.emit], [lobby.profile_saved, profile_saved.emit],
+			[lobby.profile_refused, profile_refused.emit], [lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
 			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
@@ -95,6 +98,12 @@ func login_google(token: String) -> void:
 func login_dev(display_name: String) -> void:
 	if is_online():
 		lobby.request_login(NetLobby.LOGIN_DEV, display_name)
+
+
+## Saves the character creator's result to the account (G4).
+func save_profile(display_name: String, major: StringName, avatar_json: String) -> void:
+	if is_online():
+		lobby.request_save_profile(display_name, String(major), avatar_json)
 
 
 func request_rooms() -> void:

@@ -25,8 +25,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/emote_bar.tscn" id="23_emote_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="24_key_hints"]
 [ext_resource type="PackedScene" path="res://scenes/ui/login_screen.tscn" id="25_login"]
+[ext_resource type="PackedScene" path="res://scenes/ui/character_screen.tscn" id="26_character"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -40,6 +41,7 @@ chat_panel = NodePath("HUD/ChatPanel")
 emote_bar = NodePath("HUD/EmoteBar")
 key_hints = NodePath("HUD/KeyHints")
 login_screen = NodePath("HUD/LoginScreen")
+character_screen = NodePath("HUD/CharacterScreen")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn)."
 
 [node name="LevelHost" type="Node" parent="."]
@@ -92,6 +94,8 @@ grow_vertical = 2
 [node name="SignView" parent="HUD" instance=ExtResource("18_sign_view")]
 
 [node name="LoginScreen" parent="HUD" instance=ExtResource("25_login")]
+
+[node name="CharacterScreen" parent="HUD" instance=ExtResource("26_character")]
 
 [node name="RoomScreen" parent="HUD" instance=ExtResource("21_room_screen")]
 

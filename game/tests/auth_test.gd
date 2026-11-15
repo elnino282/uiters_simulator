@@ -163,7 +163,7 @@ func _test_server() -> void:
 	var token := _token(_claims())
 	a.login_google(token)
 	check(await _wait(func() -> bool: return a_in.size() == 1), "A valid token logs in")
-	check_eq(a_in[0] if not a_in.is_empty() else [], ["Nguyễn Văn A", "", true], "A new account named after the Google profile")
+	check_eq(a_in[0] if not a_in.is_empty() else [], ["Nguyễn Văn A", "", true, ""], "A new account named after the Google profile, with no look yet")
 	check_eq(server.accounts.count(), 1, "The server stored one account")
 
 	var b_refused := record(b.login_refused)
@@ -173,10 +173,36 @@ func _test_server() -> void:
 	check(await _wait(func() -> bool: return b_refused.size() == 1), "The same account cannot be in the game twice")
 	check_eq(b_refused[0][0] if not b_refused.is_empty() else -1, LoginRules.Refusal.ALREADY_ONLINE, "with its reason")
 
+	# G4: the character creator's profile.
+	var b_profile := record(b.profile_refused)
+	b.save_profile("Bình", &"major_se", "{}")
+	check(await _wait(func() -> bool: return b_profile.size() == 1), "A peer that is not logged in cannot save a profile")
+	var saved := record(a.profile_saved)
+	var refused := record(a.profile_refused)
+	var good := '{"skin":"skin_tan","hair_style":"bun","hair_colour":"hair_black","top":"hoodie","bottom":"kaki","lanyard":true}'
+	for case: Array in [["x", &"major_se", good, LoginRules.Refusal.BAD_NAME], ["Lan Anh", &"major_none", good, LoginRules.Refusal.BAD_MAJOR],
+			["Lan Anh", &"major_se", good.replace("hoodie", "uit_polo"), LoginRules.Refusal.BAD_LOOK],
+			["Lan Anh", &"major_se", good.replace("bun", "mohawk"), LoginRules.Refusal.BAD_LOOK]]:
+		var before := refused.size()
+		a.save_profile(case[0], case[1], case[2])
+		check(await _wait(func() -> bool: return refused.size() == before + 1), "Profile refused: %s / %s" % [case[0], case[1]])
+		check_eq(refused[-1][0] if refused.size() > before else -1, case[3], "with reason %d" % case[3])
+	a.save_profile("Lan Anh", &"major_se", good)
+	check(await _wait(func() -> bool: return saved.size() == 1), "A valid profile is saved")
+	var stored: String = saved[0][2] if not saved.is_empty() else ""
+	var stored_look := AvatarLook.from_json(stored, load("res://data/avatar/avatar_catalog.tres"))
+	check(stored_look.get_id(&"hair_style") == &"bun" and not stored_look.lanyard, "The look is kept, the lanyard is the server's to give")
+	var row := server.accounts.player(server.login.account_of(_peer_of(server, clients[0])))
+	check(row.get("major") == "major_se" and row.get("avatar_json") == stored and row.get("name") == "Lan Anh", "The account stores name, major and look")
+
 	a.join("Lan Anh", RoomRules.PUBLIC_CODE)
 	check(await _wait(func() -> bool: return a.room_code == RoomRules.PUBLIC_CODE), "After login A joins UIT")
 	var account_id := server.login.account_of(server.members(RoomRules.PUBLIC_CODE)[0])
 	check_eq(server.accounts.player(account_id).get("name"), "Lan Anh", "The name A joined with is saved to the account")
+	var server_room := server.lobby.room(RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return server_room.player_node(_peer_of(server, clients[0])) != null), "A's node is spawned")
+	var a_node := server_room.player_node(_peer_of(server, clients[0]))
+	check(a_node != null and a_node.avatar_json == stored, "A's spawned node carries the saved look")
 	a.disconnect_from_server()
 	check(await _wait(func() -> bool: return server.members(RoomRules.PUBLIC_CODE).is_empty()), "A leaves")
 	var c_in := record(c.logged_in)
@@ -184,9 +210,14 @@ func _test_server() -> void:
 	check(await _wait(func() -> bool: return c.is_online()), "C connects")
 	c.login_google(token)
 	check(await _wait(func() -> bool: return c_in.size() == 1), "The same Google account logs in again from another window")
-	check_eq(c_in[0] if not c_in.is_empty() else [], ["Lan Anh", "", false], "and gets its saved account back")
+	check_eq(c_in[0] if not c_in.is_empty() else [], ["Lan Anh", "major_se", false, stored], "and gets its saved account back, with major and look")
 	check_eq(server.accounts.count(), 1, "No second account is created")
 	NetTestSupport.cleanup(server, clients)
+
+
+func _peer_of(server: NetServer, client: Dictionary) -> int:
+	var id: int = (client.net as NetClient).api.get_unique_id()
+	return id if server.login.is_logged_in(id) else 0
 
 
 func _wait(condition: Callable) -> bool:

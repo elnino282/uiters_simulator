@@ -143,7 +143,7 @@ func _test_start_outside() -> void:
 	var detector := (main.get_node("LevelFacade") as LevelFacade).detector
 	var checkpoint := main.get_node("World/GateA/Checkpoint") as GateCheckpoint
 	check_eq(player.global_position, Vector2(-4, 70), "The game starts outside the gate")
-	check_eq((player.get_node("AnimatedSprite2D") as PlayerAnimation).facing, &"up", "The player starts facing the gate")
+	check_eq((player.get_node("Paperdoll") as Paperdoll).facing, &"up", "The player starts facing the gate")
 	check(detector.focus != checkpoint, "The gate check waits until the player walks up")
 	Input.action_press(&"move_up")
 	for i in 120:

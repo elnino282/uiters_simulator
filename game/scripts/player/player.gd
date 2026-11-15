@@ -7,8 +7,6 @@ signal motion_updated(direction: Vector2, actual_velocity: Vector2)
 @export_range(0.0, 600.0, 1.0) var move_speed: float = 120.0
 ## Direction the player faces on start. Zero keeps the animation's default.
 @export var start_facing: Vector2 = Vector2.ZERO
-## The UIT uniform look (CHAPTER_1 step 6): a palette swap on the placeholder sprite until real art exists.
-@export var uniform_material: Material
 ## False while dialogue or menus own the input; the body then stands still.
 var controls_enabled: bool = true
 
@@ -22,13 +20,22 @@ func set_controls_enabled(enabled: bool) -> void:
     controls_enabled = enabled
 
 
-## Shows or hides the uniform look. Presentation only: what is worn lives in GameState.outfit.
+## Shows or hides the UIT polo over the player's own top. Presentation only: what is worn lives in GameState.outfit.
 func set_uniform(on: bool) -> void:
-    ($AnimatedSprite2D as CanvasItem).material = uniform_material if on else null
+    paperdoll().uniform = on
 
 
 func is_wearing_uniform() -> bool:
-    return ($AnimatedSprite2D as CanvasItem).material != null
+    return paperdoll().uniform
+
+
+## The layered character drawing (G4): apply_look() changes what the player looks like.
+func paperdoll() -> Paperdoll:
+    return $Paperdoll as Paperdoll
+
+
+func apply_look(look: AvatarLook) -> void:
+    paperdoll().apply(look)
 
 
 ## The name tag and chat bubble above the head (G2c); the shell shows "Bạn" while the player is in a room.

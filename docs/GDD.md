@@ -95,7 +95,8 @@
   - 3 phụ kiện mở khóa: tai nghe (piano hạng A+), băng đô (20 quả bóng rổ), mũ tân sinh viên (hoàn thành nhiệm vụ "Trở thành Uiter")
 - **Mức 3 (sau):** cửa hàng, balo (gồm balo UIT), thú cưng, đồ theo mùa.
 - **Quy trình art:** Claude thiết kế (theo ảnh/mô tả) bằng script sinh sprite → PNG mỗi lớp → người dùng mở Pixelorama duyệt / chỉnh.
-- **Trạng thái (15/11):** đã có **v1 nháp**: thân gốc + tóc ngắn + polo UIT + quần jeans, script `make_paperdoll.py` (bản sao cục bộ, không commit: `ref/uiters_online_handoff/paperdoll_v1/`). Cần tinh chỉnh: dáng nghiêng còn mảnh, frame ngồi, chưa có nhún người khi đi.
+- **Trạng thái (16/11, G4):** đã có **v02** vẽ bằng code (`game/art_source/char_paperdoll_v02/make_paperdoll.py`), chủ dự án duyệt: đủ mức 2 ở trên + dây đeo thẻ, nét sinh viên châu Á (mắt hẹp, tóc mái, tóc đen là chính), ramp 4 sắc, nhún người khi đi; màn Tạo nhân vật (Figma 56:85) lưu `avatar_json` trên server. Phụ kiện mới chỉ là dòng khóa, chưa có art.
+- **Trạng thái cũ (15/11):** đã có **v1 nháp**: thân gốc + tóc ngắn + polo UIT + quần jeans, script `make_paperdoll.py` (bản sao cục bộ, không commit: `ref/uiters_online_handoff/paperdoll_v1/`). Cần tinh chỉnh: dáng nghiêng còn mảnh, frame ngồi, chưa có nhún người khi đi.
 
 ## 6. Luồng màn hình
 Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Online – UI v2" (bản cũ đã xóa), 10 màn 1280×720, tất cả dùng khung gỗ pixel. Node ID của từng màn: [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 6.4.

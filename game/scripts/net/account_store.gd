@@ -51,14 +51,20 @@ func schema_version() -> int:
 	return int(rows[0].value) if not rows.is_empty() else 0
 
 
-## The account of Google subject `sub`, created with `name` if it is new: {id, name, major, is_new}.
+## The account of Google subject `sub`, created with `name` if it is new: {id, name, major, avatar_json, is_new}.
 func find_or_create(sub: String, name: String) -> Dictionary:
-	var rows := _select("SELECT id, name, major FROM players WHERE google_sub = ?", [sub])
+	var rows := _select("SELECT id, name, major, avatar_json FROM players WHERE google_sub = ?", [sub])
 	if not rows.is_empty():
-		return {"id": int(rows[0].id), "name": str(rows[0].name), "major": str(rows[0].major), "is_new": false}
+		return {"id": int(rows[0].id), "name": str(rows[0].name), "major": str(rows[0].major),
+				"avatar_json": str(rows[0].avatar_json), "is_new": false}
 	_exec("INSERT INTO players (google_sub, name, created_at) VALUES (?, ?, ?)",
 			[sub, name, Time.get_datetime_string_from_system(true)])
-	return {"id": int(_db.get(&"last_insert_rowid")), "name": name, "major": "", "is_new": true}
+	return {"id": int(_db.get(&"last_insert_rowid")), "name": name, "major": "", "avatar_json": "", "is_new": true}
+
+
+## The character creator's result (G4): display name, major ID and look.
+func set_profile(id: int, name: String, major: String, avatar_json: String) -> void:
+	_exec("UPDATE players SET name = ?, major = ?, avatar_json = ? WHERE id = ?", [name, major, avatar_json, id])
 
 
 func set_name(id: int, name: String) -> void:

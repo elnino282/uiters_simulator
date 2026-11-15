@@ -176,6 +176,20 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; ẩn khi hộp thoại mở (detector phát
   `focus_changed(null)`). Ẩn khi menu mở chưa cần xử lý riêng: lớp phủ menu nằm trên.
 
+### Tạo nhân vật (G4, Figma 56:85)
+
+Số đo là một nửa frame Figma. Lớp phủ `#222034` alpha 0.70 như màn Chọn phòng. Tiêu đề "Tạo nhân vật" (Bold 32)
+trong khung gỗ `OnlineTitlePanel` ở trên giữa (y 8). Ba bảng `OnlinePanel` từ y 56 tới 352:
+
+- **Xem trước** (x 20, rộng 150): paperdoll phóng ×4 trong ô 85×160 (`AvatarSlot`: nền `#dfbf8a`, viền 1 px
+  `#987051`); nút `<` `>` 32×22 xoay nhân vật (`>` quay sang phải trước); "Ngẫu nhiên" ở đáy.
+- **Tùy biến** (x 180, rộng 260): mỗi hàng là nhãn 60 px (Bold) rồi `<` ô 98×22 `>`; "Màu tóc" 6 ô màu và
+  "Màu da" 3 ô màu 18×18 (`AvatarSwatch`: viền 1 px `#987051`, ô đang chọn viền 2 px `#222034`). "Phụ kiện mở
+  khóa" là 3 dòng khóa (tên chữ chính, gợi ý mở khóa chữ phụ). Áo polo UIT không có trong lựa chọn.
+- **Thẻ sinh viên** (x 450, rộng 170): đầu thẻ "THẺ SINH VIÊN UIT" chữ sáng trên nền gỗ `#674c3b` (`CardHeader`),
+  chân dung 48×48 (đầu paperdoll phóng ×3, đứng yên), tên, ngành đầy đủ, "Khóa 2026"; ô "Tên hiển thị"; "Ngành"
+  `<` tên rút gọn `>`; "Tiếp tục" (nút chính) ở đáy, dòng báo lỗi ngay trên.
+
 ### HUD trong phòng (G2c, Figma 57:76)
 
 Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlinePanel` (`StyleBoxTexture`, vùng panel 48×48 của

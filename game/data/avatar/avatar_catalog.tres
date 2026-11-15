@@ -1,0 +1,180 @@
+[gd_resource type="Resource" script_class="AvatarCatalog" format=3]
+
+[ext_resource type="Script" path="res://scripts/avatar/avatar_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://scripts/avatar/avatar_option.gd" id="2_option"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_short.png" id="t_hair_short"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_side_part.png" id="t_hair_side_part"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_curly.png" id="t_hair_curly"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_ponytail.png" id="t_hair_ponytail"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_long.png" id="t_hair_long"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_bun.png" id="t_hair_bun"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_tee.png" id="t_top_tee"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_shirt.png" id="t_top_shirt"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_hoodie.png" id="t_top_hoodie"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_uit_polo.png" id="t_top_uit_polo"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bottom_jeans.png" id="t_bottom_jeans"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bottom_kaki.png" id="t_bottom_kaki"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_body.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_lanyard.png" id="t_lanyard"]
+
+[sub_resource type="Resource" id="skin_skin_light"]
+script = ExtResource("2_option")
+id = &"skin_light"
+display_name = "Sáng"
+ramp = PackedColorArray(1, 0.890196, 0.760784, 1, 0.964706, 0.811765, 0.65098, 1, 0.858824, 0.627451, 0.486275, 1, 0.658824, 0.407843, 0.352941, 1)
+
+[sub_resource type="Resource" id="skin_skin_medium"]
+script = ExtResource("2_option")
+id = &"skin_medium"
+display_name = "Trung bình"
+ramp = PackedColorArray(0.94902, 0.74902, 0.576471, 1, 0.890196, 0.654902, 0.490196, 1, 0.760784, 0.498039, 0.372549, 1, 0.54902, 0.321569, 0.286275, 1)
+
+[sub_resource type="Resource" id="skin_skin_tan"]
+script = ExtResource("2_option")
+id = &"skin_tan"
+display_name = "Ngăm"
+ramp = PackedColorArray(0.827451, 0.603922, 0.447059, 1, 0.72549, 0.466667, 0.352941, 1, 0.572549, 0.333333, 0.25098, 1, 0.396078, 0.215686, 0.2, 1)
+
+[sub_resource type="Resource" id="hair_style_short"]
+script = ExtResource("2_option")
+id = &"short"
+display_name = "Ngắn gọn"
+texture = ExtResource("t_hair_short")
+
+[sub_resource type="Resource" id="hair_style_side_part"]
+script = ExtResource("2_option")
+id = &"side_part"
+display_name = "Rẽ ngôi"
+texture = ExtResource("t_hair_side_part")
+
+[sub_resource type="Resource" id="hair_style_curly"]
+script = ExtResource("2_option")
+id = &"curly"
+display_name = "Uốn nhẹ"
+texture = ExtResource("t_hair_curly")
+
+[sub_resource type="Resource" id="hair_style_ponytail"]
+script = ExtResource("2_option")
+id = &"ponytail"
+display_name = "Buộc đuôi ngựa"
+texture = ExtResource("t_hair_ponytail")
+
+[sub_resource type="Resource" id="hair_style_long"]
+script = ExtResource("2_option")
+id = &"long"
+display_name = "Dài thẳng"
+texture = ExtResource("t_hair_long")
+
+[sub_resource type="Resource" id="hair_style_bun"]
+script = ExtResource("2_option")
+id = &"bun"
+display_name = "Búi tóc"
+texture = ExtResource("t_hair_bun")
+
+[sub_resource type="Resource" id="hair_colour_hair_black"]
+script = ExtResource("2_option")
+id = &"hair_black"
+display_name = "Đen"
+ramp = PackedColorArray(0.294118, 0.227451, 0.298039, 1, 0.168627, 0.113725, 0.164706, 1, 0.113725, 0.0745098, 0.12549, 1, 0.0784314, 0.0470588, 0.0941176, 1)
+
+[sub_resource type="Resource" id="hair_colour_hair_dark_brown"]
+script = ExtResource("2_option")
+id = &"hair_dark_brown"
+display_name = "Nâu đậm"
+ramp = PackedColorArray(0.580392, 0.376471, 0.239216, 1, 0.431373, 0.262745, 0.168627, 1, 0.321569, 0.188235, 0.137255, 1, 0.227451, 0.12549, 0.113725, 1)
+
+[sub_resource type="Resource" id="hair_colour_hair_brown"]
+script = ExtResource("2_option")
+id = &"hair_brown"
+display_name = "Nâu"
+ramp = PackedColorArray(0.764706, 0.521569, 0.345098, 1, 0.607843, 0.392157, 0.25098, 1, 0.466667, 0.27451, 0.192157, 1, 0.333333, 0.184314, 0.152941, 1)
+
+[sub_resource type="Resource" id="hair_colour_hair_blonde"]
+script = ExtResource("2_option")
+id = &"hair_blonde"
+display_name = "Vàng"
+ramp = PackedColorArray(0.909804, 0.760784, 0.490196, 1, 0.788235, 0.603922, 0.356863, 1, 0.635294, 0.45098, 0.247059, 1, 0.47451, 0.313725, 0.188235, 1)
+
+[sub_resource type="Resource" id="hair_colour_hair_grey"]
+script = ExtResource("2_option")
+id = &"hair_grey"
+display_name = "Bạc"
+ramp = PackedColorArray(0.717647, 0.737255, 0.776471, 1, 0.541176, 0.560784, 0.6, 1, 0.407843, 0.419608, 0.478431, 1, 0.290196, 0.294118, 0.356863, 1)
+
+[sub_resource type="Resource" id="hair_colour_hair_red"]
+script = ExtResource("2_option")
+id = &"hair_red"
+display_name = "Đỏ"
+ramp = PackedColorArray(0.85098, 0.478431, 0.360784, 1, 0.709804, 0.321569, 0.290196, 1, 0.545098, 0.227451, 0.243137, 1, 0.396078, 0.164706, 0.231373, 1)
+
+[sub_resource type="Resource" id="top_tee"]
+script = ExtResource("2_option")
+id = &"tee"
+display_name = "Áo thun"
+texture = ExtResource("t_top_tee")
+
+[sub_resource type="Resource" id="top_shirt"]
+script = ExtResource("2_option")
+id = &"shirt"
+display_name = "Sơ mi"
+texture = ExtResource("t_top_shirt")
+
+[sub_resource type="Resource" id="top_hoodie"]
+script = ExtResource("2_option")
+id = &"hoodie"
+display_name = "Hoodie"
+texture = ExtResource("t_top_hoodie")
+
+[sub_resource type="Resource" id="top_uit_polo"]
+script = ExtResource("2_option")
+id = &"uit_polo"
+display_name = "Polo UIT"
+texture = ExtResource("t_top_uit_polo")
+locked = true
+unlock_hint = "Nhận ở tòa A"
+
+[sub_resource type="Resource" id="bottom_jeans"]
+script = ExtResource("2_option")
+id = &"jeans"
+display_name = "Jeans"
+texture = ExtResource("t_bottom_jeans")
+
+[sub_resource type="Resource" id="bottom_kaki"]
+script = ExtResource("2_option")
+id = &"kaki"
+display_name = "Kaki"
+texture = ExtResource("t_bottom_kaki")
+
+[sub_resource type="Resource" id="accessory_headphones"]
+script = ExtResource("2_option")
+id = &"headphones"
+display_name = "Tai nghe"
+locked = true
+unlock_hint = "Khóa · Piano hạng A"
+
+[sub_resource type="Resource" id="accessory_headband"]
+script = ExtResource("2_option")
+id = &"headband"
+display_name = "Băng đô"
+locked = true
+unlock_hint = "Khóa · 20 quả bóng rổ"
+
+[sub_resource type="Resource" id="accessory_freshman_cap"]
+script = ExtResource("2_option")
+id = &"freshman_cap"
+display_name = "Mũ tân SV"
+locked = true
+unlock_hint = "Khóa · Qua cổng lần đầu"
+
+[resource]
+script = ExtResource("1_catalog")
+body = ExtResource("t_body")
+lanyard = ExtResource("t_lanyard")
+skin_key = PackedColorArray(1, 0.890196, 0.760784, 1, 0.964706, 0.811765, 0.65098, 1, 0.858824, 0.627451, 0.486275, 1, 0.658824, 0.407843, 0.352941, 1)
+hair_key = PackedColorArray(0.764706, 0.521569, 0.345098, 1, 0.607843, 0.392157, 0.25098, 1, 0.466667, 0.27451, 0.192157, 1, 0.333333, 0.184314, 0.152941, 1)
+skin_tones = Array[ExtResource("2_option")]([SubResource("skin_skin_light"), SubResource("skin_skin_medium"), SubResource("skin_skin_tan")])
+hair_styles = Array[ExtResource("2_option")]([SubResource("hair_style_short"), SubResource("hair_style_side_part"), SubResource("hair_style_curly"), SubResource("hair_style_ponytail"), SubResource("hair_style_long"), SubResource("hair_style_bun")])
+hair_colours = Array[ExtResource("2_option")]([SubResource("hair_colour_hair_black"), SubResource("hair_colour_hair_dark_brown"), SubResource("hair_colour_hair_brown"), SubResource("hair_colour_hair_blonde"), SubResource("hair_colour_hair_grey"), SubResource("hair_colour_hair_red")])
+tops = Array[ExtResource("2_option")]([SubResource("top_tee"), SubResource("top_shirt"), SubResource("top_hoodie"), SubResource("top_uit_polo")])
+bottoms = Array[ExtResource("2_option")]([SubResource("bottom_jeans"), SubResource("bottom_kaki")])
+accessories = Array[ExtResource("2_option")]([SubResource("accessory_headphones"), SubResource("accessory_headband"), SubResource("accessory_freshman_cap")])

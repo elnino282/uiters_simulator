@@ -48,7 +48,7 @@ static func make_client(tree: SceneTree, branch: String) -> Dictionary:
 static func login(tree: SceneTree, client: Dictionary, display_name: String) -> bool:
 	var net := client.net as NetClient
 	var done := [false]
-	var on_logged_in := func(_name: String, _major: String, _is_new: bool) -> void: done[0] = true
+	var on_logged_in := func(_name: String, _major: String, _is_new: bool, _avatar_json: String) -> void: done[0] = true
 	net.logged_in.connect(on_logged_in)
 	net.login_dev(display_name)
 	var ok: bool = await wait_until(tree, func() -> bool: return done[0])
@@ -56,12 +56,17 @@ static func login(tree: SceneTree, client: Dictionary, display_name: String) -> 
 	return ok
 
 
-## In a game shell connected to a dev-login server: logs in from the login screen; true once the room screen shows.
+## In a game shell connected to a dev-login server: logs in from the login screen and, for a new account, keeps the
+## character creator's defaults (G4); true once the room screen shows.
 static func login_shell(tree: SceneTree, game: GameShell, display_name: String) -> bool:
 	if not await wait_until(tree, func() -> bool: return game.login_screen.visible):
 		return false
 	(game.login_screen.get_node("%DevName") as LineEdit).text = display_name
 	(game.login_screen.get_node("%DevLogin") as Button).pressed.emit()
+	if not await wait_until(tree, func() -> bool: return game.room_screen.visible or game.character_screen.visible):
+		return false
+	if game.character_screen.visible:
+		(game.character_screen.get_node("%Continue") as Button).pressed.emit()
 	return await wait_until(tree, func() -> bool: return game.room_screen.visible)
 
 

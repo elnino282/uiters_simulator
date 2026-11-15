@@ -449,7 +449,9 @@ func _test_main_scene() -> void:
 	var target := chi.get_node("Interactable") as Interactable
 	var origin := target.get_global_transform_with_canvas().origin
 	check_eq(prompt.get_rect().get_center().x, origin.x, "Main: prompt centers over Chi under the real camera")
-	check_eq(prompt.get_rect().end.y, origin.y - prompt.target_height - 4.0, "Main: prompt stands above Chi under the real camera")
+	# Chi is a 16x32 paperdoll (G4): the prompt rises to her head through her marker height.
+	check_eq(target.marker_height, Paperdoll.HEAD_TOP + 4.0, "Main: Chi's marker sits 4 px above her 32 px head")
+	check_eq(prompt.get_rect().end.y, origin.y - Paperdoll.HEAD_TOP - 4.0, "Main: prompt stands above Chi under the real camera")
 	await tap_action(&"interact")
 	await ticks(SLIDE_TICKS)
 	check(box.visible, "Main: dialogue opens")

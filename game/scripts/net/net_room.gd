@@ -29,11 +29,12 @@ func player_node(peer_id: int) -> RemotePlayer:
 
 
 ## Server side: adds the node for a new peer; the spawner sends it to every client.
-func spawn_player(peer_id: int, at: Vector2, display_name: String = "") -> RemotePlayer:
+func spawn_player(peer_id: int, at: Vector2, display_name: String = "", avatar_json: String = "") -> RemotePlayer:
 	var node := REMOTE_PLAYER.instantiate() as RemotePlayer
 	node.name = str(peer_id)
 	node.peer_id = peer_id
 	node.display_name = display_name
+	node.avatar_json = avatar_json
 	node.net_position = at
 	players.add_child(node, true)
 	return node

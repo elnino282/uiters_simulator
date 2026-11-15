@@ -1,0 +1,157 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/avatar_test.gd
+## G4 avatars: the catalog generated with the paperdoll art, AvatarLook (JSON, strict and lenient, locked options,
+## random), the Paperdoll (layers, colours, frames, lanyard, uniform), student NPCs drawn as paperdolls, the remote
+## player's look, and the majors list.
+
+const CATALOG := "res://data/avatar/avatar_catalog.tres"
+const MAJORS := "res://data/avatar/majors.tres"
+const PAPERDOLL := "res://scenes/characters/paperdoll.tscn"
+const SHEET := Vector2(112, 128)
+
+var catalog: AvatarCatalog
+
+
+func run_tests() -> void:
+	catalog = load(CATALOG) as AvatarCatalog
+	_test_catalog()
+	_test_look()
+	await _test_paperdoll()
+	await _test_npc_and_remote()
+	_test_majors()
+
+
+func _test_catalog() -> void:
+	check(catalog != null, "The avatar catalog loads")
+	var counts := {&"skin": 3, &"hair_style": 6, &"hair_colour": 6, &"top": 4, &"bottom": 2}
+	for kind: StringName in counts:
+		var options := catalog.options(kind)
+		check_eq(options.size(), counts[kind], "GDD §5 level 2: %s options" % kind)
+		var ids := options.map(func(o: AvatarOption) -> StringName: return o.id)
+		check_eq(ids.size(), Array(ids).filter(func(i: StringName) -> bool: return ids.count(i) == 1).size(), kind + " IDs are unique")
+		for option in options:
+			check(not option.display_name.is_empty(), "%s %s has a Vietnamese name" % [kind, option.id])
+			if kind in [&"hair_style", &"top", &"bottom"]:
+				check(option.texture != null and option.texture.get_size() == SHEET, "%s %s has a 7 x 4 sheet of 16x32" % [kind, option.id])
+			else:
+				check_eq(option.ramp.size(), 4, "%s %s has a 4-step ramp" % [kind, option.id])
+	check(catalog.body.get_size() == SHEET and catalog.lanyard.get_size() == SHEET, "Body and lanyard sheets")
+	check(catalog.skin_key.size() == 4 and catalog.hair_key.size() == 4, "Key ramps for the palette swap")
+	check_eq(catalog.skin_key, catalog.find(&"skin", &"skin_light").ramp, "The light skin ramp is the key the art is drawn with")
+	check_eq(catalog.hair_key, catalog.find(&"hair_colour", &"hair_brown").ramp, "The brown hair ramp is the hair key")
+	var polo := catalog.find(&"top", &"uit_polo")
+	check(polo != null and polo.locked, "The UIT polo is locked (given at Tòa A, G5)")
+	check(not catalog.choosable(&"top").has(polo), "and not offered by the creator")
+	check_eq(catalog.accessories.map(func(o: AvatarOption) -> String: return o.display_name), ["Tai nghe", "Băng đô", "Mũ tân SV"], "Figma's locked accessories")
+	check(catalog.accessories.all(func(o: AvatarOption) -> bool: return o.locked and o.unlock_hint.begins_with("Khóa · ")), "each with its unlock hint")
+	check_eq(catalog.find(&"hair_colour", &"hair_black").swatch().to_html(false), "2b1d2a", "Figma swatch: black hair")
+	check_eq(catalog.find(&"skin", &"skin_tan").swatch().to_html(false), "b9775a", "Figma swatch: tan skin")
+
+
+func _test_look() -> void:
+	var look := AvatarLook.new()
+	check_eq(look.get_id(&"hair_colour"), &"hair_black", "Default: black hair")
+	look.set_id(&"hair_style", &"bun")
+	look.lanyard = true
+	var copy := AvatarLook.from_json(look.to_json(), catalog)
+	check(copy.equals(look), "JSON round trip")
+	var lenient := AvatarLook.from_json('{"hair_style":"mohawk","top":"hoodie"}', catalog)
+	check(lenient.get_id(&"hair_style") == &"short" and lenient.get_id(&"top") == &"hoodie", "Lenient: unknown IDs fall back, known ones stay")
+	check(AvatarLook.from_json("not json", catalog).equals(AvatarLook.new()), "Lenient: bad JSON gives the default look")
+	check(AvatarLook.from_json('{"hair_style":"mohawk"}', catalog, true) == null, "Strict: an unknown ID is refused")
+	var full := AvatarLook.new().to_json()
+	check(AvatarLook.from_json(full.replace("tee", "uit_polo"), catalog, true) == null, "Strict: the polo needs to be owned")
+	var owned: Array[StringName] = [&"uit_polo"]
+	check(AvatarLook.from_json(full.replace("tee", "uit_polo"), catalog, true, owned) != null, "and is allowed once owned")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var all_valid := true
+	for i in 50:
+		var random := AvatarLook.random(catalog, rng)
+		all_valid = all_valid and AvatarLook.from_json(random.to_json(), catalog, true) != null
+	check(all_valid, "Random looks are always valid and never locked")
+
+
+func _test_paperdoll() -> void:
+	var doll := (load(PAPERDOLL) as PackedScene).instantiate() as Paperdoll
+	root.add_child(doll)
+	await ticks(1)
+	var look := AvatarLook.from_json('{"skin":"skin_tan","hair_style":"long","hair_colour":"hair_red","top":"shirt","bottom":"kaki"}', catalog)
+	doll.apply(look)
+	check_eq(doll.layer_texture(&"hair"), catalog.find(&"hair_style", &"long").texture, "Hair layer follows the look")
+	check_eq(doll.layer_texture(&"top"), catalog.find(&"top", &"shirt").texture, "Top layer")
+	check_eq(doll.layer_texture(&"bottom"), catalog.find(&"bottom", &"kaki").texture, "Bottom layer")
+	check(doll.layer_texture(&"lanyard") == null, "No lanyard without the student card")
+	var shader := doll.material as ShaderMaterial
+	check_eq(shader.get_shader_parameter(&"skin_to"), catalog.find(&"skin", &"skin_tan").ramp, "Skin ramp goes to the shader")
+	check_eq(shader.get_shader_parameter(&"hair_to"), catalog.find(&"hair_colour", &"hair_red").ramp, "Hair ramp goes to the shader")
+	check_eq(shader.get_shader_parameter(&"skin_from"), catalog.skin_key, "Key skin ramp is swapped")
+	var other := (load(PAPERDOLL) as PackedScene).instantiate() as Paperdoll
+	root.add_child(other)
+	await ticks(1)
+	check(other.material != doll.material, "Each paperdoll has its own colours")
+	look.lanyard = true
+	doll.apply(look)
+	check_eq(doll.layer_texture(&"lanyard"), catalog.lanyard, "The lanyard shows with the card")
+	doll.uniform = true
+	check_eq(doll.layer_texture(&"top"), catalog.find(&"top", &"uit_polo").texture, "Uniform shows the UIT polo")
+	doll.uniform = false
+	check_eq(doll.layer_texture(&"top"), catalog.find(&"top", &"shirt").texture, "and gives the shirt back")
+	var layers := doll.get_children().filter(func(n: Node) -> bool: return n is Sprite2D)
+	check_eq(layers.map(func(n: Node) -> String: return n.name), ["Body", "Bottom", "Top", "Lanyard", "Hair"], "Layers draw body, bottom, top, lanyard, hair")
+	check(layers.all(func(s: Sprite2D) -> bool: return s.offset == Vector2(-8, -24) and s.hframes == 7 and s.vframes == 4), "Feet on the origin, 7 x 4 frames")
+	check_eq(doll.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest filtering even inside UI viewports")
+	doll.update_motion(Vector2.LEFT, Vector2.LEFT * 100)
+	check(doll.facing == &"left" and doll.walking, "Walking left")
+	check(doll.current_frame() >= 7 and doll.current_frame() < 14 and doll.current_column() in Paperdoll.WALK_COLUMNS, "Left row, a walk column")
+	await ticks(20)
+	var seen := {}
+	for i in 16:
+		seen[doll.current_column()] = true
+		await ticks(1)
+	check(seen.size() >= 3, "The walk cycles through its poses (%s)" % [seen.keys()])
+	doll.update_motion(Vector2.ZERO, Vector2.ZERO)
+	check(not doll.walking and doll.current_column() in [0, 1], "Stopping idles, facing kept (%s)" % doll.facing)
+	doll.update_motion(Vector2(1, 1), Vector2(1, 1))
+	check_eq(doll.facing, &"right", "Diagonal ties face sideways")
+	doll.set_facing(&"up")
+	check_eq(doll.current_frame() / Paperdoll.COLUMNS, 3, "Facing up uses the back row")
+	doll.sitting = true
+	check_eq(doll.current_column(), Paperdoll.SIT_COLUMN, "Sitting uses the sit column")
+	doll.queue_free()
+	other.queue_free()
+	await ticks(1)
+
+
+func _test_npc_and_remote() -> void:
+	var npc := (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate() as NPC
+	npc.definition = load("res://data/npcs/npc_student_binh.tres")
+	root.add_child(npc)
+	await ticks(1)
+	var doll := npc.get_node_or_null("Paperdoll") as Paperdoll
+	check(doll != null and not (npc.get_node("AnimatedSprite2D") as CanvasItem).visible, "Bình is drawn as a paperdoll")
+	check(doll != null and doll.look.get_id(&"hair_style") == &"side_part", "with his look from the definition")
+	check_eq(npc.interactable.marker_height, Paperdoll.HEAD_TOP + 4.0, "His marker floats over the taller head")
+	check_eq(doll.facing if doll != null else &"", &"down", "and faces his definition's direction")
+	npc.queue_free()
+	var remote := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
+	remote.avatar_json = '{"hair_style":"ponytail","hair_colour":"hair_dark_brown"}'
+	root.add_child(remote)
+	await ticks(1)
+	check_eq(remote.paperdoll().look.get_id(&"hair_style"), &"ponytail", "A remote player draws the look sent with its spawn")
+	check_eq(remote.overhead().position, Vector2(0, -Paperdoll.HEAD_TOP), "Its labels sit on the 32 px head")
+	remote.avatar_json = '{"hair_style":"bun"}'
+	check_eq(remote.paperdoll().look.get_id(&"hair_style"), &"bun", "and follows a later change")
+	remote.queue_free()
+	await ticks(1)
+
+
+func _test_majors() -> void:
+	var majors := load(MAJORS) as MajorList
+	check_eq(majors.ids.size(), 12, "12 UIT majors (international joint programmes left out)")
+	check(majors.names.size() == majors.ids.size() and majors.short_names.size() == majors.ids.size(), "Every major has a name and a short name")
+	check(majors.source_url.begins_with("https://tuyensinh.uit.edu.vn") and not majors.checked_on.is_empty(), "The list names its source and date")
+	check_eq(majors.short_name_of(&"major_se"), "Kỹ thuật PM", "Figma's short name for Kỹ thuật Phần mềm")
+	for i in majors.ids.size():
+		# The card's major selector: 148 px inside the panel, minus two 22 px arrows, two 4 px gaps and the slot's margins.
+		check(text_width(majors.short_names[i]) <= 88.0, "Short name fits the selector: " + majors.short_names[i])

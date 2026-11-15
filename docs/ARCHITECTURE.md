@@ -5,6 +5,37 @@
 > for what they describe as removed or out of the flow. No network, account or minigame code exists yet; their
 > decisions are PD-044…048.
 
+## Character creation and the paperdoll (G4, PD-047, PD-048, 2026-11-16)
+
+- **Art:** `char_paperdoll_v02`, code-drawn by `game/art_source/char_paperdoll_v02/make_paperdoll.py` (14 sheets in
+  `assets/characters/char_paperdoll_v02/`, 7 × 4 frames of 16x32). The same script writes
+  `data/avatar/avatar_catalog.tres` (generated; rebuild it with the script, never by hand) and the
+  `upl_avatar_v1` palette.
+- **Data:** `AvatarOption` (id, Vietnamese name, sheet or 4-step ramp, `locked`, `unlock_hint`), `AvatarCatalog`
+  (skin tones, hair styles and colours, tops, bottoms, locked accessories, key ramps, body and lanyard sheets;
+  `choosable()` leaves locked options out), `MajorList` (`data/avatar/majors.tres`, 12 majors from
+  tuyensinh.uit.edu.vn, with short names).
+- **`AvatarLook`** (RefCounted): one ID per kind plus `lanyard`; `to_json`, `from_json` (lenient for drawing,
+  strict for the server, locked options only when owned), `random`.
+- **`Paperdoll`** (`scenes/characters/paperdoll.tscn`): body → bottom → top → lanyard → hair Sprite2Ds sharing a
+  per-instance ShaderMaterial (`paperdoll_swap.gdshader`: key skin and hair ramps → the look's ramps); nearest
+  filtering on the node; `update_motion`/`facing` like PlayerAnimation, `apply(look)`, `set_facing`, `sitting`,
+  `uniform` (UIT polo over the look), `HEAD_TOP = 24`. The origin is the ground point; the figure spans y -24…+8.
+- **Characters:** the local `Player` (`paperdoll()`, `apply_look()`; `set_uniform` shows the polo), `RemotePlayer`
+  (`avatar_json`, replicated once with the spawn), and student NPCs whose `NPCDefinition.avatar_json` is set
+  (Bình, Chi: the NPC swaps its AnimatedSprite2D for a Paperdoll and raises `marker_height` to 28). Overhead labels
+  sit at y -24. `InteractionPrompt` uses `max(target_height, marker_height - 4)`, so it clears taller heads.
+- **Server:** `AccountStore.set_profile(name, major, avatar_json)`; `find_or_create` returns `avatar_json`.
+  `ServerLogin.save_profile` checks the name (RoomRules), the major (MajorList) and the look (strict AvatarLook,
+  no locked options) and keeps the stored lanyard flag (the client never sets it); refusals are `LoginRules`
+  (`BAD_MAJOR`, `BAD_LOOK`, `NOT_LOGGED_IN`). `NetServer` spawns each player with its stored look.
+- **Protocol:** `logged_in` carries `avatar_json`; `request_save_profile` → `profile_saved` / `profile_refused`.
+- **Client:** `CharacterScreen` (Figma 56:85, in the shell HUD after LoginScreen). `GameShell`: an account without a
+  look opens the creator after login; saving applies the look to the local player and opens the room screen; an
+  account with a look goes straight to the room screen. The look is re-applied when a level loads.
+- Tests: `avatar_test.gd`, `character_screen_test.gd` (with the shell flow and a second client seeing the look);
+  `auth_test.gd` covers profile saving. Wardrobe (Tủ đồ) and the polo/lanyard rewards are G5.
+
 ## Accounts and Google sign-in (G3, PD-048, 2026-11-16)
 
 - **Server only:**

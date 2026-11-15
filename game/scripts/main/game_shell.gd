@@ -19,6 +19,7 @@ const SELF_NAME := "Bạn"
 @export var net: NetClient
 @export var start_level: PackedScene
 @export var login_screen: LoginScreen
+@export var character_screen: CharacterScreen
 @export var room_screen: RoomScreen
 @export var room_panel: RoomPanel
 @export var quest_hud: Control
@@ -33,6 +34,8 @@ var _quest_top: float = 0.0
 var _in_room: bool = false
 ## True while the chat field holds MENU (the room screen holds it too, so a close must not release theirs).
 var _chat_holds_menu: bool = false
+## The account's look (AvatarLook JSON), drawn on the local player; kept for the next level.
+var _avatar_json: String = ""
 
 
 func _ready() -> void:
@@ -44,6 +47,10 @@ func _ready() -> void:
 	net.login_refused.connect(login_screen.show_refusal)
 	login_screen.dev_login_requested.connect(net.login_dev)
 	login_screen.token_received.connect(net.login_google)
+	character_screen.profile_submitted.connect(net.save_profile)
+	net.profile_saved.connect(_on_profile_saved)
+	net.profile_refused.connect(func(reason: LoginRules.Refusal) -> void:
+		character_screen.show_refusal(LoginRules.refusal_text(reason)))
 	net.disconnected.connect(_on_left_room)
 	net.room_info.connect(room_screen.set_room_info)
 	net.join_refused.connect(room_screen.show_refusal)
@@ -64,6 +71,7 @@ func _ready() -> void:
 func _on_level_loaded(facade: LevelFacade) -> void:
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
+	_apply_look()
 	_refresh_bottom_hud()
 
 
@@ -75,11 +83,35 @@ func _on_auth_info(dev_login: bool, client_id: String) -> void:
 	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
 
 
-## The account's name fills the room screen; a new account without one falls back to the name saved on this machine.
-func _on_logged_in(display_name: String, _major: String, _is_new: bool) -> void:
+## An account without a look goes to the character creator first (G4); otherwise straight to the room screen.
+## A new account without a name falls back to the name saved on this machine.
+func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_json: String) -> void:
 	login_screen.close()
-	room_screen.open(display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name())
+	var name := display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	if avatar_json.is_empty():
+		character_screen.open(name, StringName(major))
+		return
+	_avatar_json = avatar_json
+	_apply_look()
+	_open_rooms(name)
+
+
+func _on_profile_saved(display_name: String, _major: String, avatar_json: String) -> void:
+	character_screen.close()
+	_avatar_json = avatar_json
+	_apply_look()
+	_open_rooms(display_name)
+
+
+func _open_rooms(display_name: String) -> void:
+	room_screen.open(display_name)
 	net.request_rooms()
+
+
+func _apply_look() -> void:
+	if gameplay.player != null and not _avatar_json.is_empty():
+		var doll := gameplay.player.paperdoll()
+		doll.apply(AvatarLook.from_json(_avatar_json, doll.catalog))
 
 
 func _on_join_requested(display_name: String, code: String) -> void:
@@ -104,6 +136,7 @@ func _on_room_joined(code: String) -> void:
 
 func _on_left_room() -> void:
 	login_screen.close()
+	character_screen.close()
 	room_screen.close()
 	room_panel.clear()
 	_in_room = false

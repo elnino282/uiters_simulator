@@ -1,0 +1,77 @@
+GIMP Palette
+Name: upl_avatar_v1
+Columns: 4
+#
+ 34  32  52	outline
+255 227 194	skin_light_0
+246 207 166	skin_light_1
+219 160 124	skin_light_2
+168 104  90	skin_light_3
+242 191 147	skin_medium_0
+227 167 125	skin_medium_1
+194 127  95	skin_medium_2
+140  82  73	skin_medium_3
+211 154 114	skin_tan_0
+185 119  90	skin_tan_1
+146  85  64	skin_tan_2
+101  55  51	skin_tan_3
+ 75  58  76	hair_black_0
+ 43  29  42	hair_black_1
+ 29  19  32	hair_black_2
+ 20  12  24	hair_black_3
+148  96  61	hair_dark_brown_0
+110  67  43	hair_dark_brown_1
+ 82  48  35	hair_dark_brown_2
+ 58  32  29	hair_dark_brown_3
+195 133  88	hair_brown_0
+155 100  64	hair_brown_1
+119  70  49	hair_brown_2
+ 85  47  39	hair_brown_3
+232 194 125	hair_blonde_0
+201 154  91	hair_blonde_1
+162 115  63	hair_blonde_2
+121  80  48	hair_blonde_3
+183 188 198	hair_grey_0
+138 143 153	hair_grey_1
+104 107 122	hair_grey_2
+ 74  75  91	hair_grey_3
+217 122  92	hair_red_0
+181  82  74	hair_red_1
+139  58  62	hair_red_2
+101  42  59	hair_red_3
+106  90 112	shoe_0
+ 70  58  78	shoe_1
+ 51  41  58	shoe_2
+ 38  30  44	shoe_3
+236 138 110	tee_0
+207  95  80	tee_1
+162  67  67	tee_2
+115  48  74	tee_3
+246 243 234	shirt_0
+220 214 200	shirt_1
+176 170 157	shirt_2
+126 122 124	shirt_3
+134 180 111	hoodie_0
+ 94 141  85	hoodie_1
+ 66 104  68	hoodie_2
+ 45  72  56	hoodie_3
+251 252 255	polo_0
+226 231 241	polo_1
+182 191 214	polo_2
+130 140 171	polo_3
+ 58 127 232	uit_blue_0
+  9  84 211	uit_blue_1
+ 11  63 166	uit_blue_2
+ 15  44 150	uit_blue_3
+106 128 168	jeans_0
+ 69  87 125	jeans_1
+ 50  63  94	jeans_2
+ 35  44  69	jeans_3
+214 189 138	kaki_0
+178 150 106	kaki_1
+139 114  78	kaki_2
+ 99  79  57	kaki_3
+255 255 255	card_0
+241 241 238	card_1
+201 201 196	card_2
+155 156 145	card_3

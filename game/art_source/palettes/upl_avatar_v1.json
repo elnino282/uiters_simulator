@@ -1,0 +1,299 @@
+{
+  "name": "upl_avatar_v1",
+  "extends": "upl_core_v1",
+  "note": "Player paperdoll ramps (G4). Skin and hair bases are the Figma 56:85 swatches; UIT blues follow STYLE_GUIDE. Skin key = skin_light, hair key = hair_brown (swapped in game).",
+  "colors": [
+    {
+      "name": "outline",
+      "hex": "#222034"
+    },
+    {
+      "name": "skin_light_0",
+      "hex": "#ffe3c2"
+    },
+    {
+      "name": "skin_light_1",
+      "hex": "#f6cfa6"
+    },
+    {
+      "name": "skin_light_2",
+      "hex": "#dba07c"
+    },
+    {
+      "name": "skin_light_3",
+      "hex": "#a8685a"
+    },
+    {
+      "name": "skin_medium_0",
+      "hex": "#f2bf93"
+    },
+    {
+      "name": "skin_medium_1",
+      "hex": "#e3a77d"
+    },
+    {
+      "name": "skin_medium_2",
+      "hex": "#c27f5f"
+    },
+    {
+      "name": "skin_medium_3",
+      "hex": "#8c5249"
+    },
+    {
+      "name": "skin_tan_0",
+      "hex": "#d39a72"
+    },
+    {
+      "name": "skin_tan_1",
+      "hex": "#b9775a"
+    },
+    {
+      "name": "skin_tan_2",
+      "hex": "#925540"
+    },
+    {
+      "name": "skin_tan_3",
+      "hex": "#653733"
+    },
+    {
+      "name": "hair_black_0",
+      "hex": "#4b3a4c"
+    },
+    {
+      "name": "hair_black_1",
+      "hex": "#2b1d2a"
+    },
+    {
+      "name": "hair_black_2",
+      "hex": "#1d1320"
+    },
+    {
+      "name": "hair_black_3",
+      "hex": "#140c18"
+    },
+    {
+      "name": "hair_dark_brown_0",
+      "hex": "#94603d"
+    },
+    {
+      "name": "hair_dark_brown_1",
+      "hex": "#6e432b"
+    },
+    {
+      "name": "hair_dark_brown_2",
+      "hex": "#523023"
+    },
+    {
+      "name": "hair_dark_brown_3",
+      "hex": "#3a201d"
+    },
+    {
+      "name": "hair_brown_0",
+      "hex": "#c38558"
+    },
+    {
+      "name": "hair_brown_1",
+      "hex": "#9b6440"
+    },
+    {
+      "name": "hair_brown_2",
+      "hex": "#774631"
+    },
+    {
+      "name": "hair_brown_3",
+      "hex": "#552f27"
+    },
+    {
+      "name": "hair_blonde_0",
+      "hex": "#e8c27d"
+    },
+    {
+      "name": "hair_blonde_1",
+      "hex": "#c99a5b"
+    },
+    {
+      "name": "hair_blonde_2",
+      "hex": "#a2733f"
+    },
+    {
+      "name": "hair_blonde_3",
+      "hex": "#795030"
+    },
+    {
+      "name": "hair_grey_0",
+      "hex": "#b7bcc6"
+    },
+    {
+      "name": "hair_grey_1",
+      "hex": "#8a8f99"
+    },
+    {
+      "name": "hair_grey_2",
+      "hex": "#686b7a"
+    },
+    {
+      "name": "hair_grey_3",
+      "hex": "#4a4b5b"
+    },
+    {
+      "name": "hair_red_0",
+      "hex": "#d97a5c"
+    },
+    {
+      "name": "hair_red_1",
+      "hex": "#b5524a"
+    },
+    {
+      "name": "hair_red_2",
+      "hex": "#8b3a3e"
+    },
+    {
+      "name": "hair_red_3",
+      "hex": "#652a3b"
+    },
+    {
+      "name": "shoe_0",
+      "hex": "#6a5a70"
+    },
+    {
+      "name": "shoe_1",
+      "hex": "#463a4e"
+    },
+    {
+      "name": "shoe_2",
+      "hex": "#33293a"
+    },
+    {
+      "name": "shoe_3",
+      "hex": "#261e2c"
+    },
+    {
+      "name": "tee_0",
+      "hex": "#ec8a6e"
+    },
+    {
+      "name": "tee_1",
+      "hex": "#cf5f50"
+    },
+    {
+      "name": "tee_2",
+      "hex": "#a24343"
+    },
+    {
+      "name": "tee_3",
+      "hex": "#73304a"
+    },
+    {
+      "name": "shirt_0",
+      "hex": "#f6f3ea"
+    },
+    {
+      "name": "shirt_1",
+      "hex": "#dcd6c8"
+    },
+    {
+      "name": "shirt_2",
+      "hex": "#b0aa9d"
+    },
+    {
+      "name": "shirt_3",
+      "hex": "#7e7a7c"
+    },
+    {
+      "name": "hoodie_0",
+      "hex": "#86b46f"
+    },
+    {
+      "name": "hoodie_1",
+      "hex": "#5e8d55"
+    },
+    {
+      "name": "hoodie_2",
+      "hex": "#426844"
+    },
+    {
+      "name": "hoodie_3",
+      "hex": "#2d4838"
+    },
+    {
+      "name": "polo_0",
+      "hex": "#fbfcff"
+    },
+    {
+      "name": "polo_1",
+      "hex": "#e2e7f1"
+    },
+    {
+      "name": "polo_2",
+      "hex": "#b6bfd6"
+    },
+    {
+      "name": "polo_3",
+      "hex": "#828cab"
+    },
+    {
+      "name": "uit_blue_0",
+      "hex": "#3a7fe8"
+    },
+    {
+      "name": "uit_blue_1",
+      "hex": "#0954d3"
+    },
+    {
+      "name": "uit_blue_2",
+      "hex": "#0b3fa6"
+    },
+    {
+      "name": "uit_blue_3",
+      "hex": "#0f2c96"
+    },
+    {
+      "name": "jeans_0",
+      "hex": "#6a80a8"
+    },
+    {
+      "name": "jeans_1",
+      "hex": "#45577d"
+    },
+    {
+      "name": "jeans_2",
+      "hex": "#323f5e"
+    },
+    {
+      "name": "jeans_3",
+      "hex": "#232c45"
+    },
+    {
+      "name": "kaki_0",
+      "hex": "#d6bd8a"
+    },
+    {
+      "name": "kaki_1",
+      "hex": "#b2966a"
+    },
+    {
+      "name": "kaki_2",
+      "hex": "#8b724e"
+    },
+    {
+      "name": "kaki_3",
+      "hex": "#634f39"
+    },
+    {
+      "name": "card_0",
+      "hex": "#ffffff"
+    },
+    {
+      "name": "card_1",
+      "hex": "#f1f1ee"
+    },
+    {
+      "name": "card_2",
+      "hex": "#c9c9c4"
+    },
+    {
+      "name": "card_3",
+      "hex": "#9b9c91"
+    }
+  ]
+}

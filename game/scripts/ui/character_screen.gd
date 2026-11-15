@@ -1,0 +1,213 @@
+class_name CharacterScreen
+extends Control
+## The character creator (G4, Figma 56:85): three wood panels. Xem trước shows the paperdoll at 4x with turn buttons
+## and Ngẫu nhiên; Tùy biến picks hair style and colour, skin, top and bottom (locked options such as the UIT polo
+## are not offered) and lists the locked accessories; Thẻ sinh viên shows the card with an automatic portrait, the
+## display name and the major. Only a view: Tiếp tục emits `profile_submitted`; GameShell sends it to the server.
+
+signal profile_submitted(display_name: String, major: StringName, avatar_json: String)
+
+const YEAR_TEXT := "Khóa 2026"
+const WAITING := "Đang lưu…"
+## ">" turns the figure to show its right side first.
+const TURN_ORDER: Array[StringName] = [&"down", &"right", &"up", &"left"]
+const PREVIEW_SCALE := 4
+const PORTRAIT_SCALE := 3
+## The head's centre above the paperdoll's origin (sheet rows 2–15 of a 32 px frame).
+const HEAD_CENTRE := 16.0
+
+@export var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
+@export var majors: MajorList = preload("res://data/avatar/majors.tres")
+
+var look := AvatarLook.new()
+var major: StringName = &""
+var _rng := RandomNumberGenerator.new()
+var _turn: int = 0
+var _swatch_groups: Dictionary = {}
+
+@onready var _preview: Paperdoll = %Preview
+@onready var _portrait: Paperdoll = %Portrait
+@onready var _name: LineEdit = %NameInput
+@onready var _status: Label = %Status
+@onready var _continue: Button = %Continue
+@onready var _values: Dictionary = {
+	&"hair_style": %HairStyleValue, &"top": %TopValue, &"bottom": %BottomValue,
+}
+
+
+func _ready() -> void:
+	hide()
+	_rng.randomize()
+	_name.max_length = RoomRules.NAME_MAX
+	_name.text_changed.connect(func(_text: String) -> void: _refresh_card())
+	(%RotateLeft as Button).pressed.connect(_rotate.bind(-1))
+	(%RotateRight as Button).pressed.connect(_rotate.bind(1))
+	(%Random as Button).pressed.connect(randomize_look)
+	for kind: StringName in [&"hair_style", &"top", &"bottom"]:
+		(get_node("%" + _pascal(kind) + "Prev") as Button).pressed.connect(cycle.bind(kind, -1))
+		(get_node("%" + _pascal(kind) + "Next") as Button).pressed.connect(cycle.bind(kind, 1))
+	(%MajorPrev as Button).pressed.connect(cycle_major.bind(-1))
+	(%MajorNext as Button).pressed.connect(cycle_major.bind(1))
+	_continue.pressed.connect(_submit)
+	_build_swatches(&"hair_colour", %HairColourSwatches)
+	_build_swatches(&"skin", %SkinSwatches)
+	_build_accessories()
+	_portrait.set_process(false)
+	(%PreviewStage as Control).resized.connect(_place_dolls)
+	(%PortraitStage as Control).resized.connect(_place_dolls)
+	_refresh()
+
+
+## Shows the creator with the account's name and major and a starting look (lenient JSON; empty gives defaults).
+func open(display_name: String, major_id: StringName = &"", avatar_json: String = "") -> void:
+	_name.text = display_name
+	major = major_id if majors.has_id(major_id) else majors.ids[0]
+	look = AvatarLook.from_json(avatar_json, catalog)
+	_turn = 0
+	_set_status("")
+	_continue.disabled = false
+	_refresh()
+	show()
+	(_continue if RoomRules.is_valid_name(display_name) else _name).grab_focus()
+
+
+## Gives the keyboard back before hiding (an open text field keeps the OS input method on).
+func close() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null and is_ancestor_of(focused):
+		focused.release_focus()
+	hide()
+
+
+func show_refusal(text: String) -> void:
+	_continue.disabled = false
+	_set_status(text)
+
+
+## Steps `kind` (hair_style, top, bottom) through the choosable options.
+func cycle(kind: StringName, step: int) -> void:
+	var options := catalog.choosable(kind)
+	var index := options.map(func(o: AvatarOption) -> StringName: return o.id).find(look.get_id(kind))
+	look.set_id(kind, options[posmod(index + step, options.size())].id)
+	_refresh()
+
+
+func cycle_major(step: int) -> void:
+	major = majors.ids[posmod(majors.ids.find(major) + step, majors.ids.size())]
+	_refresh_card()
+
+
+func pick(kind: StringName, id: StringName) -> void:
+	look.set_id(kind, id)
+	_refresh()
+
+
+func randomize_look() -> void:
+	look = AvatarLook.random(catalog, _rng)
+	_refresh()
+
+
+## The direction the preview faces.
+func facing() -> StringName:
+	return TURN_ORDER[_turn]
+
+
+func _rotate(step: int) -> void:
+	_turn = posmod(_turn + step, TURN_ORDER.size())
+	_preview.set_facing(facing())
+
+
+func _submit() -> void:
+	var display_name := RoomRules.clean_name(_name.text)
+	if not RoomRules.is_valid_name(display_name):
+		_set_status(RoomRules.refusal_text(RoomRules.Refusal.BAD_NAME))
+		return
+	_continue.disabled = true
+	_set_status(WAITING)
+	profile_submitted.emit(display_name, major, look.to_json())
+
+
+func _refresh() -> void:
+	if not is_node_ready():
+		return
+	_preview.apply(look)
+	_preview.set_facing(facing())
+	_portrait.apply(look)
+	for kind: StringName in _values:
+		var option := catalog.find(kind, look.get_id(kind))
+		(_values[kind] as Label).text = option.display_name if option != null else ""
+	for kind: StringName in _swatch_groups:
+		for button: Button in (_swatch_groups[kind] as ButtonGroup).get_buttons():
+			button.set_pressed_no_signal(button.get_meta(&"option_id") == look.get_id(kind))
+	_refresh_card()
+
+
+func _refresh_card() -> void:
+	var display_name := RoomRules.clean_name(_name.text)
+	(%CardName as Label).text = display_name
+	(%CardMajor as Label).text = majors.name_of(major)
+	(%CardYear as Label).text = YEAR_TEXT
+	(%MajorValue as Label).text = majors.short_name_of(major)
+
+
+func _build_swatches(kind: StringName, row: HBoxContainer) -> void:
+	var group := ButtonGroup.new()
+	_swatch_groups[kind] = group
+	for option in catalog.choosable(kind):
+		var button := Button.new()
+		button.name = "Swatch_" + String(option.id)
+		button.custom_minimum_size = Vector2(18, 18)
+		button.toggle_mode = true
+		button.button_group = group
+		button.theme_type_variation = &"AvatarSwatch"
+		button.tooltip_text = option.display_name
+		button.set_meta(&"option_id", option.id)
+		var fill := ColorRect.new()
+		fill.color = option.swatch()
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fill.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fill.offset_left = 2
+		fill.offset_top = 2
+		fill.offset_right = -2
+		fill.offset_bottom = -2
+		button.add_child(fill)
+		button.pressed.connect(pick.bind(kind, option.id))
+		row.add_child(button)
+
+
+func _build_accessories() -> void:
+	var list := %Accessories as VBoxContainer
+	for option in catalog.accessories:
+		var slot := PanelContainer.new()
+		slot.theme_type_variation = &"AvatarSlot"
+		var row := HBoxContainer.new()
+		var title := Label.new()
+		title.text = option.display_name
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var hint := Label.new()
+		hint.text = option.unlock_hint
+		hint.theme_type_variation = &"OnlineMeta"
+		row.add_child(title)
+		row.add_child(hint)
+		slot.add_child(row)
+		list.add_child(slot)
+
+
+## Puts the preview's feet near the bottom of its box and the portrait's head in the middle of its box.
+func _place_dolls() -> void:
+	var stage := %PreviewStage as Control
+	_preview.scale = Vector2.ONE * PREVIEW_SCALE
+	_preview.position = Vector2(roundf(stage.size.x / 2.0), stage.size.y - 8.0 * PREVIEW_SCALE - 4.0)
+	var portrait_stage := %PortraitStage as Control
+	_portrait.scale = Vector2.ONE * PORTRAIT_SCALE
+	_portrait.position = Vector2(roundf(portrait_stage.size.x / 2.0),
+			roundf(portrait_stage.size.y / 2.0 + HEAD_CENTRE * PORTRAIT_SCALE))
+
+
+func _set_status(text: String) -> void:
+	_status.text = text
+	_status.visible = not text.is_empty()
+
+
+static func _pascal(kind: StringName) -> String:
+	return String(kind).to_pascal_case()

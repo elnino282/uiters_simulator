@@ -6,15 +6,20 @@ extends Node2D
 ## NetServer decides (RoomRules) and NetClient relays the answers. No rules or state of its own.
 ## Login (G3) comes first: on connect the server sends auth_info; the client logs in with a Google ID token or, on a
 ## development server, a name; the server answers logged_in or login_refused. Joining a room needs a login.
+## Profile (G4): a new account sends save_profile from the character creator; the server answers profile_saved or
+## profile_refused.
 
 ## Server side.
 signal login_requested(peer_id: int, kind: String, value: String)
+signal profile_save_requested(peer_id: int, display_name: String, major: String, avatar_json: String)
 signal rooms_requested(peer_id: int)
 signal join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool)
 signal room_ready(peer_id: int, code: String)
 ## Client side.
 signal auth_info_received(dev_login: bool, client_id: String)
-signal logged_in(display_name: String, major: String, is_new: bool)
+signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
+signal profile_saved(display_name: String, major: String, avatar_json: String)
+signal profile_refused(reason: LoginRules.Refusal)
 signal login_refused(reason: LoginRules.Refusal)
 signal room_info_received(count: int, names: PackedStringArray)
 signal joined(code: String, room: NetRoom)
@@ -66,6 +71,16 @@ func _login(kind: String, value: String) -> void:
 		login_requested.emit(multiplayer.get_remote_sender_id(), kind, value)
 
 
+func request_save_profile(display_name: String, major: String, avatar_json: String) -> void:
+	_save_profile.rpc_id(1, display_name, major, avatar_json)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _save_profile(display_name: String, major: String, avatar_json: String) -> void:
+	if multiplayer.is_server():
+		profile_save_requested.emit(multiplayer.get_remote_sender_id(), display_name, major, avatar_json)
+
+
 func request_rooms() -> void:
 	_request_rooms.rpc_id(1)
 
@@ -102,8 +117,26 @@ func send_auth_info(peer_id: int, dev_login: bool, client_id: String) -> void:
 	_auth_info.rpc_id(peer_id, dev_login, client_id)
 
 
-func send_logged_in(peer_id: int, display_name: String, major: String, is_new: bool) -> void:
-	_logged_in.rpc_id(peer_id, display_name, major, is_new)
+func send_logged_in(peer_id: int, display_name: String, major: String, is_new: bool, avatar_json: String) -> void:
+	_logged_in.rpc_id(peer_id, display_name, major, is_new, avatar_json)
+
+
+func send_profile_saved(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
+	_profile_saved.rpc_id(peer_id, display_name, major, avatar_json)
+
+
+func send_profile_refused(peer_id: int, reason: LoginRules.Refusal) -> void:
+	_profile_refused.rpc_id(peer_id, reason)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _profile_saved(display_name: String, major: String, avatar_json: String) -> void:
+	profile_saved.emit(display_name, major, avatar_json)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _profile_refused(reason: int) -> void:
+	profile_refused.emit(reason as LoginRules.Refusal)
 
 
 func send_login_refused(peer_id: int, reason: LoginRules.Refusal) -> void:
@@ -116,8 +149,8 @@ func _auth_info(dev_login: bool, client_id: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _logged_in(display_name: String, major: String, is_new: bool) -> void:
-	logged_in.emit(display_name, major, is_new)
+func _logged_in(display_name: String, major: String, is_new: bool, avatar_json: String) -> void:
+	logged_in.emit(display_name, major, is_new, avatar_json)
 
 
 @rpc("authority", "call_remote", "reliable")

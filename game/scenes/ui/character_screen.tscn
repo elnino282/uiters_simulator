@@ -1,0 +1,388 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/character_screen.gd" id="1_screen"]
+[ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="2_doll"]
+
+[node name="CharacterScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 56:85 (02 · Tạo nhân vật), half scale"
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Tạo nhân vật"
+horizontal_alignment = 1
+
+[node name="PreviewPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 56.0
+offset_right = 170.0
+offset_bottom = 352.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="PreviewPanel"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="PreviewTitle" type="Label" parent="PreviewPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Xem trước"
+horizontal_alignment = 1
+
+[node name="PreviewBox" type="PanelContainer" parent="PreviewPanel/Rows"]
+custom_minimum_size = Vector2(85, 160)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"AvatarSlot"
+
+[node name="PreviewStage" type="Control" parent="PreviewPanel/Rows/PreviewBox"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Preview" parent="PreviewPanel/Rows/PreviewBox/PreviewStage" instance=ExtResource("2_doll")]
+unique_name_in_owner = true
+
+[node name="RotateRow" type="HBoxContainer" parent="PreviewPanel/Rows"]
+layout_mode = 2
+alignment = 1
+theme_type_variation = &"UiHStackTight"
+
+[node name="RotateLeft" type="Button" parent="PreviewPanel/Rows/RotateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "<"
+
+[node name="RotateRight" type="Button" parent="PreviewPanel/Rows/RotateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = ">"
+
+[node name="Spacer" type="Control" parent="PreviewPanel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Random" type="Button" parent="PreviewPanel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Ngẫu nhiên"
+
+[node name="CustomPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 56.0
+offset_right = 440.0
+offset_bottom = 352.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="CustomPanel"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="HairStyleRow" type="HBoxContainer" parent="CustomPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="CustomPanel/Rows/HairStyleRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Kiểu tóc"
+
+[node name="HairStylePrev" type="Button" parent="CustomPanel/Rows/HairStyleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "<"
+
+[node name="Slot" type="PanelContainer" parent="CustomPanel/Rows/HairStyleRow"]
+custom_minimum_size = Vector2(98, 22)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="HairStyleValue" type="Label" parent="CustomPanel/Rows/HairStyleRow/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HairStyleNext" type="Button" parent="CustomPanel/Rows/HairStyleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = ">"
+
+[node name="HairColourRow" type="HBoxContainer" parent="CustomPanel/Rows"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="CustomPanel/Rows/HairColourRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Màu tóc"
+
+[node name="HairColourSwatches" type="HBoxContainer" parent="CustomPanel/Rows/HairColourRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"UiHStackTight"
+
+[node name="SkinRow" type="HBoxContainer" parent="CustomPanel/Rows"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="CustomPanel/Rows/SkinRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Màu da"
+
+[node name="SkinSwatches" type="HBoxContainer" parent="CustomPanel/Rows/SkinRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"UiHStackTight"
+
+[node name="TopRow" type="HBoxContainer" parent="CustomPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="CustomPanel/Rows/TopRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Áo"
+
+[node name="TopPrev" type="Button" parent="CustomPanel/Rows/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "<"
+
+[node name="Slot" type="PanelContainer" parent="CustomPanel/Rows/TopRow"]
+custom_minimum_size = Vector2(98, 22)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="TopValue" type="Label" parent="CustomPanel/Rows/TopRow/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TopNext" type="Button" parent="CustomPanel/Rows/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = ">"
+
+[node name="BottomRow" type="HBoxContainer" parent="CustomPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="CustomPanel/Rows/BottomRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Quần"
+
+[node name="BottomPrev" type="Button" parent="CustomPanel/Rows/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "<"
+
+[node name="Slot" type="PanelContainer" parent="CustomPanel/Rows/BottomRow"]
+custom_minimum_size = Vector2(98, 22)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="BottomValue" type="Label" parent="CustomPanel/Rows/BottomRow/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomNext" type="Button" parent="CustomPanel/Rows/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = ">"
+
+[node name="AccessoriesTitle" type="Label" parent="CustomPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Phụ kiện mở khóa"
+
+[node name="Accessories" type="VBoxContainer" parent="CustomPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="CardPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 450.0
+offset_top = 56.0
+offset_right = 620.0
+offset_bottom = 352.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="CardPanel"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Header" type="PanelContainer" parent="CardPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"CardHeader"
+
+[node name="HeaderText" type="Label" parent="CardPanel/Rows/Header"]
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+text = "THẺ SINH VIÊN UIT"
+
+[node name="Info" type="HBoxContainer" parent="CardPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="PortraitBox" type="PanelContainer" parent="CardPanel/Rows/Info"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"AvatarSlot"
+
+[node name="PortraitStage" type="Control" parent="CardPanel/Rows/Info/PortraitBox"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Portrait" parent="CardPanel/Rows/Info/PortraitBox/PortraitStage" instance=ExtResource("2_doll")]
+unique_name_in_owner = true
+
+[node name="Details" type="VBoxContainer" parent="CardPanel/Rows/Info"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="CardName" type="Label" parent="CardPanel/Rows/Info/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text_overrun_behavior = 3
+
+[node name="CardMajor" type="Label" parent="CardPanel/Rows/Info/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+autowrap_mode = 3
+
+[node name="CardYear" type="Label" parent="CardPanel/Rows/Info/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="NameTitle" type="Label" parent="CardPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tên hiển thị"
+
+[node name="NameInput" type="LineEdit" parent="CardPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "2–16 ký tự"
+max_length = 16
+
+[node name="MajorTitle" type="Label" parent="CardPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Ngành"
+
+[node name="MajorRow" type="HBoxContainer" parent="CardPanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="MajorPrev" type="Button" parent="CardPanel/Rows/MajorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "<"
+
+[node name="Slot" type="PanelContainer" parent="CardPanel/Rows/MajorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AvatarSlot"
+
+[node name="MajorValue" type="Label" parent="CardPanel/Rows/MajorRow/Slot"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MajorNext" type="Button" parent="CardPanel/Rows/MajorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = ">"
+
+[node name="Spacer" type="Control" parent="CardPanel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="CardPanel/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Continue" type="Button" parent="CardPanel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Tiếp tục"
