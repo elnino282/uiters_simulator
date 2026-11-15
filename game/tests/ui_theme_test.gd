@@ -47,10 +47,11 @@ func _test_font_import() -> void:
 		check_eq(config.load(FONT_DIR + font_name + ".fnt.import"), OK, font_name + ": font import file loads")
 		check_eq(config.get_value("remap", "importer"), "font_data_bmfont", font_name + " is imported as a BMFont")
 		check_eq(config.get_value("params", "fallbacks"), [], font_name + " has no fallback font")
+		check_eq(config.get_value("params", "compress"), true, font_name + " font data is stored losslessly")
+		# Godot embeds the glyph page in the font data and skips importing the PNG as a texture of its own.
 		var page := ConfigFile.new()
 		check_eq(page.load(FONT_DIR + font_name + ".png.import"), OK, font_name + ": page import file loads")
-		check_eq(page.get_value("params", "compress/mode"), 0, font_name + " page is lossless")
-		check_eq(page.get_value("params", "mipmaps/generate"), false, font_name + " page has no mipmaps")
+		check_eq(page.get_value("remap", "importer"), "skip", font_name + " page is embedded in the font, not a texture")
 	check(theme.get_font(&"font", &"Button").resource_path.ends_with("uiters_pixel_bold.fnt"), "Buttons use Uiters Pixel Bold")
 
 

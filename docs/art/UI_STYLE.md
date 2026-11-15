@@ -73,8 +73,9 @@ Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`), nh�
 
 Font: **Uiters Pixel**, font bitmap của dự án (manifest `ui_font_uiters_pixel`): `uiters_pixel_regular.fnt` và
 `uiters_pixel_bold.fnt` (BMFont) với trang glyph PNG. Ô 16 px, đường cơ sở ở 12, chữ hoa cao 8 px; dấu chồng (Ỗ, Ặ)
-nằm trong 4 px phía trên chữ hoa và phần dưới dòng cũng nằm trong ô. Trang glyph import lossless, không mipmap, filter
-Nearest; font không có font dự phòng và không bật system fallback. Chỉ dùng cỡ 16 hoặc bội nguyên (32). Chủ dự án chọn
+nằm trong 4 px phía trên chữ hoa và phần dưới dòng cũng nằm trong ô. Godot nhúng trang glyph vào dữ liệu font
+(nén lossless) và bỏ qua việc import PNG thành texture riêng (`.png.import` là `importer="skip"`); chữ vẽ với filter
+Nearest của project. Font không có font dự phòng và không bật system fallback. Chỉ dùng cỡ 16 hoặc bội nguyên (32). Chủ dự án chọn
 thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compare_vt323_vs_uiters16_2x.png` và
 `font_compare_vt323_vs_uiters32_2x.png` trong `docs/art/ui_font_test/`.
 
