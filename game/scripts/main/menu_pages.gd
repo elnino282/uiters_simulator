@@ -1,0 +1,103 @@
+class_name MenuPages
+extends RefCounted
+## What the Esc menu's pages show (G10), split from the shell: when a tab opens, fill() gives its page the numbers
+## it needs (the quest and its steps, the places visited, the minigames' bests, the saved settings). Cài đặt's
+## buttons: Hiệu chỉnh opens the piano's calibration over the menu and saves its result on this device; Đăng xuất
+## leaves the room and goes back to the title screen. The exploration share also goes to the HUD's clock panel.
+
+## Đăng xuất was pressed.
+signal logout_requested
+
+const CALIBRATION := preload("res://scenes/minigames/piano/piano_calibration.tscn")
+
+var gameplay: GameplayRoot
+var menu: GameMenu
+var clock_panel: ClockPanel
+var basketball: BasketballWiring
+var piano: PianoWiring
+var settings_path: String
+var places: ExplorationPlaces = preload("res://data/exploration/places.tres")
+var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
+## The account's display name (the shell sets it), the player's versus rating (-1: unknown) and the names of the
+## friends in the room (FriendsWiring, G10b).
+var display_name: String = ""
+var elo: int = -1
+var friends_in_room := PackedStringArray()
+var _calibration: PianoCalibration
+
+
+func _init(root: GameplayRoot, game_menu: GameMenu, clock: ClockPanel, basketball_wiring: BasketballWiring,
+		piano_wiring: PianoWiring, local_settings_path: String) -> void:
+	gameplay = root
+	menu = game_menu
+	clock_panel = clock
+	basketball = basketball_wiring
+	piano = piano_wiring
+	settings_path = local_settings_path
+	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	page.logout_requested.connect(logout_requested.emit)
+	page.calibrate_requested.connect(_calibrate)
+	basketball.versus.rating_received.connect(func(rating: int) -> void: elo = rating)
+	SettingsPage.apply_saved(LocalSettings.new(settings_path))
+
+
+## The share of the campus explored, for the HUD.
+func refresh_explored() -> void:
+	clock_panel.show_explored(places.percent(gameplay.state.visited))
+
+
+## Fills the page of `tab` (MenuWiring calls it just before the page shows).
+func fill(tab: GameMenu.Tab) -> void:
+	match tab:
+		GameMenu.Tab.MAP:
+			menu.map_side().show_explored(places, gameplay.state.visited)
+			menu.map_side().show_friends(friends_in_room)
+		GameMenu.Tab.NOTEBOOK:
+			var page := menu.page(tab) as NotebookPage
+			_fill_quest(page)
+			page.show_explored(places, gameplay.state.visited)
+			var owned := 0
+			for option in catalog.accessories:
+				for item_id in gameplay.state.items:
+					var item := gameplay.inventory.definition(item_id)
+					if item != null and item.avatar_option == option.id:
+						owned += 1
+			page.show_records(basketball.best_points, piano.best_letter(), elo, owned, catalog.accessories.size())
+			basketball.versus.request_rating()
+		GameMenu.Tab.SETTINGS:
+			var page := menu.page(tab) as SettingsPage
+			page.open(LocalSettings.new(settings_path), display_name)
+			page.focus_default()
+
+
+## The first quest that is still running, with its steps; the last quest when all are done.
+func _fill_quest(page: NotebookPage) -> void:
+	var tracker := gameplay.quest_tracker
+	var shown: QuestDefinition = null
+	for quest in tracker.quests():
+		shown = quest
+		if tracker.current_objective(quest) != null:
+			break
+	if shown == null:
+		page.show_quest("", [])
+		return
+	var current := tracker.current_objective(shown)
+	var index := shown.objectives.find(current) if current != null else shown.objectives.size()
+	var steps: Array = []
+	for step in shown.objectives.size():
+		steps.append([shown.objectives[step].description, signi(step - index)])
+	page.show_quest(shown.title, steps)
+
+
+func _calibrate() -> void:
+	if _calibration == null:
+		_calibration = CALIBRATION.instantiate() as PianoCalibration
+		menu.add_child(_calibration)
+		_calibration.saved.connect(func(offset: int) -> void:
+			LocalSettings.new(settings_path).set_piano_offset_ms(offset)
+			_calibration.close()
+			fill(GameMenu.Tab.SETTINGS))
+		_calibration.cancelled.connect(func() -> void:
+			_calibration.close()
+			fill(GameMenu.Tab.SETTINGS))
+	_calibration.open(LocalSettings.new(settings_path).piano_offset_ms())

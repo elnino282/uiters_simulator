@@ -1,0 +1,97 @@
+class_name MenuWiring
+extends RefCounted
+## The Esc menu's tabs across their screens (G10, PD-057), created by the shell. The five tabs live in three places:
+## Thẻ SV & Tủ đồ is the WardrobeScreen, Bản đồ the level's own map (it keeps its M key and MAP mode), and Bạn bè,
+## Sổ tay and Cài đặt are pages of GameMenu, which also shows the tab bar over the open map. open(tab) closes
+## whatever is open and opens the screen of that tab, so the player moves between tabs as in one menu. Esc while
+## exploring opens the first tab. The pages hold the MENU mode; nothing pauses the game.
+
+## Where the level's map is drawn while the menu's bar is over it: under the tab bar, left of the exploration column.
+const MAP_PANEL := Rect2(25, 52, 395, 300)
+
+var modes: ModeController
+var menu: GameMenu
+var wardrobe: WardrobeScreen
+var toast: Toast
+## Opens the wardrobe with the player's look (the shell's own function); a no-argument Callable.
+var open_wardrobe: Callable
+## Fills the page of a tab just before it shows: (tab) -> void.
+var fill_page: Callable
+var _map: CampusPixelMap
+var _holds_menu: bool = false
+
+
+func _init(mode_controller: ModeController, game_menu: GameMenu, wardrobe_screen: WardrobeScreen, hud_toast: Toast) -> void:
+	modes = mode_controller
+	menu = game_menu
+	wardrobe = wardrobe_screen
+	toast = hud_toast
+	menu.can_open = modes.is_exploring
+	menu.open_requested.connect(open.bind(GameMenu.Tab.WARDROBE))
+	menu.tab_requested.connect(open)
+	menu.closed.connect(_on_page_closed)
+	wardrobe.tab_requested.connect(func(tab: int) -> void: open(tab as GameMenu.Tab))
+
+
+## The level's map (null indoors) joins the menu: it is drawn under the tab bar, and the bar shows while it is open.
+func bind_level(level: LevelFacade) -> void:
+	if _map != null and is_instance_valid(_map) and _map.visibility_changed.is_connected(_on_map_visibility):
+		_map.visibility_changed.disconnect(_on_map_visibility)
+	_map = level.campus_map
+	if _map != null:
+		_map.set_panel(MAP_PANEL)
+		_map.visibility_changed.connect(_on_map_visibility)
+
+
+## Closes what is open and opens the screen of `tab`. False if that tab cannot open now.
+func open(tab: GameMenu.Tab) -> bool:
+	close()
+	if not modes.is_exploring():
+		return false
+	match tab:
+		GameMenu.Tab.WARDROBE:
+			open_wardrobe.call()
+			return wardrobe.visible
+		GameMenu.Tab.MAP:
+			if _map == null:
+				return false
+			if _map.locked:
+				toast.show_message(Toast.MAP_LOCKED)
+				return false
+			_map.show()
+			return _map.visible
+	if not modes.request(ModeController.Mode.MENU):
+		return false
+	_holds_menu = true
+	if fill_page.is_valid():
+		fill_page.call(tab)
+	menu.open(tab)
+	return true
+
+
+## Closes the menu, whichever tab is open.
+func close() -> void:
+	if wardrobe.visible:
+		wardrobe.close()
+	if _map != null and is_instance_valid(_map) and _map.visible:
+		_map.hide()
+	menu.close()
+
+
+func is_open() -> bool:
+	return wardrobe.visible or menu.visible
+
+
+func _on_page_closed() -> void:
+	if _holds_menu:
+		_holds_menu = false
+		modes.release(ModeController.Mode.MENU)
+
+
+func _on_map_visibility() -> void:
+	if _map.visible:
+		if fill_page.is_valid():
+			fill_page.call(GameMenu.Tab.MAP)
+		menu.show_over_map()
+	elif menu.over_map:
+		menu.close()

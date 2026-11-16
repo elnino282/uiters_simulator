@@ -13,6 +13,9 @@ const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
 
 ## Off: "Về màn hình chính" only closes the menu and emits title_requested.
 @export var handle_navigation: bool = true
+## Off: the `pause` action does not open it. The online game's shell turns it off: Esc opens the five-tab menu
+## there and nothing pauses the tree (G10, PD-057).
+@export var listens: bool = true
 
 var _is_open: bool = false
 
@@ -32,7 +35,7 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed(&"pause"):
+	if not event.is_action_pressed(&"pause") or (not listens and not _is_open):
 		return
 	get_viewport().set_input_as_handled()
 	if _is_open:

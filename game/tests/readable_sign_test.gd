@@ -110,10 +110,12 @@ func _test_esc_closes_without_pausing() -> void:
 	await _tap_key(KEY_ESCAPE)
 	check(not view.visible, "Esc closes the close-up")
 	check(not menu.is_open() and not paused, "That Esc does not open the pause menu")
+	# Since G10 (PD-057) Esc opens the five-tab menu on its first tab and nothing pauses the online game.
+	var wardrobe := current_scene.get_node("HUD/WardrobeScreen") as WardrobeScreen
 	await _tap_key(KEY_ESCAPE)
-	check(menu.is_open() and paused, "The next Esc pauses as usual")
+	check(wardrobe.visible and not menu.is_open() and not paused, "The next Esc opens the menu as usual, without pausing")
 	await _tap_key(KEY_ESCAPE)
-	check(not menu.is_open() and not paused, "Esc resumes")
+	check(not wardrobe.visible and not paused, "Esc closes it")
 
 
 func _test_empty_sign_shows_nothing() -> void:

@@ -28,6 +28,21 @@ func set_display_name(value: String) -> void:
 	config.save(path)
 
 
+## A setting of the Cài đặt tab (G10): `section`/`key`, or `default` when it was never saved.
+func value(section: String, key: String, default: Variant) -> Variant:
+	var config := ConfigFile.new()
+	if config.load(path) != OK:
+		return default
+	return config.get_value(section, key, default)
+
+
+func set_value(section: String, key: String, new_value: Variant) -> void:
+	var config := ConfigFile.new()
+	config.load(path)
+	config.set_value(section, key, new_value)
+	config.save(path)
+
+
 ## The piano's latency offset in milliseconds (0 until calibrated).
 func piano_offset_ms() -> int:
 	var config := ConfigFile.new()

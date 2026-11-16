@@ -66,7 +66,10 @@ func _test_screen() -> void:
 	check_eq(range(tabs.tab_count).map(func(i: int) -> String: return tabs.get_tab_title(i)),
 			["Thẻ SV & Tủ đồ", "Bản đồ", "Bạn bè", "Sổ tay", "Cài đặt"], "Figma's five menu tabs")
 	check(tabs.current_tab == 0 and not tabs.is_tab_disabled(0), "Thẻ SV & Tủ đồ is the open tab")
-	check(range(1, 5).all(func(i: int) -> bool: return tabs.is_tab_disabled(i) and tabs.get_tab_tooltip(i) == WardrobeScreen.SOON), "the others are disabled until G10 (Sắp có)")
+	check(range(1, 5).all(func(i: int) -> bool: return not tabs.is_tab_disabled(i)), "the others are open since G10")
+	var asked := record(screen.tab_requested)
+	tabs.current_tab = 3
+	check(asked == [[3]] and tabs.current_tab == 0, "Picking another tab asks the shell for it; this screen stays the first tab")
 	var panel := (screen.get_node("MenuPanel") as Control).get_global_rect()
 	for i in tabs.tab_count:
 		var tab := tabs.get_tab_rect(i)

@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="17_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sign_view.tscn" id="18_sign_view"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="19_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="34_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/clock_panel.tscn" id="35_clock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="20_room_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="21_room_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="22_chat"]
@@ -34,7 +36,7 @@
 [ext_resource type="Resource" path="res://data/items/item_headband.tres" id="32_item_headband"]
 [ext_resource type="Resource" path="res://data/items/item_headphones.tres" id="33_item_headphones"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen", "minigame_host")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -51,6 +53,8 @@ login_screen = NodePath("HUD/LoginScreen")
 character_screen = NodePath("HUD/CharacterScreen")
 wardrobe_screen = NodePath("HUD/WardrobeScreen")
 minigame_host = NodePath("HUD/MinigameHost")
+game_menu = NodePath("HUD/GameMenu")
+clock_panel = NodePath("HUD/ClockPanel")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, or the Tòa A interior; the campus stays cached while inside, PD-049)."
 
 [node name="LevelHost" type="Node" parent="."]
@@ -111,6 +115,12 @@ grow_vertical = 2
 
 [node name="WardrobeScreen" parent="HUD" instance=ExtResource("31_wardrobe")]
 
+[node name="ClockPanel" parent="HUD" instance=ExtResource("35_clock")]
+
+[node name="GameMenu" parent="HUD" instance=ExtResource("34_menu")]
+visible = false
+metadata/note = "The Esc menu's tab bar and the pages Bạn bè, Sổ tay, Cài đặt (G10, PD-057); the first two tabs are the WardrobeScreen and the level's map."
+
 [node name="MinigameHost" type="Control" parent="HUD"]
 anchors_preset = 15
 anchor_right = 1.0
@@ -121,5 +131,7 @@ mouse_filter = 2
 metadata/note = "Minigame screens (G6, BasketballWiring): above the room HUD and wardrobe, below the pause menu."
 
 [node name="PauseMenu" parent="HUD" instance=ExtResource("19_pause")]
+listens = false
+metadata/note = "Out of the game flow since G10 (PD-057): Esc opens the five-tab menu and nothing pauses the online game."
 
 [connection signal="notice" from="Net" to="HUD/Toast" method="show_message"]
