@@ -200,10 +200,13 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
   (`OnlineButton`). Đối kháng khóa đến G8.
 - **Ném bóng** (17:38): góc nhìn ném kiểu Basketball FRVR, theo ảnh sân bóng rổ sau Tòa C (chủ dự án gửi 16/11).
   - **Khung hình:** đường chân trời y 120; bóng to (bán kính khoảng 25 px) ở giữa đáy, y khoảng 290; rổ ở khoảng
-    y 125, lệch sang bên theo vị trí ném. Không thấy nhân vật.
+    y 125, lệch sang bên theo vị trí ném (camera chỉ trượt, không xoay, nên biên cuối sân, lối đi, bảng rổ và chân tòa
+    nhà luôn nằm ngang). Không thấy nhân vật.
   - **Các lớp:** nền vẽ bằng code (tầng trên trắng `#eee5cf`/`#c7c7b3` với cửa sổ `#696a6a`/`#3f3f55` và máy lạnh, tầng
     trệt xanh `#558999`/`#35566b`/`#8bbbc1` với kính `#222034`, cây thân `#674c3b` tán `#365b3d`/`#527a49`/`#71936b`,
-    hàng rào và bụi cây, lối đi `#9b9c91`, rổ di động); mặt sân `#365b3d` có mảng nắng `#527a49`; vạch `#eee5cf` 2 px
+    hàng rào và bụi cây, bó vỉa bê tông `#c7c7b3` viền `#696a6a`; không vẽ rổ di động); lối đi bê tông đổ tấm (nền
+    `#c7c7b3`, loang và bóng lá `#9b9c91`, khe nối và vết nứt 1 px `#696a6a`, lá khô `#ad7560`/`#d7a17d`, không có gạch);
+    mặt sân `#365b3d` có mảng nắng `#527a49`; vạch `#eee5cf` 2 px
     (biên cuối sân, vùng cấm có gạch, nửa vòng ném phạt, cung dưới rổ, vạch 3 điểm); trụ thang trắng trên đế khung;
     bảng trắng viền `#3f3f55`, ô ngắm `#222034`, vành `#c46c56`, lưới trắng.
   - **HUD tối giản**, chữ sáng `#eee5cf` viền mực 1 px (`OutlineLabel`, `MinigameHudBig` Bold 32, `MinigameHudLabel` 16):

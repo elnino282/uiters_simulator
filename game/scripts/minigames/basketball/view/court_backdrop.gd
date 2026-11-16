@@ -3,12 +3,14 @@ extends RefCounted
 ## The backdrop of Ném bóng (G6), pixel art drawn in code after the owner's photo of the court behind Tòa C
 ## (game/references/basketball/uit_court_1_reference.png): a building with white upper floors (windows, air
 ## conditioners) and a blue ground floor, a row of tall slim trees whose crowns cover most of it, a low hedge with round
-## bushes, a paved strip and the small portable hoop on the right. Colours from upl_core_v1; a fixed seed draws the
-## same picture every time. The bottom row is the ground at ShootoutParams.backdrop_y; CourtView places it by the
-## camera and draws it at 1:1, so pixels stay whole. No real signs or names are drawn.
+## bushes and a concrete kerb in front. Colours from upl_core_v1; a fixed seed draws the same picture every time. The
+## bottom row is the ground at ShootoutParams.backdrop_y; CourtView places it by the camera (which only slides, so the
+## flat picture matches the perspective), draws it at 1:1 so pixels stay whole, and draws the concrete walk in front.
+## The real court also has a small portable hoop on the right; it is left out on the owner's request. No real signs or
+## names are drawn.
 
 const WIDTH := 800
-const HEIGHT := 190
+const HEIGHT := 180
 const SEED := 1607
 const SKY := Color("8bbbc1")
 const WALL := Color("eee5cf")
@@ -26,8 +28,8 @@ const LEAVES := [Color("365b3d"), Color("527a49"), Color("71936b")]
 const LEAF_LIGHT := Color("a4bb72")
 ## Leaf colours by weight: mostly the two darker greens, as in the photo.
 const SHADES := [0, 0, 1, 1, 1, 2]
-const RIM := Color("c46c56")
-## Rows: the top of the blue ground floor, the building's base, the hedge's base (the paving starts there).
+const KERB_DARK := Color("696a6a")
+## Rows: the top of the blue ground floor, the building's base, the hedge's base (the kerb runs below it).
 const BLUE_TOP := 108
 const BASE := 160
 const HEDGE := 174
@@ -44,7 +46,6 @@ static func build() -> Image:
 	_building(image)
 	_hedge(image, rng)
 	_trees(image, rng)
-	_portable_hoop(image, 560)
 	return image
 
 
@@ -94,7 +95,7 @@ static func _building(image: Image) -> void:
 		_rect(image, 4, wing_y, 16, 2, BLUE)
 
 
-## Slim trunks down to the paving and crowns of overlapping leaf blobs with light flecks.
+## Slim trunks down to the kerb and crowns of overlapping leaf blobs with light flecks.
 static func _trees(image: Image, rng: RandomNumberGenerator) -> void:
 	for trunk_x: int in TREES:
 		_rect(image, trunk_x, 30, 4, HEIGHT - 30, TRUNK)
@@ -112,7 +113,7 @@ static func _trees(image: Image, rng: RandomNumberGenerator) -> void:
 				_rect(image, x, y, 2, 1, LEAF_LIGHT)
 
 
-## The low hedge along the building, round bushes on it, and the paving in front.
+## The low hedge along the building, round bushes on it, and the concrete kerb in front of it.
 static func _hedge(image: Image, rng: RandomNumberGenerator) -> void:
 	_rect(image, 0, BASE - 2, WIDTH, HEDGE - BASE + 2, LEAVES[0])
 	for x in range(0, WIDTH, 6):
@@ -122,20 +123,9 @@ static func _hedge(image: Image, rng: RandomNumberGenerator) -> void:
 		_disc(image, cx, BASE - 8, 13, LEAVES[0])
 		_disc(image, cx - 2, BASE - 10, 11, LEAVES[1])
 		_disc(image, cx - 5, BASE - 15, 4, LEAVES[2])
-	_rect(image, 0, HEDGE, WIDTH, HEIGHT - HEDGE, WALL_DARK)
-	for seam in range(0, WIDTH, 14):
-		_rect(image, seam, HEDGE + 1, 1, HEIGHT - HEDGE - 1, WALL_SHADE)
-	_rect(image, 0, HEDGE, WIDTH, 1, WALL_SHADE)
+	_rect(image, 0, HEDGE, WIDTH, HEIGHT - HEDGE, WALL_SHADE)
+	_rect(image, 0, HEDGE, WIDTH, 1, WALL)
+	_rect(image, 0, HEIGHT - 1, WIDTH, 1, KERB_DARK)
+	for joint in range(37, WIDTH, 96):
+		_rect(image, joint, HEDGE + 1, 1, HEIGHT - HEDGE - 2, WALL_DARK)
 
-
-## The small portable hoop that stands on the paving to the right of the main one.
-static func _portable_hoop(image: Image, x: int) -> void:
-	_rect(image, x - 1, 112, 3, HEIGHT - 112, WALL)
-	_rect(image, x - 8, HEIGHT - 4, 17, 4, WALL_SHADE)
-	_rect(image, x - 18, 88, 37, 26, INK)
-	_rect(image, x - 17, 89, 35, 24, WALL)
-	_rect(image, x - 7, 99, 15, 11, INK)
-	_rect(image, x - 6, 100, 13, 9, WALL)
-	_rect(image, x - 6, 111, 13, 2, RIM)
-	for strand: int in [x - 5, x - 1, x + 3, x + 6]:
-		_rect(image, strand, 113, 1, 6, WALL_SHADE)

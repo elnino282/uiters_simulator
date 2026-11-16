@@ -61,10 +61,13 @@ overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces
 What one of the courts looks like (owner's photo, 2026-11-16, `game/references/basketball/uit_court_1_reference.png`;
 which of the two it shows is not stated): a green hard surface with white lines (baseline, key with hash marks,
 free-throw arc, a small arc under the hoop, three-point line); the main hoop on a white lattice ladder stand with a
-rectangular frame base on the paving behind the baseline; a smaller portable hoop to the right; a paved walk, a low
+rectangular frame base on the walk behind the baseline; a smaller portable hoop to the right; a concrete walk, a low
 hedge with round bushes and a row of tall slim trees; behind them a building with a blue ground floor and white upper
-floors with windows and air conditioners. The Ném bóng view (G6a) is drawn after this photo; no names or signs are
-shown and nothing else about the courts is claimed.
+floors with windows and air conditioners. A second photo the same day
+(`game/references/basketball/uit_walkway_reference.png`) shows the walk: light grey poured concrete in big slabs, old
+and mottled, with joints and hairline cracks, leaf shade and dry leaves, and a concrete kerb along the grass. The Ném
+bóng view (G6a) is drawn after these photos, leaving out the portable hoop on the owner's request; no names or signs
+are shown and nothing else about the courts is claimed.
 
 How they were matched to Tòa C:
 - Tòa C is `building_02`: layout centre (-2.8, 4.7), 4.4 × 1.2 units, so it spans x -5.0…-0.6 and z 4.1…5.3.

@@ -35,8 +35,8 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   and `ServerProgress` with `players.progress_json` (schema 2).
 - **Ném bóng (G6a):** E at one of the two courts behind Tòa C opens "Sân bóng rổ" with Arcade (60 seconds, the clock
   starts on the first throw) and Luyện tập (no clock, arrows or ←/→ change the spot). First person like Basketball
-  FRVR: the ball at the bottom centre, the court drawn in code after the owner's photo (building, trees, hedge, the
-  lattice hoop stand), the camera gliding to the next spot after every shot. Press anywhere, swipe towards the hoop
+  FRVR: the ball at the bottom centre, the court drawn in code after the owner's photos (building, trees, hedge, the
+  concrete walk, the lattice hoop stand), the camera sliding (never turning) to the next spot after every shot. Press anywhere, swipe towards the hoop
   and release (power ring, a few predicted dots); a right click or Esc cancels. Minimal HUD (score, clock, pause
   button); each shot shows its grade (Hoàn hảo +2, Bóng sạch +1, Đập bảng, Chạm vành), "+N", "xN", net and rim
   motion. The game's own pause keeps the campus running; the result is one card with "Kỷ lục mới!" and the Băng đô
@@ -78,14 +78,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 - G6a (2026-11-16, macOS, Godot 4.7.2, after the first-person redesign): all 62 Godot steps of `validate.yml` exit 0
   with the CI flags, with no `SCRIPT ERROR` or `FAIL` in any log, in this checkout and in a fresh clone whose import
   rewrote no tracked file. New suites: `basketball_core_test` 68 checks (ball, solver from every spot, the six grades,
-  rules, the Arcade clock from the first throw, Luyện tập), `shot_camera_test` 48 (ball at the bottom centre, hoop on
-  screen and moving aside, depth scale, eye clipping, swipe to aim, the rim swipe scores from every spot),
-  `shootout_test` 176 (entries, MINIGAME, menu, no player sprite, the backdrop on whole pixels, the minimal HUD,
+  rules, the Arcade clock from the first throw, Luyện tập), `shot_camera_test` 68 (ball at the bottom centre, hoop on
+  screen and moving aside, level lines and the backdrop's parallax at every spot, depth scale, eye clipping, swipe
+  to aim, the rim swipe scores from every spot),
+  `shootout_test` 180 (entries, MINIGAME, menu, no player sprite, the backdrop on whole pixels covering every spot, the minimal HUD,
   the hand hint, press-anywhere swipes and their cancels, a swipe that scores with "+N" and the grade's word, x2, the
   camera gliding to the next spot, the own pause, the last-10-second warning, result and "Kỷ lục mới!", Chơi lại,
   Rời sân, Luyện tập arrows and ←/→, Chơi Arcade). Changed: `mode_controller_test` 17, `scene_load_test` 295. Python
-  checks pass (`unittest` 35 OK). Scripted 60-second Arcade rounds that swipe at the rim with noise: ±4 px 34 of 35
-  in, ±8 px 21 of 32, ±12 px 14 of 32. Not run by hand: a person playing with a mouse or a touch screen; no sound yet.
+  checks pass (`unittest` 35 OK). Scripted 60-second Arcade rounds that swipe at the rim with noise (sliding camera):
+  ±4 px 33 of 34 in, ±8 px 22 of 33. Not run by hand: a person playing with a mouse or a touch screen; no sound yet.
 - G5b (2026-11-16, macOS, Godot 4.7.2): all 59 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log, in a fresh clone whose import rewrote no tracked file (in this checkout the
   first run caught the old "I opens nothing" check in `pause_flow_test`, updated and rerun). New suite:

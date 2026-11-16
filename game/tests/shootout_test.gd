@@ -222,7 +222,11 @@ func _test_round() -> void:
 	var court := screen.get_node("%CourtView") as CourtView
 	var origin := court.backdrop_origin()
 	check(origin == origin.round() and origin.y < 0.0 and origin.y + CourtBackdrop.HEIGHT > screen.camera.project(screen.ball.position).y - 200.0, "The backdrop sits on whole pixels behind the hoop (%s)" % origin)
-	check(origin.x <= 0.0 and origin.x + CourtBackdrop.WIDTH >= 640.0, "and covers the width of the screen")
+	for i in screen.params.spots.size():
+		screen.camera.look_from(screen.params.spot_point(i))
+		var at := court.backdrop_origin()
+		check(at.x <= 0.0 and at.x + CourtBackdrop.WIDTH >= 640.0, "At spot %d the backdrop covers the width of the screen (%s)" % [i, at])
+	screen.camera.look_from(screen.ball.position)
 	await ticks(30)
 	check(screen.rules.time_left == screen.params.duration and not screen.rules.clock_started, "The clock waits for the first throw")
 

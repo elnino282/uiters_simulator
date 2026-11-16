@@ -14,8 +14,8 @@
   - `ShootoutParams` (`data/minigames/basketball/shootout.tres`): gravity, ball, rim, backboard, aim (swipe length for
     full power, range, arc, how much a swipe's angle turns the throw, the share of the flight the dots show: Arcade
     0.25, Luyện tập 1.0), the grade bonuses (Hoàn hảo inside 35 % of the rim's radius +2, Bóng sạch +1), five spots
-    on an arc in front of the hoop, 60 s, the court lines and the stand, and the first-person camera (focal length,
-    horizon, height, distance behind the ball, how far it turns towards the hoop, glide time).
+    on an arc in front of the hoop, 60 s, the court lines and the stand, the concrete walk's slab size, and the
+    first-person camera (focal length, horizon, height, distance behind the ball, glide time).
   - `BallSim`: fixed 60 Hz steps; rim ring, backboard plane and floor collisions; SCORED when falling through the
     rim's plane inside the ring (`score_offset` keeps how far from the centre), MISSED on the floor or after 4 s;
     records rim and board touches.
@@ -35,14 +35,15 @@
   → Chơi lại or Rời sân. The pause offers Tiếp tục, Chơi lại (Luyện tập: Chơi Arcade) and Rời sân. The wiring keeps
   the best round of the session; `round_finished` (Arcade only) is where G6b sends scores.
 - **Play screen** (Figma 17:38, `scenes/minigames/basketball/shootout.tscn`), first person like Basketball FRVR:
-  `ShotCamera` (`view/shot_camera.gd`, pure maths) stands behind the held ball and looks level between straight up
-  the court and the hoop, so the ball sits at the bottom centre and the hoop moves aside from spot to spot; it
+  `ShotCamera` (`view/shot_camera.gd`, pure maths) stands behind the held ball and looks level and straight up the
+  court (it slides, never turns), so the ball sits at the bottom centre, the hoop moves aside from spot to spot and
+  every line parallel to the building stays level; it
   projects court points, gives the scale at a point, clips at the eye and turns a swipe into (power, angle off the
   hoop). `ShootoutScreen` takes the input (press anywhere and swipe towards the hoop; right click, Esc or a short swipe
   cancels; Luyện tập: the arrows or ←/→ change the spot), glides the ball and the camera to the next spot, runs the
   core and emits `shot_released`, `shot_resolved(grade, result)` and `rim_hit` (the hooks for sound later). Its
-  components, each drawing in code on whole pixels: `CourtView` twice (the GROUND part: green ground, paving, the
-  `CourtBackdrop` picture and the lines; the HOOP part: lattice stand, board, net, rim, with the rim shake and net
+  components, each drawing in code on whole pixels: `CourtView` twice (the GROUND part: green ground, the concrete walk in
+  slabs with stains, leaf shade, joints, hairline cracks and dry leaves, the `CourtBackdrop` picture and the lines; the HOOP part: lattice stand, board, net, rim, with the rim shake and net
   swing; the ball goes between them when it passes behind the board), `BallView` (ball sized by depth, shadow, spin,
   trail, power ring, dots), `ShotFx` (the grade's word, "+N", "xN", confetti, a 2 px shake of the `Stage`),
   `ShootoutHud` (`shootout_hud.tscn`: score and record, combo chip, clock, pause button, Luyện tập arrows),
@@ -51,8 +52,9 @@
 - **Backdrop:** `CourtBackdrop` (`view/court_backdrop.gd`) draws an 800×190 `Image` once in code, after the owner's
   photo (`game/references/basketball/uit_court_1_reference.png`, manifest `uit_basketball_court_reference`): white
   upper floors with windows and air conditioners, a blue ground floor, slim trees with leaf crowns (fixed seed), the
-  hedge and bushes, the paving and the small portable hoop. It is drawn at 1:1 at the projection of the ground at
-  `backdrop_y`, so it only moves by whole pixels (a parallax, not a true plane).
+  hedge and bushes and the concrete kerb (the real portable hoop is left out on the owner's request). It is drawn at
+  1:1 at the projection of the ground at `backdrop_y`; as the camera never turns, sliding it by its parallax is exact
+  and it moves by whole pixels.
 - Tests: `basketball_core_test.gd`, `shot_camera_test.gd`, `shootout_test.gd`; `mode_controller_test`, `scene_load_test`.
 
 ## Wardrobe and the freshman cap (G5b, PD-048, 2026-11-16)

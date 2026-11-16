@@ -1,7 +1,8 @@
 class_name CourtView
 extends Control
-## The court of Ném bóng seen through the ShotCamera (G6, after the owner's photo of the court behind Tòa C): the
-## green ground with sunlit patches, the paving, the CourtBackdrop picture (building, trees, hedge), the white lines
+## The court of Ném bóng seen through the ShotCamera (G6, after the owner's photos of the court behind Tòa C): the
+## green ground with sunlit patches, the concrete walk (light grey, poured in big slabs: stains, leaf shade, joints,
+## hairline cracks, a few dry leaves), the CourtBackdrop picture (building, trees, hedge, kerb), the white lines
 ## (baseline, key with hash marks, free-throw and restricted arcs, three-point line), the white lattice stand on its
 ## frame base, the backboard with its target square, the rim and the net. Two nodes share this script: the GROUND part
 ## (everything on the ground and behind) and the HOOP part (stand, board, net, rim), so the screen can draw a ball that
@@ -10,8 +11,12 @@ extends Control
 
 const GROUND := Color("365b3d")
 const SUNLIT := Color("527a49")
-const PAVING := Color("9b9c91")
-const PAVING_LINE := Color("c7c7b3")
+const CONCRETE := Color("c7c7b3")
+const CONCRETE_SHADE := Color("9b9c91")
+const CONCRETE_JOINT := Color("696a6a")
+const DRY_LEAVES := [Color("ad7560"), Color("d7a17d")]
+## The walk's details come from this seed, so they look the same every time.
+const WALK_SEED := 316
 const LINE := Color("eee5cf")
 const STAND_SHADE := Color("9b9c91")
 const BOARD_EDGE := Color("3f3f55")
@@ -25,8 +30,8 @@ const PIECE := 6.0
 ## Sunlit patches on the ground: centre x, y and radius (court units).
 const PATCHES := [Vector3(-120, 40, 22), Vector3(60, 90, 18), Vector3(150, 10, 20), Vector3(-40, -20, 14),
 		Vector3(-210, 120, 20), Vector3(220, 100, 18)]
-## How far the long lines (baseline, paving) run to each side.
-const REACH := 500.0
+## How far the ground lines (baseline, walk) run to each side.
+const REACH := 800.0
 
 enum Part { GROUND, HOOP }
 
@@ -35,6 +40,10 @@ enum Part { GROUND, HOOP }
 var params: ShootoutParams
 var camera: ShotCamera
 var _backdrop: Texture2D
+## The walk's leaf shade (x, y, radius), hairline cracks (court polylines) and dry leaves (court points).
+var _shade: Array[Vector3] = []
+var _cracks: Array = []
+var _leaves: Array[Vector3] = []
 var _rim_left: float = 0.0
 var _net_left: float = 0.0
 var _net_total: float = NET_SECONDS
@@ -108,11 +117,28 @@ func _quad(canvas: CanvasItem, corners: Array[Vector3], colour: Color) -> void:
 		var depth_a := camera.depth(a) - params.near
 		var depth_b := camera.depth(b) - params.near
 		if depth_a > 0.0:
-			points.append(_p(a))
+			_add_point(points, _p(a))
 		if (depth_a > 0.0) != (depth_b > 0.0):
-			points.append(_p(a.lerp(b, depth_a / (depth_a - depth_b))))
-	if points.size() >= 3:
+			_add_point(points, _p(a.lerp(b, depth_a / (depth_a - depth_b))))
+	if points.size() >= 3 and points[0] == points[points.size() - 1]:
+		points.remove_at(points.size() - 1)
+	# Far, tiny shapes round to too few pixels (or fold over themselves): skip them.
+	if points.size() >= 3 and absf(_area(points)) >= 2.0 and not Geometry2D.triangulate_polygon(points).is_empty():
 		canvas.draw_colored_polygon(points, colour)
+
+
+func _add_point(points: PackedVector2Array, point: Vector2) -> void:
+	if points.is_empty() or points[points.size() - 1] != point:
+		points.append(point)
+
+
+func _area(points: PackedVector2Array) -> float:
+	var twice := 0.0
+	for i in points.size():
+		var a := points[i]
+		var b := points[(i + 1) % points.size()]
+		twice += a.x * b.y - b.x * a.y
+	return twice / 2.0
 
 
 func _draw() -> void:
@@ -128,13 +154,53 @@ func _draw() -> void:
 		var blob := _arc(Vector2(patch.x, patch.y), patch.z, 0.0, TAU, 0.0, 20)
 		if blob.all(func(point: Vector3) -> bool: return camera.is_visible(point)):
 			draw_colored_polygon(PackedVector2Array(blob.map(_p)), SUNLIT)
-	var paving: Array[Vector3] = [Vector3(-REACH, p.backdrop_y, 0), Vector3(REACH, p.backdrop_y, 0),
-			Vector3(REACH, p.baseline_y - 6.0, 0), Vector3(-REACH, p.baseline_y - 6.0, 0)]
-	_quad(self, paving, PAVING)
-	for row in range(int(p.baseline_y) - 20, int(p.backdrop_y), -22):
-		_line(self, [Vector3(-REACH, row, 0), Vector3(REACH, row, 0)], PAVING_LINE, 1.0)
+	_draw_concrete()
 	draw_texture(_backdrop, backdrop_origin())
 	_draw_lines()
+
+
+## Seeded details of the concrete walk (made on the first draw, once params are set).
+func _scatter_walk() -> void:
+	var p := params
+	var rng := RandomNumberGenerator.new()
+	rng.seed = WALK_SEED
+	var near_edge := p.baseline_y - 6.0
+	for i in 40:
+		_shade.append(Vector3(rng.randf_range(-REACH, REACH), rng.randf_range(p.backdrop_y + 6.0, near_edge - 4.0), rng.randf_range(6.0, 16.0)))
+	for i in 9:
+		var crack: Array[Vector3] = []
+		var at := Vector2(rng.randf_range(-400, 400), rng.randf_range(p.backdrop_y + 10.0, near_edge - 10.0))
+		for k in 5:
+			crack.append(Vector3(at.x, at.y, 0))
+			at += Vector2(rng.randf_range(4, 9), rng.randf_range(-4, 4))
+		_cracks.append(crack)
+	for i in 60:
+		_leaves.append(Vector3(rng.randf_range(-REACH, REACH), rng.randf_range(p.backdrop_y, near_edge), 0))
+
+
+## The walk between the baseline and the kerb: poured concrete in big slabs, not paving.
+func _draw_concrete() -> void:
+	if _shade.is_empty():
+		_scatter_walk()
+	var p := params
+	var near_edge := p.baseline_y - 6.0
+	_quad(self, [Vector3(-REACH, p.backdrop_y, 0), Vector3(REACH, p.backdrop_y, 0), Vector3(REACH, near_edge, 0),
+			Vector3(-REACH, near_edge, 0)], CONCRETE)
+	for blob in _shade:
+		_quad(self, _arc(Vector2(blob.x, blob.y), blob.z, 0.0, TAU, 0.0, 10), CONCRETE_SHADE)
+	var row := p.backdrop_y + p.slab_depth
+	while row < near_edge:
+		_line(self, [Vector3(-REACH, row, 0), Vector3(REACH, row, 0)], CONCRETE_JOINT, 1.0)
+		row += p.slab_depth
+	var column := -floorf(REACH / p.slab_width) * p.slab_width
+	while column <= REACH:
+		_line(self, [Vector3(column, p.backdrop_y, 0), Vector3(column, near_edge, 0)], CONCRETE_JOINT, 1.0)
+		column += p.slab_width
+	for crack: Array[Vector3] in _cracks:
+		_line(self, crack, CONCRETE_JOINT, 1.0)
+	for i in _leaves.size():
+		if camera.is_visible(_leaves[i]):
+			draw_rect(Rect2(_p(_leaves[i]), Vector2(2, 1)), DRY_LEAVES[i % DRY_LEAVES.size()])
 
 
 func _draw_lines() -> void:

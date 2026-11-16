@@ -1,8 +1,9 @@
 class_name ShotCamera
 extends RefCounted
 ## The first-person camera of Ném bóng (G6, like Basketball FRVR): it stands `camera_back` behind the ball at height
-## `camera_z` and looks level along a direction between straight up the court and the hoop (`camera_follow`), so the
-## ball sits at the bottom centre of the screen and the hoop moves aside and grows or shrinks from spot to spot.
+## `camera_z` and looks level and straight up the court (it only moves, never turns), so the ball sits at the bottom
+## centre of the screen, the hoop moves aside and grows or shrinks from spot to spot, and every line parallel to the
+## building stays level (the flat backdrop only slides, which is exact for a camera that does not turn).
 ## project() maps court points to screen pixels with a pinhole of focal length `focal`; points closer than `near`
 ## are behind the eye. Pure maths, no nodes.
 
@@ -21,12 +22,7 @@ func _init(shootout_params: ShootoutParams, screen_width: float = 640.0) -> void
 
 ## Puts the camera behind a ball held at `ball`.
 func look_from(ball: Vector3) -> void:
-	var flat := Vector2(ball.x, ball.y)
-	var to_hoop := -flat.normalized() if not flat.is_zero_approx() else Vector2.UP
-	forward = Vector2.UP.lerp(to_hoop, params.camera_follow).normalized()
-	right = Vector2(-forward.y, forward.x)
-	var eye := flat - forward * params.camera_back
-	position = Vector3(eye.x, eye.y, params.camera_z)
+	position = Vector3(ball.x, ball.y + params.camera_back, params.camera_z)
 
 
 ## Distance of `point` in front of the camera.

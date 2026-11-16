@@ -72,17 +72,20 @@ extends Resource
 @export var stand_half_width: float = 7.0
 @export var base_half_width: float = 22.0
 @export var base_depth: float = 30.0
-## The ground line of the drawn backdrop (the hedge in front of the building).
+## The ground line of the drawn backdrop (the kerb in front of the hedge).
 @export var backdrop_y: float = -200.0
+## The concrete walk between the baseline and the kerb: slab size between the joints (court units).
+@export var slab_width: float = 60.0
+@export var slab_depth: float = 40.0
 
 @export_group("Camera")
 ## A first-person camera behind the ball (ShotCamera): pixels of focal length, the horizon's screen row, how far
-## behind the ball and how high it sits, and how much it turns from straight up the court towards the hoop.
+## behind the ball and how high it sits. It always looks straight up the court (it never turns), so everything
+## parallel to the building stays level and the flat backdrop matches the perspective.
 @export var focal: float = 300.0
 @export var horizon_y: float = 120.0
 @export var camera_back: float = 70.0
 @export var camera_z: float = 66.0
-@export_range(0.0, 1.0) var camera_follow: float = 0.6
 ## Points closer than this to the camera are not drawn.
 @export var near: float = 8.0
 ## Seconds the camera glides to the next spot.

@@ -1,9 +1,10 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/shot_camera_test.gd
 ## G6a: the first-person camera of Ném bóng (ShotCamera, like Basketball FRVR). At every spot the ball sits at the
-## bottom centre, the rim and the backboard are on screen and the hoop moves aside with the spot; farther points draw
-## smaller; points behind the eye are not visible; a swipe straight at the hoop on screen throws straight at it and
-## the rim swipe goes in.
+## bottom centre, the rim and the backboard are on screen and the hoop moves aside with the spot; the camera never
+## turns, so the baseline, the backboard and the backdrop's ground line stay level and the backdrop only slides by the
+## parallax of its depth; farther points draw smaller; points behind the eye are not visible; a swipe straight at the
+## hoop on screen throws straight at it and the rim swipe goes in.
 
 const PARAMS := preload("res://data/minigames/basketball/shootout.tres")
 const SCREEN := Rect2(0, 0, 640, 360)
@@ -25,6 +26,13 @@ func run_tests() -> void:
 				Vector3(PARAMS.board_half_width, PARAMS.board_y, PARAMS.board_z_min)]:
 			check(SCREEN.has_point(camera.project(corner)), "Spot %d: the backboard is on screen" % i)
 		check(camera.scale_at(ball) > camera.scale_at(rim) * 2.0, "Spot %d: the ball draws much bigger than the rim" % i)
+		for y: float in [PARAMS.baseline_y, PARAMS.board_y, PARAMS.backdrop_y]:
+			var left := camera.project(Vector3(-300, y, 0))
+			var right := camera.project(Vector3(300, y, 0))
+			check(is_equal_approx(left.y, right.y), "Spot %d: the line at y %d stays level" % [i, y])
+		var anchor := camera.project(Vector3(0, PARAMS.backdrop_y, 0))
+		var depth := ball.y + PARAMS.camera_back - PARAMS.backdrop_y
+		check(is_equal_approx(anchor.x, 320.0 - PARAMS.focal * ball.x / depth), "Spot %d: the backdrop slides by its parallax only" % i)
 		var swipe := camera.swipe_for_rim(ball)
 		check(swipe.y < 0.0, "Spot %d: the rim swipe goes up the screen" % i)
 		var aim := camera.swipe_to_aim(ball, swipe)
