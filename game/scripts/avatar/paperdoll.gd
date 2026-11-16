@@ -1,7 +1,7 @@
 class_name Paperdoll
 extends Node2D
-## A 16x32 character drawn from layers (G4): body → bottom → top → lanyard → hair, each a Sprite2D over the same
-## 7 x 4 sheet layout (columns idle0, idle1, walk0–3, sit; rows down, left, right, up). One ShaderMaterial per
+## A 16x32 character drawn from layers (G4): body → bottom → top → lanyard → hair → accessory (G5b), each a Sprite2D
+## over the same 7 x 4 sheet layout (columns idle0, idle1, walk0–3, sit; rows down, left, right, up). One ShaderMaterial per
 ## instance swaps the key skin and hair ramps for the look's colours. Same motion API as PlayerAnimation
 ## (`update_motion`, `facing`), so the player, remote players and NPCs drive it alike. The origin is the ground
 ## point between the feet; the sprite spans y -24 to +8 like the old 16x24 placeholder's feet.
@@ -23,16 +23,11 @@ var facing: StringName = &"down"
 var walking: bool = false
 var sitting: bool = false
 var look: AvatarLook = AvatarLook.new()
-## Shows the UIT polo whatever the look's top is (Player.set_uniform).
-var uniform: bool = false:
-	set(value):
-		uniform = value
-		_apply_textures()
 var _time: float = 0.0
 
 @onready var _material: ShaderMaterial = (material as ShaderMaterial).duplicate() as ShaderMaterial
 @onready var _layers: Dictionary = {
-	&"body": $Body, &"bottom": $Bottom, &"top": $Top, &"lanyard": $Lanyard, &"hair": $Hair,
+	&"body": $Body, &"bottom": $Bottom, &"top": $Top, &"lanyard": $Lanyard, &"hair": $Hair, &"accessory": $Accessory,
 }
 
 
@@ -102,12 +97,12 @@ func _process(delta: float) -> void:
 func _apply_textures() -> void:
 	if not is_node_ready():
 		return
-	var top_id := &"uit_polo" if uniform else look.get_id(&"top")
 	_set_layer(&"body", catalog.body)
 	_set_layer(&"bottom", _texture(&"bottom", look.get_id(&"bottom")))
-	_set_layer(&"top", _texture(&"top", top_id))
+	_set_layer(&"top", _texture(&"top", look.get_id(&"top")))
 	_set_layer(&"lanyard", catalog.lanyard if look.lanyard else null)
 	_set_layer(&"hair", _texture(&"hair_style", look.get_id(&"hair_style")))
+	_set_layer(&"accessory", _texture(&"accessory", look.get_id(&"accessory")))
 
 
 func _texture(kind: StringName, id: StringName) -> Texture2D:

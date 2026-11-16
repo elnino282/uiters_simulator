@@ -87,7 +87,9 @@ func start() -> Error:
 	lobby.quest_event_reported.connect(progress.report)
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
-		login.save_profile(peer_id, display_name, major, avatar_json))
+		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
+		if login.save_profile(peer_id, display_name, major, avatar_json) == LoginRules.Refusal.NONE:
+			_on_look_changed(peer_id, login.avatar_of(peer_id)))
 	api.peer_connected.connect(_on_peer_connected)
 	api.peer_disconnected.connect(_on_peer_disconnected)
 	lobby.rooms_requested.connect(_on_rooms_requested)

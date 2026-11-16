@@ -12,3 +12,5 @@ extends Resource
 ## The avatar option (AvatarCatalog ID) owning this item unlocks, e.g. the UIT polo or the freshman cap (G5); empty
 ## for items that are not clothes.
 @export var avatar_option: StringName
+## Where the item is received (the wardrobe's "Đã nhận" list, G5b), e.g. "Tòa A".
+@export var received_at: String

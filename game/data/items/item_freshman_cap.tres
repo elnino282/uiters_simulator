@@ -9,3 +9,4 @@ display_name = "Mũ tân sinh viên"
 description = "Mũ của tân sinh viên UIT, nhận sau khi làm xong thủ tục ở tòa A. Đội trong Tủ đồ."
 wearable = true
 avatar_option = &"freshman_cap"
+received_at = "Tòa A"

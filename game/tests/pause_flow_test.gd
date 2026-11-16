@@ -148,13 +148,20 @@ func _test_map_takes_esc_first() -> void:
 	check(not paused and not menu.visible and not campus_map.visible, "Esc resumes with the map still closed")
 
 
-## G0b: photo mode, the Sổ tay and the bag are out of the flow, so C, J and I open nothing and Esc still pauses.
+## G0b: photo mode, the Sổ tay and the bag are out of the flow, so C and J open nothing and Esc still pauses. G5b: I
+## opens the wardrobe, and Esc closes it before the pause menu sees the key.
 func _test_overlay_keys_out_of_flow() -> void:
 	for path in ["HUD/PhotoView", "HUD/JournalScreen", "HUD/BagScreen", "HUD/ChapterCompleteScreen"]:
 		check(current_scene.get_node_or_null(path) == null and main.get_node_or_null(path) == null, "%s is not in the game" % path)
-	for key: Key in [KEY_C, KEY_J, KEY_I]:
+	for key: Key in [KEY_C, KEY_J]:
 		await _tap_key(key)
 		check(gameplay.modes.is_exploring() and player.controls_enabled, "Key %s leaves the player exploring" % OS.get_keycode_string(key))
+	var wardrobe := current_scene.get_node("HUD/WardrobeScreen") as WardrobeScreen
+	await _tap_key(KEY_I)
+	check(wardrobe.visible and gameplay.modes.current() == ModeController.Mode.MENU, "Key I opens the wardrobe (G5b)")
+	await _tap_key(KEY_ESCAPE)
+	check(not wardrobe.visible and not paused and not menu.visible, "Esc closes the wardrobe without pausing")
+	check(gameplay.modes.is_exploring() and player.controls_enabled, "and gives the controls back")
 	await _tap_key(KEY_ESCAPE)
 	check(paused and menu.visible, "Esc pauses")
 	await _tap_key(KEY_ESCAPE)

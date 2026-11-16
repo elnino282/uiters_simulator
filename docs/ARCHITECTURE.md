@@ -5,6 +5,26 @@
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
 > minigames (PD-044…046) do not yet.
 
+## Wardrobe and the freshman cap (G5b, PD-048, 2026-11-16)
+
+- **Art:** `make_paperdoll.py` gains an accessory layer (`ACCESSORIES`, label grids per view that move with the head)
+  and draws `char_paperdoll_v02_accessory_freshman_cap.png`; the generated catalog gives the cap its texture and the
+  hint "Khóa · Nhận ở tòa A".
+- **Look:** `accessory` is a look kind (`AvatarCatalog.KINDS`, `OPTIONAL_KINDS`): empty means none, valid even when
+  strict; the creator and `random()` leave it empty; `receive_item()` only unlocks it. `Paperdoll` draws an
+  `Accessory` sprite over the hair. `Paperdoll.uniform`, `Player.set_uniform()` and `is_wearing_uniform()` are gone
+  (the polo is a real top in the look since G5a).
+- **`WardrobeScreen`** (`scenes/ui/wardrobe_screen.tscn`, Figma 85:110): the "Thẻ SV & Tủ đồ" tab, a view only.
+  `open(look, name, major, has_card, owned_items)`; tops and bottoms offer the choosable options plus owned locked
+  ones; owned accessories toggle on and off; Hoàn tác restores the opened look; Lưu emits `look_saved`. I asks to open
+  (`open_requested`, in `_unhandled_input`); I or Esc close it in `_input`, before the pause menu. The other four tabs
+  are disabled until G10. `ItemDefinition.received_at` names where an item is received ("Tòa A").
+- **Shell:** `GameShell` opens it only while exploring (holding MENU), passing the owned items from `GameState`.
+  Online Lưu sends `save_profile` with the account's name and major; `profile_saved` applies the look and closes the
+  wardrobe (no room screen). Offline the look applies at once. `NetServer` sets a look saved in a room on the
+  player's node, so the others see it.
+- Tests: `wardrobe_screen_test.gd`; `avatar_test.gd` (accessory kind and layer).
+
 ## First quest, Tòa A interior and server progress (G5a, PD-018, PD-048, PD-049, 2026-11-16)
 
 - **Levels and doors (PD-049):**

@@ -3,7 +3,8 @@ extends Control
 ## room panel for a private room and for the shared room. The UI scenes hide themselves in _ready; they are shown here.
 ## G2c adds the HUD of Figma 57:76: the chat box with the Figma lines, the emote bar, the key hints, and four players
 ## (paperdolls since G4) with their name tags, one with a chat bubble. G3 adds the login screen (Figma 56:42) as a third
-## screen, in its desktop development mode. G4 adds the character creator (Figma 56:85) below the row.
+## screen, in its desktop development mode. G4 adds the character creator (Figma 56:85) below the row; G5b adds the
+## wardrobe (Figma 85:110) beside it, after the first quest (card, polo, cap worn).
 
 ## Name, head-top point, look, chat bubble.
 const PLAYERS := [
@@ -21,6 +22,7 @@ const PLAYERS := [
 @export var players: Node2D
 @export var login_screen: LoginScreen
 @export var character_screen: CharacterScreen
+@export var wardrobe_screen: WardrobeScreen
 
 
 func _ready() -> void:
@@ -38,6 +40,11 @@ func _ready() -> void:
 	# G4: the character creator (Figma 56:85), below the online row.
 	character_screen.open("Nguyễn Văn A", &"major_se")
 	character_screen.get_viewport().gui_release_focus()
+	# G5b: the wardrobe after the first quest.
+	var look := AvatarLook.from_json('{"top":"uit_polo","accessory":"freshman_cap","lanyard":true}', wardrobe_screen.catalog)
+	var owned: Array[ItemDefinition] = [load("res://data/items/item_uit_shirt.tres"), load("res://data/items/item_freshman_cap.tres")]
+	wardrobe_screen.open(look, "Nguyễn Văn A", &"major_se", true, owned)
+	wardrobe_screen.get_viewport().gui_release_focus()
 	chat_panel.add_message("Minh Anh", "ra sân bóng không?")
 	chat_panel.add_message("Gia Huy", "đợi tui đánh xong bài này")
 	chat_panel.add_system("Thu Trang đã vào phòng")

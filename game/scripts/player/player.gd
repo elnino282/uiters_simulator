@@ -20,15 +20,6 @@ func set_controls_enabled(enabled: bool) -> void:
     controls_enabled = enabled
 
 
-## Shows or hides the UIT polo over the player's own top. Presentation only: what is worn lives in GameState.outfit.
-func set_uniform(on: bool) -> void:
-    paperdoll().uniform = on
-
-
-func is_wearing_uniform() -> bool:
-    return paperdoll().uniform
-
-
 ## The layered character drawing (G4): apply_look() changes what the player looks like.
 func paperdoll() -> Paperdoll:
     return $Paperdoll as Paperdoll

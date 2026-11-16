@@ -77,7 +77,7 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | **G2f** | **Đồng bộ font:** Uiters Pixel thay VT323 cho toàn game (theme chung, cỡ 16/32, layout và test đo chữ, UI_STYLE). Làm sau G2b, trước G2c (chủ dự án, 16/11) | 1 | G2b | 10:32 (Kiểu chữ) |
 | **G3** | Đăng nhập Google `@gm.uit.edu.vn` (Web), server kiểm token, SQLite `players`; dev-login chỉ để test cục bộ | 1–2 | G2, PD-048, OAuth Client ID | 01 |
 | **G4** | Tạo nhân vật paperdoll (mức 2), dây đeo thẻ, Tủ đồ, đồng bộ ngoại hình | 2–3 | G3 | 02 + màn Tủ đồ (vẽ thêm) |
-| **G5** | Nhiệm vụ "Trở thành Uiter": cổng, nội thất tòa A (greybox), thẻ + dây, áo, mũ; tiến độ lưu server. Chia 2 PR (chủ dự án, 16/11): **G5a** nhiệm vụ, nội thất, tiến độ trên server, dây và áo hiện ngay (PD-049); **G5b** Tủ đồ (dựng Figma trước, chủ dự án duyệt) và art mũ tân SV bằng `make_paperdoll.py` | 2 | G4 | G5b: màn Tủ đồ (vẽ thêm) |
+| **G5** | Nhiệm vụ "Trở thành Uiter": cổng, nội thất tòa A (greybox), thẻ + dây, áo, mũ; tiến độ lưu server. Chia 2 PR (chủ dự án, 16/11): **G5a** nhiệm vụ, nội thất, tiến độ trên server, dây và áo hiện ngay (PD-049); **G5b** Tủ đồ (dựng Figma trước, chủ dự án duyệt) và art mũ tân SV bằng `make_paperdoll.py` | 2 | G4 | G5b: 85:110 (11 · Thẻ SV & Tủ đồ) |
 | **G6** | Khung minigame + **Ném bóng** (bóng rổ P0) ở 2 sân sau Tòa C, kỷ lục lên server | 2 | G2 (có thể làm lõi song song từ G1) | 07, 08, 11 |
 | **G7** | Piano 7 phím + tool MIDI → beatmap + hiệu chỉnh độ trễ | 2–3 | G6 | 05, 06 |
 | **G8** | Đối kháng offline (P1–P2): Athlete, luật, AI 3 mức, 2v2, HUD | 5–6 | G6 | 12, 13, 15, 16, 18, 19 |
@@ -345,7 +345,7 @@ Chỉ dùng: component Nút/Chính 2:16, Nút/Phụ 2:18, Phím 2:20; biến mà
 khung gỗ nhiều lớp giống các màn 11–19. Không thêm màu xanh dương.
 Nội dung: <liệt kê vùng, dữ liệu mẫu>. Chụp screenshot kiểm tra chữ không tràn, rồi trả node ID.
 ```
-Màn cần vẽ: Thẻ SV & Tủ đồ, Bạn bè, Sổ tay, chọn bài piano, hiệu chỉnh độ trễ, tạm dừng piano, hộp thoại nhận vật phẩm.
+Màn cần vẽ: Bạn bè, Sổ tay, chọn bài piano, hiệu chỉnh độ trễ, tạm dừng piano, hộp thoại nhận vật phẩm.
 
 ### Prompt dùng khi kẹt
 ```

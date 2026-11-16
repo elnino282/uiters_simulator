@@ -190,6 +190,21 @@ trong khung gỗ `OnlineTitlePanel` ở trên giữa (y 8). Ba bảng `OnlinePan
   chân dung 48×48 (đầu paperdoll phóng ×3, đứng yên), tên, ngành đầy đủ, "Khóa 2026"; ô "Tên hiển thị"; "Ngành"
   `<` tên rút gọn `>`; "Tiếp tục" (nút chính) ở đáy, dòng báo lỗi ngay trên.
 
+### Thẻ SV & Tủ đồ (G5b, Figma 85:110)
+
+Tab đầu của menu (GDD #14), mở bằng phím I khi đang đi lại. Số đo là một nửa frame Figma, lớp phủ như màn Tạo nhân vật.
+- **Thanh tab** (x 31, đứng trên mép trên của bảng ở y 52): `MenuTabBar` (tab chọn `#eee5cf`, tab thường `#c49a6c`).
+  Đến G10 bốn tab "Bản đồ", "Bạn bè", "Sổ tay", "Cài đặt" bị khóa (nền `#987051`, gợi ý "Sắp có"). Góc phải: phím
+  "Esc" và chữ "Đóng".
+- **Bảng** `OnlinePanel` từ (25, 52) tới (615, 352), ba cột cách nhau 8 px:
+  - **Thẻ** (rộng 160): đầu thẻ, chân dung, tên, ngành, "Khóa 2026" như màn Tạo nhân vật; ô "Thẻ SV" với "Đã nhận ·
+    đeo dây" hoặc "Chưa nhận · đến quầy tòa A"; "Đã nhận" liệt kê đồ có kèm lựa chọn ngoại hình (tên lựa chọn, nơi nhận).
+  - **Xem trước** (rộng 130): paperdoll ×4 trong ô 85×160, nút `<` `>`.
+  - **Tủ đồ** (rộng 250): "Áo" và "Quần" `<` ô 98×22 `>` (polo UIT chỉ có khi đã nhận); "Phụ kiện": đồ đã có trước,
+    mỗi dòng là một nút `AvatarSlotButton` (nhấn để đội hoặc bỏ, ghi "Đang đội · nhấn để bỏ" / "Nhấn để đội"), đồ khóa
+    hiện gợi ý mở khóa. Đáy: "Hoàn tác" (phụ) và "Lưu" (chính), dòng báo lỗi ngay trên.
+- I hoặc Esc đóng màn. Tóc và màu da không đổi ở đây.
+
 ### HUD trong phòng (G2c, Figma 57:76)
 
 Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlinePanel` (`StyleBoxTexture`, vùng panel 48×48 của

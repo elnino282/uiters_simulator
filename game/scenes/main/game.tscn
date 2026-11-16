@@ -30,8 +30,9 @@
 [ext_resource type="Script" path="res://scripts/data/level_definition.gd" id="28_level_script"]
 [ext_resource type="Resource" path="res://data/levels/level_campus.tres" id="29_level_campus"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_a.tres" id="30_level_toa_a"]
+[ext_resource type="PackedScene" path="res://scenes/ui/wardrobe_screen.tscn" id="31_wardrobe"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -46,6 +47,7 @@ emote_bar = NodePath("HUD/EmoteBar")
 key_hints = NodePath("HUD/KeyHints")
 login_screen = NodePath("HUD/LoginScreen")
 character_screen = NodePath("HUD/CharacterScreen")
+wardrobe_screen = NodePath("HUD/WardrobeScreen")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, or the Tòa A interior; the campus stays cached while inside, PD-049)."
 
 [node name="LevelHost" type="Node" parent="."]
@@ -103,6 +105,8 @@ grow_vertical = 2
 [node name="CharacterScreen" parent="HUD" instance=ExtResource("26_character")]
 
 [node name="RoomScreen" parent="HUD" instance=ExtResource("21_room_screen")]
+
+[node name="WardrobeScreen" parent="HUD" instance=ExtResource("31_wardrobe")]
 
 [node name="PauseMenu" parent="HUD" instance=ExtResource("19_pause")]
 

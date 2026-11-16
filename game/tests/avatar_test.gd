@@ -1,8 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/avatar_test.gd
 ## G4 avatars: the catalog generated with the paperdoll art, AvatarLook (JSON, strict and lenient, locked options,
-## random), the Paperdoll (layers, colours, frames, lanyard, uniform), student NPCs drawn as paperdolls, the remote
-## player's look, and the majors list.
+## random), the Paperdoll (layers, colours, frames, lanyard, the freshman cap accessory of G5b), student NPCs drawn
+## as paperdolls, the remote player's look, and the majors list.
 
 const CATALOG := "res://data/avatar/avatar_catalog.tres"
 const MAJORS := "res://data/avatar/majors.tres"
@@ -44,6 +44,11 @@ func _test_catalog() -> void:
 	check(not catalog.choosable(&"top").has(polo), "and not offered by the creator")
 	check_eq(catalog.accessories.map(func(o: AvatarOption) -> String: return o.display_name), ["Tai nghe", "Băng đô", "Mũ tân SV"], "Figma's locked accessories")
 	check(catalog.accessories.all(func(o: AvatarOption) -> bool: return o.locked and o.unlock_hint.begins_with("Khóa · ")), "each with its unlock hint")
+	var cap := catalog.find(&"accessory", &"freshman_cap")
+	check(cap != null and cap.texture != null and cap.texture.get_size() == SHEET, "The freshman cap has a 7 x 4 sheet (G5b)")
+	check_eq(cap.unlock_hint if cap != null else "", "Khóa · Nhận ở tòa A", "Its hint names Tòa A (Figma 56:85, G5b)")
+	check(AvatarCatalog.KINDS.has(&"accessory") and catalog.options(&"accessory") == catalog.accessories, "Accessory is a look kind")
+	check(catalog.choosable(&"accessory").is_empty(), "and no accessory is offered by the creator")
 	check_eq(catalog.find(&"hair_colour", &"hair_black").swatch().to_html(false), "2b1d2a", "Figma swatch: black hair")
 	check_eq(catalog.find(&"skin", &"skin_tan").swatch().to_html(false), "b9775a", "Figma swatch: tan skin")
 
@@ -63,6 +68,13 @@ func _test_look() -> void:
 	check(AvatarLook.from_json(full.replace("tee", "uit_polo"), catalog, true) == null, "Strict: the polo needs to be owned")
 	var owned: Array[StringName] = [&"uit_polo"]
 	check(AvatarLook.from_json(full.replace("tee", "uit_polo"), catalog, true, owned) != null, "and is allowed once owned")
+	check(AvatarLook.from_json(full, catalog, true) != null and AvatarLook.new().get_id(&"accessory") == &"", "No accessory is valid, and the default")
+	var capped := full.replace('"accessory":""', '"accessory":"freshman_cap"')
+	check(AvatarLook.from_json(capped, catalog, true) == null, "Strict: the cap needs to be owned")
+	var cap_owned: Array[StringName] = [&"freshman_cap"]
+	check_eq(AvatarLook.from_json(capped, catalog, true, cap_owned).get_id(&"accessory"), &"freshman_cap", "and is allowed once owned")
+	var old_look := AvatarLook.from_json(full.replace('"accessory":"",', ""), catalog, true)
+	check(old_look != null and old_look.get_id(&"accessory") == &"", "A G4 look without the key passes and wears nothing")
 	check_eq(AvatarLook.from_json(full.replace("tee", "uit_polo"), catalog).get_id(&"top"), &"uit_polo", "Lenient: a stored polo is drawn (the server gave it)")
 	var given := AvatarLook.new()
 	var inventory := InventorySystem.new(GameState.new(), [load("res://data/items/item_student_card.tres"), load("res://data/items/item_uit_shirt.tres"), load("res://data/items/item_freshman_cap.tres")] as Array[ItemDefinition])
@@ -99,12 +111,12 @@ func _test_paperdoll() -> void:
 	look.lanyard = true
 	doll.apply(look)
 	check_eq(doll.layer_texture(&"lanyard"), catalog.lanyard, "The lanyard shows with the card")
-	doll.uniform = true
-	check_eq(doll.layer_texture(&"top"), catalog.find(&"top", &"uit_polo").texture, "Uniform shows the UIT polo")
-	doll.uniform = false
-	check_eq(doll.layer_texture(&"top"), catalog.find(&"top", &"shirt").texture, "and gives the shirt back")
+	check(doll.layer_texture(&"accessory") == null, "No accessory layer without one")
+	look.set_id(&"accessory", &"freshman_cap")
+	doll.apply(look)
+	check_eq(doll.layer_texture(&"accessory"), catalog.find(&"accessory", &"freshman_cap").texture, "The cap shows when worn")
 	var layers := doll.get_children().filter(func(n: Node) -> bool: return n is Sprite2D)
-	check_eq(layers.map(func(n: Node) -> String: return n.name), ["Body", "Bottom", "Top", "Lanyard", "Hair"], "Layers draw body, bottom, top, lanyard, hair")
+	check_eq(layers.map(func(n: Node) -> String: return n.name), ["Body", "Bottom", "Top", "Lanyard", "Hair", "Accessory"], "Layers draw body, bottom, top, lanyard, hair, accessory")
 	check(layers.all(func(s: Sprite2D) -> bool: return s.offset == Vector2(-8, -24) and s.hframes == 7 and s.vframes == 4), "Feet on the origin, 7 x 4 frames")
 	check_eq(doll.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest filtering even inside UI viewports")
 	doll.update_motion(Vector2.LEFT, Vector2.LEFT * 100)
