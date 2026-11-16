@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 12
+    "review": 16
   },
   "assets": [
     {
@@ -699,11 +699,11 @@
     {
       "id": "char_paperdoll_v02",
       "category": "character",
-      "description": "Player paperdoll (G4): a 16x32 student drawn in layers that line up pixel for pixel, one 112x128 sheet per layer item (7 columns idle0, idle1, walk0-3, sit x 4 rows down, left, right, up; feet at the bottom centre). Body (3 skin tones by palette swap, eyes, shoes), bottoms (jeans, kaki), tops (tee, shirt, hoodie, UIT polo), lanyard with the student card, hair (short, side_part, curly, ponytail, long, bun; 6 colours by palette swap), and accessories drawn over the hair: the freshman cap (G5b: a UIT-blue cap with a white logo dot) and the headband (G6b: a red-orange #c46c56 sweatband with a white #eee5cf stripe, round the forehead). Asian student look (narrow eyes, full bangs, black hair first). Colours: upl_avatar_v1 (game/art_source/palettes), which extends upl_core_v1 with the Figma 56:85 skin and hair swatches as 4-step ramps.",
+      "description": "Player paperdoll (G4): a 16x32 student drawn in layers that line up pixel for pixel, one 112x128 sheet per layer item (7 columns idle0, idle1, walk0-3, sit x 4 rows down, left, right, up; feet at the bottom centre). Body (3 skin tones by palette swap, eyes, shoes), bottoms (jeans, kaki), tops (tee, shirt, hoodie, UIT polo), lanyard with the student card, hair (short, side_part, curly, ponytail, long, bun; 6 colours by palette swap), and accessories drawn over the hair: the freshman cap (G5b: a UIT-blue cap with a white logo dot) the headband (G6b: a red-orange #c46c56 sweatband with a white #eee5cf stripe, round the forehead) and the headphones (G7: a dark #3f3f55 band over the crown with a padded cup over each ear and a cool #8bbbc1 accent, seen from the back too). Asian student look (narrow eyes, full bangs, black hair first). Colours: upl_avatar_v1 (game/art_source/palettes), which extends upl_core_v1 with the Figma 56:85 skin and hair swatches as 4-step ramps.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Python + Pillow) renders every sheet from region labels, an upgrade of the owner's paperdoll_v1 handoff script (ref/uiters_online_handoff/tools/make_paperdoll.py, 2026-11-15). Reviewed in Pixelorama (MCP bridge): no stray pixels or holes, binary alpha. Review sheets in game/art_source/char_paperdoll_v02/review/. Generated 2026-11-16. Freshman cap layer added 2026-11-16 (G5b), checked the same way (28 frames, no stray pixels or enclosed holes) and approved by the owner in chat. Headband layer added 2026-11-16 (G6b), checked by script (28 frames, binary alpha, 7 colours from upl_core_v1 and upl_avatar_v1, no stray pixels or enclosed holes); owner review pending."
+        "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Python + Pillow) renders every sheet from region labels, an upgrade of the owner's paperdoll_v1 handoff script (ref/uiters_online_handoff/tools/make_paperdoll.py, 2026-11-15). Reviewed in Pixelorama (MCP bridge): no stray pixels or holes, binary alpha. Review sheets in game/art_source/char_paperdoll_v02/review/. Generated 2026-11-16. Freshman cap layer added 2026-11-16 (G5b), checked the same way (28 frames, no stray pixels or enclosed holes) and approved by the owner in chat. Headband layer added 2026-11-16 (G6b), checked by script (28 frames, binary alpha, 7 colours from upl_core_v1 and upl_avatar_v1, no stray pixels or enclosed holes); owner review pending. Headphones layer added 2026-11-17 (G7), checked by script (28 frames, binary alpha, 6 colours, all from upl_core_v1; the 16 older sheets and their review images came out byte-identical); owner review pending."
       },
       "editable_source": null,
       "exported_png": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_freshman_cap.png",
@@ -724,6 +724,47 @@
       "campus_verified": false,
       "pipeline_status": "approved",
       "manifest": "docs/art/manifests/char_paperdoll_v02.json"
+    },
+    {
+      "id": "door_glass_toa_a_v01",
+      "category": "architecture",
+      "description": "Double glass door in a pale aluminium frame for the Tòa A piano corner, 36x40, in two copies that differ only in the number plate (A116, A118; 3x5 px characters on a cool blue plate): clear upper panes with slanted reflections, frosted lower panes, pull handles on the meeting stiles. Transparent round the plate so the wall shows. Ground pivot (18, 40). The labels come from the title of the 360 scene; the doors' places are game-only.",
+      "source_refs": {
+        "depends_on": [
+          "prop_piano_toa_a_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/door_glass_a116_v01.png",
+      "expected_size": {
+        "width": 36,
+        "height": 40,
+        "frame_width": 36,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 18.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a_interior.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/door_glass_toa_a_v01.json"
     },
     {
       "id": "npc_desk_staff_v01",
@@ -898,6 +939,86 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/prop_help_desk_v01.json"
+    },
+    {
+      "id": "prop_piano_bench_v01",
+      "category": "prop",
+      "description": "The black bench in front of the Tòa A piano, 22x12: padded seat seen from above, apron and two legs. Visual only (no collision); the scene sorts it 5 px above its ground line so a player at the playing spot stands in front of the seat.",
+      "source_refs": {
+        "depends_on": [
+          "prop_piano_toa_a_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_piano_bench_v01.png",
+      "expected_size": {
+        "width": 22,
+        "height": 12,
+        "frame_width": 22,
+        "frame_height": 12
+      },
+      "pivot": {
+        "x": 11.0,
+        "y": 7.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a_interior.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_piano_bench_v01.json"
+    },
+    {
+      "id": "prop_piano_toa_a_v01",
+      "category": "prop",
+      "description": "The Tòa A piano corner (G7), main piece: a black upright piano seen from the front in the 3/4 view, 40x36, with a pale green lace cloth over its lid (scalloped, white-trimmed hem), an open book of sheet music, eleven white keys with black keys in groups of 3-2-3 and three brass pedals. Ground pivot (20, 36). The other pieces of the corner have their own manifests because their sizes differ: prop_piano_bench_v01, wall_wood_panel_v01, door_glass_toa_a_v01. Placement in the lobby is game-only.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_piano_upright_v01.png",
+      "expected_size": {
+        "width": 40,
+        "height": 36,
+        "frame_width": 40,
+        "frame_height": 36
+      },
+      "pivot": {
+        "x": 20.0,
+        "y": 36.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a_interior.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_piano_toa_a_v01.json"
     },
     {
       "id": "shirt_polo_uit_v01",
@@ -4267,6 +4388,37 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_tree_tall_v01.json"
+    },
+    {
+      "id": "wall_wood_panel_v01",
+      "category": "architecture",
+      "description": "Warm brown wood-panelled wall for the Tòa A piano corner, 16x40, tiles horizontally: a darker band under the ceiling, two 8 px panels with thin seams and a few grain strokes, and the lobby's 4 px skirting (#9b9c91) at the bottom. Opaque.",
+      "source_refs": {
+        "depends_on": [
+          "prop_piano_toa_a_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/wall_wood_panel_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 40,
+        "frame_width": 16,
+        "frame_height": 40
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/wall_wood_panel_v01.json"
     }
   ]
 }

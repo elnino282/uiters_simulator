@@ -3,7 +3,7 @@
   "asset_id": "char_paperdoll_v02",
   "kind": "character",
   "status": "approved",
-  "description": "Player paperdoll (G4): a 16x32 student drawn in layers that line up pixel for pixel, one 112x128 sheet per layer item (7 columns idle0, idle1, walk0-3, sit x 4 rows down, left, right, up; feet at the bottom centre). Body (3 skin tones by palette swap, eyes, shoes), bottoms (jeans, kaki), tops (tee, shirt, hoodie, UIT polo), lanyard with the student card, hair (short, side_part, curly, ponytail, long, bun; 6 colours by palette swap), and accessories drawn over the hair: the freshman cap (G5b: a UIT-blue cap with a white logo dot) and the headband (G6b: a red-orange #c46c56 sweatband with a white #eee5cf stripe, round the forehead). Asian student look (narrow eyes, full bangs, black hair first). Colours: upl_avatar_v1 (game/art_source/palettes), which extends upl_core_v1 with the Figma 56:85 skin and hair swatches as 4-step ramps.",
+  "description": "Player paperdoll (G4): a 16x32 student drawn in layers that line up pixel for pixel, one 112x128 sheet per layer item (7 columns idle0, idle1, walk0-3, sit x 4 rows down, left, right, up; feet at the bottom centre). Body (3 skin tones by palette swap, eyes, shoes), bottoms (jeans, kaki), tops (tee, shirt, hoodie, UIT polo), lanyard with the student card, hair (short, side_part, curly, ponytail, long, bun; 6 colours by palette swap), and accessories drawn over the hair: the freshman cap (G5b: a UIT-blue cap with a white logo dot) the headband (G6b: a red-orange #c46c56 sweatband with a white #eee5cf stripe, round the forehead) and the headphones (G7: a dark #3f3f55 band over the crown with a padded cup over each ear and a cool #8bbbc1 accent, seen from the back too). Asian student look (narrow eyes, full bangs, black hair first). Colours: upl_avatar_v1 (game/art_source/palettes), which extends upl_core_v1 with the Figma 56:85 skin and hair swatches as 4-step ramps.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -13,7 +13,7 @@
     "frame_height": 32
   },
   "campus_verified": false,
-  "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Python + Pillow) renders every sheet from region labels, an upgrade of the owner's paperdoll_v1 handoff script (ref/uiters_online_handoff/tools/make_paperdoll.py, 2026-11-15). Reviewed in Pixelorama (MCP bridge): no stray pixels or holes, binary alpha. Review sheets in game/art_source/char_paperdoll_v02/review/. Generated 2026-11-16. Freshman cap layer added 2026-11-16 (G5b), checked the same way (28 frames, no stray pixels or enclosed holes) and approved by the owner in chat. Headband layer added 2026-11-16 (G6b), checked by script (28 frames, binary alpha, 7 colours from upl_core_v1 and upl_avatar_v1, no stray pixels or enclosed holes); owner review pending.",
+  "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Python + Pillow) renders every sheet from region labels, an upgrade of the owner's paperdoll_v1 handoff script (ref/uiters_online_handoff/tools/make_paperdoll.py, 2026-11-15). Reviewed in Pixelorama (MCP bridge): no stray pixels or holes, binary alpha. Review sheets in game/art_source/char_paperdoll_v02/review/. Generated 2026-11-16. Freshman cap layer added 2026-11-16 (G5b), checked the same way (28 frames, no stray pixels or enclosed holes) and approved by the owner in chat. Headband layer added 2026-11-16 (G6b), checked by script (28 frames, binary alpha, 7 colours from upl_core_v1 and upl_avatar_v1, no stray pixels or enclosed holes); owner review pending. Headphones layer added 2026-11-17 (G7), checked by script (28 frames, binary alpha, 6 colours, all from upl_core_v1; the 16 older sheets and their review images came out byte-identical); owner review pending.",
   "rights": "Project-owned: drawn for Uiters by the project's own script; no third-party art. The UIT polo and lanyard use the STYLE_GUIDE UIT blues as a generic uniform, not a claim about real UIT merchandise.",
   "reviewer": "Project owner (approved in chat, 2026-11-16)",
   "files": [
@@ -30,6 +30,17 @@
     },
     {
       "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_headband.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_headphones.png",
       "role": "production",
       "dimensions": {
         "width": 112,

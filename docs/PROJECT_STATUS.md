@@ -75,10 +75,21 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G5b | Wardrobe "Thẻ SV & Tủ đồ" (Figma 85:110, key I), freshman cap art in `make_paperdoll.py` | Done 2026-11-16 (PR #67) |
 | G6a | MINIGAME mode, ball core (`BallSim`, `ShotSolver`, `ShootoutRules`), Ném bóng playable on the machine at the 2 courts behind Tòa C, first-person view after the court photo, minimal arcade HUD, Luyện tập, own pause, shot feedback (Figma 61:49, 17:38, 07b, 59:146) | Done 2026-11-16 (PR #68) |
 | G6b | Scores on the server (schema 3, `ServerScores`), records, leaderboard (Tuần này / Mọi lúc), "Đang xem", headband unlock at 20 makes (art by script) | Done 2026-11-16 (PR #69) |
-| G7 | Piano | **In progress** (plan and PD-050…058 approved 2026-11-17; see [G7_G10_PROGRESS.md](G7_G10_PROGRESS.md)) |
+| G7 | Piano in Tòa A (7 lanes, 3 songs from Mutopia MIDI, 3 difficulties, synthesised samples, audio-steered clock, calibration, scores and leaderboard per song, relay to listeners), shared Tòa A interior (PD-050), `ScoreGame` registry (PD-056), piano corner art and headphones by script ([PIANO.md](PIANO.md)) | **Done 2026-11-17** on `feat/g7-piano` (not merged; not played by a person yet) |
+| G8 | Versus offline | **Next** ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md)) |
 | G8–G11 | Versus, full UI, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
+
+- G7 (2026-11-17, macOS, Godot 4.7.2): all 67 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log, and no tracked `.import` file changed. New suites: `interior_presence_test` 31
+  checks, `piano_core_test` 91, `piano_test` 109, `piano_relay_test` 61. Unchanged counts in the suites the change
+  touches: `scores_test` 59, `shootout_test` 192, `progress_test` 56, `avatar_test` 129, `level_swap_test` 37;
+  `scene_load_test` 309 (new scenes). Python: `validate_repo`, `build_uit_campus --check`, `build_asset_index --check`,
+  `midi_to_beatmap --check`, `make_piano_samples --check` pass; `unittest` 42 OK. The Web export builds and reaches the
+  title screen with no console error; two Web spikes checked the audio clock and sample playback (PD-051). Not run by
+  hand: a person playing a song, two players in Tòa A, the piano inside the Web build, and nobody has listened to the
+  synthesised samples.
 
 - G6b (2026-11-16, macOS, Godot 4.7.2): all 63 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log, in this checkout and in a fresh clone whose import rewrote no tracked file. New

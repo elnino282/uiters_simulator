@@ -13,6 +13,11 @@
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="11_exit"]
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="12_presence"]
 [ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="13_entry"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/wall_wood_panel_v01.png" id="14_wood"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/door_glass_a116_v01.png" id="15_door_a116"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/door_glass_a118_v01.png" id="16_door_a118"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_piano_upright_v01.png" id="17_piano"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_piano_bench_v01.png" id="18_bench"]
 
 [sub_resource type="RectangleShape2D" id="Wall_back"]
 size = Vector2(400, 40)
@@ -29,8 +34,11 @@ radius = 40.0
 [sub_resource type="CircleShape2D" id="Area_counter"]
 radius = 16.0
 
+[sub_resource type="RectangleShape2D" id="Piano_footprint"]
+size = Vector2(38, 10)
+
 [node name="ToaAInterior" type="Node2D"]
-metadata/note = "Hand-owned greybox level (G5, PD-018/PD-049): the Tòa A lobby with the freshman counter, where An gives the student card with its lanyard and Huy the UIT polo. Size, layout and the counter's place are game-only and unverified (GDD §2a [MỞ], CAMPUS_REFERENCE.md). Colours from upl_core_v1; no new art."
+metadata/note = "Hand-owned greybox level (G5, PD-018/PD-049): the Tòa A lobby with the freshman counter, where An gives the student card with its lanyard and Huy the UIT polo. Size, layout and the counter's place are game-only and unverified (GDD §2a [MỞ], CAMPUS_REFERENCE.md). Colours from upl_core_v1; no new art. The piano corner (G7) has code-drawn art in review (prop_piano_toa_a_v01 and its sibling manifests: wood-panel wall, the A116 and A118 glass doors, the upright piano, its bench); where it stands in this lobby is game-only and unverified."
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -400.0
@@ -81,6 +89,30 @@ offset_bottom = -112.0
 mouse_filter = 2
 color = Color(0.0588235, 0.172549, 0.588235, 1)
 metadata/note = "Greybox stand-in for a counter sign (UIT brand #0f2c96); no text or logo until art exists."
+
+[node name="PianoCornerWall" type="Node2D" parent="."]
+metadata/note = "Wall art of the piano corner (G7), over BackWall and Skirting and under the Y-sorted World: wood panels from x 40 to the right wall, the double glass doors drawn as A116 and A118. Art in review; placement game-only (CAMPUS_REFERENCE.md)."
+
+[node name="WoodPanels" type="TextureRect" parent="PianoCornerWall"]
+offset_left = 48.0
+offset_top = -136.0
+offset_right = 192.0
+offset_bottom = -96.0
+mouse_filter = 2
+texture = ExtResource("14_wood")
+stretch_mode = 1
+
+[node name="DoorA116" type="Sprite2D" parent="PianoCornerWall"]
+position = Vector2(70, -96)
+texture = ExtResource("15_door_a116")
+centered = false
+offset = Vector2(-18, -40)
+
+[node name="DoorA118" type="Sprite2D" parent="PianoCornerWall"]
+position = Vector2(170, -96)
+texture = ExtResource("16_door_a118")
+centered = false
+offset = Vector2(-18, -40)
 
 [node name="LeftWall" type="ColorRect" parent="."]
 offset_left = -208.0
@@ -170,6 +202,28 @@ prompt = "Chơi đàn piano"
 game_id = &"piano"
 court_id = &"loc_piano_toa_a"
 metadata/note = "The piano (G7): right of the lobby against the back wall, after the 360 scene 'Phía trước phòng A116 - A118' of cs.uitmap.site (CAMPUS_REFERENCE.md); game-only placement."
+
+[node name="PianoBody" type="StaticBody2D" parent="World"]
+position = Vector2(120, -86)
+collision_layer = 2
+collision_mask = 0
+metadata/note = "The upright piano's art and footprint (G7); origin at its ground line, 10 px in front of the back wall. The MinigameEntry World/Piano stays the thing the player interacts with."
+
+[node name="Sprite" type="Sprite2D" parent="World/PianoBody"]
+texture = ExtResource("17_piano")
+centered = false
+offset = Vector2(-20, -36)
+
+[node name="Footprint" type="CollisionShape2D" parent="World/PianoBody"]
+position = Vector2(0, -5)
+shape = SubResource("Piano_footprint")
+
+[node name="PianoBench" type="Sprite2D" parent="World"]
+position = Vector2(120, -69)
+texture = ExtResource("18_bench")
+centered = false
+offset = Vector2(-11, -7)
+metadata/note = "Visual only, no collision: the player walks through it. Its ground line is y -64; it sorts 5 px above that, so a player at the playing spot (120, -68) is drawn in front of the seat."
 
 [node name="Locations" type="Node2D" parent="."]
 script = ExtResource("7_locations")

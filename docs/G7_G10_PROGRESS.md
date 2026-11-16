@@ -9,8 +9,8 @@ Plan tổng đã duyệt ở Cổng 1 (2026-11-17); các quyết định là PD-
 |---|---|---|---|
 | 0 | Đọc tài liệu, plan tổng, Cổng 1 | – | Xong 2026-11-17 |
 | 1 | Chuẩn bị: nhánh, mốc check, PD, file này | `feat/g7-piano` | Xong 2026-11-17 |
-| 2 | Vẽ màn thiếu vào Figma (chọn bài piano, hiệu chỉnh, tạm dừng piano, Bạn bè, Sổ tay) | – | Chưa làm |
-| 3 | G7 Piano | `feat/g7-piano` | Đang làm |
+| 2 | Vẽ màn thiếu vào Figma: 97:118 chọn bài, 98:123 hiệu chỉnh, 99:127 tạm dừng piano, 100:140 Bạn bè, 101:150 Sổ tay | – | Xong 2026-11-17 (chỉ thêm frame mới) |
+| 3 | G7 Piano | `feat/g7-piano` | Xong 2026-11-17, chưa merge, chưa có người chơi thử |
 | 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` | Chưa làm |
 | 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` | Chưa làm |
 | 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` | Chưa làm |
@@ -37,16 +37,33 @@ G11 (deploy, APK) ngoài phạm vi.
 
 | Ngày | Nhánh | Kết quả |
 |---|---|---|
+| 2026-11-17 | `feat/g7-piano`, cuối G7 | 67/67 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh `--check`/validate đạt, `unittest` 42 OK; bản Web xuất được và lên màn tiêu đề |
 | 2026-11-17 | `main` (f9461fd), mốc trước khi sửa | 63/63 bước Godot của `validate.yml` thoát 0; Python: `validate_repo`, `build_uit_campus --check`, `build_asset_index --check` đạt, `unittest` 35 test OK |
 
-## Việc còn lại của pha đang làm (G7)
+## G7 – đã làm
 
-1. Spike âm thanh Web, ghi kết quả vào PD-051.
-2. Nội thất dùng chung (PD-050) + `interior_presence_test`.
-3. `tools/midi_to_beatmap.py`, mẫu piano tổng hợp, 3 bài (Ode an die Freude, Für Elise phần A, Canon in D).
-4. Core piano (`PianoChart`, `PianoJudge`, `PianoRules`) + `piano_core_test`.
-5. Màn chơi, chọn bài, kết quả, hiệu chỉnh, tạm dừng; `piano_wiring.gd`; đặt đàn trong `toa_a_interior.tscn`.
-6. Điểm piano trên server, BXH từng bài, mở khóa tai nghe.
-7. Chuyển tiếp nốt cho người cùng level + `piano_relay_test`.
-8. Art đàn, vách gỗ, cửa A116/A118 (script, manifest review).
-9. Docs + thêm suite mới vào `validate.yml`.
+Chi tiết: [PIANO.md](PIANO.md). Nội thất tòa A dùng chung (PD-050); công cụ `tools/midi_to_beatmap.py` và
+`tools/audio/make_piano_samples.py`; 3 bài từ MIDI Mutopia; lõi, 5 màn, wiring; điểm và BXH theo bài; chuyển tiếp tiếng đàn;
+art góc đàn và tai nghe bằng script (manifest trạng thái review).
+
+Quyết định đưa ra trong lúc làm G7:
+- Đồng hồ bài: đồng hồ đơn điệu được kéo về đồng hồ audio (spike Web cho thấy dùng được); ghi ở PD-051.
+- Tên hiển thị "Fur Elise" vì font chưa có "ü".
+- Độ khó Khó thêm hợp âm hai phím để khác Thường.
+- Canon in D: phát nhanh 1,6 lần, thêm bè trầm tự mã hóa.
+- BXH trong màn kết quả xếp theo điểm (Figma 59:49 vẽ theo % chính xác).
+- Bảng BXH đặt trong thế giới cạnh đàn: dời sang G9 (G9 làm bảng trong thế giới cho mọi minigame).
+- `ServerScores` trả thêm trường `game` và `variant`; `BasketballWiring` chỉ nhận câu trả lời của Ném bóng.
+
+Cần chủ dự án làm hoặc quyết (không chặn G8):
+1. Nghe thử tiếng đàn và chơi thử một bài (xem PIANO.md mục 6), kể cả trên bản Web.
+2. Có thêm glyph "ü" vào font Uiters Pixel không (phải sinh lại asset font có sẵn).
+3. Duyệt art góc đàn và tai nghe; danh sách chỗ nên sửa tay trong Pixelorama: khăn ren, mặt đen của thân đàn, vạch phím trắng,
+   phản chiếu kính cửa, chữ "A" trên biển số, vân gỗ lặp, đệm ghế, tai nghe ở góc nhìn ngang và với tóc búi.
+4. Lúc làm có một Godot editor đang mở sẵn trên project: nếu nó đang mở `toa_a_interior.tscn` thì tải lại từ đĩa, đừng lưu đè.
+
+## Việc còn lại: G8 (pha tiếp theo)
+
+Theo plan đã duyệt (Pha 4): `MatchParams`, `Intent`, `AthleteState`, `MatchRules`, `MatchSim`, `CourtFrame`, `ShotModel`,
+`BasketballAI` + 3 `.tres`, `VersusWiring`, các màn 61:150, 61:292, 62:200, 63:75, 64:81, 64:161; art Athlete và sân bằng script.
+Nhánh `feat/g8-versus-offline` tạo từ `feat/g7-piano`. Cuối G8 là Cổng 2.

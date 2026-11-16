@@ -6,7 +6,8 @@ frames, 112x128 px. Feet at the bottom centre of each frame. Left is the right v
 
 Layers, bottom to top: body (skin, eyes, shoes) -> bottom (pants) -> top (shirt) -> lanyard -> hair ->
 accessory (G5b: the freshman cap, a UIT-blue cap with a white logo dot, worn over every hair style; G6b: the
-headband, a red-orange sweatband with a white stripe).
+headband, a red-orange sweatband with a white stripe; G7: the headphones, a dark band over the head with an ear
+cup each side).
 Every clothing layer is cut from the body's region labels of the same frame, so all layers line up pixel for
 pixel in every frame. Skin and hair use key ramps (SKIN_KEY, HAIR_KEY) that the game's palette-swap shader
 replaces with the chosen skin tone and hair colour; any layer may use them (the hair casts a skin shadow).
@@ -233,11 +234,26 @@ ACCESSORIES = {
         "side": [E, E, E, E, E, "...OOOOOOOOOOO..", "..OGHHHHHHHHHHO.", "..OwwwwwwwwwwwO.", "..OMMMMMMMMMMDO.",
                  "...OOOOOOOOOOO.."],
     },
+    # G7: over-ear headphones. A dark band over the crown (lit top row, shaded underside) that runs down both sides
+    # to a padded cup over each ear; from the side one cup with a cool accent and the band edge-on. The back view
+    # shows the same band and cups.
+    "headphones": {
+        "down": [E, E, ".....OOOOOO.....", "...OOHHHHHHOO...", "..OGHMMMMMMMMO..", ".OH..........MO.",
+                 ".OH..........MO.", "OOH..........MOO", "OGH..........HMO", "OwH..........HwO",
+                 "OwM..........MwO", "OMM..........MDO", ".OO..........OO."],
+        "up": [E, E, ".....OOOOOO.....", "...OOHHHHHHOO...", "..OGHMMMMMMMMO..", ".OH..........MO.",
+               ".OH..........MO.", "OOH..........MOO", "OGH..........HMO", "OwH..........HwO",
+               "OwM..........MwO", "OMM..........MDO", ".OO..........OO."],
+        "side": [E, "......O.........", ".....OHO........", ".....OHO........", ".....OHO........",
+                 ".....OMO........", ".....OMO........", ".....OOO........", "....OGHMO.......",
+                 "....OHwMO.......", "....OHwMO.......", "....OMMDO.......", ".....OOO........"],
+    },
 }
 # Each accessory's colours: (G/H/M/D ramp, w detail ramp). Every colour is in upl_core_v1 or upl_avatar_v1.
 ACC_RAMPS = {
     "freshman_cap": (CLOTH["uit_blue"], CLOTH["card"]),
     "headband": (["#ec8a6e", "#c46c56", "#914b4b", "#73304a"], ["#eee5cf", "#eee5cf", "#c7c7b3", "#9b9c91"]),
+    "headphones": (["#9b9c91", "#696a6a", "#3f3f55", "#222034"], ["#8bbbc1", "#8bbbc1", "#558999", "#35566b"]),
 }
 
 TOPS = {  # regions covered, colour ramp, sleeve trims and details per view: (row, col, part)
@@ -743,9 +759,10 @@ def main():
         frames.append(f.resize((f.width * s, f.height * s), Image.NEAREST).convert("P"))
     frames[0].save(os.path.join(review, "preview_walk_x6.gif"), save_all=True, append_images=frames[1:],
                    duration=125, loop=0, disposal=2)
-    # Each accessory over every hair style (G5b cap, G6b headband): each style facing down, left, right, up, then
-    # sitting.
-    for acc, tag, top, lanyard in (("freshman_cap", "cap", "uit_polo", True), ("headband", "headband", "shirt", False)):
+    # Each accessory over every hair style (G5b cap, G6b headband, G7 headphones): each style facing down, left,
+    # right, up, then sitting.
+    for acc, tag, top, lanyard in (("freshman_cap", "cap", "uit_polo", True), ("headband", "headband", "shirt", False),
+                                   ("headphones", "headphones", "tee", False)):
         caps = []
         for i, style in enumerate(HAIR):
             colour = ["hair_black", "hair_dark_brown"][i % 2]
