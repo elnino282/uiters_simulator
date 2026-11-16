@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/ai/ai_params.gd" id="1_params"]
+
+[resource]
+script = ExtResource("1_params")
+level_id = &"normal"
+display_name = "Vừa"
+reaction_ticks = 15
+think_ticks = 8
+speed = 0.93
+shoot_range = 150.0
+open_distance = 34.0
+contested_rate = 0.25
+timing_spread = 3.0
+dunk_rate = 0.5
+dash_rate = 0.3
+fake_rate = 0.15
+pass_rate = 0.3
+guard_distance = 26.0
+steal_rate = 0.25
+block_rate = 0.5
