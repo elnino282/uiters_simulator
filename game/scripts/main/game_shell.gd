@@ -11,6 +11,8 @@ extends Node
 ## Doors (G5): a level's exits ask LevelHost to enter another level; inside a level without a NetLobby (an interior)
 ## the player is away for the room. Progress (G5, PD-048): quest events go to the server, which answers with the
 ## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
+## Wardrobe (G5b): I opens "Thẻ SV & Tủ đồ" while exploring (holding MENU); Lưu saves the look through the G4 profile
+## protocol online (with the account's name and major), or applies it at once offline.
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
@@ -23,6 +25,7 @@ const SELF_NAME := "Bạn"
 @export var start_level: PackedScene
 @export var login_screen: LoginScreen
 @export var character_screen: CharacterScreen
+@export var wardrobe_screen: WardrobeScreen
 @export var room_screen: RoomScreen
 @export var room_panel: RoomPanel
 @export var quest_hud: Control
@@ -39,6 +42,9 @@ var _in_room: bool = false
 var _chat_holds_menu: bool = false
 ## The account's look (AvatarLook JSON), drawn on the local player; kept for the next level.
 var _avatar_json: String = ""
+## The account's display name and major, sent again when the wardrobe saves the look.
+var _display_name: String = ""
+var _major: String = ""
 
 
 func _ready() -> void:
@@ -53,7 +59,11 @@ func _ready() -> void:
 	character_screen.profile_submitted.connect(net.save_profile)
 	net.profile_saved.connect(_on_profile_saved)
 	net.profile_refused.connect(func(reason: LoginRules.Refusal) -> void:
-		character_screen.show_refusal(LoginRules.refusal_text(reason)))
+		var screen: Variant = wardrobe_screen if wardrobe_screen.visible else character_screen
+		screen.show_refusal(LoginRules.refusal_text(reason)))
+	wardrobe_screen.open_requested.connect(_on_wardrobe_requested)
+	wardrobe_screen.closed.connect(_on_wardrobe_closed)
+	wardrobe_screen.look_saved.connect(_on_wardrobe_saved)
 	net.disconnected.connect(_on_left_room)
 	net.room_info.connect(room_screen.set_room_info)
 	net.join_refused.connect(room_screen.show_refusal)
@@ -126,6 +136,8 @@ func _on_auth_info(dev_login: bool, client_id: String) -> void:
 func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_json: String) -> void:
 	login_screen.close()
 	var name := display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	_display_name = name
+	_major = major
 	if avatar_json.is_empty():
 		character_screen.open(name, StringName(major))
 		return
@@ -134,11 +146,45 @@ func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_js
 	_open_rooms(name)
 
 
-func _on_profile_saved(display_name: String, _major: String, avatar_json: String) -> void:
+func _on_profile_saved(display_name: String, major: String, avatar_json: String) -> void:
+	_avatar_json = avatar_json
+	_display_name = display_name
+	_major = major
+	_apply_look()
+	if wardrobe_screen.visible:
+		wardrobe_screen.close()
+		return
 	character_screen.close()
+	_open_rooms(display_name)
+
+
+## I while exploring: the wardrobe with the player's look, card details and owned items.
+func _on_wardrobe_requested() -> void:
+	if gameplay.player == null or not gameplay.modes.is_exploring() or not gameplay.modes.request(ModeController.Mode.MENU):
+		return
+	var owned: Array[ItemDefinition] = []
+	for item_id in gameplay.state.items:
+		var item := gameplay.inventory.definition(item_id)
+		if item != null:
+			owned.append(item)
+	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	wardrobe_screen.open(gameplay.player.paperdoll().look, name, StringName(_major), gameplay.state.has_student_card, owned)
+	_refresh_bottom_hud()
+
+
+func _on_wardrobe_closed() -> void:
+	gameplay.modes.release(ModeController.Mode.MENU)
+	_refresh_bottom_hud()
+
+
+## Online the server checks and stores the look (profile_saved closes the wardrobe); offline it applies at once.
+func _on_wardrobe_saved(avatar_json: String) -> void:
+	if net.is_online():
+		net.save_profile(_display_name, StringName(_major), avatar_json)
+		return
 	_avatar_json = avatar_json
 	_apply_look()
-	_open_rooms(display_name)
+	wardrobe_screen.close()
 
 
 func _open_rooms(display_name: String) -> void:
@@ -154,11 +200,13 @@ func _apply_look() -> void:
 
 func _on_join_requested(display_name: String, code: String) -> void:
 	LocalSettings.new(settings_path).set_display_name(display_name)
+	_display_name = display_name
 	net.join(display_name, code)
 
 
 func _on_create_requested(display_name: String, listed: bool) -> void:
 	LocalSettings.new(settings_path).set_display_name(display_name)
+	_display_name = display_name
 	net.create_room(display_name, listed)
 
 
@@ -175,6 +223,7 @@ func _on_room_joined(code: String) -> void:
 func _on_left_room() -> void:
 	login_screen.close()
 	character_screen.close()
+	wardrobe_screen.close()
 	room_screen.close()
 	room_panel.clear()
 	_in_room = false

@@ -33,6 +33,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   wrong is put right. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the
   look and the others see them at once. Inside Tòa A a player is hidden from the room and sends no position. Logging in
   again restores the step and the items; the player always starts at the gate spawn.
+- **Wardrobe** (G5b): **I** opens "Thẻ SV & Tủ đồ". **Lưu** sends the look with the G4 profile message; the server
+  allows only owned clothes and accessories (the UIT polo, the freshman cap), keeps the lanyard with the card, and
+  shows the new look to the room at once.
 - **Login** (G3): after **Bắt đầu** the login screen (Figma 56:42) opens before the room screen. The Web build signs in
   with Google; only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs
   in with a name, and only on a server started with `--dev-login`. The server keeps one account per Google account in

@@ -4,7 +4,8 @@ Code-drawn pixel art (no image model), upgraded from the owner's v1 handoff scri
 Sheet: 7 columns (idle0, idle1, walk0, walk1, walk2, walk3, sit) x 4 rows (down, left, right, up) of 16x32
 frames, 112x128 px. Feet at the bottom centre of each frame. Left is the right view mirrored.
 
-Layers, bottom to top: body (skin, eyes, shoes) -> bottom (pants) -> top (shirt) -> lanyard -> hair.
+Layers, bottom to top: body (skin, eyes, shoes) -> bottom (pants) -> top (shirt) -> lanyard -> hair ->
+accessory (G5b: the freshman cap, a UIT-blue cap with a white logo dot, worn over every hair style).
 Every clothing layer is cut from the body's region labels of the same frame, so all layers line up pixel for
 pixel in every frame. Skin and hair use key ramps (SKIN_KEY, HAIR_KEY) that the game's palette-swap shader
 replaces with the chosen skin tone and hair colour; any layer may use them (the hair casts a skin shadow).
@@ -209,6 +210,21 @@ HAIR = {
     },
 }
 
+# Accessories (G5b): label grids over the head, rows from the top of the frame. G/H/M/D are the uit_blue ramp
+# (light to dark), w the white logo dot. The left view is the right ("side") view mirrored, like every layer.
+ACCESSORIES = {
+    "freshman_cap": {
+        "down": [E, ".....OOOOOO.....", "...OOGGHHHHOO...", "..OGGHHwwHHHMO..", "..OGHHHwwHHHMO..",
+                 ".OGHHHHHHHHHHMO.", ".OMMMMMMMMMMMDO.", ".OGHHHHHHHHHHMO.", "..OMMMMMMMMMMO..",
+                 "...OOOOOOOOOO..."],
+        "up": [E, ".....OOOOOO.....", "...OOGGHHHHOO...", "..OGGHHHHHHHMO..", "..OGHHHHHHHHMO..",
+               ".OGHHHHHHHHHHMO.", ".OHHHHHHHHHHHMO.", ".OMMMMO..OMMMDO.", "..OOOOO..OOOOO.."],
+        "side": [E, "....OOOOOO......", "...OGGHHHHOO....", "..OGHHHHHHHHO...", "..OHHHHHHHwwO...",
+                 "..OHHHHHHHHHHO..", "..OMHHHHHHHHHMO.", "..OMMMMMMMHHHHHO", "...OOOOOOOMMMMDO",
+                 "..........OOOOO."],
+    },
+}
+
 TOPS = {  # regions covered, colour ramp, sleeve trims and details per view: (row, col, part)
     "tee": {"cover": "TA", "ramp": "tee"},
     "shirt": {"cover": "TAW", "ramp": "shirt"},
@@ -371,6 +387,11 @@ def frame_layers(direction, kind):
         if kind == "sit":
             shift(hair, 0, 24, 3)
         layers["hair_" + style] = hair
+    for acc in ACCESSORIES:  # moves with the head, like the hair
+        worn = grid(ACCESSORIES[acc][view])
+        if kind == "sit":
+            shift(worn, 0, 24, 3)
+        layers["acc_" + acc] = worn
     if kind == "idle1":  # breathing: head and shoulders drop 1 px
         for g in layers.values():
             shift(g, 0, 16, 1)
@@ -404,6 +425,10 @@ def material(layer, ch):
         if ch == "k":
             return (SKIN_KEY, 2)
         return (HAIR_KEY, {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
+    if layer.startswith("acc_"):
+        if ch == "w":
+            return (CLOTH["card"], 0)
+        return (CLOTH["uit_blue"], {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
     if layer == "lanyard":
         return {"b": (CLOTH["uit_blue"], 1), "c": (CLOTH["uit_blue"], 0), "w": (CLOTH["card"], 0),
                 "p": (CLOTH["uit_blue"], 3), "g": (CLOTH["card"], 3)}[ch]
@@ -514,6 +539,8 @@ for _t in TOPS:
     SHEETS["top_" + _t] = ("top_" + _t, None)
 for _h in HAIR:
     SHEETS["hair_" + _h] = ("hair_" + _h, None)
+for _a in ACCESSORIES:
+    SHEETS["accessory_" + _a] = ("acc_" + _a, None)
 
 
 def build():
@@ -547,6 +574,8 @@ def composite(sheets, look):
     if look.get("lanyard"):
         order.append("lanyard")
     order.append("hair_" + look["hair"])
+    if look.get("accessory"):
+        order.append("accessory_" + look["accessory"])
     comp = Image.new("RGBA", sheets["body"].size, (0, 0, 0, 0))
     for n in order:
         comp = Image.alpha_composite(comp, sheets[n])
@@ -587,7 +616,7 @@ CATALOG_NAMES = {  # (id, Vietnamese name) in creator order; ids are stable
     "bottom": [("jeans", "Jeans"), ("kaki", "Kaki")],
     "accessory": [("headphones", "Tai nghe", "Khóa · Piano hạng A"),
                   ("headband", "Băng đô", "Khóa · 20 quả bóng rổ"),
-                  ("freshman_cap", "Mũ tân SV", "Khóa · Qua cổng lần đầu")],
+                  ("freshman_cap", "Mũ tân SV", "Khóa · Nhận ở tòa A")],
 }
 LOCKED = {"uit_polo": "Nhận ở tòa A"}
 
@@ -630,6 +659,8 @@ def write_catalog(path):
                 lines.append(f"texture = {tex('top_' + oid)}")
             elif kind == "bottom":
                 lines.append(f"texture = {tex('bottom_' + oid)}")
+            elif kind == "accessory" and oid in ACCESSORIES:
+                lines.append(f"texture = {tex('accessory_' + oid)}")
             if kind == "accessory" or oid in LOCKED:
                 lines += ["locked = true", f'unlock_hint = "{entry[2] if kind == "accessory" else LOCKED[oid]}"']
             subs.append("\n".join(lines))
@@ -669,10 +700,10 @@ def main():
         {"skin": "skin_medium", "hair": "side_part", "hair_colour": "hair_black", "top": "shirt", "bottom": "kaki"},
         {"skin": "skin_tan", "hair": "curly", "hair_colour": "hair_dark_brown", "top": "hoodie", "bottom": "jeans"},
         {"skin": "skin_light", "hair": "ponytail", "hair_colour": "hair_black", "top": "uit_polo", "bottom": "kaki",
-         "lanyard": True},
+         "lanyard": True, "accessory": "freshman_cap"},
         {"skin": "skin_medium", "hair": "long", "hair_colour": "hair_dark_brown", "top": "tee", "bottom": "kaki"},
         {"skin": "skin_light", "hair": "bun", "hair_colour": "hair_brown", "top": "shirt", "bottom": "jeans",
-         "lanyard": True},
+         "lanyard": True, "accessory": "freshman_cap"},
     ]
     comps = [composite(sheets, lk) for lk in looks]
     sheet = Image.new("RGBA", (comps[0].width, comps[0].height), bg)
@@ -696,6 +727,20 @@ def main():
         frames.append(f.resize((f.width * s, f.height * s), Image.NEAREST).convert("P"))
     frames[0].save(os.path.join(review, "preview_walk_x6.gif"), save_all=True, append_images=frames[1:],
                    duration=125, loop=0, disposal=2)
+    # The freshman cap over every hair style (G5b review): each style facing down, left, right, up, then sitting.
+    caps = []
+    for i, style in enumerate(HAIR):
+        colour = ["hair_black", "hair_dark_brown"][i % 2]
+        caps.append(composite(sheets, {"skin": "skin_light", "hair": style, "hair_colour": colour, "top": "uit_polo",
+                                       "bottom": "jeans", "lanyard": True, "accessory": "freshman_cap"}))
+    cap_line = Image.new("RGBA", (len(caps) * (5 * W + 4 * pad) + (len(caps) - 1) * 8, H), bg)
+    for i, comp in enumerate(caps):
+        ox = i * (5 * W + 4 * pad + 8)
+        for j in range(4):
+            cap_line.alpha_composite(comp.crop((0, j * H, W, j * H + H)), (ox + j * (W + pad), 0))
+        cap_line.alpha_composite(comp.crop((6 * W, 0, 7 * W, H)), (ox + 4 * (W + pad), 0))
+    cap_line.resize((cap_line.width * s, cap_line.height * s), Image.NEAREST).save(
+        os.path.join(review, "preview_cap_x6.png"))
     print(json.dumps({"ok": True, "sheets": len(sheets), "size": list(sheets["body"].size)}))
 
 

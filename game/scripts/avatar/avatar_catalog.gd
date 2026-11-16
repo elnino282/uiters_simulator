@@ -14,10 +14,12 @@ extends Resource
 @export var hair_colours: Array[AvatarOption] = []
 @export var tops: Array[AvatarOption] = []
 @export var bottoms: Array[AvatarOption] = []
-## Shown on the creator as locked rows; no art yet.
+## Locked on the creator; the wardrobe (G5b) offers the ones a player owns. Only the freshman cap has a sheet so far.
 @export var accessories: Array[AvatarOption] = []
 
-const KINDS: Array[StringName] = [&"skin", &"hair_style", &"hair_colour", &"top", &"bottom"]
+const KINDS: Array[StringName] = [&"skin", &"hair_style", &"hair_colour", &"top", &"bottom", &"accessory"]
+## Kinds where an empty ID is valid: nothing worn.
+const OPTIONAL_KINDS: Array[StringName] = [&"accessory"]
 
 
 func options(kind: StringName) -> Array[AvatarOption]:
@@ -32,6 +34,8 @@ func options(kind: StringName) -> Array[AvatarOption]:
 			return tops
 		&"bottom":
 			return bottoms
+		&"accessory":
+			return accessories
 	return []
 
 

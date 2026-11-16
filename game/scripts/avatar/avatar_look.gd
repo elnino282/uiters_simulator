@@ -1,12 +1,14 @@
 class_name AvatarLook
 extends RefCounted
-## What a player looks like (G4): one option ID per kind, plus the lanyard that comes with the student card (G5).
+## What a player looks like (G4): one option ID per kind (the accessory may be empty: none worn, G5b), plus the
+## lanyard that comes with the student card (G5).
 ## On the server only ServerProgress sets the lanyard and the clothes given in the first quest.
 ## Stored on the server as `players.avatar_json` (PD-048) and sent with each player's spawn (PD-047). Pure data:
 ## AvatarCatalog says which IDs exist; Paperdoll draws it.
 
 const DEFAULTS := {
 	&"skin": &"skin_light", &"hair_style": &"short", &"hair_colour": &"hair_black", &"top": &"tee", &"bottom": &"jeans",
+	&"accessory": &"",
 }
 
 var ids: Dictionary = DEFAULTS.duplicate()
@@ -42,7 +44,8 @@ func to_json() -> String:
 
 
 ## Receiving item `item_id` (G5, GDD §2a): the student card brings the lanyard, and the clothes an item unlocks (its
-## avatar option, e.g. the UIT polo) are put on at once; accessories wait for the wardrobe (G5b). True if it changed.
+## avatar option, e.g. the UIT polo) are put on at once; an accessory (the freshman cap) is only unlocked: the player
+## puts it on in the wardrobe. True if it changed.
 func receive_item(item_id: StringName, inventory: InventorySystem, catalog: AvatarCatalog) -> bool:
 	var before := to_json()
 	if item_id == GameState.STUDENT_CARD:
@@ -50,7 +53,7 @@ func receive_item(item_id: StringName, inventory: InventorySystem, catalog: Avat
 	var item := inventory.definition(item_id)
 	if item != null and not item.avatar_option.is_empty():
 		for kind: StringName in AvatarCatalog.KINDS:
-			if catalog.find(kind, item.avatar_option) != null:
+			if not AvatarCatalog.OPTIONAL_KINDS.has(kind) and catalog.find(kind, item.avatar_option) != null:
 				set_id(kind, item.avatar_option)
 	return to_json() != before
 
@@ -67,6 +70,9 @@ static func from_json(text: String, catalog: AvatarCatalog, strict: bool = false
 		return null if strict else look
 	for kind: StringName in AvatarCatalog.KINDS:
 		var id := StringName(str(data.get(String(kind), "")))
+		if id.is_empty() and AvatarCatalog.OPTIONAL_KINDS.has(kind):
+			look.set_id(kind, id)
+			continue
 		var option := catalog.find(kind, id)
 		if option == null or (strict and option.locked and not owned.has(id)):
 			if strict:
@@ -82,6 +88,6 @@ static func random(catalog: AvatarCatalog, rng: RandomNumberGenerator) -> Avatar
 	var look := AvatarLook.new()
 	for kind: StringName in AvatarCatalog.KINDS:
 		var choices := catalog.choosable(kind)
-		if not choices.is_empty():
+		if not choices.is_empty() and not AvatarCatalog.OPTIONAL_KINDS.has(kind):
 			look.set_id(kind, choices[rng.randi_range(0, choices.size() - 1)].id)
 	return look

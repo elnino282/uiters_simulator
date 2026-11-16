@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G5a). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G5b). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -32,7 +32,10 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   lanyard come from the first quest). A new account creates its character after login; the look is stored on the
   server and everyone sees it, including the lanyard and polo received mid-session.
 - **First quest (G5a):** levels and doors (`LevelHost.enter`, `LevelExit`), the Tòa A interior, the three-step quest,
-  and `ServerProgress` with `players.progress_json` (schema 2). The wardrobe and the cap's art are G5b.
+  and `ServerProgress` with `players.progress_json` (schema 2).
+- **Wardrobe (G5b):** I opens "Thẻ SV & Tủ đồ" (Figma 85:110): change the top (the UIT polo once owned) and bottom, put
+  the freshman cap on or off; the server allows only owned items and the room sees the new look. The cap is code-drawn
+  in `make_paperdoll.py`. The other four menu tabs show "Sắp có" until G10.
 - **Network (G1–G3):** a headless Godot server and WebSocket clients. After Bắt đầu the login screen signs in with a
   Google `@gm.uit.edu.vn` account on the Web build (a name on a `--dev-login` server for desktop); accounts are stored
   on the server in SQLite. Then the room screen asks for a display name and a room (the shared room UIT, a private room by its 6-character code, or a new one); players see the
@@ -56,12 +59,21 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G2c | Names above heads, chat, bubbles, HUD parts (Figma 57:76) | Done 2026-11-16 (PR #63) |
 | G3 | Google sign-in (UIT accounts), server token check, SQLite `players`, login screen (Figma 56:42) | Done 2026-11-16 (PR #64) |
 | G4 | Character creation (16x32 paperdoll, Figma 56:85), lanyard layer, appearance sync; wardrobe moved to G5 | Done 2026-11-16 (PR #65) |
-| G5a | First quest: Tòa A interior (greybox), doors and level cache (PD-049), card + lanyard, UIT polo, cap unlock, progress on the server | **Done 2026-11-16** (not committed) |
-| G5b | Wardrobe (Figma first, owner approves), freshman cap art in `make_paperdoll.py` | **Next** |
-| G6–G11 | Minigames, versus, full UI, release | See ONLINE_PLAN §5 |
+| G5a | First quest: Tòa A interior (greybox), doors and level cache (PD-049), card + lanyard, UIT polo, cap unlock, progress on the server | Done 2026-11-16 (PR #66) |
+| G5b | Wardrobe "Thẻ SV & Tủ đồ" (Figma 85:110, key I), freshman cap art in `make_paperdoll.py` | **Done 2026-11-16** (not committed) |
+| G6 | Minigame frame + Ném bóng (basketball P0) | **Next** |
+| G7–G11 | Piano, versus, full UI, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
+- G5b (2026-11-16, macOS, Godot 4.7.2): all 59 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log, in a fresh clone whose import rewrote no tracked file (in this checkout the
+  first run caught the old "I opens nothing" check in `pause_flow_test`, updated and rerun). New suite:
+  `wardrobe_screen_test` 173 checks (copy and layout against Figma 85:110, offered clothes, the cap, Hoàn tác and Lưu,
+  the offline shell, a real server refusing an unowned cap and a second client seeing the cap). Changed:
+  `avatar_test` 127, `pause_flow_test` 65 (I opens the wardrobe; Esc closes it without pausing), `scene_load_test` 273.
+  Python checks pass (`unittest` 35 OK). The cap sheet was checked in Pixelorama (28 frames, no stray pixels or holes)
+  and approved by the owner. Not run by hand: two desktop windows, the Web build.
 - G5a (2026-11-16, macOS, Godot 4.7.2): all 58 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log, in this checkout and in a fresh clone (whose import rewrote no tracked file).
   New suites: `level_swap_test` 37 checks, `orientation_quest_test` 38 (the whole quest offline through E),
@@ -135,6 +147,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | Tòa A is private: players inside do not see each other; the door and counter places are provisional | Shared interiors later; verify the counter (GDD §2a [MỞ]) |
 | The server trusts that a reported quest event happened (it checks only the order) | Acceptable for the first quest; minigame scores get server checks (PD-047) |
 | Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
+| `GameShell` is 277 lines (online screens, chat, doors, progress, wardrobe) | Split the online screen flow into a `*_wiring.gd` helper before G6 adds the minigame frame |
 | `GameplayRoot` grows into a god object (171 lines after G5a, PD-002 limit about 150) | Split the level binding out as a `*_wiring.gd` before it grows again |
 | Basketball paperdoll animation volume (about 18 frames × 4 directions × layers) | Greybox first; art only on request |
 | Placements read as campus claims | Provisional flags in data and `CAMPUS_REFERENCE.md` |
