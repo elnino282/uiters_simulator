@@ -8,11 +8,15 @@ extends RefCounted
 ## Scores (G6b): online (bind_net) an Arcade round is opened on the server when it starts and its summary sent when it
 ## ends; the server's answer (saved, best, record, items) and the leaderboard (this week, all time, "Đang xem") fill
 ## the menu and the result. Offline nothing is saved and the record is the session's best.
+## Đối kháng (G8): the court menu hands over to VersusWiring, which shows its screens in the same host while this
+## object keeps holding the mode; Quay lại there comes back to the court menu, Rời sân closes everything.
 
 ## An Arcade round ended.
 signal round_finished(court_id: StringName, summary: Dictionary)
 ## The server gave items for a round (the headband); the shell shows them.
 signal items_received(item_ids: Array[StringName])
+## A versus match ended (VersusScreen's summary).
+signal match_finished(court_id: StringName, summary: Dictionary)
 ## The flow closed and gave the controls back.
 signal closed
 
@@ -29,12 +33,17 @@ var court_id: StringName = &""
 var has_item: Callable = func(_item_id: StringName) -> bool: return false
 ## The best Arcade score: the server's all-time best online, the session's best offline (below 0: none).
 var best_points: int = -1
+var versus: VersusWiring
 var _net: NetClient
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 	modes = mode_controller
 	host = minigame_host
+	versus = VersusWiring.new(_swap)
+	versus.back_requested.connect(_show_menu)
+	versus.leave_requested.connect(close)
+	versus.match_finished.connect(match_finished.emit)
 
 
 ## Sends Arcade rounds to the server through `net` and fills records and leaderboards from it (G6b).
@@ -76,6 +85,7 @@ func _show_menu() -> void:
 	menu.show_online(is_online())
 	menu.focus_default()
 	menu.shootout_chosen.connect(_start_shootout)
+	menu.versus_chosen.connect(func() -> void: versus.open(court_id))
 	menu.back_requested.connect(close)
 	_request_board()
 

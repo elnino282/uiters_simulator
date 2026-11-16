@@ -15,7 +15,7 @@ extends RefCounted
 
 ## Something the view and the HUD show: &"shot" (seat, quality %), &"score" (team, points), &"dunk" (seat, 0),
 ## &"block" (blocker, victim), &"steal" (stealer, victim), &"fake" (seat, 0), &"pass" (from, to), &"pickup" (seat, 0),
-## &"live" (team with the ball, 0), &"over" (winner, 0).
+## &"alleyoop" (passer, dunker), &"live" (team with the ball, 0), &"over" (winner, 0).
 signal event(tick: int, kind: StringName, a: int, b: int)
 
 enum BallMode { HELD, SHOT, PASS, LOOSE }
@@ -512,8 +512,15 @@ func _step_ball() -> void:
 				and (taker == null or flat < Vector2(at.x, at.y).distance_to(taker.pos)):
 			taker = athlete
 	if taker != null:
+		# A teammate who catches a pass in the air next to the hoop dunks it at once: the alley-oop.
+		var alley := ball_mode == BallMode.PASS and shooter >= 0 and athletes[shooter].team == taker.team \
+				and taker.seat != shooter and taker.action == AthleteState.Action.BLOCK and _can_dunk(taker)
+		var passer := shooter
 		_give(taker)
 		event.emit(tick, &"pickup", taker.seat, 0)
+		if alley:
+			_start_dunk(taker)
+			event.emit(tick, &"alleyoop", passer, taker.seat)
 
 
 ## The ball does not leave the court: it comes back from just outside the lines.

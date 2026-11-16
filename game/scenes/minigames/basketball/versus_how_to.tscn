@@ -1,0 +1,437 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_how_to.gd" id="1_view"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+
+[node name="VersusHowTo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_view")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 62:200 (15 · Hướng dẫn điều khiển), half scale"
+
+[node name="Floor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_floor")
+full_court = true
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="BackPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 106.0
+offset_bottom = 45.0
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Row" type="HBoxContainer" parent="BackPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="EscKey" type="Control" parent="BackPanel/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "Esc"
+
+[node name="BackLabel" type="Label" parent="BackPanel/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Quay lại"
+
+[node name="Back" type="Button" parent="BackPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+flat = true
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Cách chơi"
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 60.0
+offset_right = 624.0
+offset_bottom = 330.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Tabs" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="PcTab" type="Button" parent="Panel/Rows/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "PC"
+
+[node name="AndroidTab" type="Button" parent="Panel/Rows/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+disabled = true
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Android"
+
+[node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Left" type="VBoxContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Move" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Move"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Move/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="W" type="Control" parent="Panel/Rows/Columns/Left/Move/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "W"
+
+[node name="A" type="Control" parent="Panel/Rows/Columns/Left/Move/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "A"
+
+[node name="S" type="Control" parent="Panel/Rows/Columns/Left/Move/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "S"
+
+[node name="D" type="Control" parent="Panel/Rows/Columns/Left/Move/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "D"
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Left/Move/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Move/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Di chuyển"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Columns/Left/Move/Row/Text"]
+layout_mode = 2
+text = "8 hướng, tự dẫn bóng khi cầm bóng"
+
+[node name="Shoot" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Shoot"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="J" type="Control" parent="Panel/Rows/Columns/Left/Shoot/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "J"
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Shoot/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Ném (giữ, thả)"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Columns/Left/Shoot/Row/Text"]
+layout_mode = 2
+text = "Giữ để nhảy, thả khi kim vào vùng xanh"
+
+[node name="Fake" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Fake"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Fake/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="J" type="Control" parent="Panel/Rows/Columns/Left/Fake/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "J"
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Left/Fake/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Fake/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Giả ném (chạm nhanh)"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Columns/Left/Fake/Row/Text"]
+layout_mode = 2
+text = "Lừa đối thủ nhảy chặn"
+
+[node name="Dash" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Dash"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Dash/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Shift" type="Control" parent="Panel/Rows/Columns/Left/Dash/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "Shift"
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Left/Dash/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Dash/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Lướt"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Columns/Left/Dash/Row/Text"]
+layout_mode = 2
+text = "Tăng tốc ngắn, hồi 1,5 giây"
+
+[node name="Right" type="VBoxContainer" parent="Panel/Rows/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Steal" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Steal"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Steal/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="K" type="Control" parent="Panel/Rows/Columns/Right/Steal/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "K"
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Right/Steal/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Steal/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Cướp bóng"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Columns/Right/Steal/Row/Text"]
+layout_mode = 2
+text = "Đứng gần, phía trước người cầm bóng"
+
+[node name="Block" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Block"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Block/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="L" type="Control" parent="Panel/Rows/Columns/Right/Block/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "L"
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Right/Block/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Block/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Chặn"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Columns/Right/Block/Row/Text"]
+layout_mode = 2
+text = "Nhảy đúng lúc đối thủ ném"
+
+[node name="Dunk" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Dunk"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Dunk/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Shift" type="Control" parent="Panel/Rows/Columns/Right/Dunk/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "Shift"
+
+[node name="J" type="Control" parent="Panel/Rows/Columns/Right/Dunk/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "J"
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Right/Dunk/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Dunk/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Úp rổ"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Columns/Right/Dunk/Row/Text"]
+layout_mode = 2
+text = "Lướt vào vùng gần rổ rồi ném"
+
+[node name="Pass" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Pass"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Pass/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="I" type="Control" parent="Panel/Rows/Columns/Right/Pass/Row/Keys"]
+layout_mode = 2
+script = ExtResource("3_key")
+text = "I"
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Right/Pass/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Pass/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Chuyền (2v2)"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Columns/Right/Pass/Row/Text"]
+layout_mode = 2
+text = "Chuyền cho đồng đội gần nhất"
+
+[node name="Spacer" type="Control" parent="Panel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Start" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Đã hiểu, vào trận"

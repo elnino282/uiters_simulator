@@ -103,6 +103,10 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/match_sim_test.gd
       - name: Versus AI (three levels, never idle, whole matches, G8)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/basketball_ai_test.gd
+      - name: Versus menu screens (kind, difficulty, controls, pause, result, G8)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_menus_test.gd
+      - name: Versus in the shell (flow, match, pause, result, G8)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_test.gd
       - name: Pause flow (main scene)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/pause_flow_test.gd
       - name: Readable sign (main scene)

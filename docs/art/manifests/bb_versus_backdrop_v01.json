@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_versus_backdrop_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Versus court backdrop (G8): what is seen beyond the far sideline, 256x140, tiles along x. Sky and clouds, a white and blue teaching block in bays of 64 px, three trees, a hedge, a chain-link fence on a low wall, and at the bottom (rows 128-139) the floor's own apron rows. Generic campus scenery, not a claim about a real building. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 256,
+    "height": 140,
+    "frame_width": 256,
+    "frame_height": 140
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_versus_court_v01/make_court.py (Python + Pillow) draws the sprite and its review sheets at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files. Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png (see uit_basketball_court_reference). Review sheets: game/art_source/bb_versus_court_v01/review/*_{1x,4x}.png and court_scene_preview_{1x,2x}.png.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/versus/versus_backdrop_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 256,
+        "height": 140,
+        "frame_width": 256,
+        "frame_height": 140
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
+}

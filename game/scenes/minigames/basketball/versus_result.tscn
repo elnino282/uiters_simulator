@@ -1,0 +1,332 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_result.gd" id="1_view"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+
+[sub_resource type="StyleBoxFlat" id="team_red"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+bg_color = Color(0.768627, 0.423529, 0.337255, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="team_green"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+bg_color = Color(0.321569, 0.478431, 0.286275, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="table_box"]
+content_margin_left = 0.0
+content_margin_top = 3.0
+content_margin_right = 0.0
+content_margin_bottom = 3.0
+bg_color = Color(0.87451, 0.74902, 0.541176, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="row_lit"]
+content_margin_left = 3.0
+content_margin_top = 2.0
+content_margin_right = 3.0
+content_margin_bottom = 2.0
+bg_color = Color(0.898039, 0.67451, 0.411765, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="elo_box"]
+content_margin_left = 7.0
+content_margin_top = 5.0
+content_margin_right = 7.0
+content_margin_bottom = 5.0
+bg_color = Color(0.133333, 0.12549, 0.203922, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxEmpty" id="row_plain"]
+content_margin_left = 3.0
+content_margin_top = 2.0
+content_margin_right = 3.0
+content_margin_bottom = 2.0
+
+[node name="VersusResult" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_view")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 64:161 (19 · Kết quả trận + Elo), half scale"
+
+[node name="Floor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_floor")
+full_court = true
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Columns" type="HBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Left" type="VBoxContainer" parent="Center/Card/Columns"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Heading" type="Label" parent="Center/Card/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Thắng!"
+
+[node name="ScoreRow" type="HBoxContainer" parent="Center/Card/Columns/Left"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="RedChip" type="Label" parent="Center/Card/Columns/Left/ScoreRow"]
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+theme_override_styles/normal = SubResource("team_red")
+text = "ĐỎ"
+
+[node name="Score" type="Label" parent="Center/Card/Columns/Left/ScoreRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0 – 0"
+
+[node name="GreenChip" type="Label" parent="Center/Card/Columns/Left/ScoreRow"]
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+theme_override_styles/normal = SubResource("team_green")
+text = "XANH"
+
+[node name="Table" type="PanelContainer" parent="Center/Card/Columns/Left"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("table_box")
+
+[node name="TableRows" type="VBoxContainer" parent="Center/Card/Columns/Left/Table"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Header" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_plain")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Header"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Player" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Cầu thủ"
+
+[node name="Points" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+text = "Điểm"
+horizontal_alignment = 1
+
+[node name="Shots" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "Vào/Ném"
+horizontal_alignment = 1
+
+[node name="Threes" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = "3đ"
+horizontal_alignment = 1
+
+[node name="Steals" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+text = "Cướp"
+horizontal_alignment = 1
+
+[node name="Blocks" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+text = "Chặn"
+horizontal_alignment = 1
+
+[node name="Dunks" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+text = "Úp rổ"
+horizontal_alignment = 1
+
+[node name="Mine" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_lit")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Mine"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Player" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Bạn"
+
+[node name="PointsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="ShotsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0/0"
+horizontal_alignment = 1
+
+[node name="ThreesValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="StealsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="BlocksValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="DunksValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="Unrated" type="Label" parent="Center/Card/Columns/Left"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Đấu NPC không tính Elo"
+
+[node name="Spacer" type="Control" parent="Center/Card/Columns/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Card/Columns/Left"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Rematch" type="Button" parent="Center/Card/Columns/Left/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Đấu lại"
+
+[node name="Leave" type="Button" parent="Center/Card/Columns/Left/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Rời sân"
+
+[node name="EloColumn" type="VBoxContainer" parent="Center/Card/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(171, 0)
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="EloBox" type="PanelContainer" parent="Center/Card/Columns/EloColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("elo_box")
+
+[node name="EloRows" type="VBoxContainer" parent="Center/Card/Columns/EloColumn/EloBox"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="EloTitle" type="Label" parent="Center/Card/Columns/EloColumn/EloBox/EloRows"]
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+theme_override_colors/font_color = Color(0.87451, 0.74902, 0.541176, 1)
+text = "Elo đối kháng"
+
+[node name="EloLine" type="HBoxContainer" parent="Center/Card/Columns/EloColumn/EloBox/EloRows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="EloChange" type="Label" parent="Center/Card/Columns/EloColumn/EloBox/EloRows/EloLine"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+text = "…"
+
+[node name="EloArrow" type="Control" parent="Center/Card/Columns/EloColumn/EloBox/EloRows/EloLine"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(10, 16)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EloAfter" type="Label" parent="Center/Card/Columns/EloColumn/EloBox/EloRows/EloLine"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+
+[node name="EloRank" type="Label" parent="Center/Card/Columns/EloColumn/EloBox/EloRows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MinigameHudLabel"
+
+[node name="BoardTitle" type="Label" parent="Center/Card/Columns/EloColumn"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Bảng xếp hạng Elo"
+
+[node name="Board" type="PanelContainer" parent="Center/Card/Columns/EloColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("table_box")
+
+[node name="BoardRows" type="VBoxContainer" parent="Center/Card/Columns/EloColumn/Board"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0

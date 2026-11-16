@@ -1,14 +1,18 @@
 class_name CourtMenu
 extends Control
 ## 11 · Chọn trò ở sân (G6, Figma 61:49, half scale): the two basketball games of a court. Ném bóng plays an Arcade
-## round of 60 seconds or a free Luyện tập session; Đối kháng is shown but locked ("Sắp có") until G8. Esc (or Quay lại) goes back to the campus. A view only:
+## round of 60 seconds or a free Luyện tập session; Đối kháng (G8) opens the versus flow, and its chip shows the
+## player's Elo once online matches exist (G9). Esc (or Quay lại) goes back to the campus. A view only:
 ## BasketballWiring listens to its signals.
 
 ## Ném bóng was chosen: Arcade, or Luyện tập when `practice`.
 signal shootout_chosen(practice: bool)
+## Đối kháng was chosen.
+signal versus_chosen
 signal back_requested
 
-const SOON := "Sắp có"
+const ELO_FORMAT := "Elo: %d"
+const NO_ELO := "Elo: —"
 const RECORD_FORMAT := "Kỷ lục: %d điểm"
 const NO_RECORD := "Kỷ lục: —"
 const TOP_FORMAT := "Top tuần: %s · %d điểm"
@@ -21,15 +25,18 @@ func _ready() -> void:
 	(%PlayShootout as Button).pressed.connect(shootout_chosen.emit.bind(false))
 	(%PlayPractice as Button).pressed.connect(shootout_chosen.emit.bind(true))
 	(%Back as Button).pressed.connect(back_requested.emit)
-	var versus := %PlayVersus as Button
-	versus.disabled = true
-	versus.tooltip_text = SOON
-	(%VersusChip as Label).text = SOON
+	(%PlayVersus as Button).pressed.connect(versus_chosen.emit)
+	show_elo(-1)
 
 
 ## Keyboard focus on Arcade (the wiring calls it when the menu opens in the game).
 func focus_default() -> void:
 	(%PlayShootout as Button).grab_focus()
+
+
+## The player's versus rating (fewer than 0: none yet, or offline).
+func show_elo(rating: int) -> void:
+	(%VersusChip as Label).text = ELO_FORMAT % rating if rating >= 0 else NO_ELO
 
 
 ## The player's best Ném bóng score (fewer than 0: none yet).

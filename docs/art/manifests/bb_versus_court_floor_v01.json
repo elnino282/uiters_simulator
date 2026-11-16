@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_versus_court_floor_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Versus court floor (G8): the whole outdoor court seen in plan, 1056x232 for world x -528..528, y -112..120 (world (0, 0) is pixel (528, 112)). Dark green paint with scuffs, terracotta keys and centre circle, white 2 px lines (boundary, centre line and circle, keys with lane marks, free-throw arcs, the three-point arcs of radius 150 round (+-440, 0) running out at the sidelines), painted shade under both hoops and under the backdrop's trees, a worn concrete apron. Game-only layout, not a survey of the real court. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1056,
+    "height": 232,
+    "frame_width": 1056,
+    "frame_height": 232
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_versus_court_v01/make_court.py (Python + Pillow) draws the sprite and its review sheets at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files. Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png (see uit_basketball_court_reference). Review sheets: game/art_source/bb_versus_court_v01/review/*_{1x,4x}.png and court_scene_preview_{1x,2x}.png.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/versus/versus_court_floor_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 1056,
+        "height": 232,
+        "frame_width": 1056,
+        "frame_height": 232
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
+}

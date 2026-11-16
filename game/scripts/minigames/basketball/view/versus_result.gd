@@ -1,0 +1,158 @@
+class_name VersusResult
+extends Control
+## 19 · Kết quả trận + Elo (G8, Figma 64:161, half scale). Left: "Thắng!" or "Thua!", the score between the two
+## teams' chips, the player's line of the statistics (Điểm, Vào/Ném, 3đ, Cướp, Chặn, Úp rổ), Đấu lại and Rời sân.
+## Right, for a rated match (G9): the Elo change, the player's rank and the top five of the Elo leaderboard with the
+## player's own row lit (below the five when outside them). A match against the computer is not rated: the right side
+## is hidden and one line says so. Esc leaves. A view only: VersusWiring listens to its signals.
+
+signal rematch_requested
+signal leave_requested
+
+const WON := "Thắng!"
+const LOST := "Thua!"
+const SCORE_FORMAT := "%d – %d"
+const SHOTS_FORMAT := "%d/%d"
+const ELO_CHANGE_FORMAT := "%+d"
+const RANK_FORMAT := "Hạng %d"
+const WAITING := "…"
+const MORE := "···"
+const YOU := "Bạn"
+const GOOD := Color("527a49")
+## Elo gained and lost, on the ink box.
+const ELO_UP := Color("a4bb72")
+const ELO_DOWN := Color("c46c56")
+## The "→" of the Elo line, which Uiters Pixel has no glyph for: one character is one pixel.
+const ARROW: PackedStringArray = [
+	".....#....",
+	".....##...",
+	"########..",
+	"#########.",
+	"########..",
+	".....##...",
+	".....#....",
+]
+## Top of the arrow inside its 16 px line, so it sits at the digits' middle.
+const ARROW_TOP := 5
+
+var _elo_colour := ELO_UP
+var _row_padding := StyleBoxEmpty.new()
+
+
+func _ready() -> void:
+	(%Rematch as Button).pressed.connect(rematch_requested.emit)
+	(%Leave as Button).pressed.connect(leave_requested.emit)
+	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
+		_row_padding.set_content_margin(side, 5.0)
+	for side: Side in [SIDE_TOP, SIDE_BOTTOM]:
+		_row_padding.set_content_margin(side, 1.0)
+	var arrow := %EloArrow as Control
+	arrow.draw.connect(func() -> void:
+		for y in ARROW.size():
+			for x in ARROW[y].length():
+				if ARROW[y][x] == "#":
+					arrow.draw_rect(Rect2(x, ARROW_TOP + y, 1, 1), _elo_colour))
+
+
+## Keyboard focus on Đấu lại (the wiring calls it when the result opens in the game).
+func focus_default() -> void:
+	(%Rematch as Button).grab_focus()
+
+
+## Shows a match summary: {"winner": 0 red / 1 green, "my_team", "score": [red, green], "stats": {"shots", "makes",
+## "threes", "dunks", "steals", "blocks"}, "rated"}. A rated match waits for show_elo().
+func show_result(summary: Dictionary) -> void:
+	var my_team := int(summary.my_team)
+	var score: Array = summary.score
+	var heading := %Heading as Label
+	if int(summary.winner) == my_team:
+		heading.text = WON
+		heading.add_theme_color_override(&"font_color", GOOD)
+	else:
+		heading.text = LOST
+		heading.remove_theme_color_override(&"font_color")
+	(%Score as Label).text = SCORE_FORMAT % [int(score[0]), int(score[1])]
+	var stats: Dictionary = summary.get("stats", {})
+	(%PointsValue as Label).text = str(int(score[my_team]))
+	(%ShotsValue as Label).text = SHOTS_FORMAT % [int(stats.get("makes", 0)), int(stats.get("shots", 0))]
+	(%ThreesValue as Label).text = str(int(stats.get("threes", 0)))
+	(%StealsValue as Label).text = str(int(stats.get("steals", 0)))
+	(%BlocksValue as Label).text = str(int(stats.get("blocks", 0)))
+	(%DunksValue as Label).text = str(int(stats.get("dunks", 0)))
+	var rated := bool(summary.get("rated", false))
+	(%EloColumn as Control).visible = rated
+	(%Unrated as Label).visible = not rated
+	(%EloChange as Label).text = WAITING
+	(%EloArrow as Control).hide()
+	(%EloAfter as Label).hide()
+	(%EloRank as Label).hide()
+	_clear_rows()
+
+
+## The server's answer for a rated match (G9): the player's Elo before and after, and the Elo leaderboard
+## {"top": [{"rank", "name", "score", "mine"}], "own": {"rank", "score"}}.
+func show_elo(before: int, after: int, board: Dictionary) -> void:
+	_elo_colour = ELO_DOWN if after < before else ELO_UP
+	var change := %EloChange as Label
+	var result := %EloAfter as Label
+	change.text = ELO_CHANGE_FORMAT % (after - before)
+	result.text = str(after)
+	for label: Label in [change, result]:
+		label.add_theme_color_override(&"font_color", _elo_colour)
+	result.show()
+	(%EloArrow as Control).show()
+	(%EloArrow as Control).queue_redraw()
+	var own: Dictionary = board.get("own", {})
+	var own_rank := int(own.get("rank", 0))
+	(%EloRank as Label).text = RANK_FORMAT % own_rank
+	(%EloRank as Label).visible = own_rank > 0
+	_clear_rows()
+	var rows := %BoardRows as VBoxContainer
+	var top: Array = board.get("top", [])
+	for entry: Dictionary in top:
+		rows.add_child(_row(int(entry.rank), str(entry.name), int(entry.score), bool(entry.get("mine", false))))
+	if own_rank > top.size() and int(own.get("score", -1)) >= 0:
+		var more := Label.new()
+		more.text = MORE
+		more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rows.add_child(more)
+		rows.add_child(_row(own_rank, YOU, int(own.score), true))
+
+
+func row_count() -> int:
+	return (%BoardRows as Control).get_child_count()
+
+
+func _clear_rows() -> void:
+	var rows := %BoardRows as VBoxContainer
+	for child in rows.get_children():
+		rows.remove_child(child)
+		child.queue_free()
+
+
+## One leaderboard line (rank, name, score); the player's own line sits on a lit chip.
+func _row(rank: int, display_name: String, score: int, mine: bool) -> Control:
+	var line := HBoxContainer.new()
+	line.mouse_filter = MOUSE_FILTER_IGNORE
+	for part: Array in [[str(rank), 18.0, false], [display_name, 0.0, true], [str(score), 0.0, false]]:
+		var label := Label.new()
+		label.text = part[0]
+		label.custom_minimum_size.x = part[1]
+		label.size_flags_horizontal = SIZE_EXPAND_FILL if part[2] else SIZE_SHRINK_END
+		label.clip_text = part[2]
+		label.theme_type_variation = &"OnlineTitle" if mine else &""
+		line.add_child(label)
+	var chip := PanelContainer.new()
+	chip.mouse_filter = MOUSE_FILTER_IGNORE
+	if mine:
+		chip.theme_type_variation = &"ScoreChip"
+	else:
+		chip.add_theme_stylebox_override(&"panel", _row_padding)
+	chip.add_child(line)
+	return chip
+
+
+func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		leave_requested.emit()

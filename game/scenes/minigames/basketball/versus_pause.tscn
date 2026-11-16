@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_pause.gd" id="1_view"]
+
+[node name="VersusPause" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_view")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 64:81 (18 · Tạm dừng), half scale"
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Title" type="Label" parent="Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tạm dừng"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Tiếp tục"
+
+[node name="HowTo" type="Button" parent="Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Cách chơi"
+
+[node name="Settings" type="Button" parent="Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+disabled = true
+text = "Cài đặt"
+
+[node name="Leave" type="Button" parent="Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Rời trận"
+
+[node name="OnlineNote" type="Label" parent="Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Trận online vẫn đang chạy"
+horizontal_alignment = 1

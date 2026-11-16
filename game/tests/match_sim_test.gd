@@ -5,7 +5,8 @@ extends SceneTreeTest
 ## the court's edge, the dash and its cooldown. A jump shot released on the sweet tick scores (2 inside the line,
 ## 3 beyond) and a late one misses more; a very short press is a pump fake; THROW while dashing near the hoop is a
 ## dunk. A steal takes the ball only in reach and in front, and a miss leaves the stealer standing. A block needs
-## the hand at the ball inside the window. A pass reaches the teammate. A missed shot can be picked up. The match
+## the hand at the ball inside the window. A pass reaches the teammate, in the air at the hoop it is an alley-oop.
+## A missed shot can be picked up. The match
 ## ends at 11 and then stands still. The history keeps older ticks.
 
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
@@ -342,6 +343,17 @@ func _test_pass_and_pickup() -> void:
 	_step(intercepted, {0: Intent.make(Vector2.ZERO, Intent.PASS)})
 	_step(intercepted, {}, 120)
 	check(intercepted.holder == 2 and intercepted.rules.possession == 1, "An opponent standing in the way takes the pass")
+
+	var alley := _live(2)
+	alley.athletes[0].pos = HOOP - Vector2(150, 0)
+	alley.athletes[1].pos = HOOP - Vector2(40, 0)
+	alley.athletes[2].pos = Vector2(-400, 0)
+	alley.athletes[3].pos = Vector2(-400, 60)
+	_step(alley, {0: Intent.make(Vector2.ZERO, Intent.PASS)})
+	_step(alley, {}, 12)
+	_step(alley, {1: Intent.make(Vector2.ZERO, Intent.BLOCK)})
+	_step(alley, {}, 60)
+	check(_kinds().has(&"alleyoop") and _kinds().has(&"dunk") and alley.rules.score[0] == 2, "A pass caught in the air next to the hoop is an alley-oop: 2 points")
 
 	var miss := _live()
 	miss.athletes[0].pos = HOOP - Vector2(100, 0)

@@ -11,7 +11,7 @@ Plan tổng đã duyệt ở Cổng 1 (2026-11-17); các quyết định là PD-
 | 1 | Chuẩn bị: nhánh, mốc check, PD, file này | `feat/g7-piano` | Xong 2026-11-17 |
 | 2 | Vẽ màn thiếu vào Figma: 97:118 chọn bài, 98:123 hiệu chỉnh, 99:127 tạm dừng piano, 100:140 Bạn bè, 101:150 Sổ tay | – | Xong 2026-11-17 (chỉ thêm frame mới) |
 | 3 | G7 Piano | `feat/g7-piano` | Xong 2026-11-17, chưa merge, chưa có người chơi thử |
-| 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` | Chưa làm |
+| 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` (từ `feat/g7-piano`) | Xong 2026-11-17, **đang chờ Cổng 2** |
 | 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` | Chưa làm |
 | 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` | Chưa làm |
 
@@ -37,6 +37,7 @@ G11 (deploy, APK) ngoài phạm vi.
 
 | Ngày | Nhánh | Kết quả |
 |---|---|---|
+| 2026-11-17 | `feat/g8-versus-offline`, cuối G8 | 72/72 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh check đạt, `unittest` 42 OK |
 | 2026-11-17 | `feat/g7-piano`, cuối G7 | 67/67 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh `--check`/validate đạt, `unittest` 42 OK; bản Web xuất được và lên màn tiêu đề |
 | 2026-11-17 | `main` (f9461fd), mốc trước khi sửa | 63/63 bước Godot của `validate.yml` thoát 0; Python: `validate_repo`, `build_uit_campus --check`, `build_asset_index --check` đạt, `unittest` 35 test OK |
 
@@ -62,8 +63,31 @@ Cần chủ dự án làm hoặc quyết (không chặn G8):
    phản chiếu kính cửa, chữ "A" trên biển số, vân gỗ lặp, đệm ghế, tai nghe ở góc nhìn ngang và với tóc búi.
 4. Lúc làm có một Godot editor đang mở sẵn trên project: nếu nó đang mở `toa_a_interior.tscn` thì tải lại từ đĩa, đừng lưu đè.
 
-## Việc còn lại: G8 (pha tiếp theo)
+## G8 – đã làm
 
-Theo plan đã duyệt (Pha 4): `MatchParams`, `Intent`, `AthleteState`, `MatchRules`, `MatchSim`, `CourtFrame`, `ShotModel`,
-`BasketballAI` + 3 `.tres`, `VersusWiring`, các màn 61:150, 61:292, 62:200, 63:75, 64:81, 64:161; art Athlete và sân bằng script.
-Nhánh `feat/g8-versus-offline` tạo từ `feat/g7-piano`. Cuối G8 là Cổng 2.
+Chi tiết: [BASKETBALL.md](BASKETBALL.md) mục 4.7. Lõi `MatchSim` tất định, AI 3 mức, màn đấu, 5 màn menu, art Athlete và sân bằng script.
+
+Quyết định đưa ra trong lúc làm G8:
+- Cướp bóng lấy bóng luôn (không bật ra); bóng bị chặn thì bật ra và 10 tick đầu không ai nhặt được.
+- Đường chuyền bay thấp để đối thủ đứng chắn cắt được.
+- Vạch 3 điểm trên sân vẽ là cung tròn bán kính 150 (khớp cách tính điểm), không có đoạn thẳng ở góc.
+- Chip ở thẻ Đối kháng của menu sân hiện "Elo: —" cho tới G9.
+- Chữ nổi thêm ngoài Figma: "CƯỚP!", "ÚP RỔ!", "+2"/"+3" (Figma chỉ có "CHẶN!").
+- Nút Cài đặt trong tạm dừng và tab Android ở trang cách chơi đang khóa ("Sắp có").
+- Test cũ đổi có chủ đích: `shootout_test` kiểm "Đối kháng bị khóa tới G8" nay kiểm "đã mở".
+
+Cổng 2 – cần chủ dự án:
+1. Chơi thử: `godot --path game`, vào phòng, ra sân bóng rổ sau tòa C, E → Chơi Đối kháng → Đấu NPC 1v1 hoặc 2v2 → chọn độ khó.
+   Phím: WASD chạy, giữ J rồi thả để ném (thả khi kim ở vùng xanh), chạm nhanh J giả ném, Shift lướt, Shift + J gần rổ úp rổ, K cướp, L/Space chặn, I chuyền.
+2. Nhận xét cảm giác chơi và độ khó: mọi con số nằm ở `game/data/minigames/basketball/match.tres` và `ai_*.tres`.
+3. Duyệt art: `game/art_source/char_athlete_v01/review/athlete_poses_4x.png`, `game/art_source/bb_versus_court_v01/review/court_scene_preview_2x.png`.
+   Chỗ nên sửa tay trong Pixelorama: bàn tay (cánh tay kết thúc vuông), tư thế chặn và ăn mừng, chân lúc úp rổ, khuỷu tay khi chạy,
+   da biến thể b lẫn với áo đỏ, gấu quần, bảng rổ và lưới, vệt bóng cây trên sân, tán lá hậu cảnh lặp 256 px, đường may bóng, bụi lướt.
+4. Chưa dùng: `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành) đã vẽ nhưng chưa gắn vào màn đấu.
+
+## Việc còn lại: G9 (sau Cổng 2)
+
+Theo plan (Pha 5): schema 4 + `EloRules`; `ServerMatch`/`ServerMatches`/`NetMatch`; `MatchClient` (dự đoán, nội suy 100 ms);
+bù trễ chặn/cướp; phòng chờ 62:58; rớt mạng và vào lại 30 giây; người xem; 6 phút + bàn thắng vàng; kết quả + Elo; bảng BXH trong thế giới
+cho mọi minigame; `link_sim.gd`, `versus_netcode_test`, `versus_online_test`. Nhánh `feat/g9-versus-online` tạo từ `feat/g8-versus-offline`.
+`MatchSim.snapshot()/restore()`, `step_movement()` và `history_at()` đã sẵn cho G9.

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_versus_shadow_v01",
+  "kind": "effect",
+  "status": "review",
+  "description": "Versus ball shadow (G8): a 12x6 ground-shadow ellipse, solid #222034 in the middle and a checker of opaque and clear pixels towards the edge (binary alpha). Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 12,
+    "height": 6,
+    "frame_width": 12,
+    "frame_height": 6
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_versus_court_v01/make_court.py (Python + Pillow) draws the sprite and its review sheets at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files. Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png (see uit_basketball_court_reference). Review sheets: game/art_source/bb_versus_court_v01/review/*_{1x,4x}.png and court_scene_preview_{1x,2x}.png.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/versus/versus_shadow_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 12,
+        "height": 6,
+        "frame_width": 12,
+        "frame_height": 6
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
+}

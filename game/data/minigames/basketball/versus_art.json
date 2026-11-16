@@ -1,0 +1,11 @@
+{
+  "floor": {"path": "res://assets/minigames/basketball/versus/versus_court_floor_v01.png", "size": [1056, 232]},
+  "floor_origin": [528, 112],
+  "backdrop": {"path": "res://assets/minigames/basketball/versus/versus_backdrop_v01.png", "size": [256, 140]},
+  "hoop": {"path": "res://assets/minigames/basketball/versus/versus_hoop_v01.png", "size": [64, 104], "base": [14, 98], "rim": [44, 38]},
+  "hoop_front": {"path": "res://assets/minigames/basketball/versus/versus_hoop_front_v01.png", "size": [64, 104]},
+  "ball": {"path": "res://assets/minigames/basketball/versus/versus_ball_v01.png", "frame": [12, 12], "frames": 4},
+  "ball_shadow": {"path": "res://assets/minigames/basketball/versus/versus_shadow_v01.png", "size": [12, 6]},
+  "athlete_shadow": {"path": "res://assets/minigames/basketball/versus/versus_athlete_shadow_v01.png", "size": [16, 6]},
+  "dust": {"path": "res://assets/minigames/basketball/versus/versus_dust_v01.png", "frame": [16, 10], "frames": 4}
+}
