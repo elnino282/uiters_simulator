@@ -13,7 +13,7 @@ Plan tổng đã duyệt ở Cổng 1 (2026-11-17); các quyết định là PD-
 | 3 | G7 Piano | `feat/g7-piano` | Xong 2026-11-17, chưa merge, chưa có người chơi thử |
 | 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` (từ `feat/g7-piano`) | Xong 2026-11-17, Cổng 2 đã duyệt |
 | 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` (từ nhánh G8) | Xong 2026-11-17, Cổng 3 đã duyệt |
-| 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` (từ nhánh G9) | Xong 2026-11-17, **đang chờ Cổng 4** |
+| 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` (từ nhánh G9) | Xong 2026-11-17, Cổng 4 đã duyệt |
 
 G11 (deploy, APK) ngoài phạm vi.
 
@@ -136,7 +136,10 @@ Chưa làm trong G10:
 - Vào thẳng phòng của bạn từ danh sách.
 - Hộp thoại nhận vật phẩm (ONLINE_PLAN mục F): vẫn dùng thông báo góc phải.
 
-## Cổng 4 – cần chủ dự án
+## Cổng 4 – đã duyệt 2026-11-17
+
+Chủ dự án duyệt menu, bạn bè và báo cáo tổng. Các bước dưới đây vẫn là việc nên làm trước khi merge.
+
 
 1. Làm theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 6 với hai cửa sổ: menu 5 tab, phím M, đồng hồ, gửi / chấp nhận / từ chối / hủy / xóa bạn,
    trạng thái online và phòng, mời vào trận, danh sách mời ở phòng chờ.
