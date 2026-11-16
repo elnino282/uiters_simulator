@@ -71,9 +71,9 @@ text = "Sân bóng rổ"
 [node name="ShootoutCard" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 77.0
-offset_top = 85.0
+offset_top = 78.0
 offset_right = 311.0
-offset_bottom = 285.0
+offset_bottom = 320.0
 theme_type_variation = &"OnlinePanel"
 
 [node name="Rows" type="VBoxContainer" parent="ShootoutCard"]
@@ -105,6 +105,18 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Kỷ lục: —"
 
+[node name="TopWeek" type="Label" parent="ShootoutCard/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Top tuần: —"
+
+[node name="Watching" type="Label" parent="ShootoutCard/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Đang xem: —"
+
 [node name="Spacer" type="Control" parent="ShootoutCard/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -127,9 +139,9 @@ text = "Luyện tập"
 [node name="VersusCard" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 328.0
-offset_top = 85.0
+offset_top = 78.0
 offset_right = 562.0
-offset_bottom = 285.0
+offset_bottom = 320.0
 theme_type_variation = &"OnlinePanel"
 
 [node name="Rows" type="VBoxContainer" parent="VersusCard"]

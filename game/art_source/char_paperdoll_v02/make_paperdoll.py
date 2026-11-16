@@ -5,7 +5,8 @@ Sheet: 7 columns (idle0, idle1, walk0, walk1, walk2, walk3, sit) x 4 rows (down,
 frames, 112x128 px. Feet at the bottom centre of each frame. Left is the right view mirrored.
 
 Layers, bottom to top: body (skin, eyes, shoes) -> bottom (pants) -> top (shirt) -> lanyard -> hair ->
-accessory (G5b: the freshman cap, a UIT-blue cap with a white logo dot, worn over every hair style).
+accessory (G5b: the freshman cap, a UIT-blue cap with a white logo dot, worn over every hair style; G6b: the
+headband, a red-orange sweatband with a white stripe).
 Every clothing layer is cut from the body's region labels of the same frame, so all layers line up pixel for
 pixel in every frame. Skin and hair use key ramps (SKIN_KEY, HAIR_KEY) that the game's palette-swap shader
 replaces with the chosen skin tone and hair colour; any layer may use them (the hair casts a skin shadow).
@@ -210,8 +211,8 @@ HAIR = {
     },
 }
 
-# Accessories (G5b): label grids over the head, rows from the top of the frame. G/H/M/D are the uit_blue ramp
-# (light to dark), w the white logo dot. The left view is the right ("side") view mirrored, like every layer.
+# Accessories (G5b): label grids over the head, rows from the top of the frame. G/H/M/D are the accessory's ramp
+# (light to dark), w its detail colour (ACC_RAMPS). The left view is the right ("side") view mirrored, like every layer.
 ACCESSORIES = {
     "freshman_cap": {
         "down": [E, ".....OOOOOO.....", "...OOGGHHHHOO...", "..OGGHHwwHHHMO..", "..OGHHHwwHHHMO..",
@@ -223,6 +224,20 @@ ACCESSORIES = {
                  "..OHHHHHHHHHHO..", "..OMHHHHHHHHHMO.", "..OMMMMMMMHHHHHO", "...OOOOOOOMMMMDO",
                  "..........OOOOO."],
     },
+    # G6b: a red-orange sweatband with a white stripe, round the forehead just above the brow (hair shows above).
+    "headband": {
+        "down": [E, E, E, E, E, "..OOOOOOOOOOOO..", ".OGGHHHHHHHHHMO.", ".OwwwwwwwwwwwwO.", ".OMMMMMMMMMMMDO.",
+                 "..OOOOOOOOOOOO.."],
+        "up": [E, E, E, E, E, "..OOOOOOOOOOOO..", ".OGGHHHHHHHHHMO.", ".OwwwwwwwwwwwwO.", ".OMMMMMMMMMMMDO.",
+               "..OOOOOOOOOOOO.."],
+        "side": [E, E, E, E, E, "...OOOOOOOOOOO..", "..OGHHHHHHHHHHO.", "..OwwwwwwwwwwwO.", "..OMMMMMMMMMMDO.",
+                 "...OOOOOOOOOOO.."],
+    },
+}
+# Each accessory's colours: (G/H/M/D ramp, w detail ramp). Every colour is in upl_core_v1 or upl_avatar_v1.
+ACC_RAMPS = {
+    "freshman_cap": (CLOTH["uit_blue"], CLOTH["card"]),
+    "headband": (["#ec8a6e", "#c46c56", "#914b4b", "#73304a"], ["#eee5cf", "#eee5cf", "#c7c7b3", "#9b9c91"]),
 }
 
 TOPS = {  # regions covered, colour ramp, sleeve trims and details per view: (row, col, part)
@@ -426,9 +441,10 @@ def material(layer, ch):
             return (SKIN_KEY, 2)
         return (HAIR_KEY, {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
     if layer.startswith("acc_"):
+        ramp, detail = ACC_RAMPS[layer[4:]]
         if ch == "w":
-            return (CLOTH["card"], 0)
-        return (CLOTH["uit_blue"], {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
+            return (detail, 0)
+        return (ramp, {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
     if layer == "lanyard":
         return {"b": (CLOTH["uit_blue"], 1), "c": (CLOTH["uit_blue"], 0), "w": (CLOTH["card"], 0),
                 "p": (CLOTH["uit_blue"], 3), "g": (CLOTH["card"], 3)}[ch]
@@ -727,20 +743,22 @@ def main():
         frames.append(f.resize((f.width * s, f.height * s), Image.NEAREST).convert("P"))
     frames[0].save(os.path.join(review, "preview_walk_x6.gif"), save_all=True, append_images=frames[1:],
                    duration=125, loop=0, disposal=2)
-    # The freshman cap over every hair style (G5b review): each style facing down, left, right, up, then sitting.
-    caps = []
-    for i, style in enumerate(HAIR):
-        colour = ["hair_black", "hair_dark_brown"][i % 2]
-        caps.append(composite(sheets, {"skin": "skin_light", "hair": style, "hair_colour": colour, "top": "uit_polo",
-                                       "bottom": "jeans", "lanyard": True, "accessory": "freshman_cap"}))
-    cap_line = Image.new("RGBA", (len(caps) * (5 * W + 4 * pad) + (len(caps) - 1) * 8, H), bg)
-    for i, comp in enumerate(caps):
-        ox = i * (5 * W + 4 * pad + 8)
-        for j in range(4):
-            cap_line.alpha_composite(comp.crop((0, j * H, W, j * H + H)), (ox + j * (W + pad), 0))
-        cap_line.alpha_composite(comp.crop((6 * W, 0, 7 * W, H)), (ox + 4 * (W + pad), 0))
-    cap_line.resize((cap_line.width * s, cap_line.height * s), Image.NEAREST).save(
-        os.path.join(review, "preview_cap_x6.png"))
+    # Each accessory over every hair style (G5b cap, G6b headband): each style facing down, left, right, up, then
+    # sitting.
+    for acc, tag, top, lanyard in (("freshman_cap", "cap", "uit_polo", True), ("headband", "headband", "shirt", False)):
+        caps = []
+        for i, style in enumerate(HAIR):
+            colour = ["hair_black", "hair_dark_brown"][i % 2]
+            caps.append(composite(sheets, {"skin": "skin_light", "hair": style, "hair_colour": colour, "top": top,
+                                           "bottom": "jeans", "lanyard": lanyard, "accessory": acc}))
+        cap_line = Image.new("RGBA", (len(caps) * (5 * W + 4 * pad) + (len(caps) - 1) * 8, H), bg)
+        for i, comp in enumerate(caps):
+            ox = i * (5 * W + 4 * pad + 8)
+            for j in range(4):
+                cap_line.alpha_composite(comp.crop((0, j * H, W, j * H + H)), (ox + j * (W + pad), 0))
+            cap_line.alpha_composite(comp.crop((6 * W, 0, 7 * W, H)), (ox + 4 * (W + pad), 0))
+        cap_line.resize((cap_line.width * s, cap_line.height * s), Image.NEAREST).save(
+            os.path.join(review, f"preview_{tag}_x6.png"))
     print(json.dumps({"ok": True, "sheets": len(sheets), "size": list(sheets["body"].size)}))
 
 

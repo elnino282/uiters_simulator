@@ -1,26 +1,42 @@
 class_name ShootoutResult
 extends Control
-## 08 · Kết quả bóng rổ (G6, Figma 59:146, half scale): one card under "Hết giờ!" with the points, "Kỷ lục mới!" when
-## the round beat the session's best, makes over attempts, accuracy, the longest streak, the streak bonus, Bóng sạch and
-## Hoàn hảo, the progress towards the Băng đô (20 makes in one round), Chơi lại and Rời sân. The leaderboard comes
-## with G6b.
+## 08 · Kết quả bóng rổ (G6, Figma 59:146, half scale) under "Hết giờ!". Left, the round: the points, "Kỷ lục mới!",
+## makes over attempts, accuracy, the longest streak, the streak bonus, Bóng sạch and Hoàn hảo, the progress towards
+## the Băng đô (20 makes in one round, or "Đã mở khóa Băng đô!"), Chơi lại and Rời sân. Right, the leaderboard (G6b):
+## Tuần này / Mọi lúc, the top five with the player's own row lit (and its rank below when outside the five), and a
+## status line while the server saves and loads, or when the round was not saved. Offline it says scores are not saved.
 
 signal replay_requested
 signal leave_requested
 
-## Makes in one round that unlock the headband (catalog hint "Khóa · 20 quả bóng rổ").
-const HEADBAND_MAKES := 20
+const HEADBAND_MAKES := ShootoutRules.HEADBAND_MAKES
 const MAKES_FORMAT := "%d / %d quả"
 const POINTS_FORMAT := "%d điểm"
 const PERCENT_FORMAT := "%d%%"
 const STREAK_FORMAT := "%d quả"
 const BONUS_FORMAT := "+%d điểm"
 const HEADBAND_FORMAT := "Mở khóa Băng đô · %d/%d quả"
+const HEADBAND_OWNED := "Đã mở khóa Băng đô!"
+const SAVING := "Đang lưu…"
+const LOADING := "Đang tải…"
+const OFFLINE := "Ngoại tuyến · điểm không lưu"
+const EMPTY := "Chưa có ai trên bảng"
+const YOU := "Bạn"
+## Why the server did not save the round (ServerScores.Refusal), short.
+const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
+		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở sân"}
+const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
+
+var _board: Dictionary = {}
 
 
 func _ready() -> void:
 	(%Replay as Button).pressed.connect(replay_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
+	var tabs := ButtonGroup.new()
+	for tab_button: Button in [%ThisWeek, %AllTime]:
+		tab_button.button_group = tabs
+		tab_button.toggled.connect(func(_on: bool) -> void: _show_rows())
 	var icon := %BallIcon as Control
 	icon.draw.connect(func() -> void:
 		var centre := icon.size / 2.0
@@ -34,8 +50,9 @@ func focus_default() -> void:
 	(%Replay as Button).grab_focus()
 
 
-## Shows a ShootoutRules.summary(); `new_record` when the round beat the session's best.
-func show_summary(summary: Dictionary, new_record: bool = false) -> void:
+## Shows a ShootoutRules.summary(); `new_record` when the round beat the best (offline: the session's), and
+## `has_headband` when the player owns the headband already.
+func show_summary(summary: Dictionary, new_record: bool = false, has_headband: bool = false) -> void:
 	var makes := int(summary.makes)
 	(%MakesValue as Label).text = MAKES_FORMAT % [makes, int(summary.attempts)]
 	(%PointsLabel as Label).text = POINTS_FORMAT % int(summary.points)
@@ -45,7 +62,78 @@ func show_summary(summary: Dictionary, new_record: bool = false) -> void:
 	(%CleanValue as Label).text = str(int(summary.clean_makes))
 	(%PerfectValue as Label).text = str(int(summary.get("perfect_makes", 0)))
 	(%NewRecord as Control).visible = new_record
-	(%HeadbandLabel as Label).text = HEADBAND_FORMAT % [mini(makes, HEADBAND_MAKES), HEADBAND_MAKES]
+	_show_headband(mini(makes, HEADBAND_MAKES), has_headband)
+
+
+## Online the board waits for the server ("Đang lưu…"); offline it says scores are not saved.
+func show_online(online: bool) -> void:
+	(%Status as Label).text = SAVING if online else OFFLINE
+	(%Tabs as Control).visible = online
+
+
+## The server's answer for this round (ServerScores.finish_round).
+func show_saved(answer: Dictionary) -> void:
+	if not bool(answer.get("saved", false)):
+		(%Status as Label).text = REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER)
+		return
+	(%NewRecord as Control).visible = bool(answer.get("new_record", false))
+	(%Status as Label).text = LOADING
+	if (answer.get("items", []) as Array).has(String(ShootoutRules.HEADBAND_ITEM)):
+		_show_headband(HEADBAND_MAKES, true)
+
+
+## The server's leaderboard (ServerScores.board).
+func show_board(board: Dictionary) -> void:
+	_board = board
+	_show_rows()
+
+
+## The leaderboard tab shown now: "week" or "all".
+func tab() -> String:
+	return "all" if (%AllTime as Button).button_pressed else "week"
+
+
+func _show_headband(makes: int, owned: bool) -> void:
+	(%HeadbandLabel as Label).text = HEADBAND_OWNED if owned else HEADBAND_FORMAT % [makes, HEADBAND_MAKES]
 	var bar := %HeadbandBar as ProgressBar
 	bar.max_value = HEADBAND_MAKES
-	bar.value = mini(makes, HEADBAND_MAKES)
+	bar.value = HEADBAND_MAKES if owned else makes
+
+
+func _show_rows() -> void:
+	var rows := %BoardRows as VBoxContainer
+	for child in rows.get_children():
+		rows.remove_child(child)
+		child.queue_free()
+	if _board.is_empty():
+		return
+	var period: Dictionary = _board.get(tab(), {})
+	var top: Array = period.get("top", [])
+	(%Status as Label).text = EMPTY
+	(%Status as Label).visible = top.is_empty()
+	for entry: Dictionary in top:
+		rows.add_child(_row(int(entry.rank), str(entry.name), int(entry.score), bool(entry.get("mine", false))))
+	var own: Dictionary = period.get("own", {})
+	if int(own.get("rank", 0)) > top.size() and int(own.get("score", -1)) >= 0:
+		rows.add_child(_row(int(own.rank), YOU, int(own.score), true))
+
+
+## One leaderboard line (rank, name, score); the player's own line sits on a lit chip.
+func _row(rank: int, display_name: String, score: int, mine: bool) -> Control:
+	var line := HBoxContainer.new()
+	line.mouse_filter = MOUSE_FILTER_IGNORE
+	for part: Array in [[str(rank), 20.0, false], [display_name, 0.0, true], [str(score), 0.0, false]]:
+		var label := Label.new()
+		label.text = part[0]
+		label.custom_minimum_size.x = part[1]
+		label.size_flags_horizontal = SIZE_EXPAND_FILL if part[2] else SIZE_SHRINK_END
+		label.clip_text = part[2]
+		label.theme_type_variation = &"OnlineTitle" if mine else &""
+		line.add_child(label)
+	if not mine:
+		return line
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"ScoreChip"
+	chip.mouse_filter = MOUSE_FILTER_IGNORE
+	chip.add_child(line)
+	return chip

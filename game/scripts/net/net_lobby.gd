@@ -10,6 +10,8 @@ extends Node2D
 ## profile_refused.
 ## Progress (G5): after logged_in the server sends progress (GameState JSON and look); a client reports each quest
 ## event that moved a quest on (report_quest_event), and the server answers with its own progress.
+## Scores (G6b): a client opens a minigame round (open_round), sends its summary when it ends (finish_round) and asks
+## for a leaderboard (request_board); the server answers round_result and board (JSON, ServerScores).
 
 ## Server side.
 signal login_requested(peer_id: int, kind: String, value: String)
@@ -18,6 +20,9 @@ signal rooms_requested(peer_id: int)
 signal join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool)
 signal room_ready(peer_id: int, code: String)
 signal quest_event_reported(peer_id: int, kind: String, id: String)
+signal round_open_requested(peer_id: int, game: String, court: String)
+signal round_finish_requested(peer_id: int, game: String, summary_json: String)
+signal board_requested(peer_id: int, game: String, court: String)
 ## Client side.
 signal auth_info_received(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -29,6 +34,8 @@ signal room_info_received(count: int, names: PackedStringArray)
 signal joined(code: String, room: NetRoom)
 signal refused(reason: RoomRules.Refusal)
 signal member_count_changed(count: int)
+signal round_result_received(result_json: String)
+signal board_received(board_json: String)
 
 const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")
 const PREFIX := "room_"
@@ -93,6 +100,36 @@ func report_quest_event(kind: String, id: String) -> void:
 func _report_quest_event(kind: String, id: String) -> void:
 	if multiplayer.is_server():
 		quest_event_reported.emit(multiplayer.get_remote_sender_id(), kind, id)
+
+
+func open_round(game: String, court: String) -> void:
+	_open_round.rpc_id(1, game, court)
+
+
+func finish_round(game: String, summary_json: String) -> void:
+	_finish_round.rpc_id(1, game, summary_json)
+
+
+func request_board(game: String, court: String) -> void:
+	_request_board.rpc_id(1, game, court)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _open_round(game: String, court: String) -> void:
+	if multiplayer.is_server():
+		round_open_requested.emit(multiplayer.get_remote_sender_id(), game, court)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _finish_round(game: String, summary_json: String) -> void:
+	if multiplayer.is_server():
+		round_finish_requested.emit(multiplayer.get_remote_sender_id(), game, summary_json)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_board(game: String, court: String) -> void:
+	if multiplayer.is_server():
+		board_requested.emit(multiplayer.get_remote_sender_id(), game, court)
 
 
 func request_rooms() -> void:
@@ -160,6 +197,24 @@ func send_progress(peer_id: int, progress_json: String, avatar_json: String) -> 
 @rpc("authority", "call_remote", "reliable")
 func _progress(progress_json: String, avatar_json: String) -> void:
 	progress_received.emit(progress_json, avatar_json)
+
+
+func send_round_result(peer_id: int, result_json: String) -> void:
+	_round_result.rpc_id(peer_id, result_json)
+
+
+func send_board(peer_id: int, board_json: String) -> void:
+	_board.rpc_id(peer_id, board_json)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _round_result(result_json: String) -> void:
+	round_result_received.emit(result_json)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _board(board_json: String) -> void:
+	board_received.emit(board_json)
 
 
 func send_login_refused(peer_id: int, reason: LoginRules.Refusal) -> void:

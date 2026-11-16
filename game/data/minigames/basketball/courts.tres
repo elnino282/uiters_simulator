@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CourtAreas" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/court_areas.gd" id="1_areas"]
+
+[resource]
+script = ExtResource("1_areas")
+areas = Dictionary[StringName, Rect2]({
+&"loc_basketball_court_1": Rect2(390, -1975, 176, 179),
+&"loc_basketball_court_2": Rect2(236, -2122, 176, 179)
+})
+metadata/note = "Bounding boxes of ground v02 polygons court_or_plaza_f087a84d and court_or_plaza_ea31bca0 (CAMPUS_REFERENCE.md); placement unverified."

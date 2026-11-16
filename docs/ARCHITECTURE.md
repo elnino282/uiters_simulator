@@ -5,6 +5,34 @@
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
 > minigames (PD-044…046) do not yet.
 
+## Minigame scores and the headband (G6b, PD-047, PD-048, 2026-11-16)
+
+- **Store:** `AccountStore` schema 3 adds `scores(id, player_id, game, song_id, score, accuracy, detail_json,
+  created_at)` (Unix seconds; the planned table of PD-048 and GDD §4), with `add_score`, `best_score`, `board` (each
+  player's best since a time, highest first, ties to the earlier) and `rank_of`. A schema 2 file gains the table.
+- **Server:** `ServerScores` (`scripts/net/server_scores.gd`, created by `NetServer.start` beside `ServerProgress`):
+  - `open_round(peer, game, court)`: only a logged-in player in a room, not away, standing at the court
+    (`CourtAreas`, `data/minigames/basketball/courts.tres`: the courts' boxes from CAMPUS_REFERENCE, grown 32 px).
+  - `finish_round(peer, game, summary_json)`: only for an open round of at least 58 s and at most 30 min whose summary
+    `ShootoutRules.is_possible` accepts (Arcade, makes ≤ attempts ≤ 60, points between all twos and all Hoàn hảo threes
+    in one streak, …). It saves the score (points) and its details, answers {saved, score, best, new_record,
+    rank_week, items}, and 20 makes give `item_headband` once (`ServerProgress.grant`: saved and sent as progress).
+    Refusals carry a `ServerScores.Refusal` and save nothing. The summary is the client's word: the server checks
+    that it fits, not that it was played.
+  - `board(peer, game, court)`: this week (from Monday 00:00 Vietnam time, `week_start`) and all time, top 5 with the
+    player's rows marked, the player's own rank and score, its best, and "Đang xem" (room members at the court).
+  - A `clock` Callable gives the time (tests set it).
+- **Protocol:** `NetLobby` `_open_round`, `_finish_round`, `_request_board` (client → server) and `_round_result`,
+  `_board` (JSON, server → client); `NetClient.open_round/finish_round/request_board` and the signals `round_result`,
+  `board_received`.
+- **Client:** `BasketballWiring.bind_net(net)` (from `GameShell`) opens a round when Arcade starts, sends the summary
+  when it ends, asks for the board when the menu or the result opens, keeps `best_points` (the server's all-time best
+  online, the session's offline) and emits `items_received` (the shell's toast "Nhận: Băng đô"; items the server gives
+  arrive silently otherwise). Offline nothing is sent and the screens say "Ngoại tuyến · điểm không lưu".
+- **Headband:** `item_headband` (`avatar_option = headband`, in both item lists: `game.tscn` and `server_main.tscn`);
+  its sheet is drawn by `make_paperdoll.py` (red-orange with a white stripe).
+- Tests: `scores_test.gd`; `basketball_core_test` (`is_possible`), `progress_test` (schema), `avatar_test`.
+
 ## Minigame frame and Ném bóng (G6a, PD-044, PD-045, 2026-11-16)
 
 - **Mode:** `ModeController.Mode.MINIGAME` (PD-044). Like every mode other than EXPLORE it freezes the player and the

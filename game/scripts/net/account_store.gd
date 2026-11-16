@@ -2,12 +2,14 @@ class_name AccountStore
 extends RefCounted
 ## Player accounts on the server (G3, PD-048): the only class that talks to SQLite (godot-sqlite). One row per Google
 ## account in `players(id, google_sub, name, major, avatar_json, created_at, progress_json)`; `meta` holds the schema
-## version. Schema 2 (G5) adds `progress_json` (GameState.to_progress_json: first-quest steps and items); open()
-## migrates a schema 1 file in place. Only
+## version. Schema 2 (G5) adds `progress_json` (GameState.to_progress_json: first-quest steps and items); schema 3
+## (G6b) adds `scores(id, player_id, game, song_id, score, accuracy, detail_json, created_at)` (one row per accepted
+## minigame round, `created_at` in Unix seconds) for records and leaderboards; open() migrates older files in place.
+## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
 const DEFAULT_PATH := "user://uiters.db"
 const MEMORY := ":memory:"
 
@@ -37,10 +39,21 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		progress_json TEXT NOT NULL DEFAULT '')""")
 	_exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", [str(SCHEMA_VERSION)])
 	_migrate()
+	_exec("""CREATE TABLE IF NOT EXISTS scores (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		player_id INTEGER NOT NULL REFERENCES players(id),
+		game TEXT NOT NULL,
+		song_id TEXT NOT NULL DEFAULT '',
+		score INTEGER NOT NULL,
+		accuracy REAL NOT NULL DEFAULT 0,
+		detail_json TEXT NOT NULL DEFAULT '',
+		created_at INTEGER NOT NULL)""")
+	_exec("CREATE INDEX IF NOT EXISTS scores_by_game ON scores (game, created_at)")
 	return true
 
 
 ## Schema 1 (G3) → 2 (G5): adds players.progress_json; existing accounts keep their rows and start without progress.
+## Schema 2 → 3 (G6b) only adds the scores table (created in open()).
 func _migrate() -> void:
 	if schema_version() < 2:
 		var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
@@ -102,6 +115,43 @@ func player(id: int) -> Dictionary:
 func count() -> int:
 	var rows := _select("SELECT COUNT(*) AS n FROM players")
 	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+## Saves an accepted round of `game` (G6b): its score, accuracy (0 to 1) and details, at Unix time `at`.
+func add_score(player_id: int, game: String, score: int, accuracy: float, detail_json: String, at: int) -> void:
+	_exec("INSERT INTO scores (player_id, game, score, accuracy, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+			[player_id, game, score, accuracy, detail_json, at])
+
+
+## The best score of `player_id` in `game` since Unix time `since` (-1 if none).
+func best_score(player_id: int, game: String, since: int = 0) -> int:
+	var rows := _select("SELECT MAX(score) AS best FROM scores WHERE player_id = ? AND game = ? AND created_at >= ?",
+			[player_id, game, since])
+	return int(rows[0].best) if not rows.is_empty() and rows[0].best != null else -1
+
+
+## The leaderboard of `game` since `since`: each player's best score, highest first (then the earliest to reach it),
+## at most `limit` rows of {player_id, name, score}.
+func board(game: String, since: int, limit: int) -> Array[Dictionary]:
+	var rows := _select("""SELECT s.player_id AS player_id, p.name AS name, MAX(s.score) AS score, MIN(s.created_at) AS first
+		FROM scores s JOIN players p ON p.id = s.player_id
+		WHERE s.game = ? AND s.created_at >= ? AND s.score = (SELECT MAX(score) FROM scores
+			WHERE player_id = s.player_id AND game = s.game AND created_at >= ?)
+		GROUP BY s.player_id ORDER BY score DESC, first ASC, s.player_id ASC LIMIT ?""", [game, since, since, limit])
+	var out: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		out.append({"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})
+	return out
+
+
+## The 1-based rank of `player_id` on that leaderboard (0 if not on it).
+func rank_of(player_id: int, game: String, since: int) -> int:
+	var best := best_score(player_id, game, since)
+	if best < 0:
+		return 0
+	var rows := _select("""SELECT COUNT(*) AS n FROM (SELECT player_id, MAX(score) AS best FROM scores
+		WHERE game = ? AND created_at >= ? GROUP BY player_id) WHERE best > ?""", [game, since, best])
+	return int(rows[0].n) + 1 if not rows.is_empty() else 0
 
 
 func _exec(sql: String, bindings: Array = []) -> bool:

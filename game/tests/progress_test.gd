@@ -42,7 +42,7 @@ func _test_state_json() -> void:
 func _test_store() -> void:
 	var store := AccountStore.new()
 	check(store.open(AccountStore.MEMORY), "A new database opens")
-	check_eq(store.schema_version(), 2, "at schema 2")
+	check_eq(store.schema_version(), AccountStore.SCHEMA_VERSION, "at the current schema (3 since G6b)")
 	var account := store.find_or_create("dev:lan", "Lan")
 	check_eq(str(store.player(account.id).progress_json), "", "A new account has no progress")
 	store.set_progress(account.id, '{"items":[]}')
@@ -62,7 +62,7 @@ func _test_store() -> void:
 	db.call(&"close_db")
 	var old := AccountStore.new()
 	check(old.open(V1_DB), "A schema 1 file opens")
-	check_eq(old.schema_version(), 2, "and is migrated to schema 2")
+	check_eq(old.schema_version(), AccountStore.SCHEMA_VERSION, "and is migrated to the current schema")
 	var row := old.find_or_create("google:1", "")
 	check(not row.is_new and row.name == "Cũ" and row.avatar_json == "{}", "Its account is kept")
 	check_eq(str(old.player(row.id).progress_json), "", "with empty progress")

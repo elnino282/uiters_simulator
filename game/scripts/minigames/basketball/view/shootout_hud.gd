@@ -9,7 +9,7 @@ signal pause_pressed
 ## Luyện tập: the previous (-1) or next (+1) spot.
 signal spot_step(direction: int)
 
-const RECORD_FORMAT := "Kỷ lục %d quả"
+const RECORD_FORMAT := "Kỷ lục %d điểm"
 const NO_RECORD := "Kỷ lục —"
 const PRACTICE_CAPTION := "Luyện tập · vào rổ"
 const MAKES_FORMAT := "%d/%d"
@@ -46,13 +46,13 @@ func _ready() -> void:
 				arrow.draw_rect(Rect2(x, middle.y - 3.0 + row, reach, 1), INK))
 
 
-## Arcade with the session's best round (`best_makes` below 0: none yet), or Luyện tập.
-func setup(practice_mode: bool, best_makes: int) -> void:
+## Arcade with the best score so far (`best_points` below 0: none yet), or Luyện tập.
+func setup(practice_mode: bool, best_points: int) -> void:
 	practice = practice_mode
 	(%Clock as Control).visible = not practice
 	(%PrevSpot as Control).visible = practice
 	(%NextSpot as Control).visible = practice
-	(%Caption as OutlineLabel).text = PRACTICE_CAPTION if practice else (RECORD_FORMAT % best_makes if best_makes >= 0 else NO_RECORD)
+	(%Caption as OutlineLabel).text = PRACTICE_CAPTION if practice else (RECORD_FORMAT % best_points if best_points >= 0 else NO_RECORD)
 
 
 func show_state(rules: ShootoutRules) -> void:

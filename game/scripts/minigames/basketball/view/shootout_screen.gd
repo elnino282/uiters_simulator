@@ -71,12 +71,12 @@ func _ready() -> void:
 	_hud.show_state(rules)
 
 
-## Starts an Arcade round (or Luyện tập when `practice_mode`); `best_makes` is the session's best Arcade round (below
+## Starts an Arcade round (or Luyện tập when `practice_mode`); `best_points` is the best Arcade score so far (below
 ## 0: none).
-func start(best_makes: int, practice_mode: bool = false) -> void:
+func start(best_points: int, practice_mode: bool = false) -> void:
 	practice = practice_mode
 	rules.start(practice)
-	_hud.setup(practice, best_makes)
+	_hud.setup(practice, best_points)
 	_ball_view.preview_fraction = params.practice_preview_fraction if practice else params.preview_fraction
 	aiming = false
 	paused = false

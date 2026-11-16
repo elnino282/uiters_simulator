@@ -9,8 +9,12 @@ signal shootout_chosen(practice: bool)
 signal back_requested
 
 const SOON := "Sắp có"
-const RECORD_FORMAT := "Kỷ lục: %d quả"
+const RECORD_FORMAT := "Kỷ lục: %d điểm"
 const NO_RECORD := "Kỷ lục: —"
+const TOP_FORMAT := "Top tuần: %s · %d điểm"
+const NO_TOP := "Top tuần: —"
+const WATCHING_FORMAT := "Đang xem: %d người"
+const OFFLINE := "Ngoại tuyến · điểm không lưu"
 
 
 func _ready() -> void:
@@ -28,9 +32,22 @@ func focus_default() -> void:
 	(%PlayShootout as Button).grab_focus()
 
 
-## The player's best Ném bóng round (fewer than 0: none yet).
-func show_record(best_makes: int) -> void:
-	(%RecordChip as Label).text = RECORD_FORMAT % best_makes if best_makes >= 0 else NO_RECORD
+## The player's best Ném bóng score (fewer than 0: none yet).
+func show_record(best_points: int) -> void:
+	(%RecordChip as Label).text = RECORD_FORMAT % best_points if best_points >= 0 else NO_RECORD
+
+
+## Online the leaderboard lines wait for the server; offline they say scores are not saved.
+func show_online(online: bool) -> void:
+	(%TopWeek as Label).text = NO_TOP if online else OFFLINE
+	(%Watching as Label).visible = online
+
+
+## The server's leaderboard (G6b): this week's leader and how many people watch at this court.
+func show_board(board: Dictionary) -> void:
+	var top: Array = (board.get("week", {}) as Dictionary).get("top", [])
+	(%TopWeek as Label).text = TOP_FORMAT % [str(top[0].name), int(top[0].score)] if not top.is_empty() else NO_TOP
+	(%Watching as Label).text = WATCHING_FORMAT % int(board.get("watching", 0))
 
 
 func _input(event: InputEvent) -> void:

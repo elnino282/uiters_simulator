@@ -40,7 +40,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   and release (power ring, a few predicted dots); a right click or Esc cancels. Minimal HUD (score, clock, pause
   button); each shot shows its grade (Hoàn hảo +2, Bóng sạch +1, Đập bảng, Chạm vành), "+N", "xN", net and rim
   motion. The game's own pause keeps the campus running; the result is one card with "Kỷ lục mới!" and the Băng đô
-  progress. No sound yet. Scores stay on the machine until G6b; Đối kháng shows "Sắp có".
+  progress. No sound yet. Đối kháng shows "Sắp có".
+- **Scores (G6b):** online, an Arcade round is opened on the server at the court and its summary checked and saved
+  (points); the menu shows the record, the week's leader and "Đang xem", the result the leaderboard (Tuần này / Mọi
+  lúc). 20 makes in one round unlock the headband (code-drawn, red-orange with a white stripe), with a notice. Offline
+  nothing is saved.
 - **Wardrobe (G5b):** I opens "Thẻ SV & Tủ đồ" (Figma 85:110): change the top (the UIT polo once owned) and bottom, put
   the freshman cap on or off; the server allows only owned items and the room sees the new look. The cap is code-drawn
   in `make_paperdoll.py`. The other four menu tabs show "Sắp có" until G10.
@@ -69,12 +73,21 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G4 | Character creation (16x32 paperdoll, Figma 56:85), lanyard layer, appearance sync; wardrobe moved to G5 | Done 2026-11-16 (PR #65) |
 | G5a | First quest: Tòa A interior (greybox), doors and level cache (PD-049), card + lanyard, UIT polo, cap unlock, progress on the server | Done 2026-11-16 (PR #66) |
 | G5b | Wardrobe "Thẻ SV & Tủ đồ" (Figma 85:110, key I), freshman cap art in `make_paperdoll.py` | Done 2026-11-16 (PR #67) |
-| G6a | MINIGAME mode, ball core (`BallSim`, `ShotSolver`, `ShootoutRules`), Ném bóng playable on the machine at the 2 courts behind Tòa C, first-person view after the court photo, minimal arcade HUD, Luyện tập, own pause, shot feedback (Figma 61:49, 17:38, 07b, 59:146) | **Done 2026-11-16** (not committed) |
-| G6b | Scores on the server, records, leaderboard (Tuần này / Mọi lúc), headband unlock at 20 makes (art by script) | **Next** |
-| G7–G11 | Piano, versus, full UI, release | See ONLINE_PLAN §5 |
+| G6a | MINIGAME mode, ball core (`BallSim`, `ShotSolver`, `ShootoutRules`), Ném bóng playable on the machine at the 2 courts behind Tòa C, first-person view after the court photo, minimal arcade HUD, Luyện tập, own pause, shot feedback (Figma 61:49, 17:38, 07b, 59:146) | Done 2026-11-16 (PR #68) |
+| G6b | Scores on the server (schema 3, `ServerScores`), records, leaderboard (Tuần này / Mọi lúc), "Đang xem", headband unlock at 20 makes (art by script) | **Done 2026-11-16** (not committed) |
+| G7 | Piano | **Next** |
+| G8–G11 | Versus, full UI, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
+- G6b (2026-11-16, macOS, Godot 4.7.2): all 63 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log, in this checkout and in a fresh clone whose import rewrote no tracked file. New
+  suite: `scores_test` 59 checks (the Vietnam week, schema 3 and its migration from schema 2, best scores and ranks,
+  the server refusing no round / away from the court / too early / impossible numbers / Luyện tập, an accepted round
+  with its record and rank, the leaderboard with "Đang xem", the headband once and then wearable, the shell online:
+  menu, result, both tabs, the notice). Changed: `basketball_core_test` 81 (`is_possible`), `shootout_test` 192
+  (records in points, offline lines, two-column result), `progress_test` 56 (schema), `avatar_test` 129 (headband
+  sheet). Python checks pass (`unittest` 35 OK). Not run by hand: two real players on one court, the Web build.
 - G6a (2026-11-16, macOS, Godot 4.7.2, after the first-person redesign): all 62 Godot steps of `validate.yml` exit 0
   with the CI flags, with no `SCRIPT ERROR` or `FAIL` in any log, in this checkout and in a fresh clone whose import
   rewrote no tracked file. New suites: `basketball_core_test` 68 checks (ball, solver from every spot, the six grades,

@@ -81,6 +81,16 @@ func report(peer_id: int, kind: String, id: String) -> void:
 	_send(peer_id)
 
 
+## Gives `item_id` to the peer outside the quests (the headband for 20 makes, G6b): saves and sends the progress.
+## False if the peer is unknown or has it already. Accessories are only unlocked, never put on.
+func grant(peer_id: int, item_id: StringName) -> bool:
+	if not _players.has(peer_id) or not (_players[peer_id][1] as InventorySystem).give(item_id):
+		return false
+	_save(peer_id)
+	_send(peer_id)
+	return true
+
+
 func forget(peer_id: int) -> void:
 	_players.erase(peer_id)
 
