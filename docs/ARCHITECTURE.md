@@ -3,7 +3,26 @@
 > **Direction 2026-11-15: online only** ([ONLINE_PLAN.md](ONLINE_PLAN.md), [GDD.md](GDD.md)). This page describes the
 > code that exists. G0b (below) removed most of Chapter 1; the dated sections after it (PR 1.1 to VS7) are history
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
-> minigames (PD-044…046) do not yet.
+> minigames since G6 (PD-044…046): Ném bóng, and the piano since G7.
+
+## Piano và nội thất dùng chung (G7, PD-050, PD-051, PD-056, 2026-11-17)
+
+Chi tiết đầy đủ ở [PIANO.md](PIANO.md). Tóm tắt những gì đã có trong code:
+
+- **Nội thất dùng chung (PD-050).** `RemotePlayer.level_id` (đồng bộ khi đổi; `""` là campus) thay cờ `away`; `away` còn là
+  getter. `SharedLevels` (`data/net/shared_levels.tres`) liệt kê level dùng chung cùng khung và điểm vào; hiện chỉ có `level_toa_a`.
+  Trong level đó `NetClient` vẫn gửi vị trí (tọa độ level), `NetServer` đặt người chơi ở điểm vào, giữ vị trí trong khung và trả lại
+  vị trí campus khi ra. `LevelPresence` (con của `World` trong nội thất, lộ qua `LevelFacade.presence`) vẽ `PlayerProxy` cho các
+  thành viên cùng `level_id`, đọc từ node campus đang đỗ (PD-049 không đổi). Level không có trong danh sách vẫn riêng tư.
+- **Module piano (PD-051).** Lõi không node trong `scripts/minigames/piano/core/` (`PianoChart`, `PianoJudge`, `PianoRules`,
+  `PianoClock`), màn trong `view/`, `PianoWiring` do `GameShell` tạo cạnh `BasketballWiring`; `_on_minigame_requested` chia theo
+  `game_id`. Đàn là một `MinigameEntry` trong `toa_a_interior.tscn`. Phím `pn_lane_0…6` chỉ được đọc khi màn chơi đang mở.
+- **Điểm theo game (PD-056).** `ServerScores.games` giữ một `ScoreGame` cho mỗi game ID (`ShootoutScoreGame`, `PianoScoreGame`);
+  phần mở lượt, kiểm tra thời gian, lưu, BXH dùng chung. `open_round` và `request_board` có thêm `variant` (bài và độ khó của piano);
+  `AccountStore` lọc theo `scores.song_id`. Mọi câu trả lời của server có trường `game` để mỗi wiring chỉ nhận phần của mình.
+- **Chuyển tiếp tiếng đàn.** `NetRoom` có RPC phiên và nốt piano; `ServerPiano` chuyển cho thành viên cùng phòng cùng level, có
+  `RateLimit`; `PianoListener` (con của `NetClient`) phát lại và đánh dấu `RemotePlayer.playing_piano` để proxy ngồi xuống.
+- **Âm thanh.** `default_bus_layout.tres` (Music, SFX, Piano); `PianoVoices` giữ 16 `AudioStreamPlayer` và track im lặng làm đồng hồ.
 
 ## Minigame scores and the headband (G6b, PD-047, PD-048, 2026-11-16)
 
@@ -933,7 +952,7 @@ Updated 2026-11-15 for the online direction ([GDD.md](GDD.md) §3, [ONLINE_PLAN.
 - Accounts: Google sign-in for `@gm.uit.edu.vn`, server-side SQLite for players, scores, first-quest progress, items and
   Elo; the client keeps only local settings (PD-048; step G3).
 - Minigames: one module per minigame (scene, scripts, data), entered through `ModeController.MINIGAME` (PD-044);
-  basketball in `game/scripts/minigames/basketball/` (PD-045, PD-046); piano next (step G7).
+  basketball in `game/scripts/minigames/basketball/` (PD-045, PD-046); piano in `game/scripts/minigames/piano/` (PD-051, G7).
 - World: TileMapLayer outdoor layers, building scenes, region transition and POIs.
 - Player: movement, animation, interaction detector; paperdoll avatar layers (step G4).
 - NPC: profile data, logic/state, presentation; run locally on each client.

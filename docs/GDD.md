@@ -21,7 +21,7 @@
 | 5 | Vào game | Đăng nhập → tạo avatar (**mặc định không có đồ UIT**) → chọn phòng → xuất hiện **ngoài cổng**. **Lần đầu:** trình **giấy báo nhập học** để vào, rồi làm nhiệm vụ "Trở thành Uiter" (2a). **Từ lần sau:** nhấn E trình **thẻ SV** (`GateCheckpoint` có sẵn) → đi bộ vào |
 | 6 | Khám phá | Dùng lại `Interactable`, `DialogueRunner`, bảng thông tin, NPC – chạy **cục bộ trên client**, không tốn mạng |
 | 7 | Chat | Gõ tay + emote; bong bóng trên đầu + khung chat; lọc từ, giới hạn độ dài/tần suất, mute |
-| 8 | Minigame: piano | **Piano nhịp điệu 7 phím** (Đô–Si, phím `A S D F J K L`), kiểu osu. Đàn đặt **phía trước lối vào sảnh tòa A**. Nhạc **cổ điển phạm vi công cộng**; bài demo trước, thêm bài sau |
+| 8 | Minigame: piano | **Piano nhịp điệu 7 phím** (Đô–Si, phím `A S D F J K L`), kiểu osu. Đàn đặt **trong sảnh tầng trệt tòa A, bên phải, sát vách gỗ giữa hai cửa phòng A116 và A118** (vị trí thật, chủ dự án chỉ ngày 2026-11-17). Nhạc **cổ điển phạm vi công cộng**: Ode an die Freude, Canon in D, Für Elise ([PIANO.md](PIANO.md)); thêm bài sau |
 | 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11). Hai chế độ: **Ném bóng** – **kéo chuột để ngắm** (nhấn vào bóng, kéo ngược hướng ném, thả; kéo càng xa lực càng mạnh; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
 | 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: bảng trong thế giới cạnh chỗ chơi, ô kỷ lục trong màn chơi, bảng ở màn kết quả. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
@@ -38,7 +38,7 @@
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
 - **Chuỗi:** ngoài cổng, trình **giấy báo nhập học** → vào **tòa A** nhận **thẻ SV kèm dây đeo thẻ** (đeo lên người ngay) → nhận **áo polo UIT** → mở khóa **mũ tân sinh viên** → tự do khám phá. Gói gọn ~3–5 phút.
-- **Địa điểm:** nhận thẻ và áo ở **địa điểm thật trong tòa A**. Đàn piano ở ngay trước sảnh tòa A → ra khỏi tòa là gặp minigame đầu tiên, nối tự nhiên sang phần chơi chính.
+- **Địa điểm:** nhận thẻ và áo ở **địa điểm thật trong tòa A**. Đàn piano ở ngay trong sảnh tòa A (bên phải) → nhận thẻ xong là gặp minigame đầu tiên, nối tự nhiên sang phần chơi chính.
 - **Dấu hiệu nhận biết:** **dây đeo thẻ** – thẻ SV và dây là một vật phẩm, ai đã nhận thẻ thì **luôn đeo dây** (nhìn thấy trên sprite, không phụ thuộc áo đang mặc) → nhìn là biết ai đã là Uiter / ai còn là người mới vừa qua cổng.
 - **Áo UIT vào Tủ đồ**, người chơi **tự chọn có mặc hay không** (không ép đồng phục → giữ ý nghĩa tùy biến).
 - **Balo UIT: để sau** (cùng Mức 3), không nằm trong chuỗi bản đầu.

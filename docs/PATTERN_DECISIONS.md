@@ -612,3 +612,11 @@ PD-036 is superseded by the same owner decision; there is no replacement row.
   bàn thắng vàng. PD-055: chủ dự án chọn "có NPC lấp chỗ thì không tính Elo". PD-051: chủ dự án chọn mẫu piano tổng hợp bằng
   script. PD-057: `TimeSystem` của PD-020 chưa từng được dựng trong code (chỉ có nhãn buổi của `QuestHud`), nên đồng hồ hiển thị
   không đụng hệ thống nào.
+- **PD-051, kết quả spike Web (2026-11-17).** Bản Web không luồng (template `web_nothreads`, phát kiểu Sample) chạy trong trình duyệt:
+  `AudioStreamPlayer.get_playback_position()` tăng đúng tốc độ đồng hồ thật (lệch không đổi trong 9 giây đo), theo bước khoảng
+  10,7 ms; `AudioServer.get_output_latency()` báo 72 ms; lần `play()` đầu tiên sau cú nhấp đầu chậm khoảng 1 giây. Kết luận: dùng
+  được đồng hồ audio. `PianoClock` chạy bằng đồng hồ đơn điệu cho mượt và được kéo về vị trí phát của một track im lặng
+  (`PianoVoices.track_ms()`): lệch nhỏ sửa dần, lệch lớn (track khởi động chậm, tab bị ngủ) sửa ngay. Không có audio (test headless)
+  thì chỉ còn đồng hồ đơn điệu. Độ trễ đo ở màn hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
+  Spike thứ hai cùng ngày: mẫu piano đã import (WAV nén QOA, mặc định của Godot) phát được ở chế độ Sample trên Web, không có lỗi
+  console; track im lặng 8-bit 8 kHz phát từ giữa chừng (`play(2.0)`) vẫn chạy đúng tốc độ. Chưa ai nghe bằng tai.
