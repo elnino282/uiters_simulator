@@ -87,6 +87,10 @@ extends Resource
 @export var pop_up_speed: float = 120.0
 @export var pop_lock_ticks: int = 10
 
+@export_group("Online")
+## How far back (ticks) a steal or a block may be judged by what its player saw (lag compensation, G9: 150 ms).
+@export var lag_comp_ticks: int = 9
+
 @export_group("Rating")
 ## Elo of versus matches (G9, PD-055).
 @export var elo_k: int = 32
