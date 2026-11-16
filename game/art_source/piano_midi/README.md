@@ -1,0 +1,18 @@
+# Nguồn MIDI cho minigame piano (G7)
+
+Ba file `.mid` tải từ Mutopia Project (mutopiaproject.org) ngày 2026-11-17. `tools/midi_to_beatmap.py` đọc chúng theo
+`songs.json` và sinh beatmap vào `game/data/minigames/piano/songs/`. Thư mục này nằm dưới `.gdignore`, không vào bản build.
+
+| File | Bài | Mutopia | Giấy phép | sha256 |
+|---|---|---|---|---|
+| `ode.mid` | L. v. Beethoven, "Ode an die Freude" (bản hợp xướng SATB) | ID 528, `ftp/BeethovenLv/ode/ode.mid` | Public Domain | `fb1604c0…daaed14b` |
+| `CanonInD.mid` | J. Pachelbel, "Canon in D" (bè violin) | ID 1700, `ftp/PachelbelJ/CanonInD/CanonInD.mid`; nguồn: Jim Paterson, www.mfiles.co.uk (được phép) | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | `1358ba07…4ac66515` |
+| `fur_Elise_WoO59.mid` | L. v. Beethoven, "Für Elise" WoO 59 (piano) | ID 931, `ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.mid` | Public Domain | `1c12c21c…be50215a` |
+
+Thay đổi so với nguồn (ghi theo yêu cầu của CC BY):
+
+- **Canon in D:** phát nhanh gấp 1,6 lần, cắt ở 104 giây; bè trầm lặp D–A–B–F♯–G–D–G–A không có trong file nguồn,
+  do `tools/midi_to_beatmap.py` thêm vào (tự mã hóa cho dự án từ bản nhạc thuộc phạm vi công cộng).
+- **Cả ba bài:** giai điệu người chơi đánh là bè cao nhất; các nốt còn lại do game tự phát. Không sửa file `.mid`.
+
+Âm thanh trong game không lấy từ các file này: tiếng đàn là mẫu tổng hợp của `tools/audio/make_piano_samples.py`.
