@@ -74,8 +74,8 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G5a | First quest: Tòa A interior (greybox), doors and level cache (PD-049), card + lanyard, UIT polo, cap unlock, progress on the server | Done 2026-11-16 (PR #66) |
 | G5b | Wardrobe "Thẻ SV & Tủ đồ" (Figma 85:110, key I), freshman cap art in `make_paperdoll.py` | Done 2026-11-16 (PR #67) |
 | G6a | MINIGAME mode, ball core (`BallSim`, `ShotSolver`, `ShootoutRules`), Ném bóng playable on the machine at the 2 courts behind Tòa C, first-person view after the court photo, minimal arcade HUD, Luyện tập, own pause, shot feedback (Figma 61:49, 17:38, 07b, 59:146) | Done 2026-11-16 (PR #68) |
-| G6b | Scores on the server (schema 3, `ServerScores`), records, leaderboard (Tuần này / Mọi lúc), "Đang xem", headband unlock at 20 makes (art by script) | **Done 2026-11-16** (not committed) |
-| G7 | Piano | **Next** |
+| G6b | Scores on the server (schema 3, `ServerScores`), records, leaderboard (Tuần này / Mọi lúc), "Đang xem", headband unlock at 20 makes (art by script) | Done 2026-11-16 (PR #69) |
+| G7 | Piano | **In progress** (plan and PD-050…058 approved 2026-11-17; see [G7_G10_PROGRESS.md](G7_G10_PROGRESS.md)) |
 | G8–G11 | Versus, full UI, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
