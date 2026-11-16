@@ -19,10 +19,11 @@ var settings_path: String
 var places: ExplorationPlaces = preload("res://data/exploration/places.tres")
 var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 ## The account's display name (the shell sets it), the player's versus rating (-1: unknown) and the names of the
-## friends in the room (FriendsWiring, G10b).
+## friends in the room (FriendsWiring sets them, and fills the Bạn bè page).
 var display_name: String = ""
 var elo: int = -1
 var friends_in_room := PackedStringArray()
+var friends: FriendsWiring
 var _calibration: PianoCalibration
 
 
@@ -52,6 +53,8 @@ func fill(tab: GameMenu.Tab) -> void:
 		GameMenu.Tab.MAP:
 			menu.map_side().show_explored(places, gameplay.state.visited)
 			menu.map_side().show_friends(friends_in_room)
+		GameMenu.Tab.FRIENDS:
+			friends.open()
 		GameMenu.Tab.NOTEBOOK:
 			var page := menu.page(tab) as NotebookPage
 			_fill_quest(page)

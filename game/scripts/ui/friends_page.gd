@@ -1,0 +1,237 @@
+class_name FriendsPage
+extends PanelContainer
+## The menu's Bạn bè tab (G10, Figma 100:140, half scale). Left: "Bạn bè (n/50)" and the friends, each with a dot and
+## where it is (its room, Trực tuyến, Ngoại tuyến); picking one opens its buttons, Mời vào trận (only for a friend in
+## the player's room) and Xóa bạn. Right: "Lời mời (n/10)" with Chấp nhận and Từ chối, "Đã gửi" with Hủy, and Thêm
+## bạn: the name of a player in the room and Gửi lời mời. A view only: it shows the server's list and reports
+## through signals; the server decides everything (PD-058).
+
+signal request_submitted(display_name: String)
+signal answered(account_id: int, accept: bool)
+signal removed(account_id: int)
+signal invited(account_id: int)
+
+const FRIENDS_FORMAT := "Bạn bè (%d/%d)"
+const INCOMING_FORMAT := "Lời mời (%d/%d)"
+const EMPTY := "Chưa có bạn nào. Gửi lời mời cho người cùng phòng nhé."
+const OFFLINE_NOTE := "Vào phòng online để dùng danh sách bạn bè."
+const ONLINE := "Trực tuyến"
+const OFFLINE := "Ngoại tuyến"
+const INVITE := "Mời vào trận"
+const REMOVE := "Xóa bạn"
+const ACCEPT := "Chấp nhận"
+const DECLINE := "Từ chối"
+const CANCEL := "Hủy"
+const NOBODY := "—"
+const INK := Color("222034")
+const PANEL := Color("eee5cf")
+const ROW := Color("dfbf8a")
+const ROW_EDGE := Color("987051")
+const HIGHLIGHT := Color("e5ac69")
+const DOT_ONLINE := Color("527a49")
+const DOT_OFFLINE := Color("9b9c91")
+
+## The friend whose buttons show (account id; 0: none).
+var selected: int = 0
+var _data: Dictionary = {}
+var _online: bool = false
+
+@onready var _count: Label = %FriendsCount
+@onready var _list: VBoxContainer = %FriendList
+@onready var _empty: Label = %FriendsEmpty
+@onready var _incoming_count: Label = %IncomingCount
+@onready var _incoming: VBoxContainer = %Incoming
+@onready var _outgoing: VBoxContainer = %Outgoing
+@onready var _name: LineEdit = %FriendName
+@onready var _send: Button = %SendRequest
+
+
+func _ready() -> void:
+	_send.pressed.connect(_submit)
+	_name.text_submitted.connect(func(_text: String) -> void: _submit())
+	_name.text_changed.connect(func(_text: String) -> void: _refresh_send())
+	show_list({}, false)
+
+
+func focus_default() -> void:
+	_name.grab_focus()
+
+
+## Shows the server's list: {friends: [{id, name, online, room, here}], incoming: [{id, name}], outgoing: [{id,
+## name}]}. `online` is false while the player is in no room: nothing can be sent then.
+func show_list(data: Dictionary, online: bool) -> void:
+	_data = data
+	_online = online
+	var friends: Array = data.get("friends", [])
+	var incoming: Array = data.get("incoming", [])
+	if not friends.any(func(row: Dictionary) -> bool: return int(row.id) == selected):
+		selected = 0
+	_count.text = FRIENDS_FORMAT % [friends.size(), FriendRules.MAX_FRIENDS]
+	_incoming_count.text = INCOMING_FORMAT % [incoming.size(), FriendRules.MAX_PENDING]
+	_clear(_list)
+	for row: Dictionary in friends:
+		_list.add_child(_friend_row(row))
+	_empty.text = EMPTY if online else OFFLINE_NOTE
+	_empty.visible = friends.is_empty()
+	_clear(_incoming)
+	for row: Dictionary in incoming:
+		var id := int(row.id)
+		_incoming.add_child(_request_row(str(row.name), [
+			[ACCEPT, &"OnlinePrimary", func() -> void: answered.emit(id, true)],
+			[DECLINE, &"OnlineButton", func() -> void: answered.emit(id, false)]]))
+	if incoming.is_empty():
+		_incoming.add_child(_note(NOBODY))
+	_clear(_outgoing)
+	for row: Dictionary in data.get("outgoing", []):
+		var id := int(row.id)
+		_outgoing.add_child(_request_row(str(row.name), [[CANCEL, &"OnlineButton", func() -> void: removed.emit(id)]]))
+	if (data.get("outgoing", []) as Array).is_empty():
+		_outgoing.add_child(_note(NOBODY))
+	_refresh_send()
+
+
+## The text of a friend's status: its room, or that it is online or offline.
+static func status_text(row: Dictionary) -> String:
+	if not bool(row.get("online", false)):
+		return OFFLINE
+	var room := str(row.get("room", ""))
+	return room if not room.is_empty() else ONLINE
+
+
+func _submit() -> void:
+	var wanted := _name.text.strip_edges()
+	if not _online or wanted.is_empty():
+		return
+	_name.clear()
+	_refresh_send()
+	request_submitted.emit(wanted)
+
+
+func _refresh_send() -> void:
+	_name.editable = _online
+	_send.disabled = not _online or _name.text.strip_edges().is_empty()
+
+
+func _friend_row(row: Dictionary) -> Control:
+	var id := int(row.id)
+	var open := id == selected
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override(&"panel", _box(PANEL if open else ROW, INK if open else ROW_EDGE, 1.0))
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override(&"separation", 0)
+	card.add_child(rows)
+	var head := Button.new()
+	head.name = "Head"
+	head.custom_minimum_size = Vector2(0, 20)
+	head.focus_mode = FOCUS_ALL
+	var fill := HIGHLIGHT if open else ROW
+	for state: StringName in [&"normal", &"pressed", &"disabled"]:
+		head.add_theme_stylebox_override(state, _box(fill, fill, 0.0))
+	for state: StringName in [&"hover", &"focus"]:
+		head.add_theme_stylebox_override(state, _box(HIGHLIGHT, HIGHLIGHT, 0.0))
+	head.pressed.connect(func() -> void:
+		selected = 0 if open else id
+		show_list(_data, _online)
+		_focus_head(id))
+	rows.add_child(head)
+	var line := HBoxContainer.new()
+	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	line.offset_left = 5.0
+	line.offset_right = -6.0
+	line.mouse_filter = MOUSE_FILTER_IGNORE
+	line.add_theme_constant_override(&"separation", 6)
+	head.add_child(line)
+	var slot := Label.new()
+	slot.text = str(row.name).left(1).to_upper()
+	slot.custom_minimum_size = Vector2(14, 14)
+	slot.size_flags_vertical = SIZE_SHRINK_CENTER
+	slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	slot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	slot.theme_type_variation = &"OnlineMeta"
+	slot.add_theme_stylebox_override(&"normal", _box(PANEL, ROW_EDGE, 0.0))
+	line.add_child(slot)
+	var name_label := Label.new()
+	name_label.text = str(row.name)
+	name_label.size_flags_horizontal = SIZE_EXPAND_FILL
+	name_label.clip_text = true
+	name_label.add_theme_color_override(&"font_color", INK)
+	line.add_child(name_label)
+	var dot := ColorRect.new()
+	dot.color = DOT_ONLINE if bool(row.get("online", false)) else DOT_OFFLINE
+	dot.custom_minimum_size = Vector2(7, 7)
+	dot.size_flags_vertical = SIZE_SHRINK_CENTER
+	dot.mouse_filter = MOUSE_FILTER_IGNORE
+	line.add_child(dot)
+	var status := Label.new()
+	status.text = status_text(row)
+	status.add_theme_color_override(&"font_color", INK)
+	line.add_child(status)
+	if open:
+		var buttons := HBoxContainer.new()
+		buttons.name = "Buttons"
+		buttons.add_theme_constant_override(&"separation", 6)
+		var margin := MarginContainer.new()
+		for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
+			margin.add_theme_constant_override(side, 5)
+		margin.add_child(buttons)
+		rows.add_child(margin)
+		var invite := _button(INVITE, &"OnlinePrimary", func() -> void: invited.emit(id))
+		invite.name = "Invite"
+		invite.size_flags_horizontal = SIZE_EXPAND_FILL
+		invite.disabled = not _online or not bool(row.get("here", false))
+		buttons.add_child(invite)
+		var remove := _button(REMOVE, &"OnlineButton", func() -> void: removed.emit(id))
+		remove.name = "Remove"
+		buttons.add_child(remove)
+	return card
+
+
+func _focus_head(id: int) -> void:
+	var friends: Array = _data.get("friends", [])
+	for index in friends.size():
+		if int(friends[index].id) == id and index < _list.get_child_count():
+			(_list.get_child(index).get_child(0).get_child(0) as Button).grab_focus()
+
+
+func _request_row(display_name: String, buttons: Array) -> Control:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 5)
+	var name_label := Label.new()
+	name_label.text = display_name
+	name_label.size_flags_horizontal = SIZE_EXPAND_FILL
+	name_label.clip_text = true
+	line.add_child(name_label)
+	for entry: Array in buttons:
+		line.add_child(_button(entry[0], entry[1], entry[2]))
+	return line
+
+
+func _button(text: String, variation: StringName, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.theme_type_variation = variation
+	button.pressed.connect(action)
+	return button
+
+
+func _note(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = &"OnlineMeta"
+	return label
+
+
+static func _clear(box: Control) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
+static func _box(fill: Color, edge: Color, margin: float) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = edge
+	box.set_border_width_all(1)
+	box.set_content_margin_all(margin)
+	box.anti_aliasing = false
+	return box

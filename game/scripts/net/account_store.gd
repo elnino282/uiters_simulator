@@ -273,6 +273,63 @@ func match_count() -> int:
 	return int(rows[0].n) if not rows.is_empty() else 0
 
 
+# --- friends (G10, PD-058): one row per pair; user_a asked, status 0 pending or 1 accepted ---
+
+## The row between `a` and `b` in either direction: {user_a, user_b, status}, or empty.
+func friendship(a: int, b: int) -> Dictionary:
+	var rows := _select("""SELECT user_a, user_b, status FROM friendships
+		WHERE (user_a = ? AND user_b = ?) OR (user_a = ? AND user_b = ?)""", [a, b, b, a])
+	return {"user_a": int(rows[0].user_a), "user_b": int(rows[0].user_b), "status": int(rows[0].status)} if not rows.is_empty() else {}
+
+
+## `from` asks `to`. False if a row for the pair exists already (the unique index covers both directions).
+func add_friend_request(from: int, to: int, at: int) -> bool:
+	if from == to or not friendship(from, to).is_empty():
+		return false
+	return _exec("INSERT INTO friendships (user_a, user_b, status, created_at) VALUES (?, ?, ?, ?)", [from, to, FRIEND_PENDING, at])
+
+
+## `to` accepts the request `from` sent. False if there is no such pending request.
+func accept_friend(from: int, to: int) -> bool:
+	var row := friendship(from, to)
+	if row.is_empty() or int(row.user_a) != from or int(row.status) != FRIEND_PENDING:
+		return false
+	return _exec("UPDATE friendships SET status = ? WHERE user_a = ? AND user_b = ?", [FRIEND_ACCEPTED, from, to])
+
+
+## Removes what is between `a` and `b`: a declined or cancelled request, or the friendship. False if there was nothing.
+func remove_friendship(a: int, b: int) -> bool:
+	if friendship(a, b).is_empty():
+		return false
+	return _exec("DELETE FROM friendships WHERE (user_a = ? AND user_b = ?) OR (user_a = ? AND user_b = ?)", [a, b, b, a])
+
+
+## The friends of `id`: [{player_id, name}], by name.
+func friends_of(id: int) -> Array[Dictionary]:
+	return _people("""SELECT p.id AS player_id, p.name AS name FROM friendships f
+		JOIN players p ON p.id = CASE WHEN f.user_a = ? THEN f.user_b ELSE f.user_a END
+		WHERE (f.user_a = ? OR f.user_b = ?) AND f.status = 1 ORDER BY p.name, p.id""", [id, id, id])
+
+
+## Who asked `id` and waits for an answer, oldest first.
+func requests_to(id: int) -> Array[Dictionary]:
+	return _people("""SELECT p.id AS player_id, p.name AS name FROM friendships f JOIN players p ON p.id = f.user_a
+		WHERE f.user_b = ? AND f.status = 0 ORDER BY f.created_at, p.id""", [id])
+
+
+## Whom `id` asked and who has not answered, oldest first.
+func requests_from(id: int) -> Array[Dictionary]:
+	return _people("""SELECT p.id AS player_id, p.name AS name FROM friendships f JOIN players p ON p.id = f.user_b
+		WHERE f.user_a = ? AND f.status = 0 ORDER BY f.created_at, p.id""", [id])
+
+
+func _people(sql: String, bindings: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for row: Dictionary in _select(sql, bindings):
+		out.append({"player_id": int(row.player_id), "name": str(row.name)})
+	return out
+
+
 ## Runs `work` (a Callable that returns true to keep its writes) inside one transaction: all of it or none.
 func transaction(work: Callable) -> bool:
 	if not _exec("BEGIN IMMEDIATE"):

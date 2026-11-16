@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/ui/settings_page.gd" id="4_settings"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="5_key"]
 [ext_resource type="Script" path="res://scripts/ui/ui_progress_bar.gd" id="6_bar"]
+[ext_resource type="Script" path="res://scripts/ui/friends_page.gd" id="7_friends"]
 
 [node name="GameMenu" type="Control"]
 layout_mode = 3
@@ -119,6 +120,101 @@ offset_top = 52.0
 offset_right = 615.0
 offset_bottom = 352.0
 theme_type_variation = &"OnlinePanel"
+script = ExtResource("7_friends")
+
+[node name="Columns" type="HBoxContainer" parent="Friends"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Left" type="VBoxContainer" parent="Friends/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="FriendsCount" type="Label" parent="Friends/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Bạn bè (0/50)"
+
+[node name="FriendsEmpty" type="Label" parent="Friends/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Chưa có bạn nào. Gửi lời mời cho người cùng phòng nhé."
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Friends/Columns/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="FriendList" type="VBoxContainer" parent="Friends/Columns/Left/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Right" type="VBoxContainer" parent="Friends/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Friends/Columns/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Lists" type="VBoxContainer" parent="Friends/Columns/Right/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="IncomingCount" type="Label" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Lời mời (0/10)"
+
+[node name="Incoming" type="VBoxContainer" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="OutgoingTitle" type="Label" parent="Friends/Columns/Right/Scroll/Lists"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Đã gửi"
+
+[node name="Outgoing" type="VBoxContainer" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="AddTitle" type="Label" parent="Friends/Columns/Right"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Thêm bạn"
+
+[node name="AddRow" type="HBoxContainer" parent="Friends/Columns/Right"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="FriendName" type="LineEdit" parent="Friends/Columns/Right/AddRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Tên người chơi trong phòng"
+max_length = 16
+context_menu_enabled = false
+emoji_menu_enabled = false
+
+[node name="SendRequest" type="Button" parent="Friends/Columns/Right/AddRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+disabled = true
+text = "Gửi lời mời"
 
 [node name="Notebook" type="PanelContainer" parent="."]
 unique_name_in_owner = true

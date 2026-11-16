@@ -59,6 +59,10 @@ const LOST_TEXT := "Mất kết nối máy chủ"
 @export var server_url: String = ""
 
 var api: SceneMultiplayer
+## The lobby's friends channel (G10).
+var friends: NetFriends:
+	get:
+		return lobby.get_node("Friends") as NetFriends if lobby != null else null
 ## The joined room (null before joining).
 var room: NetRoom
 var room_code: String = ""
