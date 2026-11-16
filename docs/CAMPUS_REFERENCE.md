@@ -53,10 +53,18 @@ this on a screenshot of the game map (two blue court surfaces on the lawn behind
 source shows what these courts are used for, so `placement_verified` stays false. They are drawn by the ground v02
 overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces.json`:
 
-| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Proposed entry point (G6) |
+| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Entry point (placed G6a at the centre) |
 |---|---|---|---|---|
 | `court_or_plaza_f087a84d` | (478, -1886) | x 390…566, y -1975…-1796 | (-3.8, 6.2) | `loc_basketball_court_1` |
 | `court_or_plaza_ea31bca0` | (324, -2032) | x 236…412, y -2122…-1943 | (-3.0, 6.2) | `loc_basketball_court_2` |
+
+What one of the courts looks like (owner's photo, 2026-11-16, `game/references/basketball/uit_court_1_reference.png`;
+which of the two it shows is not stated): a green hard surface with white lines (baseline, key with hash marks,
+free-throw arc, a small arc under the hoop, three-point line); the main hoop on a white lattice ladder stand with a
+rectangular frame base on the paving behind the baseline; a smaller portable hoop to the right; a paved walk, a low
+hedge with round bushes and a row of tall slim trees; behind them a building with a blue ground floor and white upper
+floors with windows and air conditioners. The Ném bóng view (G6a) is drawn after this photo; no names or signs are
+shown and nothing else about the courts is claimed.
 
 How they were matched to Tòa C:
 - Tòa C is `building_02`: layout centre (-2.8, 4.7), 4.4 × 1.2 units, so it spans x -5.0…-0.6 and z 4.1…5.3.

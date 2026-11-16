@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="ShootoutParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/shootout_params.gd" id="1_params"]
+
+[resource]
+script = ExtResource("1_params")
+metadata/note = "Ném bóng tuning (G6a, PD-045): court units are pixels; see ShootoutParams. Tune after playtests."

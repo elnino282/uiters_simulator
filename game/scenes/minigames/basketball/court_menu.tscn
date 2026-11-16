@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+
+[node name="CourtMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 61:49 (11 · Chọn trò ở sân), half scale"
+
+[node name="Floor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_floor")
+full_court = true
+
+[node name="BackPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 106.0
+offset_bottom = 45.0
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Row" type="HBoxContainer" parent="BackPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="EscKey" type="Control" parent="BackPanel/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "Esc"
+
+[node name="BackLabel" type="Label" parent="BackPanel/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Quay lại"
+
+[node name="Back" type="Button" parent="BackPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+flat = true
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Sân bóng rổ"
+
+[node name="ShootoutCard" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 85.0
+offset_right = 311.0
+offset_bottom = 285.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="ShootoutCard"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="ShootoutCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Ném bóng"
+
+[node name="Line1" type="Label" parent="ShootoutCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Kéo chuột để ngắm · thả để ném"
+
+[node name="Line2" type="Label" parent="ShootoutCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Ném càng nhiều quả càng tốt"
+
+[node name="Chip" type="PanelContainer" parent="ShootoutCard/Rows"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ScoreChip"
+
+[node name="RecordChip" type="Label" parent="ShootoutCard/Rows/Chip"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Kỷ lục: —"
+
+[node name="Spacer" type="Control" parent="ShootoutCard/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PlayShootout" type="Button" parent="ShootoutCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Arcade · 60 giây"
+
+[node name="PlayPractice" type="Button" parent="ShootoutCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Luyện tập"
+
+[node name="VersusCard" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 328.0
+offset_top = 85.0
+offset_right = 562.0
+offset_bottom = 285.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="VersusCard"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="VersusCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Đối kháng"
+
+[node name="Line1" type="Label" parent="VersusCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "1v1 · 2v2 · cả sân 2 rổ"
+
+[node name="Line2" type="Label" parent="VersusCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Chạm 11 điểm · 2/3 điểm"
+
+[node name="Line3" type="Label" parent="VersusCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Đấu NPC hoặc người trong phòng"
+
+[node name="Chip" type="PanelContainer" parent="VersusCard/Rows"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ScoreChip"
+
+[node name="VersusChip" type="Label" parent="VersusCard/Rows/Chip"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sắp có"
+
+[node name="Spacer" type="Control" parent="VersusCard/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PlayVersus" type="Button" parent="VersusCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Chơi Đối kháng"

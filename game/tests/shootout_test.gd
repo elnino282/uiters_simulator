@@ -1,0 +1,368 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/shootout_test.gd
+## G6a: Ném bóng in the shell. The two court entries behind Tòa C (inside their ground polygons, reachable), E opens
+## the court menu (Figma 61:49) holding MINIGAME so M, I and Tab do nothing, Đối kháng is locked, Esc goes back.
+## Arcade (Figma 17:38), first person like Basketball FRVR: no player sprite, the code-drawn backdrop on whole pixels,
+## the minimal HUD in three corners and no panels, the hand hint until the first press, the clock waiting for the
+## first throw, a press anywhere and a swipe aims (a right click or Esc cancels), a swipe at the rim scores with "+N"
+## and the grade's word, two in a row show x2, the camera glides to the next spot with the ball at the bottom centre.
+## The minigame's own pause (07b) stops the clock without pausing the game; the last 10 seconds warn; at zero the
+## result (Figma 59:146) shows the round and "Kỷ lục mới!"; Chơi lại, Chơi lại in the pause and Rời sân. Luyện tập:
+## no clock, the arrows and ←/→ change the spot and it stays, Chơi Arcade from the pause.
+
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const SAFE := Rect2(8, 8, 624, 344)
+## Ground v02 bounding boxes of the two courts (CAMPUS_REFERENCE.md).
+const COURTS := {
+	&"loc_basketball_court_1": Rect2(390, -1975, 176, 179),
+	&"loc_basketball_court_2": Rect2(236, -2122, 176, 179),
+}
+const MENU_TEXT := {
+	"BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Sân bóng rổ", "ShootoutCard/Rows/Title": "Ném bóng",
+	"ShootoutCard/Rows/Line1": "Kéo chuột để ngắm · thả để ném", "ShootoutCard/Rows/Line2": "Ném càng nhiều quả càng tốt",
+	"%PlayShootout": "Arcade · 60 giây", "%PlayPractice": "Luyện tập", "VersusCard/Rows/Title": "Đối kháng",
+	"VersusCard/Rows/Line1": "1v1 · 2v2 · cả sân 2 rổ", "VersusCard/Rows/Line2": "Chạm 11 điểm · 2/3 điểm",
+	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chơi Đối kháng",
+}
+const HUD_TEXT := {"%Score": "0", "%Caption": "Kỷ lục —", "%Clock": "1:00"}
+const PAUSE_TEXT := {"Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Chơi lại", "%Leave": "Rời sân",
+	"Card/Rows/EscRow/EscLabel": "Tiếp tục"}
+const RESULT_TEXT := {
+	"TitleFrame/Heading": "Hết giờ!", "Card/Rows/Head/Text/Mode": "Ném bóng rổ · 60 giây",
+	"Card/Rows/Head/NewRecord/NewRecordLabel": "Kỷ lục mới!", "Card/Rows/MakesRow/Label": "Vào rổ",
+	"Card/Rows/AccuracyRow/Label": "Tỉ lệ vào rổ", "Card/Rows/StreakRow/Label": "Chuỗi dài nhất",
+	"Card/Rows/BonusRow/Label": "Thưởng liên tiếp", "Card/Rows/CleanRow/Label": "Bóng sạch",
+	"Card/Rows/PerfectRow/Label": "Hoàn hảo", "%Replay": "Chơi lại", "%Leave": "Rời sân",
+}
+const BIG := [&"OnlineHeading", &"MinigameHudBig", &"MinigamePopupBig"]
+const BOLD := [&"OnlineTitle", &"OnlineOnDark", &"OnlineGoodTitle", &"MinigamePopup"]
+
+var game: GameShell
+var gameplay: GameplayRoot
+var basketball: BasketballWiring
+
+
+func run_tests() -> void:
+	game = (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	gameplay = game.gameplay
+	basketball = game.basketball
+	_test_entries()
+	await _test_menu()
+	await _test_round()
+	await _test_practice()
+	check(true, "Ran to the end")
+	game.queue_free()
+	await ticks(1)
+
+
+func _fits(control: Control) -> bool:
+	var variation := control.theme_type_variation
+	var bold := control is Button or variation in BOLD or variation in BIG
+	var scale := 2.0 if variation in BIG else 1.0
+	var room := control.size.x
+	if control is Button:
+		room -= control.get_theme_stylebox(&"normal").get_minimum_size().x
+	return text_width(control.get("text"), bold) * scale <= room + 0.5
+
+
+## Copy, safe margin, whole pixels and fitting text of a minigame screen.
+func _check_screen(screen: Control, copy: Dictionary, label: String) -> void:
+	for path: String in copy:
+		check_eq(screen.get_node(path).get("text"), copy[path], "%s copy: %s" % [label, path])
+	for node in screen.find_children("*", "PanelContainer", true, false):
+		var panel := node as Control
+		if panel.is_visible_in_tree():
+			var rect := panel.get_global_rect()
+			check(SAFE.encloses(rect) and rect.position == rect.position.round(), "%s: %s stays in the safe margin on whole pixels" % [label, node.name])
+	for node in screen.find_children("*", "Control", true, false):
+		if node is OutlineLabel and (node as Control).is_visible_in_tree():
+			var outlined := node as OutlineLabel
+			check(outlined.size.x + 0.5 >= outlined.get_minimum_size().x, "%s text fits: %s '%s'" % [label, node.name, outlined.text])
+	for node in screen.find_children("*", "Label", true, false) + screen.find_children("*", "Button", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree() or (control is Label and (control as Label).autowrap_mode != TextServer.AUTOWRAP_OFF):
+			continue
+		if not str(control.get("text")).is_empty():
+			check(_fits(control), "%s text fits: %s '%s'" % [label, control.name, control.get("text")])
+func _test_entries() -> void:
+	var facade := game.level_host.facade()
+	check_eq(facade.minigame_entries.size(), 2, "The campus has two minigame entries")
+	var space := facade.player.get_world_2d().direct_space_state
+	for entry in facade.minigame_entries:
+		check(entry.game_id == &"basketball" and COURTS.has(entry.court_id), "%s opens basketball at a court" % entry.name)
+		check((COURTS[entry.court_id] as Rect2).has_point(entry.global_position), "%s stands inside its court polygon" % entry.name)
+		check_eq(entry.prompt, "Sân bóng rổ", "%s prompt" % entry.name)
+		check(facade.locations.get_location_ids().has(entry.court_id), "%s has its location trigger" % entry.court_id)
+		var query := PhysicsPointQueryParameters2D.new()
+		query.position = entry.global_position + Vector2(0, 12)
+		query.collision_mask = 2
+		check(space.intersect_point(query, 1).is_empty(), "%s can be stood in front of" % entry.name)
+
+
+func _tap_key(keycode: Key) -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = keycode
+		key.keycode = keycode
+		key.pressed = pressed
+		Input.parse_input_event(key)
+		await ticks(1)
+
+
+func _open_menu() -> CourtMenu:
+	var entry := game.level_host.facade().minigame_entries[0]
+	gameplay.player.global_position = entry.global_position + Vector2(0, 12)
+	await ticks(6)
+	await tap_action(&"interact")
+	await ticks(2)
+	return basketball.screen as CourtMenu
+
+
+func _test_menu() -> void:
+	var prompt := game.get_node("HUD/InteractionPrompt") as InteractionPrompt
+	var entry := game.level_host.facade().minigame_entries[0]
+	gameplay.player.global_position = entry.global_position + Vector2(0, 12)
+	await ticks(6)
+	check(prompt.visible and prompt.text.contains("Sân bóng rổ"), "At a court the prompt offers Sân bóng rổ")
+	var menu := await _open_menu()
+	check(menu != null and menu.visible, "E opens the court menu")
+	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "holding MINIGAME")
+	check(not gameplay.player.controls_enabled and not gameplay.detector.enabled, "The player stands still on the court")
+	check(menu.get_parent() == game.minigame_host and game.minigame_host.get_index() < game.get_node("HUD/PauseMenu").get_index(), "Minigames show below the pause menu")
+	await tap_action(&"toggle_map")
+	await tap_action(&"toggle_bag")
+	await tap_action(&"toggle_quest")
+	check(not game.level_host.facade().campus_map.visible and not game.wardrobe_screen.visible, "M and I open nothing in MINIGAME")
+	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "and the mode stays")
+	_check_screen(menu, MENU_TEXT, "Menu")
+	check(SAFE.encloses((menu.get_node("BackPanel") as Control).get_global_rect()), "Esc Quay lại stays in the safe margin")
+	check((menu.get_node("%PlayVersus") as Button).disabled and (menu.get_node("%VersusChip") as Label).text == "Sắp có", "Đối kháng is locked (Sắp có) until G8")
+	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: —", "No record yet")
+	var closes := record(basketball.closed)
+	await _tap_key(KEY_ESCAPE)
+	check(not basketball.is_open() and closes.size() == 1, "Esc goes back to the campus")
+	check(gameplay.modes.is_exploring() and gameplay.player.controls_enabled, "and gives the controls back")
+	check(not (game.get_node("HUD/PauseMenu") as PauseMenu).is_open(), "without pausing")
+
+
+## A press at `at` (default: on the ball), a pull of `drag` and a release.
+func _drag(screen: ShootoutScreen, drag: Vector2, at: Variant = null) -> void:
+	var from: Vector2 = screen.ball_screen() if at == null else at
+	await _press(from, MOUSE_BUTTON_LEFT, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = from + drag
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(motion, true)
+	await ticks(1)
+	await _press(from + drag, MOUSE_BUTTON_LEFT, false)
+
+
+func _press(at: Vector2, button_index: MouseButton, pressed: bool) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = button_index
+	press.pressed = pressed
+	press.position = at
+	root.push_input(press, true)
+	await ticks(1)
+
+
+func _wait_for(condition: Callable, frames: int = 400) -> bool:
+	for i in frames:
+		if condition.call():
+			return true
+		await ticks(1)
+	return condition.call()
+
+
+func _ready_for_ball(screen: ShootoutScreen) -> bool:
+	return await _wait_for(func() -> bool: return screen.ready_to_aim())
+
+
+## The ball waits at the bottom centre, at spot `index`.
+func _at_spot(screen: ShootoutScreen, index: int) -> bool:
+	return screen.rules.spot_index == index and screen.ball.position == screen.params.spot_point(index) \
+			and absf(screen.ball_screen().x - 320.0) <= 1.0 and screen.ball_screen().y > 240.0
+
+
+## A drag aimed at the rim's centre from anywhere on the court; returns the grades the shot resolved with.
+func _shoot_at_rim(screen: ShootoutScreen, at: Vector2 = Vector2(500, 200)) -> Array:
+	var grades := record(screen.shot_resolved)
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), at)
+	await _wait_for(func() -> bool: return not grades.is_empty())
+	return grades
+
+
+func _test_round() -> void:
+	var menu := await _open_menu()
+	(menu.get_node("%PlayShootout") as Button).pressed.emit()
+	await ticks(2)
+	var screen := basketball.screen as ShootoutScreen
+	var hud := screen.get_node("%Hud") as ShootoutHud
+	var fx := screen.get_node("%ShotFx") as ShotFx
+	var hint := screen.get_node("%AimHint") as AimHint
+	check(screen != null and screen.rules.running and not screen.practice, "Arcade · 60 giây starts a round")
+	_check_screen(hud, HUD_TEXT, "HUD")
+	var panels := screen.find_children("*", "PanelContainer", true, false).filter(func(p: Node) -> bool: return (p as Control).is_visible_in_tree())
+	check(panels.is_empty(), "No panels cover the court (minimal HUD)")
+	var score := (hud.get_node("ScoreBox") as Control).get_global_rect()
+	var clock := (hud.get_node("%Clock") as Control).get_global_rect()
+	var pause_button := hud.pause_button().get_global_rect()
+	check(score.position.x <= 16 and score.position.y <= 8, "The score sits top left (%s)" % score)
+	check(absf(clock.get_center().x - 320.0) <= 1.0 and clock.position.y <= 8.0, "The clock sits top centre (%s)" % clock)
+	check(pause_button.end.x == 628.0 and pause_button.position.y == 8.0 and pause_button.size == Vector2(22, 22), "The pause button sits top right, 22×22 (%s)" % pause_button)
+	for rect: Rect2 in [score, clock, pause_button]:
+		check(rect.position == rect.position.round() and Rect2(4, 4, 632, 352).encloses(rect), "HUD on whole pixels inside the screen: %s" % rect)
+	check(hint.visible, "The first ball shows the hand hint")
+	check_eq(screen.ball.phase, BallSim.Phase.HELD, "The ball waits in the hands")
+	check(screen.find_children("*", "Paperdoll", true, false).is_empty(), "First person: no player sprite on the court")
+	check(_at_spot(screen, 0), "The ball waits at the bottom centre")
+	var court := screen.get_node("%CourtView") as CourtView
+	var origin := court.backdrop_origin()
+	check(origin == origin.round() and origin.y < 0.0 and origin.y + CourtBackdrop.HEIGHT > screen.camera.project(screen.ball.position).y - 200.0, "The backdrop sits on whole pixels behind the hoop (%s)" % origin)
+	check(origin.x <= 0.0 and origin.x + CourtBackdrop.WIDTH >= 640.0, "and covers the width of the screen")
+	await ticks(30)
+	check(screen.rules.time_left == screen.params.duration and not screen.rules.clock_started, "The clock waits for the first throw")
+
+	await _drag(screen, Vector2(0, 2), Vector2(500, 200))
+	check(screen.rules.attempts == 0 and screen.ball.phase == BallSim.Phase.HELD, "A tiny pull is not a shot")
+	check(not hint.visible, "The first press hides the hint")
+	await _press(Vector2(500, 200), MOUSE_BUTTON_LEFT, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(500, 260)
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(motion, true)
+	await ticks(1)
+	check(screen.aiming and screen.can_throw(), "A press anywhere and a pull aims")
+	await _press(Vector2(500, 260), MOUSE_BUTTON_RIGHT, true)
+	check(not screen.aiming, "A right click cancels the aim")
+	await _press(Vector2(500, 260), MOUSE_BUTTON_LEFT, false)
+	check_eq(screen.rules.attempts, 0, "and the release after it throws nothing")
+	await _press(Vector2(500, 200), MOUSE_BUTTON_LEFT, true)
+	root.push_input(motion, true)
+	await ticks(1)
+	await _tap_key(KEY_ESCAPE)
+	check(not screen.aiming and not screen.paused, "Esc while aiming cancels the aim, without pausing")
+	await _press(Vector2(500, 260), MOUSE_BUTTON_LEFT, false)
+	check_eq(screen.rules.attempts, 0, "and nothing is thrown")
+
+	var grades := await _shoot_at_rim(screen)
+	check(screen.rules.attempts == 1 and screen.rules.clock_started, "A pull aimed at the rim from anywhere shoots, and the clock starts")
+	check(grades.size() == 1 and ShootoutRules.is_make(grades[0][0]), "and it scores (%s)" % [grades])
+	var gained := int((grades[0][1] as Dictionary).gained) if not grades.is_empty() else 0
+	check(fx.texts().has("+%d" % gained), "+%d rises from the hoop (%s)" % [gained, fx.texts()])
+	if not grades.is_empty() and ShotFx.WORDS.has(grades[0][0]):
+		check(fx.texts().has(ShotFx.WORDS[grades[0][0]]), "with the grade's word (%s)" % [fx.texts()])
+	check_eq((hud.get_node("%Score") as OutlineLabel).text, str(screen.rules.points), "The score shows the points")
+	check(await _ready_for_ball(screen), "The next ball comes")
+	check(_at_spot(screen, 1), "at the next spot: the camera glided, the ball is at the bottom centre again")
+	grades = await _shoot_at_rim(screen)
+	if screen.rules.streak == 2:
+		check((hud.get_node("%Combo") as Control).visible and (hud.get_node("%ComboLabel") as Label).text == "x2", "Two in a row show the combo chip x2")
+		check(fx.texts().has("x2"), "and x2 rises")
+	else:
+		check(false, "The second solver shot should score too (%s)" % [grades])
+	await _ready_for_ball(screen)
+
+	var pause_menu := game.get_node("HUD/PauseMenu") as PauseMenu
+	var pause := screen.get_node("%Pause") as ShootoutPause
+	await _tap_key(KEY_ESCAPE)
+	check(screen.paused and pause.visible and not pause_menu.is_open() and not screen.get_tree().paused, "Esc opens the minigame's own pause; the game keeps running")
+	_check_screen(pause, PAUSE_TEXT, "Pause")
+	var frozen := screen.rules.time_left
+	await ticks(30)
+	check_eq(screen.rules.time_left, frozen, "The clock stops while paused")
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), Vector2(100, 300))
+	check_eq(screen.rules.attempts, 2, "No throw while paused")
+	await _tap_key(KEY_ESCAPE)
+	check(not screen.paused and not pause.visible, "Esc resumes")
+	hud.pause_button().pressed.emit()
+	check(screen.paused and pause.visible, "The pause button pauses too")
+	(pause.get_node("%Resume") as Button).pressed.emit()
+	check(not screen.paused, "Tiếp tục resumes")
+	screen.rules.time_left = 9.5
+	await ticks(2)
+	check(hud._warn, "The last 10 seconds warn")
+
+	var makes := screen.rules.makes
+	var points := screen.rules.points
+	screen.rules.time_left = 0.2
+	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "At zero the result shows")
+	var result := basketball.screen as ShootoutResult
+	_check_screen(result, RESULT_TEXT, "Result")
+	check_eq((result.get_node("%MakesValue") as Label).text, "%d / 2 quả" % makes, "Vào rổ")
+	check_eq((result.get_node("%PointsLabel") as Label).text, "%d điểm" % points, "Points")
+	check((result.get_node("%NewRecord") as Control).visible, "The first round with a make is a new record")
+	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Mở khóa Băng đô · %d/20 quả" % makes, "Băng đô progress")
+	check_eq((result.get_node("%HeadbandBar") as ProgressBar).value, float(makes), "and its bar")
+	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "The result still holds MINIGAME")
+	check(result.get_node("%Replay") == result.get_viewport().gui_get_focus_owner(), "Chơi lại has the keyboard (Enter/Space)")
+
+	(result.get_node("%Replay") as Button).pressed.emit()
+	await ticks(2)
+	var again := basketball.screen as ShootoutScreen
+	check(again != null and again.rules.running and again.rules.makes == 0, "Chơi lại starts a fresh round")
+	check_eq((again.get_node("%Hud/%Caption") as OutlineLabel).text, "Kỷ lục %d quả" % makes, "The HUD shows the session's record")
+	await _tap_key(KEY_ESCAPE)
+	var replays := record(again.replay_requested)
+	(again.get_node("%Pause/%Replay") as Button).pressed.emit()
+	await ticks(2)
+	check(replays.size() == 1 and basketball.screen != again and (basketball.screen as ShootoutScreen).rules.running, "Chơi lại in the pause restarts the round")
+	var third := basketball.screen as ShootoutScreen
+	await _drag(third, Vector2(0, 30), Vector2(400, 150))
+	third.rules.time_left = 0.1
+	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "A round without makes ends too")
+	check(not (basketball.screen.get_node("%NewRecord") as Control).visible, "and is no new record")
+	(basketball.screen.get_node("%Leave") as Button).pressed.emit()
+	await ticks(2)
+	check(not basketball.is_open() and game.minigame_host.get_child_count() == 0, "Rời sân closes the minigame")
+	check(gameplay.modes.is_exploring() and gameplay.player.controls_enabled, "and gives the controls back")
+	var reopened := await _open_menu()
+	check_eq((reopened.get_node("%RecordChip") as Label).text, "Kỷ lục: %d quả" % makes, "The menu shows the session's record")
+	basketball.close()
+
+
+func _test_practice() -> void:
+	var menu := await _open_menu()
+	(menu.get_node("%PlayPractice") as Button).pressed.emit()
+	await ticks(2)
+	var screen := basketball.screen as ShootoutScreen
+	var hud := screen.get_node("%Hud") as ShootoutHud
+	check(screen != null and screen.practice and screen.rules.running, "Luyện tập starts")
+	check(not (hud.get_node("%Clock") as Control).visible, "with no clock")
+	check_eq((hud.get_node("%Caption") as OutlineLabel).text, "Luyện tập · vào rổ", "Luyện tập caption")
+	check_eq((hud.get_node("%Score") as OutlineLabel).text, "0/0", "makes over attempts")
+	var next := hud.get_node("%NextSpot") as Button
+	check(next.visible and (hud.get_node("%PrevSpot") as Control).visible, "The spot arrows show")
+	next.pressed.emit()
+	check(await _ready_for_ball(screen) and _at_spot(screen, 1), "› moves to the next spot")
+	await _tap_key(KEY_RIGHT)
+	check(await _ready_for_ball(screen) and _at_spot(screen, 2), "→ too")
+	await _tap_key(KEY_LEFT)
+	await _ready_for_ball(screen)
+	(hud.get_node("%PrevSpot") as Button).pressed.emit()
+	await _ready_for_ball(screen)
+	await _tap_key(KEY_LEFT)
+	await _ready_for_ball(screen)
+	await _tap_key(KEY_LEFT)
+	check(await _ready_for_ball(screen) and _at_spot(screen, 3), "‹ and ← go back, round the five spots")
+	var grades := await _shoot_at_rim(screen, Vector2(200, 120))
+	check(grades.size() == 1, "A shot in Luyện tập resolves")
+	await _ready_for_ball(screen)
+	check(_at_spot(screen, 3), "and the ball comes back to the chosen spot")
+	check_eq((hud.get_node("%Score") as OutlineLabel).text, "%d/1" % screen.rules.makes, "The tally counts")
+	await ticks(60)
+	check(screen.rules.running and screen.rules.time_left == screen.params.duration, "Luyện tập never ends")
+	await _tap_key(KEY_ESCAPE)
+	var pause := screen.get_node("%Pause") as ShootoutPause
+	check_eq((pause.get_node("%Replay") as Button).text, "Chơi Arcade", "The pause offers Chơi Arcade")
+	(pause.get_node("%Replay") as Button).pressed.emit()
+	await ticks(2)
+	var arcade := basketball.screen as ShootoutScreen
+	check(arcade != screen and not arcade.practice and arcade.rules.running, "Chơi Arcade starts an Arcade round")
+	await _tap_key(KEY_ESCAPE)
+	(arcade.get_node("%Pause/%Leave") as Button).pressed.emit()
+	await ticks(2)
+	check(not basketball.is_open() and gameplay.modes.is_exploring(), "Rời sân in the pause leaves the court")

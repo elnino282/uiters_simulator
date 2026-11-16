@@ -11,7 +11,7 @@
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
-offset_bottom = 1800.0
+offset_bottom = 2160.0
 theme = ExtResource("1_theme")
 script = ExtResource("2_gallery")
 previews = [NodePath("ScreensPreview"), NodePath("DialoguePreview"), NodePath("HudPreview"), NodePath("OnlinePreview")]
@@ -20,7 +20,7 @@ focused_sample = NodePath("ScreenWidgets/ButtonFocus")
 [node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 0
 offset_right = 1920.0
-offset_bottom = 1800.0
+offset_bottom = 2160.0
 color = Color(0.443137, 0.576471, 0.419608, 1)
 
 [node name="ScreensPreview" parent="." instance=ExtResource("3_screens")]

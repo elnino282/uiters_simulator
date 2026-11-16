@@ -1,0 +1,143 @@
+class_name ShootoutRules
+extends RefCounted
+## Rules of Ném bóng (G6): Arcade (a 60-second round that starts its clock on the first throw) or Luyện tập (no
+## clock, no end, the player picks the spot). A make scores 2, or 3 from beyond the three-point radius, plus the grade
+## bonus (Bóng sạch +1, Hoàn hảo +2) and a streak bonus of (streak − 1) from the second make in a row. A miss ends the
+## streak. In Arcade the player moves to the next spot after every shot. Pure data, no nodes.
+
+signal finished
+
+## How a shot ended (grade()). PERFECT, SWISH, BANK and RIM_IN are makes.
+enum Grade { PERFECT, SWISH, BANK, RIM_IN, RIM_OUT, MISS }
+
+var params: ShootoutParams
+var practice: bool = false
+var time_left: float = 0.0
+var running: bool = false
+## The Arcade clock runs from the first throw.
+var clock_started: bool = false
+var spot_index: int = 0
+var attempts: int = 0
+var makes: int = 0
+var points: int = 0
+var streak: int = 0
+var best_streak: int = 0
+var bonus_points: int = 0
+## Makes without the rim or the backboard (Bóng sạch and Hoàn hảo), and the Hoàn hảo among them.
+var clean_makes: int = 0
+var perfect_makes: int = 0
+
+
+func _init(shootout_params: ShootoutParams) -> void:
+	params = shootout_params
+	reset()
+
+
+## The grade of a resolved ball.
+static func grade(ball: BallSim, shootout_params: ShootoutParams) -> Grade:
+	if ball.phase != BallSim.Phase.SCORED:
+		return Grade.RIM_OUT if ball.touched_rim else Grade.MISS
+	if ball.touched_rim:
+		return Grade.RIM_IN
+	if ball.touched_board:
+		return Grade.BANK
+	if ball.score_offset <= shootout_params.rim_radius * shootout_params.perfect_ratio:
+		return Grade.PERFECT
+	return Grade.SWISH
+
+
+static func is_make(shot: Grade) -> bool:
+	return shot <= Grade.RIM_IN
+
+
+func reset() -> void:
+	time_left = params.duration
+	running = false
+	clock_started = false
+	spot_index = 0
+	attempts = 0
+	makes = 0
+	points = 0
+	streak = 0
+	best_streak = 0
+	bonus_points = 0
+	clean_makes = 0
+	perfect_makes = 0
+
+
+## Starts an Arcade round, or a Luyện tập session when `practice_mode`.
+func start(practice_mode: bool = false) -> void:
+	practice = practice_mode
+	reset()
+	running = true
+
+
+## Runs the Arcade clock once it started; at zero the round ends (a ball still in the air does not count).
+func tick(delta: float) -> void:
+	if not running or practice or not clock_started:
+		return
+	time_left = maxf(time_left - delta, 0.0)
+	if time_left <= 0.0:
+		running = false
+		finished.emit()
+
+
+## A ball left the hands (the first one starts the clock).
+func record_attempt() -> void:
+	if running:
+		attempts += 1
+		clock_started = true
+
+
+## Luyện tập only: the player walks to `index`.
+func choose_spot(index: int) -> void:
+	if practice:
+		spot_index = posmod(index, params.spots.size())
+
+
+## The shot from the current spot ended with `shot`. Returns {gained, extra (grade bonus), bonus (streak), streak};
+## in Arcade the player then moves to the next spot.
+func record_result(shot: Grade) -> Dictionary:
+	var result := {"gained": 0, "extra": 0, "bonus": 0, "streak": 0}
+	if not running:
+		return result
+	if is_make(shot):
+		makes += 1
+		streak += 1
+		best_streak = maxi(best_streak, streak)
+		var bonus := streak - 1 if streak >= 2 else 0
+		var extra := 0
+		if shot == Grade.PERFECT:
+			extra = params.perfect_bonus
+			perfect_makes += 1
+		elif shot == Grade.SWISH:
+			extra = params.swish_bonus
+		if shot == Grade.PERFECT or shot == Grade.SWISH:
+			clean_makes += 1
+		bonus_points += bonus
+		result.gained = (3 if params.is_three(spot_index) else 2) + extra + bonus
+		result.extra = extra
+		result.bonus = bonus
+		points += int(result.gained)
+	else:
+		streak = 0
+	result.streak = streak
+	if not practice:
+		spot_index = (spot_index + 1) % params.spots.size()
+	return result
+
+
+## The streak bonus the next make would add now.
+func current_bonus() -> int:
+	return streak - 1 if streak >= 2 else 0
+
+
+func accuracy() -> float:
+	return float(makes) / attempts if attempts > 0 else 0.0
+
+
+## The round as a dictionary for the result screen (and the server, G6b).
+func summary() -> Dictionary:
+	return {"mode": "practice" if practice else "arcade", "makes": makes, "attempts": attempts, "points": points,
+			"accuracy": accuracy(), "best_streak": best_streak, "bonus_points": bonus_points,
+			"clean_makes": clean_makes, "perfect_makes": perfect_makes}

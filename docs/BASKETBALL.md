@@ -152,7 +152,12 @@ Góc nhìn ngang và sân nửa (khả năng cao); có ném 3 điểm hay không
 
 ### 3.1 Chế độ ở sân
 Đứng ở một trong 2 sân sau Tòa C, nhấn **E** → màn 11:
-- **Ném bóng** (giữ nguyên): 60 giây, kéo chuột, BXH điểm. Mỗi rổ 1 người.
+- **Ném bóng** (giữ nguyên): 60 giây, kéo chuột, BXH điểm. Mỗi rổ 1 người. Từ G6a có hai chế độ: **Arcade** (60 giây,
+  đồng hồ chạy từ cú ném đầu) và **Luyện tập** (không giờ, tự chọn 1 trong 5 vị trí, quỹ đạo dự đoán cả đường).
+  Góc nhìn ném kiểu Basketball FRVR (không thấy nhân vật): bóng ở giữa đáy màn hình, vuốt về phía rổ rồi thả (độ dài
+  là lực, góc lệch là hướng), camera lướt sang vị trí kế sau mỗi cú; sân vẽ theo ảnh sân sau Tòa C.
+  Xếp loại cú vào rổ: **Hoàn hảo** (không chạm vành hay bảng, lọt trong 35 % bán kính vành quanh tâm, +2), **Bóng sạch**
+  (không chạm vành hay bảng, +1), **Đập bảng**, **lăn vành** (0); cộng thêm 2/3 điểm theo vị trí và thưởng chuỗi.
 - **Đối kháng:** Đấu NPC 1v1, Đấu NPC 2v2 (Dễ / Vừa / Khó), Bạn bè 1v1 (online), 2v2 Online (thiếu người thì NPC lấp chỗ). Trận chiếm cả sân; online mỗi sân 1 trận một lúc trong mỗi phòng.
 
 ### 3.2 Luật trận
@@ -247,7 +252,7 @@ File: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz · section **"Đối k
 ## 6. Roadmap (theo ngày; khớp các bước G trong ONLINE_PLAN.md)
 | Giai đoạn | Bước | Nội dung | Ước lượng |
 |---|---|---|---|
-| P0 | G6 | Mode `MINIGAME`; lõi `BallSim` / `ShotSolver` mới; chế độ Ném bóng (kéo chuột); điểm vào ở 2 sân sau Tòa C; điểm gửi server; test + CI | 2 ngày |
+| P0 | G6 | Mode `MINIGAME`; lõi `BallSim` / `ShotSolver` mới; chế độ Ném bóng (kéo chuột); điểm vào ở 2 sân sau Tòa C; điểm gửi server; test + CI. **G6a xong 16/11** (chơi được trên máy; HUD tối giản kiểu arcade, Luyện tập, tạm dừng riêng, phản hồi cú ném); G6b: điểm trên server, BXH, băng đô | 2 ngày |
 | P1–P2 | G8 | Đấu NPC 1v1 và 2v2: Athlete, dẫn bóng, ném canh thời điểm, chặn, cướp, lướt, chuyền, alley-oop, luật 2/3 điểm chạm 11, camera, HUD, AI 3 mức. **Greybox trước khi vẽ art** | 5–6 ngày |
 | P3–P4 | G9 | Online: `NetInput`, server chạy `MatchSim`, phòng chờ trận, NPC lấp chỗ, Elo + BXH, người xem | 4–6 ngày |
 | P5 | G11 | APK Android (cảm ứng), animation đầy đủ, âm thanh, cân bằng | 2–3 ngày |

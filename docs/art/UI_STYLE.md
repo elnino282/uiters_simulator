@@ -190,6 +190,39 @@ trong khung gỗ `OnlineTitlePanel` ở trên giữa (y 8). Ba bảng `OnlinePan
   chân dung 48×48 (đầu paperdoll phóng ×3, đứng yên), tên, ngành đầy đủ, "Khóa 2026"; ô "Tên hiển thị"; "Ngành"
   `<` tên rút gọn `>`; "Tiếp tục" (nút chính) ở đáy, dòng báo lỗi ngay trên.
 
+### Bóng rổ: chọn trò, Ném bóng, tạm dừng, kết quả (G6a, Figma 61:49, 17:38, 07b, 59:146)
+
+Số đo là một nửa frame Figma; sân, rổ và bóng vẽ bằng code (greybox, màu `upl_core_v1`). Khung tiêu đề ở y 8 (lề an toàn).
+Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đang chơi.
+- **Chọn trò** (61:49): sân xanh `#365b3d` với vạch cả sân `#eee5cf`; "Esc Quay lại" (trên trái), "Sân bóng rổ" (`OnlineHeading`);
+  hai thẻ `OnlinePanel` (77, 85)–(311, 285) và (328, 85)–(562, 285): tên trò (`OnlineHeading`), 2–3 dòng chữ phụ, chip
+  `ScoreChip` ("Kỷ lục: —", "Sắp có"), nút ở đáy. Thẻ Ném bóng có "Arcade · 60 giây" (`OnlinePrimary`) và "Luyện tập"
+  (`OnlineButton`). Đối kháng khóa đến G8.
+- **Ném bóng** (17:38): góc nhìn ném kiểu Basketball FRVR, theo ảnh sân bóng rổ sau Tòa C (chủ dự án gửi 16/11).
+  - **Khung hình:** đường chân trời y 120; bóng to (bán kính khoảng 25 px) ở giữa đáy, y khoảng 290; rổ ở khoảng
+    y 125, lệch sang bên theo vị trí ném. Không thấy nhân vật.
+  - **Các lớp:** nền vẽ bằng code (tầng trên trắng `#eee5cf`/`#c7c7b3` với cửa sổ `#696a6a`/`#3f3f55` và máy lạnh, tầng
+    trệt xanh `#558999`/`#35566b`/`#8bbbc1` với kính `#222034`, cây thân `#674c3b` tán `#365b3d`/`#527a49`/`#71936b`,
+    hàng rào và bụi cây, lối đi `#9b9c91`, rổ di động); mặt sân `#365b3d` có mảng nắng `#527a49`; vạch `#eee5cf` 2 px
+    (biên cuối sân, vùng cấm có gạch, nửa vòng ném phạt, cung dưới rổ, vạch 3 điểm); trụ thang trắng trên đế khung;
+    bảng trắng viền `#3f3f55`, ô ngắm `#222034`, vành `#c46c56`, lưới trắng.
+  - **HUD tối giản**, chữ sáng `#eee5cf` viền mực 1 px (`OutlineLabel`, `MinigameHudBig` Bold 32, `MinigameHudLabel` 16):
+    điểm và "Kỷ lục N quả" ở (12, 6); chip `ScoreChip` "xN" khi có chuỗi; đồng hồ ở giữa trên (y 6, chỉ Arcade,
+    `#e5ac69` nhấp nháy 10 giây cuối); nút tạm dừng 22×22 (`OnlineButton`) ở (606, 8). Luyện tập: "7/12" và "Luyện tập ·
+    vào rổ", không có đồng hồ, hai nút mũi tên 28×28 ở hai góc dưới.
+  - **Ngắm:** vuốt về phía rổ; đường vuốt nét đứt từ bóng, vòng lực quanh bóng (`#dfbf8a` / `#674c3b`, đủ lực thì
+    `#a4bb72`), chấm quỹ đạo nhỏ dần (Arcade 25 % đường bay, Luyện tập cả đường). Quả đầu: bàn tay cạnh bóng vuốt lên và
+    "Kéo lên phía rổ · thả để ném" ở đáy.
+  - **Phản hồi** dưới vành, chữ Bold viền mực 1 px: "Hoàn hảo!" (32, `#e5ac69`, kèm hạt pixel và rung 2 px),
+    "Bóng sạch!" (`#a4bb72`), "Đập bảng!" (`#eee5cf`), "Chạm vành" (`#dfbf8a`), "+N" (`#a4bb72`), "xN" (`#e5ac69`);
+    bay lên 16 px trong 0,8 s, chỉ dịch theo pixel nguyên. Lưới rung sau mỗi quả vào; vành rung 1 px khi bị chạm.
+- **Tạm dừng** (07b): lớp phủ `#222034` alpha 0.70; thẻ `OnlinePanel` 180×168 ở giữa: "Tạm dừng" (`OnlineHeading`),
+  "Tiếp tục" (`OnlinePrimary`), "Chơi lại" hoặc "Chơi Arcade", "Rời sân", dòng "Esc Tiếp tục".
+- **Kết quả** (59:146): sân xanh phủ `#222034` alpha 0.70; "Hết giờ!"; một thẻ (170, 64)–(470, 300): bóng, "Ném bóng rổ ·
+  60 giây", điểm (`OnlineHeading`), chip "Kỷ lục mới!", 6 dòng (Vào rổ, Tỉ lệ vào rổ, Chuỗi dài nhất, Thưởng liên
+  tiếp, Bóng sạch, Hoàn hảo), "Mở khóa Băng đô · n/20 quả" và thanh `OnlineBar`, "Chơi lại" (chính) / "Rời sân".
+  Bảng xếp hạng thêm ở G6b.
+
 ### Thẻ SV & Tủ đồ (G5b, Figma 85:110)
 
 Tab đầu của menu (GDD #14), mở bằng phím I khi đang đi lại. Số đo là một nửa frame Figma, lớp phủ như màn Tạo nhân vật.

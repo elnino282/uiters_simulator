@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/shootout_result.gd" id="1_result"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+
+[node name="ShootoutResult" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_result")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 59:146 (08 · Kết quả bóng rổ), half scale"
+
+[node name="Floor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_floor")
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Hết giờ!"
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 64.0
+offset_right = 470.0
+offset_bottom = 300.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="BallIcon" type="Control" parent="Card/Rows/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Text" type="VBoxContainer" parent="Card/Rows/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Mode" type="Label" parent="Card/Rows/Head/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Ném bóng rổ · 60 giây"
+
+[node name="PointsLabel" type="Label" parent="Card/Rows/Head/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "0 điểm"
+
+[node name="NewRecord" type="PanelContainer" parent="Card/Rows/Head"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ScoreChip"
+
+[node name="NewRecordLabel" type="Label" parent="Card/Rows/Head/NewRecord"]
+layout_mode = 2
+text = "Kỷ lục mới!"
+
+[node name="MakesRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/MakesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Vào rổ"
+
+[node name="MakesValue" type="Label" parent="Card/Rows/MakesRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0 / 0 quả"
+
+[node name="AccuracyRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/AccuracyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Tỉ lệ vào rổ"
+
+[node name="AccuracyValue" type="Label" parent="Card/Rows/AccuracyRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0%"
+
+[node name="StreakRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/StreakRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Chuỗi dài nhất"
+
+[node name="StreakValue" type="Label" parent="Card/Rows/StreakRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0 quả"
+
+[node name="BonusRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/BonusRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Thưởng liên tiếp"
+
+[node name="BonusValue" type="Label" parent="Card/Rows/BonusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineGoodTitle"
+text = "+0 điểm"
+
+[node name="CleanRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/CleanRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Bóng sạch"
+
+[node name="CleanValue" type="Label" parent="Card/Rows/CleanRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+
+[node name="PerfectRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/PerfectRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Hoàn hảo"
+
+[node name="PerfectValue" type="Label" parent="Card/Rows/PerfectRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineAccent"
+text = "0"
+
+[node name="HeadbandLabel" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Mở khóa Băng đô · 0/20 quả"
+
+[node name="HeadbandBar" type="ProgressBar" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_type_variation = &"OnlineBar"
+max_value = 20.0
+show_percentage = false
+
+[node name="Spacer" type="Control" parent="Card/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Replay" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlinePrimary"
+text = "Chơi lại"
+
+[node name="Leave" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Rời sân"

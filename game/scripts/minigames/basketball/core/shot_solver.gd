@@ -1,0 +1,60 @@
+class_name ShotSolver
+extends RefCounted
+## Shot maths for the basketball minigames (G6, PD-045), pure functions over ShootoutParams. Ném bóng turns a swipe
+## into a power and an angle off the hoop and aim() into a velocity; the AI of the versus match (G8) will aim with
+## velocity_for. predict() runs a BallSim copy, so the dots on screen are exactly the path the ball will take.
+
+
+## The launch velocity that carries a ball from `from` to `target`, peaking at height `apex_z` on the way.
+static func velocity_for(from: Vector3, target: Vector3, apex_z: float, gravity: float) -> Vector3:
+	var apex := maxf(apex_z, maxf(from.z, target.z) + 1.0)
+	var up_speed := sqrt(2.0 * gravity * (apex - from.z))
+	var time := up_speed / gravity + sqrt(2.0 * (apex - target.z) / gravity)
+	return Vector3((target.x - from.x) / time, (target.y - from.y) / time, up_speed)
+
+
+## Power (0 to 1) of a swipe of `swipe` screen pixels.
+static func power_of(swipe: Vector2, params: ShootoutParams) -> float:
+	return clampf(swipe.length() / params.max_drag, 0.0, 1.0)
+
+
+## Where on the rim's plane a throw from `from` lands: towards the hoop turned by `side_angle` (radians; positive
+## turns from the hoop towards +x when facing it from the free-throw line), as far as the power says.
+static func target_of(from: Vector3, power: float, side_angle: float, params: ShootoutParams) -> Vector3:
+	var to_hoop := Vector2(-from.x, -from.y)
+	var direction := (to_hoop.normalized() if not to_hoop.is_zero_approx() else Vector2.UP).rotated(side_angle)
+	var flat := Vector2(from.x, from.y) + direction * lerpf(params.min_range, params.max_range, clampf(power, 0.0, 1.0))
+	return Vector3(flat.x, flat.y, params.rim_z)
+
+
+## The launch velocity of a throw from `from` with `power` (0 to 1) and `side_angle` off the hoop.
+static func aim(from: Vector3, power: float, side_angle: float, params: ShootoutParams) -> Vector3:
+	var apex := maxf(from.z, params.rim_z) + params.arc_height
+	return velocity_for(from, target_of(from, power, side_angle, params), apex, params.gravity)
+
+
+## The power that lands a throw from `from` on the rim's centre (used by tests and later by the AI).
+static func power_for_rim(from: Vector3, params: ShootoutParams) -> float:
+	var reach := Vector2(from.x, from.y).length()
+	return clampf((reach - params.min_range) / (params.max_range - params.min_range), 0.0, 1.0)
+
+
+## Seconds from release until a ball launched at `velocity` from `from` falls back to the rim's height (the screen
+## shows the first half of that as dots: "quỹ đạo dự đoán nửa đầu").
+static func flight_time(from: Vector3, velocity: Vector3, params: ShootoutParams) -> float:
+	var apex := from.z + velocity.z * velocity.z / (2.0 * params.gravity)
+	return velocity.z / params.gravity + sqrt(2.0 * maxf(apex - params.rim_z, 0.0) / params.gravity)
+
+
+## Points along the flight of a ball launched at `velocity` from `from`, one every `every` steps, for `seconds`.
+static func predict(from: Vector3, velocity: Vector3, seconds: float, params: ShootoutParams, every: int = 4) -> Array[Vector3]:
+	var ball := BallSim.new(params)
+	ball.hold(from)
+	ball.launch(velocity)
+	var points: Array[Vector3] = []
+	var steps := int(seconds / BallSim.STEP)
+	for i in steps:
+		ball.step()
+		if i % every == every - 1:
+			points.append(ball.position)
+	return points

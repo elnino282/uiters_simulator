@@ -4,7 +4,8 @@ extends RefCounted
 ## when they close; only EXPLORE lets the player move and interact. Pause stays outside: it pauses the tree
 ## over any mode. Owned by GameplayRoot, which applies each change to the player, detector, map and HUD.
 
-enum Mode { EXPLORE, DIALOGUE, MAP, PHOTO, MENU }
+## MINIGAME (PD-044, G6): a minigame screen holds the controls; the player stands still on the campus.
+enum Mode { EXPLORE, DIALOGUE, MAP, PHOTO, MENU, MINIGAME }
 
 signal mode_changed(mode: Mode)
 

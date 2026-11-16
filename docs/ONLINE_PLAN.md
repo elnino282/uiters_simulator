@@ -78,7 +78,7 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | **G3** | Đăng nhập Google `@gm.uit.edu.vn` (Web), server kiểm token, SQLite `players`; dev-login chỉ để test cục bộ | 1–2 | G2, PD-048, OAuth Client ID | 01 |
 | **G4** | Tạo nhân vật paperdoll (mức 2), dây đeo thẻ, Tủ đồ, đồng bộ ngoại hình | 2–3 | G3 | 02 + màn Tủ đồ (vẽ thêm) |
 | **G5** | Nhiệm vụ "Trở thành Uiter": cổng, nội thất tòa A (greybox), thẻ + dây, áo, mũ; tiến độ lưu server. Chia 2 PR (chủ dự án, 16/11): **G5a** nhiệm vụ, nội thất, tiến độ trên server, dây và áo hiện ngay (PD-049); **G5b** Tủ đồ (dựng Figma trước, chủ dự án duyệt) và art mũ tân SV bằng `make_paperdoll.py` | 2 | G4 | G5b: 85:110 (11 · Thẻ SV & Tủ đồ) |
-| **G6** | Khung minigame + **Ném bóng** (bóng rổ P0) ở 2 sân sau Tòa C, kỷ lục lên server | 2 | G2 (có thể làm lõi song song từ G1) | 07, 08, 11 |
+| **G6** | Khung minigame + **Ném bóng** (bóng rổ P0) ở 2 sân sau Tòa C, kỷ lục lên server. Chia 2 PR (chủ dự án, 16/11): **G6a** mode, lõi, Ném bóng chơi được trên máy; **G6b** điểm trên server, BXH, mở khóa băng đô khi 1 lượt vào 20 quả (art bằng script). Màn chơi G6a đã tối giản (không còn bảng Kỷ lục), nên "Top tuần" và "Đang xem" của G6b đặt ở màn kết quả hoặc màn chọn trò; chỉ gửi điểm lượt Arcade, không gửi Luyện tập | 2 | G2 (có thể làm lõi song song từ G1) | 07, 08, 11 |
 | **G7** | Piano 7 phím + tool MIDI → beatmap + hiệu chỉnh độ trễ | 2–3 | G6 | 05, 06 |
 | **G8** | Đối kháng offline (P1–P2): Athlete, luật, AI 3 mức, 2v2, HUD | 5–6 | G6 | 12, 13, 15, 16, 18, 19 |
 | **G9** | Đối kháng online (P3–P4), Elo, BXH SQLite cho mọi minigame, người xem | 4–6 | G8, G3 | 14, 19 |

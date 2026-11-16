@@ -1,0 +1,124 @@
+class_name ShotFx
+extends Control
+## Feedback after a shot in Ném bóng (G6): the grade's word ("Hoàn hảo!", "Bóng sạch!", "Đập bảng!", "Chạm vành"),
+## "+N" for the points and "xN" for a streak rise under the hoop, in bold pixel text with a 1 px ink outline
+## (OutlineLabel.draw_outlined); a Hoàn hảo also bursts pixel confetti and shakes the court
+## 2 px. Everything moves by whole pixels and never scales, so the pixel grid holds. `shake` is read by the screen
+## every frame.
+
+const WORDS := {
+	ShootoutRules.Grade.PERFECT: "Hoàn hảo!",
+	ShootoutRules.Grade.SWISH: "Bóng sạch!",
+	ShootoutRules.Grade.BANK: "Đập bảng!",
+	ShootoutRules.Grade.RIM_OUT: "Chạm vành",
+}
+const WORD_COLOURS := {
+	ShootoutRules.Grade.PERFECT: Color("e5ac69"),
+	ShootoutRules.Grade.SWISH: Color("a4bb72"),
+	ShootoutRules.Grade.BANK: Color("eee5cf"),
+	ShootoutRules.Grade.RIM_OUT: Color("dfbf8a"),
+}
+const POINTS_COLOUR := Color("a4bb72")
+const STREAK_COLOUR := Color("e5ac69")
+const CONFETTI := [Color("c46c56"), Color("e5ac69"), Color("eee5cf"), Color("527a49")]
+const LIFE := 0.8
+const RISE := 16.0
+const SHAKE_SECONDS := 0.15
+const GRAVITY := 240.0
+
+## The court's offset this frame (whole pixels).
+var shake := Vector2.ZERO
+var _popups: Array[Dictionary] = []
+var _bits: Array[Dictionary] = []
+var _shake_left: float = 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_rng.seed = 7
+
+
+## Shows the feedback of a resolved shot under the hoop's screen point `at`. `result` is ShootoutRules.record_result();
+## `show_points` is off in Luyện tập.
+func play(grade: ShootoutRules.Grade, result: Dictionary, at: Vector2, show_points: bool) -> void:
+	var y := at.y + 30.0
+	if WORDS.has(grade):
+		var big := grade == ShootoutRules.Grade.PERFECT
+		_pop(WORDS[grade], WORD_COLOURS[grade], Vector2(at.x, y), big)
+		y += 30.0 if big else 18.0
+	if show_points and int(result.get("gained", 0)) > 0:
+		_pop("+%d" % int(result.gained), POINTS_COLOUR, Vector2(at.x, y), false)
+	if int(result.get("streak", 0)) >= 2:
+		_pop("x%d" % int(result.streak), STREAK_COLOUR, Vector2(at.x + 44.0, y), false)
+	if grade == ShootoutRules.Grade.PERFECT:
+		_burst(at)
+		_shake_left = SHAKE_SECONDS
+
+
+## The texts on screen now (oldest first).
+func texts() -> PackedStringArray:
+	var out := PackedStringArray()
+	for popup in _popups:
+		out.append(popup.text)
+	return out
+
+
+func clear() -> void:
+	_popups.clear()
+	_bits.clear()
+	_shake_left = 0.0
+	shake = Vector2.ZERO
+	queue_redraw()
+
+
+func _font_size(big: bool) -> int:
+	return get_theme_font_size(&"font_size", &"MinigamePopupBig" if big else &"MinigamePopup")
+
+
+func _pop(text: String, colour: Color, centre: Vector2, big: bool) -> void:
+	var font := get_theme_font(&"font", &"MinigamePopup")
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size(big)).x
+	var start := Vector2(roundf(centre.x - width / 2.0), roundf(centre.y))
+	start.x = clampf(start.x, 9.0, size.x - 9.0 - width)
+	_popups.append({"text": text, "colour": colour, "start": start, "big": big, "age": 0.0, "rise": 0.0, "shown": true})
+
+
+func _burst(at: Vector2) -> void:
+	for i in 14:
+		var angle := _rng.randf_range(-PI * 0.9, -PI * 0.1)
+		var speed := _rng.randf_range(50.0, 110.0)
+		_bits.append({"pos": at, "vel": Vector2(cos(angle), sin(angle)) * speed, "age": 0.0,
+				"colour": CONFETTI[i % CONFETTI.size()]})
+
+
+func _process(delta: float) -> void:
+	for popup in _popups.duplicate():
+		popup.age += delta
+		var t := float(popup.age) / LIFE
+		if t >= 1.0:
+			_popups.erase(popup)
+			continue
+		popup.rise = roundf(RISE * minf(t * 2.0, 1.0))
+		popup.shown = t < 0.75 or int(t * 20.0) % 2 == 0
+	for bit in _bits.duplicate():
+		bit.age += delta
+		bit.vel.y += GRAVITY * delta
+		bit.pos += bit.vel * delta
+		if float(bit.age) >= LIFE:
+			_bits.erase(bit)
+	_shake_left = maxf(_shake_left - delta, 0.0)
+	shake = Vector2((2 if int(_shake_left * 60.0) % 2 == 0 else -2), 0) if _shake_left > 0.0 else Vector2.ZERO
+	queue_redraw()
+
+
+func _draw() -> void:
+	for bit in _bits:
+		draw_rect(Rect2((bit.pos as Vector2).round(), Vector2(2, 2)), bit.colour)
+	var font := get_theme_font(&"font", &"MinigamePopup")
+	for popup in _popups:
+		if not popup.shown:
+			continue
+		var font_size := _font_size(popup.big)
+		var base: Vector2 = popup.start - Vector2(0, popup.rise) + Vector2(0, font.get_ascent(font_size))
+		OutlineLabel.draw_outlined(self, font, base, popup.text, font_size, popup.colour)

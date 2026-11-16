@@ -13,6 +13,7 @@ extends Node
 ## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
 ## Wardrobe (G5b): I opens "Thẻ SV & Tủ đồ" while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
+## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost.
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
@@ -26,6 +27,8 @@ const SELF_NAME := "Bạn"
 @export var login_screen: LoginScreen
 @export var character_screen: CharacterScreen
 @export var wardrobe_screen: WardrobeScreen
+## Where minigame screens show (above the room HUD, below the pause menu).
+@export var minigame_host: Control
 @export var room_screen: RoomScreen
 @export var room_panel: RoomPanel
 @export var quest_hud: Control
@@ -45,6 +48,7 @@ var _avatar_json: String = ""
 ## The account's display name and major, sent again when the wardrobe saves the look.
 var _display_name: String = ""
 var _major: String = ""
+var basketball: BasketballWiring
 
 
 func _ready() -> void:
@@ -79,6 +83,7 @@ func _ready() -> void:
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
 	gameplay.quest_event.connect(net.report_quest_event)
+	basketball = BasketballWiring.new(gameplay.modes, minigame_host)
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
 	level_host.load_level(start_level)
@@ -94,8 +99,16 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	for door in facade.exits:
 		if not door.exit_requested.is_connected(_on_exit_requested):
 			door.exit_requested.connect(_on_exit_requested)
+	for entry in facade.minigame_entries:
+		if not entry.minigame_requested.is_connected(_on_minigame_requested):
+			entry.minigame_requested.connect(_on_minigame_requested)
 	_apply_look()
 	_refresh_bottom_hud()
+
+
+func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
+	if game_id == &"basketball" and gameplay.player != null:
+		basketball.open(court_id)
 
 
 ## Swapping levels inside the door's own signal would free the interior under it: wait for the end of the frame.

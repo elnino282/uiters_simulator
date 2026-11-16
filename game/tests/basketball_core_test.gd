@@ -1,0 +1,183 @@
+extends SceneTreeTest
+## godot --headless --path game --script res://tests/basketball_core_test.gd
+## G6a, PD-045: the headless basketball core. BallSim (a solver shot scores clean, a weak shot misses, the rim
+## bounces a ball off, a bank shot off the backboard goes in, the floor ends a shot, the same shot always ends the
+## same), ShotSolver (power and angle to a throw onto the rim from every spot, prediction matching the flight), the shot grades (Hoàn hảo,
+## Bóng sạch, Đập bảng, lăn vành, chạm vành, trượt), ShootoutRules (2 and 3 points, grade and streak bonuses, the
+## Arcade clock from the first throw, the spots) and Luyện tập (no clock, the player picks the spot).
+
+const PARAMS := preload("res://data/minigames/basketball/shootout.tres")
+
+
+func run_tests() -> void:
+	_test_ball()
+	_test_solver()
+	_test_grades()
+	_test_rules()
+	_test_practice()
+
+
+func _fly(from: Vector3, velocity: Vector3) -> BallSim:
+	var ball := BallSim.new(PARAMS)
+	ball.hold(from)
+	ball.launch(velocity)
+	for i in 600:
+		if ball.is_resolved():
+			break
+		ball.step()
+	return ball
+
+
+func _test_ball() -> void:
+	var rim := Vector3(0, 0, PARAMS.rim_z)
+	for i in PARAMS.spots.size():
+		var from := PARAMS.spot_point(i)
+		var apex := PARAMS.rim_z + PARAMS.arc_height
+		var ball := _fly(from, ShotSolver.velocity_for(from, rim, apex, PARAMS.gravity))
+		check(ball.phase == BallSim.Phase.SCORED and not ball.touched_rim, "A solved shot from spot %d scores clean" % i)
+	var spot := PARAMS.spot_point(2)
+	var short := _fly(spot, ShotSolver.velocity_for(spot, Vector3(0, 80, PARAMS.rim_z), 120.0, PARAMS.gravity))
+	check_eq(short.phase, BallSim.Phase.MISSED, "A shot that lands short misses")
+	check(short.position.z <= PARAMS.ball_radius + 0.01, "and the floor ends it")
+	var front_rim := Vector3(0, PARAMS.rim_radius, PARAMS.rim_z)
+	var clank := _fly(spot, ShotSolver.velocity_for(spot, front_rim, 130.0, PARAMS.gravity))
+	check(clank.touched_rim, "A shot at the front of the rim touches it")
+	check(clank.phase != BallSim.Phase.SCORED or clank.touched_rim, "and is never counted clean")
+	var bank_target := Vector3(0, PARAMS.board_y + PARAMS.ball_radius, PARAMS.rim_z + 20.0)
+	var bank := _fly(spot, ShotSolver.velocity_for(spot, bank_target, 110.0, PARAMS.gravity))
+	check(bank.touched_board, "A shot at the backboard hits it")
+	check_eq(bank.phase, BallSim.Phase.SCORED, "and this bank shot drops in")
+	var a := _fly(spot, Vector3(10, -150, 260))
+	var b := _fly(spot, Vector3(10, -150, 260))
+	check(a.phase == b.phase and a.position == b.position and a.flight_time == b.flight_time, "The same shot always ends the same")
+	var held := BallSim.new(PARAMS)
+	held.hold(spot)
+	held.advance(1.0)
+	check(held.position == spot and held.phase == BallSim.Phase.HELD, "A held ball does not move")
+	var stepped := BallSim.new(PARAMS)
+	stepped.hold(spot)
+	stepped.launch(Vector3(0, -100, 200))
+	stepped.advance(0.5)
+	var manual := BallSim.new(PARAMS)
+	manual.hold(spot)
+	manual.launch(Vector3(0, -100, 200))
+	for i in 30:
+		manual.step()
+	check(stepped.position.is_equal_approx(manual.position), "advance() runs whole 60 Hz steps")
+
+
+func _test_solver() -> void:
+	var from := PARAMS.spot_point(2)
+	for i in PARAMS.spots.size():
+		var spot := PARAMS.spot_point(i)
+		var power := ShotSolver.power_for_rim(spot, PARAMS)
+		check(power > 0.0 and power < 1.0, "Spot %d needs some, not all, power (%.2f)" % [i, power])
+		var target := ShotSolver.target_of(spot, power, 0.0, PARAMS)
+		check(Vector2(target.x, target.y).length() < 0.5, "The rim power from spot %d aims at the rim's centre" % i)
+		check_eq(_fly(spot, ShotSolver.aim(spot, power, 0.0, PARAMS)).phase, BallSim.Phase.SCORED, "and the throw from spot %d goes in" % i)
+	var near := ShotSolver.target_of(from, 0.3, 0.0, PARAMS)
+	var far := ShotSolver.target_of(from, 0.8, 0.0, PARAMS)
+	check(Vector2(near.x - from.x, near.y - from.y).length() < Vector2(far.x - from.x, far.y - from.y).length(), "More power throws farther")
+	check(ShotSolver.target_of(from, 0.5, 0.3, PARAMS).x > 0.0 and ShotSolver.target_of(from, 0.5, -0.3, PARAMS).x < 0.0, "A positive angle turns the throw to +x, a negative one to -x")
+	check_eq(ShotSolver.power_of(Vector2(0, -PARAMS.max_drag * 3.0), PARAMS), 1.0, "Power stops at 100 %")
+	var velocity := ShotSolver.aim(from, ShotSolver.power_for_rim(from, PARAMS), 0.0, PARAMS)
+	var points := ShotSolver.predict(from, velocity, 0.5, PARAMS)
+	var ball := BallSim.new(PARAMS)
+	ball.hold(from)
+	ball.launch(velocity)
+	for i in 4:
+		ball.step()
+	check(not points.is_empty() and points[0].is_equal_approx(ball.position), "The first predicted dot is where the ball will be")
+	check_eq(points.size(), int(0.5 / BallSim.STEP) / 4, "One dot every 4 steps")
+	var flight := ShotSolver.flight_time(from, velocity, PARAMS)
+	var timed := BallSim.new(PARAMS)
+	timed.hold(from)
+	timed.launch(velocity)
+	timed.advance(flight)
+	check(absf(timed.position.z - PARAMS.rim_z) < 6.0 and timed.velocity.z < 0.0, "flight_time() ends at the rim's height, falling")
+
+
+func _graded(phase: BallSim.Phase, rim: bool, board: bool, offset: float) -> ShootoutRules.Grade:
+	var ball := BallSim.new(PARAMS)
+	ball.phase = phase
+	ball.touched_rim = rim
+	ball.touched_board = board
+	ball.score_offset = offset
+	return ShootoutRules.grade(ball, PARAMS)
+
+
+func _test_grades() -> void:
+	var g := ShootoutRules.Grade
+	var near := PARAMS.rim_radius * PARAMS.perfect_ratio
+	check_eq(_graded(BallSim.Phase.SCORED, false, false, near - 0.1), g.PERFECT, "Clean through the centre: Hoàn hảo")
+	check_eq(_graded(BallSim.Phase.SCORED, false, false, near + 0.1), g.SWISH, "Clean off the centre: Bóng sạch")
+	check_eq(_graded(BallSim.Phase.SCORED, false, true, 0.0), g.BANK, "Off the backboard and in: Đập bảng")
+	check_eq(_graded(BallSim.Phase.SCORED, true, true, 0.0), g.RIM_IN, "Off the rim and in: lăn vành")
+	check_eq(_graded(BallSim.Phase.MISSED, true, false, -1.0), g.RIM_OUT, "Off the rim and out: chạm vành")
+	check_eq(_graded(BallSim.Phase.MISSED, false, false, -1.0), g.MISS, "Nothing touched: trượt")
+	check(ShootoutRules.is_make(g.RIM_IN) and not ShootoutRules.is_make(g.RIM_OUT), "Makes are the first four grades")
+	var spot := PARAMS.spot_point(2)
+	var apex := PARAMS.rim_z + PARAMS.arc_height
+	var centre := _fly(spot, ShotSolver.velocity_for(spot, Vector3(0, 0, PARAMS.rim_z), apex, PARAMS.gravity))
+	check_eq(ShootoutRules.grade(centre, PARAMS), g.PERFECT, "A solved shot at the centre is Hoàn hảo (%.1f)" % centre.score_offset)
+	var seen := {}
+	for i in 25:
+		var side := _fly(spot, ShotSolver.velocity_for(spot, Vector3(i * 0.5, 0, PARAMS.rim_z), apex, PARAMS.gravity))
+		seen[ShootoutRules.grade(side, PARAMS)] = true
+	check(seen.has(g.SWISH) and seen.has(g.RIM_IN) or seen.has(g.SWISH) and seen.has(g.RIM_OUT), "Aiming off the centre gives Bóng sạch, then the rim (%s)" % [seen.keys()])
+	var held := BallSim.new(PARAMS)
+	held.hold(spot)
+	check_eq(held.score_offset, -1.0, "A new ball has no crossing yet")
+
+
+func _test_rules() -> void:
+	var g := ShootoutRules.Grade
+	var rules := ShootoutRules.new(PARAMS)
+	var ends := record(rules.finished)
+	rules.record_attempt()
+	check_eq(rules.attempts, 0, "Nothing counts before the start")
+	rules.start()
+	check(rules.running and rules.time_left == PARAMS.duration and not rules.practice, "An Arcade round runs %d seconds" % PARAMS.duration)
+	rules.tick(5.0)
+	check(rules.time_left == PARAMS.duration and not rules.clock_started, "The clock waits for the first throw")
+	check(PARAMS.is_three(0) and not PARAMS.is_three(1) and PARAMS.is_three(2), "Corners and the top are threes, the wings twos")
+	rules.record_attempt()
+	check(rules.clock_started, "The first throw starts the clock")
+	check_eq(rules.record_result(g.PERFECT), {"gained": 3 + 2, "extra": 2, "bonus": 0, "streak": 1}, "A corner Hoàn hảo: 3 and 2")
+	rules.record_attempt()
+	check_eq(int(rules.record_result(g.SWISH).gained), 2 + 1 + 1, "A wing Bóng sạch second in a row: 2, 1 and a streak bonus of 1")
+	check_eq(rules.current_bonus(), 1, "The next make would add a streak bonus of 1")
+	rules.record_attempt()
+	check_eq(rules.record_result(g.RIM_IN), {"gained": 3 + 2, "extra": 0, "bonus": 2, "streak": 3}, "A third, off the rim: 3 and a streak bonus of 2")
+	rules.record_attempt()
+	check_eq(int(rules.record_result(g.RIM_OUT).gained), 0, "A miss off the rim scores nothing")
+	check(rules.streak == 0 and rules.best_streak == 3, "and ends the streak")
+	check_eq(rules.spot_index, 4, "The player moved one spot per shot")
+	rules.record_attempt()
+	check_eq(int(rules.record_result(g.BANK).gained), 3, "A bank shot has no grade bonus")
+	check_eq(rules.spot_index, 0, "and goes round the five spots")
+	check_eq(rules.summary(), {"mode": "arcade", "makes": 4, "attempts": 5, "points": 17, "accuracy": 0.8, "best_streak": 3,
+			"bonus_points": 3, "clean_makes": 2, "perfect_makes": 1}, "The summary")
+	rules.tick(PARAMS.duration - 1.0)
+	check(rules.running and ends.is_empty(), "The clock runs")
+	rules.tick(2.0)
+	check(not rules.running and rules.time_left == 0.0 and ends.size() == 1, "At zero the round ends once")
+	check_eq(int(rules.record_result(g.PERFECT).gained), 0, "A ball after the buzzer does not count")
+	rules.start()
+	check(rules.makes == 0 and rules.points == 0 and rules.running and not rules.clock_started, "start() begins a fresh round")
+
+
+func _test_practice() -> void:
+	var rules := ShootoutRules.new(PARAMS)
+	var ends := record(rules.finished)
+	rules.start(true)
+	rules.record_attempt()
+	rules.tick(PARAMS.duration * 3.0)
+	check(rules.running and rules.practice and ends.is_empty() and rules.time_left == PARAMS.duration, "Luyện tập has no clock and no end")
+	rules.choose_spot(2)
+	rules.record_result(ShootoutRules.Grade.SWISH)
+	check_eq(rules.spot_index, 2, "In Luyện tập the player stays on the chosen spot")
+	check(rules.makes == 1 and rules.attempts == 1 and rules.summary().mode == "practice", "and the tally still counts")
+	rules.start()
+	rules.choose_spot(3)
+	check_eq(rules.spot_index, 0, "Arcade ignores a chosen spot")

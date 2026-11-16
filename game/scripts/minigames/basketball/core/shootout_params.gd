@@ -1,0 +1,98 @@
+class_name ShootoutParams
+extends Resource
+## Tuning of Ném bóng (G6, PD-045), read-only at runtime: data/minigames/basketball/shootout.tres. Court units in a
+## 3D frame: x across the court, y along it (towards the shooter, away from the hoop), z height. The rim's centre sits
+## above the court origin (0, 0). The view is a first-person camera behind the ball (ShotCamera).
+
+@export_group("Ball and gravity")
+@export var gravity: float = 640.0
+@export var ball_radius: float = 6.0
+## Height of the ball in the player's hands at release.
+@export var release_z: float = 26.0
+@export_range(0.0, 1.0) var floor_restitution: float = 0.5
+## A flight longer than this counts as a miss.
+@export var max_flight_seconds: float = 4.0
+
+@export_group("Hoop")
+@export var rim_z: float = 60.0
+@export var rim_radius: float = 15.0
+@export_range(0.0, 1.0) var rim_restitution: float = 0.45
+## The backboard: a plane at y = board_y (behind the rim), board_half_width to each side, from board_z_min to board_z_max.
+@export var board_y: float = -16.0
+@export var board_half_width: float = 40.0
+@export var board_z_min: float = 52.0
+@export var board_z_max: float = 100.0
+@export_range(0.0, 1.0) var board_restitution: float = 0.55
+
+@export_group("Aim")
+## Screen pixels of swipe (towards the hoop) for full power.
+@export var max_drag: float = 120.0
+## Below this power a release is not a shot.
+@export var min_power: float = 0.08
+## Landing distance (at rim height) at 0 % and 100 % power.
+@export var min_range: float = 60.0
+@export var max_range: float = 300.0
+## How high above the higher of release and rim the shot peaks.
+@export var arc_height: float = 50.0
+## How much a swipe's angle off the hoop (on screen) turns the throw on the court.
+@export_range(0.0, 2.0) var swipe_side_gain: float = 0.6
+## Share of the flight (to the rim's height) the aim dots show: part of it in Arcade, all of it in Luyện tập.
+@export_range(0.0, 1.0) var preview_fraction: float = 0.25
+@export_range(0.0, 1.0) var practice_preview_fraction: float = 1.0
+
+@export_group("Grades")
+## A clean make (no rim, no backboard) through this share of the rim's radius around its centre is Hoàn hảo.
+@export_range(0.0, 1.0) var perfect_ratio: float = 0.35
+## Extra points of a clean make (Bóng sạch) and of a Hoàn hảo, on top of 2 or 3 and the streak bonus.
+@export var swish_bonus: int = 1
+@export var perfect_bonus: int = 2
+
+@export_group("Round")
+@export var duration: float = 60.0
+## Pause between a resolved shot and the next ball.
+@export var next_ball_delay: float = 0.35
+## Shots from this distance or farther score 3.
+@export var three_point_radius: float = 172.0
+## Shooting spots, in order (left three, left two, top three, right two, right three) on an arc in front of the
+## hoop, so the first-person camera never turns far from the building behind it; in Arcade the next one after every
+## shot.
+@export var spots: PackedVector2Array = PackedVector2Array([Vector2(-100, 143), Vector2(-50, 150), Vector2(0, 180),
+		Vector2(50, 150), Vector2(100, 143)])
+
+@export_group("Court")
+## Lines drawn on the court (court units; the rim's centre is above the origin, y grows towards the shooter).
+@export var baseline_y: float = -40.0
+@export var key_half_width: float = 63.0
+## The key's length from the baseline, and the free-throw circle's and the restricted arc's radii.
+@export var key_length: float = 149.0
+@export var free_throw_radius: float = 46.0
+@export var restricted_radius: float = 32.0
+## The hoop's white lattice stand behind the backboard, and its frame base on the ground.
+@export var stand_y: float = -30.0
+@export var stand_half_width: float = 7.0
+@export var base_half_width: float = 22.0
+@export var base_depth: float = 30.0
+## The ground line of the drawn backdrop (the hedge in front of the building).
+@export var backdrop_y: float = -200.0
+
+@export_group("Camera")
+## A first-person camera behind the ball (ShotCamera): pixels of focal length, the horizon's screen row, how far
+## behind the ball and how high it sits, and how much it turns from straight up the court towards the hoop.
+@export var focal: float = 300.0
+@export var horizon_y: float = 120.0
+@export var camera_back: float = 70.0
+@export var camera_z: float = 66.0
+@export_range(0.0, 1.0) var camera_follow: float = 0.6
+## Points closer than this to the camera are not drawn.
+@export var near: float = 8.0
+## Seconds the camera glides to the next spot.
+@export var camera_move_seconds: float = 0.3
+
+
+func spot_point(index: int) -> Vector3:
+	var spot := spots[posmod(index, spots.size())]
+	return Vector3(spot.x, spot.y, release_z)
+
+
+func is_three(index: int) -> bool:
+	return spots[posmod(index, spots.size())].length() >= three_point_radius

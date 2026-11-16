@@ -5,6 +5,56 @@
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
 > minigames (PD-044…046) do not yet.
 
+## Minigame frame and Ném bóng (G6a, PD-044, PD-045, 2026-11-16)
+
+- **Mode:** `ModeController.Mode.MINIGAME` (PD-044). Like every mode other than EXPLORE it freezes the player and the
+  detector and hides the quest card; M, I and Tab do nothing. In a Ném bóng round Esc opens the minigame's own pause
+  (`ShootoutPause`, handled in `_input` before `PauseMenu`); it stops only the basketball screen, never the tree.
+- **Core** (`scripts/minigames/basketball/core/`, RefCounted, headless, PD-045):
+  - `ShootoutParams` (`data/minigames/basketball/shootout.tres`): gravity, ball, rim, backboard, aim (swipe length for
+    full power, range, arc, how much a swipe's angle turns the throw, the share of the flight the dots show: Arcade
+    0.25, Luyện tập 1.0), the grade bonuses (Hoàn hảo inside 35 % of the rim's radius +2, Bóng sạch +1), five spots
+    on an arc in front of the hoop, 60 s, the court lines and the stand, and the first-person camera (focal length,
+    horizon, height, distance behind the ball, how far it turns towards the hoop, glide time).
+  - `BallSim`: fixed 60 Hz steps; rim ring, backboard plane and floor collisions; SCORED when falling through the
+    rim's plane inside the ring (`score_offset` keeps how far from the centre), MISSED on the floor or after 4 s;
+    records rim and board touches.
+  - `ShotSolver`: `velocity_for` (target and apex), `aim(from, power, side_angle)` (towards the hoop turned by the
+    angle, power = range), `power_for_rim`, `flight_time`, `predict` (runs a BallSim, so the dots match the flight).
+  - `ShootoutRules`: Arcade (the clock starts on the first throw) or Luyện tập (`practice`: no clock, no end, the
+    player picks the spot with `choose_spot`); `grade()` → PERFECT, SWISH, BANK, RIM_IN, RIM_OUT, MISS;
+    `record_result(grade)` → {gained, extra, bonus, streak}: 2/3 points by spot, the grade bonus and the streak bonus
+    (streak − 1); `summary()` with mode, makes, attempts, points, accuracy, streak, bonus, clean and perfect makes.
+- **Entries:** `MinigameEntry` (extends Interactable: `game_id`, `court_id`, `minigame_requested`) at the centres of
+  the two courts behind Tòa C (`World/BasketballCourts`, with `loc_basketball_court_1/2` triggers);
+  `LevelFacade.minigame_entries` lists them and `GameShell` connects them.
+- **Flow:** `BasketballWiring` (`scripts/minigames/basketball/basketball_wiring.gd`, created by `GameShell`) holds
+  MINIGAME from the court menu to Rời sân (`open(court)`) and swaps the screens in `HUD/MinigameHost` (above the room HUD and the
+  wardrobe, below the pause menu): `CourtMenu` (Figma 61:49: Arcade · 60 giây, Luyện tập; Đối kháng locked "Sắp
+  có") → `ShootoutScreen` → `ShootoutResult` (Figma 59:146, Arcade only: one card, "Kỷ lục mới!", Băng đô progress)
+  → Chơi lại or Rời sân. The pause offers Tiếp tục, Chơi lại (Luyện tập: Chơi Arcade) and Rời sân. The wiring keeps
+  the best round of the session; `round_finished` (Arcade only) is where G6b sends scores.
+- **Play screen** (Figma 17:38, `scenes/minigames/basketball/shootout.tscn`), first person like Basketball FRVR:
+  `ShotCamera` (`view/shot_camera.gd`, pure maths) stands behind the held ball and looks level between straight up
+  the court and the hoop, so the ball sits at the bottom centre and the hoop moves aside from spot to spot; it
+  projects court points, gives the scale at a point, clips at the eye and turns a swipe into (power, angle off the
+  hoop). `ShootoutScreen` takes the input (press anywhere and swipe towards the hoop; right click, Esc or a short swipe
+  cancels; Luyện tập: the arrows or ←/→ change the spot), glides the ball and the camera to the next spot, runs the
+  core and emits `shot_released`, `shot_resolved(grade, result)` and `rim_hit` (the hooks for sound later). Its
+  components, each drawing in code on whole pixels: `CourtView` twice (the GROUND part: green ground, paving, the
+  `CourtBackdrop` picture and the lines; the HOOP part: lattice stand, board, net, rim, with the rim shake and net
+  swing; the ball goes between them when it passes behind the board), `BallView` (ball sized by depth, shadow, spin,
+  trail, power ring, dots), `ShotFx` (the grade's word, "+N", "xN", confetti, a 2 px shake of the `Stage`),
+  `ShootoutHud` (`shootout_hud.tscn`: score and record, combo chip, clock, pause button, Luyện tập arrows),
+  `AimHint` (the first ball's hand swiping up) and `ShootoutPause` (`shootout_pause.tscn`, Figma 07b). HUD and hint
+  text use `OutlineLabel` (bitmap text with a 1 px ink outline drawn by offsets).
+- **Backdrop:** `CourtBackdrop` (`view/court_backdrop.gd`) draws an 800×190 `Image` once in code, after the owner's
+  photo (`game/references/basketball/uit_court_1_reference.png`, manifest `uit_basketball_court_reference`): white
+  upper floors with windows and air conditioners, a blue ground floor, slim trees with leaf crowns (fixed seed), the
+  hedge and bushes, the paving and the small portable hoop. It is drawn at 1:1 at the projection of the ground at
+  `backdrop_y`, so it only moves by whole pixels (a parallax, not a true plane).
+- Tests: `basketball_core_test.gd`, `shot_camera_test.gd`, `shootout_test.gd`; `mode_controller_test`, `scene_load_test`.
+
 ## Wardrobe and the freshman cap (G5b, PD-048, 2026-11-16)
 
 - **Art:** `make_paperdoll.py` gains an accessory layer (`ACCESSORIES`, label grids per view that move with the head)

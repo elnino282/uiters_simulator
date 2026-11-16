@@ -81,6 +81,12 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/progress_test.gd
       - name: Wardrobe (G5b)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd
+      - name: Basketball core (G6a)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/basketball_core_test.gd
+      - name: Ném bóng camera (G6a)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/shot_camera_test.gd
+      - name: Ném bóng (G6a)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/shootout_test.gd
       - name: Pause flow (main scene)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/pause_flow_test.gd
       - name: Readable sign (main scene)

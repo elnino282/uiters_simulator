@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/shootout_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_view.gd" id="2_court"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/ball_view.gd" id="3_ball"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/shot_fx.gd" id="4_fx"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/aim_hint.gd" id="5_hint"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/outline_label.gd" id="6_outline"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/shootout_hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/shootout_pause.tscn" id="8_pause"]
+
+[node name="ShootoutScreen" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 17:38 (07 · Minigame bóng rổ), half scale"
+metadata/reference = "game/references/basketball/uit_court_1_reference.png"
+
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="CourtView" type="Control" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_court")
+
+[node name="HoopView" type="Control" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_court")
+part = 1
+
+[node name="BallView" type="Control" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_ball")
+
+[node name="ShotFx" type="Control" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_fx")
+
+[node name="AimHint" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("5_hint")
+
+[node name="HintLabel" type="Control" parent="AimHint"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -26.0
+offset_right = 120.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("6_outline")
+text = "Kéo lên phía rổ · thả để ném"
+centred = true
+
+[node name="Hud" parent="." instance=ExtResource("7_hud")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Pause" parent="." instance=ExtResource("8_pause")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

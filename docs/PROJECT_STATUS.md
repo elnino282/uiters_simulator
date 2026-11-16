@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G5b). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-16 (G6a). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -33,6 +33,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   server and everyone sees it, including the lanyard and polo received mid-session.
 - **First quest (G5a):** levels and doors (`LevelHost.enter`, `LevelExit`), the Tòa A interior, the three-step quest,
   and `ServerProgress` with `players.progress_json` (schema 2).
+- **Ném bóng (G6a):** E at one of the two courts behind Tòa C opens "Sân bóng rổ" with Arcade (60 seconds, the clock
+  starts on the first throw) and Luyện tập (no clock, arrows or ←/→ change the spot). First person like Basketball
+  FRVR: the ball at the bottom centre, the court drawn in code after the owner's photo (building, trees, hedge, the
+  lattice hoop stand), the camera gliding to the next spot after every shot. Press anywhere, swipe towards the hoop
+  and release (power ring, a few predicted dots); a right click or Esc cancels. Minimal HUD (score, clock, pause
+  button); each shot shows its grade (Hoàn hảo +2, Bóng sạch +1, Đập bảng, Chạm vành), "+N", "xN", net and rim
+  motion. The game's own pause keeps the campus running; the result is one card with "Kỷ lục mới!" and the Băng đô
+  progress. No sound yet. Scores stay on the machine until G6b; Đối kháng shows "Sắp có".
 - **Wardrobe (G5b):** I opens "Thẻ SV & Tủ đồ" (Figma 85:110): change the top (the UIT polo once owned) and bottom, put
   the freshman cap on or off; the server allows only owned items and the room sees the new look. The cap is code-drawn
   in `make_paperdoll.py`. The other four menu tabs show "Sắp có" until G10.
@@ -60,12 +68,24 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G3 | Google sign-in (UIT accounts), server token check, SQLite `players`, login screen (Figma 56:42) | Done 2026-11-16 (PR #64) |
 | G4 | Character creation (16x32 paperdoll, Figma 56:85), lanyard layer, appearance sync; wardrobe moved to G5 | Done 2026-11-16 (PR #65) |
 | G5a | First quest: Tòa A interior (greybox), doors and level cache (PD-049), card + lanyard, UIT polo, cap unlock, progress on the server | Done 2026-11-16 (PR #66) |
-| G5b | Wardrobe "Thẻ SV & Tủ đồ" (Figma 85:110, key I), freshman cap art in `make_paperdoll.py` | **Done 2026-11-16** (not committed) |
-| G6 | Minigame frame + Ném bóng (basketball P0) | **Next** |
+| G5b | Wardrobe "Thẻ SV & Tủ đồ" (Figma 85:110, key I), freshman cap art in `make_paperdoll.py` | Done 2026-11-16 (PR #67) |
+| G6a | MINIGAME mode, ball core (`BallSim`, `ShotSolver`, `ShootoutRules`), Ném bóng playable on the machine at the 2 courts behind Tòa C, first-person view after the court photo, minimal arcade HUD, Luyện tập, own pause, shot feedback (Figma 61:49, 17:38, 07b, 59:146) | **Done 2026-11-16** (not committed) |
+| G6b | Scores on the server, records, leaderboard (Tuần này / Mọi lúc), headband unlock at 20 makes (art by script) | **Next** |
 | G7–G11 | Piano, versus, full UI, release | See ONLINE_PLAN §5 |
 
 ## Test baseline
 
+- G6a (2026-11-16, macOS, Godot 4.7.2, after the first-person redesign): all 62 Godot steps of `validate.yml` exit 0
+  with the CI flags, with no `SCRIPT ERROR` or `FAIL` in any log, in this checkout and in a fresh clone whose import
+  rewrote no tracked file. New suites: `basketball_core_test` 68 checks (ball, solver from every spot, the six grades,
+  rules, the Arcade clock from the first throw, Luyện tập), `shot_camera_test` 48 (ball at the bottom centre, hoop on
+  screen and moving aside, depth scale, eye clipping, swipe to aim, the rim swipe scores from every spot),
+  `shootout_test` 176 (entries, MINIGAME, menu, no player sprite, the backdrop on whole pixels, the minimal HUD,
+  the hand hint, press-anywhere swipes and their cancels, a swipe that scores with "+N" and the grade's word, x2, the
+  camera gliding to the next spot, the own pause, the last-10-second warning, result and "Kỷ lục mới!", Chơi lại,
+  Rời sân, Luyện tập arrows and ←/→, Chơi Arcade). Changed: `mode_controller_test` 17, `scene_load_test` 295. Python
+  checks pass (`unittest` 35 OK). Scripted 60-second Arcade rounds that swipe at the rim with noise: ±4 px 34 of 35
+  in, ±8 px 21 of 32, ±12 px 14 of 32. Not run by hand: a person playing with a mouse or a touch screen; no sound yet.
 - G5b (2026-11-16, macOS, Godot 4.7.2): all 59 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log, in a fresh clone whose import rewrote no tracked file (in this checkout the
   first run caught the old "I opens nothing" check in `pause_flow_test`, updated and rerun). New suite:
