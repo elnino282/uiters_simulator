@@ -10,6 +10,8 @@ extends Node
 ## stays single-player. The title screen sets the URL. Chat (G2c): send_chat() goes to the joined room; the server
 ## sends every accepted message back to the room, so the player's own messages arrive through chat_received too.
 ## Progress (G5): report_quest_event() sends an event that moved a quest on; the server answers progress_received.
+## Scores (G6b): open_round(), finish_round() and request_board() for minigames; the server answers round_result and
+## board_received (parsed JSON, ServerScores).
 ## Away (G5): inside an interior (a level without a NetLobby) the client stops sending its position and the others
 ## stop drawing its player; the campus NetLobby, cached in the tree, keeps the room (PD-049).
 
@@ -33,6 +35,10 @@ signal member_count_changed(count: int)
 ## Chat of the joined room (relayed from its NetRoom).
 signal chat_received(sender_id: int, display_name: String, text: String)
 signal system_message(text: String)
+## A minigame round's answer: {saved, score, best, new_record, rank_week, items} or {saved: false, reason}.
+signal round_result(result: Dictionary)
+## A leaderboard: {week: {top, own}, all: {top, own}, best, watching}.
+signal board_received(board: Dictionary)
 
 const SEND_RATE := 20.0
 const CONNECTED_TEXT := "Đã kết nối máy chủ"
@@ -86,7 +92,8 @@ func connect_to(url: String) -> Error:
 			[lobby.login_refused, login_refused.emit], [lobby.profile_saved, profile_saved.emit],
 			[lobby.profile_refused, profile_refused.emit], [lobby.progress_received, progress_received.emit],
 			[lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
-			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count]]:
+			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count],
+			[lobby.round_result_received, _on_round_result], [lobby.board_received, _on_board]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -119,6 +126,23 @@ func save_profile(display_name: String, major: StringName, avatar_json: String) 
 func report_quest_event(kind: StringName, id: StringName) -> void:
 	if is_online():
 		lobby.report_quest_event(String(kind), String(id))
+
+
+## Opens a minigame round of `game` at `court` (the server notes when and where it starts).
+func open_round(game: String, court: StringName) -> void:
+	if is_online():
+		lobby.open_round(game, String(court))
+
+
+## Sends the summary of the open round; the server answers round_result.
+func finish_round(game: String, summary: Dictionary) -> void:
+	if is_online():
+		lobby.finish_round(game, JSON.stringify(summary))
+
+
+func request_board(game: String, court: StringName) -> void:
+	if is_online():
+		lobby.request_board(game, String(court))
 
 
 ## Tells the room whether the player is inside an interior (hidden for the others, no positions sent).
@@ -217,6 +241,18 @@ func _on_joined(code: String, joined_room: NetRoom) -> void:
 
 func _on_refused(reason: RoomRules.Refusal) -> void:
 	join_refused.emit(reason)
+
+
+func _on_round_result(result_json: String) -> void:
+	var result: Variant = JSON.parse_string(result_json)
+	if result is Dictionary:
+		round_result.emit(result)
+
+
+func _on_board(board_json: String) -> void:
+	var board: Variant = JSON.parse_string(board_json)
+	if board is Dictionary:
+		board_received.emit(board)
 
 
 func _on_member_count(count: int) -> void:

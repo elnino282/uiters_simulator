@@ -9,12 +9,13 @@
 [ext_resource type="Resource" path="res://data/items/item_student_card.tres" id="7_item_card"]
 [ext_resource type="Resource" path="res://data/items/item_uit_shirt.tres" id="8_item_shirt"]
 [ext_resource type="Resource" path="res://data/items/item_freshman_cap.tres" id="9_item_cap"]
+[ext_resource type="Resource" path="res://data/items/item_headband.tres" id="10_item_headband"]
 
 [node name="ServerMain" type="Node" node_paths=PackedStringArray("lobby")]
 script = ExtResource("1_server")
 lobby = NodePath("NetLobby")
 quests = Array[ExtResource("3_quest_script")]([ExtResource("4_quest")])
-items = Array[ExtResource("5_item_script")]([ExtResource("6_item_letter"), ExtResource("7_item_card"), ExtResource("8_item_shirt"), ExtResource("9_item_cap")])
+items = Array[ExtResource("5_item_script")]([ExtResource("6_item_letter"), ExtResource("7_item_card"), ExtResource("8_item_shirt"), ExtResource("9_item_cap"), ExtResource("10_item_headband")])
 metadata/note = "The quest and item data must match game.tscn's Gameplay: the server replays the first quest's progress with it (G5)."
 
 [node name="NetLobby" parent="." instance=ExtResource("2_lobby")]

@@ -6,7 +6,7 @@ extends Control
 ## screen, in its desktop development mode. G4 adds the character creator (Figma 56:85) below the row; G5b adds the
 ## wardrobe (Figma 85:110) beside it, after the first quest (card, polo, cap worn). G6a adds the basketball screens:
 ## the court menu (Figma 61:49), a first-person Ném bóng round while aiming just after a Hoàn hảo (17:38), its pause
-## (07b) and its result (59:146).
+## (07b) and its result (59:146); G6b fills the menu and the result with a sample leaderboard from the server.
 
 ## Name, head-top point, look, chat bubble.
 const PLAYERS := [
@@ -15,6 +15,9 @@ const PLAYERS := [
 	["Gia Huy", Vector2(408, 241), '{"skin":"skin_tan","hair_style":"side_part","top":"hoodie","bottom":"jeans"}', ""],
 	["Thu Trang", Vector2(513, 246), '{"skin":"skin_light","hair_style":"long","hair_colour":"hair_dark_brown","top":"tee","bottom":"jeans"}', ""],
 ]
+
+## G6b: a leaderboard as ServerScores sends it.
+const BOARD := {"week": {"top": [{"rank": 1, "name": "Minh Anh", "score": 52, "mine": false}, {"rank": 2, "name": "Nguyễn Văn A", "score": 41, "mine": true}, {"rank": 3, "name": "Gia Huy", "score": 38, "mine": false}, {"rank": 4, "name": "Thu Trang", "score": 30, "mine": false}, {"rank": 5, "name": "Lan", "score": 24, "mine": false}], "own": {"rank": 2, "score": 41}}, "all": {"top": [{"rank": 1, "name": "Bảo Ngọc", "score": 66, "mine": false}], "own": {"rank": 4, "score": 41}}, "best": 41, "watching": 3}
 
 @export var samples: Array[Control] = []
 @export var room_screen: RoomScreen
@@ -28,6 +31,7 @@ const PLAYERS := [
 @export var shootout_screen: ShootoutScreen
 @export var shootout_result: ShootoutResult
 @export var shootout_pause: ShootoutScreen
+@export var court_menu: CourtMenu
 
 
 func _ready() -> void:
@@ -77,6 +81,12 @@ func _ready() -> void:
 	shootout_pause.pause()
 	shootout_result.show_summary({"makes": 18, "attempts": 26, "points": 41, "accuracy": 0.69, "best_streak": 6,
 			"bonus_points": 8, "clean_makes": 7, "perfect_makes": 2}, true)
+	shootout_result.show_online(true)
+	shootout_result.show_saved({"saved": true, "new_record": true, "items": []})
+	shootout_result.show_board(BOARD)
+	court_menu.show_record(41)
+	court_menu.show_online(true)
+	court_menu.show_board(BOARD)
 	shootout_result.get_viewport().gui_release_focus()
 	chat_panel.add_message("Minh Anh", "ra sân bóng không?")
 	chat_panel.add_message("Gia Huy", "đợi tui đánh xong bài này")

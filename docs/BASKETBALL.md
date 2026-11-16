@@ -252,7 +252,7 @@ File: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz · section **"Đối k
 ## 6. Roadmap (theo ngày; khớp các bước G trong ONLINE_PLAN.md)
 | Giai đoạn | Bước | Nội dung | Ước lượng |
 |---|---|---|---|
-| P0 | G6 | Mode `MINIGAME`; lõi `BallSim` / `ShotSolver` mới; chế độ Ném bóng (kéo chuột); điểm vào ở 2 sân sau Tòa C; điểm gửi server; test + CI. **G6a xong 16/11** (chơi được trên máy; HUD tối giản kiểu arcade, Luyện tập, tạm dừng riêng, phản hồi cú ném); G6b: điểm trên server, BXH, băng đô | 2 ngày |
+| P0 | G6 | Mode `MINIGAME`; lõi `BallSim` / `ShotSolver` mới; chế độ Ném bóng (kéo chuột); điểm vào ở 2 sân sau Tòa C; điểm gửi server; test + CI. **G6a xong 16/11** (chơi được trên máy; HUD tối giản kiểu arcade, Luyện tập, tạm dừng riêng, phản hồi cú ném); **G6b xong 16/11** (điểm trên server theo điểm, BXH Tuần này / Mọi lúc, Đang xem, băng đô khi 1 lượt vào 20 quả) | 2 ngày |
 | P1–P2 | G8 | Đấu NPC 1v1 và 2v2: Athlete, dẫn bóng, ném canh thời điểm, chặn, cướp, lướt, chuyền, alley-oop, luật 2/3 điểm chạm 11, camera, HUD, AI 3 mức. **Greybox trước khi vẽ art** | 5–6 ngày |
 | P3–P4 | G9 | Online: `NetInput`, server chạy `MatchSim`, phòng chờ trận, NPC lấp chỗ, Elo + BXH, người xem | 4–6 ngày |
 | P5 | G11 | APK Android (cảm ứng), animation đầy đủ, âm thanh, cân bằng | 2–3 ngày |

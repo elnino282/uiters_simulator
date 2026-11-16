@@ -15,6 +15,7 @@ func run_tests() -> void:
 	_test_grades()
 	_test_rules()
 	_test_practice()
+	_test_possible()
 
 
 func _fly(from: Vector3, velocity: Vector3) -> BallSim:
@@ -181,3 +182,28 @@ func _test_practice() -> void:
 	rules.start()
 	rules.choose_spot(3)
 	check_eq(rules.spot_index, 0, "Arcade ignores a chosen spot")
+
+
+func _test_possible() -> void:
+	var rules := ShootoutRules.new(PARAMS)
+	rules.start()
+	for grade: ShootoutRules.Grade in [ShootoutRules.Grade.PERFECT, ShootoutRules.Grade.PERFECT, ShootoutRules.Grade.MISS,
+			ShootoutRules.Grade.SWISH, ShootoutRules.Grade.RIM_IN]:
+		rules.record_attempt()
+		rules.record_result(grade)
+	var real := rules.summary()
+	check(ShootoutRules.is_possible(real, PARAMS), "A real round's summary is possible")
+	var most := {"mode": "arcade", "makes": 3, "attempts": 3, "points": 3 * 5 + 3, "accuracy": 1.0, "best_streak": 3,
+			"bonus_points": 3, "clean_makes": 3, "perfect_makes": 3}
+	check(ShootoutRules.is_possible(most, PARAMS), "Three Hoàn hảo threes in a row is the most")
+	for change: Array in [["points", 19, "more points than possible"], ["points", 5, "fewer than all twos"],
+			["makes", 4, "more makes than attempts"], ["attempts", ShootoutRules.MAX_ATTEMPTS + 1, "too many attempts"],
+			["perfect_makes", 4, "more Hoàn hảo than makes"], ["best_streak", 0, "makes without a streak"],
+			["accuracy", 0.5, "an accuracy that does not match"], ["mode", "practice", "Luyện tập"],
+			["makes", 2.5, "a fraction"], ["points", "18", "text for a number"]]:
+		var odd := most.duplicate()
+		odd[change[0]] = change[1]
+		check(not ShootoutRules.is_possible(odd, PARAMS), "Not possible: %s" % change[2])
+	var missing := most.duplicate()
+	missing.erase("points")
+	check(not ShootoutRules.is_possible(missing, PARAMS), "Not possible: a missing number")

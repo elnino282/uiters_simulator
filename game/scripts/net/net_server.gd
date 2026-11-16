@@ -12,6 +12,8 @@ extends Node
 ## Progress (G5): ServerProgress keeps each player's first-quest progress and items, replaying the quest events the
 ## clients report; a look it changes (lanyard, polo) is set on the player's node, which sends it to the room. A player
 ## inside an interior is `away`: hidden for the others.
+## Scores (G6b): ServerScores opens and checks minigame rounds, saves accepted ones, grants the headband and answers
+## leaderboards.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -43,6 +45,7 @@ var rng := RandomNumberGenerator.new()
 var chat: ServerChat
 var login: ServerLogin
 var progress: ServerProgress
+var scores: ServerScores
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
@@ -85,6 +88,10 @@ func start() -> Error:
 	login.progress = progress
 	progress.look_changed.connect(_on_look_changed)
 	lobby.quest_event_reported.connect(progress.report)
+	scores = ServerScores.new(lobby, accounts, login, progress, room_of, members)
+	lobby.round_open_requested.connect(scores.open_round)
+	lobby.round_finish_requested.connect(scores.finish_round)
+	lobby.board_requested.connect(scores.board)
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
@@ -146,6 +153,7 @@ func _on_peer_connected(peer_id: int) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	_leave(peer_id)
 	login.forget(peer_id)
+	scores.forget(peer_id)
 	peer_left.emit(peer_id)
 
 

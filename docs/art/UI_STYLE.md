@@ -195,8 +195,9 @@ trong khung gỗ `OnlineTitlePanel` ở trên giữa (y 8). Ba bảng `OnlinePan
 Số đo là một nửa frame Figma; sân, rổ và bóng vẽ bằng code (greybox, màu `upl_core_v1`). Khung tiêu đề ở y 8 (lề an toàn).
 Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đang chơi.
 - **Chọn trò** (61:49): sân xanh `#365b3d` với vạch cả sân `#eee5cf`; "Esc Quay lại" (trên trái), "Sân bóng rổ" (`OnlineHeading`);
-  hai thẻ `OnlinePanel` (77, 85)–(311, 285) và (328, 85)–(562, 285): tên trò (`OnlineHeading`), 2–3 dòng chữ phụ, chip
-  `ScoreChip` ("Kỷ lục: —", "Sắp có"), nút ở đáy. Thẻ Ném bóng có "Arcade · 60 giây" (`OnlinePrimary`) và "Luyện tập"
+  hai thẻ `OnlinePanel` (77, 78)–(311, 320) và (328, 78)–(562, 320): tên trò (`OnlineHeading`), 2–3 dòng chữ phụ, chip
+  `ScoreChip` ("Kỷ lục: 41 điểm", "Sắp có"), nút ở đáy. Thẻ Ném bóng có thêm "Top tuần: tên · N điểm" và "Đang xem: N
+  người" (`OnlineMeta`, G6b; offline "Ngoại tuyến · điểm không lưu"), "Arcade · 60 giây" (`OnlinePrimary`) và "Luyện tập"
   (`OnlineButton`). Đối kháng khóa đến G8.
 - **Ném bóng** (17:38): góc nhìn ném kiểu Basketball FRVR, theo ảnh sân bóng rổ sau Tòa C (chủ dự án gửi 16/11).
   - **Khung hình:** đường chân trời y 120; bóng to (bán kính khoảng 25 px) ở giữa đáy, y khoảng 290; rổ ở khoảng
@@ -221,10 +222,13 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
     bay lên 16 px trong 0,8 s, chỉ dịch theo pixel nguyên. Lưới rung sau mỗi quả vào; vành rung 1 px khi bị chạm.
 - **Tạm dừng** (07b): lớp phủ `#222034` alpha 0.70; thẻ `OnlinePanel` 180×168 ở giữa: "Tạm dừng" (`OnlineHeading`),
   "Tiếp tục" (`OnlinePrimary`), "Chơi lại" hoặc "Chơi Arcade", "Rời sân", dòng "Esc Tiếp tục".
-- **Kết quả** (59:146): sân xanh phủ `#222034` alpha 0.70; "Hết giờ!"; một thẻ (170, 64)–(470, 300): bóng, "Ném bóng rổ ·
-  60 giây", điểm (`OnlineHeading`), chip "Kỷ lục mới!", 6 dòng (Vào rổ, Tỉ lệ vào rổ, Chuỗi dài nhất, Thưởng liên
-  tiếp, Bóng sạch, Hoàn hảo), "Mở khóa Băng đô · n/20 quả" và thanh `OnlineBar`, "Chơi lại" (chính) / "Rời sân".
-  Bảng xếp hạng thêm ở G6b.
+- **Kết quả** (59:146): sân xanh phủ `#222034` alpha 0.70; "Hết giờ!"; thẻ lượt chơi (26, 64)–(326, 300): bóng, "Ném bóng
+  rổ · 60 giây", điểm (`OnlineHeading`), chip "Kỷ lục mới!", 6 dòng (Vào rổ, Tỉ lệ vào rổ, Chuỗi dài nhất, Thưởng liên
+  tiếp, Bóng sạch, Hoàn hảo), "Mở khóa Băng đô · n/20 quả" (hoặc "Đã mở khóa Băng đô!") và thanh `OnlineBar`, "Chơi lại"
+  (chính) / "Rời sân". Bảng xếp hạng (342, 64)–(614, 300) (G6b): "Bảng xếp hạng · Ném bóng" (`OnlineTitle`), tab
+  "Tuần này" / "Mọi lúc" (`OnlineToggle`), 5 dòng (hạng, tên, điểm), dòng của mình đậm trên `ScoreChip` (và một dòng
+  riêng khi ngoài top 5), dòng trạng thái ("Đang lưu…", "Đang tải…", "Không lưu: …", "Ngoại tuyến · điểm không lưu"),
+  "Chỉ tính tài khoản UIT".
 
 ### Thẻ SV & Tủ đồ (G5b, Figma 85:110)
 

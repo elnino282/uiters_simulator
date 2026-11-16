@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_uit_polo.png" id="t_top_uit_polo"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bottom_jeans.png" id="t_bottom_jeans"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bottom_kaki.png" id="t_bottom_kaki"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_headband.png" id="t_accessory_headband"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_freshman_cap.png" id="t_accessory_freshman_cap"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_body.png" id="t_body"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_lanyard.png" id="t_lanyard"]
@@ -157,6 +158,7 @@ unlock_hint = "Khóa · Piano hạng A"
 script = ExtResource("2_option")
 id = &"headband"
 display_name = "Băng đô"
+texture = ExtResource("t_accessory_headband")
 locked = true
 unlock_hint = "Khóa · 20 quả bóng rổ"
 

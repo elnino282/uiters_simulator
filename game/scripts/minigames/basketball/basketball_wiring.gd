@@ -4,10 +4,15 @@ extends RefCounted
 ## while the player explores; Ném bóng (Figma 17:38) plays an Arcade round of 60 seconds, whose result (Figma 59:146)
 ## offers Chơi lại or Rời sân, or a Luyện tập session left through its pause (Chơi Arcade, Rời sân). The flow holds
 ## the MINIGAME mode from the menu to the exit, so the player stands still on the court (still seen by the room). The
-## screens live in the shell's MinigameHost; this object only switches them. Scores go to the server in G6b.
+## screens live in the shell's MinigameHost; this object only switches them.
+## Scores (G6b): online (bind_net) an Arcade round is opened on the server when it starts and its summary sent when it
+## ends; the server's answer (saved, best, record, items) and the leaderboard (this week, all time, "Đang xem") fill
+## the menu and the result. Offline nothing is saved and the record is the session's best.
 
-## An Arcade round ended (the shell will send it to the server in G6b).
+## An Arcade round ended.
 signal round_finished(court_id: StringName, summary: Dictionary)
+## The server gave items for a round (the headband); the shell shows them.
+signal items_received(item_ids: Array[StringName])
 ## The flow closed and gave the controls back.
 signal closed
 
@@ -20,13 +25,27 @@ var host: Control
 ## The open screen, or null.
 var screen: Control = null
 var court_id: StringName = &""
-## The best round of this session (G6a; the server keeps records in G6b).
-var _best_makes: int = -1
+## Whether the player owns an item (the shell's inventory); the result shows the headband as unlocked.
+var has_item: Callable = func(_item_id: StringName) -> bool: return false
+## The best Arcade score: the server's all-time best online, the session's best offline (below 0: none).
+var best_points: int = -1
+var _net: NetClient
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 	modes = mode_controller
 	host = minigame_host
+
+
+## Sends Arcade rounds to the server through `net` and fills records and leaderboards from it (G6b).
+func bind_net(net: NetClient) -> void:
+	_net = net
+	net.round_result.connect(_on_round_result)
+	net.board_received.connect(_on_board)
+
+
+func is_online() -> bool:
+	return _net != null and _net.is_online()
 
 
 func is_open() -> bool:
@@ -53,10 +72,12 @@ func close() -> void:
 func _show_menu() -> void:
 	var menu := MENU.instantiate() as CourtMenu
 	_swap(menu)
-	menu.show_record(_best_makes)
+	menu.show_record(best_points)
+	menu.show_online(is_online())
 	menu.focus_default()
 	menu.shootout_chosen.connect(_start_shootout)
 	menu.back_requested.connect(close)
+	_request_board()
 
 
 func _start_shootout(practice: bool = false) -> void:
@@ -66,20 +87,53 @@ func _start_shootout(practice: bool = false) -> void:
 	game.replay_requested.connect(_start_shootout.bind(practice))
 	game.arcade_requested.connect(_start_shootout.bind(false))
 	game.leave_requested.connect(close)
-	game.start(_best_makes, practice)
+	game.start(best_points, practice)
+	if not practice and is_online():
+		_net.open_round(ShootoutRules.GAME_ID, court_id)
 
 
 func _show_result(summary: Dictionary) -> void:
-	var makes := int(summary.makes)
-	var new_record := makes > 0 and makes > _best_makes
-	_best_makes = maxi(_best_makes, makes)
+	var new_record := false
+	if not is_online():
+		new_record = int(summary.makes) > 0 and int(summary.points) > best_points
+		best_points = maxi(best_points, int(summary.points))
 	round_finished.emit(court_id, summary)
 	var result := RESULT.instantiate() as ShootoutResult
 	_swap(result)
-	result.show_summary(summary, new_record)
+	result.show_summary(summary, new_record, has_item.call(ShootoutRules.HEADBAND_ITEM))
+	result.show_online(is_online())
 	result.focus_default()
 	result.replay_requested.connect(_start_shootout.bind(false))
 	result.leave_requested.connect(close)
+	if is_online():
+		_net.finish_round(ShootoutRules.GAME_ID, summary)
+
+
+func _request_board() -> void:
+	if is_online():
+		_net.request_board(ShootoutRules.GAME_ID, court_id)
+
+
+func _on_round_result(answer: Dictionary) -> void:
+	if bool(answer.get("saved", false)):
+		best_points = maxi(best_points, int(answer.get("best", -1)))
+	var items: Array[StringName] = []
+	for item_id: Variant in answer.get("items", []):
+		items.append(StringName(str(item_id)))
+	if screen is ShootoutResult:
+		(screen as ShootoutResult).show_saved(answer)
+		_request_board()
+	if not items.is_empty():
+		items_received.emit(items)
+
+
+func _on_board(board: Dictionary) -> void:
+	best_points = maxi(best_points, int(board.get("best", -1)))
+	if screen is CourtMenu:
+		(screen as CourtMenu).show_record(best_points)
+		(screen as CourtMenu).show_board(board)
+	elif screen is ShootoutResult:
+		(screen as ShootoutResult).show_board(board)
 
 
 func _swap(next: Control) -> void:

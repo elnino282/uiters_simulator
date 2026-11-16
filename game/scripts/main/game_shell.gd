@@ -84,6 +84,11 @@ func _ready() -> void:
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
 	gameplay.quest_event.connect(net.report_quest_event)
 	basketball = BasketballWiring.new(gameplay.modes, minigame_host)
+	basketball.bind_net(net)
+	basketball.has_item = gameplay.inventory.has_item
+	basketball.items_received.connect(func(ids: Array[StringName]) -> void:
+		for id in ids:
+			toast.show_message(Toast.ITEM_FORMAT % gameplay.inventory.definition(id).display_name))
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
 	level_host.load_level(start_level)

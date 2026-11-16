@@ -10,6 +10,14 @@ signal finished
 ## How a shot ended (grade()). PERFECT, SWISH, BANK and RIM_IN are makes.
 enum Grade { PERFECT, SWISH, BANK, RIM_IN, RIM_OUT, MISS }
 
+## The game's ID in the scores table and on the wire (G6b).
+const GAME_ID := "basketball_shootout"
+## The item one Arcade round of HEADBAND_MAKES makes unlocks (granted by the server, G6b).
+const HEADBAND_ITEM: StringName = &"item_headband"
+const HEADBAND_MAKES := 20
+## The most throws one 60-second round can hold (a throw, its flight and the next ball take more than a second).
+const MAX_ATTEMPTS := 60
+
 var params: ShootoutParams
 var practice: bool = false
 var time_left: float = 0.0
@@ -125,6 +133,25 @@ func record_result(shot: Grade) -> Dictionary:
 	if not practice:
 		spot_index = (spot_index + 1) % params.spots.size()
 	return result
+
+
+## Whether an Arcade summary (from a client) could come from a real round (G6b, checked by the server): makes within
+## attempts within MAX_ATTEMPTS, clean and Hoàn hảo makes, the streak and the bonus within the makes, and the points
+## between all twos and all Hoàn hảo threes in one streak. It cannot prove the round was played, only that it fits.
+static func is_possible(summary: Dictionary, shootout_params: ShootoutParams) -> bool:
+	for key: String in ["makes", "attempts", "points", "best_streak", "bonus_points", "clean_makes", "perfect_makes"]:
+		if not summary.has(key) or typeof(summary[key]) not in [TYPE_INT, TYPE_FLOAT] or float(summary[key]) != floorf(float(summary[key])):
+			return false
+	var makes := int(summary.makes)
+	var attempts := int(summary.attempts)
+	var streak := int(summary.best_streak)
+	var most := makes * (3 + shootout_params.perfect_bonus) + makes * (makes - 1) / 2
+	return str(summary.get("mode", "")) == "arcade" and makes >= 0 and makes <= attempts and attempts <= MAX_ATTEMPTS \
+			and int(summary.perfect_makes) >= 0 and int(summary.perfect_makes) <= int(summary.clean_makes) \
+			and int(summary.clean_makes) <= makes and streak >= mini(makes, 1) and streak <= makes \
+			and int(summary.bonus_points) >= 0 and int(summary.bonus_points) <= makes * (makes - 1) / 2 \
+			and int(summary.points) >= makes * 2 and int(summary.points) <= most \
+			and absf(float(summary.get("accuracy", 0.0)) - (float(makes) / attempts if attempts > 0 else 0.0)) < 0.01
 
 
 ## The streak bonus the next make would add now.

@@ -33,6 +33,8 @@ const RESULT_TEXT := {
 	"Card/Rows/AccuracyRow/Label": "Tỉ lệ vào rổ", "Card/Rows/StreakRow/Label": "Chuỗi dài nhất",
 	"Card/Rows/BonusRow/Label": "Thưởng liên tiếp", "Card/Rows/CleanRow/Label": "Bóng sạch",
 	"Card/Rows/PerfectRow/Label": "Hoàn hảo", "%Replay": "Chơi lại", "%Leave": "Rời sân",
+	"BoardPanel/Rows/Title": "Bảng xếp hạng · Ném bóng", "%ThisWeek": "Tuần này", "%AllTime": "Mọi lúc",
+	"BoardPanel/Rows/Footer": "Chỉ tính tài khoản UIT",
 }
 const BIG := [&"OnlineHeading", &"MinigameHudBig", &"MinigamePopupBig"]
 const BOLD := [&"OnlineTitle", &"OnlineOnDark", &"OnlineGoodTitle", &"MinigamePopup"]
@@ -141,6 +143,7 @@ func _test_menu() -> void:
 	check(SAFE.encloses((menu.get_node("BackPanel") as Control).get_global_rect()), "Esc Quay lại stays in the safe margin")
 	check((menu.get_node("%PlayVersus") as Button).disabled and (menu.get_node("%VersusChip") as Label).text == "Sắp có", "Đối kháng is locked (Sắp có) until G8")
 	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: —", "No record yet")
+	check((menu.get_node("%TopWeek") as Label).text == "Ngoại tuyến · điểm không lưu" and not (menu.get_node("%Watching") as Control).visible, "Offline the menu says scores are not saved")
 	var closes := record(basketball.closed)
 	await _tap_key(KEY_ESCAPE)
 	check(not basketball.is_open() and closes.size() == 1, "Esc goes back to the campus")
@@ -301,6 +304,10 @@ func _test_round() -> void:
 	check((result.get_node("%NewRecord") as Control).visible, "The first round with a make is a new record")
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Mở khóa Băng đô · %d/20 quả" % makes, "Băng đô progress")
 	check_eq((result.get_node("%HeadbandBar") as ProgressBar).value, float(makes), "and its bar")
+	check((result.get_node("%Status") as Label).text == "Ngoại tuyến · điểm không lưu" and not (result.get_node("%Tabs") as Control).visible, "Offline the leaderboard says scores are not saved")
+	var card := (result.get_node("Card") as Control).get_global_rect()
+	var board := (result.get_node("BoardPanel") as Control).get_global_rect()
+	check(card.end.x < board.position.x and is_equal_approx(card.position.y, board.position.y), "The round sits left, the leaderboard right")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "The result still holds MINIGAME")
 	check(result.get_node("%Replay") == result.get_viewport().gui_get_focus_owner(), "Chơi lại has the keyboard (Enter/Space)")
 
@@ -308,7 +315,7 @@ func _test_round() -> void:
 	await ticks(2)
 	var again := basketball.screen as ShootoutScreen
 	check(again != null and again.rules.running and again.rules.makes == 0, "Chơi lại starts a fresh round")
-	check_eq((again.get_node("%Hud/%Caption") as OutlineLabel).text, "Kỷ lục %d quả" % makes, "The HUD shows the session's record")
+	check_eq((again.get_node("%Hud/%Caption") as OutlineLabel).text, "Kỷ lục %d điểm" % points, "The HUD shows the session's record in points")
 	await _tap_key(KEY_ESCAPE)
 	var replays := record(again.replay_requested)
 	(again.get_node("%Pause/%Replay") as Button).pressed.emit()
@@ -324,7 +331,7 @@ func _test_round() -> void:
 	check(not basketball.is_open() and game.minigame_host.get_child_count() == 0, "Rời sân closes the minigame")
 	check(gameplay.modes.is_exploring() and gameplay.player.controls_enabled, "and gives the controls back")
 	var reopened := await _open_menu()
-	check_eq((reopened.get_node("%RecordChip") as Label).text, "Kỷ lục: %d quả" % makes, "The menu shows the session's record")
+	check_eq((reopened.get_node("%RecordChip") as Label).text, "Kỷ lục: %d điểm" % points, "The menu shows the session's record in points")
 	basketball.close()
 
 

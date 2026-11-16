@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/shootout.tscn" id="11_shootout"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/shootout_result.tscn" id="12_result"]
 
-[node name="OnlinePreview" type="Control" node_paths=PackedStringArray("samples", "room_screen", "private_panel", "shared_panel", "chat_panel", "players", "login_screen", "character_screen", "wardrobe_screen", "shootout_screen", "shootout_result", "shootout_pause")]
+[node name="OnlinePreview" type="Control" node_paths=PackedStringArray("samples", "room_screen", "private_panel", "shared_panel", "chat_panel", "players", "login_screen", "character_screen", "wardrobe_screen", "shootout_screen", "shootout_result", "shootout_pause", "court_menu")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
@@ -32,6 +32,7 @@ wardrobe_screen = NodePath("ScreenWardrobe/WardrobeScreen")
 shootout_screen = NodePath("ScreenShootout/ShootoutScreen")
 shootout_result = NodePath("ScreenResult/ShootoutResult")
 shootout_pause = NodePath("ScreenPause/ShootoutScreen")
+court_menu = NodePath("ScreenCourt/CourtMenu")
 
 [node name="ScreenRoom" type="Control" parent="."]
 clip_contents = true
