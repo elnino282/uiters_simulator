@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_lobby.tres" id="9_loc_lobby"]
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_counter.tres" id="10_loc_counter"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="11_exit"]
+[ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="12_presence"]
 
 [sub_resource type="RectangleShape2D" id="Wall_back"]
 size = Vector2(400, 40)
@@ -156,6 +157,11 @@ start_facing = Vector2(0, -1)
 [node name="Camera2D" parent="World/Player"]
 enabled = false
 
+[node name="Presence" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("12_presence")
+metadata/note = "Room members inside the lobby (PD-050): proxies of the campus RemotePlayers whose level_id is level_toa_a."
+
 [node name="Locations" type="Node2D" parent="."]
 script = ExtResource("7_locations")
 metadata/placement = "provisional greybox; see docs/CAMPUS_REFERENCE.md"
@@ -196,7 +202,7 @@ target_spawn = &"toa_a_door"
 [node name="Camera2D" type="Camera2D" parent="."]
 metadata/note = "Fixed on the lobby: the whole room fits the 640x360 view."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "spawns", "exits", "camera")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_a"
 player = NodePath("../World/Player")
@@ -204,6 +210,7 @@ detector = NodePath("../World/Player/InteractionDetector")
 hint_sensor = NodePath("../World/Player/InteractionHintSensor")
 locations = NodePath("../Locations")
 npcs = NodePath("../World/NPCs")
+presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
 exits = [NodePath("../ExitDoor")]
 camera = NodePath("../Camera2D")

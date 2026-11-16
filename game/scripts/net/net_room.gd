@@ -9,8 +9,8 @@ extends Node2D
 signal position_submitted(peer_id: int, where: Vector2)
 ## Server side: a member sent a chat message.
 signal chat_submitted(peer_id: int, text: String)
-## Server side: a member went inside an interior, or came back out (G5).
-signal away_submitted(peer_id: int, away: bool)
+## Server side: a member went into another level ("" is the campus; G5, PD-050).
+signal level_submitted(peer_id: int, level_id: StringName)
 ## Client side: a message of the room (the player's own included), or a system line.
 signal chat_received(sender_id: int, display_name: String, text: String)
 signal system_received(text: String)
@@ -25,15 +25,15 @@ func send_position(where: Vector2) -> void:
 	_submit_position.rpc_id(1, where)
 
 
-## Client side: the local player went inside an interior (true) or came back out.
-func send_away(away: bool) -> void:
-	_submit_away.rpc_id(1, away)
+## Client side: the local player is now in level `level_id` ("" is the campus).
+func send_level(level_id: StringName) -> void:
+	_submit_level.rpc_id(1, String(level_id))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _submit_away(away: bool) -> void:
+func _submit_level(level_id: String) -> void:
 	if multiplayer.is_server():
-		away_submitted.emit(multiplayer.get_remote_sender_id(), away)
+		level_submitted.emit(multiplayer.get_remote_sender_id(), StringName(level_id))
 
 
 ## Server side: the replicated node of `peer_id`, or null.

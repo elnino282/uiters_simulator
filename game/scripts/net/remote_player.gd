@@ -8,6 +8,11 @@ extends Node2D
 ## once with the spawn), shown on a tag above the head, and `say()` shows a chat bubble there. G4 adds `avatar_json`,
 ## also sent with the spawn: the node draws that look on its Paperdoll. G5: the look is sent again when it changes
 ## (the lanyard and polo from the first quest), and `away` hides the player while it is inside an interior.
+## G7 (PD-050): `level_id` says which level the player is in ("" is the campus); in a shared interior the position
+## is in that level's coordinates and a LevelPresence draws a proxy there. This node itself is only drawn on campus.
+
+## A chat bubble was shown (a proxy in a shared interior repeats it).
+signal said(text: String)
 
 ## How far behind the newest snapshot the client draws (seconds).
 const INTERP_DELAY := 0.1
@@ -31,11 +36,19 @@ const MAX_SNAPSHOTS := 16
 		avatar_json = value
 		if is_node_ready():
 			_apply_look()
-## Inside an interior (G5): not drawn for the others.
-@export var away: bool = false:
+## The level the player is in; "" is the campus. Elsewhere this node is not drawn (PD-050).
+@export var level_id: StringName = &"":
 	set(value):
-		away = value
+		if level_id == value:
+			return
+		level_id = value
+		# Positions of another level are in other coordinates: never interpolate across the change.
+		_snapshots.clear()
 		_update_visibility()
+## Inside an interior (G5).
+var away: bool:
+	get:
+		return level_id != &""
 ## The server's accepted position; replicated to the clients.
 @export var net_position: Vector2 = Vector2.ZERO:
 	set(value):
@@ -59,6 +72,7 @@ func _ready() -> void:
 ## Shows a chat bubble above the head.
 func say(text: String) -> void:
 	_overhead.say(text)
+	said.emit(text)
 
 
 func overhead() -> OverheadLabels:

@@ -97,7 +97,7 @@ func _ready() -> void:
 func _on_level_loaded(facade: LevelFacade) -> void:
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
-	net.set_away(facade.net_lobby == null)
+	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	# M opens the map only where the level has one (not indoors).
 	for hint in [^"Row/MapKey", ^"Row/MapLabel"]:
 		(key_hints.get_node(hint) as CanvasItem).visible = facade.campus_map != null

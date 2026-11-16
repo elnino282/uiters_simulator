@@ -14,6 +14,8 @@ extends Node
 ## board_received (parsed JSON, ServerScores).
 ## Away (G5): inside an interior (a level without a NetLobby) the client stops sending its position and the others
 ## stop drawing its player; the campus NetLobby, cached in the tree, keeps the room (PD-049).
+## Shared interiors (G7, PD-050): the client tells the room which level it is in; in a level listed in SharedLevels it
+## keeps sending its position, in that level's coordinates, and the level's LevelPresence draws the other members.
 
 ## A short line for the HUD notice (Toast).
 signal notice(text: String)
@@ -41,6 +43,8 @@ signal round_result(result: Dictionary)
 signal board_received(board: Dictionary)
 
 const SEND_RATE := 20.0
+## set_away(true) without a level: some private interior.
+const PRIVATE_LEVEL := &"private"
 const CONNECTED_TEXT := "Đã kết nối máy chủ"
 const FAILED_TEXT := "Không kết nối được máy chủ"
 const LOST_TEXT := "Mất kết nối máy chủ"
@@ -54,9 +58,16 @@ var api: SceneMultiplayer
 ## The joined room (null before joining).
 var room: NetRoom
 var room_code: String = ""
+## The level the player is in; "" is the campus.
+var level_id: StringName = &""
 ## True while the player is inside an interior.
-var away: bool = false
+var away: bool:
+	get:
+		return level_id != &""
+var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 var _since_send: float = 0.0
+## Positions inside an interior are relative to its root.
+var _level_root: Node2D
 
 
 func _ready() -> void:
@@ -68,8 +79,11 @@ func _ready() -> void:
 ## lobby and connection), and connects if a server URL was given.
 func bind_level(level: LevelFacade) -> void:
 	player = level.player
+	_level_root = level.get_parent() as Node2D
 	if level.net_lobby != null:
 		lobby = level.net_lobby
+	if level.presence != null:
+		level.presence.bind(self, level.level_id)
 	if not server_url.is_empty() and lobby != null and api == null:
 		connect_to(server_url)
 
@@ -147,12 +161,18 @@ func request_board(game: String, court: StringName) -> void:
 
 ## Tells the room whether the player is inside an interior (hidden for the others, no positions sent).
 func set_away(on: bool) -> void:
-	if away == on:
+	set_level(PRIVATE_LEVEL if on else &"")
+
+
+## Tells the room which level the player is in ("" is the campus). On campus the others draw the player; in a
+## shared interior the members inside see each other; in any other level the player is hidden and sends nothing.
+func set_level(level: StringName) -> void:
+	if level_id == level:
 		return
-	away = on
+	level_id = level
 	_since_send = 0.0
 	if room != null and is_online():
-		room.send_away(on)
+		room.send_level(level)
 
 
 func request_rooms() -> void:
@@ -200,12 +220,17 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if room == null or away or not is_online():
+	if room == null or not is_online() or (away and not shared_levels.is_shared(level_id)):
 		return
 	_since_send += delta
 	if _since_send >= 1.0 / SEND_RATE:
 		_since_send = 0.0
-		room.send_position(room.to_local(player.global_position))
+		room.send_position(_level_position() if away else room.to_local(player.global_position))
+
+
+## The player's position in the coordinates of the interior it is in.
+func _level_position() -> Vector2:
+	return _level_root.to_local(player.global_position) if _level_root != null else player.global_position
 
 
 func _on_connected() -> void:
@@ -232,7 +257,7 @@ func _on_joined(code: String, joined_room: NetRoom) -> void:
 	room = joined_room
 	room_code = code
 	if away:
-		room.send_away(true)
+		room.send_level(level_id)
 	if not room.chat_received.is_connected(chat_received.emit):
 		room.chat_received.connect(chat_received.emit)
 		room.system_received.connect(system_message.emit)

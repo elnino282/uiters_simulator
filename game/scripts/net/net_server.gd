@@ -11,7 +11,9 @@ extends Node
 ## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account.
 ## Progress (G5): ServerProgress keeps each player's first-quest progress and items, replaying the quest events the
 ## clients report; a look it changes (lanyard, polo) is set on the player's node, which sends it to the room. A player
-## inside an interior is `away`: hidden for the others.
+## inside an interior is `away`: hidden for the others. Shared interiors (G7, PD-050): in a level listed in
+## SharedLevels the server keeps accepting positions, inside the level's box, and puts the player back where it left
+## the campus when it comes out.
 ## Scores (G6b): ServerScores opens and checks minigame rounds, saves accepted ones, grants the headband and answers
 ## leaderboards.
 
@@ -55,6 +57,9 @@ var _names: Dictionary[int, String] = {}
 var _listed: Dictionary[String, bool] = {}
 ## Server time (seconds) of each member's last accepted position.
 var _last_seen: Dictionary[int, float] = {}
+var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
+## Where each member inside an interior left the campus.
+var _campus_position: Dictionary[int, Vector2] = {}
 
 
 func _ready() -> void:
@@ -141,7 +146,7 @@ func _open_room(code: String) -> NetRoom:
 	if not room.position_submitted.is_connected(_on_position_submitted):
 		room.position_submitted.connect(_on_position_submitted.bind(code))
 		room.chat_submitted.connect(_on_chat_submitted.bind(code))
-		room.away_submitted.connect(_on_away_submitted.bind(code))
+		room.level_submitted.connect(_on_level_submitted.bind(code))
 	return room
 
 
@@ -229,6 +234,7 @@ func _leave(peer_id: int) -> void:
 		return
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
+	_campus_position.erase(peer_id)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
 	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():
@@ -250,11 +256,20 @@ func _on_chat_submitted(peer_id: int, text: String, code: String) -> void:
 		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now())
 
 
-func _on_away_submitted(peer_id: int, away: bool, code: String) -> void:
+## A member changed level. The client never chooses where it lands: it starts at the level's entry, and comes back
+## to the campus where it left it.
+func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> void:
 	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
-	if node != null:
-		node.away = away
-		_last_seen[peer_id] = RemotePlayer.now()
+	if node == null or node.level_id == level_id:
+		return
+	if not node.away:
+		_campus_position[peer_id] = node.net_position
+	node.level_id = level_id
+	if level_id == &"":
+		node.net_position = _campus_position.get(peer_id, SPAWN)
+	elif shared_levels.is_shared(level_id):
+		node.net_position = shared_levels.entry(level_id)
+	_last_seen[peer_id] = RemotePlayer.now()
 
 
 ## The player's node in its room shows the new look to the others (replicated on change).
@@ -271,6 +286,9 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	var node := lobby.room(code).player_node(peer_id)
 	if node == null:
 		return
+	if node.away and not shared_levels.is_shared(node.level_id):
+		return
 	var at := RemotePlayer.now()
-	node.net_position = NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
+	var accepted := NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
+	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away else accepted
 	_last_seen[peer_id] = at

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/net/player_proxy.gd" id="1_proxy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/overhead_labels.tscn" id="2_overhead"]
+[ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="3_paperdoll"]
+
+[node name="PlayerProxy" type="Node2D"]
+script = ExtResource("1_proxy")
+
+[node name="Paperdoll" parent="." instance=ExtResource("3_paperdoll")]
+
+[node name="OverheadLabels" parent="." instance=ExtResource("2_overhead")]
+position = Vector2(0, -24)
