@@ -1,0 +1,48 @@
+class_name ScoreGame
+extends RefCounted
+## One minigame as ServerScores sees it (PD-056): where a round may be played, how long it lasts at least, whether a
+## summary fits, and what it is worth. ServerScores keeps one per game ID and does everything else (rounds, saving,
+## leaderboards) the same way for all of them. `variant` names what was played inside the game (a piano song and
+## difficulty); games without variants only take "".
+
+
+func game_id() -> String:
+	return ""
+
+
+## Whether `variant` exists in this game.
+func has_variant(variant: String) -> bool:
+	return variant.is_empty()
+
+
+## Whether the player `node` stands where rounds at `place` are played.
+func is_at(_node: RemotePlayer, _place: String) -> bool:
+	return false
+
+
+## The shortest a round of `variant` can take (seconds).
+func min_seconds(_variant: String) -> int:
+	return 0
+
+
+## Whether `summary` (from a client) could come from a real round of `variant`.
+func is_possible(_summary: Variant, _variant: String) -> bool:
+	return false
+
+
+func score(_summary: Dictionary) -> int:
+	return 0
+
+
+func accuracy(_summary: Dictionary) -> float:
+	return 0.0
+
+
+## What is kept with the score (detail_json).
+func detail(_summary: Dictionary) -> Dictionary:
+	return {}
+
+
+## Items the round earns.
+func rewards(_summary: Dictionary) -> Array[StringName]:
+	return []

@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_pause.gd" id="1_pause"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
+
+[node name="PianoPause" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pause")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 99:127 (22 · Tạm dừng piano), half scale"
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -115.0
+offset_top = -112.0
+offset_right = 115.0
+offset_bottom = 112.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Tạm dừng"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Tiếp tục"
+
+[node name="Replay" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Chơi lại"
+
+[node name="Calibrate" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Hiệu chỉnh độ trễ"
+
+[node name="Leave" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Rời đàn"
+
+[node name="Note" type="Label" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Bài sẽ đếm 3 nhịp trước khi chạy tiếp."
+horizontal_alignment = 1
+
+[node name="EscRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="EscKey" type="Control" parent="Card/Rows/EscRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_key")
+text = "Esc"
+
+[node name="EscLabel" type="Label" parent="Card/Rows/EscRow"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Tiếp tục"

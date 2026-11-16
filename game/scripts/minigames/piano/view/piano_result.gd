@@ -1,0 +1,78 @@
+class_name PianoResult
+extends Control
+## 06 · Kết quả piano (G7, Figma 59:49, half scale) under "Hoàn thành!". Left, the play: the letter, the song and
+## difficulty, the score, "Kỷ lục mới!", accuracy, the longest combo, Perfect / Good / Miss, the headphones line
+## (unlocked by a play graded A), and Chơi lại, Chọn bài khác, Rời đàn. Right, the leaderboard of this song and
+## difficulty with a status line while the server saves and loads, or when the play was not saved.
+
+signal replay_requested
+signal songs_requested
+signal leave_requested
+
+const SONG_FORMAT := "%s · %s"
+const PERCENT_FORMAT := "%.1f%%"
+const UNLOCKED := "Đã mở khóa: Tai nghe (đạt hạng A)"
+const LOCKED := "Tai nghe: đạt hạng A để mở khóa"
+const OWNED := "Tai nghe: đã có"
+## Why the server did not save the play (ServerScores.Refusal), short.
+const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
+		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở đàn"}
+const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
+const BOX := Color("e5ac69")
+const INK := Color("222034")
+
+@onready var _board: PianoBoard = %Board
+
+
+func _ready() -> void:
+	(%Replay as Button).pressed.connect(replay_requested.emit)
+	(%Songs as Button).pressed.connect(songs_requested.emit)
+	(%Leave as Button).pressed.connect(leave_requested.emit)
+	var box := %LetterBox as Control
+	box.draw.connect(func() -> void:
+		box.draw_rect(Rect2(Vector2.ZERO, box.size), INK)
+		box.draw_rect(Rect2(Vector2(2, 2), box.size - Vector2(4, 4)), BOX))
+	box.move_child(%Letter, -1)
+
+
+## Keyboard focus on Chơi lại (the wiring calls it when the result opens in the game).
+func focus_default() -> void:
+	(%Replay as Button).grab_focus()
+
+
+## Shows a PianoScreen summary; `new_record` when the play beat the best (offline: the session's), and
+## `has_headphones` when the player owns the headphones already.
+func show_summary(title: String, difficulty_name: String, summary: Dictionary, new_record: bool, has_headphones: bool, online: bool) -> void:
+	(%Letter as Label).text = str(summary.letter)
+	(%SongLabel as Label).text = SONG_FORMAT % [title, difficulty_name]
+	(%ScoreLabel as Label).text = PianoScreen._spaced(int(summary.score))
+	(%NewRecord as Control).visible = new_record
+	(%AccuracyValue as Label).text = PERCENT_FORMAT % (float(summary.accuracy) * 100.0)
+	(%ComboValue as Label).text = str(int(summary.max_combo))
+	(%PerfectValue as Label).text = str(int(summary.perfect))
+	(%GoodValue as Label).text = str(int(summary.good))
+	(%MissValue as Label).text = str(int(summary.miss))
+	var earned := PianoRules.unlocks_headphones(float(summary.accuracy), PianoScreen.PARAMS)
+	(%Unlock as Label).text = OWNED if has_headphones else (UNLOCKED if earned and online else LOCKED)
+	_board.show_song(title, difficulty_name, online)
+	if online:
+		_board.show_status(PianoBoard.SAVING)
+
+
+## The server's answer for this play (ServerScores.finish_round).
+func show_saved(answer: Dictionary) -> void:
+	if not bool(answer.get("saved", false)):
+		_board.show_status(REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER))
+		return
+	(%NewRecord as Control).visible = bool(answer.get("new_record", false))
+	_board.show_status(PianoBoard.LOADING)
+	if (answer.get("items", []) as Array).has(String(PianoRules.HEADPHONES_ITEM)):
+		(%Unlock as Label).text = UNLOCKED
+
+
+func show_board(board: Dictionary) -> void:
+	_board.show_board(board)
+
+
+func board() -> PianoBoard:
+	return _board

@@ -1,0 +1,294 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/piano_test.gd
+## G7: the piano in the shell. The piano stands inside Tòa A, right of the lobby, reachable; its keys do nothing while
+## exploring; E opens the song list (Figma 97:118) holding MINIGAME: three songs, Up/Down pick one, Left/Right the
+## difficulty, Esc leaves. Enter starts the play (16:29): the song clock starts in the lead-in, a key on time is
+## Perfect and sounds, a late one Good, a note left alone a Miss, the HUD counts; the piano's own pause (99:127) stops
+## the song without pausing the game and counts back in; a whole song ends on the result (59:49) with the letter and
+## the session's record; Chơi lại, Chọn bài khác and Rời đàn. The calibration (98:123) measures twelve taps and saves
+## the offset on this device.
+
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const TEST_SETTINGS := "user://test_piano_settings.cfg"
+const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
+const FLOOR := Rect2(-192, -96, 384, 208)
+const MENU_TEXT := {"TitleFrame/Heading": "Chọn bài", "Card/Rows/Header/Length": "Thời lượng", "Card/Rows/Header/Best": "Hạng",
+	"Card/Rows/Difficulty/Label": "Độ khó", "%Easy": "Dễ", "%Normal": "Thường", "%Hard": "Khó", "%Play": "Chơi",
+	"%Calibrate": "Hiệu chỉnh độ trễ", "%Back": "Rời đàn", "Card/Rows/Hints/EscLabel": "Rời đàn"}
+const PAUSE_TEXT := {"Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Chơi lại",
+	"%Calibrate": "Hiệu chỉnh độ trễ", "%Leave": "Rời đàn", "Card/Rows/Note": "Bài sẽ đếm 3 nhịp trước khi chạy tiếp."}
+const RESULT_TEXT := {"TitleFrame/Heading": "Hoàn thành!", "Card/Rows/AccuracyRow/Label": "Độ chính xác",
+	"Card/Rows/ComboRow/Label": "Combo dài nhất", "%Replay": "Chơi lại", "%Songs": "Chọn bài khác", "%Leave": "Rời đàn"}
+
+var game: GameShell
+var gameplay: GameplayRoot
+var piano: PianoWiring
+## The play's clock (microseconds), moved by the test.
+var now: int = 0
+
+
+func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	game = (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	gameplay = game.gameplay
+	piano = game.piano
+	piano.now_usec = func() -> int: return now
+	piano.use_audio_clock = false
+	game.level_host.enter(&"level_toa_a", &"entrance")
+	await ticks(3)
+	await _test_entry()
+	await _test_menu()
+	await _test_play()
+	await _test_pause()
+	await _test_whole_song()
+	await _test_calibration()
+	check(true, "Ran to the end")
+	game.queue_free()
+	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _texts(screen: Node, expected: Dictionary, label: String) -> void:
+	for path: String in expected:
+		var node := screen.get_node(path)
+		check_eq(str(node.get(&"text")), expected[path], "%s text: %s" % [label, path])
+
+
+func _test_entry() -> void:
+	var facade := game.level_host.facade()
+	check_eq(facade.minigame_entries.size(), 1, "Tòa A has one minigame entry")
+	var entry := facade.minigame_entries[0]
+	check(entry.game_id == &"piano" and entry.court_id == &"loc_piano_toa_a", "It opens the piano")
+	check_eq(entry.prompt, "Chơi đàn piano", "Its prompt")
+	check(FLOOR.has_point(entry.position) and entry.position.x > 64.0 and entry.position.y < -64.0, "The piano stands right of the lobby at the back wall")
+	var places: PianoPlaces = load("res://data/minigames/piano/piano_places.tres")
+	check(places.is_at_level(&"loc_piano_toa_a", &"level_toa_a", entry.position + Vector2(0, 12)), "The server's place box holds the spot in front of it")
+	check(not places.is_at_level(&"loc_piano_toa_a", &"", entry.position), "and only inside Tòa A")
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = entry.global_position + Vector2(0, 12)
+	query.collision_mask = 2
+	check(facade.player.get_world_2d().direct_space_state.intersect_point(query, 1).is_empty(), "It can be stood in front of")
+	for lane in 7:
+		check(InputMap.has_action(PianoScreen.ACTIONS[lane]), "pn_lane_%d exists" % lane)
+	await tap_action(&"pn_lane_4")
+	check(not piano.is_open() and gameplay.modes.is_exploring(), "A piano key does nothing while exploring")
+
+
+func _open_menu() -> PianoMenu:
+	var entry := game.level_host.facade().minigame_entries[0]
+	gameplay.player.global_position = entry.global_position + Vector2(0, 12)
+	await ticks(6)
+	await tap_action(&"interact")
+	await ticks(2)
+	return piano.screen as PianoMenu
+
+
+func _test_menu() -> void:
+	var menu := await _open_menu()
+	check(menu != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E at the piano opens the song list and holds MINIGAME")
+	if menu == null:
+		return
+	_texts(menu, MENU_TEXT, "Song list")
+	var rows := menu.get_node("%Songs").get_children()
+	check_eq(rows.size(), 3, "Three songs")
+	check(menu.song_id() == PianoChart.SONG_IDS[0] and menu.difficulty() == &"normal", "The first song at Thường is chosen")
+	check(get_root().gui_get_focus_owner() == rows[0], "and has the keyboard")
+	check_eq(str(menu.board().get_node("%Status").get(&"text")), PianoBoard.OFFLINE, "Offline the leaderboard says scores are not saved")
+	var changes := record(menu.selection_changed)
+	await tap_action(&"ui_down")
+	check(menu.song_id() == PianoChart.SONG_IDS[1] and (rows[1] as Button).button_pressed and not (rows[0] as Button).button_pressed, "Down picks the second song")
+	await tap_action(&"ui_right")
+	check_eq(menu.difficulty(), &"hard", "Right raises the difficulty")
+	await tap_action(&"ui_right")
+	check_eq(menu.difficulty(), &"hard", "and stops at Khó")
+	await tap_action(&"ui_left")
+	await tap_action(&"ui_left")
+	check_eq(menu.difficulty(), &"easy", "Left lowers it to Dễ")
+	check(changes.size() >= 4 and changes.back() == [PianoChart.SONG_IDS[1], &"easy"], "Every change is announced")
+	check_eq(str(menu.board().get_node("%Subtitle").get(&"text")), "Canon in D · Dễ", "The leaderboard names the song and difficulty")
+	var before := gameplay.player.global_position
+	await tap_action(&"toggle_map")
+	await tap_action(&"toggle_bag")
+	await ticks(4)
+	check(piano.screen == menu and gameplay.player.global_position == before and not game.wardrobe_screen.visible, "M and I do nothing here and the player stands still")
+	await tap_action(&"pause")
+	check(not piano.is_open() and gameplay.modes.is_exploring(), "Esc leaves the piano")
+	check(not game.get_tree().paused, "without pausing the game")
+
+
+## Moves the play's clock so the song is at `at_ms`.
+func _seek(screen: PianoScreen, at_ms: int) -> void:
+	now += (at_ms - screen.song_ms()) * 1000
+
+
+## Presses lane `lane` with the play's clock at song time `at_ms`.
+func _hit(screen: PianoScreen, lane: int, at_ms: int) -> void:
+	_seek(screen, at_ms)
+	var event := InputEventAction.new()
+	event.action = PianoScreen.ACTIONS[lane]
+	event.pressed = true
+	Input.parse_input_event(event)
+	await ticks(1)
+	event = InputEventAction.new()
+	event.action = PianoScreen.ACTIONS[lane]
+	event.pressed = false
+	Input.parse_input_event(event)
+	await ticks(1)
+
+
+func _start_play(song: int = 0) -> PianoScreen:
+	now = 0
+	var menu := await _open_menu()
+	for step in song:
+		await tap_action(&"ui_down")
+	await tap_action(&"ui_left")  # Dễ
+	await tap_action(&"ui_accept")
+	await ticks(2)
+	return piano.screen as PianoScreen
+
+
+func _test_play() -> void:
+	var screen := await _start_play()
+	check(screen != null and screen.chart.song_id == PianoChart.SONG_IDS[0] and screen.difficulty == &"easy", "Enter starts the chosen song at the chosen difficulty")
+	if screen == null:
+		return
+	check_eq(screen.song_ms(), -screen.chart.lead_in_ms, "The song clock starts in the lead-in")
+	check_eq(str(screen.get_node("%SongTitle").get(&"text")), "Ode an die Freude", "The song's title shows")
+	check_eq(str(screen.get_node("%SongMeta").get(&"text")), "Dễ · 0:38", "with the difficulty and length")
+	check_eq(str(screen.get_node("%OffsetLabel").get(&"text")), "Độ trễ +0 ms", "and the offset in use")
+	var notes := screen.chart.notes(&"easy")
+	var played := record(screen.note_played)
+	var before := gameplay.player.global_position
+	await _hit(screen, notes[0].y, notes[0].x)
+	check(screen.judge.perfect == 1 and screen.judge.combo == 1, "A key on time is Perfect")
+	check_eq(played, [[notes[0].x, notes[0].z]], "and sounds its note for the people nearby")
+	check(str(screen.get_node("%Popup").get(&"text")) == "PERFECT" and (screen.get_node("%Popup") as Label).visible, "PERFECT shows on the lanes")
+	check_eq(str(screen.get_node("%Score").get(&"text")), str(PARAMS.perfect_points), "The score counts")
+	await _hit(screen, notes[1].y, notes[1].x + PARAMS.perfect_ms + 10)
+	check(screen.judge.good == 1 and screen.judge.combo == 2, "A late key is Good")
+	await _hit(screen, (notes[2].y + 3) % 7, notes[2].x)
+	check(screen.judge.stray == 1 and screen.judge.combo == 0 and played.size() == 2, "A key in the wrong lane hits nothing and breaks the combo")
+	_seek(screen, notes[2].x + PARAMS.good_ms + 5)
+	await ticks(2)
+	check(screen.judge.miss == 1, "A note left alone is a Miss")
+	check_eq(str(screen.get_node("%Popup").get(&"text")), "MISS", "MISS shows")
+	check_eq(str(screen.get_node("%MissValue").get(&"text")), "1", "and is counted on the HUD")
+	check(str(screen.get_node("%Accuracy").get(&"text")).begins_with("Chính xác 50.0"), "Accuracy counts the judged notes")
+	check(gameplay.player.global_position == before, "The lane keys A S D do not walk the player")
+	check((screen.get_node("%Progress") as UiProgressBar).percent > 0, "The progress bar moves")
+
+
+func _test_pause() -> void:
+	var screen := piano.screen as PianoScreen
+	if screen == null:
+		return
+	var sessions := record(screen.session_changed)
+	var at := screen.song_ms()
+	await tap_action(&"pause")
+	var pause := screen.get_node("%Pause") as PianoPause
+	check(pause.visible and screen.is_paused() and not game.get_tree().paused, "Esc opens the piano's pause without pausing the game")
+	_texts(pause, PAUSE_TEXT, "Pause")
+	check(sessions.size() == 1 and sessions[0][0] == false, "The people nearby hear that the play stopped")
+	now += 5_000_000
+	await ticks(2)
+	check_eq(screen.song_ms(), at, "The song stands still while paused")
+	var misses := screen.judge.miss
+	await tap_action(&"pause")
+	check(not pause.visible and not screen.is_paused(), "Esc again continues")
+	check_eq(screen.song_ms(), at - PARAMS.resume_ms, "after a count-in: the song goes back a little")
+	check(sessions.size() == 2 and sessions[1] == [true, at - PARAMS.resume_ms], "and the people nearby hear where it continues")
+	var notes := screen.chart.notes(&"easy")
+	await _hit(screen, notes[3].y, screen.song_ms() + 100)
+	check(screen.judge.stray == 1 and screen.judge.miss == misses, "Nothing is judged during the count-in")
+	check(str(screen.get_node("%Popup").get(&"text")) in ["1", "2", "3"], "The count shows on the lanes")
+	_seek(screen, at + 50)
+	await ticks(2)
+	check(not screen._counting_in, "The count-in ends where the song stopped")
+	await tap_action(&"pause")
+	(pause.get_node("%Leave") as Button).pressed.emit()
+	await ticks(2)
+	check(not piano.is_open() and gameplay.modes.is_exploring(), "Rời đàn in the pause leaves the piano")
+
+
+func _test_whole_song() -> void:
+	var screen := await _start_play()
+	if screen == null:
+		return
+	var notes := screen.chart.notes(&"easy")
+	var finished := record(piano.round_finished)
+	for note in notes:
+		await _hit(screen, note.y, note.x)
+	check(screen.judge.is_done() and screen.judge.perfect == notes.size(), "Every note of the song can be hit Perfect")
+	_seek(screen, screen.chart.duration_ms + PianoScreen.TAIL_MS + 10)
+	await ticks(3)
+	var result := piano.screen as PianoResult
+	check(result != null and finished.size() == 1, "The song ends on the result")
+	if result == null:
+		return
+	var summary: Dictionary = finished[0][1]
+	check(summary.song == "song_ode_to_joy" and summary.difficulty == "easy" and summary.letter == "S", "The summary names the song, the difficulty and the letter")
+	check_eq(int(summary.score), PianoRules.best_score(notes.size(), 0, PARAMS), "A full combo of Perfects is the best score")
+	check(PianoRules.is_possible(summary, notes.size(), PARAMS), "The summary is one the server would take")
+	_texts(result, RESULT_TEXT, "Result")
+	check_eq(str(result.get_node("%Letter").get(&"text")), "S", "The letter shows")
+	check_eq(str(result.get_node("%SongLabel").get(&"text")), "Ode an die Freude · Dễ", "with the song and difficulty")
+	check_eq(str(result.get_node("%ScoreLabel").get(&"text")), PianoScreen._spaced(int(summary.score)), "and the score")
+	check((result.get_node("%NewRecord") as Control).visible, "The session's first play is a record")
+	check_eq(str(result.get_node("%Unlock").get(&"text")), PianoResult.LOCKED, "Offline the headphones stay locked")
+	check_eq(str(result.board().get_node("%Status").get(&"text")), PianoBoard.OFFLINE, "and the leaderboard says scores are not saved")
+	check(get_root().gui_get_focus_owner() == result.get_node("%Replay"), "Chơi lại has the keyboard")
+	(result.get_node("%Songs") as Button).pressed.emit()
+	await ticks(2)
+	check(piano.screen is PianoMenu and gameplay.modes.current() == ModeController.Mode.MINIGAME, "Chọn bài khác goes back to the song list")
+	(piano.screen.get_node("%Play") as Button).pressed.emit()
+	await ticks(2)
+	check(piano.screen is PianoScreen, "Chơi starts a play")
+	await tap_action(&"pause")
+	((piano.screen as PianoScreen).get_node("%Pause/%Replay") as Button).pressed.emit()
+	await ticks(2)
+	var again := piano.screen as PianoScreen
+	check(again != null and not again.is_paused() and again.judge.perfect == 0, "Chơi lại in the pause starts the song over")
+
+
+func _test_calibration() -> void:
+	var screen := piano.screen as PianoScreen
+	if screen == null:
+		return
+	await tap_action(&"pause")
+	(screen.get_node("%Pause/%Calibrate") as Button).pressed.emit()
+	await ticks(2)
+	var calibration := screen.get_node("%Calibration") as PianoCalibration
+	check(calibration.visible and screen.is_paused(), "Hiệu chỉnh độ trễ opens the calibration over the paused song")
+	calibration.now_usec = func() -> int: return now
+	calibration.use_audio_clock = false
+	calibration.restart()
+	check((calibration.get_node("%Save") as Button).disabled, "Lưu waits for the taps")
+	var lates := [300, -200, 40, 44, 38, 42, 46, 40, 36, 48, 42, 44]
+	for index in PARAMS.calibration_taps:
+		now += (PianoCalibration.LEAD_MS if index == 0 else 0) * 1000
+		calibration.tap(index * PARAMS.calibration_interval_ms + lates[index])
+	check(calibration.is_done(), "Twelve taps finish the run")
+	check_eq(str(calibration.get_node("%Counter").get(&"text")), "12/12", "The counter is full")
+	check_eq(calibration.offset_ms, 42, "The offset is the median lateness after the first two taps")
+	check_eq(str(calibration.get_node("%Result").get(&"text")), "Độ trễ đo được: +42 ms", "and shows")
+	(calibration.get_node("%Save") as Button).pressed.emit()
+	await ticks(2)
+	check(not calibration.visible and (screen.get_node("%Pause") as Control).visible, "Lưu goes back to the pause")
+	check_eq(screen.offset_ms, 42, "The play uses the new offset")
+	check_eq(LocalSettings.new(TEST_SETTINGS).piano_offset_ms(), 42, "which is saved on this device")
+	check_eq(str(screen.get_node("%OffsetLabel").get(&"text")), "Độ trễ +42 ms", "and shows on the play screen")
+	(screen.get_node("%Pause/%Calibrate") as Button).pressed.emit()
+	await ticks(2)
+	await tap_action(&"pause")
+	check(not calibration.visible and (screen.get_node("%Pause") as Control).visible and screen.offset_ms == 42, "Esc leaves the calibration and keeps the offset")
+	(screen.get_node("%Pause/%Leave") as Button).pressed.emit()
+	await ticks(2)
+	var menu := await _open_menu()
+	check_eq(str(menu.get_node("%OffsetLabel").get(&"text")), "Độ trễ +42 ms", "The song list shows the saved offset")
+	check_eq(PianoRules.calibration_offset(PackedInt32Array([900, 900, 900, 900]), 2, PARAMS.max_offset_ms), PARAMS.max_offset_ms, "An offset is kept inside the limit")
+	check_eq(PianoRules.tap_error(1460, 500), -40, "A tap before its click is early")
+	await tap_action(&"pause")

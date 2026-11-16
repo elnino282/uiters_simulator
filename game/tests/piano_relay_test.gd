@@ -1,0 +1,258 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/piano_relay_test.gd
+## G7, PD-051/056: the piano on the server, with real clients. Scores: a play is opened only at the piano inside Tòa A
+## and only for a known song and difficulty; a summary too early or with impossible numbers is refused; an accepted
+## one is saved under its song and difficulty (its own leaderboard, apart from the other songs and from Ném bóng) and
+## a play graded A gives the headphones; the board names who stands near the piano. Relay: the pianist's session and
+## notes reach the members in the same level and nobody else, only while a round is open, in small batches at a
+## limited rate; a member who walks in gets the running play; leaving ends it. PianoListener plays what arrives in
+## rhythm and marks the pianist. RateLimit.
+
+const LEVEL := &"level_toa_a"
+const PLACE := &"loc_piano_toa_a"
+const GAME := PianoRules.GAME_ID
+const KEY := "song_ode_to_joy:easy"
+const AT_PIANO := Vector2(120, -70)
+const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
+
+var now := [1_800_000_000]
+
+
+func run_tests() -> void:
+	_test_rate_limit()
+	await _test_server()
+
+
+func _test_rate_limit() -> void:
+	var limit := RateLimit.new(2.0, 3.0)
+	var passed := 0
+	for index in 10:
+		passed += 1 if limit.allow(&"a", 0.0) else 0
+	check_eq(passed, 3, "A burst passes, the rest waits")
+	check(limit.allow(&"b", 0.0), "Keys are counted apart")
+	check(not limit.allow(&"a", 0.4) and limit.allow(&"a", 0.5), "Tokens come back with time")
+	check(limit.allow(&"a", 100.0) and limit.allow(&"a", 100.0) and limit.allow(&"a", 100.0) and not limit.allow(&"a", 100.0), "but never more than the burst")
+	limit.forget(&"a")
+	check(limit.allow(&"a", 100.0), "A forgotten key starts full")
+
+
+func _summary(perfect: int, good: int, miss: int, combo: int, score: int) -> Dictionary:
+	var total := perfect + good + miss
+	return {"total": total, "perfect": perfect, "good": good, "miss": miss, "max_combo": combo, "score": score,
+			"accuracy": PianoRules.accuracy(perfect, good, total), "song": "song_ode_to_joy", "difficulty": "easy"}
+
+
+## Puts a client inside Tòa A at `at` (interior coordinates), as the shell does through the door.
+func _enter(server: NetServer, client: Dictionary, at: Vector2) -> void:
+	var net := client.net as NetClient
+	var peer_id := net.api.get_unique_id()
+	var node := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer_id)
+	(client.player as Node2D).position = Vector2(0, 72)
+	net.set_level(LEVEL)
+	await NetTestSupport.wait_until(self, func() -> bool: return node.level_id == LEVEL)
+	(client.player as Node2D).position = at
+	await NetTestSupport.wait_until(self, func() -> bool: return node.net_position.distance_to(at) < 2.0)
+
+
+func _test_server() -> void:
+	var server := NetTestSupport.start_server(self)
+	server.scores.clock = func() -> int: return now[0]
+	# The relay's rate limit runs on this clock (the suite runs faster than real time).
+	var relay_now := [1000.0]
+	server.piano.clock = func() -> float: return relay_now[0]
+	var clients: Array = []
+	var nets: Array[NetClient] = []
+	for branch: String in ["A", "B", "C"]:
+		var client: Dictionary = NetTestSupport.make_client(self, branch)
+		clients.append(client)
+		nets.append(client.net as NetClient)
+		nets.back().connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return nets.all(func(net: NetClient) -> bool: return net.is_online())), "Three clients connect")
+	var names := ["Minh Khoa", "Bao Ngoc", "Gia Huy"]
+	for index in 3:
+		check(await NetTestSupport.login(self, clients[index], names[index]), "%s logs in" % names[index])
+		nets[index].join(names[index], RoomRules.PUBLIC_CODE)
+	var room := func() -> NetRoom: return server.lobby.room(RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return nets.all(func(net: NetClient) -> bool: return net.room != null and room.call().player_node(net.api.get_unique_id()) != null)), "All are in the room")
+	var net_a := nets[0]
+	var net_b := nets[1]
+	var net_c := nets[2]
+	var a_id := net_a.api.get_unique_id()
+	var answers := record(net_a.round_result)
+	var boards := record(net_a.board_received)
+	var progress := record(net_a.progress_received)
+	var answered := func(count: int) -> bool:
+		return await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= count)
+	var reason := func() -> int: return int(answers.back()[0].get("reason", -1)) if not answers.is_empty() else -1
+	var sessions_b := record(net_b.piano_session_received)
+	var notes_b := record(net_b.piano_notes_received)
+	var sessions_c := record(net_c.piano_session_received)
+	var notes_c := record(net_c.piano_notes_received)
+	var notes_total := PianoChart.load_song(&"song_ode_to_joy").note_count(&"easy")
+	var best := PianoRules.best_score(notes_total, 0, PARAMS)
+
+	# --- scores ---
+	net_a.open_round(GAME, PLACE, KEY)
+	check(await answered.call(1) and reason.call() == ServerScores.Refusal.NOT_AT_COURT, "A play opened on the campus is refused")
+	check_eq(str(answers.back()[0].game), GAME, "Answers name their game")
+	await _enter(server, clients[0], Vector2(-100, 60))
+	net_a.open_round(GAME, PLACE, KEY)
+	check(await answered.call(2) and reason.call() == ServerScores.Refusal.NOT_AT_COURT, "and inside Tòa A away from the piano")
+	await _enter(server, clients[0], AT_PIANO)
+	net_a.open_round(GAME, PLACE, "song_ode_to_joy:expert")
+	check(await answered.call(3) and reason.call() == ServerScores.Refusal.UNKNOWN_GAME, "An unknown difficulty is refused")
+	net_a.open_round(GAME, PLACE, "")
+	check(await answered.call(4) and reason.call() == ServerScores.Refusal.UNKNOWN_GAME, "and a play without a song")
+	net_a.send_piano_session(true, -2000, KEY)
+	await ticks(20)
+	check(sessions_b.is_empty() and not server.piano.is_playing(a_id), "Without an open round nothing is relayed")
+
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += 20
+	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
+	check(await answered.call(5) and reason.call() == ServerScores.Refusal.TOO_EARLY, "A summary after 20 s of a 38 s song is too early")
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += 40
+	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best + 1))
+	check(await answered.call(6) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "A score above the best possible is refused")
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += 40
+	net_a.finish_round(GAME, _summary(notes_total - 1, 0, 0, notes_total - 1, 100))
+	check(await answered.call(7) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "and another song's note count")
+	var account := server.login.account_of(a_id)
+	check_eq(server.accounts.best_score(account, GAME, 0, KEY), -1, "Nothing was saved")
+
+	# A play graded B: saved, no headphones.
+	var perfect := notes_total * 7 / 10
+	var good := notes_total * 2 / 10
+	var b_summary := _summary(perfect, good, notes_total - perfect - good, 5, perfect * PARAMS.perfect_points + good * PARAMS.good_points)
+	check_eq(PianoRules.letter(float(b_summary.accuracy), PARAMS), "B", "(the test play is a B)")
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += 40
+	net_a.finish_round(GAME, b_summary)
+	check(await answered.call(8), "A fair play is answered")
+	var saved: Dictionary = answers.back()[0]
+	check(saved.saved and str(saved.variant) == KEY and int(saved.score) == int(b_summary.score) and saved.new_record and int(saved.rank_week) == 1, "and saved as a record of its song and difficulty (%s)" % saved)
+	check((saved.items as Array).is_empty(), "A B gives no headphones")
+	check_eq(server.accounts.best_score(account, GAME, 0, KEY), int(b_summary.score), "The database keeps it under the song key")
+	check(server.accounts.best_score(account, GAME, 0, "song_ode_to_joy:hard") == -1 and server.accounts.best_score(account, GAME) == -1
+			and server.accounts.best_score(account, ShootoutRules.GAME_ID) == -1, "and not under another difficulty, no song, or Ném bóng")
+
+	# A full combo: S, the headphones.
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += 40
+	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
+	check(await answered.call(9), "A full combo is answered")
+	saved = answers.back()[0]
+	check(saved.saved and int(saved.best) == best and saved.new_record, "and is the new record")
+	check_eq(saved.items, [String(PianoRules.HEADPHONES_ITEM)], "A play graded A or better gives the headphones")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		if progress.is_empty():
+			return false
+		var state := GameState.new()
+		state.apply_progress_json(str(progress.back()[0]))
+		return state.items.has(PianoRules.HEADPHONES_ITEM)), "which arrive in the player's progress")
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += 40
+	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
+	check(await answered.call(10) and (answers.back()[0].items as Array).is_empty() and not answers.back()[0].new_record, "The headphones are given once, and an equal score is no record")
+
+	# --- the board ---
+	await _enter(server, clients[1], AT_PIANO + Vector2(-24, 14))
+	net_a.request_board(GAME, PLACE, KEY)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 1), "The leaderboard arrives")
+	var board: Dictionary = boards.back()[0]
+	check(str(board.game) == GAME and str(board.variant) == KEY, "It names its game, song and difficulty")
+	var top: Array = board.week.top
+	check(top.size() == 1 and str(top[0].name) == "Minh Khoa" and int(top[0].score) == best and top[0].mine, "with the player's best on top")
+	check(int(board.best) == best and is_equal_approx(float(board.best_accuracy), 1.0), "and its best score and that play's accuracy")
+	check_eq(board.watching_names, ["Bao Ngoc"], "Đang xem: B stands near the piano")
+	net_a.request_board(GAME, PLACE, "song_fur_elise:hard")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 2), "Another song's leaderboard arrives")
+	check((boards.back()[0].week.top as Array).is_empty() and int(boards.back()[0].best) == -1, "and is empty")
+
+	# --- the relay ---
+	net_a.open_round(GAME, PLACE, KEY)
+	net_a.send_piano_session(true, -2000, KEY)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_b.size() == 1), "B, inside Tòa A, hears the play start")
+	check_eq(sessions_b[0], [a_id, true, -2000, KEY], "with the pianist, the song and the song time")
+	for index in 3:
+		net_a.send_piano_note(index * 600, 60 + index)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return notes_b.size() == 1), "B gets the notes in one batch")
+	check_eq(Array(notes_b[0][1] as PackedInt32Array), [0, 60, 600, 61, 1200, 62], "as [t_ms, midi] pairs")
+	await ticks(20)
+	check(sessions_c.is_empty() and notes_c.is_empty(), "C, on the campus, hears nothing")
+
+	# A member who walks in gets the running play.
+	await _enter(server, clients[2], Vector2(-60, 40))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_c.size() == 1), "C walks in and gets the play")
+	check(sessions_c[0][0] == a_id and sessions_c[0][1] == true and int(sessions_c[0][2]) == -2000 and str(sessions_c[0][3]) == KEY, "with the song time it has reached")
+	relay_now[0] += 3.0
+	await _enter(server, clients[2], Vector2(-60, 40))
+	net_c.set_level(&"")
+	await NetTestSupport.wait_until(self, func() -> bool: return room.call().player_node(net_c.api.get_unique_id()).level_id == &"")
+	await _enter(server, clients[2], Vector2(-60, 40))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_c.size() == 2), "C goes out and comes back three seconds later")
+	check_eq(int(sessions_c[1][2]), 1000, "and the play is three seconds further on")
+
+	# Too many notes at once, and too many batches.
+	var big := PackedInt32Array()
+	for index in NetRoom.PIANO_BATCH_NOTES + 1:
+		big.append(index)
+		big.append(60)
+	room.call().piano_notes_submitted.emit(a_id, big)
+	room.call().piano_notes_submitted.emit(a_id, PackedInt32Array([1, 60, 2]))
+	await ticks(20)
+	check_eq(notes_b.size(), 1, "A batch that is too large or uneven is dropped")
+	var before := notes_b.size()
+	for index in 40:
+		room.call().piano_notes_submitted.emit(a_id, PackedInt32Array([index, 60]))
+	await ticks(30)
+	var passed := notes_b.size() - before
+	check(passed >= 1 and passed <= int(ServerPiano.BURST) + 2, "A flood of batches is limited (%d of 40 passed)" % passed)
+	room.call().piano_notes_submitted.emit(net_b.api.get_unique_id(), PackedInt32Array([0, 60]))
+	await ticks(20)
+	check_eq(notes_c.size(), passed, "Notes from someone who is not playing are not relayed")
+	relay_now[0] += 5.0  # the limit recovers
+
+	# The listener.
+	var listener := PianoListener.new()
+	var listener_now := [0]
+	listener.now_usec = func() -> int: return listener_now[0]
+	listener.bind(net_b)
+	(clients[1].holder as Node).add_child(listener)
+	net_a.send_piano_session(false, 3000, KEY)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_b.size() == 2 and sessions_b[1][1] == false), "A pause reaches the listeners")
+	net_a.send_piano_session(true, 0, KEY)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return listener.is_hearing(a_id)), "The listener follows the play when it continues")
+	check(net_b.room.player_node(a_id).playing_piano, "and marks the pianist as playing")
+	net_a.send_piano_note(100, 67)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return notes_b.size() > before + passed), "Once the limit has recovered a note passes again")
+	await ticks(3)
+	check_eq(listener.played, 0, "Nothing sounds before its time (the listener runs %d ms behind)" % PianoListener.DELAY_MS)
+	listener_now[0] = (100 + PianoListener.DELAY_MS + 5) * 1000
+	await ticks(3)
+	var backing := PianoChart.load_song(&"song_ode_to_joy").backing(&"easy")
+	var due := backing.filter(func(note: Vector3i) -> bool: return note.x <= 105).size()
+	check_eq(listener.played, due + 1, "At its time the relayed note sounds, with the notes the game plays by itself")
+	net_a.send_piano_session(false, 5000, KEY)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not listener.is_hearing(a_id)), "The end of the play stops the listener")
+	check(not net_b.room.player_node(a_id).playing_piano, "and the pianist stands again")
+
+	# Leaving ends the play for the others.
+	net_a.send_piano_session(true, 0, KEY)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return listener.is_hearing(a_id)), "A plays again")
+	var count := sessions_b.size()
+	net_a.disconnect_from_server()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_b.size() > count and sessions_b.back()[1] == false), "When the pianist leaves, the listeners hear the play end")
+	check(not server.piano.is_playing(a_id), "and the server forgets it")
+	(clients[0].holder as Node).free()
+	NetTestSupport.cleanup(server, [clients[1], clients[2]])
+	await ticks(2)

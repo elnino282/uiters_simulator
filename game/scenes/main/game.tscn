@@ -32,6 +32,7 @@
 [ext_resource type="Resource" path="res://data/levels/level_toa_a.tres" id="30_level_toa_a"]
 [ext_resource type="PackedScene" path="res://scenes/ui/wardrobe_screen.tscn" id="31_wardrobe"]
 [ext_resource type="Resource" path="res://data/items/item_headband.tres" id="32_item_headband"]
+[ext_resource type="Resource" path="res://data/items/item_headphones.tres" id="33_item_headphones"]
 
 [node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen", "minigame_host")]
 script = ExtResource("1_shell")
@@ -66,7 +67,7 @@ objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 toast = NodePath("../HUD/Toast")
 quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
-items = Array[ExtResource("7_item_script")]([ExtResource("8_item_letter"), ExtResource("9_item_card"), ExtResource("10_item_shirt"), ExtResource("27_item_cap"), ExtResource("32_item_headband")])
+items = Array[ExtResource("7_item_script")]([ExtResource("8_item_letter"), ExtResource("9_item_card"), ExtResource("10_item_shirt"), ExtResource("27_item_cap"), ExtResource("32_item_headband"), ExtResource("33_item_headphones")])
 
 [node name="Net" type="Node" parent="."]
 script = ExtResource("11_net_client")

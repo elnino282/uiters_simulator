@@ -1,0 +1,61 @@
+class_name PianoScoreGame
+extends ScoreGame
+## The piano for ServerScores (G7, PD-051/056): a play of one song and difficulty (the variant "<song>:<difficulty>")
+## at the piano inside Tòa A, at least the song's length (minus a little), a summary PianoRules.is_possible() accepts
+## for that chart, and the headphones for a play graded A or better.
+
+const EARLY_SECONDS := 2
+
+var params: PianoParams = preload("res://data/minigames/piano/piano.tres")
+var places: PianoPlaces = preload("res://data/minigames/piano/piano_places.tres")
+## Variant → [note count, duration in seconds].
+var _songs: Dictionary[String, Array] = {}
+
+
+func _init() -> void:
+	for id in PianoChart.SONG_IDS:
+		var chart := PianoChart.load_song(id)
+		if chart == null:
+			continue
+		for difficulty in PianoChart.DIFFICULTIES:
+			_songs[PianoChart.board_key(id, difficulty)] = [chart.note_count(difficulty), chart.duration_ms / 1000]
+
+
+func game_id() -> String:
+	return PianoRules.GAME_ID
+
+
+func has_variant(variant: String) -> bool:
+	return _songs.has(variant)
+
+
+func is_at(node: RemotePlayer, place: String) -> bool:
+	return places.is_at_level(StringName(place), node.level_id, node.net_position)
+
+
+func min_seconds(variant: String) -> int:
+	return int(_songs[variant][1]) - EARLY_SECONDS
+
+
+func is_possible(summary: Variant, variant: String) -> bool:
+	return summary is Dictionary and PianoRules.is_possible(summary, int(_songs[variant][0]), params)
+
+
+func score(summary: Dictionary) -> int:
+	return int(summary.score)
+
+
+func accuracy(summary: Dictionary) -> float:
+	return float(summary.accuracy)
+
+
+func detail(summary: Dictionary) -> Dictionary:
+	return {"perfect": int(summary.perfect), "good": int(summary.good), "miss": int(summary.miss),
+			"max_combo": int(summary.max_combo)}
+
+
+func rewards(summary: Dictionary) -> Array[StringName]:
+	var items: Array[StringName] = []
+	if PianoRules.unlocks_headphones(float(summary.accuracy), params):
+		items.append(PianoRules.HEADPHONES_ITEM)
+	return items

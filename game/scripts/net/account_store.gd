@@ -49,6 +49,7 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		detail_json TEXT NOT NULL DEFAULT '',
 		created_at INTEGER NOT NULL)""")
 	_exec("CREATE INDEX IF NOT EXISTS scores_by_game ON scores (game, created_at)")
+	_exec("CREATE INDEX IF NOT EXISTS scores_by_song ON scores (game, song_id, created_at)")
 	return true
 
 
@@ -117,27 +118,35 @@ func count() -> int:
 	return int(rows[0].n) if not rows.is_empty() else 0
 
 
-## Saves an accepted round of `game` (G6b): its score, accuracy (0 to 1) and details, at Unix time `at`.
-func add_score(player_id: int, game: String, score: int, accuracy: float, detail_json: String, at: int) -> void:
-	_exec("INSERT INTO scores (player_id, game, score, accuracy, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-			[player_id, game, score, accuracy, detail_json, at])
+## Saves an accepted round of `game` (G6b): its score, accuracy (0 to 1) and details, at Unix time `at`. `song_id`
+## names what was played inside the game (a piano song and difficulty, G7); "" for games without songs.
+func add_score(player_id: int, game: String, score: int, accuracy: float, detail_json: String, at: int, song_id: String = "") -> void:
+	_exec("INSERT INTO scores (player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+			[player_id, game, song_id, score, accuracy, detail_json, at])
 
 
-## The best score of `player_id` in `game` since Unix time `since` (-1 if none).
-func best_score(player_id: int, game: String, since: int = 0) -> int:
-	var rows := _select("SELECT MAX(score) AS best FROM scores WHERE player_id = ? AND game = ? AND created_at >= ?",
-			[player_id, game, since])
+## The best score of `player_id` in `game` (and `song_id`) since Unix time `since` (-1 if none).
+func best_score(player_id: int, game: String, since: int = 0, song_id: String = "") -> int:
+	var rows := _select("SELECT MAX(score) AS best FROM scores WHERE player_id = ? AND game = ? AND song_id = ? AND created_at >= ?",
+			[player_id, game, song_id, since])
 	return int(rows[0].best) if not rows.is_empty() and rows[0].best != null else -1
 
 
-## The leaderboard of `game` since `since`: each player's best score, highest first (then the earliest to reach it),
-## at most `limit` rows of {player_id, name, score}.
-func board(game: String, since: int, limit: int) -> Array[Dictionary]:
+## The accuracy (0 to 1) of that best round (-1 if none).
+func best_accuracy(player_id: int, game: String, song_id: String = "") -> float:
+	var rows := _select("""SELECT accuracy FROM scores WHERE player_id = ? AND game = ? AND song_id = ?
+		ORDER BY score DESC, created_at ASC LIMIT 1""", [player_id, game, song_id])
+	return float(rows[0].accuracy) if not rows.is_empty() else -1.0
+
+
+## The leaderboard of `game` (and `song_id`) since `since`: each player's best score, highest first (then the
+## earliest to reach it), at most `limit` rows of {player_id, name, score}.
+func board(game: String, since: int, limit: int, song_id: String = "") -> Array[Dictionary]:
 	var rows := _select("""SELECT s.player_id AS player_id, p.name AS name, MAX(s.score) AS score, MIN(s.created_at) AS first
 		FROM scores s JOIN players p ON p.id = s.player_id
-		WHERE s.game = ? AND s.created_at >= ? AND s.score = (SELECT MAX(score) FROM scores
-			WHERE player_id = s.player_id AND game = s.game AND created_at >= ?)
-		GROUP BY s.player_id ORDER BY score DESC, first ASC, s.player_id ASC LIMIT ?""", [game, since, since, limit])
+		WHERE s.game = ? AND s.song_id = ? AND s.created_at >= ? AND s.score = (SELECT MAX(score) FROM scores
+			WHERE player_id = s.player_id AND game = s.game AND song_id = s.song_id AND created_at >= ?)
+		GROUP BY s.player_id ORDER BY score DESC, first ASC, s.player_id ASC LIMIT ?""", [game, song_id, since, since, limit])
 	var out: Array[Dictionary] = []
 	for row: Dictionary in rows:
 		out.append({"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})
@@ -145,12 +154,12 @@ func board(game: String, since: int, limit: int) -> Array[Dictionary]:
 
 
 ## The 1-based rank of `player_id` on that leaderboard (0 if not on it).
-func rank_of(player_id: int, game: String, since: int) -> int:
-	var best := best_score(player_id, game, since)
+func rank_of(player_id: int, game: String, since: int, song_id: String = "") -> int:
+	var best := best_score(player_id, game, since, song_id)
 	if best < 0:
 		return 0
 	var rows := _select("""SELECT COUNT(*) AS n FROM (SELECT player_id, MAX(score) AS best FROM scores
-		WHERE game = ? AND created_at >= ? GROUP BY player_id) WHERE best > ?""", [game, since, best])
+		WHERE game = ? AND song_id = ? AND created_at >= ? GROUP BY player_id) WHERE best > ?""", [game, song_id, since, best])
 	return int(rows[0].n) + 1 if not rows.is_empty() else 0
 
 

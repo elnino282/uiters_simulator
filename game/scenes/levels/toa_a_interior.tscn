@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_counter.tres" id="10_loc_counter"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="11_exit"]
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="12_presence"]
+[ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="13_entry"]
 
 [sub_resource type="RectangleShape2D" id="Wall_back"]
 size = Vector2(400, 40)
@@ -162,6 +163,14 @@ y_sort_enabled = true
 script = ExtResource("12_presence")
 metadata/note = "Room members inside the lobby (PD-050): proxies of the campus RemotePlayers whose level_id is level_toa_a."
 
+[node name="Piano" parent="World" instance=ExtResource("13_entry")]
+position = Vector2(120, -80)
+subject_id = &"piano_toa_a"
+prompt = "Chơi đàn piano"
+game_id = &"piano"
+court_id = &"loc_piano_toa_a"
+metadata/note = "The piano (G7): right of the lobby against the back wall, after the 360 scene 'Phía trước phòng A116 - A118' of cs.uitmap.site (CAMPUS_REFERENCE.md); game-only placement."
+
 [node name="Locations" type="Node2D" parent="."]
 script = ExtResource("7_locations")
 metadata/placement = "provisional greybox; see docs/CAMPUS_REFERENCE.md"
@@ -202,7 +211,7 @@ target_spawn = &"toa_a_door"
 [node name="Camera2D" type="Camera2D" parent="."]
 metadata/note = "Fixed on the lobby: the whole room fits the 640x360 view."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_a"
 player = NodePath("../World/Player")
@@ -214,4 +223,5 @@ presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
 exits = [NodePath("../ExitDoor")]
 camera = NodePath("../Camera2D")
+minigame_entries = [NodePath("../World/Piano")]
 metadata/note = "What the shell (game.tscn) binds to when the player goes into Tòa A."

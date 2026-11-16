@@ -1,0 +1,196 @@
+class_name PianoMenu
+extends Control
+## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the three songs with their length and the player's best
+## letter, the difficulty (Dễ / Thường / Khó), Chơi, Hiệu chỉnh độ trễ and Rời đàn; on the right the leaderboard of
+## the chosen song and difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
+## A view only: PianoWiring listens to its signals.
+
+signal play_requested(song_id: StringName, difficulty: StringName)
+## Another song or difficulty is shown (the wiring asks the server for its leaderboard).
+signal selection_changed(song_id: StringName, difficulty: StringName)
+signal offset_changed(offset_ms: int)
+signal back_requested
+
+const NO_LETTER := "–"
+const LENGTH_FORMAT := "%d:%02d"
+const OFFSET_FORMAT := "Độ trễ %+d ms"
+const ROW_HEIGHT := 38.0
+
+var charts: Array[PianoChart] = []
+var online: bool = false
+var offset_ms: int = 0
+## Board key → the best letter known (the session's plays and the server's answers).
+var _letters: Dictionary[String, String] = {}
+var _rows: Array[Button] = []
+var _letter_labels: Array[Label] = []
+var _song_index: int = 0
+
+@onready var _board: PianoBoard = %Board
+@onready var _calibration: PianoCalibration = %Calibration
+@onready var _difficulty_buttons: Array[Button] = [%Easy, %Normal, %Hard]
+
+
+func _ready() -> void:
+	var group := ButtonGroup.new()
+	for button in _difficulty_buttons:
+		button.button_group = group
+		button.toggled.connect(func(on: bool) -> void:
+			if on:
+				_selection_changed())
+	(%Play as Button).pressed.connect(_play)
+	(%Back as Button).pressed.connect(back_requested.emit)
+	(%Calibrate as Button).pressed.connect(func() -> void: _calibration.open(offset_ms))
+	_calibration.saved.connect(func(value: int) -> void:
+		_show_offset(value)
+		offset_changed.emit(value)
+		_calibration.close()
+		focus_default())
+	_calibration.cancelled.connect(func() -> void:
+		_calibration.close()
+		focus_default())
+
+
+## Fills the list; `is_online` decides whether the leaderboard waits for the server.
+func setup(songs: Array[PianoChart], current_offset: int, is_online: bool) -> void:
+	charts = songs
+	online = is_online
+	_show_offset(current_offset)
+	var songs_box := %Songs as VBoxContainer
+	for child in songs_box.get_children():
+		songs_box.remove_child(child)
+		child.queue_free()
+	_rows.clear()
+	_letter_labels.clear()
+	var group := ButtonGroup.new()
+	for index in songs.size():
+		var row := _song_row(songs[index])
+		row.button_group = group
+		row.focus_entered.connect(_select_song.bind(index))
+		songs_box.add_child(row)
+		_rows.append(row)
+	_select_song(0)
+
+
+func focus_default() -> void:
+	if not _rows.is_empty():
+		_rows[_song_index].grab_focus()
+
+
+func song_id() -> StringName:
+	return charts[_song_index].song_id
+
+
+func difficulty() -> StringName:
+	for index in _difficulty_buttons.size():
+		if _difficulty_buttons[index].button_pressed:
+			return PianoChart.DIFFICULTIES[index]
+	return PianoChart.DIFFICULTIES[1]
+
+
+func difficulty_name() -> String:
+	return PianoScreen.DIFFICULTY_NAMES[difficulty()]
+
+
+## Remembers a best letter and shows it if its song and difficulty are on screen.
+func show_letter(board_key: String, letter: String) -> void:
+	_letters[board_key] = letter
+	_refresh_letters()
+
+
+## The server's leaderboard for `board_key`; ignored when another song or difficulty is on screen now.
+func show_board(board_key: String, board: Dictionary) -> void:
+	if board_key == PianoChart.board_key(song_id(), difficulty()):
+		_board.show_board(board)
+
+
+func board() -> PianoBoard:
+	return _board
+
+
+func is_calibrating() -> bool:
+	return _calibration.visible
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or event.is_echo() or _calibration.visible:
+		return
+	if event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		back_requested.emit()
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if not focused in _rows:
+		return
+	if event.is_action_pressed(&"ui_accept"):
+		get_viewport().set_input_as_handled()
+		_play()
+	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
+		get_viewport().set_input_as_handled()
+		var step := -1 if event.is_action_pressed(&"ui_left") else 1
+		var index := clampi(PianoChart.DIFFICULTIES.find(difficulty()) + step, 0, _difficulty_buttons.size() - 1)
+		_difficulty_buttons[index].button_pressed = true
+
+
+func _play() -> void:
+	play_requested.emit(song_id(), difficulty())
+
+
+func _select_song(index: int) -> void:
+	_song_index = index
+	_rows[index].button_pressed = true
+	_selection_changed()
+
+
+func _selection_changed() -> void:
+	if charts.is_empty():
+		return
+	_board.show_song(charts[_song_index].title, difficulty_name(), online)
+	_refresh_letters()
+	selection_changed.emit(song_id(), difficulty())
+
+
+func _refresh_letters() -> void:
+	for index in _letter_labels.size():
+		_letter_labels[index].text = _letters.get(PianoChart.board_key(charts[index].song_id, difficulty()), NO_LETTER)
+
+
+func _show_offset(value: int) -> void:
+	offset_ms = value
+	(%OffsetLabel as Label).text = OFFSET_FORMAT % value
+
+
+## One song line: title over composer, the length, and the best letter in a box.
+func _song_row(chart: PianoChart) -> Button:
+	var row := Button.new()
+	row.toggle_mode = true
+	row.theme_type_variation = &"OnlineToggle"
+	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	var line := HBoxContainer.new()
+	line.mouse_filter = MOUSE_FILTER_IGNORE
+	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
+	row.add_child(line)
+	var names := VBoxContainer.new()
+	names.mouse_filter = MOUSE_FILTER_IGNORE
+	names.size_flags_horizontal = SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_theme_constant_override(&"separation", -2)
+	line.add_child(names)
+	var title := Label.new()
+	title.text = chart.title
+	title.theme_type_variation = &"OnlineTitle"
+	names.add_child(title)
+	var composer := Label.new()
+	composer.text = chart.composer
+	composer.theme_type_variation = &"OnlineMeta"
+	names.add_child(composer)
+	var length := Label.new()
+	length.text = LENGTH_FORMAT % [chart.duration_ms / 60000, chart.duration_ms / 1000 % 60]
+	line.add_child(length)
+	var letter := Label.new()
+	letter.text = NO_LETTER
+	letter.theme_type_variation = &"OnlineTitle"
+	letter.custom_minimum_size = Vector2(44, 0)
+	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.add_child(letter)
+	_letter_labels.append(letter)
+	return row

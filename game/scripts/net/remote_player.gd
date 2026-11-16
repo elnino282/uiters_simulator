@@ -49,6 +49,8 @@ const MAX_SNAPSHOTS := 16
 var away: bool:
 	get:
 		return level_id != &""
+## Client side only (not replicated): this player is playing the piano now (PianoListener); its proxy sits.
+var playing_piano: bool = false
 ## The server's accepted position; replicated to the clients.
 @export var net_position: Vector2 = Vector2.ZERO:
 	set(value):

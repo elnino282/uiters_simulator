@@ -48,6 +48,7 @@ var chat: ServerChat
 var login: ServerLogin
 var progress: ServerProgress
 var scores: ServerScores
+var piano: ServerPiano
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
@@ -97,6 +98,7 @@ func start() -> Error:
 	lobby.round_open_requested.connect(scores.open_round)
 	lobby.round_finish_requested.connect(scores.finish_round)
 	lobby.board_requested.connect(scores.board)
+	piano = ServerPiano.new(lobby, scores, room_of, members)
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
@@ -147,6 +149,8 @@ func _open_room(code: String) -> NetRoom:
 		room.position_submitted.connect(_on_position_submitted.bind(code))
 		room.chat_submitted.connect(_on_chat_submitted.bind(code))
 		room.level_submitted.connect(_on_level_submitted.bind(code))
+		room.piano_session_submitted.connect(piano.session.bind(code))
+		room.piano_notes_submitted.connect(piano.notes.bind(code))
 	return room
 
 
@@ -235,6 +239,7 @@ func _leave(peer_id: int) -> void:
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
 	_campus_position.erase(peer_id)
+	piano.forget(peer_id)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
 	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():
@@ -270,6 +275,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	elif shared_levels.is_shared(level_id):
 		node.net_position = shared_levels.entry(level_id)
 	_last_seen[peer_id] = RemotePlayer.now()
+	piano.member_arrived(peer_id)
 
 
 ## The player's node in its room shows the new look to the others (replicated on change).

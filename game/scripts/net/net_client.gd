@@ -37,6 +37,10 @@ signal member_count_changed(count: int)
 ## Chat of the joined room (relayed from its NetRoom).
 signal chat_received(sender_id: int, display_name: String, text: String)
 signal system_message(text: String)
+## Piano (G7): a member nearby started, continued (`playing`) or stopped a play of `song_key` at song time `at_ms`;
+## and the notes it sounds, [t_ms, midi, …].
+signal piano_session_received(peer_id: int, playing: bool, at_ms: int, song_key: String)
+signal piano_notes_received(peer_id: int, notes: PackedInt32Array)
 ## A minigame round's answer: {saved, score, best, new_record, rank_week, items} or {saved: false, reason}.
 signal round_result(result: Dictionary)
 ## A leaderboard: {week: {top, own}, all: {top, own}, best, watching}.
@@ -66,6 +70,9 @@ var away: bool:
 		return level_id != &""
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 var _since_send: float = 0.0
+## Piano notes waiting for the next batch: [t_ms, midi, t_ms, midi, …].
+var _piano_notes: PackedInt32Array = PackedInt32Array()
+var _since_piano: float = 0.0
 ## Positions inside an interior are relative to its root.
 var _level_root: Node2D
 
@@ -142,10 +149,11 @@ func report_quest_event(kind: StringName, id: StringName) -> void:
 		lobby.report_quest_event(String(kind), String(id))
 
 
-## Opens a minigame round of `game` at `court` (the server notes when and where it starts).
-func open_round(game: String, court: StringName) -> void:
+## Opens a minigame round of `game` at `court` (the server notes when and where it starts); `variant` is the piano's
+## song and difficulty.
+func open_round(game: String, court: StringName, variant: String = "") -> void:
 	if is_online():
-		lobby.open_round(game, String(court))
+		lobby.open_round(game, String(court), variant)
 
 
 ## Sends the summary of the open round; the server answers round_result.
@@ -154,9 +162,23 @@ func finish_round(game: String, summary: Dictionary) -> void:
 		lobby.finish_round(game, JSON.stringify(summary))
 
 
-func request_board(game: String, court: StringName) -> void:
+func request_board(game: String, court: StringName, variant: String = "") -> void:
 	if is_online():
-		lobby.request_board(game, String(court))
+		lobby.request_board(game, String(court), variant)
+
+
+## Piano (G7): tells the people nearby that a play of `song_key` started or continues at song time `at_ms`
+## (`playing`), or paused or ended.
+func send_piano_session(playing: bool, at_ms: int, song_key: String) -> void:
+	if room != null and is_online():
+		room.send_piano_session(playing, at_ms, song_key)
+
+
+## Piano (G7): the player sounded `midi` at song time `at_ms`; sent in small batches (NetRoom.PIANO_SEND_RATE).
+func send_piano_note(at_ms: int, midi: int) -> void:
+	if room != null and is_online():
+		_piano_notes.append(at_ms)
+		_piano_notes.append(midi)
 
 
 ## Tells the room whether the player is inside an interior (hidden for the others, no positions sent).
@@ -220,6 +242,12 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	_since_piano += delta
+	if not _piano_notes.is_empty() and _since_piano >= 1.0 / NetRoom.PIANO_SEND_RATE:
+		_since_piano = 0.0
+		if room != null and is_online():
+			room.send_piano_notes(_piano_notes)
+		_piano_notes.clear()
 	if room == null or not is_online() or (away and not shared_levels.is_shared(level_id)):
 		return
 	_since_send += delta
@@ -261,6 +289,8 @@ func _on_joined(code: String, joined_room: NetRoom) -> void:
 	if not room.chat_received.is_connected(chat_received.emit):
 		room.chat_received.connect(chat_received.emit)
 		room.system_received.connect(system_message.emit)
+		room.piano_session_received.connect(piano_session_received.emit)
+		room.piano_notes_received.connect(piano_notes_received.emit)
 	room_joined.emit(code)
 
 
