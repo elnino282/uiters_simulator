@@ -1,0 +1,139 @@
+class_name MatchClient
+extends RefCounted
+## The client side of an online versus match (G9, PD-055). The server runs the match; this keeps a MatchSim (`sim`)
+## that only shows it:
+## - Everyone else and the ball are drawn INTERP_TICKS (100 ms) behind the newest snapshot, moved smoothly between
+##   the two snapshots around that moment. The ball always follows the server.
+## - The player's own athlete is predicted: it takes the newest snapshot's state for the seat, drops the Intents the
+##   server has applied (the snapshot says up to which) and replays the rest with MatchSim.step_movement, so the
+##   keys feel immediate. Only free movement is predicted; shots, steals and blocks show when the server says so.
+## Each tick advance() takes the player's Intent, numbers it, tells the server the tick the screen shows (for lag
+## compensation) and sends it with the two before it, so a lost message loses nothing. Events come from the server
+## and are passed on like MatchSim.event. No nodes and no sockets: `send_input` carries the Intents away, and
+## on_snapshot / on_event bring the server's messages in, so tests run it over a simulated link.
+
+## Like MatchSim.event.
+signal event(tick: int, kind: StringName, a: int, b: int)
+
+const INTERP_TICKS := 6
+## Intents sent each time: the new one and the ones before it.
+const REDUNDANCY := 3
+const SNAPSHOTS_KEPT := 12
+const PENDING_LIMIT := 64
+## The estimated server tick is corrected at once beyond this difference.
+const RESYNC_TICKS := 12
+
+var params: MatchParams
+## What the screen draws.
+var sim: MatchSim
+## The player's seat, or -1 for someone who only watches.
+var my_seat: int = -1
+## (first_seq: int, view_tick: int, packed: PackedInt32Array).
+var send_input: Callable
+## [tick, bytes, ack_seq], oldest first.
+var _snapshots: Array = []
+var _pending: Array[Intent] = []
+var _seq: int = 0
+## The server tick now, as far as this client can tell.
+var _clock: float = 0.0
+var _next: MatchSim
+var _latest: MatchSim
+var _ball: Vector3 = Vector3.ZERO
+
+
+func _init(match_params: MatchParams, team_size: int, seat: int, first_tick: int, first_snapshot: PackedByteArray) -> void:
+	params = match_params
+	my_seat = seat
+	sim = MatchSim.new(params, team_size, 1)
+	_next = MatchSim.new(params, team_size, 1)
+	_latest = MatchSim.new(params, team_size, 1)
+	on_snapshot(0, first_tick, first_snapshot)
+	_clock = first_tick
+	_show()
+
+
+## The tick the screen shows now (others and the ball).
+func render_tick() -> int:
+	return int(_clock) - INTERP_TICKS
+
+
+func pending_count() -> int:
+	return _pending.size()
+
+
+## Where the ball is drawn.
+func ball_point() -> Vector3:
+	return _ball
+
+
+## A snapshot from the server: the match at `tick`, with the last Intent applied for this seat.
+func on_snapshot(ack_seq: int, tick: int, bytes: PackedByteArray) -> void:
+	if not _snapshots.is_empty() and tick <= int(_snapshots.back()[0]):
+		return  # older than what is known
+	_snapshots.append([tick, bytes, ack_seq])
+	while _snapshots.size() > SNAPSHOTS_KEPT:
+		_snapshots.pop_front()
+	if absf(_clock - tick) > RESYNC_TICKS:
+		_clock = tick
+	else:
+		_clock = maxf(_clock, float(tick))
+
+
+func on_event(tick: int, kind: StringName, a: int, b: int) -> void:
+	event.emit(tick, kind, a, b)
+
+
+## One tick on the client: sends the player's Intent (null for someone who watches) and moves the view on.
+func advance(intent: Intent) -> void:
+	_clock += 1.0
+	if my_seat >= 0 and intent != null:
+		_seq += 1
+		intent.seq = _seq
+		intent.view_tick = render_tick()
+		_pending.append(intent)
+		while _pending.size() > PENDING_LIMIT:
+			_pending.pop_front()
+		var packed := PackedInt32Array()
+		var first := maxi(_pending.size() - REDUNDANCY, 0)
+		for index in range(first, _pending.size()):
+			packed.append(_pending[index].encode())
+		if send_input.is_valid():
+			send_input.call(_pending[first].seq, intent.view_tick, packed)
+	_show()
+
+
+## Rebuilds `sim` for the tick the screen shows.
+func _show() -> void:
+	var at := float(render_tick())
+	var from := 0
+	for index in _snapshots.size():
+		if float(_snapshots[index][0]) <= at:
+			from = index
+	sim.restore(_snapshots[from][1])
+	_ball = sim.ball_world()
+	if from + 1 < _snapshots.size() and float(_snapshots[from][0]) <= at:
+		_next.restore(_snapshots[from + 1][1])
+		var span := float(_snapshots[from + 1][0]) - float(_snapshots[from][0])
+		var weight := clampf((at - float(_snapshots[from][0])) / span, 0.0, 1.0) if span > 0.0 else 0.0
+		for seat in sim.athletes.size():
+			sim.athletes[seat].pos = sim.athletes[seat].pos.lerp(_next.athletes[seat].pos, weight)
+			sim.athletes[seat].z = lerpf(sim.athletes[seat].z, _next.athletes[seat].z, weight)
+		_ball = _ball.lerp(_next.ball_world(), weight)
+	if my_seat < 0:
+		return
+	# The player's own athlete: the newest state from the server plus the Intents it has not applied yet.
+	_latest.restore(_snapshots.back()[1])
+	var own := _latest.athletes[my_seat]
+	while not _pending.is_empty() and _pending[0].seq <= own.last_seq:
+		_pending.pop_front()
+	var shown := sim.athletes[my_seat]
+	var buffer := StreamPeerBuffer.new()
+	own.write(buffer)
+	buffer.seek(0)
+	shown.read(buffer)
+	if own.action == AthleteState.Action.FREE and is_zero_approx(own.z):
+		var with_ball := _latest.holder == my_seat
+		for intent in _pending:
+			MatchSim.step_movement(shown, intent, params, with_ball)
+		if sim.holder == my_seat and sim.ball_mode == MatchSim.BallMode.HELD:
+			_ball = sim.hand_of(shown)

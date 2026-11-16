@@ -88,6 +88,8 @@ extends Resource
 @export var pop_lock_ticks: int = 10
 
 @export_group("Online")
+## Online matches end after this long: the team ahead wins, a tie plays on to the next basket (PD-052).
+@export var online_time_limit_seconds: int = 360
 ## How far back (ticks) a steal or a block may be judged by what its player saw (lag compensation, G9: 150 ms).
 @export var lag_comp_ticks: int = 9
 
