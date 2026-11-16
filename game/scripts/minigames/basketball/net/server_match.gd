@@ -42,6 +42,8 @@ var slots: Array = []
 var seats: Array[Dictionary] = []
 var spectators: Array[int] = []
 var send: Callable
+## (state: Dictionary, match: ServerMatch) -> Dictionary: adds what the match itself cannot know (Elo, who to invite).
+var decorate: Callable
 var ai_level: AIParams = preload("res://data/minigames/basketball/ai_normal.tres")
 var rng_seed: int = 1
 
@@ -141,8 +143,9 @@ func lobby_state() -> Dictionary:
 		var slot: Variant = slots[seat]
 		rows.append({"seat": seat, "team": seat / team_size, "npc": slot == null, "name": str(slot.name) if slot != null else "",
 				"ready": slot != null and bool(slot.ready), "peer_id": int(slot.peer_id) if slot != null else 0})
-	return {"mode": String(mode), "court": court, "seats": rows, "host": host(), "can_start": can_start(),
+	var state := {"mode": String(mode), "court": court, "seats": rows, "host": host(), "can_start": can_start(),
 			"rated": not slots.has(null)}
+	return decorate.call(state, self) if decorate.is_valid() else state
 
 
 ## The host starts the match; empty seats go to the computer.

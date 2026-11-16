@@ -89,6 +89,8 @@ func _ready() -> void:
 	basketball.bind_net(net)
 	basketball.has_item = gameplay.inventory.has_item
 	basketball.items_received.connect(_on_items_received)
+	basketball.versus.notice.connect(toast.show_message)
+	basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	piano = PianoWiring.new(gameplay.modes, minigame_host)
 	piano.settings = LocalSettings.new(settings_path)
 	piano.bind_net(net)
@@ -269,7 +271,8 @@ func _on_left_room() -> void:
 
 func _on_chat_opened() -> void:
 	_chat_holds_menu = gameplay.modes.request(ModeController.Mode.MENU)
-	if not _chat_holds_menu:
+	# In an online match the room chat stays usable (PD-054): the match keeps its mode, the field takes the keys.
+	if not _chat_holds_menu and not basketball.versus.is_online_match():
 		chat_panel.close()
 	_refresh_bottom_hud()
 
@@ -296,8 +299,9 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 ## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room.
 func _refresh_bottom_hud() -> void:
 	var free := gameplay.modes.is_exploring() or _chat_holds_menu
-	chat_panel.enabled = _in_room and gameplay.modes.is_exploring()
-	chat_panel.visible = _in_room and free
+	var in_match := basketball != null and basketball.versus.is_online_match()
+	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
+	chat_panel.visible = _in_room and (free or in_match)
 	emote_bar.visible = _in_room and free
 	key_hints.visible = free
 	if gameplay.player != null:

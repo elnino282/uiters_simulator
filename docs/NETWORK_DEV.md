@@ -173,3 +173,16 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
 - Leaving for the title screen closes the connection; Bắt đầu connects again as a new player.
 - Several game windows on one machine all use the same server; a test suite that presses Bắt đầu also tries
   `ws://127.0.0.1:9080`, so do not leave a development server on 9080 while running the suites.
+
+## 5. Thử đối kháng online trên một máy (G9)
+
+1. Server: `godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login`
+2. Hai cửa sổ client: `godot --path game` (mỗi cửa sổ đăng nhập một tên khác nhau, cùng vào phòng UIT).
+   Muốn thử đường truyền chậm thì thêm `-- --net-lag-ms 200` (100 ms mỗi chiều) cho một hoặc cả hai cửa sổ; thử 100 đến 200.
+3. Cả hai đi tới sân bóng rổ sau tòa C, bấm E → Chơi Đối kháng → Bạn bè 1v1. Người vào trước là chủ trận.
+4. Cả hai bấm Sẵn sàng, chủ trận bấm Bắt đầu. Thử: chạy, ném, cướp, chặn; gõ chat (T hoặc Enter) trong trận.
+5. Hết trận: màn kết quả hiện Elo trước/sau (hai người mới: +16 / −16) và BXH Elo. Mở lại menu sân: thẻ Đối kháng hiện Elo mới.
+6. Rớt mạng: đóng một cửa sổ giữa trận; NPC chơi thay. Mở lại trong 30 giây, đăng nhập cùng tên, vào phòng UIT: được đưa lại vào trận.
+   Quá 30 giây: người đó thua, Elo đổi.
+7. Người thứ ba đứng ở sân chọn Bạn bè 1v1 khi sân đang có trận: nhận thông báo và vào xem.
+8. 2v2 Online một mình: NPC lấp ba chỗ, trận không tính Elo.

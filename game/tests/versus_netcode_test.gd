@@ -32,6 +32,7 @@ func run_tests() -> void:
 	for case: Array in [[6, "100 ms"], [12, "200 ms"]]:
 		_test_prediction(case[0], case[1])
 	_test_steal_over_the_link()
+	_test_simulated_lag()
 	_test_input_queue()
 	_test_drop_and_return()
 	_test_spectator()
@@ -230,6 +231,25 @@ func _test_steal_over_the_link() -> void:
 	check_eq(_steal_with(1, PARAMS.lag_comp_ticks), 0, "With about 150 ms of view lag, the steal the player saw connect does connect")
 	check_eq(_steal_with(1, 1), 1, "Without compensation the same steal misses")
 	check_eq(_steal_with(5, PARAMS.lag_comp_ticks), 1, "With about 270 ms of view lag it misses: compensation stops at 150 ms")
+
+
+## The playtest option: a client that holds its messages back behaves like one on a slower link.
+func _test_simulated_lag() -> void:
+	check_eq(VersusWiring.simulated_lag_ticks(PackedStringArray(["--net-lag-ms", "200"])), 6, "--net-lag-ms 200 is 100 ms each way: 6 ticks")
+	check_eq(VersusWiring.simulated_lag_ticks(PackedStringArray(["--server", "ws://x"])), 0, "Without the option there is no delay")
+	check_eq(VersusWiring.simulated_lag_ticks(PackedStringArray(["--net-lag-ms", "99999"])), 30, "The delay is capped")
+	_start_1v1(1, 1, 0, 0.0)
+	clients[1].lag_ticks = 6
+	var truth := server.sim.athletes[0]
+	var start := truth.pos.x
+	var worst := 0.0
+	for step in 120:
+		_run(1, func(peer_id: int) -> Intent: return Intent.make(Vector2.RIGHT) if peer_id == 1 else null)
+		worst = maxf(worst, clients[1].sim.athletes[0].pos.distance_to(truth.pos))
+	# The prediction leads the server by what is still on its way up: at least the six held-back ticks of running.
+	check(worst >= 6.0 * PARAMS.run_speed / 60.0 - 0.5, "With the delay the client runs ahead of the server by the held-back ticks (%.1f px)" % worst)
+	_run(60)
+	check(clients[1].sim.athletes[0].pos.distance_to(truth.pos) < 0.5 and truth.pos.x - start > 250.0, "and still lands on the server's place: nothing is lost")
 
 
 func _test_input_queue() -> void:

@@ -49,6 +49,7 @@ var login: ServerLogin
 var progress: ServerProgress
 var scores: ServerScores
 var piano: ServerPiano
+var matches: ServerMatches
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
@@ -99,6 +100,9 @@ func start() -> Error:
 	lobby.round_finish_requested.connect(scores.finish_round)
 	lobby.board_requested.connect(scores.board)
 	piano = ServerPiano.new(lobby, scores, room_of, members)
+	matches = ServerMatches.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	if not get_tree().physics_frame.is_connected(matches.tick):
+		get_tree().physics_frame.connect(matches.tick)
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
@@ -123,6 +127,8 @@ func stop() -> void:
 	api.multiplayer_peer.close()
 	api.multiplayer_peer = OfflineMultiplayerPeer.new()
 	api = null
+	if matches != null and get_tree().physics_frame.is_connected(matches.tick):
+		get_tree().physics_frame.disconnect(matches.tick)
 	accounts.close()
 
 
@@ -151,6 +157,15 @@ func _open_room(code: String) -> NetRoom:
 		room.level_submitted.connect(_on_level_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
+		room.match.open_requested.connect(matches.open.bind(code))
+		room.match.team_requested.connect(matches.choose_team)
+		room.match.ready_requested.connect(matches.set_ready)
+		room.match.start_requested.connect(matches.start)
+		room.match.leave_requested.connect(matches.leave)
+		room.match.spectate_requested.connect(matches.spectate.bind(code))
+		room.match.invite_requested.connect(matches.invite.bind(code))
+		room.match.rating_requested.connect(matches.send_rating.bind(code))
+		room.match.input_received.connect(matches.input)
 	return room
 
 
@@ -230,6 +245,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	_send_count(code)
 	chat.announce(code, members(code), ChatRules.JOINED_FORMAT % _names[peer_id])
 	room_joined.emit(peer_id, code)
+	matches.member_ready(peer_id, login.account_of(peer_id), code)
 
 
 func _leave(peer_id: int) -> void:
@@ -240,6 +256,7 @@ func _leave(peer_id: int) -> void:
 	_last_seen.erase(peer_id)
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
+	matches.peer_left(peer_id)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
 	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():

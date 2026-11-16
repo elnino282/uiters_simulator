@@ -4,6 +4,11 @@ extends RefCounted
 ## menu's Đối kháng and still holds the MINIGAME mode. Kiểu đấu (Figma 61:150) → độ khó (61:292) → cách chơi (62:200)
 ## → the match (63:75) → the result (64:161), which offers a rematch or leaving. Esc goes one screen back. Matches
 ## against the computer are not rated. The screens live in the shell's MinigameHost; this object only switches them.
+## Online (G9, bind_net; PD-055): Bạn bè 1v1 and 2v2 Online open the court's lobby on the server (62:58: teams, Sẵn
+## sàng, Bắt đầu for the host, Mời for room members). The server starts the match and runs it; this side gives the
+## screen a MatchClient fed with the server's snapshots and events and sends the player's Intents. When a match is
+## already running at the court the player watches it. The result shows the Elo change of a rated match and the
+## rating leaderboard. A player who dropped out and comes back within 30 seconds is put back into the match.
 
 ## Back from the first screen: the court menu shows again.
 signal back_requested
@@ -11,6 +16,12 @@ signal back_requested
 signal leave_requested
 ## A match ended (the screen's summary).
 signal match_finished(court_id: StringName, summary: Dictionary)
+## A short line for the player (a refusal, an invitation).
+signal notice(text: String)
+## An online match started or ended (the shell shows the room chat during one).
+signal online_changed
+## The player's versus rating arrived (the court menu shows it).
+signal rating_received(rating: int)
 
 const SCENE_DIR := "res://scenes/minigames/basketball/"
 const MODE_MENU := SCENE_DIR + "versus_mode_menu.tscn"
@@ -18,6 +29,13 @@ const DIFFICULTY := SCENE_DIR + "versus_difficulty.tscn"
 const HOW_TO := SCENE_DIR + "versus_how_to.tscn"
 const MATCH := SCENE_DIR + "versus.tscn"
 const RESULT := SCENE_DIR + "versus_result.tscn"
+const LOBBY := SCENE_DIR + "versus_lobby.tscn"
+const ONLINE_MODES: Array[StringName] = [&"friend_1v1", &"online_2v2"]
+const MODE_NAMES := {"friend_1v1": "1v1", "online_2v2": "2v2"}
+const INVITED_FORMAT := "%s mời bạn đấu %s ở sân bóng rổ"
+const REFUSED := {ServerMatches.Refusal.NOT_LOGGED_IN: "Chưa vào phòng nên chưa đấu online được",
+		ServerMatches.Refusal.NOT_AT_COURT: "Bạn không đứng ở sân", ServerMatches.Refusal.FULL: "Phòng chờ đã đủ người",
+		ServerMatches.Refusal.BUSY: "Sân đang có trận · bạn vào xem", ServerMatches.Refusal.UNKNOWN_MODE: "Kiểu đấu không hợp lệ"}
 
 ## Shows a screen in the host (BasketballWiring._swap).
 var swap: Callable
@@ -26,16 +44,55 @@ var mode: StringName = &"npc_1v1"
 var difficulty: StringName = &"normal"
 ## The seed of the next match (tests set it); 0 takes the clock.
 var next_seed: int = 0
+## Opens the basketball flow at a court when it is not open (a player put back into a match): (court) -> bool.
+var ensure_open: Callable
+var _net: NetClient
+## The joined room's match RPCs, or null.
+var _match: NetMatch
+var _client: MatchClient
+## The screen on show (set by _show).
+var _screen: Control
 
 
 func _init(swap_screen: Callable) -> void:
 	swap = swap_screen
 
 
+## Online matches go through `net`'s room.
+func bind_net(net: NetClient) -> void:
+	_net = net
+	net.room_joined.connect(_on_room_joined)
+	net.disconnected.connect(func() -> void: _match = null)
+
+
+func is_online() -> bool:
+	return _net != null and _net.is_online() and _match != null and is_instance_valid(_match)
+
+
+## True while an online match is on screen (played or watched).
+func is_online_match() -> bool:
+	return _client != null and _screen is VersusScreen and is_instance_valid(_screen)
+
+
+## Asks the server for the player's rating (answered through rating_received).
+func request_rating() -> void:
+	if is_online():
+		_match.request_rating()
+
+
+## The flow was closed from outside: an online lobby or match is left.
+func closed() -> void:
+	if is_online() and (_client != null or _screen is VersusLobby):
+		_match.leave()
+	_end_online()
+	_screen = null
+
+
 ## Opens the first screen: the kind of match.
 func open(court: StringName) -> void:
 	court_id = court
 	var menu := _show(MODE_MENU)
+	menu.call(&"set_online_enabled", is_online())
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", back_requested.emit)
 	menu.call(&"focus_default")
@@ -43,6 +100,10 @@ func open(court: StringName) -> void:
 
 func _on_mode_chosen(chosen: StringName) -> void:
 	mode = chosen
+	if chosen in ONLINE_MODES:
+		if is_online():
+			_match.open(court_id, chosen)  # the server answers with the lobby's state, or a refusal
+		return
 	var screen := _show(DIFFICULTY)
 	screen.call(&"setup", chosen)
 	screen.connect(&"difficulty_chosen", _on_difficulty_chosen)
@@ -77,9 +138,111 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"focus_default")
 
 
+# --- online ---
+
+## The one-way delay (ticks) asked for with `-- --net-lag-ms <total milliseconds>`: a development option to feel a
+## slow connection in a playtest. A release build ignores it.
+static func simulated_lag_ticks(args: PackedStringArray) -> int:
+	var at := args.find("--net-lag-ms")
+	if at < 0 or at + 1 >= args.size() or OS.has_feature("template_release"):
+		return 0
+	return clampi(roundi(float(args[at + 1]) / 2.0 * 60.0 / 1000.0), 0, 30)
+
+
+func _on_room_joined(_code: String) -> void:
+	_match = _net.room.match
+	if _match.lobby_received.is_connected(_on_lobby):
+		return
+	_match.lobby_received.connect(_on_lobby)
+	_match.started.connect(_on_started)
+	_match.snapshot_received.connect(func(ack_seq: int, tick: int, bytes: PackedByteArray) -> void:
+		if _client != null:
+			_client.on_snapshot(ack_seq, tick, bytes))
+	_match.event_received.connect(func(tick: int, kind: StringName, a: int, b: int) -> void:
+		if _client != null:
+			_client.on_event(tick, kind, a, b))
+	_match.ended.connect(_on_ended)
+	_match.refused.connect(_on_refused)
+	_match.invited.connect(func(from_name: String, _court: String, match_mode: String) -> void:
+		notice.emit(INVITED_FORMAT % [from_name, MODE_NAMES.get(match_mode, match_mode)]))
+	_match.rating_received.connect(func(rating: Dictionary) -> void: rating_received.emit(int(rating.get("rating", -1))))
+
+
+func _on_lobby(state: Dictionary) -> void:
+	if _client != null:
+		return
+	var lobby := _screen as VersusLobby
+	if lobby == null or not is_instance_valid(lobby):
+		lobby = _show(LOBBY) as VersusLobby
+		lobby.my_peer = _net.api.get_unique_id()
+		lobby.team_requested.connect(_match.choose_team)
+		lobby.ready_toggled.connect(_match.set_ready)
+		lobby.start_requested.connect(_match.start)
+		lobby.invite_requested.connect(_match.invite)
+		lobby.back_requested.connect(func() -> void:
+			_match.leave()
+			open(court_id))
+		lobby.focus_default()
+	lobby.show_state(state)
+
+
+## The server started the match (or put the player back into it, or lets it watch).
+func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
+	court_id = StringName(str(info.get("court", court_id)))
+	if _screen == null or not is_instance_valid(_screen):
+		if not ensure_open.is_valid() or not ensure_open.call(court_id):
+			_match.leave()
+			return
+	mode = StringName(str(info.mode))
+	_client = MatchClient.new(VersusScreen.PARAMS, int(info.team_size), int(info.seat), int(info.tick), snapshot)
+	_client.send_input = _match.send_input
+	_client.lag_ticks = simulated_lag_ticks(OS.get_cmdline_user_args())
+	var screen := _show(MATCH) as VersusScreen
+	screen.leave_requested.connect(func() -> void:
+		_match.leave()
+		_end_online()
+		leave_requested.emit())
+	var names := PackedStringArray()
+	for seat_name: Variant in info.get("names", []):
+		names.append(str(seat_name))
+	screen.start_online(_client, mode, names)
+	online_changed.emit()
+
+
+func _on_ended(result: Dictionary) -> void:
+	var stats: Dictionary = (_screen as VersusScreen).stats.duplicate() if _screen is VersusScreen else {}
+	_end_online()
+	if _screen == null or not is_instance_valid(_screen):
+		return
+	var summary := {"winner": int(result.winner), "my_team": int(result.get("my_team", -1)), "score": result.score,
+			"mode": str(result.mode), "difficulty": "", "seconds": int(result.get("seconds", 0)), "stats": stats,
+			"rated": bool(result.rated)}
+	match_finished.emit(court_id, summary)
+	var view := _show(RESULT)
+	view.call(&"show_result", summary)
+	if bool(result.rated) and result.has("elo_after"):
+		view.call(&"show_elo", int(result.elo_before), int(result.elo_after), result.get("board", {}))
+	view.connect(&"rematch_requested", open.bind(court_id))
+	view.connect(&"leave_requested", leave_requested.emit)
+	view.call(&"focus_default")
+
+
+func _on_refused(reason: int) -> void:
+	notice.emit(REFUSED.get(reason, REFUSED[ServerMatches.Refusal.UNKNOWN_MODE]))
+	if reason == ServerMatches.Refusal.BUSY and is_online():
+		_match.spectate(court_id, true)
+
+
+func _end_online() -> void:
+	if _client != null:
+		_client = null
+		online_changed.emit()
+
+
 ## Instantiates the screen at `path` and puts it in the host. The menu screens are addressed by signal and method
 ## name: they are plain views with no types this flow depends on.
 func _show(path: String) -> Control:
 	var screen := (load(path) as PackedScene).instantiate() as Control
 	swap.call(screen)
+	_screen = screen
 	return screen

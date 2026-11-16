@@ -11,6 +11,8 @@ extends RefCounted
 ## compensation) and sends it with the two before it, so a lost message loses nothing. Events come from the server
 ## and are passed on like MatchSim.event. No nodes and no sockets: `send_input` carries the Intents away, and
 ## on_snapshot / on_event bring the server's messages in, so tests run it over a simulated link.
+## For playtests `lag_ticks` holds every message back that many ticks in each direction (the development option
+## `--net-lag-ms`), to feel a slow connection on one machine.
 
 ## Like MatchSim.event.
 signal event(tick: int, kind: StringName, a: int, b: int)
@@ -39,6 +41,11 @@ var _clock: float = 0.0
 var _next: MatchSim
 var _latest: MatchSim
 var _ball: Vector3 = Vector3.ZERO
+## Simulated one-way delay in ticks (0: none), and what is held back: [release frame, Callable].
+var lag_ticks: int = 0
+var _held: Array = []
+var _frame: int = 0
+var _releasing: bool = false
 
 
 func _init(match_params: MatchParams, team_size: int, seat: int, first_tick: int, first_snapshot: PackedByteArray) -> void:
@@ -68,6 +75,9 @@ func ball_point() -> Vector3:
 
 ## A snapshot from the server: the match at `tick`, with the last Intent applied for this seat.
 func on_snapshot(ack_seq: int, tick: int, bytes: PackedByteArray) -> void:
+	if lag_ticks > 0 and not _releasing:
+		_held.append([_frame + lag_ticks, on_snapshot.bind(ack_seq, tick, bytes)])
+		return
 	if not _snapshots.is_empty() and tick <= int(_snapshots.back()[0]):
 		return  # older than what is known
 	_snapshots.append([tick, bytes, ack_seq])
@@ -80,11 +90,19 @@ func on_snapshot(ack_seq: int, tick: int, bytes: PackedByteArray) -> void:
 
 
 func on_event(tick: int, kind: StringName, a: int, b: int) -> void:
+	if lag_ticks > 0 and not _releasing:
+		_held.append([_frame + lag_ticks, on_event.bind(tick, kind, a, b)])
+		return
 	event.emit(tick, kind, a, b)
 
 
 ## One tick on the client: sends the player's Intent (null for someone who watches) and moves the view on.
 func advance(intent: Intent) -> void:
+	_frame += 1
+	_releasing = true
+	while not _held.is_empty() and int(_held[0][0]) <= _frame:
+		(_held.pop_front()[1] as Callable).call()
+	_releasing = false
 	_clock += 1.0
 	if my_seat >= 0 and intent != null:
 		_seq += 1
@@ -98,7 +116,10 @@ func advance(intent: Intent) -> void:
 		for index in range(first, _pending.size()):
 			packed.append(_pending[index].encode())
 		if send_input.is_valid():
-			send_input.call(_pending[first].seq, intent.view_tick, packed)
+			if lag_ticks > 0:
+				_held.append([_frame + lag_ticks, send_input.bind(_pending[first].seq, intent.view_tick, packed)])
+			else:
+				send_input.call(_pending[first].seq, intent.view_tick, packed)
 	_show()
 
 
