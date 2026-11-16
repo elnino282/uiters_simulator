@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_basketball_court_reference",
+  "kind": "prop",
+  "status": "reference",
+  "description": "Owner photos of a basketball court behind Tòa C and its walk. Court: green surface, white lines, the main hoop on a white lattice stand with a frame base, a portable hoop to the right (not drawn in the game, on the owner's request), a low hedge and round bushes, a row of tall slim trees, and a building with a blue ground floor and white upper floors with windows and air conditioners. Walk: light grey poured concrete in big slabs, old and mottled, with joints, hairline cracks, leaf shade and dry leaves, and a concrete kerb along the grass. Visual reference for the code-drawn Ném bóng view (G6a); no runtime export.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1672,
+    "height": 941,
+    "frame_width": 1672,
+    "frame_height": 941
+  },
+  "campus_verified": false,
+  "provenance": "Supplied by the project owner in chat on 2026-11-16 as photos of the school's court and walk; converted from WebP to PNG without other changes. Which of the two courts behind Tòa C they show is not stated.",
+  "rights": "owner-supplied for project reference",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/references/basketball/uit_court_1_reference.png",
+      "role": "reference",
+      "dimensions": {
+        "width": 1672,
+        "height": 941,
+        "frame_width": 1672,
+        "frame_height": 941
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/references/basketball/uit_walkway_reference.png",
+      "role": "reference",
+      "dimensions": {
+        "width": 1672,
+        "height": 941,
+        "frame_width": 1672,
+        "frame_height": 941
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/minigames/basketball/shootout.tscn"
+  ]
+}

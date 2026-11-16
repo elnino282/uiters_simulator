@@ -1,0 +1,267 @@
+class_name ShootoutScreen
+extends Control
+## 07 · Ném bóng (G6, Figma 17:38, half scale), first person like Basketball FRVR: the ball sits at the bottom centre
+## and the ShotCamera looks past it at the hoop of the court behind Tòa C. Arcade is a 60-second round whose clock
+## starts on the first throw, and the camera glides to the next spot after every shot; Luyện tập has no clock and the
+## arrows (or ←/→) change the spot. Press anywhere and swipe towards the hoop: the swipe's length is the power (the
+## ring round the ball), its angle off the hoop turns the throw, and dots show part of the flight (all of it in Luyện
+## tập). Release to throw; a right click, Esc or a short swipe cancels. Every shot ends with feedback (ShotFx, the rim
+## and the net). Esc or the pause button opens the minigame's own pause. Rules and flight come from the headless core
+## (ShootoutRules, BallSim, ShotSolver); the signals are the hooks for sound later.
+
+signal shot_released
+signal shot_resolved(grade: ShootoutRules.Grade, result: Dictionary)
+signal rim_hit
+## The Arcade round ended (never in Luyện tập).
+signal round_finished(summary: Dictionary)
+signal replay_requested
+signal arcade_requested
+signal leave_requested
+
+@export var params: ShootoutParams = preload("res://data/minigames/basketball/shootout.tres")
+
+var rules: ShootoutRules
+var ball: BallSim
+var camera: ShotCamera
+var practice: bool = false
+var aiming: bool = false
+## Screen pixels from the press point to the pointer while aiming.
+var swipe := Vector2.ZERO
+var paused: bool = false
+var _press_at := Vector2.ZERO
+## Where the ball is held (court units); the camera stands behind it.
+var _at := Vector3.ZERO
+var _counted: bool = false
+## Seconds until the next ball (negative: none pending).
+var _next_in: float = -1.0
+var _move_from := Vector3.ZERO
+var _move_to := Vector3.ZERO
+var _move_left: float = 0.0
+
+@onready var _stage: Control = %Stage
+@onready var _court: CourtView = %CourtView
+@onready var _hoop: CourtView = %HoopView
+@onready var _ball_view: BallView = %BallView
+@onready var _fx: ShotFx = %ShotFx
+@onready var _hint: AimHint = %AimHint
+@onready var _hud: ShootoutHud = %Hud
+@onready var _pause: ShootoutPause = %Pause
+
+
+func _ready() -> void:
+	rules = ShootoutRules.new(params)
+	ball = BallSim.new(params)
+	camera = ShotCamera.new(params)
+	rules.finished.connect(_on_finished)
+	for part: CourtView in [_court, _hoop]:
+		part.params = params
+		part.camera = camera
+	_ball_view.params = params
+	_ball_view.camera = camera
+	_ball_view.ball = ball
+	_ball_view.court = _hoop
+	_hud.pause_pressed.connect(pause)
+	_hud.spot_step.connect(_step_spot)
+	_pause.resume_requested.connect(resume)
+	_pause.replay_requested.connect(replay_requested.emit)
+	_pause.arcade_requested.connect(arcade_requested.emit)
+	_pause.leave_requested.connect(leave_requested.emit)
+	_hud.setup(false, -1)
+	_hold(params.spot_point(0))
+	_hud.show_state(rules)
+
+
+## Starts an Arcade round (or Luyện tập when `practice_mode`); `best_makes` is the session's best Arcade round (below
+## 0: none).
+func start(best_makes: int, practice_mode: bool = false) -> void:
+	practice = practice_mode
+	rules.start(practice)
+	_hud.setup(practice, best_makes)
+	_ball_view.preview_fraction = params.practice_preview_fraction if practice else params.preview_fraction
+	aiming = false
+	paused = false
+	_pause.close()
+	_fx.clear()
+	_next_in = -1.0
+	_move_left = 0.0
+	_hold(params.spot_point(rules.spot_index))
+	_hint.show_at(ball_screen())
+	_hud.show_state(rules)
+	_sync_aim()
+
+
+func ball_screen() -> Vector2:
+	return _ball_view.ball_screen()
+
+
+## The hoop's screen point now.
+func hoop_screen() -> Vector2:
+	return camera.project(Vector3(0, 0, params.rim_z)).round()
+
+
+## The swipe now gives a shot (not a cancel).
+func can_throw() -> bool:
+	return aiming and ShotSolver.power_of(swipe, params) >= params.min_power
+
+
+## A held ball that is not gliding to its spot can be thrown.
+func ready_to_aim() -> bool:
+	return ball.phase == BallSim.Phase.HELD and _move_left <= 0.0 and _next_in < 0.0
+
+
+func pause() -> void:
+	if paused or not rules.running:
+		return
+	paused = true
+	aiming = false
+	_sync_aim()
+	_pause.open(practice)
+
+
+func resume() -> void:
+	paused = false
+	_pause.close()
+
+
+## Holds the ball at `at` with the camera behind it.
+func _hold(at: Vector3) -> void:
+	_at = at
+	ball.hold(at)
+	_counted = false
+	camera.look_from(at)
+	_court.queue_redraw()
+	_hoop.queue_redraw()
+
+
+## Glides the ball (and the camera behind it) to the current spot.
+func _glide_to_spot() -> void:
+	_move_from = _at
+	_move_to = params.spot_point(rules.spot_index)
+	_move_left = params.camera_move_seconds
+	if _move_left <= 0.0 or _move_from == _move_to:
+		_move_left = 0.0
+		_hold(_move_to)
+	else:
+		_hold(_move_from)
+
+
+## Luyện tập: the next (+1) or previous (-1) spot.
+func _step_spot(direction: int) -> void:
+	if practice and rules.running and not paused and ready_to_aim():
+		aiming = false
+		rules.choose_spot(rules.spot_index + direction)
+		_glide_to_spot()
+		_sync_aim()
+
+
+func _process(delta: float) -> void:
+	if paused or not rules.running:
+		return
+	rules.tick(delta)
+	if not rules.running:
+		return
+	if _move_left > 0.0:
+		_move_left = maxf(_move_left - delta, 0.0)
+		_hold(_move_from.lerp(_move_to, smoothstep(0.0, 1.0, 1.0 - _move_left / params.camera_move_seconds)))
+	var on_rim := ball.touched_rim
+	ball.advance(delta)
+	if ball.touched_rim and not on_rim:
+		_hoop.rim_hit()
+		rim_hit.emit()
+	if ball.is_resolved() and not _counted:
+		_resolve()
+	if _next_in >= 0.0:
+		_next_in -= delta
+		if _next_in < 0.0:
+			_glide_to_spot()
+	_stage.position = _fx.shake
+	var layer := 1 if ball.position.y < params.board_y - params.ball_radius else 2
+	if _ball_view.get_index() != layer:
+		_stage.move_child(_ball_view, layer)
+	_ball_view.hot = rules.streak >= 3
+	_ball_view.tick(delta)
+	_hud.show_state(rules)
+
+
+func _resolve() -> void:
+	_counted = true
+	var grade := ShootoutRules.grade(ball, params)
+	var result := rules.record_result(grade)
+	_fx.play(grade, result, hoop_screen(), not practice)
+	if ShootoutRules.is_make(grade):
+		_hoop.swish(grade == ShootoutRules.Grade.PERFECT)
+		if not practice:
+			_hud.flash_points()
+	_next_in = params.next_ball_delay
+	shot_resolved.emit(grade, result)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if paused or not rules.running:
+		return
+	var button := event as InputEventMouseButton
+	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT and ready_to_aim():
+		aiming = true
+		_press_at = button.position
+		swipe = Vector2.ZERO
+		_hint.dismiss()
+		accept_event()
+	elif button != null and not button.pressed and button.button_index == MOUSE_BUTTON_LEFT and aiming:
+		swipe = button.position - _press_at
+		_throw()
+		accept_event()
+	elif button != null and button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and aiming:
+		aiming = false
+		accept_event()
+	elif event is InputEventMouseMotion and aiming:
+		swipe = (event as InputEventMouseMotion).position - _press_at
+		accept_event()
+	_sync_aim()
+
+
+func _throw() -> void:
+	var shoot := can_throw()
+	aiming = false
+	if not shoot:
+		return
+	var aim := camera.swipe_to_aim(ball.position, swipe)
+	ball.launch(ShotSolver.aim(ball.position, aim.x, aim.y, params))
+	rules.record_attempt()
+	shot_released.emit()
+
+
+## Esc cancels the aim, else opens or closes the pause, before the game's pause menu sees it.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not rules.running or event.is_echo() or not event.is_action_pressed(&"pause"):
+		return
+	get_viewport().set_input_as_handled()
+	if aiming:
+		aiming = false
+		_sync_aim()
+	elif paused:
+		resume()
+	else:
+		pause()
+
+
+## Luyện tập: ← and → change the spot.
+func _unhandled_input(event: InputEvent) -> void:
+	if not practice or not is_visible_in_tree() or event.is_echo():
+		return
+	if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
+		get_viewport().set_input_as_handled()
+		_step_spot(1 if event.is_action_pressed(&"ui_right") else -1)
+
+
+func _on_finished() -> void:
+	aiming = false
+	_sync_aim()
+	_hint.dismiss()
+	_hud.show_state(rules)
+	round_finished.emit(rules.summary())
+
+
+func _sync_aim() -> void:
+	_ball_view.aiming = aiming
+	_ball_view.swipe = swipe
+	_ball_view.queue_redraw()

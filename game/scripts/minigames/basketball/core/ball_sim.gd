@@ -1,0 +1,126 @@
+class_name BallSim
+extends RefCounted
+## One basketball in flight (G6, PD-045): deterministic fixed-step integration (no physics bodies), so the same shot
+## always ends the same way and runs headless. Position and velocity are court units (ShootoutParams): x across,
+## y along the court, z height. Collides with the rim (a ring at rim_z), the backboard and the floor. A shot SCORES
+## when the ball falls through the rim's plane inside the ring; it MISSES when it reaches the floor first or flies too
+## long. Shared by Ném bóng and, later, the versus match (G8).
+
+enum Phase { HELD, FLYING, SCORED, MISSED }
+
+const STEP := 1.0 / 60.0
+
+var params: ShootoutParams
+var phase: Phase = Phase.HELD
+var position := Vector3.ZERO
+var velocity := Vector3.ZERO
+## The ball touched the rim (a scored shot without it is "bóng sạch") or the backboard during this shot.
+var touched_rim: bool = false
+var touched_board: bool = false
+## How far from the rim's centre a scored ball fell through (Hoàn hảo near the centre); -1 until it scores.
+var score_offset: float = -1.0
+var flight_time: float = 0.0
+var _left_over: float = 0.0
+
+
+func _init(shootout_params: ShootoutParams) -> void:
+	params = shootout_params
+
+
+## Puts the ball in the hands at `at`.
+func hold(at: Vector3) -> void:
+	phase = Phase.HELD
+	position = at
+	velocity = Vector3.ZERO
+	touched_rim = false
+	touched_board = false
+	score_offset = -1.0
+	flight_time = 0.0
+	_left_over = 0.0
+
+
+func launch(initial_velocity: Vector3) -> void:
+	if phase != Phase.HELD:
+		return
+	velocity = initial_velocity
+	phase = Phase.FLYING
+
+
+func is_resolved() -> bool:
+	return phase == Phase.SCORED or phase == Phase.MISSED
+
+
+## Advances by `delta` seconds in whole fixed steps (the remainder carries over to the next call).
+func advance(delta: float) -> void:
+	_left_over += delta
+	while _left_over >= STEP:
+		_left_over -= STEP
+		step()
+
+
+## One fixed step. A resolved ball keeps falling and bouncing so the view can show it.
+func step() -> void:
+	if phase == Phase.HELD:
+		return
+	var before := position
+	velocity.z -= params.gravity * STEP
+	position += velocity * STEP
+	if phase == Phase.FLYING:
+		flight_time += STEP
+	_collide_board(before)
+	_collide_rim()
+	if phase == Phase.FLYING:
+		_check_score(before)
+	_collide_floor()
+	if phase == Phase.FLYING and flight_time > params.max_flight_seconds:
+		phase = Phase.MISSED
+
+
+func _collide_board(before: Vector3) -> void:
+	var face := params.board_y + params.ball_radius
+	if before.y >= face and position.y < face and velocity.y < 0.0 and absf(position.x) <= params.board_half_width \
+			and position.z >= params.board_z_min and position.z <= params.board_z_max:
+		position.y = face
+		velocity.y = -velocity.y * params.board_restitution
+		touched_board = true
+
+
+## The rim is a ring: the ball bounces off the ring's nearest point when it overlaps it.
+func _collide_rim() -> void:
+	var flat := Vector2(position.x, position.y)
+	if flat.is_zero_approx():
+		return
+	var nearest := flat.normalized() * params.rim_radius
+	var offset := position - Vector3(nearest.x, nearest.y, params.rim_z)
+	var distance := offset.length()
+	if distance >= params.ball_radius or distance == 0.0:
+		return
+	var normal := offset / distance
+	var into := velocity.dot(normal)
+	if into < 0.0:
+		velocity -= normal * into * (1.0 + params.rim_restitution)
+	position += normal * (params.ball_radius - distance)
+	touched_rim = true
+
+
+func _check_score(before: Vector3) -> void:
+	if not (before.z >= params.rim_z and position.z < params.rim_z and velocity.z < 0.0):
+		return
+	var t := (before.z - params.rim_z) / (before.z - position.z)
+	var crossing := before.lerp(position, t)
+	var offset := Vector2(crossing.x, crossing.y).length()
+	if offset < params.rim_radius - params.ball_radius * 0.5:
+		phase = Phase.SCORED
+		score_offset = offset
+
+
+func _collide_floor() -> void:
+	if position.z > params.ball_radius:
+		return
+	position.z = params.ball_radius
+	if velocity.z < 0.0:
+		velocity.z = -velocity.z * params.floor_restitution
+		velocity.x *= 0.8
+		velocity.y *= 0.8
+	if phase == Phase.FLYING:
+		phase = Phase.MISSED

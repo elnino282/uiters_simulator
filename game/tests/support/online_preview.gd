@@ -4,7 +4,9 @@ extends Control
 ## G2c adds the HUD of Figma 57:76: the chat box with the Figma lines, the emote bar, the key hints, and four players
 ## (paperdolls since G4) with their name tags, one with a chat bubble. G3 adds the login screen (Figma 56:42) as a third
 ## screen, in its desktop development mode. G4 adds the character creator (Figma 56:85) below the row; G5b adds the
-## wardrobe (Figma 85:110) beside it, after the first quest (card, polo, cap worn).
+## wardrobe (Figma 85:110) beside it, after the first quest (card, polo, cap worn). G6a adds the basketball screens:
+## the court menu (Figma 61:49), a first-person Ném bóng round while aiming just after a Hoàn hảo (17:38), its pause
+## (07b) and its result (59:146).
 
 ## Name, head-top point, look, chat bubble.
 const PLAYERS := [
@@ -23,6 +25,9 @@ const PLAYERS := [
 @export var login_screen: LoginScreen
 @export var character_screen: CharacterScreen
 @export var wardrobe_screen: WardrobeScreen
+@export var shootout_screen: ShootoutScreen
+@export var shootout_result: ShootoutResult
+@export var shootout_pause: ShootoutScreen
 
 
 func _ready() -> void:
@@ -45,6 +50,34 @@ func _ready() -> void:
 	var owned: Array[ItemDefinition] = [load("res://data/items/item_uit_shirt.tres"), load("res://data/items/item_freshman_cap.tres")]
 	wardrobe_screen.open(look, "Nguyễn Văn A", &"major_se", true, owned)
 	wardrobe_screen.get_viewport().gui_release_focus()
+	# G6a: an Arcade round in progress, aiming from the top spot just after a Hoàn hảo; its pause; a result.
+	shootout_screen.start(21)
+	shootout_screen.set_process(false)
+	var rules := shootout_screen.rules
+	rules.makes = 12
+	rules.attempts = 18
+	rules.streak = 3
+	rules.points = 31
+	rules.time_left = 42.0
+	rules.clock_started = true
+	rules.spot_index = 2
+	shootout_screen._hold(shootout_screen.params.spot_point(2))
+	(shootout_screen.get_node("%AimHint") as AimHint).dismiss()
+	shootout_screen.aiming = true
+	shootout_screen.swipe = shootout_screen.camera.swipe_for_rim(shootout_screen.ball.position)
+	shootout_screen._sync_aim()
+	(shootout_screen.get_node("%Hud") as ShootoutHud).show_state(rules)
+	var fx := shootout_screen.get_node("%ShotFx") as ShotFx
+	fx.play(ShootoutRules.Grade.PERFECT, {"gained": 7, "extra": 2, "bonus": 2, "streak": 3}, shootout_screen.hoop_screen(), true)
+	fx._process(0.2)
+	fx.set_process(false)
+	shootout_pause.start(21)
+	shootout_pause.set_process(false)
+	(shootout_pause.get_node("%AimHint") as AimHint).dismiss()
+	shootout_pause.pause()
+	shootout_result.show_summary({"makes": 18, "attempts": 26, "points": 41, "accuracy": 0.69, "best_streak": 6,
+			"bonus_points": 8, "clean_makes": 7, "perfect_makes": 2}, true)
+	shootout_result.get_viewport().gui_release_focus()
 	chat_panel.add_message("Minh Anh", "ra sân bóng không?")
 	chat_panel.add_message("Gia Huy", "đợi tui đánh xong bài này")
 	chat_panel.add_system("Thu Trang đã vào phòng")

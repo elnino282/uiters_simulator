@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/shootout_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/outline_label.gd" id="2_outline"]
+
+[node name="ShootoutHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 17:38 (07 · Ném bóng, HUD tối giản), half scale"
+
+[node name="ScoreBox" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 160.0
+offset_bottom = 90.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Score" type="Control" parent="ScoreBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("2_outline")
+text = "0"
+font_type = &"MinigameHudBig"
+
+[node name="Caption" type="Control" parent="ScoreBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("2_outline")
+text = "Kỷ lục —"
+
+[node name="Combo" type="PanelContainer" parent="ScoreBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"ScoreChip"
+
+[node name="ComboLabel" type="Label" parent="ScoreBox/Combo"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "x2"
+
+[node name="Clock" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -60.0
+offset_top = 6.0
+offset_right = 60.0
+offset_bottom = 46.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("2_outline")
+text = "1:00"
+font_type = &"MinigameHudBig"
+centred = true
+
+[node name="PauseButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -34.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 30.0
+grow_horizontal = 0
+focus_mode = 0
+tooltip_text = "Tạm dừng (Esc)"
+theme_type_variation = &"OnlineButton"
+
+[node name="PrevSpot" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -40.0
+offset_right = 40.0
+offset_bottom = -12.0
+grow_vertical = 0
+focus_mode = 0
+tooltip_text = "Vị trí trước (←)"
+theme_type_variation = &"OnlineButton"
+
+[node name="NextSpot" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -40.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+tooltip_text = "Vị trí sau (→)"
+theme_type_variation = &"OnlineButton"

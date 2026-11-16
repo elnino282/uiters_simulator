@@ -1,0 +1,14 @@
+class_name MinigameEntry
+extends Interactable
+## Where a minigame starts (G6, PD-044): pressing E on it asks the shell to open the minigame `game_id` at court or
+## place `court_id`. No dialogue: the interaction is instant.
+
+signal minigame_requested(game_id: StringName, court_id: StringName)
+
+@export var game_id: StringName
+@export var court_id: StringName
+
+
+func interact(actor: Node2D) -> void:
+	super(actor)
+	minigame_requested.emit(game_id, court_id)

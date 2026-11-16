@@ -32,7 +32,7 @@
 [ext_resource type="Resource" path="res://data/levels/level_toa_a.tres" id="30_level_toa_a"]
 [ext_resource type="PackedScene" path="res://scenes/ui/wardrobe_screen.tscn" id="31_wardrobe"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen", "minigame_host")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -48,6 +48,7 @@ key_hints = NodePath("HUD/KeyHints")
 login_screen = NodePath("HUD/LoginScreen")
 character_screen = NodePath("HUD/CharacterScreen")
 wardrobe_screen = NodePath("HUD/WardrobeScreen")
+minigame_host = NodePath("HUD/MinigameHost")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, or the Tòa A interior; the campus stays cached while inside, PD-049)."
 
 [node name="LevelHost" type="Node" parent="."]
@@ -107,6 +108,15 @@ grow_vertical = 2
 [node name="RoomScreen" parent="HUD" instance=ExtResource("21_room_screen")]
 
 [node name="WardrobeScreen" parent="HUD" instance=ExtResource("31_wardrobe")]
+
+[node name="MinigameHost" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/note = "Minigame screens (G6, BasketballWiring): above the room HUD and wardrobe, below the pause menu."
 
 [node name="PauseMenu" parent="HUD" instance=ExtResource("19_pause")]
 
