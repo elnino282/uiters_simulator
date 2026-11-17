@@ -244,6 +244,23 @@ Dẫn bóng 4 · lướt 2 · nhảy ném 3 · chặn 2 · cướp 2 · úp rổ
 - **Luồng:** `VersusWiring` (thuộc `BasketballWiring`): Chọn kiểu đấu 61:150 → độ khó 61:292 → cách chơi 62:200 → trận → kết quả 64:161. Đấu NPC không tính Elo.
 - **Test:** `match_rules_test`, `match_sim_test`, `basketball_ai_test`, `versus_menus_test`, `versus_test`.
 
+### 4.8 Đã dựng ở G9 (17/11) – trận online, Elo
+- **Server:** `ServerMatches` (`scripts/net/server_matches.gd`) giữ một `ServerMatch` cho mỗi sân của mỗi phòng, tick 60 Hz từ `NetServer`.
+  `ServerMatch` (`basketball/net/`, không node, không socket) có phòng chờ rồi chạy `MatchSim`; snapshot 20 Hz.
+- **Dây:** `NetMatch` là node con "Match" của mỗi `NetRoom`: RPC phòng chờ, `Intent` (kèm 2 cái trước đó, có số thứ tự), snapshot, sự kiện, kết quả.
+- **Client:** `MatchClient` dự đoán chuyển động của mình (`MatchSim.step_movement`), vẽ người khác và bóng chậm 6 tick (100 ms), bóng theo server.
+- **Bù trễ:** cướp và chặn xét theo vị trí người chơi đã thấy, lùi tối đa 9 tick (150 ms) (`MatchParams.lag_comp_ticks`).
+- **Phòng chờ** (Figma 62:58, `VersusLobby`): Đội Đỏ / Đội Xanh lá, Đổi đội, Sẵn sàng, chủ trận Bắt đầu, ô trống do NPC lấp, mời người trong phòng
+  (giới hạn 1 lời mời / 5 giây). Mở phòng chờ phải đứng ở sân. Sân đang có trận thì người khác chỉ vào xem được.
+- **Rớt mạng:** ghế giữ theo tài khoản; NPC chơi thay; đăng nhập lại và vào phòng trong 30 giây thì nhận lại ghế; quá hạn hoặc bấm Rời trận là rời trận
+  (tính thua; 1v1 kết thúc ngay).
+- **Giờ trận:** 6 phút (PD-052); bảng điểm hiện đồng hồ; hòa khi hết giờ thì "Bàn thắng vàng".
+- **Elo** (`EloRules`, PD-055): K = 32, đầu 1200, 2v2 lấy trung bình đội, người rời trận nhận điểm của bên thua. Trận có NPC không tính Elo nhưng vẫn lưu lịch sử.
+  Lưu ở `ratings`, `matches`, `match_players` (schema 4) trong một transaction. Màn kết quả hiện Elo trước/sau và BXH Elo; thẻ Đối kháng ở menu sân hiện Elo.
+- **Chat trong trận** là chat phòng (PD-054): ô chat vẫn hiện, gợi ý phím nhường chỗ.
+- **Giả lập trễ để chơi thử:** chạy client với `-- --net-lag-ms 200` (bản phát hành bỏ qua).
+- **Test:** `elo_test`, `versus_netcode_test` (đường truyền giả lập 100/200 ms, 10 % mất gói), `versus_online_test` (socket thật và trong shell).
+
 ---
 
 ## 5. Figma (đã vẽ, 15/11)

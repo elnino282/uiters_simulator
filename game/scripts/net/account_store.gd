@@ -5,11 +5,19 @@ extends RefCounted
 ## version. Schema 2 (G5) adds `progress_json` (GameState.to_progress_json: first-quest steps and items); schema 3
 ## (G6b) adds `scores(id, player_id, game, song_id, score, accuracy, detail_json, created_at)` (one row per accepted
 ## minigame round, `created_at` in Unix seconds) for records and leaderboards; open() migrates older files in place.
+## Schema 4 (G9, PD-056) adds versus ratings and match history: `ratings(player_id, game, rating, wins, losses,
+## updated_at)`, `matches(id, game, mode, room, court, score_a, score_b, winner, rated, started_at, ended_at)` and
+## `match_players(match_id, player_id, team, seat, left, rating_before, rating_after)`; and `friendships(user_a,
+## user_b, status, created_at)` for G10 (user_a asked; status 0 pending, 1 accepted; one row per pair). Writes that
+## touch several rows go through transaction().
 ## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 3
+const SCHEMA_VERSION := 4
+## friendships.status.
+const FRIEND_PENDING := 0
+const FRIEND_ACCEPTED := 1
 const DEFAULT_PATH := "user://uiters.db"
 const MEMORY := ":memory:"
 
@@ -50,11 +58,47 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		created_at INTEGER NOT NULL)""")
 	_exec("CREATE INDEX IF NOT EXISTS scores_by_game ON scores (game, created_at)")
 	_exec("CREATE INDEX IF NOT EXISTS scores_by_song ON scores (game, song_id, created_at)")
+	_exec("""CREATE TABLE IF NOT EXISTS ratings (
+		player_id INTEGER NOT NULL REFERENCES players(id),
+		game TEXT NOT NULL,
+		rating INTEGER NOT NULL,
+		wins INTEGER NOT NULL DEFAULT 0,
+		losses INTEGER NOT NULL DEFAULT 0,
+		updated_at INTEGER NOT NULL,
+		PRIMARY KEY (player_id, game))""")
+	_exec("""CREATE TABLE IF NOT EXISTS matches (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		game TEXT NOT NULL,
+		mode TEXT NOT NULL,
+		room TEXT NOT NULL DEFAULT '',
+		court TEXT NOT NULL DEFAULT '',
+		score_a INTEGER NOT NULL,
+		score_b INTEGER NOT NULL,
+		winner INTEGER NOT NULL,
+		rated INTEGER NOT NULL,
+		started_at INTEGER NOT NULL,
+		ended_at INTEGER NOT NULL)""")
+	_exec("""CREATE TABLE IF NOT EXISTS match_players (
+		match_id INTEGER NOT NULL REFERENCES matches(id),
+		player_id INTEGER NOT NULL REFERENCES players(id),
+		team INTEGER NOT NULL,
+		seat INTEGER NOT NULL,
+		left INTEGER NOT NULL DEFAULT 0,
+		rating_before INTEGER NOT NULL,
+		rating_after INTEGER NOT NULL,
+		PRIMARY KEY (match_id, player_id))""")
+	_exec("""CREATE TABLE IF NOT EXISTS friendships (
+		user_a INTEGER NOT NULL REFERENCES players(id),
+		user_b INTEGER NOT NULL REFERENCES players(id),
+		status INTEGER NOT NULL,
+		created_at INTEGER NOT NULL)""")
+	_exec("CREATE UNIQUE INDEX IF NOT EXISTS friendships_pair ON friendships (min(user_a, user_b), max(user_a, user_b))")
 	return true
 
 
 ## Schema 1 (G3) → 2 (G5): adds players.progress_json; existing accounts keep their rows and start without progress.
-## Schema 2 → 3 (G6b) only adds the scores table (created in open()).
+## Schema 2 → 3 (G6b) only adds the scores table and 3 → 4 (G9) the rating, match and friendship tables (created in
+## open()).
 func _migrate() -> void:
 	if schema_version() < 2:
 		var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
@@ -161,6 +205,81 @@ func rank_of(player_id: int, game: String, since: int, song_id: String = "") -> 
 	var rows := _select("""SELECT COUNT(*) AS n FROM (SELECT player_id, MAX(score) AS best FROM scores
 		WHERE game = ? AND song_id = ? AND created_at >= ? GROUP BY player_id) WHERE best > ?""", [game, song_id, since, best])
 	return int(rows[0].n) + 1 if not rows.is_empty() else 0
+
+
+## The versus rating of `player_id` in `game`; `start` if it has never played a rated match.
+func rating(player_id: int, game: String, start: int) -> int:
+	var rows := _select("SELECT rating FROM ratings WHERE player_id = ? AND game = ?", [player_id, game])
+	return int(rows[0].rating) if not rows.is_empty() else start
+
+
+## {rating, wins, losses} of `player_id` in `game` (the start rating and zeros before its first rated match).
+func rating_row(player_id: int, game: String, start: int) -> Dictionary:
+	var rows := _select("SELECT rating, wins, losses FROM ratings WHERE player_id = ? AND game = ?", [player_id, game])
+	if rows.is_empty():
+		return {"rating": start, "wins": 0, "losses": 0}
+	return {"rating": int(rows[0].rating), "wins": int(rows[0].wins), "losses": int(rows[0].losses)}
+
+
+## Saves a finished match and, when it is rated, the new ratings, all or nothing. `info`: {game, mode, room, court,
+## score_a, score_b, winner, rated, started_at, ended_at}. `players`: [{player_id, team, seat, left, rating_before,
+## rating_after, won}]. Returns the match's id, or 0 if nothing was saved.
+func record_match(info: Dictionary, players: Array[Dictionary]) -> int:
+	var saved := [0]
+	var ok := transaction(func() -> bool:
+		if not _exec("""INSERT INTO matches (game, mode, room, court, score_a, score_b, winner, rated, started_at, ended_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", [info.game, info.mode, info.room, info.court, info.score_a,
+				info.score_b, info.winner, 1 if info.rated else 0, info.started_at, info.ended_at]):
+			return false
+		saved[0] = int(_db.get(&"last_insert_rowid"))
+		for entry in players:
+			if not _exec("""INSERT INTO match_players (match_id, player_id, team, seat, left, rating_before, rating_after)
+					VALUES (?, ?, ?, ?, ?, ?, ?)""", [saved[0], entry.player_id, entry.team, entry.seat,
+					1 if entry.left else 0, entry.rating_before, entry.rating_after]):
+				return false
+			if info.rated and not _exec("""INSERT INTO ratings (player_id, game, rating, wins, losses, updated_at)
+					VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(player_id, game) DO UPDATE SET rating = excluded.rating,
+					wins = wins + excluded.wins, losses = losses + excluded.losses, updated_at = excluded.updated_at""",
+					[entry.player_id, info.game, entry.rating_after, 1 if entry.won else 0, 0 if entry.won else 1, info.ended_at]):
+				return false
+		return true)
+	return saved[0] if ok else 0
+
+
+## The rating leaderboard of `game`: highest first (then the earliest to reach it), at most `limit` rows of
+## {player_id, name, score} (the rating is the score, so the leaderboard views show it like any other).
+func rating_board(game: String, limit: int) -> Array[Dictionary]:
+	var rows := _select("""SELECT r.player_id AS player_id, p.name AS name, r.rating AS rating FROM ratings r
+		JOIN players p ON p.id = r.player_id WHERE r.game = ?
+		ORDER BY r.rating DESC, r.updated_at ASC, r.player_id ASC LIMIT ?""", [game, limit])
+	var out: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		out.append({"player_id": int(row.player_id), "name": str(row.name), "score": int(row.rating)})
+	return out
+
+
+## The 1-based rank of `player_id` on that leaderboard (0 before its first rated match).
+func rating_rank(player_id: int, game: String) -> int:
+	var own := _select("SELECT rating FROM ratings WHERE player_id = ? AND game = ?", [player_id, game])
+	if own.is_empty():
+		return 0
+	var rows := _select("SELECT COUNT(*) AS n FROM ratings WHERE game = ? AND rating > ?", [game, int(own[0].rating)])
+	return int(rows[0].n) + 1 if not rows.is_empty() else 0
+
+
+## How many matches are saved (tests).
+func match_count() -> int:
+	var rows := _select("SELECT COUNT(*) AS n FROM matches")
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+## Runs `work` (a Callable that returns true to keep its writes) inside one transaction: all of it or none.
+func transaction(work: Callable) -> bool:
+	if not _exec("BEGIN IMMEDIATE"):
+		return false
+	var ok: bool = work.call()
+	_exec("COMMIT" if ok else "ROLLBACK")
+	return ok
 
 
 func _exec(sql: String, bindings: Array = []) -> bool:

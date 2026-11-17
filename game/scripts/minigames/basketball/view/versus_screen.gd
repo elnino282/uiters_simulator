@@ -7,6 +7,10 @@ extends Control
 ## heads, the timing ring round the player's athlete in a jump shot, the zone hint (2 or 3 points), a word for a
 ## block, a steal and a dunk, the key hints and Esc for the match's own pause (64:81), which also opens the controls
 ## page (62:200). Offline the pause stops the match. It reports through signals; VersusWiring listens.
+## Online (G9, start_online): the server runs the match and this screen only shows a MatchClient's view of it: the
+## player's keys go to the client, which predicts the player's athlete and shows the others and the ball 100 ms
+## behind; someone who watches has no seat and no keys. The pause does not stop an online match; the scoreboard
+## shows the clock; the key hints give way to the room chat.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, seconds, stats, rated}.
 signal match_finished(summary: Dictionary)
@@ -19,6 +23,9 @@ const TEAM_NAMES: PackedStringArray = ["ĐỎ", "XANH"]
 const TEAM_TURN: PackedStringArray = ["Lượt: Đỏ tấn công", "Lượt: Xanh tấn công"]
 const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
 const WIN_FORMAT := "Chạm %d"
+const CLOCK_FORMAT := "Chạm %d · %d:%02d"
+const GOLDEN := "Bàn thắng vàng"
+const WATCHING := "Đang xem trận"
 const YOU := "Bạn"
 ## Fictional students on the other seats.
 const NPC_NAMES: PackedStringArray = ["Minh Anh", "Gia Huy", "Lan Chi", "Quốc Bảo"]
@@ -49,6 +56,8 @@ var art := VersusArt.new()
 ## One input source per seat: LocalInput or AIInput.
 var inputs: Array = []
 var stats := {"shots": 0, "makes": 0, "threes": 0, "dunks": 0, "steals": 0, "blocks": 0}
+## The online match's client, or null offline.
+var online: MatchClient
 var _local := LocalInput.new()
 var _views: Array[AthleteView] = []
 var _ball: VersusBall
@@ -98,6 +107,26 @@ func start(match_mode: StringName, level: StringName, rng_seed: int) -> void:
 	_refresh()
 
 
+## Shows the online match of `client`; `names` are the seats' display names. The player sits on the client's seat
+## (-1: only watching).
+func start_online(client: MatchClient, match_mode: StringName, names: PackedStringArray) -> void:
+	online = client
+	mode = match_mode
+	difficulty = &""
+	my_seat = client.my_seat
+	sim = client.sim
+	client.event.connect(_on_event)
+	inputs.clear()
+	_build_court(sim.team_size, names)
+	($Hints as Control).hide()
+	_camera_x = clampf(client.ball_point().x, -CAMERA_LIMIT, CAMERA_LIMIT)
+	_refresh()
+
+
+func is_online() -> bool:
+	return online != null
+
+
 func is_over() -> bool:
 	return sim != null and sim.rules.is_over()
 
@@ -108,7 +137,7 @@ func pause() -> void:
 	paused = true
 	_local.enabled = false
 	if _pause != null:
-		_pause.call(&"open", false)
+		_pause.call(&"open", is_online())
 
 
 func resume() -> void:
@@ -123,7 +152,15 @@ func resume() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if sim == null or paused:
+	if sim == null:
+		return
+	if is_online():
+		# The server decides everything, also when the match is over; the pause only takes the keys away.
+		_local.enabled = not paused and not get_viewport().gui_get_focus_owner() is LineEdit
+		online.advance(_local.intent(sim) if my_seat >= 0 else null)
+		_refresh()
+		return
+	if paused:
 		return
 	if is_over():
 		_end_ticks -= 1
@@ -149,7 +186,7 @@ func _input(event: InputEvent) -> void:
 		pause()
 
 
-func _build_court(team_size: int) -> void:
+func _build_court(team_size: int, names: PackedStringArray = PackedStringArray()) -> void:
 	_court.params = PARAMS
 	_court.art = art
 	_court.queue_redraw()
@@ -171,6 +208,8 @@ func _build_court(team_size: int) -> void:
 		view.is_local = athlete.seat == my_seat
 		if view.is_local:
 			view.display_name = YOU
+		elif athlete.seat < names.size():
+			view.display_name = names[athlete.seat]
 		else:
 			view.display_name = NPC_NAMES[npc % NPC_NAMES.size()]
 			npc += 1
@@ -183,8 +222,8 @@ func _build_court(team_size: int) -> void:
 
 ## Moves everything on screen to the simulation's state.
 func _refresh() -> void:
-	var ball := sim.ball_world()
-	if sim.ball_mode == MatchSim.BallMode.HELD and sim.holder >= 0 and sim.athletes[sim.holder].action == AthleteState.Action.FREE:
+	var ball := online.ball_point() if is_online() else sim.ball_world()
+	if not is_online() and sim.ball_mode == MatchSim.BallMode.HELD and sim.holder >= 0 and sim.athletes[sim.holder].action == AthleteState.Action.FREE:
 		ball.z = sim.athletes[sim.holder].z + MatchSim.CARRY_HEIGHT * absf(sin(sim.tick * 0.3))  # the dribble
 	_camera_x = lerpf(_camera_x, clampf(ball.x, -CAMERA_LIMIT, CAMERA_LIMIT), CAMERA_EASE)
 	_court.position = Vector2(roundf(VIEW_CENTRE.x - _camera_x), VIEW_CENTRE.y)
@@ -200,10 +239,17 @@ func _refresh() -> void:
 	var turn := %Turn as Label
 	turn.text = TEAM_TURN[sim.rules.possession]
 	turn.add_theme_color_override(&"font_color", TEAM_COLOURS[sim.rules.possession])
-	var me := sim.athletes[my_seat]
+	var win := %WinLabel as Label
+	if sim.rules.phase == MatchRules.Phase.GOLDEN:
+		win.text = GOLDEN
+	elif sim.rules.ticks_left >= 0:
+		win.text = CLOCK_FORMAT % [PARAMS.win_score, sim.rules.ticks_left / 3600, sim.rules.ticks_left / 60 % 60]
 	var zone := %Zone as Label
-	zone.visible = sim.holder == my_seat and sim.rules.phase != MatchRules.Phase.INBOUND
+	zone.visible = my_seat >= 0 and sim.holder == my_seat and sim.rules.phase != MatchRules.Phase.INBOUND
+	if my_seat < 0:
+		turn.text = WATCHING
 	if zone.visible:
+		var me := sim.athletes[my_seat]
 		zone.text = ZONE_TEXT[MatchRules.points_for(me.pos, sim.attack_hoop(me.team), false, PARAMS)]
 		var at := _screen_point(Vector3(me.pos.x, me.pos.y, me.z)) + Vector2(-zone.size.x - 14.0, -22.0)
 		zone.position = at.clamp(Vector2(4, 44), size - zone.size - Vector2(4, 44)).round()
@@ -218,7 +264,7 @@ func _screen_point(at: Vector3) -> Vector2:
 
 
 func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
-	var mine := sim.team_of(my_seat)
+	var mine := sim.team_of(my_seat) if my_seat >= 0 else -1
 	match kind:
 		&"shot":
 			if sim.team_of(a) == mine:
@@ -280,7 +326,7 @@ func _open_how_to() -> void:
 func _close_how_to() -> void:
 	_how_to.hide()
 	if _pause != null:
-		_pause.call(&"open", false)
+		_pause.call(&"open", is_online())
 
 
 func _style_chip(label: Label, colour: Color) -> void:

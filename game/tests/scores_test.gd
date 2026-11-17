@@ -37,7 +37,7 @@ func _test_week() -> void:
 
 func _test_store() -> void:
 	var store := AccountStore.new()
-	check(store.open(AccountStore.MEMORY) and store.schema_version() == 3, "A new database is at schema 3")
+	check(store.open(AccountStore.MEMORY) and store.schema_version() == AccountStore.SCHEMA_VERSION, "A new database is at the current schema")
 	var lan: int = store.find_or_create("dev:lan", "Lan").id
 	var huy: int = store.find_or_create("dev:huy", "Huy").id
 	var an: int = store.find_or_create("dev:an", "An").id
@@ -69,7 +69,7 @@ func _test_store() -> void:
 	db.call(&"query", "INSERT INTO players (google_sub, name, created_at, progress_json) VALUES ('google:2', 'Cũ', '2026-11-15', '{\"items\":[]}')")
 	db.call(&"close_db")
 	var old := AccountStore.new()
-	check(old.open(V2_DB) and old.schema_version() == 3, "A schema 2 file opens at schema 3")
+	check(old.open(V2_DB) and old.schema_version() == AccountStore.SCHEMA_VERSION, "A schema 2 file opens at the current schema")
 	var row := old.find_or_create("google:2", "")
 	check(not row.is_new and str(old.player(row.id).progress_json) == '{"items":[]}', "Its account and progress are kept")
 	old.add_score(row.id, GAME, 12, 0.4, "{}", MONDAY)

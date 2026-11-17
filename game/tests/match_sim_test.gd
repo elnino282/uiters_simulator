@@ -22,6 +22,7 @@ func run_tests() -> void:
 	_test_jump_shot()
 	_test_fake_and_dunk()
 	_test_steal()
+	_test_lag_compensation()
 	_test_block()
 	_test_pass_and_pickup()
 	_test_end()
@@ -279,6 +280,37 @@ func _test_steal() -> void:
 	_step(behind, {1: Intent.make(Vector2.ZERO, Intent.STEAL)})
 	_step(behind, {}, PARAMS.steal_active_tick)
 	check_eq(behind.holder, 0, "A lunge away from the holder takes nothing")
+
+
+## A stealer whose player saw the holder a few ticks ago (an online player): the lunge is judged by what it saw, but
+## never further back than the limit.
+func _test_lag_compensation() -> void:
+	for case: Array in [[6, true, "150 ms back is honoured"], [20, false, "but no further back than the limit"]]:
+		var sim := _live()
+		var holder := sim.athletes[0]
+		var thief := sim.athletes[1]
+		holder.pos = Vector2(0, 0)
+		thief.pos = Vector2(PARAMS.steal_range + 6.0, 0)
+		thief.facing = Vector2.LEFT
+		_step(sim, {}, 2)
+		var seen_at := sim.tick
+		# The holder runs away for `case[0]` ticks; the stealer still sees it where it stood.
+		_step(sim, {0: Intent.make(Vector2.LEFT)}, int(case[0]) - PARAMS.steal_active_tick)
+		var press := Intent.make(Vector2.ZERO, Intent.STEAL)
+		press.view_tick = seen_at
+		var hold := Intent.make(Vector2.ZERO, Intent.STEAL)
+		hold.view_tick = seen_at
+		_step(sim, {0: Intent.make(Vector2.LEFT), 1: press})
+		_step(sim, {0: Intent.make(Vector2.LEFT), 1: hold}, PARAMS.steal_active_tick)
+		check_eq(sim.holder == 1, case[1], "Lag compensation: %s" % case[2])
+	var late := _live()
+	late.athletes[0].pos = Vector2(0, 0)
+	late.athletes[1].pos = Vector2(PARAMS.steal_range + 6.0, 0)
+	late.athletes[1].facing = Vector2.LEFT
+	_step(late, {0: Intent.make(Vector2.LEFT)}, 6 - PARAMS.steal_active_tick + 2)
+	_step(late, {0: Intent.make(Vector2.LEFT), 1: Intent.make(Vector2.ZERO, Intent.STEAL)})
+	_step(late, {0: Intent.make(Vector2.LEFT)}, PARAMS.steal_active_tick)
+	check_eq(late.holder, 0, "Without it the same lunge reaches nothing")
 
 
 func _test_block() -> void:

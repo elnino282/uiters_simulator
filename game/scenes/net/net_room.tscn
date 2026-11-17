@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/net/net_room.gd" id="1_room"]
+[ext_resource type="Script" path="res://scripts/net/net_match.gd" id="2_match"]
 
 [node name="NetRoom" type="Node2D"]
 y_sort_enabled = true
@@ -12,3 +13,6 @@ y_sort_enabled = true
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
 _spawnable_scenes = PackedStringArray("res://scenes/net/remote_player.tscn")
 spawn_path = NodePath("../Players")
+
+[node name="Match" type="Node" parent="."]
+script = ExtResource("2_match")

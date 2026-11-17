@@ -28,6 +28,8 @@ const PIANO_SEND_RATE := 10.0
 const PIANO_BATCH_NOTES := 16
 
 @onready var players: Node2D = $Players
+## The online versus match's RPCs (G9).
+@onready var match: NetMatch = $Match
 
 
 ## Client side: sends the local player's position to the server (unreliable: a newer one follows soon).

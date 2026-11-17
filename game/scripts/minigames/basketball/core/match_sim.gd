@@ -220,6 +220,7 @@ func _step_athlete(athlete: AthleteState, intent: Intent) -> void:
 	var released := athlete.prev_buttons & ~intent.buttons
 	athlete.prev_buttons = intent.buttons
 	athlete.last_seq = intent.seq
+	athlete.view_tick = intent.view_tick
 	athlete.steal_cd = maxi(athlete.steal_cd - 1, 0)
 	athlete.dash_cd = maxi(athlete.dash_cd - 1, 0)
 	athlete.block_cd = maxi(athlete.block_cd - 1, 0)
@@ -418,11 +419,29 @@ func _set_ball_world(at: Vector3, velocity: Vector3) -> void:
 	ball.launch(CourtFrame.velocity_to_local(velocity, frame_side))
 
 
+## Where `other` stood as `athlete`'s player saw it: now, or up to `lag_comp_ticks` ago when its Intent says which
+## tick it was looking at (an online player sees the others a little late; G9).
+func _seen(other: AthleteState, athlete: AthleteState) -> Vector3:
+	var row := _seen_row(athlete)
+	if row.is_empty():
+		return Vector3(other.pos.x, other.pos.y, other.z)
+	return Vector3(row[other.seat * 4], row[other.seat * 4 + 1], row[other.seat * 4 + 2])
+
+
+## The history row `athlete`'s player was looking at, or an empty one for the present.
+func _seen_row(athlete: AthleteState) -> PackedFloat32Array:
+	if athlete.view_tick < 0 or athlete.view_tick >= tick:
+		return PackedFloat32Array()
+	var back := mini(tick - 1 - athlete.view_tick, params.lag_comp_ticks - 1)
+	return _history[maxi(_history.size() - 1 - maxi(back, 0), 0)]
+
+
 func _try_steal(athlete: AthleteState) -> void:
 	var victim := athletes[holder] if holder >= 0 else null
 	if victim != null and victim.team != athlete.team \
 			and victim.action in [AthleteState.Action.FREE, AthleteState.Action.FAKE, AthleteState.Action.JUMP_SHOT]:
-		var to_victim := victim.pos - athlete.pos
+		var seen := _seen(victim, athlete)
+		var to_victim := Vector2(seen.x, seen.y) - athlete.pos
 		if to_victim.length() <= params.steal_range \
 				and (to_victim.is_zero_approx() or athlete.facing.dot(to_victim.normalized()) >= params.steal_cone):
 			victim.action = AthleteState.Action.STUN
@@ -440,8 +459,10 @@ func _try_steal(athlete: AthleteState) -> void:
 
 func _try_block(athlete: AthleteState) -> void:
 	var hand := Vector3(athlete.pos.x, athlete.pos.y, athlete.z + params.block_reach)
+	var row := _seen_row(athlete)
+	var ball_seen := ball_world() if row.is_empty() else Vector3(row[athletes.size() * 4], row[athletes.size() * 4 + 1], row[athletes.size() * 4 + 2])
 	if ball_mode == BallMode.SHOT and shooter >= 0 and athletes[shooter].team != athlete.team \
-			and ball_age <= params.block_window_ticks and hand.distance_to(ball_world()) <= params.block_radius:
+			and ball_age <= params.block_window_ticks and hand.distance_to(ball_seen) <= params.block_radius:
 		var victim := shooter
 		var at := ball_world()
 		var back := Vector2(athletes[victim].pos.x - athlete.pos.x, athletes[victim].pos.y - athlete.pos.y)
@@ -453,7 +474,7 @@ func _try_block(athlete: AthleteState) -> void:
 		event.emit(tick, &"block", athlete.seat, victim)
 	elif ball_mode == BallMode.HELD and holder >= 0 and athletes[holder].team != athlete.team \
 			and athletes[holder].action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.DUNK] \
-			and hand.distance_to(hand_of(athletes[holder])) <= params.block_radius:
+			and hand.distance_to(ball_seen) <= params.block_radius:
 		var victim := athletes[holder]
 		_pop_ball(victim, athlete.pos)
 		event.emit(tick, &"block", athlete.seat, victim.seat)

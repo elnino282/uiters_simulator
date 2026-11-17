@@ -1,0 +1,320 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/versus_online_test.gd
+## G9, PD-055/056: online versus with a real server and real clients. A lobby opens only for a member standing at the
+## court; its state carries names, Elo and who can be invited; invitations arrive and are limited; a second member
+## joins, only the host starts, both get their seats and a first snapshot; the court is then busy and a third member
+## can only watch. The player's Intents move its athlete on the server and the snapshots bring the match back. A
+## finished rated 1v1 moves 16 Elo points, is saved, and everyone gets the result with the rating leaderboard; the
+## rating can be asked for. A player who drops out gets the seat back after logging in again; Rời trận is a loss.
+## A 2v2 with computer players is saved but changes no rating. In the shell: the online kinds are open, Bạn bè 1v1
+## shows the lobby (62:58) with both people, the host's Bắt đầu starts the match on screen, the room chat stays, the
+## view follows the server, the pause does not stop it, the result shows the Elo change and the leaderboard, and an
+## invitation shows as a notice.
+
+const COURT := &"loc_basketball_court_1"
+const COURT_AT := Vector2(478, -1886)
+const GAME := EloRules.GAME_ID
+const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const TEST_SETTINGS := "user://test_versus_online_settings.cfg"
+
+var server: NetServer
+var clients: Dictionary[String, Dictionary] = {}
+## Per client name: what its NetMatch told it.
+var lobbies: Dictionary[String, Array] = {}
+var starts: Dictionary[String, Array] = {}
+var snapshots: Dictionary[String, Array] = {}
+var results: Dictionary[String, Array] = {}
+var refusals: Dictionary[String, Array] = {}
+var invitations: Dictionary[String, Array] = {}
+var ratings: Dictionary[String, Array] = {}
+
+
+func run_tests() -> void:
+	server = NetTestSupport.start_server(self)
+	var uptime := [100.0]
+	server.matches.uptime = func() -> float: return uptime[0]
+	for person: Array in [["A", "Minh Khoa"], ["B", "Bao Ngoc"], ["C", "Gia Huy"]]:
+		check(await _connect(person[0], person[1]), "%s is in the room" % person[1])
+	await _test_lobby(uptime)
+	await _test_match_and_elo()
+	await _test_drop_and_return()
+	await _test_leaving_is_a_loss()
+	await _test_npc_fill_is_unrated()
+	await _test_shell()
+	NetTestSupport.cleanup(server, clients.values())
+	await ticks(2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _net(key: String) -> NetClient:
+	return clients[key].net as NetClient
+
+
+func _match(key: String) -> NetMatch:
+	return _net(key).room.match
+
+
+func _peer(key: String) -> int:
+	return _net(key).api.get_unique_id()
+
+
+## A client that is logged in as `display_name`, in the shared room and standing at the court.
+func _connect(key: String, display_name: String) -> bool:
+	var client: Dictionary = NetTestSupport.make_client(self, key + str(clients.size()))
+	clients[key] = client
+	var net := client.net as NetClient
+	net.connect_to(NetTestSupport.url(server))
+	if not await NetTestSupport.wait_until(self, func() -> bool: return net.is_online()):
+		return false
+	if not await NetTestSupport.login(self, client, display_name):
+		return false
+	# Listen from the moment the room exists on this client: the server may put the player straight back into a match.
+	net.room_joined.connect(func(_code: String) -> void:
+		lobbies[key] = record(net.room.match.lobby_received)
+		starts[key] = record(net.room.match.started)
+		snapshots[key] = record(net.room.match.snapshot_received)
+		results[key] = record(net.room.match.ended)
+		refusals[key] = record(net.room.match.refused)
+		invitations[key] = record(net.room.match.invited)
+		ratings[key] = record(net.room.match.rating_received))
+	net.join(display_name, RoomRules.PUBLIC_CODE)
+	var peer := net.api.get_unique_id()
+	var ready := await NetTestSupport.wait_until(self, func() -> bool:
+		return net.room != null and server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer) != null)
+	if not ready:
+		return false
+	(client.player as Node2D).position = COURT_AT
+	server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer).net_position = COURT_AT
+	return true
+
+
+func _wait(condition: Callable) -> bool:
+	return await NetTestSupport.wait_until(self, condition)
+
+
+func _account(key: String) -> int:
+	return server.login.account_of(_peer(key))
+
+
+## A and B in a started 1v1 at the court (A hosts on seat 0).
+func _start_1v1() -> ServerMatch:
+	var before := [starts["A"].size(), starts["B"].size()]
+	_match("A").open(COURT, &"friend_1v1")
+	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
+	_match("B").open(COURT, &"friend_1v1")
+	var found := server.matches.match_at("UIT", COURT)
+	await _wait(func() -> bool: return found.people().size() == 2)
+	_match("A").set_ready(true)
+	_match("B").set_ready(true)
+	await _wait(func() -> bool: return found.can_start())
+	_match("A").start()
+	await _wait(func() -> bool: return starts["A"].size() > before[0] and starts["B"].size() > before[1])
+	return found
+
+
+func _test_lobby(uptime: Array) -> void:
+	server.lobby.room("UIT").player_node(_peer("C")).net_position = Vector2(0, 0)
+	_match("C").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return refusals["C"].size() == 1) and refusals["C"][0][0] == ServerMatches.Refusal.NOT_AT_COURT, "A lobby opens only for someone standing at the court")
+	_match("A").open(COURT, &"tournament")
+	check(await _wait(func() -> bool: return refusals["A"].size() == 1) and refusals["A"][0][0] == ServerMatches.Refusal.UNKNOWN_MODE, "and only for a known kind of match")
+	_match("A").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return lobbies["A"].size() >= 1), "A opens the court's lobby")
+	var state: Dictionary = lobbies["A"].back()[0]
+	check(str(state.mode) == "friend_1v1" and int(state.host) == _peer("A") and (state.seats as Array).size() == 2, "and gets its state: a 1v1, hosted by A")
+	check(str(state.seats[0].name) == "Minh Khoa" and int(state.seats[0].elo) == PARAMS.elo_start and state.seats[1].npc and not state.rated, "with A's name and start Elo, and a free seat (so not rated yet)")
+	var names: Array = (state.candidates as Array).map(func(row: Dictionary) -> String: return str(row.name))
+	names.sort()
+	check_eq(names, ["Bao Ngoc", "Gia Huy"], "It lists the room members who can be invited")
+	_match("A").invite(_peer("B"))
+	check(await _wait(func() -> bool: return invitations["B"].size() == 1), "An invitation reaches the member")
+	check_eq(invitations["B"][0], ["Minh Khoa", String(COURT), "friend_1v1"], "naming who asks, where and for what")
+	for index in 6:
+		_match("A").invite(_peer("C"))
+	await ticks(30)
+	check(invitations["C"].size() <= 2, "Invitations are limited (%d of 6 arrived)" % invitations["C"].size())
+	_match("B").invite(_peer("C"))
+	await ticks(20)
+	check(invitations["C"].size() <= 2, "and only someone in a lobby can invite")
+	uptime[0] += 60.0
+	_match("B").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return lobbies["B"].size() >= 1 and (lobbies["B"].back()[0].seats as Array).all(func(row: Dictionary) -> bool: return not row.npc)), "B joins the same lobby")
+	check(lobbies["A"].back()[0].rated, "Two people and no free seat: the match will be rated")
+	_match("A").set_ready(true)
+	_match("B").set_ready(true)
+	check(await _wait(func() -> bool: return lobbies["B"].back()[0].can_start), "Both ready: the match can start")
+	_match("B").start()
+	await ticks(20)
+	check(starts["A"].is_empty(), "Only the host starts it")
+	_match("A").leave()
+	_match("B").leave()
+	check(await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) == null), "A lobby everyone left is closed")
+
+
+func _test_match_and_elo() -> void:
+	var found := await _start_1v1()
+	check(found.phase == ServerMatch.Phase.PLAYING and found.rated, "The host starts a rated 1v1")
+	var info: Dictionary = starts["A"].back()[0]
+	check(int(info.seat) == 0 and int(starts["B"].back()[0].seat) == 1 and str(info.mode) == "friend_1v1" and not info.resumed, "Both are told their seats")
+	check_eq(Array(info.names), ["Minh Khoa", "Bao Ngoc"], "and the names")
+	server.lobby.room("UIT").player_node(_peer("C")).net_position = COURT_AT
+	_match("C").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return refusals["C"].size() == 2) and refusals["C"].back()[0] == ServerMatches.Refusal.BUSY, "The court is busy for a third member")
+	_match("C").spectate(COURT, true)
+	check(await _wait(func() -> bool: return starts["C"].size() == 1) and int(starts["C"][0][0].seat) == -1, "who can watch")
+	check(await _wait(func() -> bool: return snapshots["C"].size() >= 3 and snapshots["A"].size() >= 3), "Snapshots go to the players and to the watcher")
+
+	# A's client: its Intents move its athlete on the server, and its view follows.
+	var client := MatchClient.new(PARAMS, 1, 0, int(info.tick), starts["A"].back()[1])
+	client.send_input = _match("A").send_input
+	_match("A").snapshot_received.connect(client.on_snapshot)
+	await ticks(PARAMS.inbound_ticks)
+	var athlete := found.sim.athletes[0]
+	var from := athlete.pos
+	for tick in 90:
+		client.advance(Intent.make(Vector2.DOWN))
+		await ticks(1)
+	check(athlete.pos.y > from.y + 60.0, "A's Intents move its athlete on the server")
+	for tick in 40:
+		client.advance(Intent.new())
+		await ticks(1)
+	check(client.sim.athletes[0].pos.distance_to(athlete.pos) < 1.0, "and A's view ends where the server put it")
+	check_eq(found.sim.rules.ticks_left > 0 and found.sim.rules.ticks_left < PARAMS.online_time_limit_seconds * 60, true, "The 6-minute clock is running")
+	_match("A").snapshot_received.disconnect(client.on_snapshot)
+
+	found.sim.rules.score[0] = 9
+	found.sim._score(0, 2, 0)
+	check(await _wait(func() -> bool: return results["A"].size() == 1 and results["B"].size() == 1 and results["C"].size() == 1), "The end reaches the players and the watcher")
+	var won: Dictionary = results["A"][0][0]
+	var lost: Dictionary = results["B"][0][0]
+	check(int(won.winner) == 0 and int(won.my_team) == 0 and won.rated and int(won.score[0]) == 11, "A's result: its team won a rated match")
+	check(int(won.elo_before) == 1200 and int(won.elo_after) == 1216 and int(lost.elo_before) == 1200 and int(lost.elo_after) == 1184, "Equal players: the winner gains 16, the loser loses 16")
+	check(int(results["C"][0][0].my_team) == -1 and not results["C"][0][0].has("elo_after"), "The watcher's result has no rating")
+	var top: Array = won.board.top
+	check(top.size() == 2 and str(top[0].name) == "Minh Khoa" and int(top[0].score) == 1216 and top[0].mine, "The result carries the rating leaderboard")
+	check(server.accounts.match_count() == 1 and server.accounts.rating(_account("A"), GAME, 1200) == 1216
+			and server.accounts.rating_row(_account("B"), GAME, 1200) == {"rating": 1184, "wins": 0, "losses": 1}, "The match and the ratings are saved")
+	check(server.matches.match_at("UIT", COURT) == null, "The court is free again")
+	_match("B").request_rating()
+	check(await _wait(func() -> bool: return ratings["B"].size() == 1), "A player can ask for its rating")
+	check(int(ratings["B"][0][0].rating) == 1184 and int(ratings["B"][0][0].rank) == 2, "and gets it with its rank")
+
+
+func _test_drop_and_return() -> void:
+	var found := await _start_1v1()
+	var account := _account("B")
+	_net("B").disconnect_from_server()
+	check(await _wait(func() -> bool: return found.people().size() == 1), "B drops out of the match")
+	check(found.seat_of_account(account) == 1 and found.phase == ServerMatch.Phase.PLAYING, "Its seat waits for the account")
+	(clients["B"].holder as Node).free()
+	check(await _connect("B", "Bao Ngoc"), "B logs in again and joins the room")
+	check(await _wait(func() -> bool: return starts["B"].size() == 1), "and is put back into the match")
+	check(starts["B"][0][0].resumed and int(starts["B"][0][0].seat) == 1 and found.seat_of(_peer("B")) == 1, "in its own seat")
+	found.sim.rules.score[1] = 9
+	found.sim._score(1, 2, 1)
+	check(await _wait(func() -> bool: return results["B"].size() == 1), "The match ends normally")
+	check(int(results["B"][0][0].elo_after) > 1184 and not results["B"][0][0].left, "B, who came back, did not leave: it wins its points")
+
+
+func _test_leaving_is_a_loss() -> void:
+	var before_a := server.accounts.rating(_account("A"), GAME, 1200)
+	var before_b := server.accounts.rating(_account("B"), GAME, 1200)
+	var count := results["B"].size()
+	await _start_1v1()
+	_match("A").leave()
+	check(await _wait(func() -> bool: return results["B"].size() > count), "Rời trận ends a 1v1")
+	var result: Dictionary = results["B"].back()[0]
+	check(int(result.winner) == 1 and int(result.elo_after) > before_b, "The one who stayed wins")
+	check(server.accounts.rating(_account("A"), GAME, 1200) < before_a, "The one who left loses rating")
+
+
+func _test_npc_fill_is_unrated() -> void:
+	var matches := server.accounts.match_count()
+	var before := server.accounts.rating(_account("A"), GAME, 1200)
+	var count := results["A"].size()
+	_match("A").open(COURT, &"online_2v2")
+	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
+	var found := server.matches.match_at("UIT", COURT)
+	_match("A").set_ready(true)
+	await _wait(func() -> bool: return found.can_start())
+	_match("A").start()
+	check(await _wait(func() -> bool: return found.phase == ServerMatch.Phase.PLAYING) and not found.rated and found.sim.athletes.size() == 4, "A 2v2 with computer players starts unrated")
+	found.sim.rules.score[0] = 9
+	found.sim._score(0, 2, 0)
+	check(await _wait(func() -> bool: return results["A"].size() > count), "It ends")
+	var result: Dictionary = results["A"].back()[0]
+	check(not result.rated and int(result.elo_after) == int(result.elo_before), "with no rating change")
+	check(server.accounts.match_count() == matches + 1 and server.accounts.rating(_account("A"), GAME, 1200) == before, "The match is kept in the history; the rating is not touched")
+
+
+func _test_shell() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.net.server_url = NetTestSupport.url(server)
+	root.add_child(game)
+	check(await NetTestSupport.login_shell(self, game, "Thanh Tam"), "The shell logs in")
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.chat_panel.visible), "and joins UIT")
+	var peer := game.net.api.get_unique_id()
+	check(await _wait(func() -> bool: return server.lobby.room("UIT").player_node(peer) != null), "The server spawns the player")
+	game.gameplay.player.global_position = COURT_AT
+	server.lobby.room("UIT").player_node(peer).net_position = COURT_AT
+	await ticks(5)
+	var basketball := game.basketball
+	check(basketball.open(COURT), "The court menu opens")
+	var menu := basketball.screen as CourtMenu
+	check(await _wait(func() -> bool: return (menu.get_node("%VersusChip") as Label).text == "Elo: 1200"), "Online the court menu shows the player's Elo")
+	(menu.get_node("%PlayVersus") as Button).pressed.emit()
+	await ticks(2)
+	var kinds := basketball.screen as VersusModeMenu
+	check(kinds != null and not (kinds.get_node("%Friend1v1") as Button).disabled and not (kinds.get_node("%Online2v2") as Button).disabled, "Online the online kinds are open")
+	(kinds.get_node("%Friend1v1") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return basketball.screen is VersusLobby), "Bạn bè 1v1 shows the lobby")
+	var lobby := basketball.screen as VersusLobby
+	check_eq(str(lobby.get_node("%Heading").get(&"text")), "Bạn bè 1v1 · Phòng chờ", "with its title")
+	check((lobby.get_node("%Start") as Button).disabled and str(lobby.get_node("%Rules").get(&"text")) == VersusLobby.RULES_UNRATED, "Alone it cannot start and would not be rated")
+	_match("A").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return (lobby.state.get("seats", []) as Array).all(func(row: Dictionary) -> bool: return not row.npc)), "A joins: the lobby shows both people")
+	check_eq(str(lobby.get_node("%Rules").get(&"text")), VersusLobby.RULES_RATED, "and now counts for Elo")
+	_match("A").set_ready(true)
+	(lobby.get_node("%Ready") as Button).button_pressed = true
+	check(await _wait(func() -> bool: return not (lobby.get_node("%Start") as Button).disabled), "Both ready: the host's Bắt đầu lights up")
+	check_eq(str(lobby.get_node("%Start").get(&"text")), "Bắt đầu · 2/2 sẵn sàng", "counting who is ready")
+	(lobby.get_node("%Start") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return basketball.screen is VersusScreen), "The match starts on screen")
+	var screen := basketball.screen as VersusScreen
+	check(screen.is_online() and screen.my_seat == 0 and basketball.versus.is_online_match(), "as an online match on the host's seat")
+	check(game.gameplay.modes.current() == ModeController.Mode.MINIGAME and game.chat_panel.visible and game.chat_panel.enabled, "still in MINIGAME, with the room chat on")
+	check(not (screen.get_node("Hints") as Control).visible, "The key hints make room for it")
+	var found := server.matches.match_at("UIT", COURT)
+	var tick := screen.sim.tick
+	await _wait(func() -> bool: return screen.sim.tick > tick + 30)
+	check(screen.sim.tick > tick + 30 and str(screen.get_node("%WinLabel").get(&"text")).begins_with("Chạm 11 · "), "The view follows the server and shows the clock")
+	await tap_action(&"pause")
+	var paused_at := found.sim.tick
+	await ticks(20)
+	check(screen.paused and found.sim.tick > paused_at and (screen.get_node("VersusPause/%OnlineNote") as Control).visible, "The pause does not stop an online match, and says so")
+	await tap_action(&"pause")
+	_match("B").open(COURT, &"friend_1v1")
+	await _wait(func() -> bool: return refusals["B"].size() > 0)
+	found.sim.rules.score[0] = 9
+	found.sim._score(0, 2, 0)
+	check(await _wait(func() -> bool: return basketball.screen is VersusResult), "The server's result shows")
+	var result := basketball.screen as VersusResult
+	check(not basketball.versus.is_online_match(), "The online match is over")
+	check_eq([str(result.get_node("%EloChange").get(&"text")), str(result.get_node("%EloAfter").get(&"text"))], ["+%d" % (int(str(result.get_node("%EloAfter").get(&"text"))) - 1200), str(server.accounts.rating(server.login.account_of(peer), GAME, 1200))], "with the Elo the server saved")
+	check(result.row_count() > 0, "and the rating leaderboard")
+	(result.get_node("%Leave") as Button).pressed.emit()
+	await ticks(3)
+	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Rời sân gives the controls back")
+	var toast := record(game.toast.visibility_changed)
+	_match("A").open(COURT, &"online_2v2")
+	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
+	_match("A").invite(peer)
+	check(await _wait(func() -> bool: return game.toast.visible and str(game.toast.get_node("%Label").get(&"text")) == "Minh Khoa mời bạn đấu 2v2 ở sân bóng rổ" if game.toast.has_node("%Label") else toast.size() > 0), "An invitation shows as a notice")
+	_match("A").leave()
+	game.net.disconnect_from_server()
+	game.queue_free()
+	await ticks(2)

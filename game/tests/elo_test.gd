@@ -1,0 +1,89 @@
+extends SceneTreeTest
+## godot --headless --path game --script res://tests/elo_test.gd
+## G9, PD-055/056: Elo and the schema 4 store. EloRules: equal players move 16 points, a favourite wins little and
+## loses much, changes of a 1v1 mirror each other, 2v2 uses the team means and gives teammates the same change, a
+## player who left loses even on the winning side. AccountStore schema 4: a schema 3 file keeps its accounts and
+## scores and gains the new tables; a rated match updates ratings, wins and losses in one transaction; an unrated one
+## only keeps history; a failed transaction leaves nothing; the rating leaderboard and ranks.
+
+const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
+const GAME := EloRules.GAME_ID
+const V3_DB := "user://test_elo_v3.db"
+
+
+func run_tests() -> void:
+	_test_rules()
+	_test_store()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(V3_DB))
+
+
+func _test_rules() -> void:
+	check(PARAMS.elo_k == 32 and PARAMS.elo_start == 1200, "K is 32 and ratings start at 1200")
+	check(is_equal_approx(EloRules.expected(1200, 1200), 0.5), "Equal players expect half")
+	check(EloRules.expected(1600, 1200) > 0.9 and is_equal_approx(EloRules.expected(1600, 1200) + EloRules.expected(1200, 1600), 1.0), "A 400-point favourite expects over 90 %; expectations add up to 1")
+	check(EloRules.delta(1200, 1200, 1.0, 32) == 16 and EloRules.delta(1200, 1200, 0.0, 32) == -16, "Equal players win and lose 16")
+	check(EloRules.delta(1600, 1200, 1.0, 32) < 5 and EloRules.delta(1600, 1200, 0.0, 32) < -25, "A favourite wins little and loses much")
+	var single: Array = EloRules.team_deltas([1300], [1200], 1, [false], [false], 32)
+	check(single[0][0] < 0 and single[1][0] > 0 and single[0][0] == -single[1][0], "In 1v1 the winner gains what the loser loses (%s)" % [single])
+	var teams: Array = EloRules.team_deltas([1400, 1000], [1200, 1200], 0, [false, false], [false, false], 32)
+	check(teams[0] == [16, 16] and teams[1] == [-16, -16], "2v2 uses the team means: teammates get the same change (%s)" % [teams])
+	var left: Array = EloRules.team_deltas([1200, 1200], [1200, 1200], 0, [false, true], [false, false], 32)
+	check(left[0] == [16, -16] and left[1] == [-16, -16], "A player who left loses even when its team wins (%s)" % [left])
+	check(is_equal_approx(EloRules.mean([1000, 1400]), 1200.0), "The mean of a team")
+
+
+func _test_store() -> void:
+	# A schema 3 file (G6b) keeps what it has and gains the G9 tables.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(V3_DB))
+	var db: Object = ClassDB.instantiate(&"SQLite")
+	db.set(&"path", ProjectSettings.globalize_path(V3_DB))
+	db.set(&"verbosity_level", 0)
+	db.call(&"open_db")
+	db.call(&"query", "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+	db.call(&"query", "INSERT INTO meta (key, value) VALUES ('schema_version', '3')")
+	db.call(&"query", "CREATE TABLE players (id INTEGER PRIMARY KEY AUTOINCREMENT, google_sub TEXT NOT NULL UNIQUE, name TEXT NOT NULL DEFAULT '', major TEXT NOT NULL DEFAULT '', avatar_json TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, progress_json TEXT NOT NULL DEFAULT '')")
+	db.call(&"query", "CREATE TABLE scores (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL REFERENCES players(id), game TEXT NOT NULL, song_id TEXT NOT NULL DEFAULT '', score INTEGER NOT NULL, accuracy REAL NOT NULL DEFAULT 0, detail_json TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)")
+	db.call(&"query", "INSERT INTO players (google_sub, name, created_at) VALUES ('google:3', 'Cũ', '2026-11-16')")
+	db.call(&"query", "INSERT INTO scores (player_id, game, score, created_at) VALUES (1, 'basketball_shootout', 24, 100)")
+	db.call(&"close_db")
+	var old := AccountStore.new()
+	check(old.open(V3_DB) and old.schema_version() == 4, "A schema 3 file opens at schema 4")
+	check(old.count() == 1 and old.best_score(1, "basketball_shootout") == 24, "Its account and its score are kept")
+	check(old.rating(1, GAME, 1200) == 1200 and old.match_count() == 0, "and it starts without ratings or matches")
+	old.close()
+
+	var store := AccountStore.new()
+	check(store.open(AccountStore.MEMORY) and store.schema_version() == 4, "A new database is at schema 4")
+	var an := int(store.find_or_create("dev:an", "An").id)
+	var binh := int(store.find_or_create("dev:binh", "Bình").id)
+	var chi := int(store.find_or_create("dev:chi", "Chi").id)
+	check_eq(store.rating_row(an, GAME, 1200), {"rating": 1200, "wins": 0, "losses": 0}, "Before a rated match a player has the start rating")
+	check(store.rating_rank(an, GAME) == 0 and store.rating_board(GAME, 5).is_empty(), "and is not on the leaderboard")
+	var info := {"game": GAME, "mode": "friend_1v1", "room": "UIT", "court": "loc_basketball_court_1", "score_a": 11, "score_b": 7,
+			"winner": 0, "rated": true, "started_at": 1000, "ended_at": 1200}
+	var players: Array[Dictionary] = [
+		{"player_id": an, "team": 0, "seat": 0, "left": false, "rating_before": 1200, "rating_after": 1216, "won": true},
+		{"player_id": binh, "team": 1, "seat": 1, "left": false, "rating_before": 1200, "rating_after": 1184, "won": false}]
+	check(store.record_match(info, players) > 0 and store.match_count() == 1, "A rated match is saved")
+	check_eq(store.rating_row(an, GAME, 1200), {"rating": 1216, "wins": 1, "losses": 0}, "The winner's rating and wins")
+	check_eq(store.rating_row(binh, GAME, 1200), {"rating": 1184, "wins": 0, "losses": 1}, "The loser's rating and losses")
+	players[0].rating_before = 1216
+	players[0].rating_after = 1201
+	players[0].won = false
+	players[1].rating_before = 1184
+	players[1].rating_after = 1199
+	players[1].won = true
+	store.record_match(info.merged({"winner": 1, "ended_at": 1500}, true), players)
+	check_eq(store.rating_row(an, GAME, 1200), {"rating": 1201, "wins": 1, "losses": 1}, "A second match adds to the wins and losses")
+	var unrated: Array[Dictionary] = [{"player_id": chi, "team": 0, "seat": 0, "left": false, "rating_before": 1200, "rating_after": 1200, "won": true}]
+	check(store.record_match(info.merged({"rated": false, "mode": "online_2v2"}, true), unrated) > 0 and store.match_count() == 3, "An unrated match is kept in the history")
+	check(store.rating_rank(chi, GAME) == 0 and store.rating(chi, GAME, 1200) == 1200, "but changes no rating")
+	var board := store.rating_board(GAME, 5)
+	check(board.size() == 2 and int(board[0].player_id) == an and int(board[0].score) == 1201 and str(board[1].name) == "Bình", "The leaderboard lists rated players, highest first")
+	check(store.rating_rank(an, GAME) == 1 and store.rating_rank(binh, GAME) == 2, "Ranks")
+	var broken: Array[Dictionary] = [{"player_id": an, "team": 0, "seat": 0, "left": false, "rating_before": 1201, "rating_after": 1300, "won": true},
+		{"player_id": an, "team": 1, "seat": 1, "left": false, "rating_before": 1201, "rating_after": 1100, "won": false}]
+	check(store.record_match(info, broken) == 0, "A match that cannot be saved whole is refused")
+	check(store.match_count() == 3 and store.rating(an, GAME, 1200) == 1201, "and leaves nothing behind")
+	check(store.transaction(func() -> bool: return true) and not store.transaction(func() -> bool: return false), "A transaction reports whether it was kept")
+	store.close()

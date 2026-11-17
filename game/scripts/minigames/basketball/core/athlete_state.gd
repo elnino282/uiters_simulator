@@ -25,6 +25,8 @@ var block_cd: int = 0
 var prev_buttons: int = 0
 ## The last Intent applied (G9).
 var last_seq: int = 0
+## The tick its player was looking at when it sent this tick's Intent; -1 for the current one. Not in snapshots.
+var view_tick: int = -1
 
 
 func write(buffer: StreamPeerBuffer) -> void:

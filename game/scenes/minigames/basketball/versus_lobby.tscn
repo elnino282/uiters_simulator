@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_lobby.gd" id="1_view"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+
+[node name="VersusLobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_view")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 62:58 (14 · Phòng chờ trận), half scale"
+
+[node name="Floor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_floor")
+full_court = true
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="BackPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 106.0
+offset_bottom = 45.0
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Row" type="HBoxContainer" parent="BackPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="EscKey" type="Control" parent="BackPanel/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "Esc"
+
+[node name="BackLabel" type="Label" parent="BackPanel/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Rời phòng chờ"
+
+[node name="Back" type="Button" parent="BackPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+flat = true
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "2v2 Online · Phòng chờ"
+
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 70.0
+offset_right = 410.0
+offset_bottom = 320.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Teams" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Red" type="VBoxContainer" parent="Card/Rows/Teams"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Green" type="VBoxContainer" parent="Card/Rows/Teams"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Switch" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 30)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"OnlineButton"
+text = "Đổi đội"
+
+[node name="Rules" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Luật: cả sân 2 rổ · chạm 11 · 2/3 điểm · tính Elo"
+
+[node name="Spacer" type="Control" parent="Card/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Ready" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = &"OnlineButton"
+text = "Sẵn sàng"
+
+[node name="Start" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlinePrimary"
+text = "Bắt đầu · 0/0 sẵn sàng"
+
+[node name="InvitePanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 70.0
+offset_right = 620.0
+offset_bottom = 320.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="InvitePanel"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="InvitePanel/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Mời người trong phòng"
+
+[node name="People" type="VBoxContainer" parent="InvitePanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Nobody" type="Label" parent="InvitePanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Chưa có ai khác trong phòng"
+autowrap_mode = 3

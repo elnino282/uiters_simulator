@@ -11,8 +11,8 @@ Plan tổng đã duyệt ở Cổng 1 (2026-11-17); các quyết định là PD-
 | 1 | Chuẩn bị: nhánh, mốc check, PD, file này | `feat/g7-piano` | Xong 2026-11-17 |
 | 2 | Vẽ màn thiếu vào Figma: 97:118 chọn bài, 98:123 hiệu chỉnh, 99:127 tạm dừng piano, 100:140 Bạn bè, 101:150 Sổ tay | – | Xong 2026-11-17 (chỉ thêm frame mới) |
 | 3 | G7 Piano | `feat/g7-piano` | Xong 2026-11-17, chưa merge, chưa có người chơi thử |
-| 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` (từ `feat/g7-piano`) | Xong 2026-11-17, **đang chờ Cổng 2** |
-| 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` | Chưa làm |
+| 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` (từ `feat/g7-piano`) | Xong 2026-11-17, Cổng 2 đã duyệt |
+| 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` (từ nhánh G8) | Xong 2026-11-17, **đang chờ Cổng 3** |
 | 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` | Chưa làm |
 
 G11 (deploy, APK) ngoài phạm vi.
@@ -37,6 +37,7 @@ G11 (deploy, APK) ngoài phạm vi.
 
 | Ngày | Nhánh | Kết quả |
 |---|---|---|
+| 2026-11-17 | `feat/g9-versus-online`, cuối G9 | 75/75 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh check đạt, `unittest` 42 OK |
 | 2026-11-17 | `feat/g8-versus-offline`, cuối G8 | 72/72 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh check đạt, `unittest` 42 OK |
 | 2026-11-17 | `feat/g7-piano`, cuối G7 | 67/67 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh `--check`/validate đạt, `unittest` 42 OK; bản Web xuất được và lên màn tiêu đề |
 | 2026-11-17 | `main` (f9461fd), mốc trước khi sửa | 63/63 bước Godot của `validate.yml` thoát 0; Python: `validate_repo`, `build_uit_campus --check`, `build_asset_index --check` đạt, `unittest` 35 test OK |
@@ -85,9 +86,28 @@ Cổng 2 – cần chủ dự án:
    da biến thể b lẫn với áo đỏ, gấu quần, bảng rổ và lưới, vệt bóng cây trên sân, tán lá hậu cảnh lặp 256 px, đường may bóng, bụi lướt.
 4. Chưa dùng: `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành) đã vẽ nhưng chưa gắn vào màn đấu.
 
-## Việc còn lại: G9 (sau Cổng 2)
+## G9 – đã làm
 
-Theo plan (Pha 5): schema 4 + `EloRules`; `ServerMatch`/`ServerMatches`/`NetMatch`; `MatchClient` (dự đoán, nội suy 100 ms);
-bù trễ chặn/cướp; phòng chờ 62:58; rớt mạng và vào lại 30 giây; người xem; 6 phút + bàn thắng vàng; kết quả + Elo; bảng BXH trong thế giới
-cho mọi minigame; `link_sim.gd`, `versus_netcode_test`, `versus_online_test`. Nhánh `feat/g9-versus-online` tạo từ `feat/g8-versus-offline`.
-`MatchSim.snapshot()/restore()`, `step_movement()` và `history_at()` đã sẵn cho G9.
+Chi tiết: [BASKETBALL.md](BASKETBALL.md) mục 4.8; cách thử: [NETWORK_DEV.md](NETWORK_DEV.md) mục 5.
+
+Quyết định đưa ra trong lúc làm G9:
+- Mở phòng chờ phải đứng ở sân; mỗi sân mỗi phòng một trận; sân đang có trận thì người khác tự động vào xem.
+- Lời mời chỉ là thông báo cho người được mời (họ tự đi tới sân); giới hạn 1 lời mời / 5 giây, dồn tối đa 2.
+- Người rời trận (Rời trận hoặc rớt quá 30 giây) nhận điểm Elo của bên thua kể cả khi đội thắng.
+- `friendships` đã có trong schema 4 (dùng ở G10).
+- Tùy chọn chơi thử `--net-lag-ms` (bản phát hành bỏ qua).
+- Test cũ đổi có chủ đích: `scores_test` so schema với hằng `SCHEMA_VERSION` thay cho số 3.
+
+Chưa làm trong G9 (ghi cho G10/G11):
+- Bảng BXH đặt trong thế giới cạnh sân và cạnh đàn (BXH hiện ở menu sân, màn chọn bài và màn kết quả).
+- Số ping ở góc HUD (Figma ghi "Online · 62 ms").
+- Phiên bản giao thức client/server (client cũ gặp server mới).
+- Bụi lướt và nửa trước vành rổ chưa gắn vào màn đấu.
+
+Cổng 3 – cần chủ dự án: làm theo NETWORK_DEV.md mục 5 (2 cửa sổ, `--net-lag-ms 100` đến `200`, Elo, rớt mạng rồi vào lại).
+
+## Việc còn lại: G10 (sau Cổng 3)
+
+Theo plan (Pha 6): `GameMenu` 5 tab thay `PauseMenu` (PD-057), tab Bản đồ với `CampusPixelMap` nhúng (đưa `GameplayRoot` về ≤150 dòng),
+Sổ tay (Figma 101:150), Cài đặt (60:168), HUD giờ thật (`WallClock`), % khám phá; bạn bè (PD-058): `FriendRules`, `ServerFriends`, `NetFriends`,
+tab Bạn bè (Figma 100:140), mời bạn vào phòng chờ. Nhánh `feat/g10-ui-friends` tạo từ `feat/g9-versus-online`.

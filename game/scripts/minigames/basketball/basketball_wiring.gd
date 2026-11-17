@@ -44,6 +44,10 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 	versus.back_requested.connect(_show_menu)
 	versus.leave_requested.connect(close)
 	versus.match_finished.connect(match_finished.emit)
+	versus.ensure_open = _open_for_match
+	versus.rating_received.connect(func(rating: int) -> void:
+		if screen is CourtMenu:
+			(screen as CourtMenu).show_elo(rating))
 
 
 ## Sends Arcade rounds to the server through `net` and fills records and leaderboards from it (G6b).
@@ -51,6 +55,7 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
+	versus.bind_net(net)
 
 
 func is_online() -> bool:
@@ -74,8 +79,18 @@ func close() -> void:
 	if not is_open():
 		return
 	_swap(null)
+	versus.closed()
 	modes.release(ModeController.Mode.MINIGAME)
 	closed.emit()
+
+
+## Opens the flow for a match the server put the player into (a return after dropping out). True if it is open.
+func _open_for_match(court: StringName) -> bool:
+	if not is_open():
+		if not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
+			return false
+		court_id = court
+	return true
 
 
 func _show_menu() -> void:
@@ -88,6 +103,7 @@ func _show_menu() -> void:
 	menu.versus_chosen.connect(func() -> void: versus.open(court_id))
 	menu.back_requested.connect(close)
 	_request_board()
+	versus.request_rating()
 
 
 func _start_shootout(practice: bool = false) -> void:
