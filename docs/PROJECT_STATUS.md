@@ -87,9 +87,59 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G9 | Versus online: server-run `MatchSim`, lobby (Figma 62:58), prediction and 100 ms interpolation, lag compensation ≤150 ms, drop-out and return in 30 s, spectators, 6-minute clock, room chat in the match, Elo and schema 4 ([BASKETBALL.md](BASKETBALL.md) §4.8) | **Done 2026-11-17** on `feat/g9-versus-online` (not merged; Gate 3 approved 2026-11-17) |
 | G10 | Esc menu with five tabs replacing the pause flow (PD-057: wardrobe, map under the bar, Bạn bè, Sổ tay, Cài đặt), real-time clock HUD, exploration share on the server, `GameplayRoot` back to 150 lines (`LevelLinks`); friends (PD-058: `FriendRules`, `ServerFriends`, `NetFriends`, the Bạn bè tab after Figma 100:140, friends first in the versus lobby) | **Done 2026-11-17** on `feat/g10-ui-friends` (not merged; Gate 4 approved 2026-11-17) |
 | G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059): trận 60 giây + hiệp phụ, năng lượng và Siêu ném, art v02 (sân, Athlete 64×96 mặc look người chơi), màn đấu và HUD theo Figma 16 v2, cảm giác chỉ ở phần nhìn, menu theo Figma v2 ([BASKETBALL.md](BASKETBALL.md) mục R) | **Xong 2026-11-17** trên `feat/g8r-side-view`, Cổng R2 đã duyệt; art v02 đã duyệt. Chưa push, chưa merge (PR #74 nối sau #73 khi chủ dự án yêu cầu) |
+| G8S | Đối kháng thêm âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060, [BASKETBALL.md](BASKETBALL.md) mục S). **S1** (âm thanh tự tổng hợp, `VersusAudio`, event va chạm của bóng, chuông vùng xanh, HOÀN HẢO!, SÁT GIỜ!, slow-motion offline) | **S1 xong 2026-11-17** trên `feat/g8s-versus-hype`, chờ Cổng S1 (chơi thử, nghe âm thanh). S2–S4 chưa làm. Chưa commit |
+| G8T | Đối kháng chơi theo cơ chế thể loại (PD-061, [BASKETBALL.md](BASKETBALL.md) mục T): J là phím Hành động theo ngữ cảnh, ném theo độ cao lúc thả (bỏ thanh lực), úp rổ bằng nhảy + J, chặn suốt cú nhảy và chặn ghi điểm, cướp gây choáng, giả ném và thế thủ bằng S/↓, chạm đúp để lướt, tung bóng mở màn, giao bóng ở cuối sân, AI viết lại | **Xong 2026-11-17** trên `feat/g8s-versus-hype` (chung với S1), chờ Cổng T (chơi thử). Chưa commit |
+| G8T-2 | Chỉnh sau chơi thử (PD-062, [BASKETBALL.md](BASKETBALL.md) T.9): ném bằng thanh lực (vùng xanh hẹp theo khoảng cách), nhảy không tự ném, cướp lấy được bóng, bóng sau khi chặn rơi về phía người chặn, bóng to gấp 1,5, bộ đệm phím | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-2 (chơi thử). Chưa commit |
+| G8T-3 | Ném trên không bằng thanh lực theo cú nhảy, stamina cho lướt kèm vạch dưới thẻ tên (PD-063, [BASKETBALL.md](BASKETBALL.md) T.10) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-3 (chơi thử). Chưa commit |
+| G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-4 (chơi thử). Chưa commit |
+| G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-5 (chơi thử). Chưa commit |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
+
+- G8T-5 (2026-11-18, macOS, Godot 4.7.2): 74 suite Godot trong `validate.yml` (thêm `tutorial_test` 181) chạy với cờ CI.
+  73 suite 0 failures; `ui_screens_test` có 2 failures trong lần chạy cả bộ (lỗi chập chờn đã biết từ trước, có cả trên
+  ff3db70), chạy lại 2 lần đều 0 failures. 5 suite campus in kết quả theo định dạng riêng: không có dòng FAIL hay SCRIPT
+  ERROR. Import, smoke, 3 lệnh `--check` của builder và Python đều đạt; không file `.import` nào đổi. Đổi có chủ đích:
+  `versus_menus_test` 1634 (thẻ Học chơi, thẻ hỏi lần đầu, màn chọn chương, bảng bài học của 12 bài),
+  `versus_test` 55 (hỏi một lần; suite giờ dùng file cài đặt riêng thay cho `user://settings.cfg`). Chưa chơi tay.
+
+- G8T-4 (2026-11-18, macOS, Godot 4.7.2): cả 73 suite Godot trong `validate.yml` đều 0 failures với cờ CI. Import, smoke và
+  Python đều đạt; không file `.import` đang theo dõi nào đổi. Đổi có chủ đích: `match_sim_test` 186 (thêm counter và siêu
+  ném trên không; sửa "úp rổ không chặn được", "cướp hụt không bị phạt"), `basketball_ai_test` 50, `versus_menus_test`
+  (dòng mẹo mới). Chưa chơi tay.
+
+- G8T-3 (2026-11-18, macOS, Godot 4.7.2): cả 73 suite Godot trong `validate.yml` đều 0 failures với cờ CI. Import, smoke và
+  Python đều đạt; không file `.import` đang theo dõi nào đổi. Suite đổi có chủ đích: `match_sim_test` 167 (thêm ném trên
+  không và stamina), `side_view_test` 144 (vạch stamina, thanh lực trên không), `versus_menus_test` (dòng mẹo mới).
+  Chưa chơi tay.
+
+- G8T-2 (2026-11-18, macOS, Godot 4.7.2, nhánh `feat/g8s-versus-hype`): cả 73 suite Godot trong `validate.yml` đều 0
+  failures với cờ CI. Import, smoke, 3 lệnh `--check` của builder và các kiểm tra Python (`unittest` 47 OK) đều đạt;
+  không file `.import` đang theo dõi nào đổi.
+  - Đổi có chủ đích: `match_sim_test` 151, `match_rules_test` 65; `side_view_test`, `versus_test`, `versus_audio_test`,
+    `versus_netcode_test` (thanh lực, cướp lấy bóng, bóng to).
+  - **Lỗi chập chờn có sẵn, không do thay đổi này:** `ui_screens_test` thỉnh thoảng có 2 FAIL ("Về màn hình chính opens the
+    title screen") và 3 dòng `SCRIPT ERROR: gui_get_focus_owner on a null value`. Đã tái hiện y hệt trên commit gốc
+    `ff3db70` (2 trong 6 lần chạy).
+  - Chưa chơi tay luật mới; chưa thử online hai cửa sổ.
+
+- G8T (2026-11-17, macOS, Godot 4.7.2, nhánh `feat/g8s-versus-hype`): cả 73 suite Godot trong `validate.yml` thoát 0
+  với cờ CI, không có `SCRIPT ERROR` hay `FAIL`. Import, smoke và 3 lệnh `--check` của builder đều đạt; không file `.import`
+  đang theo dõi nào đổi. Đổi có chủ đích theo luật mới:
+  - `match_sim_test` 149 (viết lại);
+  - `match_rules_test` 68 (ShotModel mới, bit DOWN);
+  - `basketball_ai_test` 48 (thêm kiểm tra AI dùng úp rổ, giả ném, cướp, chặn);
+  - `side_view_test` 139, `versus_test` 51, `versus_menus_test` 1187 (phím và Cách chơi mới);
+  - `versus_netcode_test` 82 (cướp làm bóng văng ra; giao bóng ở cuối sân), `versus_audio_test` 40.
+  Python đạt (`unittest` 47 OK). Chưa chạy tay: chưa ai chơi luật mới bằng bàn phím; chưa thử online hai cửa sổ.
+
+- G8S S1 (2026-11-17, macOS, Godot 4.7.2, nhánh `feat/g8s-versus-hype`): cả 73 suite Godot trong `validate.yml` thoát 0
+  với cờ CI, không có `SCRIPT ERROR` hay `FAIL`. Import, smoke (`--quit-after 60`) và 4 lệnh kiểm tra builder đều đạt;
+  không file `.import` đang theo dõi nào đổi. Suite mới: `versus_audio_test` 40 check. Các suite đối kháng cũ giữ nguyên
+  số check: `side_view_test` 131, `versus_test` 50, `match_sim_test` 132, `versus_netcode_test` 82, `versus_online_test` 76.
+  Python đạt: `validate_repo`, các lệnh `--check` (thêm `make_bb_sfx --check`), `unittest` 47 OK.
+  Chưa kiểm tra: chưa ai **nghe** âm thanh trong game (máy chạy test không phát tiếng) và chưa chơi tay bằng bàn phím.
 
 - G8R (2026-11-17, macOS, Godot 4.7.2, nhánh `feat/g8r-side-view`, sau lượt chỉnh màn đấu): cả 78 bước Godot của
   `validate.yml` thoát 0 với cờ CI, không có `SCRIPT ERROR` hay `FAIL`, không file `.import` nào đổi. Suite mới:

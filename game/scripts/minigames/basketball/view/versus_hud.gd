@@ -6,10 +6,13 @@ extends Control
 ## Esc in the bottom band, the "Online · 62 ms" chip. It draws the rest itself:
 ## - the two Siêu ném panels beside the scoreboard (ink with a wood edge, bottom-aligned with it): red fills from
 ##   the left, green from the right; a full bar glows, and the player's own one says "SIÊU NÉM sẵn sàng · I";
-## - the shot meter over the player's own athlete while it holds a jump shot: the green window around the sweet tick
-##   (narrower under pressure, ShotModel) and the cursor at the hold so far;
+## - the shot meter over the player's own athlete while it holds J in a jump shot (G8T-2, PD-062): the green window
+##   around the sweet tick (narrower under pressure and farther from the rim, ShotModel) and the cursor at the hold;
+##   G8T-3: for a shot from a W jump (AIR_SHOT) the meter is the jump itself, green around its top;
 ## - the words that pop up and fall (CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2, +3);
-## - the 3, 2, 1 of the first inbound, then "Bắt đầu!", "Hiệp phụ!" when an overtime starts and "Hết giờ!".
+## - the 3, 2, 1 of the first inbound, then "Bắt đầu!", "Hiệp phụ!" when an overtime starts and "Hết giờ!";
+## - G8S S1 (PD-060): HOÀN HẢO! and SÁT GIỜ!, the meter glowing a moment after a release in the green, the scorer's
+##   number flashing after a basket.
 ## A view only: VersusScreen feeds it the match each frame and passes the match's events on.
 
 const CLOCK_FORMAT := "%d:%02d"
@@ -18,10 +21,16 @@ const OVERTIME := "Hiệp phụ"
 const PING_FORMAT := "Online · %d ms"
 const ENERGY := "Siêu ném"
 const ENERGY_READY := "SIÊU NÉM sẵn sàng · I"
-const WORDS := {&"block": "CHẶN!", &"steal": "CƯỚP!", &"dunk": "ÚP RỔ!", &"super": "SIÊU NÉM!"}
+const WORDS := {&"block": "CHẶN!", &"steal": "CƯỚP!", &"dunk": "ÚP RỔ!", &"super": "SIÊU NÉM!", &"perfect": "HOÀN HẢO!",
+		&"brick": "HỤT!", &"block_score": "CHẶN GHI ĐIỂM!", &"dunk_block": "CHẶN ÚP RỔ!", &"air_steal": "CƯỚP TRÊN KHÔNG!",
+		&"charge": "ĐÂM ĐỔ!", &"bait": "BẮT BÀI!", &"super_dunk": "SIÊU ÚP!"}
+## A basket after the clock ran out (the shot was already in the air).
+const BUZZER_BEATER := "SÁT GIỜ!"
 const POINTS_FORMAT := "+%d"
 const COUNTDOWN: PackedStringArray = ["3", "2", "1"]
 const START := "Bắt đầu!"
+## What the clock says in Học chơi (G8T-5).
+const PRACTICE := "Học chơi"
 const OVERTIME_BANNER := "Hiệp phụ!"
 const TIME_UP := "Hết giờ!"
 const INK := Color("222034")
@@ -62,6 +71,8 @@ const FONT_TYPE := &"MinigamePopup"
 
 var feel: VersusFeel
 var params: MatchParams
+## Instead of the clock and the period (Học chơi), when not empty.
+var practice_label: String = ""
 var art: VersusArt
 ## Live words: [text, colour, screen point, age].
 var _words: Array[Array] = []
@@ -78,6 +89,9 @@ var _meter_on: bool = false
 var _meter_at := Vector2.ZERO
 var _meter_cursor: float = 0.0
 var _meter_green := Vector2.ZERO
+## Ticks left of the meter's glow after a release in the green, and of each team's score flash.
+var _meter_flash: int = 0
+var _score_flash: Array[int] = [0, 0]
 
 
 func setup(versus_art: VersusArt, versus_feel: VersusFeel, match_params: MatchParams, looks: Array[AvatarLook]) -> void:
@@ -103,8 +117,8 @@ func show_match(sim: MatchSim, my_seat: int, meter_head: Variant, ping_ms: int) 
 	(%RedScore as Label).text = str(sim.rules.score[0])
 	(%GreenScore as Label).text = str(sim.rules.score[1])
 	var seconds := ceili(sim.rules.ticks_left / 60.0)
-	(%WinLabel as Label).text = CLOCK_FORMAT % [seconds / 60, seconds % 60]
-	(%Period as Label).text = OVERTIME if sim.rules.overtime > 0 else PERIOD
+	(%WinLabel as Label).text = CLOCK_FORMAT % [seconds / 60, seconds % 60] if practice_label.is_empty() else practice_label
+	(%Period as Label).text = (OVERTIME if sim.rules.overtime > 0 else PERIOD) if practice_label.is_empty() else ""
 	(%OnlineChip as Label).visible = ping_ms >= 0
 	if ping_ms >= 0:
 		(%OnlineChip as Label).text = PING_FORMAT % ping_ms
@@ -115,19 +129,36 @@ func show_match(sim: MatchSim, my_seat: int, meter_head: Variant, ping_ms: int) 
 	if sim.rules.phase == MatchRules.Phase.INBOUND and sim.rules.overtime == 0 and sim.tick < params.inbound_ticks:
 		var share := clampf(1.0 - float(sim.inbound_left) / params.inbound_ticks, 0.0, 0.999)
 		_countdown = COUNTDOWN[int(share * COUNTDOWN.size())]
-	_meter_on = meter_head != null and my_seat >= 0 and sim.athletes[my_seat].action == AthleteState.Action.JUMP_SHOT
+	_meter_on = meter_head != null and my_seat >= 0 and sim.athletes[my_seat].action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT]
 	if _meter_on:
 		var me := sim.athletes[my_seat]
-		var hold := float(params.max_hold_ticks)
-		var green := ShotModel.green_window(sim.nearest_opponent_distance(me), params)
+		var air := me.action == AthleteState.Action.AIR_SHOT
+		var hold := float(ShotModel.air_ticks(params) if air else params.max_hold_ticks)
+		var green := green_of(sim, my_seat)
+		var sweet := float(sweet_of(sim, my_seat))
 		_meter_at = (meter_head as Vector2) - Vector2(0.0, METER_LIFT)
 		_meter_cursor = clampf(me.action_tick / hold, 0.0, 1.0)
-		_meter_green = Vector2(clampf((params.sweet_tick - green) / hold, 0.0, 1.0), clampf((params.sweet_tick + green) / hold, 0.0, 1.0))
+		_meter_green = Vector2(clampf((sweet - green) / hold, 0.0, 1.0), clampf((sweet + green) / hold, 0.0, 1.0))
+
+
+## The green half-window (ticks) of `seat`'s jump shot now: narrower with a defender close and far from the rim.
+static func green_of(sim: MatchSim, seat: int) -> float:
+	var athlete := sim.athletes[seat]
+	var scale := sim.params.air_green_scale if athlete.action == AthleteState.Action.AIR_SHOT else 1.0
+	return ShotModel.green_window(sim.nearest_opponent_distance(athlete), absf(sim.attack_hoop(athlete.team).x - athlete.pos.x), sim.params, scale)
+
+
+## The sweet tick of `seat`'s shot now: the meter's for a jump shot, the top of the jump for a shot from the air.
+static func sweet_of(sim: MatchSim, seat: int) -> int:
+	return ShotModel.air_sweet(sim.params) if sim.athletes[seat].action == AthleteState.Action.AIR_SHOT else sim.params.sweet_tick
 
 
 ## One frame of the HUD's own animation (the words, the banner, the glow).
 func advance() -> void:
 	_ticks += 1
+	_meter_flash = maxi(_meter_flash - 1, 0)
+	for team in 2:
+		_score_flash[team] = maxi(_score_flash[team] - 1, 0)
 	for word in _words:
 		word[3] += 1
 	var life := feel.pop_ticks + feel.hold_ticks + feel.fall_ticks
@@ -148,6 +179,24 @@ func call_out(text: String, at: Vector2, colour: Color = HIGHLIGHT) -> void:
 			at.y = other.y - STACK_GAP
 	_words.append([text, colour, at, 0])
 	queue_redraw()
+
+
+## The meter (where it was last shown) glows for a moment: the release was in the green.
+func flash_meter() -> void:
+	_meter_flash = feel.meter_flash_ticks
+
+
+## Team `team`'s number on the scoreboard flashes for a moment.
+func flash_score(team: int) -> void:
+	_score_flash[team] = feel.score_flash_ticks
+
+
+func meter_flashing() -> bool:
+	return _meter_flash > 0
+
+
+func score_flashing(team: int) -> bool:
+	return _score_flash[team] > 0
 
 
 func show_banner(text: String) -> void:
@@ -216,8 +265,13 @@ func _draw() -> void:
 	var font_size := get_theme_default_font_size()
 	for team in 2:
 		_draw_bar(team, font, font_size)
-	if _meter_on:
+	if _meter_on or _meter_flash > 0:
 		_draw_meter()
+	for team in 2:
+		if _score_flash[team] > 0 and (_score_flash[team] / 4) % 2 == 0:
+			var label := get_node("%RedScore" if team == 0 else "%GreenScore") as Control
+			var rect := Rect2(label.global_position - global_position, label.size).grow(1.0)
+			draw_rect(rect, HIGHLIGHT, false, 1.0)
 	var big := get_theme_font(&"font", FONT_TYPE)
 	var line := _countdown if not _countdown.is_empty() else _banner
 	var lowest := BANNER_TOP - WORD_GAP
@@ -254,6 +308,8 @@ func _draw_bar(team: int, font: Font, font_size: int) -> void:
 
 func _draw_meter() -> void:
 	var box := Rect2((_meter_at - METER_SIZE / 2.0).round(), METER_SIZE)
+	if _meter_flash > 0 and (_meter_flash / 3) % 2 == 0:
+		draw_rect(box.grow(1.0), HIGHLIGHT)
 	draw_rect(box, INK)
 	var inner := box.grow(-1.0)
 	draw_rect(inner, METER_TRACK)

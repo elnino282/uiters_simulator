@@ -236,7 +236,8 @@ func _test_prediction(link_delay: int, label: String) -> void:
 
 
 ## The holder (peer 2) stands next to the stealer (peer 1) and runs away; the stealer lunges the moment its screen
-## shows the holder moving. Returns who holds the ball afterwards.
+## shows the holder moving. Returns 0 when the lunge connected (G8T: the holder is stunned and the ball pops loose),
+## 1 when the holder got away with it.
 func _steal_with(link_delay: int, lag_comp: int) -> int:
 	_start_1v1(1, link_delay, 0, 0.0)
 	server.params.lag_comp_ticks = lag_comp
@@ -256,8 +257,9 @@ func _steal_with(link_delay: int, lag_comp: int) -> int:
 		if shown < start - 1.0 and not pressed[0]:
 			pressed[0] = true
 		return Intent.make(Vector2.ZERO, Intent.STEAL if pressed[0] else 0)
+	var seen := record(server.sim.event)
 	_run(60, script)
-	return server.sim.holder
+	return 0 if seen.any(func(entry: Array) -> bool: return entry[1] == &"steal" and entry[2] == 0) else 1
 
 
 func _test_steal_over_the_link() -> void:
@@ -352,6 +354,8 @@ func _test_spectator() -> void:
 	_run(8)
 	check(started.has(9) and int(started[9].seat) == -1 and clients.has(9), "The watcher is told there is no seat for it")
 	var watcher := clients[9]
+	server.sim.athletes[0].pos = Vector2(320, 0)  # G8T: the inbound is at the floor's end; give it room to run left
+	_run(8)
 	var before := server.sim.athletes[0].pos
 	server.input(9, 1, -1, PackedInt32Array([Intent.make(Vector2.RIGHT).encode()]))
 	_run(60, func(peer_id: int) -> Intent: return Intent.make(Vector2.LEFT) if peer_id == 1 else null)

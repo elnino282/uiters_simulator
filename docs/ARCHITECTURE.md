@@ -32,6 +32,114 @@ Luật và art: [BASKETBALL.md](BASKETBALL.md) mục R (R.10 là màn đấu). L
   - Hitstop chỉ dừng việc vẽ sân; sim và mạng vẫn chạy.
   - `side_view_test` chạy hai trận giống nhau, rung và dừng một trận, rồi so `snapshot()`.
 
+## Lối chơi mới của Đối kháng (G8T, PD-061, 2026-11-17)
+
+Luật và phân tích: [BASKETBALL.md](BASKETBALL.md) mục T. Bề mặt `MatchSim` dùng ở tầng mạng giữ nguyên (`step`, `snapshot`/`restore`, `history_at`, `step_movement`, `hand_of`, `ball_world`).
+
+- **`Intent`:** thêm bit `DOWN` (32).
+- **`LocalInput`:**
+  - đọc `move_down` (S/↓) thành `DOWN`;
+  - tự phát hiện **chạm đúp** A/D trong 27 tick (`double_tap`) và bật `DASH`. Sim không biết chuyện chạm đúp.
+- **`AthleteState`:**
+  - thêm hành động `SET_SHOT` (thay `JUMP_SHOT`), `STANCE`, `LAND`;
+  - thêm trường `stun_ticks`, `take_off_x` (−1 khi không phải nhảy tấn công), `from_z`;
+  - các trường mới đều ghi vào snapshot.
+- **`MatchSim`:**
+  - J theo ngữ cảnh: `_start_action`, nhánh `JUMP` của `_step_athlete`. Ném chấm bằng `ShotModel`. Úp rổ: `_can_dunk`, `_start_dunk`, `_brick`.
+  - Chặn suốt cú nhảy: `_try_block` (đoạn tay, phía trước, chống goaltending). Chặn ghi điểm: `blocked_by`, `_score_blocked_ball`.
+  - Cướp gây choáng: `_try_steal`. Thế thủ: `_bounce_off_stances`. Hướng nhìn: `_face`.
+  - Tung bóng: `_setup_tip_off`, `_toss_tip`, `tip_pending`. Giao bóng cuối sân: `_setup_inbound`.
+  - `step_movement` không còn xoay người, để client dự đoán giữ hướng nhìn của server.
+  - Snapshot thêm `tip_pending` (bit 8 của byte cờ) và `blocked_by`. Event mới: `brick`, `block_score`, `stun`, `tip`, `wall`.
+- **`ShotModel`** viết lại: `apex_z`, `height_penalty`, `distance_penalty`, `spread`, `quality`, `error_for`.
+- **`BasketballAI`** viết lại theo phím mới. `AIParams` thêm `release_bias`, `dunk_takeoff`, `steal_wait_ticks`, `contest_range`, `fake_bite_rate`, `stance_rate`, `evade_rate`.
+- **View:**
+  - Thanh lực của `VersusHud` thành thanh đỉnh nhảy (`in_attack_jump`). Chuông S1 kêu khi tới đỉnh.
+  - Thêm chữ "HỤT!" và "CHẶN GHI ĐIỂM!". Tư thế `stance` và `land` dùng khung có sẵn.
+  - Dải phím và Cách chơi theo phím mới.
+
+### Chỉnh sau chơi thử (G8T-2, PD-062, 2026-11-18)
+- **`AthleteState`:**
+  - `SET_SHOT` thành `JUMP_SHOT`: J giữ, có thanh lực; thả hoặc hết `max_hold_ticks` thì ném.
+  - Bỏ `take_off_x`; thêm `buffered` và `buffer_left` (bộ đệm phím, có trong snapshot).
+- **`ShotModel`:** lại là thanh lực. `green_window(defender, rim_distance)`, `quality(hold, defender, rim_distance)`, `error_radius`.
+- **`MatchSim`:**
+  - J trên không chỉ để úp rổ; nhảy có bóng thì tiếp đất vẫn giữ bóng.
+  - `_try_steal` trao bóng cho người cướp (`_give`).
+  - `_try_block` gọi `_drop_towards` (bóng rơi về chỗ người chặn) và khóa người bị chặn (`lock_seat`, `block_lock_ticks`).
+  - Bỏ `_pop_ball`.
+  - Bộ đệm `BUFFERED` chỉ đếm lùi khi người chơi đang bận.
+- **View:**
+  - `VersusHud.green_of` (vùng xanh hiện tại) cho thanh lực và chuông.
+  - `VersusFeel.ball_scale` 1,5 dùng cho `VersusBall` (vẽ phóng to) và điểm dẫn bóng của `VersusScreen`.
+- **Data:**
+  - `versus_ball.tres`: `ball_radius` = 9.
+  - `match.tres` lấy mặc định mới từ `MatchParams`: `land_ticks` 6, `buffer_ticks` 6, cướp 16/8, choáng 30, `block_lock_ticks` 36, `catch_radius` 20.
+
+### Ném trên không và stamina (G8T-3, PD-063, 2026-11-18)
+- **`AthleteState`:** thêm `AIR_SHOT`; thêm `stamina` và `stamina_idle` (có trong snapshot).
+- **`MatchSim`:**
+  - nhánh `JUMP`: J ngoài vùng úp rổ thì vào `AIR_SHOT`; nhánh `AIR_SHOT` lái, rơi, nhả J hoặc chạm đất thì `_release_shot`;
+  - `_rest` hồi stamina;
+  - lướt trừ `dash_cost`, thiếu thì phát event `tired`.
+- **`ShotModel`:** thêm `air_sweet`, `air_ticks`; `quality` nhận tick ngọt và hệ số vùng xanh.
+- **View:**
+  - `VersusHud.sweet_of` và `green_of` theo loại cú ném;
+  - `AthleteView.stamina_rect`, `stamina_colour`, `tired_ticks` (vạch dưới thẻ tên);
+  - `VersusScreen` chuyển event `tired` tới đúng `AthleteView`.
+- **AI:** `AIParams.dash_reserve`; AI ném trên không khi nhảy qua người kèm.
+
+### Hệ khắc chế (G8T-4, PD-064, 2026-11-18)
+- **`MatchSim`:**
+  - `_try_block` chặn úp rổ ở cuối cú lướt (`dunking`, bỏ qua chống goaltending), bóng văng ra sân;
+  - `_try_air_steal` (nhảy + J/K); `_try_steal` cướp hụt thì `STUN`;
+  - `_stance_ahead` và `_charge` (lướt đâm vào thế thủ);
+  - bắt bài trong `_start_jump` và `_land` (`baited`);
+  - `_air_super` (siêu úp `dunk_super` hoặc siêu ném trên không); `SUPER` dưới đất lấy đà trên sàn.
+  - Event mới: `dunk_block`, `air_steal`, `whiff`, `charge`, `bait`; `super` có b = 1 khi là siêu úp.
+- **AI:** `_swipe`, `_stance_ahead`; `_air_super`; `AIParams.air_steal_rate`.
+- **View:** chữ mới trong `VersusHud.WORDS`; `VersusFeel.counter_*`; cue mới trong `versus_sounds.tres`.
+
+### Học chơi (G8T-5, PD-065, 2026-11-18)
+- **Dữ liệu:** `TutorialLesson` (một bài: chữ, phím, dàn cảnh, kiểu bot, mục tiêu) và `TutorialCourse` (3 chương) trong
+  `data/minigames/basketball/tutorial_course.tres`; chỉ đọc khi chạy.
+- **Logic (không có node):**
+  - `TutorialRules` dàn bài bằng `MatchSim.stage_drill()`, nghe `MatchSim.event`, `watch()` sau mỗi bước, phát
+    `progressed`, `passed`, `failed`;
+  - `TutorBot` (`input/`) là bot kịch bản, cùng giao diện `intent(sim)` với `LocalInput` và `AIInput`; dùng cho đối thủ
+    và cho phần mẫu.
+- **`MatchSim.stage_drill()`:** chỉ thêm, chỉ dùng offline; bề mặt dùng ở tầng mạng không đổi.
+- **View:**
+  - `VersusScreen.start_tutorial()`, tín hiệu `stepped`, `last_intents`;
+  - `VersusHud.practice_label` thay đồng hồ;
+  - `VersusTutorial` (`versus_tutorial.tscn`, chứa một `versus.tscn`): đổi nguồn input của ghế người chơi giữa phần
+    mẫu và phím, bảng bài học, chữ phản hồi, menu tạm dừng, thẻ xong chương;
+  - `VersusTutorialMenu`: chọn chương.
+- **Luồng:**
+  - `VersusModeMenu` có thẻ Học chơi và thẻ hỏi lần đầu; `VersusHowTo` có nút Học chơi;
+  - `VersusWiring` nối các màn và giữ tiến độ trong `LocalSettings` mục `basketball`, do `GameShell` đưa vào
+    (`versus.settings`).
+
+## Âm thanh và khoảnh khắc lớn của Đối kháng (G8S S1, PD-060, 2026-11-17)
+
+Thiết kế: [BASKETBALL.md](BASKETBALL.md) mục S. Chỉ ở phần nhìn; bề mặt `MatchSim` dùng ở tầng mạng không đổi.
+
+- **Âm thanh:** `tools/audio/make_bb_sfx.py` tổng hợp 18 WAV vào `game/assets/audio/basketball/`; CI kiểm tra bằng `--check` (`assets.yml`). Hai file loop (khán giả, nhạc) có chunk `smpl`, nên Godot tự nhận vòng lặp và `.import` giữ mặc định.
+- **`VersusSounds`** (Resource, `data/minigames/basketball/versus_sounds.tres`): tên cue → âm, độ to từng cue, event → cue, hai loop, ngưỡng "căng".
+- **`VersusAudio`** (Node con của `VersusScreen`, không phải autoload): pool `AudioStreamPlayer` trên bus SFX, khán giả (SFX) to dần khi trận căng, nhạc trên bus Music. Thanh âm lượng của trang Cài đặt điều khiển hai bus này. Trận offline tạm dừng thì loop cũng dừng.
+- **Event mới của sim** (chỉ `emit`): `rim`, `board`, `bounce`, lấy từ `BallSim.contacts`. Đây là bit của bước vừa chạy, không nằm trong snapshot. Một lần chạm sàn chỉ tính là nảy khi tốc độ rơi ≥ 60. Server phát các event này cho client như mọi event khác.
+- **`VersusScreen`:**
+  - Bíp 3-2-1 theo chữ đếm ngược của HUD; tiếng còi khi bắt đầu và khi vào hiệp phụ.
+  - Tiếng đập bóng khi quả bóng được vẽ chạm sàn (`AthleteView.dribble_phase`).
+  - Tiếng chuông khi thanh lực của người chơi vào vùng xanh.
+  - Người chơi ném trong vùng xanh (event `shot` với chất lượng 100): chữ HOÀN HẢO!, thanh lực sáng lên.
+  - Úp rổ đóng băng khung hình.
+  - Ghi điểm: số của bên ghi nháy; ghi sau khi hết giờ thì có chữ SÁT GIỜ!.
+  - **Slow-motion** chỉ offline (`slow_motion()`): màn đấu bước sim thưa hơn, sim không đổi.
+- **`VersusHud`:** thêm `flash_meter`, `flash_score` và các chữ HOÀN HẢO!, SÁT GIỜ!.
+- **`VersusFeel`:** thêm nhóm "Big moments".
+- **Test:** `versus_audio_test` (đã có trong CI).
+
 ## Menu Esc, HUD giờ thật và bạn bè (G10, PD-057, PD-058, 2026-11-17)
 
 - **Menu 5 tab (PD-057).** `GameMenu` (`HUD/GameMenu`) là thanh tab cùng các trang Bạn bè, Sổ tay, Cài đặt. Tab đầu vẫn là

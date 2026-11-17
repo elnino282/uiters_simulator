@@ -9,6 +9,12 @@ extends RefCounted
 enum Phase { HELD, FLYING, SCORED, MISSED }
 
 const STEP := 1.0 / 60.0
+## Bits of `contacts` (G8S, PD-060): what the ball hit in the last step, for sounds. Read only, never a rule.
+const CONTACT_RIM := 1
+const CONTACT_BOARD := 2
+const CONTACT_FLOOR := 4
+## A floor contact counts as a bounce only from this fall speed (a resting ball touches it every step).
+const BOUNCE_SPEED := 60.0
 
 var params: ShootoutParams
 var phase: Phase = Phase.HELD
@@ -20,6 +26,8 @@ var touched_board: bool = false
 ## How far from the rim's centre a scored ball fell through (Hoàn hảo near the centre); -1 until it scores.
 var score_offset: float = -1.0
 var flight_time: float = 0.0
+## CONTACT_* bits of the last step(); not part of any snapshot because the next step overwrites it.
+var contacts: int = 0
 var _left_over: float = 0.0
 
 
@@ -60,6 +68,7 @@ func advance(delta: float) -> void:
 
 ## One fixed step. A resolved ball keeps falling and bouncing so the view can show it.
 func step() -> void:
+	contacts = 0
 	if phase == Phase.HELD:
 		return
 	var before := position
@@ -83,6 +92,7 @@ func _collide_board(before: Vector3) -> void:
 		position.y = face
 		velocity.y = -velocity.y * params.board_restitution
 		touched_board = true
+		contacts |= CONTACT_BOARD
 
 
 ## The rim is a ring: the ball bounces off the ring's nearest point when it overlaps it.
@@ -99,6 +109,7 @@ func _collide_rim() -> void:
 	var into := velocity.dot(normal)
 	if into < 0.0:
 		velocity -= normal * into * (1.0 + params.rim_restitution)
+		contacts |= CONTACT_RIM
 	position += normal * (params.ball_radius - distance)
 	touched_rim = true
 
@@ -119,6 +130,8 @@ func _collide_floor() -> void:
 		return
 	position.z = params.ball_radius
 	if velocity.z < 0.0:
+		if -velocity.z >= BOUNCE_SPEED:
+			contacts |= CONTACT_FLOOR
 		velocity.z = -velocity.z * params.floor_restitution
 		velocity.x *= 0.8
 		velocity.y *= 0.8

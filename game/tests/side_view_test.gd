@@ -12,7 +12,7 @@ const FEEL: VersusFeel = preload("res://data/minigames/basketball/versus_feel.tr
 const CATALOG: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 ## Every name MatchSim.pose_of() can give.
 const POSES: Array[StringName] = [&"idle", &"run", &"dribble", &"jump", &"shoot_charge", &"shoot", &"fake", &"dunk",
-		&"steal", &"block", &"dash", &"super", &"stun", &"celebrate"]
+		&"steal", &"block", &"dash", &"super", &"stun", &"celebrate", &"stance", &"land"]
 const DT := 1.0 / 60.0
 
 var art := VersusArt.new()
@@ -73,12 +73,12 @@ func _test_pose_map() -> void:
 	check_eq(FEEL.pose_anims.shoot_charge.frames, [0, 1], "shoot_charge: the dip and the rise")
 	check_eq(FEEL.pose_anims.shoot.frames, [2, 3], "shoot: the release and the follow-through")
 	# The frames that matter land on the simulation's ticks.
-	check_eq(int(FEEL.pose_anims.shoot_charge.ticks[1]), PARAMS.fake_ticks, "The shot rises when a tap stops being a fake")
+	check(int(FEEL.pose_anims.shoot_charge.ticks[1]) < roundi(PARAMS.jump_velocity / PARAMS.jump_gravity * 60.0), "A jump with the ball rises before the top of the jump (G8T)")
 	check_eq(int(FEEL.pose_anims.steal.ticks[1]), PARAMS.steal_active_tick, "The lunge reaches on the steal's active tick")
 	check(int(FEEL.pose_anims.dunk.ticks.back()) < PARAMS.dunk_ticks, "The slam frame shows before the dunk scores")
 	check(int(FEEL.pose_anims.super.ticks.back()) < PARAMS.super_ticks, "The super shot's release frame shows before the ball leaves")
 	check(int(FEEL.pose_anims.dash.ticks.back()) < PARAMS.dash_ticks, "The dash's last frame shows within the dash")
-	check(int(FEEL.pose_anims.fake.ticks.back()) < PARAMS.fake_recover_ticks, "The fake's last frame shows within the fake")
+	check(int(FEEL.pose_anims.fake.ticks.back()) <= 12, "The fake's frames all show within a short hold of S")
 
 
 func _test_layers_and_looks() -> void:
@@ -152,14 +152,14 @@ func _test_screen() -> void:
 		highest = maxf(highest, screen.ball_view.position.y)
 		if i % 10 == 0:
 			check(absf(screen.ball_view.position.x - me.anchor_point("hand").x) <= 0.5, "Dribbling, the ball stays under the hand (tick %d)" % i)
-	check(highest >= 316.0 - 9.0 and lowest <= me.anchor_point("hand").y + 2.0, "The dribble bounces between the hand and the floor (%d to %d)" % [lowest, highest])
+	check(highest >= 316.0 - 7.5 * FEEL.ball_scale - 1.5 and lowest <= me.anchor_point("hand").y + 2.0, "The dribble bounces between the hand and the floor (%d to %d)" % [lowest, highest])
 	var intents: Array[Intent] = [Intent.new(), Intent.new()]
 	intents[0].buttons = Intent.THROW
 	screen.inputs[0] = _Fixed.new(intents[0])
 	screen.inputs[1] = _Fixed.new(Intent.new())
-	_step(screen, PARAMS.fake_ticks + 3)
-	check_eq(me.pose, &"shoot_charge", "Holding J shows the shot's wind-up")
-	check_eq(me.current_frame(), [&"shoot", 1], "past the fake ticks: the rise")
+	_step(screen, 10)
+	check_eq(me.pose, &"shoot_charge", "Holding J shows the shot's wind-up (G8T-2)")
+	check_eq(me.current_frame(), [&"shoot", 1], "a few ticks up: the rise")
 	check_eq(screen.ball_view.position, me.anchor_point("hand").round(), "In the shot the ball is at the frame's hand anchor")
 	check(screen.hud.meter_shown(), "The shot meter shows over the player's athlete")
 
@@ -214,6 +214,22 @@ func _test_events() -> void:
 	check_eq(screen.hud.banner(), "Hiệp phụ!", "An overtime starts with Hiệp phụ!")
 	sim.event.emit(sim.tick, &"over", 0, 0)
 	check_eq(screen.hud.banner(), "Hết giờ!", "The end says Hết giờ!")
+	# G8T-3: the stamina bar under each name tag, red for a moment after a refused dash; the meter of a shot from the air.
+	var tag := screen.views[0].tag_rect()
+	var bar := screen.views[0].stamina_rect()
+	check(is_equal_approx(bar.position.y, tag.end.y) and absf(bar.get_center().x - tag.get_center().x) <= 1.0, "The stamina bar sits under the name tag")
+	check_eq(screen.views[0].stamina_colour(), AthleteView.TEAM_COLOURS[0], "full, in the team colour")
+	sim.athletes[0].stamina = PARAMS.dash_cost - 1.0
+	check_eq(screen.views[0].stamina_colour(), AthleteView.STAMINA_LOW, "grey when too low to dash")
+	sim.event.emit(sim.tick, &"tired", 0, 0)
+	check(screen.views[0].tired_ticks > 0 and screen.views[0].stamina_colour() == AthleteView.STAMINA_TIRED, "and red after a refused dash")
+	sim.athletes[0].stamina = PARAMS.stamina_max
+	sim._give(sim.athletes[0])
+	sim.athletes[0].action = AthleteState.Action.AIR_SHOT
+	sim.athletes[0].action_tick = 10
+	screen._refresh()
+	check(screen.hud.meter_shown(), "The shot meter shows for a shot from the air")
+	sim.athletes[0].action = AthleteState.Action.FREE
 	# Dust when someone lands.
 	var athlete := sim.athletes[1]
 	athlete.z = 20.0

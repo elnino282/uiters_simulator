@@ -12,17 +12,28 @@ extends Control
 ## Feel (VersusFeel, versus_feel.tres), all view-only: the court shakes on a dunk and a block, the drawing stands still
 ## for a few frames (hitstop) on a block and a super shot's release, the net swishes after a basket, dust flies when
 ## someone lands or dashes, words pop up over the court. The simulation and the netcode never wait for any of it.
+## Sound and big moments (G8S S1, PD-060; VersusAudio, versus_sounds.tres): the crowd and the music loop under the
+## match (the crowd louder when it is tense), every hit of the ball, the dribble in time with the drawn bounce, a
+## bell when the player's meter enters its green window, the countdown beeps, the whistle, the buzzer. A release in
+## the green says HOÀN HẢO! and makes the meter glow; a dunk that goes down holds the drawing; a basket flashes the
+## scorer's number; one after the clock ran out says SÁT GIỜ!. Offline, a shot that would tie or win in the last
+## moment is shown slower (the screen steps the match less often; the match itself is the same).
 ## Online (G9, start_online): the server runs the match and this screen only shows a MatchClient's view of it: the
 ## player's keys go to the client, which predicts the player's athlete and shows the others and the ball 100 ms
 ## behind; someone who watches has no seat and no keys. The pause does not stop an online match; the key hints give
 ## way to the room chat and the chip shows the delay.
+## Học chơi (G8T-5, PD-065; start_tutorial): VersusTutorial runs its lessons on this screen. It stages each drill, sets
+## the seats' input sources and listens to `stepped`; the clock says Học chơi and Esc is the lesson's own.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, seconds, stats, rated}.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## Offline, after every step of the match (the lessons judge it).
+signal stepped
 
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
 const FEEL: VersusFeel = preload("res://data/minigames/basketball/versus_feel.tres")
+const SOUNDS: VersusSounds = preload("res://data/minigames/basketball/versus_sounds.tres")
 const PAUSE_SCENE := "res://scenes/minigames/basketball/versus_pause.tscn"
 const HOW_TO_SCENE := "res://scenes/minigames/basketball/versus_how_to.tscn"
 const CLOCK_FORMAT := VersusHud.CLOCK_FORMAT
@@ -42,6 +53,10 @@ var my_seat: int = 0
 ## The player's look (VersusWiring sets it before start), or null for a look from the seat.
 var my_look: AvatarLook
 var paused: bool = false
+## A Học chơi screen (start_tutorial): no Esc pause of its own.
+var tutorial: bool = false
+## The Intents of the last step, one per seat.
+var last_intents: Array[Intent] = []
 var art := VersusArt.new()
 var feel: VersusFeel = FEEL
 ## One input source per seat: LocalInput or AIInput.
@@ -67,6 +82,16 @@ var _last_z: PackedFloat32Array = PackedFloat32Array()
 var _last_action: PackedInt32Array = PackedInt32Array()
 var _pause: Control
 var _how_to: Control
+var audio := VersusAudio.new()
+## Physics frames since the start (the slow motion steps the match on every slowmo_every-th one).
+var _frame: int = 0
+## For the sounds: the countdown digit last shown, whether the player's meter was in its green window, and per seat
+## the drawn dribble's phase on the last frame.
+var _last_countdown: String = ""
+var _was_green: bool = false
+var _last_dribble: PackedFloat32Array = PackedFloat32Array()
+## The last overtime whose start was whistled.
+var _whistled_overtime: int = 0
 
 @onready var world: Node2D = %World
 @onready var court_back: SideCourt = %CourtBack
@@ -93,6 +118,8 @@ func _ready() -> void:
 		_how_to.connect(&"back_requested", _close_how_to)
 	for node: Node in [court_back, court_front, shadows, ball_view, fx]:
 		node.call(&"setup", art, feel)
+	add_child(audio)
+	audio.setup(SOUNDS, 0)
 
 
 ## Starts a match against the computer: `match_mode` is "npc_1v1", `level` an AIParams level.
@@ -107,7 +134,29 @@ func start(match_mode: StringName, level: StringName, rng_seed: int) -> void:
 		inputs.append(_local if seat == my_seat else AIInput.new(level_params, seat, rng_seed * 100 + seat))
 	_shake_rng.seed = rng_seed
 	_build()
+	audio.start_loops()
 	_refresh()
+
+
+## Starts the match of the Học chơi lessons: the player on seat 0 with the keys, seat 1 standing until VersusTutorial
+## gives it an input source; VersusTutorial stages each drill (MatchSim.stage_drill).
+func start_tutorial(rng_seed: int) -> void:
+	tutorial = true
+	mode = &"tutorial"
+	my_seat = 0
+	sim = MatchSim.new(PARAMS, 1, rng_seed)
+	sim.event.connect(_on_event)
+	inputs = [_local]
+	_shake_rng.seed = rng_seed
+	_build()
+	hud.practice_label = VersusHud.PRACTICE
+	audio.start_loops()
+	_refresh()
+
+
+## The player's keys (LocalInput).
+func player_input() -> LocalInput:
+	return _local
 
 
 ## Shows the online match of `client`; `names` are the seats' display names. The player sits on the client's seat
@@ -122,6 +171,7 @@ func start_online(client: MatchClient, match_mode: StringName, names: PackedStri
 	inputs.clear()
 	_build(names)
 	(%Hints as Control).hide()
+	audio.start_loops()
 	_refresh()
 
 
@@ -138,7 +188,9 @@ func pause() -> void:
 		return
 	paused = true
 	_local.enabled = false
-	if _pause != null:
+	if not is_online():
+		audio.set_paused(true)
+	if _pause != null and not tutorial:
 		_pause.call(&"open", is_online())
 
 
@@ -147,6 +199,7 @@ func resume() -> void:
 		return
 	paused = false
 	_local.enabled = true
+	audio.set_paused(false)
 	if _pause != null:
 		_pause.call(&"close")
 	if _how_to != null:
@@ -182,15 +235,30 @@ func _physics_process(_delta: float) -> void:
 			match_finished.emit(_summary())
 		_refresh()
 		return
-	var intents: Array[Intent] = []
-	for source: Variant in inputs:
-		intents.append(source.intent(sim))
-	sim.step(intents)
+	_frame += 1
+	if not slow_motion() or _frame % feel.slowmo_every == 0:
+		var intents: Array[Intent] = []
+		for source: Variant in inputs:
+			intents.append(source.intent(sim))
+		sim.step(intents)
+		last_intents = intents
+		stepped.emit()
 	_refresh()
 
 
+## Offline only: a shot that would tie or win is in the air in the match's last moment, so it is shown slower.
+func slow_motion() -> bool:
+	if is_online() or feel.slowmo_every <= 1 or sim.ball_mode != MatchSim.BallMode.SHOT or sim.shooter < 0:
+		return false
+	if sim.ball.phase != BallSim.Phase.FLYING or sim.rules.ticks_left > feel.slowmo_clock_ticks:
+		return false
+	var team := sim.team_of(sim.shooter)
+	var behind := sim.rules.score[1 - team] - sim.rules.score[team]
+	return behind >= 0 and behind <= sim.shot_points
+
+
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or sim == null or event.is_echo() or not event.is_action_pressed(&"pause"):
+	if tutorial or not is_visible_in_tree() or sim == null or event.is_echo() or not event.is_action_pressed(&"pause"):
 		return
 	if _how_to != null and _how_to.visible:
 		return  # the controls page takes Esc itself
@@ -221,10 +289,14 @@ func _build(names: PackedStringArray = PackedStringArray()) -> void:
 		var look := my_look if view.is_local and my_look != null else VersusArt.look_for("%d:%s" % [athlete.seat, view.display_name])
 		athletes.add_child(view)
 		view.setup(athlete, art, feel, look)
+		view.stamina_max = sim.params.stamina_max
+		view.dash_cost = sim.params.dash_cost
 		views.append(view)
 		looks[athlete.team] = look
 	_last_z.resize(views.size())
 	_last_action.resize(views.size())
+	_last_dribble.resize(views.size())
+	_last_dribble.fill(-1.0)
 	for i in views.size():
 		_last_z[i] = sim.athletes[i].z
 		_last_action[i] = sim.athletes[i].action
@@ -250,6 +322,24 @@ func _refresh() -> void:
 	var ping := roundi(online.pending_count() * 1000.0 / 60.0) if is_online() else -1
 	hud.show_match(sim, my_seat, meter_head, ping)
 	hud.advance()
+	_hud_sounds()
+	var lead := absi(sim.rules.score[0] - sim.rules.score[1])
+	audio.tense = sim.rules.ticks_left <= SOUNDS.tense_seconds * 60 or (lead <= SOUNDS.tense_margin and sim.tick > PARAMS.inbound_ticks)
+	audio.advance()
+
+
+## The countdown beeps, and the bell when the player's shot meter enters its green window (a cue for the release).
+func _hud_sounds() -> void:
+	var digit := hud.countdown()
+	if not digit.is_empty() and digit != _last_countdown:
+		audio.play(&"beep")
+	_last_countdown = digit
+	var green := false
+	if my_seat >= 0 and hud.meter_shown():
+		green = absf(sim.athletes[my_seat].action_tick - VersusHud.sweet_of(sim, my_seat)) <= VersusHud.green_of(sim, my_seat)
+	if green and not _was_green:
+		audio.play(&"ding")
+	_was_green = green
 
 
 func _refresh_court() -> void:
@@ -264,12 +354,16 @@ func _refresh_court() -> void:
 		view.refresh()
 		feet.append(Vector2(athlete.pos.x, athlete.z))
 		_dust(view)
+		var phase := view.dribble_phase()
+		if phase >= 0.5 and _last_dribble[athlete.seat] >= 0.0 and _last_dribble[athlete.seat] < 0.5:
+			audio.play(&"dribble")
+		_last_dribble[athlete.seat] = phase
 	_separate_tags()
 	var order := views.duplicate()
 	order.sort_custom(func(a: AthleteView, b: AthleteView) -> bool: return a.state.pos.x < b.state.pos.x)
 	for i in order.size():
 		athletes.move_child(order[i], i)
-	var radius := float(art.part("ball").get("radius", 7.5))
+	var radius := float(art.part("ball").get("radius", 7.5)) * feel.ball_scale
 	var held := sim.holder >= 0 and sim.ball_mode == MatchSim.BallMode.HELD
 	var ball := online.ball_point() if is_online() else sim.ball_world()
 	var at := views[sim.holder].ball_point(radius) if held else art.to_screen(ball.x, ball.z)
@@ -303,21 +397,29 @@ func _dust(view: AthleteView) -> void:
 	var dashed := athlete.action == AthleteState.Action.DASH and _last_action[seat] != AthleteState.Action.DASH
 	if landed or dashed:
 		fx.spawn(&"dust", art.to_screen(athlete.pos.x, 0.0), view.mirrored())
+	if dashed:
+		audio.play(&"dash")
 	_last_z[seat] = athlete.z
 	_last_action[seat] = athlete.action
 
 
 func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
+	audio.on_event(kind)
 	match kind:
 		&"shot":
 			_count(sim.team_of(a), "shots")
 			if a == _super_seat:
 				_super_seat = -1
 				hitstop(feel.super_hitstop_ticks)
+			elif b >= 100 and (a == my_seat or my_seat < 0):
+				# Only the player's own (a good computer releases in the green nearly every time).
+				audio.play(&"perfect")
+				_call_over(a, VersusHud.WORDS[&"perfect"])
+				hud.flash_meter()
 		&"super":
 			_super_seat = a
 			_count(sim.team_of(a), "supers")
-			_call_over(a, VersusHud.WORDS[kind])
+			_call_over(a, VersusHud.WORDS[&"super_dunk" if b == 1 else kind])
 		&"score":
 			_count(a, "makes")
 			if b == 3:
@@ -327,27 +429,69 @@ func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
 			court_front.swish(side)
 			fx.spawn(&"burst", rim + Vector2(0.0, float(art.court.get("net_depth", 22)) / 2.0))
 			hud.call_out(VersusHud.POINTS_FORMAT % b, rim - Vector2(0.0, feel.callout_lift))
+			hud.flash_score(a)
+			if not _dunking(a):
+				audio.play(&"swish")
+			var buzzer := sim.rules.ticks_left <= 0
+			audio.play(&"cheer", 3.0 if b == 3 or buzzer else 0.0)
+			if buzzer:
+				hud.call_out(VersusHud.BUZZER_BEATER, rim - Vector2(0.0, feel.callout_lift * 2.0))
 		&"dunk":
 			_count(sim.team_of(a), "shots")
 			_count(sim.team_of(a), "dunks")
 			shake(feel.dunk_shake, feel.dunk_shake_ticks)
+			hitstop(feel.slam_hitstop_ticks)
+			if a == _super_seat:
+				_super_seat = -1  # a super dunk has no shot of its own
+			audio.play(&"dunk")
 			_call_over(a, VersusHud.WORDS[kind])
 		&"steal":
 			_count(sim.team_of(a), "steals")
 			_call_over(a, VersusHud.WORDS[kind])
+		&"brick":
+			_count(sim.team_of(a), "shots")
+			audio.play(&"ooh")
+			_call_over(a, VersusHud.WORDS[kind])
+		&"block_score":
+			_call_over(a, VersusHud.WORDS[kind])
+		&"dunk_block", &"air_steal", &"charge":
+			# G8T-4 counters: a dunk blocked at the rim, a ball stolen in the air, a charge into a stance.
+			_count(sim.team_of(a), "blocks" if kind == &"dunk_block" else "steals")
+			hitstop(feel.counter_hitstop_ticks)
+			shake(feel.counter_shake, feel.counter_shake_ticks)
+			audio.play(&"cheer" if kind == &"air_steal" else &"ooh")
+			_call_over(a, VersusHud.WORDS[kind])
+		&"bait":
+			_call_over(a, VersusHud.WORDS[kind])
+		&"tired":
+			if a >= 0 and a < views.size():
+				views[a].tired_ticks = AthleteView.TIRED_TICKS
 		&"block":
 			_count(sim.team_of(a), "blocks")
 			shake(feel.block_shake, feel.block_shake_ticks)
 			hitstop(feel.block_hitstop_ticks)
 			_call_over(a, VersusHud.WORDS[kind])
+			audio.play(&"ooh")
 		&"live":
 			if sim.rules.overtime == 0 and sim.tick <= PARAMS.inbound_ticks + 1:
 				hud.show_banner(VersusHud.START)
+				audio.play(&"whistle")
+			elif sim.rules.overtime > 0 and _whistled_overtime < sim.rules.overtime:
+				_whistled_overtime = sim.rules.overtime
+				audio.play(&"whistle")
 		&"overtime":
 			hud.show_banner(VersusHud.OVERTIME_BANNER)
 		&"over":
 			hud.show_banner(VersusHud.TIME_UP)
 			_end_ticks = END_TICKS
+
+
+## Someone of `team` is in a dunk (the basket that just fell was a slam, which already made its own sound).
+func _dunking(team: int) -> bool:
+	for athlete in sim.athletes:
+		if athlete.team == team and athlete.action == AthleteState.Action.DUNK:
+			return true
+	return false
 
 
 ## One more `key` for `team`: the player's statistics or the other side's.

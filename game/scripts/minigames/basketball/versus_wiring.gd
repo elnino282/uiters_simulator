@@ -9,6 +9,11 @@ extends RefCounted
 ## screen a MatchClient fed with the server's snapshots and events and sends the player's Intents. When a match is
 ## already running at the court the player watches it. The result shows the Elo change of a rated match and the
 ## rating leaderboard. A player who dropped out and comes back within 30 seconds is put back into the match.
+## Học chơi (G8T-5, PD-065): the Kiểu đấu card and the Cách chơi button open the chapter screen, then the lessons of a
+## chapter (VersusTutorial); a finished chapter offers the next one, a match (độ khó) or the chapter screen, and Thoát
+## comes back to Kiểu đấu. The first time Kiểu đấu opens it asks once whether to learn first. Both the question asked and
+## the chapters finished are kept on this device (`settings`, LocalSettings; PD-048); without settings (tests) the
+## question is not asked and the chapters are kept for the session.
 
 ## Back from the first screen: the court menu shows again.
 signal back_requested
@@ -30,6 +35,12 @@ const HOW_TO := SCENE_DIR + "versus_how_to.tscn"
 const MATCH := SCENE_DIR + "versus.tscn"
 const RESULT := SCENE_DIR + "versus_result.tscn"
 const LOBBY := SCENE_DIR + "versus_lobby.tscn"
+const TUTORIAL_MENU := SCENE_DIR + "versus_tutorial_menu.tscn"
+const TUTORIAL := SCENE_DIR + "versus_tutorial.tscn"
+## Where Học chơi is kept in LocalSettings.
+const SETTINGS_SECTION := "basketball"
+const OFFERED_KEY := "tutorial_offered"
+const CHAPTERS_KEY := "tutorial_chapters"
 ## Since the side view (G8R, PD-059) only 1v1 is played: Đấu NPC 1v1 offline and Bạn bè 1v1 online.
 const ONLINE_MODES: Array[StringName] = [&"friend_1v1"]
 const MODE_NAMES := {"friend_1v1": "1v1"}
@@ -51,6 +62,10 @@ var ensure_open: Callable
 var friend_peers: Array[int] = []
 ## The player's look now (the shell's player paperdoll): () -> AvatarLook. The player's athlete wears it (G8R).
 var player_look: Callable
+## This device's settings (the shell gives them), or null.
+var settings: LocalSettings
+## The chapters of Học chơi finished, when there are no settings.
+var _chapters_done: Array = []
 var _net: NetClient
 ## The joined room's match RPCs, or null.
 var _match: NetMatch
@@ -100,7 +115,11 @@ func open(court: StringName) -> void:
 	menu.call(&"set_online_enabled", is_online())
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", back_requested.emit)
+	menu.connect(&"tutorial_chosen", open_tutorial)
 	menu.call(&"focus_default")
+	if settings != null and not bool(settings.value(SETTINGS_SECTION, OFFERED_KEY, false)):
+		settings.set_value(SETTINGS_SECTION, OFFERED_KEY, true)
+		menu.call(&"show_offer")
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
@@ -122,6 +141,7 @@ func _on_difficulty_chosen(level: StringName) -> void:
 	screen.call(&"setup", true)
 	screen.connect(&"start_requested", _start_match)
 	screen.connect(&"back_requested", _on_mode_chosen.bind(mode))
+	screen.connect(&"tutorial_requested", open_tutorial)
 	screen.call(&"focus_default")
 
 
@@ -133,6 +153,44 @@ func _start_match() -> void:
 	next_seed = 0
 	screen.my_look = _player_look()
 	screen.start(mode, difficulty, rng_seed)
+
+
+## Học chơi: the chapter screen.
+func open_tutorial() -> void:
+	var menu := _show(TUTORIAL_MENU)
+	menu.call(&"setup", chapters_done())
+	menu.connect(&"chapter_chosen", _start_tutorial)
+	menu.connect(&"back_requested", open.bind(court_id))
+	menu.call(&"focus_default")
+
+
+## The chapters of Học chơi finished on this device.
+func chapters_done() -> Array:
+	if settings == null:
+		return _chapters_done.duplicate()
+	return Array(settings.value(SETTINGS_SECTION, CHAPTERS_KEY, []))
+
+
+func _start_tutorial(chapter: int) -> void:
+	var screen := _show(TUTORIAL) as VersusTutorial
+	screen.chapter_completed.connect(_on_chapter_completed)
+	screen.chapters_requested.connect(open_tutorial)
+	screen.match_requested.connect(_on_mode_chosen.bind(&"npc_1v1"))
+	screen.exit_requested.connect(open.bind(court_id))
+	screen.screen.my_look = _player_look()
+	screen.start(chapter, next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1)
+
+
+func _on_chapter_completed(chapter: int) -> void:
+	var done := chapters_done()
+	if chapter in done:
+		return
+	done.append(chapter)
+	done.sort()
+	if settings == null:
+		_chapters_done = done
+	else:
+		settings.set_value(SETTINGS_SECTION, CHAPTERS_KEY, done)
 
 
 func _show_result(summary: Dictionary) -> void:
