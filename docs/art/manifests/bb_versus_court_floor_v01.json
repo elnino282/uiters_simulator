@@ -3,7 +3,7 @@
   "asset_id": "bb_versus_court_floor_v01",
   "kind": "prop",
   "status": "review",
-  "description": "Versus court floor (G8): the whole outdoor court seen in plan, 1056x232 for world x -528..528, y -112..120 (world (0, 0) is pixel (528, 112)). Dark green paint with scuffs, terracotta keys and centre circle, white 2 px lines (boundary, centre line and circle, keys with lane marks, free-throw arcs, the three-point arcs of radius 150 round (+-440, 0) running out at the sidelines), painted shade under both hoops and under the backdrop's trees, a worn concrete apron. Game-only layout, not a survey of the real court. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists).",
+  "description": "Versus court floor (G8): the whole outdoor court seen in plan, 1056x232 for world x -528..528, y -112..120 (world (0, 0) is pixel (528, 112)). Dark green paint with scuffs, terracotta keys and centre circle, white 2 px lines (boundary, centre line and circle, keys with lane marks, free-throw arcs, the three-point arcs of radius 150 round (+-440, 0) running out at the sidelines), painted shade under both hoops and under the backdrop's trees, a worn concrete apron. Game-only layout, not a survey of the real court. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists). Superseded for the versus match by the side-view court of G8R (bb_side_court_v01); this asset is kept unchanged.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {

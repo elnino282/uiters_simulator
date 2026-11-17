@@ -1,11 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/versus_menus_test.gd
-## G8: the view-only screens of Đối kháng, each alone under the root at 640x360. Kiểu đấu (Figma 61:150): the copy,
-## the two NPC modes, Bạn bè 1v1 and 2v2 Online locked ("Sắp có") until set_online_enabled(). Độ khó (61:292): the
-## heading of the mode, Vừa picked at first, "Bắt đầu trận" confirms the row picked. Cách chơi (62:200): the eight
-## actions and their keys, "Đã hiểu, vào trận" hidden when opened from the pause. Tạm dừng (64:81): hidden at first,
-## the online line only online, Cài đặt locked, Esc left to the match screen. Kết quả (64:161): win and loss, the
-## score and the player's statistics, unrated (one line, no Elo side) and rated (the Elo change and the top five).
+## G8: the view-only screens of Đối kháng, each alone under the root at 640x360 (copy of the v2 frames, G8R). Kiểu đấu
+## (Figma 109:152): the copy, Đấu NPC 1v1, Bạn bè 1v1 locked ("Sắp có") until set_online_enabled() (no 2v2 since G8R,
+## PD-059). Độ khó (109:287): the heading of the mode, Vừa picked at first, "Bắt đầu trận" confirms the row picked.
+## Cách chơi (109:522): the six actions and their keys, "Đã hiểu, vào trận" hidden when opened from the pause. Tạm dừng
+## (64:81): hidden at first, the online line only online, Cài đặt locked, Esc left to the match screen. Kết quả
+## (109:642): win and loss, the score, the player's and the opponent's statistics side by side (with Úp rổ and Siêu
+## ném), unrated (one line, no Elo side) and rated (the Elo change and the top five).
 ## Every screen: the Figma copy verbatim, inside the screen on whole pixels, text that fits, Esc and focus.
 
 const DIR := "res://scenes/minigames/basketball/"
@@ -15,15 +16,10 @@ const SOON := "Sắp có"
 const MODE_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Đối kháng",
 	"Npc1v1Card/Rows/Head/Title": "Đấu NPC 1v1", "Npc1v1Card/Rows/Head/Chip/ChipLabel": "Offline",
-	"Npc1v1Card/Rows/Line1": "Một chọi một với NPC", "Npc1v1Card/Rows/Line2": "3 mức: Dễ · Vừa · Khó", "%Npc1v1": "Chọn",
-	"Npc2v2Card/Rows/Head/Title": "Đấu NPC 2v2", "Npc2v2Card/Rows/Head/Chip/ChipLabel": "Offline",
-	"Npc2v2Card/Rows/Line1": "Bạn + đồng đội NPC", "Npc2v2Card/Rows/Line2": "đấu với 2 NPC", "%Npc2v2": "Chọn",
+	"Npc1v1Card/Rows/Line1": "Luyện với máy · 3 độ khó · không tính Elo", "%Npc1v1": "Chọn",
 	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1", "Friend1v1Card/Rows/Head/Chip/ChipLabel": "Online",
-	"Friend1v1Card/Rows/Line1": "Mời một người trong phòng", "Friend1v1Card/Rows/Line2": "3 bạn đang rảnh · tính Elo",
+	"Friend1v1Card/Rows/Line1": "Online trong phòng · tính Elo",
 	"%Friend1v1": "Chọn", "%Friend1v1Soon/SoonLabel": SOON,
-	"Online2v2Card/Rows/Head/Title": "2v2 Online", "Online2v2Card/Rows/Head/Chip/ChipLabel": "Online",
-	"Online2v2Card/Rows/Line1": "4 người trong phòng", "Online2v2Card/Rows/Line2": "thiếu người thì NPC lấp chỗ",
-	"%Online2v2": "Chọn", "%Online2v2Soon/SoonLabel": SOON,
 }
 const DIFFICULTY_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "%Heading": "Đấu NPC 1v1",
@@ -31,21 +27,26 @@ const DIFFICULTY_TEXT := {
 	"%Easy/Row/Name": "Dễ", "%Easy/Row/Text": "NPC phản ứng chậm, ít cướp bóng",
 	"%Normal/Row/Name": "Vừa", "%Normal/Row/Text": "Phản ứng nhanh hơn, biết chặn khi bạn ném",
 	"%Hard/Row/Name": "Khó", "%Hard/Row/Text": "Phản ứng nhanh, hay giả ném và lướt qua người",
-	"LevelPanel/Rows/Teammate": "Đồng đội NPC (chỉ ở 2v2): Anh khóa trên", "%Start": "Bắt đầu trận",
-	"RulesPanel/Rows/Title": "Luật trận", "RulesPanel/Rows/Rule1": "· Cả sân, 2 rổ",
-	"RulesPanel/Rows/Rule2": "· Đội nào chạm 11 điểm trước thắng", "RulesPanel/Rows/Rule3": "· Trong vạch 2 điểm, ngoài vạch 3 điểm",
-	"RulesPanel/Rows/Rule4": "· Ghi điểm xong, đội kia phát bóng từ cuối sân", "RulesPanel/Rows/Rule5": "· Không phạm lỗi, không siêu cú",
+	"%Start": "Bắt đầu trận",
+	"RulesPanel/Rows/Title": "Luật trận", "RulesPanel/Rows/Rule1": "· Nhìn ngang · 1 đấu 1 · 2 rổ",
+	"RulesPanel/Rows/Rule2": "· Trận 60 giây · hòa thì hiệp phụ 15 giây",
+	"RulesPanel/Rows/Rule3": "· 2 điểm trong vạch · 3 điểm ngoài vạch · úp rổ 2",
+	"RulesPanel/Rows/Rule4": "· Đầy năng lượng: Siêu ném", "RulesPanel/Rows/Rule5": "· Không phạm lỗi · không tính Elo",
 }
-## Each action of Cách chơi: its row, its keys, its name and its hint.
+## Each action of Cách chơi (v2): its row, its keys ("/" between alternatives) and its line.
 const HOW_TO_ACTIONS := [
-	["Left/Move", ["W", "A", "S", "D"], "Di chuyển", "8 hướng, tự dẫn bóng khi cầm bóng"],
-	["Left/Shoot", ["J"], "Ném (giữ, thả)", "Giữ để nhảy, thả khi kim vào vùng xanh"],
-	["Left/Fake", ["J"], "Giả ném (chạm nhanh)", "Lừa đối thủ nhảy chặn"],
-	["Left/Dash", ["Shift"], "Lướt", "Tăng tốc ngắn, hồi 1,5 giây"],
-	["Right/Steal", ["K"], "Cướp bóng", "Đứng gần, phía trước người cầm bóng"],
-	["Right/Block", ["L"], "Chặn", "Nhảy đúng lúc đối thủ ném"],
-	["Right/Dunk", ["Shift", "J"], "Úp rổ", "Lướt vào vùng gần rổ rồi ném"],
-	["Right/Pass", ["I"], "Chuyền (2v2)", "Chuyền cho đồng đội gần nhất"],
+	["Left/Run", ["A", "D"], "Chạy"],
+	["Left/Jump", ["W"], "Nhảy"],
+	["Left/Shoot", ["J"], "Ném"],
+	["Right/Steal", ["K"], "Cướp"],
+	["Right/Dash", ["Shift"], "Lướt"],
+	["Right/Super", ["I"], "Siêu ném"],
+]
+## Mẹo chơi under the keys (Figma 15 v2, 118:296; the Siêu ném line 120:178 added 2026-11-17).
+const HOW_TO_TIPS := [
+	"Giữ J rồi thả đúng lúc để ném · Chạm nhanh J để giả ném", "Nhảy gần bóng vừa ném để chặn",
+	"Nhảy gần rổ đối phương khi cầm bóng để úp rổ", "Đầy thanh Siêu ném thì bấm I", "Siêu ném không bị chặn",
+	"Trận 60 giây · Hòa thì hiệp phụ 15 giây",
 ]
 const HOW_TO_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Cách chơi",
@@ -57,15 +58,18 @@ const PAUSE_TEXT := {
 }
 const RESULT_LEFT := "Center/Card/Columns/Left/"
 const RESULT_TEXT := {
-	RESULT_LEFT + "ScoreRow/RedChip": "ĐỎ", RESULT_LEFT + "ScoreRow/GreenChip": "XANH",
-	RESULT_LEFT + "Table/TableRows/Header/Cells/Player": "Cầu thủ", RESULT_LEFT + "Table/TableRows/Header/Cells/Points": "Điểm",
-	RESULT_LEFT + "Table/TableRows/Header/Cells/Shots": "Vào/Ném", RESULT_LEFT + "Table/TableRows/Header/Cells/Threes": "3đ",
-	RESULT_LEFT + "Table/TableRows/Header/Cells/Steals": "Cướp", RESULT_LEFT + "Table/TableRows/Header/Cells/Blocks": "Chặn",
-	RESULT_LEFT + "Table/TableRows/Header/Cells/Dunks": "Úp rổ", RESULT_LEFT + "Table/TableRows/Mine/Cells/Player": "Bạn",
+	RESULT_LEFT + "ScoreRow/RedChip": "ĐỎ", RESULT_LEFT + "ScoreRow/GreenChip": "XANH LÁ",
+	RESULT_LEFT + "Table/TableRows/Header/Cells/Mine": "Bạn", RESULT_LEFT + "Table/TableRows/Points/Cells/Name": "Điểm",
+	RESULT_LEFT + "Table/TableRows/Shots/Cells/Name": "Ném vào / ném", RESULT_LEFT + "Table/TableRows/Threes/Cells/Name": "Ném 3 điểm",
+	RESULT_LEFT + "Table/TableRows/Dunks/Cells/Name": "Úp rổ", RESULT_LEFT + "Table/TableRows/Supers/Cells/Name": "Siêu ném",
+	RESULT_LEFT + "Table/TableRows/Steals/Cells/Name": "Cướp", RESULT_LEFT + "Table/TableRows/Blocks/Cells/Name": "Chặn",
 	"%Unrated": "Đấu NPC không tính Elo", "%Rematch": "Đấu lại", "%Leave": "Rời sân",
 	"%EloColumn/EloBox/EloRows/EloTitle": "Elo đối kháng", "%EloColumn/BoardTitle": "Bảng xếp hạng Elo",
 }
-const STATS := {"shots": 8, "makes": 5, "threes": 1, "dunks": 2, "steals": 3, "blocks": 4}
+const STATS := {"shots": 8, "makes": 5, "threes": 1, "dunks": 2, "steals": 3, "blocks": 4, "supers": 1}
+const OPPONENT_STATS := {"shots": 10, "makes": 4, "threes": 0, "dunks": 1, "steals": 1, "blocks": 2, "supers": 2}
+const STAT_VALUES := ["%PointsValue", "%ShotsValue", "%ThreesValue", "%DunksValue", "%SupersValue", "%StealsValue", "%BlocksValue"]
+const STAT_THEIRS := ["%PointsTheirs", "%ShotsTheirs", "%ThreesTheirs", "%DunksTheirs", "%SupersTheirs", "%StealsTheirs", "%BlocksTheirs"]
 ## The Elo leaderboard of Figma 64:161.
 const BOARD := {"top": [
 	{"rank": 1, "name": "Khánh Linh · KHMT", "score": 1612}, {"rank": 2, "name": "Đức Trí · ATTT", "score": 1540},
@@ -155,26 +159,23 @@ func _test_mode_menu() -> void:
 	check(_focused() == menu.get_node("%Npc1v1"), "Kiểu đấu: focus starts on Đấu NPC 1v1")
 	await tap_action(&"ui_accept")
 	check_eq(chosen, [[&"npc_1v1"]], "Kiểu đấu: Enter on the focused card chooses Đấu NPC 1v1")
-	await _click(menu.get_node("%Npc2v2"))
-	check_eq(chosen.back(), [&"npc_2v2"], "Kiểu đấu: a click chooses Đấu NPC 2v2")
-	for name: String in ["Friend1v1", "Online2v2"]:
-		var button := menu.get_node("%" + name) as Button
-		check(button.disabled and button.tooltip_text == SOON, "Kiểu đấu: %s is locked with the Sắp có tooltip" % name)
-		check((menu.get_node("%" + name + "Soon") as Control).is_visible_in_tree(), "Kiểu đấu: %s shows the Sắp có chip" % name)
-		await _click(button)
+	await _click(menu.get_node("%Npc1v1"))
+	check_eq(chosen.back(), [&"npc_1v1"], "Kiểu đấu: a click chooses Đấu NPC 1v1")
+	check(not menu.has_node("%Npc2v2") and not menu.has_node("%Online2v2"), "Kiểu đấu: no 2v2 cards (side view, 1v1 only)")
+	var button := menu.get_node("%Friend1v1") as Button
+	check(button.disabled and button.tooltip_text == SOON, "Kiểu đấu: Friend1v1 is locked with the Sắp có tooltip")
+	check((menu.get_node("%Friend1v1Soon") as Control).is_visible_in_tree(), "Kiểu đấu: Friend1v1 shows the Sắp có chip")
+	await _click(button)
 	check_eq(chosen.size(), 2, "Kiểu đấu: a click on a locked mode chooses nothing")
 	menu.set_online_enabled(true)
 	await ticks(2)
-	for name: String in ["Friend1v1", "Online2v2"]:
-		var button := menu.get_node("%" + name) as Button
-		check(not button.disabled and button.tooltip_text.is_empty(), "Kiểu đấu: %s unlocks online" % name)
-		check(not (menu.get_node("%" + name + "Soon") as Control).visible, "Kiểu đấu: %s drops the Sắp có chip" % name)
+	check(not button.disabled and button.tooltip_text.is_empty(), "Kiểu đấu: Friend1v1 unlocks online")
+	check(not (menu.get_node("%Friend1v1Soon") as Control).visible, "Kiểu đấu: Friend1v1 drops the Sắp có chip")
 	await _click(menu.get_node("%Friend1v1"))
-	await _click(menu.get_node("%Online2v2"))
-	check_eq(chosen.slice(2), [[&"friend_1v1"], [&"online_2v2"]], "Kiểu đấu: the online modes are chosen once unlocked")
+	check_eq(chosen.slice(2), [[&"friend_1v1"]], "Kiểu đấu: the online mode is chosen once unlocked")
 	_check_screen(menu, {}, "Kiểu đấu online")
 	menu.set_online_enabled(false)
-	check((menu.get_node("%Online2v2") as Button).disabled, "Kiểu đấu: the online modes lock again")
+	check(button.disabled, "Kiểu đấu: the online mode locks again")
 	await tap_action(&"pause")
 	check_eq(backs.size(), 1, "Kiểu đấu: Esc goes back")
 	await _click(menu.get_node("%Back"))
@@ -213,8 +214,8 @@ func _test_difficulty() -> void:
 	check_eq(screen.level(), &"hard", "Độ khó: a second click keeps the row picked")
 	screen.setup(&"npc_2v2")
 	await ticks(1)
-	check_eq((screen.get_node("%Heading") as Label).text, "Đấu NPC 2v2", "Độ khó: the heading names 2v2")
-	_check_screen(screen, {}, "Độ khó 2v2")
+	check_eq((screen.get_node("%Heading") as Label).text, "Đấu NPC 1v1", "Độ khó: there is no 2v2 heading any more (PD-059)")
+	check(not screen.has_node("LevelPanel/Rows/Teammate"), "Độ khó: no 2v2 teammate line")
 	await tap_action(&"pause")
 	check_eq(backs.size(), 1, "Độ khó: Esc goes back")
 	await _click(screen.get_node("%Back"))
@@ -227,13 +228,16 @@ func _test_how_to() -> void:
 	var copy := HOW_TO_TEXT.duplicate()
 	for action: Array in HOW_TO_ACTIONS:
 		var row := "Panel/Rows/Columns/%s/Row/" % action[0]
-		copy[row + "Text/Name"] = action[2]
-		copy[row + "Text/Hint"] = action[3]
+		copy[row + "Name"] = action[2]
 		var keys := PackedStringArray()
 		for key in screen.get_node(row + "Keys").get_children():
 			keys.append(key.get("text"))
 		check_eq(keys, PackedStringArray(action[1]), "Cách chơi: keys of %s" % action[2])
-	check_eq(copy.size(), HOW_TO_TEXT.size() + 16, "Cách chơi lists eight actions")
+	check_eq(copy.size(), HOW_TO_TEXT.size() + 6, "Cách chơi lists six actions")
+	for index in HOW_TO_TIPS.size():
+		copy["Panel/Rows/Tips/Tip%d/Text" % (index + 1)] = HOW_TO_TIPS[index]
+	check_eq(screen.get_node("Panel/Rows/Tips").get_child_count(), HOW_TO_TIPS.size(), "Cách chơi: six tips, Siêu ném không bị chặn among them")
+	check(not screen.has_node("Panel/Rows/Columns/Right/Pass") and not screen.has_node("Panel/Rows/Columns/Right/Block"), "Cách chơi: no pass and no L block row (PD-059)")
 	screen.setup(true)
 	await ticks(1)
 	_check_screen(screen, copy, "Cách chơi")
@@ -303,7 +307,7 @@ func _test_pause() -> void:
 
 func _summary(winner: int, my_team: int, score: Array, rated: bool) -> Dictionary:
 	return {"winner": winner, "my_team": my_team, "score": score, "mode": "npc_1v1", "difficulty": "normal",
-			"seconds": 185, "stats": STATS, "rated": rated}
+			"seconds": 185, "stats": STATS, "opponent_stats": OPPONENT_STATS, "opponent": "Gia Huy", "rated": rated}
 
 
 func _text(screen: Node, path: String) -> String:
@@ -327,8 +331,11 @@ func _test_result() -> void:
 	check_eq(heading.text, "Thắng!", "Kết quả: the winner reads Thắng!")
 	check_eq(heading.get_theme_color(&"font_color").to_html(false), "527a49", "Kết quả: Thắng! is green")
 	check_eq(_text(result, "%Score"), "11 – 8", "Kết quả: the score, red first")
-	check_eq(["%PointsValue", "%ShotsValue", "%ThreesValue", "%StealsValue", "%BlocksValue", "%DunksValue"].map(func(path: String) -> String: return _text(result, path)),
-			["11", "5/8", "1", "3", "4", "2"], "Kết quả: the player's line of statistics")
+	check_eq(STAT_VALUES.map(func(path: String) -> String: return _text(result, path)),
+			["11", "5/8", "1", "2", "1", "3", "4"], "Kết quả: the player's column of statistics, Úp rổ and Siêu ném in it")
+	check_eq(STAT_THEIRS.map(func(path: String) -> String: return _text(result, path)),
+			["8", "4/10", "0", "1", "2", "1", "2"], "Kết quả: the opponent's column beside it")
+	check_eq(_text(result, "%Opponent"), "Gia Huy", "Kết quả: the opponent's column is named")
 	check(unrated.visible and not elo.visible, "Kết quả NPC: one line, no Elo side")
 	var small := (result.get_node("Center/Card") as Control).get_global_rect()
 	check(is_equal_approx(small.get_center().x, 320.0), "Kết quả NPC: the card stays in the middle (%s)" % small)

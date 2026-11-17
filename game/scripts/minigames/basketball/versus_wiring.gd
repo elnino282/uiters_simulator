@@ -4,7 +4,7 @@ extends RefCounted
 ## menu's Đối kháng and still holds the MINIGAME mode. Kiểu đấu (Figma 61:150) → độ khó (61:292) → cách chơi (62:200)
 ## → the match (63:75) → the result (64:161), which offers a rematch or leaving. Esc goes one screen back. Matches
 ## against the computer are not rated. The screens live in the shell's MinigameHost; this object only switches them.
-## Online (G9, bind_net; PD-055): Bạn bè 1v1 and 2v2 Online open the court's lobby on the server (62:58: teams, Sẵn
+## Online (G9, bind_net; PD-055): Bạn bè 1v1 opens the court's lobby on the server (62:58: teams, Sẵn
 ## sàng, Bắt đầu for the host, Mời for room members). The server starts the match and runs it; this side gives the
 ## screen a MatchClient fed with the server's snapshots and events and sends the player's Intents. When a match is
 ## already running at the court the player watches it. The result shows the Elo change of a rated match and the
@@ -30,8 +30,9 @@ const HOW_TO := SCENE_DIR + "versus_how_to.tscn"
 const MATCH := SCENE_DIR + "versus.tscn"
 const RESULT := SCENE_DIR + "versus_result.tscn"
 const LOBBY := SCENE_DIR + "versus_lobby.tscn"
-const ONLINE_MODES: Array[StringName] = [&"friend_1v1", &"online_2v2"]
-const MODE_NAMES := {"friend_1v1": "1v1", "online_2v2": "2v2"}
+## Since the side view (G8R, PD-059) only 1v1 is played: Đấu NPC 1v1 offline and Bạn bè 1v1 online.
+const ONLINE_MODES: Array[StringName] = [&"friend_1v1"]
+const MODE_NAMES := {"friend_1v1": "1v1"}
 const INVITED_FORMAT := "%s mời bạn đấu %s ở sân bóng rổ"
 const REFUSED := {ServerMatches.Refusal.NOT_LOGGED_IN: "Chưa vào phòng nên chưa đấu online được",
 		ServerMatches.Refusal.NOT_AT_COURT: "Bạn không đứng ở sân", ServerMatches.Refusal.FULL: "Phòng chờ đã đủ người",
@@ -48,6 +49,8 @@ var next_seed: int = 0
 var ensure_open: Callable
 ## The peers of the player's friends in the room (FriendsWiring, G10): the lobby lists them first.
 var friend_peers: Array[int] = []
+## The player's look now (the shell's player paperdoll): () -> AvatarLook. The player's athlete wears it (G8R).
+var player_look: Callable
 var _net: NetClient
 ## The joined room's match RPCs, or null.
 var _match: NetMatch
@@ -128,6 +131,7 @@ func _start_match() -> void:
 	screen.leave_requested.connect(leave_requested.emit)
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 	next_seed = 0
+	screen.my_look = _player_look()
 	screen.start(mode, difficulty, rng_seed)
 
 
@@ -208,18 +212,22 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 	var names := PackedStringArray()
 	for seat_name: Variant in info.get("names", []):
 		names.append(str(seat_name))
+	screen.my_look = _player_look()
 	screen.start_online(_client, mode, names)
 	online_changed.emit()
 
 
 func _on_ended(result: Dictionary) -> void:
-	var stats: Dictionary = (_screen as VersusScreen).stats.duplicate() if _screen is VersusScreen else {}
+	var screen := _screen as VersusScreen if _screen is VersusScreen and is_instance_valid(_screen) else null
+	var stats: Dictionary = screen.stats.duplicate() if screen != null else {}
+	var opponent_stats: Dictionary = screen.opponent_stats.duplicate() if screen != null else {}
+	var opponent := screen.opponent_name() if screen != null else ""
 	_end_online()
 	if _screen == null or not is_instance_valid(_screen):
 		return
 	var summary := {"winner": int(result.winner), "my_team": int(result.get("my_team", -1)), "score": result.score,
 			"mode": str(result.mode), "difficulty": "", "seconds": int(result.get("seconds", 0)), "stats": stats,
-			"rated": bool(result.rated)}
+			"opponent_stats": opponent_stats, "opponent": opponent, "rated": bool(result.rated)}
 	match_finished.emit(court_id, summary)
 	var view := _show(RESULT)
 	view.call(&"show_result", summary)
@@ -234,6 +242,10 @@ func _on_refused(reason: int) -> void:
 	notice.emit(REFUSED.get(reason, REFUSED[ServerMatches.Refusal.UNKNOWN_MODE]))
 	if reason == ServerMatches.Refusal.BUSY and is_online():
 		_match.spectate(court_id, true)
+
+
+func _player_look() -> AvatarLook:
+	return player_look.call() as AvatarLook if player_look.is_valid() else null
 
 
 func _end_online() -> void:

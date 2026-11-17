@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_side_v02_bg_pavement",
+  "kind": "prop",
+  "status": "approved",
+  "description": "Side-view court v02 pavement strip (G8R): the court's front lip, a lit kerb and calm concrete slabs under the HUD's bottom band. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 640,
+    "height": 10,
+    "frame_width": 640,
+    "frame_height": 10
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/side_v02/bb_side_v02_bg_pavement.png",
+      "role": "production",
+      "dimensions": {
+        "width": 640,
+        "height": 10,
+        "frame_width": 640,
+        "frame_height": 10
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "uit_basketball_court_reference"
+  ],
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_side_court_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Side-view court background (G8R): the whole 640x360 screen, no hoops. Sky, the white teaching block with windows and air conditioners and a blue ground floor, a row of tall slim trees whose crowns cover much of it, a low hedge with round bushes, a kerb and a paved walk; the muted green court (far sideline y 253, near sideline y 329, seen slightly from above) with dappled tree shade, a few cracks and white lines: sidelines, slanted baselines at x 20 and 620 on the feet line, centre line and circle, keys with lane marks and free-throw circles, small arcs under the rims and three-point arcs crossing the feet line (y 300) 150 px from each rim (50 and 590); a concrete apron below 331. The top 40 px and bottom 30 px are calm for HUD panels. Layout in game/data/minigames/basketball/side_court.json. Generic campus scenery after the photo, not a survey of the real court. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 640,
+    "height": 360,
+    "frame_width": 640,
+    "frame_height": 360
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_court_v01/make_side_court.py (Python + Pillow) draws the sprite, game/data/minigames/basketball/side_court.json and the review images at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png (see uit_basketball_court_reference). Review images: game/art_source/bb_side_court_v01/review/ (*_1x/_4x, hoop_on_court_{1,2,4}x.png, side_scene_mock_{1x,2x}.png).",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/side/bb_side_court_bg_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "uit_basketball_court_reference"
+  ],
+  "integration": []
+}

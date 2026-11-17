@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_difficulty.gd" id="1_view"]
-[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
 
 [sub_resource type="StyleBoxFlat" id="level_focus"]
@@ -21,16 +21,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 61:292 (13 · Đấu NPC: chọn độ khó), half scale"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:287 (13 · Đấu NPC: chọn độ khó v2), half scale"
 
-[node name="Floor" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("2_floor")
-full_court = true
+[node name="CourtBack" type="Node2D" parent="."]
+script = ExtResource("2_court")
+standalone = true
+
+[node name="CourtFront" type="Node2D" parent="."]
+script = ExtResource("2_court")
+layer = 1
+standalone = true
 
 [node name="Overlay" type="ColorRect" parent="."]
 layout_mode = 1
@@ -38,7 +38,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.133333, 0.12549, 0.203922, 0.7)
+color = Color(0.133333, 0.12549, 0.203922, 0.45)
 
 [node name="BackPanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -188,11 +188,6 @@ text = "Khó"
 layout_mode = 2
 text = "Phản ứng nhanh, hay giả ném và lướt qua người"
 
-[node name="Teammate" type="Label" parent="LevelPanel/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Đồng đội NPC (chỉ ở 2v2): Anh khóa trên"
-
 [node name="Spacer" type="Control" parent="LevelPanel/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -224,25 +219,25 @@ text = "Luật trận"
 
 [node name="Rule1" type="Label" parent="RulesPanel/Rows"]
 layout_mode = 2
-text = "· Cả sân, 2 rổ"
+text = "· Nhìn ngang · 1 đấu 1 · 2 rổ"
 autowrap_mode = 3
 
 [node name="Rule2" type="Label" parent="RulesPanel/Rows"]
 layout_mode = 2
-text = "· Đội nào chạm 11 điểm trước thắng"
+text = "· Trận 60 giây · hòa thì hiệp phụ 15 giây"
 autowrap_mode = 3
 
 [node name="Rule3" type="Label" parent="RulesPanel/Rows"]
 layout_mode = 2
-text = "· Trong vạch 2 điểm, ngoài vạch 3 điểm"
+text = "· 2 điểm trong vạch · 3 điểm ngoài vạch · úp rổ 2"
 autowrap_mode = 3
 
 [node name="Rule4" type="Label" parent="RulesPanel/Rows"]
 layout_mode = 2
-text = "· Ghi điểm xong, đội kia phát bóng từ cuối sân"
+text = "· Đầy năng lượng: Siêu ném"
 autowrap_mode = 3
 
 [node name="Rule5" type="Label" parent="RulesPanel/Rows"]
 layout_mode = 2
-text = "· Không phạm lỗi, không siêu cú"
+text = "· Không phạm lỗi · không tính Elo"
 autowrap_mode = 3

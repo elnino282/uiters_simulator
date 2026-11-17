@@ -1,0 +1,30 @@
+{
+  "frame": [32, 48],
+  "columns": 4,
+  "rows": 14,
+  "sheet": [128, 672],
+  "origin": [16, 48],
+  "origin_note": "Frame pixel (16, 48): the bottom centre of the frame, on the ground between the feet. Frames face right; mirror the sprite (and negate hand/palm x) to face left. Airborne frames are poses only: the game lifts the sprite.",
+  "hand_note": "hand: where the ball's centre goes, relative to the origin (x right, y down), for a 12x12 ball. palm: the centre of the near (ball) fist. In dribble, hand is the ball at the palm; the game bounces it between there and the floor. The ball is never drawn in the sheets.",
+  "layers": {"order": ["body", "jersey", "hair"], "body": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_body.png", "jersey": {"red": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_jersey_red.png", "green": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_jersey_green.png"}, "hair": {"short": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_short.png", "side_part": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_side_part.png", "curly": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_curly.png", "ponytail": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_ponytail.png", "long": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_long.png", "bun": "res://assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_bun.png"}},
+  "hair_styles": ["short", "side_part", "curly", "ponytail", "long", "bun"],
+  "skin_key": ["#ffe3c2", "#f6cfa6", "#dba07c", "#a8685a"],
+  "hair_key": ["#c38558", "#9b6440", "#774631", "#552f27"],
+  "swap_note": "Skin and hair use the paperdoll's key ramps (avatar_catalog.tres skin_key / hair_key); the paperdoll swap shader recolours them. Jersey numbers: red 7, green 3.",
+  "anims": {
+    "idle": {"row": 0, "start": 0, "count": 2, "fps": 3, "loop": true, "hand": [[8, -16], [8, -15]], "palm": [[4, -15], [4, -14]], "airborne": [false, false]},
+    "run": {"row": 1, "start": 0, "count": 4, "fps": 10, "loop": true, "hand": [[-3, -14], [4, -14], [9, -19], [6, -15]], "palm": [[-6, -16], [1, -15], [6, -21], [3, -16]], "airborne": [false, false, false, false]},
+    "dribble": {"row": 2, "start": 0, "count": 4, "fps": 10, "loop": true, "hand": [[6, -8], [6, -6], [6, -4], [6, -6]], "palm": [[6, -15], [6, -13], [6, -11], [6, -13]], "airborne": [false, false, false, false]},
+    "jump": {"row": 3, "start": 0, "count": 2, "fps": 6, "loop": false, "hand": [[10, -32], [-4, -23]], "palm": [[8, -27], [-7, -24]], "airborne": [true, true]},
+    "shoot_charge": {"row": 4, "start": 0, "count": 1, "fps": 1, "loop": false, "hand": [[11, -38]], "palm": [[10, -31]], "airborne": [false]},
+    "shoot": {"row": 5, "start": 0, "count": 2, "fps": 10, "loop": false, "hand": [[13, -41], [15, -36]], "palm": [[11, -35], [12, -30]], "airborne": [true, true]},
+    "fake": {"row": 6, "start": 0, "count": 2, "fps": 10, "loop": false, "hand": [[11, -34], [8, -20]], "palm": [[10, -28], [5, -19]], "airborne": [false, false]},
+    "dunk": {"row": 7, "start": 0, "count": 3, "fps": 8, "loop": false, "hand": [[-9, -37], [14, -38], [11, -35]], "palm": [[-8, -32], [11, -36], [10, -38]], "airborne": [true, true, true]},
+    "steal": {"row": 8, "start": 0, "count": 2, "fps": 12, "loop": false, "hand": [[13, -16], [11, -7]], "palm": [[10, -16], [10, -11]], "airborne": [false, false]},
+    "block": {"row": 9, "start": 0, "count": 2, "fps": 10, "loop": false, "hand": [[10, -37], [11, -44]], "palm": [[9, -31], [10, -38]], "airborne": [true, true]},
+    "dash": {"row": 10, "start": 0, "count": 2, "fps": 12, "loop": true, "hand": [[-5, -19], [-5, -17]], "palm": [[-8, -20], [-8, -18]], "airborne": [false, false]},
+    "super": {"row": 11, "start": 0, "count": 2, "fps": 8, "loop": true, "hand": [[3, -18], [13, -41]], "palm": [[0, -16], [10, -35]], "airborne": [false, false]},
+    "stun": {"row": 12, "start": 0, "count": 1, "fps": 1, "loop": true, "hand": [[-3, -10]], "palm": [[-3, -13]], "airborne": [false]},
+    "celebrate": {"row": 13, "start": 0, "count": 2, "fps": 4, "loop": true, "hand": [[11, -43], [8, -28]], "palm": [[11, -38], [8, -23]], "airborne": [true, false]}
+  }
+}

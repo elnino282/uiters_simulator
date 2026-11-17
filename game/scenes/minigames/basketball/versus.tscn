@@ -1,9 +1,44 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_screen.gd" id="1_screen"]
-[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_court.gd" id="2_court"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
-[ext_resource type="Script" path="res://scripts/minigames/basketball/view/outline_label.gd" id="4_outline"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_shadows.gd" id="4_shadows"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_ball.gd" id="5_ball"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_fx.gd" id="6_fx"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_hud.gd" id="7_hud"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/ui_kit_wood_v1.png" id="8_kit"]
+
+[sub_resource type="StyleBoxTexture" id="wood_board"]
+content_margin_left = 7.0
+content_margin_top = 2.0
+content_margin_right = 7.0
+content_margin_bottom = 2.0
+texture = ExtResource("8_kit")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+region_rect = Rect2(0, 0, 48, 48)
+
+[sub_resource type="StyleBoxTexture" id="wood_strip"]
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
+texture = ExtResource("8_kit")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+region_rect = Rect2(22, 72, 16, 16)
+
+[sub_resource type="StyleBoxFlat" id="online_chip"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 1.0
+bg_color = Color(0.133333, 0.12549, 0.203922, 1)
 
 [node name="VersusScreen" type="Control"]
 clip_contents = true
@@ -14,211 +49,324 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_screen")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 63:75 (16 · HUD thi đấu PC), half scale"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 112:173 (16 · HUD thi đấu PC v2), half scale"
 
-[node name="Ground" type="ColorRect" parent="."]
+[node name="World" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="CourtBack" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("2_court")
+
+[node name="Shadows" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("4_shadows")
+
+[node name="Athletes" type="Node2D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Ball" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("5_ball")
+
+[node name="CourtFront" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("2_court")
+layer = 1
+
+[node name="Fx" type="Node2D" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("6_fx")
+
+[node name="Hud" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-color = Color(0.133333, 0.12549, 0.203922, 1)
+script = ExtResource("7_hud")
 
-[node name="Court" type="Node2D" parent="."]
+[node name="Scoreboard" type="PanelContainer" parent="Hud"]
 unique_name_in_owner = true
-position = Vector2(320, 240)
-script = ExtResource("2_court")
-
-[node name="Sorted" type="Node2D" parent="Court"]
-unique_name_in_owner = true
-y_sort_enabled = true
-
-[node name="Scoreboard" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(212, 40)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -110.0
+offset_left = -106.0
 offset_top = 4.0
-offset_right = 110.0
-offset_bottom = 4.0
+offset_right = 106.0
+offset_bottom = 44.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_type_variation = &"OnlinePanel"
+theme_override_styles/panel = SubResource("wood_board")
 
-[node name="Row" type="HBoxContainer" parent="Scoreboard"]
+[node name="Row" type="HBoxContainer" parent="Hud/Scoreboard"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"UiHStackTight"
+theme_override_constants/separation = 4
+alignment = 1
 
-[node name="RedChip" type="Label" parent="Scoreboard/Row"]
+[node name="RedChipBox" type="PanelContainer" parent="Hud/Scoreboard/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Hud/Scoreboard/Row/RedChipBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="RedFace" type="Control" parent="Hud/Scoreboard/Row/RedChipBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="RedChip" type="Label" parent="Hud/Scoreboard/Row/RedChipBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"OnlineTitle"
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.811765, 1)
 text = "ĐỎ"
 
-[node name="RedScore" type="Label" parent="Scoreboard/Row"]
+[node name="RedScore" type="Label" parent="Hud/Scoreboard/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(28, 0)
+custom_minimum_size = Vector2(18, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
 text = "0"
 horizontal_alignment = 1
 
-[node name="Middle" type="VBoxContainer" parent="Scoreboard/Row"]
+[node name="Middle" type="VBoxContainer" parent="Hud/Scoreboard/Row"]
+custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = -2
+theme_override_constants/separation = -5
 
-[node name="WinLabel" type="Label" parent="Scoreboard/Row/Middle"]
+[node name="WinLabel" type="Label" parent="Hud/Scoreboard/Row/Middle"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
-text = "Chạm 11"
+text = "1:00"
 horizontal_alignment = 1
 
-[node name="Turn" type="Label" parent="Scoreboard/Row/Middle"]
+[node name="Period" type="Label" parent="Hud/Scoreboard/Row/Middle"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Lượt: Đỏ tấn công"
+theme_type_variation = &"OnlineMeta"
+text = "Hiệp 1"
 horizontal_alignment = 1
 
-[node name="GreenScore" type="Label" parent="Scoreboard/Row"]
+[node name="GreenScore" type="Label" parent="Hud/Scoreboard/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(28, 0)
+custom_minimum_size = Vector2(18, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
 text = "0"
 horizontal_alignment = 1
 
-[node name="GreenChip" type="Label" parent="Scoreboard/Row"]
+[node name="GreenChipBox" type="PanelContainer" parent="Hud/Scoreboard/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Hud/Scoreboard/Row/GreenChipBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="GreenChip" type="Label" parent="Hud/Scoreboard/Row/GreenChipBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"OnlineTitle"
-text = "XANH"
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.811765, 1)
+text = "XANH LÁ"
 
-[node name="Zone" type="Label" parent="."]
+[node name="GreenFace" type="Control" parent="Hud/Scoreboard/Row/GreenChipBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="OnlineChip" type="Label" parent="Hud"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 14.0
-mouse_filter = 2
-text = "Ngoài vạch · 3 điểm"
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = 19.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.643137, 0.733333, 0.447059, 1)
+theme_override_styles/normal = SubResource("online_chip")
+text = "Online · 62 ms"
 
-[node name="Word" type="Control" parent="."]
+[node name="Hints" type="PanelContainer" parent="Hud"]
 unique_name_in_owner = true
-visible = false
-layout_mode = 0
-mouse_filter = 2
-script = ExtResource("4_outline")
-font_type = &"MinigamePopupBig"
-
-[node name="Hints" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -44.0
-offset_right = 10.0
-offset_bottom = -8.0
+offset_left = 9.0
+offset_top = -24.0
+offset_right = 9.0
+offset_bottom = 0.0
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"OnlinePanel"
+theme_override_styles/panel = SubResource("wood_strip")
 
-[node name="Row" type="HBoxContainer" parent="Hints"]
+[node name="Row" type="HBoxContainer" parent="Hud/Hints"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"UiHStackTight"
+theme_override_constants/separation = 4
 
-[node name="KeyJ" type="Control" parent="Hints/Row"]
+[node name="KeyA" type="Control" parent="Hud/Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "A"
+compact = true
+
+[node name="KeyD" type="Control" parent="Hud/Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "D"
+compact = true
+
+[node name="LabelD" type="Label" parent="Hud/Hints/Row"]
+layout_mode = 2
+text = "Chạy"
+
+[node name="Dot3" type="Label" parent="Hud/Hints/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "·"
+
+[node name="KeyW" type="Control" parent="Hud/Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "W"
+compact = true
+
+[node name="LabelW" type="Label" parent="Hud/Hints/Row"]
+layout_mode = 2
+text = "Nhảy"
+
+[node name="Dot5" type="Label" parent="Hud/Hints/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "·"
+
+[node name="KeyJ" type="Control" parent="Hud/Hints/Row"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "J"
+compact = true
 
-[node name="LabelJ" type="Label" parent="Hints/Row"]
+[node name="LabelJ" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
 text = "Ném"
 
-[node name="KeyK" type="Control" parent="Hints/Row"]
+[node name="Dot7" type="Label" parent="Hud/Hints/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "·"
+
+[node name="KeyK" type="Control" parent="Hud/Hints/Row"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "K"
+compact = true
 
-[node name="LabelK" type="Label" parent="Hints/Row"]
+[node name="LabelK" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
 text = "Cướp"
 
-[node name="KeyL" type="Control" parent="Hints/Row"]
+[node name="Dot9" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("3_key")
-text = "L"
+theme_type_variation = &"OnlineMeta"
+text = "·"
 
-[node name="LabelL" type="Label" parent="Hints/Row"]
-layout_mode = 2
-text = "Chặn"
-
-[node name="KeyShift" type="Control" parent="Hints/Row"]
+[node name="KeyShift" type="Control" parent="Hud/Hints/Row"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "Shift"
+compact = true
 
-[node name="LabelShift" type="Label" parent="Hints/Row"]
+[node name="LabelShift" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
 text = "Lướt"
 
-[node name="KeyI" type="Control" parent="Hints/Row"]
+[node name="Dot11" type="Label" parent="Hud/Hints/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "·"
+
+[node name="KeyI" type="Control" parent="Hud/Hints/Row"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "I"
+compact = true
 
-[node name="LabelI" type="Label" parent="Hints/Row"]
+[node name="LabelI" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
-text = "Chuyền"
+text = "Siêu ném"
 
-[node name="PauseHint" type="PanelContainer" parent="."]
+[node name="PauseHint" type="PanelContainer" parent="Hud"]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -10.0
-offset_top = -44.0
-offset_right = -10.0
-offset_bottom = -8.0
+offset_left = -9.0
+offset_top = -24.0
+offset_right = -9.0
+offset_bottom = 0.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"OnlinePanel"
+theme_override_styles/panel = SubResource("wood_strip")
 
-[node name="Row" type="HBoxContainer" parent="PauseHint"]
+[node name="Row" type="HBoxContainer" parent="Hud/PauseHint"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"UiHStackTight"
+theme_override_constants/separation = 4
 
-[node name="EscKey" type="Control" parent="PauseHint/Row"]
+[node name="EscKey" type="Control" parent="Hud/PauseHint/Row"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "Esc"
+compact = true
 
-[node name="EscLabel" type="Label" parent="PauseHint/Row"]
+[node name="EscLabel" type="Label" parent="Hud/PauseHint/Row"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Tạm dừng"

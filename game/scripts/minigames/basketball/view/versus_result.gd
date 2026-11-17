@@ -1,7 +1,8 @@
 class_name VersusResult
 extends Control
-## 19 · Kết quả trận + Elo (G8, Figma 64:161, half scale). Left: "Thắng!" or "Thua!", the score between the two
-## teams' chips, the player's line of the statistics (Điểm, Vào/Ném, 3đ, Cướp, Chặn, Úp rổ), Đấu lại and Rời sân.
+## 19 · Kết quả trận + Elo (G8; v2 G8R, Figma 109:642, half scale). Left: "Thắng!" or "Thua!", the score between the
+## two teams' chips, the statistics of the player and of the opponent side by side (Điểm, Ném vào / ném, Ném 3 điểm,
+## Úp rổ, Siêu ném, Cướp, Chặn), Đấu lại and Rời sân.
 ## Right, for a rated match (G9): the Elo change, the player's rank and the top five of the Elo leaderboard with the
 ## player's own row lit (below the five when outside them). A match against the computer is not rated: the right side
 ## is hidden and one line says so. Esc leaves. A view only: VersusWiring listens to its signals.
@@ -18,6 +19,9 @@ const RANK_FORMAT := "Hạng %d"
 const WAITING := "…"
 const MORE := "···"
 const YOU := "Bạn"
+const OPPONENT := "Đối thủ"
+## The statistics: the row's node prefix and how its value reads from a stats dictionary.
+const STAT_ROWS := [&"Points", &"Shots", &"Threes", &"Dunks", &"Supers", &"Steals", &"Blocks"]
 const GOOD := Color("527a49")
 ## Elo gained and lost, on the ink box.
 const ELO_UP := Color("a4bb72")
@@ -60,10 +64,12 @@ func focus_default() -> void:
 
 
 ## Shows a match summary: {"winner": 0 red / 1 green, "my_team", "score": [red, green], "stats": {"shots", "makes",
-## "threes", "dunks", "steals", "blocks"}, "rated"}. A rated match waits for show_elo().
+## "threes", "dunks", "supers", "steals", "blocks"} of the player, "opponent_stats" and "opponent" (the other side's
+## statistics and name, when known), "rated"}. A rated match waits for show_elo().
 func show_result(summary: Dictionary) -> void:
 	var my_team := int(summary.my_team)
 	var score: Array = summary.score
+	var me := maxi(my_team, 0)
 	var heading := %Heading as Label
 	if int(summary.winner) == my_team:
 		heading.text = WON
@@ -72,13 +78,12 @@ func show_result(summary: Dictionary) -> void:
 		heading.text = LOST
 		heading.remove_theme_color_override(&"font_color")
 	(%Score as Label).text = SCORE_FORMAT % [int(score[0]), int(score[1])]
-	var stats: Dictionary = summary.get("stats", {})
-	(%PointsValue as Label).text = str(int(score[my_team]))
-	(%ShotsValue as Label).text = SHOTS_FORMAT % [int(stats.get("makes", 0)), int(stats.get("shots", 0))]
-	(%ThreesValue as Label).text = str(int(stats.get("threes", 0)))
-	(%StealsValue as Label).text = str(int(stats.get("steals", 0)))
-	(%BlocksValue as Label).text = str(int(stats.get("blocks", 0)))
-	(%DunksValue as Label).text = str(int(stats.get("dunks", 0)))
+	(%Opponent as Label).text = str(summary.get("opponent", OPPONENT))
+	var mine := _stat_values(summary.get("stats", {}), int(score[me]))
+	var theirs := _stat_values(summary.get("opponent_stats", {}), int(score[1 - me]))
+	for i in STAT_ROWS.size():
+		(get_node("%%%sValue" % STAT_ROWS[i]) as Label).text = mine[i]
+		(get_node("%%%sTheirs" % STAT_ROWS[i]) as Label).text = theirs[i]
 	var rated := bool(summary.get("rated", false))
 	(%EloColumn as Control).visible = rated
 	(%Unrated as Label).visible = not rated
@@ -117,6 +122,13 @@ func show_elo(before: int, after: int, board: Dictionary) -> void:
 		more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(more)
 		rows.add_child(_row(own_rank, YOU, int(own.score), true))
+
+
+## One column of the statistics, in STAT_ROWS order.
+func _stat_values(stats: Dictionary, points: int) -> PackedStringArray:
+	return PackedStringArray([str(points), SHOTS_FORMAT % [int(stats.get("makes", 0)), int(stats.get("shots", 0))],
+			str(int(stats.get("threes", 0))), str(int(stats.get("dunks", 0))), str(int(stats.get("supers", 0))),
+			str(int(stats.get("steals", 0))), str(int(stats.get("blocks", 0)))])
 
 
 func row_count() -> int:

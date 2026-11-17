@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "asset_id": "char_athlete_chibi_v01",
+  "kind": "character",
+  "status": "review",
+  "description": "Side-view chibi basketball athletes (G8R): a 20 px head on a 23 px body in 32x48 frames, facing right (mirror for left), feet on the bottom row, origin = frame pixel (16, 48) between the feet. Nine 128x672 layer sheets with one layout (4 columns, one row per animation; game/data/minigames/basketball/athlete_chibi_frames.json), composited body -> jersey_<team> -> hair_<style>: body (skin, face, navy shorts, white socks and shoes), jersey_red (#c46c56) and jersey_green (#527a49) (sleeveless jersey, pale trim, numbers 7 and 3, team stripe on the shorts), and the paperdoll's six hair styles (short, side_part, curly, ponytail, long, bun) reshaped for the chibi head. Skin and hair use the paperdoll key ramps for the swap shader. Animations: idle 2, run 4, dribble 4, jump 2, shoot_charge 1, shoot 2, fake 2, dunk 3, steal 2, block 2, dash 2, super 2, stun 1, celebrate 2; the ball is never drawn, the JSON gives its centre (`hand`) per frame; airborne frames are poses only. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 128,
+    "height": 672,
+    "frame_width": 32,
+    "frame_height": 48
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/char_athlete_v02/make_athlete_chibi.py (Python + Pillow) draws the sheets, game/data/minigames/basketball/athlete_chibi_frames.json and the review images at the owner's request, 2026-11-17. Every colour is in game/art_source/palettes/upl_core_v1.json or its avatar extension upl_avatar_v1.json (the paperdoll's SKIN_KEY and HAIR_KEY ramps, so the paperdoll swap shader recolours skin and hair); the script stops on any other colour or a half-transparent pixel, checks that every team/hair combination composites to the full render, and two runs give byte-identical files (`--check` rebuilds in memory and compares). Gameplay reference only, not copied: the browser game Basketball Stars and the owner's prototype Hoop Rivals. Review sheets: game/art_source/char_athlete_v02/review/ (each layer *_1x/_4x, chibi_poses_4x.png, chibi_looks_4x.png, side_scene_mock_2x.png).",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_body.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_jersey_red.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_jersey_green.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_short.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_side_part.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_curly.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_ponytail.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_long.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/athlete_chibi/char_athlete_chibi_v01_hair_bun.png",
+      "role": "production",
+      "dimensions": {
+        "width": 128,
+        "height": 672,
+        "frame_width": 32,
+        "frame_height": 48
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "char_paperdoll_v02"
+  ],
+  "integration": []
+}

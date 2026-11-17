@@ -95,6 +95,7 @@ func _ready() -> void:
 	basketball.has_item = gameplay.inventory.has_item
 	basketball.items_received.connect(_on_items_received)
 	basketball.versus.notice.connect(toast.show_message)
+	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	piano = PianoWiring.new(gameplay.modes, minigame_host)
 	piano.settings = LocalSettings.new(settings_path)

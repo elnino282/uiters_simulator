@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShootoutParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/shootout_params.gd" id="1_params"]
+
+[resource]
+script = ExtResource("1_params")
+gravity = 620.0
+ball_radius = 6.0
+release_z = 100.0
+floor_restitution = 0.6
+rim_z = 150.0
+rim_radius = 15.0
+board_y = -18.0
+board_half_width = 40.0
+board_z_min = 144.0
+board_z_max = 200.0
+arc_height = 70.0
+metadata/note = "Ball and hoop of the side-view versus match (G8R, PD-059): world px = screen px, rims 150 px above the floor, half width 15. Only gravity, ball, hoop and arc_height are read; Ném bóng keeps shootout.tres. Gravity from Hoop Rivals (1150 at 1200 px wide, x 0.533)."

@@ -1,10 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/versus_netcode_test.gd
-## G9, PD-055: the online match without sockets: MatchClient ↔ LinkSim ↔ ServerMatch. The lobby (seats, teams, ready,
-## the host starts, computer players fill up and make it unrated). With 100 and 200 ms of delay, jitter and 10 % of
-## the unreliable messages lost: the player's own athlete is predicted close to where the server puts it and lands
-## exactly on it once it stops, no Intent is applied twice or out of order, almost none is lost, the others and the
-## ball are shown where the server had them 100 ms before. Events arrive. A steal judged by what the player saw
+## G9, PD-055; side view G8R (PD-059, 1v1 only): the online match without sockets: MatchClient ↔ LinkSim ↔
+## ServerMatch. The lobby (seats, teams, ready, the host starts, a computer player fills up and makes it unrated; the
+## same 60-second clock as offline). With 100 and 200 ms of delay, jitter and 10 % of the unreliable messages lost:
+## the player's own athlete is predicted close to where the server puts it and lands exactly on it once it stops, no
+## Intent is applied twice or out of order, almost none is lost, the other athlete and the ball are shown where the
+## server had them 100 ms before; jumps are not predicted, and the other athlete's height moves smoothly. Events
+## arrive. A steal judged by what the player saw
 ## connects with about 150 ms of view lag and misses with more, and misses without compensation. Too many Intents at
 ## once are cut down. Dropping out: the computer plays the seat, the account gets it back within 30 seconds, after
 ## that (or on Rời trận) the player has left and a 1v1 is forfeited. People who watch get snapshots and send nothing.
@@ -121,31 +123,36 @@ func _start_1v1(possession: int, link_delay: int = 6, link_jitter: int = 1, link
 
 func _test_lobby() -> void:
 	_new_match(&"online_2v2")
-	check(server.team_size == 2 and server.slots.size() == 4 and server.phase == ServerMatch.Phase.LOBBY, "A 2v2 lobby has four seats")
-	check(server.join(1, 101, "An") and server.seat_of(1) == 0 and server.host() == 1, "The first person takes a seat of Đỏ and hosts")
-	check(server.join(2, 102, "Bình") and server.seat_of(2) == 2, "The second goes to Xanh: the teams fill evenly")
-	check(not server.join(2, 102, "Bình") and not server.join(9, 101, "An"), "Nobody sits twice, by connection or by account")
+	check(server.team_size == 1 and server.slots.size() == 2, "Every lobby is 1v1 now, whatever the mode says")
+	_new_match(&"friend_1v1")
+	check(server.team_size == 1 and server.slots.size() == 2 and server.phase == ServerMatch.Phase.LOBBY, "A 1v1 lobby has two seats")
+	check(server.join(1, 101, "An") and server.seat_of(1) == 0 and server.host() == 1, "The first person takes Đỏ and hosts")
+	check(not server.join(1, 101, "An") and not server.join(9, 101, "An"), "Nobody sits twice, by connection or by account")
+	server.choose_team(1, 1)
+	check_eq(server.seat_of(1), 1, "A person may move to the other team")
+	server.choose_team(1, 0)
+	check(server.join(2, 102, "Bình") and server.seat_of(2) == 1, "The second takes the free seat")
 	server.choose_team(2, 0)
-	check_eq(server.seat_of(2), 1, "A person may move to the other team")
-	check(server.join(3, 103, "Chi") and server.seat_of(3) == 2, "The third fills Xanh")
-	server.choose_team(3, 0)
-	check_eq(server.seat_of(3), 2, "A full team takes nobody else")
+	check_eq(server.seat_of(2), 1, "A full team takes nobody else")
+	check(not server.join(3, 103, "Chi"), "A 1v1 lobby is full with two")
 	check(not server.can_start() and not server.start(1), "The match waits until everyone is ready")
-	for peer_id: int in [1, 2, 3]:
+	for peer_id: int in [1, 2]:
 		server.set_ready(peer_id, true)
 	check(server.can_start() and not server.start(2), "Only the host starts")
 	_run(delay + 3)
-	var state: Dictionary = lobby_states.get(3, {})
-	check(state.get("can_start", false) and int(state.host) == 1 and (state.seats as Array).size() == 4, "Everyone gets the lobby's state")
-	check(state.seats[3].npc and state.seats[0].name == "An" and state.seats[0].ready and not state.rated, "with the free seat shown as a computer player, so the match is not rated")
-	server.peer_left(3)
-	check(server.seat_of(3) == -1 and server.can_start(), "Someone who leaves the lobby frees the seat")
-	check(server.start(1) and server.phase == ServerMatch.Phase.PLAYING and not server.rated, "The host starts; computer players fill up; unrated")
-	check_eq(server.sim.rules.ticks_left, PARAMS.online_time_limit_seconds * 60, "An online match has the 6-minute clock")
+	var state: Dictionary = lobby_states.get(2, {})
+	check(state.get("can_start", false) and int(state.host) == 1 and (state.seats as Array).size() == 2 and state.rated, "Everyone gets the lobby's state")
+	server.peer_left(2)
+	check(server.seat_of(2) == -1 and server.can_start(), "Someone who leaves the lobby frees the seat")
+	_run(delay + 3)
+	state = lobby_states.get(1, {})
+	check(state.seats[1].npc and state.seats[0].name == "An" and state.seats[0].ready and not state.rated, "with the free seat shown as a computer player, so the match is not rated")
+	check(server.start(1) and server.phase == ServerMatch.Phase.PLAYING and not server.rated, "The host starts; a computer player fills up; unrated")
+	check_eq(server.sim.rules.ticks_left, PARAMS.match_seconds * 60, "An online match has the same 60-second clock as offline")
 	check(not server.join(4, 104, "Dũng"), "Nobody joins a running match")
 	_run(delay + 3)
-	check(started.has(1) and started.has(2) and int(started[1].seat) == 0 and int(started[2].seat) == 1 and not started[1].resumed, "Both people are told their seats")
-	check_eq(Array(started[1].names), ["An", "Bình", "Minh Anh", "Gia Huy"], "and everyone's names")
+	check(started.has(1) and int(started[1].seat) == 0 and int(started[1].team_size) == 1 and not started[1].resumed, "The person is told its seat")
+	check_eq(Array(started[1].names), ["An", "Minh Anh"], "and everyone's names")
 
 	_new_match(&"friend_1v1")
 	server.join(1, 101, "An")
@@ -161,6 +168,10 @@ func _test_prediction(link_delay: int, label: String) -> void:
 	var me := clients[1]
 	var truth := server.sim.athletes[0]
 	check(me.my_seat == 0 and clients[2].my_seat == 1, "%s: both clients know their seats" % label)
+	# Room to run towards each other on the one line of the side view.
+	truth.pos = Vector2(60, 0)
+	server.sim.athletes[1].pos = Vector2(600, 0)
+	_run(link_delay * 2 + 12)
 	var start_x := truth.pos.x
 	var worst := 0.0
 	var seqs: Array[int] = []
@@ -168,8 +179,8 @@ func _test_prediction(link_delay: int, label: String) -> void:
 	var ball_error := 0.0
 	var history: Dictionary[int, Array] = {}
 	var moving := func(peer_id: int) -> Intent:
-		return Intent.make(Vector2.RIGHT if peer_id == 1 else Vector2.DOWN)
-	for step in 150:
+		return Intent.make(Vector2.RIGHT if peer_id == 1 else Vector2.LEFT)
+	for step in 100:
 		_run(1, moving)
 		worst = maxf(worst, me.sim.athletes[0].pos.distance_to(truth.pos))
 		seqs.append(truth.last_seq)
@@ -185,16 +196,37 @@ func _test_prediction(link_delay: int, label: String) -> void:
 		in_order = in_order and seqs[index] >= seqs[index - 1]
 	check(in_order and seqs.back() > 100, "%s: the server applies the Intents in order" % label)
 	check(up[1].lost > 5, "%s: (the link did lose messages: %d of %d)" % [label, up[1].lost, up[1].sent])
-	check(other_error <= 4.0, "%s: the other athlete is shown where the server had it 100 ms before (%.1f px off at most)" % [label, other_error])
+	# Between snapshots the view may hold a snapshot for up to two ticks: two ticks of the holder's dribble.
+	var two_ticks := 2.0 * PARAMS.dribble_speed / 60.0 + 0.25
+	check(other_error <= two_ticks, "%s: the other athlete is shown where the server had it 100 ms before (%.1f of %.1f px off at most)" % [label, other_error, two_ticks])
 	check(ball_error <= 6.0, "%s: the ball follows the server (%.1f px off at most)" % [label, ball_error])
 	_run(90)
 	check(me.sim.athletes[0].pos.distance_to(truth.pos) < 0.5, "%s: once the player stops, the prediction lands on the server's place" % label)
 	# What is still unanswered is one round trip of Intents: there and back, plus the gap between snapshots.
 	var round_trip := link_delay * 2 + jitter * 2 + ServerMatch.SNAPSHOT_EVERY + 4
 	check(me.pending_count() <= round_trip, "%s: only one round trip of Intents is waiting for the server's answer (%d of %d)" % [label, me.pending_count(), round_trip])
-	var expected := 150.0 * PARAMS.run_speed / 60.0
+	var expected := 100.0 * PARAMS.run_speed / 60.0
 	var moved := truth.pos.x - start_x
 	check(moved >= expected * 0.95 and moved <= expected + 0.5, "%s: every Intent counted once: the server moved the athlete %.1f of %.1f px" % [label, moved, expected])
+
+	# Both jump: a jump is not predicted (the player's athlete shows the server's), the other's height moves smoothly.
+	var heights: Dictionary[int, float] = {}
+	var own_top := 0.0
+	var other_z_error := 0.0
+	for step in 90:
+		var jump := Intent.make(Vector2.ZERO, Intent.JUMP if step < 2 else 0)
+		_run(1, func(_peer_id: int) -> Intent: return jump)
+		heights[server.sim.tick] = server.sim.athletes[1].z
+		own_top = maxf(own_top, me.sim.athletes[0].z)
+		var other_z: float = heights.get(me.render_tick(), -1.0)
+		if other_z >= 0.0:
+			other_z_error = maxf(other_z_error, absf(me.sim.athletes[1].z - other_z))
+	var apex := PARAMS.jump_velocity * PARAMS.jump_velocity / (2.0 * PARAMS.jump_gravity)
+	check(own_top > apex * 0.8 and own_top <= apex + 0.5, "%s: the player's jump shows at the server's height, not predicted twice (top %.1f of %.1f)" % [label, own_top, apex])
+	var two_ticks_up := 2.0 * PARAMS.jump_velocity / 60.0 + 0.25
+	check(other_z_error <= two_ticks_up, "%s: the other athlete's jump is shown 100 ms late and smooth (%.1f of %.1f px off at most)" % [label, other_z_error, two_ticks_up])
+	_run(30)
+	check(me.sim.athletes[0].z == 0.0 and me.sim.athletes[0].pos.distance_to(truth.pos) < 0.5, "%s: landed, the player's athlete is where the server put it" % label)
 
 	server.sim._score(0, 2, 0)
 	_run(link_delay + MatchClient.INTERP_TICKS + ServerMatch.SNAPSHOT_EVERY + 6)
@@ -210,9 +242,10 @@ func _steal_with(link_delay: int, lag_comp: int) -> int:
 	server.params.lag_comp_ticks = lag_comp
 	var holder := server.sim.athletes[1]
 	var thief := server.sim.athletes[0]
-	thief.pos = Vector2(0, 0)
+	var start := 320.0 - PARAMS.athlete_radius * 2.0
+	thief.pos = Vector2(320, 0)
 	thief.facing = Vector2.LEFT
-	holder.pos = Vector2(-14, 0)
+	holder.pos = Vector2(start, 0)
 	server.sim._give(holder)
 	_run(40)
 	var pressed := [false]
@@ -220,7 +253,7 @@ func _steal_with(link_delay: int, lag_comp: int) -> int:
 		if peer_id == 2:
 			return Intent.make(Vector2.LEFT)
 		var shown := clients[1].sim.athletes[1].pos.x
-		if shown < -15.0 and not pressed[0]:
+		if shown < start - 1.0 and not pressed[0]:
 			pressed[0] = true
 		return Intent.make(Vector2.ZERO, Intent.STEAL if pressed[0] else 0)
 	_run(60, script)
@@ -239,6 +272,7 @@ func _test_simulated_lag() -> void:
 	check_eq(VersusWiring.simulated_lag_ticks(PackedStringArray(["--server", "ws://x"])), 0, "Without the option there is no delay")
 	check_eq(VersusWiring.simulated_lag_ticks(PackedStringArray(["--net-lag-ms", "99999"])), 30, "The delay is capped")
 	_start_1v1(1, 1, 0, 0.0)
+	server.sim.athletes[1].pos = Vector2(40, 0)  # out of the way on the one line
 	clients[1].lag_ticks = 6
 	var truth := server.sim.athletes[0]
 	var start := truth.pos.x
@@ -308,22 +342,7 @@ func _test_drop_and_return() -> void:
 	_start_1v1(0, 1, 0, 0.0)
 	server.leave(1)
 	check(results.size() == 1 and int(results[0][0].winner) == 1 and results[0][0].players[0].left, "Rời trận in a 1v1 is a loss at once")
-
-	_new_match(&"online_2v2", 1, 0, 0.0)
-	for index in 4:
-		server.join(index + 1, 101 + index, "P%d" % index)
-		server.set_ready(index + 1, true)
-	server.start(1)
-	check(server.rated, "Four people: a rated 2v2")
-	server.leave(2)
-	for tick in 120:
-		server.tick()
-	check(results.is_empty() and bool(server.seats[server.seat_of_account(102)].left), "In 2v2 the match goes on without the one who left")
-	server.sim._score(0, 2, 0)
-	server.sim.rules.score[0] = 11
-	server.sim.rules.forfeit(1)
-	server.tick()
-	check(results.size() == 1 and (results[0][0].players as Array).filter(func(row: Dictionary) -> bool: return row.left).size() == 1, "and the result still says who left")
+	check_eq((results[0][0].players as Array).filter(func(row: Dictionary) -> bool: return row.left).size(), 1, "and the result says who left")
 
 
 func _test_spectator() -> void:
@@ -335,9 +354,9 @@ func _test_spectator() -> void:
 	var watcher := clients[9]
 	var before := server.sim.athletes[0].pos
 	server.input(9, 1, -1, PackedInt32Array([Intent.make(Vector2.RIGHT).encode()]))
-	_run(60, func(peer_id: int) -> Intent: return Intent.make(Vector2.DOWN) if peer_id == 1 else null)
-	check(is_equal_approx(server.sim.athletes[0].pos.x, before.x) and server.sim.athletes[0].pos.y > before.y + 50.0, "A watcher's input moves nobody; the player's does")
-	check(watcher.sim.athletes[0].pos.y > before.y + 30.0 and up[9].sent == 0, "The watcher sees the match and sends nothing")
+	_run(60, func(peer_id: int) -> Intent: return Intent.make(Vector2.LEFT) if peer_id == 1 else null)
+	check(server.sim.athletes[0].pos.x < before.x - 50.0, "A watcher's input (right) moves nobody; the player's (left) does")
+	check(watcher.sim.athletes[0].pos.x < before.x - 30.0 and up[9].sent == 0, "The watcher sees the match and sends nothing")
 	server.spectate(9, false)
 	check(server.spectators.is_empty(), "A watcher can stop watching")
 	server.spectate(9, true)

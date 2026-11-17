@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_how_to.gd" id="1_view"]
-[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
 
 [node name="VersusHowTo" type="Control"]
@@ -12,16 +12,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 62:200 (15 · Hướng dẫn điều khiển), half scale"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:522 (15 · Hướng dẫn điều khiển v2), half scale"
 
-[node name="Floor" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("2_floor")
-full_court = true
+[node name="CourtBack" type="Node2D" parent="."]
+script = ExtResource("2_court")
+standalone = true
+
+[node name="CourtFront" type="Node2D" parent="."]
+script = ExtResource("2_court")
+layer = 1
+standalone = true
 
 [node name="Overlay" type="ColorRect" parent="."]
 layout_mode = 1
@@ -29,7 +29,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.133333, 0.12549, 0.203922, 0.7)
+color = Color(0.133333, 0.12549, 0.203922, 0.45)
 
 [node name="BackPanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -119,58 +119,70 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"UiVStackTight"
 
-[node name="Move" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Run" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
+custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
 theme_type_variation = &"AvatarSlot"
 
-[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Move"]
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Run"]
 layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
-[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Move/Row"]
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Run/Row"]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 2
 
-[node name="W" type="Control" parent="Panel/Rows/Columns/Left/Move/Row/Keys"]
-layout_mode = 2
-script = ExtResource("3_key")
-text = "W"
-
-[node name="A" type="Control" parent="Panel/Rows/Columns/Left/Move/Row/Keys"]
+[node name="A" type="Control" parent="Panel/Rows/Columns/Left/Run/Row/Keys"]
 layout_mode = 2
 script = ExtResource("3_key")
 text = "A"
 
-[node name="S" type="Control" parent="Panel/Rows/Columns/Left/Move/Row/Keys"]
-layout_mode = 2
-script = ExtResource("3_key")
-text = "S"
-
-[node name="D" type="Control" parent="Panel/Rows/Columns/Left/Move/Row/Keys"]
+[node name="D" type="Control" parent="Panel/Rows/Columns/Left/Run/Row/Keys"]
 layout_mode = 2
 script = ExtResource("3_key")
 text = "D"
 
-[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Left/Move/Row"]
+
+
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Run/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
+text = "Chạy"
+autowrap_mode = 3
+
+[node name="Jump" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+theme_type_variation = &"AvatarSlot"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Jump"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Jump/Row"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
 size_flags_vertical = 4
-theme_override_constants/separation = 0
+theme_override_constants/separation = 2
 
-[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Move/Row/Text"]
+[node name="W" type="Control" parent="Panel/Rows/Columns/Left/Jump/Row/Keys"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Di chuyển"
+script = ExtResource("3_key")
+text = "W"
 
-[node name="Hint" type="Label" parent="Panel/Rows/Columns/Left/Move/Row/Text"]
+
+
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Jump/Row"]
 layout_mode = 2
-text = "8 hướng, tự dẫn bóng khi cầm bóng"
+size_flags_horizontal = 3
+text = "Nhảy"
+autowrap_mode = 3
 
 [node name="Shoot" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
 theme_type_variation = &"AvatarSlot"
 
@@ -189,90 +201,11 @@ layout_mode = 2
 script = ExtResource("3_key")
 text = "J"
 
-[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Shoot/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_constants/separation = 0
-
-[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Shoot/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Ném (giữ, thả)"
-
-[node name="Hint" type="Label" parent="Panel/Rows/Columns/Left/Shoot/Row/Text"]
-layout_mode = 2
-text = "Giữ để nhảy, thả khi kim vào vùng xanh"
-
-[node name="Fake" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_type_variation = &"AvatarSlot"
-
-[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Fake"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Fake/Row"]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 2
-
-[node name="J" type="Control" parent="Panel/Rows/Columns/Left/Fake/Row/Keys"]
-layout_mode = 2
-script = ExtResource("3_key")
-text = "J"
-
-[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Left/Fake/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_constants/separation = 0
-
-[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Fake/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Giả ném (chạm nhanh)"
-
-[node name="Hint" type="Label" parent="Panel/Rows/Columns/Left/Fake/Row/Text"]
-layout_mode = 2
-text = "Lừa đối thủ nhảy chặn"
-
-[node name="Dash" type="PanelContainer" parent="Panel/Rows/Columns/Left"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_type_variation = &"AvatarSlot"
-
-[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Dash"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Left/Dash/Row"]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 2
-
-[node name="Shift" type="Control" parent="Panel/Rows/Columns/Left/Dash/Row/Keys"]
-layout_mode = 2
-script = ExtResource("3_key")
-text = "Shift"
-
-[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Left/Dash/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_constants/separation = 0
-
-[node name="Name" type="Label" parent="Panel/Rows/Columns/Left/Dash/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Lướt"
-
-[node name="Hint" type="Label" parent="Panel/Rows/Columns/Left/Dash/Row/Text"]
-layout_mode = 2
-text = "Tăng tốc ngắn, hồi 1,5 giây"
+text = "Ném"
+autowrap_mode = 3
 
 [node name="Right" type="VBoxContainer" parent="Panel/Rows/Columns"]
 layout_mode = 2
@@ -280,7 +213,7 @@ size_flags_horizontal = 3
 theme_type_variation = &"UiVStackTight"
 
 [node name="Steal" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
 theme_type_variation = &"AvatarSlot"
 
@@ -299,130 +232,175 @@ layout_mode = 2
 script = ExtResource("3_key")
 text = "K"
 
-[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Right/Steal/Row"]
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Steal/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_constants/separation = 0
+text = "Cướp"
+autowrap_mode = 3
 
-[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Steal/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Cướp bóng"
-
-[node name="Hint" type="Label" parent="Panel/Rows/Columns/Right/Steal/Row/Text"]
-layout_mode = 2
-text = "Đứng gần, phía trước người cầm bóng"
-
-[node name="Block" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Dash" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
+custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
 theme_type_variation = &"AvatarSlot"
 
-[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Block"]
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Dash"]
 layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
-[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Block/Row"]
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Dash/Row"]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 2
 
-[node name="L" type="Control" parent="Panel/Rows/Columns/Right/Block/Row/Keys"]
-layout_mode = 2
-script = ExtResource("3_key")
-text = "L"
-
-[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Right/Block/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_constants/separation = 0
-
-[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Block/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Chặn"
-
-[node name="Hint" type="Label" parent="Panel/Rows/Columns/Right/Block/Row/Text"]
-layout_mode = 2
-text = "Nhảy đúng lúc đối thủ ném"
-
-[node name="Dunk" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_type_variation = &"AvatarSlot"
-
-[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Dunk"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Dunk/Row"]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 2
-
-[node name="Shift" type="Control" parent="Panel/Rows/Columns/Right/Dunk/Row/Keys"]
+[node name="Shift" type="Control" parent="Panel/Rows/Columns/Right/Dash/Row/Keys"]
 layout_mode = 2
 script = ExtResource("3_key")
 text = "Shift"
 
-[node name="J" type="Control" parent="Panel/Rows/Columns/Right/Dunk/Row/Keys"]
-layout_mode = 2
-script = ExtResource("3_key")
-text = "J"
-
-[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Right/Dunk/Row"]
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Dash/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_constants/separation = 0
+text = "Lướt"
+autowrap_mode = 3
 
-[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Dunk/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Úp rổ"
-
-[node name="Hint" type="Label" parent="Panel/Rows/Columns/Right/Dunk/Row/Text"]
-layout_mode = 2
-text = "Lướt vào vùng gần rổ rồi ném"
-
-[node name="Pass" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Super" type="PanelContainer" parent="Panel/Rows/Columns/Right"]
+custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
 theme_type_variation = &"AvatarSlot"
 
-[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Pass"]
+[node name="Row" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Super"]
 layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
-[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Pass/Row"]
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Columns/Right/Super/Row"]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 2
 
-[node name="I" type="Control" parent="Panel/Rows/Columns/Right/Pass/Row/Keys"]
+[node name="I" type="Control" parent="Panel/Rows/Columns/Right/Super/Row/Keys"]
 layout_mode = 2
 script = ExtResource("3_key")
 text = "I"
 
-[node name="Text" type="VBoxContainer" parent="Panel/Rows/Columns/Right/Pass/Row"]
+[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Super/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
+text = "Siêu ném"
+autowrap_mode = 3
+
+[node name="Tips" type="VBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Tip1" type="HBoxContainer" parent="Panel/Rows/Tips"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip1"]
+custom_minimum_size = Vector2(3, 3)
+layout_mode = 2
 size_flags_vertical = 4
-theme_override_constants/separation = 0
+mouse_filter = 2
+color = Color(0.768627, 0.423529, 0.337255, 1)
 
-[node name="Name" type="Label" parent="Panel/Rows/Columns/Right/Pass/Row/Text"]
+[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip1"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Chuyền (2v2)"
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+text = "Giữ J rồi thả đúng lúc để ném · Chạm nhanh J để giả ném"
 
-[node name="Hint" type="Label" parent="Panel/Rows/Columns/Right/Pass/Row/Text"]
+[node name="Tip2" type="HBoxContainer" parent="Panel/Rows/Tips"]
 layout_mode = 2
-text = "Chuyền cho đồng đội gần nhất"
+theme_override_constants/separation = 5
+
+[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip2"]
+custom_minimum_size = Vector2(3, 3)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+text = "Nhảy gần bóng vừa ném để chặn"
+
+[node name="Tip3" type="HBoxContainer" parent="Panel/Rows/Tips"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip3"]
+custom_minimum_size = Vector2(3, 3)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip3"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+text = "Nhảy gần rổ đối phương khi cầm bóng để úp rổ"
+
+[node name="Tip4" type="HBoxContainer" parent="Panel/Rows/Tips"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip4"]
+custom_minimum_size = Vector2(3, 3)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip4"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+text = "Đầy thanh Siêu ném thì bấm I"
+
+[node name="Tip5" type="HBoxContainer" parent="Panel/Rows/Tips"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip5"]
+custom_minimum_size = Vector2(3, 3)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip5"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+text = "Siêu ném không bị chặn"
+
+[node name="Tip6" type="HBoxContainer" parent="Panel/Rows/Tips"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip6"]
+custom_minimum_size = Vector2(3, 3)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.768627, 0.423529, 0.337255, 1)
+
+[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip6"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+text = "Trận 60 giây · Hòa thì hiệp phụ 15 giây"
 
 [node name="Spacer" type="Control" parent="Panel/Rows"]
 layout_mode = 2

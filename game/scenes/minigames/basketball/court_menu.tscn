@@ -156,12 +156,12 @@ text = "Đối kháng"
 [node name="Line1" type="Label" parent="VersusCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "1v1 · 2v2 · cả sân 2 rổ"
+text = "1v1 · nhìn ngang · 2 rổ"
 
 [node name="Line2" type="Label" parent="VersusCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Chạm 11 điểm · 2/3 điểm"
+text = "60 giây · 2/3 điểm · Siêu ném"
 
 [node name="Line3" type="Label" parent="VersusCard/Rows"]
 layout_mode = 2

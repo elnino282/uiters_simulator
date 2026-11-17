@@ -14,6 +14,7 @@ Plan tổng đã duyệt ở Cổng 1 (2026-11-17); các quyết định là PD-
 | 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` (từ `feat/g7-piano`) | Xong 2026-11-17, Cổng 2 đã duyệt |
 | 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` (từ nhánh G8) | Xong 2026-11-17, Cổng 3 đã duyệt |
 | 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` (từ nhánh G9) | Xong 2026-11-17, Cổng 4 đã duyệt |
+| 7 | G8R Đối kháng nhìn ngang 1v1 (PD-059) → Cổng R2 | `feat/g8r-side-view` | Xong 2026-11-17, Cổng R1b (art v02) và Cổng R2 đã duyệt; chưa push, chưa merge |
 
 G11 (deploy, APK) ngoài phạm vi.
 
@@ -38,6 +39,7 @@ G11 (deploy, APK) ngoài phạm vi.
 
 | Ngày | Nhánh | Kết quả |
 |---|---|---|
+| 2026-11-17 | `feat/g8r-side-view`, sau lượt chỉnh màn đấu | 78/78 bước Godot thoát 0, không có SCRIPT ERROR/FAIL (`side_view_test` 131, `versus_test` 50, `versus_menus_test` 1149, `versus_online_test` 76), không file `.import` nào đổi; Python: `validate_repo`, `build_uit_campus --check`, `build_asset_index --check` đạt, `unittest` 47 OK |
 | 2026-11-17 | `feat/g10-ui-friends`, cuối G10 | 77/77 bước Godot thoát 0, không có SCRIPT ERROR/FAIL, không file `.import` nào đổi; Python: 5 lệnh check đạt, `unittest` 42 OK |
 | 2026-11-17 | `feat/g9-versus-online`, cuối G9 | 75/75 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh check đạt, `unittest` 42 OK |
 | 2026-11-17 | `feat/g8-versus-offline`, cuối G8 | 72/72 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh check đạt, `unittest` 42 OK |
@@ -135,6 +137,24 @@ Chưa làm trong G10:
 - Tìm bạn theo tên khi không cùng phòng, chặn người chơi, xem hồ sơ bạn.
 - Vào thẳng phòng của bạn từ danh sách.
 - Hộp thoại nhận vật phẩm (ONLINE_PLAN mục F): vẫn dùng thông báo góc phải.
+
+## G8R – đã làm
+
+Nhánh `feat/g8r-side-view`. Luật, art và màn đấu: [BASKETBALL.md](BASKETBALL.md) mục R (màn đấu ở R.10).
+
+- `63a3b5b`, `3aa145a`: phân tích, PD-059, art chibi v01 và Figma v2.
+- `ef4f3c1`: lõi 1v1 nhìn ngang (đồng hồ 60 giây + hiệp phụ, nhảy, năng lượng, Siêu ném, AI một trục), online 1v1.
+- `fc72ee6`: sân nhìn ngang v02 vẽ bằng script (vành cao 150 px, bóng 16 px, nền dịu hơn, hiệu ứng).
+- `45fcf8c`: Athlete v02 64×96 (khung xương ghép từ bộ phận pixel vẽ tay, chỉnh trong Pixelorama).
+- `21dcf5c`: màn đấu dùng art v02, HUD theo Figma 16 v2, cảm giác chỉ ở phần nhìn, chữ menu theo Figma v2. Thêm `side_view_test`.
+- Lượt chỉnh sau `21dcf5c` (chưa commit):
+  - chữ nổi, đếm ngược và banner vẽ bằng font pixel phóng nguyên lần, viền mực dày, có bóng; không đè lên nhau;
+  - nền các menu đối kháng là sân v02 làm mờ (`SideCourt` standalone);
+  - dải phím 24 px, phím `compact` 15 px, cách đều;
+  - thanh lực nằm trên thẻ tên, hai thẻ tên gần nhau thì tách sang hai bên;
+  - thêm `data/minigames/basketball/*.json` vào `include_filter` của bản Web.
+- Đã kiểm: số trên áo xanh là "3" (bị tay che một phần ở khung siêu ném), không phải glyph sai.
+- Chưa làm: điều khiển cảm ứng (frame 17), mục "giảm chuyển động" trong Cài đặt, look thật của người chơi online khác (server chưa gửi look trong trận).
 
 ## Cổng 4 – đã duyệt 2026-11-17
 

@@ -1,6 +1,8 @@
 class_name VersusHowTo
 extends Control
-## 15 · Hướng dẫn điều khiển (G8, Figma 62:200, half scale): the eight actions of a match and their keys on PC. Before
+## 15 · Hướng dẫn điều khiển (G8; v2 G8R, Figma 109:522, half scale): the six actions of a side-view match and their
+## keys on PC (Chạy, Nhảy, Ném | Cướp, Lướt, Siêu ném) and the six Mẹo chơi lines (118:296, with "Siêu ném không bị
+## chặn" 120:178). Before
 ## a match "Đã hiểu, vào trận" starts it; opened from the pause it only goes back. The Android tab is shown but locked
 ## ("Sắp có") until the touch controls exist. Esc (or Quay lại) goes back. A view only.
 

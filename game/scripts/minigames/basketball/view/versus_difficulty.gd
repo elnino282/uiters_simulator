@@ -1,6 +1,6 @@
 class_name VersusDifficulty
 extends Control
-## 13 · Đấu NPC: chọn độ khó (G8, Figma 61:292, half scale): Dễ / Vừa / Khó for a match against the computer, beside
+## 13 · Đấu NPC: chọn độ khó (G8; v2 G8R, Figma 109:287, half scale): Dễ / Vừa / Khó for a match against the computer, beside
 ## the rules of a match. A level is picked on its row (Vừa at first) and "Bắt đầu trận" confirms it. Esc (or Quay
 ## lại) goes back to the kinds of match. A view only: VersusWiring listens to its signals.
 
@@ -8,7 +8,7 @@ signal difficulty_chosen(level: StringName)
 signal back_requested
 
 ## The heading of each kind of match against the computer.
-const TITLES := {&"npc_1v1": "Đấu NPC 1v1", &"npc_2v2": "Đấu NPC 2v2"}
+const TITLES := {&"npc_1v1": "Đấu NPC 1v1"}
 ## The row of each level.
 const ROWS := {&"easy": ^"%Easy", &"normal": ^"%Normal", &"hard": ^"%Hard"}
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 	(%Back as Button).pressed.connect(back_requested.emit)
 
 
-## Names the kind of match in the heading: &"npc_1v1" or &"npc_2v2".
+## Names the kind of match in the heading: &"npc_1v1" (the only one since the side view, PD-059).
 func setup(mode: StringName) -> void:
 	(%Heading as Label).text = TITLES.get(mode, TITLES[&"npc_1v1"])
 

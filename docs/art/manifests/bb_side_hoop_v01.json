@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_side_hoop_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Side-view hoop (G8R): the left hoop on a 64x128 canvas, drawn at screen (0, 180) and mirrored at (576, 180) for the right. bb_side_hoop_back_v01: a lattice steel post on a ground frame (its foot at canvas row 111 = screen 291, the court's depth centre), a truss arm and a stay to a 4 px backboard (canvas x 34-37, rows 18-53), the bracket, the rim's far lip and the net's back cords. bb_side_hoop_front_v01 (same canvas): the rim's near lip and the net's front, drawn over a ball dropping through. Rim centre (50, 48) in the canvas = screen (50, 228); rim 22 px wide, net 16 px deep. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 128,
+    "frame_width": 64,
+    "frame_height": 128
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_court_v01/make_side_court.py (Python + Pillow) draws the sprite, game/data/minigames/basketball/side_court.json and the review images at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png (see uit_basketball_court_reference). Review images: game/art_source/bb_side_court_v01/review/ (*_1x/_4x, hoop_on_court_{1,2,4}x.png, side_scene_mock_{1x,2x}.png).",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/side/bb_side_hoop_back_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 128,
+        "frame_width": 64,
+        "frame_height": 128
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/side/bb_side_hoop_front_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 128,
+        "frame_width": 64,
+        "frame_height": 128
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_basketball_court_reference"
+  ],
+  "integration": []
+}

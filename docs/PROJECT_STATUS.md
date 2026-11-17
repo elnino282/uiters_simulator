@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-17 (G10). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-17 (G10; G8R side view). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -86,10 +86,16 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8 | Versus offline: `MatchSim` (deterministic, 60 Hz), rules, `Intent`, AI with three levels, 1v1 and 2v2 against the computer, match screen and five menu screens (Figma 61:150, 61:292, 62:200, 63:75, 64:81, 64:161), athlete and court art by script ([BASKETBALL.md](BASKETBALL.md) §4.7) | **Done 2026-11-17** on `feat/g8-versus-offline` (not merged; Gate 2 approved 2026-11-17) |
 | G9 | Versus online: server-run `MatchSim`, lobby (Figma 62:58), prediction and 100 ms interpolation, lag compensation ≤150 ms, drop-out and return in 30 s, spectators, 6-minute clock, room chat in the match, Elo and schema 4 ([BASKETBALL.md](BASKETBALL.md) §4.8) | **Done 2026-11-17** on `feat/g9-versus-online` (not merged; Gate 3 approved 2026-11-17) |
 | G10 | Esc menu with five tabs replacing the pause flow (PD-057: wardrobe, map under the bar, Bạn bè, Sổ tay, Cài đặt), real-time clock HUD, exploration share on the server, `GameplayRoot` back to 150 lines (`LevelLinks`); friends (PD-058: `FriendRules`, `ServerFriends`, `NetFriends`, the Bạn bè tab after Figma 100:140, friends first in the versus lobby) | **Done 2026-11-17** on `feat/g10-ui-friends` (not merged; Gate 4 approved 2026-11-17) |
+| G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059): trận 60 giây + hiệp phụ, năng lượng và Siêu ném, art v02 (sân, Athlete 64×96 mặc look người chơi), màn đấu và HUD theo Figma 16 v2, cảm giác chỉ ở phần nhìn, menu theo Figma v2 ([BASKETBALL.md](BASKETBALL.md) mục R) | **Xong 2026-11-17** trên `feat/g8r-side-view`, Cổng R2 đã duyệt; art v02 đã duyệt. Chưa push, chưa merge (PR #74 nối sau #73 khi chủ dự án yêu cầu) |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
 
+- G8R (2026-11-17, macOS, Godot 4.7.2, nhánh `feat/g8r-side-view`, sau lượt chỉnh màn đấu): cả 78 bước Godot của
+  `validate.yml` thoát 0 với cờ CI, không có `SCRIPT ERROR` hay `FAIL`, không file `.import` nào đổi. Suite mới:
+  `side_view_test` 131 check. Đổi có chủ đích cho HUD và chữ menu v2: `versus_test` 50, `versus_menus_test` 1149,
+  `shootout_test` 192; `versus_online_test` 76 (đổi đường dẫn `%Hints`). Python đạt (`unittest` 47 OK). Chưa chạy tay:
+  chưa ai chơi màn đấu mới bằng bàn phím trong cửa sổ; ảnh chụp lấy từ trận máy đấu máy có kịch bản.
 - G10 (2026-11-17, macOS, Godot 4.7.2): all 77 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log, and no tracked `.import` file changed. New suites: `game_menu_test` 89 checks
   (replaces `pause_flow_test`, PD-057), `friends_test` 164 (rules, storage, a real server: every state, both

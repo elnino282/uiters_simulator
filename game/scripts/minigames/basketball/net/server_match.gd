@@ -4,8 +4,9 @@ extends RefCounted
 ## MatchSim the server runs at 60 Hz. No nodes and no sockets: everything it tells a peer goes through `send`
 ## (peer_id, kind, payload), so the netcode tests run it against a simulated link.
 ##
-## Lobby: 2 seats per team in 2v2, 1 in 1v1; the first to join is the host and starts the match once every person is
-## ready; seats nobody took are played by the computer, and a match with a computer player is not rated.
+## Lobby: one seat per team (1v1 only since the side view, G8R, PD-059); the first to join is the host and starts the
+## match once every person is ready; a seat nobody took is played by the computer, and such a match is not rated.
+## The clock is the match's own (MatchParams.match_seconds, overtime while tied), as offline.
 ## Match: each person's client sends its Intents with sequence numbers (the last few every time, so a lost message
 ## loses nothing); the server applies one per tick in order, repeats the last one for a moment when none has come,
 ## and never applies one twice. Every third tick each peer gets a snapshot with the last Intent applied for it.
@@ -50,11 +51,10 @@ var rng_seed: int = 1
 
 func _init(match_params: MatchParams, match_mode: StringName, room_code: String, court_id: String, sender: Callable) -> void:
 	params = match_params.duplicate()
-	params.time_limit_seconds = params.online_time_limit_seconds
 	mode = match_mode
 	room = room_code
 	court = court_id
-	team_size = 2 if String(match_mode).ends_with("2v2") else 1
+	team_size = 1
 	send = sender
 	slots.resize(team_size * 2)
 

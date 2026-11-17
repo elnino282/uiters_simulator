@@ -4,7 +4,33 @@
 > code that exists. G0b (below) removed most of Chapter 1; the dated sections after it (PR 1.1 to VS7) are history
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
 > minigames since G6 (PD-044…046): Ném bóng, and the piano since G7. Versus (G8, G9) is in
-> [BASKETBALL.md](BASKETBALL.md) §4.7–4.8; the Esc menu and friends (G10) are the first section below.
+> [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
+> friends (G10).
+
+## Đối kháng nhìn ngang (G8R, PD-059, 2026-11-17)
+
+Luật và art: [BASKETBALL.md](BASKETBALL.md) mục R (R.10 là màn đấu). Lõi `MatchSim` không đổi bề mặt; chỉ phần nhìn được viết lại.
+
+- **Script mới** (`scripts/minigames/basketball/view/`):
+  - `SideCourt`: nền và hai rổ. Một node BACK (nền, nửa sau rổ) và một node FRONT (vành gần, lưới). Đặt `standalone` thì node tự nạp art để làm nền cho các menu đối kháng.
+  - `SideShadows`, `SideFx`: bóng đổ và hiệu ứng một lần (bụi, nổ điểm).
+  - `VersusHud`: bảng tỉ số, ô Siêu ném, thanh lực, chữ nổi, đếm ngược.
+  - `VersusFeel`: Resource chứa số liệu cảm giác.
+- **Script viết lại:** `VersusScreen`, `AthleteView`, `VersusBall`; `VersusArt` (nay đọc art v02).
+- **Script bỏ:** `VersusCourt`, `VersusHoop`. Art v01 vẫn giữ trong repo.
+- **Dùng chung:**
+  - `KeyCap` có thêm phím mũi tên vẽ bằng pixel và cỡ `compact` 15 px.
+  - `OutlineLabel.draw_chunky` vẽ chữ pixel phóng nguyên lần, viền mực 8 hướng, bóng 1 px.
+- **Dữ liệu:**
+  - `data/minigames/basketball/side_court_v02.json`, `athlete_v02_frames.json`: do script art sinh ra, không sửa tay.
+  - `versus_feel.tres`: bảng tư thế → khung hình, rung, hitstop, chữ nổi, đếm ngược.
+  - Bản Web cần `data/minigames/basketball/*.json` trong `include_filter` của `export_presets.cfg` (đã thêm).
+- **Chiếu lên màn:** điểm `(x, z)` của trận vẽ ở `(x, floor_y − z)`. Camera đứng yên (PD-059 thay phần camera của PD-053).
+- **Look:** `GameShell` gán `VersusWiring.player_look` (look trên paperdoll của người chơi). `VersusWiring` đưa nó vào `VersusScreen.my_look` trước khi bắt đầu trận. Người khác nhận `VersusArt.look_for(ghế:tên)`, cố định. Màu đổi bằng `paperdoll_swap.gdshader`, như trên campus. Không có tra cứu `/root`.
+- **Cảm giác chỉ ở phần nhìn:**
+  - Rung, hitstop, chữ nổi và hiệu ứng không gọi vào sim và không đổi Intent.
+  - Hitstop chỉ dừng việc vẽ sân; sim và mạng vẫn chạy.
+  - `side_view_test` chạy hai trận giống nhau, rung và dừng một trận, rồi so `snapshot()`.
 
 ## Menu Esc, HUD giờ thật và bạn bè (G10, PD-057, PD-058, 2026-11-17)
 

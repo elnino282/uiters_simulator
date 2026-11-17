@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_result.gd" id="1_view"]
-[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
 
 [sub_resource type="StyleBoxFlat" id="team_red"]
 content_margin_left = 5.0
@@ -57,23 +57,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 64:161 (19 · Kết quả trận + Elo), half scale"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:642 (19 · Kết quả trận + Elo v2), half scale"
 
-[node name="Floor" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("2_floor")
-full_court = true
+[node name="CourtBack" type="Node2D" parent="."]
+script = ExtResource("2_court")
+standalone = true
+
+[node name="CourtFront" type="Node2D" parent="."]
+script = ExtResource("2_court")
+layer = 1
+standalone = true
 
 [node name="Overlay" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.133333, 0.12549, 0.203922, 0.7)
+color = Color(0.133333, 0.12549, 0.203922, 0.55)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -120,7 +120,7 @@ text = "0 – 0"
 layout_mode = 2
 theme_type_variation = &"OnlineOnDark"
 theme_override_styles/normal = SubResource("team_green")
-text = "XANH"
+text = "XANH LÁ"
 
 [node name="Table" type="PanelContainer" parent="Center/Card/Columns/Left"]
 layout_mode = 2
@@ -128,7 +128,7 @@ theme_override_styles/panel = SubResource("table_box")
 
 [node name="TableRows" type="VBoxContainer" parent="Center/Card/Columns/Left/Table"]
 layout_mode = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 0
 
 [node name="Header" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
 layout_mode = 2
@@ -138,106 +138,219 @@ theme_override_styles/panel = SubResource("row_plain")
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Player" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
-custom_minimum_size = Vector2(64, 0)
+[node name="Stat" type="Control" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-text = "Cầu thủ"
+mouse_filter = 2
 
-[node name="Points" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-text = "Điểm"
-horizontal_alignment = 1
-
-[node name="Shots" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
-custom_minimum_size = Vector2(52, 0)
-layout_mode = 2
-text = "Vào/Ném"
-horizontal_alignment = 1
-
-[node name="Threes" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
-custom_minimum_size = Vector2(24, 0)
-layout_mode = 2
-text = "3đ"
-horizontal_alignment = 1
-
-[node name="Steals" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-text = "Cướp"
-horizontal_alignment = 1
-
-[node name="Blocks" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
-custom_minimum_size = Vector2(32, 0)
-layout_mode = 2
-text = "Chặn"
-horizontal_alignment = 1
-
-[node name="Dunks" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
-custom_minimum_size = Vector2(34, 0)
-layout_mode = 2
-text = "Úp rổ"
-horizontal_alignment = 1
-
-[node name="Mine" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("row_lit")
-
-[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Mine"]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="Player" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
-custom_minimum_size = Vector2(64, 0)
+[node name="Mine" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Bạn"
+horizontal_alignment = 1
 
-[node name="PointsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+[node name="Opponent" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Header/Cells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 0)
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Đối thủ"
+horizontal_alignment = 1
+
+[node name="Points" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_lit")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Points"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Điểm"
+
+[node name="PointsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "0"
 horizontal_alignment = 1
 
-[node name="ShotsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+[node name="PointsTheirs" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(52, 0)
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "0/0"
+text = "0"
 horizontal_alignment = 1
 
-[node name="ThreesValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+[node name="Shots" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_plain")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Shots"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Shots/Cells"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Ném vào / ném"
+
+[node name="ShotsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Shots/Cells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 0)
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "0"
 horizontal_alignment = 1
 
-[node name="StealsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+[node name="ShotsTheirs" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Shots/Cells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 0)
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Threes" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_plain")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Threes"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Threes/Cells"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Ném 3 điểm"
+
+[node name="ThreesValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Threes/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "0"
 horizontal_alignment = 1
 
-[node name="BlocksValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+[node name="ThreesTheirs" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Threes/Cells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 0)
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Dunks" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_plain")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Dunks"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Dunks/Cells"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Úp rổ"
+
+[node name="DunksValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Dunks/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "0"
 horizontal_alignment = 1
 
-[node name="DunksValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Mine/Cells"]
+[node name="DunksTheirs" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Dunks/Cells"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 0)
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Supers" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_plain")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Supers"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Supers/Cells"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Siêu ném"
+
+[node name="SupersValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Supers/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="SupersTheirs" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Supers/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Steals" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_plain")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Steals"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Steals/Cells"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Cướp"
+
+[node name="StealsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Steals/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="StealsTheirs" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Steals/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Blocks" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_plain")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/Blocks"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Blocks/Cells"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Chặn"
+
+[node name="BlocksValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Blocks/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="BlocksTheirs" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/Blocks/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
 text = "0"
 horizontal_alignment = 1
 

@@ -14,7 +14,7 @@ report a check as passing unless it was run.
 | Python unit tests | Layout, 3D data, phase 03 art | `tests/*.py` (`unittest`) | `assets.yml` |
 | Headless import/parse | `--editor --quit` | AGENTS.md command | `validate.yml` |
 | Headless smoke | `--quit-after 60` on `run/main_scene` (the title screen; `scene_load_test` loads `main.tscn`) | AGENTS.md command | `validate.yml` |
-| GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (71 suites, 2026-11-17) | All in `validate.yml`, plus four builder freshness checks |
+| GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (72 suites, 2026-11-17; G8R thêm `side_view_test`: chiếu lên màn, tư thế, look, HUD, cảm giác không đổi trận) | All in `validate.yml`, plus four builder freshness checks |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |
 | Web export | `game/export_presets.cfg` (`Web` preset). Templates are installed on the dev machine. There is no CI job yet. | — | No |

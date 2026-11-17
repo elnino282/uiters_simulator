@@ -54,13 +54,18 @@
 - Khác biệt cần xử lý: điều khiển cảm ứng (cần gạt ảo, nút chạm; piano 7 làn chạm), UI chữ/nút to hơn, BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱), một tài khoản vào 2 máy → máy sau đẩy máy trước ra.
 - Lộ trình: (1) bây giờ làm laptop, lưu mọi thứ theo tài khoản + UI co giãn; (2) điện thoại mở bản web qua trình duyệt; (3) app Android (APK) khi cần; iPhone để cuối.
 
-### 2c. Bóng rổ đối kháng (duyệt 15/11)
-- Chế độ: Đấu NPC 1v1 / 2v2 (Dễ, Vừa, Khó; chạy trên máy), Bạn bè 1v1 online trong phòng, 2v2 Online (NPC lấp chỗ trống).
-- Luật: **cả sân 2 rổ**, **chạm 11 điểm**, **2 / 3 điểm**, không phạm lỗi, không siêu cú, không kỹ năng ngành.
-- Ném: **kiểu Basketball Stars** (giữ/thả J theo vòng canh thời điểm). Chế độ Ném bóng vẫn kéo chuột. Hai chế độ dùng chung lõi `BallSim` / `ShotSolver`.
-- Phím PC: J ném, K cướp, L/Space chặn, Shift lướt, I chuyền; úp rổ = lướt + ném gần rổ. Là action riêng `bb_*`, chỉ chạy trong mode `MINIGAME` (PD-046).
+### 2c. Bóng rổ đối kháng (duyệt 15/11; làm lại nhìn ngang 17/11, PD-059)
+- Chế độ: **Đấu NPC 1v1** (Dễ, Vừa, Khó; chạy trên máy) và **Bạn bè 1v1** online trong phòng. Bỏ 2v2 và chuyền.
+- **Nhìn ngang**, cả sân trong một màn, camera đứng yên, hai rổ ở hai mép.
+- Luật:
+  - Trận **60 giây**; hòa thì **hiệp phụ 15 giây**, lặp lại tới khi có người dẫn.
+  - **2 / 3 điểm**, úp rổ 2 điểm. Không phạm lỗi, không kỹ năng ngành.
+- **Năng lượng / Siêu ném:** năng lượng lên theo thời gian và theo pha hay (ném, cướp, chặn, ghi điểm). Đầy thì bấm I để Siêu ném (không sai số, không bị chặn, bóng có vệt lửa); ném xong năng lượng về 0.
+- Ném: giữ rồi thả J theo thanh lực trên đầu. Chế độ Ném bóng vẫn kéo chuột. Hai chế độ dùng chung lõi `BallSim` / `ShotSolver`.
+- Phím PC: A/D chạy, W (↑, Space, L) nhảy và chặn, J ném (chạm nhanh là giả ném), K cướp, Shift lướt, I siêu ném. Cầm bóng nhảy sát rổ đối phương là úp rổ. Là action riêng `bb_*`, chỉ chạy trong mode `MINIGAME` (PD-046).
+- Nhân vật mặc look của người chơi (da, tóc), áo theo đội Đỏ / Xanh lá. Chi tiết: [BASKETBALL.md](BASKETBALL.md) mục R.
 - Sân: 2 sân sau Tòa C. Ném bóng mỗi rổ 1 người; Đối kháng chiếm cả sân, mỗi sân 1 trận một lúc trong mỗi phòng.
-- BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Android xuất **APK**.
+- BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Android xuất **APK** (điều khiển cảm ứng chưa làm).
 
 ## 3. Kỹ thuật
 - **Server:** Godot headless, `WebSocketMultiplayerPeer` (web không dùng ENet/UDP). Bắt buộc **WSS (TLS)**. (PD-047)

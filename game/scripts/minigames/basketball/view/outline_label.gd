@@ -48,3 +48,27 @@ static func draw_outlined(canvas: CanvasItem, font: Font, base: Vector2, line: S
 	for offset in OUTLINE:
 		canvas.draw_string(font, base + offset, line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 	canvas.draw_string(font, base, line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, fill)
+
+
+## Pixel-font text at a whole-number `scale` with a solid ink outline one font pixel thick on all eight sides (so
+## `scale` screen pixels) and a 1 px ink drop shadow: the big arcade words of the versus match (G8R, Figma 16 v2).
+## `top_left` is the corner of chunky_size(); draw the font at its native size so the pixels stay square.
+static func draw_chunky(canvas: CanvasItem, font: Font, top_left: Vector2, line: String, font_size: int, scale: int,
+		fill: Color) -> void:
+	var origin := top_left.round() + Vector2(scale, scale)
+	var base := Vector2(0.0, font.get_ascent(font_size))
+	for pass_offset: Vector2 in [Vector2(0, 1), Vector2.ZERO]:
+		canvas.draw_set_transform(origin + pass_offset, 0.0, Vector2(scale, scale))
+		for x in [-1, 0, 1]:
+			for y in [-1, 0, 1]:
+				if x != 0 or y != 0:
+					canvas.draw_string(font, base + Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+	canvas.draw_set_transform(origin, 0.0, Vector2(scale, scale))
+	canvas.draw_string(font, base, line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, fill)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## The box draw_chunky() fills: the text at `scale` plus its outline and shadow.
+static func chunky_size(font: Font, line: String, font_size: int, scale: int) -> Vector2:
+	var text := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	return Vector2(text.x * scale + scale * 2, text.y * scale + scale * 2 + 1)

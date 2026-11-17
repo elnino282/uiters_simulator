@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_mode_menu.gd" id="1_view"]
-[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
 
 [sub_resource type="StyleBoxFlat" id="chip_offline"]
@@ -38,16 +38,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 61:150 (12 · Chọn kiểu đấu), half scale"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:152 (12 · Chọn kiểu đấu v2), half scale"
 
-[node name="Floor" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("2_floor")
-full_court = true
+[node name="CourtBack" type="Node2D" parent="."]
+script = ExtResource("2_court")
+standalone = true
+
+[node name="CourtFront" type="Node2D" parent="."]
+script = ExtResource("2_court")
+layer = 1
+standalone = true
 
 [node name="Overlay" type="ColorRect" parent="."]
 layout_mode = 1
@@ -55,7 +55,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.133333, 0.12549, 0.203922, 0.7)
+color = Color(0.133333, 0.12549, 0.203922, 0.45)
 
 [node name="BackPanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -136,12 +136,7 @@ text = "Offline"
 [node name="Line1" type="Label" parent="Npc1v1Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Một chọi một với NPC"
-
-[node name="Line2" type="Label" parent="Npc1v1Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "3 mức: Dễ · Vừa · Khó"
+text = "Luyện với máy · 3 độ khó · không tính Elo"
 
 [node name="Spacer" type="Control" parent="Npc1v1Card/Rows"]
 layout_mode = 2
@@ -155,65 +150,12 @@ layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Chọn"
 
-[node name="Npc2v2Card" type="PanelContainer" parent="."]
+[node name="Friend1v1Card" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 325.0
 offset_top = 60.0
 offset_right = 575.0
 offset_bottom = 184.0
-theme_type_variation = &"OnlinePanel"
-
-[node name="Rows" type="VBoxContainer" parent="Npc2v2Card"]
-layout_mode = 2
-theme_type_variation = &"UiVStackTight"
-
-[node name="Head" type="HBoxContainer" parent="Npc2v2Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Title" type="Label" parent="Npc2v2Card/Rows/Head"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Đấu NPC 2v2"
-
-[node name="Chip" type="PanelContainer" parent="Npc2v2Card/Rows/Head"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("chip_offline")
-
-[node name="ChipLabel" type="Label" parent="Npc2v2Card/Rows/Head/Chip"]
-layout_mode = 2
-theme_type_variation = &"UiInkLabel"
-text = "Offline"
-
-[node name="Line1" type="Label" parent="Npc2v2Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Bạn + đồng đội NPC"
-
-[node name="Line2" type="Label" parent="Npc2v2Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "đấu với 2 NPC"
-
-[node name="Spacer" type="Control" parent="Npc2v2Card/Rows"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="Npc2v2" type="Button" parent="Npc2v2Card/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_type_variation = &"OnlineButton"
-text = "Chọn"
-
-[node name="Friend1v1Card" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 65.0
-offset_top = 194.0
-offset_right = 315.0
-offset_bottom = 318.0
 theme_type_variation = &"OnlinePanel"
 
 [node name="Rows" type="VBoxContainer" parent="Friend1v1Card"]
@@ -252,12 +194,7 @@ text = "Sắp có"
 [node name="Line1" type="Label" parent="Friend1v1Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Mời một người trong phòng"
-
-[node name="Line2" type="Label" parent="Friend1v1Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "3 bạn đang rảnh · tính Elo"
+text = "Online trong phòng · tính Elo"
 
 [node name="Spacer" type="Control" parent="Friend1v1Card/Rows"]
 layout_mode = 2
@@ -265,69 +202,6 @@ size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="Friend1v1" type="Button" parent="Friend1v1Card/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_type_variation = &"OnlinePrimary"
-text = "Chọn"
-
-[node name="Online2v2Card" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 325.0
-offset_top = 194.0
-offset_right = 575.0
-offset_bottom = 318.0
-theme_type_variation = &"OnlinePanel"
-
-[node name="Rows" type="VBoxContainer" parent="Online2v2Card"]
-layout_mode = 2
-theme_type_variation = &"UiVStackTight"
-
-[node name="Head" type="HBoxContainer" parent="Online2v2Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Title" type="Label" parent="Online2v2Card/Rows/Head"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "2v2 Online"
-
-[node name="Chip" type="PanelContainer" parent="Online2v2Card/Rows/Head"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("chip_online")
-
-[node name="ChipLabel" type="Label" parent="Online2v2Card/Rows/Head/Chip"]
-layout_mode = 2
-theme_type_variation = &"MinigameHudLabel"
-text = "Online"
-
-[node name="Online2v2Soon" type="PanelContainer" parent="Online2v2Card/Rows/Head"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"ScoreChip"
-
-[node name="SoonLabel" type="Label" parent="Online2v2Card/Rows/Head/Online2v2Soon"]
-layout_mode = 2
-text = "Sắp có"
-
-[node name="Line1" type="Label" parent="Online2v2Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "4 người trong phòng"
-
-[node name="Line2" type="Label" parent="Online2v2Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "thiếu người thì NPC lấp chỗ"
-
-[node name="Spacer" type="Control" parent="Online2v2Card/Rows"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="Online2v2" type="Button" parent="Online2v2Card/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2

@@ -3,7 +3,7 @@
   "asset_id": "char_athlete_v01",
   "kind": "character",
   "status": "review",
-  "description": "Basketball versus athletes (G8): the 16x32 campus character as a player, four 160x160 sheets of 10 x 5 frames with one layout (game/data/minigames/basketball/athlete_frames.json): teams red (#c46c56) and green (#527a49), variant a (short dark hair, light skin) and b (brown bun, medium skin). Sleeveless jersey with a pale trim, dark shorts with a team stripe, white shoes; feet on the bottom row, side frames face right. Animations: idle 2, run 4, dribble 4 (down, up, side); shoot 3, fake 2, dunk 3, steal 2, block 2, dash 2, pass 2, celebrate 2 (side). The ball is not drawn; a jump is a pose only. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists).",
+  "description": "Basketball versus athletes (G8): the 16x32 campus character as a player, four 160x160 sheets of 10 x 5 frames with one layout (game/data/minigames/basketball/athlete_frames.json): teams red (#c46c56) and green (#527a49), variant a (short dark hair, light skin) and b (brown bun, medium skin). Sleeveless jersey with a pale trim, dark shorts with a team stripe, white shoes; feet on the bottom row, side frames face right. Animations: idle 2, run 4, dribble 4 (down, up, side); shoot 3, fake 2, dunk 3, steal 2, block 2, dash 2, pass 2, celebrate 2 (side). The ball is not drawn; a jump is a pose only. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists). Superseded for the versus match by the side-view chibi athletes of G8R (char_athlete_chibi_v01); this asset is kept unchanged.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
