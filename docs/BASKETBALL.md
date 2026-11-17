@@ -85,7 +85,7 @@ Không dùng tên, nhân vật, hình, âm thanh hay bố cục màn của Baske
 - Trận **60 giây**. Hết giờ, ai nhiều điểm hơn thắng; hòa thì **hiệp phụ 15 giây**, lặp lại tới khi có người thắng.
 - **2 điểm** trong vạch, **3 điểm** ngoài vạch (cách vành `three_point_distance` theo chiều ngang). Úp rổ 2 điểm. Siêu ném tính theo vạch như ném thường.
 - Ghi điểm thì người kia giao bóng ở giữa sân sau một nhịp ngắn.
-- **Năng lượng** 0–100: +3,5 mỗi giây, ném +8, cướp +15, chặn +18, ghi điểm +18. Đầy thì có Siêu ném; Siêu ném dùng hết năng lượng.
+- **Năng lượng** 0–100: +3,5 mỗi giây, ném +8, cướp +15, chặn +18, ghi điểm +18. Đầy thì có Siêu ném; Siêu ném dùng hết năng lượng và không bị chặn, cả lúc lấy đà lẫn lúc bóng bay (chủ dự án chốt 17/11).
 - Không phạm lỗi, không luật 24 giây, không ném phạt.
 - Bóng rơi tự do thì ai chạm trước người đó cầm.
 - Trận với NPC không tính Elo. Bạn bè 1v1 online tính Elo (PD-055 giữ nguyên). Rời trận tính thua.
@@ -235,6 +235,7 @@ Bản vẽ bằng script ở trên chưa đạt. Chủ dự án nhận xét:
     | Vừa | 31 % | 26 % |
     | Khó | 51 % | 45 % |
     | Dễ | 0 % | 0 % |
+- **Siêu ném không bị chặn (chủ dự án yêu cầu, 17/11):** `_try_block` bỏ qua bóng Siêu ném đang bay (`shot_super`) và người đang lấy đà Siêu ném (`Action.SUPER`). `match_sim_test` kiểm tra cả hai thời điểm nhảy. Chữ trong Cách chơi giữ nguyên theo Figma 15 v2.
 
 ---
 

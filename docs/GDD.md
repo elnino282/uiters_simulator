@@ -60,7 +60,7 @@
 - Luật:
   - Trận **60 giây**; hòa thì **hiệp phụ 15 giây**, lặp lại tới khi có người dẫn.
   - **2 / 3 điểm**, úp rổ 2 điểm. Không phạm lỗi, không kỹ năng ngành.
-- **Năng lượng / Siêu ném:** năng lượng lên theo thời gian và theo pha hay (ném, cướp, chặn, ghi điểm). Đầy thì bấm I để Siêu ném (không sai số, bóng có vệt lửa); ném xong năng lượng về 0.
+- **Năng lượng / Siêu ném:** năng lượng lên theo thời gian và theo pha hay (ném, cướp, chặn, ghi điểm). Đầy thì bấm I để Siêu ném (không sai số, không bị chặn, bóng có vệt lửa); ném xong năng lượng về 0.
 - Ném: giữ rồi thả J theo thanh lực trên đầu. Chế độ Ném bóng vẫn kéo chuột. Hai chế độ dùng chung lõi `BallSim` / `ShotSolver`.
 - Phím PC: A/D chạy, W (↑, Space, L) nhảy và chặn, J ném (chạm nhanh là giả ném), K cướp, Shift lướt, I siêu ném. Cầm bóng nhảy sát rổ đối phương là úp rổ. Là action riêng `bb_*`, chỉ chạy trong mode `MINIGAME` (PD-046).
 - Nhân vật mặc look của người chơi (da, tóc), áo theo đội Đỏ / Xanh lá. Chi tiết: [BASKETBALL.md](BASKETBALL.md) mục R.

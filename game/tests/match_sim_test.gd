@@ -370,6 +370,19 @@ func _test_super() -> void:
 		_step(far, {}, 240)
 		makes += 1 if far.rules.score[0] == 3 else 0
 	check_eq(makes, 10, "A super shot has no error: from 280 px it scores every time")
+	for jump_at: int in [PARAMS.super_ticks / 2, PARAMS.super_ticks + 2]:
+		var guarded := _live()
+		guarded.athletes[0].pos = Vector2(HOOP.x - 120.0, 0)
+		guarded.athletes[1].pos = Vector2(HOOP.x - 120.0 + PARAMS.athlete_radius * 2.0, 0)
+		guarded.athletes[1].facing = Vector2.LEFT
+		guarded.athletes[0].energy = PARAMS.energy_max
+		events.clear()
+		for tick in 200:
+			var go := Intent.make(Vector2.ZERO, Intent.SUPER if tick == 0 else 0)
+			var jump := Intent.make(Vector2.ZERO, Intent.JUMP if tick >= jump_at and tick < jump_at + 2 else 0)
+			_step(guarded, {0: go, 1: jump})
+		check(not _kinds().has(&"block") and guarded.rules.score[0] > 0,
+				"A super shot cannot be blocked (jump at tick %d, next to the shooter): it scores" % jump_at)
 
 
 func _test_energy() -> void:

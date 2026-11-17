@@ -529,7 +529,8 @@ func _try_steal(athlete: AthleteState) -> void:
 
 
 ## A jumper's hand (block_reach above its feet) meets the ball in the x–z plane, as its player saw it: a shot in its
-## first block_window_ticks, or the raised ball of an opponent shooting or dunking.
+## first block_window_ticks, or the raised ball of an opponent shooting or dunking. A super shot cannot be blocked, in
+## its wind-up or in flight (owner, 2026-11-17).
 func _try_block(athlete: AthleteState) -> void:
 	var hand := Vector2(athlete.pos.x, athlete.z + params.block_reach)
 	var row := _seen_row(athlete)
@@ -538,7 +539,7 @@ func _try_block(athlete: AthleteState) -> void:
 	if hand.distance_to(Vector2(ball_seen.x, ball_seen.z)) > params.block_radius:
 		return
 	if ball_mode == BallMode.SHOT and shooter >= 0 and athletes[shooter].team != athlete.team \
-			and ball_age <= params.block_window_ticks:
+			and ball_age <= params.block_window_ticks and not shot_super:
 		var victim := shooter
 		var back := signf(athletes[victim].pos.x - athlete.pos.x)
 		if is_zero_approx(back):
@@ -550,7 +551,7 @@ func _try_block(athlete: AthleteState) -> void:
 		_gain(athlete, params.energy_block)
 		event.emit(tick, &"block", athlete.seat, victim)
 	elif ball_mode == BallMode.HELD and holder >= 0 and athletes[holder].team != athlete.team \
-			and athletes[holder].action in SHOOTING:
+			and athletes[holder].action in SHOOTING and athletes[holder].action != AthleteState.Action.SUPER:
 		var victim := athletes[holder]
 		_pop_ball(victim, athlete.pos.x)
 		_gain(athlete, params.energy_block)
