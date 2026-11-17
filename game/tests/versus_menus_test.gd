@@ -35,17 +35,22 @@ const DIFFICULTY_TEXT := {
 }
 ## Each action of Cách chơi (v2): its row, its keys ("/" between alternatives) and its line.
 const HOW_TO_ACTIONS := [
-	["Left/Run", ["A", "D", "/", "←", "→"], "Chạy (cầm bóng thì tự dẫn bóng)"],
-	["Left/Jump", ["W", "/", "Space"], "Nhảy · chặn bóng"],
-	["Left/Shoot", ["J"], "Giữ rồi thả để ném · chạm nhanh để giả ném"],
-	["Right/Steal", ["K"], "Cướp bóng"],
+	["Left/Run", ["A", "D"], "Chạy"],
+	["Left/Jump", ["W"], "Nhảy"],
+	["Left/Shoot", ["J"], "Ném"],
+	["Right/Steal", ["K"], "Cướp"],
 	["Right/Dash", ["Shift"], "Lướt"],
-	["Right/Super", ["I"], "Siêu ném (khi đầy năng lượng)"],
+	["Right/Super", ["I"], "Siêu ném"],
+]
+## Mẹo chơi under the keys (Figma 15 v2, 118:296; the Siêu ném line 120:178 added 2026-11-17).
+const HOW_TO_TIPS := [
+	"Giữ J rồi thả đúng lúc để ném · Chạm nhanh J để giả ném", "Nhảy gần bóng vừa ném để chặn",
+	"Nhảy gần rổ đối phương khi cầm bóng để úp rổ", "Đầy thanh Siêu ném thì bấm I", "Siêu ném không bị chặn",
+	"Trận 60 giây · Hòa thì hiệp phụ 15 giây",
 ]
 const HOW_TO_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Cách chơi",
 	"%PcTab": "PC", "%AndroidTab": "Android", "%Start": "Đã hiểu, vào trận",
-	"Panel/Rows/Note": "Cầm bóng nhảy sát rổ đối phương để úp rổ. Thả J khi kim vào vùng xanh.",
 }
 const PAUSE_TEXT := {
 	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%HowTo": "Cách chơi", "%Settings": "Cài đặt",
@@ -229,6 +234,9 @@ func _test_how_to() -> void:
 			keys.append(key.get("text"))
 		check_eq(keys, PackedStringArray(action[1]), "Cách chơi: keys of %s" % action[2])
 	check_eq(copy.size(), HOW_TO_TEXT.size() + 6, "Cách chơi lists six actions")
+	for index in HOW_TO_TIPS.size():
+		copy["Panel/Rows/Tips/Tip%d/Text" % (index + 1)] = HOW_TO_TIPS[index]
+	check_eq(screen.get_node("Panel/Rows/Tips").get_child_count(), HOW_TO_TIPS.size(), "Cách chơi: six tips, Siêu ném không bị chặn among them")
 	check(not screen.has_node("Panel/Rows/Columns/Right/Pass") and not screen.has_node("Panel/Rows/Columns/Right/Block"), "Cách chơi: no pass and no L block row (PD-059)")
 	screen.setup(true)
 	await ticks(1)
