@@ -17,8 +17,8 @@ const HEAD_RADIUS := 21.0
 const TAG_HEIGHT := 13.0
 const TAG_PADDING := 3.0
 const TAG_BASELINE := 11.0
-## Gap between the top of the head and the name tag (the shot meter sits in it).
-const TAG_GAP := 10.0
+## Gap between the top of the head and the name tag (the shot meter sits above the tag).
+const TAG_GAP := 3.0
 const STARS_GAP := 6.0
 
 var state: AthleteState
@@ -31,6 +31,8 @@ var display_name: String = ""
 var is_local: bool = false
 ## View ticks this athlete has been drawn (the clock of looping animations; it stops during a hitstop).
 var view_ticks: int = 0
+## Sideways nudge of the name tag so it does not cover the other athlete's (the screen sets it).
+var tag_shift: float = 0.0
 var _look: AvatarLook = AvatarLook.new()
 
 
@@ -124,11 +126,10 @@ func _draw() -> void:
 	for sheet in art.athlete_layers(state.team, _look.get_id(&"hair_style"), mirror):
 		draw_texture_rect_region(sheet, Rect2(-origin, region.size), region)
 	draw_set_transform(Vector2.ZERO)
-	var top := head_top() - position
 	if pose == &"stun":
-		_draw_stars(top - Vector2(0.0, STARS_GAP))
+		_draw_stars(head_top() - position - Vector2(0.0, STARS_GAP))
 	if not display_name.is_empty():
-		_draw_tag(top - Vector2(0.0, TAG_GAP))
+		_draw_tag(tag_rect())
 
 
 func _draw_stars(centre: Vector2) -> void:
@@ -140,10 +141,22 @@ func _draw_stars(centre: Vector2) -> void:
 	draw_texture_rect_region(sheet, Rect2((centre - VersusArt.vector(entry.get("centre", [12, 4]))).round(), region.size), region)
 
 
-func _draw_tag(base: Vector2) -> void:
-	var font := ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null else ThemeDB.fallback_font
-	var font_size := ThemeDB.get_project_theme().default_font_size if ThemeDB.get_project_theme() != null else 16
-	var width := font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var box := Rect2(roundf(base.x - width / 2.0 - TAG_PADDING), roundf(base.y - TAG_HEIGHT), width + TAG_PADDING * 2.0, TAG_HEIGHT)
+## The name tag on the screen: centred over the head (moved `tag_shift` px sideways), its bottom TAG_GAP above it.
+func tag_rect() -> Rect2:
+	var width := _font().get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x + TAG_PADDING * 2.0
+	var base := head_top() + Vector2(tag_shift, -TAG_GAP)
+	return Rect2(roundf(base.x - width / 2.0), roundf(base.y - TAG_HEIGHT), width, TAG_HEIGHT)
+
+
+func _draw_tag(box: Rect2) -> void:
+	box.position -= position
 	draw_rect(box, TEAM_COLOURS[state.team])
-	draw_string(font, box.position + Vector2(TAG_PADDING, TAG_BASELINE), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PANEL)
+	draw_string(_font(), box.position + Vector2(TAG_PADDING, TAG_BASELINE), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size(), PANEL)
+
+
+static func _font() -> Font:
+	return ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null else ThemeDB.fallback_font
+
+
+static func _font_size() -> int:
+	return ThemeDB.get_project_theme().default_font_size if ThemeDB.get_project_theme() != null else 16

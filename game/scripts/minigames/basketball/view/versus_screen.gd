@@ -31,6 +31,8 @@ const YOU := "Bạn"
 const NPC_NAMES: PackedStringArray = ["Gia Huy", "Minh Anh", "Lan Chi", "Quốc Bảo"]
 ## Ticks the finished match stays on screen before the result.
 const END_TICKS := 90
+## Pixels kept between two name tags that would touch.
+const TAG_SPACING := 2.0
 
 var sim: MatchSim
 var mode: StringName = &"npc_1v1"
@@ -243,7 +245,8 @@ func _refresh() -> void:
 	world.position = offset.round()
 	var meter_head: Variant = null
 	if my_seat >= 0 and my_seat < views.size():
-		meter_head = views[my_seat].head_top() + world.position
+		var tag := views[my_seat].tag_rect()
+		meter_head = Vector2(tag.get_center().x, tag.position.y) + world.position
 	var ping := roundi(online.pending_count() * 1000.0 / 60.0) if is_online() else -1
 	hud.show_match(sim, my_seat, meter_head, ping)
 	hud.advance()
@@ -261,6 +264,7 @@ func _refresh_court() -> void:
 		view.refresh()
 		feet.append(Vector2(athlete.pos.x, athlete.z))
 		_dust(view)
+	_separate_tags()
 	var order := views.duplicate()
 	order.sort_custom(func(a: AthleteView, b: AthleteView) -> bool: return a.state.pos.x < b.state.pos.x)
 	for i in order.size():
@@ -272,6 +276,23 @@ func _refresh_court() -> void:
 	ball_view.view_ticks += 1
 	ball_view.place(at, sim.ball_mode == MatchSim.BallMode.SHOT, sim.shot_super and not held)
 	shadows.place(feet, Vector2(at.x, art.floor_y() - at.y), true)
+
+
+## Two name tags that would touch slide apart sideways, half each.
+func _separate_tags() -> void:
+	for view in views:
+		view.tag_shift = 0.0
+	if views.size() != 2:
+		return
+	var pair := views.duplicate()
+	pair.sort_custom(func(a: AthleteView, b: AthleteView) -> bool: return a.tag_rect().get_center().x < b.tag_rect().get_center().x)
+	var left: Rect2 = pair[0].tag_rect()
+	var right: Rect2 = pair[1].tag_rect()
+	if not left.grow(TAG_SPACING).intersects(right):
+		return
+	var overlap := left.end.x + TAG_SPACING - right.position.x
+	pair[0].tag_shift = -ceilf(overlap / 2.0)
+	pair[1].tag_shift = overlap - ceilf(overlap / 2.0)
 
 
 ## Dust at the feet of an athlete who just landed or just began a dash.

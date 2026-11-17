@@ -6,11 +6,15 @@ extends Node2D
 ## the pavement) and both hoops' back halves (post, board, the rim's far half, the net's back cords); FRONT draws
 ## the rims' near halves and the nets' front, which swish after a basket. Everything comes from VersusArt (the court
 ## set's positions are screen pixels); the screen advances the animation once per view tick (not during a hitstop).
+## A `standalone` court is a backdrop of its own (the versus menus behind their dimming overlay): it loads the art
+## itself and lets the trees sway with the frames.
 
 enum Layer { BACK, FRONT }
 
 ## Which half of the court this node draws.
 @export var layer: Layer = Layer.BACK
+## A backdrop that sets itself up and animates itself (no match screen drives it).
+@export var standalone: bool = false
 
 var art: VersusArt
 var feel: VersusFeel
@@ -18,6 +22,16 @@ var feel: VersusFeel
 var _ticks: int = 0
 ## Per hoop (0 left, 1 right): view ticks since its net began to swish, or -1 at rest.
 var _swish: PackedInt32Array = PackedInt32Array([-1, -1])
+
+
+func _ready() -> void:
+	set_process(standalone)
+	if standalone:
+		setup(VersusArt.new(), VersusScreen.FEEL)
+
+
+func _process(_delta: float) -> void:
+	advance()
 
 
 func setup(versus_art: VersusArt, versus_feel: VersusFeel) -> void:

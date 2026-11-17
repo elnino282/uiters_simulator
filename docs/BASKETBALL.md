@@ -215,15 +215,15 @@ Bản vẽ bằng script ở trên chưa đạt. Chủ dự án nhận xét:
 - **HUD** theo Figma 112:173 (bản cuối):
   - Bảng tỉ số gỗ ở giữa trên, gồm chip đội có mặt 16×16 cắt từ khung đứng, điểm, đồng hồ "0:42" trên "Hiệp 1" / "Hiệp phụ".
   - Hai ô Siêu ném nền mực viền gỗ sát hai bên bảng, đáy thẳng hàng với bảng. Thanh đầy thì sáng viền; ô của người chơi khi đầy ghi "SIÊU NÉM sẵn sàng · I".
-  - Thanh lực 28×5 giữa thẻ tên và đầu người chơi.
-  - Chữ nổi: CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3.
+  - Thanh lực 28×5 nằm trên thẻ tên của người chơi. Hai thẻ tên gần nhau thì tách sang hai bên.
+  - Chữ nổi: CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3. Vẽ bằng font pixel đậm ở cỡ gốc, phóng nguyên lần (×2; số đếm ngược ×4), viền mực 8 hướng và bóng 1 px (`OutlineLabel.draw_chunky`). Chữ không lên cao hơn banner đang hiện.
   - Đếm 3-2-1 trong lần giao bóng đầu, rồi "Bắt đầu!"; "Hiệp phụ!" khi vào hiệp phụ; "Hết giờ!" khi hết trận.
-  - Dải phím gỗ cao 22 px ở y 337–359, "Esc Tạm dừng" ở góc phải dưới.
+  - Dải phím cao 24 px ở y 336–360 (mảnh viền mỏng của bộ UI gỗ), phím `compact` 15 px, cách đều; "Esc Tạm dừng" ở góc phải dưới.
   - Chip "Online · N ms" ở góc phải trên: ước lượng từ số Intent chưa được server xác nhận × 16,7 ms.
 - **Khác Figma:**
   - Bảng tỉ số cao 40 px thay vì 36: font Uiters Pixel 16 px cần chỗ cho hai dòng giữa viền gỗ. Bảng vẫn nằm trong dải yên 0–44.
   - Đếm 3-2-1 nằm gọn trong 60 tick giao bóng của sim, mỗi số khoảng 0,33 giây. Muốn chậm hơn phải tăng `inbound_ticks`, tức là đổi luật.
-- **Menu:** chữ theo Figma v2 (109:152, 109:287, 109:522, 109:642): bỏ 2v2, chuyền và L chặn; đội "XANH LÁ". Bảng kết quả đặt Bạn và đối thủ cạnh nhau, có thêm Úp rổ và Siêu ném. Nền các menu vẫn là sân top-down cũ.
+- **Menu:** chữ theo Figma v2 (109:152, 109:287, 109:522, 109:642): bỏ 2v2, chuyền và L chặn; đội "XANH LÁ". Bảng kết quả đặt Bạn và đối thủ cạnh nhau, có thêm Úp rổ và Siêu ném. Nền các menu là sân v02 (`SideCourt` standalone) dưới lớp mực 45 % (55 % ở Kết quả và Tạm dừng).
 - **Điều khiển cảm ứng:** chưa có. Tab Android trong Cách chơi vẫn khóa ("Sắp có"); frame 17 (112:294) để dành cho G11.
 
 ---

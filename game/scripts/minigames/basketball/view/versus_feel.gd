@@ -56,7 +56,7 @@ extends Resource
 @export var fall_ticks: int = 18
 @export var fall_distance: float = 14.0
 ## Words are lifted this far above the athlete's head (or the rim) they belong to.
-@export var callout_lift: float = 18.0
+@export var callout_lift: float = 26.0
 
 @export_group("Countdown")
 ## "Bắt đầu!", "Hết giờ!" and "Hiệp phụ!" stay this long.

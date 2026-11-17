@@ -40,22 +40,25 @@ const LABEL_BASELINE := 13.0
 const BAR_TOP := 15.0
 ## The glow round a full bar pulses over this many ticks.
 const GLOW_TICKS := 30
-## The shot meter, and how far above the head it sits.
+## The shot meter, and how far above the top of the player's name tag its middle sits.
 const METER_SIZE := Vector2(28, 5)
-const METER_LIFT := 8.0
+const METER_LIFT := 5.0
 const CURSOR_SIZE := Vector2(2, 7)
-## A countdown digit is the popup font at twice its size, a banner at its size; both over the building, above the
-## players' heads.
-const DIGIT_SCALE := 2.0
-const DIGIT_ROW := 96.0
-const BANNER_ROW := 104.0
+## The big words are the bold pixel font at its own size drawn at a whole-number scale (OutlineLabel.draw_chunky):
+## words over the court ×2, a countdown digit ×4, a banner ×2. The countdown and the banners hang under the Siêu ném
+## panels, over the building; the words never go above them while one is on show.
+const WORD_SCALE := 2
+const DIGIT_SCALE := 4
+const BANNER_SCALE := 2
+const BANNER_TOP := 50.0
+const WORD_GAP := 4.0
 ## Portraits: the head of the idle frame, a square this big around the `head` anchor, drawn at 16 x 16.
 const FACE_CROP := 32.0
 const CHIP_MARGIN := 2.0
 ## A word that would overlap a word still on show (closer than these along x and y) stacks above it.
 const STACK_WIDTH := 72.0
-const STACK_GAP := 28.0
-const FONT_TYPE := &"MinigamePopupBig"
+const STACK_GAP := 30.0
+const FONT_TYPE := &"MinigamePopup"
 
 var feel: VersusFeel
 var params: MatchParams
@@ -82,6 +85,7 @@ func setup(versus_art: VersusArt, versus_feel: VersusFeel, match_params: MatchPa
 	feel = versus_feel
 	params = match_params
 	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for team in 2:
 		var face := get_node("%RedFace" if team == 0 else "%GreenFace") as Control
 		face.material = VersusArt.swap_material(looks[team])
@@ -93,8 +97,8 @@ func setup(versus_art: VersusArt, versus_feel: VersusFeel, match_params: MatchPa
 	_style_chip(%GreenChipBox, TEAM_COLOURS[1])
 
 
-## Shows the match now. `my_seat` is the player's seat (-1: watching); `meter_head` is the top of the player's head
-## on the screen while it holds a jump shot (else null).
+## Shows the match now. `my_seat` is the player's seat (-1: watching); `meter_head` is the top middle of the player's
+## name tag on the screen (the meter goes above it), or null.
 func show_match(sim: MatchSim, my_seat: int, meter_head: Variant, ping_ms: int) -> void:
 	(%RedScore as Label).text = str(sim.rules.score[0])
 	(%GreenScore as Label).text = str(sim.rules.score[1])
@@ -135,7 +139,7 @@ func advance() -> void:
 	queue_redraw()
 
 
-## A word pops up over screen point `at`.
+## A word pops up with its bottom middle on screen point `at`.
 ## A word that would land on a newer one goes up a line instead.
 func call_out(text: String, at: Vector2, colour: Color = HIGHLIGHT) -> void:
 	for word in _words:
@@ -215,17 +219,15 @@ func _draw() -> void:
 	if _meter_on:
 		_draw_meter()
 	var big := get_theme_font(&"font", FONT_TYPE)
-	var big_size := get_theme_font_size(&"font_size", FONT_TYPE)
-	for word in _words:
-		_draw_word(word, big, big_size)
 	var line := _countdown if not _countdown.is_empty() else _banner
+	var lowest := BANNER_TOP - WORD_GAP
 	if not line.is_empty():
-		var scale := DIGIT_SCALE if not _countdown.is_empty() else 1.0
-		var width := big.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, big_size).x * scale
-		var row := DIGIT_ROW if not _countdown.is_empty() else BANNER_ROW
-		draw_set_transform(Vector2(roundf((size.x - width) / 2.0), row), 0.0, Vector2(scale, scale))
-		OutlineLabel.draw_outlined(self, big, Vector2.ZERO, line, big_size, HIGHLIGHT)
-		draw_set_transform(Vector2.ZERO)
+		var scale := DIGIT_SCALE if not _countdown.is_empty() else BANNER_SCALE
+		var box := OutlineLabel.chunky_size(big, line, font_size, scale)
+		OutlineLabel.draw_chunky(self, big, Vector2(roundf((size.x - box.x) / 2.0), BANNER_TOP), line, font_size, scale, HIGHLIGHT)
+		lowest = BANNER_TOP + box.y
+	for word in _words:
+		_draw_word(word, big, font_size, lowest + WORD_GAP)
 
 
 func _draw_bar(team: int, font: Font, font_size: int) -> void:
@@ -263,19 +265,18 @@ func _draw_meter() -> void:
 	draw_rect(cursor, PANEL)
 
 
-## A word rises over pop_ticks, holds, then falls and fades.
-func _draw_word(word: Array, font: Font, font_size: int) -> void:
+## A word rises over pop_ticks, holds, then drops; never above `top` (under the scoreboard or the banner).
+func _draw_word(word: Array, font: Font, font_size: int, top: float) -> void:
 	var age := int(word[3])
 	var lift := feel.pop_rise * clampf(float(age) / maxf(feel.pop_ticks, 1.0), 0.0, 1.0)
 	var falling := clampf(float(age - feel.pop_ticks - feel.hold_ticks) / maxf(feel.fall_ticks, 1.0), 0.0, 1.0)
 	var drop := feel.fall_distance * falling * falling
 	var text: String = word[0]
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var base := (word[2] as Vector2) + Vector2(-width / 2.0, -lift + drop)
-	base.x = clampf(base.x, 4.0, size.x - width - 4.0)
-	var colour: Color = word[1]
-	colour.a = 1.0 - falling
-	OutlineLabel.draw_outlined(self, font, base.round(), text, font_size, colour)
+	var box := OutlineLabel.chunky_size(font, text, font_size, WORD_SCALE)
+	var corner := (word[2] as Vector2) - Vector2(box.x / 2.0, box.y) + Vector2(0.0, drop - lift)
+	corner.x = clampf(corner.x, WORD_GAP, size.x - box.x - WORD_GAP)
+	corner.y = maxf(corner.y, top)
+	OutlineLabel.draw_chunky(self, font, corner, text, font_size, WORD_SCALE, word[1])
 
 
 ## The head of `look`'s athlete in team `team`'s jersey, facing the middle of the scoreboard.

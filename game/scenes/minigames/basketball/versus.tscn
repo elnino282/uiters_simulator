@@ -23,15 +23,15 @@ region_rect = Rect2(0, 0, 48, 48)
 
 [sub_resource type="StyleBoxTexture" id="wood_strip"]
 content_margin_left = 5.0
-content_margin_top = 1.0
+content_margin_top = 4.0
 content_margin_right = 5.0
-content_margin_bottom = 2.0
+content_margin_bottom = 4.0
 texture = ExtResource("8_kit")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-region_rect = Rect2(0, 0, 48, 48)
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+region_rect = Rect2(22, 72, 16, 16)
 
 [sub_resource type="StyleBoxFlat" id="online_chip"]
 content_margin_left = 4.0
@@ -220,9 +220,9 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 9.0
-offset_top = -23.0
+offset_top = -24.0
 offset_right = 9.0
-offset_bottom = -1.0
+offset_bottom = 0.0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("wood_strip")
@@ -230,7 +230,7 @@ theme_override_styles/panel = SubResource("wood_strip")
 [node name="Row" type="HBoxContainer" parent="Hud/Hints"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 4
 
 [node name="KeyA" type="Control" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -238,6 +238,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "A"
+compact = true
 
 [node name="KeyD" type="Control" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -245,6 +246,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "D"
+compact = true
 
 [node name="LabelD" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -261,6 +263,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "W"
+compact = true
 
 [node name="LabelW" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -277,6 +280,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "J"
+compact = true
 
 [node name="LabelJ" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -293,6 +297,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "K"
+compact = true
 
 [node name="LabelK" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -309,6 +314,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "Shift"
+compact = true
 
 [node name="LabelShift" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -325,6 +331,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "I"
+compact = true
 
 [node name="LabelI" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -338,9 +345,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -9.0
-offset_top = -23.0
+offset_top = -24.0
 offset_right = -9.0
-offset_bottom = -1.0
+offset_bottom = 0.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
@@ -349,7 +356,7 @@ theme_override_styles/panel = SubResource("wood_strip")
 [node name="Row" type="HBoxContainer" parent="Hud/PauseHint"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 4
 
 [node name="EscKey" type="Control" parent="Hud/PauseHint/Row"]
 layout_mode = 2
@@ -357,6 +364,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "Esc"
+compact = true
 
 [node name="EscLabel" type="Label" parent="Hud/PauseHint/Row"]
 layout_mode = 2

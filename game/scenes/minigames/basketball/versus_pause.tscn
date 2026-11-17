@@ -17,7 +17,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.133333, 0.12549, 0.203922, 0.7)
+color = Color(0.133333, 0.12549, 0.203922, 0.55)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
