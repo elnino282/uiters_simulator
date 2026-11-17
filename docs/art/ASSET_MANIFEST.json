@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 45
+    "review": 46
   },
   "assets": [
     {
@@ -1530,6 +1530,35 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/char_athlete_v01.json"
+    },
+    {
+      "id": "char_athlete_v02",
+      "category": "character",
+      "description": "Side-view basketball athlete v02 (G8R): a chibi (~2.5 heads, 88 px standing) in a three-quarter view facing right (body turned ~30 degrees to the camera: chest number and both eyes visible), the player's campus paperdoll in sport clothes. 64x96 frames, origin = frame pixel (32, 92) between the feet; one row per animation, 6 columns (layout and per-frame anchors in game/data/minigames/basketball/athlete_v02_frames.json). Eleven 384x1248 layer sheets composited body -> jersey -> hair: body (skin with the paperdoll SKIN_KEY ramp, face with neutral/effort/stunned/happy expressions, brows in the HAIR_KEY ramp, navy shorts with a pale side stripe, white socks and chunky shoes), jersey_red (#c46c56 ramp, number 7) and jersey_green (#527a49 ramp, number 3), each also as a _mirror sheet whose number glyph is pre-flipped for the mirrored, left-facing sprite, and the paperdoll's six hair styles (short, side_part, curly, ponytail, long, bun) in the HAIR_KEY ramp. Animations: idle 4, run 6, dribble 6, jump 4, shoot 4, fake 3, dunk 4, steal 3, block 3, dash 3, super 4, stun 2, celebrate 4. The ball is never drawn; the JSON gives its centre (hand), the palm, the head centre and tilt, the expression and airborne per frame. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "char_paperdoll_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn rig + Pixelorama hand polish, no image model and no paid API, at the owner's request (2026-11-17). game/art_source/bb_side_v02/athlete/make_athlete_v02.py (Python + Pillow) places hand-authored pixel parts (athlete_parts.py: skull, faces, hair maps, torso, shorts, shoes, hands) by the pose table athlete_poses.json (joints, IK limbs, lean/squash/shrug, head offset/tilt) and renders per-layer strips into rig/; these were imported into athlete_v02.pxo (Pixelorama v1.2.4: one frame per pose, one layer per rig strip, an animation tag per action) and polished by hand there (blush on the happy faces, sweat drops on stun, the shot's wrist flick, cleaned hands, a pinhole pass); `make_athlete_v02.py export` builds the runtime sheets from the .pxo (team jersey by ramp swap, number merged, mirror sheets) and `--check` verifies them against the frames JSON and the .pxo. Every colour is in game/art_source/palettes/upl_core_v1.json or upl_avatar_v1.json (skin and hair use the paperdoll key ramps; the only cheek blush colour is the avatar tee_0 #ec8a6e). Proportion reference viewed only, not traced or copied: an earlier rejected candidate image. Review images: game/art_source/bb_side_v02/athlete/review/ (athlete_v02_actions_4x.png, athlete_v02_actions_ball_{1x,2x}.png, athlete_v02_silhouettes_2x.png, athlete_v02_lineup_4x.png, athlete_v02_court_{1x,2x}.png on the v01 court scaled x2, athlete_v02_anims_x2.gif)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/athlete_v02_body.png",
+      "expected_size": {
+        "width": 384,
+        "height": 1248,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own rig script and hand polish at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/char_athlete_v02.json"
     },
     {
       "id": "char_paperdoll_v02",

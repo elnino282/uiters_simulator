@@ -1,0 +1,2528 @@
+{
+ "_doc": "Pose table of the v02 athlete rig (make_athlete_v02.py). Frame pixels, x right, y down, the figure faces right; origin (32, 92) is the ground between the feet. Per frame: pelvis = hips centre; lean = torso shear in px at the shoulders (+ forward); squash = belly rows removed (+) or repeated (-); shrug = shoulders raised in px; head = {dx, dy, tilt, face}; arms.near/far = {wrist, elbow (optional, else IK with bend), hand}; legs.near/far = {ankle, knee (optional, else IK with bend), shoe}; ball = which palm carries the ball and the ball centre's offset from it; airborne = the game lifts this pose; z = part order overrides. Near = the character's right side (screen left, toward the camera), far = the left side.",
+ "anims": {
+  "idle": {
+   "fps": 5,
+   "loop": true,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     6,
+     0
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      61
+     ],
+     "lean": 1,
+     "head": {
+      "face": "neutral"
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        22,
+        67
+       ]
+      },
+      "far": {
+       "wrist": [
+        42,
+        66
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        39,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      62
+     ],
+     "lean": 1,
+     "head": {
+      "face": "neutral"
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        22,
+        68
+       ]
+      },
+      "far": {
+       "wrist": [
+        42,
+        67
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        39,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      32,
+      62
+     ],
+     "lean": 2,
+     "head": {
+      "face": "neutral",
+      "tilt": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        23,
+        68
+       ]
+      },
+      "far": {
+       "wrist": [
+        43,
+        67
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        39,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      32,
+      61
+     ],
+     "lean": 1,
+     "head": {
+      "face": "neutral"
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        23,
+        67
+       ]
+      },
+      "far": {
+       "wrist": [
+        43,
+        66
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        39,
+        85
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "run": {
+   "fps": 12,
+   "loop": true,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     6,
+     0
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      61
+     ],
+     "lean": 3,
+     "head": {
+      "tilt": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        17,
+        52
+       ],
+       "wrist": [
+        17,
+        63
+       ]
+      },
+      "far": {
+       "elbow": [
+        43,
+        55
+       ],
+       "wrist": [
+        50,
+        47
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        40,
+        85
+       ],
+       "shoe": "heel"
+      },
+      "far": {
+       "ankle": [
+        21,
+        82
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      63
+     ],
+     "lean": 3,
+     "arms": {
+      "near": {
+       "elbow": [
+        23,
+        56
+       ],
+       "wrist": [
+        27,
+        64
+       ]
+      },
+      "far": {
+       "elbow": [
+        40,
+        56
+       ],
+       "wrist": [
+        44,
+        60
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        33,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        25,
+        76
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      59
+     ],
+     "lean": 3,
+     "arms": {
+      "near": {
+       "elbow": [
+        29,
+        56
+       ],
+       "wrist": [
+        37,
+        48
+       ]
+      },
+      "far": {
+       "elbow": [
+        34,
+        54
+       ],
+       "wrist": [
+        33,
+        64
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        19,
+        80
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        42,
+        79
+       ],
+       "shoe": "flat"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      61
+     ],
+     "lean": 3,
+     "head": {
+      "tilt": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        29,
+        56
+       ],
+       "wrist": [
+        37,
+        48
+       ]
+      },
+      "far": {
+       "elbow": [
+        34,
+        54
+       ],
+       "wrist": [
+        33,
+        64
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        20,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        42,
+        85
+       ],
+       "shoe": "heel"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      63
+     ],
+     "lean": 3,
+     "arms": {
+      "near": {
+       "elbow": [
+        22,
+        56
+       ],
+       "wrist": [
+        25,
+        65
+       ]
+      },
+      "far": {
+       "elbow": [
+        40,
+        56
+       ],
+       "wrist": [
+        45,
+        58
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        26,
+        76
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        34,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      59
+     ],
+     "lean": 3,
+     "arms": {
+      "near": {
+       "elbow": [
+        17,
+        52
+       ],
+       "wrist": [
+        17,
+        63
+       ]
+      },
+      "far": {
+       "elbow": [
+        43,
+        55
+       ],
+       "wrist": [
+        50,
+        47
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        41,
+        79
+       ],
+       "shoe": "flat"
+      },
+      "far": {
+       "ankle": [
+        20,
+        80
+       ],
+       "shoe": "toe"
+      }
+     }
+    }
+   ]
+  },
+  "dribble": {
+   "fps": 12,
+   "loop": true,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     1,
+     10
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      61
+     ],
+     "lean": 2,
+     "head": {
+      "tilt": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        17,
+        52
+       ],
+       "wrist": [
+        17,
+        63
+       ]
+      },
+      "far": {
+       "elbow": [
+        44,
+        53
+       ],
+       "wrist": [
+        49,
+        60
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        40,
+        85
+       ],
+       "shoe": "heel"
+      },
+      "far": {
+       "ankle": [
+        21,
+        82
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      63
+     ],
+     "lean": 2,
+     "arms": {
+      "near": {
+       "elbow": [
+        22,
+        56
+       ],
+       "wrist": [
+        25,
+        65
+       ]
+      },
+      "far": {
+       "elbow": [
+        45,
+        56
+       ],
+       "wrist": [
+        50,
+        68
+       ],
+       "hand": "flick"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        33,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        25,
+        76
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      59
+     ],
+     "lean": 2,
+     "arms": {
+      "near": {
+       "elbow": [
+        29,
+        56
+       ],
+       "wrist": [
+        37,
+        48
+       ]
+      },
+      "far": {
+       "elbow": [
+        44,
+        54
+       ],
+       "wrist": [
+        49,
+        63
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        19,
+        80
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        42,
+        79
+       ],
+       "shoe": "flat"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      61
+     ],
+     "lean": 2,
+     "head": {
+      "tilt": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        29,
+        56
+       ],
+       "wrist": [
+        37,
+        48
+       ]
+      },
+      "far": {
+       "elbow": [
+        44,
+        53
+       ],
+       "wrist": [
+        49,
+        60
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        20,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        42,
+        85
+       ],
+       "shoe": "heel"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      63
+     ],
+     "lean": 2,
+     "arms": {
+      "near": {
+       "elbow": [
+        22,
+        56
+       ],
+       "wrist": [
+        25,
+        65
+       ]
+      },
+      "far": {
+       "elbow": [
+        45,
+        56
+       ],
+       "wrist": [
+        50,
+        68
+       ],
+       "hand": "flick"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        26,
+        76
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        34,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      59
+     ],
+     "lean": 2,
+     "arms": {
+      "near": {
+       "elbow": [
+        17,
+        52
+       ],
+       "wrist": [
+        17,
+        63
+       ]
+      },
+      "far": {
+       "elbow": [
+        44,
+        54
+       ],
+       "wrist": [
+        49,
+        63
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        41,
+        79
+       ],
+       "shoe": "flat"
+      },
+      "far": {
+       "ankle": [
+        20,
+        80
+       ],
+       "shoe": "toe"
+      }
+     }
+    }
+   ]
+  },
+  "jump": {
+   "fps": 10,
+   "loop": false,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     0,
+     -5
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      68
+     ],
+     "lean": 2,
+     "squash": 2,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        20,
+        58
+       ],
+       "wrist": [
+        14,
+        68
+       ]
+      },
+      "far": {
+       "elbow": [
+        37,
+        60
+       ],
+       "wrist": [
+        31,
+        70
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        39,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      60
+     ],
+     "squash": -1,
+     "shrug": 2,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "tilt": -1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        21,
+        26
+       ],
+       "hand": "open_up",
+       "bend": 1
+      },
+      "far": {
+       "wrist": [
+        48,
+        27
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        27,
+        81
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        37,
+        82
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      64
+     ],
+     "squash": -1,
+     "shrug": 3,
+     "airborne": true,
+     "head": {
+      "face": "neutral",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        28,
+        56
+       ],
+       "wrist": [
+        39,
+        60
+       ],
+       "hand": "fist"
+      },
+      "far": {
+       "elbow": [
+        46,
+        55
+       ],
+       "wrist": [
+        49,
+        62
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        33,
+        77
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        41,
+        76
+       ],
+       "shoe": "toe"
+      }
+     },
+     "lean": 2
+    },
+    {
+     "pelvis": [
+      31,
+      69
+     ],
+     "lean": 2,
+     "squash": 3,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        31,
+        63
+       ]
+      },
+      "far": {
+       "wrist": [
+        49,
+        59
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        23,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        40,
+        85
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "shoot": {
+   "fps": 10,
+   "loop": false,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     1,
+     -8
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      67
+     ],
+     "lean": 1,
+     "squash": 2,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        41,
+        63
+       ],
+       "hand": "fist"
+      },
+      "far": {
+       "wrist": [
+        46,
+        62
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        25,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        38,
+        85
+       ]
+      }
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       2,
+       -6
+      ]
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      60
+     ],
+     "squash": -1,
+     "shrug": 2,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "tilt": -1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        19,
+        31
+       ],
+       "wrist": [
+        32,
+        19
+       ],
+       "hand": "open_up"
+      },
+      "far": {
+       "elbow": [
+        50,
+        32
+       ],
+       "wrist": [
+        44,
+        20
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        27,
+        81
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        37,
+        82
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      70
+     ],
+     "squash": -2,
+     "shrug": 4,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "dy": 2,
+      "tilt": 1
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       5,
+       -4
+      ]
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        19,
+        30
+       ],
+       "wrist": [
+        33,
+        13
+       ],
+       "hand": "open_up"
+      },
+      "far": {
+       "elbow": [
+        49,
+        30
+       ],
+       "wrist": [
+        46,
+        8
+       ],
+       "hand": "flick"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        27,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        39,
+        80
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      63
+     ],
+     "airborne": true,
+     "head": {
+      "face": "neutral"
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       0,
+       0
+      ]
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        30,
+        52
+       ],
+       "hand": "fist"
+      },
+      "far": {
+       "elbow": [
+        50,
+        34
+       ],
+       "wrist": [
+        54,
+        22
+       ],
+       "hand": "flick"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        27,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        38,
+        80
+       ],
+       "shoe": "toe"
+      }
+     }
+    }
+   ]
+  },
+  "fake": {
+   "fps": 10,
+   "loop": false,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     1,
+     -8
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      67
+     ],
+     "lean": 1,
+     "squash": 2,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        41,
+        63
+       ],
+       "hand": "fist"
+      },
+      "far": {
+       "wrist": [
+        46,
+        62
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        25,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        38,
+        85
+       ]
+      }
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       2,
+       -6
+      ]
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      59
+     ],
+     "shrug": 1,
+     "head": {
+      "face": "effort",
+      "tilt": -1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        30,
+        56
+       ],
+       "wrist": [
+        44,
+        48
+       ],
+       "hand": "open_up"
+      },
+      "far": {
+       "elbow": [
+        47,
+        52
+       ],
+       "wrist": [
+        50,
+        44
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        26,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        38,
+        82
+       ],
+       "shoe": "toe"
+      }
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       4,
+       -6
+      ]
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      64
+     ],
+     "squash": 1,
+     "head": {
+      "face": "neutral"
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       3,
+       -4
+      ]
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        41,
+        60
+       ],
+       "hand": "fist"
+      },
+      "far": {
+       "wrist": [
+        47,
+        60
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        25,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        38,
+        85
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "dunk": {
+   "fps": 10,
+   "loop": false,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     1,
+     -8
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      30,
+      71
+     ],
+     "lean": 5,
+     "squash": 3,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       3,
+       -2
+      ]
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        12,
+        54
+       ]
+      },
+      "far": {
+       "elbow": [
+        40,
+        64
+       ],
+       "wrist": [
+        42,
+        74
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        22,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        41,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      32,
+      60
+     ],
+     "lean": 1,
+     "squash": -1,
+     "shrug": 2,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "tilt": -1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        20,
+        58
+       ]
+      },
+      "far": {
+       "elbow": [
+        50,
+        40
+       ],
+       "wrist": [
+        53,
+        27
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        40,
+        74
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        25,
+        82
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      66
+     ],
+     "squash": -2,
+     "shrug": 4,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "dy": 2,
+      "tilt": 1
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       2,
+       -5
+      ]
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        16,
+        50
+       ],
+       "bend": 1
+      },
+      "far": {
+       "wrist": [
+        46,
+        9
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        33,
+        80
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        24,
+        82
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      64
+     ],
+     "lean": 2,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "tilt": 1
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       6,
+       5
+      ]
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        18,
+        56
+       ]
+      },
+      "far": {
+       "wrist": [
+        52,
+        24
+       ],
+       "hand": "flick"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        28,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        36,
+        82
+       ],
+       "shoe": "toe"
+      }
+     }
+    }
+   ]
+  },
+  "steal": {
+   "fps": 12,
+   "loop": false,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     1,
+     0
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      30,
+      68
+     ],
+     "lean": 4,
+     "squash": 2,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        14,
+        57
+       ]
+      },
+      "far": {
+       "elbow": [
+        47,
+        57
+       ],
+       "wrist": [
+        54,
+        62
+       ],
+       "hand": "reach"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        17,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        44,
+        85
+       ],
+       "shoe": "heel"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      32,
+      70
+     ],
+     "lean": 6,
+     "squash": 2,
+     "head": {
+      "face": "effort",
+      "dy": 1,
+      "tilt": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        11,
+        50
+       ]
+      },
+      "far": {
+       "elbow": [
+        49,
+        57
+       ],
+       "wrist": [
+        56,
+        61
+       ],
+       "hand": "reach"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        15,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        48,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      30,
+      64
+     ],
+     "lean": 2,
+     "squash": 1,
+     "head": {
+      "face": "neutral"
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        22,
+        65
+       ]
+      },
+      "far": {
+       "wrist": [
+        44,
+        61
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        23,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        40,
+        85
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "block": {
+   "fps": 10,
+   "loop": false,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     0,
+     0
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      69
+     ],
+     "lean": 1,
+     "squash": 3,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        15,
+        52
+       ],
+       "wrist": [
+        11,
+        40
+       ],
+       "hand": "open_up"
+      },
+      "far": {
+       "elbow": [
+        49,
+        52
+       ],
+       "wrist": [
+        53,
+        40
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        21,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        42,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      60
+     ],
+     "squash": -1,
+     "shrug": 2,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "tilt": -1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        25,
+        15
+       ],
+       "hand": "open_up",
+       "bend": 1
+      },
+      "far": {
+       "wrist": [
+        42,
+        13
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        28,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        36,
+        81
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      68
+     ],
+     "squash": -2,
+     "shrug": 4,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "dy": 3
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        27,
+        11
+       ],
+       "hand": "open_up",
+       "bend": 1
+      },
+      "far": {
+       "wrist": [
+        41,
+        9
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        29,
+        78
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        38,
+        81
+       ],
+       "shoe": "toe"
+      }
+     }
+    }
+   ]
+  },
+  "dash": {
+   "fps": 12,
+   "loop": false,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     6,
+     0
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      30,
+      64
+     ],
+     "lean": 6,
+     "squash": 1,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        33,
+        54
+       ],
+       "wrist": [
+        42,
+        45
+       ],
+       "hand": "fist"
+      },
+      "far": {
+       "wrist": [
+        22,
+        60
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        14,
+        82
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        47,
+        85
+       ],
+       "shoe": "heel"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      32,
+      62
+     ],
+     "lean": 8,
+     "head": {
+      "face": "effort",
+      "dy": 1,
+      "tilt": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        9,
+        55
+       ]
+      },
+      "far": {
+       "wrist": [
+        22,
+        58
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        40,
+        78
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        16,
+        80
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      63
+     ],
+     "lean": 2,
+     "squash": 1,
+     "head": {
+      "face": "neutral"
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        22,
+        65
+       ]
+      },
+      "far": {
+       "wrist": [
+        43,
+        63
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        27,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        41,
+        85
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "super": {
+   "fps": 10,
+   "loop": false,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     2,
+     -7
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      67
+     ],
+     "squash": 2,
+     "head": {
+      "face": "effort",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        40,
+        60
+       ],
+       "hand": "fist"
+      },
+      "far": {
+       "wrist": [
+        46,
+        58
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        19,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        44,
+        85
+       ]
+      }
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       2,
+       -6
+      ]
+     }
+    },
+    {
+     "pelvis": [
+      30,
+      70
+     ],
+     "lean": -2,
+     "squash": 3,
+     "shrug": 3,
+     "head": {
+      "face": "effort",
+      "tilt": -1
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       -6,
+       -2
+      ]
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        30,
+        60
+       ],
+       "wrist": [
+        42,
+        58
+       ],
+       "hand": "open_up"
+      },
+      "far": {
+       "elbow": [
+        30,
+        58
+       ],
+       "wrist": [
+        21,
+        62
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        19,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        44,
+        85
+       ]
+      }
+     },
+     "z": {
+      "far_arm": 0
+     }
+    },
+    {
+     "pelvis": [
+      33,
+      60
+     ],
+     "lean": 4,
+     "squash": -1,
+     "airborne": true,
+     "head": {
+      "face": "effort",
+      "tilt": 1
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       5,
+       -3
+      ]
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        44,
+        50
+       ],
+       "wrist": [
+        54,
+        47
+       ],
+       "hand": "open_up"
+      },
+      "far": {
+       "elbow": [
+        48,
+        46
+       ],
+       "wrist": [
+        57,
+        44
+       ],
+       "hand": "open_up"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        22,
+        80
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        32,
+        82
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      32,
+      64
+     ],
+     "lean": 2,
+     "squash": 1,
+     "head": {
+      "face": "happy"
+     },
+     "ball": {
+      "hand": "far",
+      "offset": [
+       0,
+       0
+      ]
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        30,
+        62
+       ]
+      },
+      "far": {
+       "wrist": [
+        56,
+        40
+       ],
+       "hand": "flick"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        42,
+        85
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "stun": {
+   "fps": 6,
+   "loop": true,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     6,
+     0
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      29,
+      65
+     ],
+     "lean": -3,
+     "squash": 2,
+     "head": {
+      "face": "stunned",
+      "tilt": -3,
+      "dx": -1,
+      "dy": 2
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        17,
+        72
+       ]
+      },
+      "far": {
+       "wrist": [
+        34,
+        74
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ],
+       "bend": 1
+      },
+      "far": {
+       "ankle": [
+        40,
+        85
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "pelvis": [
+      34,
+      65
+     ],
+     "lean": 3,
+     "squash": 2,
+     "head": {
+      "face": "stunned",
+      "tilt": 3,
+      "dx": 1,
+      "dy": 2
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        27,
+        74
+       ]
+      },
+      "far": {
+       "wrist": [
+        46,
+        72
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ],
+       "bend": 1
+      },
+      "far": {
+       "ankle": [
+        40,
+        85
+       ],
+       "bend": -1
+      }
+     }
+    }
+   ]
+  },
+  "celebrate": {
+   "fps": 8,
+   "loop": true,
+   "ball": {
+    "hand": "far",
+    "offset": [
+     0,
+     0
+    ]
+   },
+   "frames": [
+    {
+     "pelvis": [
+      31,
+      66
+     ],
+     "lean": 1,
+     "squash": 2,
+     "head": {
+      "face": "happy",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "elbow": [
+        21,
+        57
+       ],
+       "wrist": [
+        28,
+        50
+       ],
+       "hand": "fist"
+      },
+      "far": {
+       "wrist": [
+        44,
+        66
+       ]
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        24,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        39,
+        85
+       ]
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      62
+     ],
+     "squash": -1,
+     "shrug": 2,
+     "airborne": true,
+     "head": {
+      "face": "happy",
+      "tilt": -1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        18,
+        56
+       ]
+      },
+      "far": {
+       "wrist": [
+        45,
+        11
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        25,
+        79
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        37,
+        79
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      66
+     ],
+     "squash": -1,
+     "shrug": 4,
+     "airborne": true,
+     "head": {
+      "face": "happy",
+      "dy": 2
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        14,
+        19
+       ],
+       "hand": "fist",
+       "bend": 1
+      },
+      "far": {
+       "wrist": [
+        53,
+        15
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        27,
+        77
+       ],
+       "shoe": "toe"
+      },
+      "far": {
+       "ankle": [
+        37,
+        78
+       ],
+       "shoe": "toe"
+      }
+     }
+    },
+    {
+     "pelvis": [
+      31,
+      66
+     ],
+     "squash": 2,
+     "head": {
+      "face": "happy",
+      "dy": 1
+     },
+     "arms": {
+      "near": {
+       "wrist": [
+        22,
+        65
+       ]
+      },
+      "far": {
+       "elbow": [
+        44,
+        54
+       ],
+       "wrist": [
+        47,
+        42
+       ],
+       "hand": "fist"
+      }
+     },
+     "legs": {
+      "near": {
+       "ankle": [
+        23,
+        85
+       ]
+      },
+      "far": {
+       "ankle": [
+        40,
+        85
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

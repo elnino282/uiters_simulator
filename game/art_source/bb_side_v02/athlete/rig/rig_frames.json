@@ -1,0 +1,1109 @@
+{
+ "frames": 50,
+ "order": [
+  "idle:0",
+  "idle:1",
+  "idle:2",
+  "idle:3",
+  "run:0",
+  "run:1",
+  "run:2",
+  "run:3",
+  "run:4",
+  "run:5",
+  "dribble:0",
+  "dribble:1",
+  "dribble:2",
+  "dribble:3",
+  "dribble:4",
+  "dribble:5",
+  "jump:0",
+  "jump:1",
+  "jump:2",
+  "jump:3",
+  "shoot:0",
+  "shoot:1",
+  "shoot:2",
+  "shoot:3",
+  "fake:0",
+  "fake:1",
+  "fake:2",
+  "dunk:0",
+  "dunk:1",
+  "dunk:2",
+  "dunk:3",
+  "steal:0",
+  "steal:1",
+  "steal:2",
+  "block:0",
+  "block:1",
+  "block:2",
+  "dash:0",
+  "dash:1",
+  "dash:2",
+  "super:0",
+  "super:1",
+  "super:2",
+  "super:3",
+  "stun:0",
+  "stun:1",
+  "celebrate:0",
+  "celebrate:1",
+  "celebrate:2",
+  "celebrate:3"
+ ],
+ "layers": [
+  "body",
+  "jersey",
+  "number_7",
+  "number_7_mirror",
+  "number_3",
+  "number_3_mirror",
+  "hair_short",
+  "hair_side_part",
+  "hair_curly",
+  "hair_ponytail",
+  "hair_long",
+  "hair_bun"
+ ],
+ "tags": [
+  [
+   "idle",
+   0,
+   3
+  ],
+  [
+   "run",
+   4,
+   9
+  ],
+  [
+   "dribble",
+   10,
+   15
+  ],
+  [
+   "jump",
+   16,
+   19
+  ],
+  [
+   "shoot",
+   20,
+   23
+  ],
+  [
+   "fake",
+   24,
+   26
+  ],
+  [
+   "dunk",
+   27,
+   30
+  ],
+  [
+   "steal",
+   31,
+   33
+  ],
+  [
+   "block",
+   34,
+   36
+  ],
+  [
+   "dash",
+   37,
+   39
+  ],
+  [
+   "super",
+   40,
+   43
+  ],
+  [
+   "stun",
+   44,
+   45
+  ],
+  [
+   "celebrate",
+   46,
+   49
+  ]
+ ],
+ "anims": {
+  "idle": {
+   "fps": 5,
+   "loop": true,
+   "count": 4,
+   "hand": [
+    [
+     17,
+     -25
+    ],
+    [
+     17,
+     -24
+    ],
+    [
+     18,
+     -24
+    ],
+    [
+     18,
+     -25
+    ]
+   ],
+   "palm": [
+    [
+     11,
+     -25
+    ],
+    [
+     11,
+     -24
+    ],
+    [
+     12,
+     -24
+    ],
+    [
+     12,
+     -25
+    ]
+   ],
+   "head": [
+    [
+     3,
+     -67
+    ],
+    [
+     3,
+     -66
+    ],
+    [
+     6,
+     -66
+    ],
+    [
+     4,
+     -67
+    ]
+   ],
+   "head_tilt": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "airborne": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "face": [
+    "neutral",
+    "neutral",
+    "neutral",
+    "neutral"
+   ]
+  },
+  "run": {
+   "fps": 12,
+   "loop": true,
+   "count": 6,
+   "hand": [
+    [
+     26,
+     -45
+    ],
+    [
+     19,
+     -31
+    ],
+    [
+     8,
+     -27
+    ],
+    [
+     8,
+     -27
+    ],
+    [
+     20,
+     -33
+    ],
+    [
+     26,
+     -45
+    ]
+   ],
+   "palm": [
+    [
+     20,
+     -45
+    ],
+    [
+     13,
+     -31
+    ],
+    [
+     2,
+     -27
+    ],
+    [
+     2,
+     -27
+    ],
+    [
+     14,
+     -33
+    ],
+    [
+     20,
+     -45
+    ]
+   ],
+   "head": [
+    [
+     6,
+     -67
+    ],
+    [
+     5,
+     -65
+    ],
+    [
+     5,
+     -69
+    ],
+    [
+     6,
+     -67
+    ],
+    [
+     5,
+     -65
+    ],
+    [
+     5,
+     -69
+    ]
+   ],
+   "head_tilt": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "airborne": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "face": [
+    "neutral",
+    "neutral",
+    "neutral",
+    "neutral",
+    "neutral",
+    "neutral"
+   ]
+  },
+  "dribble": {
+   "fps": 12,
+   "loop": true,
+   "count": 6,
+   "hand": [
+    [
+     19,
+     -21
+    ],
+    [
+     21,
+     -12
+    ],
+    [
+     19,
+     -18
+    ],
+    [
+     19,
+     -21
+    ],
+    [
+     21,
+     -12
+    ],
+    [
+     19,
+     -18
+    ]
+   ],
+   "palm": [
+    [
+     18,
+     -31
+    ],
+    [
+     20,
+     -22
+    ],
+    [
+     18,
+     -28
+    ],
+    [
+     18,
+     -31
+    ],
+    [
+     20,
+     -22
+    ],
+    [
+     18,
+     -28
+    ]
+   ],
+   "head": [
+    [
+     5,
+     -67
+    ],
+    [
+     4,
+     -65
+    ],
+    [
+     4,
+     -69
+    ],
+    [
+     5,
+     -67
+    ],
+    [
+     4,
+     -65
+    ],
+    [
+     4,
+     -69
+    ]
+   ],
+   "head_tilt": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "airborne": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "face": [
+    "neutral",
+    "neutral",
+    "neutral",
+    "neutral",
+    "neutral",
+    "neutral"
+   ]
+  },
+  "jump": {
+   "fps": 10,
+   "loop": false,
+   "count": 4,
+   "hand": [
+    [
+     -1,
+     -26
+    ],
+    [
+     16,
+     -73
+    ],
+    [
+     18,
+     -34
+    ],
+    [
+     18,
+     -38
+    ]
+   ],
+   "palm": [
+    [
+     -1,
+     -21
+    ],
+    [
+     16,
+     -68
+    ],
+    [
+     18,
+     -29
+    ],
+    [
+     18,
+     -33
+    ]
+   ],
+   "head": [
+    [
+     4,
+     -57
+    ],
+    [
+     2,
+     -69
+    ],
+    [
+     4,
+     -64
+    ],
+    [
+     4,
+     -55
+    ]
+   ],
+   "head_tilt": [
+    0,
+    -1,
+    0,
+    0
+   ],
+   "airborne": [
+    false,
+    true,
+    true,
+    false
+   ],
+   "face": [
+    "effort",
+    "effort",
+    "neutral",
+    "effort"
+   ]
+  },
+  "shoot": {
+   "fps": 10,
+   "loop": false,
+   "count": 4,
+   "hand": [
+    [
+     17,
+     -39
+    ],
+    [
+     13,
+     -83
+    ],
+    [
+     22,
+     -86
+    ],
+    [
+     24,
+     -68
+    ]
+   ],
+   "palm": [
+    [
+     15,
+     -33
+    ],
+    [
+     12,
+     -75
+    ],
+    [
+     17,
+     -82
+    ],
+    [
+     24,
+     -68
+    ]
+   ],
+   "head": [
+    [
+     3,
+     -58
+    ],
+    [
+     2,
+     -69
+    ],
+    [
+     3,
+     -58
+    ],
+    [
+     2,
+     -65
+    ]
+   ],
+   "head_tilt": [
+    0,
+    -1,
+    1,
+    0
+   ],
+   "airborne": [
+    false,
+    true,
+    true,
+    true
+   ],
+   "face": [
+    "effort",
+    "effort",
+    "effort",
+    "neutral"
+   ]
+  },
+  "fake": {
+   "fps": 10,
+   "loop": false,
+   "count": 3,
+   "hand": [
+    [
+     17,
+     -39
+    ],
+    [
+     22,
+     -57
+    ],
+    [
+     19,
+     -35
+    ]
+   ],
+   "palm": [
+    [
+     15,
+     -33
+    ],
+    [
+     18,
+     -51
+    ],
+    [
+     16,
+     -31
+    ]
+   ],
+   "head": [
+    [
+     3,
+     -58
+    ],
+    [
+     2,
+     -69
+    ],
+    [
+     2,
+     -63
+    ]
+   ],
+   "head_tilt": [
+    0,
+    -1,
+    0
+   ],
+   "airborne": [
+    false,
+    false,
+    false
+   ],
+   "face": [
+    "effort",
+    "effort",
+    "neutral"
+   ]
+  },
+  "dunk": {
+   "fps": 10,
+   "loop": false,
+   "count": 4,
+   "hand": [
+    [
+     15,
+     -23
+    ],
+    [
+     22,
+     -76
+    ],
+    [
+     16,
+     -91
+    ],
+    [
+     29,
+     -61
+    ]
+   ],
+   "palm": [
+    [
+     12,
+     -21
+    ],
+    [
+     21,
+     -68
+    ],
+    [
+     14,
+     -86
+    ],
+    [
+     23,
+     -66
+    ]
+   ],
+   "head": [
+    [
+     6,
+     -53
+    ],
+    [
+     4,
+     -69
+    ],
+    [
+     3,
+     -62
+    ],
+    [
+     5,
+     -64
+    ]
+   ],
+   "head_tilt": [
+    0,
+    -1,
+    1,
+    1
+   ],
+   "airborne": [
+    false,
+    true,
+    true,
+    true
+   ],
+   "face": [
+    "effort",
+    "effort",
+    "effort",
+    "effort"
+   ]
+  },
+  "steal": {
+   "fps": 12,
+   "loop": false,
+   "count": 3,
+   "hand": [
+    [
+     25,
+     -30
+    ],
+    [
+     27,
+     -31
+    ],
+    [
+     14,
+     -30
+    ]
+   ],
+   "palm": [
+    [
+     24,
+     -30
+    ],
+    [
+     26,
+     -31
+    ],
+    [
+     13,
+     -30
+    ]
+   ],
+   "head": [
+    [
+     5,
+     -57
+    ],
+    [
+     10,
+     -55
+    ],
+    [
+     3,
+     -63
+    ]
+   ],
+   "head_tilt": [
+    0,
+    1,
+    0
+   ],
+   "airborne": [
+    false,
+    false,
+    false
+   ],
+   "face": [
+    "effort",
+    "effort",
+    "neutral"
+   ]
+  },
+  "block": {
+   "fps": 10,
+   "loop": false,
+   "count": 3,
+   "hand": [
+    [
+     21,
+     -55
+    ],
+    [
+     10,
+     -82
+    ],
+    [
+     9,
+     -86
+    ]
+   ],
+   "palm": [
+    [
+     21,
+     -55
+    ],
+    [
+     10,
+     -82
+    ],
+    [
+     9,
+     -86
+    ]
+   ],
+   "head": [
+    [
+     3,
+     -55
+    ],
+    [
+     2,
+     -69
+    ],
+    [
+     2,
+     -59
+    ]
+   ],
+   "head_tilt": [
+    0,
+    -1,
+    0
+   ],
+   "airborne": [
+    false,
+    true,
+    true
+   ],
+   "face": [
+    "effort",
+    "effort",
+    "effort"
+   ]
+  },
+  "dash": {
+   "fps": 12,
+   "loop": false,
+   "count": 3,
+   "hand": [
+    [
+     -4,
+     -31
+    ],
+    [
+     -4,
+     -32
+    ],
+    [
+     18,
+     -28
+    ]
+   ],
+   "palm": [
+    [
+     -10,
+     -31
+    ],
+    [
+     -10,
+     -32
+    ],
+    [
+     12,
+     -28
+    ]
+   ],
+   "head": [
+    [
+     7,
+     -62
+    ],
+    [
+     12,
+     -65
+    ],
+    [
+     4,
+     -64
+    ]
+   ],
+   "head_tilt": [
+    0,
+    1,
+    0
+   ],
+   "airborne": [
+    false,
+    false,
+    false
+   ],
+   "face": [
+    "effort",
+    "effort",
+    "neutral"
+   ]
+  },
+  "super": {
+   "fps": 10,
+   "loop": false,
+   "count": 4,
+   "hand": [
+    [
+     17,
+     -43
+    ],
+    [
+     -18,
+     -36
+    ],
+    [
+     31,
+     -54
+    ],
+    [
+     27,
+     -50
+    ]
+   ],
+   "palm": [
+    [
+     15,
+     -37
+    ],
+    [
+     -12,
+     -34
+    ],
+    [
+     26,
+     -51
+    ],
+    [
+     27,
+     -50
+    ]
+   ],
+   "head": [
+    [
+     2,
+     -58
+    ],
+    [
+     -1,
+     -55
+    ],
+    [
+     9,
+     -69
+    ],
+    [
+     5,
+     -63
+    ]
+   ],
+   "head_tilt": [
+    0,
+    -1,
+    1,
+    0
+   ],
+   "airborne": [
+    false,
+    false,
+    true,
+    false
+   ],
+   "face": [
+    "effort",
+    "effort",
+    "effort",
+    "happy"
+   ]
+  },
+  "stun": {
+   "fps": 6,
+   "loop": true,
+   "count": 2,
+   "hand": [
+    [
+     9,
+     -17
+    ],
+    [
+     21,
+     -19
+    ]
+   ],
+   "palm": [
+    [
+     3,
+     -17
+    ],
+    [
+     15,
+     -19
+    ]
+   ],
+   "head": [
+    [
+     -5,
+     -59
+    ],
+    [
+     11,
+     -59
+    ]
+   ],
+   "head_tilt": [
+    -3,
+    3
+   ],
+   "airborne": [
+    false,
+    false
+   ],
+   "face": [
+    "stunned",
+    "stunned"
+   ]
+  },
+  "celebrate": {
+   "fps": 8,
+   "loop": true,
+   "count": 4,
+   "hand": [
+    [
+     13,
+     -25
+    ],
+    [
+     15,
+     -81
+    ],
+    [
+     23,
+     -77
+    ],
+    [
+     17,
+     -50
+    ]
+   ],
+   "palm": [
+    [
+     13,
+     -25
+    ],
+    [
+     15,
+     -81
+    ],
+    [
+     23,
+     -77
+    ],
+    [
+     17,
+     -50
+    ]
+   ],
+   "head": [
+    [
+     3,
+     -59
+    ],
+    [
+     2,
+     -67
+    ],
+    [
+     2,
+     -61
+    ],
+    [
+     2,
+     -59
+    ]
+   ],
+   "head_tilt": [
+    0,
+    -1,
+    0,
+    0
+   ],
+   "airborne": [
+    false,
+    true,
+    true,
+    false
+   ],
+   "face": [
+    "happy",
+    "happy",
+    "happy",
+    "happy"
+   ]
+  }
+ }
+}

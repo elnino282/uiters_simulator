@@ -145,6 +145,35 @@ Khảo sát module ngày 17/11 cho thấy lõi ít phụ thuộc góc nhìn: v�
   - vệt siêu ném, hiệu ứng ghi điểm.
 - Dùng lại bóng, bóng đổ và bụi của bản cũ. Asset top-down giữ trong repo.
 
+#### R.8b Làm lại art v02 (Cổng R1 chưa đạt, 17/11)
+Bản vẽ bằng script ở trên chưa đạt. Chủ dự án nhận xét:
+- **Nhân vật:** đầu và mắt chưa ổn, thân ngắn, tay chân nhỏ, tư thế nghiêng hẳn sang ngang không hợp góc nhìn sân.
+- **Động tác:** nhiều động tác giống nhau, thiếu chuyển trọng tâm.
+- **Bóng:** nhỏ, ở thấp khi ném.
+- **Rổ:** vành thấp, khó nhận ra.
+- **Tỉ lệ:** nhân vật nhỏ so với sân.
+- **Phong cách:** nhân vật đơn giản so với nền nhiều chi tiết.
+
+Đã chốt (chủ dự án chọn):
+- **Cách vẽ:**
+  - Ban đầu thử tạo ảnh bằng Codex CLI. Chủ dự án thấy 3 ảnh mẫu không đồng bộ với art của game nên bỏ cách này; không ảnh Codex nào vào repo.
+  - Cách chốt: vẽ bằng code theo khung xương, ghép từ các bộ phận pixel vẽ tay. Chỉ dùng bảng màu `upl_core_v1` / `upl_avatar_v1`, viền `#222034`, kiểu mặt là bản lớn của paperdoll trên campus.
+  - Sau đó chỉnh tay trong Pixelorama; file `.pxo` là bản gốc sản xuất.
+- **Cỡ:** khung 64×96, người cao khoảng 88 px, nhìn 3/4 (thấy ngực, số áo và hai mắt). Camera vẫn đứng yên, thấy cả sân.
+- **Bố cục** (`side_court_v02.json`):
+
+  | Thông số | Giá trị |
+  |---|---|
+  | Sàn | y ≈ 316 |
+  | Tâm vành | x 58 / 582, cao hơn sàn 150 px |
+  | Vành | rộng 30 px |
+  | Vạch 3 điểm | 190 px |
+  | Bóng | 16 px |
+
+- **Động tác:** mỗi động tác có lấy đà và theo đà. Đứng 4, chạy 6, dẫn bóng 6, nhảy 4, ném 4, giả ném 3, úp rổ 4, cướp 3, chặn 3, lướt 3, siêu ném 4, choáng 2, ăn mừng 4 khung.
+- **Nền:** tòa nhà và cây nhỏ hơn, nhạt hơn để nhân vật nổi. Mặt sân giữ xanh lá.
+- **Thư mục:** nguồn ở `game/art_source/bb_side_v02/`, bản dùng trong game ở `game/assets/minigames/basketball/side_v02/`. Art v01 giữ trong repo.
+
 ### R.9 Lộ trình và cổng
 | Bước | Nội dung | Cổng |
 |---|---|---|

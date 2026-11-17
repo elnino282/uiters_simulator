@@ -13,6 +13,7 @@ SCRIPTS = [
     ROOT / "game/art_source/char_athlete_v02/make_athlete_chibi.py",
     ROOT / "game/art_source/bb_side_court_v01/make_side_court.py",
     ROOT / "game/art_source/bb_side_v02/court/make_side_court_v02.py",
+    ROOT / "game/art_source/bb_side_v02/athlete/make_athlete_v02.py",
 ]
 
 
@@ -66,6 +67,44 @@ class SideViewArtTests(unittest.TestCase):
         for name, anim in frames["anims"].items():
             self.assertEqual(len(anim["hand"]), anim["count"], name)
             self.assertLessEqual(anim["count"], frames["columns"], name)
+
+    def test_athlete_v02_frames(self):
+        frames = json.loads((ROOT / "game/data/minigames/basketball/athlete_v02_frames.json").read_text(encoding="utf-8"))
+        fw, fh = frames["frame"]
+        self.assertEqual([fw, fh], [64, 96])
+        self.assertEqual(frames["origin"], [32, 92])
+        self.assertEqual(frames["sheet"], [fw * frames["columns"], fh * frames["rows"]])
+        catalog = (ROOT / "game/data/avatar/avatar_catalog.tres").read_text(encoding="utf-8")
+        for style in frames["hair_styles"]:
+            self.assertIn(f'id = &"{style}"', catalog)
+        want = {"idle": 4, "run": 6, "dribble": 6, "jump": 4, "shoot": 4, "fake": 3, "dunk": 4, "steal": 3,
+                "block": 3, "dash": 3, "super": 4, "stun": 2, "celebrate": 4}
+        self.assertEqual({name: anim["count"] for name, anim in frames["anims"].items()}, want)
+        ox, oy = frames["origin"]
+        for name, anim in frames["anims"].items():
+            self.assertLess(anim["row"], frames["rows"], name)
+            self.assertLessEqual(anim["start"] + anim["count"], frames["columns"], name)
+            for key in ("hand", "palm", "head", "head_tilt", "airborne", "face"):
+                self.assertEqual(len(anim[key]), anim["count"], f"{name} {key}")
+            for key in ("hand", "palm", "head"):
+                for x, y in anim[key]:
+                    self.assertTrue(0 <= ox + x < fw and 0 <= oy + y < fh, f"{name} {key} ({x}, {y})")
+        layers = frames["layers"]
+        sheets = {"body": layers["body"], **{f"hair_{s}": p for s, p in layers["hair"].items()}}
+        for team, sides in layers["jersey"].items():
+            sheets[f"jersey_{team}"], sheets[f"jersey_{team}_mirror"] = sides["right"], sides["left"]
+        outline = (0x22, 0x20, 0x34)
+        keys = {"body": frames["skin_key"][1:3], "jersey_red": ["#c46c56"], "jersey_green": ["#527a49"]}
+        for name, res in sheets.items():
+            with Image.open(ROOT / "game" / res.removeprefix("res://")) as im:
+                self.assertEqual(list(im.size), frames["sheet"], name)
+                raw = im.convert("RGBA").tobytes()
+                colours = {tuple(raw[i:i + 3]) for i in range(0, len(raw), 4) if raw[i + 3]}
+            if not name.startswith("jersey"):
+                self.assertIn(outline, colours, f"{name}: outline")
+            base = name.removesuffix("_mirror")
+            for c in keys.get(base, frames["hair_key"][1:3] if name.startswith("hair") else []):
+                self.assertIn(tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)), colours, f"{name}: key {c}")
 
 
 if __name__ == "__main__":
