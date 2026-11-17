@@ -46,7 +46,7 @@ const HOW_TO_ACTIONS := [
 ## PD-061: the Figma frame is to be updated to these lines).
 const HOW_TO_TIPS := [
 	"Giữ J rồi thả trong vùng xanh để ném · Càng xa vùng xanh càng hẹp",
-	"Không bóng: J để cướp · Nhảy khi đối thủ ném để chặn", "Nhảy sát rổ rồi bấm J để úp rổ",
+	"Không bóng: J để cướp · Nhảy khi đối thủ ném để chặn", "Nhảy rồi giữ J để ném trên không · Sát rổ bấm J để úp rổ",
 	"S: cầm bóng thì giả ném, phòng thủ thì đứng chắn", "Đầy thanh thì bấm I · Siêu ném không bị chặn",
 	"Trận 60 giây · Hòa thì hiệp phụ 15 giây",
 ]

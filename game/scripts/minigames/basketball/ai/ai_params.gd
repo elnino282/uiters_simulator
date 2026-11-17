@@ -47,3 +47,5 @@ extends Resource
 @export_range(0.0, 1.0) var fake_bite_rate: float = 0.5
 @export_range(0.0, 1.0) var stance_rate: float = 0.3
 @export_range(0.0, 1.0) var evade_rate: float = 0.3
+## G8T-3: it dashes on attack only with this many dashes' worth of stamina (2: it keeps one to get back).
+@export var dash_reserve: float = 1.0

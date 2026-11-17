@@ -15,7 +15,9 @@ extends SceneTreeTest
 ## from the front, never at the rim; the blocked ball drops to the blocker while the shooter may not touch it, and one
 ## that falls through the blocker's attacking rim scores 2 for it.
 ## A shooter cannot catch its own shot in the air. The 60-second clock, a basket on the buzzer, repeating 15-second
-## overtimes from a jump ball. The pose names for the view.
+## overtimes from a jump ball. The pose names for the view. G8T-3 (PD-063): J held in a W jump with the ball is a shot
+## from the air whose meter is the jump (best at its top, landing shoots); a dash costs stamina, which refills after a
+## rest, and without enough a dash is refused.
 
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
 const HOOP := Vector2(582, 0)
@@ -46,6 +48,8 @@ func run_tests() -> void:
 	_test_clock()
 	_test_overtime()
 	_test_poses()
+	_test_air_shot()
+	_test_stamina()
 
 
 ## A live 1v1 with seat 0 (team 0, attacking the rim at x 582) holding the ball after an inbound; athletes are then
@@ -380,7 +384,7 @@ func _test_jump_shot() -> void:
 	air.athletes[0].pos = Vector2(HOOP.x - 200.0, 0)
 	air.athletes[1].pos = Vector2(60, 0)
 	_jump_and_shoot(air, 0, TOP, Vector2.ZERO, 60)
-	check(not _kinds().has(&"shot") and air.holder == 0, "J in the air away from the rim does nothing; it lands with the ball")
+	check(_kinds().has(&"shot") and _last(&"shot")[3] == 100, "A tap of J at the top of a W jump shoots from the air (G8T-3)")
 
 
 func _test_fake() -> void:
@@ -778,3 +782,88 @@ func _test_poses() -> void:
 	super_shot.athletes[0].energy = PARAMS.energy_max
 	_step(super_shot, {0: Intent.make(Vector2.ZERO, Intent.SUPER)})
 	check_eq(super_shot.pose_of(0), &"super", "A super shot")
+
+
+## Seat 0 jumps from `x` and holds J from the jump's tick `press` to `release` (0: never lets go), drifting along
+## `drift`. Returns the sim afterwards.
+func _air(rng_seed: int, x: float, press: int, release: int, drift: Vector2 = Vector2.ZERO) -> MatchSim:
+	var sim := _live(rng_seed)
+	sim.athletes[0].pos = Vector2(x, 0)
+	sim.athletes[1].pos = Vector2(60, 0)
+	_step(sim, {0: Intent.make(drift, Intent.JUMP)})
+	for tick in range(1, 90):
+		var held := tick >= press and (release <= 0 or tick < release)
+		_step(sim, {0: Intent.make(drift, Intent.THROW if held else 0)})
+		if sim.ball_mode != MatchSim.BallMode.HELD:
+			break
+	return sim
+
+
+func _test_air_shot() -> void:
+	var top := ShotModel.air_sweet(PARAMS)
+	var sim := _air(1, HOOP.x - 120.0, 10, 0)
+	check(sim.ball_mode == MatchSim.BallMode.SHOT and _last(&"shot")[3] < 100 and sim.athletes[0].action == AthleteState.Action.LAND, "J held in the air until landing goes up on landing, as a poor shot")
+	var aiming := _live()
+	aiming.athletes[0].pos = Vector2(HOOP.x - 120.0, 0)
+	aiming.athletes[1].pos = Vector2(60, 0)
+	_step(aiming, {0: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(aiming, {}, 8)
+	_step(aiming, {0: Intent.make(Vector2.RIGHT, Intent.THROW)})
+	check(aiming.athletes[0].action == AthleteState.Action.AIR_SHOT and aiming.pose_of(0) == &"shoot_charge", "J in a jump with the ball, away from the rim, aims a shot from the air")
+	var from := aiming.athletes[0].pos.x
+	_step(aiming, {0: Intent.make(Vector2.RIGHT, Intent.THROW)}, 5)
+	check(aiming.athletes[0].pos.x > from and aiming.holder == 0, "It still drifts while aiming, the ball in the hands")
+	var perfect := 0
+	var early := 0
+	for rng_seed in 30:
+		var at_top := _air(rng_seed, HOOP.x - 120.0, 8, top + 1)
+		perfect += 1 if at_top.ball_mode == MatchSim.BallMode.SHOT and _last(&"shot")[3] == 100 else 0
+		_step(at_top, {}, 200)
+		early += 0 if at_top.rules.score[0] > 0 else 1
+	check_eq(perfect, 30, "Let go at the top of the jump: a perfect shot from the air")
+	check_eq(early, 0, "and it scores every time from 120 px")
+	var soon := _air(1, HOOP.x - 120.0, 3, 6)
+	check(_last(&"shot")[3] < 100, "Let go early in the jump it is not perfect (%d)" % _last(&"shot")[3])
+	check(ShotModel.green_window(999.0, 280.0, PARAMS) < ShotModel.green_window(999.0, 100.0, PARAMS), "Far out the window is narrower in the air too")
+	var dunk_params: MatchParams = PARAMS.duplicate()
+	dunk_params.dunk_success = 1.0
+	var dunk := _live(1, dunk_params)
+	dunk.athletes[0].pos = Vector2(HOOP.x - 40.0, 0)
+	dunk.athletes[1].pos = Vector2(60, 0)
+	_step(dunk, {0: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(dunk, {}, top - 1)
+	_step(dunk, {0: Intent.make(Vector2.ZERO, Intent.THROW)})
+	check_eq(dunk.athletes[0].action, AthleteState.Action.DUNK, "Near the rim, J in the air is still a dunk")
+	var guarded := _live()
+	guarded.athletes[0].pos = Vector2(HOOP.x - 120.0, 0)
+	guarded.athletes[1].pos = Vector2(HOOP.x - 120.0 + PARAMS.athlete_radius * 2.0 + 2.0, 0)
+	_step(guarded, {0: Intent.make(Vector2.ZERO, Intent.JUMP), 1: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	for tick in 40:
+		_step(guarded, {0: Intent.make(Vector2.ZERO, Intent.THROW if tick > 3 else 0)})
+	check(_kinds().has(&"block"), "A shot from the air can be blocked by a jump in front")
+
+
+func _test_stamina() -> void:
+	var sim := _live()
+	var runner := sim.athletes[1]
+	runner.pos = Vector2(200, 0)
+	check_eq(runner.stamina, PARAMS.stamina_max, "Stamina starts full")
+	var dashes := 0
+	for attempt in 3:
+		_step(sim, {1: Intent.make(Vector2.RIGHT, Intent.DASH)})
+		dashes += 1 if runner.action == AthleteState.Action.DASH else 0
+		_step(sim, {1: Intent.make(Vector2.RIGHT)}, PARAMS.dash_cooldown_ticks + 1)
+	var full := floori(PARAMS.stamina_max / PARAMS.dash_cost)
+	check_eq(dashes, full, "%d dashes in a row, then no more (%.0f stamina left)" % [full, runner.stamina])
+	check(_kinds().has(&"tired") and _last(&"tired")[2] == 1, "A refused dash says so (tired)")
+	_step(sim, {}, 120)
+	check_eq(runner.stamina, PARAMS.stamina_max, "After a rest it refills")
+	_step(sim, {1: Intent.make(Vector2.LEFT, Intent.DASH)})
+	check_eq(runner.action, AthleteState.Action.DASH, "and dashes again")
+	_step(sim, {}, PARAMS.stamina_delay_ticks - 5)
+	check(is_equal_approx(runner.stamina, PARAMS.stamina_max - PARAMS.dash_cost), "Stamina waits a moment after a dash before it refills")
+	var bytes := sim.snapshot()
+	var copy := MatchSim.new(PARAMS, 1, 9)
+	copy.restore(bytes)
+	check(copy.snapshot() == bytes and is_equal_approx(copy.athletes[1].stamina, runner.stamina), "Stamina is in the snapshot")
+

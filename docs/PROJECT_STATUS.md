@@ -90,9 +90,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8S | Đối kháng thêm âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060, [BASKETBALL.md](BASKETBALL.md) mục S). **S1** (âm thanh tự tổng hợp, `VersusAudio`, event va chạm của bóng, chuông vùng xanh, HOÀN HẢO!, SÁT GIỜ!, slow-motion offline) | **S1 xong 2026-11-17** trên `feat/g8s-versus-hype`, chờ Cổng S1 (chơi thử, nghe âm thanh). S2–S4 chưa làm. Chưa commit |
 | G8T | Đối kháng chơi theo cơ chế thể loại (PD-061, [BASKETBALL.md](BASKETBALL.md) mục T): J là phím Hành động theo ngữ cảnh, ném theo độ cao lúc thả (bỏ thanh lực), úp rổ bằng nhảy + J, chặn suốt cú nhảy và chặn ghi điểm, cướp gây choáng, giả ném và thế thủ bằng S/↓, chạm đúp để lướt, tung bóng mở màn, giao bóng ở cuối sân, AI viết lại | **Xong 2026-11-17** trên `feat/g8s-versus-hype` (chung với S1), chờ Cổng T (chơi thử). Chưa commit |
 | G8T-2 | Chỉnh sau chơi thử (PD-062, [BASKETBALL.md](BASKETBALL.md) T.9): ném bằng thanh lực (vùng xanh hẹp theo khoảng cách), nhảy không tự ném, cướp lấy được bóng, bóng sau khi chặn rơi về phía người chặn, bóng to gấp 1,5, bộ đệm phím | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-2 (chơi thử). Chưa commit |
+| G8T-3 | Ném trên không bằng thanh lực theo cú nhảy, stamina cho lướt kèm vạch dưới thẻ tên (PD-063, [BASKETBALL.md](BASKETBALL.md) T.10) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-3 (chơi thử). Chưa commit |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
+
+- G8T-3 (2026-11-18, macOS, Godot 4.7.2): cả 73 suite Godot trong `validate.yml` đều 0 failures với cờ CI. Import, smoke và
+  Python đều đạt; không file `.import` đang theo dõi nào đổi. Suite đổi có chủ đích: `match_sim_test` 167 (thêm ném trên
+  không và stamina), `side_view_test` 144 (vạch stamina, thanh lực trên không), `versus_menus_test` (dòng mẹo mới).
+  Chưa chơi tay.
 
 - G8T-2 (2026-11-18, macOS, Godot 4.7.2, nhánh `feat/g8s-versus-hype`): cả 73 suite Godot trong `validate.yml` đều 0
   failures với cờ CI. Import, smoke, 3 lệnh `--check` của builder và các kiểm tra Python (`unittest` 47 OK) đều đạt;

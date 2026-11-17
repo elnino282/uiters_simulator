@@ -258,6 +258,8 @@ func _build(names: PackedStringArray = PackedStringArray()) -> void:
 		var look := my_look if view.is_local and my_look != null else VersusArt.look_for("%d:%s" % [athlete.seat, view.display_name])
 		athletes.add_child(view)
 		view.setup(athlete, art, feel, look)
+		view.stamina_max = sim.params.stamina_max
+		view.dash_cost = sim.params.dash_cost
 		views.append(view)
 		looks[athlete.team] = look
 	_last_z.resize(views.size())
@@ -303,7 +305,7 @@ func _hud_sounds() -> void:
 	_last_countdown = digit
 	var green := false
 	if my_seat >= 0 and hud.meter_shown():
-		green = absf(sim.athletes[my_seat].action_tick - PARAMS.sweet_tick) <= VersusHud.green_of(sim, my_seat)
+		green = absf(sim.athletes[my_seat].action_tick - VersusHud.sweet_of(sim, my_seat)) <= VersusHud.green_of(sim, my_seat)
 	if green and not _was_green:
 		audio.play(&"ding")
 	_was_green = green
@@ -419,6 +421,9 @@ func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
 			_call_over(a, VersusHud.WORDS[kind])
 		&"block_score":
 			_call_over(a, VersusHud.WORDS[kind])
+		&"tired":
+			if a >= 0 and a < views.size():
+				views[a].tired_ticks = AthleteView.TIRED_TICKS
 		&"block":
 			_count(sim.team_of(a), "blocks")
 			shake(feel.block_shake, feel.block_shake_ticks)

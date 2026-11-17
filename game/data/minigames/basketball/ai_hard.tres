@@ -27,3 +27,4 @@ fake_bite_rate = 0.2
 stance_rate = 0.5
 evade_rate = 0.5
 contest_range = 80.0
+dash_reserve = 2.0

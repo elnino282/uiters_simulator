@@ -20,6 +20,13 @@ const TAG_BASELINE := 11.0
 ## Gap between the top of the head and the name tag (the shot meter sits above the tag).
 const TAG_GAP := 3.0
 const STARS_GAP := 6.0
+## G8T-3: the stamina bar under the name tag (inner size), its colours when too low to dash and when a dash was refused.
+const STAMINA_SIZE := Vector2(28, 2)
+const INK := Color("222034")
+const STAMINA_LOW := Color("8b8b8b")
+const STAMINA_TIRED := Color("c42d2d")
+## How long the bar flashes red after a refused dash.
+const TIRED_TICKS := 20
 
 var state: AthleteState
 var art: VersusArt
@@ -33,6 +40,11 @@ var is_local: bool = false
 var view_ticks: int = 0
 ## Sideways nudge of the name tag so it does not cover the other athlete's (the screen sets it).
 var tag_shift: float = 0.0
+## Stamina of the match (MatchParams), for the bar; the screen sets them.
+var stamina_max: float = 100.0
+var dash_cost: float = 35.0
+## View ticks the stamina bar still flashes red (a dash was refused for want of stamina).
+var tired_ticks: int = 0
 var _look: AvatarLook = AvatarLook.new()
 
 
@@ -51,6 +63,7 @@ func look() -> AvatarLook:
 
 ## Moves the node to the athlete's feet and redraws it; called once per view tick.
 func refresh() -> void:
+	tired_ticks = maxi(tired_ticks - 1, 0)
 	position = art.to_screen(state.pos.x, state.z).round()
 	queue_redraw()
 
@@ -136,6 +149,7 @@ func _draw() -> void:
 		_draw_stars(head_top() - position - Vector2(0.0, STARS_GAP))
 	if not display_name.is_empty():
 		_draw_tag(tag_rect())
+		_draw_stamina(stamina_rect())
 
 
 func _draw_stars(centre: Vector2) -> void:
@@ -152,6 +166,26 @@ func tag_rect() -> Rect2:
 	var width := _font().get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x + TAG_PADDING * 2.0
 	var base := head_top() + Vector2(tag_shift, -TAG_GAP)
 	return Rect2(roundf(base.x - width / 2.0), roundf(base.y - TAG_HEIGHT), width, TAG_HEIGHT)
+
+
+## The stamina bar (with its ink border) just under the name tag.
+func stamina_rect() -> Rect2:
+	var tag := tag_rect()
+	return Rect2(Vector2(roundf(tag.get_center().x - STAMINA_SIZE.x / 2.0) - 1.0, tag.end.y), STAMINA_SIZE + Vector2(2, 2))
+
+
+## Its fill now: the team colour, grey when too low to dash, red while flashing after a refused dash.
+func stamina_colour() -> Color:
+	if tired_ticks > 0 and ((TIRED_TICKS - tired_ticks) / 4) % 2 == 0:
+		return STAMINA_TIRED
+	return TEAM_COLOURS[state.team] if state.stamina >= dash_cost else STAMINA_LOW
+
+
+func _draw_stamina(box: Rect2) -> void:
+	box.position -= position
+	draw_rect(box, INK)
+	var share := clampf(state.stamina / maxf(stamina_max, 1.0), 0.0, 1.0)
+	draw_rect(Rect2(box.position + Vector2.ONE, Vector2(roundf(STAMINA_SIZE.x * share), STAMINA_SIZE.y)), stamina_colour())
 
 
 func _draw_tag(box: Rect2) -> void:

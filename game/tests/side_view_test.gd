@@ -214,6 +214,22 @@ func _test_events() -> void:
 	check_eq(screen.hud.banner(), "Hiệp phụ!", "An overtime starts with Hiệp phụ!")
 	sim.event.emit(sim.tick, &"over", 0, 0)
 	check_eq(screen.hud.banner(), "Hết giờ!", "The end says Hết giờ!")
+	# G8T-3: the stamina bar under each name tag, red for a moment after a refused dash; the meter of a shot from the air.
+	var tag := screen.views[0].tag_rect()
+	var bar := screen.views[0].stamina_rect()
+	check(is_equal_approx(bar.position.y, tag.end.y) and absf(bar.get_center().x - tag.get_center().x) <= 1.0, "The stamina bar sits under the name tag")
+	check_eq(screen.views[0].stamina_colour(), AthleteView.TEAM_COLOURS[0], "full, in the team colour")
+	sim.athletes[0].stamina = PARAMS.dash_cost - 1.0
+	check_eq(screen.views[0].stamina_colour(), AthleteView.STAMINA_LOW, "grey when too low to dash")
+	sim.event.emit(sim.tick, &"tired", 0, 0)
+	check(screen.views[0].tired_ticks > 0 and screen.views[0].stamina_colour() == AthleteView.STAMINA_TIRED, "and red after a refused dash")
+	sim.athletes[0].stamina = PARAMS.stamina_max
+	sim._give(sim.athletes[0])
+	sim.athletes[0].action = AthleteState.Action.AIR_SHOT
+	sim.athletes[0].action_tick = 10
+	screen._refresh()
+	check(screen.hud.meter_shown(), "The shot meter shows for a shot from the air")
+	sim.athletes[0].action = AthleteState.Action.FREE
 	# Dust when someone lands.
 	var athlete := sim.athletes[1]
 	athlete.z = 20.0

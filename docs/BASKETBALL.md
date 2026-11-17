@@ -204,6 +204,38 @@ Chủ dự án chơi thử G8T và yêu cầu chỉnh:
 5. Bóng to hơn.
 6. Bấm J hoặc W ngay trước khi tiếp đất: động tác ra ngay khi chạm đất.
 
+### T.10 Ném trên không và stamina (G8T-3, PD-063, 18/11)
+**Phân tích lỗi "nhảy rồi bấm J không ném được":** không phải lỗi code. Đó là luật PD-062 ("W chỉ để nhảy và úp rổ"). Trong nhánh `JUMP` của `MatchSim._step_athlete`, J chỉ được xét khi `_can_dunk`. Chơi thử cho thấy thiếu động tác nhảy rồi ném, nên G8T-3 thêm vào.
+
+| | Cách chơi |
+|---|---|
+| **Ném dưới đất** | Giữ J: bật nhảy nhỏ, thanh lực 40 tick, tick ngọt 20 |
+| **Ném trên không** | W rồi **giữ J** (ở xa rổ): thanh lực là chính cú nhảy (≈ 62 tick), tick ngọt là **đỉnh nhảy** (≈ 31). Vẫn lái được. Nhả J để ném; chạm đất thì tự ném kém. Vùng xanh hẹp theo khoảng cách và người kèm như ném dưới đất (`air_green_scale` 1,0 để chỉnh riêng) |
+| **Úp rổ** | W rồi J sát rổ (≤ 70 px, cao ≥ 35): ưu tiên hơn ném trên không |
+| **Lướt** | Tốn 35/100 stamina. Hồi 70/giây sau khi nghỉ 30 tick (0,5 giây), khoảng 1,4 giây là đầy. Lướt được 2 lần liên tiếp, lần 3 bị từ chối (vạch nháy đỏ). Hồi chiêu chỉ còn 12 tick. Stamina không nạp lại khi giao bóng |
+
+- **Vạch stamina:** 28×2 px dưới thẻ tên mỗi cầu thủ, màu đội; xám khi không đủ để lướt; nháy đỏ 20 tick khi bị từ chối.
+- **AI:**
+  - chỉ lướt khi đủ stamina; mức Khó giữ lại một lần lướt (`dash_reserve` = 2);
+  - khi nhảy qua người kèm (không đủ gần để úp rổ) thì ném trên không;
+  - nhảy theo cả cú ném trên không.
+- **Đo 6 trận AI đấu AI mỗi cấp (18/11):**
+
+  | Cấp | Cú ném | Ném trên không | Úp rổ | Bàn | Chặn | Cướp |
+  |---|---|---|---|---|---|---|
+  | Dễ | 61 | 1 | 3 | 53 | 2 | 30 |
+  | Vừa | 77 | 3 | 9 | 76 | 4 | 30 |
+  | Khó | 90 | 0 | 12 | 100 | 4 | 54 |
+
+  AI ít khi ném trên không vì `jump_rate` thấp; còn mở để chỉnh khi cân bằng.
+
+**Chơi thử Cổng T-3:**
+1. W rồi giữ J ở xa rổ: thanh lực theo cú nhảy, thả đúng đỉnh (chuông kêu) thì HOÀN HẢO!.
+2. Giữ J tới lúc chạm đất: tự ném kém.
+3. Sát rổ: W rồi J vẫn úp rổ.
+4. Lướt 3 lần liên tiếp: lần 3 không lướt, vạch nháy đỏ; nghỉ khoảng 1,5 giây thì đầy lại.
+5. Vạch stamina của AI dưới tên AI.
+
 ## S. Âm thanh, kiểu cầu thủ, Đang nóng, Vật phẩm (G8S, đề xuất 17/11/2026)
 
 > **Trạng thái: ĐÃ DUYỆT (PD-060 Accepted, Cổng S0, 17/11/2026).** S1 đã làm, chờ Cổng S1.

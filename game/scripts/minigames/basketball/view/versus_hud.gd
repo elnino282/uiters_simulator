@@ -8,6 +8,7 @@ extends Control
 ##   the left, green from the right; a full bar glows, and the player's own one says "SIÊU NÉM sẵn sàng · I";
 ## - the shot meter over the player's own athlete while it holds J in a jump shot (G8T-2, PD-062): the green window
 ##   around the sweet tick (narrower under pressure and farther from the rim, ShotModel) and the cursor at the hold;
+##   G8T-3: for a shot from a W jump (AIR_SHOT) the meter is the jump itself, green around its top;
 ## - the words that pop up and fall (CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2, +3);
 ## - the 3, 2, 1 of the first inbound, then "Bắt đầu!", "Hiệp phụ!" when an overtime starts and "Hết giờ!";
 ## - G8S S1 (PD-060): HOÀN HẢO! and SÁT GIỜ!, the meter glowing a moment after a release in the green, the scorer's
@@ -123,20 +124,28 @@ func show_match(sim: MatchSim, my_seat: int, meter_head: Variant, ping_ms: int) 
 	if sim.rules.phase == MatchRules.Phase.INBOUND and sim.rules.overtime == 0 and sim.tick < params.inbound_ticks:
 		var share := clampf(1.0 - float(sim.inbound_left) / params.inbound_ticks, 0.0, 0.999)
 		_countdown = COUNTDOWN[int(share * COUNTDOWN.size())]
-	_meter_on = meter_head != null and my_seat >= 0 and sim.athletes[my_seat].action == AthleteState.Action.JUMP_SHOT
+	_meter_on = meter_head != null and my_seat >= 0 and sim.athletes[my_seat].action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT]
 	if _meter_on:
 		var me := sim.athletes[my_seat]
-		var hold := float(params.max_hold_ticks)
+		var air := me.action == AthleteState.Action.AIR_SHOT
+		var hold := float(ShotModel.air_ticks(params) if air else params.max_hold_ticks)
 		var green := green_of(sim, my_seat)
+		var sweet := float(sweet_of(sim, my_seat))
 		_meter_at = (meter_head as Vector2) - Vector2(0.0, METER_LIFT)
 		_meter_cursor = clampf(me.action_tick / hold, 0.0, 1.0)
-		_meter_green = Vector2(clampf((params.sweet_tick - green) / hold, 0.0, 1.0), clampf((params.sweet_tick + green) / hold, 0.0, 1.0))
+		_meter_green = Vector2(clampf((sweet - green) / hold, 0.0, 1.0), clampf((sweet + green) / hold, 0.0, 1.0))
 
 
 ## The green half-window (ticks) of `seat`'s jump shot now: narrower with a defender close and far from the rim.
 static func green_of(sim: MatchSim, seat: int) -> float:
 	var athlete := sim.athletes[seat]
-	return ShotModel.green_window(sim.nearest_opponent_distance(athlete), absf(sim.attack_hoop(athlete.team).x - athlete.pos.x), sim.params)
+	var scale := sim.params.air_green_scale if athlete.action == AthleteState.Action.AIR_SHOT else 1.0
+	return ShotModel.green_window(sim.nearest_opponent_distance(athlete), absf(sim.attack_hoop(athlete.team).x - athlete.pos.x), sim.params, scale)
+
+
+## The sweet tick of `seat`'s shot now: the meter's for a jump shot, the top of the jump for a shot from the air.
+static func sweet_of(sim: MatchSim, seat: int) -> int:
+	return ShotModel.air_sweet(sim.params) if sim.athletes[seat].action == AthleteState.Action.AIR_SHOT else sim.params.sweet_tick
 
 
 ## One frame of the HUD's own animation (the words, the banner, the glow).

@@ -32,6 +32,8 @@ var _held: Dictionary[int, int] = {}
 ## The meter tick at which it lets a jump shot go, and whether this jump is for a dunk.
 var _release_at: int = 0
 var _going_dunk: bool = false
+## This W jump ends in a shot from the air (G8T-3).
+var _air_shot: bool = false
 ## Stepping in on the holder to steal, and ticks until it may lunge again.
 var _closing: bool = false
 var _steal_wait: int = 0
@@ -59,8 +61,8 @@ func decide(sim: MatchSim) -> Intent:
 	if sim.holder != _last_holder:
 		_last_holder = sim.holder
 		_bites_left = BITES
-	if me.action == AthleteState.Action.JUMP_SHOT and sim.holder == seat:
-		# The shot's jump: hold J until the tick chosen when it began.
+	if me.action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT] and sim.holder == seat:
+		# The shot's jump (or the air shot): hold J until the tick chosen when it began.
 		_held.clear()
 		return Intent.make(Vector2.ZERO, Intent.THROW if me.action_tick < _release_at else 0)
 	if me.action == AthleteState.Action.JUMP and sim.holder == seat:
@@ -91,7 +93,8 @@ func _in_the_air(sim: MatchSim, me: AthleteState) -> Intent:
 	if absf(_target_x - me.pos.x) > 3.0:
 		move = signf(_target_x - me.pos.x) * params.speed
 	var dunk_zone := absf(me.pos.x - sim.attack_hoop(me.team).x) <= p.dunk_range and me.z >= p.dunk_min_z
-	return Intent.make(Vector2(move, 0.0), Intent.THROW if _going_dunk and dunk_zone and me.action_tick > 1 else 0)
+	var press := (_going_dunk and dunk_zone) or (_air_shot and not _going_dunk)
+	return Intent.make(Vector2(move, 0.0), Intent.THROW if press and me.action_tick > 1 else 0)
 
 
 func _press(button: int, ticks: int = 2) -> void:
@@ -158,14 +161,18 @@ func _attack(sim: MatchSim, me: AthleteState, seen: PackedFloat32Array) -> void:
 	# A defender close in front.
 	if to_rim <= params.shoot_range and rng.randf() < params.contested_rate:
 		_shoot(p)
-	elif me.dash_cd == 0 and rng.randf() < params.dash_rate:
+	elif me.dash_cd == 0 and me.stamina >= p.dash_cost * params.dash_reserve and rng.randf() < params.dash_rate:
 		_walk_to(rim_x)  # the dash goes through the defender
 		_press(Intent.DASH)
 	elif rng.randf() < params.fake_rate:
 		_press(Intent.DOWN, FAKE_HOLD)  # a pump fake: S held for a moment
 		_moving = false
 	elif rng.randf() < params.jump_rate:
-		_jump(sim, rim_x, to_rim <= p.dunk_range + params.dunk_takeoff)  # over the defender, drifting towards the rim
+		var for_dunk := to_rim <= p.dunk_range + params.dunk_takeoff
+		_jump(sim, rim_x, for_dunk)  # over the defender, drifting towards the rim
+		if not for_dunk and to_rim <= params.shoot_range:
+			_air_shot = true  # and a shot from the air at the top of the jump
+			_release_at = ShotModel.air_sweet(p) - 1 + roundi(params.release_bias + rng.randfn(0.0, params.timing_spread))
 	else:
 		_walk_to(me.pos.x - side * params.open_distance)  # a step back for room
 
@@ -181,6 +188,7 @@ func _shoot(p: MatchParams) -> void:
 ## Jumps with the ball (W), drifting to `drift_x`: for a dunk (J in the dunk zone) or only to get away.
 func _jump(_sim: MatchSim, drift_x: float, for_dunk: bool) -> void:
 	_going_dunk = for_dunk
+	_air_shot = false
 	_target_x = drift_x
 	_press(Intent.JUMP)
 	_moving = false
@@ -204,7 +212,7 @@ func _defend(sim: MatchSim, me: AthleteState, seen: PackedFloat32Array) -> void:
 			_press(Intent.JUMP)  # bitten: it jumps at the fake
 			_moving = false
 		return
-	if (seen_action == AthleteState.Action.JUMP_SHOT or (seen_action == AthleteState.Action.JUMP and holder_z > 0.0)) \
+	if (seen_action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT] or (seen_action == AthleteState.Action.JUMP and holder_z > 0.0)) \
 			and reach <= params.contest_range and rng.randf() < params.block_rate:
 		_walk_to(holder_x)
 		_press(Intent.JUMP)  # up at the shooter: the hand blocks for the whole jump

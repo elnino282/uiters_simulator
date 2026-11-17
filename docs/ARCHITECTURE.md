@@ -76,6 +76,19 @@ Luật và phân tích: [BASKETBALL.md](BASKETBALL.md) mục T. Bề mặt `Matc
   - `versus_ball.tres`: `ball_radius` = 9.
   - `match.tres` lấy mặc định mới từ `MatchParams`: `land_ticks` 6, `buffer_ticks` 6, cướp 16/8, choáng 30, `block_lock_ticks` 36, `catch_radius` 20.
 
+### Ném trên không và stamina (G8T-3, PD-063, 2026-11-18)
+- **`AthleteState`:** thêm `AIR_SHOT`; thêm `stamina` và `stamina_idle` (có trong snapshot).
+- **`MatchSim`:**
+  - nhánh `JUMP`: J ngoài vùng úp rổ thì vào `AIR_SHOT`; nhánh `AIR_SHOT` lái, rơi, nhả J hoặc chạm đất thì `_release_shot`;
+  - `_rest` hồi stamina;
+  - lướt trừ `dash_cost`, thiếu thì phát event `tired`.
+- **`ShotModel`:** thêm `air_sweet`, `air_ticks`; `quality` nhận tick ngọt và hệ số vùng xanh.
+- **View:**
+  - `VersusHud.sweet_of` và `green_of` theo loại cú ném;
+  - `AthleteView.stamina_rect`, `stamina_colour`, `tired_ticks` (vạch dưới thẻ tên);
+  - `VersusScreen` chuyển event `tired` tới đúng `AthleteView`.
+- **AI:** `AIParams.dash_reserve`; AI ném trên không khi nhảy qua người kèm.
+
 ## Âm thanh và khoảnh khắc lớn của Đối kháng (G8S S1, PD-060, 2026-11-17)
 
 Thiết kế: [BASKETBALL.md](BASKETBALL.md) mục S. Chỉ ở phần nhìn; bề mặt `MatchSim` dùng ở tầng mạng không đổi.

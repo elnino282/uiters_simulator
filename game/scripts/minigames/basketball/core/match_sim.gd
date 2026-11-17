@@ -18,7 +18,8 @@ extends RefCounted
 ## fake with the ball, the block stance without it. A jump with the ball lands holding it. A jump without the ball
 ## blocks with its arms for the whole jump, only a ball coming from the front, never at a rim; the blocked ball drops
 ## towards the blocker, and one that falls through the blocker's attacking rim scores 2 for it. Buttons pressed while
-## busy are remembered for a moment (buffer). Every jump ends with a short landing; athletes face
+## busy are remembered for a moment (buffer). G8T-3 (PD-063): J held in a W jump with the ball is a shot from the air
+## (AIR_SHOT) whose meter runs with the jump, best at its top; a dash costs stamina, which refills after a rest. Every jump ends with a short landing; athletes face
 ## what they watch. The start and each overtime begin with a jump ball; after a basket the side scored on inbounds
 ## from its own end.
 ## The ball: held, or flying in a BallSim (the same physics as Ném bóng, with y ≡ 0), always in the frame of one rim
@@ -46,7 +47,8 @@ const STRIDE := 4
 const EVERYONE := -2
 ## Actions in which the holder has started a shot or a dunk: the clock waits for it (G8T: a steal still reaches a set
 ## shot; only a super shot and a dunk are out of reach).
-const SHOOTING := [AthleteState.Action.JUMP_SHOT, AthleteState.Action.SUPER, AthleteState.Action.DUNK]
+const SHOOTING := [AthleteState.Action.JUMP_SHOT, AthleteState.Action.SUPER, AthleteState.Action.DUNK,
+		AthleteState.Action.AIR_SHOT]
 ## Actions in which an athlete may take a free ball.
 const CATCHING := [AthleteState.Action.FREE, AthleteState.Action.DASH, AthleteState.Action.JUMP, AthleteState.Action.LAND]
 ## Actions after which the athlete turns to what it watches (MatchSim._face).
@@ -97,6 +99,7 @@ func _init(match_params: MatchParams, players_per_team: int, rng_seed: int) -> v
 		athlete.seat = seat
 		athlete.team = 0 if seat < team_size else 1
 		athlete.energy = params.energy_start
+		athlete.stamina = params.stamina_max
 		athletes.append(athlete)
 	rules.possession = rng.randi() % 2
 	_setup_tip_off()
@@ -117,7 +120,7 @@ func ball_world() -> Vector3:
 ## Where an athlete carries the ball: low in front while dribbling, overhead in a shot, a fake or a dunk.
 func hand_of(athlete: AthleteState) -> Vector3:
 	var raised := athlete.action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.SUPER, AthleteState.Action.DUNK,
-			AthleteState.Action.FAKE]
+			AthleteState.Action.FAKE, AthleteState.Action.AIR_SHOT]
 	var height := params.release_height if raised else params.carry_height
 	return Vector3(athlete.pos.x + athlete.facing.x * params.hand_forward, 0.0, athlete.z + height)
 
@@ -141,7 +144,7 @@ func nearest_opponent_distance(athlete: AthleteState) -> float:
 func pose_of(seat: int) -> StringName:
 	var athlete := athletes[seat]
 	match athlete.action:
-		AthleteState.Action.JUMP_SHOT:
+		AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT:
 			return &"shoot_charge"
 		AthleteState.Action.SHOOT:
 			return &"shoot"
@@ -181,6 +184,7 @@ func step(intents: Array[Intent]) -> void:
 			var intent := _intent_of(intents, athlete.seat)
 			athlete.prev_buttons = intent.buttons
 			athlete.last_seq = intent.seq
+			_rest(athlete)
 		if inbound_left <= 0:
 			for athlete in athletes:
 				athlete.action = AthleteState.Action.FREE
@@ -297,6 +301,7 @@ func _step_athlete(athlete: AthleteState, intent: Intent) -> void:
 	athlete.view_tick = intent.view_tick
 	athlete.steal_cd = maxi(athlete.steal_cd - 1, 0)
 	athlete.dash_cd = maxi(athlete.dash_cd - 1, 0)
+	_rest(athlete)
 	var has_ball := holder == athlete.seat
 	if athlete.action != AthleteState.Action.FREE:
 		if pressed & BUFFERED != 0:
@@ -387,12 +392,26 @@ func _step_athlete(athlete: AthleteState, intent: Intent) -> void:
 			athlete.action_tick += 1
 			_steer(athlete, intent, has_ball)
 			_fall(athlete)
-			if has_ball and pressed & Intent.THROW != 0 and _can_dunk(athlete):
-				_start_dunk(athlete)  # J in the air does nothing else (G8T-2)
+			if has_ball and pressed & Intent.THROW != 0:
+				if _can_dunk(athlete):
+					_start_dunk(athlete)
+				else:
+					athlete.action = AthleteState.Action.AIR_SHOT  # G8T-3: the air meter runs on with the jump's ticks
 			elif not has_ball:
 				_try_block(athlete)
 			if athlete.action == AthleteState.Action.JUMP and athlete.z <= 0.0:
 				_land(athlete)  # with the ball it lands holding it
+		AthleteState.Action.AIR_SHOT:
+			athlete.action_tick += 1
+			_steer(athlete, intent, true)
+			_fall(athlete)
+			if not has_ball:
+				_come_down(athlete)  # blocked out of the hands
+			elif released & Intent.THROW != 0 or not intent.has(Intent.THROW):
+				_release_shot(athlete, false)
+			elif athlete.z <= 0.0:
+				_release_shot(athlete, false)  # still held on landing: it goes up from the floor
+				_land(athlete)
 		AthleteState.Action.STUN:
 			athlete.action_tick += 1
 			athlete.vel = Vector2.ZERO
@@ -433,7 +452,12 @@ func _start_action(athlete: AthleteState, intent: Intent, pressed: int, has_ball
 		athlete.vel = Vector2.ZERO
 	elif pressed & Intent.JUMP != 0:
 		_start_jump(athlete)
+	elif pressed & Intent.DASH != 0 and athlete.dash_cd == 0 and not is_zero_approx(intent.move.x) \
+			and athlete.stamina < params.dash_cost:
+		event.emit(tick, &"tired", athlete.seat, 0)  # not enough stamina (G8T-3)
 	elif pressed & Intent.DASH != 0 and athlete.dash_cd == 0 and not is_zero_approx(intent.move.x):
+		athlete.stamina -= params.dash_cost
+		athlete.stamina_idle = 0
 		athlete.action = AthleteState.Action.DASH
 		athlete.action_tick = 0
 		athlete.dash_cd = params.dash_cooldown_ticks
@@ -499,7 +523,9 @@ func _release_shot(athlete: AthleteState, is_super: bool) -> void:
 	var error := 0.0
 	if not is_super:
 		var distance := absf(hoop.x - athlete.pos.x)
-		quality = ShotModel.quality(athlete.action_tick, nearest_opponent_distance(athlete), distance, params)
+		var air := athlete.action == AthleteState.Action.AIR_SHOT
+		quality = ShotModel.quality(athlete.action_tick, nearest_opponent_distance(athlete), distance, params,
+				ShotModel.air_sweet(params) if air else -1, params.air_green_scale if air else 1.0)
 		error = ShotModel.error_radius(quality, distance, params) * rng.randf_range(0.4, 1.0)
 		error *= 1.0 if rng.randf() < 0.5 else -1.0
 	var from := hand_of(athlete)
@@ -624,7 +650,7 @@ func _try_block(athlete: AthleteState) -> void:
 		_gain(athlete, params.energy_block)
 		event.emit(tick, &"block", athlete.seat, victim)
 	elif ball_mode == BallMode.HELD and holder >= 0 and athletes[holder].team != athlete.team \
-			and athletes[holder].action == AthleteState.Action.JUMP_SHOT:
+			and athletes[holder].action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT]:
 		var victim := athletes[holder]
 		var from := hand_of(victim)
 		_drop_towards(from, athlete.pos.x)
@@ -706,6 +732,13 @@ func _emit_contacts() -> void:
 	for pair: Array in [[BallSim.CONTACT_RIM, &"rim"], [BallSim.CONTACT_BOARD, &"board"], [BallSim.CONTACT_FLOOR, &"bounce"]]:
 		if ball.contacts & int(pair[0]):
 			event.emit(tick, pair[1], x, 0)
+
+
+## Stamina refills once the athlete has not dashed for stamina_delay_ticks (G8T-3).
+func _rest(athlete: AthleteState) -> void:
+	athlete.stamina_idle = mini(athlete.stamina_idle + 1, 65535)
+	if athlete.stamina_idle >= params.stamina_delay_ticks:
+		athlete.stamina = minf(athlete.stamina + params.stamina_per_second * STEP, params.stamina_max)
 
 
 ## A blocked ball pops up from `at` and drops towards the blocker at `x`: its sideways speed is set so that it comes

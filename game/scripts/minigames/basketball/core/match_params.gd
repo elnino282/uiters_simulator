@@ -44,7 +44,13 @@ extends Resource
 ## A dash passes through the other athlete.
 @export var dash_speed: float = 373.0
 @export var dash_ticks: int = 9
-@export var dash_cooldown_ticks: int = 84
+@export var dash_cooldown_ticks: int = 12
+## G8T-3: a dash costs dash_cost stamina (of stamina_max); stamina refills at stamina_per_second once the athlete has
+## not dashed for stamina_delay_ticks. Not enough stamina: no dash.
+@export var stamina_max: float = 100.0
+@export var dash_cost: float = 35.0
+@export var stamina_per_second: float = 70.0
+@export var stamina_delay_ticks: int = 30
 @export var jump_velocity: float = 315.0
 ## A jump lasts 2 · jump_velocity / jump_gravity seconds (about 1 s). It is steered in the air like running.
 @export var jump_gravity: float = 613.0
@@ -84,6 +90,8 @@ extends Resource
 @export var max_error: float = 60.0
 @export var free_range: float = 120.0
 @export var distance_error: float = 0.02
+## G8T-3: a shot from a W jump (J held in the air) has its window this many times as wide as a jump shot's.
+@export var air_green_scale: float = 1.0
 ## A pump fake (S/↓ held with the ball) stays up while held; after letting go, a moment before anything else.
 @export var fake_recover_ticks: int = 6
 
