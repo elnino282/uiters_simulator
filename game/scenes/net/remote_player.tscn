@@ -17,7 +17,7 @@ properties/2/replication_mode = 0
 properties/3/path = NodePath(".:avatar_json")
 properties/3/spawn = true
 properties/3/replication_mode = 2
-properties/4/path = NodePath(".:away")
+properties/4/path = NodePath(".:level_id")
 properties/4/spawn = true
 properties/4/replication_mode = 2
 

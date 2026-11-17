@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_board.gd" id="1_board"]
+
+[node name="PianoBoard" type="PanelContainer"]
+offset_right = 250.0
+offset_bottom = 236.0
+theme_type_variation = &"OnlinePanel"
+script = ExtResource("1_board")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Bảng xếp hạng"
+
+[node name="Subtitle" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Fur Elise · Thường"
+clip_text = true
+
+[node name="Tabs" type="HBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="ThisWeek" type="Button" parent="Rows/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Tuần này"
+
+[node name="AllTime" type="Button" parent="Rows/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Mọi lúc"
+
+[node name="BoardRows" type="VBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="Status" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Đang tải…"
+autowrap_mode = 3
+
+[node name="Footer" type="Label" parent="Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Chỉ tính tài khoản UIT"

@@ -122,6 +122,11 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | 57:76 | 04 Trong trường (HUD) |
 | 16:29 | 05 Minigame piano |
 | 59:49 | 06 Kết quả piano |
+| 97:118 | 20 Chọn bài piano (vẽ 2026-11-17 theo prompt F; G7) |
+| 98:123 | 21 Hiệu chỉnh độ trễ (vẽ 2026-11-17; G7) |
+| 99:127 | 22 Tạm dừng piano (vẽ 2026-11-17; G7) |
+| 100:140 | 23 Bạn bè (vẽ 2026-11-17; G10) |
+| 101:150 | 24 Sổ tay (vẽ 2026-11-17; G10) |
 | 17:38 | 07 Minigame bóng rổ (Ném bóng) |
 | 59:146 | 08 Kết quả bóng rổ |
 | 60:54 | 09 Bản đồ (M) |
@@ -288,7 +293,8 @@ Kiểm tra tay: tới sân sau Tòa C, E, Ném bóng, chơi hết 60 giây, th�
 
 ### G7 – Piano
 ```
-Dùng skill gameplay-feature. Theo docs/GDD.md mục 4. Đàn đặt trước sảnh tòa A.
+Dùng skill gameplay-feature. Theo docs/GDD.md mục 4. Đàn đặt trong sảnh tầng trệt tòa A, bên phải, trước phòng A116–A118
+(chủ dự án đổi ngày 2026-11-17; trước đó ghi "trước sảnh tòa A").
 - tools/midi_to_beatmap.py (mido): MIDI → JSON 7 làn, 3 độ khó; ghi giấy phép từng bài.
 - Godot phát sample piano theo chart; tính nhịp theo thời gian phát, không theo delta; màn hiệu chỉnh độ trễ.
 - Phím A S D F J K L (action pn_* chỉ chạy trong mode MINIGAME). Người đứng gần nghe và thấy người đang đàn.

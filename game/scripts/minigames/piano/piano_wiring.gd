@@ -1,0 +1,193 @@
+class_name PianoWiring
+extends RefCounted
+## The piano minigame flow (G7, PD-051), created by the shell like BasketballWiring. E at the piano in Tòa A opens the
+## song list (Figma 97:118) while the player explores; a play (16:29) ends on the result (59:49), which offers Chơi
+## lại, Chọn bài khác or Rời đàn. The flow holds the MINIGAME mode from the list to the exit, so the player stays at
+## the piano. The screens live in the shell's MinigameHost; this object only switches them. The latency offset from
+## the calibration screen is kept on this device (LocalSettings).
+## Online (bind_net): a play is opened on the server when it starts and its summary sent when it ends; the server's
+## answer (saved, best, record, items) and the leaderboard of the song and difficulty fill the list and the result;
+## the notes the player sounds go to the people nearby. Offline nothing is saved and the record is the session's.
+
+## A play ended.
+signal round_finished(place_id: StringName, summary: Dictionary)
+## The server gave items for a play (the headphones); the shell shows them.
+signal items_received(item_ids: Array[StringName])
+## The flow closed and gave the controls back.
+signal closed
+
+const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
+const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
+const RESULT := preload("res://scenes/minigames/piano/piano_result.tscn")
+
+var modes: ModeController
+var host: Control
+## The open screen, or null.
+var screen: Control = null
+var place_id: StringName = &""
+var settings := LocalSettings.new()
+## Whether the player owns an item (the shell's inventory).
+var has_item: Callable = func(_item_id: StringName) -> bool: return false
+## Board key → the best score known: the server's online, the session's offline.
+var best_scores: Dictionary[String, int] = {}
+## The play's monotonic clock and whether the audio clock steers it (tests give their own clock and turn it off).
+var now_usec: Callable = Time.get_ticks_usec
+var use_audio_clock: bool = true
+var _charts: Array[PianoChart] = []
+var _net: NetClient
+var listener: PianoListener
+## The board key of the play on screen (play or result).
+var _key: String = ""
+
+
+func _init(mode_controller: ModeController, minigame_host: Control) -> void:
+	modes = mode_controller
+	host = minigame_host
+	for id in PianoChart.SONG_IDS:
+		var chart := PianoChart.load_song(id)
+		if chart != null:
+			_charts.append(chart)
+
+
+## Sends plays to the server through `net` and fills records and leaderboards from it.
+func bind_net(net: NetClient) -> void:
+	_net = net
+	net.round_result.connect(_on_round_result)
+	net.board_received.connect(_on_board)
+	listener = PianoListener.new()
+	listener.name = "PianoListener"
+	listener.bind(net)
+	net.add_child(listener)
+
+
+func is_online() -> bool:
+	return _net != null and _net.is_online()
+
+
+func is_open() -> bool:
+	return screen != null
+
+
+## Opens the song list at the piano `place`. False if another overlay holds the controls.
+func open(place: StringName) -> bool:
+	if is_open() or _charts.is_empty() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
+		return false
+	place_id = place
+	_show_menu()
+	return true
+
+
+func close() -> void:
+	if not is_open():
+		return
+	_swap(null)
+	modes.release(ModeController.Mode.MINIGAME)
+	closed.emit()
+
+
+func chart_of(song_id: StringName) -> PianoChart:
+	for chart in _charts:
+		if chart.song_id == song_id:
+			return chart
+	return null
+
+
+func _show_menu() -> void:
+	var menu := MENU.instantiate() as PianoMenu
+	_swap(menu)
+	menu.selection_changed.connect(_request_board)
+	menu.play_requested.connect(_start)
+	menu.back_requested.connect(close)
+	menu.offset_changed.connect(settings.set_piano_offset_ms)
+	menu.setup(_charts, settings.piano_offset_ms(), is_online())
+	menu.focus_default()
+
+
+func _start(song_id: StringName, difficulty: StringName) -> void:
+	var chart := chart_of(song_id)
+	if chart == null or not chart.has_difficulty(difficulty):
+		return
+	_key = PianoChart.board_key(song_id, difficulty)
+	var game := SCREEN.instantiate() as PianoScreen
+	_swap(game)
+	game.round_finished.connect(_show_result)
+	game.replay_requested.connect(_start.bind(song_id, difficulty))
+	game.leave_requested.connect(close)
+	game.offset_changed.connect(settings.set_piano_offset_ms)
+	game.now_usec = now_usec
+	game.use_audio_clock = use_audio_clock
+	if is_online():
+		game.note_played.connect(_net.send_piano_note)
+		game.session_changed.connect(_net.send_piano_session.bind(_key))
+		_net.open_round(PianoRules.GAME_ID, place_id, _key)
+		_net.request_board(PianoRules.GAME_ID, place_id, _key)
+	game.start(chart, difficulty, settings.piano_offset_ms())
+
+
+func _show_result(summary: Dictionary) -> void:
+	var chart := chart_of(StringName(str(summary.song)))
+	var difficulty := StringName(str(summary.difficulty))
+	var new_record := false
+	if not is_online():
+		new_record = int(summary.score) > best_scores.get(_key, 0)
+		best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
+	round_finished.emit(place_id, summary)
+	var result := RESULT.instantiate() as PianoResult
+	_swap(result)
+	result.show_summary(chart.title, PianoScreen.DIFFICULTY_NAMES[difficulty], summary, new_record,
+			has_item.call(PianoRules.HEADPHONES_ITEM), is_online())
+	result.focus_default()
+	result.replay_requested.connect(_start.bind(chart.song_id, difficulty))
+	result.songs_requested.connect(_show_menu)
+	result.leave_requested.connect(close)
+	if is_online():
+		_net.finish_round(PianoRules.GAME_ID, summary)
+
+
+func _request_board(song_id: StringName, difficulty: StringName) -> void:
+	if is_online():
+		_net.request_board(PianoRules.GAME_ID, place_id, PianoChart.board_key(song_id, difficulty))
+
+
+func _on_round_result(answer: Dictionary) -> void:
+	if str(answer.get("game", "")) != PianoRules.GAME_ID:
+		return
+	if bool(answer.get("saved", false)):
+		best_scores[_key] = maxi(best_scores.get(_key, 0), int(answer.get("best", 0)))
+	var items: Array[StringName] = []
+	for item_id: Variant in answer.get("items", []):
+		items.append(StringName(str(item_id)))
+	if screen is PianoResult:
+		(screen as PianoResult).show_saved(answer)
+		_net.request_board(PianoRules.GAME_ID, place_id, _key)
+	if not items.is_empty():
+		items_received.emit(items)
+
+
+func _on_board(board: Dictionary) -> void:
+	if str(board.get("game", "")) != PianoRules.GAME_ID:
+		return
+	var key := str(board.get("variant", ""))
+	if int(board.get("best", -1)) >= 0:
+		best_scores[key] = maxi(best_scores.get(key, 0), int(board.best))
+	if screen is PianoMenu:
+		var menu := screen as PianoMenu
+		menu.show_board(key, board)
+		if float(board.get("best_accuracy", -1.0)) >= 0.0:
+			menu.show_letter(key, PianoRules.letter(float(board.best_accuracy), PianoScreen.PARAMS))
+	elif screen is PianoResult and key == _key:
+		(screen as PianoResult).show_board(board)
+	elif screen is PianoScreen and key == _key:
+		var names := PackedStringArray()
+		for watcher: Variant in board.get("watching_names", []):
+			names.append(str(watcher))
+		(screen as PianoScreen).show_watching(names)
+
+
+func _swap(next: Control) -> void:
+	if screen != null:
+		host.remove_child(screen)
+		screen.queue_free()
+	screen = next
+	if next != null:
+		host.add_child(next)

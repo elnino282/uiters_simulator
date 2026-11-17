@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_uit_polo.png" id="t_top_uit_polo"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bottom_jeans.png" id="t_bottom_jeans"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bottom_kaki.png" id="t_bottom_kaki"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_headphones.png" id="t_accessory_headphones"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_headband.png" id="t_accessory_headband"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_freshman_cap.png" id="t_accessory_freshman_cap"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_body.png" id="t_body"]
@@ -151,6 +152,7 @@ texture = ExtResource("t_bottom_kaki")
 script = ExtResource("2_option")
 id = &"headphones"
 display_name = "Tai nghe"
+texture = ExtResource("t_accessory_headphones")
 locked = true
 unlock_hint = "Khóa · Piano hạng A"
 

@@ -1,0 +1,377 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_lanes.gd" id="2_lanes"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+[ext_resource type="Script" path="res://scripts/ui/ui_progress_bar.gd" id="4_bar"]
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_voices.gd" id="5_voices"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_pause.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_calibration.tscn" id="7_calibration"]
+
+[node name="PianoScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 16:29 (05 · Minigame piano), half scale"
+
+[node name="Voices" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_voices")
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.72)
+
+[node name="InfoPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 152.0
+offset_bottom = 12.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="InfoPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="SongTitle" type="Label" parent="InfoPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Fur Elise"
+clip_text = true
+
+[node name="SongMeta" type="Label" parent="InfoPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Thường · 1:42"
+
+[node name="Progress" type="Control" parent="InfoPanel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_bar")
+
+[node name="OffsetLabel" type="Label" parent="InfoPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Độ trễ +0 ms"
+
+[node name="Calibrate" type="Button" parent="InfoPanel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"OnlineButton"
+text = "Hiệu chỉnh"
+
+[node name="LanesPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 169.0
+offset_top = 12.0
+offset_right = 471.0
+offset_bottom = 12.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="LanesPanel"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Lanes" type="Control" parent="LanesPanel/Rows"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(280, 235)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_lanes")
+
+[node name="Popup" type="Label" parent="LanesPanel/Rows/Lanes"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 160.0
+offset_right = 280.0
+offset_bottom = 196.0
+mouse_filter = 2
+theme_type_variation = &"MinigamePopupBig"
+horizontal_alignment = 1
+
+[node name="Keys" type="HBoxContainer" parent="LanesPanel/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Key0" type="VBoxContainer" parent="LanesPanel/Rows/Keys"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Cap" type="Control" parent="LanesPanel/Rows/Keys/Key0"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "A"
+
+[node name="Name" type="Label" parent="LanesPanel/Rows/Keys/Key0"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Đô"
+horizontal_alignment = 1
+
+[node name="Key1" type="VBoxContainer" parent="LanesPanel/Rows/Keys"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Cap" type="Control" parent="LanesPanel/Rows/Keys/Key1"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "S"
+
+[node name="Name" type="Label" parent="LanesPanel/Rows/Keys/Key1"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Rê"
+horizontal_alignment = 1
+
+[node name="Key2" type="VBoxContainer" parent="LanesPanel/Rows/Keys"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Cap" type="Control" parent="LanesPanel/Rows/Keys/Key2"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "D"
+
+[node name="Name" type="Label" parent="LanesPanel/Rows/Keys/Key2"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Mi"
+horizontal_alignment = 1
+
+[node name="Key3" type="VBoxContainer" parent="LanesPanel/Rows/Keys"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Cap" type="Control" parent="LanesPanel/Rows/Keys/Key3"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "F"
+
+[node name="Name" type="Label" parent="LanesPanel/Rows/Keys/Key3"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Fa"
+horizontal_alignment = 1
+
+[node name="Key4" type="VBoxContainer" parent="LanesPanel/Rows/Keys"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Cap" type="Control" parent="LanesPanel/Rows/Keys/Key4"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "J"
+
+[node name="Name" type="Label" parent="LanesPanel/Rows/Keys/Key4"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Sol"
+horizontal_alignment = 1
+
+[node name="Key5" type="VBoxContainer" parent="LanesPanel/Rows/Keys"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Cap" type="Control" parent="LanesPanel/Rows/Keys/Key5"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "K"
+
+[node name="Name" type="Label" parent="LanesPanel/Rows/Keys/Key5"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "La"
+horizontal_alignment = 1
+
+[node name="Key6" type="VBoxContainer" parent="LanesPanel/Rows/Keys"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Cap" type="Control" parent="LanesPanel/Rows/Keys/Key6"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "L"
+
+[node name="Name" type="Label" parent="LanesPanel/Rows/Keys/Key6"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Si"
+horizontal_alignment = 1
+
+[node name="ScorePanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 478.0
+offset_top = 12.0
+offset_right = 628.0
+offset_bottom = 12.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="ScorePanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Score" type="Label" parent="ScorePanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "0"
+
+[node name="Combo" type="Label" parent="ScorePanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineAccent"
+text = "Combo x0"
+
+[node name="Accuracy" type="Label" parent="ScorePanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Chính xác 0.0%"
+
+[node name="PerfectRow" type="HBoxContainer" parent="ScorePanel/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ScorePanel/Rows/PerfectRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineGood"
+text = "Perfect"
+
+[node name="PerfectValue" type="Label" parent="ScorePanel/Rows/PerfectRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+
+[node name="GoodRow" type="HBoxContainer" parent="ScorePanel/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ScorePanel/Rows/GoodRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Good"
+
+[node name="GoodValue" type="Label" parent="ScorePanel/Rows/GoodRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+
+[node name="MissRow" type="HBoxContainer" parent="ScorePanel/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ScorePanel/Rows/MissRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineAccent"
+text = "Miss"
+
+[node name="MissValue" type="Label" parent="ScorePanel/Rows/MissRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+
+[node name="WatchPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 478.0
+offset_top = 166.0
+offset_right = 628.0
+offset_bottom = 166.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="WatchPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="WatchTitle" type="Label" parent="WatchPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Đang xem (0)"
+
+[node name="WatchNames" type="Label" parent="WatchPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+max_lines_visible = 5
+
+[node name="PauseHint" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 309.0
+offset_right = 12.0
+offset_bottom = 309.0
+mouse_filter = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="PauseHint"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="EscKey" type="Control" parent="PauseHint/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "Esc"
+
+[node name="EscLabel" type="Label" parent="PauseHint/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tạm dừng"
+
+[node name="Pause" parent="." instance=ExtResource("6_pause")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Calibration" parent="." instance=ExtResource("7_calibration")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

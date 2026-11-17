@@ -1,0 +1,98 @@
+# Piano – minigame nhịp điệu 7 phím (G7)
+
+Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-056 (điểm theo bài) trong
+[PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). Thiết kế gốc: [GDD.md](GDD.md) mục 4.
+
+## 1. Người chơi thấy gì
+
+- Đàn nằm **trong sảnh tòa A, bên phải, sát vách gỗ giữa cửa A116 và A118** (vị trí thật; xem [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)).
+- Đứng trước đàn bấm **E** → màn **Chọn bài** (Figma 97:118): ↑ ↓ chọn bài, ← → chọn độ khó, Enter chơi, Esc rời đàn.
+- Màn **chơi** (Figma 16:29): nốt rơi xuống 7 làn, bấm **A S D F J K L** khi nốt chạm vạch đỏ.
+  Perfect ±45 ms, Good ±100 ms, quá hạn là Miss. Bấm vào làn không có nốt thì mất combo.
+- **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp.
+- **Hiệu chỉnh độ trễ** (Figma 98:123): gõ J theo 12 tiếng gõ nhịp; kết quả lưu trên máy (`LocalSettings`, khóa `piano/offset_ms`).
+- Hết bài → **Kết quả** (Figma 59:49): hạng chữ S/A/B/C/D, điểm, kỷ lục, BXH của đúng bài và độ khó đó.
+  Đạt hạng **A** trở lên khi online thì mở khóa **Tai nghe**.
+- Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc trên đầu.
+
+## 2. Ba bài
+
+| Bài | Độ dài | Nguồn | Giấy phép |
+|---|---|---|---|
+| Ode an die Freude – L. v. Beethoven | 0:38 | Mutopia 528 (`ode.mid`, bản SATB) | Public Domain |
+| Canon in D – J. Pachelbel | 1:44 | Mutopia 1700 (`CanonInD.mid`, bè violin; nguồn Jim Paterson, mfiles.co.uk) | CC BY 3.0 |
+| Für Elise – L. v. Beethoven | 2:10 | Mutopia 931 (`fur_Elise_WoO59.mid`) | Public Domain |
+
+Chi tiết, sha256 và thay đổi so với nguồn: `game/art_source/piano_midi/README.md`. Canon in D phát nhanh gấp 1,6 lần và có thêm
+bè trầm D–A–B–F♯–G–D–G–A **tự mã hóa** (file nguồn không có).
+
+Trong game tên bài thứ ba đang hiện là "Fur Elise": font Uiters Pixel **chưa có chữ "ü"**. Thêm glyph phải sinh lại asset font
+có sẵn nên chờ chủ dự án đồng ý.
+
+## 3. Pipeline (chạy lại ra đúng từng byte)
+
+```
+game/art_source/piano_midi/*.mid + songs.json
+  → python tools/midi_to_beatmap.py            → game/data/minigames/piano/songs/<song_id>.json
+  → python tools/audio/make_piano_samples.py   → game/assets/audio/piano/piano_<midi>.wav, tick.wav
+```
+
+- **Beatmap** (format 1, thời gian là mili giây nguyên): `notes` = `[t_ms, làn 0..6, midi]` người chơi đánh; `backing` = `[t_ms, midi, velocity]` game tự phát.
+- Giai điệu là bè cao nhất. Độ khó giữ các nốt cách nhau tối thiểu 480 ms (Dễ), 240 ms (Thường), 110 ms (Khó), ưu tiên phách mạnh;
+  nốt bị bỏ chuyển sang `backing` nên bài luôn nghe đủ. Khó thêm **hợp âm hai phím** ở đầu phách.
+- Làn theo cao độ: thấp bên trái, cao bên phải.
+- **Tiếng đàn** là tổng hợp cộng (dây hơi lệch tông, tắt dần hai giai đoạn, tiếng búa ngắn), mỗi cao độ dùng trong bài một file WAV mono 22,05 kHz.
+  Không có bản thu hay sample của bên thứ ba.
+- Cả hai công cụ có `--check` (chạy trong `assets.yml`). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
+
+## 4. Code
+
+| Phần | File |
+|---|---|
+| Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces` |
+| Tham số | `game/data/minigames/piano/piano.tres` (cửa sổ chấm, điểm, combo, ngưỡng hạng, tốc độ rơi, hiệu chỉnh), `piano_places.tres` |
+| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices` |
+| Nối | `piano_wiring.gd` (`PianoWiring`, do `GameShell` tạo, giữ mode MINIGAME từ lúc mở tới lúc rời đàn), `piano_listener.gd` |
+| Phím | action `pn_lane_0…6` trong `project.godot`; chỉ `PianoScreen`/`PianoCalibration` đọc, và chỉ khi đang mở |
+| Âm thanh | `game/default_bus_layout.tres` (bus Music, SFX, Piano) |
+| Server | `scripts/net/score_games/` (`ScoreGame`, `ShootoutScoreGame`, `PianoScoreGame`), `server_scores.gd`, `server_piano.gd`, `rate_limit.gd` |
+
+**Đồng hồ bài.** `PianoClock` không cộng dồn `delta`: nó là đồng hồ đơn điệu neo lúc bắt đầu, được kéo về vị trí phát của một track
+im lặng (đồng hồ audio). Kết quả đo trên Web ở PD-051. Độ trễ hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
+
+**Điểm.** Perfect 100, Good 50; cứ 10 combo cộng 10 % (tối đa +100 %). Độ chính xác = (Perfect + Good/2) / tổng. Hạng: S ≥ 95 %, A ≥ 85 %, B ≥ 70 %, C ≥ 50 %.
+
+**Server.** Mở lượt chỉ khi người chơi đứng ở đàn trong `level_toa_a` và bài + độ khó tồn tại. Nhận kết quả chỉ khi lượt mở đủ lâu
+(độ dài bài − 2 giây) và các con số khớp nhau (`PianoRules.is_possible`: tổng nốt, combo, điểm trong khoảng cho phép). Lưu vào
+`scores` với `song_id = "<bài>:<độ khó>"`, nên mỗi bài và độ khó có BXH riêng (tuần này / mọi lúc). Server chỉ kiểm tra được
+con số hợp lý, không chứng minh được người chơi thật sự đàn.
+
+**Người nghe.** Client người đàn gửi phiên (bài, thời điểm, đang chơi hay dừng) và các nốt vừa đánh trúng, gộp 10 lô mỗi giây.
+`ServerPiano` chỉ chuyển cho thành viên cùng phòng **cùng level**, chỉ khi người gửi có lượt đang mở và đứng ở đàn, tối đa 16 nốt mỗi lô,
+có giới hạn tần suất. Người vào sau nhận phiên đang chạy kèm thời điểm hiện tại. `PianoListener` phát chậm hơn người đàn 150 ms
+để giữ nhịp dù lô tới không đều; nốt game tự phát lấy từ beatmap trên máy người nghe.
+
+## 5. Test
+
+- `piano_core_test` (91 kiểm tra): đọc 3 beatmap, từ chối beatmap hỏng, chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
+- `piano_test` (109): luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, hết bài, kết quả, hiệu chỉnh và lưu.
+- `piano_relay_test` (61): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau, rời phòng.
+- `interior_presence_test` (31): nội thất tòa A dùng chung.
+- Python `tests/test_midi_to_beatmap.py` (7 test).
+
+## 6. Chơi thử bằng tay
+
+1. Server: `godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login`
+2. Hai cửa sổ: `godot --path game`, đăng nhập hai tên khác nhau, cùng vào phòng UIT.
+3. Cả hai đi vào tòa A (cửa giữa mặt trước). Hai người phải **thấy nhau** trong sảnh.
+4. Người 1 tới đàn ở góc phải, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm "Hiệu chỉnh độ trễ".
+5. Người 2 đứng trong sảnh: nghe tiếng đàn, thấy người 1 ngồi và có nốt nhạc trên đầu.
+6. Hết bài: màn kết quả có hạng và BXH; đạt A thì có thông báo nhận Tai nghe, vào Tủ đồ (I) đội thử.
+7. Bản Web: xuất theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 3, mở trang, bấm vào game trước (trình duyệt chặn âm thanh tới khi có thao tác).
+
+## 7. Chưa làm / cần chủ dự án
+
+- **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
+- Glyph "ü" cho font.
+- Bảng BXH đặt trong thế giới cạnh đàn (GDD) chưa có; BXH hiện ở màn chọn bài và màn kết quả.
+- Bản cảm ứng (7 làn chạm) thuộc G11.

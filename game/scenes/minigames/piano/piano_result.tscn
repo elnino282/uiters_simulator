@@ -1,0 +1,221 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_result.gd" id="1_result"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_board.tscn" id="2_board"]
+
+[node name="PianoResult" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_result")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 59:49 (06 · Kết quả piano), half scale"
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.8)
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 6.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Hoàn thành!"
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 60.0
+offset_right = 356.0
+offset_bottom = 346.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="LetterBox" type="Control" parent="Card/Rows/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Letter" type="Label" parent="Card/Rows/Head/LetterBox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"OnlineHeading"
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Text" type="VBoxContainer" parent="Card/Rows/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="SongLabel" type="Label" parent="Card/Rows/Head/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Fur Elise · Thường"
+clip_text = true
+
+[node name="ScoreLabel" type="Label" parent="Card/Rows/Head/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "0"
+
+[node name="NewRecord" type="PanelContainer" parent="Card/Rows/Head/Text"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ScoreChip"
+
+[node name="NewRecordLabel" type="Label" parent="Card/Rows/Head/Text/NewRecord"]
+layout_mode = 2
+text = "Kỷ lục mới!"
+
+[node name="AccuracyRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/AccuracyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Độ chính xác"
+
+[node name="AccuracyValue" type="Label" parent="Card/Rows/AccuracyRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+
+[node name="ComboRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/ComboRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Combo dài nhất"
+
+[node name="ComboValue" type="Label" parent="Card/Rows/ComboRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+
+[node name="PerfectRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/PerfectRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Perfect"
+
+[node name="PerfectValue" type="Label" parent="Card/Rows/PerfectRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineGoodTitle"
+text = "0"
+
+[node name="GoodRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/GoodRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Good"
+
+[node name="GoodValue" type="Label" parent="Card/Rows/GoodRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+
+[node name="MissRow" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Rows/MissRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Miss"
+
+[node name="MissValue" type="Label" parent="Card/Rows/MissRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineAccent"
+text = "0"
+
+[node name="Unlock" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineGoodTitle"
+text = "Tai nghe: đạt hạng A để mở khóa"
+
+[node name="Spacer" type="Control" parent="Card/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Replay" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlinePrimary"
+text = "Chơi lại"
+
+[node name="Songs" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Chọn bài khác"
+
+[node name="Leave" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Rời đàn"
+
+[node name="Board" parent="." instance=ExtResource("2_board")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 374.0
+offset_top = 60.0
+offset_right = 614.0
+offset_bottom = 346.0

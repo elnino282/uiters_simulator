@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_board.tscn" id="3_board"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_calibration.tscn" id="4_calibration"]
+
+[node name="PianoMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 97:118 (20 · Chọn bài piano), half scale"
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.8)
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 6.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Chọn bài"
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 60.0
+offset_right = 356.0
+offset_bottom = 346.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Header" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Song" type="Label" parent="Card/Rows/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "  Bài"
+
+[node name="Length" type="Label" parent="Card/Rows/Header"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Thời lượng"
+
+[node name="Best" type="Label" parent="Card/Rows/Header"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Hạng"
+horizontal_alignment = 1
+
+[node name="Songs" type="VBoxContainer" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Difficulty" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Card/Rows/Difficulty"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Độ khó"
+
+[node name="Easy" type="Button" parent="Card/Rows/Difficulty"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Dễ"
+
+[node name="Normal" type="Button" parent="Card/Rows/Difficulty"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Thường"
+
+[node name="Hard" type="Button" parent="Card/Rows/Difficulty"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Khó"
+
+[node name="OffsetLabel" type="Label" parent="Card/Rows/Difficulty"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Độ trễ +0 ms"
+horizontal_alignment = 2
+
+[node name="Spacer" type="Control" parent="Card/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Play" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Chơi"
+
+[node name="Calibrate" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Hiệu chỉnh độ trễ"
+
+[node name="Back" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(66, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Rời đàn"
+
+[node name="Hints" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="EnterKey" type="Control" parent="Card/Rows/Hints"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_key")
+text = "Enter"
+
+[node name="EnterLabel" type="Label" parent="Card/Rows/Hints"]
+layout_mode = 2
+text = "Chơi   "
+
+[node name="EscKey" type="Control" parent="Card/Rows/Hints"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_key")
+text = "Esc"
+
+[node name="EscLabel" type="Label" parent="Card/Rows/Hints"]
+layout_mode = 2
+text = "Rời đàn"
+
+[node name="Board" parent="." instance=ExtResource("3_board")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 374.0
+offset_top = 60.0
+offset_right = 614.0
+offset_bottom = 346.0
+
+[node name="Calibration" parent="." instance=ExtResource("4_calibration")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

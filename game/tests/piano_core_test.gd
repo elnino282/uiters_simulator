@@ -1,0 +1,172 @@
+extends SceneTreeTest
+## godot --headless --path game --script res://tests/piano_core_test.gd
+## G7, PD-051: the piano core without nodes. PianoChart reads the three beatmaps and refuses bad text; PianoJudge
+## grades presses by song time (Perfect, Good, Miss by time, nearest note of the lane, stray presses), keeps the
+## combo and the score; PianoRules gives letters, the score bounds and the server's summary check; PianoClock follows
+## the monotonic clock, pauses, and is steered by the audio clock.
+
+const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
+
+
+func run_tests() -> void:
+	_test_charts()
+	_test_bad_charts()
+	_test_judge()
+	_test_combo_and_score()
+	_test_rules()
+	_test_clock()
+
+
+func _test_charts() -> void:
+	check_eq(PianoChart.SONG_IDS.size(), 3, "Three songs")
+	var durations: Array[int] = []
+	for id in PianoChart.SONG_IDS:
+		var chart := PianoChart.load_song(id)
+		check(chart != null and chart.song_id == id, "%s parses" % id)
+		if chart == null:
+			continue
+		durations.append(chart.duration_ms)
+		check(not chart.title.is_empty() and not chart.composer.is_empty(), "%s has a title and a composer" % id)
+		check(not chart.source.is_empty() and chart.license in ["Public Domain", "CC BY 3.0"], "%s names its source and licence" % id)
+		var counts: Array[int] = []
+		for difficulty in PianoChart.DIFFICULTIES:
+			var notes := chart.notes(difficulty)
+			counts.append(notes.size())
+			var ok := not notes.is_empty()
+			for index in notes.size():
+				var note := notes[index]
+				ok = ok and note.y >= 0 and note.y < PianoChart.LANES and note.x <= chart.duration_ms \
+						and (index == 0 or note.x >= notes[index - 1].x)
+			check(ok, "%s %s: lanes 0..6, in time order, inside the song" % [id, difficulty])
+			check(chart.backing(difficulty).size() > 0, "%s %s plays the rest by itself" % [id, difficulty])
+		check(counts[0] < counts[1] and counts[1] < counts[2], "%s: each difficulty has more notes" % id)
+	check(durations.min() < 60_000 and durations.max() > 120_000, "The songs differ in length")
+	check_eq(PianoChart.board_key(&"song_x", &"hard"), "song_x:hard", "One board per song and difficulty")
+	check(PianoChart.load_song(&"song_missing") == null, "A missing song is null")
+
+
+func _test_bad_charts() -> void:
+	var good := '{"format":1,"song_id":"s","title":"t","composer":"c","source":"x","license":"Public Domain","lead_in_ms":0,"duration_ms":1000,' \
+			+ '"difficulties":{"easy":{"notes":[[0,0,60]],"backing":[]},"normal":{"notes":[[0,0,60]],"backing":[]},"hard":{"notes":[[0,0,60],[10,6,62]],"backing":[[5,48,60]]}}}'
+	check(PianoChart.parse(good) != null, "A minimal chart parses")
+	check(PianoChart.parse("") == null and PianoChart.parse("[1]") == null, "Text that is not a chart is refused")
+	check(PianoChart.parse(good.replace('"format":1', '"format":2')) == null, "Another format is refused")
+	check(PianoChart.parse(good.replace("[10,6,62]", "[10,7,62]")) == null, "A lane outside 0..6 is refused")
+	check(PianoChart.parse(good.replace("[[0,0,60],[10,6,62]]", "[[10,0,60],[0,6,62]]")) == null, "Notes out of order are refused")
+	check(PianoChart.parse(good.replace('"hard":', '"expert":')) == null, "A missing difficulty is refused")
+	check(PianoChart.parse(good.replace("[10,6,62]", "[10,6]")) == null, "A short row is refused")
+
+
+func _notes(rows: Array) -> Array[Vector3i]:
+	var result: Array[Vector3i] = []
+	for row: Array in rows:
+		result.append(Vector3i(row[0], row[1], 60))
+	return result
+
+
+func _test_judge() -> void:
+	var judge := PianoJudge.new(_notes([[1000, 0], [2000, 1], [3000, 2], [3050, 2], [5000, 3]]), PARAMS)
+	var judged := record(judge.judged)
+	check_eq(judge.press(0, 1000 + PARAMS.perfect_ms), PianoJudge.Grade.PERFECT, "The edge of the Perfect window is Perfect")
+	check_eq(judge.press(1, 2000 - PARAMS.perfect_ms - 1), PianoJudge.Grade.GOOD, "Just outside it is Good, early too")
+	check_eq(judge.press(4, 2000), PianoJudge.Grade.NONE, "A press in an empty lane hits nothing")
+	check(judge.stray == 1 and judge.combo == 0, "and breaks the combo")
+	check_eq(judge.press(2, 3040), PianoJudge.Grade.PERFECT, "Of two notes in reach the nearest is taken")
+	check(judge.grade_of(3) == PianoJudge.Grade.PERFECT and judge.grade_of(2) == PianoJudge.Grade.NONE, "(the second one here)")
+	check_eq(judge.press(2, 3041), PianoJudge.Grade.PERFECT, "The other is still open for the next press")
+	check_eq(judge.press(2, 3042), PianoJudge.Grade.NONE, "A judged note cannot be hit twice")
+	check_eq(judge.press(3, 5000 + PARAMS.good_ms + 1), PianoJudge.Grade.NONE, "Beyond the Good window nothing is hit")
+	judge.advance(5000 + PARAMS.good_ms)
+	check_eq(judge.miss, 0, "A note is open until the Good window has passed")
+	judge.advance(5000 + PARAMS.good_ms + 1)
+	check(judge.miss == 1 and judge.grade_of(4) == PianoJudge.Grade.MISS and judge.is_done(), "then it is a Miss, and the play is done")
+	check_eq(judged.size(), 5, "Every note is announced once")
+	check_eq(judged.back(), [4, PianoJudge.Grade.MISS], "the miss last")
+	var summary := judge.summary()
+	check(summary.total == 5 and summary.perfect == 3 and summary.good == 1 and summary.miss == 1, "The summary counts the grades")
+	check(is_equal_approx(summary.accuracy, 3.5 / 5.0), "Accuracy: Perfect whole, Good half")
+
+	var late := PianoJudge.new(_notes([[1000, 0], [1010, 0]]), PARAMS)
+	late.advance(1000 + PARAMS.good_ms + 5)
+	check(late.miss == 1 and late.grade_of(1) == PianoJudge.Grade.NONE, "Only the notes out of reach are missed")
+	check_eq(late.press(0, 1000 + PARAMS.good_ms + 5), PianoJudge.Grade.GOOD, "The later note can still be hit")
+
+
+func _test_combo_and_score() -> void:
+	var rows: Array = []
+	for index in 25:
+		rows.append([1000 * (index + 1), index % PianoChart.LANES])
+	var judge := PianoJudge.new(_notes(rows), PARAMS)
+	var expected := 0
+	for index in 25:
+		judge.press(index % PianoChart.LANES, 1000 * (index + 1))
+		expected += PARAMS.perfect_points * (100 + mini((index + 1) / PARAMS.combo_step, PARAMS.combo_cap) * PARAMS.combo_bonus_percent) / 100
+	check(judge.combo == 25 and judge.max_combo == 25, "A full combo counts every hit")
+	check_eq(judge.score, expected, "The combo bonus grows every %d hits" % PARAMS.combo_step)
+	check_eq(judge.score, PianoRules.best_score(25, 0, PARAMS), "which is the best score of 25 Perfects")
+	check(PianoRules.hit_points(PianoJudge.Grade.GOOD, 1, PARAMS) == PARAMS.good_points
+			and PianoRules.hit_points(PianoJudge.Grade.PERFECT, 10_000, PARAMS)
+			== PARAMS.perfect_points * (100 + PARAMS.combo_cap * PARAMS.combo_bonus_percent) / 100, "The bonus starts at none and stops at the cap")
+	check(PianoRules.is_possible(judge.summary(), 25, PARAMS), "A real full combo is possible")
+
+	var broken := PianoJudge.new(_notes(rows), PARAMS)
+	for index in 25:
+		if index == 12:
+			broken.advance(1000 * 14 - 1)
+		else:
+			broken.press(index % PianoChart.LANES, 1000 * (index + 1) + (60 if index % 2 == 0 else 0))
+	check(broken.miss == 1 and broken.max_combo == 12 and broken.combo == 12, "A miss breaks the combo")
+	check(broken.score < judge.score and PianoRules.is_possible(broken.summary(), 25, PARAMS), "A broken play scores less and is still possible")
+
+
+func _test_rules() -> void:
+	check_eq(PianoRules.letter(1.0, PARAMS), "S", "Full accuracy is S")
+	check_eq(PianoRules.letter(PARAMS.grade_floors[1], PARAMS), "A", "A floor belongs to its letter")
+	check_eq(PianoRules.letter(PARAMS.grade_floors[3] - 0.01, PARAMS), "D", "Below the last floor is D")
+	check(PianoRules.unlocks_headphones(PARAMS.grade_floors[1], PARAMS) and PianoRules.unlocks_headphones(1.0, PARAMS)
+			and not PianoRules.unlocks_headphones(PARAMS.grade_floors[1] - 0.01, PARAMS), "A and S unlock the headphones, B does not")
+	# 6 Perfects and 2 Goods with a longest combo of 5: no combo bonus is reached, so the score is the base points.
+	var fair := {"total": 10, "perfect": 6, "good": 2, "miss": 2, "max_combo": 5, "score": 700, "accuracy": 0.7}
+	check(PianoRules.is_possible(fair, 10, PARAMS), "A fair summary is possible")
+	var cases := {
+		"another note count": [fair, 11],
+		"counts that do not add up": [fair.merged({"miss": 3}, true), 10],
+		"a combo longer than the hits": [fair.merged({"max_combo": 9}, true), 10],
+		"hits without a combo": [fair.merged({"max_combo": 0}, true), 10],
+		"a score above what its combo allows": [fair.merged({"score": 701}, true), 10],
+		"a bonus a short combo cannot earn": [{"total": 40, "perfect": 30, "good": 0, "miss": 10, "max_combo": 9, "score": 3100, "accuracy": 0.75}, 40],
+		"a score below the base points": [fair.merged({"score": 699}, true), 10],
+		"an accuracy that does not match": [fair.merged({"accuracy": 0.9}, true), 10],
+		"a missing field": [{"total": 10, "perfect": 6}, 10],
+		"a negative count": [fair.merged({"miss": -1, "perfect": 9}, true), 10],
+		"a fraction": [fair.merged({"perfect": 6.5}, true), 10],
+		"text": [fair.merged({"score": "720"}, true), 10],
+	}
+	for label: String in cases:
+		check(not PianoRules.is_possible(cases[label][0], cases[label][1], PARAMS), "Refused: %s" % label)
+
+
+func _test_clock() -> void:
+	var clock := PianoClock.new()
+	clock.start(5_000_000, -2000)
+	check_eq(clock.song_ms(5_000_000), -2000, "The clock starts in the lead-in")
+	check_eq(clock.song_ms(8_500_000), 1500, "and follows the monotonic clock")
+	clock.pause(8_500_000)
+	check(clock.is_paused() and clock.song_ms(60_000_000) == 1500, "A paused clock stands still")
+	clock.resume(61_000_000, 500)
+	check(not clock.is_paused() and clock.song_ms(61_250_000) == 750, "It continues from the time it is given")
+
+	clock.start(0, 0)
+	clock.sync(1_000_000, -1.0)
+	check_eq(clock.song_ms(1_000_000), 1000, "Without an audio clock nothing changes")
+	clock.sync(1_000_000, 700.0)
+	check_eq(clock.song_ms(1_000_000), 700, "A large difference to the audio clock is taken over at once")
+	clock.sync(2_000_000, 1720.0)
+	var after := clock.song_ms(2_000_000)
+	check(after > 1700 and after < 1720, "A small one is closed gradually (%d)" % after)
+	for step in 60:
+		clock.sync(2_000_000, 1720.0)
+	check(absi(clock.song_ms(2_000_000) - 1720) <= 1, "until the clocks agree")
+	clock.pause(2_000_000)
+	clock.sync(2_000_000, 5000.0)
+	check_eq(clock.song_ms(9_000_000), clock.song_ms(2_000_000), "A paused clock ignores the audio clock")

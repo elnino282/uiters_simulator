@@ -16,6 +16,8 @@ extends Node
 @export var campus_map: CampusPixelMap
 ## Root of the network branch (rooms of other players, PD-047), if the level is online.
 @export var net_lobby: NetLobby
+## Draws the other room members inside this level, if it is a shared interior (PD-050).
+@export var presence: LevelPresence
 ## Signs that open the shell's SignView.
 @export var readable_signs: Array[ReadableSign] = []
 ## Where doors put the player: Marker2D children named by spawn ID; an optional `facing` metadata (Vector2) turns

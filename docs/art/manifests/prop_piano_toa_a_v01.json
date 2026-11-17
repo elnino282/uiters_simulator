@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_piano_toa_a_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "The Tòa A piano corner (G7), main piece: a black upright piano seen from the front in the 3/4 view, 40x36, with a pale green lace cloth over its lid (scalloped, white-trimmed hem), an open book of sheet music, eleven white keys with black keys in groups of 3-2-3 and three brass pedals. Ground pivot (20, 36). The other pieces of the corner have their own manifests because their sizes differ: prop_piano_bench_v01, wall_wood_panel_v01, door_glass_toa_a_v01. Placement in the lobby is game-only.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 40,
+    "height": 36,
+    "frame_width": 40,
+    "frame_height": 36
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_a/prop_piano_upright_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 40,
+        "height": 36,
+        "frame_width": 40,
+        "frame_height": 36
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_a_interior.tscn"
+  ]
+}

@@ -20,9 +20,9 @@ signal rooms_requested(peer_id: int)
 signal join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool)
 signal room_ready(peer_id: int, code: String)
 signal quest_event_reported(peer_id: int, kind: String, id: String)
-signal round_open_requested(peer_id: int, game: String, court: String)
+signal round_open_requested(peer_id: int, game: String, court: String, variant: String)
 signal round_finish_requested(peer_id: int, game: String, summary_json: String)
-signal board_requested(peer_id: int, game: String, court: String)
+signal board_requested(peer_id: int, game: String, court: String, variant: String)
 ## Client side.
 signal auth_info_received(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -102,22 +102,23 @@ func _report_quest_event(kind: String, id: String) -> void:
 		quest_event_reported.emit(multiplayer.get_remote_sender_id(), kind, id)
 
 
-func open_round(game: String, court: String) -> void:
-	_open_round.rpc_id(1, game, court)
+## `variant` names what is played inside the game (a piano song and difficulty); "" for games without it.
+func open_round(game: String, court: String, variant: String = "") -> void:
+	_open_round.rpc_id(1, game, court, variant)
 
 
 func finish_round(game: String, summary_json: String) -> void:
 	_finish_round.rpc_id(1, game, summary_json)
 
 
-func request_board(game: String, court: String) -> void:
-	_request_board.rpc_id(1, game, court)
+func request_board(game: String, court: String, variant: String = "") -> void:
+	_request_board.rpc_id(1, game, court, variant)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _open_round(game: String, court: String) -> void:
+func _open_round(game: String, court: String, variant: String) -> void:
 	if multiplayer.is_server():
-		round_open_requested.emit(multiplayer.get_remote_sender_id(), game, court)
+		round_open_requested.emit(multiplayer.get_remote_sender_id(), game, court, variant)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -127,9 +128,9 @@ func _finish_round(game: String, summary_json: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_board(game: String, court: String) -> void:
+func _request_board(game: String, court: String, variant: String) -> void:
 	if multiplayer.is_server():
-		board_requested.emit(multiplayer.get_remote_sender_id(), game, court)
+		board_requested.emit(multiplayer.get_remote_sender_id(), game, court, variant)
 
 
 func request_rooms() -> void:

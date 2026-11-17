@@ -1,7 +1,8 @@
 class_name LocalSettings
 extends RefCounted
 ## Settings kept on this device only (PD-048: progress lives on the server; the client keeps settings). A ConfigFile at
-## `path`; tests use their own path. For now: the display name typed on the room screen (G2b) until sign-in (G3).
+## `path`; tests use their own path. The display name typed on the room screen (G2b), and the piano's latency offset
+## from its calibration screen (G7, PD-051).
 
 const DEFAULT_PATH := "user://settings.cfg"
 const SECTION := "player"
@@ -24,4 +25,19 @@ func set_display_name(value: String) -> void:
 	var config := ConfigFile.new()
 	config.load(path)
 	config.set_value(SECTION, "display_name", value)
+	config.save(path)
+
+
+## The piano's latency offset in milliseconds (0 until calibrated).
+func piano_offset_ms() -> int:
+	var config := ConfigFile.new()
+	if config.load(path) != OK:
+		return 0
+	return int(config.get_value("piano", "offset_ms", 0))
+
+
+func set_piano_offset_ms(value: int) -> void:
+	var config := ConfigFile.new()
+	config.load(path)
+	config.set_value("piano", "offset_ms", value)
 	config.save(path)

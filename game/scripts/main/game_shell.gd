@@ -13,7 +13,8 @@ extends Node
 ## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
 ## Wardrobe (G5b): I opens "Thẻ SV & Tủ đồ" while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
-## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost.
+## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost; the piano
+## in Tòa A opens the piano flow (PianoWiring, G7).
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
@@ -49,6 +50,7 @@ var _avatar_json: String = ""
 var _display_name: String = ""
 var _major: String = ""
 var basketball: BasketballWiring
+var piano: PianoWiring
 
 
 func _ready() -> void:
@@ -86,9 +88,12 @@ func _ready() -> void:
 	basketball = BasketballWiring.new(gameplay.modes, minigame_host)
 	basketball.bind_net(net)
 	basketball.has_item = gameplay.inventory.has_item
-	basketball.items_received.connect(func(ids: Array[StringName]) -> void:
-		for id in ids:
-			toast.show_message(Toast.ITEM_FORMAT % gameplay.inventory.definition(id).display_name))
+	basketball.items_received.connect(_on_items_received)
+	piano = PianoWiring.new(gameplay.modes, minigame_host)
+	piano.settings = LocalSettings.new(settings_path)
+	piano.bind_net(net)
+	piano.has_item = gameplay.inventory.has_item
+	piano.items_received.connect(_on_items_received)
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
 	level_host.load_level(start_level)
@@ -97,7 +102,7 @@ func _ready() -> void:
 func _on_level_loaded(facade: LevelFacade) -> void:
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
-	net.set_away(facade.net_lobby == null)
+	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	# M opens the map only where the level has one (not indoors).
 	for hint in [^"Row/MapKey", ^"Row/MapLabel"]:
 		(key_hints.get_node(hint) as CanvasItem).visible = facade.campus_map != null
@@ -112,8 +117,19 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 
 
 func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
-	if game_id == &"basketball" and gameplay.player != null:
-		basketball.open(court_id)
+	if gameplay.player == null:
+		return
+	match game_id:
+		&"basketball":
+			basketball.open(court_id)
+		&"piano":
+			piano.open(court_id)
+
+
+## A minigame gave items (the headband, the headphones): one toast each.
+func _on_items_received(ids: Array[StringName]) -> void:
+	for id in ids:
+		toast.show_message(Toast.ITEM_FORMAT % gameplay.inventory.definition(id).display_name)
 
 
 ## Swapping levels inside the door's own signal would free the interior under it: wait for the end of the frame.

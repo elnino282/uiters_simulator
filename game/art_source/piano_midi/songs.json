@@ -1,0 +1,36 @@
+{
+  "songs": [
+    {
+      "id": "song_ode_to_joy",
+      "title": "Ode an die Freude",
+      "composer": "L. v. Beethoven",
+      "midi": "ode.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "source": "Mutopia Project 528, ode.mid (SATB setting; top voice as the melody)",
+      "license": "Public Domain"
+    },
+    {
+      "id": "song_canon_in_d",
+      "title": "Canon in D",
+      "composer": "J. Pachelbel",
+      "midi": "CanonInD.mid",
+      "melody_tracks": [1],
+      "tempo_scale": [5, 8],
+      "end_ms": 104000,
+      "ostinato": {"notes": [[50, 2], [45, 2], [47, 2], [42, 2], [43, 2], [38, 2], [43, 2], [45, 2]], "velocity": 60},
+      "source": "Mutopia Project 1700, CanonInD.mid (violin part; source Jim Paterson, mfiles.co.uk). Changes: played 1.6 times faster; the ground bass D-A-B-F#-G-D-G-A is added by tools/midi_to_beatmap.py (encoded for this project from the public-domain score)",
+      "license": "CC BY 3.0"
+    },
+    {
+      "id": "song_fur_elise",
+      "title": "Fur Elise",
+      "composer": "L. v. Beethoven",
+      "midi": "fur_Elise_WoO59.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "source": "Mutopia Project 931, fur_Elise_WoO59.mid (piano, WoO 59)",
+      "license": "Public Domain"
+    }
+  ]
+}

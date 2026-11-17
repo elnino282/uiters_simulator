@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SharedLevels" format=3]
+
+[ext_resource type="Script" path="res://scripts/net/shared_levels.gd" id="1_shared"]
+
+[resource]
+script = ExtResource("1_shared")
+bounds = Dictionary[StringName, Rect2]({
+&"level_toa_a": Rect2(-192, -96, 384, 208)
+})
+entries = Dictionary[StringName, Vector2]({
+&"level_toa_a": Vector2(0, 72)
+})
+metadata/note = "level_toa_a: the Floor rect and the `entrance` spawn of scenes/levels/toa_a_interior.tscn (game-only greybox, CAMPUS_REFERENCE.md)."

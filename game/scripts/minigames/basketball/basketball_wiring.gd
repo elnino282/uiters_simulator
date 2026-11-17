@@ -115,6 +115,8 @@ func _request_board() -> void:
 
 
 func _on_round_result(answer: Dictionary) -> void:
+	if str(answer.get("game", ShootoutRules.GAME_ID)) != ShootoutRules.GAME_ID:
+		return  # another minigame's round (the piano, G7)
 	if bool(answer.get("saved", false)):
 		best_points = maxi(best_points, int(answer.get("best", -1)))
 	var items: Array[StringName] = []
@@ -128,6 +130,8 @@ func _on_round_result(answer: Dictionary) -> void:
 
 
 func _on_board(board: Dictionary) -> void:
+	if str(board.get("game", ShootoutRules.GAME_ID)) != ShootoutRules.GAME_ID:
+		return
 	best_points = maxi(best_points, int(board.get("best", -1)))
 	if screen is CourtMenu:
 		(screen as CourtMenu).show_record(best_points)
