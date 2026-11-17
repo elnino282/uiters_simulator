@@ -105,9 +105,9 @@ extends Resource
 @export_group("Block")
 ## The jumper's hand above its feet, and how close (x–z plane) hand and ball must be.
 @export var block_reach: float = 105.0
-@export var block_radius: float = 20.0
+@export var block_radius: float = 16.0
 ## A shot can be blocked only this many ticks after release (the ball is still near the shooter).
-@export var block_window_ticks: int = 10
+@export var block_window_ticks: int = 7
 
 @export_group("Loose ball")
 ## A free ball is taken by an athlete within catch_radius along x, between its feet and catch_height above them.

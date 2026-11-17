@@ -225,6 +225,16 @@ Bản vẽ bằng script ở trên chưa đạt. Chủ dự án nhận xét:
   - Đếm 3-2-1 nằm gọn trong 60 tick giao bóng của sim, mỗi số khoảng 0,33 giây. Muốn chậm hơn phải tăng `inbound_ticks`, tức là đổi luật.
 - **Menu:** chữ theo Figma v2 (109:152, 109:287, 109:522, 109:642): bỏ 2v2, chuyền và L chặn; đội "XANH LÁ". Bảng kết quả đặt Bạn và đối thủ cạnh nhau, có thêm Úp rổ và Siêu ném. Nền các menu là sân v02 (`SideCourt` standalone) dưới lớp mực 45 % (55 % ở Kết quả và Tạm dừng).
 - **Điều khiển cảm ứng:** chưa có. Tab Android trong Cách chơi vẫn khóa ("Sắp có"); frame 17 (112:294) để dành cho G11.
+- **Chỉnh chặn bóng (chủ dự án yêu cầu sau Cổng R2, 17/11):** chặn khó hơn một chút.
+  - `block_radius` 20 → 16: tay phải gần bóng hơn.
+  - `block_window_ticks` 10 → 7: chỉ chặn được trong 7 tick đầu sau khi bóng rời tay.
+  - Đo bằng 6 trận AI đấu AI ở mỗi mức, tính trên tổng số lần ném, úp rổ và Siêu ném:
+
+    | Mức AI | Tỉ lệ bị chặn trước | Sau |
+    |---|---|---|
+    | Vừa | 31 % | 26 % |
+    | Khó | 51 % | 45 % |
+    | Dễ | 0 % | 0 % |
 
 ---
 
