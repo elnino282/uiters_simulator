@@ -1,5 +1,7 @@
 # Bóng rổ đối kháng (Basketball Versus) – University Pixel Life
 
+> **17/11/2026: Đối kháng được thiết kế lại thành nhìn ngang 1v1 (mục R, PD-059).** Các mục 0, 3, 4 bên dưới mô tả bản top-down G8/G9.
+>
 > Ngày 15/11/2026 · Trạng thái: **ĐÃ DUYỆT** · Figma màn 11–19 **đã vẽ kèm prototype** · Audit repo **đã xong** (mục 2).
 > Tối 15/11: bỏ Chương 1, game chỉ online; **duyệt PD-044, PD-045, PD-046**; sân là **2 sân phía sau Tòa C**. Lộ trình chung và prompt ở [ONLINE_PLAN.md](ONLINE_PLAN.md).
 > Giữ nguyên chế độ **Ném bóng** (kéo chuột để ngắm). Không dùng asset hay code của Basketball Stars.
@@ -7,6 +9,7 @@
 > Gộp ở bước G0 (15/11) từ `basketball-versus-proposal.md` và `basketball-versus-audit.md` (handoff). Số PD theo repo: PD-044, PD-045, PD-046 (handoff ghi PD-038, PD-039, PD-040; xem [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 1).
 
 ## Mục lục
+- [R. Thiết kế lại nhìn ngang (G8R, 17/11/2026)](#r-thiết-kế-lại-nhìn-ngang-g8r-17112026)
 - [0. Quyết định đã duyệt (15/11)](#0-quyết-định-đã-duyệt-1511)
 - [1. Research: Basketball Stars (MadPuffers, 2019)](#1-research-basketball-stars-madpuffers-2019)
   - [1.1 Lưu ý nhầm tên](#11-lưu-ý-nhầm-tên)
@@ -37,6 +40,119 @@
   - [Rủi ro](#rủi-ro)
 - [7. Còn mở](#7-còn-mở)
 - [Nguồn](#nguồn)
+
+---
+
+## R. Thiết kế lại nhìn ngang (G8R, 17/11/2026)
+
+> **Mục này thay mục 0 (dòng 2, 3, 6, 7, 8), mục 3 và mục 4.1, 4.5 cho chế độ Đối kháng.** Quyết định: PD-059. Ném bóng không đổi.
+> Các mục cũ giữ lại làm lịch sử của bản top-down (G8, G9).
+
+### R.1 Vì sao làm lại
+Bản G8/G9 nhìn từ trên xuống 3/4, cả sân, 1v1 và 2v2, chạm 11:
+- Nhân vật 16×32 trên sân rộng hơn màn hình rất khó đọc động tác: ném, chặn, cướp trông gần giống nhau.
+- Độ cao khi nhảy phải đoán qua bóng đổ, nên chặn và úp rổ khó canh.
+- Camera trượt làm mất nửa sân, người chơi không thấy rổ mình.
+- HUD đang là bản dựng lại mockup Figma, chưa có cảm giác arcade.
+
+Chủ dự án muốn chơi theo lối Basketball Stars: nhìn ngang, 1v1, trận ngắn, nhịp nhanh.
+
+### R.2 Tham khảo và bằng chứng
+| Nguồn | Đã xem gì | Ghi chú |
+|---|---|---|
+| y8.com/games/basketball_stars | Mở bằng **REA** (`capture_browser_scenario`, Chromium 157, evidence `ev_7162a394…`) và bằng trình duyệt trong app ngày 17/11. Đọc phần mô tả của nhà phát hành; xem ảnh thu nhỏ màn đấu. | Game không chạy trong khung nhúng của trình duyệt kiểm thử (cần quảng cáo / tài khoản), nên **chưa đo được trong trận**. Không đọc bundle, không trích hằng số hay asset. |
+| Mô tả của nhà phát hành (y8) | Giả ném để mở khoảng trống, cướp đúng lúc, nhảy chặn, úp rổ; siêu ném có thể lật tỉ số; trận nhanh, giải đấu tăng dần độ khó; hai người cùng máy; thắng khi nhiều điểm hơn lúc hết giờ. | Tóm tắt, không chép nguyên văn. |
+| Ảnh thu nhỏ màn đấu (y8) | Nhìn ngang, rổ ở hai mép màn, bảng điểm ở giữa trên có đồng hồ, bóng siêu ném có vệt lửa, nhân vật đầu to. | Chỉ quan sát bố cục. |
+| **Hoop Rivals** (bản web của chủ dự án, `outputs/hoop-rivals`) | Chạy cục bộ và đấu với máy; đọc `core.js`, `render.js`, `ANALYSIS.md`, 11 test. | Mã của chủ dự án, nên dùng được làm số khởi đầu. Bố cục: bảng điểm giữa trên, cả sân trong một màn, rổ sát mép, hai thanh "Super shot" ở góc dưới, thanh lực trên đầu người ném. |
+| Ghi chú cũ (mục 1) | CrazyGames / Poki: trận 1 phút, ném và cướp chung phím, chặn và giả ném chung phím, super shot. | Mục 1.3 "chưa xác minh góc nhìn ngang": ảnh y8 cho thấy nhìn ngang. |
+
+### R.3 Học gì, làm khác gì
+| Học (lối chơi) | Uiters làm thế nào |
+|---|---|
+| Nhìn ngang, cả sân trong một màn, hai rổ ở hai mép | Sân ngoài trời **sau tòa C** nhìn ngang: tòa C, hàng cây, hàng rào phía sau (vẽ theo ảnh sân thật như Ném bóng). Camera đứng yên. |
+| Nhân vật đầu to để đọc nét mặt và động tác | **Pixel chibi 32×48**, đầu khoảng 20 px. Màu da, tóc, kiểu tóc là **nhân vật của người chơi** (shader đổi màu của paperdoll); áo theo đội Đỏ / Xanh lá. Không giống nhân vật của hai game tham khảo. |
+| Trận ngắn có đồng hồ | **60 giây**; hòa thì **hiệp phụ 15 giây**, lặp lại. Áp dụng cả offline và online. |
+| Ném giữ rồi thả theo thanh lực | Giữ **J**: thanh lực trên đầu, thả trong vùng xanh. Bị kèm sát thì vùng xanh hẹp lại (giữ `ShotModel`). Ném vào hay không vẫn là vật lý bóng thật (`BallSim`). |
+| Giả ném, cướp, nhảy chặn, úp rổ | Như cũ, nhưng theo một trục: cướp xét khoảng cách ngang và hướng mặt; chặn xét tay tới bóng trên mặt phẳng ngang–cao. |
+| Siêu ném khi đầy năng lượng | **Siêu ném (I)**: năng lượng đầy thì ném không có sai số, bóng có vệt lửa pixel. Năng lượng lên theo thời gian và theo pha hay. |
+| Hai người cùng máy, giải đấu | **Không làm** (chủ dự án chọn 17/11). Đối kháng người–người là **Bạn bè 1v1 online** có Elo. |
+| 2v2 (có ở bản gốc) | **Bỏ**: sân nhìn ngang 4 người trên một đường sàn quá chật. |
+
+Không dùng tên, nhân vật, hình, âm thanh hay bố cục màn của Basketball Stars. Hoop Rivals chỉ dùng phần lõi luật và số liệu, không dùng phong cách vector neon (lệch style guide pixel).
+
+### R.4 Luật trận
+- 1v1, mỗi người tấn công rổ của đối thủ. Đỏ (ghế 0) tấn công rổ phải.
+- Trận **60 giây**. Hết giờ, ai nhiều điểm hơn thắng; hòa thì **hiệp phụ 15 giây**, lặp lại tới khi có người thắng.
+- **2 điểm** trong vạch, **3 điểm** ngoài vạch (cách vành `three_point_distance` theo chiều ngang). Úp rổ 2 điểm. Siêu ném tính theo vạch như ném thường.
+- Ghi điểm thì người kia giao bóng ở giữa sân sau một nhịp ngắn.
+- **Năng lượng** 0–100: +3,5 mỗi giây, ném +8, cướp +15, chặn +18, ghi điểm +18. Đầy thì có Siêu ném; Siêu ném dùng hết năng lượng.
+- Không phạm lỗi, không luật 24 giây, không ném phạt.
+- Bóng rơi tự do thì ai chạm trước người đó cầm.
+- Trận với NPC không tính Elo. Bạn bè 1v1 online tính Elo (PD-055 giữ nguyên). Rời trận tính thua.
+
+### R.5 Điều khiển (PC; chỉ chạy trong mode MINIGAME)
+| Phím | Hành động | Cơ chế |
+|---|---|---|
+| A / D, ← / → | Chạy | Cầm bóng thì tự dẫn bóng, chậm hơn một chút |
+| W, ↑, Space, L | Nhảy / chặn | Nhảy cao cố định; ở trên không gần bóng vừa ném là chặn. Cầm bóng mà nhảy sát rổ đối phương là **úp rổ** |
+| J | Ném / giả ném | Giữ để lấy đà (thanh lực), thả trong vùng xanh; chạm nhanh là giả ném |
+| K | Cướp | Với tay phía trước; trúng khi người cầm bóng ở gần và không đang lấy đà; hụt thì khựng ngắn |
+| Shift | Lướt | Bứt tốc ngắn, có hồi chiêu |
+| I | Siêu ném | Chỉ khi năng lượng đầy |
+| Esc | Tạm dừng | Trận online vẫn chạy |
+
+Action mới `bb_jump` (thay `bb_block`) và `bb_super` (thay `bb_pass`); không thêm phím vật lý mới (PD-046 bổ sung).
+
+### R.6 Màn hình (640×360, Figma v2)
+- Màn đấu: bảng tỉ số gỗ ở giữa trên, gồm Đỏ, điểm, đồng hồ "0:42" hoặc "Hiệp phụ", điểm, Xanh lá. Tên người chơi trên đầu.
+- Thanh lực trên đầu người đang ném. Hai thanh **Siêu ném** ở góc dưới trái/phải, đầy thì sáng.
+- Chữ nổi: CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3, HIỆP PHỤ!
+- Đếm 3-2-1 lúc giao bóng đầu. Gợi ý phím ở dưới. Chip "Online · 62 ms" khi đấu online.
+- Các màn menu giữ khung gỗ và component Figma cũ, chỉ đổi nội dung:
+  - Chọn kiểu đấu: 2 thẻ.
+  - Độ khó: luật mới.
+  - Phòng chờ 1v1: 2 ghế.
+  - Cách chơi: phím mới.
+  - Kết quả: thêm Siêu ném, Úp rổ.
+
+### R.7 Kiến trúc (giữ / sửa / viết lại)
+Khảo sát module ngày 17/11 cho thấy lõi ít phụ thuộc góc nhìn: vị trí là `(x, y)` mặt sân cộng độ cao `z`, nên đặt `y ≡ 0` là có mặt phẳng nhìn ngang.
+
+- **Giữ nguyên:**
+  - `BallSim`, `ShotSolver`, `CourtFrame`, `ShotModel`;
+  - `NetMatch`, `ServerMatches`, `EloRules`, `AccountStore`;
+  - `VersusWiring`, `BasketballWiring`, `CourtMenu`, `VersusArt`;
+  - màn tạm dừng, kết quả, phòng chờ (chỉ đổi chữ).
+- **Sửa:**
+  - `MatchRules`: đồng hồ 60 giây, hiệp phụ.
+  - `MatchParams` / `match.tres`, `AthleteState` (năng lượng).
+  - `Intent` (bit nhảy, siêu ném), `LocalInput` (chỉ trục ngang), `AIParams`.
+  - `ServerMatch` (1v1), `MatchClient` (nội suy cả `z`).
+- **Viết lại:**
+  - phần hành động của `MatchSim`, giữ đúng bề mặt mà tầng mạng gọi: `step`, `snapshot`/`restore`, `history_at`, `step_movement`, `hand_of`, `ball_world`;
+  - `BasketballAI`;
+  - màn đấu `VersusScreen`, `AthleteView`, bóng; `SideCourt` thay `VersusCourt` và `VersusHoop`.
+- Tham số bóng riêng `versus_ball.tres` (vành thấp hợp nhân vật chibi); Ném bóng không đổi.
+
+### R.8 Art (vẽ bằng script, chủ dự án yêu cầu 17/11)
+- `game/art_source/char_athlete_v02/make_athlete_chibi.py`:
+  - khung 32×48, hướng phải, game lật gương;
+  - lớp thân, 6 kiểu tóc, áo hai đội;
+  - đứng, chạy, dẫn bóng, nhảy, lấy đà, ném, giả ném, úp rổ, cướp, chặn, lướt, siêu ném, choáng, ăn mừng.
+- `game/art_source/bb_side_court_v01/make_side_court.py`:
+  - nền 640×360 (tòa C, cây, hàng rào, mặt sân và vạch nhìn nghiêng);
+  - trụ rổ khung lưới tách lớp trước/sau;
+  - vệt siêu ném, hiệu ứng ghi điểm.
+- Dùng lại bóng, bóng đổ và bụi của bản cũ. Asset top-down giữ trong repo.
+
+### R.9 Lộ trình và cổng
+| Bước | Nội dung | Cổng |
+|---|---|---|
+| R0 | Phân tích (mục này), PD-059 | |
+| R1 | Art bằng script | |
+| R2 | Figma frame v2, đánh dấu frame cũ | **Cổng R1:** duyệt phân tích, art, Figma |
+| R3 | Lõi, AI, màn đấu, menu (offline) | |
+| R4 | Online 1v1, Elo | **Cổng R2:** chơi thử NPC và hai cửa sổ |
 
 ---
 

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_side_athlete_shadow_v01",
+  "kind": "effect",
+  "status": "review",
+  "description": "Side-view chibi ground shadow (G8R): 24x6, an ink ellipse solid in the middle with a checker rim, centred under the athlete's origin; it replaces the 16 px versus_athlete_shadow_v01 for the wider chibi. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 24,
+    "height": 6,
+    "frame_width": 24,
+    "frame_height": 6
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_court_v01/make_side_court.py (Python + Pillow) draws the sprite, game/data/minigames/basketball/side_court.json and the review images at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png (see uit_basketball_court_reference). Review images: game/art_source/bb_side_court_v01/review/ (*_1x/_4x, hoop_on_court_{1,2,4}x.png, side_scene_mock_{1x,2x}.png).",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/side/bb_side_athlete_shadow_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 6,
+        "frame_width": 24,
+        "frame_height": 6
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": []
+}

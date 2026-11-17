@@ -3,7 +3,7 @@
   "asset_id": "bb_versus_hoop_v01",
   "kind": "prop",
   "status": "review",
-  "description": "Versus hoop (G8): the left-end hoop on a 64x104 canvas (mirror it for the right end): a weighted foot, a white post with two struts, a slanted board with a target square, an orange rim (30x11 ellipse) and a white net. Ground pivot = pole base (14, 98); rim centre (44, 38), 30 px right of and 60 px above it. versus_hoop_front_v01 holds only the rim's near half and the net on the same canvas, to draw over a ball that drops through. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists).",
+  "description": "Versus hoop (G8): the left-end hoop on a 64x104 canvas (mirror it for the right end): a weighted foot, a white post with two struts, a slanted board with a target square, an orange rim (30x11 ellipse) and a white net. Ground pivot = pole base (14, 98); rim centre (44, 38), 30 px right of and 60 px above it. versus_hoop_front_v01 holds only the rim's near half and the net on the same canvas, to draw over a ball that drops through. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists). Superseded for the versus match by the side-view hoop of G8R (bb_side_hoop_v01); this asset is kept unchanged.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {

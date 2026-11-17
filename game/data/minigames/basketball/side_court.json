@@ -1,0 +1,23 @@
+{
+  "screen": [640, 360],
+  "floor_y": 300,
+  "court_x": [20, 620],
+  "court_centre_x": 320,
+  "rim_centres": [[50, 228], [590, 228]],
+  "rim_half_width": 11,
+  "net_depth": 16,
+  "backboards": [{"x": [34, 38], "top": 198, "bottom": 234}, {"x": [602, 606], "top": 198, "bottom": 234}],
+  "backboard_note": "x is [left, right) in screen px; top and bottom are screen rows ([top, bottom)).",
+  "three_point_distance": 150,
+  "court_depth": {"far_sideline_y": 253, "near_sideline_y": 329, "depth_centre_y": 291, "hoop_ground_y": 291},
+  "hud_calm": {"top": [0, 40], "bottom": [330, 360]},
+  "background": {"path": "res://assets/minigames/basketball/side/bb_side_court_bg_v01.png", "size": [640, 360]},
+  "hoop_back": {"path": "res://assets/minigames/basketball/side/bb_side_hoop_back_v01.png", "size": [64, 128]},
+  "hoop_front": {"path": "res://assets/minigames/basketball/side/bb_side_hoop_front_v01.png", "size": [64, 128]},
+  "hoop_anchor": {"rim_centre": [50, 48], "left_position": [0, 180], "right_position": [576, 180], "right_flip_h": true, "note": "rim_centre is a continuous point in the sprite (pixels 39..60 span the rim); the left sprite's top-left goes at left_position, the right one is flipped horizontally with its top-left at right_position. Draw hoop_back behind the players and the ball, hoop_front over the ball."},
+  "athlete_shadow": {"path": "res://assets/minigames/basketball/side/bb_side_athlete_shadow_v01.png", "size": [24, 6]},
+  "super_glow": {"path": "res://assets/minigames/basketball/side/bb_side_super_glow_v01.png", "frame": [16, 16], "frames": 4, "note": "the flame's head is at (13, 7.5) of a frame, its tail to the left; put the head on the ball's centre and flip it for a ball moving left"},
+  "score_burst": {"path": "res://assets/minigames/basketball/side/bb_side_score_burst_v01.png", "frame": [32, 32], "frames": 4, "note": "centred on (16, 16) of a frame"},
+  "reused": {"ball": {"path": "res://assets/minigames/basketball/versus/versus_ball_v01.png", "size": [48, 12], "reused": true, "frame": [12, 12], "frames": 4}, "ball_shadow": {"path": "res://assets/minigames/basketball/versus/versus_shadow_v01.png", "size": [12, 6], "reused": true}, "old_athlete_shadow": {"path": "res://assets/minigames/basketball/versus/versus_athlete_shadow_v01.png", "size": [16, 6], "reused": true}, "dust": {"path": "res://assets/minigames/basketball/versus/versus_dust_v01.png", "size": [64, 10], "reused": true, "frame": [16, 10], "frames": 4}},
+  "sizes": {"bb_side_court_bg_v01": [640, 360], "bb_side_hoop_back_v01": [64, 128], "bb_side_hoop_front_v01": [64, 128], "bb_side_athlete_shadow_v01": [24, 6], "bb_side_super_glow_v01": [64, 16], "bb_side_score_burst_v01": [128, 32]}
+}
