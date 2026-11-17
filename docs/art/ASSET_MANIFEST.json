@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 74,
+    "approved": 90,
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 46
+    "review": 30
   },
   "assets": [
     {
@@ -188,12 +188,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_athlete_shadow.json"
     },
     {
@@ -219,12 +219,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_ball.json"
     },
     {
@@ -250,12 +250,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_ball_shadow.json"
     },
     {
@@ -281,12 +281,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_bg_campus.json"
     },
     {
@@ -312,12 +312,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_bg_court.json"
     },
     {
@@ -343,12 +343,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_bg_pavement.json"
     },
     {
@@ -374,12 +374,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_bg_sky.json"
     },
     {
@@ -405,12 +405,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_bg_trees.json"
     },
     {
@@ -436,12 +436,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_fx_arc_dot.json"
     },
     {
@@ -467,12 +467,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_fx_dust.json"
     },
     {
@@ -498,12 +498,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_fx_flame.json"
     },
     {
@@ -529,12 +529,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_fx_score_burst.json"
     },
     {
@@ -560,12 +560,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_fx_stun_stars.json"
     },
     {
@@ -591,12 +591,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_hoop_back.json"
     },
     {
@@ -622,12 +622,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/bb_side_v02_hoop_front.json"
     },
     {
@@ -1584,12 +1584,12 @@
       "godot_scenes": [
         "game/scenes/minigames/basketball/versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner (approved in chat, 2026-11-17: Cổng R1b art v02, Cổng R2 playtest)",
       "rights": "Original game art, drawn for this project by its own rig script and hand polish at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/char_athlete_v02.json"
     },
     {

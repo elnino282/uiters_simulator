@@ -14,7 +14,7 @@ Plan tổng đã duyệt ở Cổng 1 (2026-11-17); các quyết định là PD-
 | 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` (từ `feat/g7-piano`) | Xong 2026-11-17, Cổng 2 đã duyệt |
 | 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` (từ nhánh G8) | Xong 2026-11-17, Cổng 3 đã duyệt |
 | 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` (từ nhánh G9) | Xong 2026-11-17, Cổng 4 đã duyệt |
-| 7 | G8R Đối kháng nhìn ngang 1v1 (PD-059) → Cổng R2 | `feat/g8r-side-view` | Màn đấu và menu xong 2026-11-17; chờ chủ dự án chơi thử (Cổng R2) |
+| 7 | G8R Đối kháng nhìn ngang 1v1 (PD-059) → Cổng R2 | `feat/g8r-side-view` | Xong 2026-11-17, Cổng R1b (art v02) và Cổng R2 đã duyệt; chưa push, chưa merge |
 
 G11 (deploy, APK) ngoài phạm vi.
 

@@ -178,10 +178,10 @@ Bản vẽ bằng script ở trên chưa đạt. Chủ dự án nhận xét:
 | Bước | Nội dung | Cổng |
 |---|---|---|
 | R0 | Phân tích (mục này), PD-059 | |
-| R1 | Art bằng script | |
+| R1 | Art bằng script (v01 không đạt) → art v02 vẽ bằng code + Pixelorama | **Cổng R1b:** đã duyệt 17/11 |
 | R2 | Figma frame v2, đánh dấu frame cũ | **Cổng R1:** duyệt phân tích, art, Figma |
 | R3 | Lõi, AI, màn đấu, menu (offline) | |
-| R4 | Online 1v1, Elo | **Cổng R2:** chơi thử NPC và hai cửa sổ |
+| R4 | Online 1v1, Elo | **Cổng R2:** chơi thử NPC và hai cửa sổ, đã duyệt 17/11 |
 
 ### R.10 Màn đấu nhìn ngang với art v02 (17/11)
 - **Chiếu lên màn:** điểm `(x, z)` của trận vẽ ở `(x, floor_y − z)`, `floor_y` = 316 lấy từ `side_court_v02.json`. Camera đứng yên. `side_view_test` kiểm tra vành, vạch 3 điểm và hai đầu sân của `match.tres` khớp với art.
