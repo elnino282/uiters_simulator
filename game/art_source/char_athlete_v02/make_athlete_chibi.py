@@ -749,6 +749,20 @@ def png_bytes(im):
     return buf.getvalue()
 
 
+def same_file(path, on_disk, built):
+    """PNGs are compared by their pixels, not their bytes: zlib builds differ between platforms (CI runs Linux)."""
+    if on_disk == built:
+        return True
+    if not path.endswith(".png"):
+        return False
+    a = Image.open(io.BytesIO(on_disk))
+    b = Image.open(io.BytesIO(built))
+    if a.size != b.size or a.convert("RGBA").tobytes() != b.convert("RGBA").tobytes():
+        print("pixels differ: " + os.path.relpath(path, ROOT), file=sys.stderr)
+        return False
+    return True
+
+
 def outputs(sheets):
     """{absolute path: bytes} of the runtime files."""
     files = {os.path.join(RUNTIME, PREFIX + name + ".png"): png_bytes(im) for name, im in sheets.items()}
@@ -843,7 +857,7 @@ def main():
         for path, data in files.items():
             try:
                 with open(path, "rb") as f:
-                    if f.read() != data:
+                    if not same_file(path, f.read(), data):
                         stale.append(path)
             except OSError:
                 stale.append(path)
