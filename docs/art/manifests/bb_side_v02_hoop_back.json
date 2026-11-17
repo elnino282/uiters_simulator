@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_hoop_back",
   "kind": "prop",
   "status": "review",
-  "description": "Side-view hoop v02, back layer (G8R): grey lattice post on a box frame standing on the court behind the baseline, a truss arm, a white backboard with a red border and red target square turned a little towards the court, a bracket, the rim's far half and the net's grey back cords. Left hoop; mirror it for the right (positions in side_court_v02.json). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Side-view hoop v02, back layer (G8R): grey lattice post on a box frame standing on the court behind the baseline, a truss arm, a white backboard with a red border and red target square turned a little towards the court, a bracket, the rim's far half and the net's grey back cords. Left hoop; mirror it for the right (positions in side_court_v02.json). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

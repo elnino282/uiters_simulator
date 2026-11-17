@@ -90,6 +90,12 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- G8R side-view screen (2026-11-17, macOS, Godot 4.7.2, branch `feat/g8r-side-view`): all 78 Godot steps of
+  `validate.yml` exit 0 with the CI flags; no `SCRIPT ERROR` or `FAIL` after the online suite's `%Hints` path was
+  updated and rerun (76 checks). New suite: `side_view_test` 131 checks. Changed on purpose for the v2 HUD and menu
+  copy: `versus_test` 50, `versus_menus_test` 1159, `shootout_test` 192. Python checks pass. Not run by hand: nobody
+  has played the new screen with a keyboard in a window. The screenshots come from a scripted computer-vs-computer
+  match ([BASKETBALL.md](BASKETBALL.md) §R.10).
 - G10 (2026-11-17, macOS, Godot 4.7.2): all 77 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log, and no tracked `.import` file changed. New suites: `game_menu_test` 89 checks
   (replaces `pause_flow_test`, PD-057), `friends_test` 164 (rules, storage, a real server: every state, both

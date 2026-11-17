@@ -13,7 +13,7 @@ signal start_requested
 signal invite_requested(peer_id: int)
 signal back_requested
 
-const TITLES := {&"friend_1v1": "Bạn bè 1v1 · Phòng chờ", &"online_2v2": "2v2 Online · Phòng chờ"}
+const TITLES := {&"friend_1v1": "Bạn bè 1v1 · Phòng chờ"}
 const TEAM_NAMES: PackedStringArray = ["Đội Đỏ", "Đội Xanh lá"]
 const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
 const YOU := "Bạn"
@@ -24,8 +24,8 @@ const WAITING := "Đang chờ"
 const EMPTY := "Ô trống"
 const EMPTY_NOTE := "NPC sẽ lấp chỗ"
 const START_FORMAT := "Bắt đầu · %d/%d sẵn sàng"
-const RULES_RATED := "Luật: cả sân 2 rổ · chạm 11 · 2/3 điểm · tính Elo"
-const RULES_UNRATED := "Luật: cả sân 2 rổ · chạm 11 · 2/3 điểm · có NPC nên không tính Elo"
+const RULES_RATED := "Luật: nhìn ngang · 60 giây + hiệp phụ · 2/3 điểm · tính Elo"
+const RULES_UNRATED := "Luật: nhìn ngang · 60 giây + hiệp phụ · 2/3 điểm · có NPC nên không tính Elo"
 const INVITE := "Mời"
 const FREE := "Đang rảnh"
 const FRIEND_FREE := "Bạn bè · đang rảnh"
@@ -66,7 +66,7 @@ func my_team() -> int:
 ## candidates: [{peer_id, name}]}.
 func show_state(lobby: Dictionary) -> void:
 	state = lobby
-	(%Heading as Label).text = TITLES.get(StringName(str(lobby.get("mode", ""))), TITLES[&"online_2v2"])
+	(%Heading as Label).text = TITLES.get(StringName(str(lobby.get("mode", ""))), TITLES[&"friend_1v1"])
 	var people := 0
 	var ready := 0
 	var mine_ready := false

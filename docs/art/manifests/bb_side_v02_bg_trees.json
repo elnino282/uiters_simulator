@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_bg_trees",
   "kind": "prop",
   "status": "review",
-  "description": "Side-view court v02 tree crowns (G8R): five crowns in three flat greens with a cool dark underside; the two outer ones stand behind the hoops so the white board and net read on dark leaves. 2 frames: the upper clumps sway 1 px. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Side-view court v02 tree crowns (G8R): five crowns in three flat greens with a cool dark underside; the two outer ones stand behind the hoops so the white board and net read on dark leaves. 2 frames: the upper clumps sway 1 px. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

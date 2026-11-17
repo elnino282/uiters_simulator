@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_bg_campus",
   "kind": "prop",
   "status": "review",
-  "description": "Side-view court v02 background, campus layer (G8R): Toa C set back (parapet at y 100, three pale upper floors with flat window bands, a blue ground floor), slim tree trunks, a low hedge with four round bushes, a kerb and a paved walk; flat 3-tone shading and no ink outlines so the athletes and the hoops pop. Generic campus scenery after the photo, not a survey. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Side-view court v02 background, campus layer (G8R): Toa C set back (parapet at y 100, three pale upper floors with flat window bands, a blue ground floor), slim tree trunks, a low hedge with four round bushes, a kerb and a paved walk; flat 3-tone shading and no ink outlines so the athletes and the hoops pop. Generic campus scenery after the photo, not a survey. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

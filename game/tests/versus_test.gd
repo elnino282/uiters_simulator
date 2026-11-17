@@ -4,8 +4,8 @@ extends SceneTreeTest
 ## opens the kind of match (61:150), then the difficulty (61:292), the controls (62:200) and the match (63:75), all
 ## under the one MINIGAME mode; Esc goes one screen back. In the match the player's keys drive seat 0 (A/D, J to
 ## shoot), the other seat is a computer player, one simulation tick runs per physics frame, the court stands still
-## (side view, G8R: the match's x is the screen's x), the scoreboard shows the clock and the turn line follows the
-## rules, the zone hint shows with the ball. Esc opens the match's own pause, which stops the match without pausing
+## (side view, G8R: the match's x is the screen's x), the scoreboard shows the clock and the period, the shot meter
+## shows while the player holds J and the points pop up after a basket. Esc opens the match's own pause, which stops the match without pausing
 ## the game and opens the controls page. A finished match shows the result (64:161) unrated; Đấu lại plays again,
 ## Rời sân leaves.
 
@@ -109,8 +109,8 @@ func _test_match() -> void:
 	check_eq(sim.rules.phase, MatchRules.Phase.LIVE, "After the inbound the ball is live")
 	var seconds := ceili(sim.rules.ticks_left / 60.0)
 	check(seconds <= PARAMS.match_seconds and str(screen.get_node("%WinLabel").get(&"text")) == VersusScreen.CLOCK_FORMAT % [seconds / 60, seconds % 60], "The scoreboard shows the clock")
-	check_eq(str(screen.get_node("%Turn").get(&"text")), VersusScreen.TEAM_TURN[sim.rules.possession], "and whose turn it is")
-	check_eq([str(screen.get_node("%RedChip").get(&"text")), str(screen.get_node("%GreenChip").get(&"text"))], ["ĐỎ", "XANH"], "with the two team names")
+	check_eq(str(screen.get_node("%Period").get(&"text")), "Hiệp 1", "and the period")
+	check_eq([str(screen.get_node("%RedChip").get(&"text")), str(screen.get_node("%GreenChip").get(&"text"))], ["ĐỎ", "XANH LÁ"], "with the two team names")
 
 	# The player's keys move seat 0 and nothing else moves the campus player.
 	var me := sim.athletes[0]
@@ -126,37 +126,30 @@ func _test_match() -> void:
 	me.pos = Vector2(480, 0)
 	sim._give(me)
 	await ticks(2)
-	var zone := screen.get_node("%Zone") as Label
-	check(zone.visible and zone.text == "Trong vạch · 2 điểm", "With the ball the zone hint shows 2 points inside the line")
-	me.pos = Vector2(360, 0)
-	await ticks(2)
-	check_eq(zone.text, "Ngoài vạch · 3 điểm", "and 3 points beyond it")
-	me.pos = Vector2(480, 0)
 	var events := record(sim.event)
 	_hold(&"bb_throw", true)
 	await ticks(PARAMS.sweet_tick + 1)
 	check(me.action == AthleteState.Action.JUMP_SHOT and sim.holder == 0, "Holding J jumps with the ball")
+	check(screen.hud.meter_shown(), "and shows the shot meter over the player's athlete")
 	_hold(&"bb_throw", false)
 	await ticks(2)
 	check(events.any(func(entry: Array) -> bool: return entry[1] == &"shot" and entry[2] == 0), "Letting J go shoots")
 	check_eq(screen.stats.shots, 1, "The player's shot is counted")
-	check(not zone.visible, "Without the ball the zone hint is gone")
+	check(not screen.hud.meter_shown(), "Without the ball the meter is gone")
 	for tick in 150:
 		if screen.stats.makes > 0:
 			break
 		await ticks(1)
 	check(screen.stats.makes == 1 and str(screen.get_node("%RedScore").get(&"text")) == "2", "A sweet release scores and the scoreboard counts it")
-	var word := screen.get_node("%Word") as OutlineLabel
-	check(word.visible and word.text == "+2", "The points show over the hoop")
+	check("+2" in screen.hud.words(), "The points pop up over the hoop")
 
-	# Side view: the whole court is on screen and stands still.
-	var court := screen.get_node("%Court") as Node2D
+	# Side view: the whole court is on screen and stands still (only a dunk or a block shakes it for a moment).
 	for x: float in [PARAMS.min_x() + PARAMS.athlete_radius, PARAMS.max_x() - PARAMS.athlete_radius]:
 		me.pos = Vector2(x, 0)
 		sim._give(me)
 		await ticks(30)
-		check_eq(court.position, Vector2(0, VersusScreen.VIEW_CENTRE.y), "The court never moves (holder at x = %d)" % x)
-		var on_screen := court.position + me.pos
+		check(screen.shake_left > 0 or screen.world.position == Vector2.ZERO, "The court never moves (holder at x = %d)" % x)
+		var on_screen := screen.views[0].position
 		check(on_screen.x > 0.0 and on_screen.x < 640.0, "with the ball's holder on screen")
 
 

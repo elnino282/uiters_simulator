@@ -168,7 +168,7 @@
     {
       "id": "bb_side_v02_athlete_shadow",
       "category": "effect",
-      "description": "Side-view athlete shadow v02 (G8R): 36x8 ink ellipse, solid core and a checker rim, for the 64x96 athletes. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view athlete shadow v02 (G8R): 36x8 ink ellipse, solid core and a checker rim, for the 64x96 athletes. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -185,7 +185,9 @@
         "frame_height": 8
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -197,7 +199,7 @@
     {
       "id": "bb_side_v02_ball",
       "category": "prop",
-      "description": "Side-view ball v02 (G8R): 16x16, a classic orange ball with dark seams, an ink outline and a highlight upper left; 4 frames turn the seams 45 degrees each (the pattern repeats every half turn). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view ball v02 (G8R): 16x16, a classic orange ball with dark seams, an ink outline and a highlight upper left; 4 frames turn the seams 45 degrees each (the pattern repeats every half turn). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -214,7 +216,9 @@
         "frame_height": 16
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -226,7 +230,7 @@
     {
       "id": "bb_side_v02_ball_shadow",
       "category": "effect",
-      "description": "Side-view ball shadow v02 (G8R): 14x4 ink ellipse, solid core and a checker rim. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view ball shadow v02 (G8R): 14x4 ink ellipse, solid core and a checker rim. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -243,7 +247,9 @@
         "frame_height": 4
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -255,7 +261,7 @@
     {
       "id": "bb_side_v02_bg_campus",
       "category": "prop",
-      "description": "Side-view court v02 background, campus layer (G8R): Toa C set back (parapet at y 100, three pale upper floors with flat window bands, a blue ground floor), slim tree trunks, a low hedge with four round bushes, a kerb and a paved walk; flat 3-tone shading and no ink outlines so the athletes and the hoops pop. Generic campus scenery after the photo, not a survey. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view court v02 background, campus layer (G8R): Toa C set back (parapet at y 100, three pale upper floors with flat window bands, a blue ground floor), slim tree trunks, a low hedge with four round bushes, a kerb and a paved walk; flat 3-tone shading and no ink outlines so the athletes and the hoops pop. Generic campus scenery after the photo, not a survey. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -272,7 +278,9 @@
         "frame_height": 172
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -284,7 +292,7 @@
     {
       "id": "bb_side_v02_bg_court",
       "category": "prop",
-      "description": "Side-view court v02 floor (G8R): the green court seen slightly from above (far sideline y 286, near y 346, feet line y 316), white lines: sidelines, slanted baselines at x 20 and 620, centre line and circle, keys with lane marks and free-throw circles, three-point lines 190 floor px round each rim (58 and 582) with straight corners. Sparse specks only. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view court v02 floor (G8R): the green court seen slightly from above (far sideline y 286, near y 346, feet line y 316), white lines: sidelines, slanted baselines at x 20 and 620, centre line and circle, keys with lane marks and free-throw circles, three-point lines 190 floor px round each rim (58 and 582) with straight corners. Sparse specks only. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -301,7 +309,9 @@
         "frame_height": 86
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -313,7 +323,7 @@
     {
       "id": "bb_side_v02_bg_pavement",
       "category": "prop",
-      "description": "Side-view court v02 pavement strip (G8R): the court's front lip, a lit kerb and calm concrete slabs under the HUD's bottom band. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view court v02 pavement strip (G8R): the court's front lip, a lit kerb and calm concrete slabs under the HUD's bottom band. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -330,7 +340,9 @@
         "frame_height": 10
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -342,7 +354,7 @@
     {
       "id": "bb_side_v02_bg_sky",
       "category": "prop",
-      "description": "Side-view court v02 background, back layer (G8R): plain pale sky with three flat clouds under the HUD's calm band (rows 0-44 stay empty). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view court v02 background, back layer (G8R): plain pale sky with three flat clouds under the HUD's calm band (rows 0-44 stay empty). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -359,7 +371,9 @@
         "frame_height": 264
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -371,7 +385,7 @@
     {
       "id": "bb_side_v02_bg_trees",
       "category": "prop",
-      "description": "Side-view court v02 tree crowns (G8R): five crowns in three flat greens with a cool dark underside; the two outer ones stand behind the hoops so the white board and net read on dark leaves. 2 frames: the upper clumps sway 1 px. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view court v02 tree crowns (G8R): five crowns in three flat greens with a cool dark underside; the two outer ones stand behind the hoops so the white board and net read on dark leaves. 2 frames: the upper clumps sway 1 px. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -388,7 +402,9 @@
         "frame_height": 136
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -400,7 +416,7 @@
     {
       "id": "bb_side_v02_fx_arc_dot",
       "category": "effect",
-      "description": "Shot preview dot v02 (G8R): a 3x3 cream plus, repeated along the predicted arc and faded at runtime. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Shot preview dot v02 (G8R): a 3x3 cream plus, repeated along the predicted arc and faded at runtime. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -417,7 +433,9 @@
         "frame_height": 3
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -429,7 +447,7 @@
     {
       "id": "bb_side_v02_fx_dust",
       "category": "effect",
-      "description": "Landing/dash dust v02 (G8R): 4 frames of 24x12 anchored at the bottom centre, two pale puffs spreading, thinning and fading. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Landing/dash dust v02 (G8R): 4 frames of 24x12 anchored at the bottom centre, two pale puffs spreading, thinning and fading. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -446,7 +464,9 @@
         "frame_height": 12
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -458,7 +478,7 @@
     {
       "id": "bb_side_v02_fx_flame",
       "category": "effect",
-      "description": "Supershot flame trail v02 (G8R): 4 frames of 48x24, a hot round head at (36, 12) under the ball and three flickering tongues streaming left with sparks; warm colours only. Flip it for a ball moving left. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Supershot flame trail v02 (G8R): 4 frames of 48x24, a hot round head at (36, 12) under the ball and three flickering tongues streaming left with sparks; warm colours only. Flip it for a ball moving left. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -475,7 +495,9 @@
         "frame_height": 24
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -487,7 +509,7 @@
     {
       "id": "bb_side_v02_fx_score_burst",
       "category": "effect",
-      "description": "Basket burst v02 (G8R): 4 frames of 48x48, a white star flash, a sparkle ring, then confetti (warm, cream and green, no blue) flying out and falling. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Basket burst v02 (G8R): 4 frames of 48x48, a white star flash, a sparkle ring, then confetti (warm, cream and green, no blue) flying out and falling. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -504,7 +526,9 @@
         "frame_height": 48
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -516,7 +540,7 @@
     {
       "id": "bb_side_v02_fx_stun_stars",
       "category": "effect",
-      "description": "Stun stars v02 (G8R): 4 frames of 24x10, three small outlined stars orbiting on a flat ellipse over a head (near stars bigger). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Stun stars v02 (G8R): 4 frames of 24x10, three small outlined stars orbiting on a flat ellipse over a head (near stars bigger). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -533,7 +557,9 @@
         "frame_height": 10
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -545,7 +571,7 @@
     {
       "id": "bb_side_v02_hoop_back",
       "category": "prop",
-      "description": "Side-view hoop v02, back layer (G8R): grey lattice post on a box frame standing on the court behind the baseline, a truss arm, a white backboard with a red border and red target square turned a little towards the court, a bracket, the rim's far half and the net's grey back cords. Left hoop; mirror it for the right (positions in side_court_v02.json). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view hoop v02, back layer (G8R): grey lattice post on a box frame standing on the court behind the baseline, a truss arm, a white backboard with a red border and red target square turned a little towards the court, a bracket, the rim's far half and the net's grey back cords. Left hoop; mirror it for the right (positions in side_court_v02.json). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -562,7 +588,9 @@
         "frame_height": 209
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -574,7 +602,7 @@
     {
       "id": "bb_side_v02_hoop_front",
       "category": "prop",
-      "description": "Side-view hoop v02, front layer (G8R): the rim's near half (orange, 2 px, ink outline, 30 px wide) and the white front cords of the 22 px net, drawn over the ball. Frame 0 rest, frames 1-3 the net swishing (stretched, swinging forward, swinging back). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view hoop v02, front layer (G8R): the rim's near half (orange, 2 px, ink outline, 30 px wide) and the white front cords of the 22 px net, drawn over the ball. Frame 0 rest, frames 1-3 the net swishing (stretched, swinging forward, swinging back). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "uit_basketball_court_reference"
@@ -591,7 +619,9 @@
         "frame_height": 27
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -1534,7 +1564,7 @@
     {
       "id": "char_athlete_v02",
       "category": "character",
-      "description": "Side-view basketball athlete v02 (G8R): a chibi (~2.5 heads, 88 px standing) in a three-quarter view facing right (body turned ~30 degrees to the camera: chest number and both eyes visible), the player's campus paperdoll in sport clothes. 64x96 frames, origin = frame pixel (32, 92) between the feet; one row per animation, 6 columns (layout and per-frame anchors in game/data/minigames/basketball/athlete_v02_frames.json). Eleven 384x1248 layer sheets composited body -> jersey -> hair: body (skin with the paperdoll SKIN_KEY ramp, face with neutral/effort/stunned/happy expressions, brows in the HAIR_KEY ramp, navy shorts with a pale side stripe, white socks and chunky shoes), jersey_red (#c46c56 ramp, number 7) and jersey_green (#527a49 ramp, number 3), each also as a _mirror sheet whose number glyph is pre-flipped for the mirrored, left-facing sprite, and the paperdoll's six hair styles (short, side_part, curly, ponytail, long, bun) in the HAIR_KEY ramp. Animations: idle 4, run 6, dribble 6, jump 4, shoot 4, fake 3, dunk 4, steal 3, block 3, dash 3, super 4, stun 2, celebrate 4. The ball is never drawn; the JSON gives its centre (hand), the palm, the head centre and tilt, the expression and airborne per frame. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "description": "Side-view basketball athlete v02 (G8R): a chibi (~2.5 heads, 88 px standing) in a three-quarter view facing right (body turned ~30 degrees to the camera: chest number and both eyes visible), the player's campus paperdoll in sport clothes. 64x96 frames, origin = frame pixel (32, 92) between the feet; one row per animation, 6 columns (layout and per-frame anchors in game/data/minigames/basketball/athlete_v02_frames.json). Eleven 384x1248 layer sheets composited body -> jersey -> hair: body (skin with the paperdoll SKIN_KEY ramp, face with neutral/effort/stunned/happy expressions, brows in the HAIR_KEY ramp, navy shorts with a pale side stripe, white socks and chunky shoes), jersey_red (#c46c56 ramp, number 7) and jersey_green (#527a49 ramp, number 3), each also as a _mirror sheet whose number glyph is pre-flipped for the mirrored, left-facing sprite, and the paperdoll's six hair styles (short, side_part, curly, ponytail, long, bun) in the HAIR_KEY ramp. Animations: idle 4, run 6, dribble 6, jump 4, shoot 4, fake 3, dunk 4, steal 3, block 3, dash 3, super 4, stun 2, celebrate 4. The ball is never drawn; the JSON gives its centre (hand), the palm, the head centre and tilt, the expression and airborne per frame. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
       "source_refs": {
         "depends_on": [
           "char_paperdoll_v02"
@@ -1551,7 +1581,9 @@
         "frame_height": 96
       },
       "pivot": null,
-      "godot_scenes": [],
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn"
+      ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",

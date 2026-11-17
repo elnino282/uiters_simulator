@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_ball",
   "kind": "prop",
   "status": "review",
-  "description": "Side-view ball v02 (G8R): 16x16, a classic orange ball with dark seams, an ink outline and a highlight upper left; 4 frames turn the seams 45 degrees each (the pattern repeats every half turn). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Side-view ball v02 (G8R): 16x16, a classic orange ball with dark seams, an ink outline and a highlight upper left; 4 frames turn the seams 45 degrees each (the pattern repeats every half turn). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

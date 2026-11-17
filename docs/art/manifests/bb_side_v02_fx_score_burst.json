@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_fx_score_burst",
   "kind": "effect",
   "status": "review",
-  "description": "Basket burst v02 (G8R): 4 frames of 48x48, a white star flash, a sparkle ring, then confetti (warm, cream and green, no blue) flying out and falling. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Basket burst v02 (G8R): 4 frames of 48x48, a white star flash, a sparkle ring, then confetti (warm, cream and green, no blue) flying out and falling. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

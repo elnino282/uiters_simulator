@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_bg_pavement",
   "kind": "prop",
   "status": "review",
-  "description": "Side-view court v02 pavement strip (G8R): the court's front lip, a lit kerb and calm concrete slabs under the HUD's bottom band. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Side-view court v02 pavement strip (G8R): the court's front lip, a lit kerb and calm concrete slabs under the HUD's bottom band. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

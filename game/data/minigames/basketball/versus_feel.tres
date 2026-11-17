@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="VersusFeel" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_feel.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+pose_anims = {
+&"block": {
+"anim": &"block",
+"clock": &"air",
+"frames": [0, 1, 2, 2]
+},
+&"celebrate": {
+"anim": &"celebrate",
+"clock": &"loop",
+"frames": [0, 1, 2, 3]
+},
+&"dash": {
+"anim": &"dash",
+"clock": &"ticks",
+"frames": [0, 1, 2],
+"ticks": [0, 3, 6]
+},
+&"dribble": {
+"anim": &"dribble",
+"clock": &"loop",
+"frames": [0, 1, 2, 3, 4, 5]
+},
+&"dunk": {
+"anim": &"dunk",
+"clock": &"ticks",
+"frames": [0, 1, 2, 3],
+"ticks": [0, 6, 14, 20]
+},
+&"fake": {
+"anim": &"fake",
+"clock": &"ticks",
+"frames": [0, 1, 2],
+"ticks": [0, 3, 8]
+},
+&"idle": {
+"anim": &"idle",
+"clock": &"loop",
+"frames": [0, 1, 2, 3]
+},
+&"jump": {
+"anim": &"jump",
+"clock": &"air",
+"frames": [0, 1, 2, 3]
+},
+&"run": {
+"anim": &"run",
+"clock": &"loop",
+"frames": [0, 1, 2, 3, 4, 5]
+},
+&"shoot": {
+"anim": &"shoot",
+"clock": &"ticks",
+"frames": [2, 3],
+"ticks": [0, 8]
+},
+&"shoot_charge": {
+"anim": &"shoot",
+"clock": &"ticks",
+"frames": [0, 1],
+"ticks": [0, 7]
+},
+&"steal": {
+"anim": &"steal",
+"clock": &"ticks",
+"frames": [0, 1, 2],
+"ticks": [0, 4, 10]
+},
+&"stun": {
+"anim": &"stun",
+"clock": &"loop",
+"frames": [0, 1]
+},
+&"super": {
+"anim": &"super",
+"clock": &"ticks",
+"frames": [0, 1, 2],
+"ticks": [0, 8, 16]
+}
+}
+metadata/note = "View-only feel of the side-view versus match (G8R, PD-059); defaults in VersusFeel (versus_feel.gd). pose_anims: shoot_charge rises at match.tres fake_ticks (7), steal reaches at steal_active_tick (4), dunk/dash/super/fake frames end before their action ends; side_view_test checks it. Tune after playtests."

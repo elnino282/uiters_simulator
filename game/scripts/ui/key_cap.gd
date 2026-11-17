@@ -3,6 +3,7 @@ class_name KeyCap
 extends Control
 ## A key cap in the [E] prompt's style (UI_STYLE §6): ink outline, #c46c56 face, a 1 px #914b4b shadow and the key's
 ## name in ink. Wide enough for its text ("T", "M", "Esc"); 19 px tall. Drawn with filled rects on whole pixels.
+## Uiters Pixel has no arrow glyphs, so "←" and "→" are drawn as a pixel arrow (G8R, the versus controls page).
 
 const HEIGHT := 19.0
 ## Face padding on each side of the text.
@@ -12,6 +13,17 @@ const BASELINE := 13.0
 const INK := Color("222034")
 const FACE := Color("c46c56")
 const SHADOW := Color("914b4b")
+## The arrow keys' pixels ("#"), pointing right; "←" mirrors it.
+const ARROW: PackedStringArray = [
+	"...#...",
+	"...##..",
+	"######.",
+	"#######",
+	"######.",
+	"...##..",
+	"...#...",
+]
+const ARROW_TOP := 5.0
 
 @export var text: String = "E":
 	set(value):
@@ -30,9 +42,23 @@ func _draw() -> void:
 	draw_rect(Rect2(1, 1, width - 2, 16), FACE)
 	draw_rect(Rect2(1, 17, width - 2, 1), SHADOW)
 	var x := floorf((width - _text_width()) / 2.0)
+	if _is_arrow():
+		var left := text == "←"
+		for row in ARROW.size():
+			for column in ARROW[row].length():
+				if ARROW[row][column] == "#":
+					var at := ARROW[row].length() - 1 - column if left else column
+					draw_rect(Rect2(x + at, ARROW_TOP + row, 1, 1), INK)
+		return
 	draw_string(get_theme_default_font(), Vector2(x, BASELINE), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			get_theme_default_font_size(), INK)
 
 
+func _is_arrow() -> bool:
+	return text == "←" or text == "→"
+
+
 func _text_width() -> float:
+	if _is_arrow():
+		return float(ARROW[0].length())
 	return get_theme_default_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_default_font_size()).x

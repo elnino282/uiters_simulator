@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_fx_stun_stars",
   "kind": "effect",
   "status": "review",
-  "description": "Stun stars v02 (G8R): 4 frames of 24x10, three small outlined stars orbiting on a flat ellipse over a head (near stars bigger). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Stun stars v02 (G8R): 4 frames of 24x10, three small outlined stars orbiting on a flat ellipse over a head (near stars bigger). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

@@ -183,6 +183,49 @@ Bản vẽ bằng script ở trên chưa đạt. Chủ dự án nhận xét:
 | R3 | Lõi, AI, màn đấu, menu (offline) | |
 | R4 | Online 1v1, Elo | **Cổng R2:** chơi thử NPC và hai cửa sổ |
 
+### R.10 Màn đấu nhìn ngang với art v02 (17/11)
+- **Chiếu lên màn:** điểm `(x, z)` của trận vẽ ở `(x, floor_y − z)`, `floor_y` = 316 lấy từ `side_court_v02.json`. Camera đứng yên. `side_view_test` kiểm tra vành, vạch 3 điểm và hai đầu sân của `match.tres` khớp với art.
+- **Thứ tự vẽ** (`versus.tscn`):
+  1. nền và nửa sau hai rổ (`SideCourt` BACK);
+  2. bóng đổ (`SideShadows`);
+  3. cầu thủ (`AthleteView`, xếp theo x);
+  4. bóng (`VersusBall`);
+  5. nửa trước vành và lưới (`SideCourt` FRONT), nên bóng rơi qua lưới thì đi sau vành;
+  6. hiệu ứng (`SideFx`);
+  7. HUD (`VersusHud`).
+- **Dữ liệu art:** `VersusArt` đọc `side_court_v02.json` và `athlete_v02_frames.json`.
+- **Cầu thủ:**
+  - Ghép ba lớp thân → áo → tóc. Quay trái thì lật sprite và dùng tấm áo `left`.
+  - Màu da và tóc đổi bằng đúng shader của paperdoll (`paperdoll_swap.gdshader`).
+  - Cầu thủ của người chơi mặc `AvatarLook` của người chơi: shell đưa vào `VersusWiring.player_look`, wiring gán vào `VersusScreen.my_look`, không tra cứu toàn cục.
+  - NPC và người chơi online khác nhận một look cố định theo ghế và tên (`VersusArt.look_for`), vì server chưa gửi look trong trận.
+- **Tư thế → khung hình:** bảng `pose_anims` trong `versus_feel.tres`.
+  - `shoot_charge` dùng khung 0–1 của `shoot`, đổi khung ở `fake_ticks`. `shoot` dùng khung 2–3.
+  - Ném, giả ném, úp rổ, cướp, lướt, siêu ném chạy theo `action_tick` của sim. Khung với tay của cú cướp rơi đúng `steal_active_tick`.
+  - Nhảy và chặn chạy theo `vz` (lấy đà, lên, xuống, tiếp đất).
+  - Còn lại lặp theo fps của tấm sprite.
+  - Bóng đang cầm vẽ ở điểm `hand` của khung (art quyết định chỗ vẽ, sim giữ điểm tay của luật). Khi dẫn bóng, bóng nảy từ tay xuống sàn hai lần mỗi vòng.
+- **Cảm giác** (`VersusFeel`, `versus_feel.tres`; chỉ ở phần nhìn):
+  - rung màn khi úp rổ và chặn;
+  - hitstop 4–5 tick khi chặn và khi siêu ném rời tay (chỉ đứng hình phần vẽ sân);
+  - lưới rung, bụi khi tiếp đất và khi lướt, vệt lửa, chấm quỹ đạo;
+  - chữ nổi lên rồi rơi;
+  - test chạy hai trận giống nhau, một trận bị rung và hitstop liên tục; snapshot của sim vẫn giống từng byte.
+  - Cài đặt chưa có mục "giảm chuyển động", nên rung chưa tắt được.
+- **HUD** theo Figma 112:173 (bản cuối):
+  - Bảng tỉ số gỗ ở giữa trên, gồm chip đội có mặt 16×16 cắt từ khung đứng, điểm, đồng hồ "0:42" trên "Hiệp 1" / "Hiệp phụ".
+  - Hai ô Siêu ném nền mực viền gỗ sát hai bên bảng, đáy thẳng hàng với bảng. Thanh đầy thì sáng viền; ô của người chơi khi đầy ghi "SIÊU NÉM sẵn sàng · I".
+  - Thanh lực 28×5 giữa thẻ tên và đầu người chơi.
+  - Chữ nổi: CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3.
+  - Đếm 3-2-1 trong lần giao bóng đầu, rồi "Bắt đầu!"; "Hiệp phụ!" khi vào hiệp phụ; "Hết giờ!" khi hết trận.
+  - Dải phím gỗ cao 22 px ở y 337–359, "Esc Tạm dừng" ở góc phải dưới.
+  - Chip "Online · N ms" ở góc phải trên: ước lượng từ số Intent chưa được server xác nhận × 16,7 ms.
+- **Khác Figma:**
+  - Bảng tỉ số cao 40 px thay vì 36: font Uiters Pixel 16 px cần chỗ cho hai dòng giữa viền gỗ. Bảng vẫn nằm trong dải yên 0–44.
+  - Đếm 3-2-1 nằm gọn trong 60 tick giao bóng của sim, mỗi số khoảng 0,33 giây. Muốn chậm hơn phải tăng `inbound_ticks`, tức là đổi luật.
+- **Menu:** chữ theo Figma v2 (109:152, 109:287, 109:522, 109:642): bỏ 2v2, chuyền và L chặn; đội "XANH LÁ". Bảng kết quả đặt Bạn và đối thủ cạnh nhau, có thêm Úp rổ và Siêu ném. Nền các menu vẫn là sân top-down cũ.
+- **Điều khiển cảm ứng:** chưa có. Tab Android trong Cách chơi vẫn khóa ("Sắp có"); frame 17 (112:294) để dành cho G11.
+
 ---
 
 ## 0. Quyết định đã duyệt (15/11)

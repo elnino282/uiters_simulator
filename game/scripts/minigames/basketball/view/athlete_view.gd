@@ -1,146 +1,149 @@
 class_name AthleteView
 extends Node2D
-## One athlete of the versus match on screen (G8, PD-045). It only reads an AthleteState: where it stands (this
-## node's position is the feet on the court, so the Y-sort is by the ground), how high it is (the body is drawn
-## `z` pixels up, the shadow stays on the ground), which way it faces and what it is doing. The pose comes from the
-## athlete sheet through VersusArt; without art it is the greybox figure of the Figma mock (a white block with a
-## band in the team colour). Changing the art never touches the simulation.
+## One athlete of the side-view versus match on screen (G8R, PD-059; art v02). It only reads an AthleteState and
+## the pose MatchSim.pose_of() names; changing the art never touches the simulation. This node sits on the feet:
+## (x, floor_y − z) through VersusArt.to_screen(), on whole pixels.
+## The figure is three layer sheets (body → jersey → hair) of athlete_v02_frames.json, recoloured to the player's
+## AvatarLook by the paperdoll's palette swap. Frames face right; facing left mirrors the sprite and wears the jersey's
+## `left` sheet (its number pre-flipped). VersusFeel.pose_anims maps each pose to an animation and how its frames
+## advance: looping at the sheet's fps on the view clock, by the action's tick (so a shot's dip and release, a
+## lunge's reach and a dunk's slam happen on the simulation's ticks), or by the jump. Over the head: the name tag,
+## and the stun stars while stunned. The ball's place in the hands comes from the frame's `hand` anchor.
 
-const INK := Color("222034")
 const PANEL := Color("eee5cf")
-const SHADOW := Color(0.133, 0.125, 0.204, 0.35)
 const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
-const RING_BACK := Color(0.4, 0.4, 0.4, 0.8)
-const RING_GREEN := Color("a4bb72")
-const RING_HAND := Color("e5ac69")
-const RING_RADIUS := 20.0
-## Simulation ticks per animation frame.
-const TICKS_PER_FRAME := 7
-const TAG_GAP := 4.0
+## The skull's half height in the v02 frames: the top of the head is this far above the `head` anchor.
+const HEAD_RADIUS := 21.0
+const TAG_HEIGHT := 13.0
+const TAG_PADDING := 3.0
+const TAG_BASELINE := 11.0
+## Gap between the top of the head and the name tag (the shot meter sits in it).
+const TAG_GAP := 10.0
+const STARS_GAP := 6.0
 
 var state: AthleteState
 var art: VersusArt
-var params: MatchParams
-## Which sheet variant this athlete uses (teammates differ).
-var variant: int = 0
-var display_name: String = "":
-	set(value):
-		display_name = value
-		queue_redraw()
-## The local player's athlete shows the timing ring.
+var feel: VersusFeel
+## The pose MatchSim.pose_of() gives for this athlete now (set by the screen each tick).
+var pose: StringName = &"idle"
+var display_name: String = ""
+## The player's own athlete (the shot meter is drawn for it).
 var is_local: bool = false
-## Set by the screen each tick.
-var has_ball: bool = false
-var tick: int = 0
-## Half-width of the green window now (ticks), for the ring.
-var green_ticks: float = 4.0
-## A short pose forced by an event (the pass), and for how many ticks more.
-var _forced: StringName = &""
-var _forced_ticks: int = 0
+## View ticks this athlete has been drawn (the clock of looping animations; it stops during a hitstop).
+var view_ticks: int = 0
+var _look: AvatarLook = AvatarLook.new()
 
 
-func force_pose(anim: StringName, ticks: int) -> void:
-	_forced = anim
-	_forced_ticks = ticks
+func setup(athlete: AthleteState, versus_art: VersusArt, versus_feel: VersusFeel, look: AvatarLook) -> void:
+	state = athlete
+	art = versus_art
+	feel = versus_feel
+	_look = look
+	material = VersusArt.swap_material(look)
+	refresh()
 
 
-## Called once per simulation tick after the state changed.
+func look() -> AvatarLook:
+	return _look
+
+
+## Moves the node to the athlete's feet and redraws it; called once per view tick.
 func refresh() -> void:
-	position = state.pos.round()
-	_forced_ticks = maxi(_forced_ticks - 1, 0)
+	position = art.to_screen(state.pos.x, state.z).round()
 	queue_redraw()
 
 
-## The animation, its direction and its frame for the state now.
-func pose() -> Array:
-	var direction := &"side"
-	if absf(state.facing.y) > absf(state.facing.x):
-		direction = &"down" if state.facing.y > 0.0 else &"up"
-	var moving := not state.vel.is_zero_approx()
-	var by_time := tick / TICKS_PER_FRAME
-	if _forced_ticks > 0:
-		return [_forced, &"side", 0 if _forced_ticks > 6 else 1]
-	match state.action:
-		AthleteState.Action.JUMP_SHOT:
-			return [&"shoot", &"side", 0 if state.action_tick < params.fake_ticks else 1]
-		AthleteState.Action.FAKE:
-			return [&"fake", &"side", 0 if state.action_tick < params.fake_recover_ticks / 2 else 1]
-		AthleteState.Action.DUNK:
-			return [&"dunk", &"side", mini(state.action_tick * 3 / maxi(params.dunk_ticks, 1), 2)]
-		AthleteState.Action.STEAL:
-			return [&"steal", &"side", 0 if state.action_tick < params.steal_active_tick else 1]
-		AthleteState.Action.JUMP:
-			return [&"block", &"side", 0 if state.vz > 0.0 else 1]
-		AthleteState.Action.SUPER:
-			return [&"shoot", &"side", 0]
-		AthleteState.Action.SHOOT:
-			return [&"shoot", &"side", 2]
-		AthleteState.Action.DASH:
-			return [&"dash", &"side", by_time]
-		AthleteState.Action.STUN:
-			return [&"steal", &"side", 1]
-		AthleteState.Action.CELEBRATE:
-			return [&"celebrate", &"side", tick / 12]
-	if state.z > 0.0:
-		return [&"shoot", &"side", 2]  # coming down after the release
-	if has_ball:
-		return [&"dribble", direction, by_time]
-	return [&"run" if moving else &"idle", direction, by_time if moving else tick / 30]
+func mirrored() -> bool:
+	return state.facing.x < 0.0
+
+
+## [animation, frame index] shown for the pose now.
+func current_frame() -> Array:
+	var entry: Dictionary = feel.pose_anims.get(pose, feel.pose_anims.get(&"idle", {}))
+	var anim_name := StringName(entry.get("anim", &"idle"))
+	var frames: Array = entry.get("frames", [0])
+	var at := 0
+	match StringName(entry.get("clock", &"loop")):
+		&"ticks":
+			var ticks: Array = entry.get("ticks", [0])
+			for i in mini(ticks.size(), frames.size()):
+				if state.action_tick >= int(ticks[i]):
+					at = i
+		&"air":
+			if state.action_tick < feel.takeoff_ticks:
+				at = 0
+			elif state.vz > 0.0:
+				at = 1
+			elif state.z < feel.landing_height:
+				at = 3
+			else:
+				at = 2
+		_:
+			at = int(view_ticks * float(art.anim(anim_name).get("fps", 8)) / 60.0) % frames.size()
+	return [anim_name, int(frames[mini(at, frames.size() - 1)])]
+
+
+## A frame point ("hand", "head") of the shown frame on the screen, mirrored with the sprite.
+func anchor_point(kind: String) -> Vector2:
+	var shown := current_frame()
+	var point := art.anchor(shown[0], kind, shown[1])
+	if mirrored():
+		point.x = -point.x
+	return position + point
+
+
+## Where the held ball's centre is drawn now: at the hand, or bouncing between the hand and the floor in time with
+## the dribble.
+func ball_point(ball_radius: float) -> Vector2:
+	var hand := anchor_point("hand")
+	var shown := current_frame()
+	if pose != &"dribble":
+		return hand
+	var entry := art.anim(shown[0])
+	var count := maxf(float(entry.get("count", 6)), 1.0)
+	var cycle := fmod(view_ticks * float(entry.get("fps", 12)) / 60.0, count) / count
+	var phase := fmod(cycle * feel.dribble_bounces, 1.0)
+	var lowest := art.floor_y() - ball_radius
+	return Vector2(hand.x, lerpf(lowest, hand.y, absf(cos(phase * PI))))
+
+
+## The top of the head on the screen (the shot meter and the tag go above it).
+func head_top() -> Vector2:
+	return anchor_point("head") - Vector2(0.0, HEAD_RADIUS)
 
 
 func _draw() -> void:
-	if state == null:
+	if state == null or art == null:
 		return
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2(0, 0), 7.0, SHADOW)
+	var shown := current_frame()
+	var region := art.frame_region(shown[0], shown[1])
+	var origin := art.origin()
+	var mirror := mirrored()
+	if mirror:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
+	for sheet in art.athlete_layers(state.team, _look.get_id(&"hair_style"), mirror):
+		draw_texture_rect_region(sheet, Rect2(-origin, region.size), region)
 	draw_set_transform(Vector2.ZERO)
-	var lift := Vector2(0, -roundf(state.z))
-	var sheet := art.athlete_sheet(state.team, variant) if art != null and art.has_athletes() else null
-	var top := -32.0
-	if sheet != null:
-		var chosen := pose()
-		var region := art.athlete_region(chosen[0], chosen[1], chosen[2])
-		if region.size == Vector2.ZERO:
-			region = art.athlete_region(&"idle", &"side", 0)
-		var mirror: bool = chosen[1] == &"side" and state.facing.x < 0.0
-		top = -region.size.y
-		var target := Rect2(lift + Vector2(-region.size.x / 2.0, -region.size.y), region.size)
-		if mirror:
-			target = Rect2(target.position + Vector2(target.size.x, 0), Vector2(-target.size.x, target.size.y))
-		draw_texture_rect_region(sheet, target, region)
-	else:
-		# Greybox: the Figma mock's figure.
-		top = -24.0
-		var body := Rect2(lift + Vector2(-5, -24), Vector2(10, 24))
-		draw_rect(body.grow(1.0), INK)
-		draw_rect(body, PANEL)
-		draw_rect(Rect2(body.position + Vector2(0, 9), Vector2(10, 6)), TEAM_COLOURS[state.team])
-		draw_rect(Rect2(lift + Vector2(state.facing.x * 5.0 - 1.0, -20), Vector2(2, 2)), INK)
-	if is_local and state.action == AthleteState.Action.JUMP_SHOT:
-		_draw_ring(lift + Vector2(0, top / 2.0))
+	var top := head_top() - position
+	if pose == &"stun":
+		_draw_stars(top - Vector2(0.0, STARS_GAP))
 	if not display_name.is_empty():
-		_draw_tag(lift + Vector2(0, top - TAG_GAP))
+		_draw_tag(top - Vector2(0.0, TAG_GAP))
 
 
-## The timing ring: a grey circle, the green window around the sweet tick at the top, and a hand that goes round
-## with the jump; let go while the hand is in the green.
-func _draw_ring(centre: Vector2) -> void:
-	var turn := TAU / float(params.max_hold_ticks)
-	var start := -PI / 2.0 - params.sweet_tick * turn
-	draw_arc(centre, RING_RADIUS, 0.0, TAU, 40, RING_BACK, 3.0)
-	draw_arc(centre, RING_RADIUS, -PI / 2.0 - green_ticks * turn, -PI / 2.0 + green_ticks * turn, 12, RING_GREEN, 3.0)
-	var angle := start + state.action_tick * turn
-	draw_line(centre + Vector2.from_angle(angle) * (RING_RADIUS - 4.0), centre + Vector2.from_angle(angle) * (RING_RADIUS + 3.0), RING_HAND, 2.0)
+func _draw_stars(centre: Vector2) -> void:
+	var sheet := art.part_texture("fx_stun_stars")
+	if sheet == null:
+		return
+	var entry := art.part("fx_stun_stars")
+	var region := art.part_region("fx_stun_stars", int(view_ticks * feel.stars_fps / 60.0))
+	draw_texture_rect_region(sheet, Rect2((centre - VersusArt.vector(entry.get("centre", [12, 4]))).round(), region.size), region)
 
 
 func _draw_tag(base: Vector2) -> void:
-	var font := get_theme_default_font_or_fallback()
-	var font_size := 16
+	var font := ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null else ThemeDB.fallback_font
+	var font_size := ThemeDB.get_project_theme().default_font_size if ThemeDB.get_project_theme() != null else 16
 	var width := font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var box := Rect2(roundf(base.x - width / 2.0 - 3.0), roundf(base.y - 13.0), width + 6.0, 13.0)
+	var box := Rect2(roundf(base.x - width / 2.0 - TAG_PADDING), roundf(base.y - TAG_HEIGHT), width + TAG_PADDING * 2.0, TAG_HEIGHT)
 	draw_rect(box, TEAM_COLOURS[state.team])
-	draw_string(font, Vector2(box.position.x + 3.0, box.position.y + 11.0), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PANEL)
-
-
-func get_theme_default_font_or_fallback() -> Font:
-	return ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null and ThemeDB.get_project_theme().default_font != null else ThemeDB.fallback_font
+	draw_string(font, box.position + Vector2(TAG_PADDING, TAG_BASELINE), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PANEL)

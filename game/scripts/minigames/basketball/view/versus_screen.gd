@@ -1,70 +1,79 @@
 class_name VersusScreen
 extends Control
-## 16 · HUD thi đấu (G8, Figma 63:75, half scale): one versus match. It owns the MatchSim and steps it once per
-## physics frame (60 Hz) with one Intent per seat: the player's keys (LocalInput: A/D, J throw, K steal, W/Space
-## jump, Shift dash, I super; PD-046, PD-059) and a computer player on the other seat (AIInput). Side view (G8R): the
-## match's x is the screen's x and the court stands still; this screen is the old one kept running until the
-## side-view screen replaces it (it ignores energy). On top: the scoreboard (the clock, whose turn), the names over the
-## heads, the timing ring round the player's athlete in a jump shot, the zone hint (2 or 3 points), a word for a
-## block, a steal and a dunk, the key hints and Esc for the match's own pause (64:81), which also opens the controls
-## page (62:200). Offline the pause stops the match. It reports through signals; VersusWiring listens.
+## 16 · HUD thi đấu PC v2 (G8R, PD-059; Figma 112:173, half scale): one side-view 1v1 versus match. It owns the
+## MatchSim and steps it once per physics frame (60 Hz) with one Intent per seat: the player's keys (LocalInput: A/D,
+## W jump, J throw, K steal, Shift dash, I super) and a computer player on the other seat (AIInput). Offline the
+## pause stops the match. It reports through signals; VersusWiring listens.
+## The picture (art v02, VersusArt): the whole court on one fixed screen, a point (x, z) of the match at
+## (x, floor_y − z). Back to front: the court and the hoops' back halves (SideCourt BACK), the floor shadows, the
+## athletes (AthleteView, sorted by x), the ball, the hoops' front halves with their nets (SideCourt FRONT), the
+## effects (SideFx), then the HUD (VersusHud). The player's athlete wears the player's AvatarLook (`my_look`, given by
+## VersusWiring); everyone else gets a look of their own from their seat and name.
+## Feel (VersusFeel, versus_feel.tres), all view-only: the court shakes on a dunk and a block, the drawing stands still
+## for a few frames (hitstop) on a block and a super shot's release, the net swishes after a basket, dust flies when
+## someone lands or dashes, words pop up over the court. The simulation and the netcode never wait for any of it.
 ## Online (G9, start_online): the server runs the match and this screen only shows a MatchClient's view of it: the
 ## player's keys go to the client, which predicts the player's athlete and shows the others and the ball 100 ms
-## behind; someone who watches has no seat and no keys. The pause does not stop an online match; the scoreboard
-## shows the clock; the key hints give way to the room chat.
+## behind; someone who watches has no seat and no keys. The pause does not stop an online match; the key hints give
+## way to the room chat and the chip shows the delay.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, seconds, stats, rated}.
 signal match_finished(summary: Dictionary)
 signal leave_requested
 
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
+const FEEL: VersusFeel = preload("res://data/minigames/basketball/versus_feel.tres")
 const PAUSE_SCENE := "res://scenes/minigames/basketball/versus_pause.tscn"
 const HOW_TO_SCENE := "res://scenes/minigames/basketball/versus_how_to.tscn"
-const TEAM_NAMES: PackedStringArray = ["ĐỎ", "XANH"]
-const TEAM_TURN: PackedStringArray = ["Lượt: Đỏ tấn công", "Lượt: Xanh tấn công"]
-const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
-const CLOCK_FORMAT := "%d:%02d"
-const OVERTIME := "Hiệp phụ · %d:%02d"
-const WATCHING := "Đang xem trận"
+const CLOCK_FORMAT := VersusHud.CLOCK_FORMAT
 const YOU := "Bạn"
-## Fictional students on the other seats.
-const NPC_NAMES: PackedStringArray = ["Minh Anh", "Gia Huy", "Lan Chi", "Quốc Bảo"]
-const ZONE_TEXT := {2: "Trong vạch · 2 điểm", 3: "Ngoài vạch · 3 điểm"}
-const WORDS := {&"block": "CHẶN!", &"steal": "CƯỚP!", &"dunk": "ÚP RỔ!"}
-const SCORE_FORMAT := "+%d"
-const POPUP_COLOUR := Color("e5ac69")
-const INK := Color("222034")
-const PANEL := Color("eee5cf")
-## The floor's row on the screen (the match's x is already the screen's x).
-const VIEW_CENTRE := Vector2(320, 240)
-## Ticks a word stays over the court.
-const WORD_TICKS := 50
+## Fictional students on the other seat.
+const NPC_NAMES: PackedStringArray = ["Gia Huy", "Minh Anh", "Lan Chi", "Quốc Bảo"]
 ## Ticks the finished match stays on screen before the result.
 const END_TICKS := 90
 
 var sim: MatchSim
 var mode: StringName = &"npc_1v1"
 var difficulty: StringName = &"normal"
-## The seat the player controls.
+## The seat the player controls (-1: watching).
 var my_seat: int = 0
+## The player's look (VersusWiring sets it before start), or null for a look from the seat.
+var my_look: AvatarLook
 var paused: bool = false
 var art := VersusArt.new()
+var feel: VersusFeel = FEEL
 ## One input source per seat: LocalInput or AIInput.
 var inputs: Array = []
-var stats := {"shots": 0, "makes": 0, "threes": 0, "dunks": 0, "steals": 0, "blocks": 0}
+## The player's statistics for the result, and the other side's (everything, for someone who only watches).
+var stats := _new_stats()
+var opponent_stats := _new_stats()
 ## The online match's client, or null offline.
 var online: MatchClient
+var views: Array[AthleteView] = []
+## View ticks the court's drawing still stands still (hitstop), and the shake still running.
+var hitstop_left: int = 0
+var shake_left: int = 0
+var _shake_ticks: int = 1
+var _shake_amplitude: float = 0.0
+var _shake_rng := RandomNumberGenerator.new()
 var _local := LocalInput.new()
-var _views: Array[AthleteView] = []
-var _ball: VersusBall
-var _word_ticks: int = 0
 var _end_ticks: int = -1
+## The seat whose super shot is winding up (its next shot is the release), or -1.
+var _super_seat: int = -1
+## Per seat: the feet's height and the action on the last drawn tick (dust on landing and dashing).
+var _last_z: PackedFloat32Array = PackedFloat32Array()
+var _last_action: PackedInt32Array = PackedInt32Array()
 var _pause: Control
 var _how_to: Control
 
-@onready var _court: VersusCourt = %Court
-@onready var _sorted: Node2D = %Sorted
-@onready var _word: OutlineLabel = %Word
+@onready var world: Node2D = %World
+@onready var court_back: SideCourt = %CourtBack
+@onready var court_front: SideCourt = %CourtFront
+@onready var shadows: SideShadows = %Shadows
+@onready var athletes: Node2D = %Athletes
+@onready var ball_view: VersusBall = %Ball
+@onready var fx: SideFx = %Fx
+@onready var hud: VersusHud = %Hud
 
 
 func _ready() -> void:
@@ -80,24 +89,22 @@ func _ready() -> void:
 		_pause.connect(&"how_to_requested", _open_how_to)
 	if _how_to != null:
 		_how_to.connect(&"back_requested", _close_how_to)
-	_style_chip(%RedChip, TEAM_COLOURS[0])
-	_style_chip(%GreenChip, TEAM_COLOURS[1])
-	_style_chip(%Zone, INK)
-	(%WinLabel as Label).text = CLOCK_FORMAT % [PARAMS.match_seconds / 60, PARAMS.match_seconds % 60]
+	for node: Node in [court_back, court_front, shadows, ball_view, fx]:
+		node.call(&"setup", art, feel)
 
 
 ## Starts a match against the computer: `match_mode` is "npc_1v1", `level` an AIParams level.
 func start(match_mode: StringName, level: StringName, rng_seed: int) -> void:
 	mode = match_mode
 	difficulty = level
-	var team_size := 1
 	var level_params: AIParams = load("res://data/minigames/basketball/ai_%s.tres" % level)
-	sim = MatchSim.new(PARAMS, team_size, rng_seed)
+	sim = MatchSim.new(PARAMS, 1, rng_seed)
 	sim.event.connect(_on_event)
 	inputs.clear()
-	for seat in team_size * 2:
+	for seat in 2:
 		inputs.append(_local if seat == my_seat else AIInput.new(level_params, seat, rng_seed * 100 + seat))
-	_build_court(team_size)
+	_shake_rng.seed = rng_seed
+	_build()
 	_refresh()
 
 
@@ -111,8 +118,8 @@ func start_online(client: MatchClient, match_mode: StringName, names: PackedStri
 	sim = client.sim
 	client.event.connect(_on_event)
 	inputs.clear()
-	_build_court(sim.team_size, names)
-	($Hints as Control).hide()
+	_build(names)
+	(%Hints as Control).hide()
 	_refresh()
 
 
@@ -144,6 +151,18 @@ func resume() -> void:
 		_how_to.hide()
 
 
+## The court's drawing stands still for `ticks` view ticks (the match goes on).
+func hitstop(ticks: int) -> void:
+	hitstop_left = maxi(hitstop_left, ticks)
+
+
+## The court (not the HUD) shakes `amplitude` pixels, fading over `ticks`.
+func shake(amplitude: float, ticks: int) -> void:
+	_shake_amplitude = amplitude
+	_shake_ticks = maxi(ticks, 1)
+	shake_left = _shake_ticks
+
+
 func _physics_process(_delta: float) -> void:
 	if sim == null:
 		return
@@ -159,6 +178,7 @@ func _physics_process(_delta: float) -> void:
 		_end_ticks -= 1
 		if _end_ticks == 0:
 			match_finished.emit(_summary())
+		_refresh()
 		return
 	var intents: Array[Intent] = []
 	for source: Variant in inputs:
@@ -179,124 +199,165 @@ func _input(event: InputEvent) -> void:
 		pause()
 
 
-func _build_court(team_size: int, names: PackedStringArray = PackedStringArray()) -> void:
-	_court.params = PARAMS
-	_court.art = art
-	_court.queue_redraw()
-	for child in _sorted.get_children():
-		_sorted.remove_child(child)
+func _build(names: PackedStringArray = PackedStringArray()) -> void:
+	for child in athletes.get_children():
+		athletes.remove_child(child)
 		child.queue_free()
-	_views.clear()
-	for side: int in [-1, 1]:
-		var hoop := VersusHoop.new()
-		_sorted.add_child(hoop)
-		hoop.setup(PARAMS, art, side)
+	views.clear()
+	var looks: Array[AvatarLook] = [null, null]
 	var npc := 0
 	for athlete in sim.athletes:
 		var view := AthleteView.new()
-		view.state = athlete
-		view.art = art
-		view.params = PARAMS
-		view.variant = athlete.seat % team_size
 		view.is_local = athlete.seat == my_seat
 		if view.is_local:
 			view.display_name = YOU
-		elif athlete.seat < names.size():
+		elif athlete.seat < names.size() and not names[athlete.seat].is_empty():
 			view.display_name = names[athlete.seat]
 		else:
 			view.display_name = NPC_NAMES[npc % NPC_NAMES.size()]
 			npc += 1
-		_sorted.add_child(view)
-		_views.append(view)
-	_ball = VersusBall.new()
-	_ball.art = art
-	_sorted.add_child(_ball)
+		var look := my_look if view.is_local and my_look != null else VersusArt.look_for("%d:%s" % [athlete.seat, view.display_name])
+		athletes.add_child(view)
+		view.setup(athlete, art, feel, look)
+		views.append(view)
+		looks[athlete.team] = look
+	_last_z.resize(views.size())
+	_last_action.resize(views.size())
+	for i in views.size():
+		_last_z[i] = sim.athletes[i].z
+		_last_action[i] = sim.athletes[i].action
+	hud.setup(art, feel, PARAMS, looks)
 
 
-## Moves everything on screen to the simulation's state.
+## Moves everything on screen to the match's state: the court only when no hitstop holds it, the HUD always.
 func _refresh() -> void:
-	var ball := online.ball_point() if is_online() else sim.ball_world()
-	if not is_online() and sim.ball_mode == MatchSim.BallMode.HELD and sim.holder >= 0 and sim.athletes[sim.holder].action == AthleteState.Action.FREE:
-		ball.z = sim.athletes[sim.holder].z + PARAMS.carry_height * absf(sin(sim.tick * 0.3))  # the dribble
-	_court.position = Vector2(0.0, VIEW_CENTRE.y)
-	for view in _views:
-		view.has_ball = sim.holder == view.state.seat
-		view.tick = sim.tick
-		if view.is_local:
-			view.green_ticks = ShotModel.green_window(sim.nearest_opponent_distance(view.state), PARAMS)
+	if hitstop_left > 0:
+		hitstop_left -= 1
+	else:
+		_refresh_court()
+	var offset := Vector2.ZERO
+	if shake_left > 0:
+		var strength := _shake_amplitude * float(shake_left) / _shake_ticks
+		offset = Vector2(_shake_rng.randf_range(-1.0, 1.0), _shake_rng.randf_range(-1.0, 1.0)) * strength
+		shake_left -= 1
+	world.position = offset.round()
+	var meter_head: Variant = null
+	if my_seat >= 0 and my_seat < views.size():
+		meter_head = views[my_seat].head_top() + world.position
+	var ping := roundi(online.pending_count() * 1000.0 / 60.0) if is_online() else -1
+	hud.show_match(sim, my_seat, meter_head, ping)
+	hud.advance()
+
+
+func _refresh_court() -> void:
+	court_back.advance()
+	court_front.advance()
+	fx.advance()
+	var feet := PackedVector2Array()
+	for view in views:
+		var athlete := view.state
+		view.pose = sim.pose_of(athlete.seat)
+		view.view_ticks += 1
 		view.refresh()
-	_ball.place(ball)
-	(%RedScore as Label).text = str(sim.rules.score[0])
-	(%GreenScore as Label).text = str(sim.rules.score[1])
-	var turn := %Turn as Label
-	turn.text = TEAM_TURN[sim.rules.possession]
-	turn.add_theme_color_override(&"font_color", TEAM_COLOURS[sim.rules.possession])
-	var win := %WinLabel as Label
-	var seconds := ceili(sim.rules.ticks_left / 60.0)
-	win.text = (OVERTIME if sim.rules.overtime > 0 else CLOCK_FORMAT) % [seconds / 60, seconds % 60]
-	var zone := %Zone as Label
-	zone.visible = my_seat >= 0 and sim.holder == my_seat and sim.rules.phase != MatchRules.Phase.INBOUND
-	if my_seat < 0:
-		turn.text = WATCHING
-	if zone.visible:
-		var me := sim.athletes[my_seat]
-		zone.text = ZONE_TEXT[MatchRules.points_for(me.pos, sim.attack_hoop(me.team), false, PARAMS)]
-		var at := _screen_point(Vector3(me.pos.x, me.pos.y, me.z)) + Vector2(-zone.size.x - 14.0, -22.0)
-		zone.position = at.clamp(Vector2(4, 44), size - zone.size - Vector2(4, 44)).round()
-	if _word_ticks > 0:
-		_word_ticks -= 1
-		_word.visible = _word_ticks > 0
+		feet.append(Vector2(athlete.pos.x, athlete.z))
+		_dust(view)
+	var order := views.duplicate()
+	order.sort_custom(func(a: AthleteView, b: AthleteView) -> bool: return a.state.pos.x < b.state.pos.x)
+	for i in order.size():
+		athletes.move_child(order[i], i)
+	var radius := float(art.part("ball").get("radius", 7.5))
+	var held := sim.holder >= 0 and sim.ball_mode == MatchSim.BallMode.HELD
+	var ball := online.ball_point() if is_online() else sim.ball_world()
+	var at := views[sim.holder].ball_point(radius) if held else art.to_screen(ball.x, ball.z)
+	ball_view.view_ticks += 1
+	ball_view.place(at, sim.ball_mode == MatchSim.BallMode.SHOT, sim.shot_super and not held)
+	shadows.place(feet, Vector2(at.x, art.floor_y() - at.y), true)
 
 
-## Where a point of the match is on the screen.
-func _screen_point(at: Vector3) -> Vector2:
-	return _court.position + Vector2(at.x, at.y - at.z)
+## Dust at the feet of an athlete who just landed or just began a dash.
+func _dust(view: AthleteView) -> void:
+	var athlete := view.state
+	var seat := athlete.seat
+	var landed := _last_z[seat] > 0.0 and athlete.z <= 0.0
+	var dashed := athlete.action == AthleteState.Action.DASH and _last_action[seat] != AthleteState.Action.DASH
+	if landed or dashed:
+		fx.spawn(&"dust", art.to_screen(athlete.pos.x, 0.0), view.mirrored())
+	_last_z[seat] = athlete.z
+	_last_action[seat] = athlete.action
 
 
 func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
-	var mine := sim.team_of(my_seat) if my_seat >= 0 else -1
 	match kind:
 		&"shot":
-			if sim.team_of(a) == mine:
-				stats.shots += 1
+			_count(sim.team_of(a), "shots")
+			if a == _super_seat:
+				_super_seat = -1
+				hitstop(feel.super_hitstop_ticks)
+		&"super":
+			_super_seat = a
+			_count(sim.team_of(a), "supers")
+			_call_over(a, VersusHud.WORDS[kind])
 		&"score":
-			if a == mine:
-				stats.makes += 1
-				if b == 3:
-					stats.threes += 1
-			_show_word(SCORE_FORMAT % b, sim.attack_hoop(a), TEAM_COLOURS[a])
+			_count(a, "makes")
+			if b == 3:
+				_count(a, "threes")
+			var side := MatchRules.attack_side(a)
+			var rim := art.to_screen(PARAMS.rim_x(side), PARAMS.ball.rim_z)
+			court_front.swish(side)
+			fx.spawn(&"burst", rim + Vector2(0.0, float(art.court.get("net_depth", 22)) / 2.0))
+			hud.call_out(VersusHud.POINTS_FORMAT % b, rim - Vector2(0.0, feel.callout_lift))
 		&"dunk":
-			if sim.team_of(a) == mine:
-				stats.shots += 1
-				stats.dunks += 1
+			_count(sim.team_of(a), "shots")
+			_count(sim.team_of(a), "dunks")
+			shake(feel.dunk_shake, feel.dunk_shake_ticks)
+			_call_over(a, VersusHud.WORDS[kind])
 		&"steal":
-			if sim.team_of(a) == mine:
-				stats.steals += 1
-			_show_word(WORDS[kind], sim.athletes[a].pos, POPUP_COLOUR)
+			_count(sim.team_of(a), "steals")
+			_call_over(a, VersusHud.WORDS[kind])
 		&"block":
-			if sim.team_of(a) == mine:
-				stats.blocks += 1
-			_show_word(WORDS[kind], sim.athletes[a].pos, POPUP_COLOUR)
+			_count(sim.team_of(a), "blocks")
+			shake(feel.block_shake, feel.block_shake_ticks)
+			hitstop(feel.block_hitstop_ticks)
+			_call_over(a, VersusHud.WORDS[kind])
+		&"live":
+			if sim.rules.overtime == 0 and sim.tick <= PARAMS.inbound_ticks + 1:
+				hud.show_banner(VersusHud.START)
+		&"overtime":
+			hud.show_banner(VersusHud.OVERTIME_BANNER)
 		&"over":
+			hud.show_banner(VersusHud.TIME_UP)
 			_end_ticks = END_TICKS
-	if kind == &"dunk":
-		_show_word(WORDS[kind], sim.athletes[a].pos, POPUP_COLOUR)
 
 
-func _show_word(text: String, court_point: Vector2, colour: Color) -> void:
-	_word.text = text
-	_word.colour = colour
-	_word.reset_size()
-	var at := _screen_point(Vector3(court_point.x, court_point.y, 56.0)) - Vector2(_word.get_minimum_size().x / 2.0, 0)
-	_word.position = at.clamp(Vector2(4, 44), size - _word.get_minimum_size() - Vector2(4, 44)).round()
-	_word.show()
-	_word_ticks = WORD_TICKS
+## One more `key` for `team`: the player's statistics or the other side's.
+func _count(team: int, key: String) -> void:
+	var bucket := stats if my_seat >= 0 and team == sim.team_of(my_seat) else opponent_stats
+	bucket[key] = int(bucket[key]) + 1
+
+
+static func _new_stats() -> Dictionary:
+	return {"shots": 0, "makes": 0, "threes": 0, "dunks": 0, "steals": 0, "blocks": 0, "supers": 0}
+
+
+## The other side's display name (the result's second column).
+func opponent_name() -> String:
+	for view in views:
+		if not view.is_local:
+			return view.display_name
+	return ""
+
+
+## A word pops up over the head of `seat`'s athlete.
+func _call_over(seat: int, text: String) -> void:
+	if seat < 0 or seat >= views.size():
+		return
+	hud.call_out(text, views[seat].head_top() + world.position - Vector2(0.0, feel.callout_lift))
 
 
 func _summary() -> Dictionary:
 	return {"winner": sim.rules.winner, "my_team": sim.team_of(my_seat), "score": [sim.rules.score[0], sim.rules.score[1]],
 			"mode": String(mode), "difficulty": String(difficulty), "seconds": sim.tick / 60, "stats": stats.duplicate(),
-			"rated": false}
+			"opponent_stats": opponent_stats.duplicate(), "opponent": opponent_name(), "rated": false}
 
 
 func _open_how_to() -> void:
@@ -315,14 +376,3 @@ func _close_how_to() -> void:
 	_how_to.hide()
 	if _pause != null:
 		_pause.call(&"open", is_online())
-
-
-func _style_chip(label: Label, colour: Color) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = colour
-	box.content_margin_left = 4.0
-	box.content_margin_right = 4.0
-	box.content_margin_top = 0.0
-	box.content_margin_bottom = 1.0
-	label.add_theme_stylebox_override(&"normal", box)
-	label.add_theme_color_override(&"font_color", PANEL)

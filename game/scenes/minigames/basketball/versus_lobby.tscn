@@ -12,7 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 62:58 (14 · Phòng chờ trận), half scale"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:386 (14 · Phòng chờ trận v2), half scale"
 
 [node name="Floor" type="Control" parent="."]
 layout_mode = 1
@@ -75,7 +75,7 @@ theme_type_variation = &"OnlineTitlePanel"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
-text = "2v2 Online · Phòng chờ"
+text = "Bạn bè 1v1 · Phòng chờ"
 
 
 [node name="Card" type="PanelContainer" parent="."]
@@ -118,7 +118,7 @@ text = "Đổi đội"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Luật: cả sân 2 rổ · chạm 11 · 2/3 điểm · tính Elo"
+text = "Luật: nhìn ngang · 60 giây + hiệp phụ · 2/3 điểm · tính Elo"
 
 [node name="Spacer" type="Control" parent="Card/Rows"]
 layout_mode = 2

@@ -38,7 +38,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 61:150 (12 · Chọn kiểu đấu), half scale"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:152 (12 · Chọn kiểu đấu v2), half scale"
 
 [node name="Floor" type="Control" parent="."]
 layout_mode = 1
@@ -136,12 +136,7 @@ text = "Offline"
 [node name="Line1" type="Label" parent="Npc1v1Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Một chọi một với NPC"
-
-[node name="Line2" type="Label" parent="Npc1v1Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "3 mức: Dễ · Vừa · Khó"
+text = "Luyện với máy · 3 độ khó · không tính Elo"
 
 [node name="Spacer" type="Control" parent="Npc1v1Card/Rows"]
 layout_mode = 2
@@ -199,12 +194,7 @@ text = "Sắp có"
 [node name="Line1" type="Label" parent="Friend1v1Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Mời một người trong phòng"
-
-[node name="Line2" type="Label" parent="Friend1v1Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "3 bạn đang rảnh · tính Elo"
+text = "Online trong phòng · tính Elo"
 
 [node name="Spacer" type="Control" parent="Friend1v1Card/Rows"]
 layout_mode = 2

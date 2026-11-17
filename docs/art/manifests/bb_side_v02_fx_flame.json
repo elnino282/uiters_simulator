@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_fx_flame",
   "kind": "effect",
   "status": "review",
-  "description": "Supershot flame trail v02 (G8R): 4 frames of 48x24, a hot round head at (36, 12) under the ball and three flickering tongues streaming left with sparks; warm colours only. Flip it for a ball moving left. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Supershot flame trail v02 (G8R): 4 frames of 48x24, a hot round head at (36, 12) under the ball and three flickering tongues streaming left with sparks; warm colours only. Flip it for a ball moving left. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

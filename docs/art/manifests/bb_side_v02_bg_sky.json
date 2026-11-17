@@ -3,7 +3,7 @@
   "asset_id": "bb_side_v02_bg_sky",
   "kind": "prop",
   "status": "review",
-  "description": "Side-view court v02 background, back layer (G8R): plain pale sky with three flat clouds under the HUD's calm band (rows 0-44 stay empty). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "description": "Side-view court v02 background, back layer (G8R): plain pale sky with three flat clouds under the HUD's calm band (rows 0-44 stay empty). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Integrated in the G8R side-view versus match screen (game/scenes/minigames/basketball/versus.tscn).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -32,5 +32,7 @@
   "depends_on": [
     "uit_basketball_court_reference"
   ],
-  "integration": []
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
 }

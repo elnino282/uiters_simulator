@@ -294,7 +294,7 @@ func _test_shell() -> void:
 	var screen := basketball.screen as VersusScreen
 	check(screen.is_online() and screen.my_seat == 0 and basketball.versus.is_online_match(), "as an online match on the host's seat")
 	check(game.gameplay.modes.current() == ModeController.Mode.MINIGAME and game.chat_panel.visible and game.chat_panel.enabled, "still in MINIGAME, with the room chat on")
-	check(not (screen.get_node("Hints") as Control).visible, "The key hints make room for it")
+	check(not (screen.get_node("%Hints") as Control).visible, "The key hints make room for it")
 	var found := server.matches.match_at("UIT", COURT)
 	var tick := screen.sim.tick
 	await _wait(func() -> bool: return screen.sim.tick > tick + 30)
