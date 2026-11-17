@@ -284,7 +284,7 @@ compact = true
 
 [node name="LabelJ" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
-text = "Ném"
+text = "Ném · Cướp"
 
 [node name="Dot7" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
@@ -296,12 +296,12 @@ layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
-text = "K"
+text = "S"
 compact = true
 
 [node name="LabelK" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
-text = "Cướp"
+text = "Giả · Thủ"
 
 [node name="Dot9" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2

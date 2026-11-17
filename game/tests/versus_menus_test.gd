@@ -37,15 +37,17 @@ const DIFFICULTY_TEXT := {
 const HOW_TO_ACTIONS := [
 	["Left/Run", ["A", "D"], "Chạy"],
 	["Left/Jump", ["W"], "Nhảy"],
-	["Left/Shoot", ["J"], "Ném"],
-	["Right/Steal", ["K"], "Cướp"],
+	["Left/Shoot", ["J"], "Ném · Cướp"],
+	["Right/Steal", ["S"], "Giả · Thủ"],
 	["Right/Dash", ["Shift"], "Lướt"],
 	["Right/Super", ["I"], "Siêu ném"],
 ]
-## Mẹo chơi under the keys (Figma 15 v2, 118:296; the Siêu ném line 120:178 added 2026-11-17).
+## Mẹo chơi under the keys (Figma 15 v2, 118:296; the Siêu ném line 120:178 added 2026-11-17; G8T controls,
+## PD-061: the Figma frame is to be updated to these lines).
 const HOW_TO_TIPS := [
-	"Giữ J rồi thả đúng lúc để ném · Chạm nhanh J để giả ném", "Nhảy gần bóng vừa ném để chặn",
-	"Nhảy gần rổ đối phương khi cầm bóng để úp rổ", "Đầy thanh Siêu ném thì bấm I", "Siêu ném không bị chặn",
+	"Giữ J rồi thả trong vùng xanh để ném · Càng xa vùng xanh càng hẹp",
+	"Không bóng: J để cướp · Nhảy khi đối thủ ném để chặn", "Nhảy sát rổ rồi bấm J để úp rổ",
+	"S: cầm bóng thì giả ném, phòng thủ thì đứng chắn", "Đầy thanh thì bấm I · Siêu ném không bị chặn",
 	"Trận 60 giây · Hòa thì hiệp phụ 15 giây",
 ]
 const HOW_TO_TEXT := {

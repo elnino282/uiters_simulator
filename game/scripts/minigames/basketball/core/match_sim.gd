@@ -11,6 +11,16 @@ extends RefCounted
 ## dunk), shoot (hold THROW: a jump with a timing meter, ShotModel; the error is short or long along x), pump fake (a
 ## tap of THROW), steal (a lunge that takes the ball from a holder in front and in reach, or leaves the stealer
 ## standing) and, with a full energy bar, take a super shot (no error, empties the bar).
+## G8T (PD-061) and G8T-2 (PD-062) changed the controls and the rules: THROW (J) is the action button: with the ball
+## on the floor a jump shot whose meter runs while it is held (the green window narrows with distance and a defender;
+## ShotModel), in the air near the rim a dunk (a glide, then the slam, which may brick), elsewhere in the air nothing;
+## without the ball a steal that stuns whoever it reaches on the floor and takes a held ball. DOWN (S/↓) is a held pump
+## fake with the ball, the block stance without it. A jump with the ball lands holding it. A jump without the ball
+## blocks with its arms for the whole jump, only a ball coming from the front, never at a rim; the blocked ball drops
+## towards the blocker, and one that falls through the blocker's attacking rim scores 2 for it. Buttons pressed while
+## busy are remembered for a moment (buffer). Every jump ends with a short landing; athletes face
+## what they watch. The start and each overtime begin with a jump ball; after a basket the side scored on inbounds
+## from its own end.
 ## The ball: held, or flying in a BallSim (the same physics as Ném bóng, with y ≡ 0), always in the frame of one rim
 ## (CourtFrame, shifted to the court's centre); a shot that falls through the rim scores, a missed or blocked ball is
 ## loose and the first athlete to reach it takes it. After a basket the other side inbounds at the centre.
@@ -19,7 +29,10 @@ extends RefCounted
 ## Something the view and the HUD show: &"shot" (seat, quality %), &"super" (seat, 0: a super shot begins),
 ## &"score" (team, points), &"dunk" (seat, 0), &"block" (blocker, victim), &"steal" (stealer, victim), &"fake"
 ## (seat, 0), &"pickup" (seat, 0), &"live" (team with the ball, 0), &"overtime" (overtime number, 0), &"over"
-## (winner, 0).
+## (winner, 0). G8T: &"brick" (dunker, 0: a dunk bounced off the rim), &"block_score" (blocker, 2), &"stun" (stealer,
+## victim: hit without the ball), &"tip" (0, 0: the jump ball goes up), &"wall" (ball x, seat: off a block stance).
+## For sounds only (G8S, PD-060): &"rim", &"board", &"bounce" (the ball's x on the court, 0) when the
+## flying or loose ball hits the rim, the backboard or the floor (BallSim.contacts); emitting them changes nothing.
 signal event(tick: int, kind: StringName, a: int, b: int)
 
 enum BallMode { HELD, SHOT, LOOSE }
@@ -31,10 +44,16 @@ const HISTORY := 32
 const STRIDE := 4
 ## `lock_seat` when nobody may catch the ball for a moment (it was just blocked).
 const EVERYONE := -2
-## Actions in which the holder has started a shot: it cannot be stolen from, a block may take the ball, and the
-## clock waits for it.
-const SHOOTING := [AthleteState.Action.JUMP_SHOT, AthleteState.Action.SUPER,
-		AthleteState.Action.DUNK]
+## Actions in which the holder has started a shot or a dunk: the clock waits for it (G8T: a steal still reaches a set
+## shot; only a super shot and a dunk are out of reach).
+const SHOOTING := [AthleteState.Action.JUMP_SHOT, AthleteState.Action.SUPER, AthleteState.Action.DUNK]
+## Actions in which an athlete may take a free ball.
+const CATCHING := [AthleteState.Action.FREE, AthleteState.Action.DASH, AthleteState.Action.JUMP, AthleteState.Action.LAND]
+## Actions after which the athlete turns to what it watches (MatchSim._face).
+const FACING_MARK := [AthleteState.Action.FREE, AthleteState.Action.JUMP, AthleteState.Action.LAND,
+		AthleteState.Action.STANCE, AthleteState.Action.FAKE]
+## Buttons a busy athlete remembers for a moment (G8T-2).
+const BUFFERED := Intent.THROW | Intent.STEAL | Intent.JUMP | Intent.DASH | Intent.SUPER
 
 var params: MatchParams
 var team_size: int
@@ -57,6 +76,10 @@ var ball_age: int = 0
 var lock_seat: int = -1
 var lock_ticks: int = 0
 var inbound_left: int = 0
+## The seat whose block sent the loose ball flying (a block that scores), or -1 (G8T).
+var blocked_by: int = -1
+## The ball goes up between the two athletes when it goes live (start, overtime).
+var tip_pending: bool = false
 var rules: MatchRules
 var rng := RandomNumberGenerator.new()
 ## The last HISTORY ticks: per athlete x, y, z, action; then ball x, y, z, holder, mode.
@@ -76,7 +99,7 @@ func _init(match_params: MatchParams, players_per_team: int, rng_seed: int) -> v
 		athlete.energy = params.energy_start
 		athletes.append(athlete)
 	rules.possession = rng.randi() % 2
-	_setup_inbound(-1)
+	_setup_tip_off()
 	_push_history()
 
 
@@ -113,8 +136,8 @@ func nearest_opponent_distance(athlete: AthleteState) -> float:
 	return best
 
 
-## The animation the view should play for `seat`: idle, run, dribble, jump, shoot_charge, shoot, fake, dunk, steal,
-## block, dash, super, stun or celebrate.
+## The animation the view should play for `seat`: idle, run, dribble, jump, shoot_charge (J held: the shot's jump with
+## the meter), shoot, fake, dunk, steal, block, dash, super, stun, celebrate, stance or land.
 func pose_of(seat: int) -> StringName:
 	var athlete := athletes[seat]
 	match athlete.action:
@@ -138,6 +161,10 @@ func pose_of(seat: int) -> StringName:
 			return &"celebrate"
 		AthleteState.Action.SUPER:
 			return &"super"
+		AthleteState.Action.STANCE:
+			return &"stance"
+		AthleteState.Action.LAND:
+			return &"land"
 	if holder == seat:
 		return &"dribble"
 	return &"idle" if is_zero_approx(athlete.vel.x) else &"run"
@@ -159,6 +186,8 @@ func step(intents: Array[Intent]) -> void:
 				athlete.action = AthleteState.Action.FREE
 			rules.resume_play()
 			event.emit(tick, &"live", rules.possession, 0)
+			if tip_pending:
+				_toss_tip()
 		_push_history()
 		return
 	for athlete in athletes:
@@ -174,14 +203,13 @@ func step(intents: Array[Intent]) -> void:
 	_push_history()
 
 
-## Free movement of one athlete for one tick: the part of the simulation a client may predict (G9).
+## Free movement of one athlete for one tick: the part of the simulation a client may predict (G9). It does not turn
+## the athlete: MatchSim faces it towards what it watches (G8T), and the client keeps the server's facing.
 static func step_movement(athlete: AthleteState, intent: Intent, match_params: MatchParams, with_ball: bool) -> void:
 	var direction := clampf(intent.move.x, -1.0, 1.0)
 	athlete.vel = Vector2(direction * (match_params.dribble_speed if with_ball else match_params.run_speed), 0.0)
 	athlete.pos.x += athlete.vel.x * STEP
 	keep_inside(athlete, match_params)
-	if not is_zero_approx(direction):
-		athlete.facing = Vector2(signf(direction), 0.0)
 
 
 static func keep_inside(athlete: AthleteState, match_params: MatchParams) -> void:
@@ -219,7 +247,9 @@ func snapshot() -> PackedByteArray:
 	for value: float in [ball.position.x, ball.position.y, ball.position.z, ball.velocity.x, ball.velocity.y,
 			ball.velocity.z, ball.score_offset, ball.flight_time]:
 		buffer.put_float(value)
-	buffer.put_u8((1 if ball.touched_rim else 0) | (2 if ball.touched_board else 0) | (4 if shot_super else 0))
+	buffer.put_u8((1 if ball.touched_rim else 0) | (2 if ball.touched_board else 0) | (4 if shot_super else 0)
+			| (8 if tip_pending else 0))
+	buffer.put_8(blocked_by)
 	return buffer.data_array
 
 
@@ -250,6 +280,8 @@ func restore(bytes: PackedByteArray) -> void:
 	ball.touched_rim = flags & 1 != 0
 	ball.touched_board = flags & 2 != 0
 	shot_super = flags & 4 != 0
+	tip_pending = flags & 8 != 0
+	blocked_by = buffer.get_8()
 
 
 func _intent_of(intents: Array[Intent], seat: int) -> Intent:
@@ -266,18 +298,29 @@ func _step_athlete(athlete: AthleteState, intent: Intent) -> void:
 	athlete.steal_cd = maxi(athlete.steal_cd - 1, 0)
 	athlete.dash_cd = maxi(athlete.dash_cd - 1, 0)
 	var has_ball := holder == athlete.seat
+	if athlete.action != AthleteState.Action.FREE:
+		if pressed & BUFFERED != 0:
+			athlete.buffered |= pressed & BUFFERED
+			athlete.buffer_left = params.buffer_ticks
+		elif athlete.buffer_left > 0:
+			athlete.buffer_left -= 1
+			if athlete.buffer_left == 0:
+				athlete.buffered = 0
 	match athlete.action:
 		AthleteState.Action.FREE:
-			_start_action(athlete, intent, pressed, has_ball)
+			var buffered := athlete.buffered
+			athlete.buffered = 0
+			athlete.buffer_left = 0
+			if has_ball and not intent.has(Intent.THROW):
+				buffered &= ~Intent.THROW  # a shot needs J still held to run its meter
+			_start_action(athlete, intent, pressed | buffered, has_ball)
 			if athlete.action == AthleteState.Action.FREE:
 				step_movement(athlete, intent, params, has_ball)
 		AthleteState.Action.DASH:
 			athlete.action_tick += 1
 			athlete.pos.x += athlete.vel.x * STEP
 			keep_inside(athlete, params)
-			if has_ball and pressed & Intent.JUMP != 0 and _can_dunk(athlete):
-				_start_dunk(athlete)
-			elif athlete.action_tick >= params.dash_ticks:
+			if athlete.action_tick >= params.dash_ticks:
 				athlete.action = AthleteState.Action.FREE
 				athlete.vel = Vector2.ZERO
 		AthleteState.Action.JUMP_SHOT:
@@ -285,12 +328,6 @@ func _step_athlete(athlete: AthleteState, intent: Intent) -> void:
 			_fall(athlete)
 			if not has_ball:
 				_come_down(athlete)  # the ball was blocked out of the hands
-			elif released & Intent.THROW != 0 and athlete.action_tick < params.fake_ticks:
-				athlete.action = AthleteState.Action.FAKE
-				athlete.action_tick = 0
-				athlete.z = 0.0
-				athlete.vz = 0.0
-				event.emit(tick, &"fake", athlete.seat, 0)
 			elif released & Intent.THROW != 0 or not intent.has(Intent.THROW) or athlete.action_tick >= params.max_hold_ticks:
 				_release_shot(athlete, false)
 		AthleteState.Action.SUPER:
@@ -302,26 +339,44 @@ func _step_athlete(athlete: AthleteState, intent: Intent) -> void:
 				_release_shot(athlete, true)
 		AthleteState.Action.SHOOT:
 			athlete.action_tick += 1
+			var airborne := athlete.z > 0.0
+			if airborne:
+				_steer(athlete, intent, false)
 			_fall(athlete)
-			if athlete.z <= 0.0:
+			if airborne and athlete.z <= 0.0:
+				_land(athlete)
+			elif not airborne:
 				athlete.action = AthleteState.Action.FREE
 		AthleteState.Action.FAKE:
 			athlete.action_tick += 1
-			if athlete.action_tick >= params.fake_recover_ticks:
+			athlete.vel = Vector2.ZERO
+			if not has_ball:
 				athlete.action = AthleteState.Action.FREE
+			elif pressed & Intent.THROW != 0:
+				_start_shot(athlete, AthleteState.Action.JUMP_SHOT)
+			elif pressed & Intent.JUMP != 0:
+				_start_jump(athlete)
+			elif not intent.has(Intent.DOWN):
+				# Let go: a moment before anything else.
+				_land(athlete)
+				athlete.action_tick = maxi(params.land_ticks - params.fake_recover_ticks, 0)
 		AthleteState.Action.DUNK:
 			athlete.action_tick += 1
 			athlete.pos.x += athlete.vel.x * STEP
-			var progress := float(athlete.action_tick) / params.dunk_ticks
-			athlete.z = (params.ball.rim_z - params.release_height + params.dunk_lift) * sin(progress * PI * 0.5)
+			var progress := clampf(float(athlete.action_tick) / params.dunk_ticks, 0.0, 1.0)
+			var top := params.ball.rim_z - params.release_height + params.dunk_lift
+			athlete.z = lerpf(athlete.from_z, top, sin(progress * PI * 0.5))
 			if not has_ball:
-				_come_down(athlete)  # blocked
+				_come_down(athlete)
 			elif athlete.action_tick >= params.dunk_ticks:
-				event.emit(tick, &"dunk", athlete.seat, 0)
-				_score(athlete.team, 2, athlete.seat)
+				if rng.randf() < params.dunk_success:
+					event.emit(tick, &"dunk", athlete.seat, 0)
+					_score(athlete.team, 2, athlete.seat)
+				else:
+					_brick(athlete)
 		AthleteState.Action.STEAL:
 			athlete.action_tick += 1
-			if athlete.action_tick <= params.steal_active_tick:
+			if athlete.action_tick <= params.steal_lunge_ticks:
 				athlete.pos.x += athlete.facing.x * params.run_speed * STEP
 				keep_inside(athlete, params)
 			if athlete.action_tick == params.steal_active_tick:
@@ -330,27 +385,40 @@ func _step_athlete(athlete: AthleteState, intent: Intent) -> void:
 				athlete.action = AthleteState.Action.FREE
 		AthleteState.Action.JUMP:
 			athlete.action_tick += 1
-			var direction := clampf(intent.move.x, -1.0, 1.0)
-			athlete.vel.x = direction * (params.dribble_speed if has_ball else params.run_speed)
-			athlete.pos.x += athlete.vel.x * STEP
-			keep_inside(athlete, params)
-			if not is_zero_approx(direction):
-				athlete.facing = Vector2(signf(direction), 0.0)
+			_steer(athlete, intent, has_ball)
 			_fall(athlete)
-			if not has_ball:
+			if has_ball and pressed & Intent.THROW != 0 and _can_dunk(athlete):
+				_start_dunk(athlete)  # J in the air does nothing else (G8T-2)
+			elif not has_ball:
 				_try_block(athlete)
 			if athlete.action == AthleteState.Action.JUMP and athlete.z <= 0.0:
-				athlete.action = AthleteState.Action.FREE
-				athlete.vel = Vector2.ZERO
+				_land(athlete)  # with the ball it lands holding it
 		AthleteState.Action.STUN:
 			athlete.action_tick += 1
-			if athlete.action_tick >= params.whiff_stun_ticks:
+			athlete.vel = Vector2.ZERO
+			if athlete.action_tick >= athlete.stun_ticks:
 				athlete.action = AthleteState.Action.FREE
 		AthleteState.Action.CELEBRATE:
 			athlete.action = AthleteState.Action.FREE
+		AthleteState.Action.STANCE:
+			athlete.action_tick += 1
+			athlete.vel = Vector2.ZERO
+			if has_ball or not intent.has(Intent.DOWN):
+				athlete.action = AthleteState.Action.FREE
+		AthleteState.Action.LAND:
+			athlete.action_tick += 1
+			step_movement(athlete, intent, params, has_ball)
+			if athlete.action_tick >= params.land_ticks:
+				athlete.action = AthleteState.Action.FREE
+				if intent.has(Intent.JUMP):
+					_start_jump(athlete)  # the jump key held: it jumps again
+	if athlete.action in FACING_MARK:
+		_face(athlete)
 
 
-## A standing athlete starts what its newly pressed buttons ask for.
+## A standing athlete starts what its keys ask for: J with the ball a jump shot (held: the meter), J or K without it a
+## steal, a jump,
+## a dash, I a super shot; S/↓ held a pump fake (with the ball) or the block stance (without).
 func _start_action(athlete: AthleteState, intent: Intent, pressed: int, has_ball: bool) -> void:
 	if has_ball and pressed & Intent.SUPER != 0 and athlete.energy >= params.energy_max:
 		_start_shot(athlete, AthleteState.Action.SUPER)
@@ -358,28 +426,29 @@ func _start_action(athlete: AthleteState, intent: Intent, pressed: int, has_ball
 		event.emit(tick, &"super", athlete.seat, 0)
 	elif has_ball and pressed & Intent.THROW != 0:
 		_start_shot(athlete, AthleteState.Action.JUMP_SHOT)
-	elif has_ball and pressed & Intent.JUMP != 0 and _can_dunk(athlete):
-		_start_dunk(athlete)
-	elif not has_ball and pressed & Intent.STEAL != 0 and athlete.steal_cd == 0:
+	elif not has_ball and pressed & (Intent.THROW | Intent.STEAL) != 0 and athlete.steal_cd == 0:
 		athlete.action = AthleteState.Action.STEAL
 		athlete.action_tick = 0
 		athlete.steal_cd = params.steal_cooldown_ticks
 		athlete.vel = Vector2.ZERO
-		if not is_zero_approx(intent.move.x):
-			athlete.facing = Vector2(signf(intent.move.x), 0.0)
 	elif pressed & Intent.JUMP != 0:
-		athlete.action = AthleteState.Action.JUMP
-		athlete.action_tick = 0
-		athlete.vz = params.jump_velocity
+		_start_jump(athlete)
 	elif pressed & Intent.DASH != 0 and athlete.dash_cd == 0 and not is_zero_approx(intent.move.x):
 		athlete.action = AthleteState.Action.DASH
 		athlete.action_tick = 0
 		athlete.dash_cd = params.dash_cooldown_ticks
 		athlete.facing = Vector2(signf(intent.move.x), 0.0)
 		athlete.vel = athlete.facing * params.dash_speed
+	elif intent.has(Intent.DOWN):
+		athlete.action = AthleteState.Action.FAKE if has_ball else AthleteState.Action.STANCE
+		athlete.action_tick = 0
+		athlete.vel = Vector2.ZERO
+		if has_ball:
+			event.emit(tick, &"fake", athlete.seat, 0)
 
 
-## The holder jumps facing the rim it attacks; the meter (or the super shot's count) runs from here.
+## The holder jumps facing the rim it attacks: a jump shot (the meter runs while J is held) or a super shot (released
+## after super_ticks).
 func _start_shot(athlete: AthleteState, action: AthleteState.Action) -> void:
 	athlete.action = action
 	athlete.action_tick = 0
@@ -404,29 +473,34 @@ func _come_down(athlete: AthleteState) -> void:
 	athlete.vz = minf(athlete.vz, 0.0)
 
 
+## J in the air with the ball: close enough to the rim attacked and high enough for a dunk.
 func _can_dunk(athlete: AthleteState) -> bool:
-	return absf(athlete.pos.x - attack_hoop(athlete.team).x) <= params.dunk_range and athlete.z <= 0.0
+	return absf(athlete.pos.x - attack_hoop(athlete.team).x) <= params.dunk_range and athlete.z >= params.dunk_min_z
 
 
+## The glide to the rim from where the athlete is in the air.
 func _start_dunk(athlete: AthleteState) -> void:
 	var side := MatchRules.attack_side(athlete.team)
 	var target := params.rim_x(side) - side * params.dunk_reach
 	athlete.action = AthleteState.Action.DUNK
 	athlete.action_tick = 0
+	athlete.from_z = athlete.z
 	athlete.facing = Vector2(side, 0.0)
 	athlete.vel = Vector2((target - athlete.pos.x) / (params.dunk_ticks * STEP), 0.0)
 	athlete.vz = 0.0
 
 
-## The ball leaves the shooter's raised hands for the rim, short or long by the meter's error (none for a super shot).
+## The ball leaves the shooter's raised hands for the rim, short or long by the meter's error (ShotModel; none for a
+## super shot).
 func _release_shot(athlete: AthleteState, is_super: bool) -> void:
 	var side := MatchRules.attack_side(athlete.team)
 	var hoop := attack_hoop(athlete.team)
 	var quality := 1.0
 	var error := 0.0
 	if not is_super:
-		quality = ShotModel.quality(athlete.action_tick, nearest_opponent_distance(athlete), params)
-		error = ShotModel.error_radius(quality, absf(hoop.x - athlete.pos.x), params) * rng.randf_range(0.4, 1.0)
+		var distance := absf(hoop.x - athlete.pos.x)
+		quality = ShotModel.quality(athlete.action_tick, nearest_opponent_distance(athlete), distance, params)
+		error = ShotModel.error_radius(quality, distance, params) * rng.randf_range(0.4, 1.0)
 		error *= 1.0 if rng.randf() < 0.5 else -1.0
 	var from := hand_of(athlete)
 	var rim_z := params.ball.rim_z
@@ -435,6 +509,7 @@ func _release_shot(athlete: AthleteState, is_super: bool) -> void:
 	shot_super = is_super
 	shot_points = MatchRules.points_for(athlete.pos, hoop, false, params)
 	_leave_hand(athlete.seat, 0)
+	blocked_by = -1
 	athlete.action = AthleteState.Action.SHOOT
 	athlete.action_tick = 0
 	if not is_super:
@@ -456,18 +531,6 @@ func _leave_hand(seat: int, locked_for: int) -> void:
 	ball_age = 0
 	lock_seat = seat
 	lock_ticks = locked_for
-
-
-## The ball leaves `victim`'s hands and pops away from `away_from_x`; nobody may take it for a moment.
-func _pop_ball(victim: AthleteState, away_from_x: float) -> void:
-	var from := hand_of(victim)
-	var direction := signf(victim.pos.x - away_from_x)
-	if is_zero_approx(direction):
-		direction = -victim.facing.x
-	_set_ball_world(from, Vector3(direction * params.pop_speed * rng.randf_range(0.7, 1.0), 0.0, params.pop_up_speed))
-	ball_mode = BallMode.LOOSE
-	_leave_hand(victim.seat, params.pop_lock_ticks)
-	lock_seat = EVERYONE
 
 
 ## Puts a flying ball at court point `at` with court velocity `velocity`, in the frame of the nearer rim.
@@ -504,56 +567,70 @@ func _seen_row(athlete: AthleteState) -> PackedFloat32Array:
 	return _history[maxi(_history.size() - 1 - maxi(back, 0), 0)]
 
 
-## The lunge reaches: it takes the ball from an opponent holder in front within steal_range_x who has not started a
-## shot and is not high in the air; anything else leaves the stealer standing.
+## The lunge reaches (G8T, G8T-2): every opponent on the floor within steal_range_x in front, as the stealer's player
+## saw it, is stunned, and the stealer takes a held ball. A super shot or a dunk is out of reach. A miss costs only the
+## lunge.
 func _try_steal(athlete: AthleteState) -> void:
-	var victim := athletes[holder] if holder >= 0 else null
-	if victim != null and victim.team != athlete.team and victim.action not in SHOOTING:
+	for victim in athletes:
+		if victim.team == athlete.team or victim.action in [AthleteState.Action.SUPER, AthleteState.Action.DUNK]:
+			continue
 		var seen := _seen(victim, athlete)
 		var dx := seen.x - athlete.pos.x
-		if absf(dx) <= params.steal_range_x and seen.z <= params.steal_reach_z \
-				and (absf(dx) < 1.0 or signf(dx) == athlete.facing.x):
-			victim.action = AthleteState.Action.STUN
-			victim.action_tick = params.whiff_stun_ticks / 2
-			victim.vel = Vector2.ZERO
-			victim.z = 0.0
-			victim.vz = 0.0
+		if absf(dx) > params.steal_range_x or seen.z > params.steal_reach_z or (absf(dx) >= 1.0 and signf(dx) != athlete.facing.x):
+			continue
+		var had_ball := holder == victim.seat
+		victim.action = AthleteState.Action.STUN
+		victim.action_tick = 0
+		victim.stun_ticks = params.steal_stun_ticks
+		victim.vel = Vector2.ZERO
+		victim.z = 0.0
+		victim.vz = 0.0
+		if had_ball:
 			shooter = victim.seat
 			_give(athlete)
 			athlete.action = AthleteState.Action.FREE
 			_gain(athlete, params.energy_steal)
 			event.emit(tick, &"steal", athlete.seat, victim.seat)
-			return
-	athlete.action = AthleteState.Action.STUN
-	athlete.action_tick = 0
+		else:
+			event.emit(tick, &"stun", athlete.seat, victim.seat)
 
 
-## A jumper's hand (block_reach above its feet) meets the ball in the x–z plane, as its player saw it: a shot in its
-## first block_window_ticks, or the raised ball of an opponent shooting or dunking. A super shot cannot be blocked, in
-## its wind-up or in flight (owner, 2026-11-17).
+## A jumper's hand (block_reach above its feet, the whole jump; G8T) meets the ball in the x–z plane, as its player
+## saw it: an opponent's shot that has not passed it yet, or the raised ball of an opponent in its jump shot. A super
+## shot and a dunk cannot be blocked; a hand at a rim does nothing (no goaltending). G8T-2: the ball drops towards the
+## blocker, and the athlete blocked cannot touch it for block_lock_ticks.
 func _try_block(athlete: AthleteState) -> void:
 	var hand := Vector2(athlete.pos.x, athlete.z + params.block_reach)
+	for side: int in [-1, 1]:
+		if absf(hand.x - params.rim_x(side)) <= params.goaltend_x and hand.y >= params.goaltend_z:
+			return
 	var row := _seen_row(athlete)
 	var index := athletes.size() * STRIDE
 	var ball_seen := ball_world() if row.is_empty() else Vector3(row[index], row[index + 1], row[index + 2])
-	if hand.distance_to(Vector2(ball_seen.x, ball_seen.z)) > params.block_radius:
+	# The raised arms: from the top of the body up to the hand.
+	var arm := Vector2(hand.x, clampf(ball_seen.z, athlete.z + params.body_height, hand.y))
+	if arm.distance_to(Vector2(ball_seen.x, ball_seen.z)) > params.block_radius:
 		return
-	if ball_mode == BallMode.SHOT and shooter >= 0 and athletes[shooter].team != athlete.team \
-			and ball_age <= params.block_window_ticks and not shot_super:
+	if ball_mode == BallMode.SHOT and shooter >= 0 and athletes[shooter].team != athlete.team and not shot_super:
+		var travel := MatchRules.attack_side(athletes[shooter].team)
+		if (athlete.pos.x - ball_seen.x) * travel < -params.athlete_radius:
+			return  # the ball is already past the blocker
 		var victim := shooter
-		var back := signf(athletes[victim].pos.x - athlete.pos.x)
-		if is_zero_approx(back):
-			back = -athlete.facing.x
-		_set_ball_world(ball_world(), Vector3(back * params.pop_speed, 0.0, params.pop_up_speed))
+		_drop_towards(ball_world(), athlete.pos.x)
 		ball_mode = BallMode.LOOSE
-		lock_seat = EVERYONE
-		lock_ticks = params.pop_lock_ticks
+		lock_seat = victim
+		lock_ticks = params.block_lock_ticks
+		blocked_by = athlete.seat
 		_gain(athlete, params.energy_block)
 		event.emit(tick, &"block", athlete.seat, victim)
 	elif ball_mode == BallMode.HELD and holder >= 0 and athletes[holder].team != athlete.team \
-			and athletes[holder].action in SHOOTING and athletes[holder].action != AthleteState.Action.SUPER:
+			and athletes[holder].action == AthleteState.Action.JUMP_SHOT:
 		var victim := athletes[holder]
-		_pop_ball(victim, athlete.pos.x)
+		var from := hand_of(victim)
+		_drop_towards(from, athlete.pos.x)
+		ball_mode = BallMode.LOOSE
+		_leave_hand(victim.seat, params.block_lock_ticks)
+		blocked_by = athlete.seat
 		_gain(athlete, params.energy_block)
 		event.emit(tick, &"block", athlete.seat, victim.seat)
 
@@ -584,14 +661,20 @@ func _step_ball() -> void:
 	if ball_mode == BallMode.HELD:
 		return
 	ball.step()
+	if ball.contacts != 0:
+		_emit_contacts()
 	ball_age += 1
 	lock_ticks = maxi(lock_ticks - 1, 0)
 	if ball_mode == BallMode.SHOT and ball.phase == BallSim.Phase.SCORED:
 		_score(athletes[shooter].team, shot_points, shooter)
 		return
+	if ball_mode == BallMode.LOOSE and ball.phase == BallSim.Phase.SCORED and blocked_by >= 0:
+		_score_blocked_ball()
+		return
 	if ball_mode == BallMode.SHOT and ball.phase == BallSim.Phase.MISSED:
 		ball_mode = BallMode.LOOSE  # a shot that reached the floor
 	_bounce_at_bounds()
+	_bounce_off_stances()
 	var at := ball_world()
 	# Only a ball that is no longer a clean shot may change frame (a shot stays in the frame of its rim).
 	if ball_mode != BallMode.SHOT and (1 if at.x >= params.court_centre_x else -1) != frame_side:
@@ -604,7 +687,7 @@ func _step_ball() -> void:
 		return
 	var taker: AthleteState = null
 	for athlete in athletes:
-		if athlete.action not in [AthleteState.Action.FREE, AthleteState.Action.DASH, AthleteState.Action.JUMP]:
+		if athlete.action not in CATCHING:
 			continue
 		if lock_ticks > 0 and (lock_seat == EVERYONE or athlete.seat == lock_seat):
 			continue
@@ -615,6 +698,24 @@ func _step_ball() -> void:
 	if taker != null:
 		_give(taker)
 		event.emit(tick, &"pickup", taker.seat, 0)
+
+
+## What the ball hit in this tick, for sounds (the ball's x on the court travels along).
+func _emit_contacts() -> void:
+	var x := roundi(ball_world().x)
+	for pair: Array in [[BallSim.CONTACT_RIM, &"rim"], [BallSim.CONTACT_BOARD, &"board"], [BallSim.CONTACT_FLOOR, &"bounce"]]:
+		if ball.contacts & int(pair[0]):
+			event.emit(tick, pair[1], x, 0)
+
+
+## A blocked ball pops up from `at` and drops towards the blocker at `x`: its sideways speed is set so that it comes
+## down there (G8T-2).
+func _drop_towards(at: Vector3, x: float) -> void:
+	var g := params.ball.gravity
+	var up := params.pop_up_speed
+	var fall := maxf(at.z - params.ball.ball_radius, 0.0)
+	var time := (up + sqrt(up * up + 2.0 * g * fall)) / g
+	_set_ball_world(at, Vector3((x - at.x) / time, 0.0, up))
 
 
 ## The ball does not leave the court: it comes back from the screen's edges.
@@ -632,6 +733,7 @@ func _give(athlete: AthleteState) -> void:
 	holder = athlete.seat
 	ball_mode = BallMode.HELD
 	shot_super = false
+	blocked_by = -1
 	rules.possession = athlete.team
 	frame_side = MatchRules.attack_side(athlete.team)
 	ball.hold(_to_local(hand_of(athlete), frame_side))
@@ -653,46 +755,165 @@ func _score(team: int, points: int, scorer: int) -> void:
 	_setup_inbound(scorer)
 
 
-## A shot on its way (in the air, or the holder already in its jump or dunk): the clock waits for it.
+## A shot on its way (in the air, or the holder already in its jump shot, super shot or dunk): the clock waits for it.
 func _shot_pending() -> bool:
 	return ball_mode == BallMode.SHOT or (holder >= 0 and athletes[holder].action in SHOOTING)
 
 
-## The clock ran out: the side ahead wins, or a tie plays an overtime from a fresh inbound.
+## The clock ran out: the side ahead wins, or a tie plays an overtime from a jump ball.
 func _end_period() -> void:
 	if rules.end_period(rng.randi() % 2):
 		event.emit(tick, &"overtime", rules.overtime, 0)
-		_setup_inbound(-1)
+		_setup_tip_off()
 	else:
 		event.emit(tick, &"over", rules.winner, 0)
 
 
-## Everyone to their places: the side with the ball at the centre facing the rim it attacks, the other between it
-## and that rim. The scorer celebrates until the ball is live.
+## After a basket (G8T): the side scored on inbounds from inside its own end of the floor, facing the rim it attacks;
+## the scorer waits at the centre and celebrates until the ball is live.
 func _setup_inbound(scorer: int) -> void:
 	var team := rules.possession
 	var side := MatchRules.attack_side(team)
+	var end_x := params.court_centre_x - side * (params.half_length - params.baseline_margin)
 	for athlete in athletes:
 		var index := athlete.seat % team_size
 		if athlete.team == team:
-			athlete.pos = Vector2(params.court_centre_x - side * index * params.inbound_gap, 0.0)
+			athlete.pos = Vector2(end_x + side * index * params.inbound_gap, 0.0)
 			athlete.facing = Vector2(side, 0.0)
 		else:
-			athlete.pos = Vector2(params.court_centre_x + side * (index + 1) * params.inbound_gap, 0.0)
+			athlete.pos = Vector2(params.court_centre_x + side * index * params.inbound_gap, 0.0)
 			athlete.facing = Vector2(-side, 0.0)
-		athlete.vel = Vector2.ZERO
-		athlete.z = 0.0
-		athlete.vz = 0.0
+		_reset_athlete(athlete)
 		athlete.action = AthleteState.Action.CELEBRATE if athlete.seat == scorer else AthleteState.Action.FREE
-		athlete.action_tick = 0
-		athlete.steal_cd = 0
-		athlete.dash_cd = 0
 	inbound_left = params.inbound_ticks
 	lock_seat = -1
 	lock_ticks = 0
 	shooter = -1
+	blocked_by = -1
+	tip_pending = false
 	_give(athletes[team * team_size])
 	rules.possession = team
+
+
+## A jump: with the ball only a dunk near the rim may follow (J), and it lands holding the ball.
+func _start_jump(athlete: AthleteState) -> void:
+	athlete.action = AthleteState.Action.JUMP
+	athlete.action_tick = 0
+	athlete.vz = params.jump_velocity
+
+
+## Running in the air: the same speed as on the floor.
+func _steer(athlete: AthleteState, intent: Intent, with_ball: bool) -> void:
+	var direction := clampf(intent.move.x, -1.0, 1.0)
+	athlete.vel.x = direction * (params.dribble_speed if with_ball else params.run_speed)
+	athlete.pos.x += athlete.vel.x * STEP
+	keep_inside(athlete, params)
+
+
+## Back on the floor: a short landing.
+func _land(athlete: AthleteState) -> void:
+	athlete.action = AthleteState.Action.LAND
+	athlete.action_tick = 0
+	athlete.z = 0.0
+	athlete.vz = 0.0
+	athlete.vel = Vector2.ZERO
+
+
+## Turns `athlete` towards what it watches: with the ball the rim it attacks, else the holder, else the ball.
+func _face(athlete: AthleteState) -> void:
+	var mark := 0.0
+	if holder == athlete.seat:
+		mark = attack_hoop(athlete.team).x
+	elif holder >= 0:
+		mark = athletes[holder].pos.x
+	else:
+		mark = ball_world().x
+	var towards := mark - athlete.pos.x
+	if absf(towards) > 4.0:
+		athlete.facing = Vector2(signf(towards), 0.0)
+
+
+## A dunk that did not go down: the ball bounces off the rim back into the court, and the dunker drops.
+func _brick(athlete: AthleteState) -> void:
+	var side := MatchRules.attack_side(athlete.team)
+	var at := Vector3(params.rim_x(side) - side * params.ball.rim_radius, 0.0, params.ball.rim_z + params.ball.ball_radius)
+	_set_ball_world(at, Vector3(-side * params.pop_speed * rng.randf_range(0.7, 1.0), 0.0, params.pop_up_speed))
+	ball_mode = BallMode.LOOSE
+	_leave_hand(athlete.seat, params.pop_lock_ticks)
+	athlete.action = AthleteState.Action.JUMP
+	athlete.vel = Vector2.ZERO
+	athlete.vz = 0.0
+	event.emit(tick, &"brick", athlete.seat, 0)
+
+
+## A blocked ball fell through a rim: 2 points for the blocker's side if it is the rim that side attacks (a block that
+## scores), else the shot's own points for the shooter's side.
+func _score_blocked_ball() -> void:
+	var team := team_of(blocked_by)
+	if frame_side == MatchRules.attack_side(team):
+		event.emit(tick, &"block_score", blocked_by, 2)
+		_score(team, 2, blocked_by)
+	else:
+		_score(1 - team, shot_points, shooter if shooter >= 0 else blocked_by)
+
+
+## A ball flying into someone in the block stance bounces back off its body.
+func _bounce_off_stances() -> void:
+	for athlete in athletes:
+		if athlete.action != AthleteState.Action.STANCE:
+			continue
+		var at := _to_world(ball.position, frame_side)
+		var velocity := CourtFrame.velocity_to_world(ball.velocity, frame_side)
+		var towards := athlete.pos.x - at.x
+		if absf(towards) > params.athlete_radius + params.ball.ball_radius or at.z > params.body_height + params.ball.ball_radius:
+			continue
+		if velocity.x * towards <= 0.0:
+			continue  # already moving away
+		velocity.x = -velocity.x * params.stance_bounce
+		ball.velocity = CourtFrame.velocity_to_local(velocity, frame_side)
+		if ball_mode == BallMode.SHOT:
+			ball_mode = BallMode.LOOSE
+		event.emit(tick, &"wall", roundi(at.x), athlete.seat)
+
+
+## The start and every overtime: the athletes face each other tip_gap either side of the centre, and when the ball
+## goes live it is tossed straight up between them (_toss_tip); whoever touches it first has it.
+func _setup_tip_off() -> void:
+	for athlete in athletes:
+		var side := MatchRules.attack_side(athlete.team)
+		var index := athlete.seat % team_size
+		athlete.pos = Vector2(params.court_centre_x - side * (params.tip_gap + index * params.inbound_gap), 0.0)
+		athlete.facing = Vector2(side, 0.0)
+		_reset_athlete(athlete)
+	inbound_left = params.inbound_ticks
+	holder = -1
+	shooter = -1
+	blocked_by = -1
+	lock_seat = -1
+	lock_ticks = 0
+	ball_mode = BallMode.LOOSE
+	frame_side = 1
+	ball.hold(_to_local(Vector3(params.court_centre_x, 0.0, params.tip_height), frame_side))
+	tip_pending = true
+
+
+func _toss_tip() -> void:
+	tip_pending = false
+	_set_ball_world(Vector3(params.court_centre_x, 0.0, params.tip_height), Vector3(0.0, 0.0, params.tip_speed))
+	ball_mode = BallMode.LOOSE
+	event.emit(tick, &"tip", 0, 0)
+
+
+func _reset_athlete(athlete: AthleteState) -> void:
+	athlete.vel = Vector2.ZERO
+	athlete.z = 0.0
+	athlete.vz = 0.0
+	athlete.action = AthleteState.Action.FREE
+	athlete.action_tick = 0
+	athlete.steal_cd = 0
+	athlete.dash_cd = 0
+	athlete.buffered = 0
+	athlete.buffer_left = 0
 
 
 func _push_history() -> void:

@@ -3,13 +3,16 @@ extends RefCounted
 ## What one athlete wants this tick (G8, PD-045): a move direction and the buttons held. LocalInput, AIInput and
 ## (G9) NetInput all produce it, and MatchSim reads nothing else. Buttons are levels, not edges: the simulation finds
 ## presses and releases itself, so a lost Intent never loses a press. In the side view (G8R, PD-059) only move.x
-## counts; JUMP took the bit of the old block and SUPER the bit of the old pass.
+## counts; JUMP took the bit of the old block and SUPER the bit of the old pass. G8T (PD-061): THROW is the action
+## button (J: shoot, dunk in the air near the rim, steal without the ball), DOWN is S/↓ (pump fake with the ball,
+## block stance without).
 
 const THROW := 1
 const STEAL := 2
 const JUMP := 4
 const DASH := 8
 const SUPER := 16
+const DOWN := 32
 
 ## Order of this Intent in its sender's stream (G9).
 var seq: int = 0

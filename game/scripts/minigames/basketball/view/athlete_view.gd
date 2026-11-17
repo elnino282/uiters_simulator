@@ -98,15 +98,21 @@ func anchor_point(kind: String) -> Vector2:
 ## the dribble.
 func ball_point(ball_radius: float) -> Vector2:
 	var hand := anchor_point("hand")
-	var shown := current_frame()
-	if pose != &"dribble":
+	var phase := dribble_phase()
+	if phase < 0.0:
 		return hand
-	var entry := art.anim(shown[0])
-	var count := maxf(float(entry.get("count", 6)), 1.0)
-	var cycle := fmod(view_ticks * float(entry.get("fps", 12)) / 60.0, count) / count
-	var phase := fmod(cycle * feel.dribble_bounces, 1.0)
 	var lowest := art.floor_y() - ball_radius
 	return Vector2(hand.x, lerpf(lowest, hand.y, absf(cos(phase * PI))))
+
+
+## Where the dribbled ball is in its bounce: 0 at the hand, 0.5 on the floor, towards 1 back up; -1 when not dribbling.
+func dribble_phase() -> float:
+	if pose != &"dribble":
+		return -1.0
+	var entry := art.anim(current_frame()[0])
+	var count := maxf(float(entry.get("count", 6)), 1.0)
+	var cycle := fmod(view_ticks * float(entry.get("fps", 12)) / 60.0, count) / count
+	return fmod(cycle * feel.dribble_bounces, 1.0)
 
 
 ## The top of the head on the screen (the shot meter and the tag go above it).

@@ -12,7 +12,7 @@ const FEEL: VersusFeel = preload("res://data/minigames/basketball/versus_feel.tr
 const CATALOG: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 ## Every name MatchSim.pose_of() can give.
 const POSES: Array[StringName] = [&"idle", &"run", &"dribble", &"jump", &"shoot_charge", &"shoot", &"fake", &"dunk",
-		&"steal", &"block", &"dash", &"super", &"stun", &"celebrate"]
+		&"steal", &"block", &"dash", &"super", &"stun", &"celebrate", &"stance", &"land"]
 const DT := 1.0 / 60.0
 
 var art := VersusArt.new()
@@ -73,12 +73,12 @@ func _test_pose_map() -> void:
 	check_eq(FEEL.pose_anims.shoot_charge.frames, [0, 1], "shoot_charge: the dip and the rise")
 	check_eq(FEEL.pose_anims.shoot.frames, [2, 3], "shoot: the release and the follow-through")
 	# The frames that matter land on the simulation's ticks.
-	check_eq(int(FEEL.pose_anims.shoot_charge.ticks[1]), PARAMS.fake_ticks, "The shot rises when a tap stops being a fake")
+	check(int(FEEL.pose_anims.shoot_charge.ticks[1]) < roundi(PARAMS.jump_velocity / PARAMS.jump_gravity * 60.0), "A jump with the ball rises before the top of the jump (G8T)")
 	check_eq(int(FEEL.pose_anims.steal.ticks[1]), PARAMS.steal_active_tick, "The lunge reaches on the steal's active tick")
 	check(int(FEEL.pose_anims.dunk.ticks.back()) < PARAMS.dunk_ticks, "The slam frame shows before the dunk scores")
 	check(int(FEEL.pose_anims.super.ticks.back()) < PARAMS.super_ticks, "The super shot's release frame shows before the ball leaves")
 	check(int(FEEL.pose_anims.dash.ticks.back()) < PARAMS.dash_ticks, "The dash's last frame shows within the dash")
-	check(int(FEEL.pose_anims.fake.ticks.back()) < PARAMS.fake_recover_ticks, "The fake's last frame shows within the fake")
+	check(int(FEEL.pose_anims.fake.ticks.back()) <= 12, "The fake's frames all show within a short hold of S")
 
 
 func _test_layers_and_looks() -> void:
@@ -152,14 +152,14 @@ func _test_screen() -> void:
 		highest = maxf(highest, screen.ball_view.position.y)
 		if i % 10 == 0:
 			check(absf(screen.ball_view.position.x - me.anchor_point("hand").x) <= 0.5, "Dribbling, the ball stays under the hand (tick %d)" % i)
-	check(highest >= 316.0 - 9.0 and lowest <= me.anchor_point("hand").y + 2.0, "The dribble bounces between the hand and the floor (%d to %d)" % [lowest, highest])
+	check(highest >= 316.0 - 7.5 * FEEL.ball_scale - 1.5 and lowest <= me.anchor_point("hand").y + 2.0, "The dribble bounces between the hand and the floor (%d to %d)" % [lowest, highest])
 	var intents: Array[Intent] = [Intent.new(), Intent.new()]
 	intents[0].buttons = Intent.THROW
 	screen.inputs[0] = _Fixed.new(intents[0])
 	screen.inputs[1] = _Fixed.new(Intent.new())
-	_step(screen, PARAMS.fake_ticks + 3)
-	check_eq(me.pose, &"shoot_charge", "Holding J shows the shot's wind-up")
-	check_eq(me.current_frame(), [&"shoot", 1], "past the fake ticks: the rise")
+	_step(screen, 10)
+	check_eq(me.pose, &"shoot_charge", "Holding J shows the shot's wind-up (G8T-2)")
+	check_eq(me.current_frame(), [&"shoot", 1], "a few ticks up: the rise")
 	check_eq(screen.ball_view.position, me.anchor_point("hand").round(), "In the shot the ball is at the frame's hand anchor")
 	check(screen.hud.meter_shown(), "The shot meter shows over the player's athlete")
 

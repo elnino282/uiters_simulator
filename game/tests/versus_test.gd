@@ -129,7 +129,7 @@ func _test_match() -> void:
 	var events := record(sim.event)
 	_hold(&"bb_throw", true)
 	await ticks(PARAMS.sweet_tick + 1)
-	check(me.action == AthleteState.Action.JUMP_SHOT and sim.holder == 0, "Holding J jumps with the ball")
+	check(me.action == AthleteState.Action.JUMP_SHOT and sim.holder == 0, "Holding J jumps with the ball (G8T-2)")
 	check(screen.hud.meter_shown(), "and shows the shot meter over the player's athlete")
 	_hold(&"bb_throw", false)
 	await ticks(2)

@@ -4,7 +4,8 @@ extends SceneTreeTest
 ## (reaction 400 / 250 / 150 ms). An AI never stands idle: with the ball against a standing opponent it gets a shot
 ## off and scores; without it, it goes to the holder and takes the ball; it stands still only during an inbound. Whole
 ## 1v1 matches of AI against AI end with a winner when the clock runs out (overtime if tied), at every level, and
-## repeat exactly with the same seeds. Khó beats Dễ, Vừa beats Dễ.
+## repeat exactly with the same seeds. Khó beats Dễ, Vừa beats Dễ. G8T (PD-061): with the new controls the AI jumps and
+## presses J in the air to shoot and to dunk, pump fakes with S, lunges with J and blocks with jumps.
 
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
 const LEVELS: Array[StringName] = [&"easy", &"normal", &"hard"]
@@ -17,6 +18,7 @@ func run_tests() -> void:
 	_test_never_idle()
 	_test_matches()
 	_test_levels_differ()
+	_test_new_moves()
 
 
 func _level(id: StringName) -> AIParams:
@@ -121,3 +123,13 @@ func _test_levels_differ() -> void:
 		normal += played.rules.score[0]
 		easy_points += played.rules.score[1]
 	check(normal > easy_points, "Vừa beats Dễ over four matches (%d to %d)" % [normal, easy_points])
+
+
+func _test_new_moves() -> void:
+	var counts := {}
+	for rng_seed in 3:
+		var played: Dictionary = _match(&"normal", &"hard", rng_seed + 11)[1]
+		for kind: StringName in played:
+			counts[kind] = int(counts.get(kind, 0)) + int(played[kind])
+	for kind: StringName in [&"dunk", &"fake", &"steal", &"block", &"shot"]:
+		check(int(counts.get(kind, 0)) > 0, "Over three matches the AI uses %s (%s)" % [kind, counts])

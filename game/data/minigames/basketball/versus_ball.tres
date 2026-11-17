@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_params")
 gravity = 620.0
-ball_radius = 6.0
+ball_radius = 9.0
 release_z = 100.0
 floor_restitution = 0.6
 rim_z = 150.0

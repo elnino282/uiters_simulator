@@ -67,7 +67,8 @@ func _draw() -> void:
 		return
 	var region := art.part_region("ball", frame())
 	var middle := VersusArt.vector(art.part("ball").get("centre", [8, 8]))
-	draw_texture_rect_region(sheet, Rect2(-middle.floor(), region.size), region)
+	var scale := feel.ball_scale
+	draw_texture_rect_region(sheet, Rect2((-middle * scale).round(), (region.size * scale).round()), region)
 
 
 ## The flame's head on the ball's centre, its tail streaming back; drawn for a ball moving right, flipped for left.

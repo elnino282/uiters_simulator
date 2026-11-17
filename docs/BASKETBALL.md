@@ -1,6 +1,7 @@
 # Bóng rổ đối kháng (Basketball Versus) – University Pixel Life
 
 > **17/11/2026: Đối kháng được thiết kế lại thành nhìn ngang 1v1 (mục R, PD-059).** Các mục 0, 3, 4 bên dưới mô tả bản top-down G8/G9.
+> **17/11/2026 (đề xuất): mục S thêm âm thanh, kiểu cầu thủ, Đang nóng và vật phẩm (PD-060, đang `Proposed`).**
 >
 > Ngày 15/11/2026 · Trạng thái: **ĐÃ DUYỆT** · Figma màn 11–19 **đã vẽ kèm prototype** · Audit repo **đã xong** (mục 2).
 > Tối 15/11: bỏ Chương 1, game chỉ online; **duyệt PD-044, PD-045, PD-046**; sân là **2 sân phía sau Tòa C**. Lộ trình chung và prompt ở [ONLINE_PLAN.md](ONLINE_PLAN.md).
@@ -9,6 +10,8 @@
 > Gộp ở bước G0 (15/11) từ `basketball-versus-proposal.md` và `basketball-versus-audit.md` (handoff). Số PD theo repo: PD-044, PD-045, PD-046 (handoff ghi PD-038, PD-039, PD-040; xem [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 1).
 
 ## Mục lục
+- [T. Lối chơi mới theo cơ chế thể loại (G8T, PD-061, 17/11/2026)](#t-lối-chơi-mới-theo-cơ-chế-thể-loại-g8t-pd-061-17112026)
+- [S. Âm thanh, kiểu cầu thủ, Đang nóng, Vật phẩm (G8S, đề xuất 17/11/2026)](#s-âm-thanh-kiểu-cầu-thủ-đang-nóng-vật-phẩm-g8s-đề-xuất-17112026)
 - [R. Thiết kế lại nhìn ngang (G8R, 17/11/2026)](#r-thiết-kế-lại-nhìn-ngang-g8r-17112026)
 - [0. Quyết định đã duyệt (15/11)](#0-quyết-định-đã-duyệt-1511)
 - [1. Research: Basketball Stars (MadPuffers, 2019)](#1-research-basketball-stars-madpuffers-2019)
@@ -40,6 +43,278 @@
   - [Rủi ro](#rủi-ro)
 - [7. Còn mở](#7-còn-mở)
 - [Nguồn](#nguồn)
+
+---
+
+## T. Lối chơi mới theo cơ chế thể loại (G8T, PD-061, 17/11/2026)
+
+> **Trạng thái: ĐÃ DUYỆT (PD-061).** Mục này thay R.4 (phần ném, úp rổ, chặn, cướp, giao bóng) và R.5 (phím) cho Đối kháng. Làm trước S2/S3 (PD-060).
+
+### T.1 Vì sao làm
+Chủ dự án chưa ưng cơ chế G8R. Ví dụ: chỉ cần nhảy khi cầm bóng gần rổ là tự úp rổ; thanh lực giữ J không giống cảm giác của game tham khảo. Yêu cầu: phân tích đầy đủ lối chơi của game đó rồi đưa các chức năng tương ứng vào Đối kháng.
+
+### T.2 Nguồn và giới hạn
+- **Nguồn:** bundle `basketball_legends_2019.f.js` trong repo re-host "BasketballStars", đọc tĩnh và chạy thử trong Docker không có mạng ngày 17/11. Báo cáo audit nằm ngoài repo này.
+- **Không phải mã nguồn mở:** repo không có giấy phép; đây là game thương mại của MadPuffers bị đăng lại.
+- **Chỉ học cơ chế và cách điều khiển.** Code, hằng số, art, âm thanh, tên đội, tên kỹ năng và chữ bình luận đều không dùng. Số liệu tự chỉnh theo sân 600 px của mình.
+
+### T.3 Phân tích: game tham khảo so với G8R và G8T
+| Cơ chế | Game tham khảo | G8R | G8T |
+|---|---|---|---|
+| Phím | Nhảy; một phím Hành động theo ngữ cảnh; Xuống; Siêu; chạm đúp hướng để lướt | J ném, K cướp, W nhảy, Shift lướt, I siêu | W nhảy; **J Hành động**; **S/↓**; I siêu; Shift hoặc chạm đúp để lướt; K là phím cướp phụ |
+| Ném | Bấm một lần, không thanh lực; chuẩn theo độ cao lúc thả (đỉnh nhảy), khoảng cách, tốc độ chạy | Giữ J, thả trong vùng xanh | Nhảy rồi bấm J gần đỉnh; ném tại chỗ khi đứng dưới đất |
+| Tự ném khi tiếp đất | Có | Không | Có |
+| 2/3 điểm | Theo chỗ bật nhảy | Theo chỗ thả bóng | Theo chỗ bật nhảy |
+| Úp rổ | Hành động trên không, gần rổ, đủ cao; bay lướt tới vành; có tỉ lệ hụt; không chặn được | Nhảy gần rổ là úp; chặn được | Như game tham khảo |
+| Chặn | Tay chặn suốt cú nhảy, chỉ chặn bóng từ phía trước, chống goaltending; chặn bóng vào rổ mình tấn công thì được 2 điểm | Cửa sổ 7 tick | Như game tham khảo |
+| Cướp | Trúng chắc chắn trong tầm phía trước; nạn nhân choáng; bóng văng ra; người trên không miễn | Lấy luôn bóng; hụt thì người cướp khựng | Như game tham khảo |
+| Xuống | Có bóng là giả ném (giữ); không bóng là thế thủ | Chạm nhanh J để giả ném | Như game tham khảo |
+| Hướng nhìn | Luôn nhìn mục tiêu | Theo hướng chạy | Nhìn mục tiêu |
+| Vận động | Điều khiển trên không hoàn toàn; khựng khi tiếp đất; giữ nhảy thì nhảy lại | Cú nhảy ném không điều khiển được | Như game tham khảo |
+| Mở màn | Tung bóng giữa sân; đội bị ghi điểm giao bóng ở cuối sân mình | Giao bóng ở giữa sân | Như game tham khảo |
+| Siêu | Thanh nạp theo thời gian; kỹ năng theo nhân vật | Năng lượng, Siêu ném | Giữ nguyên; kỹ năng theo kiểu cầu thủ ở S2 |
+| Không làm | Lưới vật lý, giải đấu, 2v2, hai người cùng máy | — | Giữ lực đẩy giữa hai cầu thủ của G8R |
+
+### T.4 Phím (PC)
+| Phím | Có bóng | Không bóng |
+|---|---|---|
+| A/D, ←/→ | Chạy (chậm hơn); trên không vẫn lái được | Chạy, lùi mà vẫn nhìn người cầm bóng |
+| W, ↑, Space, L | Nhảy tấn công (ghi lại chỗ bật nhảy) | Nhảy; tay chặn có hiệu lực suốt cú nhảy |
+| **J** | Dưới đất: **ném tại chỗ**. Trên không: **ném**, hoặc **úp rổ** nếu ở trong vùng úp rổ | Dưới đất: **cướp** |
+| K | — | Cướp (phím phụ) |
+| **S, ↓** | **Giả ném** (giữ) | **Thế thủ** (giữ) |
+| Shift, hoặc **chạm đúp** A/D | Lướt | Lướt |
+| I | Siêu ném (đầy năng lượng) | — |
+
+Giữ phím nhảy thì nhảy lại ngay khi hết khựng tiếp đất. Dải phím trong trận và trang Cách chơi đã đổi theo bảng này. **Frame Figma 15 (Cách chơi) chưa cập nhật**: còn mở.
+
+### T.5 Luật và số khởi đầu (`match.tres`; số của mình, chỉnh sau khi chơi thử)
+
+**Ném**
+- `spread = 0,01 + phạt độ cao + phạt khoảng cách + phạt tốc độ + phạt bị kèm`.
+- **Phạt độ cao:** 0 khi chân cao ≥ 80 % đỉnh nhảy (≈ 65 px, khoảng tick 18–44 của cú nhảy 62 tick); tăng dần tới 0,10 khi thả từ mặt sàn.
+- **Phạt khoảng cách** (theo |x| tới vành):
+
+  | Khoảng cách | ≤ 60 | ≤ 120 | ≤ 190 | **190–215** (vùng ngọt 3 điểm) | ≤ 300 | xa hơn |
+  |---|---|---|---|---|---|---|
+  | Phạt | 0 | 0,01 | 0,025 | **0,012** | 0,04 | 0,07 |
+
+- **Phạt tốc độ:** tối đa 0,05 khi chạy hết tốc. **Phạt bị kèm:** tối đa 0,05 khi đối thủ đứng sát (trong 60 px).
+- Tung một lần trong khoảng ±spread:
+  - |roll| ≤ 0,02 → bay thẳng vào giữa vành;
+  - ≤ 0,08 → lệch ngắn hoặc dài `roll × 140` px;
+  - lớn hơn → nhắm vành trước hoặc vành sau (±19 px).
+  - Vào hay trượt vẫn do vật lý `BallSim`.
+- **HOÀN HẢO!** (chất lượng 100) khi spread ≤ 0,02, ví dụ: đứng yên, ở đỉnh nhảy, không bị kèm, cách vành ≤ 120 px.
+- **Ném tại chỗ:** đứng lại 8 tick rồi thả từ sàn, nên luôn chịu đủ phạt độ cao.
+- **2 hay 3 điểm** theo chỗ bật nhảy.
+- **Nhảy có bóng mà không ném** thì tự ném lúc tiếp đất. Bóng bắt được trên không thì giữ khi tiếp đất.
+
+**Úp rổ**
+- Bấm J trên không khi |x tới vành| ≤ 70 và chân cao ≥ 35.
+- Lướt 16 tick tới vành rồi úp; thành công 90 %.
+- Hụt thì bóng dội ra sân (event `brick`, chữ "HỤT!").
+- Không gì chặn được khi đã bắt đầu.
+
+**Chặn**
+- Suốt cú nhảy không bóng: hai tay là đoạn thẳng từ đỉnh thân (60) tới 120 px trên chân, bán kính 16.
+- Chỉ chặn bóng chưa vượt qua người chặn.
+- Tay trong vòng 24 px quanh vành và cao ≥ 130 thì không có tác dụng (chống goaltending).
+- Chặn được cả khi đối thủ đang lấy đà ném tại chỗ.
+- Bóng bị chặn rơi qua vành mà người chặn tấn công: +2 cho người chặn ("CHẶN GHI ĐIỂM!"). Rơi qua vành của người ném: giữ số điểm của cú ném.
+
+**Cướp**
+- Lunge 22 tick, trượt tới 4 tick đầu, chạm ở tick 12.
+- Trúng mọi đối thủ **đứng dưới đất** trong 44 px phía trước: choáng 54 tick; bóng đang cầm văng ra xa người cướp.
+- Người đang trên không, đang Siêu ném hay đang úp rổ thì miễn.
+- Hụt chỉ mất thời gian lunge; người chơi không có hồi chiêu. AI chờ 200, 120 hoặc 78 tick giữa hai lần cướp.
+
+**Thế thủ, khựng và mở màn**
+- **Thế thủ:** bóng đang bay vào thân thì dội ngược (0,6 tốc độ) và thành bóng tự do; người thế thủ không nhặt bóng.
+- **Khựng tiếp đất:** 10 tick (chạy được, không ra đòn). Giả ném nhả ra: 6 tick.
+- **Tung bóng:** bóng lên từ giữa sân, cao 90, tốc 330; hai người đứng cách giữa 30 px.
+- **Giao bóng sau khi bị ghi điểm:** đội bị ghi điểm đứng cách mép sân của mình 40 px; người ghi điểm ở giữa sân.
+
+### T.6 AI (`ai_*.tres`)
+- **Tấn công:**
+  - nhảy rồi bấm J ở đỉnh + `release_bias` (Dễ 7, Vừa 2, Khó 0 tick) ± `timing_spread`;
+  - nhảy sớm `dunk_takeoff` để bay vào vùng úp rổ rồi bấm J;
+  - giả ném bằng S, lướt, nhảy qua người, lùi lại;
+  - nhảy khỏi đòn cướp (`evade_rate`).
+- **Phòng thủ:**
+  - kèm phía trong;
+  - cướp bằng J có `steal_wait_ticks`;
+  - nhảy theo người ném trong `contest_range`;
+  - cắn giả ném (`fake_bite_rate` Dễ 0,8, Vừa 0,5, Khó 0,2; tối đa 3 lần mỗi lượt);
+  - thế thủ khi bị lướt tới.
+- **Đo 6 trận mỗi cấp, AI đấu AI** (17/11):
+  - Dễ: 52 cú ném, 5 úp rổ, 8 chặn, 19 cướp;
+  - Vừa: 74 cú ném, 11 úp rổ, 10 chặn, 31 cướp, 1 chặn ghi điểm, 1 úp hụt;
+  - Khó: 101 cú ném, 11 úp rổ, 10 chặn, 40 cướp, 41 giả ném.
+  - Tỉ lệ vào khoảng 75–80 %. Còn chỉnh sau khi chơi thử.
+
+### T.7 Chơi thử (Cổng T)
+Server cục bộ `--dev-login` và cửa sổ game (xem [NETWORK_DEV.md](NETWORK_DEV.md)) → sân sau Tòa C → Chơi Đối kháng.
+1. Mở màn có tung bóng: chạy vào giữa và nhảy để giành bóng.
+2. W rồi J gần rổ → úp rổ. W gần rổ mà không bấm J → không úp, tự ném khi tiếp đất.
+3. W rồi J đúng lúc chuông kêu (đỉnh nhảy) → HOÀN HẢO!. Đứng yên bấm J → ném tại chỗ, kém chuẩn hơn.
+4. Bật nhảy ngoài vạch 3 điểm rồi lái vào trong → vẫn được 3.
+5. Không bóng, đứng sát trước mặt đối thủ bấm J → đối thủ choáng, bóng văng ra. Đối thủ đang nhảy thì không cướp được.
+6. S khi cầm bóng → giả ném (AI dễ cắn). S khi phòng thủ → thế thủ.
+7. Nhảy chặn cú ném; nếu bóng bay vào rổ mình tấn công → CHẶN GHI ĐIỂM!.
+8. Bị ghi điểm → giao bóng từ cuối sân mình. Chạm đúp A/D → lướt.
+
+### T.8 Còn mở
+- **Cân bằng:** tỉ lệ vào khá cao; chặn khá hiếm.
+- **Figma:** frame 15 Cách chơi và dải phím cần cập nhật theo T.4.
+- **Art:** thế thủ dùng tạm khung 0 của `block`; khựng tiếp đất dùng khung tiếp đất của `jump`.
+- **S2/S3** (PD-060) chỉnh kỹ năng theo phím mới.
+
+### T.9 Chỉnh sau chơi thử (G8T-2, PD-062, 18/11)
+Chủ dự án chơi thử G8T và yêu cầu chỉnh:
+
+| Vấn đề khi chơi | Đã đổi |
+|---|---|
+| Cướp chỉ làm choáng, không lấy được bóng | Trúng người cầm bóng thì **người cướp cầm bóng ngay**; nạn nhân choáng 30 tick |
+| Nhảy có bóng thì tự ném khi tiếp đất | Nhảy W chỉ là nhảy: tiếp đất **vẫn giữ bóng**. J trên không chỉ để úp rổ sát rổ |
+| Muốn có thanh lực để canh, càng xa càng khó | **Giữ J**: bật nhảy nhỏ, con trỏ chạy; **thả trong vùng xanh**. Vùng xanh ±4 tick khi cách rổ ≤ 110 px, hẹp dần tới ±1,4 tick ở 300 px; bị kèm sát còn hẹp hơn (× 0,4–1). Giữ tới 40 tick thì tự ném kém |
+| Chặn xong bóng văng ra sau người ném, người ném lại nhặt được | Bóng bật lên rồi **rơi về chỗ người chặn**; người bị chặn không chạm bóng 36 tick (0,6 giây) |
+| Bóng nhỏ | Bóng to **gấp 1,5**: bán kính vật lý 9 (`versus_ball.tres`), hình phóng ×1,5. 1,5 không phải bội số nguyên nên điểm ảnh hơi không đều; muốn sắc nét cần vẽ sprite 24 px (cần chủ dự án yêu cầu art) |
+| Mượt hơn | Bộ đệm phím 6 tick (bấm J, W, I, K, Shift lúc đang tiếp đất, lunge, giả ném, choáng thì vẫn được thực hiện khi rảnh); tiếp đất 10 → 6 tick; cướp 22 → 16 tick, chạm ở tick 8; hướng nhìn chỉ xoay khi mục tiêu cách > 4 px; `catch_radius` 16 → 20 |
+
+- **Thay T.4 và T.5:**
+  - J có bóng dưới đất = **giữ để ném** (thanh lực). Bỏ "ném tại chỗ" và mô hình độ cao lúc thả.
+  - Cú nhảy W có bóng không còn tính 2 hay 3 điểm theo chỗ bật nhảy; điểm tính theo chỗ đứng lúc ném.
+- **AI:** giữ J tới `sweet_tick + release_bias` (Dễ 2, Vừa 0,5, Khó 0) ± `timing_spread`.
+- **Đo 6 trận AI đấu AI mỗi cấp (18/11):**
+
+  | Cấp | Cú ném | Úp rổ | Bàn | Chặn | Cướp | Giả ném |
+  |---|---|---|---|---|---|---|
+  | Dễ | 62 | 2 | 54 | 1 | 29 | 16 |
+  | Vừa | 73 | 12 | 79 | 4 | 34 | 26 |
+  | Khó | 90 | 14 | 103 | 2 | 53 | 64 |
+
+  - **Còn mở (cân bằng):** AI Khó gần như luôn thả trúng vùng xanh; AI ít khi chặn (AI thấy cú ném trễ theo `reaction_ticks`); cướp nhiều.
+
+**Chơi thử Cổng T-2:**
+1. Giữ J thấy thanh lực. Đứng xa vạch 3 điểm thì vùng xanh hẹp hơn hẳn; đối thủ áp sát cũng hẹp lại.
+2. W nhảy có bóng rồi rơi xuống: vẫn cầm bóng. W rồi J sát rổ: úp rổ.
+3. J khi không bóng sát trước mặt người cầm bóng: lấy được bóng ngay.
+4. Nhảy chặn cú ném: bóng rơi về phía mình và nhặt được trước người ném.
+5. Bóng to hơn.
+6. Bấm J hoặc W ngay trước khi tiếp đất: động tác ra ngay khi chạm đất.
+
+## S. Âm thanh, kiểu cầu thủ, Đang nóng, Vật phẩm (G8S, đề xuất 17/11/2026)
+
+> **Trạng thái: ĐÃ DUYỆT (PD-060 Accepted, Cổng S0, 17/11/2026).** S1 đã làm, chờ Cổng S1.
+> Mục này bổ sung mục R (PD-059) và chỉ áp dụng cho Đối kháng. Ném bóng không đổi. Branch `feat/g8s-versus-hype` (tách từ `feat/g8r-side-view`).
+
+### S.1 Vì sao làm
+Chủ dự án thấy trận đối kháng "còn xơ xài". Bản G8R đã đủ hành động cơ bản: chạy, nhảy/chặn, ném theo thanh lực, giả ném, cướp, lướt, úp rổ, Siêu ném. Nhưng trận còn thiếu ba thứ:
+1. **Không có âm thanh nào.** Bóng rổ chưa phát tiếng gì; chỉ piano có âm thanh.
+2. **Hai bên giống hệt nhau.** Cùng chỉ số, cùng một Siêu ném, nên không có gì để chọn trước trận và không có lối chơi riêng.
+3. **Không có khoảnh khắc lật kèo giữa trận** ngoài Siêu ném.
+
+### S.2 Tham khảo và bằng chứng
+| Nguồn | Đã xem gì | Ghi chú |
+|---|---|---|
+| Bản re-host "BasketballStars" trên GitHub (thực chất là *Basketball Legends 2019* của MadPuffers) | Audit tĩnh và chạy thử trong Docker không có mạng ngày 17/11 (báo cáo nằm **ngoài repo này**, trong thư mục audit riêng của chủ dự án). Chỉ quan sát màn chơi. | Repo không có giấy phép; bên re-host đã sửa credit và site-lock; dùng chân dung cầu thủ và logo NBA thật. **Không dùng bất kỳ code, số liệu, hình, âm thanh, tên hay danh sách kỹ năng nào.** |
+| Quan sát khi chạy thử | Mỗi nhân vật có một kỹ năng và vài chỉ số khác nhau. Có ô power-up kích hoạt bằng phím. Bóng có vệt lửa. Tiếng khán giả, lưới, còi. Có bảng thành tích (3 điểm, úp rổ, chặn, cướp). | Chỉ rút ra **nguyên tắc thể loại**: bản sắc nhân vật, phần thưởng cho chuỗi, âm thanh phản hồi từng pha. |
+
+### S.3 Học gì, làm khác gì
+| Học (nguyên tắc) | Uiters làm thế nào |
+|---|---|
+| Âm thanh phản hồi mọi pha | Bộ âm **tự tổng hợp bằng script** (`tools/audio/make_bb_sfx.py`, giống cách làm mẫu piano), phát qua bus SFX/Music sẵn có. Không dùng âm thanh của game khác. |
+| Nhân vật có bản sắc | 4 **kiểu cầu thủ** theo đời sinh viên UIT. Ngoại hình vẫn là nhân vật của người chơi (paperdoll); kiểu chỉ đổi chỉ số và kỹ năng. Không có người thật, đội thật hay logo. |
+| Kỹ năng khi đầy năng lượng | Siêu ném (I) thành **kỹ năng theo kiểu**; cùng phím, cùng thanh năng lượng. |
+| Thưởng cho chuỗi ghi điểm | **Đang nóng** sau 3 lần ghi liên tiếp, và đối thủ có cách "dập lửa". |
+| Vật phẩm giữa trận | **Vật phẩm trên sân** mang chủ đề sinh viên, nhặt bằng cách chạy qua. **Không thêm phím** (PD-046), khác với cách bấm phím riêng của game tham khảo. |
+
+### S.4 Luật bổ sung (số khởi đầu; cân bằng ở S4)
+**Kiểu cầu thủ** (`Archetype` Resource, `data/minigames/basketball/archetypes/*.tres`)
+- Chọn trước trận. **Cân bằng** là kiểu mặc định, giữ đúng thông số G8R.
+
+| Kiểu | Thế mạnh | Kỹ năng (I, khi đầy năng lượng) |
+|---|---|---|
+| **Xạ thủ** (dân thuật toán) | Vùng xanh +1 tick; sai số theo khoảng cách ×0,6 | **Ném chuẩn**: như Siêu ném G8R (không sai số, không bị chặn) |
+| **Phi công** (CLB thể thao) | Nhảy ×1,08; tầm úp rổ ×1,4 | **Úp rổ bay**: lao tới úp từ tối đa 200 px, không bị chặn |
+| **Bức tường** (lớp trưởng) | Tầm chặn +10; tầm cướp ×1,2 | **Khoá chặt**, 4 giây: đối thủ trong 90 px chạy chậm ×0,7 và vùng xanh ×0,5 |
+| **Tia chớp** (đi học muộn) | Chạy ×1,1; hồi lướt ×0,7 | **Bứt tốc**, 3 giây: chạy ×1,35, cướp hụt không bị khựng |
+
+**Đang nóng**
+- Ghi điểm liên tiếp mà đối thủ không ghi xen vào: từ lần thứ 3 trở đi là **ĐANG NÓNG**.
+- Hiệu lực: vùng xanh +2 tick, năng lượng nhận ×1,5, bóng có vệt lửa.
+- Mất trạng thái khi ném trượt hoặc khi đối thủ ghi điểm.
+- Đối thủ **chặn** hoặc **cướp** được người đang nóng thì **dập lửa**: được +25 năng lượng.
+
+**Vật phẩm**
+- Mỗi lúc tối đa 1 vật phẩm trên sân. Cứ khoảng 15 giây đồng hồ trận lại sinh một vật phẩm, ở một trong 3 điểm cố định (chọn bằng `sim.rng`), tồn tại 8 giây.
+- Nhặt khi đứng dưới sàn và |Δx| < 14.
+
+| Vật phẩm | Tác dụng |
+|---|---|
+| **Cà phê sữa đá** | Chạy ×1,3 trong 5 giây |
+| **Vở ghi chép** | Cú ném kế tiếp có vùng xanh ×2 |
+| **Sạc dự phòng** | +40 năng lượng |
+
+- Bật/tắt bằng `powerups_enabled` trong `match.tres`. Offline có lựa chọn ở "Kiểu đấu"; online mặc định bật.
+
+**Tất định** (PD-055 không đổi)
+- Mọi thứ ngẫu nhiên đi qua `sim.rng`.
+- Kiểu, chuỗi, buff và vật phẩm nằm trong `snapshot()`/`restore()`; tăng phiên bản snapshot.
+- Âm thanh, slow-motion và chữ bình luận chỉ ở phần nhìn.
+
+### S.5 Âm thanh và cảm giác (chỉ phần nhìn)
+**Âm thanh**
+- Đập bóng, lưới, vành, bảng rổ, úp rổ, chặn, cướp, lướt.
+- Tick thanh lực và "ding" khi thả trong vùng xanh/hoàn hảo; nạp kỹ năng, phát kỹ năng, nhặt vật phẩm.
+- Còi, 3-2-1, còi hết giờ.
+- Khán giả: nền loop, "ồ", reo. Khán giả to dần khi còn dưới 10 giây hoặc cách biệt từ 1 điểm trở xuống.
+- Nhạc nền chiptune ngắn (loop).
+
+**Event mới từ sim** (chỉ `emit`, không đổi trạng thái): `rim`, `board`, `bounce`, `perfect`, `buzzer`.
+
+**Cảm giác**
+- Slow-motion phần nhìn cho cú ném quyết định cuối trận; chỉ offline.
+- Đóng băng khung hình khi úp rổ; nháy thanh lực khi ném hoàn hảo; rung bảng điểm khi ghi điểm.
+- Chữ bình luận: HOÀN HẢO!, NÉM XA!, PHÁ BĨNH!, SÁT GIỜ!, ĐANG NÓNG!, DẬP LỬA!
+
+**Đã làm ở S1 (17/11)** — kiến trúc ở [ARCHITECTURE.md](ARCHITECTURE.md) "Âm thanh và khoảnh khắc lớn"; test `versus_audio_test`.
+- 18 âm tự tổng hợp, `versus_sounds.tres`, `VersusAudio`. Khán giả "căng" khi còn ≤ 10 giây, hoặc cách biệt ≤ 1 điểm sau lần giao bóng đầu.
+- **Khác đề xuất:**
+  - Sim chỉ thêm `rim`, `board`, `bounce`. "Hoàn hảo" lấy từ event `shot` có chất lượng 100. "Sát giờ" lấy từ `ticks_left = 0` lúc ghi điểm. Không cần thêm event `perfect` hay `buzzer`.
+  - Thanh lực không kêu tick theo từng nhịp. Chỉ có **một tiếng chuông** khi vào vùng xanh, vừa làm cảm giác vừa là gợi ý canh lúc thả.
+  - Bảng điểm **nháy viền** số của bên ghi thay vì rung, vì HUD đứng yên theo R.10.
+  - Bỏ NÉM XA! và PHÁ BĨNH! để không chồng lên "+3" và "CƯỚP!" đã chốt theo Figma.
+  - ĐANG NÓNG!, DẬP LỬA!, âm phát kỹ năng và âm nhặt vật phẩm thuộc S2/S3.
+- **Slow-motion:** chỉ offline. Áp dụng khi cú ném đang bay, đồng hồ còn ≤ 90 tick, và bên ném đang hoà hoặc kém tối đa bằng số điểm của cú ném. Khi đó màn đấu chỉ bước sim 1 lần mỗi 3 khung hình.
+- **Úp rổ:** khung hình đứng 6 tick, cộng với rung có sẵn.
+- **HOÀN HẢO!** (chữ, âm hai nốt, thanh lực sáng) chỉ dành cho cú ném của người chơi; người đứng xem thì thấy của cả hai bên. Lý do: AI mức Khó thả trong vùng xanh gần như mọi cú, hiện cho AI thì chữ này mất giá trị.
+
+**Chơi thử Cổng S1** (`godot --path game`, đăng nhập, ra sân sau Tòa C → Chơi Đối kháng → Vừa):
+1. Đếm 3-2-1 có ba tiếng bíp, "Bắt đầu!" có tiếng còi; nghe được khán giả và nhạc. Kéo thanh Music/SFX trong Cài đặt thì to nhỏ theo.
+2. Dẫn bóng (A/D): tiếng đập khớp lúc bóng chạm sàn.
+3. Giữ J: chuông kêu đúng lúc con trỏ vào vùng xanh. Thả ngay lúc đó: "HOÀN HẢO!", tiếng hai nốt, thanh lực sáng lên.
+4. Ném trượt: tiếng vành và bảng rổ, bóng nảy. Ghi điểm: lưới, khán giả reo, số điểm nháy. Úp rổ: tiếng rầm, khung hình khựng.
+5. Chặn (W lúc đối thủ ném): tiếng chặn và "ồ". Cướp (K), lướt (Shift), Siêu ném (I) đều có tiếng riêng.
+6. Esc: khán giả và nhạc dừng; tiếp tục thì chạy lại.
+7. Còn dưới 10 giây: khán giả to lên. Ném lúc còn ~1 giây khi đang hoà hoặc kém: bóng bay chậm lại. Vào trong lúc hết giờ: "SÁT GIỜ!", sau đó còi hết giờ.
+
+### S.6 Điều khiển
+Không đổi phím (PD-046, PD-059). I vẫn là kỹ năng; vật phẩm nhặt bằng cách chạy qua.
+
+### S.7 Art
+- Chỉ thêm hình **vẽ bằng code** cỡ nhỏ theo cách `versus_art.gd`/`side_fx.gd`: icon kiểu cầu thủ, vật phẩm 12 px, icon buff.
+- Phụ kiện riêng cho từng kiểu (băng đô, kính…) cần chủ dự án yêu cầu rõ, và sẽ đi qua một cổng art riêng.
+
+### S.8 Lộ trình và cổng
+| Bước | Nội dung | Cổng |
+|---|---|---|
+| S0 | Mục S này, PD-060 (Proposed) | **Cổng S0:** chủ dự án duyệt PD-060 |
+| S1 | Âm thanh và cảm giác (chỉ phần nhìn). **Đã làm 17/11**, chờ chơi thử | **Cổng S1:** chơi thử với AI |
+| S2 | Kiểu cầu thủ: lõi, AI, màn chọn kiểu, HUD, Cách chơi | **Cổng S2:** chơi thử 4 kiểu |
+| S3 | Đang nóng và Vật phẩm | **Cổng S3:** chơi thử |
+| S4 | Cân bằng (500 trận AI đấu AI, mỗi cặp kiểu thắng 40–60 %), chọn kiểu trong lobby online, cập nhật docs | **Cổng S4:** chơi thử offline và online |
 
 ---
 
@@ -81,6 +356,8 @@ Chủ dự án muốn chơi theo lối Basketball Stars: nhìn ngang, 1v1, trậ
 Không dùng tên, nhân vật, hình, âm thanh hay bố cục màn của Basketball Stars. Hoop Rivals chỉ dùng phần lõi luật và số liệu, không dùng phong cách vector neon (lệch style guide pixel).
 
 ### R.4 Luật trận
+> **Thay bởi T.5 (G8T, PD-061)** cho ném, úp rổ, chặn, cướp và giao bóng; đồng hồ, điểm và năng lượng giữ nguyên.
+
 - 1v1, mỗi người tấn công rổ của đối thủ. Đỏ (ghế 0) tấn công rổ phải.
 - Trận **60 giây**. Hết giờ, ai nhiều điểm hơn thắng; hòa thì **hiệp phụ 15 giây**, lặp lại tới khi có người thắng.
 - **2 điểm** trong vạch, **3 điểm** ngoài vạch (cách vành `three_point_distance` theo chiều ngang). Úp rổ 2 điểm. Siêu ném tính theo vạch như ném thường.
@@ -91,6 +368,8 @@ Không dùng tên, nhân vật, hình, âm thanh hay bố cục màn của Baske
 - Trận với NPC không tính Elo. Bạn bè 1v1 online tính Elo (PD-055 giữ nguyên). Rời trận tính thua.
 
 ### R.5 Điều khiển (PC; chỉ chạy trong mode MINIGAME)
+> **Thay bởi T.4 (G8T, PD-061).**
+
 | Phím | Hành động | Cơ chế |
 |---|---|---|
 | A / D, ← / → | Chạy | Cầm bóng thì tự dẫn bóng, chậm hơn một chút |

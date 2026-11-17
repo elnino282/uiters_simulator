@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="VersusSounds" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_sounds.gd" id="1_sounds"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/dribble.wav" id="2_dribble"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/swish.wav" id="3_swish"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/rim.wav" id="4_rim"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/board.wav" id="5_board"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/dunk.wav" id="6_dunk"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/block.wav" id="7_block"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/steal.wav" id="8_steal"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/dash.wav" id="9_dash"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/ding.wav" id="10_ding"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/perfect.wav" id="11_perfect"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/super.wav" id="12_super"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/whistle.wav" id="13_whistle"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/beep.wav" id="14_beep"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/buzzer.wav" id="15_buzzer"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/cheer.wav" id="16_cheer"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/ooh.wav" id="17_ooh"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/crowd_loop.wav" id="18_crowd_loop"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/music_loop.wav" id="19_music_loop"]
+
+[resource]
+script = ExtResource("1_sounds")
+cues = Dictionary[StringName, AudioStream]({
+&"dribble": ExtResource("2_dribble"),
+&"swish": ExtResource("3_swish"),
+&"rim": ExtResource("4_rim"),
+&"board": ExtResource("5_board"),
+&"dunk": ExtResource("6_dunk"),
+&"block": ExtResource("7_block"),
+&"steal": ExtResource("8_steal"),
+&"dash": ExtResource("9_dash"),
+&"ding": ExtResource("10_ding"),
+&"perfect": ExtResource("11_perfect"),
+&"super": ExtResource("12_super"),
+&"whistle": ExtResource("13_whistle"),
+&"beep": ExtResource("14_beep"),
+&"buzzer": ExtResource("15_buzzer"),
+&"cheer": ExtResource("16_cheer"),
+&"ooh": ExtResource("17_ooh"),
+&"bounce": ExtResource("2_dribble")
+})
+cue_db = Dictionary[StringName, float]({
+&"dribble": -10.0,
+&"bounce": -13.0,
+&"swish": -4.0,
+&"rim": -6.0,
+&"board": -6.0,
+&"dunk": 0.0,
+&"block": -2.0,
+&"steal": -5.0,
+&"dash": -9.0,
+&"ding": -10.0,
+&"perfect": -4.0,
+&"super": -5.0,
+&"whistle": -8.0,
+&"beep": -10.0,
+&"buzzer": -8.0,
+&"cheer": 0.0,
+&"ooh": -2.0
+})
+event_cues = Dictionary[StringName, StringName]({
+&"rim": &"rim",
+&"board": &"board",
+&"bounce": &"bounce",
+&"block": &"block",
+&"steal": &"steal",
+&"super": &"super",
+&"overtime": &"buzzer",
+&"over": &"buzzer",
+&"brick": &"rim",
+&"stun": &"block",
+&"wall": &"board"
+})
+crowd = ExtResource("18_crowd_loop")
+music = ExtResource("19_music_loop")

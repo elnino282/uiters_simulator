@@ -4,12 +4,14 @@ extends RefCounted
 ## a snapshot and the view can draw it without knowing the rules. Timers are ticks. The athlete stands at (pos.x, 0)
 ## with its feet z above the floor; facing is (±1, 0).
 ##
-## Actions: FREE (standing, running or dribbling on the floor), JUMP_SHOT (holding J in the shot's jump, the meter
-## runs), SHOOT (the ball is gone, coming down), FAKE (a pump fake), DUNK, STEAL (the lunge), JUMP (a plain jump: a
-## block without the ball), DASH, STUN (after a missed lunge or losing the ball), CELEBRATE (the scorer during the
-## inbound), SUPER (the jump of a super shot).
+## Actions (G8T, PD-061; G8T-2, PD-062): FREE (standing, running or dribbling on the floor), JUMP_SHOT (J held with
+## the ball: a small jump while the meter runs; letting go shoots), SHOOT (the ball is gone, coming down), FAKE (S/↓ held with the ball: a pump fake),
+## DUNK (the glide to the rim and the slam), STEAL (the lunge), JUMP (a jump: with the ball only a dunk near the rim,
+## without it its hand blocks), DASH, STUN (hit by a steal), CELEBRATE (the scorer during the inbound), SUPER (the jump of a
+## super shot), STANCE (S/↓ held without the ball: planted, the ball bounces off it), LAND (a short landing after a
+## jump, no new action).
 
-enum Action { FREE, JUMP_SHOT, FAKE, DUNK, STEAL, JUMP, DASH, STUN, CELEBRATE, SHOOT, SUPER }
+enum Action { FREE, JUMP_SHOT, FAKE, DUNK, STEAL, JUMP, DASH, STUN, CELEBRATE, SHOOT, SUPER, STANCE, LAND }
 
 ## Seat 0 … 2·team_size − 1; the first half is team 0.
 var seat: int = 0
@@ -26,6 +28,13 @@ var action: Action = Action.FREE
 var action_tick: int = 0
 var steal_cd: int = 0
 var dash_cd: int = 0
+## STUN lasts this many ticks.
+var stun_ticks: int = 0
+## The height a dunk's glide starts from.
+var from_z: float = 0.0
+## Buttons pressed while busy, done when the athlete is free again within buffer_left ticks (G8T-2).
+var buffered: int = 0
+var buffer_left: int = 0
 ## 0 to MatchParams.energy_max; full allows a super shot.
 var energy: float = 0.0
 ## Buttons held on the last tick (to find presses and releases).
@@ -39,12 +48,15 @@ var view_tick: int = -1
 func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(seat)
 	buffer.put_u8(team)
-	for value: float in [pos.x, pos.y, vel.x, vel.y, z, vz, facing.x, facing.y, energy]:
+	for value: float in [pos.x, pos.y, vel.x, vel.y, z, vz, facing.x, facing.y, energy, from_z]:
 		buffer.put_float(value)
 	buffer.put_u8(action)
 	buffer.put_u16(action_tick)
 	buffer.put_u16(steal_cd)
 	buffer.put_u16(dash_cd)
+	buffer.put_u16(stun_ticks)
+	buffer.put_u8(buffered)
+	buffer.put_u8(buffer_left)
 	buffer.put_u8(prev_buttons)
 	buffer.put_u32(last_seq)
 
@@ -58,9 +70,13 @@ func read(buffer: StreamPeerBuffer) -> void:
 	vz = buffer.get_float()
 	facing = Vector2(buffer.get_float(), buffer.get_float())
 	energy = buffer.get_float()
+	from_z = buffer.get_float()
 	action = buffer.get_u8() as Action
 	action_tick = buffer.get_u16()
 	steal_cd = buffer.get_u16()
 	dash_cd = buffer.get_u16()
+	stun_ticks = buffer.get_u16()
+	buffered = buffer.get_u8()
+	buffer_left = buffer.get_u8()
 	prev_buttons = buffer.get_u8()
 	last_seq = buffer.get_u32()

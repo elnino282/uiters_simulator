@@ -3,8 +3,8 @@ extends SceneTreeTest
 ## G8, side view G8R (PD-059): the rules of the versus match without nodes. Two or three points by the distance
 ## along x to the rim, a dunk two; the other team gets the ball after a basket; a 60-second clock that runs only
 ## while the ball is live; at zero the team ahead wins and a tie plays a 15-second overtime, again and again; a team
-## that leaves loses. Also the small data types: Intent bytes (with the jump and super bits), CourtFrame turns,
-## ShotModel's timing ring.
+## that leaves loses. Also the small data types: Intent bytes (with the jump, super and down bits), CourtFrame turns,
+## ShotModel (G8T-2, PD-062): the timing meter, its green window narrower with a defender and with distance.
 
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
 
@@ -120,9 +120,9 @@ func _test_intent() -> void:
 	var back := Intent.decode(7, intent.encode())
 	check(back.seq == 7 and back.buttons == intent.buttons and back.move.distance_to(intent.move) < 0.01, "An Intent survives 24 bits")
 	check(back.has(Intent.THROW) and back.has(Intent.DASH) and not back.has(Intent.STEAL), "with its buttons")
-	var all := Intent.THROW | Intent.STEAL | Intent.JUMP | Intent.DASH | Intent.SUPER
-	check_eq(Intent.decode(1, Intent.make(Vector2.LEFT, all).encode()).buttons, all, "The jump and super bits fit the byte too")
-	check_eq([Intent.THROW, Intent.STEAL, Intent.JUMP, Intent.DASH, Intent.SUPER], [1, 2, 4, 8, 16], "Each button has its own bit")
+	var all := Intent.THROW | Intent.STEAL | Intent.JUMP | Intent.DASH | Intent.SUPER | Intent.DOWN
+	check_eq(Intent.decode(1, Intent.make(Vector2.LEFT, all).encode()).buttons, all, "The jump, super and down bits fit the byte too")
+	check_eq([Intent.THROW, Intent.STEAL, Intent.JUMP, Intent.DASH, Intent.SUPER, Intent.DOWN], [1, 2, 4, 8, 16, 32], "Each button has its own bit")
 	check(Intent.make(Vector2(3, 4)).move.is_equal_approx(Vector2(0.6, 0.8)), "A move is at most 1 long")
 	check_eq(Intent.decode(0, Intent.make(Vector2.ZERO).encode()).move, Vector2.ZERO, "Standing still stays still")
 
@@ -142,12 +142,15 @@ func _test_court_frame() -> void:
 
 
 func _test_shot_model() -> void:
-	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick, 999.0, PARAMS), 1.0), "The sweet tick is a full-quality shot")
-	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick + PARAMS.green_ticks, 999.0, PARAMS), 1.0), "and so is the edge of the green window")
-	check(ShotModel.quality(PARAMS.sweet_tick + PARAMS.green_ticks + 3, 999.0, PARAMS) < 1.0, "Outside it the quality falls")
-	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick + PARAMS.green_ticks + PARAMS.falloff_ticks, 999.0, PARAMS), 0.0), "to nothing")
-	check(ShotModel.green_window(0.0, PARAMS) < ShotModel.green_window(PARAMS.pressure_range, PARAMS), "A close defender narrows the window")
-	check(ShotModel.quality(PARAMS.sweet_tick + PARAMS.green_ticks, 0.0, PARAMS) < 1.0, "so the same release is worse under pressure")
+	var near := PARAMS.easy_range
+	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick, 999.0, near, PARAMS), 1.0), "The sweet tick is a full-quality shot")
+	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick + int(PARAMS.green_ticks), 999.0, near, PARAMS), 1.0), "and so is the edge of the green window near the rim")
+	check(ShotModel.quality(PARAMS.sweet_tick + int(PARAMS.green_ticks) + 3, 999.0, near, PARAMS) < 1.0, "Outside it the quality falls")
+	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick + int(PARAMS.green_ticks) + PARAMS.falloff_ticks, 999.0, near, PARAMS), 0.0), "to nothing")
+	check(ShotModel.green_window(0.0, near, PARAMS) < ShotModel.green_window(PARAMS.pressure_range, near, PARAMS), "A close defender narrows the window")
+	check(is_equal_approx(ShotModel.green_window(999.0, PARAMS.hard_range, PARAMS), PARAMS.green_ticks * PARAMS.far_green_min), "Far out the window is %d %% as wide (G8T-2)" % roundi(PARAMS.far_green_min * 100.0))
+	check(ShotModel.green_window(999.0, 200.0, PARAMS) < ShotModel.green_window(999.0, near, PARAMS), "and it narrows on the way there")
+	check(ShotModel.quality(PARAMS.sweet_tick + 3, 999.0, 290.0, PARAMS) < ShotModel.quality(PARAMS.sweet_tick + 3, 999.0, near, PARAMS), "so the same release is worse from far")
 	check(ShotModel.error_radius(1.0, 100.0, PARAMS) < ShotModel.error_radius(0.0, 100.0, PARAMS), "A better shot lands nearer the centre")
 	check(ShotModel.error_radius(1.0, 300.0, PARAMS) > ShotModel.error_radius(1.0, 100.0, PARAMS), "A longer one farther from it")
-	check(ShotModel.error_radius(1.0, PARAMS.free_range, PARAMS) < PARAMS.ball.rim_radius - PARAMS.ball.ball_radius, "A full-quality shot in range falls inside the rim")
+	check(ShotModel.error_radius(1.0, 300.0, PARAMS) < PARAMS.ball.rim_radius - PARAMS.ball.ball_radius * 0.5, "A full-quality shot even from 300 px falls inside the rim (ball radius %d)" % roundi(PARAMS.ball.ball_radius))
