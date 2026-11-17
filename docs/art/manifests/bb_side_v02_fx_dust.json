@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_side_v02_fx_dust",
+  "kind": "effect",
+  "status": "review",
+  "description": "Landing/dash dust v02 (G8R): 4 frames of 24x12 anchored at the bottom centre, two pale puffs spreading, thinning and fading. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 96,
+    "height": 12,
+    "frame_width": 24,
+    "frame_height": 12
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/side_v02/bb_side_v02_fx_dust.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 12,
+        "frame_width": 24,
+        "frame_height": 12
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "uit_basketball_court_reference"
+  ],
+  "integration": []
+}

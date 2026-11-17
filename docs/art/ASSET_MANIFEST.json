@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 30
+    "review": 45
   },
   "assets": [
     {
@@ -164,6 +164,441 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/bb_side_super_glow_v01.json"
+    },
+    {
+      "id": "bb_side_v02_athlete_shadow",
+      "category": "effect",
+      "description": "Side-view athlete shadow v02 (G8R): 36x8 ink ellipse, solid core and a checker rim, for the 64x96 athletes. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_athlete_shadow.png",
+      "expected_size": {
+        "width": 36,
+        "height": 8,
+        "frame_width": 36,
+        "frame_height": 8
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_athlete_shadow.json"
+    },
+    {
+      "id": "bb_side_v02_ball",
+      "category": "prop",
+      "description": "Side-view ball v02 (G8R): 16x16, a classic orange ball with dark seams, an ink outline and a highlight upper left; 4 frames turn the seams 45 degrees each (the pattern repeats every half turn). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_ball.png",
+      "expected_size": {
+        "width": 64,
+        "height": 16,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_ball.json"
+    },
+    {
+      "id": "bb_side_v02_ball_shadow",
+      "category": "effect",
+      "description": "Side-view ball shadow v02 (G8R): 14x4 ink ellipse, solid core and a checker rim. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_ball_shadow.png",
+      "expected_size": {
+        "width": 14,
+        "height": 4,
+        "frame_width": 14,
+        "frame_height": 4
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_ball_shadow.json"
+    },
+    {
+      "id": "bb_side_v02_bg_campus",
+      "category": "prop",
+      "description": "Side-view court v02 background, campus layer (G8R): Toa C set back (parapet at y 100, three pale upper floors with flat window bands, a blue ground floor), slim tree trunks, a low hedge with four round bushes, a kerb and a paved walk; flat 3-tone shading and no ink outlines so the athletes and the hoops pop. Generic campus scenery after the photo, not a survey. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_bg_campus.png",
+      "expected_size": {
+        "width": 640,
+        "height": 172,
+        "frame_width": 640,
+        "frame_height": 172
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_bg_campus.json"
+    },
+    {
+      "id": "bb_side_v02_bg_court",
+      "category": "prop",
+      "description": "Side-view court v02 floor (G8R): the green court seen slightly from above (far sideline y 286, near y 346, feet line y 316), white lines: sidelines, slanted baselines at x 20 and 620, centre line and circle, keys with lane marks and free-throw circles, three-point lines 190 floor px round each rim (58 and 582) with straight corners. Sparse specks only. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_bg_court.png",
+      "expected_size": {
+        "width": 640,
+        "height": 86,
+        "frame_width": 640,
+        "frame_height": 86
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_bg_court.json"
+    },
+    {
+      "id": "bb_side_v02_bg_pavement",
+      "category": "prop",
+      "description": "Side-view court v02 pavement strip (G8R): the court's front lip, a lit kerb and calm concrete slabs under the HUD's bottom band. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_bg_pavement.png",
+      "expected_size": {
+        "width": 640,
+        "height": 10,
+        "frame_width": 640,
+        "frame_height": 10
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_bg_pavement.json"
+    },
+    {
+      "id": "bb_side_v02_bg_sky",
+      "category": "prop",
+      "description": "Side-view court v02 background, back layer (G8R): plain pale sky with three flat clouds under the HUD's calm band (rows 0-44 stay empty). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_bg_sky.png",
+      "expected_size": {
+        "width": 640,
+        "height": 264,
+        "frame_width": 640,
+        "frame_height": 264
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_bg_sky.json"
+    },
+    {
+      "id": "bb_side_v02_bg_trees",
+      "category": "prop",
+      "description": "Side-view court v02 tree crowns (G8R): five crowns in three flat greens with a cool dark underside; the two outer ones stand behind the hoops so the white board and net read on dark leaves. 2 frames: the upper clumps sway 1 px. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_bg_trees.png",
+      "expected_size": {
+        "width": 1280,
+        "height": 136,
+        "frame_width": 640,
+        "frame_height": 136
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_bg_trees.json"
+    },
+    {
+      "id": "bb_side_v02_fx_arc_dot",
+      "category": "effect",
+      "description": "Shot preview dot v02 (G8R): a 3x3 cream plus, repeated along the predicted arc and faded at runtime. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_fx_arc_dot.png",
+      "expected_size": {
+        "width": 3,
+        "height": 3,
+        "frame_width": 3,
+        "frame_height": 3
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_fx_arc_dot.json"
+    },
+    {
+      "id": "bb_side_v02_fx_dust",
+      "category": "effect",
+      "description": "Landing/dash dust v02 (G8R): 4 frames of 24x12 anchored at the bottom centre, two pale puffs spreading, thinning and fading. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_fx_dust.png",
+      "expected_size": {
+        "width": 96,
+        "height": 12,
+        "frame_width": 24,
+        "frame_height": 12
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_fx_dust.json"
+    },
+    {
+      "id": "bb_side_v02_fx_flame",
+      "category": "effect",
+      "description": "Supershot flame trail v02 (G8R): 4 frames of 48x24, a hot round head at (36, 12) under the ball and three flickering tongues streaming left with sparks; warm colours only. Flip it for a ball moving left. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_fx_flame.png",
+      "expected_size": {
+        "width": 192,
+        "height": 24,
+        "frame_width": 48,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_fx_flame.json"
+    },
+    {
+      "id": "bb_side_v02_fx_score_burst",
+      "category": "effect",
+      "description": "Basket burst v02 (G8R): 4 frames of 48x48, a white star flash, a sparkle ring, then confetti (warm, cream and green, no blue) flying out and falling. Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_fx_score_burst.png",
+      "expected_size": {
+        "width": 192,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_fx_score_burst.json"
+    },
+    {
+      "id": "bb_side_v02_fx_stun_stars",
+      "category": "effect",
+      "description": "Stun stars v02 (G8R): 4 frames of 24x10, three small outlined stars orbiting on a flat ellipse over a head (near stars bigger). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_fx_stun_stars.png",
+      "expected_size": {
+        "width": 96,
+        "height": 10,
+        "frame_width": 24,
+        "frame_height": 10
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_fx_stun_stars.json"
+    },
+    {
+      "id": "bb_side_v02_hoop_back",
+      "category": "prop",
+      "description": "Side-view hoop v02, back layer (G8R): grey lattice post on a box frame standing on the court behind the baseline, a truss arm, a white backboard with a red border and red target square turned a little towards the court, a bracket, the rim's far half and the net's grey back cords. Left hoop; mirror it for the right (positions in side_court_v02.json). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_hoop_back.png",
+      "expected_size": {
+        "width": 74,
+        "height": 209,
+        "frame_width": 74,
+        "frame_height": 209
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_hoop_back.json"
+    },
+    {
+      "id": "bb_side_v02_hoop_front",
+      "category": "prop",
+      "description": "Side-view hoop v02, front layer (G8R): the rim's near half (orange, 2 px, ink outline, 30 px wide) and the white front cords of the 22 px net, drawn over the ball. Frame 0 rest, frames 1-3 the net swishing (stretched, swinging forward, swinging back). Layout and anchors in game/data/minigames/basketball/side_court_v02.json. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
+      "source_refs": {
+        "depends_on": [
+          "uit_basketball_court_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_side_v02/court/make_side_court_v02.py (Python + Pillow) draws the sprite, side_court_v02.json and the review images at the owner's request (code-drawn art), 2026-11-17, adapted from the v01 script. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png. Review images: game/art_source/bb_side_v02/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/basketball/side_v02/bb_side_v02_hoop_front.png",
+      "expected_size": {
+        "width": 128,
+        "height": 27,
+        "frame_width": 32,
+        "frame_height": 27
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bb_side_v02_hoop_front.json"
     },
     {
       "id": "bb_versus_athlete_shadow_v01",
