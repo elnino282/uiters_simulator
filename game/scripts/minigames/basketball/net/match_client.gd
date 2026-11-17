@@ -6,7 +6,8 @@ extends RefCounted
 ##   the two snapshots around that moment. The ball always follows the server.
 ## - The player's own athlete is predicted: it takes the newest snapshot's state for the seat, drops the Intents the
 ##   server has applied (the snapshot says up to which) and replays the rest with MatchSim.step_movement, so the
-##   keys feel immediate. Only free movement is predicted; shots, steals and blocks show when the server says so.
+##   keys feel immediate. Only free movement on the floor is predicted (side view: along x); jumps, shots, steals
+##   and blocks show when the server says so, their height (z) moved smoothly like the positions.
 ## Each tick advance() takes the player's Intent, numbers it, tells the server the tick the screen shows (for lag
 ## compensation) and sends it with the two before it, so a lost message loses nothing. Events come from the server
 ## and are passed on like MatchSim.event. No nodes and no sockets: `send_input` carries the Intents away, and

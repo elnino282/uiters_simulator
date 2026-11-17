@@ -4,7 +4,7 @@ extends RefCounted
 ## menu's Đối kháng and still holds the MINIGAME mode. Kiểu đấu (Figma 61:150) → độ khó (61:292) → cách chơi (62:200)
 ## → the match (63:75) → the result (64:161), which offers a rematch or leaving. Esc goes one screen back. Matches
 ## against the computer are not rated. The screens live in the shell's MinigameHost; this object only switches them.
-## Online (G9, bind_net; PD-055): Bạn bè 1v1 and 2v2 Online open the court's lobby on the server (62:58: teams, Sẵn
+## Online (G9, bind_net; PD-055): Bạn bè 1v1 opens the court's lobby on the server (62:58: teams, Sẵn
 ## sàng, Bắt đầu for the host, Mời for room members). The server starts the match and runs it; this side gives the
 ## screen a MatchClient fed with the server's snapshots and events and sends the player's Intents. When a match is
 ## already running at the court the player watches it. The result shows the Elo change of a rated match and the
@@ -30,8 +30,9 @@ const HOW_TO := SCENE_DIR + "versus_how_to.tscn"
 const MATCH := SCENE_DIR + "versus.tscn"
 const RESULT := SCENE_DIR + "versus_result.tscn"
 const LOBBY := SCENE_DIR + "versus_lobby.tscn"
-const ONLINE_MODES: Array[StringName] = [&"friend_1v1", &"online_2v2"]
-const MODE_NAMES := {"friend_1v1": "1v1", "online_2v2": "2v2"}
+## Since the side view (G8R, PD-059) only 1v1 is played: Đấu NPC 1v1 offline and Bạn bè 1v1 online.
+const ONLINE_MODES: Array[StringName] = [&"friend_1v1"]
+const MODE_NAMES := {"friend_1v1": "1v1"}
 const INVITED_FORMAT := "%s mời bạn đấu %s ở sân bóng rổ"
 const REFUSED := {ServerMatches.Refusal.NOT_LOGGED_IN: "Chưa vào phòng nên chưa đấu online được",
 		ServerMatches.Refusal.NOT_AT_COURT: "Bạn không đứng ở sân", ServerMatches.Refusal.FULL: "Phòng chờ đã đủ người",

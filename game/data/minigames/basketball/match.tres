@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_params")
-metadata/note = "Versus match tuning (G8, PD-045); see MatchParams. Tune after playtests."
+metadata/note = "Side-view versus match tuning (G8R, PD-059); every number is a default in MatchParams (match_params.gd, starting values from Hoop Rivals). Tune after playtests."

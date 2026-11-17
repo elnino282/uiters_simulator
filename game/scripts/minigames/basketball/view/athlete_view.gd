@@ -69,8 +69,12 @@ func pose() -> Array:
 			return [&"dunk", &"side", mini(state.action_tick * 3 / maxi(params.dunk_ticks, 1), 2)]
 		AthleteState.Action.STEAL:
 			return [&"steal", &"side", 0 if state.action_tick < params.steal_active_tick else 1]
-		AthleteState.Action.BLOCK:
+		AthleteState.Action.JUMP:
 			return [&"block", &"side", 0 if state.vz > 0.0 else 1]
+		AthleteState.Action.SUPER:
+			return [&"shoot", &"side", 0]
+		AthleteState.Action.SHOOT:
+			return [&"shoot", &"side", 2]
 		AthleteState.Action.DASH:
 			return [&"dash", &"side", by_time]
 		AthleteState.Action.STUN:

@@ -2,11 +2,12 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/versus_test.gd
 ## G8: Đối kháng in the shell. The bb_* actions exist and do nothing while exploring. At a court, Chơi Đối kháng
 ## opens the kind of match (61:150), then the difficulty (61:292), the controls (62:200) and the match (63:75), all
-## under the one MINIGAME mode; Esc goes one screen back. In the match the player's keys drive seat 0 (WASD, J to
-## shoot), the other seats are computer players, one simulation tick runs per physics frame, the court follows the
-## ball sideways only and stays inside its limits, the scoreboard and the turn line follow the rules, the zone hint
-## shows with the ball. Esc opens the match's own pause, which stops the match without pausing the game and opens
-## the controls page. A finished match shows the result (64:161) unrated; Đấu lại plays again, Rời sân leaves.
+## under the one MINIGAME mode; Esc goes one screen back. In the match the player's keys drive seat 0 (A/D, J to
+## shoot), the other seat is a computer player, one simulation tick runs per physics frame, the court stands still
+## (side view, G8R: the match's x is the screen's x), the scoreboard shows the clock and the turn line follows the
+## rules, the zone hint shows with the ball. Esc opens the match's own pause, which stops the match without pausing
+## the game and opens the controls page. A finished match shows the result (64:161) unrated; Đấu lại plays again,
+## Rời sân leaves.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
@@ -49,7 +50,7 @@ func _test_actions() -> void:
 	for action: StringName in LocalInput.BUTTONS:
 		check(InputMap.has_action(action), "%s exists" % action)
 	await tap_action(&"bb_throw")
-	await tap_action(&"bb_pass")
+	await tap_action(&"bb_super")
 	check(gameplay.modes.is_exploring() and not basketball.is_open() and not game.wardrobe_screen.visible, "The match keys do nothing while exploring")
 
 
@@ -68,13 +69,13 @@ func _test_flow() -> void:
 	await _press(menu.get_node("%PlayVersus"))
 	var kinds := basketball.screen as VersusModeMenu
 	check(kinds != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "It opens the kind of match, still in MINIGAME")
-	check((kinds.get_node("%Friend1v1") as Button).disabled and (kinds.get_node("%Online2v2") as Button).disabled, "The online kinds are locked until G9")
+	check((kinds.get_node("%Friend1v1") as Button).disabled and not kinds.has_node("%Online2v2"), "The online kind is locked offline; there is no 2v2")
 	await tap_action(&"pause")
 	check(basketball.screen is CourtMenu, "Esc goes back to the court menu")
 	await _press(basketball.screen.get_node("%PlayVersus"))
-	await _press(basketball.screen.get_node("%Npc2v2"))
+	await _press(basketball.screen.get_node("%Npc1v1"))
 	var levels := basketball.screen as VersusDifficulty
-	check(levels != null and basketball.versus.mode == &"npc_2v2", "Đấu NPC 2v2 opens the difficulty")
+	check(levels != null and basketball.versus.mode == &"npc_1v1", "Đấu NPC 1v1 opens the difficulty")
 	await tap_action(&"pause")
 	check(basketball.screen is VersusModeMenu, "Esc goes back to the kind of match")
 	await _press(basketball.screen.get_node("%Npc1v1"))
@@ -106,7 +107,8 @@ func _test_match() -> void:
 	check_eq(sim.tick - before, 30, "One simulation tick per physics frame")
 	await ticks(PARAMS.inbound_ticks)
 	check_eq(sim.rules.phase, MatchRules.Phase.LIVE, "After the inbound the ball is live")
-	check_eq(str(screen.get_node("%WinLabel").get(&"text")), "Chạm 11", "The scoreboard says Chạm 11")
+	var seconds := ceili(sim.rules.ticks_left / 60.0)
+	check(seconds <= PARAMS.match_seconds and str(screen.get_node("%WinLabel").get(&"text")) == VersusScreen.CLOCK_FORMAT % [seconds / 60, seconds % 60], "The scoreboard shows the clock")
 	check_eq(str(screen.get_node("%Turn").get(&"text")), VersusScreen.TEAM_TURN[sim.rules.possession], "and whose turn it is")
 	check_eq([str(screen.get_node("%RedChip").get(&"text")), str(screen.get_node("%GreenChip").get(&"text"))], ["ĐỎ", "XANH"], "with the two team names")
 
@@ -114,22 +116,22 @@ func _test_match() -> void:
 	var me := sim.athletes[0]
 	var campus_spot := gameplay.player.global_position
 	var from := me.pos
-	_hold(&"move_down", true)
+	_hold(&"move_left", true)
 	await ticks(20)
-	_hold(&"move_down", false)
-	check(me.pos.y > from.y + 20.0, "S moves the player's athlete down the court")
+	_hold(&"move_left", false)
+	check(me.pos.x < from.x - 20.0 and me.pos.y == 0.0, "A moves the player's athlete left along the court")
 	check(gameplay.player.global_position == campus_spot, "and not the player on the campus")
 	# Give the player the ball in the open and shoot with J.
-	sim.athletes[1].pos = Vector2(-400, 0)
-	me.pos = Vector2(330, 20)
+	sim.athletes[1].pos = Vector2(40, 0)
+	me.pos = Vector2(480, 0)
 	sim._give(me)
 	await ticks(2)
 	var zone := screen.get_node("%Zone") as Label
 	check(zone.visible and zone.text == "Trong vạch · 2 điểm", "With the ball the zone hint shows 2 points inside the line")
-	me.pos = Vector2(250, 20)
+	me.pos = Vector2(360, 0)
 	await ticks(2)
 	check_eq(zone.text, "Ngoài vạch · 3 điểm", "and 3 points beyond it")
-	me.pos = Vector2(330, 20)
+	me.pos = Vector2(480, 0)
 	var events := record(sim.event)
 	_hold(&"bb_throw", true)
 	await ticks(PARAMS.sweet_tick + 1)
@@ -147,14 +149,13 @@ func _test_match() -> void:
 	var word := screen.get_node("%Word") as OutlineLabel
 	check(word.visible and word.text == "+2", "The points show over the hoop")
 
-	# The court follows the ball sideways only.
+	# Side view: the whole court is on screen and stands still.
 	var court := screen.get_node("%Court") as Node2D
-	for x: float in [-470.0, 470.0]:
+	for x: float in [PARAMS.min_x() + PARAMS.athlete_radius, PARAMS.max_x() - PARAMS.athlete_radius]:
 		me.pos = Vector2(x, 0)
 		sim._give(me)
-		await ticks(120)
-		check(is_equal_approx(court.position.y, VersusScreen.VIEW_CENTRE.y), "The court never moves up or down")
-		check(absf(court.position.x - (VersusScreen.VIEW_CENTRE.x - signf(x) * VersusScreen.CAMERA_LIMIT)) <= 2.0, "and stops at its limit towards x = %d" % x)
+		await ticks(30)
+		check_eq(court.position, Vector2(0, VersusScreen.VIEW_CENTRE.y), "The court never moves (holder at x = %d)" % x)
 		var on_screen := court.position + me.pos
 		check(on_screen.x > 0.0 and on_screen.x < 640.0, "with the ball's holder on screen")
 
@@ -189,8 +190,9 @@ func _test_result() -> void:
 		return
 	var finished := record(basketball.match_finished)
 	screen.sim.rules.score[0] = 9
+	screen.sim.rules.ticks_left = 0
 	screen.sim._score(0, 2, 0)
-	check(screen.is_over(), "Eleven points end the match")
+	check(screen.is_over(), "A basket on the buzzer ends the match")
 	await ticks(VersusScreen.END_TICKS + 3)
 	var result := basketball.screen as VersusResult
 	check(result != null and finished.size() == 1, "A moment later the result shows")

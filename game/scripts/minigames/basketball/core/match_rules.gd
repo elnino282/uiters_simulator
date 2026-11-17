@@ -1,25 +1,30 @@
 class_name MatchRules
 extends RefCounted
-## Rules of the versus match (G8, BASKETBALL.md §3.2): two hoops, two teams, first to `win_score` wins; a basket is 2
-## points inside the three-point line and 3 beyond it, a dunk 2; after a basket the other team gets the ball at its
-## own end. Team 0 attacks the hoop at +x, team 1 the hoop at −x. With a time limit (online, PD-052) the team ahead
-## wins when it runs out, and a tie goes on until the next basket (GOLDEN). Pure data, no nodes.
+## Rules of the side-view versus match (G8R, PD-059, BASKETBALL.md §R.4): two hoops, a 60-second clock that runs
+## while the ball is live; when it runs out the side ahead wins, and a tie plays an overtime of 15 seconds, again and
+## again until someone leads. A basket is 2 points closer than three_point_distance to the rim along x and 3 from
+## there or farther, a dunk 2; after a basket the other side gets the ball. Team 0 attacks the hoop at +x, team 1
+## the hoop at −x. Offline and online alike. Pure data, no nodes; MatchSim decides when a period may end (not while
+## a shot is in the air).
 
-enum Phase { INBOUND, LIVE, GOLDEN, OVER }
+## LIVE and OVERTIME are play; INBOUND stands still before the ball is live.
+enum Phase { INBOUND, LIVE, OVERTIME, OVER }
 
 var params: MatchParams
 var score: PackedInt32Array = PackedInt32Array([0, 0])
 ## The team that has (or last had) the ball.
 var possession: int = 0
 var phase: Phase = Phase.INBOUND
-## Ticks left on the clock; -1 without a clock.
-var ticks_left: int = -1
+## Ticks left in this period.
+var ticks_left: int = 0
+## Overtimes begun so far (0 in regular time).
+var overtime: int = 0
 var winner: int = -1
 
 
 func _init(match_params: MatchParams) -> void:
 	params = match_params
-	ticks_left = params.time_limit_seconds * 60 if params.time_limit_seconds > 0 else -1
+	ticks_left = params.match_seconds * 60
 
 
 ## +1 or −1: the side of the hoop `team` attacks.
@@ -27,45 +32,56 @@ static func attack_side(team: int) -> int:
 	return 1 if team == 0 else -1
 
 
-## Points of a basket shot from `from` at the hoop above `hoop`.
+## Points of a basket shot from `from` at the hoop above `hoop` (only x counts).
 static func points_for(from: Vector2, hoop: Vector2, dunk: bool, match_params: MatchParams) -> int:
-	return 3 if not dunk and from.distance_to(hoop) >= match_params.three_point_radius else 2
+	return 3 if not dunk and absf(from.x - hoop.x) >= match_params.three_point_distance else 2
 
 
 func is_over() -> bool:
 	return phase == Phase.OVER
 
 
-## `team` scored `points`. The other team gets the ball, unless that ends the match.
+func is_live() -> bool:
+	return phase == Phase.LIVE or phase == Phase.OVERTIME
+
+
+## `team` scored `points`; the other team gets the ball.
 func award(team: int, points: int) -> void:
 	if is_over():
 		return
 	score[team] += points
-	if phase == Phase.GOLDEN or score[team] >= params.win_score:
-		_end(team)
-	else:
-		possession = 1 - team
-		phase = Phase.INBOUND
+	possession = 1 - team
+	phase = Phase.INBOUND
 
 
 ## The ball is live again after an inbound.
 func resume_play() -> void:
 	if phase == Phase.INBOUND:
-		phase = Phase.LIVE
+		phase = Phase.OVERTIME if overtime > 0 else Phase.LIVE
 
 
-## One tick of the clock (only with a time limit, only while the ball is live).
+## One tick of the clock (only while the ball is live). It stops at 0; MatchSim then calls end_period().
 func tick_clock() -> void:
-	if ticks_left < 0 or phase != Phase.LIVE:
-		return
-	ticks_left -= 1
-	if ticks_left > 0:
-		return
-	ticks_left = 0
-	if score[0] == score[1]:
-		phase = Phase.GOLDEN
-	else:
+	if is_live() and ticks_left > 0:
+		ticks_left -= 1
+
+
+func period_over() -> bool:
+	return ticks_left <= 0 and not is_over()
+
+
+## The clock ran out: the side ahead wins (false), or a tie starts an overtime with `next_possession` (true).
+func end_period(next_possession: int) -> bool:
+	if is_over():
+		return false
+	if score[0] != score[1]:
 		_end(0 if score[0] > score[1] else 1)
+		return false
+	overtime += 1
+	ticks_left = params.overtime_seconds * 60
+	possession = next_possession
+	phase = Phase.INBOUND
+	return true
 
 
 ## `team` gave up (left an online match): the other team wins.
@@ -85,6 +101,7 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(possession)
 	buffer.put_u8(phase)
 	buffer.put_32(ticks_left)
+	buffer.put_u8(overtime)
 	buffer.put_8(winner)
 
 
@@ -94,4 +111,5 @@ func read(buffer: StreamPeerBuffer) -> void:
 	possession = buffer.get_u8()
 	phase = buffer.get_u8() as Phase
 	ticks_left = buffer.get_32()
+	overtime = buffer.get_u8()
 	winner = buffer.get_8()

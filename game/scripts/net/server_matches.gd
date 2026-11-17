@@ -10,7 +10,7 @@ extends RefCounted
 
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, BUSY, FULL, UNKNOWN_MODE }
 
-const MODES: Array[String] = ["friend_1v1", "online_2v2"]
+const MODES: Array[String] = ["friend_1v1"]
 const GAME := EloRules.GAME_ID
 const BOARD_SIZE := 5
 

@@ -1,9 +1,10 @@
 class_name VersusScreen
 extends Control
 ## 16 · HUD thi đấu (G8, Figma 63:75, half scale): one versus match. It owns the MatchSim and steps it once per
-## physics frame (60 Hz) with one Intent per seat: the player's keys (LocalInput: WASD, J throw, K steal, L/Space
-## block, Shift dash, I pass; PD-046) and a computer player on every other seat (AIInput). The court slides sideways
-## after the ball, never up or down (PD-053). On top: the scoreboard ("Chạm 11", whose turn), the names over the
+## physics frame (60 Hz) with one Intent per seat: the player's keys (LocalInput: A/D, J throw, K steal, W/Space
+## jump, Shift dash, I super; PD-046, PD-059) and a computer player on the other seat (AIInput). Side view (G8R): the
+## match's x is the screen's x and the court stands still; this screen is the old one kept running until the
+## side-view screen replaces it (it ignores energy). On top: the scoreboard (the clock, whose turn), the names over the
 ## heads, the timing ring round the player's athlete in a jump shot, the zone hint (2 or 3 points), a word for a
 ## block, a steal and a dunk, the key hints and Esc for the match's own pause (64:81), which also opens the controls
 ## page (62:200). Offline the pause stops the match. It reports through signals; VersusWiring listens.
@@ -22,9 +23,8 @@ const HOW_TO_SCENE := "res://scenes/minigames/basketball/versus_how_to.tscn"
 const TEAM_NAMES: PackedStringArray = ["ĐỎ", "XANH"]
 const TEAM_TURN: PackedStringArray = ["Lượt: Đỏ tấn công", "Lượt: Xanh tấn công"]
 const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
-const WIN_FORMAT := "Chạm %d"
-const CLOCK_FORMAT := "Chạm %d · %d:%02d"
-const GOLDEN := "Bàn thắng vàng"
+const CLOCK_FORMAT := "%d:%02d"
+const OVERTIME := "Hiệp phụ · %d:%02d"
 const WATCHING := "Đang xem trận"
 const YOU := "Bạn"
 ## Fictional students on the other seats.
@@ -35,12 +35,8 @@ const SCORE_FORMAT := "+%d"
 const POPUP_COLOUR := Color("e5ac69")
 const INK := Color("222034")
 const PANEL := Color("eee5cf")
-## The court's middle is at this screen point when the camera is centred; the floor's middle row.
+## The floor's row on the screen (the match's x is already the screen's x).
 const VIEW_CENTRE := Vector2(320, 240)
-## How far the camera goes either side (the court is 960 wide, the screen 640).
-const CAMERA_LIMIT := 192.0
-## Share of the way to the ball the camera moves each tick.
-const CAMERA_EASE := 0.08
 ## Ticks a word stays over the court.
 const WORD_TICKS := 50
 ## Ticks the finished match stays on screen before the result.
@@ -61,7 +57,6 @@ var online: MatchClient
 var _local := LocalInput.new()
 var _views: Array[AthleteView] = []
 var _ball: VersusBall
-var _camera_x: float = 0.0
 var _word_ticks: int = 0
 var _end_ticks: int = -1
 var _pause: Control
@@ -88,14 +83,14 @@ func _ready() -> void:
 	_style_chip(%RedChip, TEAM_COLOURS[0])
 	_style_chip(%GreenChip, TEAM_COLOURS[1])
 	_style_chip(%Zone, INK)
-	(%WinLabel as Label).text = WIN_FORMAT % PARAMS.win_score
+	(%WinLabel as Label).text = CLOCK_FORMAT % [PARAMS.match_seconds / 60, PARAMS.match_seconds % 60]
 
 
-## Starts a match against the computer: `match_mode` is "npc_1v1" or "npc_2v2", `level` an AIParams level.
+## Starts a match against the computer: `match_mode` is "npc_1v1", `level` an AIParams level.
 func start(match_mode: StringName, level: StringName, rng_seed: int) -> void:
 	mode = match_mode
 	difficulty = level
-	var team_size := 2 if String(match_mode).ends_with("2v2") else 1
+	var team_size := 1
 	var level_params: AIParams = load("res://data/minigames/basketball/ai_%s.tres" % level)
 	sim = MatchSim.new(PARAMS, team_size, rng_seed)
 	sim.event.connect(_on_event)
@@ -103,7 +98,6 @@ func start(match_mode: StringName, level: StringName, rng_seed: int) -> void:
 	for seat in team_size * 2:
 		inputs.append(_local if seat == my_seat else AIInput.new(level_params, seat, rng_seed * 100 + seat))
 	_build_court(team_size)
-	_camera_x = clampf(sim.ball_world().x, -CAMERA_LIMIT, CAMERA_LIMIT)
 	_refresh()
 
 
@@ -119,7 +113,6 @@ func start_online(client: MatchClient, match_mode: StringName, names: PackedStri
 	inputs.clear()
 	_build_court(sim.team_size, names)
 	($Hints as Control).hide()
-	_camera_x = clampf(client.ball_point().x, -CAMERA_LIMIT, CAMERA_LIMIT)
 	_refresh()
 
 
@@ -224,9 +217,8 @@ func _build_court(team_size: int, names: PackedStringArray = PackedStringArray()
 func _refresh() -> void:
 	var ball := online.ball_point() if is_online() else sim.ball_world()
 	if not is_online() and sim.ball_mode == MatchSim.BallMode.HELD and sim.holder >= 0 and sim.athletes[sim.holder].action == AthleteState.Action.FREE:
-		ball.z = sim.athletes[sim.holder].z + MatchSim.CARRY_HEIGHT * absf(sin(sim.tick * 0.3))  # the dribble
-	_camera_x = lerpf(_camera_x, clampf(ball.x, -CAMERA_LIMIT, CAMERA_LIMIT), CAMERA_EASE)
-	_court.position = Vector2(roundf(VIEW_CENTRE.x - _camera_x), VIEW_CENTRE.y)
+		ball.z = sim.athletes[sim.holder].z + PARAMS.carry_height * absf(sin(sim.tick * 0.3))  # the dribble
+	_court.position = Vector2(0.0, VIEW_CENTRE.y)
 	for view in _views:
 		view.has_ball = sim.holder == view.state.seat
 		view.tick = sim.tick
@@ -240,10 +232,8 @@ func _refresh() -> void:
 	turn.text = TEAM_TURN[sim.rules.possession]
 	turn.add_theme_color_override(&"font_color", TEAM_COLOURS[sim.rules.possession])
 	var win := %WinLabel as Label
-	if sim.rules.phase == MatchRules.Phase.GOLDEN:
-		win.text = GOLDEN
-	elif sim.rules.ticks_left >= 0:
-		win.text = CLOCK_FORMAT % [PARAMS.win_score, sim.rules.ticks_left / 3600, sim.rules.ticks_left / 60 % 60]
+	var seconds := ceili(sim.rules.ticks_left / 60.0)
+	win.text = (OVERTIME if sim.rules.overtime > 0 else CLOCK_FORMAT) % [seconds / 60, seconds % 60]
 	var zone := %Zone as Label
 	zone.visible = my_seat >= 0 and sim.holder == my_seat and sim.rules.phase != MatchRules.Phase.INBOUND
 	if my_seat < 0:
@@ -287,8 +277,6 @@ func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
 			if sim.team_of(a) == mine:
 				stats.blocks += 1
 			_show_word(WORDS[kind], sim.athletes[a].pos, POPUP_COLOUR)
-		&"pass":
-			_views[a].force_pose(&"pass", 12)
 		&"over":
 			_end_ticks = END_TICKS
 	if kind == &"dunk":

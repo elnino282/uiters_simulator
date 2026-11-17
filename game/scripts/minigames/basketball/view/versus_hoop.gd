@@ -19,7 +19,7 @@ func setup(match_params: MatchParams, versus_art: VersusArt, hoop_side: int) -> 
 	params = match_params
 	art = versus_art
 	side = hoop_side
-	position = Vector2(side * (params.hoop_x + POLE_BACK), 0)
+	position = Vector2(params.rim_x(side) + side * POLE_BACK, 0)
 	queue_redraw()
 
 

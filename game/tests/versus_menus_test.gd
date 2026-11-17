@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/versus_menus_test.gd
 ## G8: the view-only screens of Đối kháng, each alone under the root at 640x360. Kiểu đấu (Figma 61:150): the copy,
-## the two NPC modes, Bạn bè 1v1 and 2v2 Online locked ("Sắp có") until set_online_enabled(). Độ khó (61:292): the
+## Đấu NPC 1v1, Bạn bè 1v1 locked ("Sắp có") until set_online_enabled() (no 2v2 since G8R, PD-059). Độ khó (61:292): the
 ## heading of the mode, Vừa picked at first, "Bắt đầu trận" confirms the row picked. Cách chơi (62:200): the eight
 ## actions and their keys, "Đã hiểu, vào trận" hidden when opened from the pause. Tạm dừng (64:81): hidden at first,
 ## the online line only online, Cài đặt locked, Esc left to the match screen. Kết quả (64:161): win and loss, the
@@ -16,14 +16,9 @@ const MODE_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Đối kháng",
 	"Npc1v1Card/Rows/Head/Title": "Đấu NPC 1v1", "Npc1v1Card/Rows/Head/Chip/ChipLabel": "Offline",
 	"Npc1v1Card/Rows/Line1": "Một chọi một với NPC", "Npc1v1Card/Rows/Line2": "3 mức: Dễ · Vừa · Khó", "%Npc1v1": "Chọn",
-	"Npc2v2Card/Rows/Head/Title": "Đấu NPC 2v2", "Npc2v2Card/Rows/Head/Chip/ChipLabel": "Offline",
-	"Npc2v2Card/Rows/Line1": "Bạn + đồng đội NPC", "Npc2v2Card/Rows/Line2": "đấu với 2 NPC", "%Npc2v2": "Chọn",
 	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1", "Friend1v1Card/Rows/Head/Chip/ChipLabel": "Online",
 	"Friend1v1Card/Rows/Line1": "Mời một người trong phòng", "Friend1v1Card/Rows/Line2": "3 bạn đang rảnh · tính Elo",
 	"%Friend1v1": "Chọn", "%Friend1v1Soon/SoonLabel": SOON,
-	"Online2v2Card/Rows/Head/Title": "2v2 Online", "Online2v2Card/Rows/Head/Chip/ChipLabel": "Online",
-	"Online2v2Card/Rows/Line1": "4 người trong phòng", "Online2v2Card/Rows/Line2": "thiếu người thì NPC lấp chỗ",
-	"%Online2v2": "Chọn", "%Online2v2Soon/SoonLabel": SOON,
 }
 const DIFFICULTY_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "%Heading": "Đấu NPC 1v1",
@@ -155,26 +150,23 @@ func _test_mode_menu() -> void:
 	check(_focused() == menu.get_node("%Npc1v1"), "Kiểu đấu: focus starts on Đấu NPC 1v1")
 	await tap_action(&"ui_accept")
 	check_eq(chosen, [[&"npc_1v1"]], "Kiểu đấu: Enter on the focused card chooses Đấu NPC 1v1")
-	await _click(menu.get_node("%Npc2v2"))
-	check_eq(chosen.back(), [&"npc_2v2"], "Kiểu đấu: a click chooses Đấu NPC 2v2")
-	for name: String in ["Friend1v1", "Online2v2"]:
-		var button := menu.get_node("%" + name) as Button
-		check(button.disabled and button.tooltip_text == SOON, "Kiểu đấu: %s is locked with the Sắp có tooltip" % name)
-		check((menu.get_node("%" + name + "Soon") as Control).is_visible_in_tree(), "Kiểu đấu: %s shows the Sắp có chip" % name)
-		await _click(button)
+	await _click(menu.get_node("%Npc1v1"))
+	check_eq(chosen.back(), [&"npc_1v1"], "Kiểu đấu: a click chooses Đấu NPC 1v1")
+	check(not menu.has_node("%Npc2v2") and not menu.has_node("%Online2v2"), "Kiểu đấu: no 2v2 cards (side view, 1v1 only)")
+	var button := menu.get_node("%Friend1v1") as Button
+	check(button.disabled and button.tooltip_text == SOON, "Kiểu đấu: Friend1v1 is locked with the Sắp có tooltip")
+	check((menu.get_node("%Friend1v1Soon") as Control).is_visible_in_tree(), "Kiểu đấu: Friend1v1 shows the Sắp có chip")
+	await _click(button)
 	check_eq(chosen.size(), 2, "Kiểu đấu: a click on a locked mode chooses nothing")
 	menu.set_online_enabled(true)
 	await ticks(2)
-	for name: String in ["Friend1v1", "Online2v2"]:
-		var button := menu.get_node("%" + name) as Button
-		check(not button.disabled and button.tooltip_text.is_empty(), "Kiểu đấu: %s unlocks online" % name)
-		check(not (menu.get_node("%" + name + "Soon") as Control).visible, "Kiểu đấu: %s drops the Sắp có chip" % name)
+	check(not button.disabled and button.tooltip_text.is_empty(), "Kiểu đấu: Friend1v1 unlocks online")
+	check(not (menu.get_node("%Friend1v1Soon") as Control).visible, "Kiểu đấu: Friend1v1 drops the Sắp có chip")
 	await _click(menu.get_node("%Friend1v1"))
-	await _click(menu.get_node("%Online2v2"))
-	check_eq(chosen.slice(2), [[&"friend_1v1"], [&"online_2v2"]], "Kiểu đấu: the online modes are chosen once unlocked")
+	check_eq(chosen.slice(2), [[&"friend_1v1"]], "Kiểu đấu: the online mode is chosen once unlocked")
 	_check_screen(menu, {}, "Kiểu đấu online")
 	menu.set_online_enabled(false)
-	check((menu.get_node("%Online2v2") as Button).disabled, "Kiểu đấu: the online modes lock again")
+	check(button.disabled, "Kiểu đấu: the online mode locks again")
 	await tap_action(&"pause")
 	check_eq(backs.size(), 1, "Kiểu đấu: Esc goes back")
 	await _click(menu.get_node("%Back"))

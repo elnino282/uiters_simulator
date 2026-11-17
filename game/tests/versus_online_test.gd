@@ -6,7 +6,8 @@ extends SceneTreeTest
 ## can only watch. The player's Intents move its athlete on the server and the snapshots bring the match back. A
 ## finished rated 1v1 moves 16 Elo points, is saved, and everyone gets the result with the rating leaderboard; the
 ## rating can be asked for. A player who drops out gets the seat back after logging in again; Rời trận is a loss.
-## A 2v2 with computer players is saved but changes no rating. In the shell: the online kinds are open, Bạn bè 1v1
+## A 1v1 with a computer player is saved but changes no rating (no 2v2 since G8R). A match ends when its clock runs
+## out (a basket on the buzzer here). In the shell: the online kind is open, Bạn bè 1v1
 ## shows the lobby (62:58) with both people, the host's Bắt đầu starts the match on screen, the room chat stays, the
 ## view follows the server, the pause does not stop it, the result shows the Elo change and the leaderboard, and an
 ## invitation shows as a notice.
@@ -173,17 +174,18 @@ func _test_match_and_elo() -> void:
 	var athlete := found.sim.athletes[0]
 	var from := athlete.pos
 	for tick in 90:
-		client.advance(Intent.make(Vector2.DOWN))
+		client.advance(Intent.make(Vector2.LEFT))
 		await ticks(1)
-	check(athlete.pos.y > from.y + 60.0, "A's Intents move its athlete on the server")
+	check(athlete.pos.x < from.x - 60.0 and athlete.pos.y == 0.0, "A's Intents move its athlete along the court on the server")
 	for tick in 40:
 		client.advance(Intent.new())
 		await ticks(1)
 	check(client.sim.athletes[0].pos.distance_to(athlete.pos) < 1.0, "and A's view ends where the server put it")
-	check_eq(found.sim.rules.ticks_left > 0 and found.sim.rules.ticks_left < PARAMS.online_time_limit_seconds * 60, true, "The 6-minute clock is running")
+	check_eq(found.sim.rules.ticks_left > 0 and found.sim.rules.ticks_left < PARAMS.match_seconds * 60, true, "The 60-second clock is running")
 	_match("A").snapshot_received.disconnect(client.on_snapshot)
 
 	found.sim.rules.score[0] = 9
+	found.sim.rules.ticks_left = 0
 	found.sim._score(0, 2, 0)
 	check(await _wait(func() -> bool: return results["A"].size() == 1 and results["B"].size() == 1 and results["C"].size() == 1), "The end reaches the players and the watcher")
 	var won: Dictionary = results["A"][0][0]
@@ -212,6 +214,7 @@ func _test_drop_and_return() -> void:
 	check(await _wait(func() -> bool: return starts["B"].size() == 1), "and is put back into the match")
 	check(starts["B"][0][0].resumed and int(starts["B"][0][0].seat) == 1 and found.seat_of(_peer("B")) == 1, "in its own seat")
 	found.sim.rules.score[1] = 9
+	found.sim.rules.ticks_left = 0
 	found.sim._score(1, 2, 1)
 	check(await _wait(func() -> bool: return results["B"].size() == 1), "The match ends normally")
 	check(int(results["B"][0][0].elo_after) > 1184 and not results["B"][0][0].left, "B, who came back, did not leave: it wins its points")
@@ -233,14 +236,18 @@ func _test_npc_fill_is_unrated() -> void:
 	var matches := server.accounts.match_count()
 	var before := server.accounts.rating(_account("A"), GAME, 1200)
 	var count := results["A"].size()
+	var refused: int = refusals["A"].size()
 	_match("A").open(COURT, &"online_2v2")
+	check(await _wait(func() -> bool: return refusals["A"].size() > refused) and refusals["A"].back()[0] == ServerMatches.Refusal.UNKNOWN_MODE, "2v2 is not a mode any more")
+	_match("A").open(COURT, &"friend_1v1")
 	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
 	var found := server.matches.match_at("UIT", COURT)
 	_match("A").set_ready(true)
 	await _wait(func() -> bool: return found.can_start())
 	_match("A").start()
-	check(await _wait(func() -> bool: return found.phase == ServerMatch.Phase.PLAYING) and not found.rated and found.sim.athletes.size() == 4, "A 2v2 with computer players starts unrated")
+	check(await _wait(func() -> bool: return found.phase == ServerMatch.Phase.PLAYING) and not found.rated and found.sim.athletes.size() == 2, "A 1v1 with a computer player starts unrated")
 	found.sim.rules.score[0] = 9
+	found.sim.rules.ticks_left = 0
 	found.sim._score(0, 2, 0)
 	check(await _wait(func() -> bool: return results["A"].size() > count), "It ends")
 	var result: Dictionary = results["A"].back()[0]
@@ -269,7 +276,7 @@ func _test_shell() -> void:
 	(menu.get_node("%PlayVersus") as Button).pressed.emit()
 	await ticks(2)
 	var kinds := basketball.screen as VersusModeMenu
-	check(kinds != null and not (kinds.get_node("%Friend1v1") as Button).disabled and not (kinds.get_node("%Online2v2") as Button).disabled, "Online the online kinds are open")
+	check(kinds != null and not (kinds.get_node("%Friend1v1") as Button).disabled, "Online the online kind is open")
 	(kinds.get_node("%Friend1v1") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return basketball.screen is VersusLobby), "Bạn bè 1v1 shows the lobby")
 	var lobby := basketball.screen as VersusLobby
@@ -291,7 +298,8 @@ func _test_shell() -> void:
 	var found := server.matches.match_at("UIT", COURT)
 	var tick := screen.sim.tick
 	await _wait(func() -> bool: return screen.sim.tick > tick + 30)
-	check(screen.sim.tick > tick + 30 and str(screen.get_node("%WinLabel").get(&"text")).begins_with("Chạm 11 · "), "The view follows the server and shows the clock")
+	var seconds := ceili(screen.sim.rules.ticks_left / 60.0)
+	check(screen.sim.tick > tick + 30 and str(screen.get_node("%WinLabel").get(&"text")) == VersusScreen.CLOCK_FORMAT % [seconds / 60, seconds % 60], "The view follows the server and shows the clock")
 	await tap_action(&"pause")
 	var paused_at := found.sim.tick
 	await ticks(20)
@@ -300,6 +308,7 @@ func _test_shell() -> void:
 	_match("B").open(COURT, &"friend_1v1")
 	await _wait(func() -> bool: return refusals["B"].size() > 0)
 	found.sim.rules.score[0] = 9
+	found.sim.rules.ticks_left = 0
 	found.sim._score(0, 2, 0)
 	check(await _wait(func() -> bool: return basketball.screen is VersusResult), "The server's result shows")
 	var result := basketball.screen as VersusResult
@@ -310,10 +319,10 @@ func _test_shell() -> void:
 	await ticks(3)
 	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Rời sân gives the controls back")
 	var toast := record(game.toast.visibility_changed)
-	_match("A").open(COURT, &"online_2v2")
+	_match("A").open(COURT, &"friend_1v1")
 	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
 	_match("A").invite(peer)
-	check(await _wait(func() -> bool: return game.toast.visible and str(game.toast.get_node("%Label").get(&"text")) == "Minh Khoa mời bạn đấu 2v2 ở sân bóng rổ" if game.toast.has_node("%Label") else toast.size() > 0), "An invitation shows as a notice")
+	check(await _wait(func() -> bool: return game.toast.visible and str(game.toast.get_node("%Label").get(&"text")) == "Minh Khoa mời bạn đấu 1v1 ở sân bóng rổ" if game.toast.has_node("%Label") else toast.size() > 0), "An invitation shows as a notice")
 	_match("A").leave()
 	game.net.disconnect_from_server()
 	game.queue_free()
