@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/ai/ai_params.gd" id="1_params"]
+
+[resource]
+script = ExtResource("1_params")
+level_id = &"hard"
+display_name = "Khó"
+reaction_ticks = 9
+think_ticks = 5
+speed = 1.0
+shoot_range = 165.0
+open_distance = 38.0
+contested_rate = 0.12
+timing_spread = 1.2
+dunk_rate = 0.8
+dash_rate = 0.5
+fake_rate = 0.25
+pass_rate = 0.4
+guard_distance = 20.0
+steal_rate = 0.45
+block_rate = 0.8

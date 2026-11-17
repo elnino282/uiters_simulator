@@ -1,0 +1,116 @@
+extends SceneTreeTest
+## godot --headless --path game --script res://tests/match_rules_test.gd
+## G8: the rules of the versus match without nodes. Two or three points by distance, a dunk two; first to 11 wins;
+## the other team gets the ball after a basket; with a clock (online) the team ahead wins at zero and a tie plays on
+## to the next basket; a team that leaves loses. Also the small data types: Intent bytes, CourtFrame turns,
+## ShotModel's timing ring.
+
+const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
+
+
+func run_tests() -> void:
+	_test_points()
+	_test_first_to_eleven()
+	_test_clock()
+	_test_intent()
+	_test_court_frame()
+	_test_shot_model()
+
+
+func _test_points() -> void:
+	var hoop := CourtFrame.hoop(1, PARAMS.hoop_x)
+	check_eq(hoop, Vector2(PARAMS.hoop_x, 0), "Team 0's hoop is at +x")
+	check_eq(MatchRules.attack_side(0), 1, "Team 0 attacks +x")
+	check_eq(MatchRules.attack_side(1), -1, "Team 1 attacks −x")
+	check_eq(MatchRules.points_for(hoop - Vector2(PARAMS.three_point_radius - 1.0, 0), hoop, false, PARAMS), 2, "Inside the line is 2")
+	check_eq(MatchRules.points_for(hoop - Vector2(PARAMS.three_point_radius, 0), hoop, false, PARAMS), 3, "On the line and beyond is 3")
+	check_eq(MatchRules.points_for(hoop - Vector2(300, 0), hoop, true, PARAMS), 2, "A dunk is always 2")
+
+
+func _test_first_to_eleven() -> void:
+	var rules := MatchRules.new(PARAMS)
+	check(rules.phase == MatchRules.Phase.INBOUND and rules.ticks_left == -1 and rules.winner == -1, "A match starts with an inbound and no clock")
+	rules.resume_play()
+	rules.award(0, 2)
+	check(rules.score[0] == 2 and rules.possession == 1 and rules.phase == MatchRules.Phase.INBOUND, "After a basket the other team gets the ball")
+	rules.resume_play()
+	rules.award(1, 3)
+	check(rules.score[1] == 3 and rules.possession == 0, "and the other way round")
+	for basket in 3:
+		rules.resume_play()
+		rules.award(0, 3)
+	check(rules.score[0] == 11 and rules.is_over() and rules.winner == 0, "Reaching %d wins" % PARAMS.win_score)
+	rules.award(1, 3)
+	check_eq(rules.score[1], 3, "Nothing counts after the end")
+	var close := MatchRules.new(PARAMS)
+	for basket in 5:
+		close.award(1, 2)
+	check(close.score[1] == 10 and not close.is_over(), "Ten is not enough")
+	close.award(1, 2)
+	check(close.is_over() and close.winner == 1 and close.score[1] == 12, "The basket that passes 11 wins")
+	var left := MatchRules.new(PARAMS)
+	left.forfeit(0)
+	check(left.is_over() and left.winner == 1, "A team that leaves loses")
+	var buffer := StreamPeerBuffer.new()
+	rules.write(buffer)
+	var copy := MatchRules.new(PARAMS)
+	buffer.seek(0)
+	copy.read(buffer)
+	check(copy.score == rules.score and copy.phase == rules.phase and copy.winner == rules.winner and copy.possession == rules.possession, "Rules survive a snapshot")
+
+
+func _test_clock() -> void:
+	var timed: MatchParams = PARAMS.duplicate()
+	timed.time_limit_seconds = 1
+	var rules := MatchRules.new(timed)
+	check_eq(rules.ticks_left, 60, "A time limit is counted in ticks")
+	rules.tick_clock()
+	check_eq(rules.ticks_left, 60, "The clock waits while the ball is not live")
+	rules.resume_play()
+	rules.award(1, 2)
+	rules.resume_play()
+	for tick in 60:
+		rules.tick_clock()
+	check(rules.is_over() and rules.winner == 1, "At zero the team ahead wins")
+	var tied := MatchRules.new(timed)
+	tied.resume_play()
+	for tick in 60:
+		tied.tick_clock()
+	check(tied.phase == MatchRules.Phase.GOLDEN and not tied.is_over(), "A tie at zero plays on")
+	tied.award(0, 2)
+	check(tied.is_over() and tied.winner == 0, "and the next basket wins")
+
+
+func _test_intent() -> void:
+	var intent := Intent.make(Vector2(-1.0, 0.5), Intent.THROW | Intent.DASH)
+	var back := Intent.decode(7, intent.encode())
+	check(back.seq == 7 and back.buttons == intent.buttons and back.move.distance_to(intent.move) < 0.01, "An Intent survives 24 bits")
+	check(back.has(Intent.THROW) and back.has(Intent.DASH) and not back.has(Intent.STEAL), "with its buttons")
+	check(Intent.make(Vector2(3, 4)).move.is_equal_approx(Vector2(0.6, 0.8)), "A move is at most 1 long")
+	check_eq(Intent.decode(0, Intent.make(Vector2.ZERO).encode()).move, Vector2.ZERO, "Standing still stays still")
+
+
+func _test_court_frame() -> void:
+	for side: int in [1, -1]:
+		var rim := CourtFrame.to_local(Vector3(side * PARAMS.hoop_x, 0, 60), side, PARAMS.hoop_x)
+		check(rim.is_equal_approx(Vector3(0, 0, 60)), "The rim of side %d is the frame's origin" % side)
+		var middle := CourtFrame.to_local(Vector3(0, 0, 0), side, PARAMS.hoop_x)
+		check(is_equal_approx(middle.y, PARAMS.hoop_x), "The middle of the court is in front of it")
+		var point := Vector3(123, -45, 6)
+		check(CourtFrame.to_world(CourtFrame.to_local(point, side, PARAMS.hoop_x), side, PARAMS.hoop_x).is_equal_approx(point), "Points turn back exactly")
+		var speed := Vector3(-70, 20, 5)
+		check(CourtFrame.velocity_to_world(CourtFrame.velocity_to_local(speed, side), side).is_equal_approx(speed), "and velocities")
+		var step := CourtFrame.to_local(point + speed, side, PARAMS.hoop_x) - CourtFrame.to_local(point, side, PARAMS.hoop_x)
+		check(step.is_equal_approx(CourtFrame.velocity_to_local(speed, side)), "A velocity turns like a step")
+
+
+func _test_shot_model() -> void:
+	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick, 999.0, PARAMS), 1.0), "The sweet tick is a full-quality shot")
+	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick + PARAMS.green_ticks, 999.0, PARAMS), 1.0), "and so is the edge of the green window")
+	check(ShotModel.quality(PARAMS.sweet_tick + PARAMS.green_ticks + 3, 999.0, PARAMS) < 1.0, "Outside it the quality falls")
+	check(is_equal_approx(ShotModel.quality(PARAMS.sweet_tick + PARAMS.green_ticks + PARAMS.falloff_ticks, 999.0, PARAMS), 0.0), "to nothing")
+	check(ShotModel.green_window(0.0, PARAMS) < ShotModel.green_window(PARAMS.pressure_range, PARAMS), "A close defender narrows the window")
+	check(ShotModel.quality(PARAMS.sweet_tick + PARAMS.green_ticks, 0.0, PARAMS) < 1.0, "so the same release is worse under pressure")
+	check(ShotModel.error_radius(1.0, 100.0, PARAMS) < ShotModel.error_radius(0.0, 100.0, PARAMS), "A better shot lands nearer the centre")
+	check(ShotModel.error_radius(1.0, 300.0, PARAMS) > ShotModel.error_radius(1.0, 100.0, PARAMS), "A longer one farther from it")
+	check(ShotModel.error_radius(1.0, PARAMS.free_range, PARAMS) < PARAMS.ball.rim_radius - PARAMS.ball.ball_radius, "A full-quality shot in range falls inside the rim")

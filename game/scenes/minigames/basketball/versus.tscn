@@ -1,0 +1,224 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_court.gd" id="2_court"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/outline_label.gd" id="4_outline"]
+
+[node name="VersusScreen" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 63:75 (16 · HUD thi đấu PC), half scale"
+
+[node name="Ground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 1)
+
+[node name="Court" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(320, 240)
+script = ExtResource("2_court")
+
+[node name="Sorted" type="Node2D" parent="Court"]
+unique_name_in_owner = true
+y_sort_enabled = true
+
+[node name="Scoreboard" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 4.0
+offset_right = 110.0
+offset_bottom = 4.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="Scoreboard"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="RedChip" type="Label" parent="Scoreboard/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineTitle"
+text = "ĐỎ"
+
+[node name="RedScore" type="Label" parent="Scoreboard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "0"
+horizontal_alignment = 1
+
+[node name="Middle" type="VBoxContainer" parent="Scoreboard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="WinLabel" type="Label" parent="Scoreboard/Row/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Chạm 11"
+horizontal_alignment = 1
+
+[node name="Turn" type="Label" parent="Scoreboard/Row/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Lượt: Đỏ tấn công"
+horizontal_alignment = 1
+
+[node name="GreenScore" type="Label" parent="Scoreboard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "0"
+horizontal_alignment = 1
+
+[node name="GreenChip" type="Label" parent="Scoreboard/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineTitle"
+text = "XANH"
+
+[node name="Zone" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 14.0
+mouse_filter = 2
+text = "Ngoài vạch · 3 điểm"
+
+[node name="Word" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("4_outline")
+font_type = &"MinigamePopupBig"
+
+[node name="Hints" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -44.0
+offset_right = 10.0
+offset_bottom = -8.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="Hints"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="KeyJ" type="Control" parent="Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "J"
+
+[node name="LabelJ" type="Label" parent="Hints/Row"]
+layout_mode = 2
+text = "Ném"
+
+[node name="KeyK" type="Control" parent="Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "K"
+
+[node name="LabelK" type="Label" parent="Hints/Row"]
+layout_mode = 2
+text = "Cướp"
+
+[node name="KeyL" type="Control" parent="Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "L"
+
+[node name="LabelL" type="Label" parent="Hints/Row"]
+layout_mode = 2
+text = "Chặn"
+
+[node name="KeyShift" type="Control" parent="Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "Shift"
+
+[node name="LabelShift" type="Label" parent="Hints/Row"]
+layout_mode = 2
+text = "Lướt"
+
+[node name="KeyI" type="Control" parent="Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "I"
+
+[node name="LabelI" type="Label" parent="Hints/Row"]
+layout_mode = 2
+text = "Chuyền"
+
+[node name="PauseHint" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -10.0
+offset_top = -44.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="PauseHint"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="EscKey" type="Control" parent="PauseHint/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "Esc"
+
+[node name="EscLabel" type="Label" parent="PauseHint/Row"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tạm dừng"

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_versus_hoop_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Versus hoop (G8): the left-end hoop on a 64x104 canvas (mirror it for the right end): a weighted foot, a white post with two struts, a slanted board with a target square, an orange rim (30x11 ellipse) and a white net. Ground pivot = pole base (14, 98); rim centre (44, 38), 30 px right of and 60 px above it. versus_hoop_front_v01 holds only the rim's near half and the net on the same canvas, to draw over a ball that drops through. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 104,
+    "frame_width": 64,
+    "frame_height": 104
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bb_versus_court_v01/make_court.py (Python + Pillow) draws the sprite and its review sheets at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files. Reference viewed, not traced or copied: game/references/basketball/uit_court_1_reference.png (see uit_basketball_court_reference). Review sheets: game/art_source/bb_versus_court_v01/review/*_{1x,4x}.png and court_scene_preview_{1x,2x}.png.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/minigames/basketball/versus/versus_hoop_front_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 104,
+        "frame_width": 64,
+        "frame_height": 104
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/basketball/versus/versus_hoop_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 104,
+        "frame_width": 64,
+        "frame_height": 104
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn"
+  ]
+}

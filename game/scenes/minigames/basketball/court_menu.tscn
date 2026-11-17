@@ -176,7 +176,7 @@ theme_type_variation = &"ScoreChip"
 [node name="VersusChip" type="Label" parent="VersusCard/Rows/Chip"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Sắp có"
+text = "Elo: —"
 
 [node name="Spacer" type="Control" parent="VersusCard/Rows"]
 layout_mode = 2

@@ -1,0 +1,388 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/versus_menus_test.gd
+## G8: the view-only screens of Đối kháng, each alone under the root at 640x360. Kiểu đấu (Figma 61:150): the copy,
+## the two NPC modes, Bạn bè 1v1 and 2v2 Online locked ("Sắp có") until set_online_enabled(). Độ khó (61:292): the
+## heading of the mode, Vừa picked at first, "Bắt đầu trận" confirms the row picked. Cách chơi (62:200): the eight
+## actions and their keys, "Đã hiểu, vào trận" hidden when opened from the pause. Tạm dừng (64:81): hidden at first,
+## the online line only online, Cài đặt locked, Esc left to the match screen. Kết quả (64:161): win and loss, the
+## score and the player's statistics, unrated (one line, no Elo side) and rated (the Elo change and the top five).
+## Every screen: the Figma copy verbatim, inside the screen on whole pixels, text that fits, Esc and focus.
+
+const DIR := "res://scenes/minigames/basketball/"
+const SCREEN := Rect2(0, 0, 640, 360)
+const SAFE := Rect2(8, 8, 624, 344)
+const SOON := "Sắp có"
+const MODE_TEXT := {
+	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Đối kháng",
+	"Npc1v1Card/Rows/Head/Title": "Đấu NPC 1v1", "Npc1v1Card/Rows/Head/Chip/ChipLabel": "Offline",
+	"Npc1v1Card/Rows/Line1": "Một chọi một với NPC", "Npc1v1Card/Rows/Line2": "3 mức: Dễ · Vừa · Khó", "%Npc1v1": "Chọn",
+	"Npc2v2Card/Rows/Head/Title": "Đấu NPC 2v2", "Npc2v2Card/Rows/Head/Chip/ChipLabel": "Offline",
+	"Npc2v2Card/Rows/Line1": "Bạn + đồng đội NPC", "Npc2v2Card/Rows/Line2": "đấu với 2 NPC", "%Npc2v2": "Chọn",
+	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1", "Friend1v1Card/Rows/Head/Chip/ChipLabel": "Online",
+	"Friend1v1Card/Rows/Line1": "Mời một người trong phòng", "Friend1v1Card/Rows/Line2": "3 bạn đang rảnh · tính Elo",
+	"%Friend1v1": "Chọn", "%Friend1v1Soon/SoonLabel": SOON,
+	"Online2v2Card/Rows/Head/Title": "2v2 Online", "Online2v2Card/Rows/Head/Chip/ChipLabel": "Online",
+	"Online2v2Card/Rows/Line1": "4 người trong phòng", "Online2v2Card/Rows/Line2": "thiếu người thì NPC lấp chỗ",
+	"%Online2v2": "Chọn", "%Online2v2Soon/SoonLabel": SOON,
+}
+const DIFFICULTY_TEXT := {
+	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "%Heading": "Đấu NPC 1v1",
+	"LevelPanel/Rows/Title": "Độ khó",
+	"%Easy/Row/Name": "Dễ", "%Easy/Row/Text": "NPC phản ứng chậm, ít cướp bóng",
+	"%Normal/Row/Name": "Vừa", "%Normal/Row/Text": "Phản ứng nhanh hơn, biết chặn khi bạn ném",
+	"%Hard/Row/Name": "Khó", "%Hard/Row/Text": "Phản ứng nhanh, hay giả ném và lướt qua người",
+	"LevelPanel/Rows/Teammate": "Đồng đội NPC (chỉ ở 2v2): Anh khóa trên", "%Start": "Bắt đầu trận",
+	"RulesPanel/Rows/Title": "Luật trận", "RulesPanel/Rows/Rule1": "· Cả sân, 2 rổ",
+	"RulesPanel/Rows/Rule2": "· Đội nào chạm 11 điểm trước thắng", "RulesPanel/Rows/Rule3": "· Trong vạch 2 điểm, ngoài vạch 3 điểm",
+	"RulesPanel/Rows/Rule4": "· Ghi điểm xong, đội kia phát bóng từ cuối sân", "RulesPanel/Rows/Rule5": "· Không phạm lỗi, không siêu cú",
+}
+## Each action of Cách chơi: its row, its keys, its name and its hint.
+const HOW_TO_ACTIONS := [
+	["Left/Move", ["W", "A", "S", "D"], "Di chuyển", "8 hướng, tự dẫn bóng khi cầm bóng"],
+	["Left/Shoot", ["J"], "Ném (giữ, thả)", "Giữ để nhảy, thả khi kim vào vùng xanh"],
+	["Left/Fake", ["J"], "Giả ném (chạm nhanh)", "Lừa đối thủ nhảy chặn"],
+	["Left/Dash", ["Shift"], "Lướt", "Tăng tốc ngắn, hồi 1,5 giây"],
+	["Right/Steal", ["K"], "Cướp bóng", "Đứng gần, phía trước người cầm bóng"],
+	["Right/Block", ["L"], "Chặn", "Nhảy đúng lúc đối thủ ném"],
+	["Right/Dunk", ["Shift", "J"], "Úp rổ", "Lướt vào vùng gần rổ rồi ném"],
+	["Right/Pass", ["I"], "Chuyền (2v2)", "Chuyền cho đồng đội gần nhất"],
+]
+const HOW_TO_TEXT := {
+	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Cách chơi",
+	"%PcTab": "PC", "%AndroidTab": "Android", "%Start": "Đã hiểu, vào trận",
+}
+const PAUSE_TEXT := {
+	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%HowTo": "Cách chơi", "%Settings": "Cài đặt",
+	"%Leave": "Rời trận", "%OnlineNote": "Trận online vẫn đang chạy",
+}
+const RESULT_LEFT := "Center/Card/Columns/Left/"
+const RESULT_TEXT := {
+	RESULT_LEFT + "ScoreRow/RedChip": "ĐỎ", RESULT_LEFT + "ScoreRow/GreenChip": "XANH",
+	RESULT_LEFT + "Table/TableRows/Header/Cells/Player": "Cầu thủ", RESULT_LEFT + "Table/TableRows/Header/Cells/Points": "Điểm",
+	RESULT_LEFT + "Table/TableRows/Header/Cells/Shots": "Vào/Ném", RESULT_LEFT + "Table/TableRows/Header/Cells/Threes": "3đ",
+	RESULT_LEFT + "Table/TableRows/Header/Cells/Steals": "Cướp", RESULT_LEFT + "Table/TableRows/Header/Cells/Blocks": "Chặn",
+	RESULT_LEFT + "Table/TableRows/Header/Cells/Dunks": "Úp rổ", RESULT_LEFT + "Table/TableRows/Mine/Cells/Player": "Bạn",
+	"%Unrated": "Đấu NPC không tính Elo", "%Rematch": "Đấu lại", "%Leave": "Rời sân",
+	"%EloColumn/EloBox/EloRows/EloTitle": "Elo đối kháng", "%EloColumn/BoardTitle": "Bảng xếp hạng Elo",
+}
+const STATS := {"shots": 8, "makes": 5, "threes": 1, "dunks": 2, "steals": 3, "blocks": 4}
+## The Elo leaderboard of Figma 64:161.
+const BOARD := {"top": [
+	{"rank": 1, "name": "Khánh Linh · KHMT", "score": 1612}, {"rank": 2, "name": "Đức Trí · ATTT", "score": 1540},
+	{"rank": 3, "name": "Bảo Ngọc · HTTT", "score": 1497}, {"rank": 4, "name": "Quốc Huy · KTPM", "score": 1466},
+	{"rank": 5, "name": "Thu Hà · MMT", "score": 1430}], "own": {"rank": 37, "score": 1258}}
+const BIG := [&"OnlineHeading"]
+const BOLD := [&"OnlineTitle", &"OnlineOnDark"]
+
+
+func run_tests() -> void:
+	await _test_mode_menu()
+	await _test_difficulty()
+	await _test_how_to()
+	await _test_pause()
+	await _test_result()
+	check(true, "Ran to the end")
+
+
+func _open(scene: String) -> Control:
+	var screen := (load(DIR + scene + ".tscn") as PackedScene).instantiate() as Control
+	root.add_child(screen)
+	await ticks(2)
+	check_eq(screen.size, SCREEN.size, "%s fills the 640x360 screen" % screen.name)
+	check(str(screen.get_meta(&"figma", "")).begins_with("x5P1rmDvcDGn8Jp3A7Yxiz "), "%s names its Figma node" % screen.name)
+	return screen
+
+
+func _close(screen: Control) -> void:
+	screen.queue_free()
+	await ticks(1)
+
+
+func _focused() -> Control:
+	return root.gui_get_focus_owner()
+
+
+## A real left click in the middle of `control`.
+func _click(control: Control) -> void:
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = control.get_global_rect().get_center()
+		root.push_input(click, true)
+		await ticks(1)
+
+
+func _fits(control: Control) -> bool:
+	var variation := control.theme_type_variation
+	var bold := control is Button or variation in BOLD or variation in BIG
+	var scale := 2.0 if variation in BIG else 1.0
+	var room := control.size.x - control.get_theme_stylebox(&"normal").get_minimum_size().x
+	return text_width(control.get("text"), bold) * scale <= room + 0.5
+
+
+## Copy, inside the screen (panels in the safe margin, on whole pixels) and fitting text of a screen.
+func _check_screen(screen: Control, copy: Dictionary, label: String) -> void:
+	for path: String in copy:
+		check_eq(screen.get_node(path).get("text"), copy[path], "%s copy: %s" % [label, path])
+	for node in screen.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree():
+			continue
+		var rect := control.get_global_rect()
+		check(SCREEN.encloses(rect), "%s: %s stays inside the screen (%s)" % [label, screen.get_path_to(node), rect])
+		if control is PanelContainer:
+			check(SAFE.encloses(rect) and rect.position == rect.position.round() and rect.size == rect.size.round(),
+					"%s: %s stays in the safe margin on whole pixels (%s)" % [label, screen.get_path_to(node), rect])
+		if not (control is Label or control is Button) or str(control.get("text")).is_empty():
+			continue
+		if control is Label and (control as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+			var around := (control.get_parent() as Control).get_global_rect()
+			check(around.grow(0.5).encloses(rect), "%s wrapped text stays in its panel: %s" % [label, node.name])
+		elif control is Label and (control as Label).clip_text:
+			check(text_width(control.get("text"), control.theme_type_variation in BOLD) <= control.size.x + 0.5,
+					"%s text is not clipped: %s '%s'" % [label, node.name, control.get("text")])
+		else:
+			check(_fits(control), "%s text fits: %s '%s'" % [label, node.name, control.get("text")])
+
+
+func _test_mode_menu() -> void:
+	var menu := await _open("versus_mode_menu") as VersusModeMenu
+	_check_screen(menu, MODE_TEXT, "Kiểu đấu")
+	var chosen := record(menu.mode_chosen)
+	var backs := record(menu.back_requested)
+	menu.focus_default()
+	check(_focused() == menu.get_node("%Npc1v1"), "Kiểu đấu: focus starts on Đấu NPC 1v1")
+	await tap_action(&"ui_accept")
+	check_eq(chosen, [[&"npc_1v1"]], "Kiểu đấu: Enter on the focused card chooses Đấu NPC 1v1")
+	await _click(menu.get_node("%Npc2v2"))
+	check_eq(chosen.back(), [&"npc_2v2"], "Kiểu đấu: a click chooses Đấu NPC 2v2")
+	for name: String in ["Friend1v1", "Online2v2"]:
+		var button := menu.get_node("%" + name) as Button
+		check(button.disabled and button.tooltip_text == SOON, "Kiểu đấu: %s is locked with the Sắp có tooltip" % name)
+		check((menu.get_node("%" + name + "Soon") as Control).is_visible_in_tree(), "Kiểu đấu: %s shows the Sắp có chip" % name)
+		await _click(button)
+	check_eq(chosen.size(), 2, "Kiểu đấu: a click on a locked mode chooses nothing")
+	menu.set_online_enabled(true)
+	await ticks(2)
+	for name: String in ["Friend1v1", "Online2v2"]:
+		var button := menu.get_node("%" + name) as Button
+		check(not button.disabled and button.tooltip_text.is_empty(), "Kiểu đấu: %s unlocks online" % name)
+		check(not (menu.get_node("%" + name + "Soon") as Control).visible, "Kiểu đấu: %s drops the Sắp có chip" % name)
+	await _click(menu.get_node("%Friend1v1"))
+	await _click(menu.get_node("%Online2v2"))
+	check_eq(chosen.slice(2), [[&"friend_1v1"], [&"online_2v2"]], "Kiểu đấu: the online modes are chosen once unlocked")
+	_check_screen(menu, {}, "Kiểu đấu online")
+	menu.set_online_enabled(false)
+	check((menu.get_node("%Online2v2") as Button).disabled, "Kiểu đấu: the online modes lock again")
+	await tap_action(&"pause")
+	check_eq(backs.size(), 1, "Kiểu đấu: Esc goes back")
+	await _click(menu.get_node("%Back"))
+	check_eq(backs.size(), 2, "Kiểu đấu: Quay lại goes back")
+	menu.hide()
+	await tap_action(&"pause")
+	check_eq(backs.size(), 2, "Kiểu đấu: hidden, Esc is not taken")
+	await _close(menu)
+
+
+func _test_difficulty() -> void:
+	var screen := await _open("versus_difficulty") as VersusDifficulty
+	screen.setup(&"npc_1v1")
+	await ticks(1)
+	_check_screen(screen, DIFFICULTY_TEXT, "Độ khó")
+	var chosen := record(screen.difficulty_chosen)
+	var backs := record(screen.back_requested)
+	check_eq(screen.level(), &"normal", "Độ khó: Vừa is picked at first")
+	screen.focus_default()
+	check(_focused() == screen.get_node("%Start"), "Độ khó: focus starts on Bắt đầu trận")
+	await tap_action(&"ui_accept")
+	check_eq(chosen, [[&"normal"]], "Độ khó: Enter starts with Vừa")
+	for level: Array in [[&"easy", "%Easy"], [&"hard", "%Hard"], [&"normal", "%Normal"]]:
+		await _click(screen.get_node(level[1]))
+		check_eq(screen.level(), level[0], "Độ khó: a click picks %s" % level[0])
+		var pressed := 0
+		for path: String in ["%Easy", "%Normal", "%Hard"]:
+			pressed += int((screen.get_node(path) as Button).button_pressed)
+		check_eq(pressed, 1, "Độ khó: one row is lit")
+		check_eq(chosen.size(), 1, "Độ khó: picking a row does not start the match")
+		await _click(screen.get_node("%Start"))
+		check_eq(chosen.back(), [level[0]], "Độ khó: Bắt đầu trận confirms %s" % level[0])
+		chosen.pop_back()
+	await _click(screen.get_node("%Hard"))
+	await _click(screen.get_node("%Hard"))
+	check_eq(screen.level(), &"hard", "Độ khó: a second click keeps the row picked")
+	screen.setup(&"npc_2v2")
+	await ticks(1)
+	check_eq((screen.get_node("%Heading") as Label).text, "Đấu NPC 2v2", "Độ khó: the heading names 2v2")
+	_check_screen(screen, {}, "Độ khó 2v2")
+	await tap_action(&"pause")
+	check_eq(backs.size(), 1, "Độ khó: Esc goes back")
+	await _click(screen.get_node("%Back"))
+	check_eq(backs.size(), 2, "Độ khó: Quay lại goes back")
+	await _close(screen)
+
+
+func _test_how_to() -> void:
+	var screen := await _open("versus_how_to") as VersusHowTo
+	var copy := HOW_TO_TEXT.duplicate()
+	for action: Array in HOW_TO_ACTIONS:
+		var row := "Panel/Rows/Columns/%s/Row/" % action[0]
+		copy[row + "Text/Name"] = action[2]
+		copy[row + "Text/Hint"] = action[3]
+		var keys := PackedStringArray()
+		for key in screen.get_node(row + "Keys").get_children():
+			keys.append(key.get("text"))
+		check_eq(keys, PackedStringArray(action[1]), "Cách chơi: keys of %s" % action[2])
+	check_eq(copy.size(), HOW_TO_TEXT.size() + 16, "Cách chơi lists eight actions")
+	screen.setup(true)
+	await ticks(1)
+	_check_screen(screen, copy, "Cách chơi")
+	var starts := record(screen.start_requested)
+	var backs := record(screen.back_requested)
+	var android := screen.get_node("%AndroidTab") as Button
+	check((screen.get_node("%PcTab") as Button).button_pressed, "Cách chơi: the PC tab is lit")
+	check(android.disabled and android.tooltip_text == SOON, "Cách chơi: the Android tab is locked with the Sắp có tooltip")
+	screen.focus_default()
+	check(_focused() == screen.get_node("%Start"), "Cách chơi: focus starts on Đã hiểu, vào trận")
+	await tap_action(&"ui_accept")
+	check_eq(starts.size(), 1, "Cách chơi: Enter starts the match")
+	await _click(screen.get_node("%Start"))
+	check_eq(starts.size(), 2, "Cách chơi: a click starts the match")
+	await tap_action(&"pause")
+	check_eq(backs.size(), 1, "Cách chơi: Esc goes back")
+	screen.setup(false)
+	await ticks(1)
+	check(not (screen.get_node("%Start") as Button).visible, "Cách chơi from the pause: no start button")
+	_check_screen(screen, {}, "Cách chơi from the pause")
+	screen.focus_default()
+	await tap_action(&"ui_accept")
+	check_eq(starts.size(), 2, "Cách chơi from the pause: Enter starts nothing")
+	await _click(screen.get_node("%Back"))
+	await tap_action(&"pause")
+	check_eq(backs.size(), 3, "Cách chơi from the pause: Quay lại and Esc go back")
+	await _close(screen)
+
+
+func _test_pause() -> void:
+	var pause := await _open("versus_pause") as VersusPause
+	check(not pause.visible, "Tạm dừng starts hidden")
+	var resumes := record(pause.resume_requested)
+	var how_tos := record(pause.how_to_requested)
+	var leaves := record(pause.leave_requested)
+	var note := pause.get_node("%OnlineNote") as Label
+	pause.open(true, false)
+	await ticks(2)
+	check(pause.visible and note.visible, "Tạm dừng online: shown with the online line")
+	check(_focused() == null, "Tạm dừng: open without focus takes no focus")
+	_check_screen(pause, PAUSE_TEXT, "Tạm dừng online")
+	var online_card := (pause.get_node("Center/Card") as Control).get_global_rect()
+	pause.close()
+	check(not pause.visible, "Tạm dừng: close hides it")
+	pause.open(false)
+	await ticks(2)
+	check(pause.visible and not note.visible, "Tạm dừng offline: no online line")
+	check(_focused() == pause.get_node("%Resume"), "Tạm dừng: focus starts on Tiếp tục")
+	_check_screen(pause, {}, "Tạm dừng offline")
+	var card := (pause.get_node("Center/Card") as Control).get_global_rect()
+	check(card.size.y < online_card.size.y and is_equal_approx(card.get_center().x, 320.0) and absf(card.get_center().y - 180.0) <= 0.5,
+			"Tạm dừng offline: the card shrinks and stays in the middle (%s)" % card)
+	var settings := pause.get_node("%Settings") as Button
+	check(settings.disabled and settings.tooltip_text == SOON, "Tạm dừng: Cài đặt is locked with the Sắp có tooltip")
+	await _click(settings)
+	check_eq([resumes.size(), how_tos.size(), leaves.size()], [0, 0, 0], "Tạm dừng: a click on the locked Cài đặt does nothing")
+	(pause.get_node("%Resume") as Button).grab_focus()  # the click on a disabled button took the focus away
+	await tap_action(&"ui_accept")
+	check_eq(resumes.size(), 1, "Tạm dừng: Enter resumes")
+	await _click(pause.get_node("%HowTo"))
+	await _click(pause.get_node("%Leave"))
+	check_eq([resumes.size(), how_tos.size(), leaves.size()], [1, 1, 1], "Tạm dừng: Cách chơi and Rời trận ask once each, Cài đặt nothing")
+	await tap_action(&"pause")
+	check(pause.visible and [resumes.size(), how_tos.size(), leaves.size()] == [1, 1, 1], "Tạm dừng leaves Esc to the match screen")
+	await _close(pause)
+
+
+func _summary(winner: int, my_team: int, score: Array, rated: bool) -> Dictionary:
+	return {"winner": winner, "my_team": my_team, "score": score, "mode": "npc_1v1", "difficulty": "normal",
+			"seconds": 185, "stats": STATS, "rated": rated}
+
+
+func _text(screen: Node, path: String) -> String:
+	return str(screen.get_node(path).get("text"))
+
+
+func _test_result() -> void:
+	var result := await _open("versus_result") as VersusResult
+	var rematches := record(result.rematch_requested)
+	var leaves := record(result.leave_requested)
+	var heading := result.get_node("%Heading") as Label
+	var elo := result.get_node("%EloColumn") as Control
+	var unrated := result.get_node("%Unrated") as Label
+	for chip: Array in [["ScoreRow/RedChip", "c46c56"], ["ScoreRow/GreenChip", "527a49"]]:
+		var box := (result.get_node(RESULT_LEFT + chip[0]) as Label).get_theme_stylebox(&"normal") as StyleBoxFlat
+		check_eq(box.bg_color.to_html(false), chip[1], "Kết quả: team colour of %s" % chip[0])
+
+	result.show_result(_summary(0, 0, [11, 8], false))
+	await ticks(2)
+	_check_screen(result, RESULT_TEXT, "Kết quả thắng")
+	check_eq(heading.text, "Thắng!", "Kết quả: the winner reads Thắng!")
+	check_eq(heading.get_theme_color(&"font_color").to_html(false), "527a49", "Kết quả: Thắng! is green")
+	check_eq(_text(result, "%Score"), "11 – 8", "Kết quả: the score, red first")
+	check_eq(["%PointsValue", "%ShotsValue", "%ThreesValue", "%StealsValue", "%BlocksValue", "%DunksValue"].map(func(path: String) -> String: return _text(result, path)),
+			["11", "5/8", "1", "3", "4", "2"], "Kết quả: the player's line of statistics")
+	check(unrated.visible and not elo.visible, "Kết quả NPC: one line, no Elo side")
+	var small := (result.get_node("Center/Card") as Control).get_global_rect()
+	check(is_equal_approx(small.get_center().x, 320.0), "Kết quả NPC: the card stays in the middle (%s)" % small)
+	result.focus_default()
+	check(_focused() == result.get_node("%Rematch"), "Kết quả: focus starts on Đấu lại")
+	await tap_action(&"ui_accept")
+	check_eq(rematches.size(), 1, "Kết quả: Enter asks for a rematch")
+
+	result.show_result(_summary(1, 0, [6, 11], false))
+	await ticks(2)
+	check_eq(heading.text, "Thua!", "Kết quả: the loser reads Thua!")
+	check_eq(heading.get_theme_color(&"font_color").to_html(false), "222034", "Kết quả: Thua! is ink")
+	check_eq([_text(result, "%Score"), _text(result, "%PointsValue")], ["6 – 11", "6"], "Kết quả thua: the score and the player's points")
+	_check_screen(result, {}, "Kết quả thua")
+	result.show_result(_summary(1, 1, [6, 11], false))
+	check_eq([heading.text, _text(result, "%PointsValue")], ["Thắng!", "11"], "Kết quả: the green team's player wins with 11")
+
+	result.show_result(_summary(0, 0, [11, 8], true))
+	await ticks(2)
+	check(elo.visible and not unrated.visible, "Kết quả online: the Elo side shows, the NPC line does not")
+	check_eq([_text(result, "%EloChange"), result.row_count()], ["…", 0], "Kết quả online: Elo waits for the server")
+	check(not (result.get_node("%EloAfter") as Control).visible and not (result.get_node("%EloRank") as Control).visible, "Kết quả online: no Elo or rank yet")
+	_check_screen(result, {}, "Kết quả online, waiting")
+	result.show_elo(1240, 1258, BOARD)
+	await ticks(2)
+	check_eq([_text(result, "%EloChange"), _text(result, "%EloAfter"), _text(result, "%EloRank")], ["+18", "1258", "Hạng 37"], "Kết quả online: Elo +18 → 1258 and the rank")
+	check((result.get_node("%EloArrow") as Control).is_visible_in_tree(), "Kết quả online: the arrow is drawn between the two numbers")
+	check_eq((result.get_node("%EloChange") as Label).get_theme_color(&"font_color").to_html(false), "a4bb72", "Kết quả online: gained Elo is green")
+	check_eq(result.row_count(), 7, "Kết quả online: the top five, the dots and the player's own row")
+	var rows := result.get_node("%BoardRows").get_children()
+	for i in 5:
+		var entry: Dictionary = BOARD.top[i]
+		check_eq(rows[i].get_child(0).get_children().map(func(label: Label) -> String: return label.text),
+				[str(entry.rank), entry.name, str(entry.score)], "Kết quả online: row %d of the leaderboard" % (i + 1))
+	check_eq((rows[5] as Label).text, "···", "Kết quả online: the dots before the player's own row")
+	check_eq(rows[6].get_child(0).get_children().map(func(label: Label) -> String: return label.text), ["37", "Bạn", "1258"], "Kết quả online: the player's own row")
+	check_eq((rows[6] as Control).theme_type_variation, &"ScoreChip", "Kết quả online: the player's own row is lit")
+	_check_screen(result, RESULT_TEXT.merged({"%Unrated": unrated.text}), "Kết quả online")
+	var top_mine: Dictionary = BOARD.duplicate(true)
+	top_mine.top[2].mine = true
+	top_mine.own = {"rank": 3, "score": 1497}
+	result.show_elo(1509, 1497, top_mine)
+	await ticks(2)
+	check_eq([_text(result, "%EloChange"), _text(result, "%EloAfter"), _text(result, "%EloRank")], ["-12", "1497", "Hạng 3"], "Kết quả online: lost Elo")
+	check_eq((result.get_node("%EloChange") as Label).get_theme_color(&"font_color").to_html(false), "c46c56", "Kết quả online: lost Elo is red")
+	check_eq(result.row_count(), 5, "Kết quả online: inside the top five there is no extra row")
+	check_eq((result.get_node("%BoardRows").get_child(2) as Control).theme_type_variation, &"ScoreChip", "Kết quả online: the player's row in the top five is lit")
+	_check_screen(result, {}, "Kết quả online, in the top five")
+	result.show_result(_summary(0, 0, [11, 8], false))
+	check(not elo.visible and result.row_count() == 0, "Kết quả: an NPC match after a rated one hides Elo again")
+
+	await _click(result.get_node("%Rematch"))
+	await _click(result.get_node("%Leave"))
+	check_eq([rematches.size(), leaves.size()], [2, 1], "Kết quả: Đấu lại and Rời sân")
+	await tap_action(&"pause")
+	check_eq(leaves.size(), 2, "Kết quả: Esc leaves")
+	await _close(result)

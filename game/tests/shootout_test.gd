@@ -1,7 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/shootout_test.gd
 ## G6a: Ném bóng in the shell. The two court entries behind Tòa C (inside their ground polygons, reachable), E opens
-## the court menu (Figma 61:49) holding MINIGAME so M, I and Tab do nothing, Đối kháng is locked, Esc goes back.
+## the court menu (Figma 61:49) holding MINIGAME so M, I and Tab do nothing, Đối kháng is open since G8 (its flow is
+## in versus_test), Esc goes back.
 ## Arcade (Figma 17:38), first person like Basketball FRVR: no player sprite, the code-drawn backdrop on whole pixels,
 ## the minimal HUD in three corners and no panels, the hand hint until the first press, the clock waiting for the
 ## first throw, a press anywhere and a swipe aims (a right click or Esc cancels), a swipe at the rim scores with "+N"
@@ -141,7 +142,7 @@ func _test_menu() -> void:
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "and the mode stays")
 	_check_screen(menu, MENU_TEXT, "Menu")
 	check(SAFE.encloses((menu.get_node("BackPanel") as Control).get_global_rect()), "Esc Quay lại stays in the safe margin")
-	check((menu.get_node("%PlayVersus") as Button).disabled and (menu.get_node("%VersusChip") as Label).text == "Sắp có", "Đối kháng is locked (Sắp có) until G8")
+	check(not (menu.get_node("%PlayVersus") as Button).disabled and (menu.get_node("%VersusChip") as Label).text == "Elo: —", "Đối kháng is open since G8; its chip has no Elo offline")
 	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: —", "No record yet")
 	check((menu.get_node("%TopWeek") as Label).text == "Ngoại tuyến · điểm không lưu" and not (menu.get_node("%Watching") as Control).visible, "Offline the menu says scores are not saved")
 	var closes := record(basketball.closed)

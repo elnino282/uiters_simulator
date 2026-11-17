@@ -1,0 +1,17 @@
+{
+  "frame": [16, 32],
+  "columns": 10,
+  "anims": {
+    "idle": {"down": [0, 0, 2], "up": [1, 0, 2], "side": [2, 0, 2]},
+    "run": {"down": [0, 2, 4], "up": [1, 2, 4], "side": [2, 2, 4]},
+    "dribble": {"down": [0, 6, 4], "up": [1, 6, 4], "side": [2, 6, 4]},
+    "shoot": {"side": [3, 0, 3]},
+    "fake": {"side": [3, 3, 2]},
+    "dunk": {"side": [3, 5, 3]},
+    "steal": {"side": [3, 8, 2]},
+    "block": {"side": [4, 0, 2]},
+    "dash": {"side": [4, 2, 2]},
+    "pass": {"side": [4, 4, 2]},
+    "celebrate": {"side": [4, 6, 2]}
+  }
+}

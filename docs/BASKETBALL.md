@@ -166,7 +166,7 @@ Góc nhìn ngang và sân nửa (khả năng cao); có ném 3 điểm hay không
 - **2 điểm** trong vạch, **3 điểm** ngoài vạch; úp rổ tính 2 điểm.
 - Sau khi ghi điểm, đội kia nhận bóng ở cuối sân của mình.
 - Kiểu arcade: không phạm lỗi, không luật 24 giây, không ném phạt.
-- [MỞ] Có giới hạn thời gian dự phòng (ví dụ 5 phút, ai dẫn thì thắng) để trận online không kéo dài.
+- Trận **online** có giới hạn **6 phút**: hết giờ đội nhiều điểm hơn thắng, hòa thì bàn thắng vàng (PD-052). Trận với NPC không có đồng hồ.
 
 ### 3.3 Hành động và điều khiển
 | Hành động | PC | Android (APK) | Cơ chế |
@@ -226,6 +226,24 @@ Dẫn bóng 4 · lướt 2 · nhảy ném 3 · chặn 2 · cướp 2 · úp rổ
 - Mất kết nối: NPC thay chỗ; vào lại trong 30 s thì nhận lại vị trí.
 - **Elo:** K = 32, ban đầu 1200. 2v2 dùng Elo trung bình đội. Rời trận online tính thua.
 
+### 4.7 Đã dựng ở G8 (17/11)
+- **Lõi** (`core/`, không node, tất định): `MatchParams` (`match.tres`), `AthleteState`, `MatchRules`, `MatchSim`, `CourtFrame`, `ShotModel`.
+  `MatchSim.step(intents)` chạy một tick 60 Hz; cùng seed và cùng `Intent` cho ra cùng trận từng byte; `snapshot()`/`restore()` cho G9.
+  `BallSim` và `ShotSolver` của Ném bóng được dùng lại nguyên vẹn: bóng luôn bay trong hệ tọa độ của một rổ (`CourtFrame`).
+- **Sân:** x dọc sân −480…480, y ngang sân −100…100, vành rổ ở (±440, 0), vạch 3 điểm bán kính 150 quanh vành. Đội 0 (Đỏ) tấn công rổ +x.
+- **Hành động:** chạy 130 px/s (cầm bóng 112), lướt 10 tick hồi 90 tick, ném nhảy với vòng canh thời điểm (thả ở tick 17 ± 4 là xanh;
+  bị kèm trong 40 px thì vùng xanh hẹp tới 40 %), giả ném (thả trước tick 7), úp rổ (J khi đang lướt hoặc giữ Shift trong 70 px quanh rổ),
+  cướp (với tới 22 px phía trước ở tick 4; hụt thì đứng khựng 18 tick), chặn (tay cách bóng ≤ 16 px trong 14 tick đầu của cú ném, hoặc đánh bật
+  bóng khỏi tay người đang ném/úp rổ), chuyền thấp cho đồng đội gần nhất (đối thủ đứng chắn bắt được), alley-oop (bắt bóng chuyền khi đang nhảy sát rổ).
+- **Ném vào hay không là vật lý thật:** chất lượng canh thời điểm quyết định điểm rơi lệch tâm vành bao xa, rồi `BallSim` bay và chạm vành/bảng như Ném bóng.
+- **AI** (`ai/BasketballAI`, `ai_easy/normal/hard.tres`): thấy sân trễ 24/15/9 tick, nghĩ lại mỗi 12/8/5 tick; có bóng thì úp rổ, ném khi trống,
+  chuyền, lướt, giả ném, hoặc dẫn vòng qua người kèm; không bóng thì đứng chắn giữa người mình kèm và rổ nhà, thỉnh thoảng áp sát cướp, nhảy chặn.
+- **Input:** `Intent` (hướng + nút theo mức, 24 bit); `LocalInput` đọc WASD và action `bb_throw/steal/block/dash/pass` (PD-046); `AIInput`.
+- **Hiển thị** (`view/`): `VersusScreen` (màn 63:75), `VersusCourt`, `VersusHoop`, `AthleteView`, `VersusBall`, `VersusArt`. View chỉ đọc
+  `AthleteState`; art lấy qua `VersusArt` từ `athlete_frames.json` và `versus_art.json`, thiếu file nào thì vẽ hình greybox. Đổi art không đụng lõi.
+- **Luồng:** `VersusWiring` (thuộc `BasketballWiring`): Chọn kiểu đấu 61:150 → độ khó 61:292 → cách chơi 62:200 → trận → kết quả 64:161. Đấu NPC không tính Elo.
+- **Test:** `match_rules_test`, `match_sim_test`, `basketball_ai_test`, `versus_menus_test`, `versus_test`.
+
 ---
 
 ## 5. Figma (đã vẽ, 15/11)
@@ -253,7 +271,7 @@ File: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz · section **"Đối k
 | Giai đoạn | Bước | Nội dung | Ước lượng |
 |---|---|---|---|
 | P0 | G6 | Mode `MINIGAME`; lõi `BallSim` / `ShotSolver` mới; chế độ Ném bóng (kéo chuột); điểm vào ở 2 sân sau Tòa C; điểm gửi server; test + CI. **G6a xong 16/11** (chơi được trên máy; HUD tối giản kiểu arcade, Luyện tập, tạm dừng riêng, phản hồi cú ném); **G6b xong 16/11** (điểm trên server theo điểm, BXH Tuần này / Mọi lúc, Đang xem, băng đô khi 1 lượt vào 20 quả) | 2 ngày |
-| P1–P2 | G8 | Đấu NPC 1v1 và 2v2: Athlete, dẫn bóng, ném canh thời điểm, chặn, cướp, lướt, chuyền, alley-oop, luật 2/3 điểm chạm 11, camera, HUD, AI 3 mức. **Greybox trước khi vẽ art** | 5–6 ngày |
+| P1–P2 | G8 | Đấu NPC 1v1 và 2v2: Athlete, dẫn bóng, ném canh thời điểm, chặn, cướp, lướt, chuyền, alley-oop, luật 2/3 điểm chạm 11, camera, HUD, AI 3 mức. **Làm 17/11** (mục 4.7); art Athlete và sân vẽ bằng script theo yêu cầu của chủ dự án, cắm qua `AthleteView`/`VersusArt` | 5–6 ngày |
 | P3–P4 | G9 | Online: `NetInput`, server chạy `MatchSim`, phòng chờ trận, NPC lấp chỗ, Elo + BXH, người xem | 4–6 ngày |
 | P5 | G11 | APK Android (cảm ứng), animation đầy đủ, âm thanh, cân bằng | 2–3 ngày |
 
@@ -272,8 +290,8 @@ File: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz · section **"Đối k
 ---
 
 ## 7. Còn mở
-- Giới hạn thời gian dự phòng cho trận online.
-- Zoom camera khi đấu cả sân.
+- Zoom camera khi đấu cả sân (hiện ×1, trượt ngang theo bóng: PD-053).
+- Cân bằng: mọi con số nằm trong `match.tres` và `ai_*.tres`; chỉnh sau khi chủ dự án chơi thử (Cổng 2).
 - Hằng số Elo (K, giá trị khởi đầu) chốt sau playtest.
 - Vạch sân và cột rổ trên bản đồ campus (đợt art sau, cần yêu cầu riêng).
 
