@@ -22,7 +22,8 @@ const PING_FORMAT := "Online · %d ms"
 const ENERGY := "Siêu ném"
 const ENERGY_READY := "SIÊU NÉM sẵn sàng · I"
 const WORDS := {&"block": "CHẶN!", &"steal": "CƯỚP!", &"dunk": "ÚP RỔ!", &"super": "SIÊU NÉM!", &"perfect": "HOÀN HẢO!",
-		&"brick": "HỤT!", &"block_score": "CHẶN GHI ĐIỂM!"}
+		&"brick": "HỤT!", &"block_score": "CHẶN GHI ĐIỂM!", &"dunk_block": "CHẶN ÚP RỔ!", &"air_steal": "CƯỚP TRÊN KHÔNG!",
+		&"charge": "ĐÂM ĐỔ!", &"bait": "BẮT BÀI!", &"super_dunk": "SIÊU ÚP!"}
 ## A basket after the clock ran out (the shot was already in the air).
 const BUZZER_BEATER := "SÁT GIỜ!"
 const POINTS_FORMAT := "+%d"

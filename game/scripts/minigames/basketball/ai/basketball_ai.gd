@@ -32,8 +32,11 @@ var _held: Dictionary[int, int] = {}
 ## The meter tick at which it lets a jump shot go, and whether this jump is for a dunk.
 var _release_at: int = 0
 var _going_dunk: bool = false
-## This W jump ends in a shot from the air (G8T-3).
+## This W jump ends in a shot from the air (G8T-3), with I instead of J when the bar is full (G8T-4).
 var _air_shot: bool = false
+var _air_super: bool = false
+## G8T-4: this jump (without the ball) still has its swipe at a ball in the air.
+var _swipe_ready: bool = false
 ## Stepping in on the holder to steal, and ticks until it may lunge again.
 var _closing: bool = false
 var _steal_wait: int = 0
@@ -67,6 +70,12 @@ func decide(sim: MatchSim) -> Intent:
 		return Intent.make(Vector2.ZERO, Intent.THROW if me.action_tick < _release_at else 0)
 	if me.action == AthleteState.Action.JUMP and sim.holder == seat:
 		return _in_the_air(sim, me)
+	if me.action == AthleteState.Action.JUMP and sim.holder >= 0 and sim.team_of(sim.holder) != me.team:
+		var swipe := _swipe(sim, me)
+		if swipe != null:
+			return swipe
+	elif me.action != AthleteState.Action.JUMP:
+		_swipe_ready = true
 	if sim.holder != seat:
 		_spot = -1.0
 	_think_left -= 1
@@ -93,8 +102,26 @@ func _in_the_air(sim: MatchSim, me: AthleteState) -> Intent:
 	if absf(_target_x - me.pos.x) > 3.0:
 		move = signf(_target_x - me.pos.x) * params.speed
 	var dunk_zone := absf(me.pos.x - sim.attack_hoop(me.team).x) <= p.dunk_range and me.z >= p.dunk_min_z
-	var press := (_going_dunk and dunk_zone) or (_air_shot and not _going_dunk)
-	return Intent.make(Vector2(move, 0.0), Intent.THROW if press and me.action_tick > 1 else 0)
+	var press := (_going_dunk and dunk_zone) or (_air_shot and not _going_dunk and (not _air_super or me.action_tick >= _release_at))
+	var button := Intent.SUPER if _air_super and me.energy >= p.energy_max else Intent.THROW
+	return Intent.make(Vector2(move, 0.0), button if press and me.action_tick > 1 else 0)
+
+
+## In a jump without the ball (G8T-4): one swipe (J) at an opponent's ball in the air once it is in reach, by level.
+func _swipe(sim: MatchSim, me: AthleteState) -> Intent:
+	if not _swipe_ready or me.steal_cd > 0:
+		return null
+	var victim := sim.athletes[sim.holder]
+	if victim.z <= 0.0:
+		return null
+	var ball := sim.ball_world()
+	var arm := Vector2(me.pos.x, clampf(ball.z, me.z + sim.params.carry_height, me.z + sim.params.block_reach))
+	if arm.distance_to(Vector2(ball.x, ball.z)) > sim.params.air_steal_reach * 0.9:
+		return null
+	_swipe_ready = false
+	if rng.randf() >= params.air_steal_rate:
+		return null
+	return Intent.make(Vector2.ZERO, Intent.THROW)
 
 
 func _press(button: int, ticks: int = 2) -> void:
@@ -161,7 +188,8 @@ func _attack(sim: MatchSim, me: AthleteState, seen: PackedFloat32Array) -> void:
 	# A defender close in front.
 	if to_rim <= params.shoot_range and rng.randf() < params.contested_rate:
 		_shoot(p)
-	elif me.dash_cd == 0 and me.stamina >= p.dash_cost * params.dash_reserve and rng.randf() < params.dash_rate:
+	elif me.dash_cd == 0 and me.stamina >= p.dash_cost * params.dash_reserve and not _stance_ahead(sim, me, seen) \
+			and rng.randf() < params.dash_rate:
 		_walk_to(rim_x)  # the dash goes through the defender
 		_press(Intent.DASH)
 	elif rng.randf() < params.fake_rate:
@@ -177,6 +205,18 @@ func _attack(sim: MatchSim, me: AthleteState, seen: PackedFloat32Array) -> void:
 		_walk_to(me.pos.x - side * params.open_distance)  # a step back for room
 
 
+## An opponent planted in a block stance just ahead, as seen (G8T-4: a dash into it loses the ball).
+func _stance_ahead(sim: MatchSim, me: AthleteState, seen: PackedFloat32Array) -> bool:
+	var side := MatchRules.attack_side(me.team)
+	for other in sim.athletes:
+		if other.team == me.team:
+			continue
+		var dx := (seen[other.seat * STRIDE] - me.pos.x) * side
+		if int(seen[other.seat * STRIDE + 3]) == AthleteState.Action.STANCE and dx > 0.0 and dx < 70.0:
+			return true
+	return false
+
+
 ## A jump shot: J held from now, let go near the meter's sweet tick, late by `release_bias`, spread by
 ## `timing_spread` (the release comes one tick after the tick it stops holding).
 func _shoot(p: MatchParams) -> void:
@@ -186,9 +226,10 @@ func _shoot(p: MatchParams) -> void:
 
 
 ## Jumps with the ball (W), drifting to `drift_x`: for a dunk (J in the dunk zone) or only to get away.
-func _jump(_sim: MatchSim, drift_x: float, for_dunk: bool) -> void:
+func _jump(sim: MatchSim, drift_x: float, for_dunk: bool) -> void:
 	_going_dunk = for_dunk
 	_air_shot = false
+	_air_super = sim.athletes[seat].energy >= sim.params.energy_max and rng.randf() < params.super_rate
 	_target_x = drift_x
 	_press(Intent.JUMP)
 	_moving = false
@@ -212,7 +253,7 @@ func _defend(sim: MatchSim, me: AthleteState, seen: PackedFloat32Array) -> void:
 			_press(Intent.JUMP)  # bitten: it jumps at the fake
 			_moving = false
 		return
-	if (seen_action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT] or (seen_action == AthleteState.Action.JUMP and holder_z > 0.0)) \
+	if (seen_action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT, AthleteState.Action.DUNK] or (seen_action == AthleteState.Action.JUMP and holder_z > 0.0)) \
 			and reach <= params.contest_range and rng.randf() < params.block_rate:
 		_walk_to(holder_x)
 		_press(Intent.JUMP)  # up at the shooter: the hand blocks for the whole jump

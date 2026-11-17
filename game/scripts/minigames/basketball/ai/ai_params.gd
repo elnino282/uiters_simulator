@@ -49,3 +49,5 @@ extends Resource
 @export_range(0.0, 1.0) var evade_rate: float = 0.3
 ## G8T-3: it dashes on attack only with this many dashes' worth of stamina (2: it keeps one to get back).
 @export var dash_reserve: float = 1.0
+## G8T-4: the chance it swipes (J) at an opponent's ball in reach while both are in the air.
+@export_range(0.0, 1.0) var air_steal_rate: float = 0.5

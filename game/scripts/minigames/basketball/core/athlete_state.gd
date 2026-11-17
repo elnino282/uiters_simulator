@@ -32,6 +32,8 @@ var dash_cd: int = 0
 ## G8T-3: stamina for dashes (0 to MatchParams.stamina_max) and the ticks since the last dash (it refills after a rest).
 var stamina: float = 0.0
 var stamina_idle: int = 0
+## G8T-4: it jumped at a pump fake; its next landing is longer.
+var baited: bool = false
 ## STUN lasts this many ticks.
 var stun_ticks: int = 0
 ## The height a dunk's glide starts from.
@@ -60,6 +62,7 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u16(dash_cd)
 	buffer.put_u16(mini(stamina_idle, 65535))
 	buffer.put_u16(stun_ticks)
+	buffer.put_u8(1 if baited else 0)
 	buffer.put_u8(buffered)
 	buffer.put_u8(buffer_left)
 	buffer.put_u8(prev_buttons)
@@ -83,6 +86,7 @@ func read(buffer: StreamPeerBuffer) -> void:
 	dash_cd = buffer.get_u16()
 	stamina_idle = buffer.get_u16()
 	stun_ticks = buffer.get_u16()
+	baited = buffer.get_u8() != 0
 	buffered = buffer.get_u8()
 	buffer_left = buffer.get_u8()
 	prev_buttons = buffer.get_u8()

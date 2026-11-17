@@ -91,9 +91,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T | Đối kháng chơi theo cơ chế thể loại (PD-061, [BASKETBALL.md](BASKETBALL.md) mục T): J là phím Hành động theo ngữ cảnh, ném theo độ cao lúc thả (bỏ thanh lực), úp rổ bằng nhảy + J, chặn suốt cú nhảy và chặn ghi điểm, cướp gây choáng, giả ném và thế thủ bằng S/↓, chạm đúp để lướt, tung bóng mở màn, giao bóng ở cuối sân, AI viết lại | **Xong 2026-11-17** trên `feat/g8s-versus-hype` (chung với S1), chờ Cổng T (chơi thử). Chưa commit |
 | G8T-2 | Chỉnh sau chơi thử (PD-062, [BASKETBALL.md](BASKETBALL.md) T.9): ném bằng thanh lực (vùng xanh hẹp theo khoảng cách), nhảy không tự ném, cướp lấy được bóng, bóng sau khi chặn rơi về phía người chặn, bóng to gấp 1,5, bộ đệm phím | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-2 (chơi thử). Chưa commit |
 | G8T-3 | Ném trên không bằng thanh lực theo cú nhảy, stamina cho lướt kèm vạch dưới thẻ tên (PD-063, [BASKETBALL.md](BASKETBALL.md) T.10) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-3 (chơi thử). Chưa commit |
+| G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-4 (chơi thử). Chưa commit |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
+
+- G8T-4 (2026-11-18, macOS, Godot 4.7.2): cả 73 suite Godot trong `validate.yml` đều 0 failures với cờ CI. Import, smoke và
+  Python đều đạt; không file `.import` đang theo dõi nào đổi. Đổi có chủ đích: `match_sim_test` 186 (thêm counter và siêu
+  ném trên không; sửa "úp rổ không chặn được", "cướp hụt không bị phạt"), `basketball_ai_test` 50, `versus_menus_test`
+  (dòng mẹo mới). Chưa chơi tay.
 
 - G8T-3 (2026-11-18, macOS, Godot 4.7.2): cả 73 suite Godot trong `validate.yml` đều 0 failures với cờ CI. Import, smoke và
   Python đều đạt; không file `.import` đang theo dõi nào đổi. Suite đổi có chủ đích: `match_sim_test` 167 (thêm ném trên

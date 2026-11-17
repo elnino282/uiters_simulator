@@ -27,3 +27,4 @@ fake_bite_rate = 0.8
 stance_rate = 0.1
 evade_rate = 0.1
 contest_range = 60.0
+air_steal_rate = 0.2

@@ -105,6 +105,12 @@ extends Resource
 @export var energy_steal: float = 15.0
 @export var energy_block: float = 18.0
 @export var energy_score: float = 18.0
+## G8T-4: counters pay more (a dunk blocked at the rim, a ball stolen in the air, a charge into a stance, a defender
+## baited by a pump fake, the last one to the faker).
+@export var energy_dunk_block: float = 30.0
+@export var energy_air_steal: float = 25.0
+@export var energy_charge: float = 20.0
+@export var energy_bait: float = 10.0
 ## The super shot leaves the hands at this tick of its jump.
 @export var super_ticks: int = 20
 
@@ -116,6 +122,10 @@ extends Resource
 @export var dunk_min_z: float = 35.0
 @export var dunk_ticks: int = 16
 @export_range(0.0, 1.0) var dunk_success: float = 0.9
+## G8T-4: a dunk can be blocked in its last dunk_block_ticks (the ball over the rim), except a super dunk.
+@export var dunk_block_ticks: int = 8
+## A blocked dunk's ball is swatted down this far from the rim, into the court.
+@export var dunk_swat_distance: float = 80.0
 ## The dunker ends this far in front of the rim's centre, its raised ball this far above the rim.
 @export var dunk_reach: float = 10.0
 @export var dunk_lift: float = 10.0
@@ -132,6 +142,11 @@ extends Resource
 @export var steal_lunge_ticks: int = 4
 @export var steal_cooldown_ticks: int = 0
 @export var steal_stun_ticks: int = 30
+## G8T-4: a lunge that reaches nobody leaves the stealer off balance this long.
+@export var whiff_stun_ticks: int = 18
+## G8T-4: a jumper without the ball swipes (J or K, once a jump) at a ball held in the air within this reach of its
+## arms, in front.
+@export var air_steal_reach: float = 30.0
 
 @export_group("Block")
 ## G8T: a jumper without the ball raises its arms for the whole jump, from the top of its body (body_height) up to
@@ -148,6 +163,11 @@ extends Resource
 @export_group("Stance")
 ## S/↓ without the ball: the ball bounces off the planted body (back along x at this share of its speed).
 @export_range(0.0, 1.0) var stance_bounce: float = 0.6
+## G8T-4: a holder dashing into a stance falls (stunned this long) and the stance takes the ball.
+@export var charge_stun_ticks: int = 40
+## G8T-4: jumping at a pump fake within bait_range costs bait_land_ticks more on landing.
+@export var bait_range: float = 70.0
+@export var bait_land_ticks: int = 14
 
 @export_group("Loose ball")
 ## A free ball is taken by an athlete within catch_radius along x, between its feet and catch_height above them.

@@ -236,6 +236,64 @@ Chủ dự án chơi thử G8T và yêu cầu chỉnh:
 4. Lướt 3 lần liên tiếp: lần 3 không lướt, vạch nháy đỏ; nghỉ khoảng 1,5 giây thì đầy lại.
 5. Vạch stamina của AI dưới tên AI.
 
+### T.11 Hệ khắc chế (G8T-4, PD-064, 18/11)
+**Nguyên tắc** (rút từ thể loại đối kháng và game thể thao arcade):
+1. **Oẳn tù tì:** mỗi lựa chọn thắng một và thua một; không có đòn luôn đúng.
+2. **Rủi ro – phần thưởng:** counter đúng lúc được thưởng (năng lượng, chữ, khựng hình); counter sai bị phạt.
+3. **Dễ đọc:** mỗi đòn có dấu hiệu trước (tư thế, độ cao cú nhảy, vạch stamina).
+4. **Phòng thủ tạo đà lật kèo:** counter nạp năng lượng cho Siêu ném.
+
+| Đòn tấn công | Bị bắt bài bởi | Rủi ro của người bắt bài |
+|---|---|---|
+| Ném dưới đất (giữ J) | Nhảy chặn; cướp trước khi bật lên | Nhảy sớm thì dính giả ném; cướp hụt thì bị hớ |
+| Ném trên không (W, giữ J) | **Nhảy + J/K cướp trên không**; nhảy chặn | Sai lúc thì khựng khi tiếp đất |
+| Úp rổ (W, J sát rổ) | **Chặn úp rổ** (tay chạm bóng ở 8 tick cuối của cú lướt) | Hụt thì người úp ghi điểm |
+| Lướt có bóng | **Thế thủ: lướt đâm vào thì ngã, mất bóng** | Thế thủ đứng yên, dễ bị ném qua đầu |
+| Đứng dẫn bóng | Cướp | **Cướp hụt bị hớ 18 tick** |
+| Giả ném (S) | — (là đòn bắt bài người nhảy) | Đứng giả ném lâu dễ bị cướp |
+| Siêu ném dưới đất (I) | **Bị cướp trong 20 tick lấy đà trên sàn** | — |
+| Siêu ném / siêu úp trên không (W rồi I) | Không chặn được; chỉ cướp trên không được trước khi bấm I | Phải nhảy trước, nên lộ ý đồ |
+
+**Số liệu**
+- Chặn úp rổ: 8 tick cuối của cú lướt 16 tick; bóng bị đập về điểm cách vành 80 px phía trong sân; người úp không chạm bóng 36 tick; +30.
+- Cướp trên không: tầm 30 px từ ngực tới tay; mỗi cú nhảy một lần; +25.
+- Cướp hụt: hớ 18 tick (có sao choáng), event `whiff`.
+- Đâm đổ: choáng 40 tick; +20.
+- Bắt bài: tầm 70 px; khựng thêm 14 tick; người giả ném +10.
+- Siêu úp và siêu ném trên không: năng lượng về 0.
+
+**View**
+- Chữ: CHẶN ÚP RỔ!, CƯỚP TRÊN KHÔNG!, ĐÂM ĐỔ!, BẮT BÀI!, SIÊU ÚP!.
+- Pha counter khựng hình 6 tick và rung 2,5 px.
+- Âm thanh: chặn hoặc đâm đổ kèm "ồ"; cướp trên không kèm tiếng reo.
+
+**AI**
+- Nhảy theo người cầm bóng đang bay, vung tay theo `air_steal_rate` (Dễ 0,2, Vừa 0,5, Khó 0,8).
+- Nhảy chặn khi thấy úp rổ.
+- Không lướt vào người đang thế thủ.
+- Đầy năng lượng thì có thể siêu úp hoặc siêu ném trên không.
+
+**Đo 6 trận AI đấu AI mỗi cấp (18/11)**
+
+| Cấp | Cú ném | Bàn | Chặn | Chặn úp | Cướp | Hớ | Cướp trên không | Bắt bài | Siêu ném |
+|---|---|---|---|---|---|---|---|---|---|
+| Dễ | 62 | 47 | 1 | 1 | 21 | 19 | 3 | 0 | 24 |
+| Vừa | 91 | 91 | 5 | 0 | 41 | 34 | 18 | 4 | 45 |
+| Khó | 97 | 107 | 5 | 0 | 61 | 31 | 35 | 1 | 50 |
+
+**Còn mở (cân bằng)**
+- Siêu ném nhiều hơn hẳn (khoảng 8 lần mỗi trận ở mức Vừa và Khó) vì thưởng năng lượng lớn; có thể giảm thưởng hoặc tăng `energy_max`.
+- AI hiếm khi chặn úp rổ (thời gian phản ứng lớn hơn cửa sổ 8 tick).
+- AI không bao giờ đâm vào thế thủ (đúng thiết kế); người chơi thì có thể đâm vào.
+
+**Chơi thử Cổng T-4**
+1. AI úp rổ: nhảy dưới rổ đúng lúc → CHẶN ÚP RỔ!.
+2. AI nhảy ném: nhảy theo rồi bấm J → CƯỚP TRÊN KHÔNG!.
+3. Cướp ở xa: thấy sao choáng (hớ).
+4. Đứng S trước AI lướt tới → ĐÂM ĐỔ! (AI ít khi lướt vào; tự thử bằng 2 cửa sổ online).
+5. Giả ném cho AI nhảy → BẮT BÀI!, rồi ném lúc AI khựng.
+6. W rồi I khi đầy năng lượng: xa rổ siêu ném, sát rổ siêu úp.
+
 ## S. Âm thanh, kiểu cầu thủ, Đang nóng, Vật phẩm (G8S, đề xuất 17/11/2026)
 
 > **Trạng thái: ĐÃ DUYỆT (PD-060 Accepted, Cổng S0, 17/11/2026).** S1 đã làm, chờ Cổng S1.

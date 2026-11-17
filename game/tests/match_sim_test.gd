@@ -50,6 +50,8 @@ func run_tests() -> void:
 	_test_poses()
 	_test_air_shot()
 	_test_stamina()
+	_test_counters()
+	_test_air_super()
 
 
 ## A live 1v1 with seat 0 (team 0, attacking the rim at x 582) holding the ball after an inbound; athletes are then
@@ -432,11 +434,6 @@ func _test_dunk() -> void:
 	_jump_and_shoot(low, 0, 2)
 	check(low.athletes[0].action != AthleteState.Action.DUNK and not _kinds().has(&"shot"), "Too low in the jump (under %d px), J does nothing" % PARAMS.dunk_min_z)
 
-	var guarded := _live(1, sure)
-	guarded.athletes[0].pos = Vector2(HOOP.x - 50.0, 0)
-	guarded.athletes[1].pos = Vector2(HOOP.x - 20.0, 0)
-	_jump_and_shoot(guarded, 0, TOP - 4, Vector2.ZERO, 60, {1: Intent.make(Vector2.ZERO, Intent.JUMP)})
-	check(not _kinds().has(&"block") and guarded.rules.score[0] == 2, "Nothing blocks a dunk once it started")
 
 	var shaky: MatchParams = PARAMS.duplicate()
 	shaky.dunk_success = 0.0
@@ -532,10 +529,12 @@ func _test_steal() -> void:
 	check_eq(_lunge(30.0, Intent.STEAL).holder, 1, "K lunges as well")
 
 	var far := _lunge(PARAMS.steal_range_x + PARAMS.steal_lunge_ticks * PARAMS.run_speed / 60.0 + 12.0)
-	check(far.holder == 0 and far.athletes[1].action == AthleteState.Action.STEAL, "Out of reach the lunge takes nothing and the stealer is not stunned")
-	_step(far, {}, PARAMS.steal_ticks - PARAMS.steal_active_tick)
+	check(far.holder == 0 and far.athletes[1].action == AthleteState.Action.STUN and far.athletes[1].stun_ticks == PARAMS.whiff_stun_ticks,
+			"Out of reach the lunge takes nothing and leaves the stealer off balance (G8T-4)")
+	check(_kinds().has(&"whiff"), "(a whiff event)")
+	_step(far, {}, PARAMS.whiff_stun_ticks)
 	_step(far, {1: Intent.make(Vector2.ZERO, Intent.THROW)})
-	check_eq(far.athletes[1].action, AthleteState.Action.STEAL, "and may lunge again at once")
+	check_eq(far.athletes[1].action, AthleteState.Action.STEAL, "then it may lunge again")
 
 	var behind := _live()
 	behind.athletes[0].pos = Vector2(300, 0)
@@ -866,4 +865,138 @@ func _test_stamina() -> void:
 	var copy := MatchSim.new(PARAMS, 1, 9)
 	copy.restore(bytes)
 	check(copy.snapshot() == bytes and is_equal_approx(copy.athletes[1].stamina, runner.stamina), "Stamina is in the snapshot")
+
+
+## Seat 0 dunks from 40 px before the rim (W, then J at the top); seat 1 waits under the rim and jumps `jump_at` ticks
+## after seat 0 pressed J (-1: never). Returns the sim afterwards.
+func _dunk_against(jump_at: int, params: MatchParams = null) -> MatchSim:
+	var sure: MatchParams = params if params != null else PARAMS.duplicate()
+	sure.dunk_success = 1.0
+	var sim := _live(1, sure)
+	sim.athletes[0].pos = Vector2(HOOP.x - 40.0, 0)
+	sim.athletes[1].pos = Vector2(HOOP.x - 4.0, 0)
+	_step(sim, {0: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(sim, {}, TOP - 1)
+	_step(sim, {0: Intent.make(Vector2.ZERO, Intent.THROW)})
+	for tick in 80:
+		_step(sim, {1: Intent.make(Vector2.ZERO, Intent.JUMP if tick == jump_at else 0)})
+		if _kinds().has(&"dunk_block") or _kinds().has(&"score"):
+			break
+	return sim
+
+
+func _test_counters() -> void:
+	# A dunk can be blocked at the rim, in its last ticks only.
+	var blocked_at := -1
+	for jump_at in range(0, 14):
+		var sim := _dunk_against(jump_at)
+		if _kinds().has(&"dunk_block"):
+			blocked_at = jump_at
+			check(sim.rules.score[0] == 0 and sim.holder == -1 and sim.athletes[1].energy >= PARAMS.energy_start + PARAMS.energy_dunk_block,
+					"A jump timed at the dunk blocks it at the rim: no basket, the blocker gains %d" % PARAMS.energy_dunk_block)
+			_step(sim, {}, 80)
+			check(sim.rules.score[0] == 0, "and the swatted ball does not drop back through the rim")
+			break
+	check(blocked_at >= 0, "Some jump timing blocks a dunk (first at %d ticks after J)" % blocked_at)
+	var late := _dunk_against(-1)
+	check(not _kinds().has(&"dunk_block") and late.rules.score[0] == 2, "Without a jump the dunk goes down")
+
+	# A swipe in the air takes a ball held in the air.
+	var air := _live()
+	air.athletes[0].pos = Vector2(400, 0)
+	air.athletes[1].pos = Vector2(400 + PARAMS.athlete_radius * 2.0 + 4.0, 0)
+	_step(air, {0: Intent.make(Vector2.ZERO, Intent.JUMP), 1: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(air, {}, 8)
+	_step(air, {1: Intent.make(Vector2.ZERO, Intent.THROW)})
+	check(_kinds().has(&"air_steal") and air.holder == 1 and air.athletes[1].energy >= PARAMS.energy_start + PARAMS.energy_air_steal,
+			"Jump + J next to a holder in the air steals the ball in the air (+%d)" % PARAMS.energy_air_steal)
+	_step(air, {}, 80)
+	check(air.holder == 1 and air.athletes[1].z == 0.0, "and the stealer lands with it")
+	var ground := _live()
+	ground.athletes[0].pos = Vector2(400, 0)
+	ground.athletes[1].pos = Vector2(400 + PARAMS.athlete_radius * 2.0 + 4.0, 0)
+	_step(ground, {1: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(ground, {}, 8)
+	_step(ground, {1: Intent.make(Vector2.ZERO, Intent.THROW)})
+	check(not _kinds().has(&"air_steal") and ground.holder == 0, "A swipe in the air cannot reach a holder on the floor")
+	var once := _live()
+	once.athletes[0].pos = Vector2(400, 0)
+	once.athletes[1].pos = Vector2(470, 0)
+	_step(once, {0: Intent.make(Vector2.ZERO, Intent.JUMP), 1: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(once, {}, 6)
+	_step(once, {1: Intent.make(Vector2.ZERO, Intent.THROW)})
+	once.athletes[1].pos.x = once.athletes[0].pos.x + PARAMS.athlete_radius * 2.0 + 4.0
+	_step(once, {})
+	_step(once, {1: Intent.make(Vector2.ZERO, Intent.THROW)})
+	check(not _kinds().has(&"air_steal"), "One swipe a jump: a missed one cannot be tried again in the same jump")
+
+	# A dash with the ball into a stance falls and loses the ball.
+	var charge := _live()
+	charge.athletes[0].pos = Vector2(300, 0)
+	charge.athletes[1].pos = Vector2(340, 0)
+	_step(charge, {1: Intent.make(Vector2.ZERO, Intent.DOWN)}, 3)
+	for tick in PARAMS.dash_ticks + 2:
+		_step(charge, {0: Intent.make(Vector2.RIGHT, Intent.DASH if tick == 0 else 0), 1: Intent.make(Vector2.ZERO, Intent.DOWN)})
+	check(_kinds().has(&"charge") and charge.holder == 1 and charge.athletes[0].action == AthleteState.Action.STUN,
+			"A holder dashing into a stance falls and the stance takes the ball")
+	check(charge.athletes[0].stun_ticks == PARAMS.charge_stun_ticks and charge.athletes[1].energy >= PARAMS.energy_start + PARAMS.energy_charge, "(stunned %d ticks, +%d)" % [PARAMS.charge_stun_ticks, PARAMS.energy_charge])
+	var empty := _live()
+	empty.athletes[0].pos = Vector2(200, 0)
+	empty.athletes[1].pos = Vector2(300, 0)
+	empty.holder = -1
+	empty.ball_mode = MatchSim.BallMode.LOOSE
+	empty._set_ball_world(Vector3(100, 0, 10), Vector3.ZERO)
+	_step(empty, {0: Intent.make(Vector2.ZERO, Intent.DOWN)}, 3)
+	for tick in PARAMS.dash_ticks + 2:
+		_step(empty, {1: Intent.make(Vector2.LEFT, Intent.DASH if tick == 0 else 0), 0: Intent.make(Vector2.ZERO, Intent.DOWN)})
+	check(not _kinds().has(&"charge") and empty.athletes[1].action != AthleteState.Action.STUN and empty.athletes[1].pos.x > 200.0, "Without the ball a dash just stops at the stance")
+
+	# Jumping at a pump fake is punished.
+	var bait := _live()
+	bait.athletes[0].pos = Vector2(400, 0)
+	bait.athletes[1].pos = Vector2(440, 0)
+	var faker_energy := bait.athletes[0].energy
+	_step(bait, {0: Intent.make(Vector2.ZERO, Intent.DOWN)}, 4)
+	_step(bait, {0: Intent.make(Vector2.ZERO, Intent.DOWN), 1: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	check(_kinds().has(&"bait") and bait.athletes[0].energy >= faker_energy + PARAMS.energy_bait, "Jumping at a pump fake is a bite: the faker gains %d" % PARAMS.energy_bait)
+	var air_ticks := 0
+	while bait.athletes[1].action == AthleteState.Action.JUMP:
+		_step(bait, {0: Intent.make(Vector2.ZERO, Intent.DOWN)})
+	while bait.athletes[1].action == AthleteState.Action.LAND:
+		_step(bait, {0: Intent.make(Vector2.ZERO, Intent.DOWN)})
+		air_ticks += 1
+	check_eq(air_ticks, PARAMS.land_ticks + PARAMS.bait_land_ticks, "and the biter lands %d ticks longer" % PARAMS.bait_land_ticks)
+
+
+func _test_air_super() -> void:
+	var far := _live()
+	far.athletes[0].pos = Vector2(HOOP.x - 230.0, 0)
+	far.athletes[1].pos = Vector2(HOOP.x - 230.0 + PARAMS.athlete_radius * 2.0 + 2.0, 0)
+	far.athletes[0].energy = PARAMS.energy_max
+	_step(far, {0: Intent.make(Vector2.ZERO, Intent.JUMP), 1: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(far, {}, 10)
+	_step(far, {0: Intent.make(Vector2.ZERO, Intent.SUPER)})
+	check(far.ball_mode == MatchSim.BallMode.SHOT and far.shot_super and far.athletes[0].energy < 1.0 and _kinds().has(&"super"), "W then I with a full bar: a super shot straight from the air")
+	_step(far, {}, 200)
+	check(not _kinds().has(&"block") and far.rules.score[0] == 3, "never blocked, no error: 3 points")
+	var dunk := _live()
+	dunk.athletes[0].pos = Vector2(HOOP.x - 40.0, 0)
+	dunk.athletes[1].pos = Vector2(HOOP.x - 4.0, 0)
+	dunk.athletes[0].energy = PARAMS.energy_max
+	_step(dunk, {0: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(dunk, {}, TOP - 1)
+	_step(dunk, {0: Intent.make(Vector2.ZERO, Intent.SUPER)})
+	check(dunk.athletes[0].action == AthleteState.Action.DUNK and dunk.dunk_super and _last(&"super")[3] == 1, "Near the rim it is a super dunk")
+	for tick in 40:
+		_step(dunk, {1: Intent.make(Vector2.ZERO, Intent.JUMP if tick == 6 else 0)})
+	check(not _kinds().has(&"dunk_block") and dunk.rules.score[0] == 2, "that no block stops")
+	var ground := _live()
+	ground.athletes[0].pos = Vector2(300, 0)
+	ground.athletes[1].pos = Vector2(330, 0)
+	ground.athletes[0].energy = PARAMS.energy_max
+	_step(ground, {0: Intent.make(Vector2.ZERO, Intent.SUPER)})
+	check(ground.athletes[0].action == AthleteState.Action.SUPER and ground.athletes[0].z == 0.0, "A super shot from the floor winds up on the floor")
+	_step(ground, {1: Intent.make(Vector2.ZERO, Intent.STEAL)})
+	_step(ground, {}, PARAMS.steal_active_tick)
+	check(ground.holder == 1 and _kinds().has(&"steal"), "where it can be stolen (G8T-4)")
 

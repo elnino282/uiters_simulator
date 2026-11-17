@@ -328,7 +328,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"OnlineMeta"
 theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
-text = "Không bóng: J để cướp · Nhảy khi đối thủ ném để chặn"
+text = "Không bóng: J để cướp · Nhảy + J cướp trên không"
 
 [node name="Tip3" type="HBoxContainer" parent="Panel/Rows/Tips"]
 layout_mode = 2
@@ -382,7 +382,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"OnlineMeta"
 theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
-text = "Đầy thanh thì bấm I · Siêu ném không bị chặn"
+text = "Đầy thanh: I · Nhảy + I = siêu ném trên không"
 
 [node name="Tip6" type="HBoxContainer" parent="Panel/Rows/Tips"]
 layout_mode = 2

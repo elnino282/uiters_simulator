@@ -77,3 +77,7 @@ extends Resource
 @export var meter_flash_ticks: int = 20
 ## A basket: the scorer's number on the scoreboard flashes this long.
 @export var score_flash_ticks: int = 30
+## G8T-4: a counter (a dunk blocked, a ball stolen in the air, a charge) holds the drawing and shakes the court.
+@export var counter_hitstop_ticks: int = 6
+@export var counter_shake: float = 2.5
+@export var counter_shake_ticks: int = 10

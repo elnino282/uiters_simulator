@@ -71,7 +71,11 @@ event_cues = Dictionary[StringName, StringName]({
 &"over": &"buzzer",
 &"brick": &"rim",
 &"stun": &"block",
-&"wall": &"board"
+&"wall": &"board",
+&"dunk_block": &"block",
+&"air_steal": &"steal",
+&"charge": &"block",
+&"bait": &"ooh"
 })
 crowd = ExtResource("18_crowd_loop")
 music = ExtResource("19_music_loop")

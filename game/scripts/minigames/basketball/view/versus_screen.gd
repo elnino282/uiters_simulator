@@ -388,7 +388,7 @@ func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
 		&"super":
 			_super_seat = a
 			_count(sim.team_of(a), "supers")
-			_call_over(a, VersusHud.WORDS[kind])
+			_call_over(a, VersusHud.WORDS[&"super_dunk" if b == 1 else kind])
 		&"score":
 			_count(a, "makes")
 			if b == 3:
@@ -410,6 +410,8 @@ func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
 			_count(sim.team_of(a), "dunks")
 			shake(feel.dunk_shake, feel.dunk_shake_ticks)
 			hitstop(feel.slam_hitstop_ticks)
+			if a == _super_seat:
+				_super_seat = -1  # a super dunk has no shot of its own
 			audio.play(&"dunk")
 			_call_over(a, VersusHud.WORDS[kind])
 		&"steal":
@@ -420,6 +422,15 @@ func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
 			audio.play(&"ooh")
 			_call_over(a, VersusHud.WORDS[kind])
 		&"block_score":
+			_call_over(a, VersusHud.WORDS[kind])
+		&"dunk_block", &"air_steal", &"charge":
+			# G8T-4 counters: a dunk blocked at the rim, a ball stolen in the air, a charge into a stance.
+			_count(sim.team_of(a), "blocks" if kind == &"dunk_block" else "steals")
+			hitstop(feel.counter_hitstop_ticks)
+			shake(feel.counter_shake, feel.counter_shake_ticks)
+			audio.play(&"cheer" if kind == &"air_steal" else &"ooh")
+			_call_over(a, VersusHud.WORDS[kind])
+		&"bait":
 			_call_over(a, VersusHud.WORDS[kind])
 		&"tired":
 			if a >= 0 and a < views.size():

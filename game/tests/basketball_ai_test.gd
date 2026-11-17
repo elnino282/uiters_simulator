@@ -131,5 +131,5 @@ func _test_new_moves() -> void:
 		var played: Dictionary = _match(&"normal", &"hard", rng_seed + 11)[1]
 		for kind: StringName in played:
 			counts[kind] = int(counts.get(kind, 0)) + int(played[kind])
-	for kind: StringName in [&"dunk", &"fake", &"steal", &"block", &"shot"]:
+	for kind: StringName in [&"dunk", &"fake", &"steal", &"block", &"shot", &"air_steal", &"whiff"]:
 		check(int(counts.get(kind, 0)) > 0, "Over three matches the AI uses %s (%s)" % [kind, counts])

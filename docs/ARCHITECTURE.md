@@ -89,6 +89,17 @@ Luật và phân tích: [BASKETBALL.md](BASKETBALL.md) mục T. Bề mặt `Matc
   - `VersusScreen` chuyển event `tired` tới đúng `AthleteView`.
 - **AI:** `AIParams.dash_reserve`; AI ném trên không khi nhảy qua người kèm.
 
+### Hệ khắc chế (G8T-4, PD-064, 2026-11-18)
+- **`MatchSim`:**
+  - `_try_block` chặn úp rổ ở cuối cú lướt (`dunking`, bỏ qua chống goaltending), bóng văng ra sân;
+  - `_try_air_steal` (nhảy + J/K); `_try_steal` cướp hụt thì `STUN`;
+  - `_stance_ahead` và `_charge` (lướt đâm vào thế thủ);
+  - bắt bài trong `_start_jump` và `_land` (`baited`);
+  - `_air_super` (siêu úp `dunk_super` hoặc siêu ném trên không); `SUPER` dưới đất lấy đà trên sàn.
+  - Event mới: `dunk_block`, `air_steal`, `whiff`, `charge`, `bait`; `super` có b = 1 khi là siêu úp.
+- **AI:** `_swipe`, `_stance_ahead`; `_air_super`; `AIParams.air_steal_rate`.
+- **View:** chữ mới trong `VersusHud.WORDS`; `VersusFeel.counter_*`; cue mới trong `versus_sounds.tres`.
+
 ## Âm thanh và khoảnh khắc lớn của Đối kháng (G8S S1, PD-060, 2026-11-17)
 
 Thiết kế: [BASKETBALL.md](BASKETBALL.md) mục S. Chỉ ở phần nhìn; bề mặt `MatchSim` dùng ở tầng mạng không đổi.
