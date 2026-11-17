@@ -6,6 +6,8 @@ extends Control
 ## last so nothing covers them (2026-11-11 feedback). Orientation and scale are unverified: see CAMPUS_REFERENCE.md.
 
 const PANEL := Rect2(16, 16, 608, 328)
+## Where the map's frame is drawn; the shell's menu moves it under its tab bar (G10, set_panel).
+var panel := PANEL
 const TITLE := "Bản đồ khuôn viên UIT"
 const CLOSE_HINT := "M / Esc: đóng"
 const HEADER_HEIGHT := 30.0
@@ -50,7 +52,7 @@ func configure(world_area: Rect2, actor: Node2D) -> void:
 	var config := load(GateDemoBuilder.CONFIG_PATH) as CampusConversionConfig
 	var result := CampusLayoutImporter.load_dir(config.data_dir)
 	var conv := CampusCoordinateConverter.from_metadata(result.metadata, config)
-	var inner := PANEL.grow(-12)
+	var inner := panel.grow(-12)
 	inner.position.y += HEADER_HEIGHT - 12.0
 	inner.size.y -= HEADER_HEIGHT + FOOTER_HEIGHT - 24.0
 	_scale = minf(inner.size.x / area.size.x, inner.size.y / area.size.y)
@@ -78,6 +80,14 @@ static func label_for(id: String, export_name: String) -> String:
 
 
 ## Shows the current quest target (world position) on the map, or hides the marker.
+## Moves the map's frame to `rect` (screen pixels) and fits the campus into it again.
+func set_panel(rect: Rect2) -> void:
+	panel = rect
+	if player != null:
+		configure(area, player)
+	queue_redraw()
+
+
 func set_objective(world_position: Vector2, shown: bool) -> void:
 	set_objectives(PackedVector2Array([world_position]) if shown else PackedVector2Array())
 
@@ -148,11 +158,11 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	# Frame (UI_STYLE §3): 1 px ink, 3 px wood, then an opaque map ground. No alpha.
-	draw_rect(PANEL, INK)
-	draw_rect(PANEL.grow(-1), WOOD)
-	draw_rect(PANEL.grow(-4), MAP_GROUND)
+	draw_rect(panel, INK)
+	draw_rect(panel.grow(-1), WOOD)
+	draw_rect(panel.grow(-4), MAP_GROUND)
 	var ui_font := get_theme_default_font()
-	draw_string(ui_font, PANEL.position + Vector2(12, 22), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	draw_string(ui_font, panel.position + Vector2(12, 22), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 	for s in _shapes:
 		draw_colored_polygon(s[1], COLORS.get(s[0], Color.WHITE))
 	for l in _labels:
@@ -168,15 +178,15 @@ func _draw() -> void:
 
 
 func _draw_legend(font: Font) -> void:
-	var y := PANEL.end.y - 8.0
-	var x := PANEL.position.x + 14.0
+	var y := panel.end.y - 8.0
+	var x := panel.position.x + 14.0
 	_draw_pin_dot(Vector2(x + 4, y - 5))
 	draw_string(font, Vector2(x + 14, y), "Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 	var next := x + 14.0 + font.get_string_size("Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x + 16.0
 	_draw_objective(Vector2(next, y - 5))
 	draw_string(font, Vector2(next + 10, y), "Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 	var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x
-	draw_string(font, Vector2(PANEL.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	draw_string(font, Vector2(panel.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 
 
 ## "You are here": a ring that blinks between two colours (no alpha), a pin with an ink outline and a "Bạn" tag.

@@ -28,6 +28,7 @@ const RULES_RATED := "Luật: cả sân 2 rổ · chạm 11 · 2/3 điểm · t�
 const RULES_UNRATED := "Luật: cả sân 2 rổ · chạm 11 · 2/3 điểm · có NPC nên không tính Elo"
 const INVITE := "Mời"
 const FREE := "Đang rảnh"
+const FRIEND_FREE := "Bạn bè · đang rảnh"
 const INVITED := "Đã mời · chờ trả lời"
 const INK := Color("222034")
 const PANEL := Color("eee5cf")
@@ -36,6 +37,8 @@ const ROW_EDGE := Color("987051")
 
 ## This client's peer id (to mark "Bạn").
 var my_peer: int = 0
+## The peers of the player's friends in the room (G10): they come first among the people to invite.
+var friend_peers: Array[int] = []
 var state: Dictionary = {}
 var _invited: Dictionary[int, bool] = {}
 
@@ -92,8 +95,10 @@ func show_state(lobby: Dictionary) -> void:
 		list.remove_child(child)
 		child.queue_free()
 	var candidates: Array = lobby.get("candidates", [])
-	for person: Dictionary in candidates:
-		list.add_child(_person_row(int(person.peer_id), str(person.name)))
+	for friends_first: bool in [true, false]:
+		for person: Dictionary in candidates:
+			if friend_peers.has(int(person.peer_id)) == friends_first:
+				list.add_child(_person_row(int(person.peer_id), str(person.name)))
 	(%Nobody as Control).visible = candidates.is_empty()
 
 
@@ -156,7 +161,7 @@ func _person_row(peer_id: int, display_name: String) -> Control:
 	rows.add_child(name_label)
 	var note := Label.new()
 	note.theme_type_variation = &"OnlineMeta"
-	note.text = INVITED if _invited.has(peer_id) else FREE
+	note.text = INVITED if _invited.has(peer_id) else (FRIEND_FREE if friend_peers.has(peer_id) else FREE)
 	rows.add_child(note)
 	if not _invited.has(peer_id):
 		var button := Button.new()

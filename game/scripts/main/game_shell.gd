@@ -30,6 +30,8 @@ const SELF_NAME := "Bạn"
 @export var wardrobe_screen: WardrobeScreen
 ## Where minigame screens show (above the room HUD, below the pause menu).
 @export var minigame_host: Control
+@export var game_menu: GameMenu
+@export var clock_panel: ClockPanel
 @export var room_screen: RoomScreen
 @export var room_panel: RoomPanel
 @export var quest_hud: Control
@@ -51,6 +53,9 @@ var _display_name: String = ""
 var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
+## The Esc menu (G10): its tabs across the wardrobe, the map and the menu's pages, and what the pages show.
+var menu: MenuWiring
+var menu_pages: MenuPages
 
 
 func _ready() -> void:
@@ -96,6 +101,13 @@ func _ready() -> void:
 	piano.bind_net(net)
 	piano.has_item = gameplay.inventory.has_item
 	piano.items_received.connect(_on_items_received)
+	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
+	menu.open_wardrobe = _on_wardrobe_requested
+	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
+	menu.fill_page = menu_pages.fill
+	menu_pages.logout_requested.connect(_on_logout_requested)
+	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, basketball.versus)
+	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
 	level_host.load_level(start_level)
@@ -105,6 +117,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
+	menu.bind_level(facade)
 	# M opens the map only where the level has one (not indoors).
 	for hint in [^"Row/MapKey", ^"Row/MapLabel"]:
 		(key_hints.get_node(hint) as CanvasItem).visible = facade.campus_map != null
@@ -126,6 +139,13 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			basketball.open(court_id)
 		&"piano":
 			piano.open(court_id)
+
+
+## Đăng xuất in Cài đặt: leave the server and go back to the title screen (there is no local save, PD-048).
+func _on_logout_requested() -> void:
+	menu.close()
+	net.disconnect_from_server()
+	get_tree().change_scene_to_file(PauseMenu.TITLE_SCENE)
 
 
 ## A minigame gave items (the headband, the headphones): one toast each.
@@ -304,6 +324,9 @@ func _refresh_bottom_hud() -> void:
 	chat_panel.visible = _in_room and (free or in_match)
 	emote_bar.visible = _in_room and free
 	key_hints.visible = free
+	clock_panel.visible = free
+	menu_pages.display_name = _display_name
+	menu_pages.refresh_explored()
 	if gameplay.player != null:
 		gameplay.player.overhead().set_display_name(SELF_NAME if _in_room else "")
 

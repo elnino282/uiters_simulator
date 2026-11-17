@@ -16,6 +16,8 @@ extends Node
 ## the campus when it comes out.
 ## Scores (G6b): ServerScores opens and checks minigame rounds, saves accepted ones, grants the headband and answers
 ## leaderboards.
+## Friends (G10, PD-058): ServerFriends is the only writer of friendships; a player's friends who are online get
+## their lists again when it enters a room or its connection ends.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -50,12 +52,13 @@ var progress: ServerProgress
 var scores: ServerScores
 var piano: ServerPiano
 var matches: ServerMatches
+var friends: ServerFriends
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
 var _room_of: Dictionary[int, String] = {}
 var _names: Dictionary[int, String] = {}
-## Private rooms: code → listed ("Công khai"); kept for the friends list, which does not exist yet.
+## Private rooms: code → listed ("Công khai"). The friends list does not use it: it never tells a private room's code.
 var _listed: Dictionary[String, bool] = {}
 ## Server time (seconds) of each member's last accepted position.
 var _last_seen: Dictionary[int, float] = {}
@@ -103,6 +106,8 @@ func start() -> Error:
 	matches = ServerMatches.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	if not get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.connect(matches.tick)
+	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,
+			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
@@ -175,8 +180,10 @@ func _on_peer_connected(peer_id: int) -> void:
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
+	var account := login.account_of(peer_id)
 	_leave(peer_id)
 	login.forget(peer_id)
+	friends.presence_changed(account)
 	scores.forget(peer_id)
 	peer_left.emit(peer_id)
 
@@ -246,6 +253,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	chat.announce(code, members(code), ChatRules.JOINED_FORMAT % _names[peer_id])
 	room_joined.emit(peer_id, code)
 	matches.member_ready(peer_id, login.account_of(peer_id), code)
+	friends.presence_changed(login.account_of(peer_id))
 
 
 func _leave(peer_id: int) -> void:

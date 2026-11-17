@@ -1,0 +1,94 @@
+class_name GameMenu
+extends Control
+## The Esc menu (G10, GDD #14, PD-057): five tabs: Thẻ SV & Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt. The first tab
+## is the WardrobeScreen and the second the level's map; both keep their own screens and show the same tab bar in
+## the same place, so moving between tabs looks like one menu. This node is the tab bar plus the pages of the
+## other three tabs, and, while the map is open, the bar over it with the exploration column beside it (Figma
+## 60:54). It holds no mode itself: MenuWiring opens and closes the right screen for a tab. Esc opens the menu
+## (first tab) while exploring and closes a page.
+
+enum Tab { WARDROBE, MAP, FRIENDS, NOTEBOOK, SETTINGS }
+
+## A tab was picked on the bar.
+signal tab_requested(tab: Tab)
+## Esc with nothing open: the shell opens the first tab if the player is exploring.
+signal open_requested
+## A page (Bạn bè, Sổ tay, Cài đặt) was closed.
+signal closed
+
+## Says whether Esc may open the menu now (the shell: only while exploring).
+var can_open: Callable = func() -> bool: return false
+## True while the bar sits over the level's map instead of over one of this node's pages.
+var over_map: bool = false
+
+@onready var _tabs: TabBar = %Tabs
+@onready var _overlay: Control = %Overlay
+@onready var _pages: Dictionary[Tab, Control] = {Tab.FRIENDS: %Friends, Tab.NOTEBOOK: %Notebook, Tab.SETTINGS: %Settings}
+@onready var _map_side: Control = %MapSide
+
+
+func _ready() -> void:
+	hide()
+	_tabs.tab_changed.connect(func(tab: int) -> void: tab_requested.emit(tab as Tab))
+
+
+func current_tab() -> Tab:
+	return _tabs.current_tab as Tab
+
+
+func page(tab: Tab) -> Control:
+	return _pages.get(tab)
+
+
+func map_side() -> MapSide:
+	return _map_side as MapSide
+
+
+## Opens the page of `tab` (Bạn bè, Sổ tay or Cài đặt).
+func open(tab: Tab) -> void:
+	over_map = false
+	_select(tab)
+	_overlay.show()
+	_map_side.hide()
+	for key: Tab in _pages:
+		_pages[key].visible = key == tab
+	show()
+
+
+## Shows the bar (on Bản đồ) and the exploration column over the level's open map.
+func show_over_map() -> void:
+	over_map = true
+	_select(Tab.MAP)
+	_overlay.hide()
+	for key: Tab in _pages:
+		_pages[key].hide()
+	_map_side.show()
+	show()
+
+
+func close() -> void:
+	if not visible:
+		return
+	hide()
+	if not over_map:
+		closed.emit()
+	over_map = false
+
+
+func _select(tab: Tab) -> void:
+	_tabs.set_block_signals(true)
+	_tabs.current_tab = tab
+	_tabs.set_block_signals(false)
+
+
+## Esc closes an open page before anything else sees it (over the map, the map closes itself).
+func _input(event: InputEvent) -> void:
+	if visible and not over_map and not event.is_echo() and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible and not event.is_echo() and event.is_action_pressed(&"pause") and can_open.call():
+		get_viewport().set_input_as_handled()
+		open_requested.emit()

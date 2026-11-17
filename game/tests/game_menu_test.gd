@@ -1,0 +1,243 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/game_menu_test.gd
+## G10, PD-057: the Esc menu in the shell (it replaces the pause flow: nothing pauses the online game). Esc while
+## exploring opens the first tab (Thẻ SV & Tủ đồ) and Esc closes it; the bar's five tabs move between the wardrobe,
+## the level's map (drawn under the bar, with the exploration column and the bar on Bản đồ), Bạn bè, Sổ tay and Cài
+## đặt, one open at a time, each holding the controls; M opens the map tab directly and I the first tab. A locked
+## map answers with the notice. Esc does not open the menu during a dialogue or a minigame. Sổ tay shows the quest's
+## steps, the places and the bests; visiting a place raises the exploration share (HUD, map column, notebook, and
+## the progress JSON). Cài đặt reads, applies and saves the volumes on this device, restores the defaults, calibrates
+## and logs out. The HUD's clock shows Việt Nam's date, time and period (WallClock).
+
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const TEST_SETTINGS := "user://test_game_menu_settings.cfg"
+const GUIDE := &"npc_student_chi"
+
+var game: GameShell
+var gameplay: GameplayRoot
+var menu: GameMenu
+var wardrobe: WardrobeScreen
+var map: CampusPixelMap
+
+
+func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	_test_wall_clock()
+	game = (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	gameplay = game.gameplay
+	menu = game.game_menu
+	wardrobe = game.wardrobe_screen
+	map = game.level_host.facade().campus_map
+	await _test_esc_and_tabs()
+	await _test_map_tab()
+	await _test_not_in_other_modes()
+	await _test_exploration_and_notebook()
+	await _test_settings()
+	_test_clock_panel()
+	check(not paused, "Nothing ever paused the game")
+	game.queue_free()
+	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _test_wall_clock() -> void:
+	# 2026-11-16 17:00:00 UTC is Tuesday 2026-11-17 00:00 in Việt Nam.
+	var midnight := 1794848400
+	var now := WallClock.vn_now(midnight)
+	check(int(now.day) == 17 and int(now.month) == 11 and int(now.hour) == 0 and int(now.weekday) == 2, "Việt Nam is seven hours ahead of UTC")
+	check_eq(WallClock.date_line(midnight + 14 * 3600 + 5 * 60), "T3 17/11 · 14:05", "The date line")
+	var periods := {0: "Đêm", 4: "Đêm", 5: "Sáng", 10: "Sáng", 11: "Trưa", 13: "Chiều", 17: "Chiều", 18: "Tối", 21: "Tối", 22: "Đêm"}
+	for hour: int in periods:
+		check_eq(WallClock.period_of(hour), periods[hour], "%d h is %s" % [hour, periods[hour]])
+
+
+## A real key press and release (the map listens to keys, not to bare actions).
+func _tap_key(keycode: Key) -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = keycode
+		key.keycode = keycode
+		key.pressed = pressed
+		Input.parse_input_event(key)
+		await ticks(1)
+
+
+func _tabs(bar_owner: Node) -> TabBar:
+	return bar_owner.get_node("%Tabs") as TabBar
+
+
+func _test_esc_and_tabs() -> void:
+	check(not (game.get_node("HUD/PauseMenu") as PauseMenu).listens, "The pause menu is out of the flow")
+	await tap_action(&"pause")
+	check(wardrobe.visible and not menu.visible and gameplay.modes.current() == ModeController.Mode.MENU, "Esc opens the menu on Thẻ SV & Tủ đồ")
+	check(not paused, "without pausing the game")
+	check_eq(_tabs(wardrobe).get_global_rect(), _tabs(menu).get_rect(), "Both screens have the tab bar in the same place")
+	await tap_action(&"pause")
+	check(not wardrobe.visible and gameplay.modes.is_exploring(), "Esc closes it")
+	await tap_action(&"toggle_bag")
+	check(wardrobe.visible, "I still opens the first tab")
+	_tabs(wardrobe).current_tab = GameMenu.Tab.NOTEBOOK
+	await ticks(2)
+	check(not wardrobe.visible and menu.visible and menu.current_tab() == GameMenu.Tab.NOTEBOOK and (menu.page(GameMenu.Tab.NOTEBOOK) as Control).visible, "Picking Sổ tay on the bar switches to its page")
+	check_eq(gameplay.modes.current(), ModeController.Mode.MENU, "which holds the controls")
+	check_eq(range(5).map(func(i: int) -> String: return _tabs(menu).get_tab_title(i)), ["Thẻ SV & Tủ đồ", "Bản đồ", "Bạn bè", "Sổ tay", "Cài đặt"], "The five tabs")
+	_tabs(menu).current_tab = GameMenu.Tab.SETTINGS
+	await ticks(2)
+	check((menu.page(GameMenu.Tab.SETTINGS) as Control).visible and not (menu.page(GameMenu.Tab.NOTEBOOK) as Control).visible, "Cài đặt replaces it: one page at a time")
+	_tabs(menu).current_tab = GameMenu.Tab.FRIENDS
+	await ticks(2)
+	check((menu.page(GameMenu.Tab.FRIENDS) as Control).visible, "Bạn bè has its page")
+	_tabs(menu).current_tab = GameMenu.Tab.WARDROBE
+	await ticks(2)
+	check(wardrobe.visible and not menu.visible, "The first tab goes back to the wardrobe")
+	_tabs(wardrobe).current_tab = GameMenu.Tab.SETTINGS
+	await ticks(2)
+	await tap_action(&"pause")
+	check(not menu.visible and gameplay.modes.is_exploring(), "Esc closes a page and gives the controls back")
+	var before := gameplay.player.global_position
+	await tap_action(&"move_right")
+	await ticks(4)
+	check(gameplay.player.global_position != before or gameplay.modes.is_exploring(), "The player can walk again")
+
+
+func _test_map_tab() -> void:
+	gameplay.state.set_flag(&"map_unlocked")
+	gameplay.guidance.refresh()
+	check(not map.locked, "(the map is unlocked for this test)")
+	await _tap_key(KEY_M)
+	check(map.visible and gameplay.modes.current() == ModeController.Mode.MAP, "M opens the map directly")
+	check(menu.visible and menu.over_map and menu.current_tab() == GameMenu.Tab.MAP, "with the menu's bar on Bản đồ over it")
+	check((menu.get_node("%MapSide") as Control).visible and not (menu.get_node("%Overlay") as Control).visible, "and the exploration column beside it")
+	check_eq(map.panel, MenuWiring.MAP_PANEL, "The map is drawn under the tab bar")
+	check(MenuWiring.MAP_PANEL.end.x <= (menu.get_node("%MapSide") as Control).position.x, "left of the column")
+	_tabs(menu).current_tab = GameMenu.Tab.NOTEBOOK
+	await ticks(2)
+	check(not map.visible and menu.visible and not menu.over_map and gameplay.modes.current() == ModeController.Mode.MENU, "From the map the bar goes to another tab")
+	_tabs(menu).current_tab = GameMenu.Tab.MAP
+	await ticks(2)
+	check(map.visible and menu.over_map and gameplay.modes.current() == ModeController.Mode.MAP, "and back to the map")
+	await _tap_key(KEY_ESCAPE)
+	check(not map.visible and not menu.visible and gameplay.modes.is_exploring(), "Esc closes the map and the bar")
+	map.set_locked(true)
+	var shown := record(game.toast.visibility_changed)
+	check(not game.menu.open(GameMenu.Tab.MAP) and not map.visible and not menu.visible, "A locked map does not open from the bar")
+	check(not shown.is_empty() or game.toast.visible, "and the notice says so")
+	map.set_locked(false)
+
+
+func _test_not_in_other_modes() -> void:
+	var npc: Node2D = null
+	for candidate in gameplay.npcs.get_children():
+		if candidate.get(&"definition") != null and (candidate.get(&"definition") as NPCDefinition).npc_id == GUIDE:
+			npc = candidate
+	if npc != null:
+		gameplay.player.global_position = npc.global_position + Vector2(0, 14)
+		await ticks(8)
+		await tap_action(&"interact")
+		await ticks(2)
+	if gameplay.modes.current() == ModeController.Mode.DIALOGUE:
+		await tap_action(&"pause")
+		check(not wardrobe.visible and not menu.visible and gameplay.modes.current() == ModeController.Mode.DIALOGUE, "Esc does not open the menu during a dialogue")
+		for step in 12:
+			if gameplay.modes.is_exploring():
+				break
+			await tap_action(&"interact")
+			await ticks(30)
+	check(gameplay.modes.is_exploring(), "(the dialogue is over)")
+	check(game.basketball.open(&"loc_basketball_court_1"), "A minigame opens")
+	await _tap_key(KEY_M)
+	check(not map.visible and not menu.visible, "M does nothing in a minigame")
+	await tap_action(&"pause")
+	check(not game.basketball.is_open() and not wardrobe.visible and not menu.visible, "Esc there belongs to the minigame, not to the menu")
+
+
+func _test_exploration_and_notebook() -> void:
+	var places: ExplorationPlaces = load("res://data/exploration/places.tres")
+	check(places.names.size() >= 8 and places.has(&"loc_toa_b_door") and not places.has(&"loc_nowhere"), "The exploration list names the campus places")
+	var facade := game.level_host.facade()
+	for id: StringName in places.names:
+		check(facade.locations.get_location_ids().has(id) or id == &"loc_toa_a_lobby", "%s is a location of the game" % id)
+	var before := places.percent(gameplay.state.visited)
+	var events := record(gameplay.quest_event)
+	gameplay._on_location_entered(&"loc_cafe_voi")
+	check(gameplay.state.visited.has(&"loc_cafe_voi") and places.percent(gameplay.state.visited) > before, "A first visit raises the exploration share")
+	check(events.has([QuestTracker.VISITED, &"loc_cafe_voi"]), "and is reported to the server")
+	gameplay._on_location_entered(&"loc_cafe_voi")
+	check_eq(events.count([QuestTracker.VISITED, &"loc_cafe_voi"]), 1, "A second visit is not")
+	var copy := GameState.new()
+	copy.apply_progress_json(gameplay.state.to_progress_json())
+	check(copy.visited.has(&"loc_cafe_voi"), "Visited places are in the progress")
+	check(str(game.clock_panel.get_node("%Status").get(&"text")).ends_with("Khám phá %d%%" % places.percent(gameplay.state.visited)), "The HUD shows the share")
+
+	check(game.menu.open(GameMenu.Tab.NOTEBOOK), "Sổ tay opens")
+	var page := menu.page(GameMenu.Tab.NOTEBOOK) as NotebookPage
+	var quest := gameplay.quest_tracker.quests()[0]
+	check_eq(str(page.get_node("%QuestTitle").get(&"text")), quest.title, "It names the quest")
+	check_eq(page.get_node("%Steps").get_child_count(), quest.objectives.size(), "with one line per step")
+	check_eq(str(page.get_node("%ExplorePercent").get(&"text")), "%d %%" % places.percent(gameplay.state.visited), "the exploration share")
+	check_eq(page.get_node("%NotebookPlaces").get_child_count(), places.names.size(), "every place")
+	check_eq((page.get_node("%NotebookBar") as UiProgressBar).percent, places.percent(gameplay.state.visited), "and the bar")
+	check_eq(page.get_node("%Records").get_child_count(), 4, "and four bests")
+	var first: Label = page.get_node("%Records").get_child(0).get_child(0)
+	check_eq(first.text, "Ném bóng — kỷ lục —", "A best that does not exist yet shows a dash")
+	game.menu.close()
+	gameplay.state.set_flag(&"map_unlocked")
+	await _tap_key(KEY_M)
+	var side := menu.map_side()
+	check_eq(str(side.get_node("%ExploreTitle").get(&"text")), "Khám phá trường · %d%%" % places.percent(gameplay.state.visited), "The map's column shows the same share")
+	check(side.get_node("%Places").get_child_count() == places.names.size() and side.get_node("%FriendsInRoom").get_child_count() == 1, "with the places, and no friends yet")
+	await _tap_key(KEY_M)
+	check(not map.visible and not menu.visible, "M closes the map and the bar")
+
+
+func _test_settings() -> void:
+	check(game.menu.open(GameMenu.Tab.SETTINGS), "Cài đặt opens")
+	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	var piano_bus := AudioServer.get_bus_index(&"Piano")
+	check(piano_bus >= 0 and AudioServer.get_bus_index(&"Music") >= 0 and AudioServer.get_bus_index(&"SFX") >= 0, "The three buses exist")
+	var slider := page.get_node("%PianoSlider") as HSlider
+	check_eq(int(slider.value), SettingsPage.DEFAULT_VOLUME, "Volumes start at the default")
+	slider.value = 40
+	check_eq(str(page.get_node("%PianoPercent").get(&"text")), "40%", "Moving a slider shows the percent")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(piano_bus), linear_to_db(0.4)), "and is heard at once")
+	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), -1, "Nothing is saved before Lưu")
+	(page.get_node("%Save") as Button).pressed.emit()
+	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), 40, "Lưu keeps it on this device")
+	check_eq(str(page.get_node("%Status").get(&"text")), "Đã lưu", "and says so")
+	slider.value = 0
+	check(AudioServer.is_bus_mute(piano_bus), "Zero mutes the bus")
+	(page.get_node("%Defaults") as Button).pressed.emit()
+	check(int(slider.value) == SettingsPage.DEFAULT_VOLUME and not AudioServer.is_bus_mute(piano_bus), "Khôi phục mặc định puts the default back")
+	for locked: String in ["%LightOn", "%TextLarge"]:
+		check((page.get_node(locked) as Button).disabled and (page.get_node(locked) as Button).tooltip_text == "Sắp có", "%s is shown locked" % locked)
+	AudioServer.set_bus_volume_db(piano_bus, 0.0)
+	SettingsPage.apply_saved(LocalSettings.new(TEST_SETTINGS))
+	check(is_equal_approx(AudioServer.get_bus_volume_db(piano_bus), linear_to_db(0.4)), "The saved volumes are applied when the game starts")
+	(page.get_node("%Calibrate") as Button).pressed.emit()
+	await ticks(2)
+	var calibration: PianoCalibration = null
+	for child in menu.get_children():
+		if child is PianoCalibration:
+			calibration = child
+	check(calibration != null and calibration.visible, "Hiệu chỉnh opens the piano's calibration over the menu")
+	calibration.saved.emit(55)
+	await ticks(2)
+	check(not calibration.visible and LocalSettings.new(TEST_SETTINGS).piano_offset_ms() == 55, "Its result is saved on this device")
+	check_eq(str(page.get_node("%Offset").get(&"text")), "Độ trễ âm thanh: +55 ms", "and shows in Cài đặt")
+	var asked := record(game.menu_pages.logout_requested)
+	check(not asked.is_empty() or (page.get_node("%Logout") as Button).text == "Đăng xuất", "Đăng xuất is there")
+	game.menu.close()
+	AudioServer.set_bus_volume_db(piano_bus, 0.0)
+
+
+func _test_clock_panel() -> void:
+	var panel := game.clock_panel
+	panel.clock = func() -> int: return 1794848400 + 9 * 3600 + 30 * 60
+	panel.show_explored(42)
+	check_eq(str(panel.get_node("%Date").get(&"text")), "T3 17/11 · 09:30", "The HUD shows Việt Nam's date and time")
+	check_eq(str(panel.get_node("%Status").get(&"text")), "Sáng · Khám phá 42%", "the period and the exploration share")
+	check(panel.visible and panel.get_global_rect().end.x <= 640.0 and panel.get_global_rect().position.x > 400.0, "at the top right")

@@ -19,6 +19,8 @@ var login: ServerLogin
 var quests: Array[QuestDefinition] = []
 var items: Array[ItemDefinition] = []
 var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
+## The places a first visit is saved for (G10).
+var places: ExplorationPlaces = preload("res://data/exploration/places.tres")
 ## peer → [GameState, InventorySystem, QuestTracker].
 var _players: Dictionary[int, Array] = {}
 
@@ -74,6 +76,9 @@ func report(peer_id: int, kind: String, id: String) -> void:
 	var on_added := func(item_id: StringName) -> void: given.append(item_id)
 	inventory.item_added.connect(on_added)
 	var changed := (_players[peer_id][2] as QuestTracker).record_event(StringName(kind), StringName(id))
+	# A first visit to a place of the exploration list counts (G10), whether a quest wanted it or not.
+	if StringName(kind) == QuestTracker.VISITED and places.has(StringName(id)):
+		changed = (_players[peer_id][0] as GameState).mark_visited(StringName(id)) or changed
 	inventory.item_added.disconnect(on_added)
 	if changed:
 		_save(peer_id)

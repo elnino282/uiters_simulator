@@ -19,6 +19,8 @@ var items: Array[StringName] = [ADMISSION_LETTER]
 var outfit: StringName = &""
 ## Story flags that are set, by name (only STORY_FLAGS).
 var flags: Dictionary[StringName, bool] = {}
+## Places the player has been to (G10): the exploration share on the HUD and in the notebook.
+var visited: Array[StringName] = []
 ## Derived from `items`; kept so the gate rule and dialogue conditions read them unchanged.
 var has_admission_letter: bool:
 	get:
@@ -76,6 +78,14 @@ func count_of(kind: StringName, id: StringName) -> int:
 
 
 ## The part the server keeps per account (G5): items, story flags and quest status and step. Event counts are not kept.
+## Notes a first visit to `location_id`. True if it was not visited before.
+func mark_visited(location_id: StringName) -> bool:
+	if visited.has(location_id):
+		return false
+	visited.append(location_id)
+	return true
+
+
 func to_progress_json() -> String:
 	var statuses := {}
 	for quest_id in quest_status:
@@ -89,7 +99,8 @@ func to_progress_json() -> String:
 			set_flags.append(String(flag))
 	set_flags.sort()
 	return JSON.stringify({"items": items.map(func(id: StringName) -> String: return String(id)), "flags": set_flags,
-			"quest_status": statuses, "quest_step": steps}, "", true)
+			"quest_status": statuses, "quest_step": steps,
+			"visited": visited.map(func(id: StringName) -> String: return String(id))}, "", true)
 
 
 ## Replaces the progress part with `json` (to_progress_json); unknown flags and bad entries are dropped. False for
@@ -106,6 +117,9 @@ func apply_progress_json(json: String) -> bool:
 	for flag: Variant in data.get("flags", []):
 		if STORY_FLAGS.has(StringName(str(flag))):
 			flags[StringName(str(flag))] = true
+	visited.clear()
+	for id: Variant in data.get("visited", []):
+		mark_visited(StringName(str(id)))
 	quest_status.clear()
 	quest_step.clear()
 	var statuses: Variant = data.get("quest_status", {})

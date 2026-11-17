@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-16 (G6a). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-17 (G10). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -11,7 +11,8 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   Basketball: [BASKETBALL.md](BASKETBALL.md). The old designs are in [archive/](archive/).
 - Decisions ([PATTERN_DECISIONS.md](PATTERN_DECISIONS.md)): PD-044…046 accepted (minigame mode, basketball module,
   `bb_*` actions). PD-047 (network), PD-048 (account data) and PD-049 (the campus stays cached in the tree
-  while an interior is active) are accepted too. PD-036 (Chapter 1) and PD-038…043
+  while an interior is active) are accepted too, and so are PD-050…058 (G7–G10, accepted at Gate 1 on 2026-11-17).
+  PD-036 (Chapter 1) and PD-038…043
   (the PR #55 basketball design) are superseded. The handoff numbered the new decisions PD-038…042; the mapping is in
   ONLINE_PLAN §1.
 
@@ -21,8 +22,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   unlocks the M map → the "!" leads to the Tòa A door → E goes into a greybox lobby where An takes the letter and
   gives the student card (the lanyard shows at once) and Huy gives the UIT polo (worn at once) and unlocks the freshman
   cap → "Trở thành Uiter" is complete → E on the door goes back out → walk the full outdoor pixel-art campus with
-  dialogue, NPCs, the quest HUD, guidance markers and the Esc pause menu. Online, the server keeps the quest step and
+  dialogue, NPCs, the quest HUD, guidance markers and the Esc menu. Online, the server keeps the quest step and
   items per account.
+- **Menu and friends (G10):** Esc opens one menu with five tabs (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt); M opens
+  the map tab, I the first tab; nothing pauses the game. The top-right HUD shows Việt Nam's date, time, period and the
+  share of the campus explored (9 places, kept on the server). Bạn bè: ask a player of the room by name, accept,
+  decline, take back, remove; 50 friends, 10 waiting requests each way; each friend shows online/offline and its room;
+  a friend in the room can be invited to play, and comes first in the versus lobby's list
+  ([NETWORK_DEV.md](NETWORK_DEV.md) §6).
 - **Chapter 1 code removed (G0b):** card desk, quest steps 1–6, `ChapterWiring`, `StuckWiring`, `SaveService` and
   "Tiếp tục" are gone. Photo mode, the album, the Sổ tay and the bag are out of the flow with their files kept. There
   is no local save: leaving for the title screen starts fresh. Details: [ARCHITECTURE.md](ARCHITECTURE.md), "Chapter 1
@@ -47,7 +54,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   nothing is saved.
 - **Wardrobe (G5b):** I opens "Thẻ SV & Tủ đồ" (Figma 85:110): change the top (the UIT polo once owned) and bottom, put
   the freshman cap on or off; the server allows only owned items and the room sees the new look. The cap is code-drawn
-  in `make_paperdoll.py`. The other four menu tabs show "Sắp có" until G10.
+  in `make_paperdoll.py`. Since G10 it is the first tab of the Esc menu.
 - **Network (G1–G3):** a headless Godot server and WebSocket clients. After Bắt đầu the login screen signs in with a
   Google `@gm.uit.edu.vn` account on the Web build (a name on a `--dev-login` server for desktop); accounts are stored
   on the server in SQLite. Then the room screen asks for a display name and a room (the shared room UIT, a private room by its 6-character code, or a new one); players see the
@@ -75,13 +82,21 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G5b | Wardrobe "Thẻ SV & Tủ đồ" (Figma 85:110, key I), freshman cap art in `make_paperdoll.py` | Done 2026-11-16 (PR #67) |
 | G6a | MINIGAME mode, ball core (`BallSim`, `ShotSolver`, `ShootoutRules`), Ném bóng playable on the machine at the 2 courts behind Tòa C, first-person view after the court photo, minimal arcade HUD, Luyện tập, own pause, shot feedback (Figma 61:49, 17:38, 07b, 59:146) | Done 2026-11-16 (PR #68) |
 | G6b | Scores on the server (schema 3, `ServerScores`), records, leaderboard (Tuần này / Mọi lúc), "Đang xem", headband unlock at 20 makes (art by script) | Done 2026-11-16 (PR #69) |
-| G7 | Piano in Tòa A (7 lanes, 3 songs from Mutopia MIDI, 3 difficulties, synthesised samples, audio-steered clock, calibration, scores and leaderboard per song, relay to listeners), shared Tòa A interior (PD-050), `ScoreGame` registry (PD-056), piano corner art and headphones by script ([PIANO.md](PIANO.md)) | **Done 2026-11-17** on `feat/g7-piano` (not merged; not played by a person yet) |
-| G8 | Versus offline: `MatchSim` (deterministic, 60 Hz), rules, `Intent`, AI with three levels, 1v1 and 2v2 against the computer, match screen and five menu screens (Figma 61:150, 61:292, 62:200, 63:75, 64:81, 64:161), athlete and court art by script ([BASKETBALL.md](BASKETBALL.md) §4.7) | **Done 2026-11-17** on `feat/g8-versus-offline` (not merged; waiting for the owner's playtest, Gate 2) |
-| G9 | Versus online: server-run `MatchSim`, lobby (Figma 62:58), prediction and 100 ms interpolation, lag compensation ≤150 ms, drop-out and return in 30 s, spectators, 6-minute clock, room chat in the match, Elo and schema 4 ([BASKETBALL.md](BASKETBALL.md) §4.8) | **Done 2026-11-17** on `feat/g9-versus-online` (not merged; waiting for the owner's two-window test, Gate 3) |
-| G10 | Esc menu with five tabs, friends | **Next** after Gate 3 |
-| G8–G11 | Versus, full UI, release | See ONLINE_PLAN §5 |
+| G7 | Piano in Tòa A (7 lanes, 3 songs from Mutopia MIDI, 3 difficulties, synthesised samples, audio-steered clock, calibration, scores and leaderboard per song, relay to listeners), shared Tòa A interior (PD-050), `ScoreGame` registry (PD-056), piano corner art and headphones by script ([PIANO.md](PIANO.md)) | **Done 2026-11-17** on `feat/g7-piano` (not merged; not played by a person yet; approved with the plan at Gate 1) |
+| G8 | Versus offline: `MatchSim` (deterministic, 60 Hz), rules, `Intent`, AI with three levels, 1v1 and 2v2 against the computer, match screen and five menu screens (Figma 61:150, 61:292, 62:200, 63:75, 64:81, 64:161), athlete and court art by script ([BASKETBALL.md](BASKETBALL.md) §4.7) | **Done 2026-11-17** on `feat/g8-versus-offline` (not merged; Gate 2 approved 2026-11-17) |
+| G9 | Versus online: server-run `MatchSim`, lobby (Figma 62:58), prediction and 100 ms interpolation, lag compensation ≤150 ms, drop-out and return in 30 s, spectators, 6-minute clock, room chat in the match, Elo and schema 4 ([BASKETBALL.md](BASKETBALL.md) §4.8) | **Done 2026-11-17** on `feat/g9-versus-online` (not merged; Gate 3 approved 2026-11-17) |
+| G10 | Esc menu with five tabs replacing the pause flow (PD-057: wardrobe, map under the bar, Bạn bè, Sổ tay, Cài đặt), real-time clock HUD, exploration share on the server, `GameplayRoot` back to 150 lines (`LevelLinks`); friends (PD-058: `FriendRules`, `ServerFriends`, `NetFriends`, the Bạn bè tab after Figma 100:140, friends first in the versus lobby) | **Done 2026-11-17** on `feat/g10-ui-friends` (not merged; Gate 4 approved 2026-11-17) |
+| G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
+
+- G10 (2026-11-17, macOS, Godot 4.7.2): all 77 Godot steps of `validate.yml` exit 0 with the CI flags, with no
+  `SCRIPT ERROR` or `FAIL` in any log, and no tracked `.import` file changed. New suites: `game_menu_test` 89 checks
+  (replaces `pause_flow_test`, PD-057), `friends_test` 164 (rules, storage, a real server: every state, both
+  directions, limits, rate limit, presence, invitations), `friends_page_test` 92 (the page, the lobby's order, notice
+  widths, the shell against a real server). Changed on purpose for PD-057: `readable_sign_test` 44,
+  `wardrobe_screen_test` 174. `scene_load_test` 327. Python checks pass (`unittest` 42 OK). Not run by hand: nobody
+  has clicked through the menu or the Bạn bè tab in a window; two real players; the Web build of this branch.
 
 - G9 (2026-11-17, macOS, Godot 4.7.2): all 75 Godot steps of `validate.yml` exit 0 with the CI flags, with no
   `SCRIPT ERROR` or `FAIL` in any log. New suites: `elo_test` 26 checks, `versus_netcode_test` 77,

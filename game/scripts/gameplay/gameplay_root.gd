@@ -36,11 +36,10 @@ var detector: InteractionDetector
 var locations: CampusLocations
 var gate: GateCheckpoint
 var campus_map: CampusPixelMap
-var hint_sensor: InteractionHintSensor
 var npcs: Node2D
 var _active_target: Interactable = null
-## [Signal, Callable] pairs connected to the bound level, undone by the next bind_level().
-var _level_links: Array[Array] = []
+## The connections to the bound level, undone by the next bind_level().
+var _links := LevelLinks.new()
 
 
 func _ready() -> void:
@@ -55,8 +54,7 @@ func _ready() -> void:
 	quest_tracker.start_auto_quests()
 	modes.mode_changed.connect(_on_mode_changed)
 	if sign_view != null:
-		sign_view.opened.connect(func() -> void: modes.request(ModeController.Mode.MENU))
-		sign_view.closed.connect(modes.release.bind(ModeController.Mode.MENU))
+		LevelLinks.hold_while_open(sign_view.opened, sign_view.closed, ModeController.Mode.MENU, modes)
 
 
 ## Wires a newly loaded level (PD-018), after undoing the previous level's connections and guidance.
@@ -67,25 +65,24 @@ func bind_level(level: LevelFacade) -> void:
 	locations = level.locations
 	gate = level.gate
 	campus_map = level.campus_map
-	hint_sensor = level.hint_sensor
 	npcs = level.npcs
-	_link(detector.focus_changed, prompt.show_target)
-	_link(detector.interaction_requested, _on_interaction_requested)
-	_link(locations.location_entered, _on_location_entered)
+	_links.link(detector.focus_changed, prompt.show_target)
+	_links.link(detector.interaction_requested, _on_interaction_requested)
+	_links.link(locations.location_entered, _on_location_entered)
 	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector, player, level)
 	if interact_hints != null:
-		interact_hints.bind(hint_sensor, detector)
+		interact_hints.bind(level.hint_sensor, detector)
 	if toast != null:
 		guidance.map_unlocked.connect(toast.show_message.bind(Toast.MAP_UNLOCKED))
 		if campus_map != null:
-			_link(campus_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
+			_links.link(campus_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
 	if gate != null:
 		gate.configure(state)
 	if sign_view != null:
 		for reader in level.readable_signs:
-			_link(reader.read_requested, sign_view.show_sign)
+			_links.link(reader.read_requested, sign_view.show_sign)
 	if campus_map != null:
-		_bind_overlay(campus_map, ModeController.Mode.MAP)
+		_links.bind_overlay(campus_map, ModeController.Mode.MAP, modes)
 	guidance.refresh()
 	_on_mode_changed(modes.current())
 
@@ -98,17 +95,8 @@ func load_progress(json: String) -> void:
 		guidance.refresh()
 
 
-func _link(sig: Signal, callable: Callable) -> void:
-	sig.connect(callable)
-	_level_links.append([sig, callable])
-
-
 func _unbind_level() -> void:
-	for link in _level_links:
-		var sig: Signal = link[0]
-		if is_instance_valid(sig.get_object()) and sig.is_connected(link[1]):
-			sig.disconnect(link[1])
-	_level_links.clear()
+	_links.clear()
 	if guidance != null:
 		guidance.release()
 	prompt.show_target(null)
@@ -139,23 +127,14 @@ func _on_dialogue_finished(subject_id: StringName) -> void:
 	_record(QuestTracker.TALKED_TO, subject_id)
 
 
+## A first visit counts for the exploration share (G10) even when no quest wants it.
 func _on_location_entered(location_id: StringName) -> void:
-	_record(QuestTracker.VISITED, location_id)
+	_record(QuestTracker.VISITED, location_id, state.mark_visited(location_id))
 
 
-func _record(kind: StringName, id: StringName) -> void:
-	if quest_tracker.record_event(kind, id):
+func _record(kind: StringName, id: StringName, report: bool = false) -> void:
+	if quest_tracker.record_event(kind, id) or report:
 		quest_event.emit(kind, id)
-
-
-## An overlay that opens itself (the map) holds `mode` while visible, and closes again if another
-## overlay already holds the controls.
-func _bind_overlay(view: CanvasItem, mode: ModeController.Mode) -> void:
-	_link(view.visibility_changed, func() -> void:
-		if not view.visible:
-			modes.release(mode)
-		elif not modes.request(mode):
-			view.hide())
 
 
 ## Only EXPLORE gives the player the controls; an open overlay keeps its keys so its key and Esc close it.

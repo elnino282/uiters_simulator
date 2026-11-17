@@ -1,0 +1,87 @@
+class_name FriendsWiring
+extends RefCounted
+## Friends on the client (G10, PD-058), split from the shell: the menu's Bạn bè page sends what the player asks to
+## the server (NetFriends) and shows the list the server sends back. The same list gives the map column its
+## "friends in the room" and the versus lobby the friends among the people it can invite. Refusals and events
+## (someone asked, someone accepted, a friend invites to play) show as notices. Nothing is kept on the client:
+## offline, or before a room is joined, the page is empty and sends nothing.
+
+const ASKED_FORMAT := "%s muốn kết bạn · mở tab Bạn bè"
+const ACCEPTED_FORMAT := "%s đã nhận lời kết bạn"
+const PLAY_FORMAT := "%s rủ bạn ra sân đấu bóng rổ"
+const SENT := "Đã gửi lời mời kết bạn"
+const INVITED := "Đã gửi lời rủ vào trận"
+
+var net: NetClient
+var page: FriendsPage
+var pages: MenuPages
+var toast: Toast
+var versus: VersusWiring
+## The server's last list.
+var data: Dictionary = {}
+var _channel: NetFriends
+
+
+func _init(net_client: NetClient, friends_page: FriendsPage, menu_pages: MenuPages, hud_toast: Toast,
+		versus_wiring: VersusWiring) -> void:
+	net = net_client
+	page = friends_page
+	pages = menu_pages
+	toast = hud_toast
+	versus = versus_wiring
+	net.room_joined.connect(func(_code: String) -> void:
+		_bind()
+		_channel.request_list())
+	net.disconnected.connect(func() -> void: _on_list({}))
+	page.request_submitted.connect(func(display_name: String) -> void:
+		if _ready_to_send():
+			_channel.send_request(display_name)
+			toast.show_message(SENT))
+	page.answered.connect(func(account_id: int, accept: bool) -> void:
+		if _ready_to_send():
+			_channel.answer(account_id, accept))
+	page.removed.connect(func(account_id: int) -> void:
+		if _ready_to_send():
+			_channel.remove(account_id))
+	page.invited.connect(func(account_id: int) -> void:
+		if _ready_to_send():
+			_channel.invite(account_id)
+			toast.show_message(INVITED))
+
+
+## The Bạn bè tab opens: show what is known and ask the server for the list again.
+func open() -> void:
+	page.show_list(data, _ready_to_send())
+	page.focus_default()
+	if _ready_to_send():
+		_channel.request_list()
+
+
+func _ready_to_send() -> bool:
+	return _channel != null and net.is_online() and net.room != null
+
+
+func _bind() -> void:
+	var channel := net.friends
+	if channel == _channel:
+		return
+	_channel = channel
+	_channel.friends_received.connect(_on_list)
+	_channel.refused.connect(func(reason: int) -> void: toast.show_message(FriendRules.refusal_text(reason)))
+	_channel.event_received.connect(func(kind: String, display_name: String) -> void:
+		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT, "play": PLAY_FORMAT}.get(kind, "")
+		if not format.is_empty():
+			toast.show_message(format % display_name))
+
+
+func _on_list(list: Dictionary) -> void:
+	data = list
+	var here := PackedStringArray()
+	var peers: Array[int] = []
+	for row: Dictionary in list.get("friends", []):
+		if bool(row.get("here", false)):
+			here.append(str(row.name))
+			peers.append(int(row.get("peer", 0)))
+	pages.friends_in_room = here
+	versus.friend_peers = peers
+	page.show_list(data, _ready_to_send())

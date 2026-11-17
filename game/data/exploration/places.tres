@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ExplorationPlaces" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/exploration_places.gd" id="1_places"]
+
+[resource]
+script = ExtResource("1_places")
+names = Dictionary[StringName, String]({
+&"loc_gate_a_arrival": "Cổng A",
+&"loc_toa_a_lobby": "Tòa A",
+&"loc_toa_b_door": "Tòa B",
+&"loc_toa_c_door": "Tòa C",
+&"loc_toa_d_door": "Tòa D",
+&"loc_toa_e_door": "Tòa E",
+&"loc_nha_an_door": "Nhà ăn",
+&"loc_cafe_voi": "Café Vối",
+&"loc_basketball_court_1": "Sân bóng rổ"
+})
+metadata/note = "Building identities come from CAMPUS_REFERENCE.md; the places are the existing location triggers."

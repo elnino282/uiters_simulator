@@ -38,6 +38,7 @@ var _net: NetClient
 var listener: PianoListener
 ## The board key of the play on screen (play or result).
 var _key: String = ""
+var _best_letter: String = ""
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -83,6 +84,11 @@ func close() -> void:
 	_swap(null)
 	modes.release(ModeController.Mode.MINIGAME)
 	closed.emit()
+
+
+## The best letter of any play known this session ("" before the first), for the notebook.
+func best_letter() -> String:
+	return _best_letter
 
 
 func chart_of(song_id: StringName) -> PianoChart:
@@ -131,6 +137,7 @@ func _show_result(summary: Dictionary) -> void:
 	if not is_online():
 		new_record = int(summary.score) > best_scores.get(_key, 0)
 		best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
+	_note_letter(str(summary.letter))
 	round_finished.emit(place_id, summary)
 	var result := RESULT.instantiate() as PianoResult
 	_swap(result)
@@ -175,6 +182,7 @@ func _on_board(board: Dictionary) -> void:
 		menu.show_board(key, board)
 		if float(board.get("best_accuracy", -1.0)) >= 0.0:
 			menu.show_letter(key, PianoRules.letter(float(board.best_accuracy), PianoScreen.PARAMS))
+			_note_letter(PianoRules.letter(float(board.best_accuracy), PianoScreen.PARAMS))
 	elif screen is PianoResult and key == _key:
 		(screen as PianoResult).show_board(board)
 	elif screen is PianoScreen and key == _key:
@@ -182,6 +190,11 @@ func _on_board(board: Dictionary) -> void:
 		for watcher: Variant in board.get("watching_names", []):
 			names.append(str(watcher))
 		(screen as PianoScreen).show_watching(names)
+
+
+func _note_letter(letter: String) -> void:
+	if _best_letter.is_empty() or PianoRules.LETTERS.find(letter) < PianoRules.LETTERS.find(_best_letter):
+		_best_letter = letter
 
 
 func _swap(next: Control) -> void:

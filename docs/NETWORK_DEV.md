@@ -186,3 +186,15 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
    Quá 30 giây: người đó thua, Elo đổi.
 7. Người thứ ba đứng ở sân chọn Bạn bè 1v1 khi sân đang có trận: nhận thông báo và vào xem.
 8. 2v2 Online một mình: NPC lấp ba chỗ, trận không tính Elo.
+
+## 6. Thử menu và bạn bè trên một máy (G10)
+
+1. Server và hai cửa sổ như mục 5 (tên ví dụ: Minh Khoa và Bao Ngoc), cùng vào phòng UIT.
+2. Cửa sổ 1: **Esc** mở menu ở tab Thẻ SV & Tủ đồ; bấm các tab; **M** mở thẳng Bản đồ; góc trên phải có giờ Việt Nam, buổi và % khám phá.
+3. Cửa sổ 1, tab **Bạn bè**: gõ `Bao Ngoc` vào ô Thêm bạn, bấm Gửi lời mời. Tên hiện dưới "Đã gửi"; cửa sổ 2 nhận thông báo.
+4. Cửa sổ 2, tab Bạn bè: tên hiện dưới "Lời mời (1/10)". Bấm Chấp nhận: cả hai thấy nhau trong "Bạn bè (1/50)" với chấm xanh và "Phòng UIT".
+5. Thử trùng: gửi lại lời mời cho người đã là bạn, hoặc gửi chéo khi đang có lời mời chờ: thông báo từ chối, không có dòng mới.
+6. Chọn bạn trong danh sách: **Mời vào trận** (bạn nhận thông báo rủ ra sân) và **Xóa bạn**.
+7. Đóng cửa sổ 2: ở cửa sổ 1 bạn chuyển sang chấm xám "Ngoại tuyến". Mở lại, đăng nhập cùng tên, tạo phòng riêng: hiện "Phòng riêng" (không có mã).
+8. Phòng chờ trận (mục 5 bước 3): bạn bè cùng phòng đứng đầu danh sách mời, ghi "Bạn bè · đang rảnh".
+9. Từ chối một lời mời rồi gửi lại ngay từ phía người bị từ chối: phải chờ 10 phút. Gửi và hủy liên tục 4 lần: lần thứ tư bị chặn.

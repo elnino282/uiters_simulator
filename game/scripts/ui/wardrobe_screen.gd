@@ -11,6 +11,8 @@ extends Control
 signal open_requested
 signal look_saved(avatar_json: String)
 signal closed
+## Another tab of the menu was picked (G10): the shell closes this screen and opens that tab.
+signal tab_requested(tab: int)
 
 const CARD_RECEIVED := "Đã nhận · đeo dây"
 const CARD_MISSING := "Chưa nhận · đến quầy tòa A"
@@ -40,10 +42,13 @@ var _turn: int = 0
 
 func _ready() -> void:
 	hide()
-	for tab in range(1, _tabs.tab_count):
-		_tabs.set_tab_disabled(tab, true)
-		_tabs.set_tab_tooltip(tab, SOON)
 	_tabs.current_tab = 0
+	_tabs.tab_changed.connect(func(tab: int) -> void:
+		if tab != 0:
+			_tabs.set_block_signals(true)
+			_tabs.current_tab = 0
+			_tabs.set_block_signals(false)
+			tab_requested.emit(tab))
 	(%RotateLeft as Button).pressed.connect(_rotate.bind(-1))
 	(%RotateRight as Button).pressed.connect(_rotate.bind(1))
 	(%TopPrev as Button).pressed.connect(cycle.bind(&"top", -1))

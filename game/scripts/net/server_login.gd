@@ -41,6 +41,12 @@ func account_of(peer_id: int) -> int:
 	return _account_of.get(peer_id, 0)
 
 
+## The peer an account is online with, or 0.
+func peer_of(account_id: int) -> int:
+	var peer: Variant = _account_of.find_key(account_id)
+	return int(peer) if peer != null else 0
+
+
 ## Checks a login request and answers the peer. `is_connected` tells whether the peer is still there after the
 ## (possibly asynchronous) key fetch.
 func login(peer_id: int, kind: String, value: String, is_connected: Callable) -> LoginRules.Refusal:

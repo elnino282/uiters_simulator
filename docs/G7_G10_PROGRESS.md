@@ -12,8 +12,8 @@ Plan tổng đã duyệt ở Cổng 1 (2026-11-17); các quyết định là PD-
 | 2 | Vẽ màn thiếu vào Figma: 97:118 chọn bài, 98:123 hiệu chỉnh, 99:127 tạm dừng piano, 100:140 Bạn bè, 101:150 Sổ tay | – | Xong 2026-11-17 (chỉ thêm frame mới) |
 | 3 | G7 Piano | `feat/g7-piano` | Xong 2026-11-17, chưa merge, chưa có người chơi thử |
 | 4 | G8 Đối kháng offline + art → Cổng 2 | `feat/g8-versus-offline` (từ `feat/g7-piano`) | Xong 2026-11-17, Cổng 2 đã duyệt |
-| 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` (từ nhánh G8) | Xong 2026-11-17, **đang chờ Cổng 3** |
-| 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` | Chưa làm |
+| 5 | G9 Đối kháng online + Elo → Cổng 3 | `feat/g9-versus-online` (từ nhánh G8) | Xong 2026-11-17, Cổng 3 đã duyệt |
+| 6 | G10 Menu 5 tab + bạn bè → Cổng 4 | `feat/g10-ui-friends` (từ nhánh G9) | Xong 2026-11-17, Cổng 4 đã duyệt |
 
 G11 (deploy, APK) ngoài phạm vi.
 
@@ -31,12 +31,14 @@ G11 (deploy, APK) ngoài phạm vi.
 - Godot 4.7.2: `/Users/elnino/Downloads/Godot.app/Contents/MacOS/Godot` (không có trên PATH).
 - Python: dùng `.venv/bin/python` của repo (3.12, có Pillow, numpy, jsonschema). `python3` hệ thống thiếu Pillow.
 - Số PD trong prompt gốc (038…042) là số của bản handoff; trong repo đó là PD-044…048.
-- `gameplay_root.gd` đang 171 dòng (vượt 150 từ trước G7). G7–G9 không thêm dòng nào vào đó; G10 đưa về ≤150.
+- `gameplay_root.gd` từng 171 dòng (vượt 150 từ trước G7). G7–G9 không thêm dòng nào; G10 đưa về đúng 150 (`LevelLinks`).
+- Chưa nhánh nào được push hay merge. Bốn nhánh nối nhau: `feat/g7-piano` → `feat/g8-versus-offline` → `feat/g9-versus-online` → `feat/g10-ui-friends`.
 
 ## Check đã chạy
 
 | Ngày | Nhánh | Kết quả |
 |---|---|---|
+| 2026-11-17 | `feat/g10-ui-friends`, cuối G10 | 77/77 bước Godot thoát 0, không có SCRIPT ERROR/FAIL, không file `.import` nào đổi; Python: 5 lệnh check đạt, `unittest` 42 OK |
 | 2026-11-17 | `feat/g9-versus-online`, cuối G9 | 75/75 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh check đạt, `unittest` 42 OK |
 | 2026-11-17 | `feat/g8-versus-offline`, cuối G8 | 72/72 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh check đạt, `unittest` 42 OK |
 | 2026-11-17 | `feat/g7-piano`, cuối G7 | 67/67 bước Godot thoát 0, không có SCRIPT ERROR/FAIL; Python: 5 lệnh `--check`/validate đạt, `unittest` 42 OK; bản Web xuất được và lên màn tiêu đề |
@@ -106,8 +108,63 @@ Chưa làm trong G9 (ghi cho G10/G11):
 
 Cổng 3 – cần chủ dự án: làm theo NETWORK_DEV.md mục 5 (2 cửa sổ, `--net-lag-ms 100` đến `200`, Elo, rớt mạng rồi vào lại).
 
-## Việc còn lại: G10 (sau Cổng 3)
+## G10 – đã làm
 
-Theo plan (Pha 6): `GameMenu` 5 tab thay `PauseMenu` (PD-057), tab Bản đồ với `CampusPixelMap` nhúng (đưa `GameplayRoot` về ≤150 dòng),
-Sổ tay (Figma 101:150), Cài đặt (60:168), HUD giờ thật (`WallClock`), % khám phá; bạn bè (PD-058): `FriendRules`, `ServerFriends`, `NetFriends`,
-tab Bạn bè (Figma 100:140), mời bạn vào phòng chờ. Nhánh `feat/g10-ui-friends` tạo từ `feat/g9-versus-online`.
+Chi tiết: [ARCHITECTURE.md](ARCHITECTURE.md) mục đầu; cách thử: [NETWORK_DEV.md](NETWORK_DEV.md) mục 6.
+
+- **G10a:** `GameMenu` 5 tab thay luồng `PauseMenu` (PD-057); tab Bản đồ là bản đồ của level vẽ dưới thanh tab; Sổ tay (Figma 101:150);
+  Cài đặt (60:168); HUD giờ Việt Nam, buổi, % khám phá; nơi đã đến lưu ở server; `GameplayRoot` còn đúng 150 dòng.
+- **G10b:** bạn bè (PD-058): `FriendRules`, các hàm bạn bè của `AccountStore`, `ServerFriends`, `NetFriends`, tab Bạn bè (Figma 100:140),
+  `FriendsWiring`, bạn bè đứng đầu danh sách mời ở phòng chờ trận.
+
+Quyết định đưa ra trong lúc làm G10:
+- Esc không dừng cây (game online); `PauseMenu` còn trong scene nhưng không nghe phím. `pause_flow_test` bị thay bằng `game_menu_test`;
+  `readable_sign_test` và `wardrobe_screen_test` đổi có chủ đích theo PD-057.
+- Tab Bản đồ dùng chính `CampusPixelMap` của level (đặt lại khung vẽ) thay vì một bản thứ hai nhúng trong menu.
+- Lời mời kết bạn gửi theo **tên hiển thị của người cùng phòng** (tên không duy nhất trên toàn server; chưa có mã người chơi).
+- Chờ 10 phút sau khi bị từ chối chỉ áp cho người bị từ chối; người từ chối vẫn gửi lời mời ngược lại được ngay.
+- Giới hạn 10 lời mời tính riêng hai chiều: 10 lời đã gửi đang chờ, và 10 lời đang chờ ở người nhận.
+- Giới hạn tần suất chỉ trừ lượt của lời mời hợp lệ (1 lời / 3 giây, dồn 3); gửi rồi hủy liên tục bị chặn ở lần thứ tư.
+- Phòng riêng hiện là "Phòng riêng", không bao giờ kèm mã, kể cả phòng "Công khai".
+- "Mời vào trận" ở tab Bạn bè: menu chỉ mở được khi đang đi lại, lúc đó người chơi không ngồi trong phòng chờ. Vì vậy nút này gửi
+  một thông báo rủ chơi cho bạn cùng phòng (1 lần / 5 giây, dồn 2). Mời có kèm sân và kiểu trận vẫn làm ở phòng chờ (Figma 62:58).
+- Ô avatar trong hàng bạn bè hiện chữ cái đầu của tên; chưa vẽ chân dung paperdoll thu nhỏ.
+
+Chưa làm trong G10:
+- Chưa ai bấm thử menu và tab Bạn bè trong cửa sổ game; mới có test tự động và một ảnh chụp tab Bạn bè so với Figma.
+- Tìm bạn theo tên khi không cùng phòng, chặn người chơi, xem hồ sơ bạn.
+- Vào thẳng phòng của bạn từ danh sách.
+- Hộp thoại nhận vật phẩm (ONLINE_PLAN mục F): vẫn dùng thông báo góc phải.
+
+## Cổng 4 – đã duyệt 2026-11-17
+
+Chủ dự án duyệt menu, bạn bè và báo cáo tổng. Các bước dưới đây vẫn là việc nên làm trước khi merge.
+
+
+1. Làm theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 6 với hai cửa sổ: menu 5 tab, phím M, đồng hồ, gửi / chấp nhận / từ chối / hủy / xóa bạn,
+   trạng thái online và phòng, mời vào trận, danh sách mời ở phòng chờ.
+2. Duyệt giao diện tab Bạn bè, Sổ tay, Cài đặt so với Figma 100:140, 101:150, 60:168.
+3. Quyết các mục còn mở bên dưới.
+4. Thứ tự merge đề nghị: mở PR lần lượt `feat/g7-piano` → `feat/g8-versus-offline` → `feat/g9-versus-online` → `feat/g10-ui-friends`
+   (mỗi nhánh tạo từ nhánh trước). Chưa nhánh nào được push.
+
+## Mục còn mở cho chủ dự án (gom từ G7–G10)
+
+1. Nghe thử tiếng đàn tổng hợp và chơi thử một bài, kể cả trên bản Web.
+2. Thêm glyph "ü" vào font Uiters Pixel (phải sinh lại asset font có sẵn) hay giữ "Fur Elise".
+3. Duyệt art vẽ bằng script: góc đàn, tai nghe, Athlete, sân đối kháng (danh sách chỗ nên sửa tay ở mục G7 và G8 phía trên).
+4. Cảm giác chơi và độ khó đối kháng: số nằm ở `match.tres` và `ai_*.tres`.
+5. Nếu Godot editor đang mở project lúc các nhánh này được checkout: tải lại scene từ đĩa, đừng lưu đè.
+
+## Việc còn lại cho G11 (ngoài phạm vi G7–G10)
+
+- **Phát hành:** Dockerfile server headless, volume SQLite và sao lưu, TLS cho `wss`, export Web có Google Sign-In, APK Android.
+  Bản phát hành không được bật `--dev-login`; Client Secret không nằm trong repo hay bản Web.
+- **Cảm ứng:** HUD cảm ứng đối kháng (Figma 63:201), 7 làn chạm cho piano, tab Android ở trang cách chơi, nút Cài đặt trong tạm dừng trận.
+- **Giao thức:** số phiên bản client/server để client cũ không nối vào server mới.
+- **HUD:** số ping ("Online · 62 ms").
+- **Trong thế giới:** bảng BXH cạnh sân và cạnh đàn (BXH hiện chỉ ở menu sân, màn chọn bài, màn kết quả).
+- **Art chưa gắn:** `versus_dust_v01.png` (bụi lướt), `versus_hoop_front_v01.png` (nửa trước vành rổ).
+- **Chưa test:** luồng vào lại trận ở mức shell; bản Web của trận online, của piano trong phòng, và của nhánh G10; mạng chậm thật;
+  20 người cùng phòng (`docs/PLAYTEST_ONLINE.md` chưa có).
+- **Bạn bè:** tìm bạn ngoài phòng, chặn, vào phòng của bạn, chân dung trong danh sách.

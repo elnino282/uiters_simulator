@@ -3,7 +3,37 @@
 > **Direction 2026-11-15: online only** ([ONLINE_PLAN.md](ONLINE_PLAN.md), [GDD.md](GDD.md)). This page describes the
 > code that exists. G0b (below) removed most of Chapter 1; the dated sections after it (PR 1.1 to VS7) are history
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
-> minigames since G6 (PD-044…046): Ném bóng, and the piano since G7.
+> minigames since G6 (PD-044…046): Ném bóng, and the piano since G7. Versus (G8, G9) is in
+> [BASKETBALL.md](BASKETBALL.md) §4.7–4.8; the Esc menu and friends (G10) are the first section below.
+
+## Menu Esc, HUD giờ thật và bạn bè (G10, PD-057, PD-058, 2026-11-17)
+
+- **Menu 5 tab (PD-057).** `GameMenu` (`HUD/GameMenu`) là thanh tab cùng các trang Bạn bè, Sổ tay, Cài đặt. Tab đầu vẫn là
+  `WardrobeScreen`, tab Bản đồ là `CampusPixelMap` của level vẽ trong khung `MenuWiring.MAP_PANEL`; cả ba hiện cùng một thanh tab
+  ở cùng một chỗ. `MenuWiring` (RefCounted, do `GameShell` tạo) đóng màn đang mở rồi mở màn của tab và giữ mode MENU cho các trang.
+  Esc mở tab đầu khi đang EXPLORE, M mở thẳng Bản đồ, I mở tab đầu. `PauseMenu` còn trong cây nhưng không nghe phím
+  (`listens = false`): game online không dừng cây.
+- **Nội dung trang.** `MenuPages` đổ số liệu khi tab mở: `NotebookPage` (nhiệm vụ và các bước, nơi đã đến, kỷ lục), `SettingsPage`
+  (âm lượng, toàn màn hình, độ trễ piano và Hiệu chỉnh, Đăng xuất; lưu ở `LocalSettings`), `MapSide` (cột Khám phá và bạn bè trong phòng).
+- **Khám phá.** `GameState.visited` và `mark_visited`; `ExplorationPlaces` (`data/exploration/places.tres`, 9 nơi) tính phần trăm;
+  `ServerProgress` ghi sự kiện VISITED của các nơi này nên phần trăm đi theo tài khoản.
+- **HUD giờ thật.** `WallClock` (hàm tĩnh: giờ Việt Nam, buổi, dòng ngày) và `ClockPanel` (`HUD/ClockPanel`). Chỉ để hiển thị,
+  không đụng tới mô phỏng (PD-020 không đổi).
+- **`GameplayRoot` 150 dòng.** `LevelLinks` giữ các kết nối tới level đang gắn và việc giữ mode khi một overlay mở.
+- **Bạn bè trên server (PD-058).** `FriendRules` (tĩnh, client và server dùng chung): 50 bạn, 10 lời mời chờ mỗi chiều, các lý do
+  từ chối kèm câu tiếng Việt. `AccountStore` có `friendship`, `add_friend_request`, `accept_friend`, `remove_friendship`,
+  `friends_of`, `requests_to`, `requests_from` trên bảng `friendships` (mỗi cặp một dòng; index duy nhất theo cặp, không kể chiều).
+  `ServerFriends` là bên ghi duy nhất: gửi lời mời theo tên hiển thị của một người **cùng phòng**, chấp nhận, từ chối, hủy lời mời
+  đã gửi, xóa bạn. `RateLimit`: 1 lời mời mỗi 3 giây, dồn tối đa 3. Người bị từ chối phải chờ 10 phút mới gửi lại cho cùng một người.
+  Mỗi thay đổi gửi lại danh sách cho cả hai bên nếu đang online; khi một người vào phòng hoặc rớt mạng, bạn bè đang online của người đó
+  nhận danh sách mới. Mỗi bạn trong danh sách có trạng thái: offline, online, "Phòng UIT" hoặc "Phòng riêng" (không lộ mã phòng),
+  và `here` cùng `peer` khi ở cùng phòng. `NetFriends` (node con `Friends` của `NetLobby`) là kênh RPC; `NetClient.friends` trỏ tới nó.
+- **Bạn bè trên client.** `FriendsPage` (trang `%Friends` của `GameMenu`, Figma 100:140) chỉ hiển thị và phát tín hiệu.
+  `FriendsWiring` (do `GameShell` tạo, `MenuPages.friends`) nối trang với `NetFriends`, đưa lý do từ chối và sự kiện ra `Toast`,
+  đưa tên bạn cùng phòng cho cột bản đồ và peer của họ cho `VersusLobby` (bạn bè xếp trước, ghi "Bạn bè · đang rảnh").
+  Client không lưu gì về bạn bè.
+- **Rủ chơi.** "Mời vào trận" ở tab Bạn bè chỉ bật với bạn cùng phòng: bạn nhận thông báo "… rủ bạn ra sân đấu bóng rổ"
+  (1 lần mỗi 5 giây, dồn 2). Nếu người mời đang ngồi trong phòng chờ trận thì bạn nhận lời mời của phòng chờ (có sân và kiểu trận).
 
 ## Piano và nội thất dùng chung (G7, PD-050, PD-051, PD-056, 2026-11-17)
 

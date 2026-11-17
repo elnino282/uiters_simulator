@@ -46,6 +46,8 @@ var difficulty: StringName = &"normal"
 var next_seed: int = 0
 ## Opens the basketball flow at a court when it is not open (a player put back into a match): (court) -> bool.
 var ensure_open: Callable
+## The peers of the player's friends in the room (FriendsWiring, G10): the lobby lists them first.
+var friend_peers: Array[int] = []
 var _net: NetClient
 ## The joined room's match RPCs, or null.
 var _match: NetMatch
@@ -183,6 +185,7 @@ func _on_lobby(state: Dictionary) -> void:
 			_match.leave()
 			open(court_id))
 		lobby.focus_default()
+	lobby.friend_peers = friend_peers
 	lobby.show_state(state)
 
 
