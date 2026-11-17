@@ -140,12 +140,14 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | 63:201 | 17 HUD thi đấu Android |
 | 64:81 | 18 Tạm dừng |
 | 64:161 | 19 Kết quả trận + Elo |
-| 109:151 | Section Đối kháng bóng rổ v2 (G8R, 2026-11-17; chừa chỗ 16 v2, 17 v2) |
+| 109:151 | Section Đối kháng bóng rổ v2 (G8R, 2026-11-17) |
 | 109:152 | 12 Chọn kiểu đấu v2 (G8R, 2026-11-17) |
 | 109:287 | 13 Đấu NPC: chọn độ khó v2 (G8R, 2026-11-17) |
 | 109:386 | 14 Phòng chờ trận v2 (G8R, 2026-11-17) |
 | 109:522 | 15 Hướng dẫn điều khiển v2 (G8R, 2026-11-17) |
 | 109:642 | 19 Kết quả trận + Elo v2 (G8R, 2026-11-17) |
+| 112:173 | 16 HUD thi đấu PC v2 (G8R, 2026-11-17) |
+| 112:294 | 17 HUD thi đấu Android v2 (G8R, 2026-11-17) |
 
 ---
 
