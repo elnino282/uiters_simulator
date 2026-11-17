@@ -56,6 +56,8 @@ const FACING_MARK := [AthleteState.Action.FREE, AthleteState.Action.JUMP, Athlet
 		AthleteState.Action.STANCE, AthleteState.Action.FAKE]
 ## Buttons a busy athlete remembers for a moment (G8T-2).
 const BUFFERED := Intent.THROW | Intent.STEAL | Intent.JUMP | Intent.DASH | Intent.SUPER
+## The clock of a drill (stage_drill): an hour, so it never runs out in a lesson.
+const DRILL_TICKS := 60 * 60 * 60
 
 var params: MatchParams
 var team_size: int
@@ -289,6 +291,34 @@ func restore(bytes: PackedByteArray) -> void:
 	tip_pending = flags & 8 != 0
 	dunk_super = flags & 16 != 0
 	blocked_by = buffer.get_8()
+
+
+## A drill of the Học chơi lessons (G8T-5, PD-065), offline only: every athlete stands at its x of `positions` (one
+## per seat) with full stamina and the energy of `energy`, `ball_holder` holds the ball and the play is live at once,
+## with no jump ball, no inbound and a clock that does not run out. The score is kept. A real match never calls it.
+func stage_drill(positions: PackedFloat32Array, ball_holder: int, energy: PackedFloat32Array) -> void:
+	for athlete in athletes:
+		athlete.pos = Vector2(positions[athlete.seat], 0.0)
+		keep_inside(athlete, params)
+		_reset_athlete(athlete)
+		athlete.prev_buttons = 0
+		athlete.stun_ticks = 0
+		athlete.stamina = params.stamina_max
+		athlete.stamina_idle = 0
+		athlete.energy = clampf(energy[athlete.seat], 0.0, params.energy_max)
+	inbound_left = 0
+	tip_pending = false
+	dunk_super = false
+	shooter = -1
+	blocked_by = -1
+	lock_seat = -1
+	lock_ticks = 0
+	shot_points = 0
+	_give(athletes[ball_holder])
+	for athlete in athletes:
+		_face(athlete)
+	rules.phase = MatchRules.Phase.LIVE
+	rules.ticks_left = DRILL_TICKS
 
 
 func _intent_of(intents: Array[Intent], seat: int) -> Intent:

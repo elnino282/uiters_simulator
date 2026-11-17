@@ -20,6 +20,25 @@ const MODE_TEXT := {
 	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1", "Friend1v1Card/Rows/Head/Chip/ChipLabel": "Online",
 	"Friend1v1Card/Rows/Line1": "Online trong phòng · tính Elo",
 	"%Friend1v1": "Chọn", "%Friend1v1Soon/SoonLabel": SOON,
+	"TutorialCard/Row/Text/Title": "Học chơi", "TutorialCard/Row/Text/Line1": "3 chương · 12 bài ngắn · máy làm mẫu, bạn làm theo",
+	"%Tutorial": "Học chơi",
+}
+## The first-time card of Kiểu đấu (G8T-5, PD-065).
+const OFFER_TEXT := {
+	"Offer/Center/Card/Rows/Title": "Lần đầu chơi Đối kháng?", "%OfferNo": "Để sau", "%OfferYes": "Học chơi",
+	"Offer/Center/Card/Rows/Line": "Học chơi khoảng 5 phút: máy làm mẫu từng động tác, bạn làm theo. Học lại lúc nào cũng được.",
+}
+const CHAPTERS_TEXT := {
+	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Học chơi",
+	"%Title0": "Chương 1", "%Name0": "Cơ bản", "%Blurb0": "5 bài · Chạy, lướt, ném và úp rổ", "%Start0": "Học lại",
+	"%Title1": "Chương 2", "%Name1": "Phòng thủ", "%Blurb1": "3 bài · Cướp, chặn ném và đứng chắn", "%Start1": "Bắt đầu",
+	"%Title2": "Chương 3", "%Name2": "Khắc chế & Siêu", "%Blurb2": "4 bài · Phản đòn và Siêu ném", "%Start2": "Bắt đầu",
+	"Card0/Rows/Head/Done0/DoneLabel": "Đã xong",
+	"NotePanel/Note": "Mỗi bài: xem máy làm mẫu rồi tự làm theo · Esc: tạm dừng, xem lại hoặc bỏ qua bài",
+}
+const LESSON_PAUSE_TEXT := {
+	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Xem mẫu lại", "%Skip": "Bỏ qua bài",
+	"%Chapters": "Chọn chương", "%Leave": "Thoát",
 }
 const DIFFICULTY_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "%Heading": "Đấu NPC 1v1",
@@ -52,7 +71,7 @@ const HOW_TO_TIPS := [
 ]
 const HOW_TO_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Cách chơi",
-	"%PcTab": "PC", "%AndroidTab": "Android", "%Start": "Đã hiểu, vào trận",
+	"%PcTab": "PC", "%AndroidTab": "Android", "%Start": "Đã hiểu, vào trận", "%Tutorial": "Học chơi",
 }
 const PAUSE_TEXT := {
 	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%HowTo": "Cách chơi", "%Settings": "Cài đặt",
@@ -87,15 +106,18 @@ func run_tests() -> void:
 	await _test_how_to()
 	await _test_pause()
 	await _test_result()
+	await _test_tutorial_screens()
 	check(true, "Ran to the end")
 
 
-func _open(scene: String) -> Control:
+## `figma` false: a screen with no Figma frame yet (it says so in its metadata).
+func _open(scene: String, figma: bool = true) -> Control:
 	var screen := (load(DIR + scene + ".tscn") as PackedScene).instantiate() as Control
 	root.add_child(screen)
 	await ticks(2)
 	check_eq(screen.size, SCREEN.size, "%s fills the 640x360 screen" % screen.name)
-	check(str(screen.get_meta(&"figma", "")).begins_with("x5P1rmDvcDGn8Jp3A7Yxiz "), "%s names its Figma node" % screen.name)
+	var meta := str(screen.get_meta(&"figma", ""))
+	check(meta.begins_with("x5P1rmDvcDGn8Jp3A7Yxiz ") if figma else meta.begins_with("No frame yet"), "%s names its Figma node" % screen.name)
 	return screen
 
 
@@ -182,6 +204,26 @@ func _test_mode_menu() -> void:
 	check_eq(backs.size(), 1, "Kiểu đấu: Esc goes back")
 	await _click(menu.get_node("%Back"))
 	check_eq(backs.size(), 2, "Kiểu đấu: Quay lại goes back")
+	var learn := record(menu.tutorial_chosen)
+	await _click(menu.get_node("%Tutorial"))
+	check_eq(learn.size(), 1, "Kiểu đấu: Học chơi opens the lessons (G8T-5)")
+	check(not menu.offer_shown(), "Kiểu đấu: the first-time card is hidden at first")
+	menu.show_offer()
+	await ticks(1)
+	_check_screen(menu.get_node("Offer"), {}, "Kiểu đấu first-time card")
+	for path: String in OFFER_TEXT:
+		check_eq(menu.get_node(path).get("text"), OFFER_TEXT[path], "Kiểu đấu first-time copy: %s" % path)
+	check(_focused() == menu.get_node("%OfferYes"), "Kiểu đấu: the card's focus is on Học chơi")
+	await tap_action(&"pause")
+	check(not menu.offer_shown() and backs.size() == 2, "Kiểu đấu: Esc closes the card (Để sau) without going back")
+	check(_focused() == menu.get_node("%Npc1v1"), "and the focus goes back to Đấu NPC 1v1")
+	menu.show_offer()
+	await _click(menu.get_node("%OfferNo"))
+	check(not menu.offer_shown() and learn.size() == 1, "Kiểu đấu: Để sau closes it")
+	menu.show_offer()
+	await _click(menu.get_node("%OfferYes"))
+	check_eq(learn.size(), 2, "Kiểu đấu: the card's Học chơi opens the lessons")
+	menu.close_offer()
 	menu.hide()
 	await tap_action(&"pause")
 	check_eq(backs.size(), 2, "Kiểu đấu: hidden, Esc is not taken")
@@ -256,9 +298,13 @@ func _test_how_to() -> void:
 	check_eq(starts.size(), 2, "Cách chơi: a click starts the match")
 	await tap_action(&"pause")
 	check_eq(backs.size(), 1, "Cách chơi: Esc goes back")
+	var learn := record(screen.tutorial_requested)
+	await _click(screen.get_node("%Tutorial"))
+	check_eq(learn.size(), 1, "Cách chơi: Học chơi opens the lessons (G8T-5)")
 	screen.setup(false)
 	await ticks(1)
 	check(not (screen.get_node("%Start") as Button).visible, "Cách chơi from the pause: no start button")
+	check(not (screen.get_node("%Tutorial") as Button).visible, "Cách chơi from the pause: no Học chơi either")
 	_check_screen(screen, {}, "Cách chơi from the pause")
 	screen.focus_default()
 	await tap_action(&"ui_accept")
@@ -395,3 +441,35 @@ func _test_result() -> void:
 	await tap_action(&"pause")
 	check_eq(leaves.size(), 2, "Kết quả: Esc leaves")
 	await _close(result)
+
+
+## Học chơi (G8T-5, PD-065; no Figma frame yet): the chapter screen, and the lesson panel of every lesson (with its
+## hint), the lesson's pause and the chapter's end card fit the screen.
+func _test_tutorial_screens() -> void:
+	var chapters := await _open("versus_tutorial_menu", false) as VersusTutorialMenu
+	chapters.setup([0])
+	await ticks(1)
+	_check_screen(chapters, CHAPTERS_TEXT, "Học chơi · chương")
+	await _close(chapters)
+	var tutorial := await _open("versus_tutorial", false) as VersusTutorial
+	tutorial.screen.set_physics_process(false)
+	for chapter in 3:
+		tutorial.start(chapter, 2)
+		for index in tutorial.lessons.size():
+			tutorial.open_lesson(index)
+			tutorial.skip_demo()
+			tutorial.rules.fails = TutorialRules.HINT_AFTER
+			tutorial.screen._physics_process(1.0 / 60.0)
+			await ticks(1)
+			check((tutorial.get_node("%Hint") as Label).visible, "%s: the hint shows" % tutorial.lesson().id)
+			_check_screen(tutorial.get_node("%Panel"), {}, "Học chơi · %s" % tutorial.lesson().id)
+			check(tutorial.get_node("%Panel").get_global_rect().end.y <= 160.0, "%s: the panel stays above the hoops' rims" % tutorial.lesson().id)
+	tutorial.pause()
+	await ticks(1)
+	_check_screen(tutorial.get_node("%PauseMenu"), LESSON_PAUSE_TEXT, "Học chơi · tạm dừng")
+	tutorial.resume()
+	tutorial.next_lesson()
+	await ticks(1)
+	_check_screen(tutorial.get_node("%Done"), {"%DoneTitle": "Xong chương 3 · Khắc chế & Siêu", "%Play": "Vào trận",
+			"%DoneChapters": "Chọn chương"}, "Học chơi · xong chương")
+	await _close(tutorial)

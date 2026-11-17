@@ -9,6 +9,7 @@ extends SceneTreeTest
 ## the game and opens the controls page. A finished match shows the result (64:161) unrated; Đấu lại plays again,
 ## Rời sân leaves.
 
+const TEST_SETTINGS := "user://test_versus_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
 
@@ -18,7 +19,9 @@ var basketball: BasketballWiring
 
 
 func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	game = (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
 	root.add_child(game)
 	current_scene = game
 	await ticks(3)
@@ -32,6 +35,7 @@ func run_tests() -> void:
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
 func _hold(action: StringName, pressed: bool) -> void:
@@ -70,9 +74,14 @@ func _test_flow() -> void:
 	var kinds := basketball.screen as VersusModeMenu
 	check(kinds != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "It opens the kind of match, still in MINIGAME")
 	check((kinds.get_node("%Friend1v1") as Button).disabled and not kinds.has_node("%Online2v2"), "The online kind is locked offline; there is no 2v2")
+	check(kinds.offer_shown() and root.gui_get_focus_owner() == kinds.get_node("%OfferYes"), "The first time, it asks whether to learn first (G8T-5), on Học chơi")
+	await tap_action(&"pause")
+	check(basketball.screen == kinds and not kinds.offer_shown(), "Esc answers Để sau and stays on the kind of match")
 	await tap_action(&"pause")
 	check(basketball.screen is CourtMenu, "Esc goes back to the court menu")
 	await _press(basketball.screen.get_node("%PlayVersus"))
+	check(not (basketball.screen as VersusModeMenu).offer_shown(), "It asks only once (kept on this device)")
+	check(bool(LocalSettings.new(TEST_SETTINGS).value("basketball", "tutorial_offered", false)), "in this device's settings")
 	await _press(basketball.screen.get_node("%Npc1v1"))
 	var levels := basketball.screen as VersusDifficulty
 	check(levels != null and basketball.versus.mode == &"npc_1v1", "Đấu NPC 1v1 opens the difficulty")

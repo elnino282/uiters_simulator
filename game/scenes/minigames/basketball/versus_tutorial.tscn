@@ -1,0 +1,267 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_tutorial.gd" id="1_view"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus.tscn" id="2_match"]
+
+[sub_resource type="StyleBoxFlat" id="phase_chip"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 1.0
+bg_color = Color(0.133333, 0.12549, 0.203922, 1)
+
+[node name="VersusTutorial" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_view")
+metadata/figma = "No frame yet (G8T-5, PD-065): built from the wood UI kit of 12 · Chọn kiểu đấu and 18 · Tạm dừng"
+
+[node name="Screen" parent="." instance=ExtResource("2_match")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -236.0
+offset_top = 48.0
+offset_right = 236.0
+offset_bottom = 48.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Head" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Step" type="Label" parent="Panel/Rows/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Chương 1 · Bài 1/5"
+
+[node name="Title" type="Label" parent="Panel/Rows/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineTitle"
+text = "Chạy và lướt"
+
+[node name="PhaseChip" type="PanelContainer" parent="Panel/Rows/Head"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("phase_chip")
+
+[node name="Phase" type="Label" parent="Panel/Rows/Head/PhaseChip"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "XEM MẪU"
+
+[node name="Body" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/Rows/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Instruction" type="Label" parent="Panel/Rows/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiInkLabel"
+text = "Giữ A/D để chạy"
+autowrap_mode = 3
+
+[node name="Foot" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Progress" type="Label" parent="Panel/Rows/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Lướt 2 lần: 0/2"
+
+[node name="Hint" type="Label" parent="Panel/Rows/Foot"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+theme_override_colors/font_color = Color(0.768627, 0.423529, 0.337255, 1)
+text = "Mẹo: "
+autowrap_mode = 3
+
+[node name="Feedback" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PauseMenu" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Overlay" type="ColorRect" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.55)
+
+[node name="Center" type="CenterContainer" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="PauseMenu/Center"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="PauseMenu/Center/Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Title" type="Label" parent="PauseMenu/Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tạm dừng"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="PauseMenu/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Tiếp tục"
+
+[node name="Replay" type="Button" parent="PauseMenu/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Xem mẫu lại"
+
+[node name="Skip" type="Button" parent="PauseMenu/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Bỏ qua bài"
+
+[node name="Chapters" type="Button" parent="PauseMenu/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Chọn chương"
+
+[node name="Leave" type="Button" parent="PauseMenu/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Thoát"
+
+[node name="Done" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Overlay" type="ColorRect" parent="Done"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Done"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Done/Center"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Done/Center/Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="DoneTitle" type="Label" parent="Done/Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Xong chương 1 · Cơ bản"
+horizontal_alignment = 1
+
+[node name="DoneLine" type="Label" parent="Done/Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Tiếp theo: chương 2 · Phòng thủ"
+horizontal_alignment = 1
+
+[node name="Next" type="Button" parent="Done/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Chương tiếp"
+
+[node name="Play" type="Button" parent="Done/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Vào trận"
+
+[node name="DoneChapters" type="Button" parent="Done/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Chọn chương"

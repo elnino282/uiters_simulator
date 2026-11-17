@@ -29,6 +29,8 @@ const BUZZER_BEATER := "SÁT GIỜ!"
 const POINTS_FORMAT := "+%d"
 const COUNTDOWN: PackedStringArray = ["3", "2", "1"]
 const START := "Bắt đầu!"
+## What the clock says in Học chơi (G8T-5).
+const PRACTICE := "Học chơi"
 const OVERTIME_BANNER := "Hiệp phụ!"
 const TIME_UP := "Hết giờ!"
 const INK := Color("222034")
@@ -69,6 +71,8 @@ const FONT_TYPE := &"MinigamePopup"
 
 var feel: VersusFeel
 var params: MatchParams
+## Instead of the clock and the period (Học chơi), when not empty.
+var practice_label: String = ""
 var art: VersusArt
 ## Live words: [text, colour, screen point, age].
 var _words: Array[Array] = []
@@ -113,8 +117,8 @@ func show_match(sim: MatchSim, my_seat: int, meter_head: Variant, ping_ms: int) 
 	(%RedScore as Label).text = str(sim.rules.score[0])
 	(%GreenScore as Label).text = str(sim.rules.score[1])
 	var seconds := ceili(sim.rules.ticks_left / 60.0)
-	(%WinLabel as Label).text = CLOCK_FORMAT % [seconds / 60, seconds % 60]
-	(%Period as Label).text = OVERTIME if sim.rules.overtime > 0 else PERIOD
+	(%WinLabel as Label).text = CLOCK_FORMAT % [seconds / 60, seconds % 60] if practice_label.is_empty() else practice_label
+	(%Period as Label).text = (OVERTIME if sim.rules.overtime > 0 else PERIOD) if practice_label.is_empty() else ""
 	(%OnlineChip as Label).visible = ping_ms >= 0
 	if ping_ms >= 0:
 		(%OnlineChip as Label).text = PING_FORMAT % ping_ms

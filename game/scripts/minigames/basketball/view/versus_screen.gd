@@ -22,10 +22,14 @@ extends Control
 ## player's keys go to the client, which predicts the player's athlete and shows the others and the ball 100 ms
 ## behind; someone who watches has no seat and no keys. The pause does not stop an online match; the key hints give
 ## way to the room chat and the chip shows the delay.
+## Học chơi (G8T-5, PD-065; start_tutorial): VersusTutorial runs its lessons on this screen. It stages each drill, sets
+## the seats' input sources and listens to `stepped`; the clock says Học chơi and Esc is the lesson's own.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, seconds, stats, rated}.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## Offline, after every step of the match (the lessons judge it).
+signal stepped
 
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
 const FEEL: VersusFeel = preload("res://data/minigames/basketball/versus_feel.tres")
@@ -49,6 +53,10 @@ var my_seat: int = 0
 ## The player's look (VersusWiring sets it before start), or null for a look from the seat.
 var my_look: AvatarLook
 var paused: bool = false
+## A Học chơi screen (start_tutorial): no Esc pause of its own.
+var tutorial: bool = false
+## The Intents of the last step, one per seat.
+var last_intents: Array[Intent] = []
 var art := VersusArt.new()
 var feel: VersusFeel = FEEL
 ## One input source per seat: LocalInput or AIInput.
@@ -130,6 +138,27 @@ func start(match_mode: StringName, level: StringName, rng_seed: int) -> void:
 	_refresh()
 
 
+## Starts the match of the Học chơi lessons: the player on seat 0 with the keys, seat 1 standing until VersusTutorial
+## gives it an input source; VersusTutorial stages each drill (MatchSim.stage_drill).
+func start_tutorial(rng_seed: int) -> void:
+	tutorial = true
+	mode = &"tutorial"
+	my_seat = 0
+	sim = MatchSim.new(PARAMS, 1, rng_seed)
+	sim.event.connect(_on_event)
+	inputs = [_local]
+	_shake_rng.seed = rng_seed
+	_build()
+	hud.practice_label = VersusHud.PRACTICE
+	audio.start_loops()
+	_refresh()
+
+
+## The player's keys (LocalInput).
+func player_input() -> LocalInput:
+	return _local
+
+
 ## Shows the online match of `client`; `names` are the seats' display names. The player sits on the client's seat
 ## (-1: only watching).
 func start_online(client: MatchClient, match_mode: StringName, names: PackedStringArray) -> void:
@@ -161,7 +190,7 @@ func pause() -> void:
 	_local.enabled = false
 	if not is_online():
 		audio.set_paused(true)
-	if _pause != null:
+	if _pause != null and not tutorial:
 		_pause.call(&"open", is_online())
 
 
@@ -212,6 +241,8 @@ func _physics_process(_delta: float) -> void:
 		for source: Variant in inputs:
 			intents.append(source.intent(sim))
 		sim.step(intents)
+		last_intents = intents
+		stepped.emit()
 	_refresh()
 
 
@@ -227,7 +258,7 @@ func slow_motion() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or sim == null or event.is_echo() or not event.is_action_pressed(&"pause"):
+	if tutorial or not is_visible_in_tree() or sim == null or event.is_echo() or not event.is_action_pressed(&"pause"):
 		return
 	if _how_to != null and _how_to.visible:
 		return  # the controls page takes Esc itself

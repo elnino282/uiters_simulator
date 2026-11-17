@@ -8,19 +8,23 @@ extends Control
 
 signal start_requested
 signal back_requested
+## Học chơi (G8T-5, PD-065), shown with Đã hiểu, vào trận.
+signal tutorial_requested
 
 const SOON := "Sắp có"
 
 
 func _ready() -> void:
 	(%Start as Button).pressed.connect(start_requested.emit)
+	(%Tutorial as Button).pressed.connect(tutorial_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
 	(%AndroidTab as Button).tooltip_text = SOON
 
 
-## `can_start` shows "Đã hiểu, vào trận"; false when the page is read during a match (only back).
+## `can_start` shows "Đã hiểu, vào trận" and Học chơi; false when the page is read during a match (only back).
 func setup(can_start: bool) -> void:
 	(%Start as Button).visible = can_start
+	(%Tutorial as Button).visible = can_start
 
 
 ## Keyboard focus on Đã hiểu, vào trận when it shows.

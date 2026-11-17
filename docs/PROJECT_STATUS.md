@@ -92,9 +92,17 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-2 | Chỉnh sau chơi thử (PD-062, [BASKETBALL.md](BASKETBALL.md) T.9): ném bằng thanh lực (vùng xanh hẹp theo khoảng cách), nhảy không tự ném, cướp lấy được bóng, bóng sau khi chặn rơi về phía người chặn, bóng to gấp 1,5, bộ đệm phím | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-2 (chơi thử). Chưa commit |
 | G8T-3 | Ném trên không bằng thanh lực theo cú nhảy, stamina cho lướt kèm vạch dưới thẻ tên (PD-063, [BASKETBALL.md](BASKETBALL.md) T.10) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-3 (chơi thử). Chưa commit |
 | G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-4 (chơi thử). Chưa commit |
+| G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-5 (chơi thử). Chưa commit |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
+
+- G8T-5 (2026-11-18, macOS, Godot 4.7.2): 74 suite Godot trong `validate.yml` (thêm `tutorial_test` 181) chạy với cờ CI.
+  73 suite 0 failures; `ui_screens_test` có 2 failures trong lần chạy cả bộ (lỗi chập chờn đã biết từ trước, có cả trên
+  ff3db70), chạy lại 2 lần đều 0 failures. 5 suite campus in kết quả theo định dạng riêng: không có dòng FAIL hay SCRIPT
+  ERROR. Import, smoke, 3 lệnh `--check` của builder và Python đều đạt; không file `.import` nào đổi. Đổi có chủ đích:
+  `versus_menus_test` 1634 (thẻ Học chơi, thẻ hỏi lần đầu, màn chọn chương, bảng bài học của 12 bài),
+  `versus_test` 55 (hỏi một lần; suite giờ dùng file cài đặt riêng thay cho `user://settings.cfg`). Chưa chơi tay.
 
 - G8T-4 (2026-11-18, macOS, Godot 4.7.2): cả 73 suite Godot trong `validate.yml` đều 0 failures với cờ CI. Import, smoke và
   Python đều đạt; không file `.import` đang theo dõi nào đổi. Đổi có chủ đích: `match_sim_test` 186 (thêm counter và siêu

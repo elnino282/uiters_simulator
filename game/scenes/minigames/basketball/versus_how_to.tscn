@@ -407,9 +407,21 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Start" type="Button" parent="Panel/Rows"]
+[node name="Actions" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Tutorial" type="Button" parent="Panel/Rows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Học chơi"
+
+[node name="Start" type="Button" parent="Panel/Rows/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlinePrimary"
 text = "Đã hiểu, vào trận"

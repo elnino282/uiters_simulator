@@ -207,3 +207,105 @@ custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
 text = "Chọn"
+
+[node name="TutorialCard" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 194.0
+offset_right = 575.0
+offset_bottom = 242.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="TutorialCard"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Text" type="VBoxContainer" parent="TutorialCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="TutorialCard/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Học chơi"
+
+[node name="Line1" type="Label" parent="TutorialCard/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "3 chương · 12 bài ngắn · máy làm mẫu, bạn làm theo"
+
+[node name="Tutorial" type="Button" parent="TutorialCard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Học chơi"
+
+[node name="Offer" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Overlay" type="ColorRect" parent="Offer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Offer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Offer/Center"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Offer/Center/Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Title" type="Label" parent="Offer/Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Lần đầu chơi Đối kháng?"
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="Offer/Center/Card/Rows"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Học chơi khoảng 5 phút: máy làm mẫu từng động tác, bạn làm theo. Học lại lúc nào cũng được."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Offer/Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="OfferNo" type="Button" parent="Offer/Center/Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Để sau"
+
+[node name="OfferYes" type="Button" parent="Offer/Center/Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlinePrimary"
+text = "Học chơi"

@@ -294,6 +294,56 @@ Chủ dự án chơi thử G8T và yêu cầu chỉnh:
 5. Giả ném cho AI nhảy → BẮT BÀI!, rồi ném lúc AI khựng.
 6. W rồi I khi đầy năng lượng: xa rổ siêu ném, sát rổ siêu úp.
 
+### T.12 Học chơi: hướng dẫn tương tác (G8T-5, PD-065, 18/11)
+**Vì sao:** Đối kháng có hơn 10 động tác và 4 cách khắc chế, nhưng trang Cách chơi chỉ có chữ. Video thì người chơi chỉ xem, phải quay lại mỗi lần đổi luật, nặng bản Web và không biết người chơi đã hiểu chưa. Học chơi dạy bằng cách tự làm.
+
+**Nguyên tắc**
+1. Mỗi bài một động tác, một câu hướng dẫn kèm phím.
+2. Xem mẫu, tự làm, nhận dấu tích.
+3. Làm sai thì không phạt: tình huống tự dàn lại; trượt 3 lần thì hiện mẹo.
+4. Bỏ qua được mọi lúc; học lại theo chương.
+5. Mỗi bài 15–40 giây.
+
+**Nội dung** (`data/minigames/basketball/tutorial_course.tres`; chữ và số chỉnh trong file này)
+
+| Chương | Bài | Đối thủ (`TutorBot`) | Mục tiêu |
+|---|---|---|---|
+| 1 Cơ bản | Chạy và lướt · Ném bằng thanh lực · Ném 3 điểm · Ném trên không · Úp rổ | đứng yên | lướt 2 lần · ghi 2 bàn · 1 bàn 3 điểm · 1 bàn trên không · 1 lần úp rổ |
+| 2 Phòng thủ | Cướp bóng · Chặn ném · Thế thủ | dẫn bóng tại chỗ rồi lên rổ · ném một cú · đi tới rồi lướt qua | cướp · chặn · đỡ cú lướt |
+| 3 Khắc chế & Siêu | Chặn úp rổ · Cướp trên không · Giả ném bắt bài · Siêu ném | lao vào úp · nhảy giữ bóng · đứng chắn và nhảy theo · đứng yên | chặn úp rổ · cướp trên không · bắt bài · 1 bàn Siêu ném |
+
+**Trong bài**
+- Bảng trên sân: Chương · Bài, tên bài, nhãn XEM MẪU hoặc ĐẾN LƯỢT BẠN, phím (sáng khi đang bấm, kể cả lúc máy làm mẫu), câu hướng dẫn, tiến độ ("Ghi 2 bàn: 1/2") và mẹo.
+- Đồng hồ ghi "Học chơi".
+- Đạt mục tiêu: dấu tích kèm lời khen và tiếng "hoàn hảo", rồi sang bài sau.
+- Trượt: chữ Thử lại!, sau đó tình huống dàn lại.
+- Một lần thử bị tính là trượt khi đối thủ ghi điểm, mình ghi bàn không đúng yêu cầu, mất bóng, bóng rơi tự do (ném trượt, bị chặn, úp hụt) hoặc hết giờ của bài.
+- Esc mở menu: Tiếp tục · Xem mẫu lại · Bỏ qua bài · Chọn chương · Thoát. Enter bỏ qua phần mẫu.
+- Hết chương: thẻ "Xong chương" với Chương tiếp · Vào trận · Chọn chương.
+
+**Vào Học chơi**
+- Thẻ Học chơi ở Kiểu đấu và nút Học chơi ở Cách chơi.
+- Lần đầu mở Kiểu đấu, một thẻ hỏi "Lần đầu chơi Đối kháng?" (Học chơi / Để sau). Thẻ chỉ hiện một lần.
+- Màn chọn chương có dấu "Đã xong".
+- Thông tin đã hỏi và các chương đã xong lưu trên máy (`LocalSettings` mục `basketball`: `tutorial_offered`, `tutorial_chapters`).
+
+**Kỹ thuật**
+- `TutorialLesson`, `TutorialCourse` (dữ liệu); `TutorialRules` (chấm, thuần); `TutorBot` (bot kịch bản, cùng giao diện với `LocalInput`, dùng cho cả đối thủ lẫn phần mẫu).
+- `MatchSim.stage_drill()` chỉ dùng offline.
+- `VersusScreen.start_tutorial()` và tín hiệu `stepped`; `VersusTutorial` (màn bài học); `VersusTutorialMenu` (chọn chương).
+- `tutorial_test.gd` kiểm tra rằng phần mẫu của từng bài tự vượt qua bài đó với 3 seed, nên khi đổi luật mà bài không còn làm được thì test báo.
+
+**Chơi thử Cổng T-5**
+1. Xóa `[basketball]` trong `settings.cfg` (hoặc dùng máy mới), mở Đối kháng: thấy thẻ hỏi lần đầu.
+2. Học chơi → Chương 1: mỗi bài có phần mẫu, rồi tự làm và nhận dấu tích.
+3. Cố tình làm sai 3 lần: thấy Thử lại!, tình huống dàn lại, mẹo hiện ra.
+4. Esc → Xem mẫu lại, Bỏ qua bài, Thoát.
+5. Xong chương: thẻ Xong chương; ở màn chọn chương có Đã xong. Mở lại Đối kháng: không hỏi nữa.
+
+**Còn mở**
+- Chưa có frame Figma cho bảng bài học, màn chọn chương và thẻ hỏi lần đầu (dùng bộ UI gỗ có sẵn).
+- Chưa có bản Android (phím cảm ứng chưa có).
+
 ## S. Âm thanh, kiểu cầu thủ, Đang nóng, Vật phẩm (G8S, đề xuất 17/11/2026)
 
 > **Trạng thái: ĐÃ DUYỆT (PD-060 Accepted, Cổng S0, 17/11/2026).** S1 đã làm, chờ Cổng S1.

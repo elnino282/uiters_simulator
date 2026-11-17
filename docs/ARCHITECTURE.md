@@ -100,6 +100,26 @@ Luật và phân tích: [BASKETBALL.md](BASKETBALL.md) mục T. Bề mặt `Matc
 - **AI:** `_swipe`, `_stance_ahead`; `_air_super`; `AIParams.air_steal_rate`.
 - **View:** chữ mới trong `VersusHud.WORDS`; `VersusFeel.counter_*`; cue mới trong `versus_sounds.tres`.
 
+### Học chơi (G8T-5, PD-065, 2026-11-18)
+- **Dữ liệu:** `TutorialLesson` (một bài: chữ, phím, dàn cảnh, kiểu bot, mục tiêu) và `TutorialCourse` (3 chương) trong
+  `data/minigames/basketball/tutorial_course.tres`; chỉ đọc khi chạy.
+- **Logic (không có node):**
+  - `TutorialRules` dàn bài bằng `MatchSim.stage_drill()`, nghe `MatchSim.event`, `watch()` sau mỗi bước, phát
+    `progressed`, `passed`, `failed`;
+  - `TutorBot` (`input/`) là bot kịch bản, cùng giao diện `intent(sim)` với `LocalInput` và `AIInput`; dùng cho đối thủ
+    và cho phần mẫu.
+- **`MatchSim.stage_drill()`:** chỉ thêm, chỉ dùng offline; bề mặt dùng ở tầng mạng không đổi.
+- **View:**
+  - `VersusScreen.start_tutorial()`, tín hiệu `stepped`, `last_intents`;
+  - `VersusHud.practice_label` thay đồng hồ;
+  - `VersusTutorial` (`versus_tutorial.tscn`, chứa một `versus.tscn`): đổi nguồn input của ghế người chơi giữa phần
+    mẫu và phím, bảng bài học, chữ phản hồi, menu tạm dừng, thẻ xong chương;
+  - `VersusTutorialMenu`: chọn chương.
+- **Luồng:**
+  - `VersusModeMenu` có thẻ Học chơi và thẻ hỏi lần đầu; `VersusHowTo` có nút Học chơi;
+  - `VersusWiring` nối các màn và giữ tiến độ trong `LocalSettings` mục `basketball`, do `GameShell` đưa vào
+    (`versus.settings`).
+
 ## Âm thanh và khoảnh khắc lớn của Đối kháng (G8S S1, PD-060, 2026-11-17)
 
 Thiết kế: [BASKETBALL.md](BASKETBALL.md) mục S. Chỉ ở phần nhìn; bề mặt `MatchSim` dùng ở tầng mạng không đổi.

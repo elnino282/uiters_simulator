@@ -1,0 +1,214 @@
+[gd_resource type="Resource" script_class="TutorialCourse" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/tutorial_course.gd" id="1_course"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/tutorial_lesson.gd" id="2_lesson"]
+
+[sub_resource type="Resource" id="l_dash"]
+script = ExtResource("2_lesson")
+id = &"l_dash"
+chapter = 0
+title = "Chạy và lướt"
+instruction = "Giữ A/D để chạy · thêm Shift (hoặc chạm đúp A/D) để lướt"
+keys = PackedStringArray("A", "D", "Shift")
+hint = "Lướt tốn sức: chờ vạch dưới tên đầy lại rồi lướt tiếp"
+praise = "Lướt nhanh lắm!"
+player_x = 160.0
+opponent_x = 60.0
+demo = &"dash"
+restage = false
+goal = &"dash"
+goal_count = 2
+goal_label = "Lướt 2 lần"
+
+[sub_resource type="Resource" id="l_jump_shot"]
+script = ExtResource("2_lesson")
+id = &"l_jump_shot"
+chapter = 0
+title = "Ném bằng thanh lực"
+instruction = "Giữ J để ném, thả ra khi vạch chạy vào ô xanh"
+keys = PackedStringArray("J")
+hint = "Thả J ngay khi nghe tiếng chuông"
+praise = "Ném chuẩn!"
+player_x = 470.0
+opponent_x = 120.0
+demo = &"jump_shot"
+goal = &"score"
+goal_count = 2
+goal_label = "Ghi 2 bàn"
+
+[sub_resource type="Resource" id="l_three"]
+script = ExtResource("2_lesson")
+id = &"l_three"
+chapter = 0
+title = "Ném 3 điểm"
+instruction = "Ngoài vạch 3 điểm ô xanh hẹp hơn: thả J thật đúng lúc"
+keys = PackedStringArray("J")
+hint = "Càng xa rổ ô xanh càng hẹp · thả J đúng lúc chuông kêu"
+praise = "Ba điểm đẹp!"
+player_x = 370.0
+opponent_x = 120.0
+demo = &"jump_shot"
+goal = &"score"
+goal_points = 3
+goal_label = "Ghi 1 bàn 3 điểm"
+
+[sub_resource type="Resource" id="l_air_shot"]
+script = ExtResource("2_lesson")
+id = &"l_air_shot"
+chapter = 0
+title = "Ném trên không"
+instruction = "Nhấn W để nhảy, rồi giữ J và thả ở đỉnh cú nhảy"
+keys = PackedStringArray("W", "J")
+hint = "Bấm giữ J ngay sau khi nhảy, thả khi bay cao nhất"
+praise = "Ném trên không đẹp!"
+player_x = 470.0
+opponent_x = 120.0
+demo = &"air_shot"
+goal = &"score"
+goal_shot = &"air"
+goal_label = "Ghi 1 bàn trên không"
+
+[sub_resource type="Resource" id="l_dunk"]
+script = ExtResource("2_lesson")
+id = &"l_dunk"
+chapter = 0
+title = "Úp rổ"
+instruction = "Chạy sát rổ (D), nhảy W, rồi bấm J để úp"
+keys = PackedStringArray("D", "W", "J")
+hint = "Nhảy khi đã rất gần rổ, bấm J lúc đang bay lên"
+praise = "Úp rổ cực mạnh!"
+player_x = 400.0
+opponent_x = 120.0
+demo = &"dunk"
+goal = &"dunk"
+goal_label = "Úp rổ 1 lần"
+
+[sub_resource type="Resource" id="l_steal"]
+script = ExtResource("2_lesson")
+id = &"l_steal"
+chapter = 1
+title = "Cướp bóng"
+instruction = "Không có bóng: đến sát trước mặt đối thủ rồi bấm J · hụt là bị choáng"
+keys = PackedStringArray("A", "D", "J")
+hint = "Chỉ bấm J khi đã đứng sát ngay trước mặt đối thủ"
+praise = "Cướp gọn!"
+player_x = 230.0
+opponent_x = 340.0
+player_has_ball = false
+opponent = &"dribbler"
+demo = &"steal"
+attempt_ticks = 600
+goal = &"steal"
+goal_label = "Cướp bóng 1 lần"
+
+[sub_resource type="Resource" id="l_block"]
+script = ExtResource("2_lesson")
+id = &"l_block"
+chapter = 1
+title = "Chặn ném"
+instruction = "Đứng chắn trước đối thủ, nhấn W khi đối thủ bật lên ném"
+keys = PackedStringArray("W")
+hint = "Nhảy ngay khi đối thủ vừa bật lên, đừng chờ bóng bay"
+praise = "Chặn đẹp!"
+player_x = 280.0
+opponent_x = 304.0
+player_has_ball = false
+opponent = &"shooter"
+demo = &"block"
+attempt_ticks = 360
+goal = &"block"
+goal_label = "Chặn 1 cú ném"
+
+[sub_resource type="Resource" id="l_stance"]
+script = ExtResource("2_lesson")
+id = &"l_stance"
+chapter = 1
+title = "Thế thủ"
+instruction = "Giữ S để đứng chắn: đối thủ lướt vào sẽ ngã và mất bóng"
+keys = PackedStringArray("S")
+hint = "Giữ S trước khi đối thủ lao tới và đừng thả ra"
+praise = "Đâm đổ rồi!"
+player_x = 260.0
+opponent_x = 420.0
+player_has_ball = false
+opponent = &"dasher"
+demo = &"stance"
+attempt_ticks = 480
+goal = &"charge"
+goal_label = "Đỡ 1 cú lướt"
+
+[sub_resource type="Resource" id="l_dunk_block"]
+script = ExtResource("2_lesson")
+id = &"l_dunk_block"
+chapter = 2
+title = "Chặn úp rổ"
+instruction = "Đứng dưới rổ, nhấn W khi đối thủ bật lên úp"
+keys = PackedStringArray("W")
+hint = "Nhảy cùng lúc đối thủ bật lên: tay bạn đón bóng ở vành"
+praise = "Chặn úp rổ!"
+player_x = 62.0
+opponent_x = 230.0
+player_has_ball = false
+opponent = &"dunker"
+demo = &"dunk_block"
+attempt_ticks = 360
+goal = &"dunk_block"
+goal_label = "Chặn 1 cú úp rổ"
+
+[sub_resource type="Resource" id="l_air_steal"]
+script = ExtResource("2_lesson")
+id = &"l_air_steal"
+chapter = 2
+title = "Cướp trên không"
+instruction = "Đối thủ nhảy giữ bóng: nhảy theo (W) rồi bấm J để giật bóng"
+keys = PackedStringArray("W", "J")
+hint = "Nhảy cùng lúc đối thủ, bấm J khi bóng ngang tay"
+praise = "Giật bóng trên không!"
+player_x = 300.0
+opponent_x = 336.0
+player_has_ball = false
+opponent = &"jumper"
+demo = &"air_steal"
+attempt_ticks = 480
+goal = &"air_steal"
+goal_label = "Cướp trên không 1 lần"
+
+[sub_resource type="Resource" id="l_bait"]
+script = ExtResource("2_lesson")
+id = &"l_bait"
+chapter = 2
+title = "Giả ném bắt bài"
+instruction = "Có bóng trước đối thủ: giữ S giả ném để đối thủ nhảy hụt"
+keys = PackedStringArray("S")
+hint = "Đứng gần đối thủ rồi giữ S, đừng bấm J"
+praise = "Bắt bài rồi! Lúc này ném là chắc"
+player_x = 300.0
+opponent_x = 350.0
+opponent = &"biter"
+demo = &"fake"
+goal = &"bait"
+goal_label = "Bắt bài 1 lần"
+
+[sub_resource type="Resource" id="l_super"]
+script = ExtResource("2_lesson")
+id = &"l_super"
+chapter = 2
+title = "Siêu ném"
+instruction = "Thanh Siêu ném đầy: bấm I để ném không trượt, không bị chặn · W rồi I trên không cũng được"
+keys = PackedStringArray("I", "W")
+hint = "Bấm I khi đang cầm bóng và thanh Siêu ném đã đầy"
+praise = "Siêu ném! Bạn đã sẵn sàng"
+player_x = 400.0
+opponent_x = 120.0
+player_energy = 100.0
+demo = &"super"
+goal = &"score"
+goal_shot = &"super"
+goal_label = "Ghi 1 bàn Siêu ném"
+
+[resource]
+script = ExtResource("1_course")
+chapters = PackedStringArray("Cơ bản", "Phòng thủ", "Khắc chế & Siêu")
+blurbs = PackedStringArray("Chạy, lướt, ném và úp rổ", "Cướp, chặn ném và đứng chắn", "Phản đòn và Siêu ném")
+lessons = Array[ExtResource("2_lesson")]([SubResource("l_dash"), SubResource("l_jump_shot"), SubResource("l_three"), SubResource("l_air_shot"), SubResource("l_dunk"), SubResource("l_steal"), SubResource("l_block"), SubResource("l_stance"), SubResource("l_dunk_block"), SubResource("l_air_steal"), SubResource("l_bait"), SubResource("l_super")])
+metadata/note = "Học chơi of the versus match (G8T-5, PD-065): 3 chapters, 12 lessons. Seat 0 is the player (rim at x 582), seat 1 the opponent (rim at x 58). Every lesson must be passable by its demo (tutorial_test.gd)."
