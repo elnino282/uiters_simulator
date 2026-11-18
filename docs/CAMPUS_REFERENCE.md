@@ -70,6 +70,25 @@ and mottled, with joints and hairline cracks, leaf shade and dry leaves, and a c
 bóng view (G6a) is drawn after these photos, leaving out the portable hoop on the owner's request; no names or signs
 are shown and nothing else about the courts is claimed.
 
+Court lines, hoops and the football pitch on the map (2026-11-18, owner's request). All three are hand-owned
+display-only overlays above the ground (PD-031, z -48, no collision); the generated ground scene is unchanged.
+- `scenes/world/basketball_court_markings.tscn`, one instance per court at its centre and rotation (-0.8087828):
+  boundary, halfway line, centre circle, painted key with hash marks, free-throw half circle, three-point line and a
+  lattice hoop stand (base behind the baseline, arm, backboard, orange rim) at each end. A `Surface` of the existing
+  `uit_concrete_flat_v01` texture (a light concrete band, a slightly darker play area and darker keys, owner's request
+  for a concrete tone) covers the whole generated court fill, including the green court markings and the hole in
+  court 1's outline. The generated courts are only 176.6 × 74.2 px (about 16 × 6.7 m at 11 px/m), so the lines are
+  stylised to fit (about 5.7 px/m along, 3.9 px/m across), after the owner's photo. A game choice; the real surface
+  colour and line style beyond the photo are unknown.
+- `scenes/world/football_pitch.tscn` at (118.2, -2268), rotation 0.7620135 (parallel to the main road along Tòa C and
+  to the courts): 336 × 208 px of striped grass with white lines and two goals, inside an 8 px paved apron, on the lawn
+  bounded by that road, the spur road towards the courts and the Tòa D plaza, where the owner's sketch of 2026-11-18
+  puts it. The layout record `sports_san_bong_da` (OSM, about 65 × 51 m, "between Tòa C and Tòa D") would be about
+  715 × 561 px and does not fit, so the pitch is scaled down like the courts. **Its size is a game choice, not
+  verified.** The lawn trees Tree029, Tree031 and Tree032 that stood there were removed.
+  `tests/sports_ground_test.gd` keeps it off the courts, roads and verges, 16 px inside the campus edge and
+  free of trees.
+
 How they were matched to Tòa C:
 - Tòa C is `building_02`: layout centre (-2.8, 4.7), 4.4 × 1.2 units, so it spans x -5.0…-0.6 and z 4.1…5.3.
 - Both courts lie within that x span at z 6.2, side by side along the long face. That face is opposite Tòa E, the C–E

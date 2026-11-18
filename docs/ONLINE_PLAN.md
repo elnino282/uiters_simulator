@@ -66,6 +66,7 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
   - **Đối kháng:** chiếm cả sân. Online thì mỗi sân chỉ 1 trận một lúc trong mỗi phòng.
 - Ghi vào [`docs/CAMPUS_REFERENCE.md`](CAMPUS_REFERENCE.md) (xong ở G0): "2 sân bóng rổ sau Tòa C, chủ dự án xác nhận 15/11/2026", kèm ID polygon sân trong ground v02. Phải tìm đúng 2 polygon này, không đoán.
 - Không vẽ lại art sân trên bản đồ. Vạch sân và cột rổ trên map để ở đợt art sau, cần yêu cầu riêng. Trận đấu chạy trong scene sân riêng (PD-045).
+  Đã làm theo yêu cầu riêng ngày 18/11/2026: vạch sân, cột rổ và sân bóng đá cạnh 2 sân rổ, đều là overlay chỉ để hiển thị (xem [`CAMPUS_REFERENCE.md`](CAMPUS_REFERENCE.md)).
 
 ## 5. Lộ trình (làm cùng agent, tính theo ngày)
 | Bước | Nội dung | Ngày | Phụ thuộc | Figma |

@@ -1,0 +1,209 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v02.png" id="paver"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_grass_v02.png" id="grass"]
+
+[node name="FootballPitchGround" type="Node2D"]
+z_index = -48
+texture_filter = 1
+metadata/note = "Display only, above Ground (PD-031): the football pitch near the two basketball courts behind Tòa C, a scaled game choice (the OSM pitch sports_san_bong_da is about 65 x 51 m; here 336 x 208 px of grass plus an 8 px paved apron). Instance rotation 0.7620135 keeps it parallel to the courts; It lies on the lawn between the main road along Tòa C, the spur road and the Tòa D plaza (owner's sketch, 2026-11-18); see docs/CAMPUS_REFERENCE.md."
+
+[node name="Apron" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("paver")
+polygon = PackedVector2Array(-176, -112, 176, -112, 176, 112, -176, 112)
+
+[node name="ApronEdge" type="Line2D" parent="."]
+points = PackedVector2Array(-176, -112, 176, -112, 176, 112, -176, 112)
+closed = true
+width = 1
+default_color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="Stripes" type="Node2D" parent="."]
+
+[node name="Stripe0" type="Polygon2D" parent="Stripes"]
+color = Color(1, 1, 1, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-168, -104, -140, -104, -140, 104, -168, 104)
+
+[node name="Stripe1" type="Polygon2D" parent="Stripes"]
+color = Color(0.88, 0.92, 0.86, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-140, -104, -112, -104, -112, 104, -140, 104)
+
+[node name="Stripe2" type="Polygon2D" parent="Stripes"]
+color = Color(1, 1, 1, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-112, -104, -84, -104, -84, 104, -112, 104)
+
+[node name="Stripe3" type="Polygon2D" parent="Stripes"]
+color = Color(0.88, 0.92, 0.86, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-84, -104, -56, -104, -56, 104, -84, 104)
+
+[node name="Stripe4" type="Polygon2D" parent="Stripes"]
+color = Color(1, 1, 1, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-56, -104, -28, -104, -28, 104, -56, 104)
+
+[node name="Stripe5" type="Polygon2D" parent="Stripes"]
+color = Color(0.88, 0.92, 0.86, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(-28, -104, 0, -104, 0, 104, -28, 104)
+
+[node name="Stripe6" type="Polygon2D" parent="Stripes"]
+color = Color(1, 1, 1, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(0, -104, 28, -104, 28, 104, 0, 104)
+
+[node name="Stripe7" type="Polygon2D" parent="Stripes"]
+color = Color(0.88, 0.92, 0.86, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(28, -104, 56, -104, 56, 104, 28, 104)
+
+[node name="Stripe8" type="Polygon2D" parent="Stripes"]
+color = Color(1, 1, 1, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(56, -104, 84, -104, 84, 104, 56, 104)
+
+[node name="Stripe9" type="Polygon2D" parent="Stripes"]
+color = Color(0.88, 0.92, 0.86, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(84, -104, 112, -104, 112, 104, 84, 104)
+
+[node name="Stripe10" type="Polygon2D" parent="Stripes"]
+color = Color(1, 1, 1, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(112, -104, 140, -104, 140, 104, 112, 104)
+
+[node name="Stripe11" type="Polygon2D" parent="Stripes"]
+color = Color(0.88, 0.92, 0.86, 1)
+texture_repeat = 2
+texture = ExtResource("grass")
+polygon = PackedVector2Array(140, -104, 168, -104, 168, 104, 140, 104)
+
+[node name="Lines" type="Node2D" parent="."]
+
+[node name="Boundary" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-168, -104, 168, -104, 168, 104, -168, 104)
+closed = true
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="Halfway" type="Line2D" parent="Lines"]
+points = PackedVector2Array(0, -104, 0, 104)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="CentreCircle" type="Line2D" parent="Lines"]
+points = PackedVector2Array(20, 0, 19.62, 3.9, 18.48, 7.65, 16.63, 11.11, 14.14, 14.14, 11.11, 16.63, 7.65, 18.48, 3.9, 19.62, 0, 20, -3.9, 19.62, -7.65, 18.48, -11.11, 16.63, -14.14, 14.14, -16.63, 11.11, -18.48, 7.65, -19.62, 3.9, -20, 0, -19.62, -3.9, -18.48, -7.65, -16.63, -11.11, -14.14, -14.14, -11.11, -16.63, -7.65, -18.48, -3.9, -19.62, 0, -20, 3.9, -19.62, 7.65, -18.48, 11.11, -16.63, 14.14, -14.14, 16.63, -11.11, 18.48, -7.65, 19.62, -3.9)
+closed = true
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="CentreSpot" type="Polygon2D" parent="Lines"]
+color = Color(0.933333, 0.941176, 0.890196, 1)
+polygon = PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1)
+
+[node name="PenaltyBoxWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-168, -48, -132, -48, -132, 48, -168, 48)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="GoalAreaWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-168, -22, -156, -22, -156, 22, -168, 22)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="PenaltySpotWest" type="Polygon2D" parent="Lines"]
+color = Color(0.933333, 0.941176, 0.890196, 1)
+polygon = PackedVector2Array(-145, -1, -143, -1, -143, 1, -145, 1)
+
+[node name="PenaltyArcWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-132, -16, -129.26, -13.51, -127.02, -10.56, -125.36, -7.25, -124.34, -3.69, -124, 0, -124.34, 3.69, -125.36, 7.25, -127.02, 10.56, -129.26, 13.51, -132, 16)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="PenaltyBoxEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(168, -48, 132, -48, 132, 48, 168, 48)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="GoalAreaEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(168, -22, 156, -22, 156, 22, 168, 22)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="PenaltySpotEast" type="Polygon2D" parent="Lines"]
+color = Color(0.933333, 0.941176, 0.890196, 1)
+polygon = PackedVector2Array(143, -1, 145, -1, 145, 1, 143, 1)
+
+[node name="PenaltyArcEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(132, -16, 129.26, -13.51, 127.02, -10.56, 125.36, -7.25, 124.34, -3.69, 124, 0, 124.34, 3.69, 125.36, 7.25, 127.02, 10.56, 129.26, 13.51, 132, 16)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="CornerNW" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-164, -104, -164.3, -102.47, -165.17, -101.17, -166.47, -100.3, -168, -100)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="CornerNE" type="Line2D" parent="Lines"]
+points = PackedVector2Array(168, -100, 166.47, -100.3, 165.17, -101.17, 164.3, -102.47, 164, -104)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="CornerSE" type="Line2D" parent="Lines"]
+points = PackedVector2Array(164, 104, 164.3, 102.47, 165.17, 101.17, 166.47, 100.3, 168, 100)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="CornerSW" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-168, 100, -166.47, 100.3, -165.17, 101.17, -164.3, 102.47, -164, 104)
+width = 1
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="Goals" type="Node2D" parent="."]
+
+[node name="GoalWest" type="Node2D" parent="Goals"]
+
+[node name="Net" type="Polygon2D" parent="Goals/GoalWest"]
+color = Color(0.74902, 0.776471, 0.733333, 0.6)
+polygon = PackedVector2Array(-168, -15, -174, -15, -174, 15, -168, 15)
+
+[node name="Frame" type="Line2D" parent="Goals/GoalWest"]
+points = PackedVector2Array(-168, -15, -174, -15, -174, 15, -168, 15)
+width = 1
+default_color = Color(0.811765, 0.827451, 0.796078, 1)
+
+[node name="Crossbar" type="Line2D" parent="Goals/GoalWest"]
+points = PackedVector2Array(-168, -15, -168, 15)
+width = 2
+default_color = Color(0.933333, 0.941176, 0.890196, 1)
+
+[node name="GoalEast" type="Node2D" parent="Goals"]
+
+[node name="Net" type="Polygon2D" parent="Goals/GoalEast"]
+color = Color(0.74902, 0.776471, 0.733333, 0.6)
+polygon = PackedVector2Array(168, -15, 174, -15, 174, 15, 168, 15)
+
+[node name="Frame" type="Line2D" parent="Goals/GoalEast"]
+points = PackedVector2Array(168, -15, 174, -15, 174, 15, 168, 15)
+width = 1
+default_color = Color(0.811765, 0.827451, 0.796078, 1)
+
+[node name="Crossbar" type="Line2D" parent="Goals/GoalEast"]
+points = PackedVector2Array(168, -15, 168, 15)
+width = 2
+default_color = Color(0.933333, 0.941176, 0.890196, 1)

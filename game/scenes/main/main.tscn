@@ -81,6 +81,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="105_minigame_entry"]
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_1.tres" id="106_loc_court_1"]
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_2.tres" id="107_loc_court_2"]
+[ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings.tscn" id="108_court_markings"]
+[ext_resource type="PackedScene" path="res://scenes/world/football_pitch.tscn" id="109_football_pitch"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4366,17 +4368,8 @@ position = Vector2(-972, -2434)
 [node name="Tree028" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-128, -2458)
 
-[node name="Tree029" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(30, -2426)
-
 [node name="Tree030" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
 position = Vector2(332, -2403)
-
-[node name="Tree031" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(89, -2323)
-
-[node name="Tree032" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
-position = Vector2(244, -2293)
 
 [node name="Tree033" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
 position = Vector2(463, -2300)
@@ -4600,6 +4593,18 @@ position = Vector2(-32, -2741)
 
 [node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
 
+[node name="FootballPitchGround" parent="." instance=ExtResource("109_football_pitch")]
+position = Vector2(118.2, -2268)
+rotation = 0.7620135
+
+[node name="BasketballCourtMarkings1" parent="." instance=ExtResource("108_court_markings")]
+position = Vector2(478.27582, -1885.6272)
+rotation = -0.8087828
+
+[node name="BasketballCourtMarkings2" parent="." instance=ExtResource("108_court_markings")]
+position = Vector2(324.5578, -2032.3191)
+rotation = -0.8087828
+
 [node name="GateStreet" parent="." instance=ExtResource("25_street")]
 
 [node name="NetLobby" parent="World" instance=ExtResource("101_net_lobby")]
@@ -4615,7 +4620,7 @@ target_spawn = &"entrance"
 metadata/placement = "provisional (G5): the middle of the Tòa A facade where the forecourt path meets the plaza; no real entrance is verified (CAMPUS_REFERENCE.md)"
 
 [node name="BasketballCourts" type="Node2D" parent="World"]
-metadata/note = "Ném bóng entry points (G6a) at the centres of the two courts behind Tòa C (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional, no hoops drawn on the campus yet."
+metadata/note = "Ném bóng entry points (G6a) at the centres of the two courts behind Tòa C (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional. The painted lines and hoop stands are BasketballCourtMarkings1/2 (display only)."
 
 [node name="Court1" parent="World/BasketballCourts" instance=ExtResource("105_minigame_entry")]
 position = Vector2(478, -1886)
