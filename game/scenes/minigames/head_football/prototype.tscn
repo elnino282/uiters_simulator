@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="pitch"]
+
+[sub_resource type="StyleBoxFlat" id="card"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.93, 0.90, 0.82, 1)
+border_width_top = 4
+border_color = Color(0.03, 0.33, 0.82, 1)
+shadow_color = Color(0.10, 0.14, 0.16, 0.8)
+shadow_size = 2
+shadow_offset = Vector2(3, 4)
+
+[node name="HeadFootball" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("screen")
+
+[node name="Pitch" type="Node2D" parent="."]
+script = ExtResource("pitch")
+
+[node name="HUD" type="Control" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Strip" type="ColorRect" parent="HUD"]
+color = Color(0.09, 0.15, 0.21, 1)
+anchor_right = 1.0
+offset_bottom = 32.0
+mouse_filter = 2
+
+[node name="VariantName" type="Label" parent="HUD"]
+unique_name_in_owner = true
+theme_type_variation = &"MinigameHudLabel"
+offset_left = 12.0
+offset_bottom = 32.0
+vertical_alignment = 1
+
+[node name="Clock" type="Label" parent="HUD"]
+unique_name_in_owner = true
+theme_type_variation = &"OnlineOnDark"
+offset_left = 404.0
+offset_bottom = 32.0
+vertical_alignment = 1
+
+[node name="Score" type="Label" parent="HUD"]
+unique_name_in_owner = true
+theme_type_variation = &"OnlineOnDark"
+anchor_right = 1.0
+offset_bottom = 32.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pause" type="Button" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 529.0
+offset_top = 3.0
+offset_right = 634.0
+offset_bottom = 29.0
+text = "Tạm dừng"
+
+[node name="Banner" type="Label" parent="HUD"]
+unique_name_in_owner = true
+theme_type_variation = &"MinigamePopupBig"
+theme_override_colors/font_outline_color = Color(0.13, 0.12, 0.2, 1)
+theme_override_constants/outline_size = 4
+anchor_right = 1.0
+offset_top = 70.0
+horizontal_alignment = 1
+
+[node name="Skip" type="Button" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 270.0
+offset_top = 114.0
+offset_right = 370.0
+text = "Giao bóng"
+
+[node name="SuperState" type="Label" parent="HUD"]
+unique_name_in_owner = true
+theme_type_variation = &"OnlineOnDark"
+theme_override_colors/font_outline_color = Color(0.09, 0.15, 0.21, 1)
+theme_override_constants/outline_size = 4
+anchor_right = 1.0
+offset_top = 319.0
+horizontal_alignment = 1
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.07, 0.12, 0.17, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Shade"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Shade/Center"]
+theme_override_styles/panel = SubResource("card")
+
+[node name="Setup" type="VBoxContainer" parent="Shade/Center/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(344, 0)
+theme_override_constants/separation = 3
+
+[node name="Heading" type="Label" parent="Shade/Center/Panel/Setup"]
+theme_type_variation = &"OnlineHeading"
+text = "UIT Head Football"
+horizontal_alignment = 1
+
+[node name="Choices" type="HBoxContainer" parent="Shade/Center/Panel/Setup"]
+alignment = 1
+
+[node name="Variant" type="OptionButton" parent="Shade/Center/Panel/Setup/Choices"]
+unique_name_in_owner = true
+
+[node name="Scenario" type="OptionButton" parent="Shade/Center/Panel/Setup/Choices"]
+unique_name_in_owner = true
+
+[node name="Mirror" type="CheckButton" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+text = "Đổi phía tình huống"
+
+[node name="Super" type="CheckButton" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+text = "Siêu sút · mỗi bên một lượt"
+
+[node name="Reduced" type="CheckButton" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+text = "Giảm chuyển động"
+
+[node name="Legend" type="Label" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+theme_type_variation = &"UiInkLabel"
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+theme_type_variation = &"UiInkLabel"
+horizontal_alignment = 1
+
+[node name="Start" type="Button" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+text = "Vào trận"
+
+[node name="Break" type="VBoxContainer" parent="Shade/Center/Panel"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(235, 0)
+
+[node name="BreakHeading" type="Label" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+theme_type_variation = &"UiInkLabel"
+horizontal_alignment = 1
+
+[node name="FinalScore" type="Label" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+theme_type_variation = &"OnlineHeading"
+horizontal_alignment = 1
+
+[node name="LastGoal" type="Label" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+theme_type_variation = &"UiInkLabel"
+horizontal_alignment = 1
+
+[node name="Continue" type="Button" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+text = "Tiếp tục"
+
+[node name="Replay" type="Button" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+text = "Đấu lại"
+
+[node name="SetupButton" type="Button" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+text = "Về sân thử"

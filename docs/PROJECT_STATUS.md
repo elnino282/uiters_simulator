@@ -18,6 +18,8 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **UIT Head Football (2026-11-19):** standalone two-player Classic / Hybrid / WOW trials, three mirrored drills, raised goals, ball-relative kicks with volleys and lobs over a standing rival, and a short preview marking the first contact, a dedicated Web playtest preset and a fixed-step regression suite. The next decision depends on a six-pair playtest. [Run the prototype and record results](HEAD_FOOTBALL_PLAYTEST.md).
+
 - **Playable today:** title screen (Bắt đầu, Thoát) → outside gate A → show the admission letter to the guard, which
   unlocks the M map → the "!" leads to the Tòa A door → E goes into a greybox lobby where An takes the letter and
   gives the student card (the lanyard shows at once) and Huy gives the UIT polo (worn at once) and unlocks the freshman

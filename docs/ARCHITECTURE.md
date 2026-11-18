@@ -7,6 +7,12 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10).
 
+## Sân thử UIT Head Football (2026-11-19)
+
+`FootballScreen` nhận hai cụm action `hf_p1_*` và `hf_p2_*`, giữ các lần nhấn ngắn giữa hai tick và chuyển hai mặt nạ nút vào `FootballMatch.step` ở 60 Hz. Lõi `RefCounted` sở hữu bóng, hai cầu thủ, pha trận, giờ và điểm. `FootballParams` chứa thông số chung. Mỗi tick chia đường đi của bóng thành các đoạn nhỏ hơn nửa bán kính và giải quyết tiếp xúc đồng thời của hai người từ cùng một trạng thái. Classic và Hybrid thay luật tiếp xúc. Hybrid và WOW cùng dùng một luật; Super là tùy chọn thử riêng. Xà cao 145 px và đỉnh cú nhảy nâng chân khoảng 98 px. Trong cửa sổ sút, bóng trong `kick_reach` quanh hông, thấp hơn đỉnh đầu và không ở sau lưng thì bị sút, nên cú vô-lê thắng va chạm đầu và thân. Classic dùng hai góc cố định: căng, và lốp cho bóng trên gối hoặc bóng trên cỏ trong `chip_reach`. Hybrid lấy hướng từ `kick_origin()` tới bóng, cộng `kick_upward_bias` rồi kẹp góc. Gốc này nằm ngay dưới mặt cỏ, nên bóng trên cỏ càng sát chân thì càng bổng. Tốc độ tăng theo `kick_flat_bonus` khi cú sút càng căng. Bóng và cầu thủ dùng lưới vật lý 1/256 px để giảm sai số trái/phải.
+
+`FootballMatch.preview_kick` dự báo cú sút trên bản sao trạng thái, dùng cùng bước 60 Hz và trả hướng sút, điểm tiếp xúc và loại va chạm đầu tiên trong 0,3 giây hoặc 96 px. Lõi ghi va chạm tại bước con để view vẽ đúng điểm trước khi bóng nảy. Hướng chân chốt theo phía có bóng khi bắt đầu sút. `FootballPitchView` vẽ mũi tên sát bóng và tối đa sáu điểm cho từng ghế và nhận signal va chạm để phát SFX và hiệu ứng. Hit-stop giữ hình sân trong hai tick; đồng hồ và input tiếp tục chạy. Scene độc lập và preset Web thử nghiệm dùng cùng điểm vào. Xem [hướng dẫn sân thử](HEAD_FOOTBALL_PLAYTEST.md).
+
 ## Đối kháng nhìn ngang (G8R, PD-059, 2026-11-17)
 
 Luật và art: [BASKETBALL.md](BASKETBALL.md) mục R (R.10 là màn đấu). Lõi `MatchSim` không đổi bề mặt; chỉ phần nhìn được viết lại.
