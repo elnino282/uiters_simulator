@@ -4365,9 +4365,6 @@ position = Vector2(-422, -2555)
 [node name="Tree027" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-972, -2434)
 
-[node name="Tree028" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(-128, -2458)
-
 [node name="Tree030" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
 position = Vector2(332, -2403)
 
