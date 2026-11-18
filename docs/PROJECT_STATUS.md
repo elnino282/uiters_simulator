@@ -48,6 +48,9 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   button); each shot shows its grade (Hoàn hảo +2, Bóng sạch +1, Đập bảng, Chạm vành), "+N", "xN", net and rim
   motion. The game's own pause keeps the campus running; the result is one card with "Kỷ lục mới!" and the Băng đô
   progress. No sound yet. Đối kháng shows "Sắp có".
+- **Sports area on the map (2026-11-18):** the two courts behind Tòa C show a concrete surface, painted lines and a
+  hoop stand at each end, and a scaled football pitch lies on the lawn between the main road, the spur road and Tòa D (display only; game choice, see
+  [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). `sports_ground_test` checks their place.
 - **Scores (G6b):** online, an Arcade round is opened on the server at the court and its summary checked and saved
   (points); the menu shows the record, the week's leader and "Đang xem", the result the leaderboard (Tuần này / Mọi
   lúc). 20 makes in one round unlock the headband (code-drawn, red-orange with a white stripe), with a notice. Offline
