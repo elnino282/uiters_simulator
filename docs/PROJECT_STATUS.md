@@ -18,7 +18,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
-- **UIT Head Football (2026-11-19):** standalone two-player Classic / Hybrid / WOW trials, three mirrored drills, raised goals, ball-relative kicks with volleys and lobs over a standing rival, and a short preview marking the first contact, a dedicated Web playtest preset and a fixed-step regression suite. The next decision depends on a six-pair playtest. [Run the prototype and record results](HEAD_FOOTBALL_PLAYTEST.md).
+- **UIT Head Football (2026-11-19, PD-066 Proposed):** on the campus, E at the football pitch (between Tòa C and the
+  Tòa D plaza) opens a 1v1 against the computer at Dễ / Vừa / Khó (60 s, 3-2-1 kick-off, one Super each, draws allowed).
+  The ball flies at 0.75 of the players' clock with air drag, grass grip, a cap on header speed and a ball that rolls off
+  a crown; kicks volley, lob and chip over a standing rival. The standalone A/B/C prototype and its Web preset stay for
+  the six-pair playtest. [How to play and test](HEAD_FOOTBALL_PLAYTEST.md).
 
 - **Playable today:** title screen (Bắt đầu, Thoát) → outside gate A → show the admission letter to the guard, which
   unlocks the M map → the "!" leads to the Tòa A door → E goes into a greybox lobby where An takes the letter and
@@ -98,6 +102,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-3 | Ném trên không bằng thanh lực theo cú nhảy, stamina cho lướt kèm vạch dưới thẻ tên (PD-063, [BASKETBALL.md](BASKETBALL.md) T.10) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-3 (chơi thử). Chưa commit |
 | G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-4 (chơi thử). Chưa commit |
 | G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-5 (chơi thử). Chưa commit |
+| HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Làm xong 2026-11-19 trên `feat/head-football-prototype` (PR #78); PD-066 chờ chủ dự án duyệt, chờ chơi thử |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline

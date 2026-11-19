@@ -53,6 +53,7 @@ var _display_name: String = ""
 var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
+var football: FootballWiring
 ## The Esc menu (G10): its tabs across the wardrobe, the map and the menu's pages, and what the pages show.
 var menu: MenuWiring
 var menu_pages: MenuPages
@@ -103,6 +104,8 @@ func _ready() -> void:
 	piano.bind_net(net)
 	piano.has_item = gameplay.inventory.has_item
 	piano.items_received.connect(_on_items_received)
+	football = FootballWiring.new(gameplay.modes, minigame_host)
+	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
 	menu.open_wardrobe = _on_wardrobe_requested
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
@@ -141,6 +144,8 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			basketball.open(court_id)
 		&"piano":
 			piano.open(court_id)
+		&"football":
+			football.open(court_id)
 
 
 ## Đăng xuất in Cài đặt: leave the server and go back to the title screen (there is no local save, PD-048).

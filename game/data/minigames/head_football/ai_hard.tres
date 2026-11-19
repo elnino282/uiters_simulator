@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FootballAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/head_football/ai/football_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"hard"
+display_name = "Khó"
+reaction_ticks = 7
+think_ticks = 5
+speed = 1.0
+prediction = 2
+kick_accuracy = 0.95
+mistake_chance = 0.0
+jump_chance = 0.98
+header_aggression = 0.98
+defense_priority = 1.0
+recover_ticks = 9
+super_rate = 0.6
+bicycle_rate = 0.05

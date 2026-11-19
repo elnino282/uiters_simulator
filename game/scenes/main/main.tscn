@@ -4636,6 +4636,16 @@ prompt = "Sân bóng rổ"
 game_id = &"basketball"
 court_id = &"loc_basketball_court_2"
 
+[node name="FootballPitch" type="Node2D" parent="World"]
+metadata/note = "Head football entry point (PD-066) at the centre of the football pitch between Tòa C and the Tòa D plaza (FootballPitchGround, display only); provisional like the courts."
+
+[node name="Entry" parent="World/FootballPitch" instance=ExtResource("105_minigame_entry")]
+position = Vector2(118, -2268)
+subject_id = &"pitch_football"
+prompt = "Sân bóng đá"
+game_id = &"football"
+court_id = &"loc_football_pitch"
+
 [node name="Spawns" type="Node2D" parent="World"]
 metadata/note = "Where doors put the player on the campus (LevelFacade.spawns, G5)."
 
@@ -4658,7 +4668,7 @@ readable_signs = [NodePath("../World/GateA/StoneSignReader")]
 spawns = NodePath("../World/Spawns")
 exits = [NodePath("../World/ToaADoor")]
 camera = NodePath("../Camera2D")
-minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2")]
+minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry")]
 metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost loads the campus."
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]

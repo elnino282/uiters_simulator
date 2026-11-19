@@ -92,10 +92,11 @@ func _check_screen(screen: Control, copy: Dictionary, label: String) -> void:
 			check(_fits(control), "%s text fits: %s '%s'" % [label, control.name, control.get("text")])
 func _test_entries() -> void:
 	var facade := game.level_host.facade()
-	check_eq(facade.minigame_entries.size(), 2, "The campus has two minigame entries")
+	var courts := facade.minigame_entries.filter(func(entry: MinigameEntry) -> bool: return entry.game_id == &"basketball")
+	check_eq(courts.size(), 2, "The campus has two basketball entries")
 	var space := facade.player.get_world_2d().direct_space_state
-	for entry in facade.minigame_entries:
-		check(entry.game_id == &"basketball" and COURTS.has(entry.court_id), "%s opens basketball at a court" % entry.name)
+	for entry: MinigameEntry in courts:
+		check(COURTS.has(entry.court_id), "%s opens basketball at a court" % entry.name)
 		check((COURTS[entry.court_id] as Rect2).has_point(entry.global_position), "%s stands inside its court polygon" % entry.name)
 		check_eq(entry.prompt, "Sân bóng rổ", "%s prompt" % entry.name)
 		check(facade.locations.get_location_ids().has(entry.court_id), "%s has its location trigger" % entry.court_id)

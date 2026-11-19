@@ -4,7 +4,7 @@ extends RefCounted
 
 enum VariantMode { CLASSIC, HYBRID, WOW }
 enum Scenario { MATCH, ROLL, HEADER, SAVE }
-enum Phase { LIVE, GOAL, FINISHED }
+enum Phase { KICKOFF, LIVE, GOAL, FINISHED }
 enum Impact { NONE, GRASS, FRAME, PLAYER, GOAL }
 
 class KickPreview:
@@ -27,6 +27,23 @@ const HEAD := 20.0
 const DT := 1.0 / 60.0
 # Keep mirrored contacts on the same subpixel grid even near opposite edges.
 const SUBPIXEL := Vector2(1.0 / 256.0, 1.0 / 256.0)
+## A grass impact slower than this settles instead of bouncing.
+const BOUNCE_SPEED := 34.0
+## A slow ball on top of a crossbar is pushed back into play at this speed.
+const BAR_ROLL := 41.0
+## A ball is still for the stuck check below this speed, and stuck while it stays within this distance.
+const STILL_SPEED := 45.0
+const STILL_DISTANCE := 12.0
+## Ticks the match may run on after time while the ball is flying into a goal.
+const BUZZER_TICKS := 90
+## Players clash heads and at most this far apart per tick.
+const CLASH_PUSH := 6.0
+## Half-width of the torso and legs. Two players head to head (40 px apart) both reach a ball between them.
+const BODY := 13.0
+## Sideways speed of a ball squeezed out from between the two players.
+const SQUEEZE_SIDE := 110.0
+## How far each player is knocked back from a ball squeezed between them.
+const SQUEEZE_KNOCK := 8.0
 
 var params: FootballParams
 var hybrid: bool
@@ -48,10 +65,32 @@ var _impact_at: Vector2
 var _ball_strikes: int = 0
 var _kick_origin: Vector2
 var _kick_direction: Vector2
+## Ticks left of the 3-2-1 before the first kick-off (Phase.KICKOFF).
+var kickoff_ticks: int = 0
+## How fast the ball turns (radians per second, positive clockwise). The view draws it; nothing reads it back.
+var spin: float = 0.0
+## The last kick's style (&"drive", &"volley", &"chip", &"down", &"super") and the last single touch's
+## (a kick style, &"head" or &"body"); a goal keeps the touch that scored it in goal_style.
+var last_kick_style: StringName = &""
+var touch_style: StringName = &""
+var goal_style: StringName = &""
+## Ticks left of play after time while a shot is still flying in (-1: not started).
+var overtime_left: int = -1
+## The live match looks ahead for saves; kick previews and projections switch it off.
+var projections: bool = true
+## Seat whose goal the ball is flying into at the start of this tick (-1: none), and who touched it since.
+var _threat_seat: int = -1
+var _save_candidate: int = -1
+var _ahead_defender: int = -1
+## Bits of what the ball touched this tick: 1 and 2 the players, 4 the frame or a wall.
+var _contacts: int = 0
+var _stuck_ticks: int = 0
+var _stuck_anchor: Vector2
 
 
 func _init(mode: VariantMode = VariantMode.CLASSIC, setup: Scenario = Scenario.MATCH,
-		reverse: bool = false, super_shot: bool = false, tuning: FootballParams = PARAMS) -> void:
+		reverse: bool = false, super_shot: bool = false, tuning: FootballParams = PARAMS,
+		countdown: bool = false) -> void:
 	params = tuning
 	hybrid = mode != VariantMode.CLASSIC
 	scenario = setup
@@ -60,6 +99,9 @@ func _init(mode: VariantMode = VariantMode.CLASSIC, setup: Scenario = Scenario.M
 		players.append(FootballPlayer.new(facing, mode == VariantMode.WOW and super_shot))
 	ticks_left = params.match_seconds * 60
 	_serve()
+	if countdown and params.countdown_ticks > 0:
+		phase = Phase.KICKOFF
+		kickoff_ticks = params.countdown_ticks
 
 
 func _serve() -> void:
@@ -71,15 +113,15 @@ func _serve() -> void:
 		Scenario.ROLL:
 			left = 170
 			ball = Vector2(251, FLOOR - BALL)
-			velocity = Vector2(-105, 0)
+			velocity = Vector2(-79, 0)
 		Scenario.HEADER:
 			left = 223
 			ball = Vector2(300, 82)
-			velocity = Vector2(-85, 32)
+			velocity = Vector2(-64, 24)
 		Scenario.SAVE:
 			left = 69
 			ball = Vector2(200, BAR_Y - 26)
-			velocity = Vector2(-280, -46)
+			velocity = Vector2(-210, -34.5)
 	if mirrored:
 		players[0].reset(Vector2(WIDTH - right, FLOOR))
 		players[1].reset(Vector2(WIDTH - left, FLOOR))
@@ -90,11 +132,20 @@ func _serve() -> void:
 		players[1].reset(Vector2(right, FLOOR))
 	last_touch = -1
 	_heads_touching = false
+	spin = 0.0
 	phase = Phase.LIVE
 
 
 func step(left_keys: int, right_keys: int) -> void:
 	if phase == Phase.FINISHED:
+		return
+	if phase == Phase.KICKOFF:
+		# The 3-2-1: nobody moves and the clock waits. Held keys do not fire on the first live tick.
+		players[0].previous = left_keys
+		players[1].previous = right_keys
+		kickoff_ticks -= 1
+		if kickoff_ticks <= 0:
+			phase = Phase.LIVE
 		return
 	if phase == Phase.GOAL:
 		players[0].previous = left_keys
@@ -103,11 +154,26 @@ func step(left_keys: int, right_keys: int) -> void:
 		if goal_ticks <= 0:
 			_serve()
 		return
-	players[0].step(left_keys, hybrid, params, ball.x)
-	players[1].step(right_keys, hybrid, params, ball.x)
+	players[0].step(left_keys, hybrid, params, ball)
+	players[1].step(right_keys, hybrid, params, ball)
 	_separate_players()
+	_threat_seat = _threatened_seat()
+	_save_candidate = -1
+	_advance_ball(true)
+	if _save_candidate >= 0 and phase == Phase.LIVE:
+		if goal_ahead(60) < 0 or _ahead_defender != _save_candidate:
+			contact.emit(&"save", _save_candidate)
+	_check_stuck()
+	if ball.y >= FLOOR - BALL - 0.5:
+		spin = velocity.x / BALL
+	_tick_clock()
+
+
+## One tick of the ball: gravity, then substeps of travel, touches and the frame. Projections leave the players out.
+func _advance_ball(with_players: bool) -> void:
 	_impact = Impact.NONE
 	_ball_strikes = 0
+	_contacts = 0
 	velocity.y += params.ball_gravity * DT
 	velocity = velocity.limit_length(params.max_ball_speed)
 	# Sample the travel in increments smaller than half the ball radius, even on a Super.
@@ -115,17 +181,80 @@ func step(left_keys: int, right_keys: int) -> void:
 	var slice_dt := DT / slices
 	for substep in slices:
 		var from := ball
+		velocity *= 1.0 - params.air_drag * slice_dt
 		ball = snap_position(ball + velocity * slice_dt)
-		_touch_players()
+		if with_players:
+			_touch_players()
 		velocity = velocity.limit_length(params.max_ball_speed)
 		_touch_ground_and_frame(from, slice_dt)
 		ball = snap_position(ball)
 		velocity = (velocity / SUBPIXEL).round() * SUBPIXEL
 		if phase == Phase.GOAL:
 			break
-	ticks_left -= 1
-	if ticks_left <= 0:
+
+
+## The clock runs out; a shot already flying into a goal may still finish (SÁT GIỜ).
+func _tick_clock() -> void:
+	ticks_left = maxi(ticks_left - 1, 0)
+	if ticks_left > 0:
+		return
+	if phase == Phase.GOAL:
+		if overtime_left >= 0:
+			contact.emit(&"buzzer", scorer)
 		phase = Phase.FINISHED
+	elif overtime_left < 0 and goal_ahead(60) >= 0:
+		overtime_left = BUZZER_TICKS
+	elif overtime_left > 0 and goal_ahead(60) >= 0:
+		overtime_left -= 1
+	else:
+		phase = Phase.FINISHED
+
+
+## Ticks until the ball, flying free of the players, would cross a goal line under the bar; -1 if it does not within
+## `ticks`. Records whose goal that is (_ahead_defender). Uses this match's own ball physics on a copy.
+func goal_ahead(ticks: int) -> int:
+	_ahead_defender = -1
+	if phase != Phase.LIVE:
+		return -1
+	var trial := FootballMatch.new(VariantMode.HYBRID if hybrid else VariantMode.CLASSIC, scenario, mirrored, false,
+			params)
+	trial.projections = false
+	trial.ball = ball
+	trial.velocity = velocity
+	for t in ticks:
+		trial._advance_ball(false)
+		if trial.phase == Phase.GOAL:
+			# A goal at the left line is seat 0's goal.
+			_ahead_defender = 1 - trial.scorer
+			return t
+	return -1
+
+
+func _threatened_seat() -> int:
+	if not projections or velocity.length() < 120.0:
+		return -1
+	return _ahead_defender if goal_ahead(60) >= 0 else -1
+
+
+## A ball wedged between players, or between a player and the frame, or lying up on someone's head or the bar, that
+## stays within a few pixels (still, or rattling back and forth) for `stuck_ticks` is dropped back into play: it pops
+## up and out to one side.
+func _check_stuck() -> void:
+	var wedged := _contacts != 0 and (_contacts not in [1, 2, 4] or ball.y < FLOOR - BALL - 2.0)
+	var free_on_grass := _contacts == 0 and ball.y >= FLOOR - BALL - 2.0
+	if phase != Phase.LIVE or free_on_grass or (_stuck_ticks > 0 and ball.distance_to(_stuck_anchor) > STILL_DISTANCE):
+		_stuck_ticks = 0
+	if _stuck_ticks == 0:
+		if phase != Phase.LIVE or not wedged:
+			return
+		_stuck_anchor = ball
+	_stuck_ticks += 1
+	if _stuck_ticks >= params.stuck_ticks:
+		_stuck_ticks = 0
+		var side := _escape_side() if _contacts & 3 == 3 else (1.0 if ball.x < WIDTH * 0.5 else -1.0)
+		velocity = Vector2(side * SQUEEZE_SIDE, -260.0)
+		last_touch = -1
+		contact.emit(&"drop_ball", -1)
 
 
 func _separate_players() -> void:
@@ -137,14 +266,24 @@ func _separate_players() -> void:
 	if touching:
 		if not _heads_touching:
 			contact.emit(&"clash", -1)
-		# Push apart sideways while letting a jumping athlete clear the other.
-		var separation := sqrt(maxf(0, 4.0 * HEAD * HEAD - offset.y * offset.y))
-		var push := (separation - absf(offset.x)) * 0.5
-		var direction := -1.0 if offset.x < 0 else 1.0
-		a.feet.x = clampf(a.feet.x - direction * push, 38, WIDTH - 38)
-		b.feet.x = clampf(b.feet.x + direction * push, 38, WIDTH - 38)
-		a.feet = snap_position(a.feet)
-		b.feet = snap_position(b.feet)
+		var upper := a if offset.y > 0 else b
+		var lower := b if upper == a else a
+		if absf(offset.y) > 1.5 * HEAD and absf(offset.x) < HEAD and upper.velocity.y > 0:
+			# Coming down on the other's head: bounce off it instead of being shoved aside.
+			var rise := sqrt(maxf(0, 4.0 * HEAD * HEAD - offset.x * offset.x))
+			upper.feet.y = lower.head().y - rise + (upper.feet.y - upper.head().y)
+			upper.velocity.y = -params.jump_speed * 0.2
+			upper.feet = snap_position(upper.feet)
+			contact.emit(&"stomp", players.find(upper))
+		else:
+			# Push apart sideways (a few pixels a tick) while letting a jumping athlete clear the other.
+			var separation := sqrt(maxf(0, 4.0 * HEAD * HEAD - offset.y * offset.y))
+			var push := minf((separation - absf(offset.x)) * 0.5, CLASH_PUSH)
+			var direction := -1.0 if offset.x < 0 else 1.0
+			a.feet.x = clampf(a.feet.x - direction * push, 38, WIDTH - 38)
+			b.feet.x = clampf(b.feet.x + direction * push, 38, WIDTH - 38)
+			a.feet = snap_position(a.feet)
+			b.feet = snap_position(b.feet)
 	_heads_touching = touching
 
 
@@ -153,19 +292,31 @@ func _touch_players() -> void:
 	var correction := Vector2.ZERO
 	var impulses := Vector2.ZERO
 	var kicks := Vector2.ZERO
+	var super_kicks := Vector2.ZERO
 	var strikes := 0
+	var supers := 0
 	var touches := 0
 	var audible := false
 	var seat := -1
 	var kind: StringName = &"head"
+	var style: StringName = &""
+	var normals: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+	var crowns := 0
 	for i in players.size():
 		var p := players[i]
-		if p.can_strike() and _in_kick_reach(p):
+		if p.can_strike() and (_in_bicycle_reach(p) if p.move == &"bicycle" else _in_kick_reach(p)):
 			p.hit = true
-			kicks += _kick_velocity(p)
+			var kick := _kick_velocity(p)
+			if style.is_empty() or p.charged:
+				style = _kick_style(p, kick)
+			if p.charged:
+				super_kicks += kick
+				supers += 1
+			kicks += kick
 			strikes += 1
 			touches += 1
 			seat = i
+			_contacts |= 1 << i
 			continue
 		var center := p.head()
 		var radius := HEAD
@@ -173,24 +324,65 @@ func _touch_players() -> void:
 		if ball.distance_squared_to(center) >= (HEAD + BALL) ** 2:
 			# Capsule for the torso and standing leg. A passive touch never fires a kick.
 			center = Vector2(p.feet.x, clampf(ball.y, p.feet.y - 42, p.feet.y - 10))
-			radius = 10
+			radius = BODY
 			surface = &"body"
 		var delta := ball - center
 		var depth := radius + BALL - delta.length()
 		if depth <= 0:
 			continue
 		var normal := delta.normalized() if not delta.is_zero_approx() else Vector2.UP
+		if surface == &"body" and delta.y > 0.0:
+			# Under the feet (or trodden on): squeeze out sideways, never down into the grass.
+			normal = Vector2(signf(delta.x) if absf(delta.x) > 0.5 else float(p.side), 0)
+			depth = radius + BALL - absf(delta.x)
+		normals[i] = normal
+		_contacts |= 1 << i
 		correction += normal * depth
+		if surface == &"head" and normal.y < -0.5:
+			crowns += 1
 		var along := (velocity - p.velocity).dot(normal)
 		if along < 0:
-			var impulse := -along * (1.62 if hybrid else 1.42)
-			impulses += normal * impulse
+			var rebound := 1.62 if hybrid else 1.42
+			if surface == &"body" and ball.y >= FLOOR - BALL - 1.0:
+				rebound = params.dribble_rebound
+			elif surface == &"body" and _can_trap(p, normal, along):
+				# Chest or thigh control: the ball dies against the body and drops at the feet.
+				rebound = params.trap_rebound
+				p.show_move(&"trap_chest" if ball.y < p.feet.y - 30.0 else &"trap_thigh")
+			elif surface == &"head":
+				p.show_move(&"header")
+			impulses += normal * (-along * rebound)
 			if hybrid:
 				impulses += (p.velocity - normal * p.velocity.dot(normal)) * 0.16
+			if surface == &"head" and normal.y < -0.95 and absf(velocity.x - p.velocity.x) < 12.0:
+				# A ball resting on the crown would balance forever; it rolls off toward the goal that player attacks.
+				impulses.x += p.side * params.head_slide
 			touches += 1
 			seat = i
 			kind = surface
 			audible = audible or -along > 22
+	if (strikes == 0 and normals[0].x * normals[1].x < 0 and absf(normals[0].y) < 0.5 and absf(normals[1].y) < 0.5
+			and velocity.y > -params.squeeze_pop * 0.5):
+		# Pinched between two players pushing from opposite sides: they bounce off each other and the ball squirts
+		# straight up between their heads.
+		for i in players.size():
+			var away := signf(players[i].feet.x - ball.x)
+			if away == 0.0:
+				away = -float(players[i].side)
+			players[i].feet.x = clampf(players[i].feet.x + away * SQUEEZE_KNOCK, 38, WIDTH - 38)
+			players[i].feet = snap_position(players[i].feet)
+			players[i].velocity.x = away * params.run_speed * 0.5
+		ball.y += minf(correction.y, 0.0) - 1.0
+		velocity = Vector2(0, -params.squeeze_pop)
+		last_touch = -1
+		touch_style = &""
+		_record_impact(Impact.PLAYER, ball)
+		contact.emit(&"scramble", -1)
+		return
+	if crowns == 2 and strikes == 0 and velocity.length() < 30.0:
+		# Lying still across both heads: it hops off over one of them.
+		correction.x = 0.0
+		impulses = Vector2(_escape_side() * SQUEEZE_SIDE, -140.0) - velocity
 	ball += correction
 	if strikes > 0:
 		_kick_origin = ball
@@ -198,17 +390,74 @@ func _touch_players() -> void:
 		_impact = Impact.NONE
 		if touches > strikes or _ball_strikes > 1:
 			_record_impact(Impact.PLAYER, ball)
-		velocity = kicks / strikes
+		# A Super beats any plain kick in the same instant.
+		velocity = super_kicks / supers if supers > 0 else kicks / strikes
 		_kick_direction = velocity.normalized()
+		spin = velocity.x / BALL
 		kind = &"kick"
+		last_kick_style = style
 	else:
 		if not correction.is_zero_approx() or touches > 0:
 			_record_impact(Impact.PLAYER, ball)
 		velocity += impulses
+		if touches > 0:
+			velocity = velocity.limit_length(params.touch_max_speed)
 	if touches > 0:
 		last_touch = seat if touches == 1 else -1
+		touch_style = (style if strikes > 0 else kind) if touches == 1 else &""
+		if seat == _threat_seat and touches == 1:
+			_save_candidate = seat
 		if audible or strikes > 0:
 			contact.emit(kind, last_touch)
+
+
+## Which way a ball trapped between the two players gets out: away from the middle between them, toward the lower
+## head when one player is up in the air, else toward the far half of the pitch.
+func _escape_side() -> float:
+	var side := signf(ball.x - (players[0].feet.x + players[1].feet.x) * 0.5)
+	if side == 0.0 and not is_equal_approx(players[0].feet.y, players[1].feet.y):
+		var lower := players[0] if players[0].feet.y > players[1].feet.y else players[1]
+		side = signf(lower.feet.x - ball.x)
+	if side == 0.0:
+		side = 1.0 if ball.x <= WIDTH * 0.5 else -1.0
+	return side
+
+
+## An overhead kick sends the ball back over the kicker's head toward the goal it attacks: flatter the higher it is
+## met (Classic: always flat).
+func _bicycle_velocity(player: FootballPlayer) -> Vector2:
+	var above := clampf(player.head().y - ball.y, 0.0, params.bicycle_reach)
+	var angle := 0.0 if not hybrid else deg_to_rad(lerpf(25.0, -15.0, above / params.bicycle_reach))
+	var direction := Vector2(player.side * cos(angle), -sin(angle))
+	var speed := params.kick_speed * params.bicycle_power * (1.0 + params.kick_flat_bonus * absf(direction.x))
+	speed *= 1.55 if player.charged else 1.0
+	return direction * speed
+
+
+## How a kick will read: a Super, a shot driven down, a volley of a ball in the air, a chip off the grass, or a drive.
+func _kick_style(player: FootballPlayer, kick: Vector2) -> StringName:
+	if player.charged:
+		return &"super"
+	if player.move == &"bicycle":
+		return &"bicycle"
+	var rise := rad_to_deg(atan2(-kick.y, absf(kick.x)))
+	if rise < -2.0:
+		return &"down"
+	var grounded := ball.y >= FLOOR - BALL - 4.0
+	if not grounded:
+		return &"volley"
+	return &"chip" if rise > 42.0 else &"drive"
+
+
+## A grounded player who is not kicking cushions a slow ball meeting its torso or thigh from the front.
+func _can_trap(player: FootballPlayer, normal: Vector2, along: float) -> bool:
+	return (player.feet.y >= FLOOR and player.swing == 0 and -along < params.trap_speed and absf(normal.y) < 0.7
+			and (ball.x - player.feet.x) * player.side > 0)
+
+
+## In an overhead kick the swing reaches a ball above the head.
+func _in_bicycle_reach(player: FootballPlayer) -> bool:
+	return ball.y < player.head().y and ball.distance_to(player.head()) <= params.bicycle_reach
 
 
 ## A ball beside the body can be volleyed up to head height; one on top of the head is a header.
@@ -219,6 +468,8 @@ func _in_kick_reach(player: FootballPlayer) -> bool:
 
 
 func _kick_velocity(player: FootballPlayer) -> Vector2:
+	if player.move == &"bicycle":
+		return _bicycle_velocity(player)
 	# Angles above the horizontal, toward the boot side. Classic has one drive and one lob,
 	# lofting a raised ball or a grass ball right at the toe.
 	var angle := atan(0.34)
@@ -241,7 +492,7 @@ func _kick_velocity(player: FootballPlayer) -> Vector2:
 	speed *= 1.55 if player.charged else 1.0
 	var impulse := direction * speed
 	if hybrid:
-		impulse += (player.velocity * 0.20).limit_length(speed * 0.20)
+		impulse += (player.velocity * 0.15).limit_length(speed * 0.15)
 	return impulse
 
 
@@ -258,14 +509,16 @@ func _touch_ground_and_frame(from: Vector2, slice_dt: float) -> void:
 			var fraction := (floor_center - from.y) / (ball.y - from.y)
 			_record_impact(Impact.GRASS, from.lerp(ball, fraction))
 		ball.y = floor_center
-		if velocity.y >= 45:
+		if velocity.y >= BOUNCE_SPEED:
 			velocity.y *= -params.ground_rebound
+			velocity.x *= params.grass_grip
 			contact.emit(&"bounce", -1)
 		else:
 			velocity.y = minf(velocity.y, 0)
 			velocity.x = move_toward(velocity.x, 0, params.rolling_drag * slice_dt)
 	if ball.y < CEILING + BALL:
 		ball.y = CEILING + BALL
+		_contacts |= 4
 		_record_impact(Impact.FRAME, ball)
 		velocity.y = absf(velocity.y) * params.rebound
 	var left := ball.x < WIDTH * 0.5
@@ -276,14 +529,15 @@ func _touch_ground_and_frame(from: Vector2, slice_dt: float) -> void:
 	if offset.length() < BALL + 3.0:
 		var normal := offset.normalized() if not offset.is_zero_approx() else Vector2.UP
 		ball = bar + normal * (BALL + 3.0)
+		_contacts |= 4
 		_record_impact(Impact.FRAME, ball)
 		if velocity.dot(normal) < 0:
 			var impact := -velocity.dot(normal)
 			velocity -= normal * velocity.dot(normal) * (1 + params.rebound)
 			if impact > 25:
 				contact.emit(&"bar", -1)
-		if normal.y < -0.8 and velocity.length() < 55:
-			velocity.x = side * 55.0
+		if normal.y < -0.8 and velocity.length() < BAR_ROLL:
+			velocity.x = side * BAR_ROLL
 	var goal_threshold := line - side * BALL
 	if ((from.x - goal_threshold) * side > 0 and (ball.x - goal_threshold) * side <= 0
 			and velocity.x * side < 0):
@@ -293,6 +547,7 @@ func _touch_ground_and_frame(from: Vector2, slice_dt: float) -> void:
 			return
 	if ball.x < BALL or ball.x > WIDTH - BALL:
 		ball.x = clampf(ball.x, BALL, WIDTH - BALL)
+		_contacts |= 4
 		_record_impact(Impact.FRAME, ball)
 		velocity.x = side * absf(velocity.x) * params.rebound
 
@@ -303,6 +558,7 @@ func _score_goal(left: bool, crossing: Vector2) -> void:
 	scorer = 1 if left else 0
 	score[scorer] += 1
 	own_goal = last_touch == 1 - scorer
+	goal_style = touch_style if last_touch == scorer else &""
 	phase = Phase.GOAL
 	goal_ticks = 42
 	contact.emit(&"goal", scorer)
@@ -313,8 +569,11 @@ static func snap_position(point: Vector2) -> Vector2:
 	return ((point - pitch_center) / SUBPIXEL).round() * SUBPIXEL + pitch_center
 
 
-## Simulate one fresh kick while both players keep their current movement input.
-func preview_kick(seat: int, left_keys: int, right_keys: int) -> KickPreview:
+## Simulate one fresh kick while both players keep their current movement input. The player's guide stops at the
+## first impact or after 96 px. The AI passes `through` to follow the shot past grass and frame bounces, up to
+## `max_distance`, and see whether it ends in a goal or against a body.
+func preview_kick(seat: int, left_keys: int, right_keys: int, through: bool = false,
+		max_distance: float = 96.0, max_ticks: int = 18) -> KickPreview:
 	if phase != Phase.LIVE or seat < 0 or seat >= players.size():
 		return null
 	var player := players[seat]
@@ -327,6 +586,7 @@ func preview_kick(seat: int, left_keys: int, right_keys: int) -> KickPreview:
 
 	var trial := FootballMatch.new(VariantMode.HYBRID if hybrid else VariantMode.CLASSIC,
 			scenario, mirrored, false, params)
+	trial.projections = false
 	trial.ball = ball
 	trial.velocity = velocity
 	trial.ticks_left = ticks_left
@@ -347,19 +607,19 @@ func preview_kick(seat: int, left_keys: int, right_keys: int) -> KickPreview:
 			continue
 		if trial._ball_strikes != 1:
 			break
-		return trial._trace_kick(left, right)
+		return trial._trace_kick(left, right, through, max_distance, max_ticks)
 	return null
 
 
-func _trace_kick(left_keys: int, right_keys: int) -> KickPreview:
+func _trace_kick(left_keys: int, right_keys: int, through: bool, max_distance: float,
+		max_ticks: int) -> KickPreview:
 	var guide := KickPreview.new()
 	guide.origin = _kick_origin
 	guide.direction = _kick_direction
 	var previous_point := guide.origin
 	var traveled := 0.0
-	const MAX_DISTANCE := 96.0
 	# Tick zero contains any remaining substeps after the kick.
-	for tick in 18:
+	for tick in max_ticks:
 		if tick > 0:
 			step(left_keys, right_keys)
 		var impact := _impact
@@ -369,14 +629,14 @@ func _trace_kick(left_keys: int, right_keys: int) -> KickPreview:
 			point = _kick_origin
 		var segment := previous_point.distance_to(point)
 		traveled += segment
-		if traveled > MAX_DISTANCE:
-			guide.points.append(point.move_toward(previous_point, traveled - MAX_DISTANCE))
+		if traveled > max_distance:
+			guide.points.append(point.move_toward(previous_point, traveled - max_distance))
 			break
-		if impact != Impact.NONE:
+		if impact != Impact.NONE and not (through and impact in [Impact.GRASS, Impact.FRAME]):
 			guide.impact = impact
 			guide.end = point
 			break
-		if tick == 17 or (tick > 0 and tick % 3 == 0):
+		if tick == max_ticks - 1 or (tick > 0 and tick % 3 == 0):
 			guide.points.append(point)
 		if phase != Phase.LIVE:
 			break

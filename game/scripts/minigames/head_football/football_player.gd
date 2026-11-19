@@ -14,6 +14,14 @@ var super_available: bool
 var hit: bool = false
 var previous: int = 0
 var jump_buffer: int = 0
+## The football move on show (&"kick_drive", &"kick_chip", &"volley", &"bicycle", &"header", &"trap_chest",
+## &"trap_thigh", or empty) and the ticks since it began. Kicks pick theirs when the key is pressed; the match sets
+## headers and traps when they happen. The view draws it; the match reads only &"bicycle".
+var move: StringName = &""
+var move_age: int = 0
+## How long a header or a trap stays on show.
+const TOUCH_MOVE_TICKS := 12
+const KICKS: Array[StringName] = [&"kick_drive", &"kick_chip", &"volley", &"bicycle"]
 
 
 func _init(direction: int, super_enabled: bool) -> void:
@@ -32,6 +40,8 @@ func reset(at: Vector2) -> void:
 	charged = false
 	hit = false
 	jump_buffer = 0
+	move = &""
+	move_age = 0
 
 
 func head() -> Vector2:
@@ -57,7 +67,7 @@ func can_strike() -> bool:
 	return not hit and swing >= 5 and swing <= 8
 
 
-func step(keys: int, hybrid: bool, params: FootballParams, ball_x: float) -> void:
+func step(keys: int, hybrid: bool, params: FootballParams, ball: Vector2) -> void:
 	var pressed := keys & ~previous
 	previous = keys
 	var axis := int(bool(keys & Action.RIGHT)) - int(bool(keys & Action.LEFT))
@@ -72,6 +82,9 @@ func step(keys: int, hybrid: bool, params: FootballParams, ball_x: float) -> voi
 			velocity.y = -params.jump_speed
 			jump_buffer = 0
 	swing = maxi(0, swing - 1)
+	move_age += 1
+	if (move in KICKS and swing == 0) or (move_age > TOUCH_MOVE_TICKS and move not in KICKS):
+		move = &""
 	if swing == 0:
 		facing = movement_facing
 		charged = false
@@ -79,10 +92,10 @@ func step(keys: int, hybrid: bool, params: FootballParams, ball_x: float) -> voi
 			super_available = false
 			charged = true
 			swing = 26
-			_begin_strike(ball_x)
+			_begin_strike(ball, params)
 		elif pressed & Action.KICK:
 			swing = 11 if hybrid else 8
-			_begin_strike(ball_x)
+			_begin_strike(ball, params)
 	velocity.y += params.player_gravity / 60.0
 	feet += velocity / 60.0
 	feet.x = clampf(feet.x, 38.0, FootballMatch.WIDTH - 38.0)
@@ -92,10 +105,38 @@ func step(keys: int, hybrid: bool, params: FootballParams, ball_x: float) -> voi
 	feet = FootballMatch.snap_position(feet)
 
 
-func _begin_strike(ball_x: float) -> void:
-	var offset := ball_x - feet.x
+func _begin_strike(ball: Vector2, params: FootballParams) -> void:
+	var offset := ball.x - feet.x
 	facing = side if absf(offset) <= 5.0 else int(signf(offset))
 	hit = false
+	move_age = 0
+	move = kick_move(ball, params)
+	if move == &"bicycle":
+		# Back to the goal it attacks: it falls back and swings the ball over its own head.
+		facing = -side
+
+
+## The kick a press makes of the ball where it is: an overhead (bicycle) kick when up in the air under a ball above
+## the head, a volley of a raised ball, a chip of a grass ball at the toe, else a drive.
+func kick_move(ball: Vector2, params: FootballParams) -> StringName:
+	var top := head().y - FootballMatch.HEAD
+	if (feet.y < FootballMatch.FLOOR - 8.0 and ball.y < head().y and ball.distance_to(head()) <= params.bicycle_reach
+			and absf(ball.x - feet.x) <= 30.0):
+		return &"bicycle"
+	var grounded := ball.y >= FootballMatch.FLOOR - FootballMatch.BALL - 4.0
+	if ball.y < feet.y - 24.0 or (not grounded and ball.y >= top):
+		return &"volley"
+	if grounded and absf(ball.x - feet.x) <= FootballMatch.BODY + FootballMatch.BALL + params.chip_reach:
+		return &"kick_chip"
+	return &"kick_drive"
+
+
+## Shows a header or a trap (not over a kick in progress).
+func show_move(shown: StringName) -> void:
+	if swing > 0 and move in KICKS:
+		return
+	move = shown
+	move_age = 0
 
 
 func copy_state_from(source: FootballPlayer) -> void:
@@ -109,3 +150,5 @@ func copy_state_from(source: FootballPlayer) -> void:
 	hit = source.hit
 	previous = source.previous
 	jump_buffer = source.jump_buffer
+	move = source.move
+	move_age = source.move_age

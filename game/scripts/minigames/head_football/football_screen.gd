@@ -6,16 +6,23 @@ enum Page { SETUP, LIVE, PAUSED, RESULT }
 const ACTIONS: Array[StringName] = [&"left", &"right", &"jump", &"kick", &"super"]
 const VARIANTS := ["A · Classic", "B · Hybrid Physics", "C · Hybrid + WOW"]
 const SCENARIOS := ["Trận 60 giây", "Sút bóng lăn", "Đón bóng bổng", "Cứu bóng sát xà"]
+## P2 is a person or the campus computer player (PD-066) at one of its levels.
+const OPPONENTS := ["P2: người", "P2: máy Dễ", "P2: máy Vừa", "P2: máy Khó"]
+const AI_LEVELS: Array[StringName] = [&"", &"easy", &"normal", &"hard"]
 
 @onready var pitch: FootballPitchView = $Pitch
 @onready var mode: OptionButton = %Variant
 @onready var drill: OptionButton = %Scenario
+@onready var opponent: OptionButton = %Opponent
 @onready var reverse: CheckButton = %Mirror
 @onready var super_shot: CheckButton = %Super
 @onready var reduced: CheckButton = %Reduced
 var page := Page.SETUP
 var sim: FootballMatch
+## The computer on seat 1, or null when P2 is a person.
+var ai: FootballAI
 var pressed_between_ticks := PackedInt32Array([0, 0])
+var _slow_frames: int = 0
 
 
 func _ready() -> void:
@@ -23,6 +30,9 @@ func _ready() -> void:
 		mode.add_item(title)
 	for title: String in SCENARIOS:
 		drill.add_item(title)
+	for title: String in OPPONENTS:
+		opponent.add_item(title)
+	opponent.item_selected.connect(func(_id: int) -> void: _update_hints())
 	mode.item_selected.connect(_variant_changed)
 	drill.item_selected.connect(func(_id: int) -> void: _update_options())
 	super_shot.toggled.connect(func(_on: bool) -> void: _update_hints())
@@ -78,7 +88,7 @@ func _update_hints() -> void:
 		for slot in ACTIONS:
 			if slot != &"super" or super_shot.button_pressed:
 				keys.append(_key_name(i, slot))
-		lines.append("P%d   %s" % [i + 1, " / ".join(keys)])
+		lines.append("P%d   %s" % [i + 1, "máy" if i == 1 and opponent.selected > 0 else " / ".join(keys)])
 	%Controls.text = "\n".join(lines)
 	%Legend.text = "Trái / phải / nhảy / sút" + (" / siêu sút" if super_shot.button_pressed else "")
 
@@ -94,6 +104,11 @@ func _buttons(seat: int) -> int:
 func start() -> void:
 	sim = FootballMatch.new(mode.selected as FootballMatch.VariantMode, drill.selected as FootballMatch.Scenario,
 			reverse.button_pressed and not reverse.disabled, super_shot.button_pressed)
+	ai = null
+	if opponent.selected > 0:
+		var level := AI_LEVELS[opponent.selected]
+		ai = FootballAI.new(load("res://data/minigames/head_football/ai_%s.tres" % level) as FootballAIParams, 1,
+				int(Time.get_ticks_usec() % 1_000_000) + 1)
 	pitch.bind(sim, mode.selected == FootballMatch.VariantMode.WOW, reduced.button_pressed)
 	%VariantName.text = VARIANTS[mode.selected]
 	_resume()
@@ -159,12 +174,21 @@ func _skip_goal() -> void:
 func _physics_process(_delta: float) -> void:
 	if page != Page.LIVE:
 		return
-	sim.step(_buttons(0) | pressed_between_ticks[0], _buttons(1) | pressed_between_ticks[1])
+	# C without reduced motion: a goal-bound shot plays at half speed (the match is unchanged).
+	if pitch.wow and not pitch.reduced_motion and sim.phase == FootballMatch.Phase.LIVE \
+			and sim.goal_ahead(FootballVersusScreen.SLOW_LOOKAHEAD) >= 0 and _slow_frames < FootballVersusScreen.SLOW_FRAMES:
+		_slow_frames += 1
+		if _slow_frames % 2 == 1:
+			return
+	elif sim.phase != FootballMatch.Phase.LIVE or sim.goal_ahead(FootballVersusScreen.SLOW_LOOKAHEAD) < 0:
+		_slow_frames = 0
+	var seat_two := ai.decide(sim) if ai != null else _buttons(1) | pressed_between_ticks[1]
+	sim.step(_buttons(0) | pressed_between_ticks[0], seat_two)
 	pressed_between_ticks.fill(0)
 	pitch.advance()
 	var left := _buttons(0)
 	var right := _buttons(1)
-	pitch.set_aim(sim.preview_kick(0, left, right), sim.preview_kick(1, left, right))
+	pitch.set_aim(sim.preview_kick(0, left, right), sim.preview_kick(1, left, right) if ai == null else null)
 	_update_hud()
 	if sim.phase == FootballMatch.Phase.FINISHED:
 		_show_break(true)

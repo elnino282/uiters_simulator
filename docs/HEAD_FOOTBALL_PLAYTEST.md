@@ -1,4 +1,71 @@
-# UIT Head Football · thử đối chứng hai người
+# UIT Head Football
+
+## Chơi trên campus: đấu máy (PD-066)
+
+1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
+2. Đứng ở giữa sân. Khi hiện chữ **Sân bóng đá**, bấm E.
+3. Chọn **Dễ**, **Vừa** hoặc **Khó**, đọc **Cách chơi**, rồi bấm **Vào trận**.
+4. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. Phím: A/D chạy, W nhảy, S sút, I siêu sút (một lần mỗi trận). Esc tạm dừng; Rời trận về campus.
+5. Hết giờ thì hiện **Thắng! / Thua / Hòa**. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc **Rời sân** để về campus.
+
+Máy dùng cùng luật với bản B, có phản hồi hình, tiếng và cú siêu sút của C. Ba mức chỉ khác thông số, lưu trong `data/minigames/head_football/ai_*.tres`:
+- độ trễ phản xạ: Dễ 16 tick, Vừa 12, Khó 7;
+- tốc độ chạy;
+- mức kén chọn cú sút: máy giỏi chỉ sút khi đường bay kết thúc trong khung, nếu bị chắn thì áp sát để hất bổng;
+- tỉ lệ nhảy đánh đầu;
+- tỉ lệ sút hụt.
+
+So với lúc đầu, bóng bay chậm hơn 25% nhưng giữ nguyên quỹ đạo. Bóng chịu thêm các tác động sau:
+- cản không khí (mất 10% tốc độ mỗi giây);
+- mất 10% tốc độ ngang mỗi lần nảy trên cỏ;
+- tốc độ sau khi chạm đầu hoặc thân bị chặn ở 385 px/s;
+- bóng nằm trên đỉnh đầu tự lăn về phía khung mà người đó tấn công.
+
+Các thông số này lưu trong `data/minigames/head_football/match.tres` và áp dụng cho cả sân thử bên dưới.
+
+## Động tác bóng đá
+
+Cầu thủ có bộ tư thế bóng đá riêng, vẽ bằng chính rig của cầu thủ bóng rổ. Đây là bản nháp từ rig, chưa chỉnh tay. Đứng, chạy và nhảy vẫn dùng tư thế cũ.
+
+| Động tác | Cách làm | Trông thế nào |
+|---|---|---|
+| Sút căng | S khi bóng ở xa mũi chân | lấy đà (chân ra sau) → chạm bóng → theo đà (chân lên cao) → thu chân |
+| Hất bổng | S khi bóng trên cỏ sát mũi chân | chân xúc dưới bóng, người ngả sau |
+| Vô-lê | S khi bóng ở trên gối hoặc đang bay | nghiêng người, đùi ngang hông |
+| Móc bóng chổng ngược | Nhảy, chờ bóng tới ngay trên đầu, bấm S | quay lưng về khung đang tấn công, ngả người ra sau gần nằm ngang, chân vung qua đầu; bóng bay về khung đối phương, có lời hô MÓC BÓNG! |
+| Đánh đầu | Bóng chạm đầu | ngửa cổ rồi gật đầu |
+| Đệm ngực / đệm đùi | Đứng yên trên cỏ, đón bóng chậm (dưới 260 px/s) bay tới từ phía trước | ưỡn ngực hoặc nâng đùi; bóng chết lại rơi trước chân. Bóng mạnh hơn thì vẫn bật ra |
+| Dắt bóng | Chạy khi bóng lăn trước chân | bước ngắn, mũi giày đẩy bóng |
+
+Máy cũng biết móc bóng, nhưng hiếm, đúng như ngoài đời: Khó khoảng 5 lần mỗi trận, Vừa và Dễ rất hiếm.
+
+## Tranh chấp và tình huống đặc biệt
+
+Lõi trận xử lý những tình huống hai người cùng tranh một quả bóng như sau. Mỗi tình huống có test riêng, chạy cho cả hai ghế. Thêm một test hỗn loạn: 21 trận bấm phím ngẫu nhiên, kiểm tra bóng không thoát khỏi sân, không bị kẹt và không đếm sai bàn.
+
+| Tình huống | Điều xảy ra | Cách thử |
+|---|---|---|
+| Hai người chạy ép vào bóng từ hai phía | Hai người bật lùi, bóng vọt lên giữa hai đầu, có lời hô TRANH CHẤP! | Sân thử, hai người cùng giữ phím chạy vào bóng ở giữa sân |
+| Bóng nằm ngay dưới chân, hoặc bị người đang rơi xuống đè lên | Bóng trượt ra phía trước, không bị dí xuống cỏ | Đứng lên bóng, hoặc nhảy rồi rơi xuống đúng chỗ bóng |
+| Bóng nằm vắt trên hai đầu | Bóng nảy nhẹ qua một bên đầu | Hai người đứng sát nhau, cho bóng rơi đúng giữa hai đầu |
+| Bóng kẹt trên xà, sát tường hoặc giữa người với khung | Sau 75 tick (1,25 giây) bóng tự nảy ra giữa sân, có lời hô BÓNG KẸT! | Nhảy ép bóng vào góc trên xà |
+| Chạy vào bóng trên cỏ | Bóng lăn trước chân (dắt bóng), không văng đi | Giữ phím chạy về phía bóng |
+| Một người rơi xuống đầu người kia | Người ở trên bật nhẹ lên (DẬM ĐẦU!); không ai bị đẩy ngang quá 6 px mỗi tick | Nhảy lên rồi rơi đúng đầu đối thủ |
+| Siêu sút và sút thường chạm bóng cùng lúc | Siêu sút thắng | Bản C có Siêu sút, hai người cùng sút một quả |
+| Hết giờ khi bóng đang bay vào khung | Trận chạy tiếp tới khi bóng vào lưới (SÁT GIỜ!); bóng hụt thì trận kết thúc | Sút xa ở giây cuối |
+| Đánh đầu hoặc chặn cú sút đang bay vào khung mình | Lời hô CỨU THUA! và tiếng "ồ" | Bài **Cứu bóng sát xà** |
+
+Phần trình diễn có ở trận trên campus và bản C:
+- **Lời hô theo kiểu cú sút:** VÔ-LÊ!, HẤT BỔNG!, SIÊU SÚT!, ĐÁNH ĐẦU!, PHẢN LƯỚI!, CHẠM XÀ!
+- **Banner bàn thắng** ghi cả kiểu cú, ví dụ "Bạn ghi bàn bằng cú vô-lê!".
+- **Quay chậm:** khi bóng sắp vào lưới, màn hình chạy chậm một nửa trong tối đa 40 khung. Kết quả trận không đổi.
+- **Vệt bóng:** hiện khi bóng nhanh; cú Siêu sút có vệt vàng.
+- **Tiếng:** khán giả nền (to hơn trong 10 giây cuối), beep 3-2-1, còi bắt đầu và kết thúc, tiếng reo khi có bàn.
+- **Đồng hồ:** nháy đỏ trong 10 giây cuối.
+
+**Giảm chuyển động** tắt rung, quay chậm và vệt bóng. Lời hô vẫn hiện nhưng không nảy.
+
+## Sân thử đối chứng hai người
 
 Mở `game/scenes/minigames/head_football/prototype.tscn` trong Godot 4.7.2 và nhấn F6. Hoặc chạy từ thư mục gốc:
 
@@ -18,7 +85,7 @@ Mở [sân thử trên máy](http://127.0.0.1:8822/).
 
 | Người chơi | Trái / phải | Nhảy | Sút | Super khi bật |
 |---|---|---|---|---|
-| P1, áo xanh | A / D | W | S | G |
+| P1, áo xanh | A / D | W | S | I |
 | P2, sân phải | ← / → | ↑ | ↓ | L |
 
 ## Chơi thử
@@ -42,7 +109,7 @@ Mở [sân thử trên máy](http://127.0.0.1:8822/).
 - A: bóng có tâm cao hơn 24 px trên chân, hoặc bóng trên cỏ cách mũi chân không quá 18 px, đi lốp 55°. Các trường hợp còn lại đi căng 19°.
 - Bóng dưới đất: muốn đưa bóng qua người đang đứng chặn, hãy bước sát bóng rồi sút. Đứng lùi lại thì cú sút thấp và căng hơn, hợp để sút vào khung từ xa. Mũi tên dự báo cho thấy trước góc bay.
 - Cú sút căng nhanh hơn cú lốp. Chân vẽ trong lúc sút hướng về phía bóng, nên cú vô-lê nhìn ra là chân giơ cao.
-- Ở **Đón bóng bổng**, đứng lệch nửa bước để bóng rơi cạnh đầu chứ không trúng đỉnh đầu, rồi bấm sút khi mũi tên hiện ra. Cú lốp qua được đầu đối thủ đứng cách khoảng 80 px trở lên. Ở B và C, nhịp lấy đà dài ba tick, nên bấm sớm hơn A một chút. Thử thêm với bóng vừa nảy lên từ cỏ.
+- Ở **Đón bóng bổng**, đứng lệch nửa bước để bóng rơi cạnh đầu chứ không trúng đỉnh đầu, rồi bấm sút khi mũi tên hiện ra. Cú lốp qua được đầu đối thủ đứng cách khoảng 80 px trở lên. Ở B và C, nhịp lấy đà dài ba tick, nên bấm sớm hơn A một chút. Từ khi bóng chậm lại, cú cứu sát xà ở bài **Cứu bóng sát xà** có cửa sổ thời gian rộng hơn hẳn. Thử thêm với bóng vừa nảy lên từ cỏ.
 
 ## Phiếu cho buổi thử 6 cặp
 

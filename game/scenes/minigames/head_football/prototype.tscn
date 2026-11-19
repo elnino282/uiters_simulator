@@ -124,6 +124,9 @@ unique_name_in_owner = true
 [node name="Scenario" type="OptionButton" parent="Shade/Center/Panel/Setup/Choices"]
 unique_name_in_owner = true
 
+[node name="Opponent" type="OptionButton" parent="Shade/Center/Panel/Setup/Choices"]
+unique_name_in_owner = true
+
 [node name="Mirror" type="CheckButton" parent="Shade/Center/Panel/Setup"]
 unique_name_in_owner = true
 text = "Đổi phía tình huống"

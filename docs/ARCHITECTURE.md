@@ -13,6 +13,50 @@
 
 `FootballMatch.preview_kick` dự báo cú sút trên bản sao trạng thái, dùng cùng bước 60 Hz và trả hướng sút, điểm tiếp xúc và loại va chạm đầu tiên trong 0,3 giây hoặc 96 px. Lõi ghi va chạm tại bước con để view vẽ đúng điểm trước khi bóng nảy. Hướng chân chốt theo phía có bóng khi bắt đầu sút. `FootballPitchView` vẽ mũi tên sát bóng và tối đa sáu điểm cho từng ghế và nhận signal va chạm để phát SFX và hiệu ứng. Hit-stop giữ hình sân trong hai tick; đồng hồ và input tiếp tục chạy. Scene độc lập và preset Web thử nghiệm dùng cùng điểm vào. Xem [hướng dẫn sân thử](HEAD_FOOTBALL_PLAYTEST.md).
 
+**Trên campus (PD-066, Proposed).** Đường đi từ phím E tới trận như sau:
+- `MinigameEntry` `World/FootballPitch/Entry` trong `main.tscn` (`game_id=&"football"`) được liệt kê trong `LevelFacade.minigame_entries`.
+- `GameShell._on_minigame_requested` gọi `FootballWiring.open(court_id)`.
+- Wiring xin mode `MINIGAME` và thay từng màn trong `HUD/MinigameHost`: `FootballMenu` → `FootballHowTo` → `FootballVersusScreen` → `FootballResult`.
+- `close()` trả mode về EXPLORE.
+
+Trong trận, `FootballVersusScreen` sở hữu một `FootballMatch` (luật B kèm Super) và gọi `step` mỗi khung vật lý:
+- ghế 0 lấy mặt nạ từ phím `hf_p1_*`;
+- ghế 1 lấy mặt nạ từ `FootballAI.decide(sim)`.
+
+AI hoạt động như sau:
+- **Nhìn trễ:** giữ một bộ đệm trạng thái bóng dài `reaction_ticks` và chỉ nhìn bản cũ nhất. Khi cần đoán, nó ngoại suy bản đó tới hiện tại.
+- **Chọn kế hoạch:** mỗi `think_ticks` chọn ATTACK hoặc DEFEND.
+- **Sút:** dùng chính `preview_kick` của trận. Bản trace dài (`through`, đi qua các lần nảy cỏ và chạm khung, tới 700 px) cho biết cú sút có vào khung hay bị người chặn.
+- **Tự bảo vệ:** không đánh đầu khi đứng sai phía bóng, nhảy qua bóng sát đất khi chạy về khung mình, và chống đổi kế hoạch liên tục.
+
+**Tranh chấp và lưới an toàn** (`FootballMatch._touch_players`, `_separate_players`, `_check_stuck`):
+- **Bóng bị ép:** khi hai lực đẩy ngang ngược chiều nhau, hai người bật lùi và bóng vọt lên.
+- **Bóng dưới thân:** pháp tuyến luôn nằm ngang, nên bóng không bị dí xuống cỏ.
+- **Bóng vắt trên hai đầu:** bóng nảy qua một bên.
+- **Đầu chạm đầu:** mỗi tick tách tối đa `CLASH_PUSH`; người rơi xuống đầu người kia thì bật nhẹ lên.
+- **Siêu sút:** thắng sút thường trong cùng bước con.
+- **Bóng kẹt:** nếu bóng loanh quanh dưới 12 px trong `stuck_ticks` khi đang chạm người hoặc khung, bóng được thả lại.
+
+**Dự báo:** `goal_ahead(n)` chạy chính `_advance_ball` của trận trên một bản sao, bỏ qua người, để báo cứu thua (`save`), cho phép bàn sát giờ (`overtime_left`, `buzzer`) và để màn hình quay chậm. Trận chỉ dùng cho kick preview và cho chính phép dự báo đặt `projections = false`, để không tự dự báo lồng nhau.
+
+**Báo cho phần hình:** signal `contact` báo thêm các loại `scramble`, `drop_ball`, `stomp`, `save`, `buzzer`. Hai trường `last_kick_style` và `goal_style` cho phần hình biết để hô.
+
+**Quay chậm:** màn hình chỉ bỏ bớt lần gọi `step`; bản thân trận không đổi.
+
+**Động tác.** `FootballPlayer.move` cho biết động tác đang diễn:
+- **Kiểu sút:** `kick_move()` chọn ngay lúc bấm (drive / chip / volley / bicycle).
+- **Đánh đầu và đệm bóng:** trận gọi `show_move()` lúc chạm.
+
+Lõi chỉ đọc `bicycle` để đổi tầm chạm và hướng sút. Đệm bóng là hệ số nảy riêng (`trap_rebound`) cho thân, áp dụng khi bóng chậm tới từ phía trước.
+
+`FootballAthlete` giữ hai bộ sprite:
+- `VersusArt` cho đứng, chạy, nhảy;
+- `FootballArt` (`athlete_fb_frames.json`, cùng rig, `art_source/football_side_v01/athlete`) cho các động tác.
+
+Khung sút đi theo `swing`: lấy đà → chạm → theo đà → thu chân. Khi móc bóng, sprite xoay quanh hông.
+
+Màn tạm dừng chỉ dừng trận, không dừng SceneTree. Màn trận dùng lại `FootballPitchView`, có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại.
+
 ## Đối kháng nhìn ngang (G8R, PD-059, 2026-11-17)
 
 Luật và art: [BASKETBALL.md](BASKETBALL.md) mục R (R.10 là màn đấu). Lõi `MatchSim` không đổi bề mặt; chỉ phần nhìn được viết lại.

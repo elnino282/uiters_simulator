@@ -14,6 +14,7 @@ SCRIPTS = [
     ROOT / "game/art_source/bb_side_court_v01/make_side_court.py",
     ROOT / "game/art_source/bb_side_v02/court/make_side_court_v02.py",
     ROOT / "game/art_source/bb_side_v02/athlete/make_athlete_v02.py",
+    ROOT / "game/art_source/football_side_v01/athlete/make_athlete_fb.py",
 ]
 
 
@@ -67,6 +68,20 @@ class SideViewArtTests(unittest.TestCase):
         for name, anim in frames["anims"].items():
             self.assertEqual(len(anim["hand"]), anim["count"], name)
             self.assertLessEqual(anim["count"], frames["columns"], name)
+
+    def test_athlete_football_moves(self):
+        """PD-066: the head-football moves share the v02 frame, origin and layers, one row per move."""
+        frames = json.loads((ROOT / "game/data/minigames/head_football/athlete_fb_frames.json").read_text(encoding="utf-8"))
+        basketball = json.loads((ROOT / "game/data/minigames/basketball/athlete_v02_frames.json").read_text(encoding="utf-8"))
+        for key in ("frame", "origin", "columns", "hair_styles", "skin_key", "hair_key"):
+            self.assertEqual(frames[key], basketball[key], key)
+        want = {"kick_drive": 4, "kick_chip": 4, "volley": 4, "header": 3, "trap_chest": 2, "trap_thigh": 2,
+                "bicycle": 4, "run_ball": 6}
+        self.assertEqual({name: anim["count"] for name, anim in frames["anims"].items()}, want)
+        for path in [frames["layers"]["body"], *frames["layers"]["hair"].values()]:
+            self.assertTrue(path.startswith("res://assets/minigames/head_football/athlete_fb_"), path)
+            im = Image.open(ROOT / "game" / path.replace("res://", ""))
+            self.assertEqual(list(im.size), frames["sheet"], path)
 
     def test_athlete_v02_frames(self):
         frames = json.loads((ROOT / "game/data/minigames/basketball/athlete_v02_frames.json").read_text(encoding="utf-8"))
