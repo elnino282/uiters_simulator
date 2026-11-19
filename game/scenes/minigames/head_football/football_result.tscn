@@ -1,83 +1,63 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/minigames/head_football/view/football_result.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_result.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
 
-[sub_resource type="StyleBoxFlat" id="card"]
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(0.93, 0.90, 0.82, 1)
-border_width_top = 4
-border_color = Color(0.03, 0.33, 0.82, 1)
-shadow_color = Color(0.10, 0.14, 0.16, 0.8)
-shadow_size = 2
-shadow_offset = Vector2(3, 4)
+[sub_resource type="StyleBoxFlat" id="team_blue"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0352941, 0.329412, 0.827451, 1)
+anti_aliasing = false
 
-[node name="FootballResult" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1")
+[sub_resource type="StyleBoxFlat" id="team_white"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+bg_color = Color(0.333333, 0.537255, 0.6, 1)
+anti_aliasing = false
 
-[node name="Shade" type="ColorRect" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0.07, 0.12, 0.17, 0.72)
+[node name="FootballResult" instance=ExtResource("1_base")]
+stat_keys = PackedStringArray("", "on_target/shots", "headers", "volleys", "supers", "saves", "traps")
+metadata/figma = "No frame yet: 19 · Kết quả trận + Elo v2 (109:642), football copy"
 
-[node name="Center" type="CenterContainer" parent="Shade"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_pitch")
+standalone = true
 
-[node name="Panel" type="PanelContainer" parent="Shade/Center"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("card")
+[node name="CourtFront" parent="." index="1"]
+visible = false
 
-[node name="Rows" type="VBoxContainer" parent="Shade/Center/Panel"]
-layout_mode = 2
-custom_minimum_size = Vector2(260, 0)
-theme_override_constants/separation = 5
+[node name="RedChip" parent="Center/Card/Columns/Left/ScoreRow"]
+theme_override_styles/normal = SubResource("team_blue")
+text = "XANH"
 
-[node name="Heading" type="Label" parent="Shade/Center/Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"OnlineHeading"
-horizontal_alignment = 1
+[node name="GreenChip" parent="Center/Card/Columns/Left/ScoreRow"]
+theme_override_styles/normal = SubResource("team_white")
+text = "TRẮNG"
 
-[node name="Score" type="Label" parent="Shade/Center/Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-horizontal_alignment = 1
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
+text = "Bàn thắng"
 
-[node name="Detail" type="Label" parent="Shade/Center/Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"UiInkLabel"
-horizontal_alignment = 1
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Shots/Cells"]
+text = "Sút trúng / sút"
 
-[node name="Buttons" type="HBoxContainer" parent="Shade/Center/Panel/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 6
-alignment = 1
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Threes/Cells"]
+text = "Đánh đầu"
 
-[node name="Rematch" type="Button" parent="Shade/Center/Panel/Rows/Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(100, 0)
-theme_type_variation = &"OnlinePrimary"
-text = "Đấu lại"
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Dunks/Cells"]
+text = "Vô-lê · móc bóng"
 
-[node name="Leave" type="Button" parent="Shade/Center/Panel/Rows/Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"OnlineButton"
-text = "Rời sân"
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Supers/Cells"]
+text = "Siêu sút"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Steals/Cells"]
+text = "Cứu thua"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Blocks/Cells"]
+text = "Đệm bóng"
+
+[node name="Unrated" parent="Center/Card/Columns/Left"]
+text = "Đấu máy không tính Elo"

@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="TutorialCourse" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/tutorial_course.gd" id="1_course"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/tutorial_lesson.gd" id="2_lesson"]
+
+[sub_resource type="Resource" id="l_fb_drive"]
+script = ExtResource("2_lesson")
+id = &"l_fb_drive"
+chapter = 0
+title = "Sút căng"
+instruction = "Đứng cách bóng một bước, bấm S để sút vào khung"
+keys = PackedStringArray("S")
+hint = "Lùi xa bóng một chút thì cú sút thấp và căng hơn"
+praise = "Sút đẹp!"
+demo = &"fb_drive"
+goal = &"goal"
+goal_shot = &""
+goal_label = "Ghi 1 bàn"
+
+[sub_resource type="Resource" id="l_fb_chip"]
+script = ExtResource("2_lesson")
+id = &"l_fb_chip"
+chapter = 0
+title = "Hất bổng qua người"
+instruction = "Bước sát bóng rồi bấm S để hất bóng qua đầu người chắn"
+keys = PackedStringArray("D", "S")
+hint = "Càng sát bóng, bóng càng bổng"
+praise = "Qua đầu luôn!"
+demo = &"fb_chip"
+goal = &"over"
+goal_shot = &""
+goal_label = "Hất qua người"
+
+[sub_resource type="Resource" id="l_fb_header"]
+script = ExtResource("2_lesson")
+id = &"l_fb_header"
+chapter = 0
+title = "Đánh đầu"
+instruction = "Đứng dưới bóng rơi để đánh đầu, bóng phải bay về phía trước"
+keys = PackedStringArray("A", "D", "W")
+hint = "Đứng lệch về sau bóng một chút để bóng bật tới trước"
+praise = "Đánh đầu chuẩn!"
+demo = &"fb_header"
+goal = &"header"
+goal_shot = &""
+goal_label = "Đánh đầu tới trước"
+
+[sub_resource type="Resource" id="l_fb_trap"]
+script = ExtResource("2_lesson")
+id = &"l_fb_trap"
+chapter = 0
+title = "Đệm bóng"
+instruction = "Đứng yên đón bóng chậm bằng ngực để bóng rơi trước chân"
+keys = PackedStringArray("A", "D")
+hint = "Đừng sút và đừng chạy vào bóng: chỉ đứng đón"
+praise = "Khống chế đẹp!"
+demo = &"fb_trap"
+goal = &"trap"
+goal_shot = &""
+goal_label = "Đệm bóng"
+
+[sub_resource type="Resource" id="l_fb_volley"]
+script = ExtResource("2_lesson")
+id = &"l_fb_volley"
+chapter = 1
+title = "Vô-lê"
+instruction = "Bóng rơi cạnh người: bấm S khi bóng ngang hông"
+keys = PackedStringArray("S")
+hint = "Bấm khi bóng rơi xuống ngang hông, đừng đợi chạm đất"
+praise = "Vô-lê!"
+demo = &"fb_volley"
+goal = &"kick_style"
+goal_shot = &"volley"
+goal_label = "Vô-lê 1 lần"
+
+[sub_resource type="Resource" id="l_fb_bicycle"]
+script = ExtResource("2_lesson")
+id = &"l_fb_bicycle"
+chapter = 1
+title = "Móc bóng"
+instruction = "Nhảy (W), chờ bóng tới ngay trên đầu rồi bấm S"
+keys = PackedStringArray("W", "S")
+hint = "Nhảy khi bóng còn cao hơn đầu một chút, bấm S lúc bóng vừa tới đầu"
+praise = "Móc bóng đỉnh cao!"
+demo = &"fb_bicycle"
+goal = &"kick_style"
+goal_shot = &"bicycle"
+goal_label = "Móc bóng 1 lần"
+
+[sub_resource type="Resource" id="l_fb_super"]
+script = ExtResource("2_lesson")
+id = &"l_fb_super"
+chapter = 1
+title = "Siêu sút"
+instruction = "Bấm I để siêu sút: lấy đà lâu nhưng bóng đi rất mạnh"
+keys = PackedStringArray("I")
+hint = "Bấm I khi bóng nằm yên trước chân"
+praise = "Siêu sút!"
+demo = &"fb_super"
+goal = &"goal"
+goal_shot = &"super"
+goal_label = "Ghi 1 bàn siêu sút"
+
+[sub_resource type="Resource" id="l_fb_save"]
+script = ExtResource("2_lesson")
+id = &"l_fb_save"
+chapter = 1
+title = "Cứu thua"
+instruction = "Bóng đang bay vào khung bạn: nhảy (W) đúng lúc để đánh đầu cản"
+keys = PackedStringArray("W")
+hint = "Nhảy khi bóng còn cách bạn khoảng hai thân người"
+praise = "Cứu thua!"
+demo = &"fb_save"
+goal = &"save"
+goal_shot = &""
+goal_label = "Cứu 1 bàn"
+
+[resource]
+script = ExtResource("1_course")
+chapters = PackedStringArray("Cơ bản", "Nâng cao")
+blurbs = PackedStringArray("Sút, hất bổng, đánh đầu, đệm bóng", "Vô-lê, móc bóng, siêu sút, cứu thua")
+lessons = Array[ExtResource("2_lesson")]([SubResource("l_fb_drive"), SubResource("l_fb_chip"), SubResource("l_fb_header"), SubResource("l_fb_trap"), SubResource("l_fb_volley"), SubResource("l_fb_bicycle"), SubResource("l_fb_super"), SubResource("l_fb_save")])
+metadata/note = "Học chơi of head football (PD-066): 2 chapters, 8 lessons judged by FootballTutorialRules; `demo` names the drill. Seat 0 is the player (attacks the right goal). Every lesson must be passable by its demo (football_tutorial_test.gd)."

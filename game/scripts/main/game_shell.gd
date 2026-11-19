@@ -106,6 +106,7 @@ func _ready() -> void:
 	piano.items_received.connect(_on_items_received)
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
+	football.settings = LocalSettings.new(settings_path)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
 	menu.open_wardrobe = _on_wardrobe_requested
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)

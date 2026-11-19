@@ -1,29 +1,16 @@
 class_name FootballPitchView
 extends Node2D
 
+## A word shouted over the pitch: its text, the screen point under it and its colour (FootballHud draws them).
+signal shouted(text: String, at: Vector2, colour: Color)
+
 const INK := Color("222034")
 const CHALK := Color("eee5cf")
 const SKY := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_sky.png")
 const CAMPUS := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_campus.png")
 const TREES := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_trees.png")
 const PAVEMENT := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_pavement.png")
-const CUES := {
-	&"kick": preload("res://assets/audio/basketball/block.wav"),
-	&"head": preload("res://assets/audio/basketball/dribble.wav"),
-	&"clash": preload("res://assets/audio/basketball/board.wav"),
-	&"bar": preload("res://assets/audio/basketball/rim.wav"),
-	&"goal": preload("res://assets/audio/basketball/swish.wav"),
-	&"charge": preload("res://assets/audio/basketball/super.wav"),
-	&"beep": preload("res://assets/audio/basketball/beep.wav"),
-	&"whistle": preload("res://assets/audio/basketball/whistle.wav"),
-	&"cheer": preload("res://assets/audio/basketball/cheer.wav"),
-	&"ooh": preload("res://assets/audio/basketball/ooh.wav"),
-	&"buzzer": preload("res://assets/audio/basketball/buzzer.wav"),
-}
-const CROWD := preload("res://assets/audio/basketball/crowd_loop.wav")
-## Crowd level, calm and over the last ten seconds.
-const CROWD_DB := -18.0
-const CROWD_TENSE_DB := -11.0
+const SOUNDS: VersusSounds = preload("res://data/minigames/head_football/football_sounds.tres")
 ## Words shouted over the pitch (WOW and the campus match): by kick style and by moment.
 const KICK_WORDS := {&"volley": "VÔ-LÊ!", &"chip": "HẤT BỔNG!", &"super": "SIÊU SÚT!", &"bicycle": "MÓC BÓNG!"}
 const GOAL_WORDS := {&"bicycle": "MÓC BÓNG!", &"volley": "VÔ-LÊ!", &"chip": "HẤT BỔNG!", &"super": "SIÊU SÚT!", &"head": "ĐÁNH ĐẦU!",
@@ -55,10 +42,10 @@ var paths: Array[FootballMatch.KickPreview] = [null, null]
 var ball_node := Node2D.new()
 ## Words and other effects drawn above everything else.
 var fx_node := Node2D.new()
-## A few voices so a cheer does not cut off the swish.
-var voices: Array[AudioStreamPlayer] = []
-var crowd := AudioStreamPlayer.new()
-var _next_voice: int = 0
+## The cues, the crowd and the music (VersusAudio with the football sound set).
+var audio: VersusAudio
+## Whether the pitch draws its words itself (the playtest scene). The campus match leaves them to its HUD.
+var draw_words: bool = true
 var callout: String = ""
 var callout_at: Vector2
 var callout_age: int = CALLOUT_TICKS
@@ -69,7 +56,13 @@ var _last_count: int = 0
 var _last_phase: int = -1
 
 
+## A backdrop only (the menus behind their cards): the sky, campus, pitch and goals, no athletes, ball or sound.
+@export var standalone: bool = false
+
+
 func _ready() -> void:
+	if standalone:
+		return
 	var art := VersusArt.new()
 	for seat in 2:
 		var athlete := FootballAthlete.new()
@@ -84,19 +77,9 @@ func _ready() -> void:
 	ball_node.draw.connect(_draw_ball)
 	add_child(fx_node)
 	fx_node.draw.connect(_draw_fx)
-	for i in 3:
-		var voice := AudioStreamPlayer.new()
-		voice.bus = &"SFX"
-		voice.volume_db = -9
-		add_child(voice)
-		voices.append(voice)
-	crowd.bus = &"SFX"
-	crowd.stream = CROWD
-	crowd.volume_db = CROWD_DB
-	crowd.finished.connect(func() -> void:
-		if wow:
-			crowd.play())
-	add_child(crowd)
+	audio = VersusAudio.new()
+	add_child(audio)
+	audio.setup(SOUNDS, 1)
 
 
 ## Dresses a seat's athlete in `look` (the campus match gives the player's own look to seat 0).
@@ -125,18 +108,15 @@ func bind(model: FootballMatch, effects: bool, reduced: bool) -> void:
 	pulse = 0
 	spin = 0
 	flash_ticks = 0
-	for voice in voices:
-		voice.stop()
 	callout = ""
 	callout_age = CALLOUT_TICKS
 	trail.clear()
 	_last_count = 0
 	_last_phase = -1
 	if wow:
-		crowd.volume_db = CROWD_DB
-		crowd.play()
+		audio.start_loops()
 	else:
-		crowd.stop()
+		audio.stop_loops()
 	position = Vector2.ZERO
 	clear_aim()
 	advance()
@@ -202,19 +182,24 @@ func _mark_flow() -> void:
 		_play(&"whistle")
 	if sim.phase == FootballMatch.Phase.FINISHED and _last_phase != FootballMatch.Phase.FINISHED and _last_phase >= 0:
 		_play(&"whistle")
-		crowd.stop()
-	if wow and crowd.playing:
-		crowd.volume_db = CROWD_TENSE_DB if sim.ticks_left <= 600 else CROWD_DB
+		audio.stop_loops()
+	# The crowd grows tense over the last seconds of a close match.
+	audio.tense = (sim.ticks_left <= SOUNDS.tense_seconds * 60
+			and absi(sim.score[0] - sim.score[1]) <= SOUNDS.tense_margin)
+	audio.advance()
 	_last_phase = sim.phase
 
 
-## Pauses or resumes the crowd with the match.
+## Pauses or resumes the crowd and the music with the match.
 func set_paused(paused: bool) -> void:
-	crowd.stream_paused = paused
+	audio.set_paused(paused)
 
 
 ## Shouts `text` over the pitch at `at` (kept on screen).
 func shout(text: String, at: Vector2, color: Color = Color.WHITE) -> void:
+	shouted.emit(text, at, color)
+	if not draw_words:
+		return
 	callout = text
 	callout_at = Vector2(clampf(at.x, 70, FootballMatch.WIDTH - 70), clampf(at.y - 26, 60, 230))
 	callout_age = 0
@@ -222,15 +207,12 @@ func shout(text: String, at: Vector2, color: Color = Color.WHITE) -> void:
 
 
 func _play(kind: StringName) -> void:
-	var voice := voices[_next_voice]
-	_next_voice = (_next_voice + 1) % voices.size()
-	voice.stream = CUES[kind]
-	voice.play()
+	audio.play(kind)
 
 
 func _on_contact(kind: StringName, seat: int) -> void:
-	if kind == &"goal" or kind == &"kick" or (wow and CUES.has(kind)):
-		_play(kind)
+	if kind == &"goal" or kind == &"kick" or wow:
+		audio.on_event(kind)
 	if not wow:
 		return
 	if kind in [&"kick", &"head", &"bar"] and not reduced_motion:
@@ -250,10 +232,9 @@ func _on_contact(kind: StringName, seat: int) -> void:
 			_super_trail = 40
 	elif MOMENT_WORDS.has(kind):
 		shout(MOMENT_WORDS[kind], sim.ball if kind != &"buzzer" else Vector2(FootballMatch.WIDTH * 0.5, 120))
-		if kind in [&"save", &"bar"]:
+		if kind == &"bar":
+			# The event cue is the frame's clang; the crowd's "ooh" goes with it (a save's is its event cue).
 			_play(&"ooh")
-		elif kind == &"buzzer":
-			_play(&"buzzer")
 	if not reduced_motion and kind in [&"bar", &"kick", &"goal", &"save", &"scramble"]:
 		hold = 2
 		shake = 5

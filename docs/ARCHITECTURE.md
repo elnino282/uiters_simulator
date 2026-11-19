@@ -16,7 +16,8 @@
 **Trên campus (PD-066, Proposed).** Đường đi từ phím E tới trận như sau:
 - `MinigameEntry` `World/FootballPitch/Entry` trong `main.tscn` (`game_id=&"football"`) được liệt kê trong `LevelFacade.minigame_entries`.
 - `GameShell._on_minigame_requested` gọi `FootballWiring.open(court_id)`.
-- Wiring xin mode `MINIGAME` và thay từng màn trong `HUD/MinigameHost`: `FootballMenu` → `FootballHowTo` → `FootballVersusScreen` → `FootballResult`.
+- Wiring xin mode `MINIGAME` và thay từng màn trong `HUD/MinigameHost`: Kiểu đấu (`VersusModeMenu`) → Độ khó (`VersusDifficulty`) → Cách chơi (`VersusHowTo`) → `FootballVersusScreen` → Kết quả (`VersusResult`). Thẻ Học chơi và nút trên trang Cách chơi mở `VersusTutorialMenu` → `FootballTutorial`. Lần đầu mở sân, wiring hỏi "Lần đầu chơi bóng đá?" một lần; chương đã xong lưu trong `LocalSettings` mục `football`.
+- Các màn trên là scene kế thừa của màn bóng rổ cùng tên (`scenes/minigames/head_football/football_*.tscn`): bố cục chỉ nằm ở bản bóng rổ, bản bóng đá ghi đè chữ, phím, chip đội, `stat_keys` và nền (`CourtBack` đổi script thành `FootballPitchView` với `standalone = true`, `CourtFront` ẩn).
 - `close()` trả mode về EXPLORE.
 
 Trong trận, `FootballVersusScreen` sở hữu một `FootballMatch` (luật B kèm Super) và gọi `step` mỗi khung vật lý:
@@ -55,7 +56,15 @@ Lõi chỉ đọc `bicycle` để đổi tầm chạm và hướng sút. Đệm 
 
 Khung sút đi theo `swing`: lấy đà → chạm → theo đà → thu chân. Khi móc bóng, sprite xoay quanh hông.
 
-Màn tạm dừng chỉ dừng trận, không dừng SceneTree. Màn trận dùng lại `FootballPitchView`, có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại.
+Màn tạm dừng (`versus_pause.tscn` của bóng rổ) chỉ dừng trận, không dừng SceneTree. Màn trận xếp lớp như `versus.tscn`: `%World` chứa `FootballPitchView` (lớp duy nhất rung), `%Hud` là `FootballHud`. `FootballPitchView` có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại; lời hô của sân phát qua signal `shouted` để HUD vẽ (`draw_words = false`).
+
+**HUD dùng chung.** `VersusHudBase` (`scripts/minigames/shared/`) giữ lời hô (theo `VersusFeel`), banner, đếm ngược, nháy điểm, mặt cầu thủ và chip đội. `VersusHud` (bóng rổ) thêm thanh lực và thanh Siêu; `FootballHud` thêm hai ô Siêu sút sát bảng điểm gỗ và đồng hồ nháy đỏ 10 giây cuối.
+
+**Thống kê.** `FootballVersusScreen` đếm cho từng ghế từ signal `contact` và `player.move`: sút, sút trúng (`goal_ahead(120)` hướng vào khung đối phương), đánh đầu, vô-lê/móc bóng, Siêu sút, cứu thua, đệm bóng. `summary()` gửi `stats` và `opponent_stats` cho `VersusResult`.
+
+**Âm thanh.** `FootballPitchView` dùng `VersusAudio` với `football_sounds.tres` (wav bóng rổ, `event_cues` theo loại `contact`), có nhạc nền và tiếng khán giả căng lên ở 10 giây cuối khi chênh ≤ 1 bàn.
+
+**Học chơi.** `football_course.tres` (2 chương, 8 bài `l_fb_*`). `FootballTutorialRules` dàn tình huống trên một `FootballMatch` mới, đưa phím mẫu cho ghế 0 và chấm từ `contact` và trạng thái trận. `FootballTutorial` là bảng bài của bóng rổ đặt trên `FootballVersusScreen` (`start_lesson`, `demo`, `stepped`).
 
 ## Đối kháng nhìn ngang (G8R, PD-059, 2026-11-17)
 

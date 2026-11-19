@@ -13,20 +13,27 @@ const LESSONS_FORMAT := "%d bài · %s"
 const START := "Bắt đầu"
 const AGAIN := "Học lại"
 
+## The course on show (head football's inherited menu sets its own, PD-066). Cards past its chapters are hidden.
+@export var course: TutorialCourse = COURSE
+
 
 func _ready() -> void:
-	for chapter in COURSE.chapter_count():
+	for chapter in course.chapter_count():
 		(_node("Start", chapter) as Button).pressed.connect(chapter_chosen.emit.bind(chapter))
 		(_node("Title", chapter) as Label).text = TITLE_FORMAT % (chapter + 1)
-		(_node("Name", chapter) as Label).text = COURSE.chapters[chapter]
-		(_node("Blurb", chapter) as Label).text = LESSONS_FORMAT % [COURSE.lessons_of(chapter).size(), COURSE.blurbs[chapter]]
+		(_node("Name", chapter) as Label).text = course.chapters[chapter]
+		(_node("Blurb", chapter) as Label).text = LESSONS_FORMAT % [course.lessons_of(chapter).size(), course.blurbs[chapter]]
+	for card in range(course.chapter_count(), 3):
+		var unused := get_node_or_null("Card%d" % card) as Control
+		if unused != null:
+			unused.hide()
 	(%Back as Button).pressed.connect(back_requested.emit)
 	setup([])
 
 
 ## Marks the chapters in `done` as finished.
 func setup(done: Array) -> void:
-	for chapter in COURSE.chapter_count():
+	for chapter in course.chapter_count():
 		var finished := chapter in done
 		(_node("Done", chapter) as Control).visible = finished
 		(_node("Start", chapter) as Button).text = AGAIN if finished else START
@@ -34,7 +41,7 @@ func setup(done: Array) -> void:
 
 ## Keyboard focus on the first chapter not finished yet.
 func focus_default() -> void:
-	for chapter in COURSE.chapter_count():
+	for chapter in course.chapter_count():
 		if not (_node("Done", chapter) as Control).visible:
 			(_node("Start", chapter) as Button).grab_focus()
 			return

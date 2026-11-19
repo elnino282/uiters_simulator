@@ -4,9 +4,14 @@
 
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
 2. Đứng ở giữa sân. Khi hiện chữ **Sân bóng đá**, bấm E.
-3. Chọn **Dễ**, **Vừa** hoặc **Khó**, đọc **Cách chơi**, rồi bấm **Vào trận**.
-4. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. Phím: A/D chạy, W nhảy, S sút, I siêu sút (một lần mỗi trận). Esc tạm dừng; Rời trận về campus.
-5. Hết giờ thì hiện **Thắng! / Thua / Hòa**. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc **Rời sân** để về campus.
+3. Lần đầu sẽ có câu hỏi **Lần đầu chơi bóng đá?**: chọn có để vào **Học chơi**, hoặc không để chọn kiểu đấu.
+4. Màn **Kiểu đấu** giống bóng rổ: **Đấu máy 1v1**, **Bạn bè 1v1** (Sắp có) và thẻ **Học chơi**. Chọn Đấu máy 1v1, chọn **Dễ / Vừa / Khó**, xem **Cách chơi**, rồi vào trận. Esc lùi lại một màn.
+5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, S sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận).
+6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc rời sân để về campus.
+
+**Học chơi** (2 chương, 8 bài): Cơ bản (sút căng, hất bổng qua người, đánh đầu, đệm bóng) và Nâng cao (vô-lê, móc bóng, Siêu sút, cứu thua). Mỗi bài cho máy làm mẫu trước (Enter bỏ qua), rồi tới lượt bạn; trượt ba lần thì hiện mẹo. Esc mở pause của bài (Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát). Chương đã xong được nhớ trên máy.
+
+Âm thanh: nhạc nền và tiếng khán giả như bóng rổ, khán giả căng lên ở cuối trận khi tỉ số sát nút.
 
 Máy dùng cùng luật với bản B, có phản hồi hình, tiếng và cú siêu sút của C. Ba mức chỉ khác thông số, lưu trong `data/minigames/head_football/ai_*.tres`:
 - độ trễ phản xạ: Dễ 16 tick, Vừa 12, Khó 7;

@@ -1,10 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/football_versus_test.gd
-## PD-066: head football on the campus. The football pitch has a MinigameEntry; E there opens the pitch menu in the
-## MINIGAME mode. Vừa → Cách chơi → Vào trận starts a match against the computer: a 3-2-1 first (clock held), then
-## the player's hf_p1_* keys drive seat 0 while the computer moves seat 1. Esc pauses the match without pausing the
-## game; Tiếp tục resumes. The final whistle shows the result a moment later and reports the match; Đấu lại plays
-## again, Rời sân gives the campus back.
+## PD-066: head football on the campus, laid out like the basketball versus flow. The football pitch has a
+## MinigameEntry; E there opens Kiểu đấu in the MINIGAME mode (asking once whether to learn first). Đấu máy 1v1 → Vừa
+## → Đã hiểu, vào trận starts a match against the computer: a 3-2-1 under the wood scoreboard (clock held), then the
+## player's hf_p1_* keys drive seat 0 while the computer moves seat 1. Esc opens the shared pause (Cách chơi goes to
+## the controls and back) without pausing the game. A goal-bound shot plays in slow motion and the goal is shouted.
+## The final whistle shows the result with the statistics a moment later and reports the match; Đấu lại plays again,
+## Rời trận gives the campus back.
 
 const TEST_SETTINGS := "user://test_football_versus_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -78,32 +80,45 @@ func _test_keys_idle() -> void:
 	check(gameplay.modes.is_exploring() and not football.is_open(), "The football keys do nothing while exploring")
 
 
-func _open_pitch() -> FootballMenu:
+func _open_pitch() -> VersusModeMenu:
 	gameplay.player.global_position = _entry().global_position + Vector2(0, 12)
 	await ticks(6)
 	await tap_action(&"interact")
 	await ticks(2)
-	return football.screen as FootballMenu
+	return football.screen as VersusModeMenu
 
 
 func _test_flow() -> void:
 	var menu := await _open_pitch()
-	check(menu != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E at the pitch opens its menu in MINIGAME")
+	check(menu != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E at the pitch opens Kiểu đấu in MINIGAME")
 	if menu == null:
 		return
-	await _press(menu.get_node("%HowTo"))
-	var page := football.screen as FootballHowTo
-	check(page != null and not (page.get_node("%Start") as Button).visible, "Cách chơi from the menu only goes back")
+	check((menu.get_node("TitleFrame/Heading") as Label).text == "Sân bóng đá" and menu.offer_shown(),
+			"Kiểu đấu is the football one and asks once whether to learn first")
+	await _press(menu.get_node("%OfferNo"))
+	check(not menu.offer_shown() and (menu.get_node("%Friend1v1") as Button).disabled,
+			"Để sau closes the question; Bạn bè 1v1 is not there yet")
+	await _press(menu.get_node("%Tutorial"))
+	check(football.screen is VersusTutorialMenu, "Học chơi opens the chapters")
 	await tap_action(&"pause")
-	check(football.screen is FootballMenu, "Esc on Cách chơi goes back to the menu")
+	check(football.screen is VersusModeMenu, "Esc on the chapters goes back to Kiểu đấu")
 	await tap_action(&"pause")
-	check(not football.is_open() and gameplay.modes.is_exploring(), "Esc on the menu gives the campus back")
+	check(not football.is_open() and gameplay.modes.is_exploring(), "Esc on Kiểu đấu gives the campus back")
 	menu = await _open_pitch()
+	check(not menu.offer_shown(), "The question is asked only once")
+	await _press(menu.get_node("%Npc1v1"))
+	var levels := football.screen as VersusDifficulty
+	check(levels != null and levels.level() == &"normal", "Đấu máy 1v1 opens the levels, Vừa first")
+	await _press(levels.get_node("%Hard"))
+	await _press(levels.get_node("%Normal"))
+	await _press(levels.get_node("%Start"))
+	var page := football.screen as VersusHowTo
+	check(page != null and (page.get_node("%Start") as Button).visible, "A level shows the controls with Đã hiểu, vào trận")
+	await tap_action(&"pause")
+	check(football.screen is VersusDifficulty, "Esc on the controls goes back to the levels")
+	await _press((football.screen as Control).get_node("%Start"))
 	football.next_seed = 42
-	await _press(menu.get_node("%Normal"))
-	page = football.screen as FootballHowTo
-	check(page != null and (page.get_node("%Start") as Button).visible, "A level shows the controls with Vào trận")
-	await _press(page.get_node("%Start"))
+	await _press((football.screen as Control).get_node("%Start"))
 	var screen := football.screen as FootballVersusScreen
 	check(screen != null and screen.difficulty == &"normal" and screen.ai.params.level_id == &"normal",
 			"Vào trận starts a match against the computer at the chosen level")
@@ -114,13 +129,26 @@ func _test_match() -> void:
 	if screen == null:
 		return
 	var sim := screen.sim
+	var hud := screen.hud
 	var clock := sim.ticks_left
-	check(sim.phase == FootballMatch.Phase.KICKOFF and (screen.get_node("%Banner") as Label).text in ["3", "2"],
-			"The match opens on the 3-2-1")
+	check(sim.phase == FootballMatch.Phase.KICKOFF and hud.countdown() in ["3", "2"], "The match opens on the 3-2-1")
+	var board := (hud.get_node("%Scoreboard") as Control).get_rect()
+	check(board.position.y == 4.0 and board.end.y <= 44.0, "The wood scoreboard sits at the top like the basketball one")
+	check((hud.get_node("%RedChip") as Label).text == "XANH" and (hud.get_node("%GreenChip") as Label).text == "TRẮNG"
+			and (hud.get_node("%Period") as Label).text == "Vừa", "The chips name the teams and the level is under the clock")
+	for seat in 2:
+		var panel := hud.panel_rect(seat)
+		check(panel.end.y == board.end.y and (panel.end.x == board.position.x if seat == 0 else panel.position.x == board.end.x)
+				and Rect2(0, 0, 640, 360).encloses(panel), "Siêu sút panel %d sits flush with the scoreboard" % seat)
+	check(hud.super_label(0) == FootballHud.SUPER_READY and hud.super_label(1) == FootballHud.SUPER,
+			"The player's own Siêu sút says it is ready on I")
+	var hints := (hud.get_node("%Hints") as Control).get_rect()
+	check(hints.position.y >= 336.0 and hints.end.y <= 360.0, "The key strip sits in the bottom band")
 	await ticks(30)
 	check(sim.ticks_left == clock, "The clock waits through the countdown")
 	await ticks(sim.kickoff_ticks + 4)
-	check(sim.phase == FootballMatch.Phase.LIVE and sim.ticks_left < clock, "Play and the clock start after it")
+	check(sim.phase == FootballMatch.Phase.LIVE and sim.ticks_left < clock and hud.banner() == FootballHud.START,
+			"Play and the clock start after it, with Bắt đầu!")
 	var before := sim.players[0].feet.x
 	var rival := sim.players[1].feet.x
 	_hold(&"hf_p1_right", true)
@@ -138,9 +166,16 @@ func _test_pause() -> void:
 	await tap_action(&"pause")
 	var clock := screen.sim.ticks_left
 	await ticks(10)
-	check(screen.paused and (screen.get_node("%Shade") as Control).visible and screen.sim.ticks_left == clock
-			and not paused, "Esc pauses the match, not the game")
-	await _press(screen.get_node("%Continue"))
+	var pause := screen.get_node("VersusPause") as Control
+	check(screen.paused and pause.visible and screen.sim.ticks_left == clock and not paused,
+			"Esc opens the shared pause and stops the match, not the game")
+	await _press(pause.get_node("%HowTo"))
+	var page := screen.get_node("FootballHowTo") as Control
+	check(page.visible and not pause.visible and not (page.get_node("%Start") as Button).visible,
+			"Cách chơi from the pause shows the controls without Vào trận")
+	await tap_action(&"pause")
+	check(not page.visible and pause.visible, "Esc on the controls goes back to the pause")
+	await _press(pause.get_node("%Resume"))
 	await ticks(5)
 	check(not screen.paused and screen.sim.ticks_left < clock, "Tiếp tục resumes it")
 
@@ -165,8 +200,10 @@ func _test_show() -> void:
 			break
 	check(screen.skipped_frames > before, "A goal-bound shot plays in slow motion on screen")
 	check(sim.score[0] == score + 1, "Slow motion does not change the match: the shot still goes in")
-	check(screen.pitch.callout == "VÔ-LÊ!" and (screen.get_node("%Banner") as Label).text == "Bạn ghi bàn bằng cú vô-lê!",
-			"The goal is shouted with how it was scored")
+	check(screen.hud.words().has("VÔ-LÊ!") and screen.hud.banner() == "Bạn ghi bàn bằng cú vô-lê!"
+			and screen.hud.score_flashing(0), "The goal is shouted with how it was scored and the score flashes")
+	var audio := screen.pitch.audio
+	check(&"goal" in audio.played and audio.loops_playing(), "The goal sounds over the crowd and the music (played: %s)" % [audio.played])
 	while sim.phase == FootballMatch.Phase.GOAL:
 		await physics_frame
 
@@ -206,7 +243,7 @@ func _test_result() -> void:
 	screen.sim.score = PackedInt32Array([2, 1])
 	screen.sim.ticks_left = 1
 	await ticks(FootballVersusScreen.END_TICKS + 4)
-	var result := football.screen as FootballResult
+	var result := football.screen as VersusResult
 	check(result != null and finished.size() == 1, "The final whistle shows the result a moment later")
 	if result == null:
 		return
@@ -214,10 +251,15 @@ func _test_result() -> void:
 	check(finished[0][0] == &"loc_football_pitch" and summary.winner == 0 and int(summary.score[0]) == 2
 			and summary.difficulty == "normal", "The report names the pitch, the winner and the level (%s)" % summary)
 	check((result.get_node("%Heading") as Label).text == "Thắng!", "A win says Thắng!")
+	var stats: Dictionary = summary.stats
+	check(stats.keys().size() == FootballVersusScreen.STAT_KEYS.size() and (result.get_node("%PointsValue") as Label).text == "2"
+			and (result.get_node("%ShotsValue") as Label).text == "%d/%d" % [int(stats.on_target), int(stats.shots)]
+			and (result.get_node("%StealsValue") as Label).text == str(int(stats.saves)),
+			"The table shows the football statistics (%s)" % stats)
 	await _press(result.get_node("%Rematch"))
 	var again := football.screen as FootballVersusScreen
 	check(again != null and again.sim.score == PackedInt32Array([0, 0]) and again.difficulty == &"normal",
 			"Đấu lại plays the same level again")
 	await tap_action(&"pause")
-	await _press(again.get_node("%Leave"))
+	await _press(again.get_node("VersusPause").get_node("%Leave"))
 	check(not football.is_open() and gameplay.modes.is_exploring(), "Rời trận gives the campus back")

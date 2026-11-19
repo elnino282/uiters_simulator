@@ -1,30 +1,41 @@
 class_name FootballVersusScreen
 extends Control
-## Đấu máy 1v1 (PD-066): one head-football match on the campus, the player against FootballAI. It owns the
-## FootballMatch (rules B with the feedback and the one Super of C) and steps it once per physics frame with the
-## player's keys (actions hf_p1_*, short taps kept between ticks) and the computer's mask. The match starts with a
-## 3-2-1, the player's kick guide shows when a kick would connect, Esc pauses (the match stops; the SceneTree does
-## not), and 90 ticks after the final whistle it reports through `match_finished`. FootballWiring listens.
+## Đấu máy 1v1 (PD-066), laid out like the basketball versus match (VersusScreen): the pitch in %World (only it
+## shakes), the HUD over it (FootballHud: the wood scoreboard with both heads, the Siêu sút panels, the key strip and
+## Esc, the words, the 3-2-1 and the banners), the shared pause (VersusPause: Tiếp tục, Cách chơi, Cài đặt, Rời trận)
+## and the football controls page. It owns the FootballMatch (rules B with the feedback and the one Super of C) and
+## steps it once per physics frame with the player's keys (hf_p1_*, short taps kept between ticks) and the computer's
+## mask, counts each side's statistics for the result, and 90 ticks after the final whistle reports through
+## `match_finished`. A goal-bound shot plays at half speed on screen (the match itself is unchanged).
+## Học chơi (FootballTutorial) drives the same screen: `start_lesson()` stages a drill, `demo` replaces the player's
+## keys while the computer shows how, the opponent may stand still, and `stepped` fires after every step.
 
-## The match ended: {winner, my_team, score, difficulty, level_name, opponent, seconds}.
+## The match ended: {winner, my_team, score, mode, difficulty, level_name, opponent, seconds, stats, opponent_stats,
+## rated}.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## After every step of the match (the lessons judge it).
+signal stepped
 
 const AI_PATH := "res://data/minigames/head_football/ai_%s.tres"
+const FEEL: VersusFeel = preload("res://data/minigames/head_football/football_feel.tres")
+const PAUSE_SCENE := "res://scenes/minigames/basketball/versus_pause.tscn"
+const HOW_TO_SCENE := "res://scenes/minigames/head_football/football_how_to.tscn"
 const ACTIONS: Array[StringName] = [&"left", &"right", &"jump", &"kick", &"super"]
 ## Fictional students on the computer's seat.
 const NPC_NAMES: PackedStringArray = ["Gia Huy", "Minh Anh", "Lan Chi", "Quốc Bảo"]
-## Ticks the finished match stays on screen before the result, and the "Bắt đầu!" after the countdown.
+## Ticks the finished match stays on screen before the result.
 const END_TICKS := 90
-const GO_TICKS := 40
-## While a shot is about to go in, the screen steps the match every other frame (the match itself is unchanged), for
-## at most this many frames per shot.
+## While a shot is about to go in, the screen steps the match every other frame, for at most this many frames.
 const SLOW_FRAMES := 40
 const SLOW_LOOKAHEAD := 20
 const YOU := "Bạn"
+const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys", "supers", "saves", "traps"]
 
-@onready var pitch: FootballPitchView = $Pitch
+@onready var pitch: FootballPitchView = %Pitch
+@onready var hud: FootballHud = %Hud
 var sim: FootballMatch
+## The computer on seat 1, or null (a lesson's still defender).
 var ai: FootballAI
 var difficulty: StringName = &"normal"
 var level_name: String = ""
@@ -32,58 +43,119 @@ var opponent: String = ""
 ## The player's look (FootballWiring sets it before start), or null for the default athlete.
 var my_look: AvatarLook
 var paused: bool = false
-var _pressed_between_ticks: int = 0
-var _end_left: int = -1
-var _go_left: int = 0
-var _slow_frames: int = 0
-var _skip_frame: bool = false
+## Học chơi: no Esc pause of its own and no end of match.
+var tutorial: bool = false
+## While set (a lesson's demo), it gives seat 0's keys for the next step instead of the player.
+var demo: Callable
+## Each side's statistics this match (keys STAT_KEYS).
+var stats: Array[Dictionary] = []
 ## Physics frames on which the match was not stepped (slow motion).
 var skipped_frames: int = 0
+## Seat 0's keys on the last step (the lessons light their key caps from it).
+var last_keys: int = 0
+var _pause: Control
+var _how_to: Control
+var _pressed_between_ticks: int = 0
+var _end_left: int = -1
+var _slow_frames: int = 0
+var _skip_frame: bool = false
+var _moves: Array[StringName] = [&"", &""]
 
 
 func _ready() -> void:
-	(%Continue as Button).pressed.connect(resume)
-	(%Leave as Button).pressed.connect(leave_requested.emit)
-	(%Shade as Control).hide()
+	for scene: Array in [[PAUSE_SCENE, &"_pause"], [HOW_TO_SCENE, &"_how_to"]]:
+		var node := (load(scene[0]) as PackedScene).instantiate() as Control
+		node.hide()
+		add_child(node)
+		set(scene[1], node)
+	_pause.connect(&"resume_requested", resume)
+	_pause.connect(&"leave_requested", leave_requested.emit)
+	_pause.connect(&"how_to_requested", _open_how_to)
+	_how_to.connect(&"back_requested", _close_how_to)
+	pitch.draw_words = false
+	pitch.shouted.connect(func(text: String, at: Vector2, colour: Color) -> void:
+		hud.call_out(text, at, colour if colour != Color.WHITE else FootballHud.HIGHLIGHT))
 
 
+## A match against the computer at `level` ("easy", "normal", "hard").
 func start(level: StringName, rng_seed: int) -> void:
 	difficulty = level
 	var params := load(AI_PATH % level) as FootballAIParams
 	level_name = params.display_name
 	opponent = NPC_NAMES[absi(rng_seed) % NPC_NAMES.size()]
-	sim = FootballMatch.new(FootballMatch.VariantMode.WOW, FootballMatch.Scenario.MATCH, false, true,
-			FootballMatch.PARAMS, true)
-	ai = FootballAI.new(params, 1, rng_seed)
+	hud.practice_label = ""
+	_begin(FootballMatch.new(FootballMatch.VariantMode.WOW, FootballMatch.Scenario.MATCH, false, true,
+			FootballMatch.PARAMS, true), FootballAI.new(params, 1, rng_seed), level_name)
+
+
+## Học chơi: `staged` is a match the lesson has set up (or null to keep the current one), `defender` the computer
+## or null for a player who stands still.
+func start_lesson(staged: FootballMatch, defender: FootballAI) -> void:
+	tutorial = true
+	opponent = "Máy"
+	level_name = ""
+	hud.practice_label = "Học chơi"
+	_begin(staged, defender, "")
+
+
+func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> void:
+	sim = model
+	ai = computer
+	stats = [_new_stats(), _new_stats()]
+	_moves = [&"", &""]
 	if my_look != null:
 		pitch.set_look(0, my_look)
 	pitch.bind(sim, true, false)
-	(%Level as Label).text = "Đấu máy · %s" % level_name
+	sim.contact.connect(_on_contact)
+	var looks: Array[AvatarLook] = [my_look if my_look != null else VersusArt.look_for("seat0"),
+			VersusArt.look_for("football:%s" % opponent)]
+	hud.setup(VersusArt.new(), FEEL, looks, level_label)
+	(hud.get_node("%RedChip") as Label).text = "XANH"
+	(hud.get_node("%GreenChip") as Label).text = "TRẮNG"
 	_end_left = -1
-	_go_left = 0
+	skipped_frames = 0
+	paused = false
 	resume()
+	_refresh()
+
+
+func is_over() -> bool:
+	return sim != null and sim.phase == FootballMatch.Phase.FINISHED
 
 
 func pause() -> void:
-	if sim == null or paused or sim.phase == FootballMatch.Phase.FINISHED:
+	if paused or sim == null or is_over() or tutorial:
 		return
 	paused = true
 	pitch.clear_aim()
 	pitch.set_paused(true)
-	(%Shade as Control).show()
-	(%Continue as Button).grab_focus()
+	_pause.call(&"open", false)
 
 
 func resume() -> void:
+	var was_paused := paused
 	paused = false
-	if pitch != null:
-		pitch.set_paused(false)
-	(%Shade as Control).hide()
-	get_viewport().gui_release_focus()
+	pitch.set_paused(false)
+	_pause.call(&"close")
+	_how_to.hide()
 	# Keys held through the pause (or the menus) do not fire on the first tick back.
 	_pressed_between_ticks = 0
-	sim.players[0].previous = _buttons()
-	_update_hud()
+	if sim != null:
+		sim.players[0].previous = _buttons()
+	if was_paused:
+		get_viewport().gui_release_focus()
+
+
+func _open_how_to() -> void:
+	_pause.call(&"close")
+	_how_to.call(&"setup", false)
+	_how_to.show()
+	_how_to.call(&"focus_default")
+
+
+func _close_how_to() -> void:
+	_how_to.hide()
+	_pause.call(&"open", false)
 
 
 func _buttons() -> int:
@@ -99,29 +171,40 @@ func _physics_process(_delta: float) -> void:
 		return
 	if _end_left >= 0:
 		_end_left -= 1
+		hud.advance()
 		if _end_left == 0:
 			match_finished.emit(summary())
 		return
 	if _slow_motion():
+		hud.advance()
 		return
 	var was_kickoff := sim.phase == FootballMatch.Phase.KICKOFF
-	var computer := ai.decide(sim)
-	sim.step(_buttons() | _pressed_between_ticks, computer)
+	var mine := (demo.call() as int) if demo.is_valid() else _buttons() | _pressed_between_ticks
+	var computer := ai.decide(sim) if ai != null else 0
+	last_keys = mine
+	sim.step(mine, computer)
 	_pressed_between_ticks = 0
 	if was_kickoff and sim.phase == FootballMatch.Phase.LIVE:
-		_go_left = GO_TICKS
-	_go_left = maxi(_go_left - 1, 0)
+		hud.show_banner(FootballHud.START)
+	_watch_moves()
 	pitch.advance()
-	pitch.set_aim(sim.preview_kick(0, _buttons(), 0), null)
-	if sim.phase == FootballMatch.Phase.FINISHED:
+	pitch.set_aim(sim.preview_kick(0, _buttons(), 0) if not demo.is_valid() else null, null)
+	if is_over() and not tutorial:
 		_end_left = END_TICKS
 		pitch.clear_aim()
-	_update_hud()
+		hud.show_banner(FootballHud.TIME_UP)
+	_refresh()
+	stepped.emit()
+
+
+func _refresh() -> void:
+	hud.show_match(sim, 0, sim.players[0].super_available or sim.players[1].super_available or not tutorial)
+	hud.advance()
 
 
 ## True on a frame the slowed screen leaves out: a goal-bound shot plays at half speed (SLOW_FRAMES at most).
 func _slow_motion() -> bool:
-	if sim.phase != FootballMatch.Phase.LIVE or sim.goal_ahead(SLOW_LOOKAHEAD) < 0:
+	if tutorial or sim.phase != FootballMatch.Phase.LIVE or sim.goal_ahead(SLOW_LOOKAHEAD) < 0:
 		_slow_frames = 0
 		_skip_frame = false
 		return false
@@ -134,31 +217,41 @@ func _slow_motion() -> bool:
 	return _skip_frame
 
 
-func _update_hud() -> void:
-	var seconds := ceili(sim.ticks_left / 60.0)
-	(%Clock as Label).text = "%d:%02d" % [seconds / 60, seconds % 60]
-	# The last ten seconds blink red.
-	var hurry := sim.ticks_left <= 600 and sim.phase != FootballMatch.Phase.FINISHED and (sim.ticks_left / 15) % 2 == 0
-	(%Clock as Label).modulate = Color("ff6b6b") if hurry else Color.WHITE
-	(%Score as Label).text = "%s   %d  –  %d   %s" % [YOU, sim.score[0], sim.score[1], opponent]
-	var banner := ""
-	match sim.phase:
-		FootballMatch.Phase.KICKOFF:
-			banner = str(ceili(sim.kickoff_ticks / 30.0))
-		FootballMatch.Phase.GOAL:
-			banner = _goal_line()
-		FootballMatch.Phase.FINISHED:
-			banner = "Hết giờ!"
-		_:
-			banner = "Bắt đầu!" if _go_left > 0 else ""
-	(%Banner as Label).text = banner
-	var super_key := FootballHowTo.key_name(&"super")
-	(%Hints as Label).text = "%s/%s chạy · %s nhảy · %s sút · %s siêu sút%s · Esc tạm dừng" % [
-			FootballHowTo.key_name(&"left"), FootballHowTo.key_name(&"right"), FootballHowTo.key_name(&"jump"),
-			FootballHowTo.key_name(&"kick"), super_key, "" if sim.players[0].super_available else " (đã dùng)"]
+## Counts chest and thigh traps (a move the match shows rather than reports).
+func _watch_moves() -> void:
+	for seat in 2:
+		var move := sim.players[seat].move
+		if move != _moves[seat] and String(move).begins_with("trap"):
+			stats[seat].traps += 1
+		_moves[seat] = move
 
 
-func _goal_line() -> String:
+func _on_contact(kind: StringName, seat: int) -> void:
+	match kind:
+		&"kick":
+			if seat < 0:
+				return
+			stats[seat].shots += 1
+			if sim.last_kick_style in [&"volley", &"bicycle"]:
+				stats[seat].volleys += 1
+			if sim.last_kick_style == &"super":
+				stats[seat].supers += 1
+			if sim.goal_ahead(120) >= 0 and sim._ahead_defender == 1 - seat:
+				stats[seat].on_target += 1
+		&"head":
+			if seat >= 0:
+				stats[seat].headers += 1
+		&"save":
+			if seat >= 0:
+				stats[seat].saves += 1
+		&"goal":
+			hud.flash_score(seat)
+			hud.show_banner(goal_line())
+		&"buzzer":
+			hud.show_banner(FootballHud.BUZZER_BEATER)
+
+
+func goal_line() -> String:
 	var names := [YOU, opponent]
 	if sim.own_goal:
 		return "%s phản lưới!" % names[1 - sim.scorer]
@@ -172,14 +265,25 @@ func summary() -> Dictionary:
 	var winner := -1
 	if sim.score[0] != sim.score[1]:
 		winner = 0 if sim.score[0] > sim.score[1] else 1
-	return {"winner": winner, "my_team": 0, "score": [sim.score[0], sim.score[1]], "difficulty": String(difficulty),
-			"level_name": level_name, "opponent": opponent, "seconds": sim.params.match_seconds}
+	return {"winner": winner, "my_team": 0, "score": [sim.score[0], sim.score[1]], "mode": "npc_1v1",
+			"difficulty": String(difficulty), "level_name": level_name, "opponent": opponent,
+			"seconds": sim.params.match_seconds, "stats": stats[0].duplicate(), "opponent_stats": stats[1].duplicate(),
+			"rated": false}
+
+
+static func _new_stats() -> Dictionary:
+	var counts := {}
+	for key in STAT_KEYS:
+		counts[key] = 0
+	return counts
 
 
 func _input(event: InputEvent) -> void:
 	if sim == null or not is_visible_in_tree():
 		return
-	if event.is_action_pressed(&"pause") and not event.is_echo():
+	if event.is_action_pressed(&"pause") and not event.is_echo() and not tutorial:
+		if _how_to.visible:
+			return  # the controls page goes back to the pause by itself
 		get_viewport().set_input_as_handled()
 		if paused:
 			resume()
