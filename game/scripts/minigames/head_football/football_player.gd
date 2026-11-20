@@ -24,6 +24,10 @@ const TOUCH_MOVE_TICKS := 12
 const KICKS: Array[StringName] = [&"kick_drive", &"kick_chip", &"volley", &"bicycle"]
 
 
+## Hybrid's longer strike window (set by the match).
+var strike_window_long: bool = false
+
+
 func _init(direction: int, super_enabled: bool) -> void:
 	side = direction
 	facing = side
@@ -63,8 +67,14 @@ func kick_origin() -> Vector2:
 	return feet + Vector2(-facing * 2, 10)
 
 
+## The boot can meet the ball from three ticks after the press for six ticks (Classic: four, swing 8 down to 5).
 func can_strike() -> bool:
-	return not hit and swing >= 5 and swing <= 8
+	return not hit and swing >= (3 if strike_window_long else 5) and swing <= 8
+
+
+## The first ticks of a plain kick, before the boot can meet the ball.
+func winding_up() -> bool:
+	return not hit and not charged and move in KICKS and swing > 8
 
 
 func step(keys: int, hybrid: bool, params: FootballParams, ball: Vector2) -> void:

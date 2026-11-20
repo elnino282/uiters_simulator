@@ -30,3 +30,5 @@ enum Prediction { NONE, LANDING, INTERCEPT }
 @export_range(0.0, 1.0) var super_rate: float = 0.4
 ## Chance per thought it tries an overhead (bicycle) kick when it is up in the air under a ball above its head.
 @export_range(0.0, 1.0) var bicycle_rate: float = 0.03
+## Share of its thoughts in which it stands back to volley a dropping ball instead of heading it.
+@export_range(0.0, 1.0) var volley_preference: float = 0.0

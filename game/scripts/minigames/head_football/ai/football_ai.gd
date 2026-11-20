@@ -4,9 +4,10 @@ extends RefCounted
 ## sees of the FootballMatch into the button mask for its seat, like a person's keys. It sees the ball as it was
 ## `reaction_ticks` ago and reconsiders where to stand every `think_ticks`: guarding its goal (goal-side of where the
 ## ball will be) when the ball is on its half or coming at it, otherwise getting behind the ball to strike it toward
-## the rival's goal. It kicks only when the match's own kick preview says the shot would go forward, jumps for balls
-## coming over at head height, stands still for a moment after each kick, and does not flip between plans more than
-## five times a second. Its seeded RNG keeps a match repeatable. Difficulty is only FootballAIParams.
+## the rival's goal, mostly standing back so a dropping ball comes to its boot (volley_preference). It shoots first
+## when the match's own kick preview says the shot would go forward, else jumps for balls coming over at head
+## height; it stands still for a moment after each kick, and does not flip between plans more than five times a
+## second. Its seeded RNG keeps a match repeatable. Difficulty is only FootballAIParams.
 
 const Keys = FootballPlayer.Action
 ## Plan changes allowed within this many ticks before the plan is held for HOLD_TICKS.
@@ -16,6 +17,11 @@ const HOLD_TICKS := 30
 const JUMP_COOLDOWN := 40
 ## Ticks a careful player waits for a shot at the goal before it shoots anyway.
 const PATIENCE := 45
+## How far behind where the ball comes down it stands: right under it for a header, or further back so the ball drops
+## into the reach of its boot (a volley; volley_preference of its thoughts). Goal-side of it to defend.
+const HEADER_GAP := 22.0
+const VOLLEY_GAP := 40.0
+const DEFEND_GAP := 26.0
 
 enum Plan { ATTACK, DEFEND }
 
@@ -39,6 +45,8 @@ var _willing_jump: bool = true
 var _careless: bool = false
 ## This thought it goes for an overhead kick when the chance comes (bicycle_rate).
 var _bicycle: bool = false
+## This thought it sets up to volley the ball rather than head it (volley_preference).
+var _volley: bool = false
 ## The run held through the current swing.
 var _swing_move: int = 0
 ## Thoughts left in which it goes right up to the ball for a chip.
@@ -86,14 +94,15 @@ func decide(sim: FootballMatch) -> int:
 		_think(sim, me)
 	var keys := _move(sim, me)
 	_swing_move = keys
+	# A shot first: it only goes up for a header when it has no kick at the ball.
+	var strike := _strike(sim, me, keys)
+	if strike != 0:
+		return keys | strike
 	var jump := _jump(sim, me)
 	if jump == 0 and _must_hop(sim, me):
 		jump = Keys.JUMP
 		_jump_wait = JUMP_COOLDOWN
-	keys |= jump
-	if jump == 0:
-		keys |= _strike(sim, me, keys)
-	return keys
+	return keys | jump
 
 
 func _think(sim: FootballMatch, me: FootballPlayer) -> void:
@@ -117,16 +126,17 @@ func _think(sim: FootballMatch, me: FootballPlayer) -> void:
 		# The ball is between it and its own goal: get back round it first (hopping over it, see decide).
 		target_x = ball.x - side * 30.0
 	elif plan == Plan.DEFEND:
-		target_x = landing - side * 26.0
+		target_x = landing - side * DEFEND_GAP
 	elif _blocked > 0:
 		# The last shot it lined up would have hit a body: step right up to the ball to chip it instead.
 		target_x = ball.x - side * 8.0
 	else:
-		target_x = landing - side * 22.0
+		target_x = landing - side * (VOLLEY_GAP if _volley else HEADER_GAP)
 	target_x = clampf(target_x, 38.0, FootballMatch.WIDTH - 38.0)
 	_blocked = maxi(_blocked - 1, 0)
 	_picky = rng.randf() < params.kick_accuracy
 	_bicycle = rng.randf() < params.bicycle_rate
+	_volley = rng.randf() < params.volley_preference
 	_willing_jump = rng.randf() < params.jump_chance * params.header_aggression
 	# A careless swing at a ball that is not in reach yet.
 	_careless = rng.randf() < params.mistake_chance * params.think_ticks / 60.0 and absf(ball.x - me.feet.x) < 90.0

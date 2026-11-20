@@ -32,6 +32,7 @@ func run_tests() -> void:
 	await _test_pause()
 	await _test_show()
 	await _test_moves_drawn()
+	_test_smooth_motion()
 	await _test_result()
 	check(true, "Ran to the end")
 	game.queue_free()
@@ -188,10 +189,20 @@ func _test_show() -> void:
 	# A goal-bound shot into the computer's goal, with both players out of the way.
 	sim.players[0].feet.x = 120
 	sim.players[1].feet.x = 120
+	# Early in the match an ordinary shot plays at full speed (slow motion is kept for the decisive ones).
 	sim.ball = Vector2(450, FootballMatch.FLOOR - 60)
 	sim.velocity = Vector2(330, -40)
 	sim.last_touch = 0
 	sim.touch_style = &"volley"
+	var early := screen.skipped_frames
+	for frame in 8:
+		await physics_frame
+	check_eq(screen.skipped_frames, early, "An ordinary shot early in the match is not slowed down")
+	# The same shot in the last ten seconds, level: it plays slower.
+	sim.ticks_left = 300
+	sim.score[1] = sim.score[0]
+	sim.ball = Vector2(450, FootballMatch.FLOOR - 60)
+	sim.velocity = Vector2(330, -40)
 	var before := screen.skipped_frames
 	var score := sim.score[0]
 	for frame in 90:
@@ -233,6 +244,84 @@ func _test_moves_drawn() -> void:
 		await physics_frame
 		headed = headed or athlete.stance == &"header"
 	check(headed, "A header draws the nod")
+
+
+## Round 7: the run keeps pace with the ground, a jump does not loop in the air, the view slides between ticks and an
+## ordinary kick does not freeze the picture.
+func _test_smooth_motion() -> void:
+	var athlete := FootballAthlete.new()
+	athlete.setup(VersusArt.new(), 0, AvatarLook.new())
+	root.add_child(athlete)
+	var p := FootballPlayer.new(1, true)
+	p.feet = Vector2(100, FootballMatch.FLOOR)
+	p.velocity = Vector2(240, 0)
+	var far := Vector2(600, FootballMatch.FLOOR - FootballMatch.BALL)
+	var frames: Array[int] = []
+	for t in 30:
+		p.feet.x += 4.0
+		athlete.present(p, t, &"", far)
+		frames.append(athlete.frame)
+	var changes := 0
+	for i in range(1, frames.size()):
+		changes += 1 if frames[i] != frames[i - 1] else 0
+	check(athlete.stance == &"run" and changes >= 5 and changes <= 7,
+			"Running at 240 px/s turns a frame about every 20 px (%d changes in 120 px: %s)" % [changes, frames])
+	p.velocity = Vector2(120, 0)
+	var slow: Array[int] = []
+	for t in 30:
+		p.feet.x += 2.0
+		athlete.present(p, t, &"", far)
+		slow.append(athlete.frame)
+	var slow_changes := 0
+	for i in range(1, slow.size()):
+		slow_changes += 1 if slow[i] != slow[i - 1] else 0
+	check(slow_changes < changes, "A slower run turns its frames slower (%d < %d)" % [slow_changes, changes])
+	# A jump: crouch, rise, fall, landing, in that order and never back.
+	p.velocity = Vector2(0, -470)
+	var seen: Array[int] = []
+	for t in 60:
+		p.velocity.y += 1080.0 * FootballMatch.DT
+		p.feet.y = minf(p.feet.y + p.velocity.y * FootballMatch.DT, FootballMatch.FLOOR)
+		athlete.present(p, t, &"", far)
+		if athlete.stance == &"jump" and (seen.is_empty() or seen[-1] != athlete.frame):
+			seen.append(athlete.frame)
+		if p.feet.y >= FootballMatch.FLOOR:
+			break
+	check(seen == [0, 1, 2, 3], "A jump shows crouch, rise, fall and landing once each (%s)" % [seen])
+	# Between ticks the athlete is drawn part of the way along; a long step (a reset) is a cut.
+	p.feet = Vector2(200, FootballMatch.FLOOR)
+	p.velocity = Vector2.ZERO
+	athlete.present(p, 0, &"", far)
+	p.feet.x = 204
+	athlete.present(p, 1, &"", far)
+	athlete.interpolate(0.5)
+	var half := athlete.position.x
+	athlete.interpolate(1.0)
+	check(half > athlete.position.x - 4.0 and half < athlete.position.x, "Half a tick draws the athlete halfway (%.0f)" % half)
+	p.feet.x = 400
+	athlete.present(p, 2, &"", far)
+	athlete.interpolate(0.0)
+	check_eq(athlete.position.x, athlete.to_position.round().x, "A reset is a cut, not a slide across the pitch")
+	athlete.queue_free()
+	# An ordinary kick shakes the pitch a little but does not hold the picture; a goal still does.
+	var view := FootballPitchView.new()
+	root.add_child(view)
+	view.bind(FootballMatch.new(FootballMatch.VariantMode.WOW, FootballMatch.Scenario.MATCH, false, true), true, false)
+	view.sim.last_kick_style = &"drive"
+	view._on_contact(&"kick", 0)
+	check(view.hold == 0 and view.shake > 0, "An ordinary kick shakes the pitch without freezing it")
+	view._on_contact(&"save", 0)
+	check(view.hold > 0, "A save still holds the picture for a beat")
+	# The goal's front (post, bar, near net) is drawn over the ball, and the net scored in ripples back then settles.
+	check(view.goal_node.get_index() > view.ball_node.get_index(), "The front of the goal is drawn over the ball")
+	view._on_contact(&"goal", 0)
+	var ripple: Array[int] = []
+	for t in 24:  # the goal's hitstop, then 18 ticks of ripple
+		ripple.append(view.goal_frame(1))
+		view.advance()
+	check(view.goal_frame(0) == 0 and ripple[0] == 1 and ripple.has(3) and ripple[-1] == 0,
+			"The net of the goal scored in ripples (1, 2, 3) and settles; the other net stays still (%s)" % [ripple])
+	view.queue_free()
 
 
 func _test_result() -> void:

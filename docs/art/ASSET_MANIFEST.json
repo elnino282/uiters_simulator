@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 31
+    "review": 33
   },
   "assets": [
     {
@@ -1694,6 +1694,64 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/door_glass_toa_a_v01.json"
+    },
+    {
+      "id": "fb_goal_v01_back",
+      "category": "prop",
+      "description": "Side-view football goal v01, back layer: the back stanchion and roof bar, the far netting (dark diamond mesh), the ground bar and the contact shadow on the grass; drawn under the athletes and the ball. Placed at (0, 165) on the 640x360 pitch; the right goal is the same sprite mirrored.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/fb_side_v01/goal/make_fb_goal_v01.py (Python + Pillow) draws the sprite and its review image at the owner's request (head football round 7: a goal made like the basketball hoop), 2026-11-21. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). The goal keeps the match's geometry (mouth x = 26, crossbar y = 170, feet line y = 315). Review image: game/art_source/fb_side_v01/goal/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/head_football/goal_v01/fb_goal_v01_back.png",
+      "expected_size": {
+        "width": 32,
+        "height": 155,
+        "frame_width": 32,
+        "frame_height": 155
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/head_football/football_versus.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Project owner (pending review in playtest, 2026-11-21)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/fb_goal_v01_back.json"
+    },
+    {
+      "id": "fb_goal_v01_front",
+      "category": "prop",
+      "description": "Side-view football goal v01, front layer: the front post and crossbar (ink outline, lit from the upper left) and the near netting (light diamond mesh) over the ball, in 4 frames: rest, then the net bulging back after a goal (3, 2, 1 px). Placed at (0, 165); the right goal is mirrored.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/fb_side_v01/goal/make_fb_goal_v01.py (Python + Pillow) draws the sprite and its review image at the owner's request (head football round 7: a goal made like the basketball hoop), 2026-11-21. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). The goal keeps the match's geometry (mouth x = 26, crossbar y = 170, feet line y = 315). Review image: game/art_source/fb_side_v01/goal/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/head_football/goal_v01/fb_goal_v01_front.png",
+      "expected_size": {
+        "width": 128,
+        "height": 155,
+        "frame_width": 32,
+        "frame_height": 155
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/head_football/football_versus.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Project owner (pending review in playtest, 2026-11-21)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/fb_goal_v01_front.json"
     },
     {
       "id": "npc_desk_staff_v01",

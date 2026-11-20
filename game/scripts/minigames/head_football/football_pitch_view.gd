@@ -10,6 +10,16 @@ const SKY := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_
 const CAMPUS := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_campus.png")
 const TREES := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_trees.png")
 const PAVEMENT := preload("res://assets/minigames/basketball/side_v02/bb_side_v02_bg_pavement.png")
+## The goal (game/art_source/fb_side_v01/goal/make_fb_goal_v01.py): the back layer under the athletes and the ball, the
+## front layer (post, crossbar, near netting; rest and three ripple frames) over them. The left goal; the right one is
+## mirrored. Both cells sit at GOAL_ORIGIN.
+const GOAL_BACK := preload("res://assets/minigames/head_football/goal_v01/fb_goal_v01_back.png")
+const GOAL_FRONT := preload("res://assets/minigames/head_football/goal_v01/fb_goal_v01_front.png")
+const GOAL_ORIGIN := Vector2(0, 165)
+const GOAL_CELL := Vector2(32, 155)
+const GOAL_RIPPLE_FRAMES := 3
+## Ticks the crossbar shudders after the ball hits it.
+const BAR_TICKS := 6
 const SOUNDS: VersusSounds = preload("res://data/minigames/head_football/football_sounds.tres")
 ## Words shouted over the pitch (WOW and the campus match): by kick style and by moment.
 const KICK_WORDS := {&"volley": "VÔ-LÊ!", &"chip": "HẤT BỔNG!", &"super": "SIÊU SÚT!", &"bicycle": "MÓC BÓNG!"}
@@ -24,6 +34,13 @@ const CALLOUT_TICKS := 60
 const TRAIL := 8
 const TRAIL_SPEED := 260.0
 const GOLD := Color("ffda82")
+## A ball step longer than this is a cut (kick-off, a reset): the view does not slide across it.
+const SNAP_DISTANCE := 40.0
+## Hitstop (the view holds while the match runs on) only for the big moments, and the shake after a touch.
+const HOLD_KINDS: Array[StringName] = [&"goal", &"save"]
+const HOLD_TICKS := 2
+const BIG_SHAKE := 5
+const TOUCH_SHAKE := 3
 var athletes: Array[FootballAthlete] = []
 var sim: FootballMatch
 var wow: bool
@@ -40,6 +57,11 @@ var net_seat: int
 var spin: float
 var paths: Array[FootballMatch.KickPreview] = [null, null]
 var ball_node := Node2D.new()
+## The front of both goals, over the ball and the athletes.
+var goal_node := Node2D.new()
+## Ticks left of the crossbar's shudder, and which goal's bar it is.
+var bar_ticks: int = 0
+var bar_seat: int = 0
 ## Words and other effects drawn above everything else.
 var fx_node := Node2D.new()
 ## The cues, the crowd and the music (VersusAudio with the football sound set).
@@ -54,6 +76,11 @@ var trail := PackedVector2Array()
 var _super_trail: int = 0
 var _last_count: int = 0
 var _last_phase: int = -1
+## The ball on the previous tick and now (exact), and the physics frame the view last advanced on: between ticks the
+## ball and the athletes are drawn part of the way along (_process), but only right after a tick the view took.
+var _ball_from: Vector2
+var _ball_to: Vector2
+var _advanced_on: int = -1
 
 
 ## A backdrop only (the menus behind their cards): the sky, campus, pitch and goals, no athletes, ball or sound.
@@ -75,6 +102,8 @@ func _ready() -> void:
 		add_child(athlete)
 	add_child(ball_node)
 	ball_node.draw.connect(_draw_ball)
+	add_child(goal_node)
+	goal_node.draw.connect(_draw_goal_fronts)
 	add_child(fx_node)
 	fx_node.draw.connect(_draw_fx)
 	audio = VersusAudio.new()
@@ -106,6 +135,7 @@ func bind(model: FootballMatch, effects: bool, reduced: bool) -> void:
 	shake = 0
 	clash = 0
 	pulse = 0
+	bar_ticks = 0
 	spin = 0
 	flash_ticks = 0
 	callout = ""
@@ -118,6 +148,10 @@ func bind(model: FootballMatch, effects: bool, reduced: bool) -> void:
 	else:
 		audio.stop_loops()
 	position = Vector2.ZERO
+	for athlete in athletes:
+		athlete.snap()
+	_ball_from = sim.ball
+	_ball_to = sim.ball
 	clear_aim()
 	advance()
 
@@ -142,7 +176,11 @@ func advance() -> void:
 	flash_ticks = maxi(flash_ticks - 1, 0)
 	clash = maxi(clash - 1, 0)
 	pulse = maxi(pulse - 1, 0)
+	bar_ticks = maxi(bar_ticks - 1, 0)
 	spin += sim.spin * FootballMatch.DT
+	_ball_from = _ball_to if _ball_to.distance_to(sim.ball) <= SNAP_DISTANCE else sim.ball
+	_ball_to = sim.ball
+	_advanced_on = Engine.get_physics_frames()
 	shown_ball = sim.ball.round()
 	callout_age = mini(callout_age + 1, CALLOUT_TICKS)
 	_super_trail = maxi(_super_trail - 1, 0)
@@ -166,7 +204,24 @@ func advance() -> void:
 		if sim.players[i].charged and sim.players[i].swing == 26:
 			_play(&"charge")
 	ball_node.queue_redraw()
+	goal_node.queue_redraw()
 	fx_node.queue_redraw()
+	queue_redraw()
+
+
+## Between two ticks: the athletes and the ball part of the way from the last tick to this one, so the motion stays
+## smooth on screens faster than 60 Hz. A frame the view did not advance on (paused, hitstop, slow motion) shows the
+## tick as it is.
+func _process(_delta: float) -> void:
+	if sim == null or standalone:
+		return
+	var fraction := Engine.get_physics_interpolation_fraction() if _advanced_on == Engine.get_physics_frames() else 1.0
+	for athlete in athletes:
+		athlete.interpolate(fraction)
+	var ball := _ball_from.lerp(_ball_to, fraction).round()
+	if ball != shown_ball:
+		shown_ball = ball
+		ball_node.queue_redraw()
 	queue_redraw()
 
 
@@ -218,6 +273,9 @@ func _on_contact(kind: StringName, seat: int) -> void:
 	if kind in [&"kick", &"head", &"bar"] and not reduced_motion:
 		flash_ticks = 7
 		flash_at = sim.ball.round()
+	if kind == &"bar" and not reduced_motion:
+		bar_ticks = BAR_TICKS
+		bar_seat = 0 if sim.ball.x < FootballMatch.WIDTH * 0.5 else 1
 	if kind == &"clash":
 		clash = 9
 	if kind == &"goal":
@@ -235,9 +293,14 @@ func _on_contact(kind: StringName, seat: int) -> void:
 		if kind == &"bar":
 			# The event cue is the frame's clang; the crowd's "ooh" goes with it (a save's is its event cue).
 			_play(&"ooh")
-	if not reduced_motion and kind in [&"bar", &"kick", &"goal", &"save", &"scramble"]:
-		hold = 2
-		shake = 5
+	if reduced_motion:
+		return
+	var big := kind in HOLD_KINDS or (kind == &"kick" and sim.last_kick_style == &"super")
+	if big:
+		hold = HOLD_TICKS
+		shake = BIG_SHAKE
+	elif kind in [&"bar", &"kick", &"scramble"]:
+		shake = maxi(shake, TOUCH_SHAKE)
 
 
 func _draw() -> void:
@@ -263,19 +326,34 @@ func _draw() -> void:
 
 
 func _draw_goal(seat: int) -> void:
-	var line := FootballMatch.LINE
-	var top := FootballMatch.BAR_Y
-	var floor_y := FootballMatch.FLOOR
-	var sway := roundf(sin(pulse * 0.6) * pulse / 6.0) if seat == net_seat and not reduced_motion else 0.0
-	draw_set_transform(Vector2(0 if seat == 0 else FootballMatch.WIDTH, 0), 0, Vector2(1 if seat == 0 else -1, 1))
-	draw_rect(Rect2(0, top, line, floor_y - top), Color("35566ba0"))
-	for row in range(8, int(floor_y - top), 8):
-		draw_line(Vector2(0, top + row + sway), Vector2(line, top + row), CHALK)
-	for col in [5, 13, 21]:
-		draw_line(Vector2(col, top), Vector2(col + sway, floor_y), CHALK)
-	draw_rect(Rect2(0, top - 3, line + 3, 6), INK)
-	draw_rect(Rect2(0, top - 2, line + 2, 3), CHALK)
+	_mirror(self, seat)
+	draw_texture(GOAL_BACK, GOAL_ORIGIN)
+	if standalone:
+		draw_texture_rect_region(GOAL_FRONT, Rect2(GOAL_ORIGIN, GOAL_CELL), Rect2(Vector2.ZERO, GOAL_CELL))
 	draw_set_transform(Vector2.ZERO)
+
+
+## The fronts of both goals: the net that was scored in ripples back, a crossbar that was hit shudders.
+func _draw_goal_fronts() -> void:
+	for seat in 2:
+		var frame := goal_frame(seat)
+		var nudge := Vector2(0, (1 if bar_ticks % 2 == 0 else -1) if bar_ticks > 0 and seat == bar_seat else 0)
+		_mirror(goal_node, seat)
+		goal_node.draw_texture_rect_region(GOAL_FRONT, Rect2(GOAL_ORIGIN + nudge, GOAL_CELL),
+				Rect2(Vector2(GOAL_CELL.x * frame, 0), GOAL_CELL))
+	goal_node.draw_set_transform(Vector2.ZERO)
+
+
+## The front frame of seat `seat`'s goal now: 0 at rest, then 1, 2, 3 as the net settles after a goal.
+func goal_frame(seat: int) -> int:
+	if pulse <= 0 or seat != net_seat or reduced_motion:
+		return 0
+	return clampi(GOAL_RIPPLE_FRAMES - (pulse - 1) * GOAL_RIPPLE_FRAMES / 18, 1, GOAL_RIPPLE_FRAMES)
+
+
+## Draws on `canvas` as the left goal (seat 0) or mirrored onto the right one.
+static func _mirror(canvas: CanvasItem, seat: int) -> void:
+	canvas.draw_set_transform(Vector2(0 if seat == 0 else FootballMatch.WIDTH, 0), 0, Vector2(1 if seat == 0 else -1, 1))
 
 
 func _draw_fx() -> void:

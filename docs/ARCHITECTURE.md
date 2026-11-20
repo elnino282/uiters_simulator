@@ -11,7 +11,7 @@
 
 `FootballScreen` nhận hai cụm action `hf_p1_*` và `hf_p2_*`, giữ các lần nhấn ngắn giữa hai tick và chuyển hai mặt nạ nút vào `FootballMatch.step` ở 60 Hz. Lõi `RefCounted` sở hữu bóng, hai cầu thủ, pha trận, giờ và điểm. `FootballParams` chứa thông số chung. Mỗi tick chia đường đi của bóng thành các đoạn nhỏ hơn nửa bán kính và giải quyết tiếp xúc đồng thời của hai người từ cùng một trạng thái. Classic và Hybrid thay luật tiếp xúc. Hybrid và WOW cùng dùng một luật; Super là tùy chọn thử riêng. Xà cao 145 px và đỉnh cú nhảy nâng chân khoảng 98 px. Trong cửa sổ sút, bóng trong `kick_reach` quanh hông, thấp hơn đỉnh đầu và không ở sau lưng thì bị sút, nên cú vô-lê thắng va chạm đầu và thân. Classic dùng hai góc cố định: căng, và lốp cho bóng trên gối hoặc bóng trên cỏ trong `chip_reach`. Hybrid lấy hướng từ `kick_origin()` tới bóng, cộng `kick_upward_bias` rồi kẹp góc. Gốc này nằm ngay dưới mặt cỏ, nên bóng trên cỏ càng sát chân thì càng bổng. Tốc độ tăng theo `kick_flat_bonus` khi cú sút càng căng. Bóng và cầu thủ dùng lưới vật lý 1/256 px để giảm sai số trái/phải.
 
-`FootballMatch.preview_kick` dự báo cú sút trên bản sao trạng thái, dùng cùng bước 60 Hz và trả hướng sút, điểm tiếp xúc và loại va chạm đầu tiên trong 0,3 giây hoặc 96 px. Lõi ghi va chạm tại bước con để view vẽ đúng điểm trước khi bóng nảy. Hướng chân chốt theo phía có bóng khi bắt đầu sút. `FootballPitchView` vẽ mũi tên sát bóng và tối đa sáu điểm cho từng ghế và nhận signal va chạm để phát SFX và hiệu ứng. Hit-stop giữ hình sân trong hai tick; đồng hồ và input tiếp tục chạy. Scene độc lập và preset Web thử nghiệm dùng cùng điểm vào. Xem [hướng dẫn sân thử](HEAD_FOOTBALL_PLAYTEST.md).
+`FootballMatch.preview_kick` dự báo cú sút trên bản sao trạng thái, dùng cùng bước 60 Hz và trả hướng sút, điểm tiếp xúc và loại va chạm đầu tiên trong 0,3 giây hoặc 96 px. Lõi ghi va chạm tại bước con để view vẽ đúng điểm trước khi bóng nảy. Hướng chân chốt theo phía có bóng khi bắt đầu sút. `FootballPitchView` vẽ mũi tên sát bóng và tối đa sáu điểm cho từng ghế và nhận signal va chạm để phát SFX và hiệu ứng. Hit-stop giữ hình sân hai tick chỉ khi có bàn, cứu thua hoặc Siêu sút (vòng 7); cú chạm thường chỉ rung nhẹ. Đồng hồ và input tiếp tục chạy. Scene độc lập và preset Web thử nghiệm dùng cùng điểm vào. Xem [hướng dẫn sân thử](HEAD_FOOTBALL_PLAYTEST.md).
 
 **Trên campus (PD-066, Proposed).** Đường đi từ phím E tới trận như sau:
 - `MinigameEntry` `World/FootballPitch/Entry` trong `main.tscn` (`game_id=&"football"`) được liệt kê trong `LevelFacade.minigame_entries`.
@@ -55,6 +55,21 @@ Lõi chỉ đọc `bicycle` để đổi tầm chạm và hướng sút. Đệm 
 - `FootballArt` (`athlete_fb_frames.json`, cùng rig, `art_source/football_side_v01/athlete`) cho các động tác.
 
 Khung sút đi theo `swing`: lấy đà → chạm → theo đà → thu chân. Khi móc bóng, sprite xoay quanh hông.
+
+**Chuyển động mượt (vòng 7).**
+- Chạy và dắt bóng đổi frame theo quãng đường, mỗi frame 20 px (`RUN_STRIDE`). Mỗi cầu thủ có đồng hồ riêng, và hai kiểu chạy dùng chung một pha.
+- Dắt bóng giữ thêm 8 tick sau khi bóng rời chân, để hình không nhấp nháy giữa hai kiểu chạy.
+- Frame nhảy lấy từ chính cú nhảy: thu người, bay lên, rơi, chạm đất.
+- `FootballPitchView._process` vẽ cầu thủ và bóng ở giữa hai tick (`Engine.get_physics_interpolation_fraction()`, làm tròn pixel). Chỉ nội suy ngay sau tick mà view vừa nhận. Khi tạm dừng, hit-stop hay slow motion thì hiện đúng tick đó. Bước dài hơn 40 px thì nhảy thẳng tới vị trí mới.
+- Không bật `physics_interpolation` cho cả project.
+- Slow motion của trận chỉ dùng cho cú Siêu sút, hoặc cú sút gỡ hòa / vượt lên trong 10 giây cuối.
+
+**Khung thành (vòng 7).**
+- Ảnh pixel `assets/minigames/head_football/goal_v01/`, vẽ bằng `art_source/fb_side_v01/goal/make_fb_goal_v01.py`, giữ đúng hình học của trận.
+- Lớp sau (`fb_goal_v01_back`) vẽ trong `_draw` của sân, dưới cầu thủ: cột sau, mái, lưới xa, thanh đế, bóng đổ.
+- Lớp trước (`fb_goal_v01_front`, 4 frame) vẽ trên `goal_node`, đặt sau `ball_node`: cột dọc, xà, lưới gần, nên bóng trong lưới nằm sau lưới.
+- Khi có bàn, lưới khung bị ghi bàn phồng 1 → 2 → 3 rồi về 0. Bóng trúng xà thì xà rung 1 px trong 6 tick.
+- Khung phải là ảnh khung trái lật ngang.
 
 Màn tạm dừng (`versus_pause.tscn` của bóng rổ) chỉ dừng trận, không dừng SceneTree. Màn trận xếp lớp như `versus.tscn`: `%World` chứa `FootballPitchView` (lớp duy nhất rung), `%Hud` là `FootballHud`. `FootballPitchView` có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại; lời hô của sân phát qua signal `shouted` để HUD vẽ (`draw_words = false`).
 

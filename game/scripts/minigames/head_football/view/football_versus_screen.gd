@@ -6,7 +6,8 @@ extends Control
 ## and the football controls page. It owns the FootballMatch (rules B with the feedback and the one Super of C) and
 ## steps it once per physics frame with the player's keys (hf_p1_*, short taps kept between ticks) and the computer's
 ## mask, counts each side's statistics for the result, and 90 ticks after the final whistle reports through
-## `match_finished`. A goal-bound shot plays at half speed on screen (the match itself is unchanged).
+## `match_finished`. A decisive goal-bound shot plays at half speed on screen (the match itself is unchanged): one that
+## would tie or win in the last ten seconds, or a Siêu sút.
 ## Học chơi (FootballTutorial) drives the same screen: `start_lesson()` stages a drill, `demo` replaces the player's
 ## keys while the computer shows how, the opponent may stand still, and `stepped` fires after every step.
 
@@ -29,6 +30,8 @@ const END_TICKS := 90
 ## While a shot is about to go in, the screen steps the match every other frame, for at most this many frames.
 const SLOW_FRAMES := 40
 const SLOW_LOOKAHEAD := 20
+## Slow motion is kept for the last ten seconds (a shot that ties or wins) and for a Siêu sút.
+const SLOW_CLOCK_TICKS := 600
 const YOU := "Bạn"
 const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys", "supers", "saves", "traps"]
 
@@ -202,9 +205,9 @@ func _refresh() -> void:
 	hud.advance()
 
 
-## True on a frame the slowed screen leaves out: a goal-bound shot plays at half speed (SLOW_FRAMES at most).
+## True on a frame the slowed screen leaves out: a decisive goal-bound shot plays at half speed (SLOW_FRAMES at most).
 func _slow_motion() -> bool:
-	if tutorial or sim.phase != FootballMatch.Phase.LIVE or sim.goal_ahead(SLOW_LOOKAHEAD) < 0:
+	if tutorial or sim.phase != FootballMatch.Phase.LIVE or not _decisive() or sim.goal_ahead(SLOW_LOOKAHEAD) < 0:
 		_slow_frames = 0
 		_skip_frame = false
 		return false
@@ -215,6 +218,17 @@ func _slow_motion() -> bool:
 	if _skip_frame:
 		skipped_frames += 1
 	return _skip_frame
+
+
+## Whether a goal now would matter enough to slow down: a Siêu sút, or the last ten seconds with the shooter level or
+## one behind. (Checked before the costlier look ahead; who would score is read from the last touch.)
+func _decisive() -> bool:
+	if sim.touch_style == &"super":
+		return true
+	if sim.ticks_left > SLOW_CLOCK_TICKS or sim.last_touch < 0:
+		return false
+	var behind := sim.score[1 - sim.last_touch] - sim.score[sim.last_touch]
+	return behind == 0 or behind == 1
 
 
 ## Counts chest and thigh traps (a move the match shows rather than reports).

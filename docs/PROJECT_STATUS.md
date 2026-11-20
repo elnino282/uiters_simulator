@@ -104,10 +104,18 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-3 | Ném trên không bằng thanh lực theo cú nhảy, stamina cho lướt kèm vạch dưới thẻ tên (PD-063, [BASKETBALL.md](BASKETBALL.md) T.10) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-3 (chơi thử). Chưa commit |
 | G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-4 (chơi thử). Chưa commit |
 | G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-5 (chơi thử). Chưa commit |
-| HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Làm xong 2026-11-19 trên `feat/head-football-prototype` (PR #78); PD-066 chờ chủ dự án duyệt, chờ chơi thử |
+| HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Làm xong 2026-11-19 trên `feat/head-football-prototype` (PR #78); PD-066 chờ chủ dự án duyệt, chờ chơi thử |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
+
+- HF vòng 7 (2026-11-21, macOS, Godot 4.7.2): cả 87 lệnh Godot trong `validate.yml` (thêm `football_balance_test` 13)
+  thoát 0 với cờ CI, không có dòng FAIL hay SCRIPT ERROR. Python (`validate_repo`, hai `--check`, unittest,
+  `make_fb_goal_v01.py --check`) đạt. Các thay đổi có chủ đích:
+  - `football_versus_test` 53: chạy theo quãng đường, nhảy không lặp, nội suy, hit-stop, khung thành, slow motion chỉ lúc
+    quyết định;
+  - `head_football_test` 231 không đổi số kiểm.
+  Các suite bóng rổ giữ nguyên số kiểm. Chưa chơi tay trên màn 120/144 Hz.
 
 - HF vòng 6 (2026-11-20, macOS, Godot 4.7.2): cả 86 lệnh Godot trong `validate.yml` (thêm `football_menus_test` 499 và
   `football_tutorial_test` 108) thoát 0 với cờ CI, không có dòng FAIL hay SCRIPT ERROR. Python (`validate_repo`, hai

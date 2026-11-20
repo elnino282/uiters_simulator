@@ -9,7 +9,7 @@ extends Resource
 @export var jump_speed: float = 470.0
 @export var player_gravity: float = 1080.0
 @export var ball_gravity: float = 368.0
-@export var ground_rebound: float = 0.66
+@export var ground_rebound: float = 0.5
 @export var rolling_drag: float = 27.0
 @export var rebound: float = 0.74
 @export var kick_speed: float = 360.0
@@ -21,6 +21,9 @@ extends Resource
 @export var kick_upward_bias: float = 0.35
 ## Classic lofts a grass ball within this distance ahead of the feet.
 @export var chip_reach: float = 18.0
+## Hybrid: a ball on the grass further ahead of the body than `chip_reach` is driven low at this angle (degrees); one
+## at the toe is chipped as before.
+@export var ground_drive_angle: float = 14.0
 @export var max_ball_speed: float = 705.0
 ## Share of the ball's speed lost to the air each second.
 @export_range(0.0, 1.0) var air_drag: float = 0.10
@@ -28,6 +31,11 @@ extends Resource
 @export_range(0.0, 1.0) var grass_grip: float = 0.9
 ## A header or body touch never sends the ball faster than this (kicks are not capped by it).
 @export var touch_max_speed: float = 385.0
+## Hybrid: how much of the closing speed a head gives back (1 + restitution; Classic keeps 1.42), how much of the
+## player's own jump goes into a header, and the fastest a header leaves. Headers place the ball; shots score.
+@export var head_rebound: float = 1.4
+@export_range(0.0, 1.0) var header_jump_share: float = 0.5
+@export var header_max_speed: float = 290.0
 ## Sideways speed given to a ball sitting still on top of a head, so it rolls off toward the goal that player attacks.
 @export var head_slide: float = 30.0
 ## Ticks of the 3-2-1 before the first kick-off of a campus match (0 in the prototype).

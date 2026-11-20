@@ -97,6 +97,7 @@ func _init(mode: VariantMode = VariantMode.CLASSIC, setup: Scenario = Scenario.M
 	mirrored = reverse
 	for facing: int in [1, -1]:
 		players.append(FootballPlayer.new(facing, mode == VariantMode.WOW and super_shot))
+		players[-1].strike_window_long = hybrid
 	ticks_left = params.match_seconds * 60
 	_serve()
 	if countdown and params.countdown_ticks > 0:
@@ -302,9 +303,13 @@ func _touch_players() -> void:
 	var style: StringName = &""
 	var normals: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 	var crowns := 0
+	var headed := false
 	for i in players.size():
 		var p := players[i]
-		if p.can_strike() and (_in_bicycle_reach(p) if p.move == &"bicycle" else _in_kick_reach(p)):
+		var reach := _in_bicycle_reach(p) if p.move == &"bicycle" else _in_kick_reach(p)
+		# A kick pressed just before the ball reaches the head beats the header: the boot gets there first.
+		var early := hybrid and p.winding_up() and reach and ball.distance_squared_to(p.head()) < (HEAD + BALL) ** 2
+		if (p.can_strike() or early) and reach:
 			p.hit = true
 			var kick := _kick_velocity(p)
 			if style.is_empty() or p.charged:
@@ -340,9 +345,15 @@ func _touch_players() -> void:
 		correction += normal * depth
 		if surface == &"head" and normal.y < -0.5:
 			crowns += 1
-		var along := (velocity - p.velocity).dot(normal)
+		var mover := p.velocity
+		if hybrid and surface == &"head":
+			# A jump puts only part of its speed into a header.
+			mover.y *= params.header_jump_share
+		var along := (velocity - mover).dot(normal)
 		if along < 0:
-			var rebound := 1.62 if hybrid else 1.42
+			var rebound := 1.42
+			if hybrid:
+				rebound = params.head_rebound if surface == &"head" else 1.62
 			if surface == &"body" and ball.y >= FLOOR - BALL - 1.0:
 				rebound = params.dribble_rebound
 			elif surface == &"body" and _can_trap(p, normal, along):
@@ -360,6 +371,7 @@ func _touch_players() -> void:
 			touches += 1
 			seat = i
 			kind = surface
+			headed = headed or surface == &"head"
 			audible = audible or -along > 22
 	if (strikes == 0 and normals[0].x * normals[1].x < 0 and absf(normals[0].y) < 0.5 and absf(normals[1].y) < 0.5
 			and velocity.y > -params.squeeze_pop * 0.5):
@@ -401,7 +413,7 @@ func _touch_players() -> void:
 			_record_impact(Impact.PLAYER, ball)
 		velocity += impulses
 		if touches > 0:
-			velocity = velocity.limit_length(params.touch_max_speed)
+			velocity = velocity.limit_length(params.header_max_speed if hybrid and headed else params.touch_max_speed)
 	if touches > 0:
 		last_touch = seat if touches == 1 else -1
 		touch_style = (style if strikes > 0 else kind) if touches == 1 else &""
@@ -482,8 +494,12 @@ func _kick_velocity(player: FootballPlayer) -> Vector2:
 		# An airborne boot drives a ball below it down toward the grass.
 		var under := ball - (player.feet + Vector2(-player.facing * 2, -11))
 		var can_drive_down := player.feet.y < FLOOR and under.y > 5 and ball.y <= FLOOR - 3 * BALL
+		var ahead := (ball.x - player.feet.x) * player.facing
 		if can_drive_down:
 			angle = maxf(-atan2(under.y, maxf(absf(under.x), 1.0)), deg_to_rad(-30))
+		elif ball.y >= FLOOR - BALL - 4 and ahead > BODY + BALL + params.chip_reach:
+			# A ball on the grass met with the laces, clear of the toe: a low drive.
+			angle = deg_to_rad(params.ground_drive_angle)
 		else:
 			var aim := line.normalized() if not line.is_zero_approx() else Vector2.UP
 			angle = clampf(atan2(params.kick_upward_bias - aim.y, absf(aim.x)), deg_to_rad(8), deg_to_rad(68))
