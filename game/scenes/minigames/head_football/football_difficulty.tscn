@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_difficulty.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
+
+[node name="FootballDifficulty" instance=ExtResource("1_base")]
+metadata/figma = "No frame yet: 13 · Đấu NPC: chọn độ khó v2 (109:287), football copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_pitch")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Heading" parent="TitleFrame"]
+text = "Đấu máy 1v1"
+
+[node name="Text" parent="LevelPanel/Rows/Easy/Row"]
+text = "Máy phản ứng chậm, hay sút hụt"
+
+[node name="Text" parent="LevelPanel/Rows/Normal/Row"]
+text = "Đoán điểm rơi, biết chọn cú sút"
+
+[node name="Text" parent="LevelPanel/Rows/Hard/Row"]
+text = "Phản ứng nhanh, hay đánh đầu, móc bóng"
+
+[node name="Rule1" parent="RulesPanel/Rows"]
+text = "· Nhìn ngang · 1 đấu 1 · 2 khung thành"
+
+[node name="Rule2" parent="RulesPanel/Rows"]
+text = "· Trận 60 giây · bằng điểm là hòa"
+
+[node name="Rule3" parent="RulesPanel/Rows"]
+text = "· Bóng qua hết vạch, dưới xà là bàn"
+
+[node name="Rule4" parent="RulesPanel/Rows"]
+text = "· Mỗi bên một Siêu sút (I)"
+
+[node name="Rule5" parent="RulesPanel/Rows"]
+text = "· Không phạm lỗi · không tính Elo"

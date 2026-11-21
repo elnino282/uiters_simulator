@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FootballAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/head_football/ai/football_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"easy"
+display_name = "Dễ"
+reaction_ticks = 16
+think_ticks = 12
+speed = 0.82
+prediction = 1
+kick_accuracy = 0.6
+mistake_chance = 0.12
+jump_chance = 0.45
+header_aggression = 0.7
+defense_priority = 0.7
+recover_ticks = 36
+super_rate = 0.2
+bicycle_rate = 0.01
+volley_preference = 0.7

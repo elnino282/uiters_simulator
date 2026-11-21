@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_tutorial_menu.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
+[ext_resource type="Resource" path="res://data/minigames/head_football/football_course.tres" id="3_course"]
+
+[node name="FootballTutorialMenu" instance=ExtResource("1_base")]
+course = ExtResource("3_course")
+metadata/figma = "No frame yet (PD-066): the chapter cards of Học chơi (G8T-5), football copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_pitch")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Card0" parent="."]
+offset_left = 122.0
+offset_right = 312.0
+
+[node name="Card1" parent="."]
+offset_left = 327.0
+offset_right = 517.0

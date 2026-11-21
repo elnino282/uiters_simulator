@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "asset_id": "char_athlete_fb_v01",
+  "kind": "character",
+  "status": "review",
+  "description": "Head-football moves of the side-view v02 athlete (PD-066): the same chibi, frame, origin, layers and look swap as char_athlete_v02, with football poses facing right (the far leg kicks). 64x96 frames, origin (32, 92), one row per move, 6 columns; layout and per-frame anchors in game/data/minigames/head_football/athlete_fb_frames.json. Eleven 384x768 layer sheets (body, jersey red/green and their _mirror sheets, six hair styles). Moves: kick_drive 4 (wind-up, contact, follow-through, recover), kick_chip 4, volley 4, header 3 (neck back, nod, recover), trap_chest 2, trap_thigh 2, bicycle 4 (drawn upright; the game turns the sprite back about the hips), run_ball 6. Standing, running, jumping, stun and celebrate still come from char_athlete_v02.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 384,
+    "height": 768,
+    "frame_width": 64,
+    "frame_height": 96
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn by the v02 athlete rig, no image model and no paid API, at the owner's request (2026-11-19, head football round 5). game/art_source/football_side_v01/athlete/make_athlete_fb.py reuses game/art_source/bb_side_v02/athlete/make_athlete_v02.py unchanged (parts, palette, IK legs and arms, layer split, pixel checks) with the pose table football_poses.json, and exports the runtime sheets straight from the rig strips: there is no Pixelorama hand-polish pass yet. Every colour is in upl_core_v1 / upl_avatar_v1 (checked by the export). Review images: game/art_source/football_side_v01/athlete/review/ (athlete_fb_moves_4x.png, athlete_fb_moves_x3.gif, rig_preview.png).",
+  "rights": "Original game art, drawn for this project by its own rig script at the owner's request; no third-party art.",
+  "reviewer": "Pending: project owner (draft rig output, not hand-polished)",
+  "files": [
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_body.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_jersey_red.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_jersey_red_mirror.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_jersey_green.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_jersey_green_mirror.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_hair_short.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_hair_side_part.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_hair_curly.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_hair_ponytail.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_hair_long.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/head_football/athlete_fb_hair_bun.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "char_athlete_v02",
+    "char_paperdoll_v02"
+  ],
+  "integration": [
+    "game/scenes/minigames/head_football/football_versus.tscn",
+    "game/scenes/minigames/head_football/prototype.tscn"
+  ]
+}

@@ -81,6 +81,18 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/progress_test.gd
       - name: Wardrobe (G5b)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd
+      - name: Head football prototype (mirrored contacts, scoring, variants and local flow)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/head_football_test.gd
+      - name: Head football computer player (PD-066)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_ai_test.gd
+      - name: Head football balance, shooting first (PD-066)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_balance_test.gd
+      - name: Head football on the campus (PD-066)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_versus_test.gd
+      - name: Head football screens in the versus frame (PD-066)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_menus_test.gd
+      - name: Head football Học chơi (PD-066)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_tutorial_test.gd
       - name: Basketball core (G6a)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/basketball_core_test.gd
       - name: Ném bóng camera (G6a)

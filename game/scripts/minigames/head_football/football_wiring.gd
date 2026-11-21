@@ -1,0 +1,168 @@
+class_name FootballWiring
+extends RefCounted
+## The head-football flow on the campus (PD-066), a Mediator laid out like the basketball versus flow (VersusWiring).
+## The shell opens it when the player presses E at the football pitch's MinigameEntry; it holds ModeController's
+## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Kiểu đấu (Đấu máy 1v1;
+## Bạn bè 1v1 "Sắp có"; Học chơi) → độ khó → cách chơi → the match → the result (Đấu lại or Rời sân). Esc goes one
+## screen back; from Kiểu đấu it leaves. Học chơi opens from its card and from the controls page; the first time
+## Kiểu đấu opens it asks once whether to learn first. The question asked and the chapters finished are kept on this
+## device (LocalSettings section `football`; without settings, tests, the question is not asked and the chapters are
+## kept for the session). Matches against the computer are offline and not rated; `match_finished` reports each one.
+
+signal match_finished(court_id: StringName, summary: Dictionary)
+signal closed
+
+const SCENE_DIR := "res://scenes/minigames/head_football/"
+const MODE_MENU := SCENE_DIR + "football_mode_menu.tscn"
+const DIFFICULTY := SCENE_DIR + "football_difficulty.tscn"
+const HOW_TO := SCENE_DIR + "football_how_to.tscn"
+const MATCH := SCENE_DIR + "football_versus.tscn"
+const RESULT := SCENE_DIR + "football_result.tscn"
+const TUTORIAL_MENU := SCENE_DIR + "football_tutorial_menu.tscn"
+const TUTORIAL := SCENE_DIR + "football_tutorial.tscn"
+const SETTINGS_SECTION := "football"
+const OFFERED_KEY := "tutorial_offered"
+const CHAPTERS_KEY := "tutorial_chapters"
+
+var modes: ModeController
+var host: Control
+var screen: Control = null
+var court_id: StringName = &""
+var mode: StringName = &"npc_1v1"
+var difficulty: StringName = &"normal"
+## The seed of the next match (tests set it); 0 takes the clock.
+var next_seed: int = 0
+## The player's look now: () -> AvatarLook. The player's athlete wears it.
+var player_look: Callable
+## This device's settings (the shell gives them), or null.
+var settings: LocalSettings
+var _chapters_done: Array = []
+
+
+func _init(mode_controller: ModeController, minigame_host: Control) -> void:
+	modes = mode_controller
+	host = minigame_host
+
+
+func is_open() -> bool:
+	return screen != null
+
+
+func open(court: StringName) -> bool:
+	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
+		return false
+	court_id = court
+	_show_modes()
+	return true
+
+
+func close() -> void:
+	if not is_open():
+		return
+	_swap(null)
+	modes.release(ModeController.Mode.MINIGAME)
+	closed.emit()
+
+
+func _show_modes() -> void:
+	var menu := _show(MODE_MENU)
+	menu.call(&"set_online_enabled", false)
+	menu.connect(&"mode_chosen", _on_mode_chosen)
+	menu.connect(&"back_requested", close)
+	menu.connect(&"tutorial_chosen", open_tutorial)
+	menu.call(&"focus_default")
+	if settings != null and not bool(settings.value(SETTINGS_SECTION, OFFERED_KEY, false)):
+		settings.set_value(SETTINGS_SECTION, OFFERED_KEY, true)
+		menu.call(&"show_offer")
+
+
+func _on_mode_chosen(chosen: StringName) -> void:
+	if chosen != &"npc_1v1":
+		return  # online football is not there yet; its card says "Sắp có"
+	mode = chosen
+	var page := _show(DIFFICULTY)
+	page.connect(&"difficulty_chosen", _on_difficulty_chosen)
+	page.connect(&"back_requested", _show_modes)
+	page.call(&"focus_default")
+
+
+func _on_difficulty_chosen(level: StringName) -> void:
+	difficulty = level
+	var page := _show(HOW_TO)
+	page.call(&"setup", true)
+	page.connect(&"start_requested", _start_match)
+	page.connect(&"back_requested", _on_mode_chosen.bind(mode))
+	page.connect(&"tutorial_requested", open_tutorial)
+	page.call(&"focus_default")
+
+
+func _start_match() -> void:
+	var game := _show(MATCH) as FootballVersusScreen
+	game.match_finished.connect(_show_result)
+	game.leave_requested.connect(close)
+	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
+	next_seed = 0
+	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
+	game.start(difficulty, rng_seed)
+
+
+func _show_result(summary: Dictionary) -> void:
+	match_finished.emit(court_id, summary)
+	var result := _show(RESULT)
+	result.call(&"show_result", summary)
+	result.connect(&"rematch_requested", _start_match)
+	result.connect(&"leave_requested", close)
+	result.call(&"focus_default")
+
+
+## Học chơi: the chapter screen.
+func open_tutorial() -> void:
+	var menu := _show(TUTORIAL_MENU)
+	menu.call(&"setup", chapters_done())
+	menu.connect(&"chapter_chosen", _start_tutorial)
+	menu.connect(&"back_requested", _show_modes)
+	menu.call(&"focus_default")
+
+
+## The chapters of Học chơi finished on this device.
+func chapters_done() -> Array:
+	if settings == null:
+		return _chapters_done.duplicate()
+	return Array(settings.value(SETTINGS_SECTION, CHAPTERS_KEY, []))
+
+
+func _start_tutorial(chapter: int) -> void:
+	var lessons := _show(TUTORIAL) as FootballTutorial
+	lessons.chapter_completed.connect(_on_chapter_completed)
+	lessons.chapters_requested.connect(open_tutorial)
+	lessons.match_requested.connect(_on_mode_chosen.bind(&"npc_1v1"))
+	lessons.exit_requested.connect(_show_modes)
+	lessons.screen.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
+	lessons.start(chapter)
+
+
+func _on_chapter_completed(chapter: int) -> void:
+	var done := chapters_done()
+	if chapter in done:
+		return
+	done.append(chapter)
+	done.sort()
+	if settings == null:
+		_chapters_done = done
+	else:
+		settings.set_value(SETTINGS_SECTION, CHAPTERS_KEY, done)
+
+
+func _show(path: String) -> Control:
+	var next := (load(path) as PackedScene).instantiate() as Control
+	_swap(next)
+	return next
+
+
+func _swap(next: Control) -> void:
+	if screen != null:
+		host.remove_child(screen)
+		screen.queue_free()
+	screen = next
+	if next != null:
+		host.add_child(next)

@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_how_to.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+
+[node name="FootballHowTo" instance=ExtResource("1_base")]
+metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), football copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_pitch")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Jump/Row"]
+text = "Nhảy · Đánh đầu"
+
+[node name="J" parent="Panel/Rows/Columns/Left/Shoot/Row/Keys"]
+text = "S"
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+text = "Sút · Vô-lê · Hất bổng"
+
+[node name="K" parent="Panel/Rows/Columns/Right/Steal/Row/Keys"]
+text = "I"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
+text = "Siêu sút (1 lần)"
+
+[node name="Shift" parent="Panel/Rows/Columns/Right/Dash/Row/Keys"]
+text = "W"
+
+[node name="S" type="Control" parent="Panel/Rows/Columns/Right/Dash/Row/Keys"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_key")
+text = "S"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Dash/Row"]
+text = "Nhảy rồi sút: móc bóng"
+
+[node name="I" parent="Panel/Rows/Columns/Right/Super/Row/Keys"]
+text = "Esc"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
+text = "Tạm dừng"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip1"]
+text = "Chạm bóng ở đâu, bóng bay theo hướng từ chân tới chỗ đó"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip2"]
+text = "Sát bóng dưới đất rồi sút để hất bổng · Lùi lại để sút căng"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip3"]
+text = "Bóng rơi cạnh đầu: S để vô-lê · Rơi trúng đỉnh đầu là đánh đầu"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip4"]
+text = "Nhảy, chờ bóng tới ngay trên đầu rồi bấm S để móc bóng"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip5"]
+text = "Đứng yên đón bóng chậm để đệm ngực, đệm đùi"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip6"]
+text = "Trận 60 giây · Bằng điểm là hòa · Siêu sút: I"

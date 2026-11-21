@@ -1,0 +1,164 @@
+class_name FootballPlayer
+extends RefCounted
+
+enum Action { LEFT = 1, RIGHT = 2, JUMP = 4, KICK = 8, SUPER = 16 }
+
+var feet: Vector2
+var velocity: Vector2
+var side: int
+var facing: int
+var movement_facing: int
+var swing: int = 0
+var charged: bool = false
+var super_available: bool
+var hit: bool = false
+var previous: int = 0
+var jump_buffer: int = 0
+## The football move on show (&"kick_drive", &"kick_chip", &"volley", &"bicycle", &"header", &"trap_chest",
+## &"trap_thigh", or empty) and the ticks since it began. Kicks pick theirs when the key is pressed; the match sets
+## headers and traps when they happen. The view draws it; the match reads only &"bicycle".
+var move: StringName = &""
+var move_age: int = 0
+## How long a header or a trap stays on show.
+const TOUCH_MOVE_TICKS := 12
+const KICKS: Array[StringName] = [&"kick_drive", &"kick_chip", &"volley", &"bicycle"]
+
+
+## Hybrid's longer strike window (set by the match).
+var strike_window_long: bool = false
+
+
+func _init(direction: int, super_enabled: bool) -> void:
+	side = direction
+	facing = side
+	movement_facing = side
+	super_available = super_enabled
+
+
+func reset(at: Vector2) -> void:
+	feet = at
+	facing = side
+	movement_facing = side
+	velocity = Vector2.ZERO
+	swing = 0
+	charged = false
+	hit = false
+	jump_buffer = 0
+	move = &""
+	move_age = 0
+
+
+func head() -> Vector2:
+	return feet + Vector2(0, -65)
+
+
+func boot() -> Vector2:
+	return feet + Vector2(facing * 22, -11)
+
+
+## Centre of the kick reach.
+func hip() -> Vector2:
+	return feet + Vector2(0, -26)
+
+
+## Hybrid shots leave along the line from this point to the ball.
+func kick_origin() -> Vector2:
+	# Just below the grass, so a ball resting on it already leaves rising (closer = steeper).
+	return feet + Vector2(-facing * 2, 10)
+
+
+## The boot can meet the ball from three ticks after the press for six ticks (Classic: four, swing 8 down to 5).
+func can_strike() -> bool:
+	return not hit and swing >= (3 if strike_window_long else 5) and swing <= 8
+
+
+## The first ticks of a plain kick, before the boot can meet the ball.
+func winding_up() -> bool:
+	return not hit and not charged and move in KICKS and swing > 8
+
+
+func step(keys: int, hybrid: bool, params: FootballParams, ball: Vector2) -> void:
+	var pressed := keys & ~previous
+	previous = keys
+	var axis := int(bool(keys & Action.RIGHT)) - int(bool(keys & Action.LEFT))
+	if axis != 0:
+		movement_facing = axis
+	velocity.x = move_toward(velocity.x, axis * params.run_speed, 42.0)
+	if pressed & Action.JUMP:
+		jump_buffer = 6 if hybrid else 1
+	if jump_buffer > 0:
+		jump_buffer -= 1
+		if feet.y >= FootballMatch.FLOOR:
+			velocity.y = -params.jump_speed
+			jump_buffer = 0
+	swing = maxi(0, swing - 1)
+	move_age += 1
+	if (move in KICKS and swing == 0) or (move_age > TOUCH_MOVE_TICKS and move not in KICKS):
+		move = &""
+	if swing == 0:
+		facing = movement_facing
+		charged = false
+		if super_available and pressed & Action.SUPER:
+			super_available = false
+			charged = true
+			swing = 26
+			_begin_strike(ball, params)
+		elif pressed & Action.KICK:
+			swing = 11 if hybrid else 8
+			_begin_strike(ball, params)
+	velocity.y += params.player_gravity / 60.0
+	feet += velocity / 60.0
+	feet.x = clampf(feet.x, 38.0, FootballMatch.WIDTH - 38.0)
+	if feet.y >= FootballMatch.FLOOR:
+		feet.y = FootballMatch.FLOOR
+		velocity.y = 0.0
+	feet = FootballMatch.snap_position(feet)
+
+
+func _begin_strike(ball: Vector2, params: FootballParams) -> void:
+	var offset := ball.x - feet.x
+	facing = side if absf(offset) <= 5.0 else int(signf(offset))
+	hit = false
+	move_age = 0
+	move = kick_move(ball, params)
+	if move == &"bicycle":
+		# Back to the goal it attacks: it falls back and swings the ball over its own head.
+		facing = -side
+
+
+## The kick a press makes of the ball where it is: an overhead (bicycle) kick when up in the air under a ball above
+## the head, a volley of a raised ball, a chip of a grass ball at the toe, else a drive.
+func kick_move(ball: Vector2, params: FootballParams) -> StringName:
+	var top := head().y - FootballMatch.HEAD
+	if (feet.y < FootballMatch.FLOOR - 8.0 and ball.y < head().y and ball.distance_to(head()) <= params.bicycle_reach
+			and absf(ball.x - feet.x) <= 30.0):
+		return &"bicycle"
+	var grounded := ball.y >= FootballMatch.FLOOR - FootballMatch.BALL - 4.0
+	if ball.y < feet.y - 24.0 or (not grounded and ball.y >= top):
+		return &"volley"
+	if grounded and absf(ball.x - feet.x) <= FootballMatch.BODY + FootballMatch.BALL + params.chip_reach:
+		return &"kick_chip"
+	return &"kick_drive"
+
+
+## Shows a header or a trap (not over a kick in progress).
+func show_move(shown: StringName) -> void:
+	if swing > 0 and move in KICKS:
+		return
+	move = shown
+	move_age = 0
+
+
+func copy_state_from(source: FootballPlayer) -> void:
+	feet = source.feet
+	velocity = source.velocity
+	facing = source.facing
+	movement_facing = source.movement_facing
+	swing = source.swing
+	charged = source.charged
+	super_available = source.super_available
+	hit = source.hit
+	previous = source.previous
+	jump_buffer = source.jump_buffer
+	move = source.move
+	move_age = source.move_age

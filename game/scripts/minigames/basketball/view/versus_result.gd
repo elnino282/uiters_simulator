@@ -12,6 +12,8 @@ signal leave_requested
 
 const WON := "Thắng!"
 const LOST := "Thua!"
+## A drawn match (winner −1), which head football allows.
+const DRAWN := "Hòa!"
 const SCORE_FORMAT := "%d – %d"
 const SHOTS_FORMAT := "%d/%d"
 const ELO_CHANGE_FORMAT := "%+d"
@@ -38,6 +40,10 @@ const ARROW: PackedStringArray = [
 ]
 ## Top of the arrow inside its 16 px line, so it sits at the digits' middle.
 const ARROW_TOP := 5
+
+## How each STAT_ROWS row reads from a stats dictionary: "" is the side's score, "a/b" reads "a/b", any other key its
+## count. Another minigame's result (head football, PD-066) sets its own keys and row names in its inherited scene.
+@export var stat_keys: PackedStringArray = ["", "makes/shots", "threes", "dunks", "supers", "steals", "blocks"]
 
 var _elo_colour := ELO_UP
 var _row_padding := StyleBoxEmpty.new()
@@ -75,7 +81,7 @@ func show_result(summary: Dictionary) -> void:
 		heading.text = WON
 		heading.add_theme_color_override(&"font_color", GOOD)
 	else:
-		heading.text = LOST
+		heading.text = DRAWN if int(summary.winner) < 0 else LOST
 		heading.remove_theme_color_override(&"font_color")
 	(%Score as Label).text = SCORE_FORMAT % [int(score[0]), int(score[1])]
 	(%Opponent as Label).text = str(summary.get("opponent", OPPONENT))
@@ -126,9 +132,16 @@ func show_elo(before: int, after: int, board: Dictionary) -> void:
 
 ## One column of the statistics, in STAT_ROWS order.
 func _stat_values(stats: Dictionary, points: int) -> PackedStringArray:
-	return PackedStringArray([str(points), SHOTS_FORMAT % [int(stats.get("makes", 0)), int(stats.get("shots", 0))],
-			str(int(stats.get("threes", 0))), str(int(stats.get("dunks", 0))), str(int(stats.get("supers", 0))),
-			str(int(stats.get("steals", 0))), str(int(stats.get("blocks", 0)))])
+	var values := PackedStringArray()
+	for key in stat_keys:
+		if key.is_empty():
+			values.append(str(points))
+		elif "/" in key:
+			var pair := key.split("/")
+			values.append(SHOTS_FORMAT % [int(stats.get(pair[0], 0)), int(stats.get(pair[1], 0))])
+		else:
+			values.append(str(int(stats.get(key, 0))))
+	return values
 
 
 func row_count() -> int:

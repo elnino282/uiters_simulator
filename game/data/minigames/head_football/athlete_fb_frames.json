@@ -1,0 +1,97 @@
+{
+  "frame": [
+    64,
+    96
+  ],
+  "columns": 6,
+  "rows": 8,
+  "sheet": [
+    384,
+    768
+  ],
+  "origin": [
+    32,
+    92
+  ],
+  "layout": "One row per animation (rows in `anims` order), frames left to right from column `start`; unused cells are transparent. Every layer sheet uses the same layout.",
+  "origin_note": "Frame pixel (32, 92): the ground point between the feet (the shoe soles end on row 91). Frames face RIGHT in a three-quarter view; mirror the sprite to face left (negate the x of hand/palm/head) and use the jersey's `left` sheet. Airborne frames are poses only: the game lifts the sprite.",
+  "anchor_note": "Per-frame points relative to the origin (x right, y down), all inside the frame. hand: where the ball's centre goes (16 px ball). palm: the centre of the ball hand. head: the centre of the head (skull), head_tilt: px the top of the head leans forward (hair is already in the hair sheets, this is for extra head items). face: the expression drawn in the frame. The ball is never drawn in the sheets; in dribble the game bounces it between `hand` and the floor.",
+  "layers": {
+    "order": [
+      "body",
+      "jersey",
+      "hair"
+    ],
+    "body": "res://assets/minigames/head_football/athlete_fb_body.png",
+    "jersey": {
+      "red": {
+        "right": "res://assets/minigames/head_football/athlete_fb_jersey_red.png",
+        "left": "res://assets/minigames/head_football/athlete_fb_jersey_red_mirror.png"
+      },
+      "green": {
+        "right": "res://assets/minigames/head_football/athlete_fb_jersey_green.png",
+        "left": "res://assets/minigames/head_football/athlete_fb_jersey_green_mirror.png"
+      }
+    },
+    "hair": {
+      "short": "res://assets/minigames/head_football/athlete_fb_hair_short.png",
+      "side_part": "res://assets/minigames/head_football/athlete_fb_hair_side_part.png",
+      "curly": "res://assets/minigames/head_football/athlete_fb_hair_curly.png",
+      "ponytail": "res://assets/minigames/head_football/athlete_fb_hair_ponytail.png",
+      "long": "res://assets/minigames/head_football/athlete_fb_hair_long.png",
+      "bun": "res://assets/minigames/head_football/athlete_fb_hair_bun.png"
+    }
+  },
+  "jersey": {
+    "red": {
+      "number": 7,
+      "ramp": [
+        "#ec8a6e",
+        "#c46c56",
+        "#914b4b",
+        "#73304a"
+      ]
+    },
+    "green": {
+      "number": 3,
+      "ramp": [
+        "#71936b",
+        "#527a49",
+        "#365b3d",
+        "#2d4838"
+      ]
+    }
+  },
+  "jersey_note": "Composite body -> jersey -> hair. The jersey sheets differ only in the number: `right` reads correctly as drawn (facing right), `left` holds the glyph pre-flipped so it reads correctly once the sprite is mirrored to face left. Trim, socks and shoes are team-neutral.",
+  "hair_styles": [
+    "short",
+    "side_part",
+    "curly",
+    "ponytail",
+    "long",
+    "bun"
+  ],
+  "skin_key": [
+    "#ffe3c2",
+    "#f6cfa6",
+    "#dba07c",
+    "#a8685a"
+  ],
+  "hair_key": [
+    "#c38558",
+    "#9b6440",
+    "#774631",
+    "#552f27"
+  ],
+  "swap_note": "Skin and hair use the paperdoll's key ramps (avatar_catalog.tres skin_key / hair_key); the paperdoll swap shader recolours them to the player's AvatarLook. The eyebrows are drawn with the hair key, so they follow the hair colour.",
+  "anims": {
+    "kick_drive": {"row": 0, "start": 0, "count": 4, "fps": 14, "loop": false, "hand": [[-16, -31], [-18, -32], [17, -37], [11, -25]], "palm": [[-16, -31], [-18, -32], [17, -37], [11, -25]], "head": [[-1, -64], [4, -63], [8, -66], [4, -66]], "head_tilt": [-1, 0, 1, 0], "airborne": [false, false, false, false], "face": ["effort", "effort", "effort", "neutral"]},
+    "kick_chip": {"row": 1, "start": 0, "count": 4, "fps": 14, "loop": false, "hand": [[-14, -31], [-18, -35], [-20, -36], [11, -25]], "palm": [[-14, -31], [-18, -35], [-20, -36], [11, -25]], "head": [[0, -64], [-1, -62], [-3, -66], [2, -66]], "head_tilt": [0, -1, -2, 0], "airborne": [false, false, false, false], "face": ["effort", "effort", "effort", "neutral"]},
+    "volley": {"row": 2, "start": 0, "count": 4, "fps": 14, "loop": false, "hand": [[13, -42], [10, -46], [15, -37], [11, -25]], "palm": [[13, -42], [10, -46], [15, -37], [11, -25]], "head": [[-1, -66], [-5, -65], [-1, -66], [2, -66]], "head_tilt": [-1, -2, -1, 0], "airborne": [false, false, false, false], "face": ["effort", "effort", "effort", "neutral"]},
+    "header": {"row": 3, "start": 0, "count": 3, "fps": 14, "loop": false, "hand": [[11, -23], [15, -29], [13, -25]], "palm": [[11, -23], [15, -29], [13, -25]], "head": [[-4, -64], [8, -63], [5, -64]], "head_tilt": [-3, 3, 2], "airborne": [false, false, false], "face": ["effort", "effort", "effort"]},
+    "trap_chest": {"row": 4, "start": 0, "count": 2, "fps": 10, "loop": false, "hand": [[19, -37], [15, -27]], "palm": [[19, -37], [15, -27]], "head": [[-2, -63], [2, -64]], "head_tilt": [-1, 2], "airborne": [false, false], "face": ["neutral", "neutral"]},
+    "trap_thigh": {"row": 5, "start": 0, "count": 2, "fps": 10, "loop": false, "hand": [[17, -35], [13, -27]], "palm": [[17, -35], [13, -27]], "head": [[2, -64], [3, -65]], "head_tilt": [2, 1], "airborne": [false, false], "face": ["neutral", "neutral"]},
+    "bicycle": {"row": 6, "start": 0, "count": 4, "fps": 12, "loop": false, "hand": [[15, -35], [18, -46], [15, -42], [15, -33]], "palm": [[15, -35], [18, -46], [15, -42], [15, -33]], "head": [[-1, -65], [-3, -66], [-3, -66], [0, -65]], "head_tilt": [-1, -2, -2, 0], "airborne": [true, true, true, true], "face": ["effort", "effort", "effort", "effort"]},
+    "run_ball": {"row": 7, "start": 0, "count": 6, "fps": 12, "loop": true, "hand": [[20, -45], [13, -31], [2, -27], [2, -27], [14, -33], [20, -45]], "palm": [[20, -45], [13, -31], [2, -27], [2, -27], [14, -33], [20, -45]], "head": [[6, -67], [5, -65], [5, -69], [6, -67], [5, -65], [5, -69]], "head_tilt": [1, 0, 0, 1, 0, 0], "airborne": [false, false, false, false, false, false], "face": ["neutral", "neutral", "neutral", "neutral", "neutral", "neutral"]}
+  }
+}

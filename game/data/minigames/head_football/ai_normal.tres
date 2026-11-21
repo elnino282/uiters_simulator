@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FootballAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/head_football/ai/football_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"normal"
+display_name = "Vừa"
+reaction_ticks = 12
+think_ticks = 8
+speed = 0.92
+prediction = 1
+kick_accuracy = 0.9
+mistake_chance = 0.02
+jump_chance = 0.53
+header_aggression = 0.85
+defense_priority = 0.85
+recover_ticks = 15
+super_rate = 0.4
+bicycle_rate = 0.03
+volley_preference = 0.85

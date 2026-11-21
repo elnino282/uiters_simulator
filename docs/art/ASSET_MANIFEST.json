@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 30
+    "review": 33
   },
   "assets": [
     {
@@ -1533,6 +1533,39 @@
       "manifest": "docs/art/manifests/char_athlete_chibi_v01.json"
     },
     {
+      "id": "char_athlete_fb_v01",
+      "category": "character",
+      "description": "Head-football moves of the side-view v02 athlete (PD-066): the same chibi, frame, origin, layers and look swap as char_athlete_v02, with football poses facing right (the far leg kicks). 64x96 frames, origin (32, 92), one row per move, 6 columns; layout and per-frame anchors in game/data/minigames/head_football/athlete_fb_frames.json. Eleven 384x768 layer sheets (body, jersey red/green and their _mirror sheets, six hair styles). Moves: kick_drive 4 (wind-up, contact, follow-through, recover), kick_chip 4, volley 4, header 3 (neck back, nod, recover), trap_chest 2, trap_thigh 2, bicycle 4 (drawn upright; the game turns the sprite back about the hips), run_ball 6. Standing, running, jumping, stun and celebrate still come from char_athlete_v02.",
+      "source_refs": {
+        "depends_on": [
+          "char_athlete_v02",
+          "char_paperdoll_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn by the v02 athlete rig, no image model and no paid API, at the owner's request (2026-11-19, head football round 5). game/art_source/football_side_v01/athlete/make_athlete_fb.py reuses game/art_source/bb_side_v02/athlete/make_athlete_v02.py unchanged (parts, palette, IK legs and arms, layer split, pixel checks) with the pose table football_poses.json, and exports the runtime sheets straight from the rig strips: there is no Pixelorama hand-polish pass yet. Every colour is in upl_core_v1 / upl_avatar_v1 (checked by the export). Review images: game/art_source/football_side_v01/athlete/review/ (athlete_fb_moves_4x.png, athlete_fb_moves_x3.gif, rig_preview.png)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/head_football/athlete_fb_body.png",
+      "expected_size": {
+        "width": 384,
+        "height": 768,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/head_football/football_versus.tscn",
+        "game/scenes/minigames/head_football/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft rig output, not hand-polished)",
+      "rights": "Original game art, drawn for this project by its own rig script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/char_athlete_fb_v01.json"
+    },
+    {
       "id": "char_athlete_v01",
       "category": "character",
       "description": "Basketball versus athletes (G8): the 16x32 campus character as a player, four 160x160 sheets of 10 x 5 frames with one layout (game/data/minigames/basketball/athlete_frames.json): teams red (#c46c56) and green (#527a49), variant a (short dark hair, light skin) and b (brown bun, medium skin). Sleeveless jersey with a pale trim, dark shorts with a team stripe, white shoes; feet on the bottom row, side frames face right. Animations: idle 2, run 4, dribble 4 (down, up, side); shoot 3, fake 2, dunk 3, steal 2, block 2, dash 2, pass 2, celebrate 2 (side). The ball is not drawn; a jump is a pose only. Planned integration: game/scenes/minigames/basketball/versus.tscn (G8; not listed under integration until the scene exists). Superseded for the versus match by the side-view chibi athletes of G8R (char_athlete_chibi_v01); this asset is kept unchanged.",
@@ -1661,6 +1694,64 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/door_glass_toa_a_v01.json"
+    },
+    {
+      "id": "fb_goal_v01_back",
+      "category": "prop",
+      "description": "Side-view football goal v01, back layer: the back stanchion and roof bar, the far netting (dark diamond mesh), the ground bar and the contact shadow on the grass; drawn under the athletes and the ball. Placed at (0, 165) on the 640x360 pitch; the right goal is the same sprite mirrored.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/fb_side_v01/goal/make_fb_goal_v01.py (Python + Pillow) draws the sprite and its review image at the owner's request (head football round 7: a goal made like the basketball hoop), 2026-11-21. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). The goal keeps the match's geometry (mouth x = 26, crossbar y = 170, feet line y = 315). Review image: game/art_source/fb_side_v01/goal/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/head_football/goal_v01/fb_goal_v01_back.png",
+      "expected_size": {
+        "width": 32,
+        "height": 155,
+        "frame_width": 32,
+        "frame_height": 155
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/head_football/football_versus.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Project owner (pending review in playtest, 2026-11-21)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/fb_goal_v01_back.json"
+    },
+    {
+      "id": "fb_goal_v01_front",
+      "category": "prop",
+      "description": "Side-view football goal v01, front layer: the front post and crossbar (ink outline, lit from the upper left) and the near netting (light diamond mesh) over the ball, in 4 frames: rest, then the net bulging back after a goal (3, 2, 1 px). Placed at (0, 165); the right goal is mirrored.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/fb_side_v01/goal/make_fb_goal_v01.py (Python + Pillow) draws the sprite and its review image at the owner's request (head football round 7: a goal made like the basketball hoop), 2026-11-21. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). The goal keeps the match's geometry (mouth x = 26, crossbar y = 170, feet line y = 315). Review image: game/art_source/fb_side_v01/goal/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/head_football/goal_v01/fb_goal_v01_front.png",
+      "expected_size": {
+        "width": 128,
+        "height": 155,
+        "frame_width": 32,
+        "frame_height": 155
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/head_football/football_versus.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Project owner (pending review in playtest, 2026-11-21)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/fb_goal_v01_front.json"
     },
     {
       "id": "npc_desk_staff_v01",

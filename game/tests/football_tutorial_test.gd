@@ -1,0 +1,238 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/football_tutorial_test.gd
+## PD-066: Học chơi of head football. The course has 2 chapters of 4 lessons with their copy and keys; every lesson
+## is passed by its own demo (so each demo plays the move by the current physics), and a player who presses nothing
+## misses every lesson that asks for a key. The lesson screen (the basketball panel over the football match): XEM
+## MẪU then ĐẾN LƯỢT BẠN, the key caps lit while the demo presses them, Thử lại! and the hint after three misses, the
+## praise, the next lesson, the chapter's end card; Enter skips a demo, Esc opens the lesson's pause. FootballWiring
+## keeps the chapters finished on this device.
+
+const COURSE: TutorialCourse = preload("res://data/minigames/head_football/football_course.tres")
+const TUTORIAL_SCENE := "res://scenes/minigames/head_football/football_tutorial.tscn"
+const TEST_SETTINGS := "user://test_football_tutorial_settings.cfg"
+const GOALS: Array[StringName] = [&"goal", &"over", &"header", &"trap", &"kick_style", &"save"]
+const KEYS: PackedStringArray = ["A", "D", "W", "S", "I"]
+## Lessons a player who presses nothing passes anyway: a trap is standing still, a header is the ball meeting the head.
+const IDLE_PASSES: Array[StringName] = [&"l_fb_header", &"l_fb_trap"]
+## The longest a lesson may take its demo to pass (ticks).
+const PASS_LIMIT := 1200
+const DT := 1.0 / 60.0
+
+
+func run_tests() -> void:
+	_test_course()
+	_test_demos_pass()
+	_test_idle_player_misses()
+	await _test_lesson_screen()
+	await _test_misses_and_pause()
+	await _test_wiring()
+	check(true, "Ran to the end")
+
+
+func _test_course() -> void:
+	check_eq(COURSE.chapter_count(), 2, "Two chapters")
+	check_eq(COURSE.chapters, PackedStringArray(["Cơ bản", "Nâng cao"]), "Cơ bản, Nâng cao")
+	check_eq([COURSE.lessons_of(0).size(), COURSE.lessons_of(1).size()], [4, 4], "4 lessons a chapter")
+	var ids := {}
+	for lesson in COURSE.lessons:
+		ids[lesson.id] = true
+		check(String(lesson.id).begins_with("l_fb_"), "%s: a stable l_fb_ id" % lesson.id)
+		check(not lesson.title.is_empty() and not lesson.instruction.is_empty() and not lesson.hint.is_empty() \
+				and not lesson.praise.is_empty() and not lesson.goal_label.is_empty(), "%s: title, instruction, hint, praise and goal" % lesson.id)
+		check(lesson.goal in GOALS and lesson.goal_count >= 1, "%s: a goal the rules know" % lesson.id)
+		check(not lesson.keys.is_empty() and Array(lesson.keys).all(func(key: String) -> bool: return key in KEYS),
+				"%s: its keys %s" % [lesson.id, lesson.keys])
+		check(String(lesson.demo).begins_with("fb_"), "%s: a drill" % lesson.id)
+	check_eq(ids.size(), 8, "The ids are unique")
+
+
+## Plays `lesson` with `keys` (rules -> mask) on seat 0 until it is passed or `limit` ticks go by, staging again 40
+## ticks after each decided try. Returns the rules.
+func _play(lesson: TutorialLesson, keys: Callable, limit: int) -> FootballTutorialRules:
+	var rules := FootballTutorialRules.new(lesson)
+	rules.stage()
+	var wait := -1
+	var ticks_run := 0
+	while ticks_run < limit and not rules.is_passed():
+		ticks_run += 1
+		rules.sim.step(keys.call(rules) as int, 0)
+		rules.watch()
+		if rules.decided and wait < 0:
+			wait = 40
+		elif wait > 0:
+			wait -= 1
+			if wait == 0:
+				wait = -1
+				rules.stage()
+	return rules
+
+
+func _test_demos_pass() -> void:
+	for lesson in COURSE.lessons:
+		var rules := _play(lesson, func(r: FootballTutorialRules) -> int: return r.demo_keys(), PASS_LIMIT)
+		check(rules.is_passed() and rules.fails == 0, "%s: its demo passes it at the first try (%d misses)" % [lesson.id, rules.fails])
+
+
+func _test_idle_player_misses() -> void:
+	for lesson in COURSE.lessons:
+		if lesson.id in IDLE_PASSES:
+			continue
+		var limit := (FootballTutorialRules.ATTEMPT_TICKS + 40) * FootballTutorialRules.HINT_AFTER + 10
+		var rules := _play(lesson, func(_r: FootballTutorialRules) -> int: return 0, limit)
+		check(not rules.is_passed() and rules.hint_shown(), "%s: a player who presses nothing misses it (%d misses)" % [lesson.id, rules.fails])
+
+
+func _tutorial() -> FootballTutorial:
+	var tutorial := (load(TUTORIAL_SCENE) as PackedScene).instantiate() as FootballTutorial
+	root.add_child(tutorial)
+	tutorial.screen.set_physics_process(false)
+	return tutorial
+
+
+func _step(tutorial: FootballTutorial, count: int) -> void:
+	for i in count:
+		tutorial.screen._physics_process(DT)
+
+
+## Steps until `done` is true (at most `limit` frames); returns the frames stepped.
+func _until(tutorial: FootballTutorial, done: Callable, limit: int) -> int:
+	var frames := 0
+	while frames < limit and not done.call():
+		_step(tutorial, 1)
+		frames += 1
+	return frames
+
+
+func _phase_text(tutorial: FootballTutorial) -> String:
+	return (tutorial.get_node("%Phase") as Label).text
+
+
+func _test_lesson_screen() -> void:
+	var tutorial := _tutorial()
+	await ticks(1)
+	var chapters := record(tutorial.chapter_completed)
+	tutorial.start(0)
+	check(tutorial.screen.tutorial and tutorial.screen.ai == null, "The lessons run on the match screen, with a still opponent")
+	check_eq((tutorial.screen.get_node("%WinLabel") as Label).text, "Học chơi", "The clock says Học chơi")
+	check_eq((tutorial.get_node("%Step") as Label).text, "Chương 1 · Bài 1/4", "The panel says the chapter and the lesson")
+	check_eq((tutorial.get_node("%Title") as Label).text, COURSE.lessons[0].title, "and its title")
+	check(tutorial.phase == FootballTutorial.Phase.DEMO and _phase_text(tutorial) == FootballTutorial.DEMO_LABEL, "The demo first: XEM MẪU")
+	var caps := (tutorial.get_node("%Keys") as Node).get_children()
+	check_eq(caps.map(func(cap: Node) -> String: return cap.get("text")), Array(COURSE.lessons[0].keys), "The lesson's key caps")
+	var lit := false
+	for i in 60:
+		_step(tutorial, 1)
+		lit = lit or caps.any(func(cap: Node) -> bool: return (cap as Control).modulate == Color.WHITE)
+	check(lit, "the keys light up as the demo presses them")
+	var frames := _until(tutorial, func() -> bool: return tutorial.phase == FootballTutorial.Phase.PLAY, FootballTutorial.DEMO_TICKS + 100)
+	check(tutorial.phase == FootballTutorial.Phase.PLAY and _phase_text(tutorial) == FootballTutorial.PLAY_LABEL,
+			"Then ĐẾN LƯỢT BẠN (after %d frames)" % frames)
+	check(not tutorial.screen.demo.is_valid(), "and the keys drive the player's athlete")
+	check_eq((tutorial.get_node("%Progress") as Label).text, "%s: 0/1" % COURSE.lessons[0].goal_label, "The goal's count starts at 0")
+	# The player plays each lesson with its own demo from now on.
+	tutorial.autoplay = true
+	var opened := tutorial.index
+	tutorial.skip_demo()
+	_until(tutorial, func() -> bool: return tutorial.phase == FootballTutorial.Phase.PASSED, 600)
+	check(tutorial.phase == FootballTutorial.Phase.PASSED and tutorial.feedback() == tutorial.lesson().praise, "The goal met: the praise")
+	check(&"ding" in tutorial.screen.pitch.audio.played, "and the chime")
+	_until(tutorial, func() -> bool: return tutorial.index != opened, FootballTutorial.PASS_TICKS + 5)
+	check(tutorial.index == 1 and tutorial.phase == FootballTutorial.Phase.DEMO, "Then the next lesson opens with its demo")
+	for i in range(1, 4):
+		_until(tutorial, func() -> bool: return tutorial.phase == FootballTutorial.Phase.DONE or tutorial.index > i, 2400)
+		check(tutorial.index > i or tutorial.phase == FootballTutorial.Phase.DONE, "%s is passed" % COURSE.lessons_of(0)[i].id)
+	check(tutorial.phase == FootballTutorial.Phase.DONE and (tutorial.get_node("%Done") as Control).visible, "After the last lesson the chapter's card shows")
+	check(chapters == [[0]], "and the chapter is reported finished")
+	check(tutorial.screen.paused and (tutorial.get_node("%Next") as Button).visible, "the match stands still; Chương tiếp is offered")
+	check_eq((tutorial.get_node("%DoneTitle") as Label).text, "Xong chương 1 · Cơ bản", "Xong chương 1")
+	check_eq((tutorial.get_node("%DoneLine") as Label).text, "Tiếp theo: chương 2 · Nâng cao", "Tiếp theo: chương 2")
+	var asked := record(tutorial.match_requested)
+	(tutorial.get_node("%Play") as Button).pressed.emit()
+	check_eq(asked.size(), 1, "Vào trận asks for a match")
+	(tutorial.get_node("%Next") as Button).pressed.emit()
+	check(tutorial.chapter == 1 and tutorial.index == 0 and not tutorial.screen.paused and not (tutorial.get_node("%Done") as Control).visible,
+			"Chương tiếp opens chapter 2 at its first lesson")
+	check_eq((tutorial.get_node("%Step") as Label).text, "Chương 2 · Bài 1/4", "Chương 2 · Bài 1/4")
+	for i in 4:
+		_until(tutorial, func() -> bool: return tutorial.phase == FootballTutorial.Phase.DONE or tutorial.index > i, 2400)
+		check(tutorial.index > i or tutorial.phase == FootballTutorial.Phase.DONE, "%s is passed" % COURSE.lessons_of(1)[i].id)
+	check(chapters == [[0], [1]] and not (tutorial.get_node("%Next") as Button).visible, "Chapter 2 finished: no Chương tiếp")
+	check_eq((tutorial.get_node("%DoneLine") as Label).text, FootballTutorial.ALL_DONE_LINE, "and the course is done")
+	tutorial.queue_free()
+	await ticks(1)
+
+
+func _test_misses_and_pause() -> void:
+	var tutorial := _tutorial()
+	await ticks(1)
+	tutorial.start(0)
+	await tap_action(&"ui_accept")
+	check(tutorial.phase == FootballTutorial.Phase.PLAY, "Enter skips the demo")
+	var said := false
+	for i in FootballTutorialRules.ATTEMPT_TICKS + 20:
+		_step(tutorial, 1)
+		said = said or tutorial.feedback() == FootballTutorial.RETRY
+	check(said and tutorial.rules.fails >= 1, "A missed try says Thử lại! (%d misses)" % tutorial.rules.fails)
+	_until(tutorial, func() -> bool: return tutorial.rules.fails >= FootballTutorialRules.HINT_AFTER, 3000)
+	_step(tutorial, 1)
+	var hint := tutorial.get_node("%Hint") as Label
+	check(hint.visible and hint.text.ends_with(tutorial.lesson().hint), "After three misses the hint shows")
+	await tap_action(&"pause")
+	check(tutorial.is_paused() and tutorial.screen.paused, "Esc opens the lesson's pause and stops the match")
+	var tick := tutorial.screen.sim.ticks_left
+	var ball := tutorial.screen.sim.ball
+	_step(tutorial, 5)
+	check(tutorial.screen.sim.ball == ball and tutorial.screen.sim.ticks_left == tick, "Paused, the match does not step")
+	check(tutorial.get_node("%Resume") == root.gui_get_focus_owner(), "on Tiếp tục")
+	(tutorial.get_node("%Replay") as Button).pressed.emit()
+	check(not tutorial.is_paused() and tutorial.phase == FootballTutorial.Phase.DEMO, "Xem mẫu lại plays the demo again")
+	await tap_action(&"pause")
+	(tutorial.get_node("%Skip") as Button).pressed.emit()
+	check(tutorial.index == 1 and not tutorial.is_paused(), "Bỏ qua bài opens the next lesson")
+	await tap_action(&"pause")
+	await tap_action(&"pause")
+	check(not tutorial.is_paused() and not tutorial.screen.paused, "Esc again goes back to the lesson")
+	var exits := record(tutorial.exit_requested)
+	var chapters := record(tutorial.chapters_requested)
+	await tap_action(&"pause")
+	(tutorial.get_node("%Chapters") as Button).pressed.emit()
+	(tutorial.get_node("%Leave") as Button).pressed.emit()
+	check(chapters.size() == 1 and exits.size() == 1, "Chọn chương and Thoát are asked for")
+	tutorial.queue_free()
+	await ticks(1)
+
+
+func _test_wiring() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var host := Control.new()
+	host.size = Vector2(640, 360)
+	root.add_child(host)
+	var modes := ModeController.new()
+	var wiring := FootballWiring.new(modes, host)
+	wiring.settings = LocalSettings.new(TEST_SETTINGS)
+	check(wiring.open(&"pitch_test"), "The pitch opens")
+	await ticks(1)
+	check((wiring.screen as VersusModeMenu).get_node("%Offer").visible, "The first time, Lần đầu chơi bóng đá? is asked")
+	wiring.open_tutorial()
+	await ticks(1)
+	var menu := wiring.screen as VersusTutorialMenu
+	check(menu != null and not menu.chapter_finished(0), "Học chơi: nothing finished yet")
+	menu.chapter_chosen.emit(0)
+	await ticks(1)
+	var tutorial := wiring.screen as FootballTutorial
+	check(tutorial != null and tutorial.chapter == 0, "A chapter opens its lessons")
+	tutorial.chapter_completed.emit(0)
+	check_eq(wiring.chapters_done(), [0], "A finished chapter is kept")
+	check_eq(Array(LocalSettings.new(TEST_SETTINGS).value("football", "tutorial_chapters", [])), [0], "on this device")
+	tutorial.chapters_requested.emit()
+	await ticks(1)
+	check((wiring.screen as VersusTutorialMenu).chapter_finished(0), "The chapter screen marks it Đã xong")
+	wiring.close()
+	check(modes.is_exploring(), "Closing gives the campus back")
+	wiring.open(&"pitch_test")
+	await ticks(1)
+	check(not (wiring.screen as VersusModeMenu).get_node("%Offer").visible, "The question is asked only once")
+	wiring.close()
+	host.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	await ticks(1)
