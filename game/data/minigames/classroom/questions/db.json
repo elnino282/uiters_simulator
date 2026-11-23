@@ -1,0 +1,55 @@
+{
+ "format": 1,
+ "subject": "db",
+ "questions": [
+  {
+   "id": "q_db_001",
+   "kind": "text",
+   "text": "Mệnh đề SQL nào lọc các nhóm sau GROUP BY?",
+   "choices": [
+    "WHERE",
+    "HAVING",
+    "ORDER BY",
+    "LIMIT"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_db_002",
+   "kind": "text",
+   "text": "Khóa chính (primary key) của một bảng phải thỏa điều kiện nào?",
+   "choices": [
+    "Duy nhất và không NULL",
+    "Được phép trùng nhau",
+    "Luôn là số nguyên",
+    "Chỉ có ở bảng con"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_db_003",
+   "kind": "text",
+   "text": "Lệnh SQL nào xóa các dòng dữ liệu nhưng vẫn giữ lại bảng?",
+   "choices": [
+    "DROP TABLE",
+    "DELETE",
+    "ALTER TABLE",
+    "CREATE TABLE"
+   ],
+   "answer": 1,
+   "note": "TRUNCATE cũng được nhưng không có trong đáp án."
+  },
+  {
+   "id": "q_db_004",
+   "kind": "text",
+   "text": "Chữ A trong ACID của giao tác (transaction) là gì?",
+   "choices": [
+    "Atomicity (tính nguyên tố)",
+    "Availability (tính sẵn sàng)",
+    "Accuracy (tính chính xác)",
+    "Authority (tính thẩm quyền)"
+   ],
+   "answer": 0
+  }
+ ]
+}

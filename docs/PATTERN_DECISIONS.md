@@ -647,3 +647,8 @@ PD-036 is superseded by the same owner decision; there is no replacement row.
     120 px/giây); đề xuất nới mép thảm 4 px và chốt khi chơi thử;
   - đây là lần đầu `ServerScores` ghi điểm do server tính, nên đường ghi mới cần test riêng.
 
+  Ghi chú khi làm C2 (2026-11-23): ngoài 4 lớp lõi đã nêu, có thêm 3 kiểu dữ liệu đi kèm, không phải pattern mới:
+  - `ClassParams`: bảng điểm và số liệu NPC trong `.tres`, theo cặp `PianoRules`/`PianoParams` của PD-051;
+  - `ClassQuestion`: một câu hỏi;
+  - `ClassSubject`: một môn trong lịch môn.
+

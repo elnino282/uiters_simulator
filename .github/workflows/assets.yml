@@ -21,4 +21,5 @@ jobs:
       - run: python tools/midi_to_beatmap.py --check
       - run: python tools/audio/make_piano_samples.py --check
       - run: python tools/audio/make_bb_sfx.py --check
+      - run: python tools/check_questions.py --check
       - run: python -m unittest discover -s tests -v

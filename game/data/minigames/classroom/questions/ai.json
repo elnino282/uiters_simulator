@@ -1,0 +1,54 @@
+{
+ "format": 1,
+ "subject": "ai",
+ "questions": [
+  {
+   "id": "q_ai_001",
+   "kind": "text",
+   "text": "Mô hình rất tốt trên dữ liệu huấn luyện nhưng kém trên dữ liệu mới là hiện tượng gì?",
+   "choices": [
+    "Overfitting",
+    "Underfitting",
+    "Regularization",
+    "Normalization"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_ai_002",
+   "kind": "text",
+   "text": "Thuật toán k-means thuộc nhóm học máy nào?",
+   "choices": [
+    "Học có giám sát",
+    "Học không giám sát",
+    "Học tăng cường",
+    "Học chuyển giao"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_ai_003",
+   "kind": "text",
+   "text": "Hàm kích hoạt nào trả về max(0, x)?",
+   "choices": [
+    "Sigmoid",
+    "Tanh",
+    "ReLU",
+    "Softmax"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_ai_004",
+   "kind": "text",
+   "text": "Ma trận nhầm lẫn (confusion matrix) dùng để làm gì?",
+   "choices": [
+    "Đánh giá mô hình phân loại",
+    "Lưu trọng số mạng nơ-ron",
+    "Chuẩn hóa dữ liệu",
+    "Giảm số chiều dữ liệu"
+   ],
+   "answer": 0
+  }
+ ]
+}

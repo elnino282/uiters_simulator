@@ -1,0 +1,54 @@
+{
+ "format": 1,
+ "subject": "dsa",
+ "questions": [
+  {
+   "id": "q_dsa_001",
+   "kind": "text",
+   "text": "Tìm kiếm nhị phân trên mảng đã sắp xếp có độ phức tạp thời gian là gì?",
+   "choices": [
+    "O(1)",
+    "O(log n)",
+    "O(n)",
+    "O(n log n)"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_dsa_002",
+   "kind": "text",
+   "text": "Cấu trúc dữ liệu nào hoạt động theo nguyên tắc LIFO (vào sau ra trước)?",
+   "choices": [
+    "Hàng đợi (queue)",
+    "Ngăn xếp (stack)",
+    "Danh sách liên kết",
+    "Bảng băm"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_dsa_003",
+   "kind": "text",
+   "text": "Thuật toán sắp xếp nào có độ phức tạp O(n log n) cả trong trường hợp xấu nhất?",
+   "choices": [
+    "Bubble sort",
+    "Insertion sort",
+    "Selection sort",
+    "Merge sort"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "q_dsa_004",
+   "kind": "text",
+   "text": "Duyệt cây nhị phân tìm kiếm theo thứ tự nào cho dãy khóa tăng dần?",
+   "choices": [
+    "Tiền thứ tự (NLR)",
+    "Trung thứ tự (LNR)",
+    "Hậu thứ tự (LRN)",
+    "Theo mức (BFS)"
+   ],
+   "answer": 1
+  }
+ ]
+}

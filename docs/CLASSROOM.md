@@ -1,6 +1,6 @@
 # Minigame Lớp học (Tòa C) – University Pixel Life
 
-> Ngày 22/11/2026, sửa 23/11 · Trạng thái: **NHÁP** (chưa có code). Thiết kế kỹ thuật: **PD-067 (Proposed)**.
+> Ngày 22/11/2026, sửa 23/11 · Trạng thái: **đang làm** (C1 đã merge, C2 có code). Thiết kế kỹ thuật: **PD-067 (Accepted 23/11)**.
 > Gộp từ brainstorm `classroom-minigame-brainstorm.md` (22/11, ngoài repo), cộng bố cục phòng đọc từ UIT Tour 360
 > ("Phòng học CLC nhà C") và phân tích độ cuốn hút. Mục **[MỞ]** là phần còn thảo luận.
 > Lớp học thuần **trả lời câu hỏi** để không trùng minigame gõ code C++ ở phòng máy. Minigame đó chưa có trong GDD.
@@ -11,7 +11,7 @@
 - [3. Bố cục phòng CLC Tòa C](#3-bố-cục-phòng-clc-tòa-c)
 - [4. Vì sao cuốn hút: 4 động lực](#4-vì-sao-cuốn-hút-4-động-lực)
 - [5. Nhịp buổi](#5-nhịp-buổi)
-- [6. Điểm số (đề xuất)](#6-điểm-số-đề-xuất)
+- [6. Điểm số (duyệt 23/11)](#6-điểm-số-duyệt-2311)
 - [7. Chi tiết từng hiệp](#7-chi-tiết-từng-hiệp)
 - [8. Sự kiện, NPC bạn học, giảng viên](#8-sự-kiện-npc-bạn-học-giảng-viên)
 - [9. Cảm giác và giao diện trong phòng](#9-cảm-giác-và-giao-diện-trong-phòng)
@@ -191,7 +191,9 @@ Ba hiệp tăng dần độ "động": ngồi bấm → giơ tay → đứng d�
 
 Mỗi câu mất khoảng 17–20 giây, 15 câu mất khoảng 5 phút. Cộng sảnh chờ và bục thì khớp mục tiêu 5–6 phút.
 
-## 6. Điểm số (đề xuất)
+## 6. Điểm số (duyệt 23/11)
+Chủ dự án duyệt bảng này ngày 23/11. Các con số nằm trong `data/minigames/classroom/classroom.tres` (`ClassParams`), sửa được mà không cần sửa code.
+
 | Hiệp | Trường hợp | Điểm |
 |---|---|---|
 | 1 | Đúng | 600 + tối đa 400 theo tốc độ (giảm tuyến tính trong 10 giây) |
@@ -210,6 +212,12 @@ Lý do chọn các con số:
 - **Hiệp 3 tạo cú lật ngược:** tối đa 5500 điểm (5 × 1000 + 500), ngang hiệp 1 (tối đa ~5900). Một câu sai ở hiệp 3 mất toàn bộ điểm các câu còn lại, nên người đang dẫn cũng có thể rơi hạng. Không ai nên biết chắc mình thắng hay thua trước câu 11.
 - **Sổ điểm tách khỏi xếp hạng:** người yếu không lên được bục vẫn có mục tiêu riêng (≥ 50% để đạt buổi).
 - Điểm âm chỉ có ở câu vàng, khi giành quyền rồi trả lời sai, và khi lỡ điểm danh, tức là chỉ khi người chơi chủ động mạo hiểm hoặc lơ là.
+
+Cách hiểu khi code (`ClassRules`, C2, chủ dự án duyệt 23/11):
+- **Chuỗi:** câu đúng thứ 2, 3, 4 liên tiếp được +100, +200, +300; từ câu thứ 5 giữ +300. Hiệp 1 tối đa 5 × 1000 + 900 = 5900.
+- **Câu vàng:** nhân 3 điểm của chính câu đó, không nhân phần thưởng chuỗi. Trả lời sai câu vàng (kể cả người giơ tay thứ 2) bị −500, thay cho mức phạt thường.
+- **Không trả lời** không tính là sai: được 0 điểm, kể cả ở câu vàng.
+- Người giơ tay thứ 2 trả lời sai: 0 điểm.
 
 ## 7. Chi tiết từng hiệp
 ### 7.1 Hiệp 1 – Bấm đáp án
@@ -381,11 +389,9 @@ Mỗi môn một nhóm clip, khớp lịch môn ở mục 2:
   - Bộ sinh clip là lõi thuần, nhận (loại, seed, tham số) và trả ra các bước vẽ và đáp án, nên kiểm thử được trên headless.
   - View chỉ vẽ lại các bước đó.
   - Không dùng file video, nên không đụng PD-065.
-  - Thiết kế kỹ thuật đề xuất ở **PD-067 (Proposed)**, chờ chủ dự án duyệt trước khi viết code.
+  - Thiết kế kỹ thuật ở **PD-067**, chủ dự án duyệt ngày 23/11.
 
 ## 12. Còn mở [MỞ]
-- Duyệt bảng điểm (mục 6).
-- Duyệt PD-067 (phiên học do server chạy, định dạng file câu hỏi, điểm và sổ điểm).
 - Vị trí cửa, tầng và số chỗ thật của phòng CLC (mục 3.1).
 - Thử thách ngày, danh hiệu trên đầu, bằng khen và hồ sơ: chưa có trong GDD, cần quyết định chung cho mọi minigame.
 - Minigame gõ code C++ ở phòng máy: chưa có trong GDD.
@@ -422,7 +428,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 | Bước | Nội dung | Cổng duyệt |
 |---|---|---|
 | C1 | Phòng Tòa C greybox (16×22 ô, 2 cửa) là level dùng chung, cửa đi vào từ campus, nhiều người thấy nhau trong phòng | Đi vào và ra được. **Code xong 23/11** (`toa_c_classroom.tscn`, `classroom_room_test`); ghế vẽ bằng code theo ảnh ghế thật (`prop_class_chair_{back,front}_v01`, chủ dự án duyệt 23/11), chờ chơi thử |
-| C2 | Lõi thuần (`ClassRules`, `QuestionBank`, `ClassSchedule`, `ClassBot`), định dạng file câu hỏi, khoảng 30 câu mẫu, test | Test xanh |
+| C2 | Lõi thuần (`ClassRules`, `QuestionBank`, `ClassSchedule`, `ClassBot`), định dạng file câu hỏi, khoảng 30 câu mẫu, test | Test xanh. **Code xong 23/11** (`classroom_core_test`, `check_questions.py`, 30 câu mẫu; 6 câu UIT chờ chủ dự án xác nhận ở C9) |
 | C3 | `ClassSession` trên server và hiệp 1 online (HUD theo màn 25, 26, 29), NPC lấp cho đủ 12 | Chơi thử hiệp 1 |
 | C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán (màn 27, 32) | Chơi thử |
 | C5 | Hiệp 3: đứng dậy chạy thảm, loại người, người bị loại vẫn trả lời (màn 28, 33) | Chơi thử |
@@ -430,6 +436,28 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 | C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa (màn 31, 34) | Test và chơi thử |
 | C8 | Màn chiếu: `SubViewport`, `ProjectorClip`, câu xem clip (màn 35); câu bắt chữ (màn 36) cần hình, chỉ vẽ khi được yêu cầu | Chơi thử |
 | C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chủ dự án duyệt nội dung |
+
+### 14.0 Lõi C2 (23/11)
+- **Mã nguồn:** `game/scripts/minigames/classroom/core/`. Chưa có node và chưa nối vào game; C3 sẽ dùng các lớp này trong `ClassSession` trên server.
+  - `ClassParams`: bảng điểm mục 6, sĩ số tối thiểu, ngưỡng sổ điểm, số liệu 4 tính cách NPC. Lưu ở `data/minigames/classroom/classroom.tres`.
+  - `ClassRules`: tính điểm từng hiệp, câu vàng, điểm danh, sổ điểm.
+  - `ClassSchedule` và `ClassSubject`: lịch môn ở `data/minigames/classroom/class_schedule.tres`. Ngày đổi lúc 0 giờ giờ Việt Nam.
+  - `QuestionBank` và `ClassQuestion`: đọc và kiểm chặt file câu hỏi, rút câu cho buổi học.
+  - `ClassBot`: NPC bạn học theo tính cách, có seed riêng nên chơi lại y hệt.
+- **Định dạng câu hỏi (format 1):** mỗi môn một file `data/minigames/classroom/questions/<môn>.json`. Mã môn gồm `prog`, `dsa`, `net`, `db`, `os`, `ai` và `uit` (đời sống UIT).
+  - Khung file: `{"format": 1, "subject": "net", "questions": [...]}`.
+  - Mỗi câu gồm:
+    - `id`: dạng `q_<môn>_NNN`, không trùng;
+    - `kind`: tạm thời chỉ có `text`; `clip` và `rebus` thêm ở C8;
+    - `text`: tối đa 140 ký tự;
+    - `choices`: 4 đáp án khác nhau, mỗi đáp án tối đa 48 ký tự;
+    - `answer`: số thứ tự đáp án đúng, từ 0 đến 3;
+    - `note`: ghi chú cho người duyệt, không hiện trong game.
+  - CI kiểm bằng `python tools/check_questions.py --check`, cùng luật với loader.
+- **Rút câu:**
+  - Mỗi buổi 15 câu: 10 câu môn của ngày và 5 câu UIT. Chủ nhật lấy 8 câu trộn 6 môn và 7 câu UIT.
+  - Ưu tiên câu cả lớp chưa gặp, và mỗi lần rút thì xáo lại thứ tự đáp án.
+  - Môn thiếu câu thì lấy bù từ môn khác. Ngân hàng hiện có 30 câu nên buổi nào cũng đủ 15 câu.
 
 ### 14.1 Chơi thử C1
 1. Chạy server dev và vào game (theo [NETWORK_DEV.md](NETWORK_DEV.md)), đăng nhập, vào phòng UIT.

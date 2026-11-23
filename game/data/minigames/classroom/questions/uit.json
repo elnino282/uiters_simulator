@@ -1,0 +1,84 @@
+{
+ "format": 1,
+ "subject": "uit",
+ "questions": [
+  {
+   "id": "q_uit_001",
+   "kind": "text",
+   "text": "UIT là trường thành viên của đại học nào?",
+   "choices": [
+    "ĐHQG-HCM",
+    "ĐH Đà Nẵng",
+    "ĐHQG Hà Nội",
+    "ĐH Huế"
+   ],
+   "answer": 0,
+   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+  },
+  {
+   "id": "q_uit_002",
+   "kind": "text",
+   "text": "UIT được thành lập vào năm nào?",
+   "choices": [
+    "2000",
+    "2006",
+    "2010",
+    "2016"
+   ],
+   "answer": 1,
+   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+  },
+  {
+   "id": "q_uit_003",
+   "kind": "text",
+   "text": "Tên tiếng Việt của UIT là gì?",
+   "choices": [
+    "Trường ĐH Công nghệ Thông tin",
+    "Trường ĐH Bách khoa",
+    "Trường ĐH Khoa học Tự nhiên",
+    "Trường ĐH Kinh tế - Luật"
+   ],
+   "answer": 0,
+   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+  },
+  {
+   "id": "q_uit_004",
+   "kind": "text",
+   "text": "Chữ T trong tên viết tắt UIT là từ nào?",
+   "choices": [
+    "Technology",
+    "Training",
+    "Teaching",
+    "Tourism"
+   ],
+   "answer": 0,
+   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9). University of Information Technology."
+  },
+  {
+   "id": "q_uit_005",
+   "kind": "text",
+   "text": "UIT nằm trong khu nào?",
+   "choices": [
+    "Làng Đại học ĐHQG-HCM (Thủ Đức)",
+    "Khu Công nghệ cao Hòa Lạc",
+    "Trung tâm Quận 1, TP.HCM",
+    "Thành phố Cần Thơ"
+   ],
+   "answer": 0,
+   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+  },
+  {
+   "id": "q_uit_006",
+   "kind": "text",
+   "text": "Tên miền website chính thức của UIT là gì?",
+   "choices": [
+    "uit.edu.vn",
+    "uit.com",
+    "uit.vn",
+    "uit.org"
+   ],
+   "answer": 0,
+   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+  }
+ ]
+}

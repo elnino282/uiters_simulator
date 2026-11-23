@@ -1,0 +1,83 @@
+"""tools/check_questions.py: the classroom question files of PD-067."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import check_questions as tool  # noqa: E402
+
+
+def good_file(subject: str = "net") -> dict:
+    return {
+        "format": 1,
+        "subject": subject,
+        "questions": [
+            {"id": f"q_{subject}_001", "kind": "text", "text": "HTTPS mặc định dùng cổng nào?",
+             "choices": ["21", "80", "443", "8080"], "answer": 2},
+        ],
+    }
+
+
+def errors_of(data: dict, subject: str = "net") -> list[str]:
+    return tool.check_file(subject, json.dumps(data, ensure_ascii=False))
+
+
+class CheckQuestionsTest(unittest.TestCase):
+    def test_bank_on_disk_is_valid(self) -> None:
+        self.assertEqual(tool.main(["--check"]), 0)
+
+    def test_one_file_per_taught_subject_and_uit(self) -> None:
+        subjects = tool.schedule_subjects(tool.SCHEDULE.read_text(encoding="utf-8"))
+        self.assertEqual(subjects, ["prog", "dsa", "net", "db", "os", "ai", "uit"])
+        self.assertEqual(sorted(p.stem for p in tool.QUESTION_DIR.glob("*.json")), sorted(subjects))
+
+    def test_sample_bank_size(self) -> None:
+        errors, count = tool.check_all()
+        self.assertEqual(errors, [])
+        self.assertEqual(count, 30)
+
+    def test_good_file(self) -> None:
+        self.assertEqual(errors_of(good_file()), [])
+
+    def test_bad_files(self) -> None:
+        cases = {
+            "not JSON": None,
+            "format": dict(good_file(), format=2),
+            "subject": dict(good_file(), subject="db"),
+            "no questions": dict(good_file(), questions=[]),
+        }
+        for name, data in cases.items():
+            text = "{" if data is None else json.dumps(data)
+            self.assertTrue(tool.check_file("net", text), name)
+
+    def test_bad_questions(self) -> None:
+        def broken(**change: object) -> dict:
+            data = good_file()
+            data["questions"][0].update(change)
+            return data
+
+        cases = {
+            "id pattern": broken(id="q_db_001"),
+            "kind": broken(kind="clip"),
+            "empty text": broken(text="  "),
+            "long text": broken(text="x" * (tool.MAX_TEXT + 1)),
+            "three choices": broken(choices=["a", "b", "c"]),
+            "same choices": broken(choices=["a", "a", "b", "c"]),
+            "long choice": broken(choices=["a", "b", "c", "x" * (tool.MAX_CHOICE + 1)]),
+            "answer range": broken(answer=4),
+            "answer type": broken(answer="2"),
+            "answer bool": broken(answer=True),
+            "note type": broken(note=3),
+        }
+        for name, data in cases.items():
+            self.assertTrue(errors_of(data), name)
+        twice = good_file()
+        twice["questions"].append(dict(twice["questions"][0]))
+        self.assertTrue(errors_of(twice), "id used twice")
+
+
+if __name__ == "__main__":
+    unittest.main()

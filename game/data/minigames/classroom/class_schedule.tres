@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="ClassSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/classroom/core/class_subject.gd" id="1_subject"]
+[ext_resource type="Script" path="res://scripts/minigames/classroom/core/class_schedule.gd" id="2_schedule"]
+
+[sub_resource type="Resource" id="Subject_prog"]
+script = ExtResource("1_subject")
+subject_id = &"prog"
+display_name = "Nhập môn lập trình"
+
+[sub_resource type="Resource" id="Subject_dsa"]
+script = ExtResource("1_subject")
+subject_id = &"dsa"
+display_name = "Cấu trúc dữ liệu và giải thuật"
+
+[sub_resource type="Resource" id="Subject_net"]
+script = ExtResource("1_subject")
+subject_id = &"net"
+display_name = "Mạng máy tính"
+
+[sub_resource type="Resource" id="Subject_db"]
+script = ExtResource("1_subject")
+subject_id = &"db"
+display_name = "Cơ sở dữ liệu"
+
+[sub_resource type="Resource" id="Subject_os"]
+script = ExtResource("1_subject")
+subject_id = &"os"
+display_name = "Hệ điều hành"
+
+[sub_resource type="Resource" id="Subject_ai"]
+script = ExtResource("1_subject")
+subject_id = &"ai"
+display_name = "AI và Dữ liệu"
+
+[sub_resource type="Resource" id="Subject_review"]
+script = ExtResource("1_subject")
+subject_id = &"review"
+display_name = "Ôn tập tổng hợp"
+
+[sub_resource type="Resource" id="Subject_uit"]
+script = ExtResource("1_subject")
+subject_id = &"uit"
+display_name = "Đời sống UIT"
+
+[resource]
+script = ExtResource("2_schedule")
+subjects = Array[ExtResource("1_subject")]([SubResource("Subject_prog"), SubResource("Subject_dsa"), SubResource("Subject_net"), SubResource("Subject_db"), SubResource("Subject_os"), SubResource("Subject_ai"), SubResource("Subject_review"), SubResource("Subject_uit")])
+day_subjects = Array[StringName]([&"review", &"prog", &"dsa", &"net", &"db", &"os", &"ai"])
+metadata/note = "Subject of each weekday, Sunday first (CLASSROOM.md §2, approved by the owner on 2026-11-23). The day turns over at midnight Vietnam time. A lesson is 10 questions of the day's subject and 5 UIT life questions; Sunday reviews all six subjects with 7 UIT life questions."
