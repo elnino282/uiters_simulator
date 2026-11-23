@@ -138,6 +138,22 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Mũi tên mép màn không bao giờ nằm dưới thẻ nhiệm vụ hay toast. Nếu điểm lý tưởng rơi vào một trong hai, mũi tên
   trượt dọc theo cạnh màn hình ra ngoài panel, cách mép panel 4 px. Hướng vẫn giữ nguyên.
 
+### Góc trên trái: một khung lớn mỗi lúc (24/11/2026)
+
+- Khi thẻ nhiệm vụ đang mở, nó nằm ở (8, 8) và bảng phòng ẩn. Khi thẻ thu về chip, bảng phòng hiện ở (10, 10) và chip
+  nằm dưới nó 4 px. Bảng phòng ẩn dưới mọi lớp phủ (menu, bản đồ, minigame, hộp thoại).
+- Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
+
+### Mất kết nối (24/11/2026, không có frame Figma)
+
+- Lớp phủ như màn tạm dừng 07b; thẻ `OnlinePanel` 300×168 ở giữa: tiêu đề (`OnlineTitle`) "Không kết nối được máy chủ"
+  hoặc "Mất kết nối máy chủ", một đoạn giải thích tối đa 3 dòng (`OnlineMeta`), "Thử lại" (`OnlinePrimary`), "Xem thử
+  trường (không lưu)" (`OnlineButton`), dòng trạng thái "Đang kết nối…".
+
+### Bản đồ: điểm chơi (24/11/2026)
+
+- Mỗi điểm chơi là một ô vuông 8×8 `#a4bb72` viền mực 1 px; chú giải thêm "Điểm chơi" sau "Nhiệm vụ".
+
 ### Toast (góc trên phải, từ 11/11/2026)
 
 - Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Khi bảng đồng hồ góc trên phải đang hiện (lúc đi lại), toast nằm ngay dưới nó, cách 4 px (`Toast.below`, y = 62; 24/11/2026), không nằm sau nó. Rộng theo nội
@@ -172,6 +188,9 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
   sprite 16×24). Kẹp trong lề an toàn 8 px. Nhún 1 px theo nhịp chậm; vị trí luôn nguyên pixel.
 - Hiện/ẩn: trượt 4 px trong 0,08 s, không dùng alpha.
 - Nhãn hành động nằm bên phải phím, cách 2 px, trong ô `#eee5cf` viền 1 px `#222034`, chữ `#3f3f55`.
+- Không đè lên khung HUD (24/11/2026): nếu vị trí trên chạm bảng phòng, thẻ nhiệm vụ, đồng hồ, khung chat hay phím
+  nhanh đang hiện (`InteractionPrompt.avoid`), prompt dời ra ngay ngoài khung đó, cách 4 px (xuống dưới với khung ở nửa
+  trên màn, lên trên với khung ở nửa dưới).
 - Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; ẩn khi hộp thoại mở (detector phát
   `focus_changed(null)`). Ẩn khi menu mở chưa cần xử lý riêng: lớp phủ menu nằm trên.
 
@@ -254,7 +273,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
   nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất.
   Chỉ hiện khi đã vào phòng. Tin là chữ thường, không phải BBCode.
-- **Thanh emote** (x 245): phím T và 6 ô trống 22×22 (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
+- **Thanh emote** (x 245; **ẩn từ 24/11/2026** cho tới khi có emote, `GameShell.EMOTES_READY`): phím T và 6 ô trống 22×22 (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
   4 px. Chưa bấm được; emote chờ chủ dự án thiết kế. Chỉ hiện khi đã vào phòng.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline.
 - **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,

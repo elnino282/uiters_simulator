@@ -21,6 +21,9 @@ extends Node
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
 const SELF_NAME := "Bạn"
+## The emote bar has no emotes yet (GDD §2 #16: the owner designs them): it stays hidden so its empty slots do not
+## cover the campus (audit 2026-11-24). Turn it on with the first emote.
+const EMOTES_READY := false
 
 @export var level_host: LevelHost
 @export var gameplay: GameplayRoot
@@ -33,6 +36,8 @@ const SELF_NAME := "Bạn"
 @export var minigame_host: Control
 @export var game_menu: GameMenu
 @export var clock_panel: ClockPanel
+@export var connection_screen: ConnectionScreen
+@export var ui_audio: UiAudio
 @export var room_screen: RoomScreen
 @export var room_panel: RoomPanel
 @export var quest_hud: Control
@@ -45,6 +50,8 @@ const SELF_NAME := "Bạn"
 
 var _quest_top: float = 0.0
 var _in_room: bool = false
+## True while the room panel has something to say: the joined room, or "Ngoại tuyến".
+var _room_shown: bool = false
 ## True while the chat field holds MENU (the room screen holds it too, so a close must not release theirs).
 var _chat_holds_menu: bool = false
 ## The account's look (AvatarLook JSON), drawn on the local player; kept for the next level.
@@ -58,6 +65,8 @@ var football: FootballWiring
 var classroom: ClassroomWiring
 ## The Esc menu (G10): its tabs across the wardrobe, the map and the menu's pages, and what the pages show.
 var menu: MenuWiring
+## The screen for an unreachable server or a lost connection, and the choice to go on without one.
+var connection: ConnectionWiring
 var menu_pages: MenuPages
 
 
@@ -92,6 +101,8 @@ func _ready() -> void:
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
+	if quest_hud is QuestHud:
+		(quest_hud as QuestHud).view_changed.connect(_refresh_bottom_hud)
 	gameplay.quest_event.connect(net.report_quest_event)
 	basketball = BasketballWiring.new(gameplay.modes, minigame_host)
 	basketball.bind_net(net)
@@ -122,6 +133,9 @@ func _ready() -> void:
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
+	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
+	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker, level_host)
+	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
 
 
@@ -287,7 +301,7 @@ func _on_room_joined(code: String) -> void:
 	room_screen.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	room_panel.show_room(code)
-	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP)
+	_room_shown = true
 	_in_room = true
 	chat_panel.clear_log()
 	_refresh_bottom_hud()
@@ -299,10 +313,17 @@ func _on_left_room() -> void:
 	wardrobe_screen.close()
 	room_screen.close()
 	room_panel.clear()
+	_room_shown = false
 	_in_room = false
 	chat_panel.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
-	_move_quest_hud(_quest_top)
+	_refresh_bottom_hud()
+
+
+## Xem thử trường (ConnectionScreen): the room panel says the game is offline and that nothing is saved.
+func _on_offline_started() -> void:
+	room_panel.show_offline()
+	_room_shown = true
 	_refresh_bottom_hud()
 
 
@@ -339,7 +360,13 @@ func _refresh_bottom_hud() -> void:
 	var in_match := basketball != null and basketball.versus.is_online_match()
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
-	emote_bar.visible = _in_room and free
+	emote_bar.visible = EMOTES_READY and _in_room and free
+	# The top-left corner holds one big panel at a time: the open quest card, or the room with the quest chip under
+	# it. Neither shows under an overlay (a menu, the map, a minigame).
+	var tracker := quest_hud as QuestHud
+	var card := tracker != null and tracker.visible and tracker.view == QuestHud.View.CARD
+	room_panel.visible = _room_shown and free and not card
+	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP if room_panel.visible else _quest_top)
 	key_hints.visible = free
 	clock_panel.visible = free
 	menu_pages.display_name = _display_name

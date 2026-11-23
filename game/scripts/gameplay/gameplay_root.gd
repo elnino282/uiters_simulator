@@ -30,6 +30,7 @@ var inventory: InventorySystem
 var quest_tracker: QuestTracker
 var modes := ModeController.new()
 var guidance: GuidanceWiring
+var play_spots := PlaySpots.new()
 ## The bound level's nodes (LevelFacade); optional ones stay null in levels without them.
 var player: Player
 var detector: InteractionDetector
@@ -71,11 +72,12 @@ func bind_level(level: LevelFacade) -> void:
 	_links.link(detector.focus_changed, prompt.show_target)
 	_links.link(detector.interaction_requested, _on_interaction_requested)
 	_links.link(locations.location_entered, _on_location_entered)
-	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector, player, level)
+	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector, player, level, play_spots)
 	if interact_hints != null:
 		interact_hints.bind(level.hint_sensor, detector)
 	if toast != null:
 		guidance.map_unlocked.connect(toast.show_message.bind(Toast.MAP_UNLOCKED))
+		guidance.tour_started.connect(toast.show_message.bind(Toast.PLAY_SPOTS))
 		if campus_map != null:
 			_links.link(campus_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
 	if gate != null:

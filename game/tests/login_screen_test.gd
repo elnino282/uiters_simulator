@@ -104,6 +104,10 @@ func _test_shell_flow() -> void:
 	check(focus == null or not game.login_screen.is_ancestor_of(focus), "No field of the login screen keeps the keyboard")
 	server.stop()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.room_screen.visible), "Losing the server closes the screens")
+	# A lost connection asks what to do (ConnectionScreen, audit 2026-11-24) before the player walks on.
+	check(game.connection_screen.visible and game.gameplay.modes.current() == ModeController.Mode.MENU, "and asks whether to try again")
+	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()
+	await ticks(1)
 	check(game.gameplay.modes.is_exploring(), "and gives the controls back")
 	game.queue_free()
 	server.queue_free()

@@ -265,7 +265,7 @@ target_spawn = &"toa_a_door"
 [node name="Camera2D" type="Camera2D" parent="."]
 metadata/note = "Fixed on the lobby: the whole room fits the 640x360 view."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "play_spots")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_a"
 player = NodePath("../World/Player")
@@ -278,4 +278,5 @@ spawns = NodePath("../Spawns")
 exits = [NodePath("../ExitDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/Piano")]
+play_spots = [NodePath("../World/Piano")]
 metadata/note = "What the shell (game.tscn) binds to when the player goes into Tòa A."

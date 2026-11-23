@@ -37,7 +37,7 @@ Findings are marked **fixed** (done in this pass), **planned** (in a later Chapt
 | 11 | The map is not locked before the student card, and has no objective markers | Medium | **Fixed**: markers (PD-037) and the lock with an explanation (PR 1.3) |
 | 12 | No toast when an item is received (the card) | Medium | **Fixed** (PR 1.3): top-right notices |
 | 13 | No settings: text speed, tracker auto-hide time, hold vs toggle, volume | Low | **Open**: `peek_seconds` and `chars_per_second` are exports, but there is no settings screen yet |
-| 14 | No audio feedback | Low | **Open** (asset track P2) |
+| 14 | No audio feedback | Low | **Partly fixed** 2026-11-24 (audit Sprint 1): synthesised UI cues (`UiAudio`: focus, press, notice, item, quest, door) and the court's sounds in Ném bóng. Still open: music or ambience on the campus, the classroom |
 | 15 | After the gate the player did not know where to go (owner playtest) | High | **Fixed** (PD-037): "!" over the target, edge arrow when it is off screen, objective marker on the map |
 | 16 | Nothing showed what is interactable until the player stood next to it | High | **Fixed**: talk/look icons within 96 px; [E] when in reach |
 | 17 | The player's dot on the map was 3.5 px and easy to miss; the title still said "north unverified" | Medium | **Fixed**: blinking "Bạn" pin drawn last, legend, new title |

@@ -11,6 +11,9 @@ extends PanelContainer
 ## `text` sets the card rows directly (previews): three lines are period, quest and step; two lines are a header
 ## and the step; one line is a single headline.
 
+## The view changed (the shell gives the open card the room panel's place).
+signal view_changed
+
 enum View { HIDDEN, CHIP, CARD }
 
 const META_FORMAT := "%s · Nhiệm vụ"
@@ -46,6 +49,7 @@ var view: View = View.HIDDEN:
 	set(value):
 		view = value
 		_show_lines()
+		view_changed.emit()
 var _tracker: QuestTracker
 var _quest: QuestDefinition = null
 var _lines: PackedStringArray = PackedStringArray([""])

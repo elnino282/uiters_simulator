@@ -7,6 +7,7 @@ extends PanelContainer
 const ITEM_FORMAT := "Nhận: %s"
 const MAP_UNLOCKED := "Đã có bản đồ: nhấn M"
 const MAP_LOCKED := "Qua cổng để có bản đồ"
+const PLAY_SPOTS := "Bản đồ (M) có các điểm chơi"
 const PHOTO_SAVED := "Album: %s"
 const PHOTO_AGAIN := "Đã có trong Album"
 ## A notice is one row of text at most this wide (measured in the theme font; the toast keeps to the right half).
@@ -14,6 +15,9 @@ const MAX_TEXT_WIDTH := 280.0
 
 ## Space between the toast and the panel above it (UI_STYLE §4).
 const GAP := 4.0
+
+## A notice just appeared (the shell's UiAudio rings a bell).
+signal message_shown
 
 @export var seconds: float = 2.5
 ## A panel in the same corner (the shell's clock, G10). While it shows, the toast sits under it, not behind it.
@@ -71,6 +75,7 @@ func _next() -> void:
 	offset_bottom = offset_top
 	_place()
 	show()
+	message_shown.emit()
 
 
 ## Moves the toast under `below` while that panel shows, and back to its own top edge when it hides.

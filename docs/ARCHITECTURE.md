@@ -7,6 +7,35 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10).
 
+## Audit Sprint 1 (2026-11-24)
+
+Four slices from the quality audit; the owner chose each approach on 2026-11-24. No new autoload and no new game state.
+
+- **Connection screen:** `NetClient` emits `connect_failed` (the server could not be reached) and `connection_lost`
+  instead of a short notice. `ConnectionWiring` (`scripts/main/connection_wiring.gd`, created by the shell) opens
+  `ConnectionScreen` (`scenes/ui/connection_screen.tscn`, above `MinigameHost`) and holds MENU until the player presses
+  **Thử lại** (`NetClient.connect_to(server_url)`; a connection hands MENU to the login screen) or **Xem thử trường
+  (không lưu)** (`offline_started`: `RoomPanel.show_offline()` shows "Ngoại tuyến · Không lưu tiến độ" where the room
+  would show). A game started without a server URL (tests, `main.tscn` alone) never sees it.
+- **Play spots (PD-037 extension; GDD keeps one quest):** `LevelFacade.play_spots` lists where there is something to
+  play (campus: the Tòa A door, the classroom door, basketball court 1, the football pitch; Tòa A: the piano).
+  `CampusPixelMap.set_play_spots` draws a green square for each and the legend says "Điểm chơi". `PlaySpots`
+  (`scripts/gameplay/play_spots.gd`, owned by `GameplayRoot`, session memory only) starts a tour when a quest completes
+  while playing: with no quest step left, `GuidanceWiring.target_node()` returns the nearest spot the player has not
+  stood at (the detector's focus marks it seen), so the same "!" and edge arrow lead on, and a toast says the map has
+  them. A returning player, whose quest was already done, gets the markers but no arrow.
+- **HUD (minimum, Figma layout kept):** in `GameShell._refresh_bottom_hud` the top-left corner holds one big panel at
+  a time: the open quest card (`QuestHud.view_changed`) at the top, or the room panel with the quest chip under it;
+  the room panel hides under any overlay. The emote bar stays hidden until there are emotes (`GameShell.EMOTES_READY`).
+  `InteractionPrompt.avoid` (room, quest card, clock, chat, key hints) moves the prompt just past a visible panel it
+  would cover. Measured in a room: 30.6 % of the screen covered before, 21–22 % now (the chat box is most of it).
+- **Sound:** `tools/audio/make_ui_sfx.py` synthesises six UI cues into `game/assets/audio/ui/` (same approach and
+  helpers as `make_bb_sfx.py`, PD-060; `--check` in `assets.yml`). `UiAudio` (`scripts/ui/ui_audio.gd`, a node under
+  the shell's HUD, SFX bus) watches the buttons under the HUD as they enter the tree (focus tick, press blip) and the
+  shell binds the notice (`Toast.message_shown`), item, finished-quest and door events; one cue per frame, the most
+  important one. Ném bóng plays the versus match's cues through its own `VersusAudio`: the release, the rim, the
+  board and the net. There is still no music or ambience on the campus.
+
 ## Audit Sprint 0 (2026-11-24)
 
 Five fixes from the quality audit; no new system.

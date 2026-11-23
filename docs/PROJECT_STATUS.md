@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-24 (audit Sprint 0 fixes on `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (audit Sprint 1 on `feat/audit-sprint1`, on top of the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Audit Sprint 1 (2026-11-24, branch `feat/audit-sprint1`, not merged; details in ARCHITECTURE.md):** an
+  unreachable server or a lost connection opens the connection screen (Thử lại, or Xem thử trường with "Ngoại tuyến" in
+  the room's place); the map marks the play spots and, after the first quest completes, the "!" and the edge arrow lead
+  to the ones not seen yet (no second quest: GDD §2 #1); the HUD shows one big panel in the top-left corner at a time,
+  hides the empty emote bar and keeps the [E] prompt off the panels (30.6 % → 21–22 % of the screen in a room); the UI
+  has synthesised sounds and Ném bóng plays the court's sounds. Not done from that sprint's goals: the HUD is not under
+  15 % (the chat box needs the new layout, which was left for an A/B), there is no music or ambience on the campus, the
+  quest card can still cover the objective for its 4 s when the objective is in the top-left of the view, and nobody
+  has played it by hand.
 - **Audit Sprint 0 (2026-11-24, branch `fix/audit-sprint0`, not merged):** five fixes from the quality audit of
   2026-11-24. The inspection zoom and the campus debug keys act only while exploring and only in debug builds (PD-033
   amendment); a toast shows under the clock, not behind it; the campus map draws each name once; the quest card goes
@@ -129,6 +138,16 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Audit Sprint 1 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint1`): `validate.yml` now has 93 Godot
+  commands (new: `connection_screen_test` 37, `ui_audio_test` 35). Run on a copy of `game/` pointed at another server
+  port, as for Sprint 0: 92 exit 0 and `net_test` fails only its check of the 9080 setting (44 of 45), so it was not run
+  against the unchanged setting. Changed suites: `guidance_test` 77, `orientation_quest_test` 42, `hud_widgets_test`
+  190 → 196, `room_screen_test` 130, `chat_panel_test` 72, `login_screen_test` 46, `toast_test` 36, `shootout_test`
+  194. Three older assertions changed with the behaviour they described: a lost connection now asks before the player
+  walks on (`chat_panel_test`, `login_screen_test`), the emote bar is hidden, and after the quest the guidance points
+  at the piano instead of nothing (`orientation_quest_test`). Python: `validate_repo`, the `--check` commands (new:
+  `make_ui_sfx.py --check`) and unittest 54 pass. Checked on screenshots from the real shell with a dev-login server.
+  Not run: a Web export, a manual keyboard playtest, listening to the sounds.
 - Audit Sprint 0 (2026-11-24, macOS, Godot 4.7.2, branch `fix/audit-sprint0`): the 91 Godot commands of `validate.yml`
   were run on a copy of `game/` whose `uiters/network/server_url` pointed at another port (a development server was
   running on 9080). 90 exit 0; `net_test` fails only its check that the setting is `ws://127.0.0.1:9080` (44 of 45

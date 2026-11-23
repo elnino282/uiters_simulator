@@ -11,7 +11,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   figure per player at the gate A spawn point, and decides every position: a step longer than walking speed allows is
   cut.
 - A client connects only when the game is started from the title screen (**Bắt đầu**). Running `main.tscn` directly
-  and every test suite stay offline. Without a server the game still runs alone and shows "Không kết nối được máy chủ".
+  and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
+  **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
+  room's place. The same screen opens when an open connection drops (since 2026-11-24).
 - Once connected, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters, remembered in
   `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character code, or
   **Tạo mã phòng** for a new private room. At most 20 players per room. The joined room shows top-left
@@ -204,3 +206,20 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
 7. Đóng cửa sổ 2: ở cửa sổ 1 bạn chuyển sang chấm xám "Ngoại tuyến". Mở lại, đăng nhập cùng tên, tạo phòng riêng: hiện "Phòng riêng" (không có mã).
 8. Phòng chờ trận (mục 5 bước 3): bạn bè cùng phòng đứng đầu danh sách mời, ghi "Bạn bè · đang rảnh".
 9. Từ chối một lời mời rồi gửi lại ngay từ phía người bị từ chối: phải chờ 10 phút. Gửi và hủy liên tục 4 lần: lần thứ tư bị chặn.
+
+## 7. Thử các sửa đổi audit Sprint 0 và 1 (24/11/2026)
+
+1. **Không có server:** tắt server rồi chạy `godot --path game`, bấm Bắt đầu. Bảng "Không kết nối được máy chủ" hiện
+   với hai nút. Bấm **Thử lại** khi server vẫn tắt: bảng ở lại. Bật server (mục 1), bấm **Thử lại**: màn đăng nhập mở.
+2. **Xem thử:** lặp lại bước 1 nhưng bấm **Xem thử trường (không lưu)**: đi lại được, góc trên trái ghi "Ngoại tuyến ·
+   Không lưu tiến độ" (sau khi thẻ nhiệm vụ thu về chip).
+3. **Rớt mạng:** đang ở trong phòng, tắt server (Ctrl+C): bảng "Mất kết nối máy chủ" hiện, nhân vật đứng yên.
+4. **HUD:** vào phòng. Thẻ nhiệm vụ mở ở góc trên trái khoảng 4 giây, rồi thu thành chip nằm dưới bảng phòng. Không
+   có thanh emote. Mở menu (Esc) hoặc bản đồ (M): bảng phòng ẩn.
+5. **Toast:** qua cổng A: "Đã có bản đồ: nhấn M" hiện ngay dưới bảng đồng hồ, có tiếng chuông nhỏ.
+6. **Điểm chơi:** làm xong "Trở thành Uiter" trong tòa A: có tiếng nhạc ngắn, dấu "!" hiện trên đàn piano và toast
+   "Bản đồ (M) có các điểm chơi". Ra ngoài: mũi tên mép màn chỉ tới điểm chơi gần nhất chưa ghé. Mở bản đồ: bốn ô
+   vuông xanh, chú giải có "Điểm chơi". Đăng nhập lại bằng tài khoản đó: không còn thẻ nhiệm vụ và không có mũi tên.
+7. **Phím debug:** vào Ném bóng, lăn chuột và bấm P, F, −; rời sân: campus vẫn 1:1, không có lớp màu hồng.
+8. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
+   trong Cài đặt chỉnh được âm lượng các tiếng này.

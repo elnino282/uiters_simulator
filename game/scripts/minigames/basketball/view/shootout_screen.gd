@@ -7,7 +7,7 @@ extends Control
 ## ring round the ball), its angle off the hoop turns the throw, and dots show part of the flight (all of it in Luyện
 ## tập). Release to throw; a right click, Esc or a short swipe cancels. Every shot ends with feedback (ShotFx, the rim
 ## and the net). Esc or the pause button opens the minigame's own pause. Rules and flight come from the headless core
-## (ShootoutRules, BallSim, ShotSolver); the signals are the hooks for sound later.
+## (ShootoutRules, BallSim, ShotSolver); the signals drive the sounds (VersusAudio with the versus match's set).
 
 signal shot_released
 signal shot_resolved(grade: ShootoutRules.Grade, result: Dictionary)
@@ -19,8 +19,12 @@ signal arcade_requested
 signal leave_requested
 
 @export var params: ShootoutParams = preload("res://data/minigames/basketball/shootout.tres")
+## The court's sounds (the versus match's set, PD-060): the release, the rim, the board, the net. No
+## buzzer: the result screen replaces this one the moment the round ends.
+@export var sounds: VersusSounds = preload("res://data/minigames/basketball/versus_sounds.tres")
 
 var rules: ShootoutRules
+var audio: VersusAudio
 var ball: BallSim
 var camera: ShotCamera
 var practice: bool = false
@@ -50,6 +54,12 @@ var _move_left: float = 0.0
 
 func _ready() -> void:
 	rules = ShootoutRules.new(params)
+	audio = VersusAudio.new()
+	add_child(audio)
+	audio.setup(sounds, 7)
+	shot_released.connect(audio.play.bind(&"dash"))
+	rim_hit.connect(audio.play.bind(&"rim"))
+	shot_resolved.connect(_on_shot_sound)
 	ball = BallSim.new(params)
 	camera = ShotCamera.new(params)
 	rules.finished.connect(_on_finished)
@@ -194,6 +204,18 @@ func _resolve() -> void:
 			_hud.flash_points()
 	_next_in = params.next_ball_delay
 	shot_resolved.emit(grade, result)
+
+
+## The net for a make (two bell notes for a perfect one), the board first for a bank shot; a miss has the rim's own sound.
+func _on_shot_sound(grade: ShootoutRules.Grade, _result: Dictionary) -> void:
+	match grade:
+		ShootoutRules.Grade.PERFECT:
+			audio.play(&"perfect")
+		ShootoutRules.Grade.BANK:
+			audio.play(&"board")
+			audio.play(&"swish")
+		ShootoutRules.Grade.SWISH, ShootoutRules.Grade.RIM_IN:
+			audio.play(&"swish")
 
 
 func _gui_input(event: InputEvent) -> void:

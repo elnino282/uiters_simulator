@@ -260,6 +260,9 @@ func _test_round() -> void:
 	var grades := await _shoot_at_rim(screen)
 	check(screen.rules.attempts == 1 and screen.rules.clock_started, "A pull aimed at the rim from anywhere shoots, and the clock starts")
 	check(grades.size() == 1 and ShootoutRules.is_make(grades[0][0]), "and it scores (%s)" % [grades])
+	# Sound (audit 2026-11-24): the release, then the net (or the perfect bell) for a make.
+	check(screen.audio.played.has(&"dash"), "The release is heard (%s)" % [screen.audio.played])
+	check(screen.audio.played.has(&"swish") or screen.audio.played.has(&"perfect"), "and so is the make (%s)" % [screen.audio.played])
 	var gained := int((grades[0][1] as Dictionary).gained) if not grades.is_empty() else 0
 	check(fx.texts().has("+%d" % gained), "+%d rises from the hoop (%s)" % [gained, fx.texts()])
 	if not grades.is_empty() and ShotFx.WORDS.has(grades[0][0]):

@@ -18,7 +18,9 @@ func run_tests() -> void:
 	await _test_hints()
 	_test_bitmaps()
 	_test_hud_peek_default()
+	_test_play_spots()
 	ui.free()
+	await _test_returning_player()
 
 
 func _pointer_at(target_position: Vector2) -> ObjectivePointer:
@@ -166,3 +168,52 @@ func _test_hud_peek_default() -> void:
 	var hud := (load("res://scenes/ui/quest_hud.tscn") as PackedScene).instantiate() as QuestHud
 	check_eq(hud.peek_seconds, 4.0, "The quest card folds after 4 s (owner, 2026-11-11)")
 	hud.free()
+
+
+## PlaySpots (audit 2026-11-24): after a quest completes in the session, the nearest play spot not stood at yet.
+func _test_play_spots() -> void:
+	var court := MinigameEntry.new()
+	court.court_id = &"loc_court"
+	court.position = Vector2(100, 0)
+	var door := LevelExit.new()
+	door.target_level = &"level_inside"
+	door.position = Vector2(-400, 0)
+	root.add_child(court)
+	root.add_child(door)
+	var list: Array[Interactable] = [door, court]
+	var spots := PlaySpots.new()
+	check_eq(PlaySpots.id_of(court), &"loc_court", "A minigame entry is known by its place")
+	check_eq(PlaySpots.id_of(door), &"level_inside", "A door by the level it leads to")
+	check(spots.next(list, Vector2.ZERO) == null, "No tour before a quest completes in the session")
+	spots.touring = true
+	check(spots.next(list, Vector2.ZERO) == court, "Touring: the nearest spot comes first")
+	check(spots.next(list, Vector2(-300, 0)) == door, "nearest to where the player stands")
+	spots.mark_seen(court)
+	check(spots.is_seen(court) and spots.next(list, Vector2.ZERO) == door, "A spot the player stood at is skipped")
+	var same_place := MinigameEntry.new()
+	same_place.court_id = &"loc_court"
+	check(spots.is_seen(same_place), "A reloaded level's node for the same place is still seen")
+	same_place.free()
+	spots.mark_seen(door)
+	check(spots.next(list, Vector2.ZERO) == null, "With every spot seen the tour ends")
+	court.free()
+	door.free()
+
+
+## A returning player, whose quest is already done, gets the map's markers but no arrow.
+func _test_returning_player() -> void:
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	root.add_child(game)
+	await ticks(3)
+	var gameplay := game.gameplay
+	var facade := game.level_host.facade()
+	check_eq(facade.play_spots.size(), 4, "The campus lists its play spots: two doors, the courts, the pitch")
+	check_eq(facade.campus_map.play_spot_count(), 4, "and the map marks them from the start")
+	var done := GameState.new()
+	done.quest_status[&"quest_orientation_day"] = GameState.QuestStatus.COMPLETED
+	gameplay.load_progress(done.to_progress_json())
+	await ticks(2)
+	check_eq(gameplay.state.status_of(&"quest_orientation_day"), GameState.QuestStatus.COMPLETED, "The loaded progress has the quest done")
+	check(not gameplay.play_spots.touring and gameplay.objective_pointer.target == null, "No arrow for a player who finished the quest before")
+	game.queue_free()
+	await ticks(1)

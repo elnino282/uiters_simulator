@@ -10,6 +10,7 @@ const PANEL := Rect2(16, 16, 608, 328)
 var panel := PANEL
 const TITLE := "Bản đồ khuôn viên UIT"
 const CLOSE_HINT := "M / Esc: đóng"
+const PLAY_SPOT_LEGEND := "Điểm chơi"
 const HEADER_HEIGHT := 30.0
 const FOOTER_HEIGHT := 24.0
 ## Uiters Pixel, the project font, at its 16 px cell (G2f): title, legend, place names and the pin tag.
@@ -20,6 +21,8 @@ const PAPER := Color("eee5cf")
 const MAP_GROUND := Color("172b32")
 const PIN := Color("e5ac69")
 const OBJECTIVE := Color("c46c56")
+## Play spots (courts, pitch, the doors to the piano and the classroom): the progress green of UI_STYLE §2.
+const PLAY_SPOT := Color("a4bb72")
 const BLINK_SECONDS := 0.5
 
 ## Pressed `toggle_map` while the map is locked (Chapter 1: before the student card).
@@ -44,6 +47,8 @@ var _scale := 1.0
 var _origin := Vector2.ZERO
 ## Quest targets in world space: one for most steps, several while any of a few landmarks will do.
 var _objectives := PackedVector2Array()
+## Where there is something to play, in world space (LevelFacade.play_spots).
+var _play_spots := PackedVector2Array()
 
 
 func configure(world_area: Rect2, actor: Node2D) -> void:
@@ -103,6 +108,21 @@ func set_objectives(world_positions: PackedVector2Array) -> void:
 ## How many names the map draws: one per building and one per gate.
 func label_count() -> int:
 	return _labels.size() + _gates.size()
+
+
+## Marks every given play spot (world positions) with a small square; an empty list hides them.
+func set_play_spots(world_positions: PackedVector2Array) -> void:
+	_play_spots = world_positions
+	queue_redraw()
+
+
+func play_spot_count() -> int:
+	return _play_spots.size()
+
+
+## Where a play spot's square is drawn (whole pixels).
+func play_spot_marker_position(index: int) -> Vector2:
+	return _to_map(_play_spots[index]).round()
 
 
 func has_objective() -> bool:
@@ -178,6 +198,8 @@ func _draw() -> void:
 		draw_circle(g[1], 3.0, PIN)
 		draw_string(ui_font, g[1] + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PIN)
 	_draw_legend(ui_font)
+	for i in _play_spots.size():
+		_draw_play_spot(play_spot_marker_position(i))
 	for i in _objectives.size():
 		_draw_objective(objective_marker_position(i))
 	if player != null:
@@ -192,6 +214,9 @@ func _draw_legend(font: Font) -> void:
 	var next := x + 14.0 + font.get_string_size("Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x + 16.0
 	_draw_objective(Vector2(next, y - 5))
 	draw_string(font, Vector2(next + 10, y), "Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	next += 10.0 + font.get_string_size("Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x + 16.0
+	_draw_play_spot(Vector2(next, y - 5))
+	draw_string(font, Vector2(next + 10, y), PLAY_SPOT_LEGEND, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 	var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x
 	draw_string(font, Vector2(panel.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 
@@ -213,6 +238,11 @@ func _draw_pin_dot(p: Vector2) -> void:
 	draw_circle(p, 4.0, INK)
 	draw_circle(p, 3.0, PIN)
 	draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), PAPER)
+
+
+func _draw_play_spot(p: Vector2) -> void:
+	draw_rect(Rect2(p - Vector2(5, 5), Vector2(10, 10)), INK)
+	draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), PLAY_SPOT)
 
 
 func _draw_objective(p: Vector2) -> void:

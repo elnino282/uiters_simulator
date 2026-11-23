@@ -29,6 +29,9 @@ extends Node
 @export var camera: Camera2D
 ## Where minigames start (G6): the basketball courts; in the classroom, its seats (PD-067).
 @export var minigame_entries: Array[MinigameEntry] = []
+## Where there is something to play in this level, for the map's markers and the guidance after the first quest
+## (PlaySpots): minigame entries and the doors that lead to one. One per place, so two courts side by side list one.
+@export var play_spots: Array[Interactable] = []
 ## The classroom's NPC classmates (PD-067), if this level is the classroom.
 @export var classroom_crowd: ClassroomCrowd
 

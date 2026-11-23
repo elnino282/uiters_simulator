@@ -101,7 +101,7 @@ func _test_shell() -> void:
 
 
 func _test_copy() -> void:
-	for text in [Toast.MAP_UNLOCKED, Toast.MAP_LOCKED]:
+	for text in [Toast.MAP_UNLOCKED, Toast.MAP_LOCKED, Toast.PLAY_SPOTS]:
 		check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "Notice fits one row: " + text)
 	for file in DirAccess.get_files_at("res://data/items"):
 		if file.ends_with(".tres"):

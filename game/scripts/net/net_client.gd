@@ -21,6 +21,9 @@ extends Node
 signal notice(text: String)
 signal connected
 signal disconnected
+## The server could not be reached (the shell's ConnectionScreen says so), or an open connection dropped.
+signal connect_failed
+signal connection_lost
 ## Login protocol (G3, relayed from the NetLobby).
 signal auth_info(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -104,7 +107,7 @@ func connect_to(url: String) -> Error:
 	var peer := WebSocketMultiplayerPeer.new()
 	var error := peer.create_client(url)
 	if error != OK:
-		notice.emit(FAILED_TEXT)
+		connect_failed.emit()
 		return error
 	server_url = url
 	api = SceneMultiplayer.new()
@@ -271,14 +274,14 @@ func _on_connected() -> void:
 
 
 func _on_failed() -> void:
-	notice.emit(FAILED_TEXT)
 	disconnect_from_server.call_deferred()
+	connect_failed.emit()
 
 
 func _on_lost() -> void:
-	notice.emit(LOST_TEXT)
 	disconnect_from_server.call_deferred()
 	disconnected.emit()
+	connection_lost.emit()
 
 
 func _on_room_info(count: int, names: PackedStringArray) -> void:

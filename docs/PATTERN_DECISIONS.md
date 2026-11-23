@@ -559,6 +559,10 @@ what was interactable, and could not find themselves on the map. `MVP_CAMPUS_TOU
 - `QuestObjective.marker_location_id` picks the target; `GuidanceWiring` resolves it and feeds the three views; all
   hide outside EXPLORE (PD-033).
 
+**Extended 2026-11-24 (owner, audit Sprint 1).** After the first quest nothing pointed anywhere. GDD §2 #1 keeps one
+quest, so the same pointer now leads a player whose quest completed in this session to the level's play spots
+(`LevelFacade.play_spots`, `PlaySpots`: session memory, no game state), and the map marks them for everyone.
+
 **Rejected alternatives.** A dotted trail on the ground (clutter, needs path data); "!" and map only, without the edge
 arrow (the owner wanted direction after the gate).
 

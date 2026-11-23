@@ -11,10 +11,14 @@ const GAP_ABOVE_TARGET := 4.0
 const SLIDE_PIXELS := 4.0
 const SLIDE_SECONDS := 0.08
 const BOB_SECONDS := 0.5
+## Clear space between the prompt and a panel it avoids.
+const AVOID_GAP := 4.0
 
 ## Height of the target's sprite top above its origin: 16 px for the 16x24 character sprite. A taller target (a
 ## 16x32 paperdoll student, G4) raises it through its marker height (the marker floats 4 px above the head).
 @export var target_height: float = 16.0
+## HUD panels the prompt must not sit on (the room, the quest card, the clock, the chat). Wired in the scene.
+@export var avoid: Array[Control] = []
 const MARKER_GAP := 4.0
 ## "[E] <action>"; the prefix is optional when writing. Lets previews show a sample without a target.
 @export var text: String:
@@ -114,10 +118,26 @@ func _place() -> void:
 	var top_on_canvas: Vector2 = _target.get_global_transform_with_canvas() * Vector2(0, -height)
 	var top: Vector2 = get_transform() * get_global_transform_with_canvas().affine_inverse() * top_on_canvas
 	var area := get_parent_area_size()
-	position = Vector2(
+	var place := Vector2(
 		clampf(top.x - size.x / 2.0, SAFE_MARGIN, area.x - SAFE_MARGIN - size.x),
 		clampf(top.y - GAP_ABOVE_TARGET - size.y + _lift, SAFE_MARGIN, area.y - SAFE_MARGIN - size.y)
 	).round()
+	position = _clear_of_panels(place, area)
+
+
+## Moves `place` just past a visible panel it would cover: down from a panel in the top half, up from one below.
+func _clear_of_panels(place: Vector2, area: Vector2) -> Vector2:
+	for panel in avoid:
+		if not is_instance_valid(panel) or not panel.is_visible_in_tree():
+			continue
+		var rect := panel.get_global_rect()
+		if not Rect2(place, size).intersects(rect):
+			continue
+		if rect.get_center().y < area.y / 2.0:
+			place.y = rect.end.y + AVOID_GAP
+		else:
+			place.y = rect.position.y - AVOID_GAP - size.y
+	return place.round()
 
 
 func _refresh_label() -> void:

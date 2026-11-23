@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="19_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="34_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/clock_panel.tscn" id="35_clock"]
+[ext_resource type="PackedScene" path="res://scenes/ui/connection_screen.tscn" id="36_connection"]
+[ext_resource type="Script" path="res://scripts/ui/ui_audio.gd" id="37_ui_audio"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="20_room_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="21_room_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="22_chat"]
@@ -37,7 +39,7 @@
 [ext_resource type="Resource" path="res://data/items/item_headband.tres" id="32_item_headband"]
 [ext_resource type="Resource" path="res://data/items/item_headphones.tres" id="33_item_headphones"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -56,6 +58,8 @@ wardrobe_screen = NodePath("HUD/WardrobeScreen")
 minigame_host = NodePath("HUD/MinigameHost")
 game_menu = NodePath("HUD/GameMenu")
 clock_panel = NodePath("HUD/ClockPanel")
+connection_screen = NodePath("HUD/ConnectionScreen")
+ui_audio = NodePath("HUD/UiAudio")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, the Tòa A interior or the Tòa C classroom; the campus stays cached while inside, PD-049)."
 
 [node name="LevelHost" type="Node" parent="."]
@@ -81,6 +85,10 @@ metadata/note = "NetClient: gets the player and room from the level facade; conn
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 
+[node name="UiAudio" type="Node" parent="HUD"]
+script = ExtResource("37_ui_audio")
+metadata/note = "UI sounds (audit 2026-11-24): watches the buttons under HUD; the shell binds the notice, item, quest and door events."
+
 [node name="InteractHints" parent="HUD" instance=ExtResource("12_hints")]
 
 [node name="ObjectivePointer" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("13_pointer")]
@@ -101,7 +109,8 @@ visible = false
 
 [node name="KeyHints" parent="HUD" instance=ExtResource("24_key_hints")]
 
-[node name="InteractionPrompt" parent="HUD" instance=ExtResource("16_prompt")]
+[node name="InteractionPrompt" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("16_prompt")]
+avoid = [NodePath("../RoomPanel"), NodePath("../QuestHud"), NodePath("../ClockPanel"), NodePath("../ChatPanel"), NodePath("../KeyHints")]
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -131,6 +140,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 metadata/note = "Minigame screens (G6, BasketballWiring): above the room HUD and wardrobe, below the pause menu."
+
+[node name="ConnectionScreen" parent="HUD" instance=ExtResource("36_connection")]
+metadata/note = "Server unreachable or connection lost (audit 2026-11-24): above the minigames, so it shows whatever was open."
 
 [node name="PauseMenu" parent="HUD" instance=ExtResource("19_pause")]
 listens = false

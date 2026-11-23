@@ -161,7 +161,8 @@ func _test_shell_flow() -> void:
 	(game.room_screen.get_node("%NameInput") as LineEdit).text = "Lan"
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.visible), "Joining shows the chat box")
-	check(game.emote_bar.visible and game.key_hints.visible, "and the emote bar and key hints")
+	# The emote bar stays hidden until there are emotes (GameShell.EMOTES_READY, audit 2026-11-24).
+	check(game.key_hints.visible and game.emote_bar.visible == GameShell.EMOTES_READY, "and the key hints; the emote bar only once it has emotes")
 	var player := game.gameplay.player
 	check_eq(player.overhead().display_name(), "Bạn", "'Bạn' shows above the player")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().contains("Lan đã vào phòng")), "The log says the player joined")
@@ -195,6 +196,10 @@ func _test_shell_flow() -> void:
 	server.stop()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not chat.visible), "Losing the server hides the chat box")
 	check(not game.emote_bar.visible and player.overhead().display_name() == "", "the emote bar and the 'Bạn' tag")
+	# A lost connection asks what to do (ConnectionScreen, audit 2026-11-24); the HUD is back once the player goes on.
+	check(game.connection_screen.visible and not game.key_hints.visible, "The connection screen holds the controls")
+	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()
+	await ticks(1)
 	check(game.key_hints.visible, "Out of a room only the key hints stay")
 	game.queue_free()
 	server.queue_free()
