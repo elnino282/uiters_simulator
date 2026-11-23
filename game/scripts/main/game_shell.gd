@@ -14,7 +14,8 @@ extends Node
 ## Wardrobe (G5b): I opens "Thẻ SV & Tủ đồ" while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost; the piano
-## in Tòa A opens the piano flow (PianoWiring, G7).
+## in Tòa A opens the piano flow (PianoWiring, G7). The seats of the classroom in Tòa C open the classroom
+## (ClassroomWiring, PD-067).
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
@@ -54,6 +55,7 @@ var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
 var football: FootballWiring
+var classroom: ClassroomWiring
 ## The Esc menu (G10): its tabs across the wardrobe, the map and the menu's pages, and what the pages show.
 var menu: MenuWiring
 var menu_pages: MenuPages
@@ -107,6 +109,10 @@ func _ready() -> void:
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
+	classroom = ClassroomWiring.new(gameplay.modes, minigame_host)
+	classroom.bind_net(net)
+	classroom.player = func() -> Player: return gameplay.player
+	classroom.notice.connect(toast.show_message)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
 	menu.open_wardrobe = _on_wardrobe_requested
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
@@ -124,6 +130,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	net.bind_level(facade)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade)
+	classroom.bind_level(facade)
 	# M opens the map only where the level has one (not indoors).
 	for hint in [^"Row/MapKey", ^"Row/MapLabel"]:
 		(key_hints.get_node(hint) as CanvasItem).visible = facade.campus_map != null
@@ -147,6 +154,8 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			piano.open(court_id)
 		&"football":
 			football.open(court_id)
+		&"classroom":
+			classroom.open(court_id)
 
 
 ## Đăng xuất in Cài đặt: leave the server and go back to the title screen (there is no local save, PD-048).

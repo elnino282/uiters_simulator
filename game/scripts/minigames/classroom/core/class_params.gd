@@ -8,6 +8,18 @@ extends Resource
 @export var questions_per_round: int = 5
 ## Real players and NPC classmates together, never fewer than this.
 @export var min_class: int = 12
+## Rounds the server plays for now: C3 plays round 1 only (rounds 2 and 3 come in C4 and C5).
+@export var rounds_played: int = 1
+
+@export_group("Timing (milliseconds)")
+## From the first real player sitting down to the start of the lesson.
+@export var lobby_ms: int = 60000
+## A question shows without its answers first, so speed measures thinking, not reading.
+@export var read_ms: int = 3000
+@export var reveal_ms: int = 2000
+@export var board_ms: int = 2000
+## The final ranking stays up this long before the next lobby.
+@export var result_ms: int = 10000
 
 @export_group("Round 1: tap an answer")
 @export var r1_correct: int = 600
@@ -54,5 +66,7 @@ extends Resource
 @export var bot_hand_max_ms: PackedInt32Array = PackedInt32Array([2000, 4800, 900, 4000])
 ## Every persona: the chance to guess "Right" on someone answering in round 2.
 @export var bot_guess_right: float = 0.6
+## Per persona: the name an NPC classmate shows ("Bot <name>", numbered when it repeats).
+@export var bot_names: PackedStringArray = PackedStringArray(["Mọt sách", "Ngủ gật", "Hăng hái", "Theo đám đông"])
 ## Per persona: the chance to miss a surprise roll call.
 @export var bot_roll_call_miss: PackedFloat32Array = PackedFloat32Array([0.0, 0.35, 0.05, 0.05])

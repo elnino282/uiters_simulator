@@ -52,6 +52,7 @@ var progress: ServerProgress
 var scores: ServerScores
 var piano: ServerPiano
 var matches: ServerMatches
+var classroom: ServerClassroom
 var friends: ServerFriends
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
@@ -106,6 +107,9 @@ func start() -> Error:
 	matches = ServerMatches.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	if not get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.connect(matches.tick)
+	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	if not get_tree().physics_frame.is_connected(classroom.tick):
+		get_tree().physics_frame.connect(classroom.tick)
 	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	lobby.login_requested.connect(_on_login_requested)
@@ -134,6 +138,8 @@ func stop() -> void:
 	api = null
 	if matches != null and get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.disconnect(matches.tick)
+	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
+		get_tree().physics_frame.disconnect(classroom.tick)
 	accounts.close()
 
 
@@ -171,6 +177,10 @@ func _open_room(code: String) -> NetRoom:
 		room.match.invite_requested.connect(matches.invite.bind(code))
 		room.match.rating_requested.connect(matches.send_rating.bind(code))
 		room.match.input_received.connect(matches.input)
+		room.classroom.sit_requested.connect(classroom.sit.bind(code))
+		room.classroom.stand_requested.connect(classroom.stand.bind(code))
+		room.classroom.answer_received.connect(classroom.answer.bind(code))
+		room.classroom.state_requested.connect(classroom.request_state.bind(code))
 	return room
 
 
@@ -265,6 +275,7 @@ func _leave(peer_id: int) -> void:
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	matches.peer_left(peer_id)
+	classroom.peer_left(peer_id)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
 	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():
@@ -301,6 +312,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 		node.net_position = shared_levels.entry(level_id)
 	_last_seen[peer_id] = RemotePlayer.now()
 	piano.member_arrived(peer_id)
+	classroom.level_changed(peer_id, level_id)
 
 
 ## The player's node in its room shows the new look to the others (replicated on change).

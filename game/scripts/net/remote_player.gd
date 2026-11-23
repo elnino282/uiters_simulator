@@ -51,6 +51,8 @@ var away: bool:
 		return level_id != &""
 ## Client side only (not replicated): this player is playing the piano now (PianoListener); its proxy sits.
 var playing_piano: bool = false
+## Client side only (not replicated): this player sits in the classroom (ClassroomWiring, PD-067); its proxy sits.
+var seated: bool = false
 ## The server's accepted position; replicated to the clients.
 @export var net_position: Vector2 = Vector2.ZERO:
 	set(value):

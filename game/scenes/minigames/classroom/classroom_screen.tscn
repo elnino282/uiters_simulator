@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/classroom/view/classroom_screen.gd" id="1_screen"]
+
+[node name="ClassroomScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_screen")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 142:142 (25 Sảnh chờ), 142:410 (26 Hiệp 1), 144:1042 (29 Lật đáp án + bảng tạm), half scale"

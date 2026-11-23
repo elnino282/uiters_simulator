@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="5_presence"]
 [ext_resource type="PackedScene" path="res://scenes/world/classroom_desk.tscn" id="6_desk"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_class_chair_front_v01.png" id="7_chair_front"]
+[ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="8_seat"]
+[ext_resource type="Script" path="res://scripts/minigames/classroom/view/classroom_crowd.gd" id="9_crowd"]
 
 [sub_resource type="RectangleShape2D" id="Wall_front"]
 size = Vector2(256, 32)
@@ -603,6 +605,11 @@ position = Vector2(-16, 110)
 [node name="R6D3" parent="World/Desks" instance=ExtResource("6_desk")]
 position = Vector2(80, 110)
 
+[node name="Crowd" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("9_crowd")
+metadata/note = "NPC classmates seated by ClassroomWiring from the room's state (PD-067, C3)."
+
 [node name="NPCs" type="Node2D" parent="World"]
 y_sort_enabled = true
 
@@ -642,10 +649,301 @@ prompt = "Ra ngoài"
 target_level = &"level_campus"
 target_spawn = &"toa_c_door"
 
+[node name="Seats" type="Node2D" parent="."]
+metadata/note = "The 36 seats you sit on with E (PD-067, C3): MinigameEntry areas on the floor in front of each chair (ClassroomPlaces.seats + stand_offset); seat_00 is the front left, row by row."
+
+[node name="Seat00" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, -54)
+subject_id = &"classroom_seat_00"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_00"
+
+[node name="Seat01" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, -54)
+subject_id = &"classroom_seat_01"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_01"
+
+[node name="Seat02" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, -54)
+subject_id = &"classroom_seat_02"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_02"
+
+[node name="Seat03" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, -54)
+subject_id = &"classroom_seat_03"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_03"
+
+[node name="Seat04" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, -54)
+subject_id = &"classroom_seat_04"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_04"
+
+[node name="Seat05" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, -54)
+subject_id = &"classroom_seat_05"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_05"
+
+[node name="Seat06" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, -22)
+subject_id = &"classroom_seat_06"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_06"
+
+[node name="Seat07" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, -22)
+subject_id = &"classroom_seat_07"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_07"
+
+[node name="Seat08" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, -22)
+subject_id = &"classroom_seat_08"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_08"
+
+[node name="Seat09" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, -22)
+subject_id = &"classroom_seat_09"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_09"
+
+[node name="Seat10" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, -22)
+subject_id = &"classroom_seat_10"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_10"
+
+[node name="Seat11" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, -22)
+subject_id = &"classroom_seat_11"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_11"
+
+[node name="Seat12" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, 10)
+subject_id = &"classroom_seat_12"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_12"
+
+[node name="Seat13" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, 10)
+subject_id = &"classroom_seat_13"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_13"
+
+[node name="Seat14" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, 10)
+subject_id = &"classroom_seat_14"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_14"
+
+[node name="Seat15" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, 10)
+subject_id = &"classroom_seat_15"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_15"
+
+[node name="Seat16" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, 10)
+subject_id = &"classroom_seat_16"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_16"
+
+[node name="Seat17" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, 10)
+subject_id = &"classroom_seat_17"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_17"
+
+[node name="Seat18" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, 58)
+subject_id = &"classroom_seat_18"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_18"
+
+[node name="Seat19" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, 58)
+subject_id = &"classroom_seat_19"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_19"
+
+[node name="Seat20" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, 58)
+subject_id = &"classroom_seat_20"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_20"
+
+[node name="Seat21" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, 58)
+subject_id = &"classroom_seat_21"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_21"
+
+[node name="Seat22" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, 58)
+subject_id = &"classroom_seat_22"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_22"
+
+[node name="Seat23" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, 58)
+subject_id = &"classroom_seat_23"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_23"
+
+[node name="Seat24" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, 90)
+subject_id = &"classroom_seat_24"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_24"
+
+[node name="Seat25" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, 90)
+subject_id = &"classroom_seat_25"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_25"
+
+[node name="Seat26" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, 90)
+subject_id = &"classroom_seat_26"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_26"
+
+[node name="Seat27" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, 90)
+subject_id = &"classroom_seat_27"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_27"
+
+[node name="Seat28" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, 90)
+subject_id = &"classroom_seat_28"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_28"
+
+[node name="Seat29" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, 90)
+subject_id = &"classroom_seat_29"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_29"
+
+[node name="Seat30" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, 122)
+subject_id = &"classroom_seat_30"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_30"
+
+[node name="Seat31" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, 122)
+subject_id = &"classroom_seat_31"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_31"
+
+[node name="Seat32" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, 122)
+subject_id = &"classroom_seat_32"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_32"
+
+[node name="Seat33" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, 122)
+subject_id = &"classroom_seat_33"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_33"
+
+[node name="Seat34" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, 122)
+subject_id = &"classroom_seat_34"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_34"
+
+[node name="Seat35" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, 122)
+subject_id = &"classroom_seat_35"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_35"
+
 [node name="Camera2D" type="Camera2D" parent="."]
 metadata/note = "Fixed on the room: 16x22 tiles fit the 640x360 view, with room for HUD panels on both sides."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "classroom_crowd")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_c_classroom"
 player = NodePath("../World/Player")
@@ -657,4 +955,6 @@ presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
 exits = [NodePath("../FrontExit"), NodePath("../BackExit")]
 camera = NodePath("../Camera2D")
+minigame_entries = [NodePath("../Seats/Seat00"), NodePath("../Seats/Seat01"), NodePath("../Seats/Seat02"), NodePath("../Seats/Seat03"), NodePath("../Seats/Seat04"), NodePath("../Seats/Seat05"), NodePath("../Seats/Seat06"), NodePath("../Seats/Seat07"), NodePath("../Seats/Seat08"), NodePath("../Seats/Seat09"), NodePath("../Seats/Seat10"), NodePath("../Seats/Seat11"), NodePath("../Seats/Seat12"), NodePath("../Seats/Seat13"), NodePath("../Seats/Seat14"), NodePath("../Seats/Seat15"), NodePath("../Seats/Seat16"), NodePath("../Seats/Seat17"), NodePath("../Seats/Seat18"), NodePath("../Seats/Seat19"), NodePath("../Seats/Seat20"), NodePath("../Seats/Seat21"), NodePath("../Seats/Seat22"), NodePath("../Seats/Seat23"), NodePath("../Seats/Seat24"), NodePath("../Seats/Seat25"), NodePath("../Seats/Seat26"), NodePath("../Seats/Seat27"), NodePath("../Seats/Seat28"), NodePath("../Seats/Seat29"), NodePath("../Seats/Seat30"), NodePath("../Seats/Seat31"), NodePath("../Seats/Seat32"), NodePath("../Seats/Seat33"), NodePath("../Seats/Seat34"), NodePath("../Seats/Seat35")]
+classroom_crowd = NodePath("../World/Crowd")
 metadata/note = "What the shell (game.tscn) binds to when the player goes into the classroom."

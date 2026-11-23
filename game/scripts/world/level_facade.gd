@@ -27,8 +27,10 @@ extends Node
 @export var exits: Array[LevelExit] = []
 ## Made current when the level becomes active (LevelHost).
 @export var camera: Camera2D
-## Where minigames start (G6): the basketball courts.
+## Where minigames start (G6): the basketball courts; in the classroom, its seats (PD-067).
 @export var minigame_entries: Array[MinigameEntry] = []
+## The classroom's NPC classmates (PD-067), if this level is the classroom.
+@export var classroom_crowd: ClassroomCrowd
 
 
 func spawn_point(spawn_id: StringName) -> Marker2D:

@@ -1,0 +1,197 @@
+class_name ClassroomWiring
+extends RefCounted
+## The classroom on the client (PD-067, C3), made by the shell like PianoWiring. E on a seat of the classroom asks the
+## server for it (online only); the player sits there once the server's state shows it on that seat, and the HUD
+## (ClassroomScreen, in MinigameHost) follows the server's messages. Esc gets up. It holds the MINIGAME mode while the
+## player is seated, so movement, chat and the menu stay off. It also draws the room as the server says: the NPC
+## classmates (the level's ClassroomCrowd) and the other members seated (RemotePlayer.seated → their proxies sit).
+
+## The flow closed and gave the controls back.
+signal closed
+## A message for the toast (a refused seat, offline).
+signal notice(text: String)
+
+const SCREEN := preload("res://scenes/minigames/classroom/classroom_screen.tscn")
+const OFFLINE_TEXT := "Lớp học chỉ mở khi bạn đang ở trong phòng online."
+const REFUSAL_TEXT := {
+	ClassSession.Refusal.BAD_SEAT: "Không có chỗ này.",
+	ClassSession.Refusal.TAKEN: "Chỗ này có người ngồi rồi.",
+	ClassSession.Refusal.ALREADY_SEATED: "Bạn đang ngồi một chỗ khác.",
+	ClassSession.Refusal.NOT_THERE: "Lại gần ghế hơn rồi bấm E.",
+}
+
+var modes: ModeController
+var host: Control
+var places: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
+## The local player (the shell's): () → Player.
+var player: Callable = func() -> Player: return null
+var screen: ClassroomScreen = null
+## The seat the server put the player on, and the one asked for (-1: none).
+var seat: int = -1
+var _wanted: int = -1
+var _in_lesson: bool = false
+var _showing_result: bool = false
+var _state: Dictionary = {}
+var _net: NetClient
+var _crowd: ClassroomCrowd
+
+
+func _init(mode_controller: ModeController, minigame_host: Control) -> void:
+	modes = mode_controller
+	host = minigame_host
+
+
+func bind_net(net: NetClient) -> void:
+	_net = net
+	net.room_joined.connect(_on_room_joined)
+	net.disconnected.connect(_on_disconnected)
+
+
+## A level loaded: in the classroom, ask the server who sits where; elsewhere, get up.
+func bind_level(level: LevelFacade) -> void:
+	_crowd = level.classroom_crowd
+	if _crowd == null:
+		close()
+		return
+	if _is_online():
+		_net.room.classroom.request_state()
+
+
+func is_open() -> bool:
+	return screen != null
+
+
+## Asks for seat `seat_id` (seat_NN). False if offline or another overlay holds the controls.
+func open(seat_id: StringName) -> bool:
+	var index := places.index_of(seat_id)
+	if index < 0 or is_open() or not modes.is_exploring():
+		return false
+	if not _is_online():
+		notice.emit(OFFLINE_TEXT)
+		return false
+	if not modes.request(ModeController.Mode.MINIGAME):
+		return false
+	_wanted = index
+	screen = SCREEN.instantiate() as ClassroomScreen
+	host.add_child(screen)
+	screen.leave_requested.connect(close)
+	screen.answer_chosen.connect(_on_answer_chosen)
+	_net.room.classroom.sit(index)
+	return true
+
+
+## Gets up (or gives up waiting for the seat) and gives the controls back.
+func close() -> void:
+	if not is_open():
+		return
+	if _is_online() and (seat >= 0 or _wanted >= 0):
+		_net.room.classroom.stand()
+	_stand_player()
+	_wanted = -1
+	_in_lesson = false
+	_showing_result = false
+	screen.queue_free()
+	screen = null
+	modes.release(ModeController.Mode.MINIGAME)
+	closed.emit()
+
+
+func _is_online() -> bool:
+	return _net != null and _net.is_online() and _net.room != null
+
+
+func _on_room_joined(_code: String) -> void:
+	if not _net.room.classroom.received.is_connected(_on_received):
+		_net.room.classroom.received.connect(_on_received)
+	if _crowd != null:
+		_net.room.classroom.request_state()
+
+
+func _on_disconnected() -> void:
+	close()
+	if _crowd != null:
+		_crowd.show_seats([])
+
+
+func _on_answer_chosen(choice: int) -> void:
+	if _is_online() and screen != null:
+		_net.room.classroom.answer(screen.number, choice)
+
+
+func _on_received(kind: StringName, payload: Dictionary) -> void:
+	match kind:
+		&"state":
+			_apply_state(payload)
+		&"refused":
+			if is_open() and seat < 0:
+				notice.emit(REFUSAL_TEXT.get(int(payload.get("reason", 0)), "Không ngồi được chỗ này."))
+				_wanted = -1
+				close()
+		&"question":
+			if is_open():
+				_in_lesson = true
+				screen.show_question(payload)
+		&"choices":
+			if is_open():
+				screen.show_choices(payload)
+		&"progress":
+			if is_open():
+				screen.show_progress(payload)
+		&"reveal":
+			if is_open():
+				screen.show_reveal(payload)
+		&"board":
+			if is_open():
+				screen.show_board(payload)
+		&"result":
+			if is_open():
+				_in_lesson = false
+				_showing_result = true
+				screen.show_result(payload)
+
+
+## Who sits where: NPCs on the crowd, members' proxies sitting, and the player seated once the server says so.
+func _apply_state(state: Dictionary) -> void:
+	_state = state
+	var seats: Array = state.get("seats", [])
+	if _crowd != null:
+		_crowd.show_seats(seats)
+	var seated_peers := {}
+	var mine := -1
+	for row: Array in seats:
+		if not bool(row[3]):
+			seated_peers[int(row[1])] = true
+			if _net.is_me(int(row[1])):
+				mine = int(row[0])
+	if _net.room != null:
+		for node in _net.room.players.get_children():
+			var member := node as RemotePlayer
+			if member != null:
+				member.seated = seated_peers.has(member.peer_id)
+	if not is_open():
+		return
+	if mine >= 0 and mine != seat:
+		seat = mine
+		_wanted = -1
+		var body: Player = player.call()
+		if body != null:
+			body.sit_at(places.seats[seat], ClassroomPlaces.SIT_RAISE)
+	elif mine < 0 and seat >= 0:
+		# The server got the player up (it left the level, or the room was reset): leave too.
+		close()
+		return
+	if str(state.get("phase", "")) == "lobby":
+		_in_lesson = false
+		_showing_result = false
+	# In a lesson the question screens hold the HUD, and after it the result does until the next lobby.
+	if not _in_lesson and not _showing_result:
+		screen.show_state(state, seat >= 0, false)
+
+
+func _stand_player() -> void:
+	if seat < 0:
+		return
+	var body: Player = player.call()
+	if body != null and body.is_sitting():
+		body.stand_up(places.seats[seat] + places.stand_offset)
+	seat = -1

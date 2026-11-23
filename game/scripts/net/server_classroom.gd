@@ -1,0 +1,117 @@
+class_name ServerClassroom
+extends RefCounted
+## The classrooms of the server (PD-067): one ClassSession per network room, made when someone first sits or asks for
+## the room's state, ticked on physics_frame like ServerMatches. It checks a request before the session sees it: the
+## peer is a member of that room, is in the classroom level, and stands near the seat it asks for. A member who leaves
+## the room or the classroom level gets up.
+
+const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
+const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
+const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
+
+var lobby: NetLobby
+var room_of: Callable
+var members: Callable
+var name_of: Callable
+## The server clock in milliseconds and the Unix time in seconds; tests give their own.
+var clock: Callable = Time.get_ticks_msec
+var now_unix: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## Tests set their own (shorter lobby, no NPC delay…).
+var params: ClassParams = PARAMS
+var rng := RandomNumberGenerator.new()
+var _bank: QuestionBank
+## Room code → its classroom.
+var _sessions: Dictionary[String, ClassSession] = {}
+
+
+func _init(net_lobby: NetLobby, peer_room: Callable, room_members: Callable, peer_name: Callable) -> void:
+	lobby = net_lobby
+	room_of = peer_room
+	members = room_members
+	name_of = peer_name
+	_bank = QuestionBank.load_bank(SCHEDULE.bank_subjects())
+	if _bank == null:
+		push_error("ServerClassroom: the classroom questions do not load; the classroom stays closed")
+	rng.randomize()
+
+
+## The classroom of room `code`, or null when nobody used it yet.
+func session(code: String) -> ClassSession:
+	return _sessions.get(code)
+
+
+func sit(peer_id: int, seat: int, code: String) -> void:
+	var node := _member_node(peer_id, code)
+	var classroom := _open(code)
+	if classroom == null:
+		return
+	var reason := ClassSession.Refusal.NOT_THERE
+	if node != null and node.level_id == PLACES.level_id and seat >= 0 and seat < PLACES.seats.size() \
+			and node.net_position.distance_to(PLACES.seats[seat]) <= PLACES.reach:
+		reason = classroom.sit(peer_id, name_of.call(peer_id), seat, clock.call())
+	elif seat < 0 or seat >= PLACES.seats.size():
+		reason = ClassSession.Refusal.BAD_SEAT
+	if reason != ClassSession.Refusal.NONE:
+		_send(peer_id, &"refused", {"reason": reason}, code)
+
+
+func stand(peer_id: int, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.stand(peer_id, clock.call())
+
+
+func answer(peer_id: int, number: int, choice: int, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.answer(peer_id, number, choice, clock.call())
+
+
+## A member walked into the classroom: tell it who sits where.
+func request_state(peer_id: int, code: String) -> void:
+	var classroom := _open(code) if room_of.call(peer_id) == code else null
+	if classroom != null:
+		classroom.send_state_to(peer_id)
+
+
+## A member changed level: away from the classroom it gets up.
+func level_changed(peer_id: int, level_id: StringName) -> void:
+	if level_id != PLACES.level_id:
+		peer_left(peer_id)
+
+
+## A member left its room (or the server): it gets up wherever it sat.
+func peer_left(peer_id: int) -> void:
+	for code in _sessions:
+		_sessions[code].stand(peer_id, clock.call())
+
+
+func tick() -> void:
+	var now: int = clock.call()
+	for code: String in _sessions.keys():
+		var classroom := _sessions[code]
+		classroom.tick(now)
+		if classroom.members().is_empty() and classroom.phase == ClassSession.Phase.LOBBY and lobby.room(code) == null:
+			_sessions.erase(code)
+
+
+func _open(code: String) -> ClassSession:
+	if _bank == null or lobby.room(code) == null:
+		return null
+	if not _sessions.has(code):
+		var classroom := ClassSession.new(params, _bank, SCHEDULE, PLACES, _send.bind(code), members.bind(code), rng.randi())
+		classroom.now_unix = now_unix
+		_sessions[code] = classroom
+	return _sessions[code]
+
+
+func _member_node(peer_id: int, code: String) -> RemotePlayer:
+	if room_of.call(peer_id) != code or lobby.room(code) == null:
+		return null
+	return lobby.room(code).player_node(peer_id)
+
+
+## Sends to a member of the room only (a peer that left in the meantime gets nothing).
+func _send(peer_id: int, kind: StringName, payload: Dictionary, code: String) -> void:
+	if room_of.call(peer_id) == code and lobby.room(code) != null:
+		lobby.room(code).classroom.deliver(peer_id, kind, payload)

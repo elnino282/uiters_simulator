@@ -18,6 +18,8 @@ enum Hint { TALK, LOOK }
 ## Default lines when no quest overrides them. May be null.
 @export var dialogue: DialogueData
 @export var hint: Hint = Hint.LOOK
+## False hides the hint icon (the classroom's 36 seats would cover the room in icons); the [E] prompt still shows.
+@export var show_hint: bool = true
 ## Height above the origin where hints and guidance markers sit (the top of the sprite).
 @export var marker_height: float = 16.0
 
