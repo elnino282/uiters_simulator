@@ -32,7 +32,7 @@ Findings are marked **fixed** (done in this pass), **planned** (in a later Chapt
 | 6 | "Về màn hình chính" discarded progress on one press | Medium | **Fixed**: the first press turns the button into "Chưa lưu! Bấm lần nữa"; closing the menu cancels. Becomes unnecessary once autosave lands (VS6). |
 | 7 | No list of keys anywhere in the game (Tab and M were undiscoverable) | Medium | **Fixed**: the pause menu lists "E tương tác · M bản đồ / Tab nhiệm vụ · Esc đóng". The chip itself also shows the Tab key. |
 | 8 | The map uses the engine fallback font and a translucent fill, unlike the UI style | Medium | **Fixed** 2026-11-11 for the frame, title and legend (UI frame, opaque, VT323). Building labels keep a small font. |
-| 9 | Inspection keys (wheel/+/−/F/1, P/N/L/O) work in the shipped game | Low | Kept by owner decision; locked while photo mode is open (PR 1.4) |
+| 9 | Inspection keys (wheel/+/−/F/1, P/N/L/O) work in the shipped game | Low | **Changed** 2026-11-24 (owner, audit Sprint 0): they act only while exploring and only in debug builds, because the wheel and keys of a minigame reached the campus under it (PD-033 amendment). Before: kept by owner decision; locked while photo mode is open (PR 1.4) |
 | 10 | The [E] prompt has one height for every target, so over the gate check it floats low | Low | **Open** (known issue; per-target height on `Interactable`) |
 | 11 | The map is not locked before the student card, and has no objective markers | Medium | **Fixed**: markers (PD-037) and the lock with an explanation (PR 1.3) |
 | 12 | No toast when an item is received (the card) | Medium | **Fixed** (PR 1.3): top-right notices |

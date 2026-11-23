@@ -476,6 +476,11 @@ and Esc is handled in three places. Two overlays opening or closing at once can 
 on only in `EXPLORE`. In `PHOTO` the inspection camera's zoom input is off and the zoom is 1:1 (the owner keeps the
 debug keys in release builds). Pause is unchanged: `get_tree().paused` over any mode.
 
+Amended 2026-11-24 (owner, audit Sprint 0): the inspection zoom (wheel, + / −, F, 1) and the campus debug keys (P, N, L,
+O, [ ]) see input only in `EXPLORE`, and not at all in a release export (`CampusDebugKeys.inspection_allowed`,
+`LevelFacade.set_inspection_enabled`, called from `GameplayRoot._on_mode_changed`). Before this, the mouse wheel and
+the keys of a minigame or a menu reached the campus under it: a wheel turn in Ném bóng left the campus zoomed out.
+
 **Rejected alternative.** Each overlay locks the player itself (status quo): no new type, but the lock rule is copied
 into five places.
 

@@ -123,8 +123,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Vị trí (8, 8), rộng 320 (20 ô), cao 50 cho 2 dòng; mỗi dòng thêm 18 px. Lề trong: 8 px mọi phía (đã gồm
   khung).
 - Đã triển khai (gọn lại 11/11/2026, [UX_AUDIT.md](../UX_AUDIT.md)): **thẻ** 2 dòng, dòng 1 "<Buổi> · <tên quest>"
-  bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 50 px. "Buổi" tạm là `QuestHud.period` (mặc định "Sáng") cho đến khi
-  có `TimeSystem`.
+  bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 50 px. "Buổi" là buổi của đồng hồ giờ thật: `ClockPanel.period_changed` → `QuestHud.set_period` (24/11/2026); đứng riêng thì `QuestHud.period` mặc định "Sáng".
 - Mô tả bước rộng tối đa 304 px (một dòng, đo bằng font); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng
   (panel cao thêm 18 px) nhưng không được viết như vậy.
 - **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (4 s) thu về **chip**
@@ -141,7 +140,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 
 ### Toast (góc trên phải, từ 11/11/2026)
 
-- Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Rộng theo nội
+- Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Khi bảng đồng hồ góc trên phải đang hiện (lúc đi lại), toast nằm ngay dưới nó, cách 4 px (`Toast.below`, y = 62; 24/11/2026), không nằm sau nó. Rộng theo nội
   dung, chữ rộng tối đa 280 px (`Toast.MAX_TEXT_WIDTH`). Không đè thẻ nhiệm vụ ở góc trái.
 - Các tin xếp hàng, mỗi tin hiện 2,5 s. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
 

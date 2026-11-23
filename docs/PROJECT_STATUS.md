@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-23 (roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (audit Sprint 0 fixes on `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Audit Sprint 0 (2026-11-24, branch `fix/audit-sprint0`, not merged):** five fixes from the quality audit of
+  2026-11-24. The inspection zoom and the campus debug keys act only while exploring and only in debug builds (PD-033
+  amendment); a toast shows under the clock, not behind it; the campus map draws each name once; the quest card goes
+  away when the loaded progress has no quest left, and its period follows the clock; Bình no longer explains the removed
+  photo keys. Still open from that audit: the connection-failure screen, what to do after the first quest, map drawing
+  cost (the map still reads the layout JSON on every level bind), integer scaling in the browser, HUD size, sound, and
+  the classroom's lobby and answer tiles. "Fur Elise" stays until the font gets "ü"; "Canteen" stays (owner, 2026-11-10).
 - **Classroom C1 (2026-11-23, PD-067):** E in the west opening of the Tòa C lobby goes into the CLC classroom, a shared
   greybox interior (16x22 tiles, 36 seats, screen and whiteboard, front and back doors back to the campus). The chairs are code-drawn pixel art after the owner's photo
   (`prop_class_chair_{back,front}_v01`, approved by the owner 2026-11-23); the desks are still greybox. No quiz in the room yet
@@ -122,6 +129,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Audit Sprint 0 (2026-11-24, macOS, Godot 4.7.2, branch `fix/audit-sprint0`): the 91 Godot commands of `validate.yml`
+  were run on a copy of `game/` whose `uiters/network/server_url` pointed at another port (a development server was
+  running on 9080). 90 exit 0; `net_test` fails only its check that the setting is `ws://127.0.0.1:9080` (44 of 45
+  checks pass), which is the copy's change, so `net_test` was not run against the unchanged setting. New checks:
+  `gameplay_loop_test` 102 → 111, `toast_test` 23 → 35, `campus_pixel_art_test` 150 → 152, `hud_widgets_test`
+  186 → 190, `game_menu_test` 89 → 90, `campus_debug_keys_test` 24 → 28. Run against the old code, the new checks fail (zoom 0.107
+  under a minigame, 27 names instead of 9 on the map, the stale quest card). Python (`validate_repo`, the two
+  `--check`, `check_questions.py --check`, unittest 54) passes. Not run: a Web export, a manual keyboard playtest.
 - Lớp học C3 (2026-11-23, macOS, Godot 4.7.2): cả 91 lệnh Godot trong `validate.yml` (thêm `classroom_session_test` 90 và
   `classroom_online_test` 38; `classroom_room_test` 53 → 58, `scene_load_test` 355 → 357) thoát 0 với cờ CI, không có
   dòng FAIL hay SCRIPT ERROR. Python (`validate_repo`, hai `--check`, `check_questions.py --check`, unittest 54) đạt;

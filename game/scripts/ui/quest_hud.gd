@@ -23,7 +23,7 @@ const FLASH_SECONDS := 0.25
 ## Ink text for the step row while it flashes: text on #e5ac69 is #222034 (UI_STYLE §2).
 const FLASH_LABEL := &"UiInkLabel"
 
-## Temporary until a TimeSystem exists and drives the period of the day.
+## The period of the day in the card's first row. In the shell the clock sets it (set_period); alone it keeps this.
 @export var period: String = "Sáng":
 	set(value):
 		period = value
@@ -78,12 +78,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Shows the current quest at once, as when it starts (after loading a save, when no quest signal fires).
+## Shows the current quest at once, as when it starts (after loading a save, when no quest signal fires). With no
+## quest left to do (the loaded progress finished them), the card of the quest that started by itself goes away.
 func show_current() -> void:
 	for quest in _tracker.quests():
 		if _tracker.current_objective(quest) != null:
 			_on_started(quest)
 			return
+	_stop_peek()
+	_set_flash(false)
+	_quest = null
+	_pinned = false
+	view = View.HIDDEN
+
+
+## The period of the day for the card's first row; the shell's clock sends it (ClockPanel.period_changed).
+func set_period(value: String) -> void:
+	period = value
 
 
 ## Tab: pins the card open, or folds it to the chip. Returns false when there is nothing to show.

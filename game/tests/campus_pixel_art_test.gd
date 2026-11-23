@@ -107,6 +107,13 @@ func _test_map_labels() -> void:
 		labels[rec.id] = CampusPixelMap.label_for(String(rec.id), String(rec.name))
 	_check(labels["building_03"] == "Canteen", "Map shows building_03 as Canteen (%s)" % labels["building_03"])
 	_check(labels["building_05"] == "Nhà ăn" and labels["building_07"] == "Tòa A", "Other map labels come from the export (%s, %s)" % [labels["building_05"], labels["building_07"]])
+	# The shell's menu moves the map's frame (set_panel) each time the campus is bound: the names must not pile up.
+	var map := campus.get_node("HUD/CampusMap") as CampusPixelMap
+	var names := result.records_in(["building"]).size() + result.records_in(["gate"]).size()
+	_check(map.label_count() == names, "The map draws each building and gate name once (%d of %d)" % [map.label_count(), names])
+	map.set_panel(Rect2(25, 52, 395, 300))
+	map.set_panel(CampusPixelMap.PANEL)
+	_check(map.label_count() == names, "Moving the map's frame does not repeat the names (%d of %d)" % [map.label_count(), names])
 
 
 func _test_buildings() -> void:

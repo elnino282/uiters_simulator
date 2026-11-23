@@ -22,6 +22,12 @@ static func setup_inspection_camera(player: Node2D, camera: PrototypeCamera, spa
 	camera.global_position = player.global_position.round()
 
 
+## Whether the inspection zoom and the debug keys may act now: only while the player explores (not under a dialogue,
+## a menu or a minigame, whose keys and mouse wheel reach the level as well) and never in a release export.
+static func inspection_allowed(exploring: bool, debug_build: bool = OS.is_debug_build()) -> bool:
+	return exploring and debug_build
+
+
 ## Physical keycode of a fresh key press; KEY_NONE for releases, echoes and non-key events.
 static func pressed_key(event: InputEvent) -> Key:
 	var key_event := event as InputEventKey

@@ -38,6 +38,7 @@ func run_tests() -> void:
 	await _test_loop()
 	await _test_gate()
 	await _test_modes()
+	await _test_inspection_lock()
 	game.queue_free()
 	await ticks(1)
 
@@ -286,6 +287,37 @@ func _tap_key(keycode: Key) -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	await ticks(1)
+
+
+func _wheel_down() -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	event.pressed = true
+	event.position = Vector2(320, 180)
+	event.global_position = event.position
+	Input.parse_input_event(event)
+	await ticks(1)
+
+
+## The inspection zoom and the campus debug keys act only while exploring: the mouse wheel and the keys of a
+## minigame or a menu reach the level too (audit 2026-11-24).
+func _test_inspection_lock() -> void:
+	var camera := main.get_node("Camera2D") as PrototypeCamera
+	var review := main.get_node("Phase02/ReviewLayer") as CanvasItem
+	check(gameplay.modes.is_exploring() and camera.zoom == Vector2.ONE and not review.visible, "Exploring at 1:1 with the review layer off")
+	for mode: ModeController.Mode in [ModeController.Mode.MINIGAME, ModeController.Mode.MENU]:
+		check(gameplay.modes.request(mode), "Mode %d holds the controls" % mode)
+		await _wheel_down()
+		await _tap_key(KEY_MINUS)
+		await _tap_key(KEY_F)
+		await _tap_key(KEY_P)
+		check_eq(camera.zoom, Vector2.ONE, "The wheel, − and F do not zoom the campus in mode %d" % mode)
+		check(not review.visible, "P does not show the review layer in mode %d" % mode)
+		gameplay.modes.release(mode)
+	await _wheel_down()
+	check(camera.zoom.x < 1.0, "Back in EXPLORE the wheel zooms again (debug builds)")
+	await _tap_key(KEY_1)
+	check_eq(camera.zoom, Vector2.ONE, "1 puts the zoom back to 1:1")
 
 
 ## PD-033: one overlay at a time. The map cannot open over a dialogue; an open map freezes the player and hides the

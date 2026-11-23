@@ -12,16 +12,26 @@ const PHOTO_AGAIN := "Đã có trong Album"
 ## A notice is one row of text at most this wide (measured in the theme font; the toast keeps to the right half).
 const MAX_TEXT_WIDTH := 280.0
 
+## Space between the toast and the panel above it (UI_STYLE §4).
+const GAP := 4.0
+
 @export var seconds: float = 2.5
+## A panel in the same corner (the shell's clock, G10). While it shows, the toast sits under it, not behind it.
+@export var below: Control
 
 var _queue: PackedStringArray = PackedStringArray()
 var _left: float = 0.0
+## The authored top edge, used while `below` is hidden.
+var _top: float = 0.0
 
 @onready var _label: Label = %Message
 
 
 func _ready() -> void:
 	hide()
+	_top = offset_top
+	if below != null:
+		below.visibility_changed.connect(_place)
 
 
 ## Queues `text`; it shows at once when nothing else is showing.
@@ -59,4 +69,14 @@ func _next() -> void:
 	# Anchored top-right and growing to the left: collapse to the content width for each message.
 	offset_left = offset_right
 	offset_bottom = offset_top
+	_place()
 	show()
+
+
+## Moves the toast under `below` while that panel shows, and back to its own top edge when it hides.
+func _place() -> void:
+	var top := _top
+	if below != null and below.is_visible_in_tree():
+		top = below.position.y + below.size.y + GAP
+	offset_bottom += top - offset_top
+	offset_top = top
