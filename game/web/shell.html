@@ -112,7 +112,7 @@ body {
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
 // Godot calls show() with the rect of the login screen's "Đăng nhập Google UIT" slot in game coordinates (a baseW×baseH
-// viewport, scaled by whole numbers and centred in the canvas, as in project.godot); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
+// viewport, scaled by whole numbers from 2x up and by a fraction below, centred in the canvas, as PixelScale does); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
 window.uitersGoogle = (function () {
 	let initialisedFor = '';
 	let onToken = null;
@@ -139,7 +139,9 @@ window.uitersGoogle = (function () {
 				}
 				const canvas = document.getElementById('canvas');
 				const rect = canvas.getBoundingClientRect();
-				const game = Math.max(1, Math.floor(Math.min(canvas.width / baseW, canvas.height / baseH)));
+				// Same rule as PixelScale (scripts/main/pixel_scale.gd): whole numbers from 2x up, a fraction below.
+				const fit = Math.min(canvas.width / baseW, canvas.height / baseH);
+				const game = fit >= 2 ? Math.floor(fit) : fit;
 				const offsetX = Math.floor((canvas.width - baseW * game) / 2);
 				const offsetY = Math.floor((canvas.height - baseH * game) / 2);
 				const css = rect.width / canvas.width;

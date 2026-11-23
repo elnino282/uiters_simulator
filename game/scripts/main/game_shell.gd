@@ -71,6 +71,7 @@ var menu_pages: MenuPages
 
 
 func _ready() -> void:
+	PixelScale.apply(get_window())
 	level_host.level_loaded.connect(_on_level_loaded)
 	_quest_top = quest_hud.offset_top
 	net.connected.connect(_on_connected)
@@ -137,6 +138,11 @@ func _ready() -> void:
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker, level_host)
 	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
+
+
+## The window may be resized at any time and sends nothing when it is (PixelScale).
+func _process(_delta: float) -> void:
+	PixelScale.apply(get_window())
 
 
 func _on_level_loaded(facade: LevelFacade) -> void:

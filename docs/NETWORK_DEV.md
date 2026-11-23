@@ -221,5 +221,8 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
    "Bản đồ (M) có các điểm chơi". Ra ngoài: mũi tên mép màn chỉ tới điểm chơi gần nhất chưa ghé. Mở bản đồ: bốn ô
    vuông xanh, chú giải có "Điểm chơi". Đăng nhập lại bằng tài khoản đó: không còn thẻ nhiệm vụ và không có mũi tên.
 7. **Phím debug:** vào Ném bóng, lăn chuột và bấm P, F, −; rời sân: campus vẫn 1:1, không có lớp màu hồng.
-8. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
+8. **Phóng hình (Sprint 2):** kéo cửa sổ game nhỏ hơn 1280×720: game lấp chiều cao cửa sổ thay vì co về 640×360 ở
+   giữa. Kéo to lại: về 2×, pixel đều. Ở màn tiêu đề, **Toàn màn hình** bật và tắt chế độ toàn màn hình.
+9. **Bản đồ (Sprint 2):** mở bản đồ (M) rồi đi lại: không giật; ra khỏi tòa A không khựng.
+10. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
    trong Cài đặt chỉnh được âm lượng các tiếng này.

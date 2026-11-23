@@ -63,6 +63,14 @@ size_flags_horizontal = 4
 text = "Bắt đầu"
 script = ExtResource("2_button")
 
+[node name="Fullscreen" type="Button" parent="Panel/Frame/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Toàn màn hình"
+script = ExtResource("2_button")
+
 [node name="Quit" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 24)

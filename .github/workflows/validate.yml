@@ -65,6 +65,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/connection_screen_test.gd
       - name: UI sounds (cues, one per frame, watched buttons, shell events)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/ui_audio_test.gd
+      - name: Pixel scale (whole numbers from 2x up, a fraction below)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/pixel_scale_test.gd
       - name: Avatars (catalog, look, paperdoll, student NPCs, majors, G4)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/avatar_test.gd
       - name: Character creator and its shell flow (G4)

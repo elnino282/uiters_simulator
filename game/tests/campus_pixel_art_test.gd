@@ -114,6 +114,8 @@ func _test_map_labels() -> void:
 	map.set_panel(Rect2(25, 52, 395, 300))
 	map.set_panel(CampusPixelMap.PANEL)
 	_check(map.label_count() == names, "Moving the map's frame does not repeat the names (%d of %d)" % [map.label_count(), names])
+	_check(map.layout_loads == 1, "and does not read the layout data again (%d reads)" % map.layout_loads)
+	_check(map.shape_surface_count() == 1 and map.shape_triangle_count() > 1000, "The map's shapes are one mesh: one draw call (%d surfaces, %d triangles)" % [map.shape_surface_count(), map.shape_triangle_count()])
 
 
 func _test_buildings() -> void:

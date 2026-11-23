@@ -334,8 +334,11 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 ### Màn hình tiêu đề
 
-- `scenes/ui/title_screen.tscn`: panel chuẩn trên nền `#674c3b`, tên game bậc Tiêu đề, các nút Bắt đầu / Tiếp tục
-  / Thoát. Thoát ẩn trên Web. Dòng trống dưới các nút dành cho lý do khóa.
+- `scenes/ui/title_screen.tscn`: panel chuẩn trên nền `#674c3b`, tên game bậc Tiêu đề, các nút Bắt đầu / Toàn màn
+  hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
+  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng trống dưới các nút dành cho lý do khóa.
+- Phóng hình (PD-068, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
+  chiều cao cửa sổ, pixel khi đó không đều hẳn. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
 - Tiếp tục (VS6, 11/11/2026): khóa ("Chưa có bản lưu") khi chưa có file lưu. Có bản lưu thì mở khóa và nhận focus đầu
   tiên. Bắt đầu khi đã có bản lưu: lần bấm đầu đổi nhãn thành "Xoá bản lưu? Bấm lại", rời nút thì huỷ.
   Đây là `run/main_scene`; nút "Về màn hình chính" của menu tạm dừng cũng quay về đây.

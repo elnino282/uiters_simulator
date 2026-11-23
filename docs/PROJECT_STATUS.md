@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-24 (audit Sprint 1 on `feat/audit-sprint1`, on top of the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (audit Sprint 2 on `feat/audit-sprint2`, on top of Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Audit Sprint 2 (2026-11-24, branch `feat/audit-sprint2`, not merged; details in ARCHITECTURE.md):** the campus
+  map reads its layout once and draws it as one mesh (map open 24 ms → 1.4 ms a frame, no hitch coming out of an
+  interior); a window smaller than 1280x720 scales by a fraction instead of dropping to 1x (PD-068: 1366x650 shows the
+  game at 85 % of the window, was 26 %), and the title screen has Toàn màn hình. Measured and not done: removing the
+  4,349 hidden campus nodes (2 ms faster to load, 12 MB less memory). Not done: 1440x900 and 1536x864 windows still
+  show 2x (69–71 % of the window) by the owner's choice of whole numbers from 2x up; no Web export was built or
+  measured on a 768p laptop.
 - **Audit Sprint 1 (2026-11-24, branch `feat/audit-sprint1`, not merged; details in ARCHITECTURE.md):** an
   unreachable server or a lost connection opens the connection screen (Thử lại, or Xem thử trường with "Ngoại tuyến" in
   the room's place); the map marks the play spots and, after the first quest completes, the "!" and the edge arrow lead
@@ -32,7 +39,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   amendment); a toast shows under the clock, not behind it; the campus map draws each name once; the quest card goes
   away when the loaded progress has no quest left, and its period follows the clock; Bình no longer explains the removed
   photo keys. Still open from that audit: the connection-failure screen, what to do after the first quest, map drawing
-  cost (the map still reads the layout JSON on every level bind), integer scaling in the browser, HUD size, sound, and
+  cost and integer scaling in the browser (both done in Sprint 2), HUD size, sound, and
   the classroom's lobby and answer tiles. "Fur Elise" stays until the font gets "ü"; "Canteen" stays (owner, 2026-11-10).
 - **Classroom C1 (2026-11-23, PD-067):** E in the west opening of the Tòa C lobby goes into the CLC classroom, a shared
   greybox interior (16x22 tiles, 36 seats, screen and whiteboard, front and back doors back to the campus). The chairs are code-drawn pixel art after the owner's photo
@@ -138,6 +145,12 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Audit Sprint 2 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint2`): `validate.yml` has 94 Godot commands
+  (new: `pixel_scale_test` 18). Run on a copy of `game/` pointed at another server port: 93 exit 0 and `net_test` fails
+  only its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:
+  `campus_pixel_art_test` 152 → 154, `ui_screens_test` 1063. Python checks and unittest 54 pass. Frame times and
+  window sizes were measured in a windowed run. Not run: a Web export (so Google's button under fractional scaling is
+  unchecked), a manual keyboard playtest.
 - Audit Sprint 1 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint1`): `validate.yml` now has 93 Godot
   commands (new: `connection_screen_test` 37, `ui_audio_test` 35). Run on a copy of `game/` pointed at another server
   port, as for Sprint 0: 92 exit 0 and `net_test` fails only its check of the 9080 setting (44 of 45), so it was not run
@@ -359,7 +372,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | `NetServer` is 266 lines (login, chat and progress split out; G5a added the away and look handlers) | Split the join logic into its own helper before G6 adds scores |
 | Tòa A is private: players inside do not see each other; the door and counter places are provisional | Shared interiors later; verify the counter (GDD §2a [MỞ]) |
 | The server trusts that a reported quest event happened (it checks only the order) | Acceptable for the first quest; minigame scores get server checks (PD-047) |
-| Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
+| Web performance on slower machines (about 12,000 nodes in the campus, 4,349 of them hidden; on the development Mac the campus costs 1.3 ms a frame and the hidden nodes 2 ms of loading, measured 2026-11-24) | Measure a Web export on a slower laptop before optimizing |
 | `GameShell` is 277 lines (online screens, chat, doors, progress, wardrobe) | Split the online screen flow into a `*_wiring.gd` helper before G6 adds the minigame frame |
 | `GameplayRoot` grows into a god object (171 lines after G5a, PD-002 limit about 150) | Split the level binding out as a `*_wiring.gd` before it grows again |
 | Basketball paperdoll animation volume (about 18 frames × 4 directions × layers) | Greybox first; art only on request |

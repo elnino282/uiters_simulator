@@ -7,6 +7,29 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10).
 
+## Audit Sprint 2 (2026-11-24)
+
+- **Campus map drawing:** `CampusPixelMap` reads the layout once (`_load_layout`, `layout_loads` stays 1) and keeps
+  every lawn, road, pavement and building as one `ArrayMesh` of coloured triangles in world space (12,887 triangles),
+  drawn with `draw_mesh` under the fit transform: one draw call instead of 1,413 polygons triangulated and drawn every
+  frame. `set_panel` only refits (`_fit`). The map redraws when the pin blinks or the player's marker moves, not every
+  frame. Measured on the development Mac without vsync: map open 23.98 ms → 1.39 ms a frame (1,629 → 242 draw calls),
+  `set_panel` 164 ms → 0.01 ms, coming back from an interior 184 ms → 4 ms.
+- **Scaling (PD-068):** `PixelScale` (`scripts/main/pixel_scale.gd`, static) keeps whole-number scaling whenever the
+  window holds twice the 640x360 base and switches the root window to fractional scaling below that. The title screen
+  and the shell call `PixelScale.apply(get_window())` every frame: in `viewport` stretch mode Godot 4.7.2 sends no
+  `size_changed` signal and no `NOTIFICATION_WM_SIZE_CHANGED` to nodes when the window is resized (measured), so
+  nothing can be listened to. `web/shell.html` places Google's sign-in button with the same rule. Measured: a
+  1366x650 window shows the game at 1155x650 (85 % of the window, was 26 %); 1000x700 at 80 % (was 33 %); windows of
+  1280x720 and more are unchanged (2x or 3x). The title screen has **Toàn màn hình**, saved with the settings page's
+  own choice: fullscreen on a 1366x768 laptop is 2x.
+- **Hidden campus nodes: measured and left alone.** The generated campus has 4,349 nodes in hidden Phase 02 layers
+  (`ReviewLayer` 1,976, `RoadLayer` 727, `PavementLayer` 698, `GroundLayer` 650, `Details` 298). Packed as a binary
+  scene without them, the campus loads in 131 ms instead of 133 ms and instantiates in 15 ms instead of 17 ms; memory
+  goes from 185 MB to 172 MB. The owner chose not to change the builder for that.
+- **Known limit:** `LoginScreen` moves Google's button on `root.size_changed`, which for the reason above does not
+  fire while the viewport keeps its size; the button is placed when the screen opens and when the stretch changes.
+
 ## Audit Sprint 1 (2026-11-24)
 
 Four slices from the quality audit; the owner chose each approach on 2026-11-24. No new autoload and no new game state.
@@ -48,8 +71,7 @@ Five fixes from the quality audit; no new system.
 - **Toast and clock:** `Toast.below` (set to `ClockPanel` in `game.tscn`) puts a notice 4 px under the clock while
   the clock shows, and back at the top margin when it hides. Before, the clock was drawn over the notice.
 - **Map names:** `CampusPixelMap.configure()` clears its building and gate names before it reads them again
-  (`set_panel` calls it on every level bind; the names piled up at two scales). It still reads the layout JSON on
-  every call (about 180 ms): caching that is a later step.
+  (`set_panel` calls it on every level bind; the names piled up at two scales). Sprint 2 made it read the layout once.
 - **Quest card:** `QuestHud.show_current()` hides the card when the loaded progress has no quest left to do, and the
   card's period row follows the clock (`ClockPanel.period_changed` → `QuestHud.set_period`, wired in `game.tscn`).
 - **Dialogue:** Bình no longer explains the photo and album keys, which left the game flow in G0b.

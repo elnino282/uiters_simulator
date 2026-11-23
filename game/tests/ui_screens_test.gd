@@ -56,6 +56,7 @@ func _test_title_signals() -> void:
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size(), 1, "ui_accept on Bắt đầu emits start_requested")
 	await tap_action(&"ui_down")
+	await tap_action(&"ui_down")
 	await tap_action(&"ui_accept")
 	check_eq(quit_calls.size(), 1, "ui_accept on Thoát emits quit_requested")
 	check(ResourceLoader.exists(TitleScreen.GAME_SCENE), "Bắt đầu points at a real scene")
@@ -73,10 +74,20 @@ func _test_title_navigation() -> void:
 	var quit_button := screen.get_node("%Quit") as UiMenuButton
 	var hint := screen.get_node("%Hint") as Label
 	check(screen.get_node_or_null("%Continue") == null, "No Tiếp tục: there is no local save")
+	var fullscreen := screen.get_node("%Fullscreen") as UiMenuButton
+	await tap_action(&"ui_down")
+	check(fullscreen.has_focus(), "ui_down reaches Toàn màn hình")
+	var asked := record(screen.fullscreen_requested)
+	await tap_action(&"ui_accept")
+	check_eq(asked, [[true]], "Toàn màn hình asks for fullscreen")
+	check_eq(fullscreen.text, TitleScreen.FULLSCREEN_OFF, "and then offers the way back")
+	await tap_action(&"ui_accept")
+	check(asked.size() == 2 and asked[1] == [false] and fullscreen.text == TitleScreen.FULLSCREEN_ON, "A second press asks to leave it")
 	await tap_action(&"ui_down")
 	check(quit_button.has_focus(), "ui_down reaches Thoát")
 	await tap_action(&"ui_down")
 	check(quit_button.has_focus(), "ui_down stops at the last button")
+	await tap_action(&"ui_up")
 	await tap_action(&"ui_up")
 	check(start.has_focus(), "ui_up returns to the first button")
 	await tap_action(&"ui_left")
@@ -89,12 +100,13 @@ func _test_title_navigation() -> void:
 	var quit_calls := record(screen.quit_requested)
 	check_eq(hint.text, "", "No lock reason before the locked button has focus")
 	await tap_action(&"ui_down")
+	await tap_action(&"ui_down")
 	check(quit_button.has_focus() and quit_button.shows_focus(), "A focused locked button shows the cursor")
 	check_eq(hint.text, quit_button.lock_reason, "A focused locked button shows why it is locked")
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size() + quit_calls.size(), 0, "A locked button does not press")
 	await tap_action(&"ui_up")
-	check(start.has_focus() and hint.text.is_empty(), "The lock reason clears when focus leaves")
+	check(fullscreen.has_focus() and hint.text.is_empty(), "The lock reason clears when focus leaves")
 	cell.free()
 
 
@@ -106,7 +118,8 @@ func _test_title_web() -> void:
 	screen.apply_platform(true)
 	check(not quit_button.visible, "Thoát hides on Web")
 	await tap_action(&"ui_down")
-	check((screen.get_node("%Start") as Button).has_focus(), "Focus never lands on the hidden Thoát")
+	await tap_action(&"ui_down")
+	check((screen.get_node("%Fullscreen") as Button).has_focus(), "Focus stops at Toàn màn hình and never lands on the hidden Thoát")
 	cell.free()
 
 
@@ -116,7 +129,7 @@ func _test_title_layout() -> void:
 	check_eq((screen.get_node("Background") as ColorRect).color.to_html(false), "674c3b", "Background is the wood colour")
 	check_eq((screen.get_node("%Title") as Label).theme_type_variation, &"UiTitleLabel", "Game title uses the title tier")
 	check_eq((screen.get_node("%Hint") as Label).theme_type_variation, &"UiMetaLabel", "Lock reason uses the label tier")
-	_check_list([screen.get_node("%Start"), screen.get_node("%Quit")], "Title")
+	_check_list([screen.get_node("%Start"), screen.get_node("%Fullscreen"), screen.get_node("%Quit")], "Title")
 	_check_screen(screen, "Title")
 	cell.free()
 
