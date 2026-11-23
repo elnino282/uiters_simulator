@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 90,
+    "approved": 92,
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
@@ -1846,6 +1846,86 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/npc_guide_an_v01.json"
+    },
+    {
+      "id": "prop_class_chair_back_v01",
+      "category": "prop",
+      "description": "A student chair of the CLC classroom in Tòa C, seen from behind (students face the screen), 16x20: the navy padded backrest, the lit seat in the gap under it with two chrome brackets, black armrest pads, the seat's back face and a chrome cantilever frame bent into a sled. Ground pivot (8, 20). Navy is the UIT blue ramp, an owner-approved exception for the classroom furniture (STYLE_GUIDE.md). The scene sorts it at the top of its seat, 11 px above the pivot, so a player standing at it is drawn in front.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_class_chair_v01/make_chair.py (Python + Pillow) draws both classroom chairs and their review sheets (game/art_source/prop_class_chair_v01/review/*_{1x,4x}.png, room_preview_{1x,4x}.png) at the owner's request, 2026-11-23. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References viewed, not copied: the owner's photo of the classroom chair and a reference sheet of the same model, both shown in chat on 2026-11-23 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_class_chair_back_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 20,
+        "frame_width": 16,
+        "frame_height": 20
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 9.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/classroom_desk.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/classroom_desk.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved v01 and its use in the CLC classroom (C1, PD-067) in chat, 2026-11-23; sizes are game-only.",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/prop_class_chair_back_v01.json"
+    },
+    {
+      "id": "prop_class_chair_front_v01",
+      "category": "prop",
+      "description": "The lecturer's chair of the CLC classroom in Tòa C, seen from the front, 16x20: the padded face of the navy backrest, black armrests along the seat, the lit seat cushion with its front roll and the two chrome legs of the cantilever frame. Ground pivot (8, 20); same model as prop_class_chair_back_v01.",
+      "source_refs": {
+        "depends_on": [
+          "prop_class_chair_back_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_class_chair_v01/make_chair.py (Python + Pillow) draws both classroom chairs and their review sheets (game/art_source/prop_class_chair_v01/review/*_{1x,4x}.png, room_preview_{1x,4x}.png) at the owner's request, 2026-11-23. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References viewed, not copied: the owner's photo of the classroom chair and a reference sheet of the same model, both shown in chat on 2026-11-23 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_class_chair_front_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 20,
+        "frame_width": 16,
+        "frame_height": 20
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 10.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c_classroom.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved v01 and its use in the CLC classroom (C1, PD-067) in chat, 2026-11-23; sizes are game-only.",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/prop_class_chair_front_v01.json"
     },
     {
       "id": "prop_desk_banner_v01",

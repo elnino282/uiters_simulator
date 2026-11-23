@@ -421,7 +421,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 
 | Bước | Nội dung | Cổng duyệt |
 |---|---|---|
-| C1 | Phòng Tòa C greybox (16×22 ô, 2 cửa) là level dùng chung, cửa đi vào từ campus, nhiều người thấy nhau trong phòng | Đi vào và ra được |
+| C1 | Phòng Tòa C greybox (16×22 ô, 2 cửa) là level dùng chung, cửa đi vào từ campus, nhiều người thấy nhau trong phòng | Đi vào và ra được. **Code xong 23/11** (`toa_c_classroom.tscn`, `classroom_room_test`); ghế vẽ bằng code theo ảnh ghế thật (`prop_class_chair_{back,front}_v01`, chủ dự án duyệt 23/11), chờ chơi thử |
 | C2 | Lõi thuần (`ClassRules`, `QuestionBank`, `ClassSchedule`, `ClassBot`), định dạng file câu hỏi, khoảng 30 câu mẫu, test | Test xanh |
 | C3 | `ClassSession` trên server và hiệp 1 online (HUD theo màn 25, 26, 29), NPC lấp cho đủ 12 | Chơi thử hiệp 1 |
 | C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán (màn 27, 32) | Chơi thử |
@@ -430,3 +430,15 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 | C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa (màn 31, 34) | Test và chơi thử |
 | C8 | Màn chiếu: `SubViewport`, `ProjectorClip`, câu xem clip (màn 35); câu bắt chữ (màn 36) cần hình, chỉ vẽ khi được yêu cầu | Chơi thử |
 | C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chủ dự án duyệt nội dung |
+
+### 14.1 Chơi thử C1
+1. Chạy server dev và vào game (theo [NETWORK_DEV.md](NETWORK_DEV.md)), đăng nhập, vào phòng UIT.
+2. Đi tới sảnh mở của Tòa C (lối vào phía tây, cạnh hai sân bóng rổ). Đứng ở khe sảnh, lời nhắc hiện "Vào lớp học CLC"; bấm E.
+3. Trong lớp: camera cố định thấy cả phòng; mình đứng cạnh cửa trước, quay mặt vào lớp. Thấy màn chiếu, một bảng trắng bên phải,
+   bàn giảng viên và bàn gỗ ở góc cửa sổ, 6 hàng bàn, lối đi giữa, cửa sau ở cuối tường trái.
+4. Đi qua lối giữa và giữa các hàng bàn: bàn chặn, ghế đi xuyên được; không ra khỏi tường. Đứng ở ghế nào (cả ghế giảng
+   viên) thì nhân vật luôn vẽ trước ghế, mặt ghế không đè lên người; đứng sát sau một bàn thì bàn che chân. Ghế sinh viên
+   nhìn từ phía sau (tựa lưng navy, tay vịn đen, khung inox đế trượt), ghế giảng viên nhìn từ phía trước.
+5. Mở client thứ hai cùng phòng, cũng vào lớp: hai người thấy nhau, tên trên đầu và bong bóng chat hiện bình thường.
+6. Đứng ở cửa trước hoặc cửa sau, lời nhắc "Ra ngoài"; bấm E thì về campus ở khe sảnh Tòa C, quay mặt ra ngoài.
+

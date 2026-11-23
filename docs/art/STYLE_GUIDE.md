@@ -68,6 +68,8 @@ and long hair behind it.
 **UIT brand ramp** (owner approved 2026-11-11): the three blues of the owner's UIT polo sample
 (`shirt_polo_uit_v01`). Use them only for UIT-branded items: the polo's collar and cuffs, the UIT mark, the card-desk
 cloth and banner. Buildings and other blue things keep the cool ramp.
+Exception (owner approved 2026-11-23): the CLC classroom furniture in Tòa C (C1) uses the UIT blues, because its navy
+chairs and blue desks match them; first used by `prop_class_chair_{back,front}_v01`.
 
 ## Godot integration
 

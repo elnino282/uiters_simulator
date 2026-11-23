@@ -40,6 +40,13 @@ Tòa A door and interior (G5a, 2026-11-16, game-only and unverified):
 | `level_toa_a`: `loc_toa_a_lobby`, `loc_toa_a_counter`, An and Huy | interior px: lobby (0, 64), counter (0, -24), An (-12, -62), Huy (12, -62) | A greybox lobby with one counter for the student card and the UIT polo (GDD §2a). The real room or counter in Tòa A that hands these out is **not found** (GDD §2a [MỞ]); the 360 scene 07 lobby (wood panels, red carpet) is not copied. |
 | `World/Piano` (`piano_toa_a`, place `loc_piano_toa_a`) in `level_toa_a` | interior px: entry (120, -80), piano against the back wall right of the lobby, between the doors drawn as A116 and A118; server box `Rect2(96, -96, 48, 24)` (`data/minigames/piano/piano_places.tres`) | **Place verified:** the piano stands on the ground floor of Tòa A in front of rooms A116–A118: cs.uitmap.site 360 scene "Phía trước phòng A116 - A118", viewed 2026-11-17, and the owner's own statement that day (wood-panelled wall, two double glass doors, a black upright piano with a green cloth between them, red carpet towards the A–E courtyard). **Game-only:** where that hall lies inside the greybox lobby, its size and the door positions. `identity_verified = true`, `placement_verified = false`. The room labels A116 and A118 come from the scene's title. |
 
+Tòa C classroom door and interior (C1, PD-067, 2026-11-23, game-only and unverified):
+
+| ID | Position | Basis |
+|---|---|---|
+| `World/ToaCClassroomDoor` (`door_toa_c_classroom`), spawn `World/Spawns/toa_c_door` | door (-214, -1906), spawn (-210, -1884) facing south | In the west opening of the open Tòa C lobby, just north of the `loc_toa_c_door` trigger (-207, -1890), so the door reads as "going into Tòa C". Which floor and which room the CLC classroom is (UIT Tour 360 "Phòng học CLC nhà C") is **not verified**; the door stands for the whole way up. |
+| `level_toa_c_classroom` | interior px: floor `Rect2(-112, -144, 224, 304)`, front door spawn (-96, -120), doors on the left wall at y -120 and 137, 18 two-seat desks in 6 rows | Layout after the 360 scene and the owner's confirmation (two doors on the corridor wall, one whiteboard right of the screen; see the CLC classroom notes below). Room size, row count and seat count are **game-only**. |
+
 - Album titles use the 360 scene names (S29). Tòa B is photographed from `loc_toa_b_door` with the title "Tòa nhà B",
   not from `loc_toa_b_lobby`, where the player is hidden behind the building.
 - **Not found** (searched 2026-11-11): the real location of the student-card desk or the Phòng Công tác Sinh viên, and
@@ -330,6 +337,10 @@ brand lettering is left out. `loc_cafe_voi` has `placement_verified = false`.
   - **Front corner, window side:** the lecturer's desk is a blue desk of the student type. Beside it is a brown wooden
     side table with a blue plastic basket.
   - **Desks and chairs:** blue tops with yellow edges and legs. The chairs are padded blue with chrome cantilever frames.
+    The owner's photo of a classroom chair (shown in chat on 2026-11-23, not stored) adds: navy fabric seat and backrest
+    with rounded corners, the backrest raised on two chrome brackets with screws, black plastic armrests on chrome posts,
+    and one chrome tube bent into a sled on the floor. The game chairs (`prop_class_chair_{back,front}_v01`) follow it;
+    their size is game-only.
     There are two blocks with a centre aisle: two-seat desks on the window side and two joined two-seat desks on the
     corridor side, about six rows.
   - **Unverified:** the back door's style, the exact rows and seats, the floor and the room number. The Figma sketch room (16×22 tiles) is game-only.

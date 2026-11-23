@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_class_chair_back_v01",
+  "kind": "prop",
+  "status": "integrated",
+  "description": "A student chair of the CLC classroom in Tòa C, seen from behind (students face the screen), 16x20: the navy padded backrest, the lit seat in the gap under it with two chrome brackets, black armrest pads, the seat's back face and a chrome cantilever frame bent into a sled. Ground pivot (8, 20). Navy is the UIT blue ramp, an owner-approved exception for the classroom furniture (STYLE_GUIDE.md). The scene sorts it at the top of its seat, 11 px above the pivot, so a player standing at it is drawn in front.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 16,
+    "height": 20,
+    "frame_width": 16,
+    "frame_height": 20
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_class_chair_v01/make_chair.py (Python + Pillow) draws both classroom chairs and their review sheets (game/art_source/prop_class_chair_v01/review/*_{1x,4x}.png, room_preview_{1x,4x}.png) at the owner's request, 2026-11-23. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References viewed, not copied: the owner's photo of the classroom chair and a reference sheet of the same model, both shown in chat on 2026-11-23 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "elnino282 approved v01 and its use in the CLC classroom (C1, PD-067) in chat, 2026-11-23; sizes are game-only.",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_c/prop_class_chair_back_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 16,
+        "height": 20,
+        "frame_width": 16,
+        "frame_height": 20
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/world/classroom_desk.tscn"
+  ]
+}

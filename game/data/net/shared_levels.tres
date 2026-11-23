@@ -5,9 +5,11 @@
 [resource]
 script = ExtResource("1_shared")
 bounds = Dictionary[StringName, Rect2]({
-&"level_toa_a": Rect2(-192, -96, 384, 208)
+&"level_toa_a": Rect2(-192, -96, 384, 208),
+&"level_toa_c_classroom": Rect2(-112, -144, 224, 304)
 })
 entries = Dictionary[StringName, Vector2]({
-&"level_toa_a": Vector2(0, 72)
+&"level_toa_a": Vector2(0, 72),
+&"level_toa_c_classroom": Vector2(-96, -120)
 })
-metadata/note = "level_toa_a: the Floor rect and the `entrance` spawn of scenes/levels/toa_a_interior.tscn (game-only greybox, CAMPUS_REFERENCE.md)."
+metadata/note = "level_toa_a: the Floor rect and the `entrance` spawn of scenes/levels/toa_a_interior.tscn (game-only greybox, CAMPUS_REFERENCE.md). level_toa_c_classroom (C1, PD-067): the Floor rect and the `front_door` spawn of scenes/levels/toa_c_classroom.tscn (game-only greybox)."

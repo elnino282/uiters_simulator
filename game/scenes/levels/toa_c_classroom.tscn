@@ -1,0 +1,660 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
+[ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
+[ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="5_presence"]
+[ext_resource type="PackedScene" path="res://scenes/world/classroom_desk.tscn" id="6_desk"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_class_chair_front_v01.png" id="7_chair_front"]
+
+[sub_resource type="RectangleShape2D" id="Wall_front"]
+size = Vector2(256, 32)
+
+[sub_resource type="RectangleShape2D" id="Wall_side"]
+size = Vector2(16, 352)
+
+[sub_resource type="RectangleShape2D" id="Wall_back"]
+size = Vector2(256, 16)
+
+[sub_resource type="RectangleShape2D" id="Footprint_teacher_desk"]
+size = Vector2(44, 6)
+
+[sub_resource type="RectangleShape2D" id="Footprint_side_table"]
+size = Vector2(17, 6)
+
+[node name="ToaCClassroom" type="Node2D"]
+metadata/note = "Hand-owned greybox level (C1, PD-067; CLASSROOM.md §3.2 and Figma 141:141 at 1/2 scale): the CLC classroom in Tòa C, 16x22 tiles with its walls. Front wall (projector screen, one whiteboard on its right) at the top; the corridor wall on the left with the front and back doors and high windows; the window wall on the right with green curtains and two air conditioners; the lecturer's blue desk and a wooden side table in the front corner on the window side; 6 rows of 3 two-seat desks (36 seats) with the aisle between the left block (4 seats) and the right block (2 seats). Layout after the UIT Tour 360 scene 'Phòng học CLC nhà C' and the owner's confirmation (2 doors, 1 whiteboard); sizes, row count and floor are game-only (CAMPUS_REFERENCE.md). Colours from upl_core_v1; no art yet."
+
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_left = -400.0
+offset_top = -240.0
+offset_right = 400.0
+offset_bottom = 240.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 1)
+
+[node name="Floor" type="ColorRect" parent="."]
+offset_left = -112.0
+offset_top = -144.0
+offset_right = 112.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)
+metadata/note = "Walkable floor (glossy beige tiles); the server's box for this shared level (shared_levels.tres)."
+
+[node name="FloorSeams" type="Node2D" parent="."]
+metadata/note = "Seams of the large floor tiles, one every 2 game tiles."
+
+[node name="V0" type="ColorRect" parent="FloorSeams"]
+offset_left = -80.0
+offset_top = -144.0
+offset_right = -79.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="V1" type="ColorRect" parent="FloorSeams"]
+offset_left = -48.0
+offset_top = -144.0
+offset_right = -47.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="V2" type="ColorRect" parent="FloorSeams"]
+offset_left = -16.0
+offset_top = -144.0
+offset_right = -15.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="V3" type="ColorRect" parent="FloorSeams"]
+offset_left = 16.0
+offset_top = -144.0
+offset_right = 17.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="V4" type="ColorRect" parent="FloorSeams"]
+offset_left = 48.0
+offset_top = -144.0
+offset_right = 49.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="V5" type="ColorRect" parent="FloorSeams"]
+offset_left = 80.0
+offset_top = -144.0
+offset_right = 81.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H0" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = -112.0
+offset_right = 112.0
+offset_bottom = -111.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H1" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = -80.0
+offset_right = 112.0
+offset_bottom = -79.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H2" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = -48.0
+offset_right = 112.0
+offset_bottom = -47.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H3" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = -16.0
+offset_right = 112.0
+offset_bottom = -15.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H4" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = 16.0
+offset_right = 112.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H5" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = 48.0
+offset_right = 112.0
+offset_bottom = 49.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H6" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = 80.0
+offset_right = 112.0
+offset_bottom = 81.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H7" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = 112.0
+offset_right = 112.0
+offset_bottom = 113.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="H8" type="ColorRect" parent="FloorSeams"]
+offset_left = -112.0
+offset_top = 144.0
+offset_right = 112.0
+offset_bottom = 145.0
+mouse_filter = 2
+color = Color(0.780392, 0.780392, 0.701961, 1)
+
+[node name="FrontWall" type="ColorRect" parent="."]
+offset_left = -128.0
+offset_top = -176.0
+offset_right = 128.0
+offset_bottom = -144.0
+mouse_filter = 2
+color = Color(0.87451, 0.74902, 0.541176, 1)
+
+[node name="Skirting" type="ColorRect" parent="."]
+offset_left = -112.0
+offset_top = -146.0
+offset_right = 112.0
+offset_bottom = -144.0
+mouse_filter = 2
+color = Color(0.596078, 0.439216, 0.317647, 1)
+
+[node name="ProjectorScreen" type="Node2D" parent="."]
+metadata/note = "Pull-down screen on the front wall, left of centre (about 6x1.5 tiles). C8 replaces Surface with the projector's SubViewport texture (PD-067)."
+
+[node name="Case" type="ColorRect" parent="ProjectorScreen"]
+offset_left = -58.0
+offset_top = -174.0
+offset_right = 48.0
+offset_bottom = -171.0
+mouse_filter = 2
+color = Color(0.247059, 0.247059, 0.333333, 1)
+
+[node name="Surface" type="ColorRect" parent="ProjectorScreen"]
+offset_left = -55.0
+offset_top = -171.0
+offset_right = 45.0
+offset_bottom = -149.0
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="BottomBar" type="ColorRect" parent="ProjectorScreen"]
+offset_left = -55.0
+offset_top = -149.0
+offset_right = 45.0
+offset_bottom = -147.0
+mouse_filter = 2
+color = Color(0.247059, 0.247059, 0.333333, 1)
+
+[node name="Whiteboard" type="Node2D" parent="."]
+metadata/note = "The one whiteboard, right of the screen (owner, 2026-11-23)."
+
+[node name="Board" type="ColorRect" parent="Whiteboard"]
+offset_left = 56.0
+offset_top = -170.0
+offset_right = 98.0
+offset_bottom = -151.0
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="Tray" type="ColorRect" parent="Whiteboard"]
+offset_left = 56.0
+offset_top = -151.0
+offset_right = 98.0
+offset_bottom = -149.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="LeftWall" type="ColorRect" parent="."]
+offset_left = -128.0
+offset_top = -144.0
+offset_right = -112.0
+offset_bottom = 176.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="RightWall" type="ColorRect" parent="."]
+offset_left = 112.0
+offset_top = -144.0
+offset_right = 128.0
+offset_bottom = 176.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="BackWall" type="ColorRect" parent="."]
+offset_left = -112.0
+offset_top = 160.0
+offset_right = 112.0
+offset_bottom = 176.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="CorridorWall" type="Node2D" parent="."]
+metadata/note = "Corridor side (left when facing the board): front and back glass doors, a switch panel by the front door, high windows between."
+
+[node name="FrontDoorFrame" type="ColorRect" parent="CorridorWall"]
+offset_left = -127.0
+offset_top = -141.0
+offset_right = -113.0
+offset_bottom = -99.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="FrontDoorGlassTop" type="ColorRect" parent="CorridorWall"]
+offset_left = -125.0
+offset_top = -139.0
+offset_right = -115.0
+offset_bottom = -121.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="FrontDoorGlassBottom" type="ColorRect" parent="CorridorWall"]
+offset_left = -125.0
+offset_top = -119.0
+offset_right = -115.0
+offset_bottom = -101.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="BackDoorFrame" type="ColorRect" parent="CorridorWall"]
+offset_left = -127.0
+offset_top = 116.0
+offset_right = -113.0
+offset_bottom = 158.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="BackDoorGlassTop" type="ColorRect" parent="CorridorWall"]
+offset_left = -125.0
+offset_top = 118.0
+offset_right = -115.0
+offset_bottom = 136.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="BackDoorGlassBottom" type="ColorRect" parent="CorridorWall"]
+offset_left = -125.0
+offset_top = 138.0
+offset_right = -115.0
+offset_bottom = 156.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="SwitchPanel" type="ColorRect" parent="CorridorWall"]
+offset_left = -116.0
+offset_top = -96.0
+offset_right = -113.0
+offset_bottom = -90.0
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="HighWindow0" type="ColorRect" parent="CorridorWall"]
+offset_left = -125.0
+offset_top = -72.0
+offset_right = -118.0
+offset_bottom = -40.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="HighWindow1" type="ColorRect" parent="CorridorWall"]
+offset_left = -125.0
+offset_top = -24.0
+offset_right = -118.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="HighWindow2" type="ColorRect" parent="CorridorWall"]
+offset_left = -125.0
+offset_top = 24.0
+offset_right = -118.0
+offset_bottom = 56.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="HighWindow3" type="ColorRect" parent="CorridorWall"]
+offset_left = -125.0
+offset_top = 72.0
+offset_right = -118.0
+offset_bottom = 104.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="WindowWall" type="Node2D" parent="."]
+metadata/note = "Window side: three large windows with green eyelet curtains on a steel rod, a wall air conditioner over each of the first two."
+
+[node name="Window0" type="ColorRect" parent="WindowWall"]
+offset_left = 116.0
+offset_top = -120.0
+offset_right = 126.0
+offset_bottom = -60.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Rod0" type="ColorRect" parent="WindowWall"]
+offset_left = 113.0
+offset_top = -123.0
+offset_right = 115.0
+offset_bottom = -57.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="CurtainTop0" type="ColorRect" parent="WindowWall"]
+offset_left = 114.0
+offset_top = -122.0
+offset_right = 119.0
+offset_bottom = -102.0
+mouse_filter = 2
+color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="CurtainBottom0" type="ColorRect" parent="WindowWall"]
+offset_left = 114.0
+offset_top = -78.0
+offset_right = 119.0
+offset_bottom = -58.0
+mouse_filter = 2
+color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="AirConditioner0" type="ColorRect" parent="WindowWall"]
+offset_left = 120.0
+offset_top = -98.0
+offset_right = 127.0
+offset_bottom = -80.0
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="Window1" type="ColorRect" parent="WindowWall"]
+offset_left = 116.0
+offset_top = -24.0
+offset_right = 126.0
+offset_bottom = 36.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Rod1" type="ColorRect" parent="WindowWall"]
+offset_left = 113.0
+offset_top = -27.0
+offset_right = 115.0
+offset_bottom = 39.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="CurtainTop1" type="ColorRect" parent="WindowWall"]
+offset_left = 114.0
+offset_top = -26.0
+offset_right = 119.0
+offset_bottom = -6.0
+mouse_filter = 2
+color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="CurtainBottom1" type="ColorRect" parent="WindowWall"]
+offset_left = 114.0
+offset_top = 18.0
+offset_right = 119.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="AirConditioner1" type="ColorRect" parent="WindowWall"]
+offset_left = 120.0
+offset_top = -2.0
+offset_right = 127.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="Window2" type="ColorRect" parent="WindowWall"]
+offset_left = 116.0
+offset_top = 72.0
+offset_right = 126.0
+offset_bottom = 132.0
+mouse_filter = 2
+color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Rod2" type="ColorRect" parent="WindowWall"]
+offset_left = 113.0
+offset_top = 69.0
+offset_right = 115.0
+offset_bottom = 135.0
+mouse_filter = 2
+color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="CurtainTop2" type="ColorRect" parent="WindowWall"]
+offset_left = 114.0
+offset_top = 70.0
+offset_right = 119.0
+offset_bottom = 90.0
+mouse_filter = 2
+color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="CurtainBottom2" type="ColorRect" parent="WindowWall"]
+offset_left = 114.0
+offset_top = 114.0
+offset_right = 119.0
+offset_bottom = 134.0
+mouse_filter = 2
+color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Front" type="CollisionShape2D" parent="Walls"]
+position = Vector2(0, -160)
+shape = SubResource("Wall_front")
+
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-120, 0)
+shape = SubResource("Wall_side")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(120, 0)
+shape = SubResource("Wall_side")
+
+[node name="Back" type="CollisionShape2D" parent="Walls"]
+position = Vector2(0, 168)
+shape = SubResource("Wall_back")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Teacher" type="Node2D" parent="World"]
+y_sort_enabled = true
+metadata/note = "Lecturer corner: chair behind a blue desk of the student type, a wooden side table with a blue basket by the window."
+
+[node name="Chair" type="Node2D" parent="World/Teacher"]
+position = Vector2(70, -142)
+metadata/note = "The lecturer's chair seen from the front (prop_class_chair_front_v01, approved 2026-11-23); its ground line is y -132. Origin at the top of the seat, like the student chairs (scenes/world/classroom_desk.tscn), so a player behind the lecturer desk is drawn in front of it."
+
+[node name="Sprite" type="Sprite2D" parent="World/Teacher/Chair"]
+texture = ExtResource("7_chair_front")
+centered = false
+offset = Vector2(-8, -10)
+
+[node name="Desk" type="StaticBody2D" parent="World/Teacher"]
+position = Vector2(70, -116)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Top" type="ColorRect" parent="World/Teacher/Desk"]
+offset_left = -22.0
+offset_top = -16.0
+offset_right = 22.0
+offset_bottom = -2.0
+mouse_filter = 2
+color = Color(0.0352941, 0.329412, 0.827451, 1)
+
+[node name="Edge" type="ColorRect" parent="World/Teacher/Desk"]
+offset_left = -22.0
+offset_top = -2.0
+offset_right = 22.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.898039, 0.67451, 0.411765, 1)
+
+[node name="Footprint" type="CollisionShape2D" parent="World/Teacher/Desk"]
+position = Vector2(0, -3)
+shape = SubResource("Footprint_teacher_desk")
+
+[node name="SideTable" type="StaticBody2D" parent="World/Teacher"]
+position = Vector2(102, -117)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Top" type="ColorRect" parent="World/Teacher/SideTable"]
+offset_left = -8.0
+offset_top = -23.0
+offset_right = 9.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.596078, 0.439216, 0.317647, 1)
+
+[node name="Basket" type="ColorRect" parent="World/Teacher/SideTable"]
+offset_left = -4.0
+offset_top = -19.0
+offset_right = 4.0
+offset_bottom = -13.0
+mouse_filter = 2
+color = Color(0.333333, 0.537255, 0.6, 1)
+
+[node name="Footprint" type="CollisionShape2D" parent="World/Teacher/SideTable"]
+position = Vector2(0.5, -3)
+shape = SubResource("Footprint_side_table")
+
+[node name="Desks" type="Node2D" parent="World"]
+y_sort_enabled = true
+metadata/note = "36 seats: 6 rows of three two-seat desks; rows 3 and 4 are one tile apart (the start zone of round 3 sits in the aisle there, C5)."
+
+[node name="R1D1" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-80, -66)
+
+[node name="R1D2" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-16, -66)
+
+[node name="R1D3" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(80, -66)
+
+[node name="R2D1" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-80, -34)
+
+[node name="R2D2" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-16, -34)
+
+[node name="R2D3" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(80, -34)
+
+[node name="R3D1" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-80, -2)
+
+[node name="R3D2" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-16, -2)
+
+[node name="R3D3" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(80, -2)
+
+[node name="R4D1" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-80, 46)
+
+[node name="R4D2" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-16, 46)
+
+[node name="R4D3" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(80, 46)
+
+[node name="R5D1" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-80, 78)
+
+[node name="R5D2" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-16, 78)
+
+[node name="R5D3" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(80, 78)
+
+[node name="R6D1" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-80, 110)
+
+[node name="R6D2" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(-16, 110)
+
+[node name="R6D3" parent="World/Desks" instance=ExtResource("6_desk")]
+position = Vector2(80, 110)
+
+[node name="NPCs" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector2(-96, -120)
+start_facing = Vector2(1, 0)
+
+[node name="Camera2D" parent="World/Player"]
+enabled = false
+
+[node name="Presence" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("5_presence")
+metadata/note = "Room members inside the classroom (PD-050): proxies of the campus RemotePlayers whose level_id is level_toa_c_classroom."
+
+[node name="Locations" type="Node2D" parent="."]
+script = ExtResource("3_locations")
+metadata/note = "No location triggers yet."
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="front_door" type="Marker2D" parent="Spawns"]
+position = Vector2(-96, -120)
+metadata/facing = Vector2(1, 0)
+
+[node name="FrontExit" parent="." instance=ExtResource("4_exit")]
+position = Vector2(-106, -120)
+subject_id = &"door_toa_c_classroom_front"
+prompt = "Ra ngoài"
+target_level = &"level_campus"
+target_spawn = &"toa_c_door"
+
+[node name="BackExit" parent="." instance=ExtResource("4_exit")]
+position = Vector2(-106, 137)
+subject_id = &"door_toa_c_classroom_back"
+prompt = "Ra ngoài"
+target_level = &"level_campus"
+target_spawn = &"toa_c_door"
+
+[node name="Camera2D" type="Camera2D" parent="."]
+metadata/note = "Fixed on the room: 16x22 tiles fit the 640x360 view, with room for HUD panels on both sides."
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+script = ExtResource("1_facade")
+level_id = &"level_toa_c_classroom"
+player = NodePath("../World/Player")
+detector = NodePath("../World/Player/InteractionDetector")
+hint_sensor = NodePath("../World/Player/InteractionHintSensor")
+locations = NodePath("../Locations")
+npcs = NodePath("../World/NPCs")
+presence = NodePath("../World/Presence")
+spawns = NodePath("../Spawns")
+exits = [NodePath("../FrontExit"), NodePath("../BackExit")]
+camera = NodePath("../Camera2D")
+metadata/note = "What the shell (game.tscn) binds to when the player goes into the classroom."

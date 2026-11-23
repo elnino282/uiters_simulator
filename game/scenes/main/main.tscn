@@ -4616,6 +4616,14 @@ target_level = &"level_toa_a"
 target_spawn = &"entrance"
 metadata/placement = "provisional (G5): the middle of the Tòa A facade where the forecourt path meets the plaza; no real entrance is verified (CAMPUS_REFERENCE.md)"
 
+[node name="ToaCClassroomDoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(-214, -1906)
+subject_id = &"door_toa_c_classroom"
+prompt = "Vào lớp học CLC"
+target_level = &"level_toa_c_classroom"
+target_spawn = &"front_door"
+metadata/placement = "provisional (C1, PD-067): in the west opening of the open Tòa C lobby, just north of the loc_toa_c_door trigger; which floor and room the CLC classroom is on is not verified (CAMPUS_REFERENCE.md)"
+
 [node name="BasketballCourts" type="Node2D" parent="World"]
 metadata/note = "Ném bóng entry points (G6a) at the centres of the two courts behind Tòa C (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional. The painted lines and hoop stands are BasketballCourtMarkings1/2 (display only)."
 
@@ -4650,6 +4658,10 @@ metadata/note = "Where doors put the player on the campus (LevelFacade.spawns, G
 position = Vector2(-712, -706)
 metadata/facing = Vector2(0, 1)
 
+[node name="toa_c_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-210, -1884)
+metadata/facing = Vector2(0, 1)
+
 [node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera", "minigame_entries")]
 script = ExtResource("103_facade")
 level_id = &"level_campus"
@@ -4663,7 +4675,7 @@ campus_map = NodePath("../HUD/CampusMap")
 net_lobby = NodePath("../World/NetLobby")
 readable_signs = [NodePath("../World/GateA/StoneSignReader")]
 spawns = NodePath("../World/Spawns")
-exits = [NodePath("../World/ToaADoor")]
+exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry")]
 metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost loads the campus."
