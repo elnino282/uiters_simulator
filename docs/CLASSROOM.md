@@ -1,13 +1,13 @@
 # Minigame Lớp học (Tòa C) – University Pixel Life
 
-> Ngày 22/11/2026 · Trạng thái: **NHÁP** (chưa duyệt, chưa có code, chưa có PD).
+> Ngày 22/11/2026, sửa 23/11 · Trạng thái: **NHÁP** (chưa có code). Thiết kế kỹ thuật: **PD-067 (Proposed)**.
 > Gộp từ brainstorm `classroom-minigame-brainstorm.md` (22/11, ngoài repo), cộng bố cục phòng đọc từ UIT Tour 360
 > ("Phòng học CLC nhà C") và phân tích độ cuốn hút. Mục **[MỞ]** là phần còn thảo luận.
 > Lớp học thuần **trả lời câu hỏi** để không trùng minigame gõ code C++ ở phòng máy. Minigame đó chưa có trong GDD.
 
 ## Mục lục
 - [1. Quyết định từ brainstorm (22/11)](#1-quyết-định-từ-brainstorm-2211)
-- [2. Lịch môn theo thứ (đề xuất, chờ duyệt)](#2-lịch-môn-theo-thứ-đề-xuất-chờ-duyệt)
+- [2. Lịch môn theo thứ (đã duyệt 23/11)](#2-lịch-môn-theo-thứ-đã-duyệt-2311)
 - [3. Bố cục phòng CLC Tòa C](#3-bố-cục-phòng-clc-tòa-c)
 - [4. Vì sao cuốn hút: 4 động lực](#4-vì-sao-cuốn-hút-4-động-lực)
 - [5. Nhịp buổi](#5-nhịp-buổi)
@@ -19,12 +19,13 @@
 - [11. Ghi chú kỹ thuật cho bước sau](#11-ghi-chú-kỹ-thuật-cho-bước-sau)
 - [12. Còn mở [MỞ]](#12-còn-mở-mở)
 - [13. Phác thảo Figma (22/11)](#13-phác-thảo-figma-2211)
+- [14. Lộ trình C1–C9](#14-lộ-trình-c1c9)
 
 ## 1. Quyết định từ brainstorm (22/11)
 | # | Hạng mục | Quyết định |
 |---|---|---|
 | 1 | Kiểu chơi | **Cả lớp cùng thi kiểu Kahoot**: ai đúng và nhanh được nhiều điểm hơn; cuối buổi top 3 lên bục |
-| 2 | Bắt đầu buổi | **Trộn**: có **giờ học chính** (thưởng x2, theo giờ thật); ngoài giờ đó, có người ngồi vào thì **đếm ngược 60 giây**, thiếu người thì **NPC bạn học** lấp chỗ |
+| 2 | Bắt đầu buổi | **Đổi 23/11:** bỏ "giờ học chính". Mọi buổi như nhau: có người ngồi vào thì **đếm ngược 60 giây**, thiếu người thì **NPC bạn học** lấp cho đủ **12** |
 | 3 | Cách trả lời | **3 hiệp/buổi**: (1) bấm đáp án 4 ô màu · (2) **giơ tay giành quyền** (Space; sai thì nhường người thứ 2) · (3) **chạy đến thảm** A/B/C/D, hết giờ đứng sai thảm bị loại |
 | 4 | Nội dung câu hỏi | ~**70% IT dễ–vừa**, ~**30% đời sống UIT**; **đổi môn theo thứ** (mục 2) |
 | 5 | Phần thưởng | **Sổ điểm + điểm danh** (đủ buổi → qua môn → **bằng khen** trong hồ sơ) + **danh hiệu trên đầu** cho top tuần (vd "Thủ khoa Mạng máy tính"). Không dùng phụ kiện cho lớp học |
@@ -36,8 +37,8 @@
 | 11 | Ngân hàng câu hỏi | **Bản đầu: Claude soạn sẵn bộ cố định** (~210 câu, chia theo môn), chủ dự án duyệt, lưu dạng file dữ liệu. Người chơi đóng góp câu hỏi: để sau |
 | 12 | Giảng viên | **Một giảng viên NPC cố định** (nhân vật hư cấu, không dùng tên hay hình giảng viên thật), đọc câu hỏi và nói thoại vui |
 | 13 | Thời gian trả lời | Hiệp 1: **10 giây** · Hiệp 2: **5 giây giành quyền + 8 giây trả lời** · Hiệp 3: **12 giây** |
-| 14 | Lịch giờ học chính | **Mỗi giờ chẵn** (8:00, 9:00, 10:00…, giờ VN), chuông reo đầu giờ. Đề xuất: chỉ buổi bắt đầu đúng giờ chẵn được x2; buổi tự mở giữa giờ tính thường |
-| 15 | Thử thách ngày | **Rút ngẫu nhiên chung** với các minigame khác; 3 thử thách trong ngày thuộc 3 minigame khác nhau. Mẫu: *đúng 10 câu trong một buổi* · *giành quyền giơ tay 3 lần* · *sống sót hết hiệp chạy thảm* · *vào lớp đúng giờ chẵn*. Hệ thống thử thách ngày chưa có trong GDD |
+| 14 | Điểm thưởng | **Đổi 23/11:** bỏ buổi giờ chẵn ×2 và chuông. Điểm thưởng chỉ đến từ **câu ngẫu nhiên trong buổi** (câu vàng, mục 8.1) |
+| 15 | Thử thách ngày | **Rút ngẫu nhiên chung** với các minigame khác; 3 thử thách trong ngày thuộc 3 minigame khác nhau. Mẫu: *đúng 10 câu trong một buổi* · *giành quyền giơ tay 3 lần* · *sống sót hết hiệp chạy thảm*. Hệ thống thử thách ngày chưa có trong GDD |
 
 Chốt thêm qua hỏi–đáp ngày 22/11 (sau khi có ảnh phòng; 19–20 chốt sau phác thảo Figma; 21–23 chốt khi bàn về màn chiếu):
 | # | Hạng mục | Quyết định |
@@ -51,9 +52,9 @@ Chốt thêm qua hỏi–đáp ngày 22/11 (sau khi có ảnh phòng; 19–20 ch
 | 22 | Câu hỏi "xem clip" | 2–3 câu mỗi buổi ở hiệp 1–2: clip chạy trên màn chiếu, đoán khi clip còn chạy hoặc đoán bước tiếp theo khi clip dừng hình (mục 9.2) |
 | 23 | Đuổi hình bắt chữ IT | Câu 5 (câu cuối hiệp 1) là câu bắt chữ: 2–3 hình hiện dần ghép thành một thuật ngữ IT (mục 9.3) |
 
-## 2. Lịch môn theo thứ (đề xuất, chờ duyệt)
+## 2. Lịch môn theo thứ (đã duyệt 23/11)
 Nguyên tắc:
-- **Cả ngày học một môn**: mọi buổi trong ngày (giờ chẵn lẫn buổi tự mở) dùng môn của ngày. Như vậy sổ điểm theo môn rõ ràng và người chơi bàn tán cùng một chủ đề.
+- **Cả ngày học một môn**: mọi buổi trong ngày dùng môn của ngày. Như vậy sổ điểm theo môn rõ ràng và người chơi bàn tán cùng một chủ đề.
 - Mỗi buổi 15 câu = **~10 câu môn của ngày + ~5 câu đời sống UIT** (giữ tỉ lệ 70/30).
 - Chọn môn **cơ sở ngành mà sinh viên năm 1–2 đều học**, để ngành nào cũng chơi được; độ khó dễ–vừa.
 - Bảng môn là **dữ liệu** (sửa file, không sửa code); đổi ngày theo giờ VN.
@@ -165,7 +166,7 @@ Mỗi tính năng phải phục vụ ít nhất một động lực. Không ph�
 |---|---|---|
 | **Năng lực** | "Mình biết câu này!" | Câu dễ–vừa; thầy đọc trước rồi mới tính giờ (mục 5); sổ điểm ≥ 50%; qua môn; bằng khen |
 | **So kè xã hội** | "Mình hơn bạn kia 200 điểm" | Bảng tạm sau mỗi câu; "cách hạng trên X điểm"; bục top 3; danh hiệu tuần trên đầu; người đứng xem ở cửa |
-| **Bất ngờ** | "Ơ, câu vàng!" | Câu vàng, điểm danh bất chợt, chuông giờ chẵn x2, chữ cái thảm đổi mỗi câu |
+| **Bất ngờ** | "Ơ, câu vàng!" | Câu vàng, điểm danh bất chợt, chữ cái thảm đổi mỗi câu |
 | **Hài thể chất** | "Cả lớp đứng dậy chạy!" | Giơ tay giành quyền, chạy thảm, chạy theo đám đông, đổi thảm giây cuối, NPC ngủ gật |
 
 Ba hiệp tăng dần độ "động": ngồi bấm → giơ tay → đứng dậy chạy. Đây là xương sống của buổi học, nên giữ nguyên thứ tự này.
@@ -175,7 +176,7 @@ Ba hiệp tăng dần độ "động": ngồi bấm → giơ tay → đứng d�
 
 | Giai đoạn | Thời gian | Cảm giác | Nội dung |
 |---|---|---|---|
-| Sảnh chờ | ≤ 60 giây (giờ chẵn: tới khi chuông reo) | Háo hức | Chọn chỗ ngồi, chat; thầy bước vào, máy chiếu bật, công bố môn của ngày |
+| Sảnh chờ | 60 giây từ khi người đầu tiên ngồi | Háo hức | Chọn chỗ ngồi, chat; thầy bước vào, máy chiếu bật, công bố môn của ngày |
 | Hiệp 1 – Khởi động | ~2 phút | Ấm máy | Ngồi bấm 4 ô màu, ai cũng được trả lời; có thể có câu xem clip; câu 5 là đuổi hình bắt chữ |
 | Hiệp 2 – Giành quyền | ~1,5 phút | Căng | Phản xạ; một người trả lời, cả lớp đoán Đúng/Sai |
 | Hiệp 3 – Cao trào | ~1,5 phút | Hỗn loạn | Đứng dậy chạy thảm, bị loại dần, người cuối sống sót |
@@ -203,7 +204,6 @@ Mỗi câu mất khoảng 17–20 giây, 15 câu mất khoảng 5 phút. Cộng 
 | 3 | Người sống sót cuối cùng (hoặc cả nhóm sống sót tới hết hiệp) | +500 |
 | – | Câu vàng | Điểm câu đó ×3; sai bị −500 |
 | – | Điểm danh bất chợt không bấm kịp | −200 |
-| – | Buổi giờ chẵn | ×2 điểm xếp hạng cuối buổi |
 
 Lý do chọn các con số:
 - **Điểm tốc độ tối đa 40%:** người chậm nhưng đúng vẫn được phần lớn số điểm. Kahoot cho tốc độ tới 50%, nhưng câu hỏi tiếng Việt dài hơn.
@@ -246,7 +246,7 @@ Lý do chọn các con số:
 - **Câu vàng:** tối đa 1 câu/buổi, chỉ ở hiệp 1 hoặc 2. Ở hiệp 3, câu sai đã bị loại rồi, phạt thêm thì quá nặng. Khi có câu vàng, đèn phòng tối đi và màn chiếu viền vàng.
 
 ### 8.2 NPC bạn học
-- Lấp chỗ khi thiếu người, để lớp luôn trông đông. Ví dụ: tổng người thật và NPC luôn ít nhất 12, con số chốt khi playtest.
+- Lấp chỗ khi thiếu người, để lớp luôn trông đông. Tổng người thật và NPC luôn **ít nhất 12** (chốt 23/11).
 - **4 tính cách**, mỗi tính cách có tỉ lệ đúng và cách hành xử riêng:
 
 | Tính cách | Tỉ lệ đúng | Hành xử |
@@ -277,7 +277,6 @@ Thoại là dữ liệu, sửa được mà không cần sửa code.
   - Vào buổi thì máy chiếu bật, màn chiếu trong phòng sáng lên. Màn chiếu chiếu được clip dựng trong game (mục 9.1).
   - Chữ 16 px trên màn chiếu trong phòng không đọc được, nên câu hỏi hiện trên **khung HUD kiểu "màn chiếu"** ở nửa trên màn hình. Khung theo UI v2: gỗ và sổ tay (GDD dòng 12).
 - **Âm thanh:**
-  - Chuông đầu giờ.
   - Tiếng máy chiếu bật.
   - Tích tắc 3 giây cuối.
   - "Ting" khi đúng, "bụp" khi sai.
@@ -352,13 +351,13 @@ Mỗi môn một nhóm clip, khớp lịch môn ở mục 2:
 |---|---|---|
 | Chênh lệch kiến thức | Người yếu luôn đứng cuối rồi bỏ | Điểm tốc độ ≤ 40%; sổ điểm tách khỏi xếp hạng; hiệp 3 nặng điểm; câu dễ–vừa |
 | Độ trễ mạng khi giơ tay (bản Web) | Người mạng chậm không bao giờ giành được quyền | Server nhận trước thì thắng; đo độ trễ khi playtest; nếu chênh lớn thì xét bù theo độ trễ đo được |
-| Ít người chơi | Lớp vắng, không khí nhạt | NPC lấp chỗ; giờ chẵn x2 để dồn người vào cùng một lúc |
+| Ít người chơi | Lớp vắng, không khí nhạt | NPC lấp cho đủ 12 người; buổi tự mở sau 60 giây nên không phải chờ |
 | Lặp câu hỏi | Học thuộc đáp án, hết bất ngờ | Ưu tiên câu chưa gặp; xáo thứ tự đáp án; bổ sung câu theo tuần |
 | Người vào giữa buổi | Không biết làm gì | Vào xem như khán giả, chơi từ buổi sau |
 
 **Chỉ số cần đo khi playtest:**
 - Tỉ lệ người chơi hết buổi.
-- Tỉ lệ quay lại vào giờ chẵn.
+- Tỉ lệ học tiếp buổi thứ hai liền sau.
 - Phân bố điểm cuối buổi: khoảng cách giữa top 3 và trung vị.
 - Tỉ lệ giơ tay ở hiệp 2.
 - Số lần đổi thảm trong 3 giây cuối ở hiệp 3.
@@ -382,16 +381,14 @@ Mỗi môn một nhóm clip, khớp lịch môn ở mục 2:
   - Bộ sinh clip là lõi thuần, nhận (loại, seed, tham số) và trả ra các bước vẽ và đáp án, nên kiểm thử được trên headless.
   - View chỉ vẽ lại các bước đó.
   - Không dùng file video, nên không đụng PD-065.
-  - Cần một PD riêng (Proposed) trước khi viết code.
+  - Thiết kế kỹ thuật đề xuất ở **PD-067 (Proposed)**, chờ chủ dự án duyệt trước khi viết code.
 
 ## 12. Còn mở [MỞ]
-- Duyệt lịch môn theo thứ (mục 2) và bảng điểm (mục 6).
-- Khung giờ có chuông (cả ngày, hay chỉ một khung như 7:00–23:00).
-- Định dạng file câu hỏi.
+- Duyệt bảng điểm (mục 6).
+- Duyệt PD-067 (phiên học do server chạy, định dạng file câu hỏi, điểm và sổ điểm).
 - Vị trí cửa, tầng và số chỗ thật của phòng CLC (mục 3.1).
 - Thử thách ngày, danh hiệu trên đầu, bằng khen và hồ sơ: chưa có trong GDD, cần quyết định chung cho mọi minigame.
 - Minigame gõ code C++ ở phòng máy: chưa có trong GDD.
-- Số người tối thiểu (người thật + NPC) của một buổi.
 - Phòng: xác minh số hàng, số chỗ thật và kiểu cửa sau (mục 3.1).
 - Màn chiếu, để sau:
   - "Bản tin UIT" và replay hiệp 3 khi chờ trong sảnh;
@@ -418,3 +415,18 @@ File `x5P1rmDvcDGn8Jp3A7Yxiz`, section `141:138` "Lớp học – minigame quiz 
 | 151:2005 | 34 Bảng xếp hạng (Tuần này / Mọi lúc, thủ khoa từng môn, bằng khen) |
 | 162:2277 | 35 Câu hỏi xem clip |
 | 162:2593 | 36 Đuổi hình bắt chữ IT |
+
+## 14. Lộ trình C1–C9
+Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trước khi sang bước sau. Chỉ bắt đầu C1 khi PD-067 được duyệt.
+
+| Bước | Nội dung | Cổng duyệt |
+|---|---|---|
+| C1 | Phòng Tòa C greybox (16×22 ô, 2 cửa) là level dùng chung, cửa đi vào từ campus, nhiều người thấy nhau trong phòng | Đi vào và ra được |
+| C2 | Lõi thuần (`ClassRules`, `QuestionBank`, `ClassSchedule`, `ClassBot`), định dạng file câu hỏi, khoảng 30 câu mẫu, test | Test xanh |
+| C3 | `ClassSession` trên server và hiệp 1 online (HUD theo màn 25, 26, 29), NPC lấp cho đủ 12 | Chơi thử hiệp 1 |
+| C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán (màn 27, 32) | Chơi thử |
+| C5 | Hiệp 3: đứng dậy chạy thảm, loại người, người bị loại vẫn trả lời (màn 28, 33) | Chơi thử |
+| C6 | Thầy Biến và thoại, câu vàng (màn 30), điểm danh bất chợt, bục | Chơi thử |
+| C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa (màn 31, 34) | Test và chơi thử |
+| C8 | Màn chiếu: `SubViewport`, `ProjectorClip`, câu xem clip (màn 35); câu bắt chữ (màn 36) cần hình, chỉ vẽ khi được yêu cầu | Chơi thử |
+| C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chủ dự án duyệt nội dung |
