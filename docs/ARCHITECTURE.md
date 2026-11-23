@@ -248,7 +248,7 @@ Thiết kế: [BASKETBALL.md](BASKETBALL.md) mục S. Chỉ ở phần nhìn; b�
 Chi tiết đầy đủ ở [PIANO.md](PIANO.md). Tóm tắt những gì đã có trong code:
 
 - **Nội thất dùng chung (PD-050).** `RemotePlayer.level_id` (đồng bộ khi đổi; `""` là campus) thay cờ `away`; `away` còn là
-  getter. `SharedLevels` (`data/net/shared_levels.tres`) liệt kê level dùng chung cùng khung và điểm vào; hiện chỉ có `level_toa_a`.
+  getter. `SharedLevels` (`data/net/shared_levels.tres`) liệt kê level dùng chung cùng khung và điểm vào: `level_toa_a` và, từ C1 (PD-067), `level_toa_c_classroom`.
   Trong level đó `NetClient` vẫn gửi vị trí (tọa độ level), `NetServer` đặt người chơi ở điểm vào, giữ vị trí trong khung và trả lại
   vị trí campus khi ra. `LevelPresence` (con của `World` trong nội thất, lộ qua `LevelFacade.presence`) vẽ `PlayerProxy` cho các
   thành viên cùng `level_id`, đọc từ node campus đang đỗ (PD-049 không đổi). Level không có trong danh sách vẫn riêng tư.
@@ -366,7 +366,9 @@ Chi tiết đầy đủ ở [PIANO.md](PIANO.md). Tóm tắt những gì đã c�
 
 - **Levels and doors (PD-049):**
   - `LevelDefinition` (`scripts/data/level_definition.gd`): `level_id`, `scene`, `keep_loaded`. Data in
-    `data/levels/`: `level_campus` (main.tscn, kept loaded) and `level_toa_a` (`scenes/levels/toa_a_interior.tscn`).
+    `data/levels/`: `level_campus` (main.tscn, kept loaded), `level_toa_a` (`scenes/levels/toa_a_interior.tscn`) and
+    `level_toa_c_classroom` (`scenes/levels/toa_c_classroom.tscn`, C1, PD-067: the CLC classroom greybox, 16x22 tiles, 18
+    `scenes/world/classroom_desk.tscn` desks, front and back doors to the campus spawn `toa_c_door`).
   - `LevelHost.levels` lists them (in `game.tscn`). `enter(level_id, spawn_id)` parks a `keep_loaded` level being left
     (in the tree, hidden, `process_mode` disabled so its bodies and areas leave physics, its canvas layers hidden),
     frees any other level, takes the target from the cache or instances it, places the player on the spawn, makes

@@ -34,7 +34,7 @@
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042; bảng đổi số ở [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 1 |
-| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 3 hiệp (bấm 4 ô màu · giơ tay giành quyền · chạy thảm A/B/C/D), giờ học chính mỗi giờ chẵn, môn đổi theo thứ, sổ điểm; màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
+| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 3 hiệp (bấm 4 ô màu · giơ tay giành quyền · chạy thảm A/B/C/D), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm; màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
@@ -149,7 +149,7 @@ Theo [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 5 (G0–G11, khoảng 26–35 ngày)
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
 - Thiết kế emote (người dùng tự làm).
 - Ý tưởng minigame tiếp theo và địa điểm của chúng.
-- Lớp học (dòng 21): duyệt lịch môn, bảng điểm, khung giờ có chuông, định dạng file câu hỏi; thử thách ngày, danh hiệu và bằng khen chưa có trong GDD ([CLASSROOM.md](CLASSROOM.md) mục 12).
+- Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày, danh hiệu và bằng khen chưa có trong GDD ([CLASSROOM.md](CLASSROOM.md) mục 12).
 - Màn còn thiếu: Thẻ SV & Tủ đồ, Bạn bè, Sổ tay (tab menu), hiệu chỉnh độ trễ, chọn bài piano, tạm dừng piano, hộp thoại nhận vật phẩm (thẻ / áo).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album của Chương 1: có giữ cho tab Sổ tay không (hiện tắt khỏi luồng, code vẫn còn).

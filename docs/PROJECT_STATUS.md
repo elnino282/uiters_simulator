@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-17 (G10; G8R side view). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-23 (roadmap statuses synced with main; PD-067 accepted, classroom C1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,10 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Classroom C1 (2026-11-23, PD-067):** E in the west opening of the Tòa C lobby goes into the CLC classroom, a shared
+  greybox interior (16x22 tiles, 36 seats, screen and whiteboard, front and back doors back to the campus). The chairs are code-drawn pixel art after the owner's photo
+  (`prop_class_chair_{back,front}_v01`, approved by the owner 2026-11-23); the desks are still greybox. No quiz yet
+  (C2–C9, [CLASSROOM.md](CLASSROOM.md) §14).
 - **UIT Head Football (2026-11-19, PD-066 Proposed):** on the campus, E at the football pitch (between Tòa C and the
   Tòa D plaza) opens a 1v1 against the computer at Dễ / Vừa / Khó (60 s, 3-2-1 kick-off, one Super each, draws allowed).
   The ball flies at 0.75 of the players' clock with air drag, grass grip, a cap on header speed and a ball that rolls off
@@ -93,22 +97,26 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G5b | Wardrobe "Thẻ SV & Tủ đồ" (Figma 85:110, key I), freshman cap art in `make_paperdoll.py` | Done 2026-11-16 (PR #67) |
 | G6a | MINIGAME mode, ball core (`BallSim`, `ShotSolver`, `ShootoutRules`), Ném bóng playable on the machine at the 2 courts behind Tòa C, first-person view after the court photo, minimal arcade HUD, Luyện tập, own pause, shot feedback (Figma 61:49, 17:38, 07b, 59:146) | Done 2026-11-16 (PR #68) |
 | G6b | Scores on the server (schema 3, `ServerScores`), records, leaderboard (Tuần này / Mọi lúc), "Đang xem", headband unlock at 20 makes (art by script) | Done 2026-11-16 (PR #69) |
-| G7 | Piano in Tòa A (7 lanes, 3 songs from Mutopia MIDI, 3 difficulties, synthesised samples, audio-steered clock, calibration, scores and leaderboard per song, relay to listeners), shared Tòa A interior (PD-050), `ScoreGame` registry (PD-056), piano corner art and headphones by script ([PIANO.md](PIANO.md)) | **Done 2026-11-17** on `feat/g7-piano` (not merged; not played by a person yet; approved with the plan at Gate 1) |
-| G8 | Versus offline: `MatchSim` (deterministic, 60 Hz), rules, `Intent`, AI with three levels, 1v1 and 2v2 against the computer, match screen and five menu screens (Figma 61:150, 61:292, 62:200, 63:75, 64:81, 64:161), athlete and court art by script ([BASKETBALL.md](BASKETBALL.md) §4.7) | **Done 2026-11-17** on `feat/g8-versus-offline` (not merged; Gate 2 approved 2026-11-17) |
-| G9 | Versus online: server-run `MatchSim`, lobby (Figma 62:58), prediction and 100 ms interpolation, lag compensation ≤150 ms, drop-out and return in 30 s, spectators, 6-minute clock, room chat in the match, Elo and schema 4 ([BASKETBALL.md](BASKETBALL.md) §4.8) | **Done 2026-11-17** on `feat/g9-versus-online` (not merged; Gate 3 approved 2026-11-17) |
-| G10 | Esc menu with five tabs replacing the pause flow (PD-057: wardrobe, map under the bar, Bạn bè, Sổ tay, Cài đặt), real-time clock HUD, exploration share on the server, `GameplayRoot` back to 150 lines (`LevelLinks`); friends (PD-058: `FriendRules`, `ServerFriends`, `NetFriends`, the Bạn bè tab after Figma 100:140, friends first in the versus lobby) | **Done 2026-11-17** on `feat/g10-ui-friends` (not merged; Gate 4 approved 2026-11-17) |
-| G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059): trận 60 giây + hiệp phụ, năng lượng và Siêu ném, art v02 (sân, Athlete 64×96 mặc look người chơi), màn đấu và HUD theo Figma 16 v2, cảm giác chỉ ở phần nhìn, menu theo Figma v2 ([BASKETBALL.md](BASKETBALL.md) mục R) | **Xong 2026-11-17** trên `feat/g8r-side-view`, Cổng R2 đã duyệt; art v02 đã duyệt. Chưa push, chưa merge (PR #74 nối sau #73 khi chủ dự án yêu cầu) |
-| G8S | Đối kháng thêm âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060, [BASKETBALL.md](BASKETBALL.md) mục S). **S1** (âm thanh tự tổng hợp, `VersusAudio`, event va chạm của bóng, chuông vùng xanh, HOÀN HẢO!, SÁT GIỜ!, slow-motion offline) | **S1 xong 2026-11-17** trên `feat/g8s-versus-hype`, chờ Cổng S1 (chơi thử, nghe âm thanh). S2–S4 chưa làm. Chưa commit |
-| G8T | Đối kháng chơi theo cơ chế thể loại (PD-061, [BASKETBALL.md](BASKETBALL.md) mục T): J là phím Hành động theo ngữ cảnh, ném theo độ cao lúc thả (bỏ thanh lực), úp rổ bằng nhảy + J, chặn suốt cú nhảy và chặn ghi điểm, cướp gây choáng, giả ném và thế thủ bằng S/↓, chạm đúp để lướt, tung bóng mở màn, giao bóng ở cuối sân, AI viết lại | **Xong 2026-11-17** trên `feat/g8s-versus-hype` (chung với S1), chờ Cổng T (chơi thử). Chưa commit |
-| G8T-2 | Chỉnh sau chơi thử (PD-062, [BASKETBALL.md](BASKETBALL.md) T.9): ném bằng thanh lực (vùng xanh hẹp theo khoảng cách), nhảy không tự ném, cướp lấy được bóng, bóng sau khi chặn rơi về phía người chặn, bóng to gấp 1,5, bộ đệm phím | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-2 (chơi thử). Chưa commit |
-| G8T-3 | Ném trên không bằng thanh lực theo cú nhảy, stamina cho lướt kèm vạch dưới thẻ tên (PD-063, [BASKETBALL.md](BASKETBALL.md) T.10) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-3 (chơi thử). Chưa commit |
-| G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-4 (chơi thử). Chưa commit |
-| G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | **Xong 2026-11-18** trên `feat/g8s-versus-hype`, chờ Cổng T-5 (chơi thử). Chưa commit |
-| HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Làm xong 2026-11-19 trên `feat/head-football-prototype` (PR #78); PD-066 chờ chủ dự án duyệt, chờ chơi thử |
+| G7 | Piano in Tòa A (7 lanes, 3 songs from Mutopia MIDI, 3 difficulties, synthesised samples, audio-steered clock, calibration, scores and leaderboard per song, relay to listeners), shared Tòa A interior (PD-050), `ScoreGame` registry (PD-056), piano corner art and headphones by script ([PIANO.md](PIANO.md)) | Done, merged (PR #70) |
+| G8 | Versus offline: `MatchSim` (deterministic, 60 Hz), rules, `Intent`, AI with three levels, 1v1 and 2v2 against the computer, match screen and five menu screens (Figma 61:150, 61:292, 62:200, 63:75, 64:81, 64:161), athlete and court art by script ([BASKETBALL.md](BASKETBALL.md) §4.7) | Done, merged (PR #71) |
+| G9 | Versus online: server-run `MatchSim`, lobby (Figma 62:58), prediction and 100 ms interpolation, lag compensation ≤150 ms, drop-out and return in 30 s, spectators, 6-minute clock, room chat in the match, Elo and schema 4 ([BASKETBALL.md](BASKETBALL.md) §4.8) | Done, merged (PR #72) |
+| G10 | Esc menu with five tabs replacing the pause flow (PD-057: wardrobe, map under the bar, Bạn bè, Sổ tay, Cài đặt), real-time clock HUD, exploration share on the server, `GameplayRoot` back to 150 lines (`LevelLinks`); friends (PD-058: `FriendRules`, `ServerFriends`, `NetFriends`, the Bạn bè tab after Figma 100:140, friends first in the versus lobby) | Done, merged (PR #73) |
+| G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059): trận 60 giây + hiệp phụ, năng lượng và Siêu ném, art v02 (sân, Athlete 64×96 mặc look người chơi), màn đấu và HUD theo Figma 16 v2, cảm giác chỉ ở phần nhìn, menu theo Figma v2 ([BASKETBALL.md](BASKETBALL.md) mục R) | Done, merged (PR #74) |
+| G8S | Đối kháng thêm âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060, [BASKETBALL.md](BASKETBALL.md) mục S). **S1** (âm thanh tự tổng hợp, `VersusAudio`, event va chạm của bóng, chuông vùng xanh, HOÀN HẢO!, SÁT GIỜ!, slow-motion offline) | S1 done, merged (PR #75); S2–S4 not started |
+| G8T | Đối kháng chơi theo cơ chế thể loại (PD-061, [BASKETBALL.md](BASKETBALL.md) mục T): J là phím Hành động theo ngữ cảnh, ném theo độ cao lúc thả (bỏ thanh lực), úp rổ bằng nhảy + J, chặn suốt cú nhảy và chặn ghi điểm, cướp gây choáng, giả ném và thế thủ bằng S/↓, chạm đúp để lướt, tung bóng mở màn, giao bóng ở cuối sân, AI viết lại | Done, merged (PR #75) |
+| G8T-2 | Chỉnh sau chơi thử (PD-062, [BASKETBALL.md](BASKETBALL.md) T.9): ném bằng thanh lực (vùng xanh hẹp theo khoảng cách), nhảy không tự ném, cướp lấy được bóng, bóng sau khi chặn rơi về phía người chặn, bóng to gấp 1,5, bộ đệm phím | Done, merged (PR #75) |
+| G8T-3 | Ném trên không bằng thanh lực theo cú nhảy, stamina cho lướt kèm vạch dưới thẻ tên (PD-063, [BASKETBALL.md](BASKETBALL.md) T.10) | Done, merged (PR #75) |
+| G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | Done, merged (PR #75) |
+| G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | Done, merged (PR #75) |
+| HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Done, merged (PR #78); PD-066 still Proposed, waiting for the six-pair playtest |
+| C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (3 hiệp), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 xong 2026-11-23** trên `feat/classroom-c1` (phòng greybox dùng chung, cửa từ campus), chờ chơi thử; C2–C9 chưa làm |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
 
+- Lớp học C1 (2026-11-23, macOS, Godot 4.7.2): cả 88 lệnh Godot trong `validate.yml` (thêm `classroom_room_test` 53, gồm kiểm tra thứ tự vẽ ghế và sprite ghế sau lần chơi thử đầu)
+  thoát 0 với cờ CI, không có dòng FAIL hay SCRIPT ERROR; các suite khác giữ nguyên số kiểm. Python (`validate_repo`,
+  hai `--check`, unittest) đạt; không file `.import` nào đổi. Chưa chơi thử bằng người.
 - HF vòng 7 (2026-11-21, macOS, Godot 4.7.2): cả 87 lệnh Godot trong `validate.yml` (thêm `football_balance_test` 13)
   thoát 0 với cờ CI, không có dòng FAIL hay SCRIPT ERROR. Python (`validate_repo`, hai `--check`, unittest,
   `make_fb_goal_v01.py --check`) đạt. Các thay đổi có chủ đích:
@@ -314,3 +322,5 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
    `court_or_plaza_ea31bca0` = court 2) in [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md).
 2. PD-023 (NPC roster spawning) is still `Proposed`.
 3. The open questions marked [MỞ] in [GDD.md](GDD.md) §8, for example the server host and domain.
+4. PD-066 (Head Football) is `Proposed`. PD-067 (classroom) was accepted on 2026-11-23; playtest C1
+   ([CLASSROOM.md](CLASSROOM.md) §14.1).
