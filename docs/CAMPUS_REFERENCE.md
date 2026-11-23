@@ -313,6 +313,26 @@ brand lettering is left out. `loc_cafe_voi` has `placement_verified = false`.
 - In the game (v02, 2026-11-08, PD-026): `World/ToaC` in `main.tscn` replaces the draft. Location `loc_toa_c_door` (in
   front of the lobby's west opening) has `placement_verified = false`. The notice board, lamps, benches and bins are
   game choices; v02 moved the board, a lamp and the terrace-side benches so they do not block the walkway or the door.
+- CLC classroom (interior, 2026-11-22, for the classroom minigame in [CLASSROOM.md](CLASSROOM.md) section 3): two
+  owner screenshots of the UIT Tour 360 scene "Phòng học CLC nhà C", plus the same scene viewed in every direction in a
+  browser on 2026-11-22. It is described in words only; nothing was downloaded, copied or traced. Seen:
+  - **Room:** long and rectangular, with cream walls and skirting. The ceiling is a grid of about 60×60 tiles with
+    louvred fluorescent panels and square vents, and the projector hangs from the ceiling mid-room. The floor is large
+    glossy beige tiles. The back wall is bare.
+  - **Front wall:** a pull-down screen with a case on top, and one aluminium-framed whiteboard to its right (the owner
+    confirmed on 2026-11-23 that there is only one whiteboard).
+  - **Doors:** two, both on the corridor wall (the owner confirmed this on 2026-11-23). The front door is in the front
+    corner next to the front wall: a double aluminium glass door with four panes and a transom. A small box above it may
+    be a speaker, and a switch panel is beside it. The back door is in the back corner; its style was not seen.
+  - **Corridor wall:** a band of high windows.
+  - **Window wall:** large windows with green eyelet curtains on a steel rod, and two split air conditioners mounted
+    above the windows.
+  - **Front corner, window side:** the lecturer's desk is a blue desk of the student type. Beside it is a brown wooden
+    side table with a blue plastic basket.
+  - **Desks and chairs:** blue tops with yellow edges and legs. The chairs are padded blue with chrome cantilever frames.
+    There are two blocks with a centre aisle: two-seat desks on the window side and two joined two-seat desks on the
+    corridor side, about six rows.
+  - **Unverified:** the back door's style, the exact rows and seats, the floor and the room number. The Figma sketch room (16×22 tiles) is game-only.
 
 Hàn Thuyên in `gate_street.tscn` (2026-11-06) follows the owner's photos in `game/references/uit_sidewalk/`, the "Cổng trước
 UIT" view of the tour and the Google Maps satellite view: square pavers that follow the fence corner, a red curb with a

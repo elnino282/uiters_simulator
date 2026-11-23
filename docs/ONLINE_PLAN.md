@@ -149,6 +149,7 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | 109:642 | 19 Kết quả trận + Elo v2 (G8R, 2026-11-17) |
 | 112:173 | 16 HUD thi đấu PC v2 (G8R, 2026-11-17) |
 | 112:294 | 17 HUD thi đấu Android v2 (G8R, 2026-11-17) |
+| 141:138 | Section Lớp học (phác thảo 2026-11-22, chưa duyệt): màn 25–36, node từng màn ở [CLASSROOM.md](CLASSROOM.md) mục 13 |
 
 ---
 
