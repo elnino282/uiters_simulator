@@ -255,6 +255,12 @@ Chi tiết đầy đủ ở [PIANO.md](PIANO.md). Tóm tắt những gì đã c�
 - **Module piano (PD-051).** Lõi không node trong `scripts/minigames/piano/core/` (`PianoChart`, `PianoJudge`, `PianoRules`,
   `PianoClock`), màn trong `view/`, `PianoWiring` do `GameShell` tạo cạnh `BasketballWiring`; `_on_minigame_requested` chia theo
   `game_id`. Đàn là một `MinigameEntry` trong `toa_a_interior.tscn`. Phím `pn_lane_0…6` chỉ được đọc khi màn chơi đang mở.
+- **Module lớp học (PD-067).** Lõi không node trong `scripts/minigames/classroom/core/`:
+  - `ClassRules` là hàm tĩnh, theo `ClassParams` (`data/minigames/classroom/classroom.tres`), giống cặp `PianoRules`/`PianoParams`.
+  - `ClassSchedule` và `ClassSubject` (`class_schedule.tres`) cho biết thứ nào học môn nào, theo giờ Việt Nam.
+  - `QuestionBank` và `ClassQuestion` đọc `data/minigames/classroom/questions/<môn>.json` (format 1), kiểm chặt như `PianoChart`, cùng luật với `tools/check_questions.py`.
+  - `ClassBot` là NPC bạn học có seed riêng.
+  - Từ C2 chưa có node hay wiring nào dùng các lớp này. `ClassSession` trên server sẽ dùng chúng từ C3.
 - **Điểm theo game (PD-056).** `ServerScores.games` giữ một `ScoreGame` cho mỗi game ID (`ShootoutScoreGame`, `PianoScoreGame`);
   phần mở lượt, kiểm tra thời gian, lưu, BXH dùng chung. `open_round` và `request_board` có thêm `variant` (bài và độ khó của piano);
   `AccountStore` lọc theo `scores.song_id`. Mọi câu trả lời của server có trường `game` để mỗi wiring chỉ nhận phần của mình.

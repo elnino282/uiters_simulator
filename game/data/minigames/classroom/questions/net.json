@@ -1,0 +1,54 @@
+{
+ "format": 1,
+ "subject": "net",
+ "questions": [
+  {
+   "id": "q_net_001",
+   "kind": "text",
+   "text": "HTTPS mặc định dùng cổng nào?",
+   "choices": [
+    "21",
+    "80",
+    "443",
+    "8080"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_net_002",
+   "kind": "text",
+   "text": "Giao thức nào phân giải tên miền thành địa chỉ IP?",
+   "choices": [
+    "DHCP",
+    "DNS",
+    "ARP",
+    "FTP"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_net_003",
+   "kind": "text",
+   "text": "Mô hình tham chiếu OSI có bao nhiêu tầng?",
+   "choices": [
+    "4",
+    "5",
+    "7",
+    "9"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_net_004",
+   "kind": "text",
+   "text": "Bắt tay ba bước (three-way handshake) là của giao thức nào?",
+   "choices": [
+    "UDP",
+    "TCP",
+    "ICMP",
+    "IP"
+   ],
+   "answer": 1
+  }
+ ]
+}

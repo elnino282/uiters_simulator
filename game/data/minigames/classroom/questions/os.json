@@ -1,0 +1,55 @@
+{
+ "format": 1,
+ "subject": "os",
+ "questions": [
+  {
+   "id": "q_os_001",
+   "kind": "text",
+   "text": "Deadlock chỉ xảy ra khi đồng thời thỏa mấy điều kiện cần (Coffman)?",
+   "choices": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 2,
+   "note": "Loại trừ tương hỗ, giữ và chờ, không trưng dụng, chờ vòng."
+  },
+  {
+   "id": "q_os_002",
+   "kind": "text",
+   "text": "Thuật toán lập lịch nào chia CPU theo từng lượng thời gian (quantum) xoay vòng?",
+   "choices": [
+    "FCFS",
+    "SJF",
+    "Round Robin",
+    "Priority"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_os_003",
+   "kind": "text",
+   "text": "Trong Linux, lệnh nào liệt kê các tệp trong thư mục?",
+   "choices": [
+    "cd",
+    "ls",
+    "pwd",
+    "mkdir"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_os_004",
+   "kind": "text",
+   "text": "Tiến trình (process) khác luồng (thread) ở điểm nào?",
+   "choices": [
+    "Tiến trình có không gian địa chỉ riêng",
+    "Luồng có không gian địa chỉ riêng",
+    "Hai khái niệm là một",
+    "Luồng không dùng CPU"
+   ],
+   "answer": 0
+  }
+ ]
+}

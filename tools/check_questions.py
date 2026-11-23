@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Check the classroom questions (PD-067, docs/CLASSROOM.md).
+
+Reads every game/data/minigames/classroom/questions/<subject>.json and fails on any break of format 1, the same
+rules as QuestionBank.parse in game/scripts/minigames/classroom/core/question_bank.gd:
+
+  * {"format": 1, "subject": <the file's name>, "questions": [...]} with at least one question;
+  * each question: an "id" q_<subject>_NNN not used before, a "kind" in KINDS, a non-empty "text" of at most
+    MAX_TEXT characters, four different non-empty "choices" of at most MAX_CHOICE characters each, an integer
+    "answer" 0..3, and an optional string "note";
+  * there is one file for each subject of the weekly schedule (class_schedule.tres) and one for UIT life, and no other.
+
+    python tools/check_questions.py            # check, print a summary
+    python tools/check_questions.py --check    # the same (the CI spelling)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "game" / "data" / "minigames" / "classroom"
+QUESTION_DIR = DATA_DIR / "questions"
+SCHEDULE = DATA_DIR / "class_schedule.tres"
+FORMAT = 1
+CHOICES = 4
+MAX_TEXT = 140
+MAX_CHOICE = 48
+KINDS = ("text",)
+REVIEW_SUBJECT = "review"
+UIT_SUBJECT = "uit"
+
+
+def schedule_subjects(text: str) -> list[str]:
+    """The subjects with a questions file: those of the weekly schedule except the review day, then UIT life."""
+    match = re.search(r"^day_subjects = Array\[StringName\]\(\[(.*)\]\)$", text, re.M)
+    if match is None:
+        raise ValueError("class_schedule.tres has no day_subjects")
+    days = re.findall(r'&"([a-z_]+)"', match.group(1))
+    if len(days) != 7:
+        raise ValueError("day_subjects must name 7 days")
+    subjects: list[str] = []
+    for day in days[1:] + days[:1]:  # Monday first, as ClassSchedule.taught_subjects
+        if day != REVIEW_SUBJECT and day not in subjects:
+            subjects.append(day)
+    return subjects + [UIT_SUBJECT]
+
+
+def check_file(subject: str, text: str) -> list[str]:
+    """Every rule `text`, the questions file of `subject`, breaks (empty when it is valid)."""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as error:
+        return [f"{subject}: not JSON ({error})"]
+    if not isinstance(data, dict) or data.get("format") != FORMAT:
+        return [f"{subject}: format must be {FORMAT}"]
+    errors: list[str] = []
+    if data.get("subject") != subject:
+        errors.append(f"{subject}: subject is {data.get('subject')!r}, not the file's name")
+    questions = data.get("questions")
+    if not isinstance(questions, list) or not questions:
+        return errors + [f"{subject}: no questions"]
+    pattern = re.compile(rf"^q_{re.escape(subject)}_[0-9]{{3}}$")
+    seen: set[str] = set()
+    for index, question in enumerate(questions):
+        where = f"{subject}[{index}]"
+        if not isinstance(question, dict):
+            errors.append(f"{where}: not an object")
+            continue
+        qid = question.get("id")
+        where = f"{subject}:{qid}"
+        if not isinstance(qid, str) or not pattern.match(qid):
+            errors.append(f"{where}: id must be q_{subject}_NNN")
+        elif qid in seen:
+            errors.append(f"{where}: id used twice")
+        seen.add(str(qid))
+        if question.get("kind") not in KINDS:
+            errors.append(f"{where}: kind must be one of {KINDS}")
+        text_ = question.get("text")
+        if not isinstance(text_, str) or not text_.strip() or len(text_.strip()) > MAX_TEXT:
+            errors.append(f"{where}: text must be 1..{MAX_TEXT} characters")
+        choices = question.get("choices")
+        if not isinstance(choices, list) or len(choices) != CHOICES:
+            errors.append(f"{where}: needs {CHOICES} choices")
+        else:
+            lines = [c.strip() if isinstance(c, str) else "" for c in choices]
+            if any(not line or len(line) > MAX_CHOICE for line in lines):
+                errors.append(f"{where}: each choice must be 1..{MAX_CHOICE} characters")
+            elif len(set(lines)) != CHOICES:
+                errors.append(f"{where}: choices must differ")
+        answer = question.get("answer")
+        if isinstance(answer, bool) or not isinstance(answer, int) or not 0 <= answer < CHOICES:
+            errors.append(f"{where}: answer must be an integer 0..{CHOICES - 1}")
+        if "note" in question and not isinstance(question["note"], str):
+            errors.append(f"{where}: note must be text")
+    return errors
+
+
+def check_all() -> tuple[list[str], int]:
+    """Every error in the question files, and how many questions they hold."""
+    expected = schedule_subjects(SCHEDULE.read_text(encoding="utf-8"))
+    present = sorted(path.stem for path in QUESTION_DIR.glob("*.json"))
+    errors = [f"missing questions file for {s}" for s in expected if s not in present]
+    errors += [f"{s}.json is not a subject of the schedule" for s in present if s not in expected]
+    count = 0
+    for subject in present:
+        text = (QUESTION_DIR / f"{subject}.json").read_text(encoding="utf-8")
+        file_errors = check_file(subject, text)
+        errors += file_errors
+        if not file_errors:
+            count += len(json.loads(text)["questions"])
+    return errors, count
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="check only (the default; kept for CI)")
+    parser.parse_args(argv)
+    errors, count = check_all()
+    for error in errors:
+        print("error: " + error, file=sys.stderr)
+    if errors:
+        return 1
+    print(f"Questions valid: {count} in {len(schedule_subjects(SCHEDULE.read_text(encoding='utf-8')))} subjects")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

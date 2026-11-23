@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-23 (roadmap statuses synced with main; PD-067 accepted, classroom C1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-23 (roadmap statuses synced with main; PD-067 accepted, classroom C1 merged, C2 core). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -20,8 +20,12 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 - **Classroom C1 (2026-11-23, PD-067):** E in the west opening of the Tòa C lobby goes into the CLC classroom, a shared
   greybox interior (16x22 tiles, 36 seats, screen and whiteboard, front and back doors back to the campus). The chairs are code-drawn pixel art after the owner's photo
-  (`prop_class_chair_{back,front}_v01`, approved by the owner 2026-11-23); the desks are still greybox. No quiz yet
-  (C2–C9, [CLASSROOM.md](CLASSROOM.md) §14).
+  (`prop_class_chair_{back,front}_v01`, approved by the owner 2026-11-23); the desks are still greybox. No quiz in the room yet
+  (C3–C9, [CLASSROOM.md](CLASSROOM.md) §14).
+- **Classroom C2 (2026-11-23, PD-067):** the quiz core without nodes in `scripts/minigames/classroom/core/`: scoring by
+  the approved table (`ClassRules`, `ClassParams`), the weekday subjects in Vietnam time (`ClassSchedule`), the question
+  files and lesson draws (`QuestionBank`, format 1, checked by `tools/check_questions.py`) and the NPC classmates
+  (`ClassBot`). 30 sample questions; the 6 about UIT wait for the owner's check (C9). Not wired into the game yet.
 - **UIT Head Football (2026-11-19, PD-066 Proposed):** on the campus, E at the football pitch (between Tòa C and the
   Tòa D plaza) opens a 1v1 against the computer at Dễ / Vừa / Khó (60 s, 3-2-1 kick-off, one Super each, draws allowed).
   The ball flies at 0.75 of the players' clock with air drag, grass grip, a cap on header speed and a ball that rolls off
@@ -109,11 +113,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | Done, merged (PR #75) |
 | G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | Done, merged (PR #75) |
 | HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Done, merged (PR #78); PD-066 still Proposed, waiting for the six-pair playtest |
-| C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (3 hiệp), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 xong 2026-11-23** trên `feat/classroom-c1` (phòng greybox dùng chung, cửa từ campus), chờ chơi thử; C2–C9 chưa làm |
+| C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (3 hiệp), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 xong 2026-11-23** trên `feat/classroom-c2` (lõi thuần, định dạng câu hỏi, 30 câu mẫu). C3–C9 chưa làm |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
 
+- Lớp học C2 (2026-11-23, macOS, Godot 4.7.2): cả 89 lệnh Godot trong `validate.yml` (thêm `classroom_core_test` 101)
+  thoát 0 với cờ CI, không có dòng FAIL hay SCRIPT ERROR; các suite khác giữ nguyên số kiểm. Python (`validate_repo`,
+  hai `--check`, `check_questions.py --check`, unittest 54 test gồm `test_check_questions`) đạt; không file `.import` nào đổi.
 - Lớp học C1 (2026-11-23, macOS, Godot 4.7.2): cả 88 lệnh Godot trong `validate.yml` (thêm `classroom_room_test` 53, gồm kiểm tra thứ tự vẽ ghế và sprite ghế sau lần chơi thử đầu)
   thoát 0 với cờ CI, không có dòng FAIL hay SCRIPT ERROR; các suite khác giữ nguyên số kiểm. Python (`validate_repo`,
   hai `--check`, unittest) đạt; không file `.import` nào đổi. Chưa chơi thử bằng người.
@@ -323,4 +330,4 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 2. PD-023 (NPC roster spawning) is still `Proposed`.
 3. The open questions marked [MỞ] in [GDD.md](GDD.md) §8, for example the server host and domain.
 4. PD-066 (Head Football) is `Proposed`. PD-067 (classroom) was accepted on 2026-11-23; playtest C1
-   ([CLASSROOM.md](CLASSROOM.md) §14.1).
+   ([CLASSROOM.md](CLASSROOM.md) §14.1) and check the 6 sample UIT questions (`data/minigames/classroom/questions/uit.json`).

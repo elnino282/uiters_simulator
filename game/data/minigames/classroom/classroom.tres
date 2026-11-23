@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="ClassParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/classroom/core/class_params.gd" id="1_params"]
+
+[resource]
+script = ExtResource("1_params")
+metadata/note = "Classroom tuning (PD-067); see ClassParams. Score table from CLASSROOM.md §6, approved by the owner on 2026-11-23; NPC classmates from §8.2. Tune after playtests."

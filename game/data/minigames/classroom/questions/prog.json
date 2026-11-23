@@ -1,0 +1,55 @@
+{
+ "format": 1,
+ "subject": "prog",
+ "questions": [
+  {
+   "id": "q_prog_001",
+   "kind": "text",
+   "text": "Vòng lặp nào luôn chạy thân vòng lặp ít nhất một lần?",
+   "choices": [
+    "for",
+    "while",
+    "do...while",
+    "Vòng lặp lồng nhau"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_prog_002",
+   "kind": "text",
+   "text": "Trong C++, với hai số nguyên, 7 / 2 cho kết quả gì?",
+   "choices": [
+    "3",
+    "3.5",
+    "4",
+    "Báo lỗi biên dịch"
+   ],
+   "answer": 0,
+   "note": "Chia nguyên bỏ phần thập phân."
+  },
+  {
+   "id": "q_prog_003",
+   "kind": "text",
+   "text": "Phần tử đầu tiên của mảng trong C/C++ có chỉ số bao nhiêu?",
+   "choices": [
+    "0",
+    "1",
+    "-1",
+    "Tùy trình biên dịch"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_prog_004",
+   "kind": "text",
+   "text": "Toán tử nào lấy địa chỉ của một biến trong C/C++?",
+   "choices": [
+    "*",
+    "&",
+    "->",
+    "%"
+   ],
+   "answer": 1
+  }
+ ]
+}
