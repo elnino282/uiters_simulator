@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/boot/boot_splash.gd" id="1_splash"]
+[ext_resource type="Resource" path="res://data/boot/boot_splash.tres" id="2_config"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/ui_title_flag_yard_v01.png" id="3_backdrop"]
+[ext_resource type="Texture2D" path="res://assets/ui/boot/ui_logo_uit_mark_v01.png" id="4_logo"]
+[ext_resource type="Shader" path="res://assets/ui/boot/pixel_blocks.gdshader" id="5_blocks"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_logo"]
+shader = ExtResource("5_blocks")
+shader_parameter/block = 1.0
+
+[node name="BootSplash" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_splash")
+config = ExtResource("2_config")
+metadata/note = "The game's first scene (PD-071). Order matters: the title is added under TitleHost, below the light shutter (the UI's paper colour, the same as the logo's own ground, so the logo has no frame); the logo and the slogan, in the logo's blue, draw over the closed shutter."
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+texture = ExtResource("3_backdrop")
+
+[node name="TitleHost" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="Prompt" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 296.0
+offset_right = -8.0
+offset_bottom = 336.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineOnDark"
+theme_override_font_sizes/font_size = 32
+text = "Nhấn để bắt đầu"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ShutterTop" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="ShutterBottom" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="Logo" type="TextureRect" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+material = SubResource("ShaderMaterial_logo")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -76.0
+offset_right = 44.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_logo")
+
+[node name="Slogan" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 208.0
+offset_right = -8.0
+offset_bottom = 248.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineHeading"
+theme_override_colors/font_color = Color(0.0352941, 0.329412, 0.827451, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+visible_characters = 0
+visible_ratio = 0.0
+
+[node name="Anim" type="AnimationPlayer" parent="."]
+unique_name_in_owner = true
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"SFX"
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"

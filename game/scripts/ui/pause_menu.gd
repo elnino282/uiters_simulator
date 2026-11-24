@@ -9,7 +9,8 @@ signal opened
 signal closed
 signal title_requested
 
-const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
+## The boot splash, which hosts the title and its music; in the same run it skips its intro (PD-071).
+const TITLE_SCENE := "res://scenes/boot/splash.tscn"
 
 ## Off: "Về màn hình chính" only closes the menu and emits title_requested.
 @export var handle_navigation: bool = true
