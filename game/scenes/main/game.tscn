@@ -36,8 +36,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/wardrobe_screen.tscn" id="31_wardrobe"]
 [ext_resource type="Resource" path="res://data/items/item_headband.tres" id="32_item_headband"]
 [ext_resource type="Resource" path="res://data/items/item_headphones.tres" id="33_item_headphones"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch/campus_touch_hud.tscn" id="36_touch_hud"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -50,6 +51,7 @@ toast = NodePath("HUD/Toast")
 chat_panel = NodePath("HUD/ChatPanel")
 emote_bar = NodePath("HUD/EmoteBar")
 key_hints = NodePath("HUD/KeyHints")
+touch_hud = NodePath("HUD/CampusTouchHud")
 login_screen = NodePath("HUD/LoginScreen")
 character_screen = NodePath("HUD/CharacterScreen")
 wardrobe_screen = NodePath("HUD/WardrobeScreen")
@@ -99,6 +101,9 @@ visible = false
 visible = false
 
 [node name="KeyHints" parent="HUD" instance=ExtResource("24_key_hints")]
+
+[node name="CampusTouchHud" parent="HUD" instance=ExtResource("36_touch_hud")]
+visible = false
 
 [node name="InteractionPrompt" parent="HUD" instance=ExtResource("16_prompt")]
 grow_horizontal = 2
