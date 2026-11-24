@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_title_flag_yard_v01",
+  "kind": "ui",
+  "status": "integrated",
+  "description": "Key art for the title screen (Opening Experience, direction D): a front view of the Sân cờ in front of Tòa E with the big U, I, T letters, the yellow welcome sign, the five flagpoles and the palms. 640x360, opaque. It follows the composition of the photo the Web loading screen will show, so that the photo can break into pixels and settle on this picture. The backdrop of the title screen since 2026-11-25.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 640,
+    "height": 360,
+    "frame_width": 640,
+    "frame_height": 360
+  },
+  "campus_verified": false,
+  "provenance": "Master: Agent Sprite Forge generate2dmap (baked_scene_mode) through generate2dmedia route_media.py, route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend), 2026-11-24; prompt, job and result in game/art_source/ui_title_flag_yard_v01/master_v1/ (sha256 746f92b2262566184929adce4b90dc6d52a5beef848277c7c8cbc2035737c101). References given to the model, in game/art_source/ui_title_flag_yard_v01/reference/: the owner's AI-sharpened front view (composition) and two of the owner's real photos (truth of the letters, poles and building). Reduced with generate2dmap hibit_plate.py to 640x360 on the 20 environment colours of upl_core_v1 (palette_env.hex: no skin ramp, no UIT brand blues), in plate_v1/. Finished by rule in compose.py (Claude Code): the three letters redrawn on exact shapes (steel frame, teal glass with fins), the T's stem centred under its bar (the plate had merged it with the flagpole behind, which is drawn again two pixels wide), the three flags redrawn after the owner's review of 2026-11-25 (the two white UIT flags hang limp in a narrow drape tied to their poles, with no gap and no logo showing; the national flag flies open, 30x20, with a five-pointed star in its middle), the master's blank sign bands turned into a low hedge, and the words WELCOME TO / UNIVERSITY OF INFORMATION TECHNOLOGY set in Uiters Pixel Bold. A front view on purpose, unlike the top-down campus art: it is an illustration for the title, not a map piece. Open points for the review: the sign's yellow is the palette's e5ac69 (the palette has no pure yellow); the lettering is baked into the picture; the planters and the inlaid plaza appear together as on the reference, which the real photos do not confirm (docs/CAMPUS_REFERENCE.md).",
+  "rights": "Original game art made from the owner's photos, which the owner says are free to use (2026-11-24). The UIT name and the letters on the monument belong to the University of Information Technology; the owner allowed the title art on 2026-11-24. A student project, not an official product of the university.",
+  "reviewer": "Project owner, approved 2026-11-25 after three review rounds (the T, the flags, the limp flags)",
+  "files": [
+    {
+      "path": "game/assets/ui/title/ui_title_flag_yard_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/ui_title_flag_yard_v01/candidate_v1.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "ui_font_uiters_pixel"
+  ],
+  "integration": [
+    "game/scenes/ui/title_screen.tscn"
+  ]
+}

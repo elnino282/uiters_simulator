@@ -257,6 +257,21 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   edges so they read at 1x; the real letters stand straight along the edge. The campus's generated trees around E were
   kept, and the new props were placed in the gaps between them, so their positions are game choices.
 
+Sân cờ in front of Tòa E, owner's photos (2026-11-24; copies in `game/art_source/ui_title_flag_yard_v01/reference/`,
+rights: the owner says the photos are free to use):
+- Seen on six real photos from the front and from the low left: three free-standing letters "U", "I", "T" (steel
+  frames with dark teal glass, on short legs); below them one band of yellow letters "WELCOME TO / UNIVERSITY OF
+  INFORMATION TECHNOLOGY" on thin posts; five flagpoles, the middle three with flags (white UIT flag, the national
+  flag, white UIT flag); date palms between the poles; behind, the teal glass slab with a white tower of round balconies
+  and a spiral stair on its right.
+- One dusk photo shows lit edges on the letters and scaffolding beside them: the letters may have been rebuilt, date
+  unknown.
+- **Open:** the photos with the row of white bowl planters show asphalt in front; the photos with the granite plaza and
+  its dark inlaid lines show no planters. Whether both exist today is not known. The owner's AI-sharpened front view
+  (`hero_front_ai_enhanced.webp`), which the title art follows, shows both.
+- Used only by the title screen's key art (`ui_title_flag_yard_v01`, a front view, `campus_verified: false`). The
+  playable campus still does not draw the letters, the yellow sign or the sculpture; nothing in the layout changed.
+
 Tòa C (`building_c_v01` draft, then v02 in the game, 2026-11-08) is measured from the 3D site model (NewMap.glb,
 `building_02`):
 - Layout: two long parallel wings with open galleries round two courtyards, a lobby block with an open, pillared ground

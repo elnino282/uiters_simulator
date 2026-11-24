@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -26,106 +26,329 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
+/* Uiters (Opening Experience): the loading screen. The stage is the rectangle the game will fill (same rule as
+   PixelScale); the view shows the photo of the Sân cờ, and once the engine runs breaks it into blocks that settle on
+   the title's key art underneath. */
+#uiters-opening {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background-color: black;
+	overflow: hidden;
+}
+
+#uiters-opening-stage {
+	position: absolute;
+	overflow: hidden;
+	background-color: #222034;
+}
+
+#uiters-opening-view {
 	position: absolute;
 	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
 	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: $GODOT_SPLASH_COLOR;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
 	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
+	height: 100%;
 	image-rendering: pixelated;
 }
 
-#status-progress, #status-notice {
+#uiters-opening-info {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	box-sizing: border-box;
+	padding: 18% 4% 4%;
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 4%;
+	background: linear-gradient(to top, rgba(34, 32, 52, 0.94), rgba(34, 32, 52, 0.7) 45%, rgba(34, 32, 52, 0));
+	color: #eee5cf;
+	font-family: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+	font-size: clamp(11px, 1.5vw, 16px);
+	line-height: 1.4;
+}
+
+#uiters-opening-wordmark {
+	display: block;
+	height: clamp(27px, 5vw, 54px);
+	image-rendering: pixelated;
+	margin-bottom: 0.4em;
+}
+
+#uiters-opening-bar {
+	width: clamp(160px, 26vw, 320px);
+	height: 8px;
+	margin: 0.8em 0 0.5em;
+	background-color: #3f3f55;
+	outline: 2px solid #222034;
+}
+
+#uiters-opening-fill {
+	width: 0;
+	height: 100%;
+	background-color: #e5ac69;
+}
+
+#uiters-opening-reload {
 	display: none;
+	margin-top: 0.6em;
+	padding: 0.4em 1.2em;
+	border: 2px solid #222034;
+	background-color: #dfbf8a;
+	color: #222034;
+	font: inherit;
+	font-weight: bold;
+	cursor: pointer;
 }
 
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+#uiters-opening-credit {
+	max-width: 46%;
+	text-align: right;
 }
 
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
+#uiters-opening-logo {
+	height: clamp(40px, 7vw, 76px);
+	padding: 6px;
+	background-color: #eee5cf;
+	outline: 2px solid #222034;
+}
+
+#uiters-google-notice {
+	padding: 0.5em;
+	background-color: #eee5cf;
+	border: 2px solid #222034;
+	color: #222034;
+	font-family: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+	font-size: 13px;
 	text-align: center;
-	z-index: 1;
 }
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
 	<body>
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			Trình duyệt của bạn không hỗ trợ thẻ canvas.
 		</canvas>
 
 		<noscript>
-			Your browser does not support JavaScript.
+			Game cần JavaScript để chạy.
 		</noscript>
 
-		<div id="status">
-			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+		<div id="uiters-opening">
+			<div id="uiters-opening-stage">
+				<canvas id="uiters-opening-view"></canvas>
+				<div id="uiters-opening-info">
+					<div>
+						<img id="uiters-opening-wordmark" src="opening/wordmark.png" alt="UITERS">
+						<div>Đời sống sinh viên UIT · Online</div>
+						<div id="uiters-opening-bar"><div id="uiters-opening-fill"></div></div>
+						<div id="uiters-opening-note">Đang tải…</div>
+						<button id="uiters-opening-reload" type="button">Tải lại</button>
+					</div>
+					<div id="uiters-opening-credit">
+						<img id="uiters-opening-logo" src="opening/uit_logo.png" alt="Logo UIT">
+						<div>Dự án của sinh viên UIT, không phải sản phẩm chính thức của trường.</div>
+					</div>
+				</div>
+			</div>
 		</div>
 
 		<!-- Uiters (G3): Google Identity Services for the login screen (game/scripts/net/google_sign_in_web.gd). -->
 		<div id="uiters-google" style="position: absolute; display: none; z-index: 2;"></div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
+// The loading screen (Opening Experience, direction D). While the engine downloads, the photo of the Sân cờ shows at
+// the browser's own resolution with the progress. When the engine has started, the title screen is already drawn on the
+// game canvas underneath: the photo breaks into larger and larger blocks, the blocks become those of the title's key
+// art (opening/title.png, the same picture as the title's backdrop) and get smaller again until they are the game's
+// own pixels; then this screen goes away and sets window.uitersOpeningDone, which the title screen waits for
+// (game/scripts/ui/title_screen.gd). Steps, no fades. A key or a click skips it; a returning visitor gets three steps;
+// "reduce motion" gets none. Without the pictures (a build copied without opening/) it is a plain progress screen.
+window.uitersOpening = (function () {
+	// The game's base viewport (project.godot) and the scale rule of scripts/main/pixel_scale.gd.
+	const BASE_W = 640;
+	const BASE_H = 360;
+	const STEP_MS = 90;
+	const SEEN_KEY = 'uiters.opening.seen';
+	const overlay = document.getElementById('uiters-opening');
+	const stage = document.getElementById('uiters-opening-stage');
+	const view = document.getElementById('uiters-opening-view');
+	const info = document.getElementById('uiters-opening-info');
+	const bar = document.getElementById('uiters-opening-bar');
+	const fill = document.getElementById('uiters-opening-fill');
+	const note = document.getElementById('uiters-opening-note');
+	const reload = document.getElementById('uiters-opening-reload');
+	const small = document.createElement('canvas');
+	const pictures = {};
+	let shown = null;
+	let finished = false;
+	let timer = 0;
+
+	function load(name, url) {
+		const image = new Image();
+		image.onload = () => {
+			pictures[name] = image;
+			if (name === 'photo' && shown === null) {
+				draw('photo', 0);
+			}
+		};
+		image.src = url;
+	}
+
+	// The rectangle the game fills: whole-number scale from 2x up, a fraction below, centred.
+	function place() {
+		const ratio = window.devicePixelRatio || 1;
+		const fit = Math.min(window.innerWidth * ratio / BASE_W, window.innerHeight * ratio / BASE_H);
+		const scale = (fit >= 2 ? Math.floor(fit) : fit) / ratio;
+		const width = BASE_W * scale;
+		const height = BASE_H * scale;
+		stage.style.left = Math.floor((window.innerWidth - width) / 2) + 'px';
+		stage.style.top = Math.floor((window.innerHeight - height) / 2) + 'px';
+		stage.style.width = width + 'px';
+		stage.style.height = height + 'px';
+		view.width = Math.round(width * ratio);
+		view.height = Math.round(height * ratio);
+		if (shown !== null) {
+			draw(shown.name, shown.block);
+		}
+	}
+
+	// Draws a picture in blocks of `block` game pixels; 0 draws the photo as sharp as the screen allows.
+	function draw(name, block) {
+		const image = pictures[name];
+		if (!image) {
+			return;
+		}
+		shown = { name: name, block: block };
+		const context = view.getContext('2d');
+		if (block === 0) {
+			context.imageSmoothingEnabled = true;
+			context.imageSmoothingQuality = 'high';
+			context.drawImage(image, 0, 0, view.width, view.height);
+			return;
+		}
+		small.width = Math.ceil(BASE_W / block);
+		small.height = Math.ceil(BASE_H / block);
+		const reduced = small.getContext('2d');
+		reduced.imageSmoothingEnabled = block > 1;
+		reduced.drawImage(image, 0, 0, small.width, small.height);
+		context.imageSmoothingEnabled = false;
+		context.drawImage(small, 0, 0, small.width * block * view.width / BASE_W, small.height * block * view.height / BASE_H);
+	}
+
+	function finish() {
+		if (finished) {
+			return;
+		}
+		finished = true;
+		clearTimeout(timer);
+		window.removeEventListener('resize', place);
+		window.removeEventListener('keydown', finish);
+		window.removeEventListener('pointerdown', finish);
+		overlay.remove();
+		try {
+			localStorage.setItem(SEEN_KEY, '1');
+		} catch (error) {
+			// Private windows may refuse storage: the next visit plays the long version again.
+		}
+		window.uitersOpeningDone = true;
+		const canvas = document.getElementById('canvas');
+		if (canvas) {
+			canvas.focus();
+		}
+	}
+
+	load('photo', 'opening/hero.webp');
+	load('art', 'opening/title.png');
+	place();
+	window.addEventListener('resize', place);
+	reload.addEventListener('click', () => window.location.reload());
+
+	return {
+		progress(current, total) {
+			if (current > 0 && total > 0) {
+				const share = Math.min(1, current / total);
+				fill.style.width = Math.round(share * 100) + '%';
+				note.textContent = share < 1 ? 'Đang tải… ' + Math.round(share * 100) + '%' : 'Đang khởi động…';
+			}
+		},
+		// The engine runs and the title screen is drawn under this screen.
+		settle() {
+			let seen = false;
+			try {
+				seen = localStorage.getItem(SEEN_KEY) === '1';
+			} catch (error) {
+				seen = false;
+			}
+			const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			if (still || !pictures.photo || !pictures.art) {
+				finish();
+				return;
+			}
+			info.style.display = 'none';
+			window.addEventListener('keydown', finish);
+			window.addEventListener('pointerdown', finish);
+			const steps = seen
+				? [['photo', 8], ['art', 8], ['art', 2]]
+				: [['photo', 2], ['photo', 4], ['photo', 8], ['photo', 16], ['art', 16], ['art', 8], ['art', 4], ['art', 2], ['art', 1]];
+			let index = 0;
+			(function next() {
+				if (finished) {
+					return;
+				}
+				if (index >= steps.length) {
+					finish();
+					return;
+				}
+				draw(steps[index][0], steps[index][1]);
+				index += 1;
+				timer = setTimeout(next, STEP_MS);
+			}());
+		},
+		// The game cannot start: says why and offers to load the page again.
+		fail(text) {
+			bar.style.display = 'none';
+			note.textContent = text;
+			reload.style.display = 'inline-block';
+		},
+	};
+}());
+
 // Godot calls show() with the rect of the login screen's "Đăng nhập Google UIT" slot in game coordinates (a baseW×baseH
 // viewport, scaled by whole numbers from 2x up and by a fraction below, centred in the canvas, as PixelScale does); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
 window.uitersGoogle = (function () {
 	let initialisedFor = '';
 	let onToken = null;
-	function whenReady(run, tries) {
+	function whenReady(run, missing, tries) {
 		if (window.google && google.accounts && google.accounts.id) {
 			run();
 		} else if ((tries || 0) < 100) {
-			setTimeout(() => whenReady(run, (tries || 0) + 1), 100);
+			setTimeout(() => whenReady(run, missing, (tries || 0) + 1), 100);
+		} else {
+			missing();
 		}
 	}
 	return {
 		show(clientId, x, y, w, h, baseW, baseH, callback) {
 			onToken = callback;
+			const canvas = document.getElementById('canvas');
+			const rect = canvas.getBoundingClientRect();
+			// Same rule as PixelScale (scripts/main/pixel_scale.gd): whole numbers from 2x up, a fraction below.
+			const fit = Math.min(canvas.width / baseW, canvas.height / baseH);
+			const game = fit >= 2 ? Math.floor(fit) : fit;
+			const offsetX = Math.floor((canvas.width - baseW * game) / 2);
+			const offsetY = Math.floor((canvas.height - baseH * game) / 2);
+			const css = rect.width / canvas.width;
+			const box = document.getElementById('uiters-google');
+			box.style.left = (rect.left + window.scrollX + (offsetX + x * game) * css) + 'px';
+			box.style.top = (rect.top + window.scrollY + (offsetY + y * game) * css) + 'px';
+			box.style.width = (w * game * css) + 'px';
+			box.style.height = (h * game * css) + 'px';
+			box.style.display = 'flex';
+			box.style.alignItems = 'center';
+			box.style.justifyContent = 'center';
 			whenReady(() => {
 				if (initialisedFor !== clientId) {
 					google.accounts.id.initialize({
@@ -137,22 +360,6 @@ window.uitersGoogle = (function () {
 					});
 					initialisedFor = clientId;
 				}
-				const canvas = document.getElementById('canvas');
-				const rect = canvas.getBoundingClientRect();
-				// Same rule as PixelScale (scripts/main/pixel_scale.gd): whole numbers from 2x up, a fraction below.
-				const fit = Math.min(canvas.width / baseW, canvas.height / baseH);
-				const game = fit >= 2 ? Math.floor(fit) : fit;
-				const offsetX = Math.floor((canvas.width - baseW * game) / 2);
-				const offsetY = Math.floor((canvas.height - baseH * game) / 2);
-				const css = rect.width / canvas.width;
-				const box = document.getElementById('uiters-google');
-				box.style.left = (rect.left + window.scrollX + (offsetX + x * game) * css) + 'px';
-				box.style.top = (rect.top + window.scrollY + (offsetY + y * game) * css) + 'px';
-				box.style.width = (w * game * css) + 'px';
-				box.style.height = (h * game * css) + 'px';
-				box.style.display = 'flex';
-				box.style.alignItems = 'center';
-				box.style.justifyContent = 'center';
 				// A fresh slot each time: a render that finishes late lands in a slot that is no longer on the page,
 				// so two calls in a row cannot leave two buttons.
 				const slot = document.createElement('div');
@@ -161,6 +368,14 @@ window.uitersGoogle = (function () {
 					type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular',
 					locale: 'vi', width: Math.min(400, Math.max(200, Math.round(w * game * css))),
 				});
+			}, () => {
+				// Google's script never arrived (no network, or a blocker): say so in the button's place.
+				if (box.style.display !== 'none') {
+					const notice = document.createElement('div');
+					notice.id = 'uiters-google-notice';
+					notice.textContent = 'Không tải được đăng nhập Google. Kiểm tra mạng hoặc tắt trình chặn rồi tải lại trang.';
+					box.replaceChildren(notice);
+				}
 			});
 		},
 		hide() {
@@ -180,50 +395,15 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
 	function displayFailureNotice(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
+		let text = 'Game không khởi động được.';
+		if (err instanceof Error && err.message) {
+			text += ' (' + err.message + ')';
 		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
+			text = err;
 		}
-		setStatusMode('notice');
-		initializing = false;
+		window.uitersOpening.fail(text);
 	}
 
 	const missing = Engine.getMissingFeatures({
@@ -257,24 +437,16 @@ const engine = new Engine(GODOT_CONFIG);
 				console.error('Error while registering service worker:', err);
 			});
 		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+			displayFailureNotice('Trình duyệt này thiếu tính năng cần để chạy game: ' + missing.join(', ')
+				+ '. Hãy dùng bản mới của Chrome, Edge hoặc Firefox.');
 		}
 	} else {
-		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
+				window.uitersOpening.progress(current, total);
 			},
 		}).then(() => {
-			setStatusMode('hidden');
+			window.uitersOpening.settle();
 		}, displayFailureNotice);
 	}
 }());

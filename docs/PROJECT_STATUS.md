@@ -18,6 +18,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Opening Experience, step 1 (2026-11-25, branch `feat/opening-title-art`, not merged; details in ARCHITECTURE.md
+  "Title screen"):** the Web page shows a loading screen with the owner's photo of the Sân cờ, the progress and a
+  "student project" line; when the engine has started the photo breaks into pixels and settles on the title screen,
+  whose backdrop is new key art of the same place (`ui_title_flag_yard_v01`, approved by the owner). The title's
+  buttons are one row at the bottom and its UITERS plaque is gone (owner, 2026-11-25). Not done: title music and a sound
+  toggle, "reduce motion" in Cài đặt, automatic Google sign-in for returning players (needs a decision), a measured
+  Web baseline. Open in [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md): whether the planters and the inlaid plaza exist
+  together.
+
 - **Classroom C6 (2026-11-24, branch `feat/classroom-c6` on top of C4, not merged; details in ARCHITECTURE.md
   "Lớp học C6"):** the made-up lecturer Thầy Biến stands in the room and says a line at the lesson's moments; a lesson
   may have one golden question (tripled, -500 when wrong) and one surprise roll call (Space within 3 s or -200); the
@@ -173,6 +182,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Opening Experience step 1 (2026-11-25, macOS, Godot 4.7.2, branch `feat/opening-title-art`): import exits 0;
+  `ui_screens_test` 1060 checks, 0 failures (title checks rewritten for the row of buttons, the new backdrop and no
+  plaque; two new ones for the intro waiting on the page); in some runs it shows the known two "Về màn hình chính" failures with
+  "rpc node checksum failed" while a development server listens on 9080. Also run, 0 failures: `scene_load_test` 361,
+  `ui_theme_test` 2151, `login_screen_test` 45, `game_shell_test` 30; the smoke run printed no script error. Python: `validate_repo`,
+  `build_asset_index --check`, `unittest` 60 pass. The "Web" export was built and opened in a browser from a local
+  HTTP server: the title appears with no console error; the loading screen's states were looked at on a slowed copy
+  of the page (progress, block steps, key art). Not run: the other Godot suites of `validate.yml`,
+  Firefox and Safari, a slow network, the "Web Hosted" export and the deploy, Google's blocked-script notice.
 - Classroom C6 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c6`): `validate.yml` has 99 Godot commands (new:
   `classroom_events_test` 131). On the copy: 98 exit 0 and `net_test` fails only its check of the 9080 setting. Python:
   the nine `assets.yml` commands pass. Played in the real shell against a separate server, with the two events forced
