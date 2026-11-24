@@ -23,6 +23,7 @@ LOGO_SOURCE = ROOT / "game" / "references" / "opening" / "logo-uit-logo-truong-d
 PAPER = (0xEE, 0xE5, 0xCF, 255)
 INK = (0x22, 0x20, 0x34, 255)
 LOGO_SIZE = 256
+ICON = ROOT / "game" / "assets" / "ui" / "icon" / "app_icon_uit_v01.png"
 
 
 def wordmark(text: str = "UITERS", spacing: int = 2) -> Image.Image:
@@ -59,9 +60,22 @@ def logo() -> Image.Image:
     return Image.fromarray(rgba, "RGBA").resize((LOGO_SIZE, LOGO_SIZE), Image.LANCZOS)
 
 
+def app_icon() -> Image.Image:
+    """The game's icon (window, taskbar, browser tab): the logo on the UI's paper colour with an ink border."""
+    size, border, margin = 256, 8, 22
+    icon = Image.new("RGBA", (size, size), INK)
+    icon.paste(Image.new("RGBA", (size - 2 * border, size - 2 * border), PAPER), (border, border))
+    mark = logo().resize((size - 2 * margin, size - 2 * margin), Image.LANCZOS)
+    icon.alpha_composite(mark, (margin, margin))
+    return icon.convert("RGB")
+
+
 if __name__ == "__main__":
     wordmark().save(HERE / "wordmark.png")
     logo().save(HERE / "uit_logo.png", optimize=True)
+    ICON.parent.mkdir(parents=True, exist_ok=True)
+    app_icon().save(ICON, optimize=True)
+    print(f"wrote {ICON.relative_to(ROOT)}")
     for name in ("wordmark.png", "uit_logo.png"):
         image = Image.open(HERE / name)
         print(f"wrote game/web/opening/{name} {image.size[0]}x{image.size[1]}, {(HERE / name).stat().st_size} bytes")

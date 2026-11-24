@@ -27,7 +27,7 @@ const SHUTTER_SECONDS := 0.3
 ## Web: the page's loading screen (web/shell.html) settles its photo on the backdrop and then sets this flag; the
 ## intro waits for it, at most OPENING_WAIT seconds. A page without that loading screen counts as done.
 const OPENING_DONE_JS := "window.uitersOpening === undefined || window.uitersOpeningDone === true"
-const OPENING_WAIT := 3.0
+const OPENING_WAIT := 6.0
 const FULLSCREEN_ON := "Toàn màn hình"
 const FULLSCREEN_OFF := "Thoát toàn màn hình"
 
@@ -105,6 +105,8 @@ func apply_platform(is_web: bool) -> void:
 
 func _show_lock_reason(button: UiMenuButton) -> void:
 	_hint.text = button.lock_reason if button.disabled else ""
+	# No empty paper row under the buttons: the line takes room only while it has something to say.
+	_hint.visible = not _hint.text.is_empty()
 
 
 func _on_start_pressed() -> void:

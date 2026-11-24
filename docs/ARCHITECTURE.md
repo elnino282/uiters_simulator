@@ -166,9 +166,13 @@ autoload, node type or decision.
   (`title_gate_a_v01.png`, `scripts/ui/title_backdrop_cli.gd`) is kept but no longer shown. **Web loading screen**
   (`game/web/shell.html`, `window.uitersOpening`): while the engine downloads, the page shows the owner's photo of the
   same place at the browser's resolution with the progress; when the engine has started, the photo breaks into blocks
-  that become the key art's and shrink to the game's pixels (nine 90 ms steps, three for a returning visitor, none
-  under "reduce motion"; a key or a click skips), then the page sets `window.uitersOpeningDone` and the title's intro,
-  which waits for it (`TitleScreen.opening_done`, at most 3 s), starts. The pictures are files beside `index.html`
+  that become the key art's and shrink to the game's pixels. Pacing (2026-11-25, after the owner found the first
+  version too abrupt): the photo stays at least 1.4 s, the text fades out in 0.4 s, then sixteen steps of 100-240 ms,
+  slower at both ends, with the two pictures mixed for one step at the largest block (about 2 s; nine steps, about
+  0.9 s, for a returning visitor; none under "reduce motion"; a key or a click skips). Then the page sets
+  `window.uitersOpeningDone` and the title's intro, which waits for it (`TitleScreen.opening_done`, at most 6 s),
+  starts. The game's icon is the UIT logo (`assets/ui/icon/app_icon_uit_v01.png`, `application/config/icon`) and the
+  engine's boot picture is off. The pictures are files beside `index.html`
   (`opening/`, sources in `game/web/opening/`, copied by `deploy/deploy.sh`); without them the page shows a plain
   progress screen. A failed start shows a Vietnamese notice with Tải lại, and a blocked Google script shows a notice
   in the button's place. Motion,

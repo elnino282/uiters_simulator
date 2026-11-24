@@ -345,7 +345,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   `animate = false` cho màn đứng yên (test, bản xem trước).
 - `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Toàn màn
   hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
-  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng trống dưới các nút dành cho lý do khóa.
+  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
 - Phóng hình (PD-069, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
   chiều cao cửa sổ, pixel khi đó không đều hẳn. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
 - Tiếp tục (VS6, 11/11/2026): khóa ("Chưa có bản lưu") khi chưa có file lưu. Có bản lưu thì mở khóa và nhận focus đầu

@@ -102,11 +102,11 @@ func _test_title_navigation() -> void:
 	quit_button.lock_reason = "Khoá để thử"
 	var start_calls := record(screen.start_requested)
 	var quit_calls := record(screen.quit_requested)
-	check_eq(hint.text, "", "No lock reason before the locked button has focus")
+	check(hint.text == "" and not hint.visible, "No lock reason, and no empty row for it, before the locked button has focus")
 	await tap_action(&"ui_right")
 	await tap_action(&"ui_right")
 	check(quit_button.has_focus() and quit_button.shows_focus(), "A focused locked button shows the cursor")
-	check_eq(hint.text, quit_button.lock_reason, "A focused locked button shows why it is locked")
+	check(hint.text == quit_button.lock_reason and hint.visible, "A focused locked button shows why it is locked")
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size() + quit_calls.size(), 0, "A locked button does not press")
 	await tap_action(&"ui_left")

@@ -19,13 +19,40 @@
     }
   },
   "counts": {
-    "approved": 93,
+    "approved": 94,
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
     "review": 47
   },
   "assets": [
+    {
+      "id": "app_icon_uit_v01",
+      "category": "ui",
+      "description": "The game's icon (window, taskbar, browser tab and home-screen icon of the Web build): the UIT logo on the UI's paper colour with an ink border. Replaces the engine's default icon; the engine's boot picture is turned off as well (project.godot).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/web/opening/make_assets.py on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is kept, the file's checkerboard background is removed, nothing is redrawn. Not pixel art: an icon is shown by the operating system and the browser at their own sizes."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/icon/app_icon_uit_v01.png",
+      "expected_size": {
+        "width": 256,
+        "height": 256,
+        "frame_width": 256,
+        "frame_height": 256
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, requested 2026-11-25",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it as the game's icon on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/app_icon_uit_v01.json"
+    },
     {
       "id": "bb_side_athlete_shadow_v01",
       "category": "effect",

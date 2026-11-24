@@ -68,6 +68,7 @@ body {
 	font-family: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
 	font-size: clamp(11px, 1.5vw, 16px);
 	line-height: 1.4;
+	transition: opacity 0.4s ease-out;
 }
 
 #uiters-opening-wordmark {
@@ -164,13 +165,23 @@ body {
 // game canvas underneath: the photo breaks into larger and larger blocks, the blocks become those of the title's key
 // art (opening/title.png, the same picture as the title's backdrop) and get smaller again until they are the game's
 // own pixels; then this screen goes away and sets window.uitersOpeningDone, which the title screen waits for
-// (game/scripts/ui/title_screen.gd). Steps, no fades. A key or a click skips it; a returning visitor gets three steps;
-// "reduce motion" gets none. Without the pictures (a build copied without opening/) it is a plain progress screen.
+// (game/scripts/ui/title_screen.gd). Paced for the eye: the photo stays at least MIN_SHOW_MS, the text fades out
+// first, the blocks grow and shrink in small steps that are slower at both ends, and at the largest block the two
+// pictures are shown mixed for one step so the change is not a cut (about 2.4 s in all; about 1.2 s for a returning
+// visitor). A key or a click skips it; "reduce motion" gets none. Without the pictures (a build copied without opening/) it is a plain progress screen.
 window.uitersOpening = (function () {
 	// The game's base viewport (project.godot) and the scale rule of scripts/main/pixel_scale.gd.
 	const BASE_W = 640;
 	const BASE_H = 360;
-	const STEP_MS = 90;
+	// The photo is on screen at least this long, also when the game was cached and starts at once.
+	const MIN_SHOW_MS = 1400;
+	const FADE_MS = 400;
+	// [picture, block in game pixels, milliseconds]; 'mix' is the art over the photo, half and half.
+	const STEPS_FIRST = [['photo', 2, 120], ['photo', 3, 110], ['photo', 4, 100], ['photo', 6, 100], ['photo', 8, 100],
+		['photo', 12, 110], ['photo', 16, 160], ['mix', 16, 160], ['art', 16, 140], ['art', 12, 110], ['art', 8, 100],
+		['art', 6, 100], ['art', 4, 100], ['art', 3, 110], ['art', 2, 130], ['art', 1, 240]];
+	const STEPS_AGAIN = [['photo', 4, 90], ['photo', 8, 90], ['photo', 16, 110], ['mix', 16, 110], ['art', 16, 90],
+		['art', 8, 90], ['art', 4, 90], ['art', 2, 100], ['art', 1, 160]];
 	const SEEN_KEY = 'uiters.opening.seen';
 	const overlay = document.getElementById('uiters-opening');
 	const stage = document.getElementById('uiters-opening-stage');
@@ -185,6 +196,7 @@ window.uitersOpening = (function () {
 	let shown = null;
 	let finished = false;
 	let timer = 0;
+	let photoShownAt = 0;
 
 	function load(name, url) {
 		const image = new Image();
@@ -192,6 +204,7 @@ window.uitersOpening = (function () {
 			pictures[name] = image;
 			if (name === 'photo' && shown === null) {
 				draw('photo', 0);
+				photoShownAt = performance.now();
 			}
 		};
 		image.src = url;
@@ -217,12 +230,22 @@ window.uitersOpening = (function () {
 
 	// Draws a picture in blocks of `block` game pixels; 0 draws the photo as sharp as the screen allows.
 	function draw(name, block) {
-		const image = pictures[name];
-		if (!image) {
+		if (name === 'mix') {
+			draw('photo', block);
+			shown = { name: name, block: block };
+			paint(pictures.art, block, 0.5);
 			return;
 		}
 		shown = { name: name, block: block };
+		paint(pictures[name], block, 1);
+	}
+
+	function paint(image, block, alpha) {
+		if (!image) {
+			return;
+		}
 		const context = view.getContext('2d');
+		context.globalAlpha = alpha;
 		if (block === 0) {
 			context.imageSmoothingEnabled = true;
 			context.imageSmoothingQuality = 'high';
@@ -287,14 +310,13 @@ window.uitersOpening = (function () {
 				finish();
 				return;
 			}
-			info.style.display = 'none';
+			fill.style.width = '100%';
+			note.textContent = 'Sẵn sàng';
 			window.addEventListener('keydown', finish);
 			window.addEventListener('pointerdown', finish);
-			const steps = seen
-				? [['photo', 8], ['art', 8], ['art', 2]]
-				: [['photo', 2], ['photo', 4], ['photo', 8], ['photo', 16], ['art', 16], ['art', 8], ['art', 4], ['art', 2], ['art', 1]];
+			const steps = seen ? STEPS_AGAIN : STEPS_FIRST;
 			let index = 0;
-			(function next() {
+			function next() {
 				if (finished) {
 					return;
 				}
@@ -303,9 +325,15 @@ window.uitersOpening = (function () {
 					return;
 				}
 				draw(steps[index][0], steps[index][1]);
+				timer = setTimeout(next, steps[index][2]);
 				index += 1;
-				timer = setTimeout(next, STEP_MS);
-			}());
+			}
+			// Let the photo be seen, then take the text away, then break the picture.
+			const hold = Math.max(0, MIN_SHOW_MS - (performance.now() - photoShownAt));
+			timer = setTimeout(() => {
+				info.style.opacity = '0';
+				timer = setTimeout(next, FADE_MS);
+			}, seen ? Math.min(hold, 500) : hold);
 		},
 		// The game cannot start: says why and offers to load the page again.
 		fail(text) {
