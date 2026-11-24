@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/classroom_core_test.gd
-## C2 (PD-067): the classroom core without nodes. ClassRules scores the three rounds, the golden question, the roll
+## C2 (PD-067): the classroom core without nodes. ClassRules scores the two rounds, the golden question, the roll
 ## call and the grade book by the table of CLASSROOM.md §6; ClassSchedule gives the subject of a Vietnam weekday and how
 ## a lesson is drawn; QuestionBank reads the question files, refuses bad ones, prefers unseen questions and shuffles
 ## answers; ClassBot plays its persona from a seed.
@@ -41,15 +41,13 @@ func _test_rules() -> void:
 	check_eq(ClassRules.round2_points(2, true, true, PARAMS), 2100, "a golden question triples it")
 	check_eq(ClassRules.round2_points(1, false, true, PARAMS), -500, "and costs 500 when wrong")
 	check(ClassRules.guess_points(true, PARAMS) == 100 and ClassRules.guess_points(false, PARAMS) == 0, "A right guess is +100")
-	check(ClassRules.round3_points(true, PARAMS) == 1000 and ClassRules.round3_points(false, PARAMS) == 0, "Round 3: surviving is 1000")
-	check_eq(ClassRules.last_standing_bonus(PARAMS), 500, "the last standing get +500")
 	check(ClassRules.roll_call_points(true, PARAMS) == 0 and ClassRules.roll_call_points(false, PARAMS) == -200, "A missed roll call is -200")
 	check(ClassRules.lesson_passed(8, 15, PARAMS) and not ClassRules.lesson_passed(7, 15, PARAMS), "A lesson passes from half its questions right")
 	check(ClassRules.lesson_passed(5, 10, PARAMS) and not ClassRules.lesson_passed(0, 0, PARAMS), "exactly half passes; an empty lesson does not")
 	check(ClassRules.subject_passed(5, PARAMS) and not ClassRules.subject_passed(4, PARAMS), "Five passed lessons pass the subject")
 
 
-## The totals CLASSROOM.md §6 argues with: round 1 about 5900, round 2 5000, round 3 5500.
+## The totals CLASSROOM.md §6 argues with: round 1 about 5900, round 2 5000.
 func _test_round_totals() -> void:
 	var count := PARAMS.questions_per_round
 	var round1 := 0
@@ -57,8 +55,7 @@ func _test_round_totals() -> void:
 		round1 += ClassRules.round1_points(true, 0, false, PARAMS) + ClassRules.streak_bonus(streak, PARAMS)
 	check_eq(round1, 5900, "Round 1 at best: five instant right answers in a row")
 	check_eq(count * ClassRules.round2_points(1, true, false, PARAMS), 5000, "Round 2 at best")
-	check_eq(count * ClassRules.round3_points(true, PARAMS) + ClassRules.last_standing_bonus(PARAMS), 5500, "Round 3 at best")
-	check_eq(PARAMS.rounds * count, 15, "Three rounds of five questions")
+	check_eq(PARAMS.rounds * count, 10, "Two rounds of five questions")
 	check_eq(PARAMS.min_class, 12, "NPCs make the class up to 12")
 
 
@@ -77,9 +74,9 @@ func _test_schedule() -> void:
 		named = named and SCHEDULE.subject(id) != null and not SCHEDULE.subject(id).display_name.is_empty()
 	check(named, "Every subject has a name")
 	check_eq(SCHEDULE.subject(&"net").display_name, "Mạng máy tính", "Wednesday is Mạng máy tính")
-	check_eq(SCHEDULE.pools(&"net", 15), [[[&"net"], 10], [[&"uit"], 5]], "A lesson is 10 of the subject and 5 of UIT life")
-	var review := SCHEDULE.pools(&"review", 15)
-	check(review[0][0] == SCHEDULE.taught_subjects() and review[0][1] == 8 and review[1][1] == 7, "The review mixes the six subjects, 8 + 7 UIT")
+	check_eq(SCHEDULE.pools(&"net", 10), [[[&"net"], 7], [[&"uit"], 3]], "A lesson is 7 of the subject and 3 of UIT life")
+	var review := SCHEDULE.pools(&"review", 10)
+	check(review[0][0] == SCHEDULE.taught_subjects() and review[0][1] == 5 and review[1][1] == 5, "The review mixes the six subjects, 5 + 5 UIT")
 
 
 func _test_bank() -> void:
@@ -180,15 +177,15 @@ func _test_lesson() -> void:
 	var subjects := {}
 	for question in lesson:
 		subjects[question.subject] = int(subjects.get(question.subject, 0)) + 1
-	check_eq(lesson.size(), 15, "A lesson has 15 questions")
-	check_eq(ids.duplicate().filter(func(id: StringName) -> bool: return ids.count(id) == 1).size(), 15, "none twice")
-	check(subjects.get(&"net", 0) == 10 and subjects.get(&"uit", 0) == 5, "10 of the day's subject and 5 of UIT life, none borrowed from another subject (%s)" % [subjects])
+	check_eq(lesson.size(), 10, "A lesson has 10 questions")
+	check_eq(ids.duplicate().filter(func(id: StringName) -> bool: return ids.count(id) == 1).size(), 10, "none twice")
+	check(subjects.get(&"net", 0) == 7 and subjects.get(&"uit", 0) == 3, "7 of the day's subject and 3 of UIT life, none borrowed from another subject (%s)" % [subjects])
 	rng.seed = 42
 	check_eq(_ids(bank.lesson(SCHEDULE, &"net", size, rng, {})), ids, "The same seed draws the same lesson")
 	rng.seed = 42
 	var review := bank.lesson(SCHEDULE, &"review", size, rng, {})
 	var uit := review.filter(func(q: ClassQuestion) -> bool: return q.subject == &"uit").size()
-	check(review.size() == 15 and uit == 6, "The review lesson takes all 6 UIT questions it can and fills up from the subjects")
+	check(review.size() == 10 and uit == 5, "The review lesson takes 5 UIT questions and 5 from the subjects")
 
 
 func _test_bots() -> void:
@@ -225,17 +222,6 @@ func _test_bots() -> void:
 	for i in 50:
 		same = same and first.choose(question) == again.choose(question) and first.answer_delay_ms() == again.answer_delay_ms()
 	check(same, "A bot replays the same from the same seed")
-	var follower := ClassBot.new(ClassBot.Persona.FOLLOWER, PARAMS, 5)
-	check(follower.pick_mat(0, PackedInt32Array([1, 0, 6, 2])) == 2, "A follower goes to the most crowded mat")
-	var picks := {}
-	for i in 200:
-		picks[follower.pick_mat(1, PackedInt32Array([0, 0, 0, 0]))] = true
-	check(picks.size() > 1 and picks.has(1), "with nobody on a mat it goes by what it knows")
-	var nerd := ClassBot.new(ClassBot.Persona.NERD, PARAMS, 6)
-	var on_right := 0
-	for i in 500:
-		on_right += 1 if nerd.pick_mat(3, PackedInt32Array([9, 0, 0, 0])) == 3 else 0
-	check(on_right > 300, "Other personas ignore the crowd")
 	var misses := 0
 	for i in 500:
 		misses += 1 if ClassBot.new(ClassBot.Persona.NERD, PARAMS, i).misses_roll_call() else 0

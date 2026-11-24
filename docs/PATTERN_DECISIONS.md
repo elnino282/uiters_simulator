@@ -668,6 +668,7 @@ PD-036 is superseded by the same owner decision; there is no replacement row.
   - **Server gửi thêm 3 loại tin:** `choices` (đáp án chỉ gửi khi hết 3 giây đọc), `progress` (số người đã trả lời) và `refused`.
   - **Client gửi thêm:** `stand` và `request_state`.
   - **Audit Sprint 3 (2026-11-24, chủ dự án chọn):** client gửi thêm `start_now` ("Vào học ngay"); `ClassSession.ready_up()` kết thúc sảnh chờ khi mọi người thật đang ngồi đã bấm. Đồng hồ 60 giây giữ nguyên; tin `state` có thêm `ready`.
+  - **Bỏ hiệp 3 (2026-11-24, chủ dự án quyết trong chat):** bước C5 không làm. Buổi học là 2 hiệp × 5 câu = 10 câu (7 câu môn + 3 câu UIT; Chủ nhật 5 + 5). Các phần của PD-067 nói về hiệp 3 không còn hiệu lực: điểm (4) (đọc vị trí người chơi so với ô thảm), "hiệp 3 tạm về `EXPLORE`" ở điểm (5), "loại người ở hiệp 3" ở điểm (1) và thảm trong `classroom_places.tres`. Đã gỡ khỏi code: `ClassRules.round3_points`, `last_standing_bonus`, `ClassParams.r3_*`, `ClassBot.pick_mat`. Rủi ro "vị trí ở tick khóa của hiệp 3" không còn.
   - **Chưa làm:** tin `podium` (C6), và các action `cl_raise_hand` (C4), `cl_present` (C6).
   - **Dữ liệu và hiển thị:**
     - `classroom_places.tres` (`ClassroomPlaces`) chứa 36 ghế; thảm của hiệp 3 sẽ thêm vào đây ở C5;

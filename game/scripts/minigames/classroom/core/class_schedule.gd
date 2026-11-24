@@ -13,8 +13,8 @@ const VN_OFFSET_S := 7 * 3600
 @export var review_subject: StringName = &"review"
 @export var uit_subject: StringName = &"uit"
 ## UIT life questions in a lesson, and in a review lesson.
-@export var uit_questions: int = 5
-@export var review_uit_questions: int = 7
+@export var uit_questions: int = 3
+@export var review_uit_questions: int = 5
 
 
 ## The weekday (0 Sunday … 6 Saturday) in Vietnam at Unix time `unix_s`.

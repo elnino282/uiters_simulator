@@ -642,7 +642,7 @@ shape = SubResource("Footprint_side_table")
 
 [node name="Desks" type="Node2D" parent="World"]
 y_sort_enabled = true
-metadata/note = "36 seats: 6 rows of three two-seat desks; rows 3 and 4 are one tile apart (the start zone of round 3 sits in the aisle there, C5)."
+metadata/note = "36 seats: 6 rows of three two-seat desks; rows 3 and 4 are one tile apart (an aisle across the room)."
 
 [node name="R1D1" parent="World/Desks" instance=ExtResource("6_desk")]
 position = Vector2(-80, -66)

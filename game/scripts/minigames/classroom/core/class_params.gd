@@ -4,11 +4,12 @@ extends Resource
 ## data/minigames/classroom/classroom.tres. The score table was approved by the owner on 2026-11-23.
 
 @export_group("Lesson")
-@export var rounds: int = 3
+## Two rounds since 2026-11-24: the owner dropped round 3 (running to a mat, C5).
+@export var rounds: int = 2
 @export var questions_per_round: int = 5
 ## Real players and NPC classmates together, never fewer than this.
 @export var min_class: int = 12
-## Rounds the server plays for now: C3 plays round 1 only (rounds 2 and 3 come in C4 and C5).
+## Rounds the server plays for now: C3 plays round 1 only (round 2 comes in C4).
 @export var rounds_played: int = 1
 
 @export_group("Timing (milliseconds)")
@@ -36,11 +37,6 @@ extends Resource
 @export var r2_second_correct: int = 700
 ## A classmate's Right/Wrong guess on the one answering.
 @export var r2_guess: int = 100
-
-@export_group("Round 3: run to a mat")
-@export var r3_survive: int = 1000
-## The last one standing, or each of those still standing after the last question.
-@export var r3_last_bonus: int = 500
 
 @export_group("Events")
 ## The golden question multiplies its points; any wrong answer to it costs `golden_wrong` instead of the usual penalty.
