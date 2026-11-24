@@ -1,0 +1,68 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#222034"
+    },
+    {
+      "hex": "#3f3f55"
+    },
+    {
+      "hex": "#696a6a"
+    },
+    {
+      "hex": "#9b9c91"
+    },
+    {
+      "hex": "#c7c7b3"
+    },
+    {
+      "hex": "#eee5cf"
+    },
+    {
+      "hex": "#365b3d"
+    },
+    {
+      "hex": "#527a49"
+    },
+    {
+      "hex": "#71936b"
+    },
+    {
+      "hex": "#a4bb72"
+    },
+    {
+      "hex": "#674c3b"
+    },
+    {
+      "hex": "#987051"
+    },
+    {
+      "hex": "#c49a6c"
+    },
+    {
+      "hex": "#dfbf8a"
+    },
+    {
+      "hex": "#35566b"
+    },
+    {
+      "hex": "#558999"
+    },
+    {
+      "hex": "#8bbbc1"
+    },
+    {
+      "hex": "#914b4b"
+    },
+    {
+      "hex": "#c46c56"
+    },
+    {
+      "hex": "#e5ac69"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "hibit_plate: the colours of palette_env.hex"
+}

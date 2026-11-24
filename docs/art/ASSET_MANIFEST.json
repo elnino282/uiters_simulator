@@ -19,13 +19,40 @@
     }
   },
   "counts": {
-    "approved": 92,
+    "approved": 94,
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
     "review": 47
   },
   "assets": [
+    {
+      "id": "app_icon_uit_v01",
+      "category": "ui",
+      "description": "The game's icon (window, taskbar, browser tab and home-screen icon of the Web build): the UIT logo on the UI's paper colour with an ink border. Replaces the engine's default icon; the engine's boot picture is turned off as well (project.godot).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/web/opening/make_assets.py on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is kept, the file's checkerboard background is removed, nothing is redrawn. Not pixel art: an icon is shown by the operating system and the browser at their own sizes."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/icon/app_icon_uit_v01.png",
+      "expected_size": {
+        "width": 256,
+        "height": 256,
+        "frame_width": 256,
+        "frame_height": 256
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, requested 2026-11-25",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it as the game's icon on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/app_icon_uit_v01.json"
+    },
     {
       "id": "bb_side_athlete_shadow_v01",
       "category": "effect",
@@ -2568,9 +2595,40 @@
       "manifest": "docs/art/manifests/ui_kit_wood_v1.json"
     },
     {
+      "id": "ui_title_flag_yard_v01",
+      "category": "ui",
+      "description": "Key art for the title screen (Opening Experience, direction D): a front view of the Sân cờ in front of Tòa E with the big U, I, T letters, the yellow welcome sign, the five flagpoles and the palms. 640x360, opaque. It follows the composition of the photo the Web loading screen will show, so that the photo can break into pixels and settle on this picture. The backdrop of the title screen since 2026-11-25.",
+      "source_refs": {
+        "depends_on": [
+          "ui_font_uiters_pixel"
+        ],
+        "reference_files": [],
+        "provenance": "Master: Agent Sprite Forge generate2dmap (baked_scene_mode) through generate2dmedia route_media.py, route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend), 2026-11-24; prompt, job and result in game/art_source/ui_title_flag_yard_v01/master_v1/ (sha256 746f92b2262566184929adce4b90dc6d52a5beef848277c7c8cbc2035737c101). References given to the model, in game/art_source/ui_title_flag_yard_v01/reference/: the owner's AI-sharpened front view (composition) and two of the owner's real photos (truth of the letters, poles and building). Reduced with generate2dmap hibit_plate.py to 640x360 on the 20 environment colours of upl_core_v1 (palette_env.hex: no skin ramp, no UIT brand blues), in plate_v1/. Finished by rule in compose.py (Claude Code): the three letters redrawn on exact shapes (steel frame, teal glass with fins), the T's stem centred under its bar (the plate had merged it with the flagpole behind, which is drawn again two pixels wide), the three flags redrawn after the owner's review of 2026-11-25 (the two white UIT flags hang limp in a narrow drape tied to their poles, with no gap and no logo showing; the national flag flies open, 30x20, with a five-pointed star in its middle), the master's blank sign bands turned into a low hedge, and the words WELCOME TO / UNIVERSITY OF INFORMATION TECHNOLOGY set in Uiters Pixel Bold. A front view on purpose, unlike the top-down campus art: it is an illustration for the title, not a map piece. Open points for the review: the sign's yellow is the palette's e5ac69 (the palette has no pure yellow); the lettering is baked into the picture; the planters and the inlaid plaza appear together as on the reference, which the real photos do not confirm (docs/CAMPUS_REFERENCE.md)."
+      },
+      "editable_source": "game/art_source/ui_title_flag_yard_v01/candidate_v1.png",
+      "exported_png": "game/assets/ui/title/ui_title_flag_yard_v01.png",
+      "expected_size": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/title_screen.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, approved 2026-11-25 after three review rounds (the T, the flags, the limp flags)",
+      "rights": "Original game art made from the owner's photos, which the owner says are free to use (2026-11-24). The UIT name and the letters on the monument belong to the University of Information Technology; the owner allowed the title art on 2026-11-24. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/ui_title_flag_yard_v01.json"
+    },
+    {
       "id": "ui_title_gate_a_v01",
       "category": "ui",
-      "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it.",
+      "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it. Not shown since 2026-11-25: the title screen uses ui_title_flag_yard_v01; the file and its builder are kept.",
       "source_refs": {
         "depends_on": [
           "uit_gate_stone_sign_v04",
@@ -2590,9 +2648,7 @@
         "frame_height": 360
       },
       "pivot": null,
-      "godot_scenes": [
-        "game/scenes/ui/title_screen.tscn"
-      ],
+      "godot_scenes": [],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",

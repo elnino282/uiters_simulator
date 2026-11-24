@@ -11,6 +11,10 @@ const SCREEN_SIZE := Vector2(640, 360)
 const BUTTON_HEIGHT := 24.0
 const BUTTON_GAP := 4.0
 const SAFE_MARGIN := 8.0
+## The parts of the title's key art (ui_title_flag_yard_v01) that the buttons must not cover: the three flags, and
+## the letters with the sign and the planters under them.
+const TITLE_FLAGS := Rect2(274, 50, 78, 50)
+const TITLE_MONUMENT := Rect2(150, 178, 340, 108)
 
 
 ## Stands in for the campus map, which closes on Esc from _unhandled_key_input.
@@ -52,12 +56,11 @@ func _test_title_signals() -> void:
 	var screen := cell.get_child(0) as TitleScreen
 	var start_calls := record(screen.start_requested)
 	var quit_calls := record(screen.quit_requested)
-	check_eq(screen.title_text(), "UITERS", "The title is the game's name, UITERS (audit Sprint 3)")
 	check((screen.get_node("%Start") as Button).has_focus(), "Bắt đầu takes first focus")
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size(), 1, "ui_accept on Bắt đầu emits start_requested")
-	await tap_action(&"ui_down")
-	await tap_action(&"ui_down")
+	await tap_action(&"ui_right")
+	await tap_action(&"ui_right")
 	await tap_action(&"ui_accept")
 	check_eq(quit_calls.size(), 1, "ui_accept on Thoát emits quit_requested")
 	check(ResourceLoader.exists(TitleScreen.GAME_SCENE), "Bắt đầu points at a real scene")
@@ -76,37 +79,37 @@ func _test_title_navigation() -> void:
 	var hint := screen.get_node("%Hint") as Label
 	check(screen.get_node_or_null("%Continue") == null, "No Tiếp tục: there is no local save")
 	var fullscreen := screen.get_node("%Fullscreen") as UiMenuButton
-	await tap_action(&"ui_down")
-	check(fullscreen.has_focus(), "ui_down reaches Toàn màn hình")
+	await tap_action(&"ui_right")
+	check(fullscreen.has_focus(), "ui_right reaches Toàn màn hình")
 	var asked := record(screen.fullscreen_requested)
 	await tap_action(&"ui_accept")
 	check_eq(asked, [[true]], "Toàn màn hình asks for fullscreen")
 	check_eq(fullscreen.text, TitleScreen.FULLSCREEN_OFF, "and then offers the way back")
 	await tap_action(&"ui_accept")
 	check(asked.size() == 2 and asked[1] == [false] and fullscreen.text == TitleScreen.FULLSCREEN_ON, "A second press asks to leave it")
-	await tap_action(&"ui_down")
-	check(quit_button.has_focus(), "ui_down reaches Thoát")
-	await tap_action(&"ui_down")
-	check(quit_button.has_focus(), "ui_down stops at the last button")
-	await tap_action(&"ui_up")
-	await tap_action(&"ui_up")
-	check(start.has_focus(), "ui_up returns to the first button")
-	await tap_action(&"ui_left")
-	check(start.has_focus(), "ui_left stays in the column")
 	await tap_action(&"ui_right")
-	check(start.has_focus(), "ui_right stays in the column")
+	check(quit_button.has_focus(), "ui_right reaches Thoát")
+	await tap_action(&"ui_right")
+	check(quit_button.has_focus(), "ui_right stops at the last button")
+	await tap_action(&"ui_left")
+	await tap_action(&"ui_left")
+	check(start.has_focus(), "ui_left returns to the first button")
+	await tap_action(&"ui_up")
+	check(start.has_focus(), "ui_up stays in the row")
+	await tap_action(&"ui_down")
+	check(start.has_focus(), "ui_down stays in the row")
 	quit_button.disabled = true
 	quit_button.lock_reason = "Khoá để thử"
 	var start_calls := record(screen.start_requested)
 	var quit_calls := record(screen.quit_requested)
-	check_eq(hint.text, "", "No lock reason before the locked button has focus")
-	await tap_action(&"ui_down")
-	await tap_action(&"ui_down")
+	check(hint.text == "" and not hint.visible, "No lock reason, and no empty row for it, before the locked button has focus")
+	await tap_action(&"ui_right")
+	await tap_action(&"ui_right")
 	check(quit_button.has_focus() and quit_button.shows_focus(), "A focused locked button shows the cursor")
-	check_eq(hint.text, quit_button.lock_reason, "A focused locked button shows why it is locked")
+	check(hint.text == quit_button.lock_reason and hint.visible, "A focused locked button shows why it is locked")
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size() + quit_calls.size(), 0, "A locked button does not press")
-	await tap_action(&"ui_up")
+	await tap_action(&"ui_left")
 	check(fullscreen.has_focus() and hint.text.is_empty(), "The lock reason clears when focus leaves")
 	cell.free()
 
@@ -118,8 +121,8 @@ func _test_title_web() -> void:
 	check(quit_button.visible, "Thoát shows on desktop")
 	screen.apply_platform(true)
 	check(not quit_button.visible, "Thoát hides on Web")
-	await tap_action(&"ui_down")
-	await tap_action(&"ui_down")
+	await tap_action(&"ui_right")
+	await tap_action(&"ui_right")
 	check((screen.get_node("%Fullscreen") as Button).has_focus(), "Focus stops at Toàn màn hình and never lands on the hidden Thoát")
 	cell.free()
 
@@ -128,51 +131,56 @@ func _test_title_layout() -> void:
 	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "animate": false})
 	var screen := cell.get_child(0) as TitleScreen
 	var backdrop := screen.get_node("%Backdrop") as TextureRect
-	check_eq(backdrop.texture.get_size(), Vector2(960, 360), "The backdrop is gate A, one and a half screens wide")
-	check(backdrop.get_global_rect().encloses(Rect2(Vector2.ZERO, SCREEN_SIZE)), "and it covers the screen")
-	var letters := (screen.get_node("%Logo") as Control).get_children()
-	check(letters.size() == 6 and letters.all(func(l: Node) -> bool: return (l as Label).theme_type_variation == &"OnlineLogo"), "The name is six logo letters")
-	check_eq((screen.get_node("%Plaque") as Control).theme_type_variation, &"OnlineTitlePanel", "on the kit's wood title plaque")
-	check_eq((screen.get_node("%Subtitle") as Label).text, "Đời sống sinh viên UIT · Online", "with the subtitle of the login screen")
+	check_eq(backdrop.texture.get_size(), SCREEN_SIZE, "The backdrop is the Sân cờ key art, one screen exactly")
+	check_eq(backdrop.get_global_rect(), Rect2(Vector2.ZERO, SCREEN_SIZE), "and it covers the screen")
+	check(screen.get_node_or_null("%Plaque") == null, "No UITERS plaque over the picture (owner, 2026-11-25)")
 	check_eq((screen.get_node("%Hint") as Label).theme_type_variation, &"UiMetaLabel", "Lock reason uses the label tier")
-	_check_list([screen.get_node("%Start"), screen.get_node("%Fullscreen"), screen.get_node("%Quit")], "Title")
+	# Opening Experience (2026-11-25): the buttons are one row on the plaza, and nothing covers the monument.
+	var row: Array[Rect2] = []
+	for button: Control in [screen.get_node("%Start"), screen.get_node("%Fullscreen"), screen.get_node("%Quit")]:
+		row.append(button.get_global_rect())
+	for i in row.size():
+		check_eq(row[i].size.y, BUTTON_HEIGHT, "Title button %d height" % i)
+		check_eq(row[i].position.y, row[0].position.y, "Title button %d sits on the row" % i)
+		if i > 0:
+			check_eq(row[i].position.x - row[i - 1].end.x, BUTTON_GAP, "Title button %d gap" % i)
+	check_eq(row[0].position.x + row[2].end.x, SCREEN_SIZE.x, "The row is centred")
+	var panel := (screen.get_node("%Panel") as Control).get_global_rect()
+	check(not panel.intersects(TITLE_FLAGS) and not panel.intersects(TITLE_MONUMENT), "The flags, the letters, the sign and the planters stay in view")
 	_check_screen(screen, "Title")
 	cell.free()
 
 
-## Audit Sprint 3: the title moves (plaque and buttons slide in, the subtitle types, the backdrop pans, a glint runs
-## over the letters) and settles exactly where the still screen stands, on whole pixels.
+## The title's buttons rise into place by whole pixels and settle exactly where the still screen has them.
 func _test_title_motion() -> void:
 	var still_cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "animate": false})
 	var still := still_cell.get_child(0) as TitleScreen
-	var plaque_rect := (still.get_node("%Plaque") as Control).get_rect()
 	var panel_rect := (still.get_node("%Panel") as Control).get_rect()
-	check_eq((still.get_node("%Backdrop") as Control).position.x, -160.0, "Still: the backdrop rests on its middle")
 	still_cell.free()
 	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
 	var screen := cell.get_child(0) as TitleScreen
-	var plaque := screen.get_node("%Plaque") as Control
 	var panel := screen.get_node("%Panel") as Control
-	var subtitle := screen.get_node("%Subtitle") as Label
 	check((screen.get_node("%Start") as Button).has_focus(), "Bắt đầu has the focus while the screen is still moving")
-	check(plaque.position.y < plaque_rect.position.y and panel.position.y > panel_rect.position.y, "The plaque starts above and the buttons below")
-	check(subtitle.visible_characters == 0, "The subtitle has not typed yet")
+	check(panel.position.y > panel_rect.position.y, "The buttons start below")
 	var whole := true
-	var glinted := false
-	var x0 := (screen.get_node("%Backdrop") as Control).position.x
 	for i in 150:
 		await ticks(1)
-		whole = whole and plaque.position == plaque.position.round() and panel.position == panel.position.round()
-		for letter: Label in (screen.get_node("%Logo") as Control).get_children():
-			glinted = glinted or letter.get_theme_color(&"font_color") == TitleScreen.GLINT
+		whole = whole and panel.position == panel.position.round()
 	check(whole, "Everything moves by whole pixels")
-	check_eq(plaque.get_rect(), plaque_rect, "The plaque settles where the still screen has it")
-	check_eq(panel.get_rect(), panel_rect, "and so do the buttons")
-	check(subtitle.visible_characters >= subtitle.text.length() or subtitle.visible_ratio >= 1.0, "The subtitle typed itself out")
-	check(glinted, "A glint ran over the letters")
-	check((screen.get_node("%Backdrop") as Control).position.x != x0, "The backdrop pans")
+	check_eq(panel.get_rect(), panel_rect, "The buttons settle where the still screen has them")
+	check_eq((screen.get_node("%Backdrop") as Control).position, Vector2.ZERO, "The backdrop stays still: the loading photo settles on it")
 	check(screen.get_node("UiAudio") is UiAudio, "The title has the UI sounds")
 	cell.free()
+	# On the Web the page's loading screen is on top at first: the buttons wait off screen for it.
+	var gate := [false]
+	var waiting_cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "opening_done": func() -> bool: return gate[0]})
+	var waiting := waiting_cell.get_child(0) as TitleScreen
+	await ticks(40)
+	check((waiting.get_node("%Panel") as Control).position.y >= SCREEN_SIZE.y, "The buttons wait below the screen for the page's loading screen")
+	gate[0] = true
+	await ticks(60)
+	check_eq((waiting.get_node("%Panel") as Control).get_rect(), panel_rect, "Then the buttons rise")
+	waiting_cell.free()
 
 
 func _test_pause_action() -> void:
@@ -439,7 +447,7 @@ func _test_menu_button_look() -> void:
 	check(cursor.x + UiMarks.CURSOR_SIZE.x < text_left, "Cursor stands left of the label")
 	check(cursor.x >= 2.0, "Cursor stays inside the borders")
 	check_eq(cursor, cursor.floor(), "Cursor sits on whole pixels")
-	await tap_action(&"ui_down")
+	await tap_action(&"ui_right")
 	check_eq(_bg(locked, &"disabled"), "c7c7b3", "Focused locked button keeps the locked colour")
 	check_eq(locked.get_theme_color(&"font_disabled_color").to_html(false), "696a6a", "Focused locked button keeps the locked text")
 	check(locked.get_draw_mode() == BaseButton.DRAW_DISABLED, "Focused locked button still draws as locked")
