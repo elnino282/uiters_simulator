@@ -120,3 +120,35 @@ browser window, public access through the tunnel.
 - The VPS is a laptop on home Wi-Fi: uptime depends on power and Wi-Fi (lid close is ignored, it runs on AC).
 - Backups live on the same disk. Copy them off the machine from time to time:
   `rsync -a vps:apps/uiters/backups/ ~/Backups/uiters/`.
+
+## 8. Build in CI, deploy with one button (2026-11-25; not switched on yet)
+
+Two workflows share `deploy/build_release.sh` with `deploy/deploy.sh`, so CI and the Mac build the same release.
+
+- **`.github/workflows/build.yml` ("Build release"):** on every push to `main` (and by hand). Downloads the pinned
+  editor and the 4.7.2 export templates (SHA-512 checked, cached), exports both presets, precompresses, and uploads one
+  artifact, `uiters-release` (a tar, kept 14 days). It never touches the VPS: a merge that breaks the export shows up
+  here.
+- **`.github/workflows/deploy.yml` ("Deploy to the VPS"):** only by hand (Actions → Deploy to the VPS → Run workflow)
+  or when a `v*` tag is pushed. Never after a merge on its own: a deploy disconnects every player for a few seconds.
+  It takes the artifact of the newest successful build of that commit (or of the run given as `build_run_id`), makes a
+  hard-linked copy of the live release, rsyncs over it and runs `deploy/remote/activate.sh`, exactly like the second
+  half of `deploy.sh`: database backup, switch, health check, automatic rollback.
+- **Where it runs:** on a self-hosted runner on the VPS itself, label `uiters-vps`. The VPS is not reachable from the
+  Internet over SSH, and this way GitHub holds no SSH key: the runner connects out to GitHub. Workflows that run on it
+  are started only by the owner (no `pull_request` trigger); keep it that way, the runner's user is in the `docker`
+  group.
+
+One-time setup, by the owner:
+
+1. GitHub → repository → Settings → Actions → Runners → New self-hosted runner (Linux x64). Run the shown commands on
+   the VPS as `quynhdev`, add the label `uiters-vps` when `config.sh` asks, then `sudo ./svc.sh install quynhdev` and
+   `sudo ./svc.sh start` (or run `./run.sh` in tmux without sudo).
+2. Settings → Environments → New environment `staging`. On a paid plan, add yourself as a required reviewer so
+   every deploy waits for a click; on the free plan a private repository cannot require reviewers, and the manual
+   start is the only gate.
+3. The VPS needs `rsync`, `python3`, `curl` and `tar` (all used by the scripts already there).
+4. First run: start "Build release" on `main`, then "Deploy to the VPS" on `main`. Check `deploy/ctl.sh status`.
+
+`deploy/deploy.sh` from the Mac keeps working and stays the fallback. Not tested yet: both workflows on GitHub (the
+build script was run on the Mac only), the Linux export in CI, the self-hosted runner.

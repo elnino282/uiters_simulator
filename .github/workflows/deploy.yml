@@ -1,0 +1,68 @@
+name: Deploy to the VPS
+# Ships one artifact of "Build release" to the VPS and makes it live, the way the second half of deploy/deploy.sh
+# does: a hard-linked copy of the live release, rsync over it, then deploy/remote/activate.sh (database backup,
+# switch, health check, automatic rollback). Never runs on its own after a merge: only when started by hand, or when
+# a v* tag is pushed. Runs on a self-hosted runner on the VPS itself (label "uiters-vps"), so GitHub holds no SSH
+# key and the VPS opens no port. See docs/DEPLOYMENT.md.
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: 'Run ID of a "Build release" run to ship (empty: the newest successful one for this commit)'
+        required: false
+        default: ''
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: [self-hosted, uiters-vps]
+    environment: staging
+    timeout-minutes: 20
+    env:
+      UITERS_APP_DIR: ${{ vars.UITERS_APP_DIR }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID_INPUT: ${{ inputs.build_run_id }}
+    steps:
+      - name: Find the build to ship
+        id: build
+        run: |
+          set -euo pipefail
+          run_id="${RUN_ID_INPUT:-}"
+          if [[ -z "$run_id" ]]; then
+            run_id="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" \
+              | python3 -I -c 'import json, sys; runs = json.load(sys.stdin)["workflow_runs"]; print(runs[0]["id"] if runs else "")')"
+          fi
+          [[ "$run_id" =~ ^[0-9]+$ ]] || { echo "No successful \"Build release\" run for $GITHUB_SHA: run it first, or give build_run_id." >&2; exit 1; }
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: uiters-release
+          run-id: ${{ steps.build.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/artifact
+      - name: Upload into releases/ and activate
+        run: |
+          set -euo pipefail
+          app="${UITERS_APP_DIR:-$HOME/apps/uiters}"
+          stage="$RUNNER_TEMP/release"
+          rm -rf "$stage" && mkdir -p "$stage"
+          tar -C "$stage" -xf "$RUNNER_TEMP/artifact/uiters-release.tar"
+          ver="$(cat "$stage/VERSION")"
+          [[ "$ver" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]+$ ]] || { echo "Unexpected version: $ver" >&2; exit 1; }
+          mkdir -p "$app/releases"
+          # Start from a hard-linked copy of the live release so unchanged files are not stored twice; rsync
+          # replaces changed files with new inodes, so the live release is untouched.
+          if [[ -d "$app/current/server" && ! -d "$app/releases/$ver" ]]; then cp -al "$app/current/." "$app/releases/$ver"; fi
+          rsync -a --checksum --delete "$stage/" "$app/releases/$ver/"
+          bash "$app/releases/$ver/deploy/remote/activate.sh" "$ver"
+          echo "Live: \`$ver\` (build run ${{ steps.build.outputs.run_id }})" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean up
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/release" "$RUNNER_TEMP/artifact"

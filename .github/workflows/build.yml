@@ -1,0 +1,67 @@
+name: Build release
+# Builds what deploy/deploy.sh builds on the Mac (deploy/build_release.sh): the "Web Hosted" export, the Linux
+# server, the loading screen's pictures and the deploy scripts, as one artifact. It never touches the VPS;
+# .github/workflows/deploy.yml ships an artifact made here. See docs/DEPLOYMENT.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_TEMPLATES: 4.7.2.stable
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned Godot editor
+        run: |
+          curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          chmod +x "Godot_v${GODOT_VERSION}_linux.x86_64"
+          echo "GODOT=$PWD/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Restore export templates
+        id: templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATES }}
+          key: godot-export-templates-${{ env.GODOT_VERSION }}-web-nothreads-linux-x86_64
+      - name: Download export templates (checksum verified)
+        if: steps.templates.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
+          file="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          curl -fL --retry 3 -o "$file" "$base/$file"
+          curl -fL --retry 3 -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep " $file\$" SHA512-SUMS.txt | sha512sum -c -
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATES}"
+          mkdir -p "$dest"
+          # Only what the two presets need: the Web release template without threads and the Linux release binary.
+          unzip -q -j "$file" templates/version.txt templates/web_nothreads_release.zip templates/linux_release.x86_64 -d "$dest"
+          rm -f "$file"
+      - name: Install brotli
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq brotli
+      - name: Import the project
+        run: |
+          "$GODOT" --headless --path game --editor --quit
+      - name: Build the release
+        run: |
+          ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)"
+          deploy/build_release.sh "$ver" "$RUNNER_TEMP/release"
+          # A tar keeps the executable bits that an artifact upload drops.
+          tar -C "$RUNNER_TEMP/release" -cf "$RUNNER_TEMP/uiters-release.tar" .
+          echo "Release \`$ver\`" >> "$GITHUB_STEP_SUMMARY"
+          du -sh "$RUNNER_TEMP/release/web" "$RUNNER_TEMP/release/server" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uiters-release
+          path: ${{ runner.temp }}/uiters-release.tar
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
