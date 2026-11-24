@@ -151,6 +151,7 @@ func _start_match() -> void:
 	screen.leave_requested.connect(leave_requested.emit)
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 	next_seed = 0
+	screen.settings = settings
 	screen.my_look = _player_look()
 	screen.start(mode, difficulty, rng_seed)
 	# The server notes the match (ServerScores, NpcMatchScoreGame); offline nothing is sent.
@@ -180,6 +181,7 @@ func _start_tutorial(chapter: int) -> void:
 	screen.chapters_requested.connect(open_tutorial)
 	screen.match_requested.connect(_on_mode_chosen.bind(&"npc_1v1"))
 	screen.exit_requested.connect(open.bind(court_id))
+	screen.screen.settings = settings
 	screen.screen.my_look = _player_look()
 	screen.start(chapter, next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1)
 
@@ -275,6 +277,7 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 	var names := PackedStringArray()
 	for seat_name: Variant in info.get("names", []):
 		names.append(str(seat_name))
+	screen.settings = settings
 	screen.my_look = _player_look()
 	screen.start_online(_client, mode, names)
 	online_changed.emit()

@@ -83,6 +83,9 @@ var _last_action: PackedInt32Array = PackedInt32Array()
 var _pause: Control
 var _how_to: Control
 var audio := VersusAudio.new()
+var settings: LocalSettings
+## Set false by VersusTutorial during DEMO/DONE so touch buttons hide while watching the bot.
+var touch_allowed: bool = true
 ## Physics frames since the start (the slow motion steps the match on every slowmo_every-th one).
 var _frame: int = 0
 ## For the sounds: the countdown digit last shown, whether the player's meter was in its green window, and per seat
@@ -101,6 +104,7 @@ var _whistled_overtime: int = 0
 @onready var ball_view: VersusBall = %Ball
 @onready var fx: SideFx = %Fx
 @onready var hud: VersusHud = %Hud
+@onready var _touch_hud: VersusTouchHud = %TouchHud
 
 
 func _ready() -> void:
@@ -192,6 +196,7 @@ func pause() -> void:
 		audio.set_paused(true)
 	if _pause != null and not tutorial:
 		_pause.call(&"open", is_online())
+	_refresh_touch_hud()
 
 
 func resume() -> void:
@@ -204,6 +209,7 @@ func resume() -> void:
 		_pause.call(&"close")
 	if _how_to != null:
 		_how_to.hide()
+	_refresh_touch_hud()
 
 
 ## The court's drawing stands still for `ticks` view ticks (the match goes on).
@@ -258,6 +264,9 @@ func slow_motion() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		_refresh_touch_hud()
 	if tutorial or not is_visible_in_tree() or sim == null or event.is_echo() or not event.is_action_pressed(&"pause"):
 		return
 	if _how_to != null and _how_to.visible:
@@ -326,6 +335,21 @@ func _refresh() -> void:
 	var lead := absi(sim.rules.score[0] - sim.rules.score[1])
 	audio.tense = sim.rules.ticks_left <= SOUNDS.tense_seconds * 60 or (lead <= SOUNDS.tense_margin and sim.tick > PARAMS.inbound_ticks)
 	audio.advance()
+	_refresh_touch_hud()
+
+
+func _refresh_touch_hud() -> void:
+	if _touch_hud == null:
+		return
+	var touch := TouchSettings.is_enabled(settings)
+	var active := touch and touch_allowed and sim != null and my_seat >= 0 and not paused and not is_over() and (_how_to == null or not _how_to.visible)
+	_touch_hud.set_active(active)
+	if active and my_seat < sim.athletes.size():
+		_touch_hud.set_super_ready(sim.athletes[my_seat].energy >= sim.params.energy_max)
+	(%Hints as Control).visible = not is_online() and not touch
+	var pause_hint := hud.get_node_or_null("PauseHint") as Control
+	if pause_hint != null:
+		pause_hint.visible = not touch
 
 
 ## The countdown beeps, and the bell when the player's shot meter enters its green window (a cue for the release).
@@ -533,11 +557,13 @@ func _open_how_to() -> void:
 	if _how_to.has_method(&"setup"):
 		_how_to.call(&"setup", false)
 	_how_to.show()
+	_refresh_touch_hud()
 	if _how_to.has_method(&"focus_default"):
 		_how_to.call(&"focus_default")
 
 
 func _close_how_to() -> void:
 	_how_to.hide()
+	_refresh_touch_hud()
 	if _pause != null:
 		_pause.call(&"open", is_online())

@@ -105,10 +105,49 @@ text = "PC"
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-disabled = true
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Android"
+
+[node name="AndroidColumns" type="HBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Left" type="VBoxContainer" parent="Panel/Rows/AndroidColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Move" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
+layout_mode = 2
+text = "← / → : Chạy · Chạm đúp để lướt"
+
+[node name="Down" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
+layout_mode = 2
+text = "Thủ : Giả ném (có bóng) · Chắn (không bóng)"
+
+[node name="Pause" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
+layout_mode = 2
+text = "II (góc trên trái) : Tạm dừng"
+
+[node name="Right" type="VBoxContainer" parent="Panel/Rows/AndroidColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="ThrowJump" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
+layout_mode = 2
+text = "Ném : Giữ thả vùng xanh · Nhảy : Bật nhảy / Chặn"
+
+[node name="StealDash" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
+layout_mode = 2
+text = "Cướp : Cướp bóng · Lướt : Tăng tốc né"
+
+[node name="Super" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
+layout_mode = 2
+text = "Siêu : Kích hoạt Siêu ném khi sáng màu"
 
 [node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
 layout_mode = 2

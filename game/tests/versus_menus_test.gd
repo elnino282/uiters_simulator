@@ -289,7 +289,11 @@ func _test_how_to() -> void:
 	var backs := record(screen.back_requested)
 	var android := screen.get_node("%AndroidTab") as Button
 	check((screen.get_node("%PcTab") as Button).button_pressed, "Cách chơi: the PC tab is lit")
-	check(android.disabled and android.tooltip_text == SOON, "Cách chơi: the Android tab is locked with the Sắp có tooltip")
+	check(not android.disabled, "Cách chơi: the Android tab is unlocked (PD-068)")
+	await _click(android)
+	check(android.button_pressed and (screen.get_node("%AndroidColumns") as Control).visible, "Cách chơi: Android tab shows touch controls")
+	await _click(screen.get_node("%PcTab"))
+	check((screen.get_node("%PcTab") as Button).button_pressed and not (screen.get_node("%AndroidColumns") as Control).visible, "Cách chơi: PC tab switches back")
 	screen.focus_default()
 	check(_focused() == screen.get_node("%Start"), "Cách chơi: focus starts on Đã hiểu, vào trận")
 	await tap_action(&"ui_accept")

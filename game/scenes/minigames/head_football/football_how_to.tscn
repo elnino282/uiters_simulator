@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
 
 [node name="FootballHowTo" instance=ExtResource("1_base")]
+android_enabled = false
 metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), football copy"
 
 [node name="CourtBack" parent="." index="0"]
