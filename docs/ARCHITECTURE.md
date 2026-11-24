@@ -160,9 +160,9 @@ autoload, node type or decision.
 - **Boot splash (2026-11-25, PD-071):** the main scene is `scenes/boot/splash.tscn` (`BootSplash`,
   `scripts/boot/boot_splash.gd`). Web: when the page's loading screen has settled on the key art, the splash dims it
   and shows "Nhấn để bắt đầu" (the press unlocks the browser's audio); a desktop build skips this. Then an
-  `AnimationPlayer` plays `full` (new device, about 6 s: ink shutter, the pixel UIT logo `ui_logo_uit_pixel_v01` in
-  blocks 16 → 1, the voice with the slogan "Chọn UIT, chọn để dẫn đầu" shown in its three phrases, the music rising
-  under the end of the voice) or `short` (logo and music, about 2.8 s) and opens the shutter on the title screen,
+  `AnimationPlayer` plays `full` (new device, about 6 s: a light shutter in the UI's paper colour closes over the picture, the pixel
+  UIT logo `ui_logo_uit_mark_v01` appears on it, with no frame, in blocks 16 → 1, the voice with the slogan "Chọn UIT, chọn để dẫn đầu" shown in its three phrases in the logo's blue, the music rising
+  under the end of the voice) or `short` (logo and music, about 2.8 s); then the shutter opens on the title screen,
   which it hosts as a child so that the music it owns loops on over the title; Bắt đầu takes the music down. A press,
   `ui_accept` or `ui_cancel` skips to the title. Everything it plays and every time is in
   `data/boot/boot_splash.tres` (`BootSplashConfig`); the two animations are built from it. `LocalSettings`

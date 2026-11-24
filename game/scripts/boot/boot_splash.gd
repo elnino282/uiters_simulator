@@ -1,7 +1,9 @@
 class_name BootSplash
 extends Control
-## The game's first scene (PD-071): the UIT logo appears in pixel blocks, a voice reads the slogan while its words
-## show in time, the music comes in under the voice, and the title screen opens. What plays and when is in
+## The game's first scene (PD-071): a light screen closes over the key art, the UIT logo appears on it in pixel
+## blocks, a voice reads the slogan while its words show in time, the music comes in under the voice, and the screen
+## opens on the title. The look is the owner's choice after two reviews (2026-11-25): a bright, plain screen in the
+## UI's paper colour, the logo with no frame around it, and the slogan in the logo's own blue. What plays and when is in
 ## BootSplashConfig (data/boot/boot_splash.tres); the AnimationPlayer's two animations, "full" and "short", are built
 ## from it.
 ## Web: the browser plays no sound before a press, so the splash first shows "Nhấn để bắt đầu" over the dimmed key
@@ -28,11 +30,11 @@ const SEEN_KEY := "intro_seen"
 const FULL := &"full"
 const SHORT := &"short"
 const LIBRARY := &"boot"
-## The shutter closes in steps of this many pixels, as the title's does.
-const SHUTTER_STEP := 20.0
 ## True in the page once its loading screen (web/shell.html) is gone; a page without one counts as done. Asked as
 ## 1 or 0: JavaScriptBridge.eval hands a JavaScript boolean back as an integer, so comparing it with `true` never holds.
 const PAGE_DONE_JS := "(window.uitersOpening === undefined || window.uitersOpeningDone === true) ? 1 : 0"
+## The light screen closes in steps of this many pixels, as the title's ink shutter does.
+const SHUTTER_STEP := 20.0
 ## Seconds the prompt is shown, then hidden, while it waits for the press.
 const PROMPT_BLINK := 0.6
 
@@ -55,8 +57,10 @@ var state: State = State.WAIT_PAGE
 ## True once a probe connection opened.
 var server_seen: bool = false
 var title: TitleScreen
+## How many times the voice was started (tests).
+var voice_plays: int = 0
 
-## 0 open … 1 closed: two ink bars from the top and the bottom, in SHUTTER_STEP steps.
+## 0 open … 1 closed: two paper-coloured bars from the top and the bottom, in SHUTTER_STEP steps.
 var shutter: float = 0.0:
 	set(value):
 		shutter = value
@@ -70,7 +74,7 @@ var logo_block: int = 0:
 	set(value):
 		logo_block = value
 		if is_node_ready():
-			_logo.visible = value > 0
+			_logo.modulate = Color.WHITE if value > 0 else Color.TRANSPARENT
 			(_logo.material as ShaderMaterial).set_shader_parameter(&"block", float(maxi(value, 1)))
 
 var _blink: float = 0.0
@@ -151,7 +155,7 @@ func begin_intro() -> void:
 	if state == State.INTRO or state == State.TITLE:
 		return
 	state = State.INTRO
-	_dim.hide()
+	_dim.show()
 	_prompt.hide()
 	var seen := bool(LocalSettings.new(settings_path).value(SETTINGS_SECTION, SEEN_KEY, false))
 	var animation := SHORT if seen else FULL
@@ -162,7 +166,8 @@ func begin_intro() -> void:
 ## Leaves the intro for the title now; the music still comes in.
 func skip() -> void:
 	if state == State.INTRO:
-		_player.stop()
+		# pause(), not stop(): stop() puts the tracks back to their first values, and the screen must open from where it is.
+		_player.pause()
 		_voice.stop()
 		_finish()
 
@@ -225,7 +230,10 @@ func _build(blocks: PackedInt32Array, step: float, hold: float, with_voice: bool
 	animation.track_set_path(calls, here)
 	var music_at := time
 	if with_voice:
-		animation.track_insert_key(calls, time, {"method": &"_play_voice", "args": []})
+		# A track of its own: the slogan's first part has the same time, and a track holds one key per time.
+		var voice_track := animation.add_track(Animation.TYPE_METHOD)
+		animation.track_set_path(voice_track, here)
+		animation.track_insert_key(voice_track, time, {"method": &"_play_voice", "args": []})
 		var shown := 0
 		for index in config.slogan_parts.size():
 			shown += config.slogan_parts[index].length()
@@ -244,6 +252,7 @@ func _build(blocks: PackedInt32Array, step: float, hold: float, with_voice: bool
 
 
 func _play_voice() -> void:
+	voice_plays += 1
 	_voice.play()
 
 
@@ -256,15 +265,15 @@ func _start_music() -> void:
 		_music.play()
 
 
-## The title goes under the closed shutter, the logo and the slogan leave, and the shutter opens on it.
+## The title goes under the closed light screen, the logo and the slogan leave, and the screen opens on it.
 func _finish() -> void:
 	if state == State.TITLE:
 		return
 	state = State.TITLE
 	intro_played = true
 	LocalSettings.new(settings_path).set_value(SETTINGS_SECTION, SEEN_KEY, true)
-	_dim.hide()
 	_prompt.hide()
+	_dim.hide()
 	logo_block = 0
 	_slogan.visible_characters = 0
 	_start_music()
@@ -274,18 +283,19 @@ func _finish() -> void:
 		packed = load(TITLE_SCENE) as PackedScene
 	title = packed.instantiate() as TitleScreen
 	title.settings_path = settings_path
-	# The title's buttons rise only when the shutter has opened on them.
+	# The title's buttons rise only when the light screen has opened on them.
 	title.opening_done = func() -> bool: return _title_revealed
 	title.start_requested.connect(_on_title_start)
 	_title_host.add_child(title)
+	# From where it is: a skip in the first moments finds it half closed.
 	var opening := create_tween()
-	opening.tween_property(self, ^"shutter", 0.0, config.shutter_seconds).from(1.0)
+	opening.tween_property(self, ^"shutter", 0.0, config.shutter_seconds * shutter)
 	opening.tween_callback(func() -> void:
 		_title_revealed = true
 		title_shown.emit())
 
 
-## Bắt đầu: the music goes down while the title's own shutter closes.
+## Bắt đầu: the music goes down while the title's shutter closes.
 func _on_title_start() -> void:
 	create_tween().tween_property(_music, ^"volume_db", config.music_silent_db, config.music_out_seconds)
 

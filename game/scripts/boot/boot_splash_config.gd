@@ -23,6 +23,7 @@ extends Resource
 @export var music_out_seconds: float = 0.3
 
 @export_group("Full intro")
+## The light screen closes over the picture, and opens on the title at the end, in this time.
 @export var shutter_seconds: float = 0.3
 ## The logo's block sizes, largest first; the last is 1.
 @export var logo_blocks: PackedInt32Array = PackedInt32Array([16, 12, 8, 6, 4, 3, 2, 1])

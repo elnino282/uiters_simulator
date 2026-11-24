@@ -22,6 +22,8 @@ ROOT = HERE.parents[2]
 SOURCE = ROOT / "game" / "references" / "opening" / "logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp"
 OUT = HERE / "candidate_v1.png"
 OUT_X4 = HERE / "candidate_v1_x4.png"
+# The same mark without the badge's frame, on paper: the boot splash shows it inside its own wood panel.
+OUT_MARK = HERE / "mark_v1.png"
 
 BADGE = 112
 MARK = 88
@@ -69,6 +71,11 @@ def mark() -> np.ndarray:
     return canvas
 
 
+def mark_only() -> Image.Image:
+    offset = (BADGE - MARK) // 2
+    return badge().crop((offset, offset, offset + MARK, offset + MARK))
+
+
 def badge() -> Image.Image:
     pixels = np.empty((BADGE, BADGE, 3), dtype=np.uint8)
     pixels[:, :] = INK
@@ -94,10 +101,12 @@ def badge() -> Image.Image:
 def main() -> int:
     image = badge()
     if "--check" in sys.argv:
-        same = OUT.exists() and np.array_equal(np.array(Image.open(OUT).convert("RGB")), np.array(image))
+        same = OUT.exists() and np.array_equal(np.array(Image.open(OUT).convert("RGB")), np.array(image)) \
+            and OUT_MARK.exists() and np.array_equal(np.array(Image.open(OUT_MARK).convert("RGB")), np.array(mark_only()))
         print("candidate_v1.png: " + ("up to date" if same else "differs from make_logo.py"))
         return 0 if same else 1
     image.save(OUT)
+    mark_only().save(OUT_MARK)
     image.resize((BADGE * 4, BADGE * 4), Image.NEAREST).save(OUT_X4)
     print(f"wrote {OUT.relative_to(ROOT)} {BADGE}x{BADGE}, {len(image.getcolors())} colours")
     return 0

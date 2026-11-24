@@ -107,14 +107,20 @@ func _test_full_intro() -> void:
 	check_eq((splash.get_node("%Anim") as AnimationPlayer).current_animation, "boot/full", "A new device gets the full intro")
 	var config := splash.config
 	await _seconds(config.shutter_seconds + 0.05)
-	check_eq((splash.get_node("%ShutterTop") as Control).offset_bottom, 180.0, "The shutter closes first")
-	check(splash.logo_block > 1 and (splash.get_node("%Logo") as Control).visible, "then the logo appears in large blocks")
+	var top := splash.get_node("%ShutterTop") as ColorRect
+	var slogan := splash.get_node("%Slogan") as Label
+	check_eq(top.offset_bottom, 180.0, "A light screen closes over the picture first")
+	check_eq(top.color.to_html(false), "eee5cf", "in the UI's paper colour, the logo's own ground: no frame round the logo")
+	check_eq(slogan.get_theme_color(&"font_color").to_html(false), "0954d3", "The slogan is in the logo's blue")
+	check(slogan.get_theme_font(&"font").resource_path.contains("uiters_pixel"), "and in Uiters Pixel")
+	check(splash.logo_block > 1 and (splash.get_node("%Logo") as Control).modulate.a == 1.0, "Then the logo appears in large blocks")
 	var first := splash.logo_block
 	await _seconds(config.logo_step_seconds * float(config.logo_blocks.size()))
 	check(splash.logo_block == 1 and first > 1, "and steps down to its own pixels")
 	check_eq(splash.shown_slogan(), "", "No slogan before the voice")
 	await _seconds(config.logo_hold_seconds + 0.1)
 	check_eq(splash.shown_slogan(), "Chọn UIT,", "The first words show when the voice starts")
+	check_eq(splash.voice_plays, 1, "and the voice itself was started")
 	await _seconds(config.slogan_cues[1])
 	check_eq(splash.shown_slogan(), "Chọn UIT, chọn", "the next with the second phrase")
 	await _seconds(config.slogan_cues[2] - config.slogan_cues[1])
@@ -125,9 +131,9 @@ func _test_full_intro() -> void:
 	check(splash.music_db() < config.music_db, "from low")
 	await _seconds(config.music_fade_seconds + config.end_hold_seconds + config.shutter_seconds + 0.3)
 	check_eq(splash.state, BootSplash.State.TITLE, "The intro ends on the title")
-	check(splash.title != null and splash.title.get_parent() == splash.get_node("%TitleHost"), "which the splash hosts under its shutter")
-	check_eq((splash.get_node("%ShutterTop") as Control).offset_bottom, 0.0, "The shutter has opened on it")
-	check(not (splash.get_node("%Logo") as Control).visible and splash.shown_slogan() == "", "The logo and the slogan are gone")
+	check(splash.title != null and splash.title.get_parent() == splash.get_node("%TitleHost"), "which the splash hosts under its light screen")
+	check(top.offset_bottom == 0.0 and not (splash.get_node("%Dim") as Control).visible, "The light screen has opened and the picture is clear")
+	check(splash.logo_block == 0 and splash.shown_slogan() == "", "The logo and the slogan are gone")
 	check(splash.music_playing() and is_equal_approx(splash.music_db(), config.music_db), "The music plays on at its level")
 	check(bool(LocalSettings.new(TEST_SETTINGS).value(BootSplash.SETTINGS_SECTION, BootSplash.SEEN_KEY, false)), "The device remembers that it saw the intro")
 	check(BootSplash.intro_played, "and so does this run")
@@ -147,7 +153,7 @@ func _test_short_intro() -> void:
 	for i in int(length * 60.0) + 30:
 		await ticks(1)
 		spoke[0] = spoke[0] or not splash.shown_slogan().is_empty()
-	check(not spoke[0], "It shows no slogan")
+	check(not spoke[0] and splash.voice_plays == 0, "It shows no slogan and plays no voice")
 	check(splash.state == BootSplash.State.TITLE and splash.music_playing(), "and reaches the title with the music")
 	check(length < 3.0, "in under three seconds (%.2f)" % length)
 	_unmount(splash)
@@ -198,13 +204,13 @@ func _test_skip() -> void:
 			await tap_action(StringName(way))
 		check_eq(splash.state, BootSplash.State.TITLE, "%s skips to the title" % way)
 		check(splash.title != null and splash.music_playing(), "with the music (%s)" % way)
-		check(not (splash.get_node("%Logo") as Control).visible, "and without the logo (%s)" % way)
 		await _seconds(splash.config.shutter_seconds + 0.2)
-		check_eq((splash.get_node("%ShutterTop") as Control).offset_bottom, 0.0, "The shutter opens on the title (%s)" % way)
+		check((splash.get_node("%ShutterTop") as Control).offset_bottom == 0.0 and not (splash.get_node("%Dim") as Control).visible, "The light screen opens and the picture is clear (%s)" % way)
+		check_eq(splash.logo_block, 0, "and the logo is gone (%s)" % way)
 		_unmount(splash)
 
 
-## The hosted title is the real one, its buttons wait for the shutter, and Bắt đầu takes the music down.
+## The hosted title is the real one, its buttons wait for the light screen to open, and Bắt đầu takes the music down.
 func _test_title_and_music() -> void:
 	var splash := await _mount()
 	var shown := record(splash.title_shown)
@@ -214,9 +220,9 @@ func _test_title_and_music() -> void:
 	check(title is TitleScreen and title.scene_file_path == BootSplash.TITLE_SCENE, "The title under the splash is title_screen.tscn itself")
 	title.handle_navigation = false
 	var panel := title.get_node("%Panel") as Control
-	check(panel.position.y >= SCREEN_SIZE.y and shown.is_empty(), "Its buttons wait below while the shutter is still closed")
+	check(panel.position.y >= SCREEN_SIZE.y and shown.is_empty(), "Its buttons wait below while the splash's screen is still closed")
 	await _seconds(splash.config.shutter_seconds + 1.0)
-	check_eq(shown.size(), 1, "title_shown says when the shutter has opened")
+	check_eq(shown.size(), 1, "title_shown says when the picture is clear")
 	check(panel.position.y < SCREEN_SIZE.y, "and then the buttons rise")
 	check((title.get_node("%Start") as Button).has_focus(), "Bắt đầu has the focus")
 	await _seconds(splash.config.music_fade_seconds)
