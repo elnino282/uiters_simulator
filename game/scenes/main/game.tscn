@@ -92,7 +92,8 @@ avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel")
 
 [node name="QuestHud" parent="HUD" instance=ExtResource("14_quest_hud")]
 
-[node name="Toast" parent="HUD" instance=ExtResource("15_toast")]
+[node name="Toast" parent="HUD" node_paths=PackedStringArray("below") instance=ExtResource("15_toast")]
+below = NodePath("../ClockPanel")
 
 [node name="ChatPanel" parent="HUD" instance=ExtResource("22_chat")]
 visible = false
@@ -141,3 +142,4 @@ listens = false
 metadata/note = "Out of the game flow since G10 (PD-057): Esc opens the five-tab menu and nothing pauses the online game."
 
 [connection signal="notice" from="Net" to="HUD/Toast" method="show_message"]
+[connection signal="period_changed" from="HUD/ClockPanel" to="HUD/QuestHud" method="set_period"]

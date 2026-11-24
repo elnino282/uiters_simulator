@@ -37,6 +37,7 @@ var locations: CampusLocations
 var gate: GateCheckpoint
 var campus_map: CampusPixelMap
 var npcs: Node2D
+var _level: LevelFacade
 var _active_target: Interactable = null
 ## The connections to the bound level, undone by the next bind_level().
 var _links := LevelLinks.new()
@@ -60,6 +61,7 @@ func _ready() -> void:
 ## Wires a newly loaded level (PD-018), after undoing the previous level's connections and guidance.
 func bind_level(level: LevelFacade) -> void:
 	_unbind_level()
+	_level = level
 	player = level.player
 	detector = level.detector
 	locations = level.locations
@@ -146,6 +148,7 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	player.set_controls_enabled(exploring)
 	detector.enabled = exploring
 	guidance.set_active(exploring)
+	_level.set_inspection_enabled(CampusDebugKeys.inspection_allowed(exploring))
 	if campus_map != null:
 		var map_active := exploring or mode == ModeController.Mode.MAP
 		campus_map.set_process_unhandled_key_input(map_active)

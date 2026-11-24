@@ -58,6 +58,8 @@ func configure(world_area: Rect2, actor: Node2D) -> void:
 	_scale = minf(inner.size.x / area.size.x, inner.size.y / area.size.y)
 	_origin = inner.position + (inner.size - area.size * _scale) * 0.5
 	_shapes.clear()
+	_labels.clear()
+	_gates.clear()
 	for category in ["lawn", "pavement", "walkway", "court_or_plaza", "road", "building"]:
 		for rec in result.records_in([category]):
 			for poly in rec.footprint.polygons:
@@ -96,6 +98,11 @@ func set_objective(world_position: Vector2, shown: bool) -> void:
 func set_objectives(world_positions: PackedVector2Array) -> void:
 	_objectives = world_positions
 	queue_redraw()
+
+
+## How many names the map draws: one per building and one per gate.
+func label_count() -> int:
+	return _labels.size() + _gates.size()
 
 
 func has_objective() -> bool:

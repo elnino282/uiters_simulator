@@ -51,6 +51,14 @@ func place_player(spawn_id: StringName) -> bool:
 	return true
 
 
+## Lets the level's inspection camera zoom and debug overlay keys (CampusDebugKeys) see input, or not. Only the
+## campus has them; other levels have nothing listening.
+func set_inspection_enabled(on: bool) -> void:
+	get_parent().set_process_unhandled_input(on)
+	if camera != null:
+		camera.set_process_unhandled_input(on)
+
+
 ## The door that leads to `target_level`, else the first door (an interior's way out), or null.
 func exit_to(target_level: StringName) -> LevelExit:
 	for door in exits:

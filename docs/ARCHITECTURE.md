@@ -17,6 +17,24 @@ Chi tiết lộ trình: [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md). Không thêm a
   - `VirtualStick` và `TouchActionButton`: tự đọc đa chạm (`InputEventScreenTouch`/`Drag` theo `event.index`) kèm chuột để test trên PC; tự `release_all()` khi ẩn hoặc thoát cây.
 - **HUD khám phá & sửa đầu vào** (`CampusTouchHud` trong `game.tscn`): hiện khi `EXPLORE` và cảm ứng đang bật, ẩn `KeyHints`, tự đẩy `VirtualStick` lên trên `ChatPanel` khi trong phòng. `SignView` và `CampusPixelMap` chuyển sang `_unhandled_input` (`GameplayRoot` đồng bộ bật/tắt `set_process_unhandled_input`); `DialogueBox` và `SignView` nhận chạm trực tiếp. `SettingsPage` có thêm hàng chọn **Cảm ứng** (`Tự động` / `Bật` / `Tắt`).
 
+## Audit Sprint 0 (2026-11-24)
+
+Five fixes from the quality audit; no new system.
+
+- **Inspection input (PD-033 amendment):** `GameplayRoot._on_mode_changed` calls
+  `LevelFacade.set_inspection_enabled(CampusDebugKeys.inspection_allowed(exploring))`. The facade turns
+  `_unhandled_input` on or off for the level root (the campus debug keys) and its camera (`PrototypeCamera` zoom).
+  So the wheel and keys of a dialogue, a menu or a minigame no longer reach the campus, and a release export has no
+  inspection keys. `main.tscn` run alone (no shell) keeps them.
+- **Toast and clock:** `Toast.below` (set to `ClockPanel` in `game.tscn`) puts a notice 4 px under the clock while
+  the clock shows, and back at the top margin when it hides. Before, the clock was drawn over the notice.
+- **Map names:** `CampusPixelMap.configure()` clears its building and gate names before it reads them again
+  (`set_panel` calls it on every level bind; the names piled up at two scales). It still reads the layout JSON on
+  every call (about 180 ms): caching that is a later step.
+- **Quest card:** `QuestHud.show_current()` hides the card when the loaded progress has no quest left to do, and the
+  card's period row follows the clock (`ClockPanel.period_changed` → `QuestHud.set_period`, wired in `game.tscn`).
+- **Dialogue:** Bình no longer explains the photo and album keys, which left the game flow in G0b.
+
 ## Sân thử UIT Head Football (2026-11-19)
 
 `FootballScreen` nhận hai cụm action `hf_p1_*` và `hf_p2_*`, giữ các lần nhấn ngắn giữa hai tick và chuyển hai mặt nạ nút vào `FootballMatch.step` ở 60 Hz. Lõi `RefCounted` sở hữu bóng, hai cầu thủ, pha trận, giờ và điểm. `FootballParams` chứa thông số chung. Mỗi tick chia đường đi của bóng thành các đoạn nhỏ hơn nửa bán kính và giải quyết tiếp xúc đồng thời của hai người từ cùng một trạng thái. Classic và Hybrid thay luật tiếp xúc. Hybrid và WOW cùng dùng một luật; Super là tùy chọn thử riêng. Xà cao 145 px và đỉnh cú nhảy nâng chân khoảng 98 px. Trong cửa sổ sút, bóng trong `kick_reach` quanh hông, thấp hơn đỉnh đầu và không ở sau lưng thì bị sút, nên cú vô-lê thắng va chạm đầu và thân. Classic dùng hai góc cố định: căng, và lốp cho bóng trên gối hoặc bóng trên cỏ trong `chip_reach`. Hybrid lấy hướng từ `kick_origin()` tới bóng, cộng `kick_upward_bias` rồi kẹp góc. Gốc này nằm ngay dưới mặt cỏ, nên bóng trên cỏ càng sát chân thì càng bổng. Tốc độ tăng theo `kick_flat_bonus` khi cú sút càng căng. Bóng và cầu thủ dùng lưới vật lý 1/256 px để giảm sai số trái/phải.
