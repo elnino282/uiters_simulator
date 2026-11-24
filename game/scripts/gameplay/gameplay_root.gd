@@ -147,4 +147,6 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	detector.enabled = exploring
 	guidance.set_active(exploring)
 	if campus_map != null:
-		campus_map.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.MAP)
+		var map_active := exploring or mode == ModeController.Mode.MAP
+		campus_map.set_process_unhandled_key_input(map_active)
+		campus_map.set_process_unhandled_input(map_active)

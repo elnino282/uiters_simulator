@@ -135,7 +135,7 @@ func set_locked(on: bool) -> void:
 
 
 ## `toggle_map` (M) opens and closes the map; `pause` (Esc) closes it before the pause menu sees it (PD-014).
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
 	if event.is_action_pressed(&"toggle_map"):

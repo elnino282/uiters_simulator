@@ -1,0 +1,105 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/touch_controls_test.gd
+## PD-068: TouchSettings (Auto / On / Off, first-touch auto-enable), VirtualStick, TouchActionButton,
+## CampusTouchHud visibility/hiding by mode, SettingsPage touch_mode persistence, and touch-friendly Map/SignView.
+
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const TEST_SETTINGS := "user://test_touch_controls_settings.cfg"
+
+
+func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	TouchSettings.reset_session_touch()
+	_test_touch_settings()
+	await _test_widgets()
+	await _test_shell_integration()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _test_touch_settings() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	check_eq(TouchSettings.mode_of(local), TouchSettings.Mode.AUTO, "Default touch mode is AUTO")
+	check(not TouchSettings.is_enabled(local), "AUTO is disabled on desktop before any touch")
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	check(TouchSettings.is_enabled(local), "ON enables touch controls on desktop")
+	TouchSettings.set_mode(local, TouchSettings.Mode.OFF)
+	check(not TouchSettings.is_enabled(local), "OFF disables touch controls")
+	TouchSettings.set_mode(local, TouchSettings.Mode.AUTO)
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	TouchSettings.note_touch_event(touch)
+	check(TouchSettings.is_enabled(local), "AUTO enables after first screen touch")
+	TouchSettings.reset_session_touch()
+
+
+func _test_widgets() -> void:
+	var btn := TouchActionButton.new()
+	btn.action = &"interact"
+	btn.label_text = "E"
+	btn.size = Vector2(44, 44)
+	root.add_child(btn)
+	await ticks(1)
+	var touch_down := InputEventScreenTouch.new()
+	touch_down.index = 0
+	touch_down.pressed = true
+	touch_down.position = Vector2(22, 22)
+	Input.parse_input_event(touch_down)
+	await ticks(1)
+	check(btn.is_pressed(), "TouchActionButton presses on screen touch")
+	check(Input.is_action_pressed(&"interact"), "TouchActionButton sets InputMap action")
+	btn.hide()
+	await ticks(1)
+	check(not btn.is_pressed(), "TouchActionButton releases when hidden")
+	check(not Input.is_action_pressed(&"interact"), "InputMap action is released when button hides")
+	btn.queue_free()
+
+	var stick := VirtualStick.new()
+	stick.size = Vector2(76, 76)
+	root.add_child(stick)
+	await ticks(1)
+	var stick_down := InputEventScreenTouch.new()
+	stick_down.index = 1
+	stick_down.pressed = true
+	stick_down.position = Vector2(38, 38)
+	Input.parse_input_event(stick_down)
+	var stick_drag := InputEventScreenDrag.new()
+	stick_drag.index = 1
+	stick_drag.position = Vector2(70, 38)
+	Input.parse_input_event(stick_drag)
+	await ticks(1)
+	check(Input.is_action_pressed(&"move_right"), "VirtualStick drag right triggers move_right")
+	stick.hide()
+	await ticks(1)
+	check(not Input.is_action_pressed(&"move_right"), "VirtualStick releases move_right when hidden")
+	stick.queue_free()
+	await ticks(1)
+
+
+func _test_shell_integration() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	check(game.touch_hud.visible, "CampusTouchHud is visible when touch_mode is ON and exploring")
+	check(not game.key_hints.visible, "KeyHints is hidden while CampusTouchHud is active")
+	game.gameplay.modes.request(ModeController.Mode.MENU)
+	game._refresh_bottom_hud()
+	await ticks(1)
+	check(not game.touch_hud.visible, "CampusTouchHud hides when entering MENU mode")
+	var map := game.level_host.facade().campus_map
+	map.locked = false
+	await tap_action(&"toggle_map")
+	check(not map.visible, "toggle_map action does not open map while MENU holds controls")
+	game.gameplay.modes.release(ModeController.Mode.MENU)
+	game._refresh_bottom_hud()
+	await ticks(1)
+	check(game.touch_hud.visible, "CampusTouchHud returns when back in EXPLORE")
+	await tap_action(&"toggle_map")
+	check(map.visible, "toggle_map action opens map in EXPLORE")
+	await tap_action(&"pause")
+	check(not map.visible, "pause action closes map")
+	game.queue_free()
+	await ticks(1)
