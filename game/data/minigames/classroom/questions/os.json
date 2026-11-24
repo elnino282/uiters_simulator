@@ -50,6 +50,78 @@
     "Luồng không dùng CPU"
    ],
    "answer": 0
+  },
+  {
+   "id": "q_os_005",
+   "kind": "text",
+   "text": "Bộ nhớ ảo cho phép tiến trình làm gì?",
+   "choices": [
+    "Chạy không cần CPU",
+    "Bỏ qua hệ điều hành",
+    "Dùng nhiều bộ nhớ hơn RAM thật",
+    "Tăng tốc ổ cứng"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_os_006",
+   "kind": "text",
+   "text": "Lệnh Linux nào đổi quyền truy cập của tệp?",
+   "choices": [
+    "chown",
+    "chdir",
+    "grep",
+    "chmod"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "q_os_007",
+   "kind": "text",
+   "text": "Semaphore dùng để làm gì?",
+   "choices": [
+    "Đồng bộ tài nguyên dùng chung",
+    "Nén tệp",
+    "Chống phân mảnh đĩa",
+    "Mã hóa mật khẩu"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_os_008",
+   "kind": "text",
+   "text": "Thuật toán thay trang nào thay trang lâu nhất chưa được dùng?",
+   "choices": [
+    "FIFO",
+    "LRU",
+    "Optimal",
+    "Clock"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_os_009",
+   "kind": "text",
+   "text": "Trong Linux, tiến trình đầu tiên được khởi động có PID bằng bao nhiêu?",
+   "choices": [
+    "0",
+    "10",
+    "1",
+    "100"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_os_010",
+   "kind": "text",
+   "text": "Chuyển ngữ cảnh (context switch) là gì?",
+   "choices": [
+    "Đổi ngôn ngữ giao diện",
+    "Khởi động lại máy",
+    "Sao chép tệp",
+    "CPU đổi sang tiến trình khác"
+   ],
+   "answer": 3
   }
  ]
 }

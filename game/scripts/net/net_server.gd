@@ -16,6 +16,8 @@ extends Node
 ## the campus when it comes out.
 ## Scores (G6b): ServerScores opens and checks minigame rounds, saves accepted ones, grants the headband and answers
 ## leaderboards.
+## Daily challenges (PD-070): ServerDaily derives each player's three challenges of the day and their progress from
+## the saved rounds; a finished day gives a title on the player's node.
 ## Friends (G10, PD-058): ServerFriends is the only writer of friendships; a player's friends who are online get
 ## their lists again when it enters a room or its connection ends.
 
@@ -54,6 +56,7 @@ var piano: ServerPiano
 var matches: ServerMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
+var daily: ServerDaily
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
@@ -103,6 +106,8 @@ func start() -> Error:
 	lobby.round_open_requested.connect(scores.open_round)
 	lobby.round_finish_requested.connect(scores.finish_round)
 	lobby.board_requested.connect(scores.board)
+	daily = ServerDaily.new(lobby, accounts, login)
+	scores.round_saved.connect(_refresh_daily)
 	piano = ServerPiano.new(lobby, scores, room_of, members)
 	matches = ServerMatches.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	if not get_tree().physics_frame.is_connected(matches.tick):
@@ -180,6 +185,7 @@ func _open_room(code: String) -> NetRoom:
 		room.classroom.sit_requested.connect(classroom.sit.bind(code))
 		room.classroom.stand_requested.connect(classroom.stand.bind(code))
 		room.classroom.answer_received.connect(classroom.answer.bind(code))
+		room.classroom.start_requested.connect(classroom.start_now.bind(code))
 		room.classroom.state_requested.connect(classroom.request_state.bind(code))
 	return room
 
@@ -264,6 +270,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	room_joined.emit(peer_id, code)
 	matches.member_ready(peer_id, login.account_of(peer_id), code)
 	friends.presence_changed(login.account_of(peer_id))
+	_refresh_daily(peer_id)
 
 
 func _leave(peer_id: int) -> void:
@@ -313,6 +320,16 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	_last_seen[peer_id] = RemotePlayer.now()
 	piano.member_arrived(peer_id)
 	classroom.level_changed(peer_id, level_id)
+
+
+## The peer's daily challenges, on entering a room and after each saved round (PD-070): the peer gets its list, and
+## its node carries the title it holds for the room to see (replicated on change).
+func _refresh_daily(peer_id: int) -> void:
+	var code := room_of(peer_id)
+	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
+	if node != null:
+		node.title = daily.title_of(peer_id)
+	daily.send(peer_id)
 
 
 ## The player's node in its room shows the new look to the others (replicated on change).

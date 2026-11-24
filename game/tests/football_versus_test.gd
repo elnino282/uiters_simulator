@@ -158,6 +158,19 @@ func _test_match() -> void:
 	check(sim.players[0].feet.x > before + 10, "The player's keys run seat 0")
 	await ticks(30)
 	check(not is_equal_approx(sim.players[1].feet.x, rival), "The computer moves seat 1")
+	# A kick that scores was on target, even when the look-ahead did not see it as goal-bound when it left the foot.
+	var kept: Dictionary = screen.stats[1].duplicate()
+	var touch := [sim.last_touch, sim.touch_style]
+	screen._kick_missed[1] = true
+	sim.last_touch = 1
+	sim.touch_style = sim.last_kick_style
+	screen._on_contact(&"goal", 1)
+	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "A kick that scores counts as on target")
+	screen._on_contact(&"goal", 1)
+	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "It counts once")
+	screen.stats[1] = kept
+	sim.last_touch = touch[0]
+	sim.touch_style = touch[1]
 
 
 func _test_pause() -> void:

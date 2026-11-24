@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-23 (roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (audit Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,42 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Audit Sprint 4 (2026-11-24, branch `feat/audit-sprint4`, not merged; details in ARCHITECTURE.md):** daily
+  challenges (PD-070: three a day from the saved rounds, shown on the quest card once the first quest is done, the
+  title "Chăm chỉ" over the name tag for a finished day); matches against the computer are saved on the server
+  (`versus_npc`, `football_npc`) and `tools/playtest_report.py` turns the database into a balance table
+  ([PLAYTEST.md](PLAYTEST.md)); one throw hint, football's shots on target fixed, Google's button rendered into a fresh
+  slot. **Waiting on the owner:** the playtest with five players; the computer's levels are unchanged until then.
+- **Audit Sprint 3 (2026-11-24, branch `feat/audit-sprint3`, not merged; details in ARCHITECTURE.md):** the title
+  screen shows **UITERS** on a plaque over a render of gate A, with motion (pan, drop-in, typed subtitle, letter glint,
+  closing shutter); the login screen drops its block scenery; the classroom lobby has **Vào học ngay** (alone:
+  question 1 comes 1.3 s after sitting down, was 60 s), opaque answer tiles, "Hiệp 1" chips and 66 questions (ten a
+  subject); An and Huy are 16x32 paperdolls; the Tòa A lobby and the CLC classroom have code-drawn surface art (floor,
+  walls, carpet and doorway; in the classroom also windows, door glass, curtains and air conditioners; status
+  `review`). Not done: a 16x32 guard; art for the classroom's desks and whiteboard.
+- **Audit Sprint 2 (2026-11-24, branch `feat/audit-sprint2`, not merged; details in ARCHITECTURE.md):** the campus
+  map reads its layout once and draws it as one mesh (map open 24 ms → 1.4 ms a frame, no hitch coming out of an
+  interior); a window smaller than 1280x720 scales by a fraction instead of dropping to 1x (PD-069: 1366x650 shows the
+  game at 85 % of the window, was 26 %), and the title screen has Toàn màn hình. Measured and not done: removing the
+  4,349 hidden campus nodes (2 ms faster to load, 12 MB less memory). Not done: 1440x900 and 1536x864 windows still
+  show 2x (69–71 % of the window) by the owner's choice of whole numbers from 2x up; no Web export was built or
+  measured on a 768p laptop.
+- **Audit Sprint 1 (2026-11-24, branch `feat/audit-sprint1`, not merged; details in ARCHITECTURE.md):** an
+  unreachable server or a lost connection opens the connection screen (Thử lại, or Xem thử trường with "Ngoại tuyến" in
+  the room's place); the map marks the play spots and, after the first quest completes, the "!" and the edge arrow lead
+  to the ones not seen yet (no second quest: GDD §2 #1); the HUD shows one big panel in the top-left corner at a time,
+  hides the empty emote bar and keeps the [E] prompt off the panels (30.6 % → 21–22 % of the screen in a room); the UI
+  has synthesised sounds and Ném bóng plays the court's sounds. Not done from that sprint's goals: the HUD is not under
+  15 % (the chat box needs the new layout, which was left for an A/B), there is no music or ambience on the campus, the
+  quest card can still cover the objective for its 4 s when the objective is in the top-left of the view, and nobody
+  has played it by hand.
+- **Audit Sprint 0 (2026-11-24, branch `fix/audit-sprint0`, not merged):** five fixes from the quality audit of
+  2026-11-24. The inspection zoom and the campus debug keys act only while exploring and only in debug builds (PD-033
+  amendment); a toast shows under the clock, not behind it; the campus map draws each name once; the quest card goes
+  away when the loaded progress has no quest left, and its period follows the clock; Bình no longer explains the removed
+  photo keys. Still open from that audit: the connection-failure screen, what to do after the first quest, map drawing
+  cost and integer scaling in the browser (both done in Sprint 2), HUD size, sound, and
+  the classroom's lobby and answer tiles. "Fur Elise" stays until the font gets "ü"; "Canteen" stays (owner, 2026-11-10).
 - **Classroom C1 (2026-11-23, PD-067):** E in the west opening of the Tòa C lobby goes into the CLC classroom, a shared
   greybox interior (16x22 tiles, 36 seats, screen and whiteboard, front and back doors back to the campus). The chairs are code-drawn pixel art after the owner's photo
   (`prop_class_chair_{back,front}_v01`, approved by the owner 2026-11-23); the desks are still greybox. No quiz in the room yet
@@ -123,6 +159,48 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Audit Sprint 4 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint4`): `validate.yml` has 95 Godot commands
+  (new: `daily_test` 148). Run on a copy of `game/` pointed at another server port: 94 exit 0 and `net_test` fails only
+  its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:
+  `football_versus_test` 55 (a scoring kick is on target), `shootout_test` 194 (the one throw hint). Unchanged counts
+  that cover the changed code: `scores_test` 59, `hud_widgets_test` 196, `net_rooms_test` 66, `game_shell_test` 30,
+  `versus_test` 55, `interior_presence_test` 31. Python: the nine `assets.yml` commands pass; `unittest` has 59 tests
+  (new: `test_playtest_report` 5). Played by hand-off script in the real shell against a separate server: one football
+  and one basketball match against the easy computer, both saved (`football_npc`, `versus_npc`) and the daily list
+  sent again after each. Not run: Web export and Google's button in a browser, the playtest with real players.
+- Audit Sprint 3 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint3`): `validate.yml` still has 94 Godot
+  commands (no new suite; the new checks went into existing ones). Run on a copy of `game/` pointed at another server
+  port: 93 exit 0 and `net_test` fails only its check of the 9080 setting, so it was not run against the unchanged
+  setting. Changed suites: `classroom_session_test` 99, `classroom_online_test` 42, `classroom_core_test` 101,
+  `ui_screens_test` 1145 (title motion, UITERS, backdrop). Unchanged counts that cover the changed scenes:
+  `ui_theme_test` 2091, `login_screen_test` 45, `scene_load_test` 359, `interior_presence_test` 31,
+  `classroom_room_test` 58. Python: the nine `assets.yml` commands pass (`check_questions` 66 questions in 7 subjects).
+  Not run: Web export, a hearing check of the sounds, two real players pressing Vào học ngay in two windows (covered
+  by `classroom_session_test` only).
+- Audit Sprint 2 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint2`): `validate.yml` has 94 Godot commands
+  (new: `pixel_scale_test` 18). Run on a copy of `game/` pointed at another server port: 93 exit 0 and `net_test` fails
+  only its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:
+  `campus_pixel_art_test` 152 → 154, `ui_screens_test` 1063. Python checks and unittest 54 pass. Frame times and
+  window sizes were measured in a windowed run. Not run: a Web export (so Google's button under fractional scaling is
+  unchecked), a manual keyboard playtest.
+- Audit Sprint 1 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint1`): `validate.yml` now has 93 Godot
+  commands (new: `connection_screen_test` 37, `ui_audio_test` 35). Run on a copy of `game/` pointed at another server
+  port, as for Sprint 0: 92 exit 0 and `net_test` fails only its check of the 9080 setting (44 of 45), so it was not run
+  against the unchanged setting. Changed suites: `guidance_test` 77, `orientation_quest_test` 42, `hud_widgets_test`
+  190 → 196, `room_screen_test` 130, `chat_panel_test` 72, `login_screen_test` 46, `toast_test` 36, `shootout_test`
+  194. Three older assertions changed with the behaviour they described: a lost connection now asks before the player
+  walks on (`chat_panel_test`, `login_screen_test`), the emote bar is hidden, and after the quest the guidance points
+  at the piano instead of nothing (`orientation_quest_test`). Python: `validate_repo`, the `--check` commands (new:
+  `make_ui_sfx.py --check`) and unittest 54 pass. Checked on screenshots from the real shell with a dev-login server.
+  Not run: a Web export, a manual keyboard playtest, listening to the sounds.
+- Audit Sprint 0 (2026-11-24, macOS, Godot 4.7.2, branch `fix/audit-sprint0`): the 91 Godot commands of `validate.yml`
+  were run on a copy of `game/` whose `uiters/network/server_url` pointed at another port (a development server was
+  running on 9080). 90 exit 0; `net_test` fails only its check that the setting is `ws://127.0.0.1:9080` (44 of 45
+  checks pass), which is the copy's change, so `net_test` was not run against the unchanged setting. New checks:
+  `gameplay_loop_test` 102 → 111, `toast_test` 23 → 35, `campus_pixel_art_test` 150 → 152, `hud_widgets_test`
+  186 → 190, `game_menu_test` 89 → 90, `campus_debug_keys_test` 24 → 28. Run against the old code, the new checks fail (zoom 0.107
+  under a minigame, 27 names instead of 9 on the map, the stale quest card). Python (`validate_repo`, the two
+  `--check`, `check_questions.py --check`, unittest 54) passes. Not run: a Web export, a manual keyboard playtest.
 - Lớp học C3 (2026-11-23, macOS, Godot 4.7.2): cả 91 lệnh Godot trong `validate.yml` (thêm `classroom_session_test` 90 và
   `classroom_online_test` 38; `classroom_room_test` 53 → 58, `scene_load_test` 355 → 357) thoát 0 với cờ CI, không có
   dòng FAIL hay SCRIPT ERROR. Python (`validate_repo`, hai `--check`, `check_questions.py --check`, unittest 54) đạt;
@@ -326,7 +404,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | `NetServer` is 266 lines (login, chat and progress split out; G5a added the away and look handlers) | Split the join logic into its own helper before G6 adds scores |
 | Tòa A is private: players inside do not see each other; the door and counter places are provisional | Shared interiors later; verify the counter (GDD §2a [MỞ]) |
 | The server trusts that a reported quest event happened (it checks only the order) | Acceptable for the first quest; minigame scores get server checks (PD-047) |
-| Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
+| Web performance on slower machines (about 12,000 nodes in the campus, 4,349 of them hidden; on the development Mac the campus costs 1.3 ms a frame and the hidden nodes 2 ms of loading, measured 2026-11-24) | Measure a Web export on a slower laptop before optimizing |
 | `GameShell` is 277 lines (online screens, chat, doors, progress, wardrobe) | Split the online screen flow into a `*_wiring.gd` helper before G6 adds the minigame frame |
 | `GameplayRoot` grows into a god object (171 lines after G5a, PD-002 limit about 150) | Split the level binding out as a `*_wiring.gd` before it grows again |
 | Basketball paperdoll animation volume (about 18 frames × 4 directions × layers) | Greybox first; art only on request |

@@ -76,6 +76,7 @@ func open(seat_id: StringName) -> bool:
 	host.add_child(screen)
 	screen.leave_requested.connect(close)
 	screen.answer_chosen.connect(_on_answer_chosen)
+	screen.start_requested.connect(_on_start_requested)
 	_net.room.classroom.sit(index)
 	return true
 
@@ -111,6 +112,11 @@ func _on_disconnected() -> void:
 	close()
 	if _crowd != null:
 		_crowd.show_seats([])
+
+
+func _on_start_requested() -> void:
+	if _is_online():
+		_net.room.classroom.start_now()
 
 
 func _on_answer_chosen(choice: int) -> void:

@@ -128,7 +128,8 @@ func _test_chain() -> void:
 	check(doll.look.get_id(&"top") == &"uit_polo" and doll.look.lanyard, "The polo is worn at once, over the lanyard's card")
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 	await ticks(2)
-	check(gameplay.objective_pointer.target == null, "No guidance once the quest is done")
+	# With the quest done the tour of the play spots starts (audit 2026-11-24): the piano is in this lobby.
+	check(gameplay.play_spots.touring and gameplay.objective_pointer.target == inside.minigame_entries[0], "With the quest done the guidance points at the piano")
 	var notices := PackedStringArray()
 	for i in 60:
 		if toast.visible and not notices.has(toast.current()):
@@ -137,6 +138,7 @@ func _test_chain() -> void:
 		if not toast.visible and toast.pending() == 0:
 			break
 	check(notices.has(Toast.ITEM_FORMAT % "Mũ tân sinh viên"), "A notice names the freshman cap (%s)" % [notices])
+	check(notices.has(Toast.PLAY_SPOTS), "A notice says the map marks the play spots (%s)" % [notices])
 	await _talk_through()
 	check(state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "Talking to Huy again changes nothing")
 
@@ -146,3 +148,8 @@ func _test_chain() -> void:
 	check(campus.player.global_position.distance_to(door.global_position) <= 30.0, "standing at the Tòa A door")
 	check(campus.player.paperdoll().look.lanyard and campus.player.paperdoll().look.get_id(&"top") == &"uit_polo", "The campus player wears the lanyard and polo too")
 	check_eq(campus.gate.outcome(), GateCheckpoint.Outcome.PASS, "The card now opens the gate")
+	var next := gameplay.objective_pointer.target as Interactable
+	check(next != null and campus.play_spots.has(next) and next != door, "On the campus the guidance moves on to a play spot not seen yet")
+	check_eq(campus.campus_map.play_spot_count(), campus.play_spots.size(), "The map marks every play spot of the campus")
+	await _stand(next.global_position + Vector2(0, 14))
+	check(gameplay.objective_pointer.target != next and gameplay.play_spots.is_seen(next), "Standing at it is enough: the guidance moves on")

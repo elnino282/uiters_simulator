@@ -18,6 +18,11 @@
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/door_glass_a118_v01.png" id="16_door_a118"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_piano_upright_v01.png" id="17_piano"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_piano_bench_v01.png" id="18_bench"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/floor_terrazzo_v01.png" id="19_floor"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/wall_plaster_v01.png" id="20_wall"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/carpet_runner_v01.png" id="21_carpet"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/wall_top_v01.png" id="22_wall_top"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/door_mat_v01.png" id="23_mat"]
 
 [sub_resource type="RectangleShape2D" id="Wall_back"]
 size = Vector2(400, 40)
@@ -38,7 +43,7 @@ radius = 16.0
 size = Vector2(38, 10)
 
 [node name="ToaAInterior" type="Node2D"]
-metadata/note = "Hand-owned greybox level (G5, PD-018/PD-049): the Tòa A lobby with the freshman counter, where An gives the student card with its lanyard and Huy the UIT polo. Size, layout and the counter's place are game-only and unverified (GDD §2a [MỞ], CAMPUS_REFERENCE.md). Colours from upl_core_v1; no new art. The piano corner (G7) has code-drawn art in review (prop_piano_toa_a_v01 and its sibling manifests: wood-panel wall, the A116 and A118 glass doors, the upright piano, its bench); where it stands in this lobby is game-only and unverified."
+metadata/note = "Hand-owned greybox level (G5, PD-018/PD-049): the Tòa A lobby with the freshman counter, where An gives the student card with its lanyard and Huy the UIT polo. Size, layout and the counter's place are game-only and unverified (GDD §2a [MỞ], CAMPUS_REFERENCE.md). Colours from upl_core_v1. Since audit Sprint 3 the floor, back wall, carpet, wall tops and doorway carry code-drawn surfaces in review (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01: an Art child of each rectangle; the rectangles stay as the base colour). The piano corner (G7) has code-drawn art in review (prop_piano_toa_a_v01 and its sibling manifests: wood-panel wall, the A116 and A118 glass doors, the upright piano, its bench); where it stands in this lobby is game-only and unverified."
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -400.0
@@ -56,6 +61,15 @@ offset_bottom = 112.0
 mouse_filter = 2
 color = Color(0.780392, 0.780392, 0.701961, 1)
 
+[node name="Art" type="TextureRect" parent="Floor"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("19_floor")
+stretch_mode = 1
+
 [node name="Carpet" type="ColorRect" parent="."]
 offset_left = -16.0
 offset_top = -36.0
@@ -65,6 +79,15 @@ mouse_filter = 2
 color = Color(0.498039, 0.627451, 0.901961, 1)
 metadata/note = "UIT brand light blue (#7fa0e6): a path from the door to the counter."
 
+[node name="Art" type="TextureRect" parent="Carpet"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("21_carpet")
+stretch_mode = 1
+
 [node name="BackWall" type="ColorRect" parent="."]
 offset_left = -192.0
 offset_top = -136.0
@@ -73,13 +96,14 @@ offset_bottom = -96.0
 mouse_filter = 2
 color = Color(0.933333, 0.898039, 0.811765, 1)
 
-[node name="Skirting" type="ColorRect" parent="."]
-offset_left = -192.0
-offset_top = -100.0
-offset_right = 192.0
-offset_bottom = -96.0
+[node name="Art" type="TextureRect" parent="BackWall"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.607843, 0.611765, 0.568627, 1)
+texture = ExtResource("20_wall")
+stretch_mode = 1
 
 [node name="UitBand" type="ColorRect" parent="."]
 offset_left = -48.0
@@ -91,7 +115,7 @@ color = Color(0.0588235, 0.172549, 0.588235, 1)
 metadata/note = "Greybox stand-in for a counter sign (UIT brand #0f2c96); no text or logo until art exists."
 
 [node name="PianoCornerWall" type="Node2D" parent="."]
-metadata/note = "Wall art of the piano corner (G7), over BackWall and Skirting and under the Y-sorted World: wood panels from x 40 to the right wall, the double glass doors drawn as A116 and A118. Art in review; placement game-only (CAMPUS_REFERENCE.md)."
+metadata/note = "Wall art of the piano corner (G7), over BackWall and under the Y-sorted World: wood panels from x 40 to the right wall, the double glass doors drawn as A116 and A118. Art in review; placement game-only (CAMPUS_REFERENCE.md)."
 
 [node name="WoodPanels" type="TextureRect" parent="PianoCornerWall"]
 offset_left = 48.0
@@ -122,6 +146,15 @@ offset_bottom = 128.0
 mouse_filter = 2
 color = Color(0.411765, 0.415686, 0.415686, 1)
 
+[node name="Art" type="TextureRect" parent="LeftWall"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("22_wall_top")
+stretch_mode = 1
+
 [node name="RightWall" type="ColorRect" parent="."]
 offset_left = 192.0
 offset_top = -144.0
@@ -129,6 +162,15 @@ offset_right = 208.0
 offset_bottom = 128.0
 mouse_filter = 2
 color = Color(0.411765, 0.415686, 0.415686, 1)
+
+[node name="Art" type="TextureRect" parent="RightWall"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("22_wall_top")
+stretch_mode = 1
 
 [node name="FrontWall" type="ColorRect" parent="."]
 offset_left = -192.0
@@ -138,6 +180,15 @@ offset_bottom = 128.0
 mouse_filter = 2
 color = Color(0.411765, 0.415686, 0.415686, 1)
 
+[node name="Art" type="TextureRect" parent="FrontWall"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("22_wall_top")
+stretch_mode = 1
+
 [node name="Doorway" type="ColorRect" parent="."]
 offset_left = -20.0
 offset_top = 112.0
@@ -145,6 +196,15 @@ offset_right = 20.0
 offset_bottom = 128.0
 mouse_filter = 2
 color = Color(0.247059, 0.247059, 0.333333, 1)
+
+[node name="Art" type="TextureRect" parent="Doorway"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("23_mat")
+stretch_mode = 1
 
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 2
@@ -265,7 +325,7 @@ target_spawn = &"toa_a_door"
 [node name="Camera2D" type="Camera2D" parent="."]
 metadata/note = "Fixed on the lobby: the whole room fits the 640x360 view."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "play_spots")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_a"
 player = NodePath("../World/Player")
@@ -278,4 +338,5 @@ spawns = NodePath("../Spawns")
 exits = [NodePath("../ExitDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/Piano")]
+play_spots = [NodePath("../World/Piano")]
 metadata/note = "What the shell (game.tscn) binds to when the player goes into Tòa A."

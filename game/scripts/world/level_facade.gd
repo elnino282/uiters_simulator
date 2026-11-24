@@ -29,6 +29,9 @@ extends Node
 @export var camera: Camera2D
 ## Where minigames start (G6): the basketball courts; in the classroom, its seats (PD-067).
 @export var minigame_entries: Array[MinigameEntry] = []
+## Where there is something to play in this level, for the map's markers and the guidance after the first quest
+## (PlaySpots): minigame entries and the doors that lead to one. One per place, so two courts side by side list one.
+@export var play_spots: Array[Interactable] = []
 ## The classroom's NPC classmates (PD-067), if this level is the classroom.
 @export var classroom_crowd: ClassroomCrowd
 
@@ -49,6 +52,14 @@ func place_player(spawn_id: StringName) -> bool:
 	if not facing.is_zero_approx():
 		player.motion_updated.emit(facing, Vector2.ZERO)
 	return true
+
+
+## Lets the level's inspection camera zoom and debug overlay keys (CampusDebugKeys) see input, or not. Only the
+## campus has them; other levels have nothing listening.
+func set_inspection_enabled(on: bool) -> void:
+	get_parent().set_process_unhandled_input(on)
+	if camera != null:
+		camera.set_process_unhandled_input(on)
 
 
 ## The door that leads to `target_level`, else the first door (an interior's way out), or null.

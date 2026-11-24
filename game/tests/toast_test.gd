@@ -11,9 +11,11 @@ func run_tests() -> void:
 	ui.size = Vector2(640, 360)
 	root.add_child(ui)
 	await _test_toast()
+	await _test_below()
 	_test_copy()
 	await _test_map_lock()
 	ui.free()
+	await _test_shell()
 
 
 func _key(code: Key) -> void:
@@ -55,8 +57,51 @@ func _test_toast() -> void:
 	toast.free()
 
 
+## Under a panel in the same corner (the shell's clock): below it while it shows, never behind it.
+func _test_below() -> void:
+	var panel := Panel.new()
+	panel.position = Vector2(490, 6)
+	panel.size = Vector2(144, 52)
+	ui.add_child(panel)
+	var toast := (load("res://scenes/ui/toast.tscn") as PackedScene).instantiate() as Toast
+	toast.below = panel
+	ui.add_child(toast)
+	await ticks(1)
+	toast.show_message(Toast.MAP_UNLOCKED)
+	await ticks(2)
+	var rect := toast.get_global_rect()
+	check(not rect.intersects(panel.get_global_rect()), "Clear of the panel in its corner (%s)" % rect)
+	check_eq(rect.position.y, 62.0, "4 px under the panel")
+	check_eq(rect.end.x, 632.0, "Still pinned to the right margin")
+	panel.hide()
+	await ticks(1)
+	check_eq(toast.get_global_rect().position.y, 8.0, "Back at the top margin when the panel hides")
+	check_eq(toast.get_global_rect().size, rect.size, "with the same size")
+	panel.show()
+	await ticks(1)
+	check_eq(toast.get_global_rect().position.y, 62.0, "and under it again when it returns")
+	toast.free()
+	panel.free()
+
+
+## In the shell the clock owns the top-right corner (G10): a notice shows under it and over nothing else.
+func _test_shell() -> void:
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	root.add_child(game)
+	await ticks(3)
+	check(game.toast.below == game.clock_panel and game.clock_panel.visible, "The shell's toast knows the clock, which shows while exploring")
+	game.toast.show_message(Toast.ITEM_FORMAT % "Thẻ sinh viên")
+	await ticks(2)
+	var rect := game.toast.get_global_rect()
+	check(game.toast.visible and Rect2(0, 0, 640, 360).encloses(rect), "The notice is on screen (%s)" % rect)
+	for block: Control in [game.clock_panel, game.quest_hud, game.key_hints, game.room_panel]:
+		check(not block.visible or not rect.intersects(block.get_global_rect()), "The notice is clear of " + block.name)
+	game.queue_free()
+	await ticks(1)
+
+
 func _test_copy() -> void:
-	for text in [Toast.MAP_UNLOCKED, Toast.MAP_LOCKED]:
+	for text in [Toast.MAP_UNLOCKED, Toast.MAP_LOCKED, Toast.PLAY_SPOTS]:
 		check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "Notice fits one row: " + text)
 	for file in DirAccess.get_files_at("res://data/items"):
 		if file.ends_with(".tres"):

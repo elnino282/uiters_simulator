@@ -49,6 +49,78 @@
     "Theo mức (BFS)"
    ],
    "answer": 1
+  },
+  {
+   "id": "q_dsa_005",
+   "kind": "text",
+   "text": "Cấu trúc dữ liệu nào hoạt động theo nguyên tắc FIFO?",
+   "choices": [
+    "Ngăn xếp",
+    "Cây",
+    "Hàng đợi",
+    "Đồ thị"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_dsa_006",
+   "kind": "text",
+   "text": "Thuật toán nào tìm đường đi ngắn nhất trên đồ thị có trọng số không âm?",
+   "choices": [
+    "DFS",
+    "Kruskal",
+    "Quick sort",
+    "Dijkstra"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "q_dsa_007",
+   "kind": "text",
+   "text": "Truy cập phần tử thứ i của mảng có độ phức tạp bao nhiêu?",
+   "choices": [
+    "O(1)",
+    "O(log n)",
+    "O(n)",
+    "O(n^2)"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_dsa_008",
+   "kind": "text",
+   "text": "Duyệt đồ thị theo chiều rộng (BFS) dùng cấu trúc dữ liệu nào?",
+   "choices": [
+    "Ngăn xếp",
+    "Hàng đợi",
+    "Heap",
+    "Bảng băm"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_dsa_009",
+   "kind": "text",
+   "text": "Cây nhị phân có chiều cao h (gốc ở mức 0) có tối đa bao nhiêu nút lá?",
+   "choices": [
+    "h",
+    "2h",
+    "2^h",
+    "h^2"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_dsa_010",
+   "kind": "text",
+   "text": "Trường hợp xấu nhất của Quick sort có độ phức tạp bao nhiêu?",
+   "choices": [
+    "O(n)",
+    "O(n log n)",
+    "O(log n)",
+    "O(n^2)"
+   ],
+   "answer": 3
   }
  ]
 }

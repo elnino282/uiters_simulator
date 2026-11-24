@@ -32,6 +32,7 @@ func run_tests() -> void:
 	await _test_prompt_position()
 	await _test_prompt_follows_camera()
 	await _test_prompt_clamps()
+	await _test_prompt_avoids_panels()
 	await _test_prompt_slide()
 	await _test_prompt_bob()
 	await _test_prompt_target_changes()
@@ -40,6 +41,7 @@ func run_tests() -> void:
 	await _test_hud_flash()
 	await _test_hud_wrapping()
 	await _test_hud_completion()
+	await _test_hud_finished_progress()
 	await _test_hud_views()
 	await _test_hud_text_samples()
 	await _test_preview()
@@ -106,6 +108,38 @@ func _test_prompt_style() -> void:
 	check_eq(tag.position.x - key.get_rect().end.x, 2.0, "Action label stands 2 px from the key")
 	check_eq(key.get_rect().end.y, tag.get_rect().end.y, "Key and tag share a bottom edge")
 	prompt.free()
+
+
+## The prompt never sits on a HUD panel (audit 2026-11-24): it moves just past one it would cover.
+func _test_prompt_avoids_panels() -> void:
+	var prompt := _make_prompt()
+	var top := Panel.new()
+	top.position = Vector2(10, 10)
+	top.size = Vector2(196, 53)
+	ui.add_child(top)
+	var bottom := Panel.new()
+	bottom.position = Vector2(10, 252)
+	bottom.size = Vector2(220, 100)
+	ui.add_child(bottom)
+	var panels: Array[Control] = [top, bottom]
+	prompt.avoid = panels
+	var target := _make_target(Vector2(100, 70), "Ra ngoài")
+	prompt.show_target(target, false)
+	await ticks(2)
+	check(not prompt.get_global_rect().intersects(top.get_global_rect()), "The prompt is clear of a panel over its target (%s)" % prompt.get_global_rect())
+	check_eq(prompt.get_global_rect().position.y, 67.0, "4 px under a panel in the top half")
+	check(_is_whole(prompt.position), "on whole pixels")
+	top.hide()
+	await ticks(2)
+	check_eq(prompt.get_global_rect().end.y, 70.0 - prompt.target_height - 4.0, "A hidden panel is not avoided: back above the target")
+	target.position = Vector2(100, 300)
+	await ticks(2)
+	check(not prompt.get_global_rect().intersects(bottom.get_global_rect()), "It is clear of a panel in the bottom half too")
+	check_eq(prompt.get_global_rect().end.y, 248.0, "4 px above it")
+	prompt.free()
+	target.free()
+	top.free()
+	bottom.free()
 
 
 func _test_prompt_position() -> void:
@@ -380,6 +414,23 @@ func _test_hud_completion() -> void:
 	hud.free()
 
 
+## Progress loaded from the server may already have finished the quest that started by itself: its card goes away.
+func _test_hud_finished_progress() -> void:
+	var hud := _make_hud()
+	var quest := _make_quest("Tuần đầu", ["Một"] as Array[String])
+	var tracker := _make_tracker(quest)
+	hud.bind(tracker)
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	await ticks(1)
+	check(hud.visible and hud.view == QuestHud.View.CARD, "The started quest shows its card")
+	tracker.state.quest_status[quest.quest_id] = GameState.QuestStatus.COMPLETED
+	hud.show_current()
+	await ticks(1)
+	check(not hud.visible and hud.view == QuestHud.View.HIDDEN, "With every quest finished, show_current hides the card")
+	check(not hud.toggle(), "and Tab has nothing to open")
+	hud.free()
+
+
 ## Previews and the theme test write sample rows straight into `text`, before or after _ready.
 func _test_hud_text_samples() -> void:
 	var hud := (load(HUD_SCENE) as PackedScene).instantiate() as QuestHud
@@ -461,7 +512,14 @@ func _test_main_scene() -> void:
 	await _next_line(box)
 	await ticks(SLIDE_TICKS)
 	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")
+	# The card's period is the clock's (Việt Nam time), so the two never disagree.
+	var clock := game.get_node("HUD/ClockPanel") as ClockPanel
+	clock.clock = func() -> int: return 1794848400 + 9 * 3600 + 30 * 60
+	clock.refresh()
 	check(hud.visible and hud.text.begins_with("Sáng · Trở thành Uiter"), "Main: HUD shows the period and the quest")
+	clock.clock = func() -> int: return 1794848400 + 23 * 3600
+	clock.refresh()
+	check(hud.text.begins_with("Đêm · Trở thành Uiter"), "Main: the card's period follows the clock")
 	game.queue_free()
 	await ticks(1)
 

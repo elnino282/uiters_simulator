@@ -11,7 +11,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   figure per player at the gate A spawn point, and decides every position: a step longer than walking speed allows is
   cut.
 - A client connects only when the game is started from the title screen (**Bắt đầu**). Running `main.tscn` directly
-  and every test suite stay offline. Without a server the game still runs alone and shows "Không kết nối được máy chủ".
+  and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
+  **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
+  room's place. The same screen opens when an open connection drops (since 2026-11-24).
 - Once connected, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters, remembered in
   `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character code, or
   **Tạo mã phòng** for a new private room. At most 20 players per room. The joined room shows top-left
@@ -204,3 +206,37 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
 7. Đóng cửa sổ 2: ở cửa sổ 1 bạn chuyển sang chấm xám "Ngoại tuyến". Mở lại, đăng nhập cùng tên, tạo phòng riêng: hiện "Phòng riêng" (không có mã).
 8. Phòng chờ trận (mục 5 bước 3): bạn bè cùng phòng đứng đầu danh sách mời, ghi "Bạn bè · đang rảnh".
 9. Từ chối một lời mời rồi gửi lại ngay từ phía người bị từ chối: phải chờ 10 phút. Gửi và hủy liên tục 4 lần: lần thứ tư bị chặn.
+
+## 7. Thử các sửa đổi audit Sprint 0 và 1 (24/11/2026)
+
+1. **Không có server:** tắt server rồi chạy `godot --path game`, bấm Bắt đầu. Bảng "Không kết nối được máy chủ" hiện
+   với hai nút. Bấm **Thử lại** khi server vẫn tắt: bảng ở lại. Bật server (mục 1), bấm **Thử lại**: màn đăng nhập mở.
+2. **Xem thử:** lặp lại bước 1 nhưng bấm **Xem thử trường (không lưu)**: đi lại được, góc trên trái ghi "Ngoại tuyến ·
+   Không lưu tiến độ" (sau khi thẻ nhiệm vụ thu về chip).
+3. **Rớt mạng:** đang ở trong phòng, tắt server (Ctrl+C): bảng "Mất kết nối máy chủ" hiện, nhân vật đứng yên.
+4. **HUD:** vào phòng. Thẻ nhiệm vụ mở ở góc trên trái khoảng 4 giây, rồi thu thành chip nằm dưới bảng phòng. Không
+   có thanh emote. Mở menu (Esc) hoặc bản đồ (M): bảng phòng ẩn.
+5. **Toast:** qua cổng A: "Đã có bản đồ: nhấn M" hiện ngay dưới bảng đồng hồ, có tiếng chuông nhỏ.
+6. **Điểm chơi:** làm xong "Trở thành Uiter" trong tòa A: có tiếng nhạc ngắn, dấu "!" hiện trên đàn piano và toast
+   "Bản đồ (M) có các điểm chơi". Ra ngoài: mũi tên mép màn chỉ tới điểm chơi gần nhất chưa ghé. Mở bản đồ: bốn ô
+   vuông xanh, chú giải có "Điểm chơi". Đăng nhập lại bằng tài khoản đó: không còn thẻ nhiệm vụ và không có mũi tên.
+7. **Phím debug:** vào Ném bóng, lăn chuột và bấm P, F, −; rời sân: campus vẫn 1:1, không có lớp màu hồng.
+8. **Phóng hình (Sprint 2):** kéo cửa sổ game nhỏ hơn 1280×720: game lấp chiều cao cửa sổ thay vì co về 640×360 ở
+   giữa. Kéo to lại: về 2×, pixel đều. Ở màn tiêu đề, **Toàn màn hình** bật và tắt chế độ toàn màn hình.
+9. **Bản đồ (Sprint 2):** mở bản đồ (M) rồi đi lại: không giật; ra khỏi tòa A không khựng.
+10. **Mở đầu (Sprint 3):** màn tiêu đề ghi **UITERS** trên bảng gỗ, nền là cổng A lia chậm; bảng tên rơi xuống, phụ đề
+   tự gõ, thỉnh thoảng một vệt sáng chạy qua chữ. Bấm **Bắt đầu**: hai dải tối đóng lại rồi game mở. Màn đăng nhập
+   hiện trên cảnh game, không còn cổng vẽ bằng khối.
+11. **Tòa A (Sprint 3):** vào tòa A: sàn đá mài, tường có chân tường, thảm xanh từ cửa tới quầy; An và Huy cao bằng
+   nhân vật của bạn (16×32), mặc áo UIT.
+12. **Lớp học (Sprint 3):** vào lớp CLC: sàn gạch bóng có ron, tường trước có chân tường, cửa sổ có khung và vệt
+   sáng, rèm có nếp. Ngồi vào ghế, bấm **Vào học ngay**: câu 1 hiện ngay. Chọn một đáp án: ba ô còn
+   lại chuyển xám đặc, không trong suốt. Hai người cùng ngồi: phải cả hai bấm, dòng dưới nút ghi "1/2 bạn sẵn sàng".
+13. **Thử thách ngày (Sprint 4):** làm xong "Trở thành Uiter": sau dòng "Hoàn thành", góc trên trái có chip **Thử thách**;
+   bấm Tab: thẻ "Thử thách hôm nay", "Đã xong 0/3" và ba dòng có tiến độ. Chơi một trò có trong danh sách (ví dụ đấu
+   máy bóng đá một trận): về campus thẻ tự mở, dòng đó ghi "· Xong". Xong cả ba: toast "Xong thử thách hôm nay · danh
+   hiệu Chăm chỉ" và nhãn **Chăm chỉ** hiện trên bảng tên; người chơi khác trong phòng cũng thấy.
+14. **Trận đấu máy (Sprint 4):** đấu máy bóng rổ hoặc bóng đá khi đang online, rồi chạy
+   `python tools/playtest_report.py --db <đường dẫn uiters.db>`: trận vừa chơi có trong bảng "Đấu với máy".
+15. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
+   trong Cài đặt chỉnh được âm lượng các tiếng này.

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "class_window_high_v01",
+  "kind": "building",
+  "status": "review",
+  "description": "A high window of the CLC classroom's corridor wall (audit Sprint 3), 7x32: frame, one bar and reflections. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 7,
+    "height": 32,
+    "frame_width": 7,
+    "frame_height": 32
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_c/class_window_high_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 7,
+        "height": 32,
+        "frame_width": 7,
+        "frame_height": 32
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_c_classroom.tscn"
+  ]
+}

@@ -13,147 +13,23 @@ grow_vertical = 2
 script = ExtResource("1_login")
 metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 56:42 (01 · Vào game), half scale; guest button and Cài đặt hidden"
 
-[node name="Sky" type="ColorRect" parent="."]
+[node name="Overlay" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.662745, 0.827451, 0.909804, 1)
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+metadata/note = "Audit Sprint 3: the real gate A of the level behind shows through, as on the room and character screens; the sky, clouds and block gate of the Figma sketch are gone."
 
-[node name="Cloud1" type="ColorRect" parent="."]
+[node name="LogoPlaque" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 45.0
-offset_top = 45.0
-offset_right = 120.0
-offset_bottom = 55.0
+offset_left = 170.0
+offset_top = 10.0
+offset_right = 470.0
+offset_bottom = 112.0
 mouse_filter = 2
-color = Color(0.956863, 0.972549, 0.984314, 1)
-
-[node name="Cloud1Top" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 55.0
-offset_top = 39.0
-offset_right = 105.0
-offset_bottom = 45.0
-mouse_filter = 2
-color = Color(0.956863, 0.972549, 0.984314, 1)
-
-[node name="Cloud2" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 430.0
-offset_top = 30.0
-offset_right = 525.0
-offset_bottom = 40.0
-mouse_filter = 2
-color = Color(0.956863, 0.972549, 0.984314, 1)
-
-[node name="Cloud2Top" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 440.0
-offset_top = 24.0
-offset_right = 510.0
-offset_bottom = 30.0
-mouse_filter = 2
-color = Color(0.956863, 0.972549, 0.984314, 1)
-
-[node name="Cloud3" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 530.0
-offset_top = 75.0
-offset_right = 590.0
-offset_bottom = 85.0
-mouse_filter = 2
-color = Color(0.956863, 0.972549, 0.984314, 1)
-
-[node name="Cloud3Top" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 540.0
-offset_top = 69.0
-offset_right = 575.0
-offset_bottom = 75.0
-mouse_filter = 2
-color = Color(0.956863, 0.972549, 0.984314, 1)
-
-[node name="Cloud4" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 210.0
-offset_top = 85.0
-offset_right = 265.0
-offset_bottom = 95.0
-mouse_filter = 2
-color = Color(0.956863, 0.972549, 0.984314, 1)
-
-[node name="Cloud4Top" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 220.0
-offset_top = 79.0
-offset_right = 250.0
-offset_bottom = 85.0
-mouse_filter = 2
-color = Color(0.956863, 0.972549, 0.984314, 1)
-
-[node name="Grass" type="ColorRect" parent="."]
-layout_mode = 0
-offset_top = 300.0
-offset_right = 640.0
-offset_bottom = 360.0
-mouse_filter = 2
-color = Color(0.560784, 0.74902, 0.415686, 1)
-
-[node name="Road" type="ColorRect" parent="."]
-layout_mode = 0
-offset_top = 315.0
-offset_right = 640.0
-offset_bottom = 340.0
-mouse_filter = 2
-color = Color(0.85098, 0.784314, 0.627451, 1)
-
-[node name="PillarLeft" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 145.0
-offset_top = 165.0
-offset_right = 167.0
-offset_bottom = 305.0
-mouse_filter = 2
-color = Color(0.788235, 0.717647, 0.611765, 1)
-
-[node name="PillarRight" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 473.0
-offset_top = 165.0
-offset_right = 495.0
-offset_bottom = 305.0
-mouse_filter = 2
-color = Color(0.788235, 0.717647, 0.611765, 1)
-
-[node name="Beam" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 135.0
-offset_top = 150.0
-offset_right = 505.0
-offset_bottom = 170.0
-mouse_filter = 2
-color = Color(0.658824, 0.584314, 0.478431, 1)
-
-[node name="Sign" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 280.0
-offset_top = 143.0
-offset_right = 360.0
-offset_bottom = 174.0
-mouse_filter = 2
-color = Color(0.541176, 0.478431, 0.388235, 1)
-
-[node name="SignText" type="Label" parent="Sign"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_type_variation = &"OnlineOnDark"
-text = "UIT"
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_type_variation = &"OnlineTitlePanel"
 
 [node name="LogoShadow" type="Label" parent="."]
 layout_mode = 1
@@ -264,7 +140,7 @@ offset_left = 12.0
 offset_top = 336.0
 offset_right = 52.0
 offset_bottom = 352.0
-theme_type_variation = &"UiInkLabel"
+theme_type_variation = &"OnlineOnDark"
 text = "v0.1"
 
 [node name="Settings" type="Button" parent="."]

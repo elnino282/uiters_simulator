@@ -241,3 +241,8 @@ func _test_clock_panel() -> void:
 	check_eq(str(panel.get_node("%Date").get(&"text")), "T3 17/11 · 09:30", "The HUD shows Việt Nam's date and time")
 	check_eq(str(panel.get_node("%Status").get(&"text")), "Sáng · Khám phá 42%", "the period and the exploration share")
 	check(panel.visible and panel.get_global_rect().end.x <= 640.0 and panel.get_global_rect().position.x > 400.0, "at the top right")
+	var periods := record(panel.period_changed)
+	panel.clock = func() -> int: return 1794848400 + 23 * 3600
+	panel.refresh()
+	panel.refresh()
+	check_eq(periods, [["Đêm"]], "The clock says once when the period of the day changes")

@@ -92,12 +92,12 @@ func _test_bank() -> void:
 	for subject in SCHEDULE.bank_subjects():
 		var questions := bank.questions(subject)
 		total += questions.size()
-		ok = ok and questions.size() == (6 if subject == &"uit" else 4)
+		ok = ok and questions.size() == (6 if subject == &"uit" else 10)
 		for question in questions:
 			ok = ok and question.subject == subject and question.kind == &"text" and question.choices.size() == 4 \
 					and question.answer >= 0 and question.answer < 4
-	check_eq(total, 30, "30 sample questions")
-	check(ok, "4 per subject and 6 of UIT life, each with four answers and a right one")
+	check_eq(total, 66, "66 sample questions: 10 for each taught subject and 6 about UIT life")
+	check(ok, "10 per subject and 6 of UIT life, each with four answers and a right one")
 	var net := bank.questions(&"net")[0]
 	check(net.id == &"q_net_001" and net.choices[net.answer] == "443", "q_net_001: HTTPS uses port 443")
 	var rng := RandomNumberGenerator.new()
@@ -155,9 +155,9 @@ func _test_draw() -> void:
 	var fresh := bank.draw(net, 2, rng, seen, {})
 	check(fresh.size() == 2 and fresh.all(func(q: ClassQuestion) -> bool: return not seen.has(q.id)), "Unseen questions come first")
 	var taken := {}
-	var all := bank.draw(net, 10, rng, seen, taken)
-	check_eq(all.size(), 4, "A short pool gives what it has, never a question twice")
-	check_eq(taken.size(), 4, "and marks what it gave as taken")
+	var all := bank.draw(net, 20, rng, seen, taken)
+	check_eq(all.size(), 10, "A short pool gives what it has, never a question twice")
+	check_eq(taken.size(), 10, "and marks what it gave as taken")
 	check(bank.draw(net, 1, rng, {}, taken).is_empty(), "Taken questions are not drawn again")
 
 
@@ -180,9 +180,9 @@ func _test_lesson() -> void:
 	var subjects := {}
 	for question in lesson:
 		subjects[question.subject] = int(subjects.get(question.subject, 0)) + 1
-	check_eq(lesson.size(), 15, "A lesson has 15 questions, made up from other subjects while the bank is small")
+	check_eq(lesson.size(), 15, "A lesson has 15 questions")
 	check_eq(ids.duplicate().filter(func(id: StringName) -> bool: return ids.count(id) == 1).size(), 15, "none twice")
-	check(subjects.get(&"net", 0) == 4 and subjects.get(&"uit", 0) == 5, "every net question and 5 of UIT life")
+	check(subjects.get(&"net", 0) == 10 and subjects.get(&"uit", 0) == 5, "10 of the day's subject and 5 of UIT life, none borrowed from another subject (%s)" % [subjects])
 	rng.seed = 42
 	check_eq(_ids(bank.lesson(SCHEDULE, &"net", size, rng, {})), ids, "The same seed draws the same lesson")
 	rng.seed = 42

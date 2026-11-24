@@ -17,6 +17,162 @@ Chi tiết lộ trình: [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md). Không thêm a
   - `VirtualStick` và `TouchActionButton`: tự đọc đa chạm (`InputEventScreenTouch`/`Drag` theo `event.index`) kèm chuột để test trên PC; tự `release_all()` khi ẩn hoặc thoát cây.
 - **HUD khám phá & sửa đầu vào** (`CampusTouchHud` trong `game.tscn`): hiện khi `EXPLORE` và cảm ứng đang bật, ẩn `KeyHints`, tự đẩy `VirtualStick` lên trên `ChatPanel` khi trong phòng. `SignView` và `CampusPixelMap` chuyển sang `_unhandled_input` (`GameplayRoot` đồng bộ bật/tắt `set_process_unhandled_input`); `DialogueBox` và `SignView` nhận chạm trực tiếp. `SettingsPage` có thêm hàng chọn **Cảm ứng** (`Tự động` / `Bật` / `Tắt`).
 
+## Audit Sprint 4 (2026-11-24)
+
+A reason to come back, and what is needed before the computer's levels can be balanced. The owner chose each approach
+on 2026-11-24. New decision: PD-070. No autoload, plugin or schema change.
+
+- **Matches against the computer are saved.** `NpcMatchScoreGame` (`scripts/net/score_games/`) is a `ScoreGame`
+  (PD-056) for the basketball versus match (`versus_npc`) and head football (`football_npc`); the variant is the
+  level. `VersusWiring` and `FootballWiring` (new `bind_net`) open a round when a match starts and send its summary
+  when it ends, through the round protocol Ném bóng uses. The server takes a summary with two whole scores in range,
+  the player's side and the round's level, after at least the match's length; it keeps the player's points as the
+  score and `{against, won, seconds, stats, opponent_stats}` as details. Head football's place is
+  `data/minigames/head_football/pitch.tres` (`CourtAreas`). Nothing is earned and no leaderboard shows these rows.
+  Offline nothing is sent.
+- **Balance report:** `python tools/playtest_report.py --db <uiters.db>` reads the database read-only and prints, per
+  game and level, matches, players, win rate, mean scores and a verdict against a proposed win-rate band, plus Ném
+  bóng and piano tables. A level is judged only with five players and three matches each. The procedure is
+  [PLAYTEST.md](PLAYTEST.md). The computer's parameters are unchanged: the development database held no saved round.
+- **Daily challenges (PD-070):**
+  - `DailyChallenge` / `DailyChallengeList` (`scripts/data/`), the pool `data/daily/daily_challenges.tres` (nine
+    challenges over four games), and `DailyRules` (`scripts/daily/`, static): the Vietnam day, `pick` (three
+    challenges from three games, seeded by the day's number), `progress` (rounds, score, accuracy or a detail; best
+    round or the day's total), `all_done`, and the title.
+  - `ServerDaily` (`scripts/net/`) keeps nothing: `state(player, now)` reads the day's rounds
+    (`AccountStore.rounds_between`) and returns `{day, challenges: [{id, text, progress, target, done}], done, total,
+    title}`. `NetServer._refresh_daily(peer)` runs on `room_ready` and on `ServerScores.round_saved`: it sends the
+    list (`NetLobby.send_daily` → `NetClient.daily_received`) and sets `RemotePlayer.title`.
+  - `RemotePlayer.title` is replicated on change (remote_player.tscn property 5); `OverheadLabels.set_title` shows
+    it as a paper tag sitting on the name tag (`Title`, `UiTagLabel`), only with a name; `PlayerProxy` follows it in
+    shared interiors.
+  - `DailyWiring` (`scripts/main/`, made by the shell) hands the list to `QuestHud.show_daily`, keeps the title for
+    the player's own tag (set in `_refresh_bottom_hud`) and shows one notice when the last challenge of the day is
+    finished in this session. `clear()` on leaving the room.
+  - `QuestHud`: with no quest left, the card shows "<buổi> · Thử thách hôm nay", "Đã xong x/3" and one row per
+    challenge ("… (2/5)" or "… · Xong"); the chip reads "Thử thách". It opens for `peek_seconds` when the list first
+    arrives and when one more is done. A quest (or its "Hoàn thành" line) keeps the card until it is over.
+- **Small fixes from audit item 14:**
+  - one sentence for the throw everywhere: "Kéo lên phía rổ · thả để ném" (the court menu said "Kéo chuột để ngắm",
+    the GDD "kéo ngược hướng ném"; the code is a swipe toward the hoop);
+  - head football's "Sút trúng / sút": a kick that scores now counts as on target. Measured with an idle player
+    against the easy computer: 16 goals by kicks but 6 of 21 shots counted on target before, 18 of 21 after;
+  - `web/shell.html` renders Google's button into a fresh slot each time, so two calls in a row cannot leave two
+    buttons. Not verified in a browser (no Web export here, no Google sign-in in tests).
+- **Not done:** the balance table itself (needs the playtest), any change to the computer's levels, classroom
+  challenges (C7), a streak or weekly goals.
+
+## Audit Sprint 3 (2026-11-24)
+
+The opening screens, the first interior and the classroom's wait. The owner chose each approach on 2026-11-24. No new
+autoload, node type or decision.
+
+- **Title screen:** the name on screen is **UITERS** (`TitleScreen.TITLE`; `application/config/name` stays, so the
+  user data folder does not move). The backdrop is `assets/ui/title/title_gate_a_v01.png` (960x360), a render of the
+  game's own campus at gate A made by `scripts/ui/title_backdrop_cli.gd` (`--script res://scripts/ui/title_backdrop_cli.gd`:
+  loads `main.tscn`, hides the HUD, NPCs and player, saves the PNG; run it again when the gate art changes). Motion,
+  all by whole pixels and palette swaps, no fades: the backdrop pans 6 px/s there and back, the plaque drops in and
+  the buttons rise with a small overshoot, the subtitle types itself, a glint crosses the six letters every 3.5 s, and
+  Bắt đầu closes a two-bar ink shutter (0.3 s, 20 px steps) before the shell loads. `animate = false` shows the
+  settled screen at once (tests, the screens preview). The letters are separate `OnlineLogo` labels in `%Logo`;
+  `title_text()` joins them.
+- **Login screen:** the block sky, grass, road and gate are gone. It opens over the level like every other shell
+  screen, behind a `#222034` 0.7 overlay, with the logo on its own plaque.
+- **Classroom, "Vào học ngay":** `ClassSession.ready_up(peer, now_ms)` marks a seated player ready in LOBBY; when
+  every seated player is ready the lobby ends at once (NPC classmates fill the room as before). A ready player who
+  stands up no longer blocks the others; the flags clear when the next lobby opens. The 60 s countdown stays for
+  everyone else. `state` carries `ready`. Path: `ClassroomScreen.start_requested` → `ClassroomWiring` →
+  `NetClassroom.start_now()` (RPC `_start_now`) → `start_requested(peer)` → `ServerClassroom.start_now(peer, code)`.
+  Measured alone: question 1 is on screen 38 ms after the press, 1.3 s after sitting down (was 60 s).
+- **Classroom screen:** a locked answer tile turns to opaque palette greys (`UNPICKED_*`) instead of going
+  half-transparent; the chips read "Hiệp 1 · …" (the lesson has one round until C4); the question uses
+  `OnlineHeading` (32) or `OnlineTitle` (16) by width, never the size 24 the bitmap font cannot draw evenly.
+- **Question bank:** 66 questions (was 30): ten for each of the six subjects and six about UIT, so a lesson of five
+  no longer repeats within two sittings.
+- **Staff as 16x32 paperdolls:** `npc_guide_an` and `npc_desk_staff` carry an `avatar_json` (UIT polo, lanyard) and
+  are drawn by the player's paperdoll system. The gate guard stays 16x24: the paperdoll has no uniform yet.
+- **Tòa A lobby surfaces:** the floor, carpet, walls and doorway of `toa_a_interior.tscn` each have an `Art`
+  `TextureRect` child (tiled) over the old `ColorRect`, which stays as the node other code and tests address. The five
+  images (`assets/interiors/toa_a/`: `floor_terrazzo_v01`, `wall_plaster_v01`, `carpet_runner_v01`, `wall_top_v01`,
+  `door_mat_v01`) are drawn in code by `art_source/interior_toa_a_lobby_v01/make_lobby.py` from `upl_core_v1`
+  (at most four colours each), manifest status `review`. Collision, anchors and the counter are unchanged.
+- **CLC classroom surfaces:** the same treatment in `toa_c_classroom.tscn`: an `Art` child over the floor, the
+  front wall, the three wall tops, the three large windows, the four high windows, the four door panes, the six
+  curtains and the two air conditioners (24 nodes, eight images `assets/interiors/toa_c/class_*_v01.png`, drawn by
+  `art_source/interior_toa_c_classroom_v01/make_classroom.py`, status `review`). The floor seams and the skirting are
+  part of the art, so `FloorSeams` (15 lines) and `Skirting` are gone. `Floor` stays the `ColorRect` the server's box
+  and `classroom_room_test` read. Desks, the lecturer's desk, the whiteboard and the projector screen are unchanged.
+- **Not done:** the guard's 16x32 uniform; art for the desks, the whiteboard and the lecturer's desk.
+
+## Audit Sprint 2 (2026-11-24)
+
+- **Campus map drawing:** `CampusPixelMap` reads the layout once (`_load_layout`, `layout_loads` stays 1) and keeps
+  every lawn, road, pavement and building as one `ArrayMesh` of coloured triangles in world space (12,887 triangles),
+  drawn with `draw_mesh` under the fit transform: one draw call instead of 1,413 polygons triangulated and drawn every
+  frame. `set_panel` only refits (`_fit`). The map redraws when the pin blinks or the player's marker moves, not every
+  frame. Measured on the development Mac without vsync: map open 23.98 ms → 1.39 ms a frame (1,629 → 242 draw calls),
+  `set_panel` 164 ms → 0.01 ms, coming back from an interior 184 ms → 4 ms.
+- **Scaling (PD-069):** `PixelScale` (`scripts/main/pixel_scale.gd`, static) keeps whole-number scaling whenever the
+  window holds twice the 640x360 base and switches the root window to fractional scaling below that. The title screen
+  and the shell call `PixelScale.apply(get_window())` every frame: in `viewport` stretch mode Godot 4.7.2 sends no
+  `size_changed` signal and no `NOTIFICATION_WM_SIZE_CHANGED` to nodes when the window is resized (measured), so
+  nothing can be listened to. `web/shell.html` places Google's sign-in button with the same rule. Measured: a
+  1366x650 window shows the game at 1155x650 (85 % of the window, was 26 %); 1000x700 at 80 % (was 33 %); windows of
+  1280x720 and more are unchanged (2x or 3x). The title screen has **Toàn màn hình**, saved with the settings page's
+  own choice: fullscreen on a 1366x768 laptop is 2x.
+- **Hidden campus nodes: measured and left alone.** The generated campus has 4,349 nodes in hidden Phase 02 layers
+  (`ReviewLayer` 1,976, `RoadLayer` 727, `PavementLayer` 698, `GroundLayer` 650, `Details` 298). Packed as a binary
+  scene without them, the campus loads in 131 ms instead of 133 ms and instantiates in 15 ms instead of 17 ms; memory
+  goes from 185 MB to 172 MB. The owner chose not to change the builder for that.
+- **Known limit:** `LoginScreen` moves Google's button on `root.size_changed`, which for the reason above does not
+  fire while the viewport keeps its size; the button is placed when the screen opens and when the stretch changes.
+
+## Audit Sprint 1 (2026-11-24)
+
+Four slices from the quality audit; the owner chose each approach on 2026-11-24. No new autoload and no new game state.
+
+- **Connection screen:** `NetClient` emits `connect_failed` (the server could not be reached) and `connection_lost`
+  instead of a short notice. `ConnectionWiring` (`scripts/main/connection_wiring.gd`, created by the shell) opens
+  `ConnectionScreen` (`scenes/ui/connection_screen.tscn`, above `MinigameHost`) and holds MENU until the player presses
+  **Thử lại** (`NetClient.connect_to(server_url)`; a connection hands MENU to the login screen) or **Xem thử trường
+  (không lưu)** (`offline_started`: `RoomPanel.show_offline()` shows "Ngoại tuyến · Không lưu tiến độ" where the room
+  would show). A game started without a server URL (tests, `main.tscn` alone) never sees it.
+- **Play spots (PD-037 extension; GDD keeps one quest):** `LevelFacade.play_spots` lists where there is something to
+  play (campus: the Tòa A door, the classroom door, basketball court 1, the football pitch; Tòa A: the piano).
+  `CampusPixelMap.set_play_spots` draws a green square for each and the legend says "Điểm chơi". `PlaySpots`
+  (`scripts/gameplay/play_spots.gd`, owned by `GameplayRoot`, session memory only) starts a tour when a quest completes
+  while playing: with no quest step left, `GuidanceWiring.target_node()` returns the nearest spot the player has not
+  stood at (the detector's focus marks it seen), so the same "!" and edge arrow lead on, and a toast says the map has
+  them. A returning player, whose quest was already done, gets the markers but no arrow.
+- **HUD (minimum, Figma layout kept):** in `GameShell._refresh_bottom_hud` the top-left corner holds one big panel at
+  a time: the open quest card (`QuestHud.view_changed`) at the top, or the room panel with the quest chip under it;
+  the room panel hides under any overlay. The emote bar stays hidden until there are emotes (`GameShell.EMOTES_READY`).
+  `InteractionPrompt.avoid` (room, quest card, clock, chat, key hints) moves the prompt just past a visible panel it
+  would cover. Measured in a room: 30.6 % of the screen covered before, 21–22 % now (the chat box is most of it).
+- **Sound:** `tools/audio/make_ui_sfx.py` synthesises six UI cues into `game/assets/audio/ui/` (same approach and
+  helpers as `make_bb_sfx.py`, PD-060; `--check` in `assets.yml`). `UiAudio` (`scripts/ui/ui_audio.gd`, a node under
+  the shell's HUD, SFX bus) watches the buttons under the HUD as they enter the tree (focus tick, press blip) and the
+  shell binds the notice (`Toast.message_shown`), item, finished-quest and door events; one cue per frame, the most
+  important one. Ném bóng plays the versus match's cues through its own `VersusAudio`: the release, the rim, the
+  board and the net. There is still no music or ambience on the campus.
+
+## Audit Sprint 0 (2026-11-24)
+
+Five fixes from the quality audit; no new system.
+
+- **Inspection input (PD-033 amendment):** `GameplayRoot._on_mode_changed` calls
+  `LevelFacade.set_inspection_enabled(CampusDebugKeys.inspection_allowed(exploring))`. The facade turns
+  `_unhandled_input` on or off for the level root (the campus debug keys) and its camera (`PrototypeCamera` zoom).
+  So the wheel and keys of a dialogue, a menu or a minigame no longer reach the campus, and a release export has no
+  inspection keys. `main.tscn` run alone (no shell) keeps them.
+- **Toast and clock:** `Toast.below` (set to `ClockPanel` in `game.tscn`) puts a notice 4 px under the clock while
+  the clock shows, and back at the top margin when it hides. Before, the clock was drawn over the notice.
+- **Map names:** `CampusPixelMap.configure()` clears its building and gate names before it reads them again
+  (`set_panel` calls it on every level bind; the names piled up at two scales). Sprint 2 made it read the layout once.
+- **Quest card:** `QuestHud.show_current()` hides the card when the loaded progress has no quest left to do, and the
+  card's period row follows the clock (`ClockPanel.period_changed` → `QuestHud.set_period`, wired in `game.tscn`).
+- **Dialogue:** Bình no longer explains the photo and album keys, which left the game flow in G0b.
+
 ## Sân thử UIT Head Football (2026-11-19)
 
 `FootballScreen` nhận hai cụm action `hf_p1_*` và `hf_p2_*`, giữ các lần nhấn ngắn giữa hai tick và chuyển hai mặt nạ nút vào `FootballMatch.step` ở 60 Hz. Lõi `RefCounted` sở hữu bóng, hai cầu thủ, pha trận, giờ và điểm. `FootballParams` chứa thông số chung. Mỗi tick chia đường đi của bóng thành các đoạn nhỏ hơn nửa bán kính và giải quyết tiếp xúc đồng thời của hai người từ cùng một trạng thái. Classic và Hybrid thay luật tiếp xúc. Hybrid và WOW cùng dùng một luật; Super là tùy chọn thử riêng. Xà cao 145 px và đỉnh cú nhảy nâng chân khoảng 98 px. Trong cửa sổ sút, bóng trong `kick_reach` quanh hông, thấp hơn đỉnh đầu và không ở sau lưng thì bị sút, nên cú vô-lê thắng va chạm đầu và thân. Classic dùng hai góc cố định: căng, và lốp cho bóng trên gối hoặc bóng trên cỏ trong `chip_reach`. Hybrid lấy hướng từ `kick_origin()` tới bóng, cộng `kick_upward_bias` rồi kẹp góc. Gốc này nằm ngay dưới mặt cỏ, nên bóng trên cỏ càng sát chân thì càng bổng. Tốc độ tăng theo `kick_flat_bonus` khi cú sút càng căng. Bóng và cầu thủ dùng lưới vật lý 1/256 px để giảm sai số trái/phải.

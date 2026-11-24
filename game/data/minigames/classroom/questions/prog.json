@@ -50,6 +50,78 @@
     "%"
    ],
    "answer": 1
+  },
+  {
+   "id": "q_prog_005",
+   "kind": "text",
+   "text": "Trong C/C++, toán tử nào so sánh bằng?",
+   "choices": [
+    "=",
+    "!=",
+    "==",
+    ":="
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_prog_006",
+   "kind": "text",
+   "text": "Hàm tự gọi lại chính nó được gọi là gì?",
+   "choices": [
+    "Vòng lặp",
+    "Con trỏ",
+    "Hằng số",
+    "Đệ quy"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "q_prog_007",
+   "kind": "text",
+   "text": "Trong C/C++, kiểu dữ liệu nào lưu một ký tự?",
+   "choices": [
+    "char",
+    "int",
+    "float",
+    "bool"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_prog_008",
+   "kind": "text",
+   "text": "Từ khóa nào kết thúc vòng lặp gần nhất rồi chạy tiếp lệnh sau nó?",
+   "choices": [
+    "continue",
+    "break",
+    "goto",
+    "default"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_prog_009",
+   "kind": "text",
+   "text": "Trong C/C++, 7 % 2 cho kết quả gì?",
+   "choices": [
+    "3",
+    "3.5",
+    "1",
+    "0"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_prog_010",
+   "kind": "text",
+   "text": "Biến khai báo bên trong một hàm được gọi là biến gì?",
+   "choices": [
+    "Toàn cục",
+    "Tĩnh",
+    "Hằng",
+    "Cục bộ"
+   ],
+   "answer": 3
   }
  ]
 }
