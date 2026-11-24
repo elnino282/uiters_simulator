@@ -37,16 +37,6 @@ static func guess_points(guessed_right: bool, params: ClassParams) -> int:
 	return params.r2_guess if guessed_right else 0
 
 
-## Round 3: standing on the right mat when the question locks.
-static func round3_points(survived: bool, params: ClassParams) -> int:
-	return params.r3_survive if survived else 0
-
-
-## Round 3: the bonus of the last one standing, or of each still standing after the last question.
-static func last_standing_bonus(params: ClassParams) -> int:
-	return params.r3_last_bonus
-
-
 static func roll_call_points(answered: bool, params: ClassParams) -> int:
 	return 0 if answered else params.roll_call_miss
 

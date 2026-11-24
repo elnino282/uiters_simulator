@@ -60,6 +60,9 @@ var away: bool:
 var playing_piano: bool = false
 ## Client side only (not replicated): this player sits in the classroom (ClassroomWiring, PD-067); its proxy sits.
 var seated: bool = false
+## Client side only (not replicated): this player's hand in the classroom's round 2 (ClassroomWiring): 0 down, 1 up,
+## 2 answering. Its proxy shows the mark.
+var hand: int = 0
 ## The server's accepted position; replicated to the clients.
 @export var net_position: Vector2 = Vector2.ZERO:
 	set(value):

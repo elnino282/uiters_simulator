@@ -34,7 +34,7 @@
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042; bảng đổi số ở [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 1 |
-| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 3 hiệp (bấm 4 ô màu · giơ tay giành quyền · chạy thảm A/B/C/D), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm; màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
+| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 2 hiệp (bấm 4 ô màu · giơ tay giành quyền; hiệp 3 chạy thảm bỏ ngày 24/11), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm; màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
@@ -73,8 +73,9 @@
 - Ví dụ: "Ném bóng: vào 5 quả trong một lượt", "Piano: đạt 70% chính xác ở một bài", "Bóng đá: ghi 3 bàn trong một trận với máy".
 - **Tiến độ do server tính** từ các lượt chơi đã lưu trong ngày; chỉ tính khi đang online trong một phòng.
 - **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ.
-- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Danh hiệu giữ tới hết ngày hôm sau; muốn giữ tiếp thì làm lại thử thách của ngày mới.
-- **Chưa có:** thử thách của Lớp học (chờ C7 lưu điểm), chuỗi ngày, mục tiêu tuần, phụ kiện thưởng. Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
+- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Danh hiệu giữ tới hết ngày hôm sau; muốn giữ tiếp thì làm lại thử thách của ngày mới. Ai đang là "Thủ khoa <môn>" của Lớp học (đứng đầu tổng điểm tuần trước, CLASSROOM.md mục 14.3) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
+- Lớp học có thử thách riêng từ C7 (24/11): học trọn một buổi; đúng 5 câu trong một buổi.
+- **Chưa có:** chuỗi ngày, mục tiêu tuần, phụ kiện thưởng. Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
 ## 3. Kỹ thuật
 - **Server:** Godot headless, `WebSocketMultiplayerPeer` (web không dùng ENet/UDP). Bắt buộc **WSS (TLS)**. (PD-047)

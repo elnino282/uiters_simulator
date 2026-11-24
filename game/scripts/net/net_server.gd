@@ -113,6 +113,8 @@ func start() -> Error:
 	if not get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.connect(matches.tick)
 	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	classroom.scores = scores
+	daily.extra_title = classroom.champion_title
 	if not get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.connect(classroom.tick)
 	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,
@@ -186,6 +188,9 @@ func _open_room(code: String) -> NetRoom:
 		room.classroom.stand_requested.connect(classroom.stand.bind(code))
 		room.classroom.answer_received.connect(classroom.answer.bind(code))
 		room.classroom.start_requested.connect(classroom.start_now.bind(code))
+		room.classroom.hand_raised.connect(classroom.raise_hand.bind(code))
+		room.classroom.guess_received.connect(classroom.guess.bind(code))
+		room.classroom.present_received.connect(classroom.present.bind(code))
 		room.classroom.state_requested.connect(classroom.request_state.bind(code))
 	return room
 

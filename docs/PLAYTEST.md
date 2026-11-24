@@ -44,6 +44,8 @@ Thư mục dữ liệu Godot: macOS `~/Library/Application Support/Godot/app_use
 `%APPDATA%\Godot\app_userdata\`. Thêm `--since 2026-12-01` để chỉ lấy từ một ngày. Lệnh chỉ đọc, chạy được khi server
 đang mở.
 
+Báo cáo còn có bảng Ném bóng, Piano và **Lớp học** (từ C7: số buổi, số người, tỉ lệ đúng trung bình, tỉ lệ buổi đạt theo môn).
+
 Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 
 | Cột | Nghĩa |

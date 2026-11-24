@@ -106,7 +106,8 @@ func _test_progress() -> void:
 func _test_pool() -> void:
 	var pool: Array[DailyChallenge] = (load(POOL) as DailyChallengeList).challenges
 	var games := {}
-	for game: ScoreGame in [ShootoutScoreGame.new(), PianoScoreGame.new(), NpcMatchScoreGame.basketball(), NpcMatchScoreGame.football()]:
+	for game: ScoreGame in [ShootoutScoreGame.new(), PianoScoreGame.new(), NpcMatchScoreGame.basketball(), NpcMatchScoreGame.football(),
+			ClassroomScoreGame.new()]:
 		games[game.game_id()] = true
 	var ids := {}
 	var used := {}

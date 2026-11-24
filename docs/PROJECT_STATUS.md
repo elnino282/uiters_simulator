@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-24 (audit Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,7 +18,21 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
-- **Audit Sprint 4 (2026-11-24, branch `feat/audit-sprint4`, not merged; details in ARCHITECTURE.md):** daily
+- **Classroom C6 (2026-11-24, branch `feat/classroom-c6` on top of C4, not merged; details in ARCHITECTURE.md
+  "Lớp học C6"):** the made-up lecturer Thầy Biến stands in the room and says a line at the lesson's moments; a lesson
+  may have one golden question (tripled, -500 when wrong) and one surprise roll call (Space within 3 s or -200); the
+  top three stand on a podium before the result. The lecturer's lines are a draft for the owner to edit. Left of the
+  classroom roadmap: C8 (projector clips) and C9 (the full question bank); C5 was dropped.
+- **Classroom C4 (2026-11-24, branch `feat/classroom-c4` on top of C7, not merged; details in ARCHITECTURE.md
+  "Lớp học C4"):** a lesson plays both rounds, ten questions. Round 2: hands go up with Space, the first two get a
+  turn, the others guess Đúng or Sai, a wrong first answer passes the turn. Next: C6 (lecturer, golden question, roll
+  call, podium).
+- **Classroom C7 (2026-11-24, branch `feat/classroom-c7`, not merged; details in ARCHITECTURE.md "Lớp học C7"):**
+  the owner dropped round 3 (C5): a lesson is two rounds of five questions. The server saves each real player's
+  lesson, the week's leaderboard of a subject adds up while all time keeps the best lesson, the lobby shows the grade
+  book (Sổ điểm, 5 passed lessons pass a subject), last week's first place wears "Thủ khoa <môn>" on its name tag,
+  and the classroom has two daily challenges. Next: C4 (round 2), then C6.
+- **Audit Sprint 4 (2026-11-24, merged in PR #88; details in ARCHITECTURE.md):** daily
   challenges (PD-070: three a day from the saved rounds, shown on the quest card once the first quest is done, the
   title "Chăm chỉ" over the name tag for a finished day); matches against the computer are saved on the server
   (`versus_npc`, `football_npc`) and `tools/playtest_report.py` turns the database into a balance table
@@ -65,7 +79,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 - **Classroom C3 (2026-11-23, PD-067):** E on a seat of the classroom sits the player there (online only). The server's
   `ClassSession` runs a lesson per room: a 60 s lobby from the first sitter, NPC classmates drawn on the seats up to 12,
   then round 1 (five questions, keys 1–4) with the reveal, the board and the result, and a new lobby. Members see each
-  other seated. Rounds 2–3, Thầy Biến and recording scores come in C4–C7.
+  other seated. Round 2, Thầy Biến and recording scores come in C4, C6 and C7 (round 3, C5, was dropped on 2026-11-24).
 - **UIT Head Football (2026-11-19, PD-066 Proposed):** on the campus, E at the football pitch (between Tòa C and the
   Tòa D plaza) opens a 1v1 against the computer at Dễ / Vừa / Khó (60 s, 3-2-1 kick-off, one Super each, draws allowed).
   The ball flies at 0.75 of the players' clock with air drag, grass grip, a cap on header speed and a ball that rolls off
@@ -153,12 +167,29 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | Done, merged (PR #75) |
 | G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | Done, merged (PR #75) |
 | HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Done, merged (PR #78); PD-066 still Proposed, waiting for the six-pair playtest |
-| C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (3 hiệp), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 đã merge** (PR #81: lõi thuần, định dạng câu hỏi, 30 câu mẫu). **C3 xong 2026-11-23** trên `feat/classroom-c3` (buổi học hiệp 1 online, NPC ngồi trên ghế, HUD màn 25/26/29), chờ chơi thử. C4–C9 chưa làm |
+| C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (2 hiệp từ 24/11: chủ dự án bỏ hiệp 3, C5), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 đã merge** (PR #81: lõi thuần, định dạng câu hỏi, 30 câu mẫu). **C3 xong 2026-11-23** trên `feat/classroom-c3` (buổi học hiệp 1 online, NPC ngồi trên ghế, HUD màn 25/26/29), chờ chơi thử. C4–C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile / Android / iOS (PD-068, [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md)): widget đa chạm dùng chung (`VirtualStick`, `TouchActionButton`), `TouchSettings` trong Cài đặt, `CampusTouchHud` ngoài campus, chạm hộp thoại/biển hiệu/bản đồ | **Pha 1 xong 2026-11-24** (`touch_controls_test` 18 checks, chưa push); Pha 2–4 chưa làm |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
 
+- Classroom C6 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c6`): `validate.yml` has 99 Godot commands (new:
+  `classroom_events_test` 131). On the copy: 98 exit 0 and `net_test` fails only its check of the 9080 setting. Python:
+  the nine `assets.yml` commands pass. Played in the real shell against a separate server, with the two events forced
+  on in the copy only: the lecturer in the room, his lines, the golden chip, the roll call answered with Space, the
+  podium and the saved result. Not run: Web export, two real players, a touch device, a missed roll call in the shell
+  (covered by `classroom_events_test`).
+- Classroom C4 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c4`): `validate.yml` has 98 Godot commands (new:
+  `classroom_round2_test` 49). On the copy: 97 exit 0 and `net_test` fails only its check of the 9080 setting. Changed:
+  `classroom_session_test` 152 (round 2 on a hand clock). Python: the nine `assets.yml` commands pass. Played in the
+  real shell against a separate server: a ten-question lesson with NPC classmates (hands, the player's turn, guesses,
+  a passed turn, the reveal, the saved result). Not run: Web export, two real players, a touch device.
+- Classroom C7 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c7`): `validate.yml` has 97 Godot commands (new:
+  `classroom_scores_test` 61; `touch_controls_test` came with main). Run on a copy of `game/` pointed at another server
+  port: 96 exit 0 and `net_test` fails only its check of the 9080 setting. Changed suites: `classroom_core_test` 95
+  (two rounds, 7 + 3), `classroom_online_test` 47, `daily_test` 156. Python: the nine `assets.yml` commands pass
+  (`unittest` 60 tests). Played in the real shell against a separate server: two lessons saved, Sổ điểm 2/5, the week
+  summed, and "Thủ khoa Giải thuật" on the name tag for last week's first place. Not run: Web export, two real players.
 - Audit Sprint 4 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint4`): `validate.yml` has 95 Godot commands
   (new: `daily_test` 148). Run on a copy of `game/` pointed at another server port: 94 exit 0 and `net_test` fails only
   its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:

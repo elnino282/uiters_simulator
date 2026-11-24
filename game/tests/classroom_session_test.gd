@@ -4,6 +4,11 @@ extends SceneTreeTest
 ## come, first served; the first real player starts the 60 s lobby and standing up empties it; NPCs fill the class up
 ## to 12; round 1 plays five questions (read 3 s without answers, then 10 s to answer, reveal, board) scored by
 ## ClassRules; the result, then a new lobby with the real players still seated; and a lesson nobody real is left in ends.
+## C4: round 2 on the same clock. A hand raised while the question is read locks its player out for a second; hands
+## are ordered as the server gets them and the second closes the window; the first hand answers while the others guess
+## Right or Wrong (first guess only, never the one answering), who sees the tally; a wrong or missing first answer
+## passes to the second hand; nobody raising scores nobody; the points follow ClassRules; a question counts for the
+## grade book for whoever answered or guessed it right; the one answering leaving ends its turn; NPCs take turns too.
 
 const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
 const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
@@ -28,11 +33,20 @@ func run_tests() -> void:
 	_test_lesson()
 	_test_empty_lesson_ends()
 	_test_start_now()
+	_test_round2()
+	_test_round2_leaver()
+	_test_round2_with_bots()
 
 
-func _new_session() -> ClassSession:
+## A session of round 1 only (the C3 tests), or of the whole lesson.
+func _new_session(rounds: int = 1) -> ClassSession:
 	_inbox.clear()
-	var session := ClassSession.new(PARAMS, _bank, SCHEDULE, PLACES, _on_send, func() -> Array[int]: return _room, 7)
+	var params := PARAMS.duplicate() as ClassParams
+	params.rounds_played = rounds
+	params.golden_chance = 0.0
+	params.roll_call_chance = 0.0
+	params.podium_ms = 0
+	var session := ClassSession.new(params, _bank, SCHEDULE, PLACES, _on_send, func() -> Array[int]: return _room, 7)
 	session.now_unix = func() -> int: return WEDNESDAY
 	return session
 
@@ -208,3 +222,221 @@ func _test_start_now() -> void:
 ## The right answer of the question on screen (the server's own copy).
 func _right_answer(session: ClassSession) -> int:
 	return session.current_question().answer
+
+
+## A two-player lesson without NPCs, taken to the reading time of question 6 (the first of round 2). Returns [session, now].
+func _at_round2() -> Array:
+	_inbox.clear()
+	var params := PARAMS.duplicate() as ClassParams
+	params.min_class = 2
+	params.golden_chance = 0.0
+	params.roll_call_chance = 0.0
+	params.podium_ms = 0
+	var session := ClassSession.new(params, _bank, SCHEDULE, PLACES, _on_send, func() -> Array[int]: return _room, 11)
+	session.now_unix = func() -> int: return WEDNESDAY
+	var now := 0
+	session.sit(A, "Lan", 3, now)
+	session.sit(B, "Huy", 4, now)
+	now += PARAMS.lobby_ms
+	session.tick(now)
+	for index in PARAMS.questions_per_round:
+		for step: int in [PARAMS.read_ms, PARAMS.r1_answer_ms, PARAMS.reveal_ms, PARAMS.board_ms]:
+			now += step
+			session.tick(now)
+	return [session, now]
+
+
+## From a round 2 reveal to the reading time of the next question (or the result).
+func _next(session: ClassSession, now: int) -> int:
+	session.tick(now + PARAMS.r2_reveal_ms - 1)
+	check_eq(session.phase, ClassSession.Phase.REVEAL, "Round 2's reveal stays its own time")
+	now += PARAMS.r2_reveal_ms
+	session.tick(now)
+	now += PARAMS.board_ms
+	session.tick(now)
+	return now
+
+
+func _test_round2() -> void:
+	var start := _at_round2()
+	var session: ClassSession = start[0]
+	var now: int = start[1]
+	check(session.phase == ClassSession.Phase.READ and session.round_number() == 2 and session.state()["question"] == 6,
+			"After five questions round 2 opens on question 6")
+	check(int(_last(A, &"question").round) == 2 and int(_last(A, &"question").rounds) == 2 and int(_last(A, &"question").total) == 10,
+			"The question says it is round 2 of 2, question 6 of 10")
+	check_eq(session.members().size(), 2, "No NPC in this class of two")
+	var scores := func() -> Array: return [_score(session, A), _score(session, B)]
+	check_eq(scores.call(), [0, 0], "Nobody answered in round 1")
+
+	# Question 6: A raises too early and is locked out; B is first, A second once the lock is over; B answers right.
+	session.raise_hand(A, now + 500)
+	session.raise_hand(WATCHER, now + 600)
+	now += PARAMS.read_ms
+	session.tick(now)
+	check(session.phase == ClassSession.Phase.HAND and _last(A, &"choices").has("hand_ms") and not _last(A, &"choices").has("answer_ms"),
+			"After the reading time hands may go up and the answers show")
+	session.raise_hand(B, now + 200)
+	check_eq(_last(WATCHER, &"hands").seats, [4], "The whole room sees B's hand")
+	session.raise_hand(A, now + 500)
+	check_eq(_last(A, &"hands").seats, [4], "A raised during the reading: locked out for a second")
+	session.raise_hand(B, now + 600)
+	check_eq(_last(A, &"hands").seats, [4], "A hand goes up once")
+	session.raise_hand(A, now + PARAMS.r2_early_lock_ms)
+	check_eq(_last(A, &"hands").names, ["Huy", "Lan"], "After the lock A is second")
+	check(session.phase == ClassSession.Phase.TURN and int(_last(A, &"hands").answering) == 4, "The second hand closes the window: B's turn")
+	now += PARAMS.r2_early_lock_ms
+	var turn_a := _last(A, &"turn")
+	var turn_b := _last(B, &"turn")
+	check(turn_a.name == "Huy" and turn_a.me == false and turn_b.me == true and int(turn_b.order) == 1 and int(turn_b.answer_ms) == PARAMS.r2_answer_ms,
+			"Everyone is told whose turn it is; B is told it is its own")
+	var right := session.current_question().answer
+	session.answer(A, 6, right, now + 100)
+	check(session.phase == ClassSession.Phase.TURN, "Only the one whose turn it is may answer")
+	session.guess(B, 6, true, now + 150)
+	check_eq(int(_last(B, &"guesses").right), 0, "nor may it guess on itself")
+	session.guess(A, 6, true, now + 200)
+	check(int(_last(B, &"guesses").right) == 1 and int(_last(B, &"guesses").wrong) == 0 and int(_last(B, &"guesses").total) == 1,
+			"The one answering sees the class's guesses")
+	session.guess(A, 6, false, now + 300)
+	check_eq(int(_last(B, &"guesses").right), 1, "The first guess counts")
+	session.answer(B, 6, right, now + 2000)
+	check_eq(session.phase, ClassSession.Phase.REVEAL, "B's answer ends the turn")
+	var reveal_a := _last(A, &"reveal")
+	var reveal_b := _last(B, &"reveal")
+	check(int(reveal_b.round) == 2 and int(reveal_b.points) == 1000 and int(reveal_b.my_turn) == 1 and reveal_b.counted == true, "First hand right: +1000")
+	check(int(reveal_a.points) == 100 and int(reveal_a.my_turn) == 0 and reveal_a.counted == true, "A guessed Right: +100, and the question counts for A too")
+	check(reveal_a.turns.size() == 1 and reveal_a.turns[0].name == "Huy" and reveal_a.turns[0].correct == true
+			and int(reveal_a.turns[0].guessed_right) == 1, "The reveal tells the turn and the guesses on it")
+	check_eq(_last(WATCHER, &"hands").answering, -1, "At the reveal nobody is answering")
+	now = _next(session, now + 2000)
+
+	# Question 7: only A raises; the window runs its 5 s; A answers wrong; B guessed Wrong.
+	check_eq(_last(WATCHER, &"hands").seats, [], "A new question starts with no hands up")
+	now += PARAMS.read_ms
+	session.tick(now)
+	session.raise_hand(A, now + 300)
+	session.tick(now + PARAMS.r2_hand_ms - 1)
+	check_eq(session.phase, ClassSession.Phase.HAND, "One hand does not close the window")
+	now += PARAMS.r2_hand_ms
+	session.tick(now)
+	check(session.phase == ClassSession.Phase.TURN and _last(A, &"turn").me == true, "After 5 s it is A's turn")
+	session.guess(B, 7, false, now + 100)
+	session.answer(A, 7, (session.current_question().answer + 1) % 4, now + 500)
+	check_eq(session.phase, ClassSession.Phase.REVEAL, "A wrong answer with no second hand goes to the reveal")
+	check(int(_last(A, &"reveal").points) == -300 and _last(A, &"reveal").counted == false, "First hand wrong: -300")
+	check(int(_last(B, &"reveal").points) == 100 and _last(B, &"reveal").counted == true, "B guessed Wrong: +100")
+	now = _next(session, now + 500)
+
+	# Question 8: A then B; A is wrong, the turn passes, B is right; A guessed Right on B.
+	now += PARAMS.read_ms
+	session.tick(now)
+	session.raise_hand(A, now + 100)
+	session.raise_hand(B, now + 150)
+	now += 150
+	session.guess(B, 8, true, now + 50)
+	session.answer(A, 8, (session.current_question().answer + 2) % 4, now + 400)
+	check_eq(session.phase, ClassSession.Phase.PASS, "A wrong first answer passes the turn")
+	var passed := _last(B, &"pass")
+	check(passed.name == "Lan" and passed.next == "Huy" and passed.me_next == true and _last(A, &"pass").me_next == false
+			and int(passed.guessed) == 1, "Both are told A was wrong and B is next")
+	now += 400 + PARAMS.r2_pass_ms
+	session.tick(now)
+	check(session.phase == ClassSession.Phase.TURN and _last(B, &"turn").me == true and int(_last(B, &"turn").order) == 2, "After the pause it is B's turn")
+	session.guess(A, 8, true, now + 100)
+	session.answer(B, 8, session.current_question().answer, now + 900)
+	check(int(_last(B, &"reveal").points) == 700 and int(_last(A, &"reveal").points) == -300 + 100, "Second hand right: +700; A lost 300 and won 100 on its guess")
+	check(_last(A, &"reveal").turns.size() == 2 and _last(A, &"reveal").turns[0].correct == false and _last(A, &"reveal").turns[1].correct == true
+			and int(_last(B, &"reveal").my_turn) == 2, "The reveal tells both turns")
+	now = _next(session, now + 900)
+
+	# Question 9: nobody raises.
+	now += PARAMS.read_ms
+	session.tick(now)
+	now += PARAMS.r2_hand_ms
+	session.tick(now)
+	check(session.phase == ClassSession.Phase.REVEAL and _last(A, &"reveal").turns.is_empty() and int(_last(A, &"reveal").points) == 0,
+			"Nobody raises: the answer is given and nobody scores")
+	now = _next(session, now)
+
+	# Question 10: A lets its 8 s run out; B (second) guessed Wrong on A, then answers wrong.
+	now += PARAMS.read_ms
+	session.tick(now)
+	session.raise_hand(A, now + 100)
+	session.raise_hand(B, now + 200)
+	now += 200
+	session.guess(B, 10, false, now + 100)
+	now += PARAMS.r2_answer_ms
+	session.tick(now)
+	check(session.phase == ClassSession.Phase.PASS and _last(B, &"pass").answered == false, "Time running out passes the turn too")
+	now += PARAMS.r2_pass_ms
+	session.tick(now)
+	session.answer(B, 10, (session.current_question().answer + 1) % 4, now + 300)
+	check(int(_last(A, &"reveal").points) == 0 and int(_last(B, &"reveal").points) == 100, "No answer costs nothing; a wrong second answer is 0; B's guess still paid")
+	now = _next(session, now + 300)
+	check_eq(session.phase, ClassSession.Phase.RESULT, "After question 10 the result")
+	check_eq(scores.call(), [100 - 300 - 200, 1000 + 100 + 700 + 100], "The scores add up by ClassRules")
+	var result_a := _last(A, &"result")
+	var result_b := _last(B, &"result")
+	check(int(result_a.correct) == 2 and int(result_b.correct) == 4 and int(result_a.total) == 10, "Right answers and right guesses count for the grade book, once a question")
+	check(result_a.passed == false and result_b.passed == false and int(result_b.rank) == 1, "Four of ten does not pass; B leads")
+
+
+func _score(session: ClassSession, peer: int) -> int:
+	for member: ClassSession.Member in session.members():
+		if member.peer == peer:
+			return member.score
+	return 0
+
+
+func _test_round2_leaver() -> void:
+	var start := _at_round2()
+	var session: ClassSession = start[0]
+	var now: int = start[1] + PARAMS.read_ms
+	session.tick(now)
+	session.raise_hand(A, now + 100)
+	session.raise_hand(B, now + 200)
+	check(session.phase == ClassSession.Phase.TURN and _last(A, &"turn").me == true, "A's turn")
+	session.stand(A, now + 500)
+	check(session.phase == ClassSession.Phase.PASS and _last(B, &"pass").me_next == true, "The one answering gets up: the turn passes to B")
+	session.tick(now + 500 + PARAMS.r2_pass_ms)
+	check(session.phase == ClassSession.Phase.TURN and _last(B, &"turn").me == true and _last(B, &"hands").seats == [4], "and B answers alone")
+	session.stand(B, now + 3000)
+	check(session.phase == ClassSession.Phase.LOBBY and _last(WATCHER, &"hands").seats.is_empty(), "The last player leaving ends the lesson and clears the hands")
+
+
+## A whole lesson with ten NPCs and one idle player: it reaches the result, NPCs take turns, and every reveal's
+## points follow the table.
+func _test_round2_with_bots() -> void:
+	var session := _new_session(2)
+	var now := 0
+	session.sit(A, "Lan", 3, now)
+	now += PARAMS.lobby_ms
+	session.tick(now)
+	check_eq(session.members().size(), 12, "The class of twelve")
+	var steps := 0
+	var hand_phases := 0
+	var turn_seen := false
+	while session.phase != ClassSession.Phase.RESULT and steps < 20000:
+		now += 50
+		session.tick(now)
+		steps += 1
+		hand_phases += 1 if session.phase == ClassSession.Phase.HAND else 0
+		turn_seen = turn_seen or session.phase == ClassSession.Phase.TURN
+	check(session.phase == ClassSession.Phase.RESULT and now < 6 * 60 * 1000, "A lesson of ten questions ends in under six minutes (%d s)" % (now / 1000))
+	check(turn_seen and hand_phases > 0, "NPCs raise hands and take turns")
+	var reveals := _got(A, &"reveal").filter(func(reveal: Dictionary) -> bool: return int(reveal.round) == 2)
+	check_eq(reveals.size(), 5, "Five round 2 reveals")
+	var by_table := true
+	var answered_by_bot := 0
+	for reveal: Dictionary in reveals:
+		by_table = by_table and reveal.turns.size() <= 2 and int(reveal.points) == 0 and int(reveal.my_turn) == 0
+		for turn: Dictionary in reveal.turns:
+			answered_by_bot += 1 if bool(turn.bot) else 0
+			var expected := ClassRules.round2_points(int(turn.order), bool(turn.correct), false, PARAMS) if int(turn.choice) >= 0 else 0
+			by_table = by_table and int(turn.points) == expected
+		if reveal.turns.size() == 2:
+			by_table = by_table and reveal.turns[0].correct == false
+	check(by_table and answered_by_bot >= 3, "Each turn scored by the table; an idle player gains nothing (%d NPC turns)" % answered_by_bot)
+	check(int(_last(A, &"result").total) == 10 and int(_last(A, &"result").count) == 12, "The result covers ten questions and twelve classmates")
+
