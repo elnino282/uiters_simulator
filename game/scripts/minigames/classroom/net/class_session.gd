@@ -52,6 +52,9 @@ var now_unix: Callable = func() -> int: return int(Time.get_unix_time_from_syste
 ## Question IDs the room has seen (kept across lessons: ID → true).
 var seen: Dictionary = {}
 var subject: StringName = &""
+## What the server does with a real player's finished lesson (C7: it saves it): (peer, {subject, score, correct,
+## total, rank, count, passed}) → more fields for that player's "result" message. Not set: nothing is added.
+var on_result: Callable
 
 var _params: ClassParams
 var _bank: QuestionBank
@@ -407,6 +410,10 @@ func _result(now_ms: int) -> void:
 			var board := _board_for(member, ranked, BOARD_TOP)
 			board["passed"] = ClassRules.lesson_passed(member.correct, _questions.size(), _params)
 			board["next_ms"] = _params.result_ms
+			if on_result.is_valid():
+				board.merge(on_result.call(member.peer, {"subject": String(subject), "score": member.score,
+						"correct": member.correct, "total": _questions.size(), "rank": board.rank, "count": board.count,
+						"passed": board.passed}))
 			send.call(member.peer, &"result", board)
 	_send_state()
 

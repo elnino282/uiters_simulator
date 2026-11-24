@@ -113,6 +113,8 @@ func start() -> Error:
 	if not get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.connect(matches.tick)
 	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	classroom.scores = scores
+	daily.extra_title = classroom.champion_title
 	if not get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.connect(classroom.tick)
 	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,

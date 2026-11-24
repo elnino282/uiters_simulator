@@ -5,7 +5,8 @@ did in the minigames, so the computer's levels can be balanced from results inst
 
 The database is opened read-only; a running server is not disturbed. The rows come from ServerScores:
 matches against the computer (games `versus_npc` and `football_npc`, the level in `song_id`, the player's points in
-`score`, the rest in `detail_json`: NpcMatchScoreGame), Ném bóng (`basketball_shootout`) and the piano (`piano`).
+`score`, the rest in `detail_json`: NpcMatchScoreGame), Ném bóng (`basketball_shootout`), the piano (`piano`) and
+the classroom's lessons (`classroom`, the subject in `song_id`, saved by the server itself).
 
 The win-rate bands are a proposal for the owner, not a rule of the game: a level reads as balanced when real players
 win it about that often. A row is marked as too thin until it has `--min-players` players and three matches each.
@@ -96,6 +97,18 @@ def piano_rows(rounds: list[dict]) -> list[dict]:
     return rows
 
 
+def classroom_rows(rounds: list[dict]) -> list[dict]:
+    """One row per subject: lessons, players, mean share of right answers, share of lessons that count (passed)."""
+    rows = []
+    for subject in sorted({r["variant"] for r in rounds if r["game"] == "classroom"}):
+        lessons = [r for r in rounds if r["game"] == "classroom" and r["variant"] == subject]
+        rows.append({"subject": subject, "lessons": len(lessons), "players": len({r["player"] for r in lessons}),
+                     "accuracy": statistics.mean(r["accuracy"] for r in lessons),
+                     "passed": sum(1 for r in lessons if int(r["detail"].get("passed", 0)) == 1) / len(lessons),
+                     "score": statistics.mean(r["score"] for r in lessons)})
+    return rows
+
+
 def render(rounds: list[dict], min_players: int = 5) -> str:
     players = {r["player"] for r in rounds}
     lines = ["# Báo cáo playtest", "",
@@ -130,6 +143,14 @@ def render(rounds: list[dict], min_players: int = 5) -> str:
         lines += [f"| {row['variant']} | {row['plays']} | {row['players']} | {row['accuracy']:.0%} |" for row in piano]
     else:
         lines.append("Chưa có lượt nào được lưu.")
+    lines += ["", "## Lớp học", ""]
+    classroom = classroom_rows(rounds)
+    if classroom:
+        lines += ["| Môn | Buổi | Người chơi | Đúng TB | Buổi đạt | Điểm TB |", "|---|---|---|---|---|---|"]
+        lines += [f"| {row['subject']} | {row['lessons']} | {row['players']} | {row['accuracy']:.0%} | {row['passed']:.0%} | "
+                  f"{row['score']:.0f} |" for row in classroom]
+    else:
+        lines.append("Chưa có buổi nào được lưu.")
     return "\n".join(lines) + "\n"
 
 

@@ -3,12 +3,15 @@ extends RefCounted
 ## The daily challenges on the server (PD-070). It keeps nothing: the day's challenges come from the day's number
 ## (DailyRules.pick), and a player's progress from the rounds ServerScores saved that day
 ## (AccountStore.rounds_between). A player who finished every challenge today or yesterday holds the title
-## (DailyRules.TITLE); NetServer puts it on the player's node, which shows it to the room.
+## (DailyRules.TITLE), unless it holds a rarer one (`extra_title`: the classroom's "Thủ khoa"); NetServer puts the
+## title on the player's node, which shows it to the room.
 
 var lobby: NetLobby
 var accounts: AccountStore
 var login: ServerLogin
 var pool: DailyChallengeList = preload("res://data/daily/daily_challenges.tres")
+## A title that comes before the daily one (the classroom's "Thủ khoa"): (player_id, now) → String, "" for none.
+var extra_title: Callable
 ## Unix seconds now (tests replace it).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
@@ -31,7 +34,10 @@ func state(player_id: int, now: int) -> Dictionary:
 		rows.append({"id": String(challenge.challenge_id), "text": challenge.text,
 				"progress": DailyRules.progress(challenge, rounds), "target": challenge.target, "done": finished})
 	var held := (not rows.is_empty() and done == rows.size()) or finished_day(player_id, day - 1)
-	return {"day": day, "challenges": rows, "done": done, "total": rows.size(), "title": DailyRules.TITLE if held else ""}
+	var title := str(extra_title.call(player_id, now)) if extra_title.is_valid() else ""
+	if title.is_empty() and held:
+		title = DailyRules.TITLE
+	return {"day": day, "challenges": rows, "done": done, "total": rows.size(), "title": title}
 
 
 ## Whether `player_id` finished every challenge of day `day`.

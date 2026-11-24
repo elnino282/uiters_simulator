@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-24 (audit Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,7 +18,12 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
-- **Audit Sprint 4 (2026-11-24, branch `feat/audit-sprint4`, not merged; details in ARCHITECTURE.md):** daily
+- **Classroom C7 (2026-11-24, branch `feat/classroom-c7`, not merged; details in ARCHITECTURE.md "Lớp học C7"):**
+  the owner dropped round 3 (C5): a lesson is two rounds of five questions. The server saves each real player's
+  lesson, the week's leaderboard of a subject adds up while all time keeps the best lesson, the lobby shows the grade
+  book (Sổ điểm, 5 passed lessons pass a subject), last week's first place wears "Thủ khoa <môn>" on its name tag,
+  and the classroom has two daily challenges. Next: C4 (round 2), then C6.
+- **Audit Sprint 4 (2026-11-24, merged in PR #88; details in ARCHITECTURE.md):** daily
   challenges (PD-070: three a day from the saved rounds, shown on the quest card once the first quest is done, the
   title "Chăm chỉ" over the name tag for a finished day); matches against the computer are saved on the server
   (`versus_npc`, `football_npc`) and `tools/playtest_report.py` turns the database into a balance table
@@ -159,6 +164,12 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Classroom C7 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c7`): `validate.yml` has 97 Godot commands (new:
+  `classroom_scores_test` 61; `touch_controls_test` came with main). Run on a copy of `game/` pointed at another server
+  port: 96 exit 0 and `net_test` fails only its check of the 9080 setting. Changed suites: `classroom_core_test` 95
+  (two rounds, 7 + 3), `classroom_online_test` 47, `daily_test` 156. Python: the nine `assets.yml` commands pass
+  (`unittest` 60 tests). Played in the real shell against a separate server: two lessons saved, Sổ điểm 2/5, the week
+  summed, and "Thủ khoa Giải thuật" on the name tag for last week's first place. Not run: Web export, two real players.
 - Audit Sprint 4 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint4`): `validate.yml` has 95 Godot commands
   (new: `daily_test` 148). Run on a copy of `game/` pointed at another server port: 94 exit 0 and `net_test` fails only
   its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:

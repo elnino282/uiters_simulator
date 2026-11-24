@@ -369,7 +369,7 @@ Mỗi môn một nhóm clip, khớp lịch môn ở mục 2:
 
 ## 12. Còn mở [MỞ]
 - Vị trí cửa, tầng và số chỗ thật của phòng CLC (mục 3.1).
-- Thử thách ngày và danh hiệu trên bảng tên đã có chung cho các minigame (24/11, GDD mục 2d, PD-070); lớp học sẽ có thử thách riêng khi C7 lưu điểm. Danh hiệu tuần "Thủ khoa", bằng khen và hồ sơ: vẫn chưa quyết.
+- Thử thách ngày và danh hiệu trên bảng tên đã có chung cho các minigame (24/11, GDD mục 2d, PD-070); lớp học sẽ có thử thách riêng khi C7 lưu điểm. Lớp học đã có thử thách riêng từ C7 (24/11). Danh hiệu tuần "Thủ khoa" đã có trên bảng tên (C7, chủ dự án chốt 24/11). Bằng khen và hồ sơ: vẫn chưa quyết.
 - Minigame gõ code C++ ở phòng máy: chưa có trong GDD.
 - Phòng: xác minh số hàng, số chỗ thật và kiểu cửa sau (mục 3.1).
 - Màn chiếu, để sau:
@@ -409,7 +409,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 | C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán (màn 27, 32) | Chơi thử |
 | C5 | ~~Hiệp 3: đứng dậy chạy thảm, loại người~~ | **Bỏ khỏi kế hoạch** (chủ dự án, 24/11). Buổi học còn 2 hiệp × 5 câu |
 | C6 | Thầy Biến và thoại, câu vàng (màn 30), điểm danh bất chợt, bục | Chơi thử |
-| C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa (màn 31, 34) | Test và chơi thử |
+| C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa (màn 31, 34) | Test và chơi thử. **Code xong 24/11** (`classroom_scores_test`; mục 14.3), chờ chơi thử |
 | C8 | Màn chiếu: `SubViewport`, `ProjectorClip`, câu xem clip (màn 35); câu bắt chữ (màn 36) cần hình, chỉ vẽ khi được yêu cầu | Chơi thử |
 | C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chủ dự án duyệt nội dung |
 
@@ -466,8 +466,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 - **Để sau:**
   - hiệp 2 (C4); hiệp 3 (C5) đã bỏ ngày 24/11;
   - Thầy Biến, câu vàng, điểm danh, bục (C6);
-  - ghi điểm và sổ điểm (C7).
-  - Cột "Sổ điểm" bên phải của màn 25 chưa có.
+  - ghi điểm và sổ điểm: đã có ở C7 (mục 14.3), kể cả cột "Sổ điểm" của màn 25.
 
 **Chơi thử C3:**
 1. Chạy server dev và vào game (theo [NETWORK_DEV.md](NETWORK_DEV.md)), đăng nhập, vào phòng UIT, rồi vào lớp CLC ở Tòa C.
@@ -479,3 +478,20 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 7. Sau câu 5: màn "Hết giờ học!" với hạng và số câu đúng, đếm "Buổi mới sau 10 giây". Sau đó NPC rời lớp và sảnh chờ đếm lại.
 8. Client thứ hai cùng phòng vào lớp và ngồi ghế bên cạnh: client kia thấy nhân vật này ngồi. Nếu bấm E ở ghế đã có người, sẽ hiện thông báo "Chỗ này có người ngồi rồi".
 9. Bấm Esc: nhân vật đứng dậy trước ghế và đi lại được.
+
+### 14.3 C7: lưu điểm, bảng xếp hạng, sổ điểm, Thủ khoa (24/11)
+**Cách chạy** (PD-067 điểm 7; chi tiết ở [ARCHITECTURE.md](ARCHITECTURE.md) "Lớp học C7"):
+- Hết buổi, server tự lưu điểm của **từng người thật** học tới cuối buổi, theo môn của buổi đó. NPC không được lưu. Người đứng dậy giữa buổi không được lưu.
+- **Tuần này** = tổng điểm các buổi trong tuần của môn (thứ Hai 00:00 giờ Việt Nam). **Mọi lúc** = điểm cao nhất của một buổi.
+- **Sổ điểm:** buổi đúng từ 50% số câu là một buổi đạt; đủ 5 buổi đạt của một môn là qua môn. Tính từ điểm đã lưu, không có bảng dữ liệu riêng.
+- **Thủ khoa:** người đứng đầu tổng điểm **tuần trước** của một môn mang danh hiệu "Thủ khoa <tên ngắn của môn>" trên bảng tên suốt tuần này (ví dụ "Thủ khoa Mạng", "Thủ khoa Ôn tập"). Có nhiều môn thì lấy môn đầu theo thứ tự trong tuần. Danh hiệu này được ưu tiên hơn "Chăm chỉ".
+- **Màn hình:** sảnh chờ có cột **Sổ điểm** bên phải (buổi đạt x/5 hoặc "Đã qua môn", điểm cao nhất, tổng tuần và hạng, thủ khoa tuần trước). Màn kết quả ghi "Đã lưu · kỷ lục mới!" hoặc "Đã lưu · cao nhất …", tổng tuần và hạng, số buổi đạt, kèm bảng xếp hạng hai tab bên phải.
+- **Thử thách ngày** có thêm: "Lớp học: học trọn một buổi", "Lớp học: đúng 3 câu trong một buổi".
+- **Chưa có:** bằng khen khi qua môn (chưa có màn hồ sơ để hiện).
+
+**Chơi thử C7:**
+1. Vào lớp CLC, ngồi xuống: bên phải có **Sổ điểm** của môn hôm nay, lần đầu ghi "Buổi đạt 0/5", "Cao nhất: chưa có".
+2. Bấm **Vào học ngay**, trả lời 5 câu. Màn kết quả: "Đã lưu · kỷ lục mới!", "Tuần này: … điểm · hạng 1", "Buổi đạt 1/5" (nếu đúng từ 3 câu), bên phải là bảng xếp hạng có tên bạn; bấm **Mọi lúc** để đổi tab.
+3. Sảnh chờ mới: Sổ điểm đã cập nhật. Học thêm một buổi: tổng tuần cộng dồn, "Cao nhất" giữ buổi tốt nhất.
+4. `python tools/playtest_report.py --db <uiters.db>` có bảng "Lớp học".
+5. Thủ khoa chỉ thấy từ tuần sau: tài khoản đứng đầu tổng điểm tuần này của một môn sẽ có nhãn "Thủ khoa …" trên bảng tên.

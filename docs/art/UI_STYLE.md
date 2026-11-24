@@ -433,3 +433,13 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Danh hiệu trên bảng tên:** nhãn giấy (`UiTagLabel`) nằm sát trên nhãn tên tối (`NameTag`), không có khe; bong bóng
   chat nằm trên danh hiệu. Chỉ hiện khi có nhãn tên.
 - **Câu hướng dẫn ném:** mọi màn Ném bóng dùng một câu "Kéo lên phía rổ · thả để ném".
+
+## Bổ sung Lớp học C7 (24/11/2026)
+
+- **Sảnh chờ, cột Sổ điểm** (bên phải màn 25): panel `OnlinePanel` tại (456, 12), rộng 176: "Sổ điểm" (bậc Chữ đậm),
+  tên môn (bậc Phụ, cắt khi dài), chip "Buổi đạt x/5" nền `#e5ac69` (đủ 5 thì "Đã qua môn · x buổi đạt" nền `#527a49`,
+  chữ `#eee5cf`), "Cao nhất: …", "Tuần này: … · hạng n", "Thủ khoa: <tên>" khi tuần trước có người đứng đầu.
+- **Màn kết quả** (màn 31): panel xếp hạng buổi học tại (88, 14) rộng 286, bảng xếp hạng môn (`PianoBoard`, hai tab) tại
+  (382, 14). Dưới bảng buổi học: chip "Đã lưu · kỷ lục mới!" nền `#e5ac69`, hoặc "Đã lưu · cao nhất …" nền giấy; dòng
+  "Tuần này: … điểm · hạng n"; dòng "Buổi đạt x/5".
+- **Danh hiệu Thủ khoa:** dùng nhãn giấy trên bảng tên như "Chăm chỉ"; chữ là "Thủ khoa <tên ngắn của môn>".

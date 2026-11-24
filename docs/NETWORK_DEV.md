@@ -238,5 +238,7 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
    hiệu Chăm chỉ" và nhãn **Chăm chỉ** hiện trên bảng tên; người chơi khác trong phòng cũng thấy.
 14. **Trận đấu máy (Sprint 4):** đấu máy bóng rổ hoặc bóng đá khi đang online, rồi chạy
    `python tools/playtest_report.py --db <đường dẫn uiters.db>`: trận vừa chơi có trong bảng "Đấu với máy".
-15. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
+15. **Lớp học C7:** các bước chơi thử ở [CLASSROOM.md](CLASSROOM.md) mục 14.3: Sổ điểm ở sảnh chờ, "Đã lưu" và bảng xếp
+   hạng ở màn kết quả, tổng tuần cộng dồn.
+16. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
    trong Cài đặt chỉnh được âm lượng các tiếng này.

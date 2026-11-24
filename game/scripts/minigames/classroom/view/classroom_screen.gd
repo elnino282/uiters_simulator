@@ -2,7 +2,8 @@ class_name ClassroomScreen
 extends Control
 ## The classroom HUD while the player is seated (PD-067, C3), in the shell's MinigameHost, after the Figma sketches
 ## at half scale: the lobby (screen 25, left panel), a round 1 question with its four coloured answers (26), the
-## reveal and the board (29), and the lesson's result. Built in code from the UI theme's type variations; no blue
+## reveal and the board (29), and the lesson's result with what the server saved and the subject's leaderboard (C7;
+## the lobby has the Sổ điểm column). Built in code from the UI theme's type variations; no blue
 ## (UI v2): the answers are brick red, orange, green and navy, each with a shape. Keys 1–4 (cl_answer_1…4) or a click
 ## pick an answer once; Esc (pause) gets up. ClassroomWiring feeds it the server's messages; it shows, never decides.
 
@@ -30,6 +31,9 @@ const START_NOW := "Vào học ngay"
 ## The question panel's text width (the panel is 588 wide with 11 px insets).
 const QUESTION_WIDTH := 566.0
 const START_WAITING := "Đã sẵn sàng"
+const BOARD := preload("res://scenes/minigames/piano/piano_board.tscn")
+const GRADES_TITLE := "Sổ điểm"
+const GRADES_LOADING := "Đang tải…"
 const WEEKDAYS := ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
 
 ## The question on screen (1-based) and whether the player already picked an answer.
@@ -59,6 +63,11 @@ var _score_label: Label
 var _score: int = 0
 var _rank_text: String = ""
 var _streak: int = 0
+## The subject's grade book and leaderboard (ServerScores.board with ClassroomScoreGame.board_extra); {} before it
+## arrives. The lobby's Sổ điểm rows and the result's leaderboard show it when they are on screen.
+var _grades: Dictionary = {}
+var _grade_rows: VBoxContainer
+var _result_board: PianoBoard
 
 
 func _ready() -> void:
@@ -197,15 +206,38 @@ func show_board(payload: Dictionary) -> void:
 	_board_rows(panel, payload)
 
 
+## The subject's grade book and leaderboard arrived (C7).
+func show_grades(board: Dictionary) -> void:
+	_grades = board
+	if _grade_rows != null:
+		_fill_grades()
+	if _result_board != null:
+		_result_board.show_board(board)
+
+
+## The lesson's ranking on the left; what the server saved (C7) under it; the subject's leaderboard on the right.
 func show_result(payload: Dictionary) -> void:
 	_clear()
-	var panel := _panel(Rect2(170, 30, 300, 260))
+	var panel := _panel(Rect2(88, 14, 286, 250))
 	panel.add_child(_label("Hết giờ học!", &"OnlineTitle"))
 	panel.add_child(_label("%s · hiệp 1" % _subject_name, &"OnlineMeta"))
-	_board_rows(panel, payload)
+	_board_rows(panel, payload, false)
 	var passed := bool(payload.get("passed", false))
 	panel.add_child(_chip("Đúng %d/%d câu · %s" % [int(payload.get("correct", 0)), int(payload.get("total", 0)),
 			"đạt buổi" if passed else "chưa đạt buổi"], GOOD if passed else META, PANEL))
+	if bool(payload.get("saved", false)):
+		var record := bool(payload.get("new_record", false))
+		panel.add_child(_chip("Đã lưu · kỷ lục mới!" if record else "Đã lưu · cao nhất %s" % _points(int(payload.get("best", 0))),
+				HIGHLIGHT if record else PANEL, INK))
+		panel.add_child(_label("Tuần này: %s điểm · hạng %d" % [_points(int(payload.get("week_total", 0))),
+				int(payload.get("week_rank", 0))], &"UiInkLabel"))
+		panel.add_child(_label(_grade_text(int(payload.get("passed_lessons", 0)), int(payload.get("lessons_to_pass", 0))), &"UiInkLabel"))
+	elif payload.has("saved"):
+		panel.add_child(_label("Điểm buổi này không lưu được.", &"OnlineMeta"))
+	_result_board = BOARD.instantiate() as PianoBoard
+	_result_board.position = Vector2(382, 14)
+	_layer.add_child(_result_board)
+	_result_board.show_song(_subject_name, "Lớp học", true)
 	var next := HBoxContainer.new()
 	next.add_child(_label("Buổi mới sau", &"OnlineMeta"))
 	_countdown_label = _label("", &"OnlineMeta")
@@ -256,7 +288,44 @@ func _show_lobby() -> void:
 	else:
 		panel.add_child(_label("Lớp đang học. Bạn vào học từ buổi sau." if _seated else "Lớp đang học.", &"UiInkLabel", true))
 	panel.add_child(_label("%d bạn + %d bạn NPC · %d/%d chỗ" % [real, bots, real + bots, int(state.get("capacity", 36))], &"OnlineMeta", true))
+	# Sổ điểm (C7, the right column of screen 25): the player's grade book of today's subject.
+	_grade_rows = _panel(Rect2(456, 12, 176, 110))
+	_fill_grades()
 	_leave_hint()
+
+
+## "Buổi đạt 2/5", or that the subject is passed.
+static func _grade_text(passed: int, needed: int) -> String:
+	return "Đã qua môn · %d buổi đạt" % passed if needed > 0 and passed >= needed else "Buổi đạt %d/%d" % [passed, needed]
+
+
+func _fill_grades() -> void:
+	for child in _grade_rows.get_children():
+		_grade_rows.remove_child(child)
+		child.queue_free()
+	_grade_rows.add_child(_label(GRADES_TITLE, &"OnlineTitle"))
+	var label := _label(_subject_name, &"OnlineMeta")
+	label.clip_text = true
+	_grade_rows.add_child(label)
+	if _grades.is_empty() or str(_grades.get("variant", "")) != str(state.get("subject", "")):
+		_grade_rows.add_child(_label(GRADES_LOADING, &"OnlineMeta"))
+		return
+	var passed := int(_grades.get("passed", 0))
+	var needed := int(_grades.get("lessons_to_pass", 0))
+	_grade_rows.add_child(_chip(_grade_text(passed, needed), GOOD if needed > 0 and passed >= needed else HIGHLIGHT,
+			PANEL if needed > 0 and passed >= needed else INK))
+	var best := int(_grades.get("best", -1))
+	_grade_rows.add_child(_label("Cao nhất: %s" % (_points(best) if best >= 0 else "chưa có"), &"UiInkLabel"))
+	var own: Dictionary = (_grades.get("week", {}) as Dictionary).get("own", {})
+	if int(own.get("rank", 0)) > 0:
+		_grade_rows.add_child(_label("Tuần này: %s · hạng %d" % [_points(int(own.get("score", 0))), int(own.get("rank", 0))], &"UiInkLabel"))
+	else:
+		_grade_rows.add_child(_label("Tuần này: chưa học", &"UiInkLabel"))
+	var champion := str(_grades.get("champion", ""))
+	if not champion.is_empty():
+		var held := _label("Thủ khoa: %s" % champion, &"OnlineMeta")
+		held.clip_text = true
+		_grade_rows.add_child(held)
 
 
 ## The question frame: reading (no answers yet) or answering (answers and the timer).
@@ -363,7 +432,8 @@ func _reveal_row(index: int, share: float, right: bool) -> Control:
 	return row
 
 
-func _board_rows(panel: VBoxContainer, payload: Dictionary) -> void:
+## `note` adds the line that explains the NPCs (the board between questions has room for it; the result does not).
+func _board_rows(panel: VBoxContainer, payload: Dictionary, note: bool = true) -> void:
 	var top: Array = payload.get("top", [])
 	var shown_me := false
 	for index in top.size():
@@ -376,7 +446,8 @@ func _board_rows(panel: VBoxContainer, payload: Dictionary) -> void:
 	var gap := int(payload.get("gap", 0))
 	if int(payload.get("rank", 1)) > 1:
 		panel.add_child(_chip("Cách hạng %d: %d điểm" % [int(payload.get("rank", 1)) - 1, gap], PANEL, BRICK))
-	panel.add_child(_label("Tên \"Bot\" = NPC bạn học: được xếp hạng nhưng không nhận thưởng.", &"OnlineMeta", true))
+	if note:
+		panel.add_child(_label("Tên \"Bot\" = NPC bạn học: được xếp hạng nhưng không nhận thưởng.", &"OnlineMeta", true))
 
 
 func _board_row(rank: int, display_name: String, score: int, me: bool) -> Control:
@@ -410,6 +481,8 @@ func _clear() -> void:
 	_timer_bar = null
 	_progress_label = null
 	_score_label = null
+	_grade_rows = null
+	_result_board = null
 	_tiles.clear()
 	_deadline_usec = 0
 

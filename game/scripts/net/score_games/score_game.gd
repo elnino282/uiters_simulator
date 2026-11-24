@@ -43,6 +43,16 @@ func detail(_summary: Dictionary) -> Dictionary:
 	return {}
 
 
+## Whether this week's leaderboard adds up a player's rounds (the classroom) instead of taking the best one.
+func week_adds_up() -> bool:
+	return false
+
+
+## More for the board of `variant` as `player_id` sees it, in the week starting at Unix time `week`.
+func board_extra(_accounts: AccountStore, _player_id: int, _variant: String, _week: int) -> Dictionary:
+	return {}
+
+
 ## Items the round earns.
 func rewards(_summary: Dictionary) -> Array[StringName]:
 	return []

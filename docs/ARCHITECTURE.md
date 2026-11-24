@@ -7,6 +7,38 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10). Touch UI (Pha 1, PD-068) adds shared multi-touch widgets for campus exploration.
 
+## Lớp học C7: saved lessons (2026-11-24)
+
+Round 3 (C5) was dropped by the owner the same day: a lesson is two rounds of five questions (`ClassParams.rounds`
+2; 7 questions of the day's subject and 3 of UIT life). C7 follows PD-067 point 7; no schema change.
+
+- **Saving:** `ClassSession.on_result` (a Callable the server sets) is called for each real player when a lesson
+  reaches its result, with `{subject, score, correct, total, rank, count, passed}`; what it returns joins that
+  player's `result` message. `ServerClassroom._save_lesson` calls `ServerScores.record_server_round(peer, "classroom",
+  subject, score, correct / total, detail)`: the first save path with no client summary. It answers
+  `{saved, best, new_record, week_total, week_rank}`, to which the classroom adds `passed_lessons` and
+  `lessons_to_pass`. NPC classmates are never reported, so never saved. `round_saved` fires, so the daily list and the
+  title refresh.
+- **`ClassroomScoreGame`** (`scripts/net/score_games/`): game `classroom`, variants are the subjects a lesson can be
+  on. `is_at` is never true, so a client cannot open a round of it. `ScoreGame` gained `week_adds_up()` and
+  `board_extra()`: the classroom's week is the **sum** of the week's lessons (`AccountStore.sum_board`, `sum_place`),
+  all time stays the best single lesson. Its board carries the grade book (`passed`, `lessons_to_pass`, from
+  `AccountStore.passed_count`: rows whose accuracy reaches `ClassParams.pass_ratio`) and last week's first place
+  (`champion`).
+- **Thủ khoa:** `ClassroomScoreGame.champion_title` gives "Thủ khoa <short name>" to the first place of a subject's
+  summed scores of the week before (`ClassSubject.short_name`, so the title fits a name tag). `ServerDaily.extra_title`
+  (set to `ServerClassroom.champion_title`) comes before "Chăm chỉ"; the title travels as before
+  (`RemotePlayer.title`).
+- **Client:** `ClassroomWiring` asks for the subject's board when the lobby shows and after each result
+  (`NetClient.request_board("classroom", "", subject)`). `ClassroomScreen` shows **Sổ điểm** in the lobby (passed
+  lessons of 5 or "Đã qua môn", best lesson, this week's sum and rank, last week's Thủ khoa) and, on the result, what
+  was saved ("Đã lưu · kỷ lục mới!", the week, the grade book) beside the leaderboard (`PianoBoard`, reused, with its
+  Tuần này / Mọi lúc tabs).
+- **Daily challenges:** two classroom challenges joined the pool (a whole lesson; three right answers in a lesson).
+- **Report:** `tools/playtest_report.py` has a Lớp học table (lessons, players, mean accuracy, passed share).
+- **Not done:** the certificate ("bằng khen") of a passed subject has no place to show yet (there is no profile
+  screen); the leaderboard shows only inside the classroom.
+
 ## Giao diện cảm ứng (PD-068, Pha 1 — 2026-11-24)
 
 Chi tiết lộ trình: [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md). Không thêm autoload và không đổi logic mô phỏng (`Player`, `MatchSim`, `FootballMatch`, `PianoJudge`).

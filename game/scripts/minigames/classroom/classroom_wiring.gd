@@ -5,6 +5,7 @@ extends RefCounted
 ## (ClassroomScreen, in MinigameHost) follows the server's messages. Esc gets up. It holds the MINIGAME mode while the
 ## player is seated, so movement, chat and the menu stay off. It also draws the room as the server says: the NPC
 ## classmates (the level's ClassroomCrowd) and the other members seated (RemotePlayer.seated → their proxies sit).
+## C7: it asks the server for the subject's grade book and leaderboard when the lobby shows and after each result.
 
 ## The flow closed and gave the controls back.
 signal closed
@@ -34,6 +35,8 @@ var _showing_result: bool = false
 var _state: Dictionary = {}
 var _net: NetClient
 var _crowd: ClassroomCrowd
+## The subject whose grade book and leaderboard were last asked for ("" before the first).
+var _grades_subject: String = ""
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -45,6 +48,7 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.room_joined.connect(_on_room_joined)
 	net.disconnected.connect(_on_disconnected)
+	net.board_received.connect(_on_board)
 
 
 ## A level loaded: in the classroom, ask the server who sits where; elsewhere, get up.
@@ -72,6 +76,7 @@ func open(seat_id: StringName) -> bool:
 	if not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	_wanted = index
+	_grades_subject = ""
 	screen = SCREEN.instantiate() as ClassroomScreen
 	host.add_child(screen)
 	screen.leave_requested.connect(close)
@@ -114,6 +119,18 @@ func _on_disconnected() -> void:
 		_crowd.show_seats([])
 
 
+## Asks the server for the grade book and the leaderboard of `subject` (C7); the answer goes to the screen.
+func _request_grades(subject: String) -> void:
+	if _is_online() and not subject.is_empty():
+		_grades_subject = subject
+		_net.request_board(ClassRules.GAME_ID, &"", subject)
+
+
+func _on_board(board: Dictionary) -> void:
+	if is_open() and str(board.get("game", "")) == ClassRules.GAME_ID and str(board.get("variant", "")) == _grades_subject:
+		screen.show_grades(board)
+
+
 func _on_start_requested() -> void:
 	if _is_online():
 		_net.room.classroom.start_now()
@@ -154,6 +171,8 @@ func _on_received(kind: StringName, payload: Dictionary) -> void:
 				_in_lesson = false
 				_showing_result = true
 				screen.show_result(payload)
+				# The lesson was just saved: the grade book and the leaderboard changed.
+				_request_grades(str(_state.get("subject", _grades_subject)))
 
 
 ## Who sits where: NPCs on the crowd, members' proxies sitting, and the player seated once the server says so.
@@ -192,6 +211,8 @@ func _apply_state(state: Dictionary) -> void:
 	# In a lesson the question screens hold the HUD, and after it the result does until the next lobby.
 	if not _in_lesson and not _showing_result:
 		screen.show_state(state, seat >= 0, false)
+		if str(state.get("subject", "")) != _grades_subject:
+			_request_grades(str(state.get("subject", "")))
 
 
 func _stand_player() -> void:

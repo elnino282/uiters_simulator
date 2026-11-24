@@ -4,7 +4,7 @@ extends SceneTreeTest
 ## sits the player there (MINIGAME, the HUD's lobby, the body seated), a second member is refused that seat and sits
 ## next to it (its proxy sits), the lobby fills the class with NPCs drawn on the seats, round 1 plays out with keys
 ## 1–4 on the HUD to the result, and Esc gets up. Seats need the classroom level and a player near them; leaving the
-## level gets a member up.
+## level gets a member up. C7: the result says the lesson was saved and lists the leaderboard; the lobby has Sổ điểm.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_classroom_settings.cfg"
@@ -96,8 +96,20 @@ func run_tests() -> void:
 		check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.screen.number == number and _tiles(wiring.screen) == 4), "Question %d shows its answers" % number)
 		await tap_action(&"cl_answer_1")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring._showing_result), "After question 5 the result shows")
+	# C7: the server saved the lesson; the result says so and shows the subject's leaderboard.
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return _texts(wiring.screen).any(func(text: String) -> bool: return text.begins_with("Đã lưu"))), "The result says the lesson was saved")
+	check(_texts(wiring.screen).any(func(text: String) -> bool: return text.begins_with("Tuần này:")), "with the week's total and rank")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		var boards := wiring.screen.find_children("*", "PianoBoard", true, false)
+		return boards.size() == 1 and (boards[0] as PianoBoard).row_count() >= 1), "and the leaderboard lists A")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return str(wiring.screen.state.get("phase", "")) == "lobby" and not wiring._showing_result), "then a new lobby")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return facade.classroom_crowd.bot_count() == 0), "and the NPCs leave")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return _texts(wiring.screen).has(ClassroomScreen.GRADES_TITLE) and _texts(wiring.screen).any(func(text: String) -> bool:
+			return text.begins_with("Buổi đạt") or text.begins_with("Đã qua môn"))), "The lobby's Sổ điểm shows the grade book of the subject")
+	check(_texts(wiring.screen).any(func(text: String) -> bool: return text.begins_with("Tuần này:") and text.contains("hạng 1")),
+			"and A's week: first of the subject")
 	# Vào học ngay (audit Sprint 3): A's press reaches the server; B has not asked, so the countdown runs on.
 	var start_now: Button = null
 	for node in wiring.screen.find_children("*", "Button", true, false):
@@ -129,6 +141,12 @@ func _kinds(got: Array) -> Array:
 func _last(got: Array, kind: StringName) -> Dictionary:
 	var found := got.filter(func(call: Array) -> bool: return call[0] == kind)
 	return found[-1][1] if not found.is_empty() else {}
+
+
+## The texts of the labels on the screen now.
+func _texts(screen: ClassroomScreen) -> Array:
+	return screen.find_children("*", "Label", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()) \
+			.map(func(n: Node) -> String: return (n as Label).text)
 
 
 func _tiles(screen: ClassroomScreen) -> int:
