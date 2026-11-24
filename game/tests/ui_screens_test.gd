@@ -66,6 +66,8 @@ func _test_title_signals() -> void:
 	check(ResourceLoader.exists(TitleScreen.GAME_SCENE), "Bắt đầu points at a real scene")
 	check_eq(ProjectSettings.get_setting("application/run/main_scene"), main_scene, "Main scene is unchanged")
 	check_eq(TitleScreen.GAME_SCENE, "res://scenes/main/game.tscn", "Bắt đầu enters the game shell (PD-018)")
+	check(TitleScreen.OPENING_DONE_JS.ends_with("? 1 : 0"), "The page is asked for 1 or 0: eval returns no boolean to compare with true")
+	check(TitleScreen.page_opening_done(), "Off the Web there is no page loading screen to wait for")
 	cell.free()
 
 

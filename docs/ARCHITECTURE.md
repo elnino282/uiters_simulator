@@ -169,11 +169,9 @@ autoload, node type or decision.
   `boot/intro_seen` picks the short intro; `BootSplash.intro_played` (static) lets a return in the same run skip the
   gate and the intro (`PauseMenu.TITLE_SCENE` points at the splash). In `_ready` it applies the saved volumes, loads
   the title and the shell (so Bắt đầu does not stop for a load) and opens one throwaway WebSocket connection to the
-  server. Audio sources and rights: `game/assets/audio/boot/README.md`. Known: `JavaScriptBridge.eval` returns a
-  JavaScript boolean as an integer, so `TitleScreen.page_opening_done()` (`== true`) is never true on the Web and a
-  title run on its own waits its full `OPENING_WAIT`; the splash asks with its own `PAGE_DONE_JS` and gives the
-  hosted title its own `opening_done`, so the flow is not affected. The title script was left as it is on the
-  owner's instruction.
+  server. Audio sources and rights: `game/assets/audio/boot/README.md`. `JavaScriptBridge.eval` returns a JavaScript boolean as an integer, so both the splash (`PAGE_DONE_JS`) and the
+  title (`OPENING_DONE_JS`, fixed 2026-11-25: it compared with `true` and always waited its full `OPENING_WAIT`) ask
+  the page for 1 or 0.
 - **Title screen:** the game's name is **UITERS** (`application/config/name` stays, so the
   user data folder does not move); it shows on the Web loading screen and on the login screen. The title screen had it
   on a wood plaque from audit Sprint 3 until the owner took the plaque off on 2026-11-25. Since 2026-11-25 (Opening Experience) the backdrop is the key art of the Sân cờ,
