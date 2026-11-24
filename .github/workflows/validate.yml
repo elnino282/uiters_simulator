@@ -145,6 +145,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_online_test.gd
       - name: Esc menu with five tabs, clock, exploration, settings (G10; replaces the pause flow, PD-057)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/game_menu_test.gd
+      - name: Touch controls and campus touch HUD (PD-068)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/touch_controls_test.gd
       - name: Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/friends_test.gd
       - name: Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
