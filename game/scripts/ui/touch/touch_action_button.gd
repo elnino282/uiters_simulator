@@ -1,0 +1,108 @@
+class_name TouchActionButton
+extends Control
+## Multi-touch pixel-styled action button (PD-068) following UI_STYLE.md colors.
+## Tracks its own finger index (`InputEventScreenTouch`) and also accepts mouse clicks for PC testing.
+
+signal tapped
+
+const INK := Color("222034")
+const WOOD := Color("674c3b")
+const FACE := Color("dfbf8a")
+const PRESSED := Color("c49a6c")
+const ACCENT := Color("c46c56")
+const ACCENT_SHADOW := Color("914b4b")
+
+@export var action: StringName = &""
+@export var label_text: String = "E":
+	set(value):
+		label_text = value
+		queue_redraw()
+@export var accent: bool = false:
+	set(value):
+		accent = value
+		queue_redraw()
+
+var _finger: int = -1
+var _pressed: bool = false
+
+
+func _ready() -> void:
+	if custom_minimum_size == Vector2.ZERO:
+		custom_minimum_size = Vector2(44, 44)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		release_all()
+	elif what == NOTIFICATION_EXIT_TREE:
+		release_all()
+
+
+func is_pressed() -> bool:
+	return _pressed
+
+
+func release_all() -> void:
+	_finger = -1
+	if _pressed:
+		_pressed = false
+		TouchInput.set_action(action, false)
+		queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed and _finger == -1 and _contains_global(touch.position):
+			_finger = touch.index
+			_set_pressed(true)
+			get_viewport().set_input_as_handled()
+		elif not touch.pressed and touch.index == _finger:
+			_finger = -1
+			_set_pressed(false)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and _finger == -1 and _contains_global(mb.position):
+				_finger = -2
+				_set_pressed(true)
+				get_viewport().set_input_as_handled()
+			elif not mb.pressed and _finger == -2:
+				_finger = -1
+				_set_pressed(false)
+				get_viewport().set_input_as_handled()
+
+
+func _contains_global(pos: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).has_point(get_global_transform_with_canvas().affine_inverse() * pos)
+
+
+func _set_pressed(down: bool) -> void:
+	if _pressed == down:
+		return
+	_pressed = down
+	TouchInput.set_action(action, down)
+	if down:
+		tapped.emit()
+	queue_redraw()
+
+
+func _draw() -> void:
+	var w := size.x
+	var h := size.y
+	var bg := ACCENT if accent else (PRESSED if _pressed else FACE)
+	var border := ACCENT_SHADOW if accent and _pressed else WOOD
+	draw_rect(Rect2(0, 0, w, h), INK)
+	draw_rect(Rect2(1, 1, w - 2, h - 2), border)
+	draw_rect(Rect2(3, 3, w - 6, h - 6), bg)
+	var font := get_theme_default_font()
+	var font_size := get_theme_default_font_size()
+	var text_w := font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var x := floorf((w - text_w) * 0.5)
+	var y := floorf((h + 10.0) * 0.5)
+	draw_string(font, Vector2(x, y), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+

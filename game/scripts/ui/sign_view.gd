@@ -29,9 +29,12 @@ func close() -> void:
 	closed.emit()
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	get_viewport().set_input_as_handled()
 	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		close()
+	elif (event is InputEventScreenTouch or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)) and event.is_pressed():
+		get_viewport().set_input_as_handled()
 		close()

@@ -115,7 +115,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not _is_open():
 		return
-	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
+	var tap := (event is InputEventScreenTouch or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)) and event.is_pressed()
+	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept") or (tap and not _choices.visible):
 		get_viewport().set_input_as_handled()
 		if is_input_locked():
 			return

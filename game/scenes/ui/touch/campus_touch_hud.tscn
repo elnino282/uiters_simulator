@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/touch/campus_touch_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/touch/virtual_stick.gd" id="2_stick"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_action_button.gd" id="3_btn"]
+
+[node name="CampusTouchHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="Stick" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -90.0
+offset_right = 90.0
+offset_bottom = -14.0
+grow_vertical = 0
+script = ExtResource("2_stick")
+
+[node name="RightButtons" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -104.0
+offset_top = -100.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="ChatBtn" type="Control" parent="RightButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+script = ExtResource("3_btn")
+action = &"chat_open"
+label_text = "Chat"
+
+[node name="MapBtn" type="Control" parent="RightButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+script = ExtResource("3_btn")
+action = &"toggle_map"
+label_text = "M"
+
+[node name="MenuBtn" type="Control" parent="RightButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+script = ExtResource("3_btn")
+action = &"pause"
+label_text = "Menu"
+
+[node name="InteractBtn" type="Control" parent="RightButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+script = ExtResource("3_btn")
+action = &"interact"
+label_text = "E"
+

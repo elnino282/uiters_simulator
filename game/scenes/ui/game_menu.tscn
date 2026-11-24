@@ -473,6 +473,37 @@ button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Lớn"
 
+[node name="TouchRow" type="HBoxContainer" parent="Settings/Columns/Left"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/Columns/Left/TouchRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cảm ứng"
+
+[node name="TouchAuto" type="Button" parent="Settings/Columns/Left/TouchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Tự động"
+
+[node name="TouchOn" type="Button" parent="Settings/Columns/Left/TouchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Bật"
+
+[node name="TouchOff" type="Button" parent="Settings/Columns/Left/TouchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Tắt"
+
 [node name="Spacer" type="Control" parent="Settings/Columns/Left"]
 layout_mode = 2
 size_flags_vertical = 3
