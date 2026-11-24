@@ -241,5 +241,6 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
 15. **Lớp học C7:** các bước chơi thử ở [CLASSROOM.md](CLASSROOM.md) mục 14.3: Sổ điểm ở sảnh chờ, "Đã lưu" và bảng xếp
    hạng ở màn kết quả, tổng tuần cộng dồn.
 16. **Lớp học C4:** các bước chơi thử hiệp 2 ở [CLASSROOM.md](CLASSROOM.md) mục 14.4.
-17. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
+17. **Lớp học C6:** các bước chơi thử thầy Biến, câu vàng, điểm danh và bục ở [CLASSROOM.md](CLASSROOM.md) mục 14.5.
+18. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
    trong Cài đặt chỉnh được âm lượng các tiếng này.

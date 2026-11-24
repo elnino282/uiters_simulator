@@ -121,6 +121,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_scores_test.gd
       - name: Classroom round 2 in the shell (raise a hand, answer, guess, pass, PD-067, C4)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_round2_test.gd
+      - name: Classroom events (lecturer, golden question, roll call, podium, PD-067, C6)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_events_test.gd
       - name: Daily challenges (rules, pool, NPC match rounds, card, title, PD-070)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/daily_test.gd
       - name: Piano core (chart, judge, rules, clock, G7)

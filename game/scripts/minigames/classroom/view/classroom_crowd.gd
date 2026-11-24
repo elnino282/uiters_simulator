@@ -9,6 +9,8 @@ extends Node2D
 const PAPERDOLL := preload("res://scenes/characters/paperdoll.tscn")
 
 @export var places: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
+## Where the lecturer's lines show in the room (C6): the labels over the lecturer NPC of the level, if it has one.
+@export var teacher_talk: OverheadLabels
 
 ## Where a raised hand's mark sits from a seat (and from a proxy's feet): beside the head.
 const HAND_AT := Vector2(-14, -34)
@@ -52,6 +54,12 @@ func show_seats(seats: Array) -> void:
 		body.add_child(doll)
 		add_child(body)
 		_dolls[seat] = doll
+
+
+## The lecturer says `text` in a bubble over its head (nothing in a level without a lecturer).
+func teacher_say(text: String) -> void:
+	if teacher_talk != null and not text.is_empty():
+		teacher_talk.say(text)
 
 
 ## Round 2: marks the NPCs whose hand is up, and the one answering in another colour.

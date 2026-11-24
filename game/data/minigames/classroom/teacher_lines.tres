@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TeacherLines" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/classroom/core/teacher_lines.gd" id="1_lines"]
+
+[resource]
+script = ExtResource("1_lines")
+speaker = "Thầy Biến"
+open = PackedStringArray("Cả lớp ổn định, mình bắt đầu nhé.", "Hôm nay kiểm tra nhanh, ai cũng có phần.", "Cất điện thoại đi các em, vào bài thôi.")
+streak = PackedStringArray("%s hôm nay ăn gì mà giỏi vậy?", "%s đúng ba câu liền, cả lớp nhìn mà học.", "Thầy thấy %s có học bài đó nha.")
+all_wrong = PackedStringArray("Cả lớp sai hết. Thầy buồn nhẹ.", "Câu này thầy giảng tuần trước rồi mà.", "Không ai đúng? Về xem lại bài nhé.")
+all_right = PackedStringArray("Cả lớp đúng hết, thầy mát lòng.", "Dễ quá phải không? Câu sau khó hơn.", "Đúng cả lớp. Lớp này được đó.")
+golden = PackedStringArray("Câu vàng đây: đúng nhân ba, sai trừ điểm.", "Chú ý, câu này là câu vàng.", "Câu vàng. Ai chắc hãy trả lời.")
+no_hands = PackedStringArray("Không ai à? Vậy thầy đọc đáp án.", "Im lặng là vàng, nhưng không có điểm.", "Không ai giơ tay, thầy tự trả lời vậy.")
+roll_call = PackedStringArray("Điểm danh bất chợt! Ai có mặt nói Có.", "Thầy điểm danh một chút nhé.")
+roll_call_miss = PackedStringArray("%s vắng à? Trừ điểm chuyên cần.", "%s đâu rồi? Ngủ gật hả em?", "Thầy ghi %s vắng nhé.")
+close = PackedStringArray("Hết giờ. Về nhớ ôn bài nhé.", "Buổi nay tới đây, hẹn cả lớp buổi sau.", "Cả lớp nghỉ, nhớ xem lại câu sai.")
+metadata/note = "Lines of the classroom's made-up lecturer (C6). A draft by Claude for the owner to edit; one %s in streak and roll_call_miss lines is the player's name."

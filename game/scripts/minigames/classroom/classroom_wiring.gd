@@ -14,6 +14,8 @@ signal notice(text: String)
 
 const SCREEN := preload("res://scenes/minigames/classroom/classroom_screen.tscn")
 const OFFLINE_TEXT := "Lớp học chỉ mở khi bạn đang ở trong phòng online."
+const ROLL_CALL_PRESENT := "Điểm danh: có mặt"
+const ROLL_CALL_MISSED := "Điểm danh: vắng, trừ %d điểm"
 const REFUSAL_TEXT := {
 	ClassSession.Refusal.BAD_SEAT: "Không có chỗ này.",
 	ClassSession.Refusal.TAKEN: "Chỗ này có người ngồi rồi.",
@@ -82,6 +84,9 @@ func open(seat_id: StringName) -> bool:
 	screen.leave_requested.connect(close)
 	screen.answer_chosen.connect(_on_answer_chosen)
 	screen.start_requested.connect(_on_start_requested)
+	screen.present_pressed.connect(func() -> void:
+		if _is_online():
+			_net.room.classroom.present())
 	screen.hand_raised.connect(func() -> void:
 		if _is_online():
 			_net.room.classroom.raise_hand())
@@ -179,6 +184,20 @@ func _on_received(kind: StringName, payload: Dictionary) -> void:
 		&"guesses":
 			if is_open():
 				screen.show_guesses(payload)
+		&"teacher":
+			# The lecturer speaks in the room (a bubble anyone in the classroom sees) and in the HUD of the seated.
+			if _crowd != null:
+				_crowd.teacher_say(str(payload.get("text", "")))
+			if is_open():
+				screen.show_teacher(str(payload.get("speaker", "")), str(payload.get("text", "")))
+		&"roll_call":
+			if is_open():
+				screen.show_roll_call(payload)
+				if bool(payload.get("done", false)) and bool(payload.get("me", false)):
+					notice.emit(ROLL_CALL_MISSED % absi(int(payload.get("points", 0))) if int(payload.get("points", 0)) < 0 else ROLL_CALL_PRESENT)
+		&"podium":
+			if is_open():
+				screen.show_podium(payload)
 		&"reveal":
 			if is_open():
 				screen.show_reveal(payload)

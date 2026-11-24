@@ -101,6 +101,9 @@ func _test_session_hook() -> void:
 	var room: Array[int] = [101, 102]
 	var round1 := PARAMS.duplicate() as ClassParams
 	round1.rounds_played = 1
+	round1.golden_chance = 0.0
+	round1.roll_call_chance = 0.0
+	round1.podium_ms = 0
 	var session := ClassSession.new(round1, bank, SCHEDULE, PLACES, func(peer: int, kind: StringName, payload: Dictionary) -> void:
 		if not inbox.has(peer):
 			inbox[peer] = []
@@ -148,6 +151,9 @@ func _test_server() -> void:
 	fast.result_ms = 500
 	fast.min_class = 4
 	fast.rounds_played = 1
+	fast.golden_chance = 0.0
+	fast.roll_call_chance = 0.0
+	fast.podium_ms = 0
 	fast.bot_answer_min_ms = PackedInt32Array([50, 50, 50, 50])
 	fast.bot_answer_max_ms = PackedInt32Array([120, 120, 120, 120])
 	server.classroom.params = fast

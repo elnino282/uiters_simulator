@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "Thầy Biến"
+text = "Tìm chỗ ngồi đi em. Đủ người là thầy vào bài ngay."
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"lecturer_bien_default"
+lines = Array[ExtResource("1_line")]([SubResource("Line_0")])

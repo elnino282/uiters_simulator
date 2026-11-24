@@ -43,6 +43,9 @@ func _new_session(rounds: int = 1) -> ClassSession:
 	_inbox.clear()
 	var params := PARAMS.duplicate() as ClassParams
 	params.rounds_played = rounds
+	params.golden_chance = 0.0
+	params.roll_call_chance = 0.0
+	params.podium_ms = 0
 	var session := ClassSession.new(params, _bank, SCHEDULE, PLACES, _on_send, func() -> Array[int]: return _room, 7)
 	session.now_unix = func() -> int: return WEDNESDAY
 	return session
@@ -226,6 +229,9 @@ func _at_round2() -> Array:
 	_inbox.clear()
 	var params := PARAMS.duplicate() as ClassParams
 	params.min_class = 2
+	params.golden_chance = 0.0
+	params.roll_call_chance = 0.0
+	params.podium_ms = 0
 	var session := ClassSession.new(params, _bank, SCHEDULE, PLACES, _on_send, func() -> Array[int]: return _room, 11)
 	session.now_unix = func() -> int: return WEDNESDAY
 	var now := 0

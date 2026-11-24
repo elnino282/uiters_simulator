@@ -408,7 +408,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 | C3 | `ClassSession` trên server và hiệp 1 online (HUD theo màn 25, 26, 29), NPC lấp cho đủ 12 | Chơi thử hiệp 1. **Code xong 23/11** (buổi chỉ có hiệp 1, 5 câu; NPC ngồi trên ghế; `classroom_session_test`, `classroom_online_test`), chờ chơi thử (mục 14.2) |
 | C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán (màn 27, 32) | Chơi thử. **Code xong 24/11** (`classroom_session_test`, `classroom_round2_test`; mục 14.4), chờ chơi thử |
 | C5 | ~~Hiệp 3: đứng dậy chạy thảm, loại người~~ | **Bỏ khỏi kế hoạch** (chủ dự án, 24/11). Buổi học còn 2 hiệp × 5 câu |
-| C6 | Thầy Biến và thoại, câu vàng (màn 30), điểm danh bất chợt, bục | Chơi thử |
+| C6 | Thầy Biến và thoại, câu vàng (màn 30), điểm danh bất chợt, bục | Chơi thử. **Code xong 24/11** (`classroom_events_test`; mục 14.5), chờ chơi thử và duyệt thoại |
 | C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa (màn 31, 34) | Test và chơi thử. **Code xong 24/11** (`classroom_scores_test`; mục 14.3), chờ chơi thử |
 | C8 | Màn chiếu: `SubViewport`, `ProjectorClip`, câu xem clip (màn 35); câu bắt chữ (màn 36) cần hình, chỉ vẽ khi được yêu cầu | Chơi thử |
 | C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chủ dự án duyệt nội dung |
@@ -465,7 +465,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 - **Ngân hàng câu hỏi (24/11):** 66 câu: mỗi môn 10 câu, thêm 6 câu về UIT.
 - **Để sau:**
   - hiệp 2: đã có ở C4 (mục 14.4); hiệp 3 (C5) đã bỏ ngày 24/11;
-  - Thầy Biến, câu vàng, điểm danh, bục (C6);
+  - Thầy Biến, câu vàng, điểm danh, bục: đã có ở C6 (mục 14.5);
   - ghi điểm và sổ điểm: đã có ở C7 (mục 14.3), kể cả cột "Sổ điểm" của màn 25.
 
 **Chơi thử C3:**
@@ -517,3 +517,21 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 5. Màn lật đáp án: đáp án đúng, từng lượt ("Lượt 1 · Bot …: chọn B, sai (−300)"), cả lớp đoán thế nào, và "Câu này của bạn: +100 điểm".
 6. Thử bấm Space sớm trong lúc đọc: tới lúc giơ tay, phải chờ 1 giây mới giơ được.
 7. Hết câu 10: màn kết quả ghi "… · 10 câu" và "Đúng x/10 câu".
+
+### 14.5 C6: thầy Biến, câu vàng, điểm danh, bục (24/11)
+**Cách chạy** (thiết kế ở mục 8; chi tiết ở [ARCHITECTURE.md](ARCHITECTURE.md) "Lớp học C6"):
+- **Câu vàng:** mỗi buổi có nhiều nhất một câu, không bao giờ là câu 1. Trả lời đúng được nhân 3 điểm của câu đó (không nhân thưởng chuỗi); trả lời sai bị −500; không trả lời thì 0 điểm. Có thể rơi vào hiệp 1 hoặc hiệp 2.
+- **Điểm danh bất chợt:** mỗi buổi nhiều nhất một lần, hiện ở bảng tạm của một câu (bảng đó kéo dài 3 giây). Thầy gọi tên một người thật trong buổi, và thêm một NPC nếu lớp có NPC. Người bị gọi bấm **Space** hoặc nút **Có!** trong 3 giây; không kịp thì −200.
+- **Thầy Biến** (hư cấu) đứng cạnh bàn giảng viên. Thầy nói một câu ngắn khi: mở buổi, có bạn đúng 3 câu liền, cả lớp sai, cả lớp đúng, tới câu vàng, không ai giơ tay, điểm danh, có bạn vắng khi điểm danh, kết buổi. Câu thoại hiện ở bong bóng trên đầu thầy (ai đứng trong lớp cũng thấy) và ở một thanh dưới cùng HUD của người đang ngồi.
+- **Bục:** sau câu cuối, top 3 hiện trên bục trong 6 giây (NPC có thể lên bục), rồi tới màn kết quả.
+- Các số chốt khi code, chủ dự án xem lại khi chơi thử: **60%** số buổi có câu vàng, **60%** số buổi có điểm danh (`golden_chance`, `roll_call_chance` trong `classroom.tres`); bục 6 giây (thiết kế ghi khoảng 20 giây cho cả bục và kết quả; kết quả hiện 10 giây).
+- **Thoại** nằm trong `game/data/minigames/classroom/teacher_lines.tres`, mỗi sự kiện 2–3 câu. Đây là **bản nháp do Claude viết, cần chủ dự án duyệt hoặc sửa**; sửa file là đổi thoại, không cần sửa code. Câu của sự kiện "chuỗi đúng" và "vắng điểm danh" có một `%s` là tên người chơi.
+- **Chưa có:** đèn phòng tối đi và màn chiếu viền vàng khi có câu vàng (phòng chưa có lớp ánh sáng); nhân vật bước lên bục trong phòng; thoại riêng cho từng môn.
+
+**Chơi thử C6:**
+1. Vào lớp CLC: **thầy Biến** đứng ở phía trên, cạnh bàn giảng viên. Tới gần bấm E: thầy nói một câu.
+2. Ngồi và bấm **Vào học ngay**: thanh dưới cùng ghi "Thầy Biến: …" (câu mở buổi), vài giây thì ẩn.
+3. Khi gặp câu vàng: chip tên môn đổi thành chip tối chữ vàng **"Câu vàng ×3 · sai -500"**, thầy nhắc "câu vàng". Trả lời đúng: điểm nhân ba; sai: −500.
+4. Khi có điểm danh: dưới bảng tạm hiện "Điểm danh bất chợt!" và tên người bị gọi. Nếu có tên bạn: bấm **Space** trong 3 giây, thông báo "Điểm danh: có mặt". Thử không bấm ở buổi khác: "Điểm danh: vắng, trừ 200 điểm" và thầy nhắc tên bạn.
+5. Sau câu 10: **Bục vinh danh** với ba bậc, tên và điểm top 3, "Hạng của bạn: n/12", rồi màn kết quả.
+6. Không phải buổi nào cũng có câu vàng và điểm danh (60% mỗi loại).

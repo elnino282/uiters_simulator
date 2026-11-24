@@ -7,18 +7,24 @@ extends RefCounted
 ## A lesson is two rounds of five questions (ClassParams). Round 1: READ → ANSWER (everyone taps one of four) → REVEAL
 ## → BOARD. Round 2 (C4): READ → HAND (hands go up, the server orders them as they arrive) → TURN (the first hand
 ## answers while the others guess Right or Wrong; a wrong or missing answer passes to the second hand after PASS) →
-## REVEAL → BOARD. Then the RESULT and a new lobby. Players who sit during a lesson watch it and play the next one.
+## REVEAL → BOARD. Then the PODIUM (the top three), the RESULT and a new lobby. Players who sit during a lesson watch
+## it and play the next one. Events (C6): at most one golden question a lesson (its points tripled, a wrong answer
+## costs) and at most one surprise roll call, carried by a board (the called must answer in time or lose points);
+## the lecturer says a line at the lesson's moments ("teacher", to the whole room).
 ## Messages: "state" and "hands" to the whole room (seats, phase, countdown; whose hands are up); "question",
-## "choices", "progress", "turn", "pass", "reveal", "board" and "result" to the real players of the lesson; "guesses"
-## to the one answering; "refused" to one player.
+## "choices", "progress", "turn", "pass", "reveal", "board", "roll_call", "podium" and "result" to the real players of
+## the lesson; "guesses" to the one answering; "refused" to one player; "teacher" to the whole room.
 
-enum Phase { LOBBY, READ, ANSWER, REVEAL, BOARD, RESULT, HAND, TURN, PASS }
+enum Phase { LOBBY, READ, ANSWER, REVEAL, BOARD, RESULT, HAND, TURN, PASS, PODIUM }
 enum Refusal { NONE, BAD_SEAT, TAKEN, ALREADY_SEATED, NOT_THERE }
 
 const PHASE_NAMES := {
 	Phase.LOBBY: "lobby", Phase.READ: "read", Phase.ANSWER: "answer", Phase.REVEAL: "reveal", Phase.BOARD: "board",
 	Phase.RESULT: "result", Phase.HAND: "hand", Phase.TURN: "turn", Phase.PASS: "pass",
+	Phase.PODIUM: "podium",
 }
+## Rows of the podium.
+const PODIUM_TOP := 3
 ## Rows of the top of a board.
 const BOARD_TOP := 5
 
@@ -54,6 +60,8 @@ class Member:
 	var bot_guess_at_ms: int = 0
 	## Round 2: this question counted as right for the grade book (answered right, or guessed right).
 	var counted: bool = false
+	## The roll call: this member answered "Có!" (an NPC: whether it will).
+	var present: bool = false
 
 
 var phase: Phase = Phase.LOBBY
@@ -69,6 +77,8 @@ var subject: StringName = &""
 ## What the server does with a real player's finished lesson (C7: it saves it): (peer, {subject, score, correct,
 ## total, rank, count, passed}) → more fields for that player's "result" message. Not set: nothing is added.
 var on_result: Callable
+## The lecturer's lines (the server sets them); without them the lecturer says nothing.
+var teacher_lines: TeacherLines
 
 var _params: ClassParams
 var _bank: QuestionBank
@@ -90,6 +100,11 @@ var _answerer: Member = null
 var _turns: Array[Dictionary] = []
 var _turn_members: Array[Member] = []
 var _gained: Dictionary = {}
+## The index of the lesson's golden question and of the question whose board carries the roll call (-1: none);
+## who is called while a roll call runs.
+var _golden_index: int = -1
+var _roll_call_index: int = -1
+var _called: Array[Member] = []
 ## The last clock reading (the state's time left is counted from it).
 var _now_ms: int = 0
 
@@ -180,6 +195,14 @@ func answer(peer: int, number: int, choice: int, now_ms: int) -> void:
 		_send_progress()
 
 
+## The roll call: `peer` answers "Có!" while its name is called.
+func present(peer: int, _now_ms: int) -> void:
+	var member := _member_of(peer)
+	if phase == Phase.BOARD and member != null and _called.has(member) and not member.present:
+		member.present = true
+		send.call(peer, &"roll_call", {"number": _index + 1, "answered": true})
+
+
 ## Round 2: `peer` raises a hand. While the question is still being read it locks the player out for
 ## `r2_early_lock_ms` once hands may go up; a second raise, or one from outside the lesson, is ignored.
 func raise_hand(peer: int, now_ms: int) -> void:
@@ -245,10 +268,16 @@ func tick(now_ms: int) -> void:
 				_board(now_ms)
 		Phase.BOARD:
 			if now_ms >= _phase_end_ms:
+				_close_roll_call()
 				if _index + 1 < _questions.size():
 					_next_question(now_ms)
+				elif _params.podium_ms > 0:
+					_podium(now_ms)
 				else:
 					_result(now_ms)
+		Phase.PODIUM:
+			if now_ms >= _phase_end_ms:
+				_result(now_ms)
 		Phase.RESULT:
 			if now_ms >= _phase_end_ms:
 				_back_to_lobby(now_ms)
@@ -318,6 +347,11 @@ func round_number() -> int:
 	return _index / _params.questions_per_round + 1 if _index >= 0 and _index < _questions.size() else 0
 
 
+## Whether the question being asked is the lesson's golden question.
+func is_golden() -> bool:
+	return _index >= 0 and _index == _golden_index
+
+
 ## The question being asked, or null outside a lesson.
 func current_question() -> ClassQuestion:
 	return _questions[_index] if _index >= 0 and _index < _questions.size() else null
@@ -344,6 +378,10 @@ func _start_lesson(now_ms: int) -> void:
 	for question in _questions:
 		seen[question.id] = true
 	_index = -1
+	# At most one golden question (never the first) and one roll call a lesson.
+	_golden_index = _rng.randi_range(1, _questions.size() - 1) if _questions.size() > 1 and _rng.randf() < _params.golden_chance else -1
+	_roll_call_index = _rng.randi_range(0, _questions.size() - 1) if not _questions.is_empty() and _rng.randf() < _params.roll_call_chance else -1
+	_say(TeacherLines.OPEN)
 	_next_question(now_ms)
 	_send_state()
 
@@ -390,8 +428,11 @@ func _next_question(now_ms: int) -> void:
 	var question := _questions[_index]
 	if round_number() == 2:
 		_send_hands()
+	if is_golden():
+		_say(TeacherLines.GOLDEN)
 	_to_players(&"question", {
 		"number": _index + 1, "total": _questions.size(), "round": round_number(), "rounds": _params.rounds_played,
+		"golden": is_golden(),
 		"text": question.text, "subject": String(subject), "read_ms": _params.read_ms,
 	})
 
@@ -454,6 +495,7 @@ func _raise(member: Member, now_ms: int) -> void:
 func _close_hands(now_ms: int) -> void:
 	if _hands.is_empty():
 		# Nobody dared: the lecturer gives the answer and nobody scores.
+		_say(TeacherLines.NO_HANDS)
 		_reveal(now_ms)
 	else:
 		_start_turn(0, now_ms)
@@ -512,7 +554,7 @@ func _end_turn(now_ms: int) -> void:
 	var answerer := _answerer
 	var answered := answerer.choice >= 0
 	var correct := answered and answerer.choice == question.answer
-	var points := ClassRules.round2_points(_turn + 1, correct, false, _params) if answered else 0
+	var points := ClassRules.round2_points(_turn + 1, correct, is_golden(), _params) if answered else 0
 	_gain(answerer, points)
 	if correct and not answerer.counted:
 		answerer.counted = true
@@ -560,7 +602,7 @@ func _reveal_round2() -> void:
 		if member.bot == null and member.in_lesson:
 			send.call(member.peer, &"reveal", {
 				"number": _index + 1, "round": 2, "answer": question.answer, "turns": _turns.duplicate(true),
-				"my_turn": _turn_members.find(member) + 1, "counted": member.counted,
+				"my_turn": _turn_members.find(member) + 1, "counted": member.counted, "golden": is_golden(),
 				"points": int(_gained.get(member, 0)), "score": member.score, "streak": 0,
 			})
 
@@ -582,10 +624,10 @@ func _reveal(now_ms: int) -> void:
 		if member.choice == question.answer:
 			member.streak += 1
 			member.correct += 1
-			gained = ClassRules.round1_points(true, member.answered_ms, false, _params) + ClassRules.streak_bonus(member.streak, _params)
+			gained = ClassRules.round1_points(true, member.answered_ms, is_golden(), _params) + ClassRules.streak_bonus(member.streak, _params)
 		else:
 			member.streak = 0
-			gained = ClassRules.round1_points(false, member.answered_ms, false, _params) if member.choice >= 0 else 0
+			gained = ClassRules.round1_points(false, member.answered_ms, is_golden(), _params) if member.choice >= 0 else 0
 		if member.choice >= 0:
 			counts[member.choice] += 1
 		member.score += gained
@@ -595,8 +637,29 @@ func _reveal(now_ms: int) -> void:
 			send.call(member.peer, &"reveal", {
 				"number": _index + 1, "round": 1, "answer": question.answer, "counts": counts, "choice": member.choice,
 				"correct": member.choice == question.answer, "points": points[member], "ms": member.answered_ms,
-				"streak": member.streak, "score": member.score,
+				"streak": member.streak, "score": member.score, "golden": is_golden(),
 			})
+	_say_after_round1(question)
+
+
+## Round 1's reveal: one line of the lecturer on how the class did (a real player's run of three first).
+func _say_after_round1(question: ClassQuestion) -> void:
+	var playing := 0
+	var right := 0
+	var on_a_run := ""
+	for member: Member in _seats.values():
+		if not member.in_lesson:
+			continue
+		playing += 1
+		right += 1 if member.choice == question.answer else 0
+		if member.bot == null and member.streak == 3 and on_a_run.is_empty():
+			on_a_run = member.name
+	if not on_a_run.is_empty():
+		_say(TeacherLines.STREAK, on_a_run)
+	elif right == 0:
+		_say(TeacherLines.ALL_WRONG)
+	elif right == playing:
+		_say(TeacherLines.ALL_RIGHT)
 
 
 func _ranking() -> Array:
@@ -633,6 +696,73 @@ func _board(now_ms: int) -> void:
 	for member: Member in ranked:
 		if member.bot == null:
 			send.call(member.peer, &"board", _board_for(member, ranked, BOARD_TOP))
+	if _index == _roll_call_index:
+		_open_roll_call(now_ms)
+
+
+# --- the surprise roll call (C6) ---
+
+## The board of this question carries the roll call: one real player of the lesson is called (and one NPC when there
+## is one, so the lecturer has someone to tease). They have `roll_call_ms`; the board stays that long.
+func _open_roll_call(now_ms: int) -> void:
+	var players: Array[Member] = []
+	var bots: Array[Member] = []
+	for member: Member in _seats.values():
+		if member.in_lesson:
+			(bots if member.bot != null else players).append(member)
+	if players.is_empty():
+		return
+	_called = [players[_rng.randi_range(0, players.size() - 1)]]
+	if not bots.is_empty():
+		_called.append(bots[_rng.randi_range(0, bots.size() - 1)])
+	for member in _called:
+		member.present = member.bot != null and not member.bot.misses_roll_call()
+	_phase_end_ms = now_ms + maxi(_params.board_ms, _params.roll_call_ms)
+	_say(TeacherLines.ROLL_CALL)
+	var names := _called.map(func(member: Member) -> String: return member.name)
+	for member: Member in _seats.values():
+		if member.bot == null and member.in_lesson:
+			send.call(member.peer, &"roll_call", {"number": _index + 1, "names": names, "me": _called.has(member),
+					"ms": _params.roll_call_ms})
+
+
+## The roll call's time is up: whoever was called and did not answer loses points.
+func _close_roll_call() -> void:
+	if _called.is_empty():
+		return
+	var results: Array = []
+	var missed := ""
+	for member in _called:
+		if not _seats.values().has(member):
+			continue
+		member.score += ClassRules.roll_call_points(member.present, _params)
+		results.append({"name": member.name, "bot": member.bot != null, "present": member.present})
+		if not member.present and missed.is_empty():
+			missed = member.name
+	for member: Member in _seats.values():
+		if member.bot == null and member.in_lesson:
+			var mine := _called.has(member)
+			send.call(member.peer, &"roll_call", {"number": _index + 1, "done": true, "results": results, "me": mine,
+					"points": ClassRules.roll_call_points(member.present, _params) if mine else 0, "score": member.score})
+	_called.clear()
+	if not missed.is_empty():
+		_say(TeacherLines.ROLL_CALL_MISS, missed)
+
+
+# --- the end of the lesson ---
+
+## The top three stand on the podium (C6) before the result. NPCs may stand there: they are ranked like anyone.
+func _podium(now_ms: int) -> void:
+	phase = Phase.PODIUM
+	_phase_end_ms = now_ms + _params.podium_ms
+	var ranked := _ranking()
+	_say(TeacherLines.CLOSE)
+	for member: Member in ranked:
+		if member.bot == null:
+			var board := _board_for(member, ranked, PODIUM_TOP)
+			board["ms"] = _params.podium_ms
+			send.call(member.peer, &"podium", board)
+	_send_state()
 
 
 func _result(now_ms: int) -> void:
@@ -666,6 +796,9 @@ func _back_to_lobby(now_ms: int) -> void:
 	_index = -1
 	_hands.clear()
 	_answerer = null
+	_called.clear()
+	_golden_index = -1
+	_roll_call_index = -1
 	_send_hands()
 	_phase_end_ms = now_ms + _params.lobby_ms if has_players() else -1
 	_send_state()
@@ -692,6 +825,18 @@ func _send_progress() -> void:
 			total += 1
 			answered += 1 if member.choice >= 0 else 0
 	_to_players(&"progress", {"number": _index + 1, "answered": answered, "total": total})
+
+
+## The lecturer says a line of `event` to the whole room (nothing without lines, or when the event has none).
+func _say(event: StringName, who: String = "") -> void:
+	if teacher_lines == null:
+		return
+	var text := teacher_lines.pick(event, _rng, who)
+	if text.is_empty():
+		return
+	var payload := {"event": String(event), "speaker": teacher_lines.speaker, "text": text}
+	for peer: int in audience.call():
+		send.call(peer, &"teacher", payload)
 
 
 ## Round 2, to the whole room (the raised hands show in the room): the seats whose hand is up, in order, their names,

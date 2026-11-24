@@ -3,7 +3,9 @@ extends Control
 ## The classroom HUD while the player is seated (PD-067, C3), in the shell's MinigameHost, after the Figma sketches
 ## at half scale: the lobby (screen 25, left panel), a round 1 question with its four coloured answers (26), the
 ## reveal and the board (29), round 2 (C4, screens 27 and 32: raise a hand with Space, answer on the player's own
-## turn, guess Right or Wrong with 1 and 2 on someone else's), and the lesson's result with what the server saved and the subject's leaderboard (C7;
+## turn, guess Right or Wrong with 1 and 2 on someone else's), the events of C6 (the golden question's chip, screen
+## 30; the roll call's "Có!" on Space; the lecturer's line in a bar at the bottom; the podium, screen 31), and the
+## lesson's result with what the server saved and the subject's leaderboard (C7;
 ## the lobby has the Sổ điểm column). Built in code from the UI theme's type variations; no blue
 ## (UI v2): the answers are brick red, orange, green and navy, each with a shape. Keys 1–4 (cl_answer_1…4) or a click
 ## pick an answer once; Esc (pause) gets up. ClassroomWiring feeds it the server's messages; it shows, never decides.
@@ -15,6 +17,8 @@ signal start_requested
 ## Round 2 (C4): the player raised a hand; the player guessed Right (true) or Wrong on the one answering.
 signal hand_raised
 signal guess_chosen(right: bool)
+## The roll call (C6): the player answered "Có!".
+signal present_pressed
 
 const ACTIONS: Array[StringName] = [&"cl_answer_1", &"cl_answer_2", &"cl_answer_3", &"cl_answer_4"]
 const LETTERS := ["A", "B", "C", "D"]
@@ -31,6 +35,13 @@ const BRICK := Color("c46c56")
 const UNPICKED_FACE := Color("c7c7b3")
 const UNPICKED_INK := Color("696a6a")
 const UNPICKED_EDGE := Color("9b9c91")
+const PRESENT_ACTION := &"cl_present"
+const PRESENT := "Có! · Space"
+const PRESENT_DONE := "Đã điểm danh"
+const GOLDEN_CHIP := "Câu vàng ×3 · sai -500"
+const PODIUM_TITLE := "Bục vinh danh"
+## How long a line of the lecturer stays in the HUD.
+const TEACHER_SECONDS := 4.5
 const RAISE_ACTION := &"cl_raise_hand"
 const ROUND_NAMES := {1: "Bấm đáp án", 2: "Giơ tay giành quyền"}
 const RAISE := "Giơ tay · Space"
@@ -85,6 +96,14 @@ var _hand_names: Array = []
 var _hand_button: Button
 var _guess_buttons: Array[Button] = []
 var _tally_label: Label
+## The question on screen is the lesson's golden question (C6).
+var _golden: bool = false
+## The roll call's "Có!" button while the player's name is called.
+var _present_button: Button
+## The lecturer's line: a bar at the bottom that outlives the frames above it, and when it hides.
+var _teacher_bar: PanelContainer
+var _teacher_label: Label
+var _teacher_left: float = 0.0
 ## The subject's grade book and leaderboard (ServerScores.board with ClassroomScoreGame.board_extra); {} before it
 ## arrives. The lobby's Sổ điểm rows and the result's leaderboard show it when they are on screen.
 var _grades: Dictionary = {}
@@ -99,10 +118,24 @@ func _ready() -> void:
 	_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_layer)
+	_teacher_bar = PanelContainer.new()
+	_teacher_bar.add_theme_stylebox_override(&"panel", _flat(PANEL, INK, 3))
+	_teacher_bar.position = Vector2(96, 337)
+	_teacher_bar.custom_minimum_size = Vector2(536, 20)
+	_teacher_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_teacher_label = _label("", &"UiInkLabel")
+	_teacher_label.clip_text = true
+	_teacher_bar.add_child(_teacher_label)
+	_teacher_bar.hide()
+	add_child(_teacher_bar)
 	show_waiting()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _teacher_bar.visible:
+		_teacher_left -= delta
+		if _teacher_left <= 0.0:
+			_teacher_bar.hide()
 	if _countdown_label == null or _deadline_usec == 0:
 		return
 	var left := maxi(int((_deadline_usec - Time.get_ticks_usec()) / 1000), 0)
@@ -115,6 +148,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		leave_requested.emit()
+		return
+	if event.is_action_pressed(PRESENT_ACTION) and _present_button != null and not _present_button.disabled:
+		get_viewport().set_input_as_handled()
+		answer_roll_call()
 		return
 	if event.is_action_pressed(RAISE_ACTION) and _mode == &"hand":
 		get_viewport().set_input_as_handled()
@@ -149,6 +186,15 @@ func raise_hand() -> void:
 		return
 	_hand_button.disabled = true
 	hand_raised.emit()
+
+
+## The roll call: answers "Có!" (once) while the player's name is called.
+func answer_roll_call() -> void:
+	if _present_button == null or _present_button.disabled:
+		return
+	_present_button.disabled = true
+	_present_button.text = PRESENT_DONE
+	present_pressed.emit()
 
 
 ## Round 2: guesses Right or Wrong on the one answering (once a turn).
@@ -199,6 +245,7 @@ func show_question(payload: Dictionary) -> void:
 	_total = int(payload.get("total", 0))
 	_question_text = str(payload.get("text", ""))
 	_round = int(payload.get("round", 1))
+	_golden = bool(payload.get("golden", false))
 	_choices = []
 	_hand_seats = []
 	_hand_names = []
@@ -254,6 +301,86 @@ func show_pass(payload: Dictionary) -> void:
 	_show_question_frame(int(payload.get("ms", 0)), "%s %s! Đến lượt %s." % [str(payload.get("name", "")), what, next])
 
 
+## The lecturer says a line (C6): it stays in a bar at the bottom for a few seconds, whatever shows above.
+func show_teacher(speaker: String, text: String) -> void:
+	_teacher_label.text = "%s: %s" % [speaker, text]
+	_teacher_left = TEACHER_SECONDS
+	_teacher_bar.show()
+
+
+## The surprise roll call (C6), on a board: who is called, and a "Có!" button when the player is. The outcome is told
+## by ClassroomWiring (a notice), since the next question replaces this panel at once.
+func show_roll_call(payload: Dictionary) -> void:
+	if payload.has("done") or payload.has("answered"):
+		return
+	var panel := _panel(Rect2(170, 248, 300, 80))
+	panel.add_child(_chip("Điểm danh bất chợt!", BRICK, PANEL))
+	var names: Array = payload.get("names", [])
+	var called := _label("Thầy gọi: %s" % ", ".join(PackedStringArray(names)), &"UiInkLabel")
+	called.clip_text = true
+	panel.add_child(called)
+	if bool(payload.get("me", false)):
+		_present_button = Button.new()
+		_present_button.theme_type_variation = &"OnlinePrimary"
+		_present_button.custom_minimum_size = Vector2(0, 30)
+		_present_button.text = PRESENT
+		_present_button.focus_mode = Control.FOCUS_NONE
+		_present_button.pressed.connect(answer_roll_call)
+		panel.add_child(_present_button)
+	else:
+		panel.add_child(_label("Thầy không gọi tên bạn.", &"OnlineMeta"))
+
+
+## The podium (C6, screen 31): the top three on three steps, then the result follows.
+func show_podium(payload: Dictionary) -> void:
+	_clear()
+	_mode = &"wait"
+	var panel := _panel(Rect2(140, 30, 360, 250))
+	panel.add_child(_label(PODIUM_TITLE, &"OnlineHeading"))
+	panel.add_child(_label(_subject_name, &"OnlineMeta"))
+	var top: Array = payload.get("top", [])
+	var stage := Control.new()
+	stage.custom_minimum_size = Vector2(338, 130)
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Second on the left, first in the middle and highest, third on the right.
+	for slot: Array in [[1, 8.0, 56.0], [0, 118.0, 84.0], [2, 228.0, 36.0]]:
+		var place: int = slot[0]
+		if place >= top.size():
+			continue
+		var row: Dictionary = top[place]
+		var me := bool(row.get("me", false))
+		var step := ColorRect.new()
+		step.color = HIGHLIGHT if me else (BRICK if place == 0 else META)
+		step.position = Vector2(slot[1], 130.0 - slot[2])
+		step.size = Vector2(102, slot[2])
+		step.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stage.add_child(step)
+		var rank := _label(str(place + 1), &"OnlineHeading")
+		rank.add_theme_color_override(&"font_color", INK if me else PANEL)
+		rank.position = Vector2(slot[1] + 42, 130.0 - slot[2] + 2)
+		stage.add_child(rank)
+		var who := _label("Bạn" if me else str(row.get("name", "")), &"OnlineTitle")
+		who.position = Vector2(slot[1], 130.0 - slot[2] - 38)
+		who.size = Vector2(102, 16)
+		who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		who.clip_text = true
+		stage.add_child(who)
+		var points := _label(_points(int(row.get("score", 0))), &"UiInkLabel")
+		points.position = Vector2(slot[1], 130.0 - slot[2] - 20)
+		points.size = Vector2(102, 16)
+		points.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stage.add_child(points)
+	panel.add_child(stage)
+	panel.add_child(_chip("Hạng của bạn: %d/%d" % [int(payload.get("rank", 0)), int(payload.get("count", 0))], PANEL, INK))
+	var next := HBoxContainer.new()
+	next.add_child(_label("Kết quả sau", &"OnlineMeta"))
+	_countdown_label = _label("", &"OnlineMeta")
+	next.add_child(_countdown_label)
+	panel.add_child(next)
+	_start_countdown(int(payload.get("ms", 0)), func(ms: int) -> String: return "%d giây" % ceili(ms / 1000.0))
+	_leave_hint()
+
+
 ## Round 2, the player's own turn: how the class guesses.
 func show_guesses(payload: Dictionary) -> void:
 	if _tally_label != null and int(payload.get("number", 0)) == number:
@@ -279,6 +406,8 @@ func show_reveal(payload: Dictionary) -> void:
 	var chips := HBoxContainer.new()
 	chips.add_child(_chip("Hiệp 1 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	chips.add_child(_chip("Đáp án", GOOD, PANEL))
+	if _golden:
+		chips.add_child(_chip(GOLDEN_CHIP, INK, HIGHLIGHT))
 	panel.add_child(chips)
 	panel.add_child(_label(_question_text, &"OnlineTitle", true))
 	var counts: Array = payload.get("counts", [0, 0, 0, 0])
@@ -307,6 +436,8 @@ func _show_reveal_round2(payload: Dictionary) -> void:
 	var chips := HBoxContainer.new()
 	chips.add_child(_chip("Hiệp 2 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	chips.add_child(_chip("Đáp án", GOOD, PANEL))
+	if _golden:
+		chips.add_child(_chip(GOLDEN_CHIP, INK, HIGHLIGHT))
 	panel.add_child(chips)
 	panel.add_child(_label(_question_text, &"OnlineTitle", true))
 	var right := int(payload.get("answer", -1))
@@ -478,7 +609,8 @@ func _show_question_frame(duration_ms: int, hint: String) -> void:
 	var top := HBoxContainer.new()
 	top.add_child(_chip("Hiệp %d · %s" % [_round, ROUND_NAMES.get(_round, "")], HIGHLIGHT, INK))
 	top.add_child(_chip("Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
-	top.add_child(_chip(_subject_name, HIGHLIGHT, INK))
+	# The golden question (C6, screen 30) wears its own chip instead of the subject's, in ink with gold letters.
+	top.add_child(_chip(GOLDEN_CHIP, INK, HIGHLIGHT) if _golden else _chip(_subject_name, HIGHLIGHT, INK))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
@@ -679,6 +811,7 @@ func _clear() -> void:
 	_result_board = null
 	_hand_button = null
 	_tally_label = null
+	_present_button = null
 	_guess_buttons.clear()
 	_tiles.clear()
 	_deadline_usec = 0

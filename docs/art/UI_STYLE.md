@@ -459,3 +459,17 @@ Tính theo công thức relative luminance của WCAG 2.x.
   chip điểm (xanh khi dương, đỏ gạch khi âm) và "Tính vào sổ điểm" khi câu được tính.
 - **Dấu giơ tay trong phòng:** bàn tay 7×14 px cạnh đầu người ngồi, viền `#222034`; nền `#e5ac69` khi đang giơ,
   `#c46c56` khi đang trả lời.
+
+## Bổ sung Lớp học C6 (24/11/2026)
+
+- **Câu vàng** (màn 30): chip tên môn ở khung câu hỏi được thay bằng chip nền `#222034`, chữ `#e5ac69`: "Câu vàng ×3 ·
+  sai -500". Màn lật đáp án của câu đó có thêm chip này. Không làm tối phòng.
+- **Điểm danh:** panel `OnlinePanel` tại (170, 248) 300×80, dưới hai panel lật đáp án và bảng tạm: chip "Điểm danh bất
+  chợt!" nền `#c46c56`, dòng "Thầy gọi: <tên>, <tên>", rồi nút `OnlinePrimary` "Có! · Space" (bấm xong: "Đã điểm danh",
+  khóa) hoặc dòng phụ "Thầy không gọi tên bạn.". Kết quả báo bằng toast: "Điểm danh: có mặt" / "Điểm danh: vắng, trừ
+  200 điểm".
+- **Thanh lời thầy:** nền giấy viền `#222034` tại (96, 337) 536×20, một dòng "Thầy Biến: …", cắt khi dài; hiện 4,5 giây,
+  không bị các khung phía trên xóa. Trong phòng, câu đó hiện ở bong bóng chat trên đầu thầy.
+- **Bục** (màn 31): panel (140, 30) 360×250: "Bục vinh danh" (bậc Tiêu đề), tên môn, ba bậc rộng 102: hạng 2 bên trái
+  (cao 56), hạng 1 ở giữa (cao 84, nền `#c46c56`), hạng 3 bên phải (cao 36); bậc của người chơi nền `#e5ac69`; tên và
+  điểm nằm trên mỗi bậc; chip "Hạng của bạn: n/m"; dòng "Kết quả sau n giây".

@@ -18,6 +18,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Classroom C6 (2026-11-24, branch `feat/classroom-c6` on top of C4, not merged; details in ARCHITECTURE.md
+  "Lớp học C6"):** the made-up lecturer Thầy Biến stands in the room and says a line at the lesson's moments; a lesson
+  may have one golden question (tripled, -500 when wrong) and one surprise roll call (Space within 3 s or -200); the
+  top three stand on a podium before the result. The lecturer's lines are a draft for the owner to edit. Left of the
+  classroom roadmap: C8 (projector clips) and C9 (the full question bank); C5 was dropped.
 - **Classroom C4 (2026-11-24, branch `feat/classroom-c4` on top of C7, not merged; details in ARCHITECTURE.md
   "Lớp học C4"):** a lesson plays both rounds, ten questions. Round 2: hands go up with Space, the first two get a
   turn, the others guess Đúng or Sai, a wrong first answer passes the turn. Next: C6 (lecturer, golden question, roll
@@ -168,6 +173,12 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Classroom C6 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c6`): `validate.yml` has 99 Godot commands (new:
+  `classroom_events_test` 131). On the copy: 98 exit 0 and `net_test` fails only its check of the 9080 setting. Python:
+  the nine `assets.yml` commands pass. Played in the real shell against a separate server, with the two events forced
+  on in the copy only: the lecturer in the room, his lines, the golden chip, the roll call answered with Space, the
+  podium and the saved result. Not run: Web export, two real players, a touch device, a missed roll call in the shell
+  (covered by `classroom_events_test`).
 - Classroom C4 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c4`): `validate.yml` has 98 Godot commands (new:
   `classroom_round2_test` 49). On the copy: 97 exit 0 and `net_test` fails only its check of the 9080 setting. Changed:
   `classroom_session_test` 152 (round 2 on a hand clock). Python: the nine `assets.yml` commands pass. Played in the

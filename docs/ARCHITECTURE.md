@@ -7,6 +7,31 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10). Touch UI (Pha 1, PD-068) adds shared multi-touch widgets for campus exploration.
 
+## Lớp học C6: lecturer, golden question, roll call, podium (2026-11-24)
+
+- **Golden question:** when a lesson starts the session draws at most one (`ClassParams.golden_chance`, never the
+  first question). Its `question` message carries `golden: true` and it is scored with the `golden` flag
+  `ClassRules` has had since C2: points tripled, any wrong answer costs `golden_wrong`, no answer costs nothing, in
+  both rounds. The HUD shows the chip "Câu vàng ×3 · sai -500" in place of the subject's.
+- **Surprise roll call:** at most one a lesson (`roll_call_chance`), on the board of one question, which then stays
+  `roll_call_ms`. One real player of the lesson is called, and one NPC when there is one. Message `roll_call` (open:
+  `names`, `me`, `ms`; then `answered` to the one who pressed; then `done` with the results). Client RPC `present`,
+  action `cl_present` (Space) and a "Có!" button. Whoever was called and did not answer loses `roll_call_miss`.
+  NPCs miss by `ClassBot.misses_roll_call()`. The outcome reaches the player as a notice, since the next question
+  replaces the panel at once.
+- **Lecturer:** `TeacherLines` (`scripts/minigames/classroom/core/`, data `teacher_lines.tres`) holds a few lines for
+  each event: open, a run of three right answers (named), nobody right, everybody right, the golden question,
+  nobody raising a hand, the roll call, a missed roll call (named), close. The session picks one with its own RNG
+  and sends `teacher {event, speaker, text}` to the whole room. In the level the lecturer is an ordinary NPC
+  (`npc_lecturer_bien`, a 16x32 paperdoll by `avatar_json`, no new art) under `World/NPCs`, with an `OverheadLabels`
+  child the crowd knows (`ClassroomCrowd.teacher_talk`): the line shows in a bubble over his head for anyone in the
+  room, and in a bar at the bottom of the HUD of the seated (it outlives the frames above it, 4.5 s).
+- **Podium:** phase `PODIUM` (`podium_ms`, 0 skips it) after the last board and before `RESULT`; message `podium`
+  with the top three (NPCs included), the player's rank and the time. The HUD draws three steps with names and
+  scores. Characters do not walk to a podium in the room.
+- **Tests keep control:** suites that check exact scores or timing set `golden_chance`, `roll_call_chance` and
+  `podium_ms` to 0 on their own copy of the parameters; `classroom_events_test` turns them on.
+
 ## Lớp học C4: round 2, raise a hand (2026-11-24)
 
 A lesson is now both rounds (`ClassParams.rounds_played` 2): questions 6 to 10 are round 2.

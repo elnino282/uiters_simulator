@@ -190,6 +190,7 @@ func _open_room(code: String) -> NetRoom:
 		room.classroom.start_requested.connect(classroom.start_now.bind(code))
 		room.classroom.hand_raised.connect(classroom.raise_hand.bind(code))
 		room.classroom.guess_received.connect(classroom.guess.bind(code))
+		room.classroom.present_received.connect(classroom.present.bind(code))
 		room.classroom.state_requested.connect(classroom.request_state.bind(code))
 	return room
 

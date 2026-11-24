@@ -16,11 +16,13 @@ signal start_requested(peer_id: int)
 ## Round 2 (C4): a hand goes up; a Right/Wrong guess on the one answering question `number`.
 signal hand_raised(peer_id: int)
 signal guess_received(peer_id: int, number: int, right: bool)
+## The roll call (C6): a called player answers "Có!".
+signal present_received(peer_id: int)
 ## Client side: `kind` is one of KINDS.
 signal received(kind: StringName, payload: Dictionary)
 
 const KINDS: Array[StringName] = [&"state", &"question", &"choices", &"progress", &"reveal", &"board", &"result", &"refused",
-		&"hands", &"turn", &"pass", &"guesses"]
+		&"hands", &"turn", &"pass", &"guesses", &"teacher", &"roll_call", &"podium"]
 
 
 # --- client → server ---
@@ -54,6 +56,17 @@ func raise_hand() -> void:
 ## Round 2: guesses whether the one answering question `number` gets it right.
 func guess(number: int, right: bool) -> void:
 	_guess.rpc_id(1, number, right)
+
+
+## The roll call: answers "Có!".
+func present() -> void:
+	_present.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _present() -> void:
+	if multiplayer.is_server():
+		present_received.emit(multiplayer.get_remote_sender_id())
 
 
 @rpc("any_peer", "call_remote", "reliable")

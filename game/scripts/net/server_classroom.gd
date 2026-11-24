@@ -8,6 +8,7 @@ extends RefCounted
 const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
 const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
 const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
+const TEACHER: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
 
 var lobby: NetLobby
 var room_of: Callable
@@ -69,6 +70,12 @@ func answer(peer_id: int, number: int, choice: int, code: String) -> void:
 		classroom.answer(peer_id, number, choice, clock.call())
 
 
+func present(peer_id: int, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.present(peer_id, clock.call())
+
+
 func raise_hand(peer_id: int, code: String) -> void:
 	var classroom := session(code)
 	if classroom != null and room_of.call(peer_id) == code:
@@ -123,6 +130,7 @@ func _open(code: String) -> ClassSession:
 		var classroom := ClassSession.new(params, _bank, SCHEDULE, PLACES, _send.bind(code), members.bind(code), rng.randi())
 		classroom.now_unix = now_unix
 		classroom.on_result = _save_lesson
+		classroom.teacher_lines = TEACHER
 		_sessions[code] = classroom
 	return _sessions[code]
 

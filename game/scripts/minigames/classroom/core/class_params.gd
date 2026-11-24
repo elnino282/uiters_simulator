@@ -21,6 +21,8 @@ extends Resource
 @export var board_ms: int = 2000
 ## The final ranking stays up this long before the next lobby.
 @export var result_ms: int = 10000
+## The top three stand on the podium this long before the result (C6); 0 skips the podium.
+@export var podium_ms: int = 6000
 
 @export_group("Round 1: tap an answer")
 @export var r1_correct: int = 600
@@ -53,6 +55,11 @@ extends Resource
 @export var golden_multiplier: int = 3
 @export var golden_wrong: int = -500
 @export var roll_call_miss: int = -200
+## The chance that a lesson has a golden question (never the first), and a surprise roll call.
+@export var golden_chance: float = 0.6
+@export var roll_call_chance: float = 0.6
+## How long a called player has to answer "Có!"; the board that carries the roll call stays that long.
+@export var roll_call_ms: int = 3000
 
 @export_group("Grade book")
 ## A lesson counts for the subject when at least this share of its questions were answered right.

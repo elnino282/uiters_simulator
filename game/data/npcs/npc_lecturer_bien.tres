@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NPCDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
+[ext_resource type="Resource" path="res://data/dialogue/lecturer_bien_default.tres" id="2_dialogue"]
+
+[resource]
+script = ExtResource("1_npc")
+npc_id = &"npc_lecturer_bien"
+display_name = "Thầy Biến"
+role = "Giảng viên của lớp học CLC Tòa C trong minigame Lớp học (C6): đứng cạnh bàn giảng viên, nói một câu ngắn theo diễn biến buổi học. Nhân vật hư cấu, không dùng tên hay hình giảng viên thật."
+dialogue = ExtResource("2_dialogue")
+tint = Color(1, 1, 1, 1)
+avatar_json = "{\"skin\":\"skin_medium\",\"hair_style\":\"side_part\",\"hair_colour\":\"hair_grey\",\"top\":\"shirt\",\"bottom\":\"kaki\",\"lanyard\":true}"
+facing = Vector2(0, 1)

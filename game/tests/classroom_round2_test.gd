@@ -31,6 +31,9 @@ func run_tests() -> void:
 	fast.r2_pass_ms = 400
 	fast.r2_reveal_ms = 500
 	fast.min_class = 2
+	fast.golden_chance = 0.0
+	fast.roll_call_chance = 0.0
+	fast.podium_ms = 0
 	server.classroom.params = fast
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
