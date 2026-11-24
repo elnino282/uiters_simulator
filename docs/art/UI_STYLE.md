@@ -443,3 +443,19 @@ Tính theo công thức relative luminance của WCAG 2.x.
   (382, 14). Dưới bảng buổi học: chip "Đã lưu · kỷ lục mới!" nền `#e5ac69`, hoặc "Đã lưu · cao nhất …" nền giấy; dòng
   "Tuần này: … điểm · hạng n"; dòng "Buổi đạt x/5".
 - **Danh hiệu Thủ khoa:** dùng nhãn giấy trên bảng tên như "Chăm chỉ"; chữ là "Thủ khoa <tên ngắn của môn>".
+
+## Bổ sung Lớp học C4 (24/11/2026)
+
+- **Hiệp 2, khung câu hỏi** (màn 27, 32): cùng khung với hiệp 1; chip đầu ghi "Hiệp 2 · Giơ tay giành quyền". Bốn ô
+  đáp án luôn hiện đủ màu khi đã có đáp án, nhưng chỉ bấm được ở hiệp 1 và ở lượt của chính người chơi.
+- **Nút Giơ tay:** `OnlinePrimary`, (424, 298) 186×36, chữ "Giơ tay · Space"; sau khi giơ: "Đã giơ tay · thứ n" (khóa);
+  khi đã đủ hai người: "Đã có hai bạn giơ tay" (khóa).
+- **Hai nút đoán:** (330, 298) và (472, 298), mỗi nút 138×36: "1 · Đúng" nền `#527a49`, "2 · Sai" nền `#c46c56`, chữ
+  `#eee5cf`. Bấm xong thì cả hai khóa, nút không chọn đổi sang màu khóa đặc.
+- **Hàng chip dưới** (y 316): điểm và hạng; "Giơ tay: 1. …, 2. …" (tên mình ghi "Bạn"); ở lượt của mình thêm "Cả lớp
+  đoán: Đúng x · Sai y".
+- **Lật đáp án hiệp 2:** panel (13, 6) 330×236: chip hiệp và "Đáp án"; câu hỏi; đáp án đúng với chip "Đúng"; mỗi lượt
+  một dòng "Lượt n · <tên>: chọn X, đúng/sai (±điểm)" và một dòng phụ "Cả lớp đoán: …"; cuối cùng "Câu này của bạn" với
+  chip điểm (xanh khi dương, đỏ gạch khi âm) và "Tính vào sổ điểm" khi câu được tính.
+- **Dấu giơ tay trong phòng:** bàn tay 7×14 px cạnh đầu người ngồi, viền `#222034`; nền `#e5ac69` khi đang giơ,
+  `#c46c56` khi đang trả lời.

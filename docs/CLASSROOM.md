@@ -406,7 +406,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 | C1 | Phòng Tòa C greybox (16×22 ô, 2 cửa) là level dùng chung, cửa đi vào từ campus, nhiều người thấy nhau trong phòng | Đi vào và ra được. **Code xong 23/11** (`toa_c_classroom.tscn`, `classroom_room_test`); ghế vẽ bằng code theo ảnh ghế thật (`prop_class_chair_{back,front}_v01`, chủ dự án duyệt 23/11), chờ chơi thử |
 | C2 | Lõi thuần (`ClassRules`, `QuestionBank`, `ClassSchedule`, `ClassBot`), định dạng file câu hỏi, khoảng 30 câu mẫu, test | Test xanh. **Code xong 23/11** (`classroom_core_test`, `check_questions.py`, 30 câu mẫu; 6 câu UIT chờ chủ dự án xác nhận ở C9) |
 | C3 | `ClassSession` trên server và hiệp 1 online (HUD theo màn 25, 26, 29), NPC lấp cho đủ 12 | Chơi thử hiệp 1. **Code xong 23/11** (buổi chỉ có hiệp 1, 5 câu; NPC ngồi trên ghế; `classroom_session_test`, `classroom_online_test`), chờ chơi thử (mục 14.2) |
-| C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán (màn 27, 32) | Chơi thử |
+| C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán (màn 27, 32) | Chơi thử. **Code xong 24/11** (`classroom_session_test`, `classroom_round2_test`; mục 14.4), chờ chơi thử |
 | C5 | ~~Hiệp 3: đứng dậy chạy thảm, loại người~~ | **Bỏ khỏi kế hoạch** (chủ dự án, 24/11). Buổi học còn 2 hiệp × 5 câu |
 | C6 | Thầy Biến và thoại, câu vàng (màn 30), điểm danh bất chợt, bục | Chơi thử |
 | C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa (màn 31, 34) | Test và chơi thử. **Code xong 24/11** (`classroom_scores_test`; mục 14.3), chờ chơi thử |
@@ -464,7 +464,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
   - NPC được vẽ ngồi trên ghế. Người khác trong phòng thấy bạn ngồi, và bạn cũng thấy họ ngồi.
 - **Ngân hàng câu hỏi (24/11):** 66 câu: mỗi môn 10 câu, thêm 6 câu về UIT.
 - **Để sau:**
-  - hiệp 2 (C4); hiệp 3 (C5) đã bỏ ngày 24/11;
+  - hiệp 2: đã có ở C4 (mục 14.4); hiệp 3 (C5) đã bỏ ngày 24/11;
   - Thầy Biến, câu vàng, điểm danh, bục (C6);
   - ghi điểm và sổ điểm: đã có ở C7 (mục 14.3), kể cả cột "Sổ điểm" của màn 25.
 
@@ -486,7 +486,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 - **Sổ điểm:** buổi đúng từ 50% số câu là một buổi đạt; đủ 5 buổi đạt của một môn là qua môn. Tính từ điểm đã lưu, không có bảng dữ liệu riêng.
 - **Thủ khoa:** người đứng đầu tổng điểm **tuần trước** của một môn mang danh hiệu "Thủ khoa <tên ngắn của môn>" trên bảng tên suốt tuần này (ví dụ "Thủ khoa Mạng", "Thủ khoa Ôn tập"). Có nhiều môn thì lấy môn đầu theo thứ tự trong tuần. Danh hiệu này được ưu tiên hơn "Chăm chỉ".
 - **Màn hình:** sảnh chờ có cột **Sổ điểm** bên phải (buổi đạt x/5 hoặc "Đã qua môn", điểm cao nhất, tổng tuần và hạng, thủ khoa tuần trước). Màn kết quả ghi "Đã lưu · kỷ lục mới!" hoặc "Đã lưu · cao nhất …", tổng tuần và hạng, số buổi đạt, kèm bảng xếp hạng hai tab bên phải.
-- **Thử thách ngày** có thêm: "Lớp học: học trọn một buổi", "Lớp học: đúng 3 câu trong một buổi".
+- **Thử thách ngày** có thêm: "Lớp học: học trọn một buổi", "Lớp học: đúng 5 câu trong một buổi" (3 câu khi buổi còn 5 câu; đổi thành 5 từ C4).
 - **Chưa có:** bằng khen khi qua môn (chưa có màn hồ sơ để hiện).
 
 **Chơi thử C7:**
@@ -495,3 +495,25 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 3. Sảnh chờ mới: Sổ điểm đã cập nhật. Học thêm một buổi: tổng tuần cộng dồn, "Cao nhất" giữ buổi tốt nhất.
 4. `python tools/playtest_report.py --db <uiters.db>` có bảng "Lớp học".
 5. Thủ khoa chỉ thấy từ tuần sau: tài khoản đứng đầu tổng điểm tuần này của một môn sẽ có nhãn "Thủ khoa …" trên bảng tên.
+
+### 14.4 C4: hiệp 2, giơ tay giành quyền (24/11)
+**Cách chạy** (luật ở mục 7.2 và bảng điểm mục 6; chi tiết ở [ARCHITECTURE.md](ARCHITECTURE.md) "Lớp học C4"):
+- Buổi học giờ có đủ 10 câu: câu 1–5 là hiệp 1, câu 6–10 là hiệp 2.
+- Mỗi câu hiệp 2: đọc 3 giây → **5 giây giơ tay** (Space hoặc nút "Giơ tay") → người giơ tay đầu có **8 giây** trả lời, những người đang học còn lại bấm **1 (Đúng)** hoặc **2 (Sai)** để đoán → nếu sai hoặc hết giờ thì nghỉ 1,5 giây rồi tới người giơ tay thứ hai → lật đáp án 3,5 giây → bảng tạm.
+- Các chi tiết chốt khi code (chưa có trong thiết kế, cần chủ dự án xem lại khi chơi thử):
+  - **Người giơ tay thứ hai làm cửa sổ giơ tay đóng ngay**, vì chỉ hai người đầu được trả lời.
+  - Bấm Space trong lúc đọc câu hỏi: bị khóa 1 giây kể từ lúc được phép giơ tay.
+  - **Sổ điểm ở hiệp 2:** một câu tính là "đúng" cho người trả lời đúng **hoặc đoán trúng** ở một lượt của câu đó (mỗi câu tính một lần). Nếu chỉ tính người trả lời thì gần như không ai đạt nổi 50% của 10 câu.
+  - Người đang trả lời rời ghế: lượt đó kết thúc, chuyển cho người thứ hai nếu có.
+  - Hết giờ mà chưa trả lời: 0 điểm (không tính là sai), vẫn chuyển lượt.
+- NPC giơ tay rất nhanh (nhóm "Hăng hái" từ 0,25 giây), nên người thật phải bấm ngay mới giành được lượt. Số này nằm trong `classroom.tres`, chỉnh sau playtest.
+- Trong phòng, người giơ tay có một **dấu bàn tay** cạnh đầu (vàng: đang giơ; đỏ gạch: đang trả lời). Nhân vật chưa có khung hình giơ tay.
+
+**Chơi thử C4:**
+1. Vào lớp CLC, ngồi, bấm **Vào học ngay**. Trả lời 5 câu hiệp 1 như trước.
+2. Câu 6: chip ghi "Hiệp 2 · Giơ tay giành quyền". Hết 3 giây đọc, bốn đáp án hiện ra (chưa bấm được) và có nút **Giơ tay · Space**. Bấm Space ngay: nút đổi thành "Đã giơ tay · thứ 1" (hoặc thứ 2), dòng dưới ghi thứ tự giơ tay.
+3. Tới lượt bạn: bốn ô đáp án bấm được, chip "Cả lớp đoán: Đúng x · Sai y" đổi dần. Chọn một đáp án.
+4. Lượt của người khác: hai nút **1 · Đúng** và **2 · Sai**; bấm một lần là khóa.
+5. Màn lật đáp án: đáp án đúng, từng lượt ("Lượt 1 · Bot …: chọn B, sai (−300)"), cả lớp đoán thế nào, và "Câu này của bạn: +100 điểm".
+6. Thử bấm Space sớm trong lúc đọc: tới lúc giơ tay, phải chờ 1 giây mới giơ được.
+7. Hết câu 10: màn kết quả ghi "… · 10 câu" và "Đúng x/10 câu".

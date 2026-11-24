@@ -82,6 +82,12 @@ func open(seat_id: StringName) -> bool:
 	screen.leave_requested.connect(close)
 	screen.answer_chosen.connect(_on_answer_chosen)
 	screen.start_requested.connect(_on_start_requested)
+	screen.hand_raised.connect(func() -> void:
+		if _is_online():
+			_net.room.classroom.raise_hand())
+	screen.guess_chosen.connect(func(right: bool) -> void:
+		if _is_online() and screen != null:
+			_net.room.classroom.guess(screen.number, right))
 	_net.room.classroom.sit(index)
 	return true
 
@@ -160,6 +166,19 @@ func _on_received(kind: StringName, payload: Dictionary) -> void:
 		&"progress":
 			if is_open():
 				screen.show_progress(payload)
+		&"hands":
+			_show_hands(payload)
+			if is_open():
+				screen.show_hands(payload)
+		&"turn":
+			if is_open():
+				screen.show_turn(payload)
+		&"pass":
+			if is_open():
+				screen.show_pass(payload)
+		&"guesses":
+			if is_open():
+				screen.show_guesses(payload)
 		&"reveal":
 			if is_open():
 				screen.show_reveal(payload)
@@ -197,6 +216,7 @@ func _apply_state(state: Dictionary) -> void:
 		return
 	if mine >= 0 and mine != seat:
 		seat = mine
+		screen.seat = seat
 		_wanted = -1
 		var body: Player = player.call()
 		if body != null:
@@ -213,6 +233,28 @@ func _apply_state(state: Dictionary) -> void:
 		screen.show_state(state, seat >= 0, false)
 		if str(state.get("subject", "")) != _grades_subject:
 			_request_grades(str(state.get("subject", "")))
+
+
+## Round 2: whose hands are up, drawn in the room for everyone in it: over the NPCs (the crowd) and over the other
+## members seated (their proxies). The one answering is marked apart.
+func _show_hands(payload: Dictionary) -> void:
+	var up := {}
+	for value: Variant in payload.get("seats", []):
+		up[int(value)] = true
+	var answering := int(payload.get("answering", -1))
+	if _crowd != null:
+		_crowd.show_hands(up, answering)
+	if _net == null or _net.room == null:
+		return
+	var peer_seats := {}
+	for row: Array in _state.get("seats", []):
+		if not bool(row[3]):
+			peer_seats[int(row[1])] = int(row[0])
+	for node in _net.room.players.get_children():
+		var member := node as RemotePlayer
+		if member != null:
+			var at: int = peer_seats.get(member.peer_id, -1)
+			member.hand = 2 if at >= 0 and at == answering else (1 if up.has(at) else 0)
 
 
 func _stand_player() -> void:

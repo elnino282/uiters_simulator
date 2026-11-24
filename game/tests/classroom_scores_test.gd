@@ -99,7 +99,9 @@ func _test_session_hook() -> void:
 	var bank := QuestionBank.load_bank(SCHEDULE.bank_subjects())
 	var inbox := {}
 	var room: Array[int] = [101, 102]
-	var session := ClassSession.new(PARAMS, bank, SCHEDULE, PLACES, func(peer: int, kind: StringName, payload: Dictionary) -> void:
+	var round1 := PARAMS.duplicate() as ClassParams
+	round1.rounds_played = 1
+	var session := ClassSession.new(round1, bank, SCHEDULE, PLACES, func(peer: int, kind: StringName, payload: Dictionary) -> void:
 		if not inbox.has(peer):
 			inbox[peer] = []
 		inbox[peer].append([kind, payload]), func() -> Array[int]: return room, 7)
@@ -110,7 +112,7 @@ func _test_session_hook() -> void:
 	session.sit(101, "Lan", 3, now)
 	now += PARAMS.lobby_ms
 	session.tick(now)
-	for index in PARAMS.rounds_played * PARAMS.questions_per_round:
+	for index in PARAMS.questions_per_round:
 		now += PARAMS.read_ms
 		session.tick(now)
 		if index < 3:
@@ -145,6 +147,7 @@ func _test_server() -> void:
 	fast.board_ms = 80
 	fast.result_ms = 500
 	fast.min_class = 4
+	fast.rounds_played = 1
 	fast.bot_answer_min_ms = PackedInt32Array([50, 50, 50, 50])
 	fast.bot_answer_max_ms = PackedInt32Array([120, 120, 120, 120])
 	server.classroom.params = fast

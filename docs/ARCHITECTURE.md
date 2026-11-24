@@ -7,6 +7,39 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10). Touch UI (Pha 1, PD-068) adds shared multi-touch widgets for campus exploration.
 
+## Lớp học C4: round 2, raise a hand (2026-11-24)
+
+A lesson is now both rounds (`ClassParams.rounds_played` 2): questions 6 to 10 are round 2.
+
+- **`ClassSession`** gained three phases: `HAND` (after the reading time the answers show and hands may go up for
+  `r2_hand_ms`; the server orders them as they arrive and the second hand closes the window), `TURN` (the hand whose
+  turn it is has `r2_answer_ms` to answer; everyone else in the lesson may guess Right or Wrong, first guess only) and
+  `PASS` (after a wrong or missing first answer, `r2_pass_ms` before the second hand's turn). A hand raised during the
+  reading time locks its player out for `r2_early_lock_ms` once hands may go up. Nobody raising goes straight to the
+  reveal and nobody scores. Points are `ClassRules.round2_points` and `guess_points` (unchanged since C2). The
+  reveal of round 2 stays `r2_reveal_ms`.
+- **Grade book in round 2:** a question counts as right for whoever answered it right **or guessed right on a turn
+  of it** (`Member.counted`, once a question). Without this a lesson of ten could hardly reach the pass share, since
+  only one or two players answer a round 2 question. This reading was chosen while coding; the owner has not ruled
+  on it.
+- **Messages:** `question` carries the real `round`; in round 2 `choices` carries `hand_ms` instead of `answer_ms`;
+  new kinds `hands` (to the whole room: seats and names in order, and the seat answering), `turn` (whose turn, `me`,
+  the time), `pass`, `guesses` (to the one answering: the class's tally) and the round 2 `reveal` (`turns`, `my_turn`,
+  `counted`, `points`). Client RPCs `raise_hand` and `guess(number, right)` on `NetClassroom`; `answer` in a turn is
+  taken only from the one whose turn it is.
+- **NPCs** raise by `ClassBot.hand_delay_ms()`, answer with `choose()` and guess with `guess()` after
+  `bot_guess_min_ms`…`bot_guess_max_ms`.
+- **Client:** `ClassroomScreen` has a mode per moment (`tap`, `hand`, `answer`, `guess`, `wait`): a Giơ tay button
+  (Space, the new `cl_raise_hand` action) that then says the player's place, the four answers always shown but
+  tappable only in round 1 and on the player's own turn (with the class's tally on a chip), two buttons Đúng and Sai
+  (keys 1 and 2) on someone else's turn, and a reveal that lists the turns. Every control is a button as well as a
+  key (touch). `ClassroomWiring` routes the new kinds and marks raised hands in the room: `ClassroomCrowd.show_hands`
+  for NPCs and `RemotePlayer.hand` (client side) for members, drawn by `ClassroomCrowd.draw_hand` (a mark beside the
+  head: the paperdoll has no raised-arm frame).
+- **Known limits:** during a question the answer tiles cover most of the room, so the marks are seen mainly around
+  them; NPCs raise fast (`bot_hand_min_ms` from 250 ms), so a real player wins a turn only by pressing at once: to
+  tune in the playtest.
+
 ## Lớp học C7: saved lessons (2026-11-24)
 
 Round 3 (C5) was dropped by the owner the same day: a lesson is two rounds of five questions (`ClassParams.rounds`

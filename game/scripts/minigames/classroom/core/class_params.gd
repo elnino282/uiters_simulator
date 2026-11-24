@@ -9,8 +9,8 @@ extends Resource
 @export var questions_per_round: int = 5
 ## Real players and NPC classmates together, never fewer than this.
 @export var min_class: int = 12
-## Rounds the server plays for now: C3 plays round 1 only (round 2 comes in C4).
-@export var rounds_played: int = 1
+## Rounds the server plays: both since C4.
+@export var rounds_played: int = 2
 
 @export_group("Timing (milliseconds)")
 ## From the first real player sitting down to the start of the lesson.
@@ -37,6 +37,16 @@ extends Resource
 @export var r2_second_correct: int = 700
 ## A classmate's Right/Wrong guess on the one answering.
 @export var r2_guess: int = 100
+## After the reading time: how long hands may go up. Two hands close it at once.
+@export var r2_hand_ms: int = 5000
+## A hand raised during the reading time locks that player out for this long once hands may go up.
+@export var r2_early_lock_ms: int = 1000
+## How long the one answering has.
+@export var r2_answer_ms: int = 8000
+## The pause after a wrong first answer, before the second hand's turn.
+@export var r2_pass_ms: int = 1500
+## Round 2's reveal stays longer than round 1's: it tells one or two turns and the guesses on them.
+@export var r2_reveal_ms: int = 3500
 
 @export_group("Events")
 ## The golden question multiplies its points; any wrong answer to it costs `golden_wrong` instead of the usual penalty.
@@ -62,6 +72,9 @@ extends Resource
 @export var bot_hand_max_ms: PackedInt32Array = PackedInt32Array([2000, 4800, 900, 4000])
 ## Every persona: the chance to guess "Right" on someone answering in round 2.
 @export var bot_guess_right: float = 0.6
+## Every persona: when it guesses, from the start of the turn (milliseconds).
+@export var bot_guess_min_ms: int = 600
+@export var bot_guess_max_ms: int = 4000
 ## Per persona: the name an NPC classmate shows ("Bot <name>", numbered when it repeats).
 @export var bot_names: PackedStringArray = PackedStringArray(["Mọt sách", "Ngủ gật", "Hăng hái", "Theo đám đông"])
 ## Per persona: the chance to miss a surprise roll call.

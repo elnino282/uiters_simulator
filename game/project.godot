@@ -215,6 +215,10 @@ cl_answer_4={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":52)]
 }
+cl_raise_hand={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":32)]
+}
 
 [layer_names]
 

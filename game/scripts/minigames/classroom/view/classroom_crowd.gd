@@ -3,14 +3,26 @@ extends Node2D
 ## The NPC classmates seated in the classroom (PD-067): a Y-sorted child of the classroom's World, named by its
 ## LevelFacade. ClassroomWiring hands it the NPCs of the room's state; each is a Paperdoll sitting at its seat facing
 ## the board (drawn SIT_RAISE above its seat), with the look its seed gives (AvatarLook.random), so every client
-## draws the same class. No name tags: the names are on the board. Presentation only.
+## draws the same class. No name tags: the names are on the board. In round 2 (C4) a raised hand is a mark beside
+## the head. Presentation only.
 
 const PAPERDOLL := preload("res://scenes/characters/paperdoll.tscn")
 
 @export var places: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
 
+## Where a raised hand's mark sits from a seat (and from a proxy's feet): beside the head.
+const HAND_AT := Vector2(-14, -34)
+const INK := Color("222034")
+const HAND_UP := Color("e5ac69")
+const HAND_ANSWERING := Color("c46c56")
+
 ## seat index → its doll.
 var _dolls: Dictionary[int, Paperdoll] = {}
+## Round 2 (C4): the seats whose hand is up (seat → true) and the seat of the one answering (-1 none).
+var _hands: Dictionary = {}
+var _answering: int = -1
+## Draws the marks above every doll (a child, so the dolls of the rows in front do not cover them).
+var _marks: Node2D
 
 
 ## Shows the NPCs of `seats` (the state's [seat, peer, name, is_bot, look_seed] rows) and removes the others.
@@ -40,6 +52,39 @@ func show_seats(seats: Array) -> void:
 		body.add_child(doll)
 		add_child(body)
 		_dolls[seat] = doll
+
+
+## Round 2: marks the NPCs whose hand is up, and the one answering in another colour.
+func show_hands(up: Dictionary, answering: int) -> void:
+	_hands = up
+	_answering = answering
+	if _marks == null:
+		_marks = Node2D.new()
+		_marks.name = "HandMarks"
+		_marks.z_index = 50
+		_marks.draw.connect(_draw_marks)
+		add_child(_marks)
+	_marks.queue_redraw()
+
+
+## How many NPCs show a raised hand now.
+func hand_count() -> int:
+	return _hands.keys().filter(func(seat: int) -> bool: return _dolls.has(seat)).size()
+
+
+func _draw_marks() -> void:
+	for seat: int in _hands:
+		if _dolls.has(seat):
+			draw_hand(_marks, places.seats[seat] + HAND_AT, seat == _answering)
+
+
+## A raised hand in a few blocks: an arm and an open palm with an ink edge. Drawn on `canvas` with its top-left at
+## `at` (the Paperdoll has no raised-arm frame, so the hand is a mark beside the head).
+static func draw_hand(canvas: CanvasItem, at: Vector2, answering: bool) -> void:
+	var fill := HAND_ANSWERING if answering else HAND_UP
+	for block: Array in [[Rect2(0, 0, 7, 8), INK], [Rect2(2, 8, 4, 6), INK], [Rect2(1, 1, 5, 6), fill], [Rect2(3, 7, 2, 6), fill],
+			[Rect2(2, 1, 1, 3), INK], [Rect2(4, 1, 1, 3), INK]]:
+		canvas.draw_rect(Rect2(at + (block[0] as Rect2).position, (block[0] as Rect2).size), block[1])
 
 
 func bot_count() -> int:

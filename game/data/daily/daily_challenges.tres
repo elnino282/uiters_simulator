@@ -86,10 +86,10 @@ target = 1
 [sub_resource type="Resource" id="c10"]
 script = ExtResource("2_challenge")
 challenge_id = &"daily_classroom_right"
-text = "Lớp học: đúng 3 câu trong một buổi"
+text = "Lớp học: đúng 5 câu trong một buổi"
 game = "classroom"
 metric = &"correct"
-target = 3
+target = 5
 
 [resource]
 script = ExtResource("1_list")

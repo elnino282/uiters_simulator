@@ -69,6 +69,18 @@ func answer(peer_id: int, number: int, choice: int, code: String) -> void:
 		classroom.answer(peer_id, number, choice, clock.call())
 
 
+func raise_hand(peer_id: int, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.raise_hand(peer_id, clock.call())
+
+
+func guess(peer_id: int, number: int, right: bool, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.guess(peer_id, number, right, clock.call())
+
+
 ## Vào học ngay: a seated member asks to start without waiting.
 func start_now(peer_id: int, code: String) -> void:
 	var classroom := session(code)

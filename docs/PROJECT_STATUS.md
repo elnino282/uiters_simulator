@@ -18,6 +18,10 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Classroom C4 (2026-11-24, branch `feat/classroom-c4` on top of C7, not merged; details in ARCHITECTURE.md
+  "Lớp học C4"):** a lesson plays both rounds, ten questions. Round 2: hands go up with Space, the first two get a
+  turn, the others guess Đúng or Sai, a wrong first answer passes the turn. Next: C6 (lecturer, golden question, roll
+  call, podium).
 - **Classroom C7 (2026-11-24, branch `feat/classroom-c7`, not merged; details in ARCHITECTURE.md "Lớp học C7"):**
   the owner dropped round 3 (C5): a lesson is two rounds of five questions. The server saves each real player's
   lesson, the week's leaderboard of a subject adds up while all time keeps the best lesson, the lobby shows the grade
@@ -164,6 +168,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Classroom C4 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c4`): `validate.yml` has 98 Godot commands (new:
+  `classroom_round2_test` 49). On the copy: 97 exit 0 and `net_test` fails only its check of the 9080 setting. Changed:
+  `classroom_session_test` 152 (round 2 on a hand clock). Python: the nine `assets.yml` commands pass. Played in the
+  real shell against a separate server: a ten-question lesson with NPC classmates (hands, the player's turn, guesses,
+  a passed turn, the reveal, the saved result). Not run: Web export, two real players, a touch device.
 - Classroom C7 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c7`): `validate.yml` has 97 Godot commands (new:
   `classroom_scores_test` 61; `touch_controls_test` came with main). Run on a copy of `game/` pointed at another server
   port: 96 exit 0 and `net_test` fails only its check of the 9080 setting. Changed suites: `classroom_core_test` 95
