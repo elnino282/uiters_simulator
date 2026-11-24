@@ -17,7 +17,7 @@ report a check as passing unless it was run.
 | GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (72 suites, 2026-11-17; G8R thêm `side_view_test`: chiếu lên màn, tư thế, look, HUD, cảm giác không đổi trận) | All in `validate.yml`, plus four builder freshness checks |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |
-| Web export | `game/export_presets.cfg` (`Web` preset). Templates are installed on the dev machine. There is no CI job yet. | — | No |
+| Web export | `game/export_presets.cfg` (`Web`, `Web Hosted` and `Linux Server` presets). Templates are installed on the dev machine. `deploy/deploy.sh` exports both hosted builds and its health check covers page, `VERSION` and the `/ws` upgrade ([DEPLOYMENT.md](DEPLOYMENT.md)). There is no CI job yet. | — | No |
 
 **Strengths:** deterministic, dependency-free, pinned Godot download in CI,
 real physics walk tests, idempotent builder checks.

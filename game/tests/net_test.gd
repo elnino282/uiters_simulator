@@ -29,6 +29,14 @@ func _test_config() -> void:
 	check_eq(NetConfig.pick_port(PackedStringArray(["--port", "70000"])), NetConfig.DEFAULT_PORT, "An out-of-range port falls back")
 	check_eq(NetConfig.pick_port(PackedStringArray()), 9080, "The default port is 9080")
 	check_eq(str(ProjectSettings.get_setting(NetConfig.SETTING)), "ws://127.0.0.1:9080", "The dev server URL is a project setting")
+	# G11: the "Web Hosted" export (feature `hosted`) reaches the server behind its own page.
+	check_eq(NetConfig.resolve_same_origin("ws://a:1", "https:", "game.example"), "ws://a:1", "A real URL is kept")
+	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "https:", "game.example"), "wss://game.example/ws", "same-origin on https is wss")
+	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "http:", "localhost:8060"), "ws://localhost:8060/ws", "same-origin on http keeps the port")
+	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "", ""), NetConfig.DEFAULT_URL, "same-origin without a page falls back")
+	check_eq(NetConfig.pick_url(PackedStringArray(), "wss://q", NetConfig.SAME_ORIGIN), "wss://q", "The page query still beats same-origin")
+	check_eq(str(ProjectSettings.get_setting(NetConfig.SETTING + ".hosted")), NetConfig.SAME_ORIGIN, "The hosted export asks for same-origin")
+	check_eq(NetConfig.setting_url(), "ws://127.0.0.1:9080", "Without the hosted feature the dev URL stays")
 
 
 func _test_rules() -> void:
@@ -92,6 +100,8 @@ func _test_network() -> void:
 	var id_a: int = a.net.api.get_unique_id()
 	var id_b: int = b.net.api.get_unique_id()
 	check(await _wait(func() -> bool: return joined.size() == 2), "The server sees two peers")
+	var server_ws := server.api.multiplayer_peer as WebSocketMultiplayerPeer
+	check_eq(server_ws.get_peer(id_a).heartbeat_interval, NetServer.HEARTBEAT_INTERVAL, "The server pings each client (G11)")
 	check(await NetTestSupport.login(self, a, "Lan") and await NetTestSupport.login(self, b, "Minh"), "Both clients log in (G3)")
 	a.net.join("Lan", RoomRules.PUBLIC_CODE)
 	b.net.join("Minh", RoomRules.PUBLIC_CODE)

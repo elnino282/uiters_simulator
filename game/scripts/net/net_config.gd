@@ -9,6 +9,10 @@ extends RefCounted
 const SETTING := "uiters/network/server_url"
 const DEFAULT_URL := "ws://127.0.0.1:9080"
 const DEFAULT_PORT := 9080
+## The configured address that means "the server behind the page that loaded this Web build" (the "Web Hosted"
+## export, feature `hosted`). `deploy/Caddyfile` proxies SAME_ORIGIN_PATH to the server.
+const SAME_ORIGIN := "same-origin"
+const SAME_ORIGIN_PATH := "/ws"
 ## The OAuth client ID (Web) that Google ID tokens must be issued for. Public, not a secret.
 const CLIENT_ID_SETTING := "uiters/auth/google_client_id"
 
@@ -16,10 +20,32 @@ const CLIENT_ID_SETTING := "uiters/auth/google_client_id"
 ## The server URL for this run.
 static func server_url() -> String:
 	var query := ""
+	var protocol := ""
+	var host := ""
 	if OS.has_feature("web"):
 		var value: Variant = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('server') || ''", true)
 		query = str(value) if value != null else ""
-	return pick_url(OS.get_cmdline_user_args(), query, str(ProjectSettings.get_setting(SETTING, DEFAULT_URL)))
+		protocol = str(JavaScriptBridge.eval("window.location.protocol", true))
+		host = str(JavaScriptBridge.eval("window.location.host", true))
+	return resolve_same_origin(pick_url(OS.get_cmdline_user_args(), query, setting_url()), protocol, host)
+
+
+## The project setting with its feature-tag override (`.hosted` in the "Web Hosted" export); get_setting() alone
+## ignores overrides.
+static func setting_url() -> String:
+	if not ProjectSettings.has_setting(SETTING):
+		return DEFAULT_URL
+	return str(ProjectSettings.get_setting_with_override(SETTING))
+
+
+## `url` itself, or for SAME_ORIGIN the page's own host: `wss://host/ws` on an https page, else `ws://host/ws`.
+## Without a page host (not a Web build) SAME_ORIGIN falls back to DEFAULT_URL.
+static func resolve_same_origin(url: String, protocol: String, host: String) -> String:
+	if url != SAME_ORIGIN:
+		return url
+	if host.strip_edges().is_empty():
+		return DEFAULT_URL
+	return ("wss://" if protocol == "https:" else "ws://") + host.strip_edges() + SAME_ORIGIN_PATH
 
 
 ## The listening port for this run of the server.
