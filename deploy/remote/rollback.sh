@@ -17,4 +17,5 @@ fi
 switch_to "$target"
 compose up -d --force-recreate --remove-orphans
 check_health "$target" || die "$target is not healthy after rollback"
+purge_cdn
 log "switched: $cur -> $target"

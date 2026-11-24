@@ -56,6 +56,22 @@ container_health() {
 	docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id"
 }
 
+# Empty Cloudflare's cache after a release switch: index.wasm/index.pck keep their names, so the edge would keep
+# serving the old client. Needs CF_ZONE_ID and CF_PURGE_TOKEN (Zone → Cache Purge) in .env; skipped without them.
+purge_cdn() {
+	local zone token
+	zone="$(grep -E '^CF_ZONE_ID=' "$APP_DIR/.env" 2>/dev/null | cut -d= -f2- || true)"
+	token="$(grep -E '^CF_PURGE_TOKEN=' "$APP_DIR/.env" 2>/dev/null | cut -d= -f2- || true)"
+	[[ -n "$zone" && -n "$token" ]] || { log "CDN purge skipped (no CF_ZONE_ID/CF_PURGE_TOKEN)"; return 0; }
+	if curl -fsS -m 20 -X POST "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" \
+		-H "Authorization: Bearer $token" -H "Content-Type: application/json" \
+		--data '{"purge_everything":true}' | grep -q '"success":true'; then
+		log "Cloudflare cache purged"
+	else
+		log "WARNING: Cloudflare cache purge failed; players may get the old client until the edge TTL ends"
+	fi
+}
+
 # Healthy containers, /healthz, the page, the served VERSION and a WebSocket upgrade on /ws.
 check_health() {
 	local ver="$1" i

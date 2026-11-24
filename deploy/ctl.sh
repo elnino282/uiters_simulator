@@ -19,8 +19,11 @@ case "$cmd" in
 	logs)
 		ssh -t "$HOST" "source $R/common.sh && compose logs --tail 100 -f $args" ;;
 	tunnel)
+		if lsof -nP -iTCP:8060 -sTCP:LISTEN >/dev/null 2>&1; then
+			echo "Port 8060 is already in use (a tunnel may already be open): try http://localhost:8060"; exit 1
+		fi
 		echo "Staging on http://localhost:8060 (Ctrl-C to close)"
-		ssh -N -L 8060:127.0.0.1:8080 "$HOST" ;;
+		ssh -N -o ExitOnForwardFailure=yes -L 8060:127.0.0.1:8080 "$HOST" ;;
 	*)
 		sed -n '2,9p' "$0"; exit 1 ;;
 esac

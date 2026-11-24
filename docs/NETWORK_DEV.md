@@ -53,7 +53,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **OAuth client:** Google Cloud project `uiters`, Google Auth Platform → Clients → "Uiters Web" (Web application).
   Its client ID is the project setting `uiters/auth/google_client_id`; the server may override it with
   `-- --google-client-id ID`. The client secret is not used and is stored nowhere. Authorised JavaScript origins:
-  `http://localhost:8060` and `http://localhost`; a hosted Web build adds its own `https://` origin (G11).
+  `http://localhost:8060`, `http://localhost` and the hosted build `https://uiters.vinci-048.tech` (G11, [DEPLOYMENT.md](DEPLOYMENT.md)).
 - **Testing mode:** the OAuth app is in "Testing", so only the test users listed under Google Auth Platform →
   Audience can sign in (the owner's UIT account is there). To let every UIT student in, complete Branding and press
   **Publish app**; the `openid email profile` scopes need no Google review.

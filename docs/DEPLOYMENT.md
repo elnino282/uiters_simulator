@@ -71,6 +71,22 @@ read, restore the `pre-<version>` backup taken by that deploy.
 
 ## 5. Go public (Cloudflare Tunnel)
 
+**Current setup (2026-11-24).** Domain `vinci-048.tech` (registrar Namify/get.tech) uses Cloudflare nameservers
+`brian.ns.cloudflare.com` / `tori.ns.cloudflare.com`; the two `google-site-verification` TXT records were
+copied into the Cloudflare zone; the dead root A record (`35.197.138.227`) and `www` were removed on request. Remotely managed tunnel `uiters-vps`
+routes `uiters.vinci-048.tech` → `http://caddy:80` (anything else → 404); DNS `uiters` is a proxied CNAME to
+the tunnel. The token is only in `~/apps/uiters/.env` on the VPS.
+
+**Edge cache.** Cache rule "uiters: cache Godot web build files at the edge" caches `.wasm/.pck/.js/.png` of
+`uiters.vinci-048.tech` for 30 days at Cloudflare (browsers still revalidate: origin `no-cache` + strong ETag → 304
+from the edge); `index.html` and `/ws` are not cached. Because file names do not change between releases, `activate.sh`
+and `rollback.sh` purge the zone cache after a healthy switch, using `CF_ZONE_ID` and `CF_PURGE_TOKEN` (API token
+`uiters-vps-cache-purge`: Zone → Cache Purge on `vinci-048.tech` only) from `.env`. Without them the purge is skipped
+with a log line. Other zone settings: Always Use HTTPS on.
+
+The steps below are how it was done, for a rebuild.
+
+
 Needs: a domain on Cloudflare and the project owner's approval after staging.
 
 1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → create a tunnel (connector: Docker). Copy its token.

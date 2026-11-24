@@ -26,9 +26,11 @@ if ! check_health "$ver"; then
 		switch_to "$prev"
 		compose up -d --force-recreate --remove-orphans
 		check_health "$prev" || log "previous release $prev is not healthy either"
+		purge_cdn
 	fi
 	die "release $ver failed its health check"
 fi
+purge_cdn
 
 # Daily DB backup at 03:00 (user crontab, idempotent).
 cron_line="0 3 * * * bash $APP_DIR/current/deploy/remote/backup.sh daily >> $APP_DIR/backups/backup.log 2>&1"
