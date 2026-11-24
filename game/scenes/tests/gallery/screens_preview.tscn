@@ -22,6 +22,7 @@ offset_bottom = 360.0
 [node name="TitleScreen" parent="ScreenTitle" instance=ExtResource("2_title")]
 layout_mode = 1
 auto_focus = false
+animate = false
 
 [node name="ScreenPause" type="Control" parent="."]
 anchors_preset = 0

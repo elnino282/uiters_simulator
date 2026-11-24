@@ -50,6 +50,78 @@
     "Authority (tính thẩm quyền)"
    ],
    "answer": 0
+  },
+  {
+   "id": "q_db_005",
+   "kind": "text",
+   "text": "Phép kết nào trả về mọi dòng của bảng bên trái, kể cả khi không khớp?",
+   "choices": [
+    "INNER JOIN",
+    "CROSS JOIN",
+    "LEFT JOIN",
+    "SELF JOIN"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_db_006",
+   "kind": "text",
+   "text": "Mệnh đề SQL nào sắp xếp kết quả truy vấn?",
+   "choices": [
+    "GROUP BY",
+    "WHERE",
+    "HAVING",
+    "ORDER BY"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "q_db_007",
+   "kind": "text",
+   "text": "Khóa ngoại (foreign key) dùng để làm gì?",
+   "choices": [
+    "Liên kết tới khóa bảng khác",
+    "Mã hóa dữ liệu",
+    "Tăng tốc sao lưu",
+    "Đặt tên cho bảng"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_db_008",
+   "kind": "text",
+   "text": "Dạng chuẩn 1 (1NF) yêu cầu điều gì?",
+   "choices": [
+    "Không có khóa chính",
+    "Mỗi ô chứa một giá trị đơn",
+    "Mọi cột là số",
+    "Bảng chỉ có một dòng"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_db_009",
+   "kind": "text",
+   "text": "Hàm SQL nào đếm số dòng?",
+   "choices": [
+    "SUM()",
+    "AVG()",
+    "COUNT()",
+    "MAX()"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_db_010",
+   "kind": "text",
+   "text": "Chỉ mục (index) chủ yếu giúp gì?",
+   "choices": [
+    "Giảm dung lượng bảng",
+    "Tự sửa lỗi dữ liệu",
+    "Bỏ khóa chính",
+    "Tìm kiếm nhanh hơn"
+   ],
+   "answer": 3
   }
  ]
 }

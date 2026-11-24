@@ -8,6 +8,8 @@ extends Control
 
 signal answer_chosen(choice: int)
 signal leave_requested
+## Vào học ngay was pressed in the lobby.
+signal start_requested
 
 const ACTIONS: Array[StringName] = [&"cl_answer_1", &"cl_answer_2", &"cl_answer_3", &"cl_answer_4"]
 const LETTERS := ["A", "B", "C", "D"]
@@ -19,7 +21,15 @@ const META := Color("987051")
 const GOOD := Color("527a49")
 const HIGHLIGHT := Color("e5ac69")
 const BRICK := Color("c46c56")
-const DIM := Color(0.133333, 0.12549, 0.203922, 0.55)
+## An answer the player did not pick: the locked-button colours of UI_STYLE §2, opaque so it stays readable over
+## the room.
+const UNPICKED_FACE := Color("c7c7b3")
+const UNPICKED_INK := Color("696a6a")
+const UNPICKED_EDGE := Color("9b9c91")
+const START_NOW := "Vào học ngay"
+## The question panel's text width (the panel is 588 wide with 11 px insets).
+const QUESTION_WIDTH := 566.0
+const START_WAITING := "Đã sẵn sàng"
 const WEEKDAYS := ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
 
 ## The question on screen (1-based) and whether the player already picked an answer.
@@ -28,6 +38,8 @@ var picked: int = -1
 ## Server state of the room (ClassSession.state()).
 var state: Dictionary = {}
 var _seated: bool = false
+## The player pressed Vào học ngay in this lobby.
+var _asked_start: bool = false
 var _subject_name: String = ""
 var _total: int = 0
 var _question_text: String = ""
@@ -87,8 +99,20 @@ func pick(index: int) -> void:
 	picked = index
 	for i in _tiles.size():
 		_tiles[i].disabled = true
-		_tiles[i].modulate = Color.WHITE if i == index else Color(1, 1, 1, 0.45)
+		if i != index:
+			_fade_tile(_tiles[i])
 	answer_chosen.emit(index)
+
+
+## An answer that was not picked keeps its letter and text, in the opaque locked colours (no alpha, UI_STYLE §1).
+func _fade_tile(tile: Button) -> void:
+	for style in [&"normal", &"hover", &"pressed", &"disabled"]:
+		tile.add_theme_stylebox_override(style, _flat(UNPICKED_FACE, UNPICKED_EDGE))
+	for child in tile.get_children():
+		if child is Label:
+			(child as Label).add_theme_color_override(&"font_color", UNPICKED_INK)
+		else:
+			(child as CanvasItem).modulate = UNPICKED_INK
 
 
 # --- what the server says ---
@@ -107,6 +131,8 @@ func show_state(new_state: Dictionary, seated: bool, in_lesson: bool) -> void:
 	state = new_state
 	_seated = seated
 	_subject_name = str(state.get("subject_name", ""))
+	if not seated or str(state.get("phase", "lobby")) != "lobby" or int(state.get("ready", 0)) == 0:
+		_asked_start = false
 	if not in_lesson:
 		_show_lobby()
 
@@ -140,7 +166,7 @@ func show_reveal(payload: Dictionary) -> void:
 	_clear()
 	var panel := _panel(Rect2(13, 6, 330, 236))
 	var chips := HBoxContainer.new()
-	chips.add_child(_chip("Hiệp 1/3 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
+	chips.add_child(_chip("Hiệp 1 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	chips.add_child(_chip("Đáp án", GOOD, PANEL))
 	panel.add_child(chips)
 	panel.add_child(_label(_question_text, &"OnlineTitle", true))
@@ -211,6 +237,22 @@ func _show_lobby() -> void:
 		panel.add_child(_countdown_label)
 		if ends >= 0:
 			_start_countdown(ends, _clock_text)
+		if _seated and ends >= 0:
+			var start := Button.new()
+			start.theme_type_variation = &"OnlinePrimary"
+			start.custom_minimum_size = Vector2(0, 33)
+			start.text = START_WAITING if _asked_start else START_NOW
+			start.disabled = _asked_start
+			start.pressed.connect(func() -> void:
+				_asked_start = true
+				start.text = START_WAITING
+				start.disabled = true
+				start_requested.emit())
+			panel.add_child(start)
+			if not _asked_start:
+				start.grab_focus.call_deferred()
+			if real > 1:
+				panel.add_child(_label("%d/%d bạn sẵn sàng" % [int(state.get("ready", 0)), real], &"OnlineMeta"))
 	else:
 		panel.add_child(_label("Lớp đang học. Bạn vào học từ buổi sau." if _seated else "Lớp đang học.", &"UiInkLabel", true))
 	panel.add_child(_label("%d bạn + %d bạn NPC · %d/%d chỗ" % [real, bots, real + bots, int(state.get("capacity", 36))], &"OnlineMeta", true))
@@ -222,7 +264,7 @@ func _show_question_frame(duration_ms: int, answering: bool) -> void:
 	_clear()
 	var panel := _panel(Rect2(26, 12, 588, 138))
 	var top := HBoxContainer.new()
-	top.add_child(_chip("Hiệp 1/3 · Bấm đáp án", HIGHLIGHT, INK))
+	top.add_child(_chip("Hiệp 1 · Bấm đáp án", HIGHLIGHT, INK))
 	top.add_child(_chip("Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	top.add_child(_chip(_subject_name, HIGHLIGHT, INK))
 	var spacer := Control.new()
@@ -232,9 +274,7 @@ func _show_question_frame(duration_ms: int, answering: bool) -> void:
 	_countdown_label.add_theme_color_override(&"font_color", BRICK)
 	top.add_child(_countdown_label)
 	panel.add_child(top)
-	var text := _label(_question_text, &"OnlineHeading", true)
-	text.add_theme_font_size_override(&"font_size", 24)
-	panel.add_child(text)
+	panel.add_child(_label(_question_text, _question_variation(_question_text), true))
 	_timer_bar = ProgressBar.new()
 	_timer_bar.show_percentage = false
 	_timer_bar.custom_minimum_size = Vector2(0, 6)
@@ -304,7 +344,6 @@ func _draw_shape(icon: Control, index: int) -> void:
 
 func _reveal_row(index: int, share: float, right: bool) -> Control:
 	var row := HBoxContainer.new()
-	row.modulate = Color.WHITE if right else Color(1, 1, 1, 0.6)
 	row.add_child(_chip(LETTERS[index], TILE_FACE[index], TILE_INK[index]))
 	var text := _label(str(_choices[index]) if index < _choices.size() else "", &"UiInkLabel")
 	text.custom_minimum_size = Vector2(110, 0)
@@ -430,6 +469,14 @@ func _flat(face: Color, border: Color, margin: int = 0) -> StyleBoxFlat:
 	style.set_border_width_all(1)
 	style.set_content_margin_all(margin)
 	return style
+
+
+## The question is the biggest text that fits two rows of its panel: the title size (32) or the body size (16). The
+## bitmap font only scales by whole numbers (UI_STYLE §5), so there is nothing in between.
+func _question_variation(text: String) -> StringName:
+	var big := get_theme_font(&"font", &"OnlineHeading")
+	var width := big.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"font_size", &"OnlineHeading")).x
+	return &"OnlineHeading" if width <= QUESTION_WIDTH * 1.8 else &"OnlineTitle"
 
 
 ## "07": the seconds of a question's countdown.

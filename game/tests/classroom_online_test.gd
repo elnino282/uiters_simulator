@@ -98,6 +98,17 @@ func run_tests() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring._showing_result), "After question 5 the result shows")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return str(wiring.screen.state.get("phase", "")) == "lobby" and not wiring._showing_result), "then a new lobby")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return facade.classroom_crowd.bot_count() == 0), "and the NPCs leave")
+	# Vào học ngay (audit Sprint 3): A's press reaches the server; B has not asked, so the countdown runs on.
+	var start_now: Button = null
+	for node in wiring.screen.find_children("*", "Button", true, false):
+		if (node as Button).text == ClassroomScreen.START_NOW and not node.is_queued_for_deletion():
+			start_now = node
+	check(start_now != null and not start_now.disabled, "The new lobby offers Vào học ngay")
+	if start_now != null:
+		start_now.pressed.emit()
+		check(start_now.disabled and start_now.text == ClassroomScreen.START_WAITING, "Pressed, it waits for the others")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return int(session.state()["ready"]) == 1), "and the server counts A as ready")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return int(wiring.screen.state.get("ready", 0)) == 1), "The HUD hears it back")
 
 	await tap_action(&"pause")
 	check(wiring.screen == null and game.gameplay.modes.is_exploring(), "Esc gets up and gives the controls back")

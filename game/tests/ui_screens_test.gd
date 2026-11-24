@@ -29,6 +29,7 @@ func run_tests() -> void:
 	await _test_title_navigation()
 	await _test_title_web()
 	await _test_title_layout()
+	await _test_title_motion()
 	_test_pause_action()
 	await _test_pause_open_close()
 	await _test_pause_buttons()
@@ -47,11 +48,11 @@ func run_tests() -> void:
 
 func _test_title_signals() -> void:
 	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
-	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
+	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "animate": false})
 	var screen := cell.get_child(0) as TitleScreen
 	var start_calls := record(screen.start_requested)
 	var quit_calls := record(screen.quit_requested)
-	check_eq((screen.get_node("%Title") as Label).text, ProjectSettings.get_setting("application/config/name"), "Title comes from config/name")
+	check_eq(screen.title_text(), "UITERS", "The title is the game's name, UITERS (audit Sprint 3)")
 	check((screen.get_node("%Start") as Button).has_focus(), "Bắt đầu takes first focus")
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size(), 1, "ui_accept on Bắt đầu emits start_requested")
@@ -68,7 +69,7 @@ func _test_title_signals() -> void:
 ## G0b: the title has no Tiếp tục (PD-048). A locked button (UiMenuButton.lock_reason) is still checked here by
 ## locking Thoát for the test.
 func _test_title_navigation() -> void:
-	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
+	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "animate": false})
 	var screen := cell.get_child(0) as TitleScreen
 	var start := screen.get_node("%Start") as UiMenuButton
 	var quit_button := screen.get_node("%Quit") as UiMenuButton
@@ -111,7 +112,7 @@ func _test_title_navigation() -> void:
 
 
 func _test_title_web() -> void:
-	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
+	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "animate": false})
 	var screen := cell.get_child(0) as TitleScreen
 	var quit_button := screen.get_node("%Quit") as Button
 	check(quit_button.visible, "Thoát shows on desktop")
@@ -124,13 +125,53 @@ func _test_title_web() -> void:
 
 
 func _test_title_layout() -> void:
-	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
+	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "animate": false})
 	var screen := cell.get_child(0) as TitleScreen
-	check_eq((screen.get_node("Background") as ColorRect).color.to_html(false), "674c3b", "Background is the wood colour")
-	check_eq((screen.get_node("%Title") as Label).theme_type_variation, &"UiTitleLabel", "Game title uses the title tier")
+	var backdrop := screen.get_node("%Backdrop") as TextureRect
+	check_eq(backdrop.texture.get_size(), Vector2(960, 360), "The backdrop is gate A, one and a half screens wide")
+	check(backdrop.get_global_rect().encloses(Rect2(Vector2.ZERO, SCREEN_SIZE)), "and it covers the screen")
+	var letters := (screen.get_node("%Logo") as Control).get_children()
+	check(letters.size() == 6 and letters.all(func(l: Node) -> bool: return (l as Label).theme_type_variation == &"OnlineLogo"), "The name is six logo letters")
+	check_eq((screen.get_node("%Plaque") as Control).theme_type_variation, &"OnlineTitlePanel", "on the kit's wood title plaque")
+	check_eq((screen.get_node("%Subtitle") as Label).text, "Đời sống sinh viên UIT · Online", "with the subtitle of the login screen")
 	check_eq((screen.get_node("%Hint") as Label).theme_type_variation, &"UiMetaLabel", "Lock reason uses the label tier")
 	_check_list([screen.get_node("%Start"), screen.get_node("%Fullscreen"), screen.get_node("%Quit")], "Title")
 	_check_screen(screen, "Title")
+	cell.free()
+
+
+## Audit Sprint 3: the title moves (plaque and buttons slide in, the subtitle types, the backdrop pans, a glint runs
+## over the letters) and settles exactly where the still screen stands, on whole pixels.
+func _test_title_motion() -> void:
+	var still_cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "animate": false})
+	var still := still_cell.get_child(0) as TitleScreen
+	var plaque_rect := (still.get_node("%Plaque") as Control).get_rect()
+	var panel_rect := (still.get_node("%Panel") as Control).get_rect()
+	check_eq((still.get_node("%Backdrop") as Control).position.x, -160.0, "Still: the backdrop rests on its middle")
+	still_cell.free()
+	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
+	var screen := cell.get_child(0) as TitleScreen
+	var plaque := screen.get_node("%Plaque") as Control
+	var panel := screen.get_node("%Panel") as Control
+	var subtitle := screen.get_node("%Subtitle") as Label
+	check((screen.get_node("%Start") as Button).has_focus(), "Bắt đầu has the focus while the screen is still moving")
+	check(plaque.position.y < plaque_rect.position.y and panel.position.y > panel_rect.position.y, "The plaque starts above and the buttons below")
+	check(subtitle.visible_characters == 0, "The subtitle has not typed yet")
+	var whole := true
+	var glinted := false
+	var x0 := (screen.get_node("%Backdrop") as Control).position.x
+	for i in 150:
+		await ticks(1)
+		whole = whole and plaque.position == plaque.position.round() and panel.position == panel.position.round()
+		for letter: Label in (screen.get_node("%Logo") as Control).get_children():
+			glinted = glinted or letter.get_theme_color(&"font_color") == TitleScreen.GLINT
+	check(whole, "Everything moves by whole pixels")
+	check_eq(plaque.get_rect(), plaque_rect, "The plaque settles where the still screen has it")
+	check_eq(panel.get_rect(), panel_rect, "and so do the buttons")
+	check(subtitle.visible_characters >= subtitle.text.length() or subtitle.visible_ratio >= 1.0, "The subtitle typed itself out")
+	check(glinted, "A glint ran over the letters")
+	check((screen.get_node("%Backdrop") as Control).position.x != x0, "The backdrop pans")
+	check(screen.get_node("UiAudio") is UiAudio, "The title has the UI sounds")
 	cell.free()
 
 
@@ -374,7 +415,7 @@ func _test_journal_album() -> void:
 
 
 func _test_menu_button_look() -> void:
-	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false})
+	var cell := await _mount(TITLE_SCREEN, {"handle_navigation": false, "animate": false})
 	var screen := cell.get_child(0) as TitleScreen
 	var start := screen.get_node("%Start") as UiMenuButton
 	var quit_button := screen.get_node("%Quit") as UiMenuButton
@@ -451,8 +492,12 @@ func _test_preview() -> void:
 func _test_navigation_handlers() -> void:
 	var cell := await _mount(TITLE_SCREEN)
 	await tap_action(&"ui_accept")
-	await ticks(3)
-	check_eq(current_scene.scene_file_path, TitleScreen.GAME_SCENE, "Bắt đầu enters the game scene")
+	# The ink shutter closes first (TitleScreen.SHUTTER_SECONDS), then the game loads.
+	for i in 90:
+		if current_scene != null:
+			break
+		await ticks(1)
+	check(current_scene != null and current_scene.scene_file_path == TitleScreen.GAME_SCENE, "Bắt đầu closes the shutter and enters the game scene")
 	cell.free()
 	var menu := (load(PAUSE_MENU) as PackedScene).instantiate() as PauseMenu
 	current_scene.add_child(menu)
@@ -514,7 +559,8 @@ func _check_screen(screen: Control, label: String) -> void:
 		var where := "%s %s" % [label, control.name]
 		check_eq(rect.position, rect.position.round(), where + " position is on whole pixels")
 		check_eq(rect.size, rect.size.round(), where + " size is on whole pixels")
-		if control is ColorRect or control == screen:
+		if control is ColorRect or control is TextureRect or control == screen:
+			# Backgrounds: overlays, shutters and backdrop pictures may reach past the safe margin.
 			continue
 		check(safe.encloses(rect), where + " stays inside the safe margin")
 		_check_text(control, where)
@@ -535,6 +581,9 @@ func _check_text(control: Control, where: String) -> void:
 
 func _check_inside(screen: Control, cell: Rect2) -> void:
 	for control: Control in _visible_controls(screen):
+		if control is TextureRect and screen.clip_contents:
+			# A backdrop picture wider than its screen is clipped by the screen (the title's gate A).
+			continue
 		check(cell.encloses(control.get_global_rect()), "%s stays in its cell" % control.name)
 
 

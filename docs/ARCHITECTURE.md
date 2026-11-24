@@ -7,6 +7,48 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10).
 
+## Audit Sprint 3 (2026-11-24)
+
+The opening screens, the first interior and the classroom's wait. The owner chose each approach on 2026-11-24. No new
+autoload, node type or decision.
+
+- **Title screen:** the name on screen is **UITERS** (`TitleScreen.TITLE`; `application/config/name` stays, so the
+  user data folder does not move). The backdrop is `assets/ui/title/title_gate_a_v01.png` (960x360), a render of the
+  game's own campus at gate A made by `scripts/ui/title_backdrop_cli.gd` (`--script res://scripts/ui/title_backdrop_cli.gd`:
+  loads `main.tscn`, hides the HUD, NPCs and player, saves the PNG; run it again when the gate art changes). Motion,
+  all by whole pixels and palette swaps, no fades: the backdrop pans 6 px/s there and back, the plaque drops in and
+  the buttons rise with a small overshoot, the subtitle types itself, a glint crosses the six letters every 3.5 s, and
+  Bắt đầu closes a two-bar ink shutter (0.3 s, 20 px steps) before the shell loads. `animate = false` shows the
+  settled screen at once (tests, the screens preview). The letters are separate `OnlineLogo` labels in `%Logo`;
+  `title_text()` joins them.
+- **Login screen:** the block sky, grass, road and gate are gone. It opens over the level like every other shell
+  screen, behind a `#222034` 0.7 overlay, with the logo on its own plaque.
+- **Classroom, "Vào học ngay":** `ClassSession.ready_up(peer, now_ms)` marks a seated player ready in LOBBY; when
+  every seated player is ready the lobby ends at once (NPC classmates fill the room as before). A ready player who
+  stands up no longer blocks the others; the flags clear when the next lobby opens. The 60 s countdown stays for
+  everyone else. `state` carries `ready`. Path: `ClassroomScreen.start_requested` → `ClassroomWiring` →
+  `NetClassroom.start_now()` (RPC `_start_now`) → `start_requested(peer)` → `ServerClassroom.start_now(peer, code)`.
+  Measured alone: question 1 is on screen 38 ms after the press, 1.3 s after sitting down (was 60 s).
+- **Classroom screen:** a locked answer tile turns to opaque palette greys (`UNPICKED_*`) instead of going
+  half-transparent; the chips read "Hiệp 1 · …" (the lesson has one round until C4); the question uses
+  `OnlineHeading` (32) or `OnlineTitle` (16) by width, never the size 24 the bitmap font cannot draw evenly.
+- **Question bank:** 66 questions (was 30): ten for each of the six subjects and six about UIT, so a lesson of five
+  no longer repeats within two sittings.
+- **Staff as 16x32 paperdolls:** `npc_guide_an` and `npc_desk_staff` carry an `avatar_json` (UIT polo, lanyard) and
+  are drawn by the player's paperdoll system. The gate guard stays 16x24: the paperdoll has no uniform yet.
+- **Tòa A lobby surfaces:** the floor, carpet, walls and doorway of `toa_a_interior.tscn` each have an `Art`
+  `TextureRect` child (tiled) over the old `ColorRect`, which stays as the node other code and tests address. The five
+  images (`assets/interiors/toa_a/`: `floor_terrazzo_v01`, `wall_plaster_v01`, `carpet_runner_v01`, `wall_top_v01`,
+  `door_mat_v01`) are drawn in code by `art_source/interior_toa_a_lobby_v01/make_lobby.py` from `upl_core_v1`
+  (at most four colours each), manifest status `review`. Collision, anchors and the counter are unchanged.
+- **CLC classroom surfaces:** the same treatment in `toa_c_classroom.tscn`: an `Art` child over the floor, the
+  front wall, the three wall tops, the three large windows, the four high windows, the four door panes, the six
+  curtains and the two air conditioners (24 nodes, eight images `assets/interiors/toa_c/class_*_v01.png`, drawn by
+  `art_source/interior_toa_c_classroom_v01/make_classroom.py`, status `review`). The floor seams and the skirting are
+  part of the art, so `FloorSeams` (15 lines) and `Skirting` are gone. `Floor` stays the `ColorRect` the server's box
+  and `classroom_room_test` read. Desks, the lecturer's desk, the whiteboard and the projector screen are unchanged.
+- **Not done:** the guard's 16x32 uniform; art for the desks, the whiteboard and the lecturer's desk.
+
 ## Audit Sprint 2 (2026-11-24)
 
 - **Campus map drawing:** `CampusPixelMap` reads the layout once (`_load_layout`, `layout_loads` stays 1) and keeps

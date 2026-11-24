@@ -29,6 +29,8 @@ class Member:
 	var look_seed: int = 0
 	## Plays the current lesson (false: sat down during it and watches).
 	var in_lesson: bool = false
+	## Asked to start the lesson now (Vào học ngay); cleared with every new lobby.
+	var ready: bool = false
 	var score: int = 0
 	var correct: int = 0
 	var streak: int = 0
@@ -112,6 +114,21 @@ func stand(peer: int, now_ms: int) -> void:
 		else:
 			_back_to_lobby(now_ms)
 			return
+	elif phase == Phase.LOBBY and _everyone_ready():
+		_phase_end_ms = now_ms
+	_send_state()
+
+
+## `peer` asks to start now (Vào học ngay, audit Sprint 3). Once every seated real player has asked, the lobby ends at
+## once and the NPC classmates fill the class; until then the countdown runs on.
+func ready_up(peer: int, now_ms: int) -> void:
+	_now_ms = now_ms
+	var member := _member_of(peer)
+	if phase != Phase.LOBBY or member == null or member.ready:
+		return
+	member.ready = true
+	if _everyone_ready():
+		_phase_end_ms = now_ms
 	_send_state()
 
 
@@ -162,6 +179,17 @@ func tick(now_ms: int) -> void:
 
 # --- reading ---
 
+## Whether every real player seated asked to start now (false in an empty class).
+func _everyone_ready() -> bool:
+	var players := 0
+	for member: Member in _seats.values():
+		if member.bot == null:
+			players += 1
+			if not member.ready:
+				return false
+	return players > 0
+
+
 ## Whether a real player sits here.
 func has_players() -> bool:
 	for member: Member in _seats.values():
@@ -181,10 +209,12 @@ func seat_of(peer: int) -> int:
 func state() -> Dictionary:
 	var seats: Array = []
 	var real := 0
+	var ready := 0
 	for seat in _seats:
 		var member := _seats[seat]
 		seats.append([seat, member.peer, member.name, member.bot != null, member.look_seed])
 		real += 1 if member.bot == null else 0
+		ready += 1 if member.ready else 0
 	var today := _schedule.subject_on(now_unix.call())
 	var shown := subject if phase != Phase.LOBBY else today
 	var entry := _schedule.subject(shown)
@@ -196,6 +226,7 @@ func state() -> Dictionary:
 		"weekday": ClassSchedule.vn_weekday(now_unix.call()),
 		"seats": seats,
 		"real": real,
+		"ready": ready,
 		"bots": _seats.size() - real,
 		"capacity": _places.seats.size(),
 		"min_class": _params.min_class,
@@ -388,6 +419,7 @@ func _back_to_lobby(now_ms: int) -> void:
 			_seats.erase(seat)
 		else:
 			_seats[seat].in_lesson = false
+			_seats[seat].ready = false
 	phase = Phase.LOBBY
 	_questions.clear()
 	_index = -1

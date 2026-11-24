@@ -334,7 +334,14 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 ### Màn hình tiêu đề
 
-- `scenes/ui/title_screen.tscn`: panel chuẩn trên nền `#674c3b`, tên game bậc Tiêu đề, các nút Bắt đầu / Toàn màn
+- **Từ audit Sprint 3 (24/11/2026):** tên hiện trên màn là **UITERS**. Nền là ảnh cổng A của chính game
+  (`assets/ui/title/title_gate_a_v01.png`, 960×360, lia ngang 6 px/s rồi quay lại). Tên nằm trên bảng gỗ
+  `OnlineTitlePanel` ở trên, sáu chữ `OnlineLogo` rời nhau; phụ đề "Đời sống sinh viên UIT · Online" (`OnlineTitle`) bên dưới. Panel nút ở dưới.
+  Chuyển động chỉ dùng dịch chuyển nguyên pixel và đổi màu trong palette, không dùng alpha: bảng tên rơi xuống và panel
+  nút trồi lên trong 0,45 s (nảy nhẹ), phụ đề tự gõ trong 0,9 s, mỗi 3,5 s một vệt sáng `#c46c56` chạy qua từng chữ
+  (0,07 s mỗi chữ), bấm Bắt đầu thì hai dải `#222034` đóng lại theo bước 20 px trong 0,3 s rồi mới vào game.
+  `animate = false` cho màn đứng yên (test, bản xem trước).
+- `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Toàn màn
   hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
   màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng trống dưới các nút dành cho lý do khóa.
 - Phóng hình (PD-068, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
@@ -403,3 +410,15 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - Không gradient, khử răng cưa, bo góc mượt, bóng mờ, chữ nướng vào texture hay scale lẻ.
 - Không đặt UI gameplay vào scene campus sinh tự động: HUD thuộc shell `scenes/main/game.tscn` (PD-018;
   trước khi có shell thì ở `scenes/main/main.tscn`).
+
+## Bổ sung audit Sprint 3 (24/11/2026)
+
+- **Đăng nhập:** không còn trời, cỏ, đường và cổng vẽ bằng khối. Màn mở trên cảnh game, sau lớp phủ `#222034`
+  alpha 0.70 như Chọn phòng; logo nằm trên bảng riêng ở (170, 10)–(470, 112).
+- **Lớp học, ô đáp án:** ô bị khóa (đã chọn ô khác, hoặc hết giờ) đổi sang màu đặc trong palette: nền `#c7c7b3`,
+  chữ và hình `#696a6a`, viền `#9b9c91`. Không dùng alpha. Ô đã chọn giữ màu của nó.
+- **Lớp học, chip:** "Hiệp 1 · Bấm đáp án" (không ghi "1/3" khi buổi học mới có một hiệp).
+- **Lớp học, câu hỏi:** bậc Tiêu đề (32) khi câu vừa hai dòng trong 566 px, nếu không thì bậc Chữ đậm (16). Không
+  dùng cỡ 24.
+- **Lớp học, sảnh chờ:** nút "Vào học ngay" dưới đồng hồ; sau khi bấm đổi thành "Đã sẵn sàng" và khóa, dòng dưới ghi
+  "x/y bạn sẵn sàng" khi có hơn một người thật.

@@ -67,6 +67,13 @@ func answer(peer_id: int, number: int, choice: int, code: String) -> void:
 		classroom.answer(peer_id, number, choice, clock.call())
 
 
+## Vào học ngay: a seated member asks to start without waiting.
+func start_now(peer_id: int, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.ready_up(peer_id, clock.call())
+
+
 ## A member walked into the classroom: tell it who sits where.
 func request_state(peer_id: int, code: String) -> void:
 	var classroom := _open(code) if room_of.call(peer_id) == code else null

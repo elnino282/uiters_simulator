@@ -27,6 +27,7 @@ func run_tests() -> void:
 	_test_seats_and_lobby()
 	_test_lesson()
 	_test_empty_lesson_ends()
+	_test_start_now()
 
 
 func _new_session() -> ClassSession:
@@ -167,6 +168,41 @@ func _test_empty_lesson_ends() -> void:
 	session.stand(A, PARAMS.lobby_ms + 10)
 	check(session.phase == ClassSession.Phase.LOBBY and session.members().is_empty() and session.state()["ends_in_ms"] == -1,
 			"A leaves: the NPCs do not play on alone")
+
+
+## Vào học ngay (audit Sprint 3): once every seated real player asked, the lobby ends without the 60 s wait.
+func _test_start_now() -> void:
+	var session := _new_session()
+	session.sit(A, "Minh Khoa", 0, 0)
+	session.ready_up(WATCHER, 500)
+	check_eq(session.state()["ready"], 0, "Someone who is not seated cannot ask")
+	session.ready_up(A, 2000)
+	check(session.state()["ready"] == 1 and session.state()["ends_in_ms"] == 0, "Alone: asking ends the countdown at once")
+	session.tick(2001)
+	check_eq(session.phase, ClassSession.Phase.READ, "and the lesson starts with the NPC classmates, 58 s early")
+	session.ready_up(A, 2500)
+	check_eq(session.state()["ready"], 1, "Asking during a lesson changes nothing")
+
+	session = _new_session()
+	session.sit(A, "Minh Khoa", 0, 0)
+	session.sit(B, "Lan", 1, 0)
+	session.ready_up(A, 1000)
+	session.ready_up(A, 1100)
+	session.tick(1200)
+	check(session.phase == ClassSession.Phase.LOBBY and session.state()["ready"] == 1, "With two players, one asking is not enough (and asking twice counts once)")
+	check_eq(session.state()["ends_in_ms"], PARAMS.lobby_ms - 1200, "The countdown runs on")
+	check_eq(_last(B, &"state").get("ready"), 1, "The other player is told how many asked")
+	session.ready_up(B, 3000)
+	session.tick(3001)
+	check_eq(session.phase, ClassSession.Phase.READ, "When both asked, the lesson starts")
+
+	session = _new_session()
+	session.sit(A, "Minh Khoa", 0, 0)
+	session.sit(B, "Lan", 1, 0)
+	session.ready_up(A, 500)
+	session.stand(B, 800)
+	session.tick(801)
+	check_eq(session.phase, ClassSession.Phase.READ, "The one who had not asked leaves: those who asked start")
 
 
 ## The right answer of the question on screen (the server's own copy).

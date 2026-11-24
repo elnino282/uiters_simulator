@@ -475,6 +475,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 - **Server** (`ServerClassroom`) giữ một `ClassSession` cho mỗi phòng mạng.
   - Ghế: ai ngồi trước được trước. Server chỉ cho ngồi khi người chơi đang ở trong lớp và đứng gần ghế đó.
   - Người thật đầu tiên ngồi xuống thì bắt đầu đếm ngược 60 giây. Nếu mọi người đứng dậy hết thì dừng đếm.
+  - **Vào học ngay (audit Sprint 3, 24/11):** người đang ngồi bấm nút này ở sảnh chờ. Khi mọi người thật đang ngồi đều đã bấm thì buổi học mở ngay, NPC lấp chỗ như thường. Một mình thì bấm là vào. Người đã bấm mà đứng dậy thì không còn chặn người khác. Không ai bấm thì vẫn đợi đủ 60 giây.
   - Hết giờ đếm: NPC ngồi vào các ghế trống cho đủ 12 người, mỗi NPC có tên "Bot <tính cách>".
   - Buổi học ở C3 chỉ có **hiệp 1, gồm 5 câu**. Mỗi câu: đọc 3 giây (chưa hiện đáp án) → 10 giây trả lời → lật đáp án 2 giây → bảng tạm 2 giây.
   - Sau câu 5: màn kết quả 10 giây (hạng, đúng mấy câu, có đạt buổi không), rồi mở sảnh chờ mới. NPC rời lớp, người thật vẫn ngồi.
@@ -485,6 +486,7 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
   - HUD thay đổi theo từng giai đoạn: sảnh chờ (màn 25) → câu hỏi (màn 26, phím **1–4** hoặc bấm chuột, chỉ chọn được một lần) → lật đáp án và bảng tạm (màn 29) → kết quả.
   - **Esc** để đứng dậy.
   - NPC được vẽ ngồi trên ghế. Người khác trong phòng thấy bạn ngồi, và bạn cũng thấy họ ngồi.
+- **Ngân hàng câu hỏi (24/11):** 66 câu: mỗi môn 10 câu, thêm 6 câu về UIT.
 - **Để sau:**
   - hiệp 2 (C4), hiệp 3 (C5);
   - Thầy Biến, câu vàng, điểm danh, bục (C6);
@@ -495,8 +497,8 @@ Mỗi bước là một PR nhỏ, có test, và dừng ở cổng duyệt trư�
 1. Chạy server dev và vào game (theo [NETWORK_DEV.md](NETWORK_DEV.md)), đăng nhập, vào phòng UIT, rồi vào lớp CLC ở Tòa C.
 2. Đi tới trước một ghế bất kỳ: lời nhắc hiện "Ngồi vào chỗ" (không có icon con mắt trên ghế). Bấm E: nhân vật ngồi quay lên bảng, tựa lưng che nửa người dưới.
 3. HUD bên trái hiện "Lớp học", thứ và môn hôm nay, "Tự mở · tối thiểu 12", đồng hồ "Vào học sau" đếm từ 1:00, và số người.
-4. Hết 60 giây: 11 NPC ngồi vào các ghế trống. Câu 1 hiện, ban đầu chưa có đáp án, sau 3 giây mới hiện 4 ô màu A–D.
-5. Bấm phím 1–4 (hoặc bấm chuột): ô đã chọn sáng lên, các ô còn lại mờ đi. Chip "x/12 đã trả lời" tăng dần.
+4. Bấm **Vào học ngay** (hoặc đợi hết 60 giây): 11 NPC ngồi vào các ghế trống. Câu 1 hiện, ban đầu chưa có đáp án, sau 3 giây mới hiện 4 ô màu A–D.
+5. Bấm phím 1–4 (hoặc bấm chuột): ô đã chọn giữ màu, các ô còn lại chuyển xám đặc. Chip "x/12 đã trả lời" tăng dần.
 6. Hết giờ: bảng đáp án hiện % người chọn mỗi ô, ô đúng có nhãn "Đúng", và điểm của bạn. Kèm theo là bảng tạm top 5, hạng của bạn và khoảng cách tới hạng trên.
 7. Sau câu 5: màn "Hết giờ học!" với hạng và số câu đúng, đếm "Buổi mới sau 10 giây". Sau đó NPC rời lớp và sảnh chờ đếm lại.
 8. Client thứ hai cùng phòng vào lớp và ngồi ghế bên cạnh: client kia thấy nhân vật này ngồi. Nếu bấm E ở ghế đã có người, sẽ hiện thông báo "Chỗ này có người ngồi rồi".

@@ -224,5 +224,13 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
 8. **Phóng hình (Sprint 2):** kéo cửa sổ game nhỏ hơn 1280×720: game lấp chiều cao cửa sổ thay vì co về 640×360 ở
    giữa. Kéo to lại: về 2×, pixel đều. Ở màn tiêu đề, **Toàn màn hình** bật và tắt chế độ toàn màn hình.
 9. **Bản đồ (Sprint 2):** mở bản đồ (M) rồi đi lại: không giật; ra khỏi tòa A không khựng.
-10. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
+10. **Mở đầu (Sprint 3):** màn tiêu đề ghi **UITERS** trên bảng gỗ, nền là cổng A lia chậm; bảng tên rơi xuống, phụ đề
+   tự gõ, thỉnh thoảng một vệt sáng chạy qua chữ. Bấm **Bắt đầu**: hai dải tối đóng lại rồi game mở. Màn đăng nhập
+   hiện trên cảnh game, không còn cổng vẽ bằng khối.
+11. **Tòa A (Sprint 3):** vào tòa A: sàn đá mài, tường có chân tường, thảm xanh từ cửa tới quầy; An và Huy cao bằng
+   nhân vật của bạn (16×32), mặc áo UIT.
+12. **Lớp học (Sprint 3):** vào lớp CLC: sàn gạch bóng có ron, tường trước có chân tường, cửa sổ có khung và vệt
+   sáng, rèm có nếp. Ngồi vào ghế, bấm **Vào học ngay**: câu 1 hiện ngay. Chọn một đáp án: ba ô còn
+   lại chuyển xám đặc, không trong suốt. Hai người cùng ngồi: phải cả hai bấm, dòng dưới nút ghi "1/2 bạn sẵn sàng".
+13. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
    trong Cài đặt chỉnh được âm lượng các tiếng này.

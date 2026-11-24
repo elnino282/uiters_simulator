@@ -665,6 +665,7 @@ PD-036 is superseded by the same owner decision; there is no replacement row.
   Ghi chú khi làm C3 (2026-11-23), theo đúng PD-067 với vài chi tiết cụ thể hơn:
   - **Server gửi thêm 3 loại tin:** `choices` (đáp án chỉ gửi khi hết 3 giây đọc), `progress` (số người đã trả lời) và `refused`.
   - **Client gửi thêm:** `stand` và `request_state`.
+  - **Audit Sprint 3 (2026-11-24, chủ dự án chọn):** client gửi thêm `start_now` ("Vào học ngay"); `ClassSession.ready_up()` kết thúc sảnh chờ khi mọi người thật đang ngồi đã bấm. Đồng hồ 60 giây giữ nguyên; tin `state` có thêm `ready`.
   - **Chưa làm:** tin `podium` (C6), và các action `cl_raise_hand` (C4), `cl_present` (C6).
   - **Dữ liệu và hiển thị:**
     - `classroom_places.tres` (`ClassroomPlaces`) chứa 36 ghế; thảm của hiệp 3 sẽ thêm vào đây ở C5;

@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-24 (audit Sprint 2 on `feat/audit-sprint2`, on top of Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (audit Sprint 3 on `feat/audit-sprint3`, on top of Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Audit Sprint 3 (2026-11-24, branch `feat/audit-sprint3`, not merged; details in ARCHITECTURE.md):** the title
+  screen shows **UITERS** on a plaque over a render of gate A, with motion (pan, drop-in, typed subtitle, letter glint,
+  closing shutter); the login screen drops its block scenery; the classroom lobby has **Vào học ngay** (alone:
+  question 1 comes 1.3 s after sitting down, was 60 s), opaque answer tiles, "Hiệp 1" chips and 66 questions (ten a
+  subject); An and Huy are 16x32 paperdolls; the Tòa A lobby and the CLC classroom have code-drawn surface art (floor,
+  walls, carpet and doorway; in the classroom also windows, door glass, curtains and air conditioners; status
+  `review`). Not done: a 16x32 guard; art for the classroom's desks and whiteboard.
 - **Audit Sprint 2 (2026-11-24, branch `feat/audit-sprint2`, not merged; details in ARCHITECTURE.md):** the campus
   map reads its layout once and draws it as one mesh (map open 24 ms → 1.4 ms a frame, no hitch coming out of an
   interior); a window smaller than 1280x720 scales by a fraction instead of dropping to 1x (PD-068: 1366x650 shows the
@@ -145,6 +152,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Audit Sprint 3 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint3`): `validate.yml` still has 94 Godot
+  commands (no new suite; the new checks went into existing ones). Run on a copy of `game/` pointed at another server
+  port: 93 exit 0 and `net_test` fails only its check of the 9080 setting, so it was not run against the unchanged
+  setting. Changed suites: `classroom_session_test` 99, `classroom_online_test` 42, `classroom_core_test` 101,
+  `ui_screens_test` 1145 (title motion, UITERS, backdrop). Unchanged counts that cover the changed scenes:
+  `ui_theme_test` 2091, `login_screen_test` 45, `scene_load_test` 359, `interior_presence_test` 31,
+  `classroom_room_test` 58. Python: the nine `assets.yml` commands pass (`check_questions` 66 questions in 7 subjects).
+  Not run: Web export, a hearing check of the sounds, two real players pressing Vào học ngay in two windows (covered
+  by `classroom_session_test` only).
 - Audit Sprint 2 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint2`): `validate.yml` has 94 Godot commands
   (new: `pixel_scale_test` 18). Run on a copy of `game/` pointed at another server port: 93 exit 0 and `net_test` fails
   only its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:
