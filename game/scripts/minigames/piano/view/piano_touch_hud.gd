@@ -1,0 +1,123 @@
+class_name PianoTouchHud
+extends Control
+## Multi-touch 7-lane touch overlay for PianoScreen (PD-068 Pha 4).
+## Covers the judge-line-to-keys area (7 lanes × 40 px = 280 px) and supports simultaneous chords (`event.index`)
+## plus mouse clicks for PC testing, plus a touch Pause button replacing PauseHint.
+
+const LANE_WIDTH := PianoLanes.LANE_STEP
+const NOTE_HIGHLIGHT := Color("e5ac69")
+const INK := Color("222034")
+
+## finger_id (-2 for mouse) -> lane index 0..6
+var _finger_lanes: Dictionary[int, int] = {}
+var _held_counts: Array[int] = [0, 0, 0, 0, 0, 0, 0]
+
+@onready var _pad: Control = %Pad
+@onready var _pause_btn: TouchActionButton = %PauseBtn
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pad.draw.connect(_draw_pad)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		release_all()
+	elif what == NOTIFICATION_EXIT_TREE:
+		release_all()
+
+
+func set_active(active: bool) -> void:
+	visible = active
+	if not active:
+		release_all()
+
+
+func release_all() -> void:
+	var had_any := not _finger_lanes.is_empty()
+	_finger_lanes.clear()
+	for lane in PianoChart.LANES:
+		if _held_counts[lane] > 0:
+			_held_counts[lane] = 0
+			TouchInput.set_action(PianoScreen.ACTIONS[lane], false)
+	if _pause_btn != null:
+		_pause_btn.release_all()
+	if had_any and _pad != null:
+		_pad.queue_redraw()
+
+
+func is_lane_held(lane: int) -> bool:
+	return lane >= 0 and lane < PianoChart.LANES and _held_counts[lane] > 0
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			var lane := _lane_at_global(touch.position)
+			if lane >= 0:
+				_set_finger(touch.index, lane)
+				get_viewport().set_input_as_handled()
+		elif _finger_lanes.has(touch.index):
+			_set_finger(touch.index, -1)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if _finger_lanes.has(drag.index):
+			var lane := _lane_at_global(drag.position)
+			_set_finger(drag.index, lane)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				var lane := _lane_at_global(mb.position)
+				if lane >= 0:
+					_set_finger(-2, lane)
+					get_viewport().set_input_as_handled()
+			elif _finger_lanes.has(-2):
+				_set_finger(-2, -1)
+				get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _finger_lanes.has(-2):
+		var lane := _lane_at_global((event as InputEventMouseMotion).position)
+		_set_finger(-2, lane)
+		get_viewport().set_input_as_handled()
+
+
+func _lane_at_global(pos: Vector2) -> int:
+	var local := _pad.get_global_transform_with_canvas().affine_inverse() * pos
+	if not Rect2(Vector2.ZERO, _pad.size).has_point(local):
+		return -1
+	return clampi(int(local.x / LANE_WIDTH), 0, PianoChart.LANES - 1)
+
+
+func _set_finger(finger: int, new_lane: int) -> void:
+	var old_lane: int = _finger_lanes.get(finger, -1)
+	if old_lane == new_lane:
+		return
+	if old_lane >= 0:
+		_held_counts[old_lane] -= 1
+		if _held_counts[old_lane] <= 0:
+			_held_counts[old_lane] = 0
+			TouchInput.set_action(PianoScreen.ACTIONS[old_lane], false)
+	if new_lane >= 0:
+		_finger_lanes[finger] = new_lane
+		_held_counts[new_lane] += 1
+		if _held_counts[new_lane] == 1:
+			TouchInput.set_action(PianoScreen.ACTIONS[new_lane], true)
+	else:
+		_finger_lanes.erase(finger)
+	_pad.queue_redraw()
+
+
+func _draw_pad() -> void:
+	for lane in PianoChart.LANES:
+		var x := lane * LANE_WIDTH
+		if _held_counts[lane] > 0:
+			_pad.draw_rect(Rect2(x + 1.0, 0.0, LANE_WIDTH - 2.0, _pad.size.y), Color(NOTE_HIGHLIGHT, 0.28))
+		if lane > 0:
+			_pad.draw_rect(Rect2(x, 0.0, 1.0, _pad.size.y), Color(INK, 0.25))
+

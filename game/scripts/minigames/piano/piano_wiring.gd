@@ -115,6 +115,7 @@ func _start(song_id: StringName, difficulty: StringName) -> void:
 		return
 	_key = PianoChart.board_key(song_id, difficulty)
 	var game := SCREEN.instantiate() as PianoScreen
+	game.settings = settings
 	_swap(game)
 	game.round_finished.connect(_show_result)
 	game.replay_requested.connect(_start.bind(song_id, difficulty))
