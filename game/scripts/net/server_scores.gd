@@ -2,7 +2,8 @@ class_name ServerScores
 extends RefCounted
 ## Minigame scores on the server (G6b, PD-047/048: the server decides, only it writes). One ScoreGame per game ID
 ## (PD-056) says where a round is played, how long it lasts, whether a summary fits and what it earns: Ném bóng
-## (ShootoutScoreGame) and the piano (PianoScoreGame, one leaderboard per song and difficulty: the `variant`).
+## (ShootoutScoreGame), the piano (PianoScoreGame, one leaderboard per song and difficulty: the `variant`) and the
+## matches against the computer (NpcMatchScoreGame, kept for balancing and the daily challenges; no leaderboard).
 ## A client opens a round when it starts; the server checks the player is logged in, in a room and standing at that
 ## place, and notes the time. When the round ends the client sends its summary; the server takes it only for an open
 ## round of at least the round's length (minus a little), not older than MAX_ROUND_SECONDS, that the game accepts.
@@ -10,6 +11,9 @@ extends RefCounted
 ## (ServerProgress.grant). The leaderboard is each player's best score this week (from Monday 00:00, Vietnam time)
 ## and of all time, top BOARD_SIZE plus the player's own row, with the room members near the place ("Đang xem").
 ## The summary is the client's word: the server can only check that it fits, not that it was played.
+
+## An accepted round of the peer was saved (the daily challenges count it, PD-070).
+signal round_saved(peer_id: int)
 
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE }
 
@@ -42,7 +46,8 @@ func _init(score_lobby: NetLobby, store: AccountStore, server_login: ServerLogin
 	progress = server_progress
 	room_of = peer_room
 	members = room_members
-	for game: ScoreGame in [ShootoutScoreGame.new(), PianoScoreGame.new()]:
+	for game: ScoreGame in [ShootoutScoreGame.new(), PianoScoreGame.new(), NpcMatchScoreGame.basketball(),
+			NpcMatchScoreGame.football()]:
 		games[game.game_id()] = game
 
 
@@ -101,6 +106,7 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	lobby.send_round_result(peer_id, JSON.stringify({"game": game, "variant": variant, "saved": true, "score": score,
 			"best": maxi(best_before, score), "new_record": score > best_before,
 			"rank_week": accounts.rank_of(player_id, game, week_start(now), variant), "items": items}))
+	round_saved.emit(peer_id)
 
 
 ## The place of the peer's open round of `game` and `variant`, or "" when it has none.

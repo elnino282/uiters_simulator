@@ -36,6 +36,8 @@ signal refused(reason: RoomRules.Refusal)
 signal member_count_changed(count: int)
 signal round_result_received(result_json: String)
 signal board_received(board_json: String)
+## Client side: the player's daily challenges (ServerDaily.state as JSON, PD-070).
+signal daily_received(state_json: String)
 
 const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")
 const PREFIX := "room_"
@@ -206,6 +208,16 @@ func send_round_result(peer_id: int, result_json: String) -> void:
 
 func send_board(peer_id: int, board_json: String) -> void:
 	_board.rpc_id(peer_id, board_json)
+
+
+## Server side: sends one peer its daily challenges.
+func send_daily(peer_id: int, state_json: String) -> void:
+	_daily.rpc_id(peer_id, state_json)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _daily(state_json: String) -> void:
+	daily_received.emit(state_json)
 
 
 @rpc("authority", "call_remote", "reliable")

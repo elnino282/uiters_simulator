@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-24 (audit Sprint 3 on `feat/audit-sprint3`, on top of Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (audit Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,12 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Audit Sprint 4 (2026-11-24, branch `feat/audit-sprint4`, not merged; details in ARCHITECTURE.md):** daily
+  challenges (PD-070: three a day from the saved rounds, shown on the quest card once the first quest is done, the
+  title "Chăm chỉ" over the name tag for a finished day); matches against the computer are saved on the server
+  (`versus_npc`, `football_npc`) and `tools/playtest_report.py` turns the database into a balance table
+  ([PLAYTEST.md](PLAYTEST.md)); one throw hint, football's shots on target fixed, Google's button rendered into a fresh
+  slot. **Waiting on the owner:** the playtest with five players; the computer's levels are unchanged until then.
 - **Audit Sprint 3 (2026-11-24, branch `feat/audit-sprint3`, not merged; details in ARCHITECTURE.md):** the title
   screen shows **UITERS** on a plaque over a render of gate A, with motion (pan, drop-in, typed subtitle, letter glint,
   closing shutter); the login screen drops its block scenery; the classroom lobby has **Vào học ngay** (alone:
@@ -153,6 +159,15 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Audit Sprint 4 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint4`): `validate.yml` has 95 Godot commands
+  (new: `daily_test` 148). Run on a copy of `game/` pointed at another server port: 94 exit 0 and `net_test` fails only
+  its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:
+  `football_versus_test` 55 (a scoring kick is on target), `shootout_test` 194 (the one throw hint). Unchanged counts
+  that cover the changed code: `scores_test` 59, `hud_widgets_test` 196, `net_rooms_test` 66, `game_shell_test` 30,
+  `versus_test` 55, `interior_presence_test` 31. Python: the nine `assets.yml` commands pass; `unittest` has 59 tests
+  (new: `test_playtest_report` 5). Played by hand-off script in the real shell against a separate server: one football
+  and one basketball match against the easy computer, both saved (`football_npc`, `versus_npc`) and the daily list
+  sent again after each. Not run: Web export and Google's button in a browser, the playtest with real players.
 - Audit Sprint 3 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint3`): `validate.yml` still has 94 Godot
   commands (no new suite; the new checks went into existing ones). Run on a copy of `game/` pointed at another server
   port: 93 exit 0 and `net_test` fails only its check of the 9080 setting, so it was not run against the unchanged

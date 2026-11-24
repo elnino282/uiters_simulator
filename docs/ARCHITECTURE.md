@@ -17,6 +17,51 @@ Chi tiết lộ trình: [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md). Không thêm a
   - `VirtualStick` và `TouchActionButton`: tự đọc đa chạm (`InputEventScreenTouch`/`Drag` theo `event.index`) kèm chuột để test trên PC; tự `release_all()` khi ẩn hoặc thoát cây.
 - **HUD khám phá & sửa đầu vào** (`CampusTouchHud` trong `game.tscn`): hiện khi `EXPLORE` và cảm ứng đang bật, ẩn `KeyHints`, tự đẩy `VirtualStick` lên trên `ChatPanel` khi trong phòng. `SignView` và `CampusPixelMap` chuyển sang `_unhandled_input` (`GameplayRoot` đồng bộ bật/tắt `set_process_unhandled_input`); `DialogueBox` và `SignView` nhận chạm trực tiếp. `SettingsPage` có thêm hàng chọn **Cảm ứng** (`Tự động` / `Bật` / `Tắt`).
 
+## Audit Sprint 4 (2026-11-24)
+
+A reason to come back, and what is needed before the computer's levels can be balanced. The owner chose each approach
+on 2026-11-24. New decision: PD-070. No autoload, plugin or schema change.
+
+- **Matches against the computer are saved.** `NpcMatchScoreGame` (`scripts/net/score_games/`) is a `ScoreGame`
+  (PD-056) for the basketball versus match (`versus_npc`) and head football (`football_npc`); the variant is the
+  level. `VersusWiring` and `FootballWiring` (new `bind_net`) open a round when a match starts and send its summary
+  when it ends, through the round protocol Ném bóng uses. The server takes a summary with two whole scores in range,
+  the player's side and the round's level, after at least the match's length; it keeps the player's points as the
+  score and `{against, won, seconds, stats, opponent_stats}` as details. Head football's place is
+  `data/minigames/head_football/pitch.tres` (`CourtAreas`). Nothing is earned and no leaderboard shows these rows.
+  Offline nothing is sent.
+- **Balance report:** `python tools/playtest_report.py --db <uiters.db>` reads the database read-only and prints, per
+  game and level, matches, players, win rate, mean scores and a verdict against a proposed win-rate band, plus Ném
+  bóng and piano tables. A level is judged only with five players and three matches each. The procedure is
+  [PLAYTEST.md](PLAYTEST.md). The computer's parameters are unchanged: the development database held no saved round.
+- **Daily challenges (PD-070):**
+  - `DailyChallenge` / `DailyChallengeList` (`scripts/data/`), the pool `data/daily/daily_challenges.tres` (nine
+    challenges over four games), and `DailyRules` (`scripts/daily/`, static): the Vietnam day, `pick` (three
+    challenges from three games, seeded by the day's number), `progress` (rounds, score, accuracy or a detail; best
+    round or the day's total), `all_done`, and the title.
+  - `ServerDaily` (`scripts/net/`) keeps nothing: `state(player, now)` reads the day's rounds
+    (`AccountStore.rounds_between`) and returns `{day, challenges: [{id, text, progress, target, done}], done, total,
+    title}`. `NetServer._refresh_daily(peer)` runs on `room_ready` and on `ServerScores.round_saved`: it sends the
+    list (`NetLobby.send_daily` → `NetClient.daily_received`) and sets `RemotePlayer.title`.
+  - `RemotePlayer.title` is replicated on change (remote_player.tscn property 5); `OverheadLabels.set_title` shows
+    it as a paper tag sitting on the name tag (`Title`, `UiTagLabel`), only with a name; `PlayerProxy` follows it in
+    shared interiors.
+  - `DailyWiring` (`scripts/main/`, made by the shell) hands the list to `QuestHud.show_daily`, keeps the title for
+    the player's own tag (set in `_refresh_bottom_hud`) and shows one notice when the last challenge of the day is
+    finished in this session. `clear()` on leaving the room.
+  - `QuestHud`: with no quest left, the card shows "<buổi> · Thử thách hôm nay", "Đã xong x/3" and one row per
+    challenge ("… (2/5)" or "… · Xong"); the chip reads "Thử thách". It opens for `peek_seconds` when the list first
+    arrives and when one more is done. A quest (or its "Hoàn thành" line) keeps the card until it is over.
+- **Small fixes from audit item 14:**
+  - one sentence for the throw everywhere: "Kéo lên phía rổ · thả để ném" (the court menu said "Kéo chuột để ngắm",
+    the GDD "kéo ngược hướng ném"; the code is a swipe toward the hoop);
+  - head football's "Sút trúng / sút": a kick that scores now counts as on target. Measured with an idle player
+    against the easy computer: 16 goals by kicks but 6 of 21 shots counted on target before, 18 of 21 after;
+  - `web/shell.html` renders Google's button into a fresh slot each time, so two calls in a row cannot leave two
+    buttons. Not verified in a browser (no Web export here, no Google sign-in in tests).
+- **Not done:** the balance table itself (needs the playtest), any change to the computer's levels, classroom
+  challenges (C7), a streak or weekly goals.
+
 ## Audit Sprint 3 (2026-11-24)
 
 The opening screens, the first interior and the classroom's wait. The owner chose each approach on 2026-11-24. No new

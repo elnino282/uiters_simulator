@@ -422,3 +422,14 @@ Tính theo công thức relative luminance của WCAG 2.x.
   dùng cỡ 24.
 - **Lớp học, sảnh chờ:** nút "Vào học ngay" dưới đồng hồ; sau khi bấm đổi thành "Đã sẵn sàng" và khóa, dòng dưới ghi
   "x/y bạn sẵn sàng" khi có hơn một người thật.
+
+## Bổ sung audit Sprint 4 (24/11/2026)
+
+- **Thẻ thử thách ngày** (PD-070): dùng chính thẻ nhiệm vụ (UI-4), cùng vị trí và bề rộng 320. Hàng 1 (bậc Phụ):
+  "<buổi> · Thử thách hôm nay"; hàng 2: "Đã xong x/3"; ba hàng tiếp là ba thử thách, "… (2/5)" khi chưa xong và
+  "… · Xong" khi xong. Mỗi dòng phải vừa một hàng (`daily_test` kiểm bề rộng). Chip khi gập: "[Tab] Thử thách". Thẻ tự
+  mở 4 giây khi danh sách tới và khi có thêm một thử thách xong; khi đó các hàng nháy nền `#e5ac69` 0,25 s như lúc đổi
+  bước nhiệm vụ.
+- **Danh hiệu trên bảng tên:** nhãn giấy (`UiTagLabel`) nằm sát trên nhãn tên tối (`NameTag`), không có khe; bong bóng
+  chat nằm trên danh hiệu. Chỉ hiện khi có nhãn tên.
+- **Câu hướng dẫn ném:** mọi màn Ném bóng dùng một câu "Kéo lên phía rổ · thả để ném".

@@ -153,8 +153,11 @@ window.uitersGoogle = (function () {
 				box.style.display = 'flex';
 				box.style.alignItems = 'center';
 				box.style.justifyContent = 'center';
-				box.innerHTML = '';
-				google.accounts.id.renderButton(box, {
+				// A fresh slot each time: a render that finishes late lands in a slot that is no longer on the page,
+				// so two calls in a row cannot leave two buttons.
+				const slot = document.createElement('div');
+				box.replaceChildren(slot);
+				google.accounts.id.renderButton(slot, {
 					type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular',
 					locale: 'vi', width: Math.min(400, Math.max(200, Math.round(w * game * css))),
 				});

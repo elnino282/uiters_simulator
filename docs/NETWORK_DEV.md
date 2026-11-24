@@ -232,5 +232,11 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
 12. **Lớp học (Sprint 3):** vào lớp CLC: sàn gạch bóng có ron, tường trước có chân tường, cửa sổ có khung và vệt
    sáng, rèm có nếp. Ngồi vào ghế, bấm **Vào học ngay**: câu 1 hiện ngay. Chọn một đáp án: ba ô còn
    lại chuyển xám đặc, không trong suốt. Hai người cùng ngồi: phải cả hai bấm, dòng dưới nút ghi "1/2 bạn sẵn sàng".
-13. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
+13. **Thử thách ngày (Sprint 4):** làm xong "Trở thành Uiter": sau dòng "Hoàn thành", góc trên trái có chip **Thử thách**;
+   bấm Tab: thẻ "Thử thách hôm nay", "Đã xong 0/3" và ba dòng có tiến độ. Chơi một trò có trong danh sách (ví dụ đấu
+   máy bóng đá một trận): về campus thẻ tự mở, dòng đó ghi "· Xong". Xong cả ba: toast "Xong thử thách hôm nay · danh
+   hiệu Chăm chỉ" và nhãn **Chăm chỉ** hiện trên bảng tên; người chơi khác trong phòng cũng thấy.
+14. **Trận đấu máy (Sprint 4):** đấu máy bóng rổ hoặc bóng đá khi đang online, rồi chạy
+   `python tools/playtest_report.py --db <đường dẫn uiters.db>`: trận vừa chơi có trong bảng "Đấu với máy".
+15. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
    trong Cài đặt chỉnh được âm lượng các tiếng này.

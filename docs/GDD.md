@@ -22,7 +22,7 @@
 | 6 | Khám phá | Dùng lại `Interactable`, `DialogueRunner`, bảng thông tin, NPC – chạy **cục bộ trên client**, không tốn mạng |
 | 7 | Chat | Gõ tay + emote; bong bóng trên đầu + khung chat; lọc từ, giới hạn độ dài/tần suất, mute |
 | 8 | Minigame: piano | **Piano nhịp điệu 7 phím** (Đô–Si, phím `A S D F J K L`), kiểu osu. Đàn đặt **trong sảnh tầng trệt tòa A, bên phải, sát vách gỗ giữa hai cửa phòng A116 và A118** (vị trí thật, chủ dự án chỉ ngày 2026-11-17). Nhạc **cổ điển phạm vi công cộng**: Ode an die Freude, Canon in D, Für Elise ([PIANO.md](PIANO.md)); thêm bài sau |
-| 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11). Hai chế độ: **Ném bóng** – **kéo chuột để ngắm** (nhấn vào bóng, kéo ngược hướng ném, thả; kéo càng xa lực càng mạnh; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
+| 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11). Hai chế độ: **Ném bóng** – **kéo lên phía rổ rồi thả để ném** (nhấn vào bóng, kéo về phía rổ, thả; kéo càng xa lực càng mạnh; câu hướng dẫn duy nhất trên mọi màn là "Kéo lên phía rổ · thả để ném", chốt 24/11; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
 | 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: bảng trong thế giới cạnh chỗ chơi, ô kỷ lục trong màn chơi, bảng ở màn kết quả. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
 | 12 | UI | **v2: bố cục kiểu Stardew + tông màu sổ tay gỗ cũ** (`ui-style-decisions.md`), **khung gỗ pixel nhiều lớp**, font **Uiters Pixel** (font tự làm) cho toàn bộ chữ trong game (xem 6a). Tông gỗ cam kiểu Stardew và bộ Handjet/VT323 đã thử và **bỏ** |
@@ -67,6 +67,14 @@
 - Nhân vật mặc look của người chơi (da, tóc), áo theo đội Đỏ / Xanh lá. Chi tiết: [BASKETBALL.md](BASKETBALL.md) mục R.
 - Sân: 2 sân sau Tòa C. Ném bóng mỗi rổ 1 người; Đối kháng chiếm cả sân, mỗi sân 1 trận một lúc trong mỗi phòng.
 - BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Android xuất **APK** (điều khiển cảm ứng chưa làm).
+
+### 2d. Thử thách ngày (24/11, PD-070)
+- **Mỗi ngày 3 thử thách**, giống nhau cho mọi người chơi, đổi lúc 00:00 giờ Việt Nam. Ba thử thách thuộc ba trò khác nhau, lấy từ một danh sách (hiện có 9: Ném bóng, Piano, đấu máy bóng rổ, đấu máy bóng đá).
+- Ví dụ: "Ném bóng: vào 5 quả trong một lượt", "Piano: đạt 70% chính xác ở một bài", "Bóng đá: ghi 3 bàn trong một trận với máy".
+- **Tiến độ do server tính** từ các lượt chơi đã lưu trong ngày; chỉ tính khi đang online trong một phòng.
+- **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ.
+- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Danh hiệu giữ tới hết ngày hôm sau; muốn giữ tiếp thì làm lại thử thách của ngày mới.
+- **Chưa có:** thử thách của Lớp học (chờ C7 lưu điểm), chuỗi ngày, mục tiêu tuần, phụ kiện thưởng. Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
 ## 3. Kỹ thuật
 - **Server:** Godot headless, `WebSocketMultiplayerPeer` (web không dùng ENet/UDP). Bắt buộc **WSS (TLS)**. (PD-047)
@@ -149,7 +157,7 @@ Theo [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 5 (G0–G11, khoảng 26–35 ngày)
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
 - Thiết kế emote (người dùng tự làm).
 - Ý tưởng minigame tiếp theo và địa điểm của chúng.
-- Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày, danh hiệu và bằng khen chưa có trong GDD ([CLASSROOM.md](CLASSROOM.md) mục 12).
+- Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày và danh hiệu "Chăm chỉ" đã có từ 24/11 (mục 2d, PD-070); danh hiệu tuần và bằng khen của lớp học vẫn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
 - Màn còn thiếu: Thẻ SV & Tủ đồ, Bạn bè, Sổ tay (tab menu), hiệu chỉnh độ trễ, chọn bài piano, tạm dừng piano, hộp thoại nhận vật phẩm (thẻ / áo).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album của Chương 1: có giữ cho tab Sổ tay không (hiện tắt khỏi luồng, code vẫn còn).
