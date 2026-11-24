@@ -26,9 +26,9 @@ body {
 	outline: none;
 }
 
-/* Uiters (Opening Experience): the loading screen. The stage is the rectangle the game will fill (same rule as
-   PixelScale); the view shows the photo of the Sân cờ, and once the engine runs breaks it into blocks that settle on
-   the title's key art underneath. */
+/* Uiters (PD-071): the loading screen. The stage is the rectangle the game will fill (same rule as PixelScale), in
+   the UI's paper colour; the view draws the UIT logo where the boot splash will have it, in blocks that get smaller
+   as the download goes on, so the splash can take over without a seam. */
 #uiters-opening {
 	position: absolute;
 	inset: 0;
@@ -40,7 +40,11 @@ body {
 #uiters-opening-stage {
 	position: absolute;
 	overflow: hidden;
-	background-color: #222034;
+	background-color: #eee5cf;
+	color: #0954d3;
+	font-family: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+	font-size: clamp(11px, 1.4vw, 15px);
+	text-align: center;
 }
 
 #uiters-opening-view {
@@ -52,49 +56,24 @@ body {
 	image-rendering: pixelated;
 }
 
-#uiters-opening-info {
+#uiters-opening-note {
 	position: absolute;
 	left: 0;
 	right: 0;
-	bottom: 0;
-	box-sizing: border-box;
-	padding: 18% 4% 4%;
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-end;
-	gap: 4%;
-	background: linear-gradient(to top, rgba(34, 32, 52, 0.94), rgba(34, 32, 52, 0.7) 45%, rgba(34, 32, 52, 0));
-	color: #eee5cf;
-	font-family: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
-	font-size: clamp(11px, 1.5vw, 16px);
-	line-height: 1.4;
-	transition: opacity 0.4s ease-out;
+	top: 66%;
 }
 
-#uiters-opening-wordmark {
-	display: block;
-	height: clamp(27px, 5vw, 54px);
-	image-rendering: pixelated;
-	margin-bottom: 0.4em;
-}
-
-#uiters-opening-bar {
-	width: clamp(160px, 26vw, 320px);
-	height: 8px;
-	margin: 0.8em 0 0.5em;
-	background-color: #3f3f55;
-	outline: 2px solid #222034;
-}
-
-#uiters-opening-fill {
-	width: 0;
-	height: 100%;
-	background-color: #e5ac69;
+#uiters-opening-credit {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 4%;
+	color: #987051;
 }
 
 #uiters-opening-reload {
 	display: none;
-	margin-top: 0.6em;
+	margin-top: 0.8em;
 	padding: 0.4em 1.2em;
 	border: 2px solid #222034;
 	background-color: #dfbf8a;
@@ -102,18 +81,6 @@ body {
 	font: inherit;
 	font-weight: bold;
 	cursor: pointer;
-}
-
-#uiters-opening-credit {
-	max-width: 46%;
-	text-align: right;
-}
-
-#uiters-opening-logo {
-	height: clamp(40px, 7vw, 76px);
-	padding: 6px;
-	background-color: #eee5cf;
-	outline: 2px solid #222034;
 }
 
 #uiters-google-notice {
@@ -140,19 +107,11 @@ body {
 		<div id="uiters-opening">
 			<div id="uiters-opening-stage">
 				<canvas id="uiters-opening-view"></canvas>
-				<div id="uiters-opening-info">
-					<div>
-						<img id="uiters-opening-wordmark" src="opening/wordmark.png" alt="UITERS">
-						<div>Đời sống sinh viên UIT · Online</div>
-						<div id="uiters-opening-bar"><div id="uiters-opening-fill"></div></div>
-						<div id="uiters-opening-note">Đang tải…</div>
-						<button id="uiters-opening-reload" type="button">Tải lại</button>
-					</div>
-					<div id="uiters-opening-credit">
-						<img id="uiters-opening-logo" src="opening/uit_logo.png" alt="Logo UIT">
-						<div>Dự án của sinh viên UIT, không phải sản phẩm chính thức của trường.</div>
-					</div>
+				<div id="uiters-opening-note">
+					<div id="uiters-opening-text">Đang tải…</div>
+					<button id="uiters-opening-reload" type="button">Tải lại</button>
 				</div>
+				<div id="uiters-opening-credit">Dự án của sinh viên UIT, không phải sản phẩm chính thức của trường.</div>
 			</div>
 		</div>
 
@@ -160,55 +119,35 @@ body {
 		<div id="uiters-google" style="position: absolute; display: none; z-index: 2;"></div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
-// The loading screen (Opening Experience, direction D). While the engine downloads, the photo of the Sân cờ shows at
-// the browser's own resolution with the progress. When the engine has started, the title screen is already drawn on the
-// game canvas underneath: the photo breaks into larger and larger blocks, the blocks become those of the title's key
-// art (opening/title.png, the same picture as the title's backdrop) and get smaller again until they are the game's
-// own pixels; then this screen goes away and sets window.uitersOpeningDone, which the title screen waits for
-// (game/scripts/ui/title_screen.gd). Paced for the eye: the photo stays at least MIN_SHOW_MS, the text fades out
-// first, the blocks grow and shrink in small steps that are slower at both ends, and at the largest block the two
-// pictures are shown mixed for one step so the change is not a cut (about 2.4 s in all; about 1.2 s for a returning
-// visitor). A key or a click skips it; "reduce motion" gets none. Without the pictures (a build copied without opening/) it is a plain progress screen.
+// The loading screen (PD-071). It is the first half of the boot splash (game/scenes/boot/splash.tscn): the same
+// paper ground and the same UIT logo at the same place. While the engine downloads, the logo is drawn in blocks that
+// get smaller with the progress (the splash's own block sizes), over a thin progress bar. When the engine has
+// started, the splash is already drawn on the game canvas underneath with the logo whole, so this screen simply goes
+// away and sets window.uitersOpeningDone, which the splash waits for before it asks for the press. Without the logo
+// picture (a build copied without opening/) it is a plain progress screen.
 window.uitersOpening = (function () {
 	// The game's base viewport (project.godot) and the scale rule of scripts/main/pixel_scale.gd.
 	const BASE_W = 640;
 	const BASE_H = 360;
-	// The photo is on screen at least this long, also when the game was cached and starts at once.
-	const MIN_SHOW_MS = 1400;
-	const FADE_MS = 400;
-	// [picture, block in game pixels, milliseconds]; 'mix' is the art over the photo, half and half.
-	const STEPS_FIRST = [['photo', 2, 120], ['photo', 3, 110], ['photo', 4, 100], ['photo', 6, 100], ['photo', 8, 100],
-		['photo', 12, 110], ['photo', 16, 160], ['mix', 16, 160], ['art', 16, 140], ['art', 12, 110], ['art', 8, 100],
-		['art', 6, 100], ['art', 4, 100], ['art', 3, 110], ['art', 2, 130], ['art', 1, 240]];
-	const STEPS_AGAIN = [['photo', 4, 90], ['photo', 8, 90], ['photo', 16, 110], ['mix', 16, 110], ['art', 16, 90],
-		['art', 8, 90], ['art', 4, 90], ['art', 2, 100], ['art', 1, 160]];
-	const SEEN_KEY = 'uiters.opening.seen';
+	// Where the splash has the logo, in game pixels (boot_splash_test checks both against the scene and its config).
+	const LOGO = { x: 276, y: 104, size: 88 };
+	const BLOCKS = [16, 12, 8, 6, 4, 3, 2, 1];
+	// The bar, in game pixels: under the logo, where the splash's prompt and slogan will be.
+	const BAR = { x: 256, y: 224, w: 128, h: 4 };
+	const PAPER = '#eee5cf';
+	const BLUE = '#0954d3';
+	const TRACK = '#dfbf8a';
 	const overlay = document.getElementById('uiters-opening');
 	const stage = document.getElementById('uiters-opening-stage');
 	const view = document.getElementById('uiters-opening-view');
-	const info = document.getElementById('uiters-opening-info');
-	const bar = document.getElementById('uiters-opening-bar');
-	const fill = document.getElementById('uiters-opening-fill');
-	const note = document.getElementById('uiters-opening-note');
+	const text = document.getElementById('uiters-opening-text');
 	const reload = document.getElementById('uiters-opening-reload');
 	const small = document.createElement('canvas');
-	const pictures = {};
-	let shown = null;
+	const logo = new Image();
+	let logoReady = false;
+	let share = 0;
+	let showBar = true;
 	let finished = false;
-	let timer = 0;
-	let photoShownAt = 0;
-
-	function load(name, url) {
-		const image = new Image();
-		image.onload = () => {
-			pictures[name] = image;
-			if (name === 'photo' && shown === null) {
-				draw('photo', 0);
-				photoShownAt = performance.now();
-			}
-		};
-		image.src = url;
-	}
 
 	// The rectangle the game fills: whole-number scale from 2x up, a fraction below, centred.
 	function place() {
@@ -223,68 +162,43 @@ window.uitersOpening = (function () {
 		stage.style.height = height + 'px';
 		view.width = Math.round(width * ratio);
 		view.height = Math.round(height * ratio);
-		if (shown !== null) {
-			draw(shown.name, shown.block);
-		}
+		draw();
 	}
 
-	// Draws a picture in blocks of `block` game pixels; 0 draws the photo as sharp as the screen allows.
-	function draw(name, block) {
-		if (name === 'mix') {
-			draw('photo', block);
-			shown = { name: name, block: block };
-			paint(pictures.art, block, 0.5);
-			return;
-		}
-		shown = { name: name, block: block };
-		paint(pictures[name], block, 1);
-	}
-
-	function paint(image, block, alpha) {
-		if (!image) {
-			return;
-		}
+	// The logo in blocks of the size the progress has reached, and the bar.
+	function draw() {
 		const context = view.getContext('2d');
-		context.globalAlpha = alpha;
-		if (block === 0) {
-			context.imageSmoothingEnabled = true;
-			context.imageSmoothingQuality = 'high';
-			context.drawImage(image, 0, 0, view.width, view.height);
-			return;
+		const unit = view.width / BASE_W;
+		context.fillStyle = PAPER;
+		context.fillRect(0, 0, view.width, view.height);
+		if (logoReady) {
+			const block = BLOCKS[Math.min(BLOCKS.length - 1, Math.floor(share * BLOCKS.length))];
+			small.width = Math.ceil(LOGO.size / block);
+			small.height = small.width;
+			const reduced = small.getContext('2d');
+			reduced.imageSmoothingEnabled = false;
+			reduced.drawImage(logo, 0, 0, small.width, small.height);
+			context.imageSmoothingEnabled = false;
+			context.save();
+			context.beginPath();
+			context.rect(LOGO.x * unit, LOGO.y * unit, LOGO.size * unit, LOGO.size * unit);
+			context.clip();
+			context.drawImage(small, LOGO.x * unit, LOGO.y * unit, small.width * block * unit, small.height * block * unit);
+			context.restore();
 		}
-		small.width = Math.ceil(BASE_W / block);
-		small.height = Math.ceil(BASE_H / block);
-		const reduced = small.getContext('2d');
-		reduced.imageSmoothingEnabled = block > 1;
-		reduced.drawImage(image, 0, 0, small.width, small.height);
-		context.imageSmoothingEnabled = false;
-		context.drawImage(small, 0, 0, small.width * block * view.width / BASE_W, small.height * block * view.height / BASE_H);
-	}
-
-	function finish() {
-		if (finished) {
-			return;
-		}
-		finished = true;
-		clearTimeout(timer);
-		window.removeEventListener('resize', place);
-		window.removeEventListener('keydown', finish);
-		window.removeEventListener('pointerdown', finish);
-		overlay.remove();
-		try {
-			localStorage.setItem(SEEN_KEY, '1');
-		} catch (error) {
-			// Private windows may refuse storage: the next visit plays the long version again.
-		}
-		window.uitersOpeningDone = true;
-		const canvas = document.getElementById('canvas');
-		if (canvas) {
-			canvas.focus();
+		if (showBar) {
+			context.fillStyle = TRACK;
+			context.fillRect(BAR.x * unit, BAR.y * unit, BAR.w * unit, BAR.h * unit);
+			context.fillStyle = BLUE;
+			context.fillRect(BAR.x * unit, BAR.y * unit, Math.round(BAR.w * share) * unit, BAR.h * unit);
 		}
 	}
 
-	load('photo', 'opening/hero.webp');
-	load('art', 'opening/title.png');
+	logo.onload = () => {
+		logoReady = true;
+		draw();
+	};
+	logo.src = 'opening/logo.png';
 	place();
 	window.addEventListener('resize', place);
 	reload.addEventListener('click', () => window.location.reload());
@@ -292,53 +206,30 @@ window.uitersOpening = (function () {
 	return {
 		progress(current, total) {
 			if (current > 0 && total > 0) {
-				const share = Math.min(1, current / total);
-				fill.style.width = Math.round(share * 100) + '%';
-				note.textContent = share < 1 ? 'Đang tải… ' + Math.round(share * 100) + '%' : 'Đang khởi động…';
+				share = Math.min(1, current / total);
+				text.textContent = share < 1 ? 'Đang tải… ' + Math.round(share * 100) + '%' : 'Đang khởi động…';
+				draw();
 			}
 		},
-		// The engine runs and the title screen is drawn under this screen.
+		// The engine runs and the splash is drawn under this screen, with the logo whole.
 		settle() {
-			let seen = false;
-			try {
-				seen = localStorage.getItem(SEEN_KEY) === '1';
-			} catch (error) {
-				seen = false;
-			}
-			const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			if (still || !pictures.photo || !pictures.art) {
-				finish();
+			if (finished) {
 				return;
 			}
-			fill.style.width = '100%';
-			note.textContent = 'Sẵn sàng';
-			window.addEventListener('keydown', finish);
-			window.addEventListener('pointerdown', finish);
-			const steps = seen ? STEPS_AGAIN : STEPS_FIRST;
-			let index = 0;
-			function next() {
-				if (finished) {
-					return;
-				}
-				if (index >= steps.length) {
-					finish();
-					return;
-				}
-				draw(steps[index][0], steps[index][1]);
-				timer = setTimeout(next, steps[index][2]);
-				index += 1;
+			finished = true;
+			window.removeEventListener('resize', place);
+			overlay.remove();
+			window.uitersOpeningDone = true;
+			const canvas = document.getElementById('canvas');
+			if (canvas) {
+				canvas.focus();
 			}
-			// Let the photo be seen, then take the text away, then break the picture.
-			const hold = Math.max(0, MIN_SHOW_MS - (performance.now() - photoShownAt));
-			timer = setTimeout(() => {
-				info.style.opacity = '0';
-				timer = setTimeout(next, FADE_MS);
-			}, seen ? Math.min(hold, 500) : hold);
 		},
 		// The game cannot start: says why and offers to load the page again.
-		fail(text) {
-			bar.style.display = 'none';
-			note.textContent = text;
+		fail(message) {
+			showBar = false;
+			draw();
+			text.textContent = message;
 			reload.style.display = 'inline-block';
 		},
 	};

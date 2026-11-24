@@ -157,40 +157,35 @@ on 2026-11-24. New decision: PD-070. No autoload, plugin or schema change.
 The opening screens, the first interior and the classroom's wait. The owner chose each approach on 2026-11-24. No new
 autoload, node type or decision.
 
-- **Boot splash (2026-11-25, PD-071):** the main scene is `scenes/boot/splash.tscn` (`BootSplash`,
-  `scripts/boot/boot_splash.gd`). Web: when the page's loading screen has settled on the key art, the splash dims it
-  and shows "Nhấn để bắt đầu" (the press unlocks the browser's audio); a desktop build skips this. Then an
-  `AnimationPlayer` plays `full` (new device, about 6 s: a light shutter in the UI's paper colour closes over the picture, the pixel
-  UIT logo `ui_logo_uit_mark_v01` appears on it, with no frame, in blocks 16 → 1, the voice with the slogan "Chọn UIT, chọn để dẫn đầu" shown in its three phrases in the logo's blue, the music rising
-  under the end of the voice) or `short` (logo and music, about 2.8 s); then the shutter opens on the title screen,
-  which it hosts as a child so that the music it owns loops on over the title; Bắt đầu takes the music down. A press,
-  `ui_accept` or `ui_cancel` skips to the title. Everything it plays and every time is in
-  `data/boot/boot_splash.tres` (`BootSplashConfig`); the two animations are built from it. `LocalSettings`
-  `boot/intro_seen` picks the short intro; `BootSplash.intro_played` (static) lets a return in the same run skip the
-  gate and the intro (`PauseMenu.TITLE_SCENE` points at the splash). In `_ready` it applies the saved volumes, loads
-  the title and the shell (so Bắt đầu does not stop for a load) and opens one throwaway WebSocket connection to the
-  server. Audio sources and rights: `game/assets/audio/boot/README.md`. `JavaScriptBridge.eval` returns a JavaScript boolean as an integer, so both the splash (`PAGE_DONE_JS`) and the
-  title (`OPENING_DONE_JS`, fixed 2026-11-25: it compared with `true` and always waited its full `OPENING_WAIT`) ask
-  the page for 1 or 0.
+- **Boot splash and loading screen (2026-11-25, PD-071):** the main scene is `scenes/boot/splash.tscn` (`BootSplash`,
+  `scripts/boot/boot_splash.gd`): a light screen in the UI's paper colour, the pixel UIT logo
+  (`ui_logo_uit_mark_v01`) in its middle with no frame, and text in the logo's blue. **Web:** the page's loading
+  screen (`game/web/shell.html`, `window.uitersOpening`) is the first half of it: the same ground and the same logo
+  at the same place (`LOGO`, `BLOCKS` in the page; `boot_splash_test` checks them against the scene and the config),
+  drawn in blocks that get smaller with the download (16 → 1) over a thin progress bar. When the engine has started
+  the page removes that screen and sets `window.uitersOpeningDone`; the splash, already drawn underneath with the
+  logo whole, shows "Nhấn để bắt đầu" blinking under the logo (the press unlocks the browser's audio). The earlier
+  loading screen with the owner's photo breaking into pixels was removed on the owner's instruction. **Desktop:** no
+  loading page and no press; the logo steps through the blocks in the splash itself. Then the `AnimationPlayer`
+  (`intro`, or `intro_web` without the logo's blocks; both built from `data/boot/boot_splash.tres`,
+  `BootSplashConfig`) plays the voice with the slogan "Chọn UIT, chọn để dẫn đầu" shown in its three phrases, brings
+  the music in under the end of the voice, and opens the light shutter on the title screen, which the splash hosts
+  as a child so that the music it owns plays on over the title (it starts again when it ends); Bắt đầu takes the
+  music down. The voice plays on every start: there is no shorter intro and no "seen" flag. A press, `ui_accept` or
+  `ui_cancel` skips to the title. `BootSplash.intro_played` (static) lets a return in the same run skip the gate
+  and the intro (`PauseMenu.TITLE_SCENE` points at the splash). In `_ready` the splash applies the saved volumes,
+  loads the title and the shell (so Bắt đầu does not stop for a load) and opens one throwaway WebSocket connection
+  to the server. Audio sources and rights: `game/assets/audio/boot/README.md`. `JavaScriptBridge.eval` returns a
+  JavaScript boolean as an integer, so both the splash (`PAGE_DONE_JS`) and the title (`OPENING_DONE_JS`) ask the
+  page for 1 or 0. The page's one picture, `opening/logo.png`, is copied beside `index.html` by `deploy/deploy.sh`.
 - **Title screen:** the game's name is **UITERS** (`application/config/name` stays, so the
   user data folder does not move); it shows on the Web loading screen and on the login screen. The title screen had it
   on a wood plaque from audit Sprint 3 until the owner took the plaque off on 2026-11-25. Since 2026-11-25 (Opening Experience) the backdrop is the key art of the Sân cờ,
   `assets/ui/title/ui_title_flag_yard_v01.png` (640x360, still; built by
   `game/art_source/ui_title_flag_yard_v01/compose.py`) and the buttons are one
   row at the bottom, so the flags, the letters and the sign stay in view. The gate A render
-  (`title_gate_a_v01.png`, `scripts/ui/title_backdrop_cli.gd`) is kept but no longer shown. **Web loading screen**
-  (`game/web/shell.html`, `window.uitersOpening`): while the engine downloads, the page shows the owner's photo of the
-  same place at the browser's resolution with the progress; when the engine has started, the photo breaks into blocks
-  that become the key art's and shrink to the game's pixels. Pacing (2026-11-25, after the owner found the first
-  version too abrupt): the photo stays at least 1.4 s, the text fades out in 0.4 s, then sixteen steps of 100-240 ms,
-  slower at both ends, with the two pictures mixed for one step at the largest block (about 2 s; nine steps, about
-  0.9 s, for a returning visitor; none under "reduce motion"; a key or a click skips). Then the page sets
-  `window.uitersOpeningDone` and the title's intro, which waits for it (`TitleScreen.opening_done`, at most 6 s),
-  starts. The game's icon is the UIT logo (`assets/ui/icon/app_icon_uit_v01.png`, `application/config/icon`) and the
-  engine's boot picture is off. The pictures are files beside `index.html`
-  (`opening/`, sources in `game/web/opening/`, copied by `deploy/deploy.sh`); without them the page shows a plain
-  progress screen. A failed start shows a Vietnamese notice with Tải lại, and a blocked Google script shows a notice
-  in the button's place. Motion,
+  (`title_gate_a_v01.png`, `scripts/ui/title_backdrop_cli.gd`) is kept but no longer shown. The Web loading screen is described under "Boot splash and loading screen" above; a failed start shows a
+  Vietnamese notice with Tải lại, and a blocked Google script shows a notice in the button's place. Motion,
   all by whole pixels, no fades: the buttons rise with a small overshoot, and
   Bắt đầu closes a two-bar ink shutter (0.3 s, 20 px steps) before the shell loads. `animate = false` shows the
   settled screen at once (tests, the screens preview).
