@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/interaction_hint_sensor.gd" id="6_hint_sensor"]
 [ext_resource type="PackedScene" path="res://scenes/ui/overhead_labels.tscn" id="8_overhead"]
 [ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="9_paperdoll"]
+[ext_resource type="Script" path="res://scripts/avatar/player_silhouette.gd" id="10_silhouette"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(13, 14)
@@ -25,6 +26,10 @@ script = ExtResource("1_script")
 shape = SubResource("RectangleShape2D_player")
 
 [node name="Paperdoll" parent="." instance=ExtResource("9_paperdoll")]
+
+[node name="PlayerSilhouette" type="Node2D" parent="." node_paths=PackedStringArray("paperdoll")]
+script = ExtResource("10_silhouette")
+paperdoll = NodePath("../Paperdoll")
 
 [node name="OverheadLabels" parent="." instance=ExtResource("8_overhead")]
 position = Vector2(0, -24)

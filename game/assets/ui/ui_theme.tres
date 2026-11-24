@@ -3,6 +3,18 @@
 [ext_resource type="FontFile" path="res://assets/ui/font/uiters_pixel_regular.fnt" id="1_font"]
 [ext_resource type="FontFile" path="res://assets/ui/font/uiters_pixel_bold.fnt" id="2_bold"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/ui_kit_wood_v1.png" id="3_kit"]
+[ext_resource type="FontFile" path="res://assets/ui/font/be_vietnam_pro_medium.ttf" id="4_ui_body"]
+[ext_resource type="FontFile" path="res://assets/ui/font/be_vietnam_pro_bold.ttf" id="5_ui_bold"]
+
+[sub_resource type="FontVariation" id="font_body"]
+base_font = ExtResource("4_ui_body")
+spacing_top = 2
+spacing_bottom = 1
+
+[sub_resource type="FontVariation" id="font_bold"]
+base_font = ExtResource("5_ui_bold")
+spacing_top = 2
+spacing_bottom = 1
 
 [sub_resource type="StyleBoxFlat" id="panel_outer"]
 content_margin_left = 1.0
@@ -420,8 +432,8 @@ border_color = Color(0.133333, 0.12549, 0.203922, 1)
 anti_aliasing = false
 
 [resource]
-default_font = ExtResource("1_font")
-default_font_size = 16
+default_font = SubResource("font_body")
+default_font_size = 10
 AvatarSlot/base_type = &"PanelContainer"
 AvatarSlot/styles/panel = SubResource("avatar_slot")
 AvatarSwatch/base_type = &"Button"
@@ -444,7 +456,7 @@ Button/colors/font_focus_color = Color(0.133333, 0.12549, 0.203922, 1)
 Button/colors/font_hover_color = Color(0.133333, 0.12549, 0.203922, 1)
 Button/colors/font_hover_pressed_color = Color(0.133333, 0.12549, 0.203922, 1)
 Button/colors/font_pressed_color = Color(0.133333, 0.12549, 0.203922, 1)
-Button/fonts/font = ExtResource("2_bold")
+Button/fonts/font = SubResource("font_bold")
 Button/styles/disabled = SubResource("button_disabled")
 Button/styles/focus = SubResource("button_focus")
 Button/styles/hover = SubResource("button_focus")
@@ -507,7 +519,7 @@ OnlineMeta/base_type = &"Label"
 OnlineMeta/colors/font_color = Color(0.596078, 0.439216, 0.317647, 1)
 OnlineOnDark/base_type = &"Label"
 OnlineOnDark/colors/font_color = Color(0.933333, 0.898039, 0.811765, 1)
-OnlineOnDark/fonts/font = ExtResource("2_bold")
+OnlineOnDark/fonts/font = SubResource("font_bold")
 OnlinePanel/base_type = &"PanelContainer"
 OnlinePanel/styles/panel = SubResource("kit_panel")
 OnlinePrimary/base_type = &"OnlineButton"
@@ -516,8 +528,12 @@ OnlinePrimary/colors/font_focus_color = Color(0.133333, 0.12549, 0.203922, 1)
 OnlinePrimary/colors/font_hover_color = Color(0.133333, 0.12549, 0.203922, 1)
 OnlinePrimary/styles/focus = SubResource("kit_empty")
 OnlinePrimary/styles/normal = SubResource("kit_button_hover")
+OnlineSubheading/base_type = &"Label"
+OnlineSubheading/colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+OnlineSubheading/font_sizes/font_size = 16
+OnlineSubheading/fonts/font = ExtResource("5_ui_bold")
 OnlineTitle/base_type = &"Label"
-OnlineTitle/fonts/font = ExtResource("2_bold")
+OnlineTitle/fonts/font = SubResource("font_bold")
 OnlineTitlePanel/base_type = &"PanelContainer"
 OnlineTitlePanel/styles/panel = SubResource("kit_panel_title")
 ScoreChip/base_type = &"PanelContainer"
@@ -528,9 +544,10 @@ MinigameHudBig/base_type = &"MinigameHudLabel"
 MinigameHudBig/font_sizes/font_size = 32
 MinigameHudBig/fonts/font = ExtResource("2_bold")
 MinigamePopup/base_type = &"MinigameHudLabel"
-MinigamePopup/fonts/font = ExtResource("2_bold")
+MinigamePopup/fonts/font = SubResource("font_bold")
 MinigamePopupBig/base_type = &"MinigamePopup"
 MinigamePopupBig/font_sizes/font_size = 32
+MinigamePopupBig/fonts/font = ExtResource("2_bold")
 MenuTabBar/base_type = &"TabBar"
 MenuTabBar/colors/font_disabled_color = Color(0.247059, 0.247059, 0.333333, 1)
 MenuTabBar/colors/font_selected_color = Color(0.133333, 0.12549, 0.203922, 1)
@@ -546,7 +563,7 @@ TabBar/colors/font_hovered_color = Color(0.133333, 0.12549, 0.203922, 1)
 TabBar/colors/font_selected_color = Color(0.247059, 0.247059, 0.333333, 1)
 TabBar/colors/font_unselected_color = Color(0.247059, 0.247059, 0.333333, 1)
 TabBar/constants/tab_separation = 4
-TabBar/fonts/font = ExtResource("2_bold")
+TabBar/fonts/font = SubResource("font_bold")
 TabBar/styles/tab_disabled = SubResource("tab_disabled")
 TabBar/styles/tab_focus = SubResource("tab_focus")
 TabBar/styles/tab_hovered = SubResource("tab_hovered")
@@ -567,12 +584,14 @@ UiHudRows/base_type = &"VBoxContainer"
 UiHudRows/constants/separation = 2
 UiInkLabel/base_type = &"Label"
 UiInkLabel/colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+UiInkLabel/fonts/font = SubResource("font_bold")
 UiMetaLabel/base_type = &"Label"
 UiMetaLabel/colors/font_color = Color(0.596078, 0.439216, 0.317647, 1)
 UiOutline/base_type = &"Panel"
 UiOutline/styles/panel = SubResource("panel_outline")
 UiSpeakerLabel/base_type = &"Label"
 UiSpeakerLabel/colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+UiSpeakerLabel/fonts/font = SubResource("font_bold")
 UiSpeakerLabel/styles/normal = SubResource("tag_speaker")
 UiTagLabel/base_type = &"Label"
 UiTagLabel/styles/normal = SubResource("tag_paper")
