@@ -18,6 +18,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Boot splash (2026-11-25, branch `feat/boot-splash`, not merged; PD-071, details in ARCHITECTURE.md "Boot
+  splash"):** the game opens on a splash: on the Web "Nhấn để bắt đầu", then the UIT logo in pixel blocks, a voice
+  reading "Chọn UIT, chọn để dẫn đầu" with the words in time, the song "Khát Vọng 20" coming in, and the unchanged
+  title with the music looping. A device that saw it gets a short version; a press, Enter or Esc skips.
+  The music is the song's first 48 s (owner's choice). **Waiting on the owner:** approval of the pixel logo
+  (status `review`; the word UIT under the mark was redrawn by hand after the owner's review), and a listen: nobody has heard the voice, the music or their levels in the game.
+
 - **Opening Experience, step 1 (2026-11-25, branch `feat/opening-title-art`, not merged; details in ARCHITECTURE.md
   "Title screen"):** the Web page shows a loading screen with the owner's photo of the Sân cờ, the progress and a
   "student project" line; when the engine has started the photo breaks into pixels and settles on the title screen,
@@ -182,6 +189,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Boot splash (2026-11-25, macOS, Godot 4.7.2, branch `feat/boot-splash`): `validate.yml` has one more command
+  (`boot_splash_test` 74 checks, 0 failures). Also run, 0 failures: import, smoke, `scene_load_test` 363,
+  `ui_theme_test` 2151, `ui_screens_test` 1055 (with the known flake while a server listens on 9080),
+  `pixel_scale_test` 20, `campus_pixel_art_test` 154, `game_shell_test` 30, `login_screen_test` 45, `game_menu_test`
+  90; Python: `validate_repo`, the two `--check`, `unittest` 60. The "Web" export in a browser: loading screen →
+  "Nhấn để bắt đầu" → click → logo → slogan → title, no console error; frames of the same run on the desktop were
+  looked at. Not run: the other suites of `validate.yml`, the short intro and the return from the game in a browser,
+  Firefox and Safari, and no one has listened to the audio.
 - Opening Experience step 1 (2026-11-25, macOS, Godot 4.7.2, branch `feat/opening-title-art`): import exits 0;
   `ui_screens_test` 1060 checks, 0 failures (title checks rewritten for the row of buttons, the new backdrop and no
   plaque; two new ones for the intro waiting on the page); in some runs it shows the known two "Về màn hình chính" failures with

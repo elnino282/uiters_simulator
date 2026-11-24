@@ -31,6 +31,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/hud_widgets_test.gd
       - name: UI screens
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/ui_screens_test.gd
+      - name: Boot splash (config, full and short intro, Web press gate, skip, hosted title and music, PD-071)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/boot_splash_test.gd
       - name: Quest tracker
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/quest_tracker_test.gd
       - name: Inventory and quest rewards

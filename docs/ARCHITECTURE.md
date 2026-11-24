@@ -157,6 +157,23 @@ on 2026-11-24. New decision: PD-070. No autoload, plugin or schema change.
 The opening screens, the first interior and the classroom's wait. The owner chose each approach on 2026-11-24. No new
 autoload, node type or decision.
 
+- **Boot splash (2026-11-25, PD-071):** the main scene is `scenes/boot/splash.tscn` (`BootSplash`,
+  `scripts/boot/boot_splash.gd`). Web: when the page's loading screen has settled on the key art, the splash dims it
+  and shows "Nhấn để bắt đầu" (the press unlocks the browser's audio); a desktop build skips this. Then an
+  `AnimationPlayer` plays `full` (new device, about 6 s: ink shutter, the pixel UIT logo `ui_logo_uit_pixel_v01` in
+  blocks 16 → 1, the voice with the slogan "Chọn UIT, chọn để dẫn đầu" shown in its three phrases, the music rising
+  under the end of the voice) or `short` (logo and music, about 2.8 s) and opens the shutter on the title screen,
+  which it hosts as a child so that the music it owns loops on over the title; Bắt đầu takes the music down. A press,
+  `ui_accept` or `ui_cancel` skips to the title. Everything it plays and every time is in
+  `data/boot/boot_splash.tres` (`BootSplashConfig`); the two animations are built from it. `LocalSettings`
+  `boot/intro_seen` picks the short intro; `BootSplash.intro_played` (static) lets a return in the same run skip the
+  gate and the intro (`PauseMenu.TITLE_SCENE` points at the splash). In `_ready` it applies the saved volumes, loads
+  the title and the shell (so Bắt đầu does not stop for a load) and opens one throwaway WebSocket connection to the
+  server. Audio sources and rights: `game/assets/audio/boot/README.md`. Known: `JavaScriptBridge.eval` returns a
+  JavaScript boolean as an integer, so `TitleScreen.page_opening_done()` (`== true`) is never true on the Web and a
+  title run on its own waits its full `OPENING_WAIT`; the splash asks with its own `PAGE_DONE_JS` and gives the
+  hosted title its own `opening_done`, so the flow is not affected. The title script was left as it is on the
+  owner's instruction.
 - **Title screen:** the game's name is **UITERS** (`application/config/name` stays, so the
   user data folder does not move); it shows on the Web loading screen and on the login screen. The title screen had it
   on a wood plaque from audit Sprint 3 until the owner took the plaque off on 2026-11-25. Since 2026-11-25 (Opening Experience) the backdrop is the key art of the Sân cờ,

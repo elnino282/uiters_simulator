@@ -22,7 +22,7 @@ func _run() -> void:
 	result = CampusLayoutImporter.load_dir(config.data_dir)
 	_check(result.ok, "Phase 01 data validates")
 	builder = CampusPixelBuilder.new(result, config)
-	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/ui/title_screen.tscn", "F5 opens the title screen")
+	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/boot/splash.tscn", "F5 opens the boot splash, which leads to the title screen")
 	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	_check(main.get_script() == load("res://scripts/campus/campus_pixel_art.gd") and main.get_node_or_null("World/BuildingArt") != null, "main.tscn is the full pixel-art campus (inherits CampusPixelArt.tscn)")
 	main.free()

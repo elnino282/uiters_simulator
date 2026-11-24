@@ -44,7 +44,7 @@ func _test_window() -> void:
 	# The title screen and the shell apply the rule every frame: a resized window sends no signal in viewport mode.
 	var size := root.size
 	var stretch := root.content_scale_stretch
-	for scene: String in ["res://scenes/ui/title_screen.tscn", "res://scenes/main/game.tscn"]:
+	for scene: String in ["res://scenes/boot/splash.tscn", "res://scenes/ui/title_screen.tscn", "res://scenes/main/game.tscn"]:
 		var node := (load(scene) as PackedScene).instantiate()
 		if node is TitleScreen:
 			(node as TitleScreen).handle_navigation = false
