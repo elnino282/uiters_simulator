@@ -56,6 +56,7 @@ func _ready() -> void:
 	(%BottomPrev as Button).pressed.connect(cycle.bind(&"bottom", -1))
 	(%BottomNext as Button).pressed.connect(cycle.bind(&"bottom", 1))
 	(%Undo as Button).pressed.connect(undo)
+	(%Close as Button).pressed.connect(close)
 	_save.pressed.connect(_on_save)
 	_portrait.set_process(false)
 	(%PreviewStage as Control).resized.connect(_place_dolls)

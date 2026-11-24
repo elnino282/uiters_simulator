@@ -15,7 +15,7 @@ Chi tiết lộ trình: [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md). Không thêm a
 - **Widget dùng chung** (`scripts/ui/touch/`):
   - `TouchInput`: bơm trạng thái nhấn/nhả và `strength` vào `InputMap` qua `Input.parse_input_event(InputEventAction)` để đồng nhất cho cả polling và `_input`/`_unhandled_input`.
   - `VirtualStick` và `TouchActionButton`: tự đọc đa chạm (`InputEventScreenTouch`/`Drag` theo `event.index`) kèm chuột để test trên PC; tự `release_all()` khi ẩn hoặc thoát cây.
-- **HUD khám phá & sửa đầu vào** (`CampusTouchHud` trong `game.tscn`): hiện khi `EXPLORE` và cảm ứng đang bật, ẩn `KeyHints`, tự đẩy `VirtualStick` lên trên `ChatPanel` khi trong phòng. `SignView` và `CampusPixelMap` chuyển sang `_unhandled_input` (`GameplayRoot` đồng bộ bật/tắt `set_process_unhandled_input`); `DialogueBox` và `SignView` nhận chạm trực tiếp. `SettingsPage` có thêm hàng chọn **Cảm ứng** (`Tự động` / `Bật` / `Tắt`).
+- **HUD khám phá & sửa đầu vào** (`CampusTouchHud` trong `game.tscn`): hiện khi `EXPLORE` và cảm ứng đang bật, ẩn `KeyHints`, tự đẩy `VirtualStick` lên trên `ChatPanel` khi trong phòng. `SignView` và `CampusPixelMap` chuyển sang `_unhandled_input` (`GameplayRoot` đồng bộ bật/tắt `set_process_unhandled_input`); `DialogueBox` và `SignView` nhận chạm trực tiếp. `GameMenu` và `WardrobeScreen` có nút `%Close` phủ lên nhãn `Esc Đóng`; `ChatPanel` đóng khi chạm ra ngoài; `PianoCalibration` nhận chạm trên `BigKey`. `SettingsPage` có thêm hàng chọn **Cảm ứng** (`Tự động` / `Bật` / `Tắt`).
 
 ## Sân thử UIT Head Football (2026-11-19)
 

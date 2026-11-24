@@ -30,6 +30,15 @@ var over_map: bool = false
 func _ready() -> void:
 	hide()
 	_tabs.tab_changed.connect(func(tab: int) -> void: tab_requested.emit(tab as Tab))
+	(%Close as Button).pressed.connect(_on_close_pressed)
+
+
+func _on_close_pressed() -> void:
+	if over_map:
+		TouchInput.set_action(&"pause", true)
+		TouchInput.set_action(&"pause", false)
+	else:
+		close()
 
 
 func current_tab() -> Tab:

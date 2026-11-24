@@ -40,10 +40,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Esc is read before the GUI and the pause menu: it only closes the field.
+## Clicking/tapping outside the panel also closes it (for touch devices without Esc).
 func _input(event: InputEvent) -> void:
-	if _open and event.is_action_pressed(&"pause"):
+	if not _open:
+		return
+	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		close()
+		return
+	var tapped := event is InputEventScreenTouch and event.is_pressed()
+	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+	if tapped or clicked:
+		var pos: Vector2 = (event as InputEventScreenTouch).position if tapped else (event as InputEventMouseButton).position
+		var local := get_global_transform_with_canvas().affine_inverse() * pos
+		if not Rect2(Vector2.ZERO, size).has_point(local):
+			close()
 
 
 func is_open() -> bool:

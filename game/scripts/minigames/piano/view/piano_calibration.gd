@@ -47,8 +47,19 @@ func _ready() -> void:
 	(%Redo as Button).pressed.connect(restart)
 	(%Cancel as Button).pressed.connect(cancelled.emit)
 	(%BigKey as Control).draw.connect(_draw_key)
+	(%BigKey as Control).gui_input.connect(_on_big_key_input)
 	(%Pips as Control).draw.connect(_draw_pips)
 	hide()
+
+
+func _on_big_key_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or is_done():
+		return
+	var tapped := event is InputEventScreenTouch and event.is_pressed()
+	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+	if tapped or clicked:
+		(%BigKey as Control).accept_event()
+		tap(clock.song_ms(now_usec.call()))
 
 
 ## Opens with the offset in use now.
