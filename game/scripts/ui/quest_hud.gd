@@ -6,7 +6,9 @@ extends PanelContainer
 ## - CARD: "<period> · <quest>" and the current step. It shows by itself when a quest starts, a step changes or a
 ##   quest completes, then folds back after `peek_seconds` (4 s). Tab (`toggle_quest`) pins it open or folds it.
 ## - CHIP: a small "[Tab] Nhiệm vụ" reminder while a quest is active and the card is folded.
-## - HIDDEN: no active quest.
+## - HIDDEN: no active quest and no daily challenges.
+## Daily challenges (PD-069, show_daily): with no quest left to do, the card lists the day's challenges with their
+## progress and the chip reads "Thử thách". It opens by itself when they arrive and when one is finished.
 ## While another overlay holds the controls (dialogue, sign, map, see ModeController) it hides completely.
 ## `text` sets the card rows directly (previews): three lines are period, quest and step; two lines are a header
 ## and the step; one line is a single headline.
@@ -21,6 +23,13 @@ const HEADER_FORMAT := "%s · %s"
 ## Appended to a step that needs several landmarks (CHAPTER_1 step 4).
 const PROGRESS_FORMAT := "%s (%d/%d)"
 const CARD_WIDTH := 320.0
+const QUEST_CHIP := "Nhiệm vụ"
+const DAILY_CHIP := "Thử thách"
+## The daily card: its first row, and its headline with how many are done.
+const DAILY_META := "%s · Thử thách hôm nay"
+const DAILY_TITLE := "Đã xong %d/%d"
+const DAILY_ROW := "%s (%d/%d)"
+const DAILY_DONE_ROW := "%s · Xong"
 ## One short beat. The step row swaps palette colors instead of fading (no alpha, UI_STYLE §1).
 const FLASH_SECONDS := 0.25
 ## Ink text for the step row while it flashes: text on #e5ac69 is #222034 (UI_STYLE §2).
@@ -32,6 +41,8 @@ const FLASH_LABEL := &"UiInkLabel"
 		period = value
 		if _quest != null and _tracker != null and _tracker.current_objective(_quest) != null:
 			_show_objective(_quest)
+		elif _showing_daily:
+			_show_daily_text()
 		elif _lines.size() >= 3:
 			_lines[0] = META_FORMAT % period
 			_show_lines()
@@ -54,6 +65,10 @@ var _tracker: QuestTracker
 var _quest: QuestDefinition = null
 var _lines: PackedStringArray = PackedStringArray([""])
 var _pinned: bool = false
+## The day's challenges ({text, progress, target, done}); empty for none.
+var _daily: Array = []
+## True while the card's rows are the daily challenges.
+var _showing_daily: bool = false
 var _suppressed: bool = false
 var _flash_tween: Tween = null
 var _peek_tween: Tween = null
@@ -63,6 +78,7 @@ var _peek_tween: Tween = null
 @onready var _step: Label = %Step
 @onready var _flash: ColorRect = %Flash
 @onready var _chip: Control = %Chip
+@onready var _chip_label: Label = %Chip.get_node(^"Label")
 
 
 func _ready() -> void:
@@ -93,7 +109,50 @@ func show_current() -> void:
 	_set_flash(false)
 	_quest = null
 	_pinned = false
-	view = View.HIDDEN
+	if _daily.is_empty():
+		view = View.HIDDEN
+	else:
+		_show_daily_text()
+		view = View.CHIP
+
+
+## The day's challenges (ServerDaily.state's `challenges`): they fill the card while no quest is left to do. The card
+## opens for a moment when they first arrive and when one more is finished; an empty list takes them away.
+func show_daily(challenges: Array) -> void:
+	var first := _daily.is_empty()
+	var more_done := _count_done(challenges) > _count_done(_daily)
+	_daily = challenges
+	if has_active_quest() or (_peek_tween != null and not _showing_daily):
+		return  # a quest, or its "Hoàn thành" line, has the card; the challenges follow it
+	if _daily.is_empty():
+		_stop_peek()
+		_showing_daily = false
+		_pinned = false
+		view = View.HIDDEN
+		return
+	_show_daily_text()
+	if first or more_done:
+		_peek()
+	elif view == View.HIDDEN:
+		view = View.CHIP
+	if more_done and not first:
+		_set_flash(true)
+		_flash_tween = create_tween()
+		_flash_tween.tween_interval(FLASH_SECONDS)
+		_flash_tween.tween_callback(_set_flash.bind(false))
+
+
+func _show_daily_text() -> void:
+	_showing_daily = true
+	var rows := PackedStringArray()
+	for challenge: Dictionary in _daily:
+		rows.append(DAILY_DONE_ROW % str(challenge.text) if bool(challenge.done)
+				else DAILY_ROW % [str(challenge.text), int(challenge.progress), int(challenge.target)])
+	text = "%s\n%s\n%s" % [DAILY_META % period, DAILY_TITLE % [_count_done(_daily), _daily.size()], "\n".join(rows)]
+
+
+static func _count_done(challenges: Array) -> int:
+	return challenges.filter(func(challenge: Dictionary) -> bool: return bool(challenge.done)).size()
 
 
 ## The period of the day for the card's first row; the shell's clock sends it (ClockPanel.period_changed).
@@ -103,7 +162,7 @@ func set_period(value: String) -> void:
 
 ## Tab: pins the card open, or folds it to the chip. Returns false when there is nothing to show.
 func toggle() -> bool:
-	if _suppressed or not has_active_quest():
+	if _suppressed or not (has_active_quest() or _showing_daily):
 		return false
 	_stop_peek()
 	_pinned = view != View.CARD
@@ -144,12 +203,14 @@ func _on_completed(quest: QuestDefinition) -> void:
 	_set_flash(false)
 	_quest = null
 	_pinned = false
+	_showing_daily = false
 	text = "Hoàn thành: %s" % quest.title
 	_peek()
 
 
 func _show_objective(quest: QuestDefinition) -> void:
 	_quest = quest
+	_showing_daily = false
 	var objective := _tracker.current_objective(quest)
 	text = "%s\n%s" % [HEADER_FORMAT % [period, quest.title], step_text(objective) if objective else ""]
 
@@ -174,7 +235,14 @@ func _peek() -> void:
 
 func _end_peek() -> void:
 	_peek_tween = null
-	view = View.CHIP if has_active_quest() else View.HIDDEN
+	if has_active_quest():
+		view = View.CHIP
+	elif _daily.is_empty():
+		view = View.HIDDEN
+	else:
+		# The quests are done (or their "Hoàn thành" line has shown): the day's challenges take the card.
+		_show_daily_text()
+		view = View.CHIP
 
 
 func _stop_peek() -> void:
@@ -188,6 +256,7 @@ func _show_lines() -> void:
 		return
 	var chip := view == View.CHIP
 	_chip.visible = chip
+	_chip_label.text = DAILY_CHIP if _showing_daily else QUEST_CHIP
 	var count := _lines.size()
 	_meta.visible = not chip and count >= 2
 	_meta.text = _lines[0] if count >= 2 else ""

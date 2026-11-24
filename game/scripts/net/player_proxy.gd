@@ -27,6 +27,7 @@ func follow(player: RemotePlayer) -> void:
 func _ready() -> void:
 	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
 	_overhead.set_display_name(source.display_name)
+	_overhead.set_title(source.title)
 	_apply_look()
 
 
@@ -56,6 +57,8 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if source.avatar_json != _look_json:
 		_apply_look()
+	if source.title != _overhead.title():
+		_overhead.set_title(source.title)
 
 
 ## A small eighth note beside the head while the member plays.

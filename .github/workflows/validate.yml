@@ -117,6 +117,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/classroom_session_test.gd
       - name: Classroom online (sit, lesson, HUD, get up, PD-067, C3)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_online_test.gd
+      - name: Daily challenges (rules, pool, NPC match rounds, card, title, PD-069)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/daily_test.gd
       - name: Piano core (chart, judge, rules, clock, G7)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/piano_core_test.gd
       - name: Piano in the shell (song list, play, pause, result, calibration, G7)

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CourtAreas" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/court_areas.gd" id="1_areas"]
+
+[resource]
+script = ExtResource("1_areas")
+areas = Dictionary[StringName, Rect2]({
+&"loc_football_pitch": Rect2(-87, -2471, 410, 406)
+})
+metadata/note = "Bounding box of FootballPitchGround in main.tscn (352x224, turned 43.66 degrees about (118, -2268)); placement provisional like the pitch itself (PD-066)."

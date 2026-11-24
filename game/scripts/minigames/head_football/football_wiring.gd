@@ -7,7 +7,8 @@ extends RefCounted
 ## screen back; from Kiểu đấu it leaves. Học chơi opens from its card and from the controls page; the first time
 ## Kiểu đấu opens it asks once whether to learn first. The question asked and the chapters finished are kept on this
 ## device (LocalSettings section `football`; without settings, tests, the question is not asked and the chapters are
-## kept for the session). Matches against the computer are offline and not rated; `match_finished` reports each one.
+## kept for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
+## each one, and online the server keeps its result (bind_net).
 
 signal match_finished(court_id: StringName, summary: Dictionary)
 signal closed
@@ -37,11 +38,17 @@ var player_look: Callable
 ## This device's settings (the shell gives them), or null.
 var settings: LocalSettings
 var _chapters_done: Array = []
+var _net: NetClient
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 	modes = mode_controller
 	host = minigame_host
+
+
+## Online, each match against the computer is reported to the server (ServerScores, NpcMatchScoreGame).
+func bind_net(net: NetClient) -> void:
+	_net = net
 
 
 func is_open() -> bool:
@@ -104,10 +111,14 @@ func _start_match() -> void:
 	next_seed = 0
 	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
 	game.start(difficulty, rng_seed)
+	if _net != null:
+		_net.open_round(NpcMatchScoreGame.FOOTBALL, court_id, String(difficulty))
 
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
+	if _net != null:
+		_net.finish_round(NpcMatchScoreGame.FOOTBALL, summary)
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
 	result.connect(&"rematch_requested", _start_match)

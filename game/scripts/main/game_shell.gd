@@ -16,6 +16,8 @@ extends Node
 ## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost; the piano
 ## in Tòa A opens the piano flow (PianoWiring, G7). The seats of the classroom in Tòa C open the classroom
 ## (ClassroomWiring, PD-067).
+## Daily challenges (PD-069): in a room the server sends the day's three challenges; DailyWiring shows them on the
+## quest card once the quests are done, and the title they earn sits over the player's own name tag.
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
@@ -68,6 +70,8 @@ var menu: MenuWiring
 ## The screen for an unreachable server or a lost connection, and the choice to go on without one.
 var connection: ConnectionWiring
 var menu_pages: MenuPages
+## The day's challenges on the quest card and the title they earn (PD-069).
+var daily: DailyWiring
 
 
 func _ready() -> void:
@@ -121,6 +125,7 @@ func _ready() -> void:
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
+	football.bind_net(net)
 	classroom = ClassroomWiring.new(gameplay.modes, minigame_host)
 	classroom.bind_net(net)
 	classroom.player = func() -> Player: return gameplay.player
@@ -135,6 +140,9 @@ func _ready() -> void:
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
+	if quest_hud is QuestHud:
+		daily = DailyWiring.new(net, quest_hud as QuestHud, toast)
+		daily.changed.connect(_refresh_bottom_hud)
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker, level_host)
 	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
@@ -321,6 +329,8 @@ func _on_left_room() -> void:
 	room_panel.clear()
 	_room_shown = false
 	_in_room = false
+	if daily != null:
+		daily.clear()
 	chat_panel.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	_refresh_bottom_hud()
@@ -379,6 +389,7 @@ func _refresh_bottom_hud() -> void:
 	menu_pages.refresh_explored()
 	if gameplay.player != null:
 		gameplay.player.overhead().set_display_name(SELF_NAME if _in_room else "")
+		gameplay.player.overhead().set_title(daily.title if _in_room and daily != null else "")
 
 
 ## Moves the quest card to `top`, keeping its height (it grows downward with its lines).

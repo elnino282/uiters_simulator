@@ -153,6 +153,9 @@ func _start_match() -> void:
 	next_seed = 0
 	screen.my_look = _player_look()
 	screen.start(mode, difficulty, rng_seed)
+	# The server notes the match (ServerScores, NpcMatchScoreGame); offline nothing is sent.
+	if _net != null:
+		_net.open_round(NpcMatchScoreGame.BASKETBALL, court_id, String(difficulty))
 
 
 ## Học chơi: the chapter screen.
@@ -195,6 +198,8 @@ func _on_chapter_completed(chapter: int) -> void:
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
+	if _net != null:
+		_net.finish_round(NpcMatchScoreGame.BASKETBALL, summary)
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
 	result.connect(&"rematch_requested", _start_match)

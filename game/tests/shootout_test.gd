@@ -20,7 +20,7 @@ const COURTS := {
 }
 const MENU_TEXT := {
 	"BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Sân bóng rổ", "ShootoutCard/Rows/Title": "Ném bóng",
-	"ShootoutCard/Rows/Line1": "Kéo chuột để ngắm · thả để ném", "ShootoutCard/Rows/Line2": "Ném càng nhiều quả càng tốt",
+	"ShootoutCard/Rows/Line1": "Kéo lên phía rổ · thả để ném", "ShootoutCard/Rows/Line2": "Ném càng nhiều quả càng tốt",
 	"%PlayShootout": "Arcade · 60 giây", "%PlayPractice": "Luyện tập", "VersusCard/Rows/Title": "Đối kháng",
 	"VersusCard/Rows/Line1": "1v1 · nhìn ngang · 2 rổ", "VersusCard/Rows/Line2": "60 giây · 2/3 điểm · Siêu ném",
 	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chơi Đối kháng",

@@ -169,6 +169,18 @@ func add_score(player_id: int, game: String, score: int, accuracy: float, detail
 			[player_id, game, song_id, score, accuracy, detail_json, at])
 
 
+## Every saved round of `player_id` from Unix time `since` up to (not including) `until`, oldest first:
+## {game, song_id, score, accuracy, detail} with the details parsed (the daily challenges, PD-069).
+func rounds_between(player_id: int, since: int, until: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for row: Dictionary in _select("""SELECT game, song_id, score, accuracy, detail_json FROM scores
+			WHERE player_id = ? AND created_at >= ? AND created_at < ? ORDER BY created_at ASC, id ASC""", [player_id, since, until]):
+		var detail: Variant = JSON.parse_string(str(row.detail_json))
+		out.append({"game": str(row.game), "song_id": str(row.song_id), "score": int(row.score),
+				"accuracy": float(row.accuracy), "detail": detail if detail is Dictionary else {}})
+	return out
+
+
 ## The best score of `player_id` in `game` (and `song_id`) since Unix time `since` (-1 if none).
 func best_score(player_id: int, game: String, since: int = 0, song_id: String = "") -> int:
 	var rows := _select("SELECT MAX(score) AS best FROM scores WHERE player_id = ? AND game = ? AND song_id = ? AND created_at >= ?",
