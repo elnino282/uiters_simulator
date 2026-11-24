@@ -270,7 +270,24 @@ Chi tiết đầy đủ ở [PIANO.md](PIANO.md). Tóm tắt những gì đã c�
   - `ClassSchedule` và `ClassSubject` (`class_schedule.tres`) cho biết thứ nào học môn nào, theo giờ Việt Nam.
   - `QuestionBank` và `ClassQuestion` đọc `data/minigames/classroom/questions/<môn>.json` (format 1), kiểm chặt như `PianoChart`, cùng luật với `tools/check_questions.py`.
   - `ClassBot` là NPC bạn học có seed riêng.
-  - Từ C2 chưa có node hay wiring nào dùng các lớp này. `ClassSession` trên server sẽ dùng chúng từ C3.
+  - `ClassroomPlaces` (`classroom_places.tres`) chứa 36 điểm ngồi của `toa_c_classroom.tscn`; server và client cùng dùng.
+- **Lớp học online (PD-067, C3).**
+  - **Server:**
+    - `ServerClassroom` (`scripts/net/server_classroom.gd`) do `NetServer.start()` tạo, chạy theo `physics_frame` như `ServerMatches`.
+    - Nó giữ một `ClassSession` cho mỗi phòng (`scripts/minigames/classroom/net/class_session.gd`).
+    - `ClassSession` là RefCounted, gửi mọi thứ qua Callable `send`, dùng máy trạng thái `LOBBY → READ → ANSWER → REVEAL → BOARD` (×5) `→ RESULT`. Nó giữ ghế, NPC, câu hỏi và điểm.
+    - `ServerClassroom` chỉ cho ngồi khi người chơi ở level lớp học và đứng gần ghế. Người rời phòng hoặc rời level thì bị cho đứng dậy (`_leave`, `_on_level_submitted`).
+  - **RPC:** node `Classroom` (`NetClassroom`) trong `net_room.tscn`.
+    - Client gửi lên: `sit`, `stand`, `answer`, `request_state`.
+    - Server gửi xuống (một Dictionary dạng JSON): `state`, `question`, `choices`, `progress`, `reveal`, `board`, `result`, `refused`.
+  - **Client:**
+    - `ClassroomWiring` do `GameShell` tạo, mở ra từ 36 `MinigameEntry` ghế (`game_id` `classroom`, `court_id` `seat_NN`). Nó giữ chế độ `MINIGAME` khi người chơi đang ngồi.
+    - Nó dùng `Player.sit_at` / `stand_up` để ngồi và đứng.
+    - HUD là `ClassroomScreen`, đặt trong `MinigameHost`.
+    - NPC được vẽ bằng `ClassroomCrowd` (`LevelFacade.classroom_crowd`).
+    - Người khác đang ngồi có `RemotePlayer.seated`, nên proxy của họ ngồi.
+    - Phím trả lời là action `cl_answer_1…4` (phím 1–4); Esc (`pause`) để đứng dậy.
+    - `Interactable.show_hint = false` tắt icon gợi ý trên ghế.
 - **Điểm theo game (PD-056).** `ServerScores.games` giữ một `ScoreGame` cho mỗi game ID (`ShootoutScoreGame`, `PianoScoreGame`);
   phần mở lượt, kiểm tra thời gian, lưu, BXH dùng chung. `open_round` và `request_board` có thêm `variant` (bài và độ khó của piano);
   `AccountStore` lọc theo `scores.song_id`. Mọi câu trả lời của server có trường `game` để mỗi wiring chỉ nhận phần của mình.

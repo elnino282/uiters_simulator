@@ -653,3 +653,13 @@ PD-036 is superseded by the same owner decision; there is no replacement row.
   - `ClassQuestion`: một câu hỏi;
   - `ClassSubject`: một môn trong lịch môn.
 
+  Ghi chú khi làm C3 (2026-11-23), theo đúng PD-067 với vài chi tiết cụ thể hơn:
+  - **Server gửi thêm 3 loại tin:** `choices` (đáp án chỉ gửi khi hết 3 giây đọc), `progress` (số người đã trả lời) và `refused`.
+  - **Client gửi thêm:** `stand` và `request_state`.
+  - **Chưa làm:** tin `podium` (C6), và các action `cl_raise_hand` (C4), `cl_present` (C6).
+  - **Dữ liệu và hiển thị:**
+    - `classroom_places.tres` (`ClassroomPlaces`) chứa 36 ghế; thảm của hiệp 3 sẽ thêm vào đây ở C5;
+    - `LevelFacade` có thêm trường `classroom_crowd` (giống các trường riêng của từng level như `campus_map`);
+    - `Interactable.show_hint` để tắt icon gợi ý trên ghế.
+  - Không có autoload, plugin hay schema mới.
+

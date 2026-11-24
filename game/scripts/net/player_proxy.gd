@@ -4,7 +4,7 @@ extends Node2D
 ## which is parked while the interior is active (PD-049); this local node follows it: same interpolated position
 ## (already in the interior's coordinates), look, name tag and chat bubbles. Presentation only; made and freed by
 ## LevelPresence. A member who plays the piano (RemotePlayer.playing_piano, G7) sits facing the piano with a note
-## bobbing over its head.
+## bobbing over its head; a member seated in the classroom (RemotePlayer.seated, PD-067) sits facing the board.
 
 const INK := Color("222034")
 const NOTE := Color("e5ac69")
@@ -42,14 +42,17 @@ func _process(delta: float) -> void:
 	var before := position
 	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
 	var moved := position - before
-	if source.playing_piano:
+	var sits := source.playing_piano or source.seated
+	if sits:
 		_sprite.set_facing(&"up")
-		_bob += delta
-		queue_redraw()
 	else:
 		_sprite.update_motion(moved, moved)
-	if _sprite.sitting != source.playing_piano:
-		_sprite.sitting = source.playing_piano
+	if source.playing_piano:
+		_bob += delta
+		queue_redraw()
+	if _sprite.sitting != sits:
+		_sprite.sitting = sits
+		_sprite.position.y = -ClassroomPlaces.SIT_RAISE if source.seated else 0
 		queue_redraw()
 	if source.avatar_json != _look_json:
 		_apply_look()

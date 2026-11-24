@@ -33,7 +33,7 @@ func shown_targets() -> Array[Interactable]:
 	if not active or _sensor == null:
 		return result
 	for target in _sensor.nearby():
-		if _detector != null and target == _detector.focus:
+		if not target.show_hint or (_detector != null and target == _detector.focus):
 			continue
 		if exclude_point != Vector2.INF and target.global_position.distance_to(exclude_point) <= SAME_TARGET_DISTANCE:
 			continue
