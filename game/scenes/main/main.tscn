@@ -83,6 +83,7 @@
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_2.tres" id="107_loc_court_2"]
 [ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings.tscn" id="108_court_markings"]
 [ext_resource type="PackedScene" path="res://scenes/world/football_pitch.tscn" id="109_football_pitch"]
+[ext_resource type="Script" path="res://scripts/world/building_occlusion_controller.gd" id="110_occlusion"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4680,6 +4681,15 @@ camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry")]
 play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry")]
 metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost loads the campus."
+
+[node name="BuildingOcclusion" type="Node" parent="." node_paths=PackedStringArray("player", "canopies", "silhouette")]
+script = ExtResource("110_occlusion")
+player = NodePath("../World/Player")
+building_roots = Array[NodePath]([NodePath("../World/ToaB"), NodePath("../World/ToaE"), NodePath("../World/ToaC"), NodePath("../World/ToaD"), NodePath("../World/NhaAn"), NodePath("../World/CafeVoi")])
+single_sprites = Array[NodePath]([NodePath("../World/BuildingArt/building_07")])
+canopies = [NodePath("../World/LinkCE/CanopyFade"), NodePath("../World/NhaAn/CanopyFade"), NodePath("../World/CafeVoi/FadeTarp"), NodePath("../World/CafeVoi/FadeUmbrella0"), NodePath("../World/CafeVoi/FadeUmbrella1"), NodePath("../World/CafeVoi/FadeUmbrella2")]
+silhouette = NodePath("../World/Player/PlayerSilhouette")
+metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings plus player silhouette sync (PD-072)."
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]
 

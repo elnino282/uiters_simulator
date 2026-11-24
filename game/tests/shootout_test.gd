@@ -62,13 +62,12 @@ func run_tests() -> void:
 
 
 func _fits(control: Control) -> bool:
-	var variation := control.theme_type_variation
-	var bold := control is Button or variation in BOLD or variation in BIG
-	var scale := 2.0 if variation in BIG else 1.0
+	var font := control.get_theme_font(&"font")
+	var size := control.get_theme_font_size(&"font_size")
 	var room := control.size.x
 	if control is Button:
 		room -= control.get_theme_stylebox(&"normal").get_minimum_size().x
-	return text_width(control.get("text"), bold) * scale <= room + 0.5
+	return font.get_string_size(control.get("text"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room + 0.5
 
 
 ## Copy, safe margin, whole pixels and fitting text of a minigame screen.

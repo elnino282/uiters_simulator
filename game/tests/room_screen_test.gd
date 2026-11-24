@@ -102,8 +102,9 @@ func _test_layout() -> void:
 	await ticks(2)
 	check(screen.theme == null, "The room screen uses the project theme (G2f: one theme, one font)")
 	var font := screen.get_theme_font(&"font")
-	check(font.resource_path.ends_with("uiters_pixel_regular.fnt"), "Text uses Uiters Pixel (%s)" % font.resource_path)
-	check_eq(screen.get_theme_font_size(&"font_size"), 16, "at 16 px")
+	var base := (font as FontVariation).base_font if font is FontVariation else font
+	check(base.resource_path.ends_with("be_vietnam_pro_medium.ttf"), "Text uses Be Vietnam Pro (%s)" % base.resource_path)
+	check_eq(screen.get_theme_font_size(&"font_size"), 10, "at 10 px logical")
 	for card_name in ["CardPublic", "CardCode", "CardCreate", "NamePanel", "TitleFrame"]:
 		var card := screen.get_node(card_name) as NinePatchRect
 		var rect := card.get_global_rect()

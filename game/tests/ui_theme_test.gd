@@ -5,7 +5,8 @@ extends SceneTreeTest
 
 const THEME_PATH := "res://assets/ui/ui_theme.tres"
 const FONT_DIR := "res://assets/ui/font/"
-const FONTS: Array[String] = ["uiters_pixel_regular", "uiters_pixel_bold"]
+const BM_FONTS: Array[String] = ["uiters_pixel_regular", "uiters_pixel_bold"]
+const TTF_FONTS: Array[String] = ["be_vietnam_pro_medium", "be_vietnam_pro_bold"]
 const DIALOGUE_DIR := "res://data/dialogue"
 const UI_SCENES: Array[String] = [
 	"res://scenes/ui/dialogue_box.tscn",
@@ -19,7 +20,10 @@ const UI_SCENES: Array[String] = [
 	"res://scenes/ui/bag_screen.tscn",
 ]
 const VIETNAMESE := "ĂÂĐÊÔƠƯăâđêôơưÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
-const BODY_SIZE := 16
+const EXTRA_CHARS := "üÜ₫…"
+const PIXEL_ARROW_CHARS := "←→↑↓"
+const BODY_SIZE := 10
+const SUBHEADING_SIZE := 16
 const TITLE_SIZE := 32
 const DIALOGUE_HEIGHT := 50.0
 
@@ -42,7 +46,7 @@ func run_tests() -> void:
 
 
 func _test_font_import() -> void:
-	for font_name in FONTS:
+	for font_name in BM_FONTS:
 		var config := ConfigFile.new()
 		check_eq(config.load(FONT_DIR + font_name + ".fnt.import"), OK, font_name + ": font import file loads")
 		check_eq(config.get_value("remap", "importer"), "font_data_bmfont", font_name + " is imported as a BMFont")
@@ -52,23 +56,41 @@ func _test_font_import() -> void:
 		var page := ConfigFile.new()
 		check_eq(page.load(FONT_DIR + font_name + ".png.import"), OK, font_name + ": page import file loads")
 		check_eq(page.get_value("remap", "importer"), "skip", font_name + " page is embedded in the font, not a texture")
-	check(theme.get_font(&"font", &"Button").resource_path.ends_with("uiters_pixel_bold.fnt"), "Buttons use Uiters Pixel Bold")
+	for font_name in TTF_FONTS:
+		var config := ConfigFile.new()
+		check_eq(config.load(FONT_DIR + font_name + ".ttf.import"), OK, font_name + ": TTF import file loads")
+		check_eq(config.get_value("remap", "importer"), "font_data_dynamic", font_name + " is imported as a dynamic font")
+		check_eq(config.get_value("params", "allow_system_fallback"), false, font_name + " disables system fallback")
+		check_eq(config.get_value("params", "fallbacks"), [], font_name + " has no fallback font")
+		check_eq(config.get_value("params", "compress"), true, font_name + " font data is stored losslessly")
+	var body_base := (theme.default_font as FontVariation).base_font if theme.default_font is FontVariation else theme.default_font
+	var button_font := theme.get_font(&"font", &"Button")
+	var button_base := (button_font as FontVariation).base_font if button_font is FontVariation else button_font
+	check(body_base.resource_path.ends_with("be_vietnam_pro_medium.ttf"), "Body uses Be Vietnam Pro Medium")
+	check(button_base.resource_path.ends_with("be_vietnam_pro_bold.ttf"), "Buttons use Be Vietnam Pro Bold")
+	check(theme.get_font(&"font", &"UiTitleLabel").resource_path.ends_with("uiters_pixel_bold.fnt"), "Display titles use Uiters Pixel v2 Bold")
+	check(theme.get_font(&"font", &"OnlineLogo").resource_path.ends_with("uiters_pixel_bold.fnt"), "Logo uses Uiters Pixel v2 Bold")
 
 
 func _test_font_and_scale() -> void:
 	var font := theme.default_font
+	var display_font := theme.get_font(&"font", &"UiTitleLabel")
 	check(font != null, "Theme has a default font")
 	if font == null:
 		return
-	for c in VIETNAMESE:
-		check(font.has_char(c.unicode_at(0)), "Font has " + c)
+	for c in VIETNAMESE + EXTRA_CHARS:
+		check(font.has_char(c.unicode_at(0)), "Body font has " + c)
+		check(display_font.has_char(c.unicode_at(0)), "Display font has " + c)
+	for c in PIXEL_ARROW_CHARS:
+		check(display_font.has_char(c.unicode_at(0)), "Display font has arrow " + c)
 	for file in DirAccess.get_files_at(DIALOGUE_DIR):
 		var data := load(DIALOGUE_DIR.path_join(file)) as DialogueData
 		for line in data.lines:
 			for c in line.speaker + line.text:
 				check(font.has_char(c.unicode_at(0)), "Font has '%s' from %s" % [c, file])
-	check_eq(theme.default_font_size, BODY_SIZE, "Body size is the font's native 16 px")
-	check_eq(theme.get_font_size(&"font_size", &"UiTitleLabel"), TITLE_SIZE, "Title size is the font's 2x size")
+	check_eq(theme.default_font_size, BODY_SIZE, "Body size is 10 px logical (high-DPI in canvas_items)")
+	check_eq(theme.get_font_size(&"font_size", &"OnlineSubheading"), SUBHEADING_SIZE, "Subheading size is 16 px logical")
+	check_eq(theme.get_font_size(&"font_size", &"UiTitleLabel"), TITLE_SIZE, "Title size is the pixel font's 2x size")
 	check_eq(theme.get_constant(&"line_spacing", &"Label"), 2, "Body line pitch is 18 px")
 	check_eq(theme.get_color(&"font_color", &"Label").to_html(false), "3f3f55", "Body text color")
 	check_eq(theme.get_color(&"font_color", &"UiMetaLabel").to_html(false), "987051", "Secondary text color")
