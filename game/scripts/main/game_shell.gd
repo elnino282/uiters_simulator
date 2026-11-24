@@ -45,6 +45,7 @@ const EMOTES_READY := false
 @export var chat_panel: ChatPanel
 @export var emote_bar: Control
 @export var key_hints: Control
+@export var touch_hud: CampusTouchHud
 ## Where the display name is remembered (tests use their own file).
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
 
@@ -130,6 +131,7 @@ func _ready() -> void:
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
 	menu.fill_page = menu_pages.fill
 	menu_pages.logout_requested.connect(_on_logout_requested)
+	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
 	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, basketball.versus)
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	gameplay.inventory.item_added.connect(_on_item_added)
@@ -160,8 +162,23 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	for entry in facade.minigame_entries:
 		if not entry.minigame_requested.is_connected(_on_minigame_requested):
 			entry.minigame_requested.connect(_on_minigame_requested)
+	if touch_hud != null and facade.detector != null and not facade.detector.focus_changed.is_connected(_on_detector_focus_changed):
+		facade.detector.focus_changed.connect(_on_detector_focus_changed)
 	_apply_look()
 	_refresh_bottom_hud()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		var was := TouchSettings.is_enabled(LocalSettings.new(settings_path))
+		TouchSettings.note_touch_event(event)
+		if not was and TouchSettings.is_enabled(LocalSettings.new(settings_path)):
+			_refresh_bottom_hud()
+
+
+func _on_detector_focus_changed(target: Interactable) -> void:
+	if touch_hud != null:
+		touch_hud.set_has_focus(target != null)
 
 
 func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
@@ -364,6 +381,7 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 func _refresh_bottom_hud() -> void:
 	var free := gameplay.modes.is_exploring() or _chat_holds_menu
 	var in_match := basketball != null and basketball.versus.is_online_match()
+	var touch := TouchSettings.is_enabled(LocalSettings.new(settings_path))
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
 	emote_bar.visible = EMOTES_READY and _in_room and free
@@ -373,7 +391,9 @@ func _refresh_bottom_hud() -> void:
 	var card := tracker != null and tracker.visible and tracker.view == QuestHud.View.CARD
 	room_panel.visible = _room_shown and free and not card
 	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP if room_panel.visible else _quest_top)
-	key_hints.visible = free
+	key_hints.visible = free and not touch
+	if touch_hud != null:
+		touch_hud.configure(touch, gameplay.modes.is_exploring(), _in_room, gameplay.campus_map != null)
 	clock_panel.visible = free
 	menu_pages.display_name = _display_name
 	menu_pages.refresh_explored()

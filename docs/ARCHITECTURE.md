@@ -5,7 +5,17 @@
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
 > minigames since G6 (PD-044…046): Ném bóng, and the piano since G7. Versus (G8, G9) is in
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
-> friends (G10).
+> friends (G10). Touch UI (Pha 1, PD-068) adds shared multi-touch widgets for campus exploration.
+
+## Giao diện cảm ứng (PD-068, Pha 1 — 2026-11-24)
+
+Chi tiết lộ trình: [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md). Không thêm autoload và không đổi logic mô phỏng (`Player`, `MatchSim`, `FootballMatch`, `PianoJudge`).
+
+- **`TouchSettings`** (`scripts/state/touch_settings.gd`): đọc/ghi mục `settings/touch_mode` (`auto` / `on` / `off`, mặc định `auto`) qua `LocalSettings`. Chế độ `auto` bật khi chạy trên `web_android` / `web_ios` / `mobile` hoặc sau lần chạm màn hình đầu tiên trong phiên (không dùng `DisplayServer.is_touchscreen_available()` để tránh bật nhầm trên laptop màn cảm ứng).
+- **Widget dùng chung** (`scripts/ui/touch/`):
+  - `TouchInput`: bơm trạng thái nhấn/nhả và `strength` vào `InputMap` qua `Input.parse_input_event(InputEventAction)` để đồng nhất cho cả polling và `_input`/`_unhandled_input`.
+  - `VirtualStick` và `TouchActionButton`: tự đọc đa chạm (`InputEventScreenTouch`/`Drag` theo `event.index`) kèm chuột để test trên PC; tự `release_all()` khi ẩn hoặc thoát cây.
+- **HUD khám phá & sửa đầu vào** (`CampusTouchHud` trong `game.tscn`): hiện khi `EXPLORE` và cảm ứng đang bật, ẩn `KeyHints`, tự đẩy `VirtualStick` lên trên `ChatPanel` khi trong phòng. `SignView` và `CampusPixelMap` chuyển sang `_unhandled_input` (`GameplayRoot` đồng bộ bật/tắt `set_process_unhandled_input`); `DialogueBox` và `SignView` nhận chạm trực tiếp. `SettingsPage` có thêm hàng chọn **Cảm ứng** (`Tự động` / `Bật` / `Tắt`).
 
 ## Audit Sprint 3 (2026-11-24)
 
@@ -57,7 +67,7 @@ autoload, node type or decision.
   frame. `set_panel` only refits (`_fit`). The map redraws when the pin blinks or the player's marker moves, not every
   frame. Measured on the development Mac without vsync: map open 23.98 ms → 1.39 ms a frame (1,629 → 242 draw calls),
   `set_panel` 164 ms → 0.01 ms, coming back from an interior 184 ms → 4 ms.
-- **Scaling (PD-068):** `PixelScale` (`scripts/main/pixel_scale.gd`, static) keeps whole-number scaling whenever the
+- **Scaling (PD-069):** `PixelScale` (`scripts/main/pixel_scale.gd`, static) keeps whole-number scaling whenever the
   window holds twice the 640x360 base and switches the root window to fractional scaling below that. The title screen
   and the shell call `PixelScale.apply(get_window())` every frame: in `viewport` stretch mode Godot 4.7.2 sends no
   `size_changed` signal and no `NOTIFICATION_WM_SIZE_CHANGED` to nodes when the window is resized (measured), so
