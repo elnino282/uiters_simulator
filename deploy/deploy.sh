@@ -37,10 +37,9 @@ echo "== export Linux Server"
 for f in index.html index.wasm index.pck index.js; do [[ -s "$stage/web/$f" ]] || { echo "missing web/$f" >&2; exit 1; }; done
 [[ -s "$stage/server/uiters_server.pck" ]] || { echo "missing server pck" >&2; exit 1; }
 rm -f "$stage"/export-*.log
-# The loading screen of web/shell.html: its photo, wordmark and logo, and the title's key art it settles on.
+# The loading screen of web/shell.html shows the boot splash's own logo.
 mkdir -p "$stage/web/opening"
-cp game/web/opening/hero.webp game/web/opening/wordmark.png game/web/opening/uit_logo.png "$stage/web/opening/"
-cp game/assets/ui/title/ui_title_flag_yard_v01.png "$stage/web/opening/title.png"
+cp game/assets/ui/boot/ui_logo_uit_mark_v01.png "$stage/web/opening/logo.png"
 
 echo "== precompress (brotli + gzip)"
 for f in "$stage"/web/*.{wasm,pck,js,html}; do

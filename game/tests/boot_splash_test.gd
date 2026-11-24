@@ -1,13 +1,19 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/boot_splash_test.gd
-## Boot splash (PD-071): its config, the full and the short intro, the Web press gate, skipping, the title it hosts
-## and the music it keeps playing over it, coming back in the same run, and the project's main scene.
+## Boot splash (PD-071): its config, the look (light screen, unframed logo, blue text), the intro on a desktop build,
+## the Web press gate that continues the page's loading screen, the voice on every start, skipping, the title it
+## hosts and the music it keeps playing over it, coming back in the same run, and the project's main scene.
 
 const SPLASH := "res://scenes/boot/splash.tscn"
 const CONFIG := "res://data/boot/boot_splash.tres"
+const SHELL := "res://web/shell.html"
 const TEST_SETTINGS := "user://test_boot_settings.cfg"
 const SCREEN_SIZE := Vector2(640, 360)
 const SLOGAN := "Chọn UIT, chọn để dẫn đầu"
+const PAPER := "eee5cf"
+const LOGO_BLUE := "0954d3"
+## Where the logo stands in the 640 x 360 view; the page's loading screen draws it at the same place.
+const LOGO_RECT := Rect2(276, 104, 88, 88)
 
 ## A script error ends a coroutine silently, so the summary alone cannot prove the suite finished.
 var _done: bool = false
@@ -16,9 +22,11 @@ var _done: bool = false
 func run_tests() -> void:
 	_test_config()
 	_test_project()
-	await _test_full_intro()
-	await _test_short_intro()
+	_test_loading_page()
+	await _test_look()
+	await _test_desktop_intro()
 	await _test_web_gate()
+	await _test_voice_every_time()
 	await _test_skip()
 	await _test_title_and_music()
 	await _test_return_in_the_same_run()
@@ -34,7 +42,7 @@ func _forget() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
-## A fresh device and a fresh run unless `keep` is set; no probe and no background loading unless asked.
+## A fresh run unless `keep` is set; no probe and no loading ahead unless asked.
 func _mount(properties: Dictionary = {}, keep: bool = false) -> BootSplash:
 	if not keep:
 		_forget()
@@ -99,25 +107,46 @@ func _test_project() -> void:
 	check_eq(BootSplash.TITLE_SCENE, "res://scenes/ui/title_screen.tscn", "The splash opens the unchanged title screen")
 
 
-## A desktop build on a new device: no press, the whole intro in its order, then the title.
-func _test_full_intro() -> void:
+## The page's loading screen is the same picture: the same logo place, ground colour and block sizes.
+func _test_loading_page() -> void:
+	var page := FileAccess.get_file_as_string(SHELL)
+	var config := load(CONFIG) as BootSplashConfig
+	check(page.contains("const LOGO = { x: %d, y: %d, size: %d };" % [int(LOGO_RECT.position.x), int(LOGO_RECT.position.y), int(LOGO_RECT.size.x)]), "The loading page draws the logo where the splash has it")
+	var blocks := ", ".join(Array(config.logo_blocks).map(func(block: int) -> String: return str(block)))
+	check(page.contains("const BLOCKS = [%s];" % blocks), "in the splash's block sizes")
+	check(page.contains("#" + PAPER) and page.contains("#" + LOGO_BLUE), "on the same ground, with the same blue")
+	check(not page.contains("hero.webp"), "The photo is gone from the loading page")
+
+
+func _test_look() -> void:
+	var splash := await _mount({"is_web": true, "opening_done": func() -> bool: return false})
+	var top := splash.get_node("%ShutterTop") as ColorRect
+	var logo := splash.get_node("%Logo") as Control
+	var slogan := splash.get_node("%Slogan") as Label
+	var prompt := splash.get_node("%Prompt") as Label
+	check(top.offset_bottom == 180.0 and (splash.get_node("%ShutterBottom") as ColorRect).offset_top == -180.0, "A light screen covers everything from the first frame")
+	check_eq(top.color.to_html(false), PAPER, "in the UI's paper colour, the logo's own ground: no frame round the logo")
+	check_eq(logo.get_global_rect(), LOGO_RECT, "The logo stands in the middle, a little above the centre")
+	check(splash.get_node_or_null("%Dim") == null and splash.get_node_or_null("Backdrop") == null, "No photo, no key art and no dark layer in the splash")
+	for label: Label in [slogan, prompt]:
+		check_eq(label.get_theme_color(&"font_color").to_html(false), LOGO_BLUE, "%s is in the logo's blue" % label.name)
+		check(label.get_theme_font(&"font").resource_path.contains("uiters_pixel"), "%s is in Uiters Pixel" % label.name)
+	check_eq(prompt.get_rect(), slogan.get_rect(), "The press prompt stands where the slogan will be")
+	_unmount(splash)
+
+
+## A desktop build: no loading page and no press; the logo resolves here, then the voice, the music and the title.
+func _test_desktop_intro() -> void:
 	var splash := await _mount()
+	var config := splash.config
 	check_eq(splash.state, BootSplash.State.INTRO, "Desktop: the intro starts without a press")
 	check(not (splash.get_node("%Prompt") as Control).visible, "and shows no \"Nhấn để bắt đầu\"")
-	check_eq((splash.get_node("%Anim") as AnimationPlayer).current_animation, "boot/full", "A new device gets the full intro")
-	var config := splash.config
-	await _seconds(config.shutter_seconds + 0.05)
-	var top := splash.get_node("%ShutterTop") as ColorRect
-	var slogan := splash.get_node("%Slogan") as Label
-	check_eq(top.offset_bottom, 180.0, "A light screen closes over the picture first")
-	check_eq(top.color.to_html(false), "eee5cf", "in the UI's paper colour, the logo's own ground: no frame round the logo")
-	check_eq(slogan.get_theme_color(&"font_color").to_html(false), "0954d3", "The slogan is in the logo's blue")
-	check(slogan.get_theme_font(&"font").resource_path.contains("uiters_pixel"), "and in Uiters Pixel")
-	check(splash.logo_block > 1 and (splash.get_node("%Logo") as Control).modulate.a == 1.0, "Then the logo appears in large blocks")
+	check_eq((splash.get_node("%Anim") as AnimationPlayer).current_animation, "boot/intro", "It plays the whole intro")
+	check(splash.logo_block > 1 and (splash.get_node("%Logo") as Control).modulate.a == 1.0, "The logo appears in large blocks")
 	var first := splash.logo_block
 	await _seconds(config.logo_step_seconds * float(config.logo_blocks.size()))
 	check(splash.logo_block == 1 and first > 1, "and steps down to its own pixels")
-	check_eq(splash.shown_slogan(), "", "No slogan before the voice")
+	check(splash.shown_slogan() == "" and splash.voice_plays == 0, "No slogan and no voice yet")
 	await _seconds(config.logo_hold_seconds + 0.1)
 	check_eq(splash.shown_slogan(), "Chọn UIT,", "The first words show when the voice starts")
 	check_eq(splash.voice_plays, 1, "and the voice itself was started")
@@ -132,64 +161,59 @@ func _test_full_intro() -> void:
 	await _seconds(config.music_fade_seconds + config.end_hold_seconds + config.shutter_seconds + 0.3)
 	check_eq(splash.state, BootSplash.State.TITLE, "The intro ends on the title")
 	check(splash.title != null and splash.title.get_parent() == splash.get_node("%TitleHost"), "which the splash hosts under its light screen")
-	check(top.offset_bottom == 0.0 and not (splash.get_node("%Dim") as Control).visible, "The light screen has opened and the picture is clear")
+	check_eq((splash.get_node("%ShutterTop") as Control).offset_bottom, 0.0, "The light screen has opened on it")
 	check(splash.logo_block == 0 and splash.shown_slogan() == "", "The logo and the slogan are gone")
 	check(splash.music_playing() and is_equal_approx(splash.music_db(), config.music_db), "The music plays on at its level")
-	check(bool(LocalSettings.new(TEST_SETTINGS).value(BootSplash.SETTINGS_SECTION, BootSplash.SEEN_KEY, false)), "The device remembers that it saw the intro")
-	check(BootSplash.intro_played, "and so does this run")
+	check(BootSplash.intro_played, "This run remembers that the intro played")
 	_unmount(splash)
 
 
-## A device that saw the intro: logo and music only.
-func _test_short_intro() -> void:
-	_forget()
-	LocalSettings.new(TEST_SETTINGS).set_value(BootSplash.SETTINGS_SECTION, BootSplash.SEEN_KEY, true)
-	var splash := await _mount({}, true)
-	check_eq((splash.get_node("%Anim") as AnimationPlayer).current_animation, "boot/short", "A device that saw it gets the short intro")
-	var spoke := [false]
-	var config := splash.config
-	var length := config.shutter_seconds + config.short_logo_step_seconds * float(config.short_logo_blocks.size()) \
-			+ config.short_hold_seconds + config.music_fade_seconds + config.end_hold_seconds
-	for i in int(length * 60.0) + 30:
-		await ticks(1)
-		spoke[0] = spoke[0] or not splash.shown_slogan().is_empty()
-	check(not spoke[0] and splash.voice_plays == 0, "It shows no slogan and plays no voice")
-	check(splash.state == BootSplash.State.TITLE and splash.music_playing(), "and reaches the title with the music")
-	check(length < 3.0, "in under three seconds (%.2f)" % length)
-	_unmount(splash)
-
-
-## Web: nothing sounds before a press, and the press waits for the page's loading screen.
+## Web: the splash continues the page's loading screen (logo already whole), and nothing sounds before a press.
 func _test_web_gate() -> void:
 	var gate := [false]
 	var splash := await _mount({"is_web": true, "opening_done": func() -> bool: return gate[0]})
 	var prompt := splash.get_node("%Prompt") as Label
 	check_eq(splash.state, BootSplash.State.WAIT_PAGE, "Web: the splash waits for the page's loading screen")
-	check(not prompt.visible and not (splash.get_node("%Dim") as Control).visible, "showing the plain key art it settles on")
+	check(splash.logo_block == 1 and (splash.get_node("%Logo") as Control).modulate.a == 1.0, "with the logo already whole, as the loading page leaves it")
+	check(not prompt.visible, "and no prompt yet")
 	await _key(KEY_SPACE)
 	check_eq(splash.state, BootSplash.State.WAIT_PAGE, "A key under the loading screen starts nothing")
 	gate[0] = true
 	await ticks(2)
 	check_eq(splash.state, BootSplash.State.PRESS, "Then it asks for a press")
-	check(prompt.visible and prompt.text == "Nhấn để bắt đầu" and (splash.get_node("%Dim") as Control).visible, "with \"Nhấn để bắt đầu\" over the dimmed picture")
-	check(prompt.get_theme_font(&"font").resource_path.contains("uiters_pixel"), "in Uiters Pixel")
+	check(prompt.visible and prompt.text == "Nhấn để bắt đầu", "with \"Nhấn để bắt đầu\" under the logo")
 	var blinked := false
 	for i in 90:
 		await ticks(1)
 		blinked = blinked or not prompt.visible
 	check(blinked, "The prompt blinks")
-	check(splash.state == BootSplash.State.PRESS and not splash.music_playing(), "Without a press nothing starts and nothing sounds")
+	check(splash.state == BootSplash.State.PRESS and not splash.music_playing() and splash.voice_plays == 0, "Without a press nothing starts and nothing sounds")
 	var started := record(splash.intro_started)
 	await _click()
 	check_eq(splash.state, BootSplash.State.INTRO, "A click starts the intro")
-	check_eq(started, [[&"full"]], "intro_started names the full intro")
-	check(not prompt.visible, "and takes the prompt away")
+	check_eq(started, [[&"intro_web"]], "the one without the logo's blocks")
+	check(not prompt.visible and splash.logo_block == 1, "The prompt goes and the logo stays as it is")
+	await _seconds(splash.config.logo_hold_seconds + 0.1)
+	check(splash.voice_plays == 1 and splash.shown_slogan() == "Chọn UIT,", "The voice and the slogan start in the prompt's place")
 	_unmount(splash)
 	var keyed := await _mount({"is_web": true, "opening_done": func() -> bool: return true})
 	await ticks(2)
 	await _key(KEY_SPACE)
 	check_eq(keyed.state, BootSplash.State.INTRO, "Any key starts it too")
 	_unmount(keyed)
+
+
+## The voice plays on every start: there is no shorter intro for a device that has seen it (owner, 2026-11-25).
+func _test_voice_every_time() -> void:
+	for round_index in 2:
+		var splash := await _mount({"is_web": true, "opening_done": func() -> bool: return true}, round_index > 0)
+		BootSplash.intro_played = false
+		await ticks(2)
+		await _click()
+		await _seconds(splash.config.logo_hold_seconds + 0.2)
+		check_eq(splash.voice_plays, 1, "Start %d on the same device plays the voice" % (round_index + 1))
+		_unmount(splash)
+	check(not FileAccess.file_exists(TEST_SETTINGS) or LocalSettings.new(TEST_SETTINGS).value("boot", "intro_seen", null) == null, "No \"seen\" flag is kept on the device")
 
 
 ## A click, ui_accept or ui_cancel during the intro goes to the title, and the music still comes in.
@@ -205,7 +229,7 @@ func _test_skip() -> void:
 		check_eq(splash.state, BootSplash.State.TITLE, "%s skips to the title" % way)
 		check(splash.title != null and splash.music_playing(), "with the music (%s)" % way)
 		await _seconds(splash.config.shutter_seconds + 0.2)
-		check((splash.get_node("%ShutterTop") as Control).offset_bottom == 0.0 and not (splash.get_node("%Dim") as Control).visible, "The light screen opens and the picture is clear (%s)" % way)
+		check_eq((splash.get_node("%ShutterTop") as Control).offset_bottom, 0.0, "The light screen opens on the title (%s)" % way)
 		check_eq(splash.logo_block, 0, "and the logo is gone (%s)" % way)
 		_unmount(splash)
 
@@ -227,13 +251,14 @@ func _test_title_and_music() -> void:
 	check((title.get_node("%Start") as Button).has_focus(), "Bắt đầu has the focus")
 	await _seconds(splash.config.music_fade_seconds)
 	check(is_equal_approx(splash.music_db(), splash.config.music_db), "The music is at its level on the title")
+	check((splash.get_node("%Music") as AudioStreamPlayer).finished.is_connected((splash.get_node("%Music") as AudioStreamPlayer).play), "When the music ends it starts again")
 	title.start_requested.emit()
 	await _seconds(splash.config.music_out_seconds + 0.1)
 	check(is_equal_approx(splash.music_db(), splash.config.music_silent_db), "Bắt đầu takes the music down")
 	_unmount(splash)
 
 
-## Coming back from the game in the same run (Đăng xuất): no press, no logo, the title with its music.
+## Coming back from the game in the same run (Đăng xuất): no press, no voice, the title with its music.
 func _test_return_in_the_same_run() -> void:
 	_forget()
 	BootSplash.intro_played = true
@@ -243,7 +268,8 @@ func _test_return_in_the_same_run() -> void:
 	check_eq(splash.state, BootSplash.State.TITLE, "Back in the same run: straight to the title, also on the Web")
 	check(splash.title != null and splash.music_playing(), "with the music")
 	await _seconds(1.0)
-	check(started[0] == 0 and not (splash.get_node("%Prompt") as Control).visible, "No press and no intro again")
+	check(started[0] == 0 and splash.voice_plays == 0 and not (splash.get_node("%Prompt") as Control).visible, "No press, no intro and no voice again")
+	check_eq((splash.get_node("%ShutterTop") as Control).offset_bottom, 0.0, "The light screen has opened")
 	_unmount(splash)
 
 

@@ -22,21 +22,17 @@ extends Resource
 @export var music_silent_db: float = -40.0
 @export var music_out_seconds: float = 0.3
 
-@export_group("Full intro")
+@export_group("Intro")
 ## The light screen closes over the picture, and opens on the title at the end, in this time.
 @export var shutter_seconds: float = 0.3
-## The logo's block sizes, largest first; the last is 1.
+## The logo's block sizes, largest first; the last is 1. A desktop build steps through them; on the Web the page's
+## loading screen (web/shell.html, the same list) has done so with the download.
 @export var logo_blocks: PackedInt32Array = PackedInt32Array([16, 12, 8, 6, 4, 3, 2, 1])
 @export var logo_step_seconds: float = 0.15
 ## Between the finished logo and the voice.
 @export var logo_hold_seconds: float = 0.4
 ## Between the music reaching its level and the title.
 @export var end_hold_seconds: float = 0.4
-
-@export_group("Short intro")
-@export var short_logo_blocks: PackedInt32Array = PackedInt32Array([8, 4, 2, 1])
-@export var short_logo_step_seconds: float = 0.12
-@export var short_hold_seconds: float = 0.4
 
 @export_group("Background work")
 ## How long the server probe may take before it is dropped.
@@ -60,10 +56,9 @@ func problems() -> PackedStringArray:
 		if slogan_cues[index] < 0.0 or slogan_cues[index] > voice_seconds or (index > 0 and slogan_cues[index] <= slogan_cues[index - 1]):
 			found.append("slogan_cues must rise and stay inside the voice")
 			break
-	for blocks: PackedInt32Array in [logo_blocks, short_logo_blocks]:
-		if blocks.is_empty() or blocks[blocks.size() - 1] != 1:
-			found.append("a logo block list must end on 1")
-	for seconds: float in [voice_seconds, music_fade_seconds, music_out_seconds, shutter_seconds, logo_step_seconds, short_logo_step_seconds]:
+	if logo_blocks.is_empty() or logo_blocks[logo_blocks.size() - 1] != 1:
+		found.append("logo_blocks must end on 1")
+	for seconds: float in [voice_seconds, music_fade_seconds, music_out_seconds, shutter_seconds, logo_step_seconds]:
 		if seconds <= 0.0:
 			found.append("durations must be positive")
 			break

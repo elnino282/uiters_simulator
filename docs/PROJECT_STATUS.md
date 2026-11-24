@@ -18,6 +18,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Logo loading screen (2026-11-25, branch `feat/logo-loading`, not merged; PD-071 amended, details in
+  ARCHITECTURE.md "Boot splash and loading screen"):** the Web page now loads on a light screen with the UIT logo
+  resolving from blocks with the progress, and the splash continues it with "Nhấn để bắt đầu" under the logo; the
+  photo loading screen and its pixel transition are gone. The slogan voice plays on every start (the shorter intro
+  for returning players is removed: the owner took its silence for a fault). The music starts again when it ends.
+  Measured in a browser with a Web Audio hook: the voice (2.93 s) and then the music are started on a running
+  context. **Waiting on the owner:** a listen on the Web.
+
 - **Boot splash (2026-11-25, branch `feat/boot-splash`, not merged; PD-071, details in ARCHITECTURE.md "Boot
   splash"):** the game opens on a splash: on the Web "Nhấn để bắt đầu", then the UIT logo in pixel blocks, a voice
   reading "Chọn UIT, chọn để dẫn đầu" with the words in time, the song "Khát Vọng 20" coming in, and the unchanged
@@ -189,6 +197,10 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Logo loading screen (2026-11-25, macOS, Godot 4.7.2, branch `feat/logo-loading`): `boot_splash_test` 88 checks, 0
+  failures (rewritten for the new flow). The "Web" export in a browser from a local server: the loading screen at 20,
+  70 and 100 % on a copy of the page without the engine, then the real page: "Nhấn để bắt đầu" under the logo, click,
+  slogan, title; no console error. Other suites and checks run: see the report of this change.
 - Boot splash (2026-11-25, macOS, Godot 4.7.2, branch `feat/boot-splash`): `validate.yml` has one more command
   (`boot_splash_test` 74 checks, 0 failures). Also run, 0 failures: import, smoke, `scene_load_test` 363,
   `ui_theme_test` 2151, `ui_screens_test` 1055 (with the known flake while a server listens on 9080),
