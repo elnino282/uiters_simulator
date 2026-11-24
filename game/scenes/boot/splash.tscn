@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/boot/boot_splash.gd" id="1_splash"]
 [ext_resource type="Resource" path="res://data/boot/boot_splash.tres" id="2_config"]
-[ext_resource type="Texture2D" path="res://assets/ui/boot/ui_logo_uit_mark_v01.png" id="4_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/boot/ui_logo_uit_mark_v02.png" id="4_logo"]
 [ext_resource type="Shader" path="res://assets/ui/boot/pixel_blocks.gdshader" id="5_blocks"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_logo"]
@@ -19,7 +19,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_splash")
 config = ExtResource("2_config")
-metadata/note = "The game's first scene (PD-071). Order matters: the title is added under TitleHost, below the light shutter (the UI's paper colour, the same as the logo's own ground, so the logo has no frame); the logo and the slogan, in the logo's blue, draw over the closed shutter."
+metadata/note = "The game's first scene (PD-071). Order matters: the title is added under TitleHost, below the light shutter (white, the same as the logo's own ground, so the logo has no frame); the logo and the slogan, in the logo's blue, draw over the closed shutter."
 
 [node name="TitleHost" type="Control" parent="."]
 unique_name_in_owner = true
@@ -38,7 +38,7 @@ anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
 mouse_filter = 2
-color = Color(0.933333, 0.898039, 0.811765, 1)
+color = Color(1, 1, 1, 1)
 
 [node name="ShutterBottom" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -50,7 +50,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-color = Color(0.933333, 0.898039, 0.811765, 1)
+color = Color(1, 1, 1, 1)
 
 [node name="Logo" type="TextureRect" parent="."]
 unique_name_in_owner = true
@@ -82,8 +82,9 @@ offset_right = -8.0
 offset_bottom = 248.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_type_variation = &"OnlineHeading"
+theme_type_variation = &"OnlineSubheading"
 theme_override_colors/font_color = Color(0.0352941, 0.329412, 0.827451, 1)
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1
 visible_characters = 0
@@ -101,8 +102,9 @@ offset_right = -8.0
 offset_bottom = 248.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_type_variation = &"OnlineHeading"
+theme_type_variation = &"OnlineSubheading"
 theme_override_colors/font_color = Color(0.0352941, 0.329412, 0.827451, 1)
+theme_override_font_sizes/font_size = 20
 text = "Nhấn để bắt đầu"
 horizontal_alignment = 1
 vertical_alignment = 1

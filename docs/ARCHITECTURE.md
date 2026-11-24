@@ -157,6 +157,18 @@ on 2026-11-24. New decision: PD-070. No autoload, plugin or schema change.
 The opening screens, the first interior and the classroom's wait. The owner chose each approach on 2026-11-24. No new
 autoload, node type or decision.
 
+- **Stretch mode and fonts (2026-11-25, PD-072, from the owner's branch `fix_font_building_opacity`):** the window
+  stretch mode is `canvas_items`: the base is still 640x360 and `PixelScale` still picks whole-number scales from 2x
+  up and a fraction below, but the canvas is drawn at the window's resolution, so the dynamic fonts are sharp. Body
+  and UI text is Be Vietnam Pro (Medium, Bold; theme default 10 px, `OnlineSubheading` 16 px); display text
+  (`UiTitleLabel`, `OnlineLogo`, `OnlineHeading`) stays Uiters Pixel v2. Pixel art keeps nearest filtering.
+- **Building occlusion (2026-11-25, PD-073, same branch):** `BuildingOcclusionController` in `main.tscn` opens a
+  radial cutout in a building's upper sprites when they really cover the player, and `PlayerSilhouette` in
+  `player.tscn` draws the player's rimmed silhouette over the occluder; `building_occlusion_test` covers both.
+- **White ground (2026-11-25, owner):** the boot splash, the Web loading page and the game's icon use white
+  (`#ffffff`), outside `upl_core_v1` on purpose: `ui_logo_uit_mark_v02` (the mark on white), `app_icon_uit_v02`
+  (the emblem alone, no word and no frame). The splash's prompt and slogan are Be Vietnam Pro Bold 20 px in the
+  logo's blue. Where the text below says "paper colour" for the splash or the loading page, read white.
 - **Boot splash and loading screen (2026-11-25, PD-071):** the main scene is `scenes/boot/splash.tscn` (`BootSplash`,
   `scripts/boot/boot_splash.gd`): a light screen in the UI's paper colour, the pixel UIT logo
   (`ui_logo_uit_mark_v01`) in its middle with no frame, and text in the logo's blue. **Web:** the page's loading

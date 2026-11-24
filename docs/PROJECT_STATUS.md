@@ -18,6 +18,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Fonts, building occlusion, white splash (2026-11-25, branch `feat/font-occlusion-integration`, not merged;
+  PD-072, PD-073):** the owner's branch `fix_font_building_opacity` is merged in (no conflict): `canvas_items`
+  stretch with Be Vietnam Pro for body and UI text, and buildings that open a cutout over the player with a
+  silhouette. On top of it: the game's icon is the school's emblem alone on white, and the loading page and the
+  boot splash are white with the prompt and the slogan in the new font. Not checked by eye: the campus with the
+  cutout, and windows under 1280x720 (fractional scale) with the new stretch mode.
+
 - **Logo loading screen (2026-11-25, branch `feat/logo-loading`, not merged; PD-071 amended, details in
   ARCHITECTURE.md "Boot splash and loading screen"):** the Web page now loads on a light screen with the UIT logo
   resolving from blocks with the progress, and the splash continues it with "Nhấn để bắt đầu" under the logo; the
@@ -197,6 +204,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Font and occlusion integration (2026-11-25, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`): right
+  after the merge all 101 Godot commands of `validate.yml` exit 0 with 0 failures (new from the branch:
+  `building_occlusion_test`); `room_screen_test` prints one error line and still reports 0 failures. After the icon
+  and white-splash changes: `boot_splash_test` 88, `ui_theme_test`, `scene_load_test`, `pixel_scale_test` again, and
+  the Python checks. The "Web" export in a browser: white loading page and splash, slogan in the new font, title,
+  login screen with Google's button in its slot, no console error but the known "rpc node checksum" against the
+  local development server. Not run: Firefox and Safari; nobody walked the campus.
 - Logo loading screen (2026-11-25, macOS, Godot 4.7.2, branch `feat/logo-loading`): `boot_splash_test` 88 checks, 0
   failures (rewritten for the new flow). The "Web" export in a browser from a local server: the loading screen at 20,
   70 and 100 % on a copy of the page without the engine, then the real page: "Nhấn để bắt đầu" under the logo, click,

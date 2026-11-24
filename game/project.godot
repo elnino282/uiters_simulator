@@ -18,7 +18,7 @@ run/flush_stdout_on_print.dedicated_server=true
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.133333, 0.12549, 0.203922, 1)
 boot_splash/show_image=false
-config/icon="res://assets/ui/icon/app_icon_uit_v01.png"
+config/icon="res://assets/ui/icon/app_icon_uit_v02.png"
 
 [display]
 

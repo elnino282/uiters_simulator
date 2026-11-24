@@ -3,7 +3,7 @@
   "asset_id": "ui_font_be_vietnam_pro",
   "kind": "ui",
   "status": "review",
-  "description": "Be Vietnam Pro (Medium and Bold), the project's high-DPI body and UI font under PD-071 (canvas_items stretch mode): rendered at native display resolution for body text, dialogue, chat, buttons, tabs, map labels and classroom questions (10 px logical body with 16 px line height, 16 px logical subheading), paired with Uiters Pixel v2 for pixel logos, headings and arcade popups. Runtime files game/assets/ui/font/be_vietnam_pro_medium.ttf and be_vietnam_pro_bold.ttf with licence game/assets/ui/font/BE_VIETNAM_PRO_OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
+  "description": "Be Vietnam Pro (Medium and Bold), the project's high-DPI body and UI font under PD-072 (canvas_items stretch mode): rendered at native display resolution for body text, dialogue, chat, buttons, tabs, map labels and classroom questions (10 px logical body with 16 px line height, 16 px logical subheading), paired with Uiters Pixel v2 for pixel logos, headings and arcade popups. Runtime files game/assets/ui/font/be_vietnam_pro_medium.ttf and be_vietnam_pro_bold.ttf with licence game/assets/ui/font/BE_VIETNAM_PRO_OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {

@@ -1,6 +1,6 @@
 class_name PixelScale
 extends RefCounted
-## How the 640x360 game fills its window (audit Sprint 2; canvas_items stretch under PD-071). Whole-number scaling keeps
+## How the 640x360 game fills its window (audit Sprint 2; canvas_items stretch under PD-072). Whole-number scaling keeps
 ## every pixel-art texel the same size whenever 2x fits, and fractional scaling fills smaller windows (e.g. a 1366x650
 ## laptop browser) while dynamic UI fonts still rasterize sharply at native window resolution. Static, no autoload and
 ## no node of its own: the title screen and the shell call apply() every frame. web/shell.html uses the same rule to

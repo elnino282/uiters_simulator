@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/building_occlusion_test.gd
-## BuildingOcclusionController + PlayerSilhouette (PD-072) on the real main scene:
+## BuildingOcclusionController + PlayerSilhouette (PD-073) on the real main scene:
 ## all 7 campus buildings get a shared radial-cutout ShaderMaterial on their Upper*/Porch sprites (Base/Apron stay
 ## opaque), standing in front or inside concave courtyards never triggers occlusion, walking behind a building fades
 ## only that building and reveals PlayerSilhouette, and walking under CanopyFade also syncs PlayerSilhouette.

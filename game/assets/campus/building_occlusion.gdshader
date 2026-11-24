@@ -1,6 +1,6 @@
 shader_type canvas_item;
 
-// Localized smooth radial cutout around the occluded player (PD-072).
+// Localized smooth radial cutout around the occluded player (PD-073).
 // Preserves per-strip Y-sorting (PD-024..030): only strips whose ground pivot (MODEL_MATRIX[3].y)
 // sits in front of the player's feet fade, leaving walls behind the player 100% opaque.
 

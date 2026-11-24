@@ -1,6 +1,6 @@
 class_name BuildingOcclusionController
 extends Node
-## Y-sort-aware smooth radial cutout controller for campus buildings (PD-072).
+## Y-sort-aware smooth radial cutout controller for campus buildings (PD-073).
 ## Assigns one shared ShaderMaterial per building to its Upper*/Porch sprites (and single-sprite buildings such as
 ## Tòa A's building_07) at runtime without modifying generated CampusPixelArt.tscn or breaking PD-024..030 Y-sorting.
 ## A building fades only when an opaque pixel of a sprite with pivot_y > player_feet_y actually covers the player's

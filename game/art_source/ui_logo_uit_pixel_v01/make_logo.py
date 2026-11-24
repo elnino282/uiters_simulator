@@ -24,6 +24,9 @@ OUT = HERE / "candidate_v1.png"
 OUT_X4 = HERE / "candidate_v1_x4.png"
 # The same mark without the badge's frame, on paper: the boot splash shows it inside its own wood panel.
 OUT_MARK = HERE / "mark_v1.png"
+# The mark on white, for the boot splash and the loading page since the owner chose a white ground (2026-11-25).
+OUT_MARK_WHITE = HERE / "mark_v2.png"
+WHITE = (255, 255, 255)
 
 BADGE = 112
 MARK = 88
@@ -76,6 +79,12 @@ def mark_only() -> Image.Image:
     return badge().crop((offset, offset, offset + MARK, offset + MARK))
 
 
+def mark_on_white() -> Image.Image:
+    pixels = np.array(mark_only())
+    pixels[np.all(pixels == PAPER, axis=-1)] = WHITE
+    return Image.fromarray(pixels, "RGB")
+
+
 def badge() -> Image.Image:
     pixels = np.empty((BADGE, BADGE, 3), dtype=np.uint8)
     pixels[:, :] = INK
@@ -102,11 +111,13 @@ def main() -> int:
     image = badge()
     if "--check" in sys.argv:
         same = OUT.exists() and np.array_equal(np.array(Image.open(OUT).convert("RGB")), np.array(image)) \
-            and OUT_MARK.exists() and np.array_equal(np.array(Image.open(OUT_MARK).convert("RGB")), np.array(mark_only()))
+            and OUT_MARK.exists() and np.array_equal(np.array(Image.open(OUT_MARK).convert("RGB")), np.array(mark_only())) \
+            and OUT_MARK_WHITE.exists() and np.array_equal(np.array(Image.open(OUT_MARK_WHITE).convert("RGB")), np.array(mark_on_white()))
         print("candidate_v1.png: " + ("up to date" if same else "differs from make_logo.py"))
         return 0 if same else 1
     image.save(OUT)
     mark_only().save(OUT_MARK)
+    mark_on_white().save(OUT_MARK_WHITE)
     image.resize((BADGE * 4, BADGE * 4), Image.NEAREST).save(OUT_X4)
     print(f"wrote {OUT.relative_to(ROOT)} {BADGE}x{BADGE}, {len(image.getcolors())} colours")
     return 0

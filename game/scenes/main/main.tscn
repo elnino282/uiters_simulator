@@ -4689,7 +4689,7 @@ building_roots = Array[NodePath]([NodePath("../World/ToaB"), NodePath("../World/
 single_sprites = Array[NodePath]([NodePath("../World/BuildingArt/building_07")])
 canopies = [NodePath("../World/LinkCE/CanopyFade"), NodePath("../World/NhaAn/CanopyFade"), NodePath("../World/CafeVoi/FadeTarp"), NodePath("../World/CafeVoi/FadeUmbrella0"), NodePath("../World/CafeVoi/FadeUmbrella1"), NodePath("../World/CafeVoi/FadeUmbrella2")]
 silhouette = NodePath("../World/Player/PlayerSilhouette")
-metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings plus player silhouette sync (PD-072)."
+metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings plus player silhouette sync (PD-073)."
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]
 

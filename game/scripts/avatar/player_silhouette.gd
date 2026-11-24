@@ -1,6 +1,6 @@
 class_name PlayerSilhouette
 extends Node2D
-## Subtle rimmed silhouette companion for Paperdoll (PD-072): draws above occluding building uppers and canopy roofs
+## Subtle rimmed silhouette companion for Paperdoll (PD-073): draws above occluding building uppers and canopy roofs
 ## (z_index = 50, below OverheadLabels at 100) only while the player is behind a building or under a canopy.
 ## Zero per-frame cost while hidden; syncs textures and animation frame from the injected Paperdoll while visible.
 

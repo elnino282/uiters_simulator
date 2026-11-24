@@ -27,7 +27,7 @@ body {
 }
 
 /* Uiters (PD-071): the loading screen. The stage is the rectangle the game will fill (same rule as PixelScale), in
-   the UI's paper colour; the view draws the UIT logo where the boot splash will have it, in blocks that get smaller
+   white; the view draws the UIT logo where the boot splash will have it, in blocks that get smaller
    as the download goes on, so the splash can take over without a seam. */
 #uiters-opening {
 	position: absolute;
@@ -40,7 +40,7 @@ body {
 #uiters-opening-stage {
 	position: absolute;
 	overflow: hidden;
-	background-color: #eee5cf;
+	background-color: #ffffff;
 	color: #0954d3;
 	font-family: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
 	font-size: clamp(11px, 1.4vw, 15px);
@@ -68,7 +68,7 @@ body {
 	left: 0;
 	right: 0;
 	bottom: 4%;
-	color: #987051;
+	color: #696a6a;
 }
 
 #uiters-opening-reload {
@@ -120,7 +120,7 @@ body {
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
 // The loading screen (PD-071). It is the first half of the boot splash (game/scenes/boot/splash.tscn): the same
-// paper ground and the same UIT logo at the same place. While the engine downloads, the logo is drawn in blocks that
+// white ground and the same UIT logo at the same place. While the engine downloads, the logo is drawn in blocks that
 // get smaller with the progress (the splash's own block sizes), over a thin progress bar. When the engine has
 // started, the splash is already drawn on the game canvas underneath with the logo whole, so this screen simply goes
 // away and sets window.uitersOpeningDone, which the splash waits for before it asks for the press. Without the logo
@@ -134,9 +134,9 @@ window.uitersOpening = (function () {
 	const BLOCKS = [16, 12, 8, 6, 4, 3, 2, 1];
 	// The bar, in game pixels: under the logo, where the splash's prompt and slogan will be.
 	const BAR = { x: 256, y: 224, w: 128, h: 4 };
-	const PAPER = '#eee5cf';
+	const PAPER = '#ffffff';
 	const BLUE = '#0954d3';
-	const TRACK = '#dfbf8a';
+	const TRACK = '#d6e0f5';
 	const overlay = document.getElementById('uiters-opening');
 	const stage = document.getElementById('uiters-opening-stage');
 	const view = document.getElementById('uiters-opening-view');

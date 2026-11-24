@@ -2,8 +2,8 @@
   "schema_version": 1,
   "asset_id": "ui_logo_uit_mark_v01",
   "kind": "ui",
-  "status": "integrated",
-  "description": "The UIT logo as a one-colour pixel mark on paper, 88x88, opaque: the inside of the badge ui_logo_uit_pixel_v01, pixel for pixel. The boot splash shows it on its light screen, which has the same paper colour, in blocks that step down to its own pixels.",
+  "status": "approved",
+  "description": "The UIT logo as a one-colour pixel mark on paper, 88x88, opaque: the inside of the badge ui_logo_uit_pixel_v01, pixel for pixel. The boot splash shows it on its light screen, which has the same paper colour, in blocks that step down to its own pixels. Not shown since 2026-11-25: the splash uses ui_logo_uit_mark_v02 (white ground).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -43,7 +43,5 @@
   "depends_on": [
     "ui_logo_uit_pixel_v01"
   ],
-  "integration": [
-    "game/scenes/boot/splash.tscn"
-  ]
+  "integration": []
 }

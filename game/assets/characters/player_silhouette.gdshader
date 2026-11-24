@@ -1,6 +1,6 @@
 shader_type canvas_item;
 
-// Subtle rimmed silhouette drawn above occluding buildings/canopies while the player is behind them (PD-072).
+// Subtle rimmed silhouette drawn above occluding buildings/canopies while the player is behind them (PD-073).
 // Clamps neighbor sampling inside the current paperdoll frame (7x4 grid) so adjacent frames never bleed.
 
 uniform vec2 sheet_grid = vec2(7.0, 4.0);

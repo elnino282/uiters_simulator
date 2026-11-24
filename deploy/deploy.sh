@@ -39,7 +39,7 @@ for f in index.html index.wasm index.pck index.js; do [[ -s "$stage/web/$f" ]] |
 rm -f "$stage"/export-*.log
 # The loading screen of web/shell.html shows the boot splash's own logo.
 mkdir -p "$stage/web/opening"
-cp game/assets/ui/boot/ui_logo_uit_mark_v01.png "$stage/web/opening/logo.png"
+cp game/assets/ui/boot/ui_logo_uit_mark_v02.png "$stage/web/opening/logo.png"
 
 echo "== precompress (brotli + gzip)"
 for f in "$stage"/web/*.{wasm,pck,js,html}; do
