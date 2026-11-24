@@ -5,10 +5,13 @@ extends RefCounted
 ## the campus map (objective marker), and keeps the map locked until the map_unlocked story flag (PR 1.3).
 ## Holds no game state; every view is optional. Method connections only, so release() can undo them when the level
 ## changes (a lambda would also keep this object alive from the tracker). A step in another level (G5) points at the
-## bound level's door that leads there.
+## bound level's door that leads there. With no step left, a quest that completed in this session starts the tour of the
+## level's play spots (PlaySpots): the same "!" and arrow point at the nearest one the player has not stood at.
 
 ## The map just became available (the flag was set by a quest reward).
 signal map_unlocked
+## A quest completed and there are play spots to show (the map marks them).
+signal tour_started
 
 ## Locations have no sprite: the "!" floats this high above the ground point (clear of gate leaves and desks).
 const LOCATION_MARK_HEIGHT := 28.0
@@ -23,11 +26,13 @@ var _player: Node2D
 var _detector: InteractionDetector
 ## The bound level (null in tests without levels: every step is then taken to be here).
 var _level: LevelFacade
+## Which play spots the player has seen; kept by GameplayRoot across levels (null: no tour).
+var _spots: PlaySpots
 
 
 func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointer: ObjectivePointer,
 		hints: InteractHints, map: CampusPixelMap, detector: InteractionDetector = null, player: Node2D = null,
-		level: LevelFacade = null) -> void:
+		level: LevelFacade = null, play_spots: PlaySpots = null) -> void:
 	_tracker = tracker
 	_locations = locations
 	_npcs = npcs
@@ -36,9 +41,10 @@ func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointe
 	_map = map
 	_player = player
 	_level = level
+	_spots = play_spots
 	_tracker.quest_started.connect(_on_quest_event)
 	_tracker.quest_updated.connect(_on_quest_updated)
-	_tracker.quest_completed.connect(_on_quest_event)
+	_tracker.quest_completed.connect(_on_quest_completed)
 	if detector != null and pointer != null:
 		_detector = detector
 		detector.focus_changed.connect(_on_focus_changed)
@@ -48,7 +54,7 @@ func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointe
 func release() -> void:
 	_tracker.quest_started.disconnect(_on_quest_event)
 	_tracker.quest_updated.disconnect(_on_quest_updated)
-	_tracker.quest_completed.disconnect(_on_quest_event)
+	_tracker.quest_completed.disconnect(_on_quest_completed)
 	if is_instance_valid(_detector) and _detector.focus_changed.is_connected(_on_focus_changed):
 		_detector.focus_changed.disconnect(_on_focus_changed)
 
@@ -61,15 +67,28 @@ func _on_quest_updated(_quest: QuestDefinition, _step: int) -> void:
 	refresh()
 
 
+func _on_quest_completed(_quest: QuestDefinition) -> void:
+	if _spots != null and not _spots.touring:
+		_spots.touring = true
+		tour_started.emit()
+	refresh()
+
+
 func _on_focus_changed(target: Interactable) -> void:
 	_pointer.focus = target
+	# Standing at a play spot is enough to know it: the tour moves on to the next one.
+	if _spots != null and _level != null and target != null and _level.play_spots.has(target) and not _spots.is_seen(target):
+		_spots.mark_seen(target)
+		refresh()
 
 
 ## The node the current objective points at: the door towards its level when that is another level, else its marker
 ## location, else the VISIT/PHOTOGRAPH location, else the TALK_TO NPC.
 func target_node() -> Node2D:
 	var objective := _tracker.active_objective()
-	if objective == null or objective.kind == QuestObjective.Kind.EQUIP:
+	if objective == null:
+		return _next_play_spot()
+	if objective.kind == QuestObjective.Kind.EQUIP:
 		# Nothing to walk to: an EQUIP step is done in the bag.
 		return null
 	if _level != null and objective.level() != _level.level_id:
@@ -86,6 +105,13 @@ func target_node() -> Node2D:
 			if child is NPC and (child as NPC).npc_id() == objective.target_id:
 				return child
 	return null
+
+
+## With no quest step left: the nearest play spot of this level the touring player has not stood at, or null.
+func _next_play_spot() -> Node2D:
+	if _spots == null or _level == null:
+		return null
+	return _spots.next(_level.play_spots, _player.global_position if _player != null else Vector2.ZERO)
 
 
 func refresh() -> void:
@@ -105,6 +131,11 @@ func refresh() -> void:
 		elif node != null:
 			marks.append(node.global_position)
 		_map.set_objectives(marks)
+		var spots := PackedVector2Array()
+		if _level != null:
+			for spot in _level.play_spots:
+				spots.append(spot.global_position)
+		_map.set_play_spots(spots)
 		var was_locked := _map.locked
 		_map.set_locked(not _tracker.state.has_flag(&"map_unlocked"))
 		if was_locked and not _map.locked:

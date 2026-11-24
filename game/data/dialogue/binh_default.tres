@@ -23,12 +23,12 @@ choices = Array[ExtResource("3_choice")]([SubResource("Choice_0"), SubResource("
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "Bình"
-text = "Đang săn ảnh cho Sổ tay đúng không? Cổng A, Sảnh C với Nhà ăn chụp đẹp lắm."
+text = "Nhận thẻ sinh viên ở tòa A chưa? Trong sảnh có cây đàn piano, ai cũng chơi thử được."
 
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("1_line")
 speaker = "Bình"
-text = "Nhấn C để chụp, J để xem Album. Chụp xong nhớ khoe mình nha."
+text = "Sau tòa C còn có sân bóng rổ với sân bóng đá. Rảnh thì ra làm vài trận nha."
 
 [resource]
 script = ExtResource("2_data")

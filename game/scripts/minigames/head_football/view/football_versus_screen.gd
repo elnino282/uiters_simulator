@@ -63,6 +63,8 @@ var _end_left: int = -1
 var _slow_frames: int = 0
 var _skip_frame: bool = false
 var _moves: Array[StringName] = [&"", &""]
+## Per seat: its last kick was not counted as on target (a goal from it corrects that).
+var _kick_missed: Array[bool] = [false, false]
 
 
 func _ready() -> void:
@@ -106,6 +108,7 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	ai = computer
 	stats = [_new_stats(), _new_stats()]
 	_moves = [&"", &""]
+	_kick_missed = [false, false]
 	if my_look != null:
 		pitch.set_look(0, my_look)
 	pitch.bind(sim, true, false)
@@ -250,7 +253,8 @@ func _on_contact(kind: StringName, seat: int) -> void:
 				stats[seat].volleys += 1
 			if sim.last_kick_style == &"super":
 				stats[seat].supers += 1
-			if sim.goal_ahead(120) >= 0 and sim._ahead_defender == 1 - seat:
+			_kick_missed[seat] = not (sim.goal_ahead(120) >= 0 and sim._ahead_defender == 1 - seat)
+			if not _kick_missed[seat]:
 				stats[seat].on_target += 1
 		&"head":
 			if seat >= 0:
@@ -259,6 +263,11 @@ func _on_contact(kind: StringName, seat: int) -> void:
 			if seat >= 0:
 				stats[seat].saves += 1
 		&"goal":
+			# A kick that scores was on target, whatever the look-ahead said when it left the foot (a bounce off the
+			# ground or the bar, a goal later than the look-ahead reaches).
+			if sim.last_touch == seat and sim.touch_style == sim.last_kick_style and _kick_missed[seat]:
+				_kick_missed[seat] = false
+				stats[seat].on_target += 1
 			hud.flash_score(seat)
 			hud.show_banner(goal_line())
 		&"buzzer":

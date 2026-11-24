@@ -21,6 +21,9 @@ extends Node
 signal notice(text: String)
 signal connected
 signal disconnected
+## The server could not be reached (the shell's ConnectionScreen says so), or an open connection dropped.
+signal connect_failed
+signal connection_lost
 ## Login protocol (G3, relayed from the NetLobby).
 signal auth_info(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -45,6 +48,8 @@ signal piano_notes_received(peer_id: int, notes: PackedInt32Array)
 signal round_result(result: Dictionary)
 ## A leaderboard: {week: {top, own}, all: {top, own}, best, watching}.
 signal board_received(board: Dictionary)
+## The player's daily challenges (ServerDaily.state, PD-070): sent on entering a room and after each saved round.
+signal daily_received(state: Dictionary)
 
 const SEND_RATE := 20.0
 ## set_away(true) without a level: some private interior.
@@ -104,7 +109,7 @@ func connect_to(url: String) -> Error:
 	var peer := WebSocketMultiplayerPeer.new()
 	var error := peer.create_client(url)
 	if error != OK:
-		notice.emit(FAILED_TEXT)
+		connect_failed.emit()
 		return error
 	server_url = url
 	api = SceneMultiplayer.new()
@@ -118,7 +123,8 @@ func connect_to(url: String) -> Error:
 			[lobby.profile_refused, profile_refused.emit], [lobby.progress_received, progress_received.emit],
 			[lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
 			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count],
-			[lobby.round_result_received, _on_round_result], [lobby.board_received, _on_board]]:
+			[lobby.round_result_received, _on_round_result], [lobby.board_received, _on_board],
+			[lobby.daily_received, _on_daily]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -271,14 +277,14 @@ func _on_connected() -> void:
 
 
 func _on_failed() -> void:
-	notice.emit(FAILED_TEXT)
 	disconnect_from_server.call_deferred()
+	connect_failed.emit()
 
 
 func _on_lost() -> void:
-	notice.emit(LOST_TEXT)
 	disconnect_from_server.call_deferred()
 	disconnected.emit()
+	connection_lost.emit()
 
 
 func _on_room_info(count: int, names: PackedStringArray) -> void:
@@ -306,6 +312,12 @@ func _on_round_result(result_json: String) -> void:
 	var result: Variant = JSON.parse_string(result_json)
 	if result is Dictionary:
 		round_result.emit(result)
+
+
+func _on_daily(state_json: String) -> void:
+	var state: Variant = JSON.parse_string(state_json)
+	if state is Dictionary:
+		daily_received.emit(state)
 
 
 func _on_board(board_json: String) -> void:

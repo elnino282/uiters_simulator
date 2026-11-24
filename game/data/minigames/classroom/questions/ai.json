@@ -49,6 +49,78 @@
     "Giảm số chiều dữ liệu"
    ],
    "answer": 0
+  },
+  {
+   "id": "q_ai_005",
+   "kind": "text",
+   "text": "Bài toán dự đoán một giá trị số liên tục gọi là gì?",
+   "choices": [
+    "Phân loại",
+    "Phân cụm",
+    "Hồi quy",
+    "Giảm chiều"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_ai_006",
+   "kind": "text",
+   "text": "Thuật toán nào cập nhật trọng số mạng nơ-ron bằng đạo hàm của hàm mất mát?",
+   "choices": [
+    "Tìm kiếm nhị phân",
+    "K-means",
+    "Apriori",
+    "Lan truyền ngược"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "q_ai_007",
+   "kind": "text",
+   "text": "Tập dữ liệu nào dùng để đánh giá mô hình sau khi huấn luyện xong?",
+   "choices": [
+    "Tập kiểm tra",
+    "Tập huấn luyện",
+    "Tập nhãn",
+    "Tập trọng số"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_ai_008",
+   "kind": "text",
+   "text": "Học có giám sát cần dữ liệu như thế nào?",
+   "choices": [
+    "Không nhãn",
+    "Có nhãn",
+    "Chỉ gồm ảnh",
+    "Chỉ gồm số nguyên"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_ai_009",
+   "kind": "text",
+   "text": "Thuật toán tìm kiếm A* dùng thêm gì so với Dijkstra?",
+   "choices": [
+    "Ngăn xếp",
+    "Số ngẫu nhiên",
+    "Hàm heuristic",
+    "Bảng băm"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_ai_010",
+   "kind": "text",
+   "text": "Tốc độ học (learning rate) quá lớn thường gây ra điều gì?",
+   "choices": [
+    "Dữ liệu tự tăng",
+    "Mô hình nhỏ đi",
+    "Nhãn bị xóa",
+    "Mô hình khó hội tụ"
+   ],
+   "answer": 3
   }
  ]
 }

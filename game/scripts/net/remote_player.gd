@@ -36,6 +36,13 @@ const MAX_SNAPSHOTS := 16
 		avatar_json = value
 		if is_node_ready():
 			_apply_look()
+## The title the player holds (the daily challenges, PD-070), set by the server and sent again when it changes; ""
+## for none. It shows over the name.
+@export var title: String = "":
+	set(value):
+		title = value
+		if is_node_ready():
+			_overhead.set_title(value)
 ## The level the player is in; "" is the campus. Elsewhere this node is not drawn (PD-050).
 @export var level_id: StringName = &"":
 	set(value):
@@ -51,6 +58,8 @@ var away: bool:
 		return level_id != &""
 ## Client side only (not replicated): this player is playing the piano now (PianoListener); its proxy sits.
 var playing_piano: bool = false
+## Client side only (not replicated): this player sits in the classroom (ClassroomWiring, PD-067); its proxy sits.
+var seated: bool = false
 ## The server's accepted position; replicated to the clients.
 @export var net_position: Vector2 = Vector2.ZERO:
 	set(value):
@@ -67,6 +76,7 @@ var _snapshots: Array = []
 func _ready() -> void:
 	position = net_position
 	_overhead.set_display_name(display_name)
+	_overhead.set_title(title)
 	_apply_look()
 	_update_visibility()
 

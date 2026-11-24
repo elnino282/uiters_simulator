@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="DailyChallengeList" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/daily_challenge_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/data/daily_challenge.gd" id="2_challenge"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_shootout_play"
+text = "Ném bóng: chơi trọn một lượt"
+game = "basketball_shootout"
+metric = &"rounds"
+target = 1
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_shootout_makes"
+text = "Ném bóng: vào 5 quả trong một lượt"
+game = "basketball_shootout"
+metric = &"makes"
+target = 5
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_shootout_streak"
+text = "Ném bóng: vào 3 quả liên tiếp"
+game = "basketball_shootout"
+metric = &"best_streak"
+target = 3
+
+[sub_resource type="Resource" id="c3"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_piano_play"
+text = "Piano: đàn trọn một bài"
+game = "piano"
+metric = &"rounds"
+target = 1
+
+[sub_resource type="Resource" id="c4"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_piano_accuracy"
+text = "Piano: đạt 70% chính xác ở một bài"
+game = "piano"
+metric = &"accuracy"
+target = 70
+
+[sub_resource type="Resource" id="c5"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_versus_play"
+text = "Bóng rổ: đấu một trận với máy"
+game = "versus_npc"
+metric = &"rounds"
+target = 1
+
+[sub_resource type="Resource" id="c6"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_versus_points"
+text = "Bóng rổ: ghi 6 điểm trong một trận với máy"
+game = "versus_npc"
+metric = &"score"
+target = 6
+
+[sub_resource type="Resource" id="c7"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_football_play"
+text = "Bóng đá: đấu một trận với máy"
+game = "football_npc"
+metric = &"rounds"
+target = 1
+
+[sub_resource type="Resource" id="c8"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_football_goals"
+text = "Bóng đá: ghi 3 bàn trong một trận với máy"
+game = "football_npc"
+metric = &"score"
+target = 3
+
+[resource]
+script = ExtResource("1_list")
+challenges = Array[ExtResource("2_challenge")]([SubResource("c0"), SubResource("c1"), SubResource("c2"), SubResource("c3"), SubResource("c4"), SubResource("c5"), SubResource("c6"), SubResource("c7"), SubResource("c8")])
+metadata/note = "The pool of the daily challenges (PD-070). Targets are provisional until the playtest (docs/PLAYTEST.md); classroom challenges join when the classroom saves its rounds (C7)."

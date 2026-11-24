@@ -178,8 +178,21 @@ func _test_shell_flow() -> void:
 	var focus_owner := game.get_viewport().gui_get_focus_owner()
 	check(focus_owner == null or not screen.is_ancestor_of(focus_owner), "No field of the closed room screen keeps the keyboard")
 	check(game.gameplay.modes.is_exploring() and game.gameplay.player.controls_enabled, "The player walks again")
+	# The top-left corner holds one big panel at a time (audit 2026-11-24): the open quest card, then the room with the
+	# quest chip under it.
+	var tracker := quest as QuestHud
+	if tracker.view != QuestHud.View.CARD:
+		tracker.toggle()
+	await ticks(1)
+	check(panel.room_code == RoomRules.PUBLIC_CODE and not panel.visible and quest.offset_top == quest_top, "The open quest card has the corner; the room waits")
+	tracker.toggle()
+	await ticks(1)
 	check(panel.visible and panel.room_code == RoomRules.PUBLIC_CODE, "The room panel shows the shared room")
-	check(quest.offset_top >= panel.offset_bottom, "The quest card moves below the room panel (%s)" % quest.offset_top)
+	check(quest.offset_top >= panel.offset_bottom, "The quest chip moves below the room panel (%s)" % quest.offset_top)
+	game.gameplay.modes.request(ModeController.Mode.MINIGAME)
+	check(not panel.visible, "An overlay (a minigame, a menu, the map) hides the room panel")
+	game.gameplay.modes.release(ModeController.Mode.MINIGAME)
+	check(panel.visible, "and it comes back with the controls")
 	check_eq(LocalSettings.new(TEST_SETTINGS).display_name(), "Lan", "The typed name is remembered")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room != null and game.net.room.players.get_child_count() == 1), "The player's own node is spawned")
 	check(server.members(RoomRules.PUBLIC_CODE).size() == 1, "The server has one member in UIT")

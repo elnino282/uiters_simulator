@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 33
+    "review": 47
   },
   "assets": [
     {
@@ -1504,6 +1504,35 @@
       "manifest": "docs/art/manifests/canteen_v02.json"
     },
     {
+      "id": "carpet_runner_v01",
+      "category": "architecture",
+      "description": "Carpet runner of the Tòa A lobby interior (audit Sprint 3), 32x16: light UIT blue with bound edges and a woven dot; repeats downwards from the door to the counter. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/carpet_runner_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 16,
+        "frame_width": 32,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/carpet_runner_v01.json"
+    },
+    {
       "id": "char_athlete_chibi_v01",
       "category": "character",
       "description": "Side-view chibi basketball athletes (G8R): a 20 px head on a 23 px body in 32x48 frames, facing right (mirror for left), feet on the bottom row, origin = frame pixel (16, 48) between the feet. Nine 128x672 layer sheets with one layout (4 columns, one row per animation; game/data/minigames/basketball/athlete_chibi_frames.json), composited body -> jersey_<team> -> hair_<style>: body (skin, face, navy shorts, white socks and shoes), jersey_red (#c46c56) and jersey_green (#527a49) (sleeveless jersey, pale trim, numbers 7 and 3, team stripe on the shorts), and the paperdoll's six hair styles (short, side_part, curly, ponytail, long, bun) reshaped for the chibi head. Skin and hair use the paperdoll key ramps for the swap shader. Animations: idle 2, run 4, dribble 4, jump 2, shoot_charge 1, shoot 2, fake 2, dunk 3, steal 2, block 2, dash 2, super 2, stun 1, celebrate 2; the ball is never drawn, the JSON gives its centre (`hand`) per frame; airborne frames are poses only. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
@@ -1655,6 +1684,238 @@
       "manifest": "docs/art/manifests/char_paperdoll_v02.json"
     },
     {
+      "id": "class_aircon_v01",
+      "category": "architecture",
+      "description": "A wall air conditioner of the CLC classroom seen from above (audit Sprint 3), 7x18: the vent slot faces the room. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/class_aircon_v01.png",
+      "expected_size": {
+        "width": 7,
+        "height": 18,
+        "frame_width": 7,
+        "frame_height": 18
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/class_aircon_v01.json"
+    },
+    {
+      "id": "class_curtain_v01",
+      "category": "architecture",
+      "description": "A gathered green curtain of the CLC classroom's window wall (audit Sprint 3), 5x20: lit on the room side, a fold line every five pixels. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/class_curtain_v01.png",
+      "expected_size": {
+        "width": 5,
+        "height": 20,
+        "frame_width": 5,
+        "frame_height": 20
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/class_curtain_v01.json"
+    },
+    {
+      "id": "class_door_glass_v01",
+      "category": "architecture",
+      "description": "One glass pane of the CLC classroom's doors (audit Sprint 3), 10x18: frame and a reflection. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/class_door_glass_v01.png",
+      "expected_size": {
+        "width": 10,
+        "height": 18,
+        "frame_width": 10,
+        "frame_height": 18
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/class_door_glass_v01.json"
+    },
+    {
+      "id": "class_floor_tile_v01",
+      "category": "architecture",
+      "description": "Floor of the CLC classroom interior (audit Sprint 3), 64x64: four glossy beige tiles, each two game tiles, with their seams and a short reflection on two of them; repeats both ways. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/class_floor_tile_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 64,
+        "frame_width": 64,
+        "frame_height": 64
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/class_floor_tile_v01.json"
+    },
+    {
+      "id": "class_wall_front_v01",
+      "category": "architecture",
+      "description": "Front wall of the CLC classroom interior (audit Sprint 3), 32x32: painted wall with a shade under the ceiling and the skirting on the floor; repeats sideways. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/class_wall_front_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 32,
+        "frame_width": 32,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/class_wall_front_v01.json"
+    },
+    {
+      "id": "class_wall_top_v01",
+      "category": "architecture",
+      "description": "Top of the side and back walls of the CLC classroom interior (audit Sprint 3), 16x16: one grey capping block a tile; repeats both ways. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/class_wall_top_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 16,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/class_wall_top_v01.json"
+    },
+    {
+      "id": "class_window_high_v01",
+      "category": "architecture",
+      "description": "A high window of the CLC classroom's corridor wall (audit Sprint 3), 7x32: frame, one bar and reflections. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/class_window_high_v01.png",
+      "expected_size": {
+        "width": 7,
+        "height": 32,
+        "frame_width": 7,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/class_window_high_v01.json"
+    },
+    {
+      "id": "class_window_v01",
+      "category": "architecture",
+      "description": "A large window of the CLC classroom's window wall (audit Sprint 3), 10x60: frame, two bars and reflections. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_c_classroom_v01/make_classroom.py (Python + Pillow) draws this image and its seven siblings (class_floor_tile_v01, class_wall_front_v01, class_wall_top_v01, class_window_v01, class_window_high_v01, class_door_glass_v01, class_curtain_v01, class_aircon_v01) and their review sheets (game/art_source/interior_toa_c_classroom_v01/review/*_{1x,4x}.png, classroom_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ lớp CLC\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/class_window_v01.png",
+      "expected_size": {
+        "width": 10,
+        "height": 60,
+        "frame_width": 10,
+        "frame_height": 60
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c_classroom.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/class_window_v01.json"
+    },
+    {
       "id": "door_glass_toa_a_v01",
       "category": "architecture",
       "description": "Double glass door in a pale aluminium frame for the Tòa A piano corner, 36x40, in two copies that differ only in the number plate (A116, A118; 3x5 px characters on a cool blue plate): clear upper panes with slanted reflections, frosted lower panes, pull handles on the meeting stiles. Transparent round the plate so the wall shows. Ground pivot (18, 40). The labels come from the title of the 360 scene; the doors' places are game-only.",
@@ -1694,6 +1955,35 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/door_glass_toa_a_v01.json"
+    },
+    {
+      "id": "door_mat_v01",
+      "category": "architecture",
+      "description": "Doorway through the front wall of the Tòa A lobby interior (audit Sprint 3), 40x16: a dark threshold with a brown mat. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/door_mat_v01.png",
+      "expected_size": {
+        "width": 40,
+        "height": 16,
+        "frame_width": 40,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/door_mat_v01.json"
     },
     {
       "id": "fb_goal_v01_back",
@@ -1752,6 +2042,35 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/fb_goal_v01_front.json"
+    },
+    {
+      "id": "floor_terrazzo_v01",
+      "category": "architecture",
+      "description": "Floor of the Tòa A lobby interior (audit Sprint 3): a 32x32 terrazzo slab, two tiles wide, with a thin joint and specks; repeats both ways. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/floor_terrazzo_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 32,
+        "frame_width": 32,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/floor_terrazzo_v01.json"
     },
     {
       "id": "npc_desk_staff_v01",
@@ -2247,6 +2566,40 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_kit_wood_v1.json"
+    },
+    {
+      "id": "ui_title_gate_a_v01",
+      "category": "ui",
+      "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it.",
+      "source_refs": {
+        "depends_on": [
+          "uit_gate_stone_sign_v04",
+          "uit_gate_guard_booth_v04",
+          "uit_gate_retractable_gate_v04",
+          "uit_street_lamp_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Not new art: the in-game render (1:1, nearest, HUD, player and NPCs hidden) of existing campus art around gate A, centred on world point (-4, 15), made by game/scripts/ui/title_backdrop_cli.gd on 2026-11-24. Rebuild it with that tool when the gate area changes."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/title/title_gate_a_v01.png",
+      "expected_size": {
+        "width": 960,
+        "height": 360,
+        "frame_width": 960,
+        "frame_height": 360
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/title_screen.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Derived from the project's own campus art (see depends_on).",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_title_gate_a_v01.json"
     },
     {
       "id": "uit_asphalt_v02",
@@ -5455,6 +5808,64 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_tree_tall_v01.json"
+    },
+    {
+      "id": "wall_plaster_v01",
+      "category": "architecture",
+      "description": "Back wall of the Tòa A lobby interior (audit Sprint 3), 16x40: plaster, a chair rail, a wainscot and the skirting that meets the floor; repeats sideways. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/wall_plaster_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 40,
+        "frame_width": 16,
+        "frame_height": 40
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/wall_plaster_v01.json"
+    },
+    {
+      "id": "wall_top_v01",
+      "category": "architecture",
+      "description": "Top of the side and front walls of the Tòa A lobby interior (audit Sprint 3), 16x16: grey blocks in two staggered courses; repeats both ways. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/wall_top_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 16,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_a_interior.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/wall_top_v01.json"
     },
     {
       "id": "wall_wood_panel_v01",

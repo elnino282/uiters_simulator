@@ -199,6 +199,22 @@ hf_p2_super={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":76)]
 }
+cl_answer_1={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":49)]
+}
+cl_answer_2={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":50)]
+}
+cl_answer_3={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":51)]
+}
+cl_answer_4={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":52)]
+}
 
 [layer_names]
 

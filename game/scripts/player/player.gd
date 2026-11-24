@@ -29,6 +29,28 @@ func apply_look(look: AvatarLook) -> void:
     paperdoll().apply(look)
 
 
+## Sits on a seat (the classroom, PD-067): the body moves to `at`, faces up and leaves the walls' collision (it
+## overlaps the desk in front) until stand_up(). The drawing is raised by `raise` pixels above the body.
+func sit_at(at: Vector2, raise: float = 0.0) -> void:
+    ($CollisionShape2D as CollisionShape2D).set_deferred(&"disabled", true)
+    global_position = at
+    paperdoll().position.y = -raise
+    paperdoll().sitting = true
+    paperdoll().set_facing(&"up")
+
+
+## Gets up from a seat to `at`, a free spot on the floor.
+func stand_up(at: Vector2) -> void:
+    global_position = at
+    paperdoll().position.y = 0.0
+    paperdoll().sitting = false
+    ($CollisionShape2D as CollisionShape2D).set_deferred(&"disabled", false)
+
+
+func is_sitting() -> bool:
+    return paperdoll().sitting
+
+
 ## The name tag and chat bubble above the head (G2c); the shell shows "Bạn" while the player is in a room.
 func overhead() -> OverheadLabels:
     return $OverheadLabels as OverheadLabels

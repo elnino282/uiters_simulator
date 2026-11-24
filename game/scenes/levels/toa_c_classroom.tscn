@@ -7,6 +7,16 @@
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="5_presence"]
 [ext_resource type="PackedScene" path="res://scenes/world/classroom_desk.tscn" id="6_desk"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_class_chair_front_v01.png" id="7_chair_front"]
+[ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="8_seat"]
+[ext_resource type="Script" path="res://scripts/minigames/classroom/view/classroom_crowd.gd" id="9_crowd"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_floor_tile_v01.png" id="10_floor"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_wall_front_v01.png" id="11_wall_front"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_wall_top_v01.png" id="12_wall_top"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_window_v01.png" id="13_window"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_window_high_v01.png" id="14_window_high"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_door_glass_v01.png" id="15_door_glass"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_curtain_v01.png" id="16_curtain"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_aircon_v01.png" id="17_aircon"]
 
 [sub_resource type="RectangleShape2D" id="Wall_front"]
 size = Vector2(256, 32)
@@ -24,7 +34,7 @@ size = Vector2(44, 6)
 size = Vector2(17, 6)
 
 [node name="ToaCClassroom" type="Node2D"]
-metadata/note = "Hand-owned greybox level (C1, PD-067; CLASSROOM.md §3.2 and Figma 141:141 at 1/2 scale): the CLC classroom in Tòa C, 16x22 tiles with its walls. Front wall (projector screen, one whiteboard on its right) at the top; the corridor wall on the left with the front and back doors and high windows; the window wall on the right with green curtains and two air conditioners; the lecturer's blue desk and a wooden side table in the front corner on the window side; 6 rows of 3 two-seat desks (36 seats) with the aisle between the left block (4 seats) and the right block (2 seats). Layout after the UIT Tour 360 scene 'Phòng học CLC nhà C' and the owner's confirmation (2 doors, 1 whiteboard); sizes, row count and floor are game-only (CAMPUS_REFERENCE.md). Colours from upl_core_v1; no art yet."
+metadata/note = "Hand-owned greybox level (C1, PD-067; CLASSROOM.md §3.2 and Figma 141:141 at 1/2 scale): the CLC classroom in Tòa C, 16x22 tiles with its walls. Front wall (projector screen, one whiteboard on its right) at the top; the corridor wall on the left with the front and back doors and high windows; the window wall on the right with green curtains and two air conditioners; the lecturer's blue desk and a wooden side table in the front corner on the window side; 6 rows of 3 two-seat desks (36 seats) with the aisle between the left block (4 seats) and the right block (2 seats). Layout after the UIT Tour 360 scene 'Phòng học CLC nhà C' and the owner's confirmation (2 doors, 1 whiteboard); sizes, row count and floor are game-only (CAMPUS_REFERENCE.md). Colours from upl_core_v1. Since audit Sprint 3 the floor, the front wall, the wall tops, the windows, the door glass, the curtains and the air conditioners each have an Art child (TextureRect) with code-drawn art over the old rectangle (class_*_v01, game/art_source/interior_toa_c_classroom_v01); the floor seams and the skirting are part of that art."
 
 
 [node name="Backdrop" type="ColorRect" parent="."]
@@ -44,128 +54,14 @@ mouse_filter = 2
 color = Color(0.933333, 0.898039, 0.811765, 1)
 metadata/note = "Walkable floor (glossy beige tiles); the server's box for this shared level (shared_levels.tres)."
 
-[node name="FloorSeams" type="Node2D" parent="."]
-metadata/note = "Seams of the large floor tiles, one every 2 game tiles."
-
-[node name="V0" type="ColorRect" parent="FloorSeams"]
-offset_left = -80.0
-offset_top = -144.0
-offset_right = -79.0
-offset_bottom = 160.0
+[node name="Art" type="TextureRect" parent="Floor"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="V1" type="ColorRect" parent="FloorSeams"]
-offset_left = -48.0
-offset_top = -144.0
-offset_right = -47.0
-offset_bottom = 160.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="V2" type="ColorRect" parent="FloorSeams"]
-offset_left = -16.0
-offset_top = -144.0
-offset_right = -15.0
-offset_bottom = 160.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="V3" type="ColorRect" parent="FloorSeams"]
-offset_left = 16.0
-offset_top = -144.0
-offset_right = 17.0
-offset_bottom = 160.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="V4" type="ColorRect" parent="FloorSeams"]
-offset_left = 48.0
-offset_top = -144.0
-offset_right = 49.0
-offset_bottom = 160.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="V5" type="ColorRect" parent="FloorSeams"]
-offset_left = 80.0
-offset_top = -144.0
-offset_right = 81.0
-offset_bottom = 160.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H0" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = -112.0
-offset_right = 112.0
-offset_bottom = -111.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H1" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = -80.0
-offset_right = 112.0
-offset_bottom = -79.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H2" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = -48.0
-offset_right = 112.0
-offset_bottom = -47.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H3" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = -16.0
-offset_right = 112.0
-offset_bottom = -15.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H4" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = 16.0
-offset_right = 112.0
-offset_bottom = 17.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H5" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = 48.0
-offset_right = 112.0
-offset_bottom = 49.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H6" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = 80.0
-offset_right = 112.0
-offset_bottom = 81.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H7" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = 112.0
-offset_right = 112.0
-offset_bottom = 113.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
-
-[node name="H8" type="ColorRect" parent="FloorSeams"]
-offset_left = -112.0
-offset_top = 144.0
-offset_right = 112.0
-offset_bottom = 145.0
-mouse_filter = 2
-color = Color(0.780392, 0.780392, 0.701961, 1)
+texture = ExtResource("10_floor")
+stretch_mode = 1
 
 [node name="FrontWall" type="ColorRect" parent="."]
 offset_left = -128.0
@@ -175,13 +71,14 @@ offset_bottom = -144.0
 mouse_filter = 2
 color = Color(0.87451, 0.74902, 0.541176, 1)
 
-[node name="Skirting" type="ColorRect" parent="."]
-offset_left = -112.0
-offset_top = -146.0
-offset_right = 112.0
-offset_bottom = -144.0
+[node name="Art" type="TextureRect" parent="FrontWall"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.596078, 0.439216, 0.317647, 1)
+texture = ExtResource("11_wall_front")
+stretch_mode = 1
 
 [node name="ProjectorScreen" type="Node2D" parent="."]
 metadata/note = "Pull-down screen on the front wall, left of centre (about 6x1.5 tiles). C8 replaces Surface with the projector's SubViewport texture (PD-067)."
@@ -237,6 +134,15 @@ offset_bottom = 176.0
 mouse_filter = 2
 color = Color(0.607843, 0.611765, 0.568627, 1)
 
+[node name="Art" type="TextureRect" parent="LeftWall"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("12_wall_top")
+stretch_mode = 1
+
 [node name="RightWall" type="ColorRect" parent="."]
 offset_left = 112.0
 offset_top = -144.0
@@ -245,6 +151,15 @@ offset_bottom = 176.0
 mouse_filter = 2
 color = Color(0.607843, 0.611765, 0.568627, 1)
 
+[node name="Art" type="TextureRect" parent="RightWall"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("12_wall_top")
+stretch_mode = 1
+
 [node name="BackWall" type="ColorRect" parent="."]
 offset_left = -112.0
 offset_top = 160.0
@@ -252,6 +167,15 @@ offset_right = 112.0
 offset_bottom = 176.0
 mouse_filter = 2
 color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="Art" type="TextureRect" parent="BackWall"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("12_wall_top")
+stretch_mode = 1
 
 [node name="CorridorWall" type="Node2D" parent="."]
 metadata/note = "Corridor side (left when facing the board): front and back glass doors, a switch panel by the front door, high windows between."
@@ -272,6 +196,15 @@ offset_bottom = -121.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
 
+[node name="Art" type="TextureRect" parent="CorridorWall/FrontDoorGlassTop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("15_door_glass")
+stretch_mode = 1
+
 [node name="FrontDoorGlassBottom" type="ColorRect" parent="CorridorWall"]
 offset_left = -125.0
 offset_top = -119.0
@@ -279,6 +212,15 @@ offset_right = -115.0
 offset_bottom = -101.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Art" type="TextureRect" parent="CorridorWall/FrontDoorGlassBottom"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("15_door_glass")
+stretch_mode = 1
 
 [node name="BackDoorFrame" type="ColorRect" parent="CorridorWall"]
 offset_left = -127.0
@@ -296,6 +238,15 @@ offset_bottom = 136.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
 
+[node name="Art" type="TextureRect" parent="CorridorWall/BackDoorGlassTop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("15_door_glass")
+stretch_mode = 1
+
 [node name="BackDoorGlassBottom" type="ColorRect" parent="CorridorWall"]
 offset_left = -125.0
 offset_top = 138.0
@@ -303,6 +254,15 @@ offset_right = -115.0
 offset_bottom = 156.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Art" type="TextureRect" parent="CorridorWall/BackDoorGlassBottom"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("15_door_glass")
+stretch_mode = 1
 
 [node name="SwitchPanel" type="ColorRect" parent="CorridorWall"]
 offset_left = -116.0
@@ -320,6 +280,15 @@ offset_bottom = -40.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
 
+[node name="Art" type="TextureRect" parent="CorridorWall/HighWindow0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("14_window_high")
+stretch_mode = 1
+
 [node name="HighWindow1" type="ColorRect" parent="CorridorWall"]
 offset_left = -125.0
 offset_top = -24.0
@@ -327,6 +296,15 @@ offset_right = -118.0
 offset_bottom = 8.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Art" type="TextureRect" parent="CorridorWall/HighWindow1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("14_window_high")
+stretch_mode = 1
 
 [node name="HighWindow2" type="ColorRect" parent="CorridorWall"]
 offset_left = -125.0
@@ -336,6 +314,15 @@ offset_bottom = 56.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
 
+[node name="Art" type="TextureRect" parent="CorridorWall/HighWindow2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("14_window_high")
+stretch_mode = 1
+
 [node name="HighWindow3" type="ColorRect" parent="CorridorWall"]
 offset_left = -125.0
 offset_top = 72.0
@@ -343,6 +330,15 @@ offset_right = -118.0
 offset_bottom = 104.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Art" type="TextureRect" parent="CorridorWall/HighWindow3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("14_window_high")
+stretch_mode = 1
 
 [node name="WindowWall" type="Node2D" parent="."]
 metadata/note = "Window side: three large windows with green eyelet curtains on a steel rod, a wall air conditioner over each of the first two."
@@ -354,6 +350,15 @@ offset_right = 126.0
 offset_bottom = -60.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Art" type="TextureRect" parent="WindowWall/Window0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("13_window")
+stretch_mode = 1
 
 [node name="Rod0" type="ColorRect" parent="WindowWall"]
 offset_left = 113.0
@@ -371,6 +376,15 @@ offset_bottom = -102.0
 mouse_filter = 2
 color = Color(0.443137, 0.576471, 0.419608, 1)
 
+[node name="Art" type="TextureRect" parent="WindowWall/CurtainTop0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("16_curtain")
+stretch_mode = 1
+
 [node name="CurtainBottom0" type="ColorRect" parent="WindowWall"]
 offset_left = 114.0
 offset_top = -78.0
@@ -378,6 +392,15 @@ offset_right = 119.0
 offset_bottom = -58.0
 mouse_filter = 2
 color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="Art" type="TextureRect" parent="WindowWall/CurtainBottom0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("16_curtain")
+stretch_mode = 1
 
 [node name="AirConditioner0" type="ColorRect" parent="WindowWall"]
 offset_left = 120.0
@@ -387,6 +410,15 @@ offset_bottom = -80.0
 mouse_filter = 2
 color = Color(0.933333, 0.898039, 0.811765, 1)
 
+[node name="Art" type="TextureRect" parent="WindowWall/AirConditioner0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("17_aircon")
+stretch_mode = 1
+
 [node name="Window1" type="ColorRect" parent="WindowWall"]
 offset_left = 116.0
 offset_top = -24.0
@@ -394,6 +426,15 @@ offset_right = 126.0
 offset_bottom = 36.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Art" type="TextureRect" parent="WindowWall/Window1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("13_window")
+stretch_mode = 1
 
 [node name="Rod1" type="ColorRect" parent="WindowWall"]
 offset_left = 113.0
@@ -411,6 +452,15 @@ offset_bottom = -6.0
 mouse_filter = 2
 color = Color(0.443137, 0.576471, 0.419608, 1)
 
+[node name="Art" type="TextureRect" parent="WindowWall/CurtainTop1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("16_curtain")
+stretch_mode = 1
+
 [node name="CurtainBottom1" type="ColorRect" parent="WindowWall"]
 offset_left = 114.0
 offset_top = 18.0
@@ -418,6 +468,15 @@ offset_right = 119.0
 offset_bottom = 38.0
 mouse_filter = 2
 color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="Art" type="TextureRect" parent="WindowWall/CurtainBottom1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("16_curtain")
+stretch_mode = 1
 
 [node name="AirConditioner1" type="ColorRect" parent="WindowWall"]
 offset_left = 120.0
@@ -427,6 +486,15 @@ offset_bottom = 16.0
 mouse_filter = 2
 color = Color(0.933333, 0.898039, 0.811765, 1)
 
+[node name="Art" type="TextureRect" parent="WindowWall/AirConditioner1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("17_aircon")
+stretch_mode = 1
+
 [node name="Window2" type="ColorRect" parent="WindowWall"]
 offset_left = 116.0
 offset_top = 72.0
@@ -434,6 +502,15 @@ offset_right = 126.0
 offset_bottom = 132.0
 mouse_filter = 2
 color = Color(0.545098, 0.733333, 0.756863, 1)
+
+[node name="Art" type="TextureRect" parent="WindowWall/Window2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("13_window")
+stretch_mode = 1
 
 [node name="Rod2" type="ColorRect" parent="WindowWall"]
 offset_left = 113.0
@@ -451,6 +528,15 @@ offset_bottom = 90.0
 mouse_filter = 2
 color = Color(0.443137, 0.576471, 0.419608, 1)
 
+[node name="Art" type="TextureRect" parent="WindowWall/CurtainTop2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("16_curtain")
+stretch_mode = 1
+
 [node name="CurtainBottom2" type="ColorRect" parent="WindowWall"]
 offset_left = 114.0
 offset_top = 114.0
@@ -458,6 +544,15 @@ offset_right = 119.0
 offset_bottom = 134.0
 mouse_filter = 2
 color = Color(0.443137, 0.576471, 0.419608, 1)
+
+[node name="Art" type="TextureRect" parent="WindowWall/CurtainBottom2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("16_curtain")
+stretch_mode = 1
 
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 2
@@ -603,6 +698,11 @@ position = Vector2(-16, 110)
 [node name="R6D3" parent="World/Desks" instance=ExtResource("6_desk")]
 position = Vector2(80, 110)
 
+[node name="Crowd" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("9_crowd")
+metadata/note = "NPC classmates seated by ClassroomWiring from the room's state (PD-067, C3)."
+
 [node name="NPCs" type="Node2D" parent="World"]
 y_sort_enabled = true
 
@@ -642,10 +742,301 @@ prompt = "Ra ngoài"
 target_level = &"level_campus"
 target_spawn = &"toa_c_door"
 
+[node name="Seats" type="Node2D" parent="."]
+metadata/note = "The 36 seats you sit on with E (PD-067, C3): MinigameEntry areas on the floor in front of each chair (ClassroomPlaces.seats + stand_offset); seat_00 is the front left, row by row."
+
+[node name="Seat00" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, -54)
+subject_id = &"classroom_seat_00"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_00"
+
+[node name="Seat01" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, -54)
+subject_id = &"classroom_seat_01"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_01"
+
+[node name="Seat02" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, -54)
+subject_id = &"classroom_seat_02"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_02"
+
+[node name="Seat03" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, -54)
+subject_id = &"classroom_seat_03"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_03"
+
+[node name="Seat04" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, -54)
+subject_id = &"classroom_seat_04"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_04"
+
+[node name="Seat05" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, -54)
+subject_id = &"classroom_seat_05"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_05"
+
+[node name="Seat06" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, -22)
+subject_id = &"classroom_seat_06"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_06"
+
+[node name="Seat07" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, -22)
+subject_id = &"classroom_seat_07"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_07"
+
+[node name="Seat08" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, -22)
+subject_id = &"classroom_seat_08"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_08"
+
+[node name="Seat09" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, -22)
+subject_id = &"classroom_seat_09"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_09"
+
+[node name="Seat10" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, -22)
+subject_id = &"classroom_seat_10"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_10"
+
+[node name="Seat11" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, -22)
+subject_id = &"classroom_seat_11"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_11"
+
+[node name="Seat12" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, 10)
+subject_id = &"classroom_seat_12"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_12"
+
+[node name="Seat13" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, 10)
+subject_id = &"classroom_seat_13"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_13"
+
+[node name="Seat14" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, 10)
+subject_id = &"classroom_seat_14"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_14"
+
+[node name="Seat15" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, 10)
+subject_id = &"classroom_seat_15"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_15"
+
+[node name="Seat16" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, 10)
+subject_id = &"classroom_seat_16"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_16"
+
+[node name="Seat17" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, 10)
+subject_id = &"classroom_seat_17"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_17"
+
+[node name="Seat18" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, 58)
+subject_id = &"classroom_seat_18"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_18"
+
+[node name="Seat19" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, 58)
+subject_id = &"classroom_seat_19"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_19"
+
+[node name="Seat20" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, 58)
+subject_id = &"classroom_seat_20"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_20"
+
+[node name="Seat21" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, 58)
+subject_id = &"classroom_seat_21"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_21"
+
+[node name="Seat22" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, 58)
+subject_id = &"classroom_seat_22"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_22"
+
+[node name="Seat23" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, 58)
+subject_id = &"classroom_seat_23"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_23"
+
+[node name="Seat24" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, 90)
+subject_id = &"classroom_seat_24"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_24"
+
+[node name="Seat25" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, 90)
+subject_id = &"classroom_seat_25"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_25"
+
+[node name="Seat26" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, 90)
+subject_id = &"classroom_seat_26"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_26"
+
+[node name="Seat27" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, 90)
+subject_id = &"classroom_seat_27"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_27"
+
+[node name="Seat28" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, 90)
+subject_id = &"classroom_seat_28"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_28"
+
+[node name="Seat29" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, 90)
+subject_id = &"classroom_seat_29"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_29"
+
+[node name="Seat30" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-96, 122)
+subject_id = &"classroom_seat_30"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_30"
+
+[node name="Seat31" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-64, 122)
+subject_id = &"classroom_seat_31"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_31"
+
+[node name="Seat32" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(-32, 122)
+subject_id = &"classroom_seat_32"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_32"
+
+[node name="Seat33" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(0, 122)
+subject_id = &"classroom_seat_33"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_33"
+
+[node name="Seat34" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(64, 122)
+subject_id = &"classroom_seat_34"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_34"
+
+[node name="Seat35" parent="Seats" instance=ExtResource("8_seat")]
+position = Vector2(96, 122)
+subject_id = &"classroom_seat_35"
+prompt = "Ngồi vào chỗ"
+show_hint = false
+game_id = &"classroom"
+court_id = &"seat_35"
+
 [node name="Camera2D" type="Camera2D" parent="."]
 metadata/note = "Fixed on the room: 16x22 tiles fit the 640x360 view, with room for HUD panels on both sides."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "classroom_crowd")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_c_classroom"
 player = NodePath("../World/Player")
@@ -657,4 +1048,6 @@ presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
 exits = [NodePath("../FrontExit"), NodePath("../BackExit")]
 camera = NodePath("../Camera2D")
+minigame_entries = [NodePath("../Seats/Seat00"), NodePath("../Seats/Seat01"), NodePath("../Seats/Seat02"), NodePath("../Seats/Seat03"), NodePath("../Seats/Seat04"), NodePath("../Seats/Seat05"), NodePath("../Seats/Seat06"), NodePath("../Seats/Seat07"), NodePath("../Seats/Seat08"), NodePath("../Seats/Seat09"), NodePath("../Seats/Seat10"), NodePath("../Seats/Seat11"), NodePath("../Seats/Seat12"), NodePath("../Seats/Seat13"), NodePath("../Seats/Seat14"), NodePath("../Seats/Seat15"), NodePath("../Seats/Seat16"), NodePath("../Seats/Seat17"), NodePath("../Seats/Seat18"), NodePath("../Seats/Seat19"), NodePath("../Seats/Seat20"), NodePath("../Seats/Seat21"), NodePath("../Seats/Seat22"), NodePath("../Seats/Seat23"), NodePath("../Seats/Seat24"), NodePath("../Seats/Seat25"), NodePath("../Seats/Seat26"), NodePath("../Seats/Seat27"), NodePath("../Seats/Seat28"), NodePath("../Seats/Seat29"), NodePath("../Seats/Seat30"), NodePath("../Seats/Seat31"), NodePath("../Seats/Seat32"), NodePath("../Seats/Seat33"), NodePath("../Seats/Seat34"), NodePath("../Seats/Seat35")]
+classroom_crowd = NodePath("../World/Crowd")
 metadata/note = "What the shell (game.tscn) binds to when the player goes into the classroom."

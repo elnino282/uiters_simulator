@@ -13,4 +13,5 @@ role = "Cán bộ thứ hai ở quầy nhận đồ trong sảnh tòa A; trao á
 dialogue = ExtResource("2_dialogue")
 sprite_frames = ExtResource("3_frames")
 tint = Color(1, 1, 1, 1)
+avatar_json = "{\"skin\":\"skin_tan\",\"hair_style\":\"short\",\"hair_colour\":\"hair_black\",\"top\":\"uit_polo\",\"bottom\":\"jeans\",\"lanyard\":true}"
 facing = Vector2(0, 1)

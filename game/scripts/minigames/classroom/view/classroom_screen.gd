@@ -1,0 +1,505 @@
+class_name ClassroomScreen
+extends Control
+## The classroom HUD while the player is seated (PD-067, C3), in the shell's MinigameHost, after the Figma sketches
+## at half scale: the lobby (screen 25, left panel), a round 1 question with its four coloured answers (26), the
+## reveal and the board (29), and the lesson's result. Built in code from the UI theme's type variations; no blue
+## (UI v2): the answers are brick red, orange, green and navy, each with a shape. Keys 1–4 (cl_answer_1…4) or a click
+## pick an answer once; Esc (pause) gets up. ClassroomWiring feeds it the server's messages; it shows, never decides.
+
+signal answer_chosen(choice: int)
+signal leave_requested
+## Vào học ngay was pressed in the lobby.
+signal start_requested
+
+const ACTIONS: Array[StringName] = [&"cl_answer_1", &"cl_answer_2", &"cl_answer_3", &"cl_answer_4"]
+const LETTERS := ["A", "B", "C", "D"]
+const TILE_FACE := [Color("c46c56"), Color("e5ac69"), Color("527a49"), Color("3f3f55")]
+const TILE_INK := [Color("eee5cf"), Color("222034"), Color("eee5cf"), Color("eee5cf")]
+const PANEL := Color("eee5cf")
+const INK := Color("222034")
+const META := Color("987051")
+const GOOD := Color("527a49")
+const HIGHLIGHT := Color("e5ac69")
+const BRICK := Color("c46c56")
+## An answer the player did not pick: the locked-button colours of UI_STYLE §2, opaque so it stays readable over
+## the room.
+const UNPICKED_FACE := Color("c7c7b3")
+const UNPICKED_INK := Color("696a6a")
+const UNPICKED_EDGE := Color("9b9c91")
+const START_NOW := "Vào học ngay"
+## The question panel's text width (the panel is 588 wide with 11 px insets).
+const QUESTION_WIDTH := 566.0
+const START_WAITING := "Đã sẵn sàng"
+const WEEKDAYS := ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
+
+## The question on screen (1-based) and whether the player already picked an answer.
+var number: int = 0
+var picked: int = -1
+## Server state of the room (ClassSession.state()).
+var state: Dictionary = {}
+var _seated: bool = false
+## The player pressed Vào học ngay in this lobby.
+var _asked_start: bool = false
+var _subject_name: String = ""
+var _total: int = 0
+var _question_text: String = ""
+var _choices: Array = []
+## The countdown on screen ends at this monotonic time (usec); 0 shows none.
+var _deadline_usec: int = 0
+var _countdown_ms: int = 0
+## Formats the countdown's milliseconds left.
+var _countdown_text: Callable = _short_text
+var _countdown_label: Label
+var _timer_bar: ProgressBar
+var _tiles: Array[Button] = []
+var _layer: Control
+var _progress_label: Label
+var _score_label: Label
+## The player's score, rank and streak after the last reveal and board.
+var _score: int = 0
+var _rank_text: String = ""
+var _streak: int = 0
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer = Control.new()
+	_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_layer)
+	show_waiting()
+
+
+func _process(_delta: float) -> void:
+	if _countdown_label == null or _deadline_usec == 0:
+		return
+	var left := maxi(int((_deadline_usec - Time.get_ticks_usec()) / 1000), 0)
+	_countdown_label.text = _countdown_text.call(left)
+	if _timer_bar != null:
+		_timer_bar.value = float(left) / maxf(_countdown_ms, 1.0) * 100.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		leave_requested.emit()
+		return
+	for index in ACTIONS.size():
+		if event.is_action_pressed(ACTIONS[index]):
+			get_viewport().set_input_as_handled()
+			pick(index)
+			return
+
+
+## Taps answer `index` of the question on screen (once).
+func pick(index: int) -> void:
+	if picked >= 0 or _tiles.size() != ClassQuestion.CHOICES or index < 0 or index >= _tiles.size():
+		return
+	picked = index
+	for i in _tiles.size():
+		_tiles[i].disabled = true
+		if i != index:
+			_fade_tile(_tiles[i])
+	answer_chosen.emit(index)
+
+
+## An answer that was not picked keeps its letter and text, in the opaque locked colours (no alpha, UI_STYLE §1).
+func _fade_tile(tile: Button) -> void:
+	for style in [&"normal", &"hover", &"pressed", &"disabled"]:
+		tile.add_theme_stylebox_override(style, _flat(UNPICKED_FACE, UNPICKED_EDGE))
+	for child in tile.get_children():
+		if child is Label:
+			(child as Label).add_theme_color_override(&"font_color", UNPICKED_INK)
+		else:
+			(child as CanvasItem).modulate = UNPICKED_INK
+
+
+# --- what the server says ---
+
+## Before the server confirmed the seat.
+func show_waiting() -> void:
+	_clear()
+	var panel := _panel(Rect2(8, 12, 150, 70))
+	panel.add_child(_label("Lớp học", &"OnlineTitle"))
+	panel.add_child(_label("Đang vào chỗ…", &"OnlineMeta"))
+	_leave_hint()
+
+
+## The room's state: in a lobby (or while watching a lesson) the lobby panel shows it.
+func show_state(new_state: Dictionary, seated: bool, in_lesson: bool) -> void:
+	state = new_state
+	_seated = seated
+	_subject_name = str(state.get("subject_name", ""))
+	if not seated or str(state.get("phase", "lobby")) != "lobby" or int(state.get("ready", 0)) == 0:
+		_asked_start = false
+	if not in_lesson:
+		_show_lobby()
+
+
+func show_question(payload: Dictionary) -> void:
+	number = int(payload.get("number", 0))
+	_total = int(payload.get("total", 0))
+	_question_text = str(payload.get("text", ""))
+	_choices = []
+	picked = -1
+	_show_question_frame(int(payload.get("read_ms", 0)), false)
+
+
+func show_choices(payload: Dictionary) -> void:
+	if int(payload.get("number", 0)) != number:
+		return
+	_choices = payload.get("choices", [])
+	_show_question_frame(int(payload.get("answer_ms", 0)), true)
+
+
+func show_progress(payload: Dictionary) -> void:
+	if _progress_label != null and int(payload.get("number", 0)) == number:
+		_progress_label.text = "%d/%d đã trả lời" % [int(payload.get("answered", 0)), int(payload.get("total", 0))]
+
+
+func show_reveal(payload: Dictionary) -> void:
+	if int(payload.get("number", 0)) != number:
+		return
+	_score = int(payload.get("score", _score))
+	_streak = int(payload.get("streak", 0))
+	_clear()
+	var panel := _panel(Rect2(13, 6, 330, 236))
+	var chips := HBoxContainer.new()
+	chips.add_child(_chip("Hiệp 1 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
+	chips.add_child(_chip("Đáp án", GOOD, PANEL))
+	panel.add_child(chips)
+	panel.add_child(_label(_question_text, &"OnlineTitle", true))
+	var counts: Array = payload.get("counts", [0, 0, 0, 0])
+	var everyone := maxi(counts.reduce(func(a: int, b: int) -> int: return a + b, 0), 1)
+	var right := int(payload.get("answer", -1))
+	for index in ClassQuestion.CHOICES:
+		var share := float(counts[index]) / everyone
+		panel.add_child(_reveal_row(index, share, index == right))
+	var correct := bool(payload.get("correct", false))
+	var choice := int(payload.get("choice", -1))
+	var line := HBoxContainer.new()
+	var verdict := "Bạn: chưa trả lời"
+	if choice >= 0:
+		verdict = "Bạn: %s sau %s giây" % ["đúng" if correct else "sai", _seconds(int(payload.get("ms", 0)))]
+	line.add_child(_chip(verdict, PANEL, INK))
+	var points := int(payload.get("points", 0))
+	line.add_child(_chip("%+d điểm" % points if points != 0 else "0 điểm", GOOD if points > 0 else META, PANEL))
+	panel.add_child(line)
+	_leave_hint()
+
+
+func show_board(payload: Dictionary) -> void:
+	_score = int(payload.get("score", _score))
+	_rank_text = "Hạng %d/%d" % [int(payload.get("rank", 0)), int(payload.get("count", 0))]
+	var panel := _panel(Rect2(353, 6, 274, 236))
+	panel.add_child(_label("Bảng tạm · sau câu %d/%d" % [int(payload.get("number", 0)), int(payload.get("total", 0))], &"OnlineTitle"))
+	_board_rows(panel, payload)
+
+
+func show_result(payload: Dictionary) -> void:
+	_clear()
+	var panel := _panel(Rect2(170, 30, 300, 260))
+	panel.add_child(_label("Hết giờ học!", &"OnlineTitle"))
+	panel.add_child(_label("%s · hiệp 1" % _subject_name, &"OnlineMeta"))
+	_board_rows(panel, payload)
+	var passed := bool(payload.get("passed", false))
+	panel.add_child(_chip("Đúng %d/%d câu · %s" % [int(payload.get("correct", 0)), int(payload.get("total", 0)),
+			"đạt buổi" if passed else "chưa đạt buổi"], GOOD if passed else META, PANEL))
+	var next := HBoxContainer.new()
+	next.add_child(_label("Buổi mới sau", &"OnlineMeta"))
+	_countdown_label = _label("", &"OnlineMeta")
+	next.add_child(_countdown_label)
+	panel.add_child(next)
+	_start_countdown(int(payload.get("next_ms", 0)), func(ms: int) -> String: return "%d giây" % ceili(ms / 1000.0))
+	_leave_hint()
+
+
+# --- building ---
+
+func _show_lobby() -> void:
+	_clear()
+	var panel := _panel(Rect2(8, 12, 150, 190))
+	panel.add_child(_label("Lớp học", &"OnlineTitle"))
+	panel.add_child(_label("Phòng CLC · Tòa C", &"OnlineMeta"))
+	var day := int(state.get("weekday", -1))
+	var today := "%s · %s" % [WEEKDAYS[day], _subject_name] if day >= 0 and day < WEEKDAYS.size() else _subject_name
+	panel.add_child(_chip(today, HIGHLIGHT, INK))
+	panel.add_child(_chip("Tự mở · tối thiểu %d" % int(state.get("min_class", 12)), HIGHLIGHT, INK))
+	var phase := str(state.get("phase", "lobby"))
+	var real := int(state.get("real", 0))
+	var bots := int(state.get("bots", 0))
+	if phase == "lobby":
+		var ends := int(state.get("ends_in_ms", -1))
+		panel.add_child(_label("Vào học sau" if ends >= 0 else "Chờ bạn học ngồi vào", &"UiInkLabel"))
+		_countdown_label = _label("", &"OnlineHeading")
+		_countdown_label.add_theme_color_override(&"font_color", BRICK)
+		panel.add_child(_countdown_label)
+		if ends >= 0:
+			_start_countdown(ends, _clock_text)
+		if _seated and ends >= 0:
+			var start := Button.new()
+			start.theme_type_variation = &"OnlinePrimary"
+			start.custom_minimum_size = Vector2(0, 33)
+			start.text = START_WAITING if _asked_start else START_NOW
+			start.disabled = _asked_start
+			start.pressed.connect(func() -> void:
+				_asked_start = true
+				start.text = START_WAITING
+				start.disabled = true
+				start_requested.emit())
+			panel.add_child(start)
+			if not _asked_start:
+				start.grab_focus.call_deferred()
+			if real > 1:
+				panel.add_child(_label("%d/%d bạn sẵn sàng" % [int(state.get("ready", 0)), real], &"OnlineMeta"))
+	else:
+		panel.add_child(_label("Lớp đang học. Bạn vào học từ buổi sau." if _seated else "Lớp đang học.", &"UiInkLabel", true))
+	panel.add_child(_label("%d bạn + %d bạn NPC · %d/%d chỗ" % [real, bots, real + bots, int(state.get("capacity", 36))], &"OnlineMeta", true))
+	_leave_hint()
+
+
+## The question frame: reading (no answers yet) or answering (answers and the timer).
+func _show_question_frame(duration_ms: int, answering: bool) -> void:
+	_clear()
+	var panel := _panel(Rect2(26, 12, 588, 138))
+	var top := HBoxContainer.new()
+	top.add_child(_chip("Hiệp 1 · Bấm đáp án", HIGHLIGHT, INK))
+	top.add_child(_chip("Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
+	top.add_child(_chip(_subject_name, HIGHLIGHT, INK))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(spacer)
+	_countdown_label = _label("", &"OnlineHeading")
+	_countdown_label.add_theme_color_override(&"font_color", BRICK)
+	top.add_child(_countdown_label)
+	panel.add_child(top)
+	panel.add_child(_label(_question_text, _question_variation(_question_text), true))
+	_timer_bar = ProgressBar.new()
+	_timer_bar.show_percentage = false
+	_timer_bar.custom_minimum_size = Vector2(0, 6)
+	_timer_bar.add_theme_stylebox_override(&"background", _flat(PANEL, INK))
+	_timer_bar.add_theme_stylebox_override(&"fill", _flat(BRICK, BRICK))
+	panel.add_child(_timer_bar)
+	panel.add_child(_label("Đọc câu hỏi…" if not answering else "Chọn đáp án: phím 1–4 hoặc bấm chuột", &"OnlineMeta"))
+	_start_countdown(duration_ms)
+	_tiles.clear()
+	if answering and _choices.size() == ClassQuestion.CHOICES:
+		for index in ClassQuestion.CHOICES:
+			var tile := _tile(index, str(_choices[index]))
+			tile.position = Vector2(30 + (index % 2) * 300, 194 + (index / 2) * 50)
+			_layer.add_child(tile)
+			_tiles.append(tile)
+	var chips := HBoxContainer.new()
+	chips.position = Vector2(30, 316)
+	_score_label = _chip_label("Điểm %d%s" % [_score, (" · " + _rank_text) if not _rank_text.is_empty() else ""])
+	chips.add_child(_score_label.get_parent())
+	if _streak >= 1:
+		chips.add_child(_chip("Chuỗi đúng ×%d" % _streak, HIGHLIGHT, INK))
+	_progress_label = _chip_label("")
+	chips.add_child(_progress_label.get_parent())
+	_layer.add_child(chips)
+	_leave_hint()
+
+
+func _tile(index: int, text: String) -> Button:
+	var tile := Button.new()
+	tile.size = Vector2(280, 40)
+	tile.focus_mode = Control.FOCUS_NONE
+	for style in [&"normal", &"hover", &"pressed", &"disabled"]:
+		tile.add_theme_stylebox_override(style, _flat(TILE_FACE[index], INK))
+	tile.pressed.connect(pick.bind(index))
+	var icon := Control.new()
+	icon.position = Vector2(10, 12)
+	icon.size = Vector2(16, 16)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.draw.connect(_draw_shape.bind(icon, index))
+	tile.add_child(icon)
+	var label := _label("%s  %s" % [LETTERS[index], text], &"OnlineTitle")
+	label.add_theme_color_override(&"font_color", TILE_INK[index])
+	label.position = Vector2(34, 8)
+	label.size = Vector2(220, 24)
+	label.clip_text = true
+	tile.add_child(label)
+	var key := _label(str(index + 1), &"OnlineTitle")
+	key.add_theme_color_override(&"font_color", TILE_INK[index])
+	key.position = Vector2(260, 8)
+	tile.add_child(key)
+	return tile
+
+
+## A, B, C, D carry a triangle, a diamond, a circle and a square, so the colours are never the only cue.
+func _draw_shape(icon: Control, index: int) -> void:
+	var colour: Color = TILE_INK[index]
+	match index:
+		0:
+			icon.draw_colored_polygon(PackedVector2Array([Vector2(8, 1), Vector2(15, 14), Vector2(1, 14)]), colour)
+		1:
+			icon.draw_colored_polygon(PackedVector2Array([Vector2(8, 0), Vector2(16, 8), Vector2(8, 16), Vector2(0, 8)]), colour)
+		2:
+			icon.draw_circle(Vector2(8, 8), 7, colour)
+		3:
+			icon.draw_rect(Rect2(1, 1, 14, 14), colour)
+
+
+func _reveal_row(index: int, share: float, right: bool) -> Control:
+	var row := HBoxContainer.new()
+	row.add_child(_chip(LETTERS[index], TILE_FACE[index], TILE_INK[index]))
+	var text := _label(str(_choices[index]) if index < _choices.size() else "", &"UiInkLabel")
+	text.custom_minimum_size = Vector2(110, 0)
+	text.clip_text = true
+	row.add_child(text)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(110, 6)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.value = share * 100.0
+	bar.add_theme_stylebox_override(&"background", _flat(PANEL, INK))
+	bar.add_theme_stylebox_override(&"fill", _flat(TILE_FACE[index], TILE_FACE[index]))
+	row.add_child(bar)
+	row.add_child(_label("%d%%" % roundi(share * 100.0), &"OnlineMeta"))
+	if right:
+		row.add_child(_chip("Đúng", GOOD, PANEL))
+	return row
+
+
+func _board_rows(panel: VBoxContainer, payload: Dictionary) -> void:
+	var top: Array = payload.get("top", [])
+	var shown_me := false
+	for index in top.size():
+		var row: Dictionary = top[index]
+		shown_me = shown_me or bool(row.get("me", false))
+		panel.add_child(_board_row(index + 1, str(row.get("name", "")), int(row.get("score", 0)), bool(row.get("me", false))))
+	if not shown_me:
+		panel.add_child(_label("…", &"OnlineMeta"))
+		panel.add_child(_board_row(int(payload.get("rank", 0)), "Bạn", int(payload.get("score", 0)), true))
+	var gap := int(payload.get("gap", 0))
+	if int(payload.get("rank", 1)) > 1:
+		panel.add_child(_chip("Cách hạng %d: %d điểm" % [int(payload.get("rank", 1)) - 1, gap], PANEL, BRICK))
+	panel.add_child(_label("Tên \"Bot\" = NPC bạn học: được xếp hạng nhưng không nhận thưởng.", &"OnlineMeta", true))
+
+
+func _board_row(rank: int, display_name: String, score: int, me: bool) -> Control:
+	var row := HBoxContainer.new()
+	var name_label := _label("%d. %s" % [rank, "Bạn" if me else display_name], &"UiInkLabel")
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.clip_text = true
+	row.add_child(name_label)
+	row.add_child(_label(_points(score), &"UiInkLabel"))
+	if not me:
+		return row
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override(&"panel", _flat(HIGHLIGHT, INK))
+	frame.add_child(row)
+	return frame
+
+
+func _leave_hint() -> void:
+	var hint := HBoxContainer.new()
+	hint.position = Vector2(8, 336)
+	hint.add_child(_chip("Esc", BRICK, PANEL))
+	var text := _label("Rời lớp", &"MinigameHudLabel")
+	hint.add_child(text)
+	_layer.add_child(hint)
+
+
+func _clear() -> void:
+	for child in _layer.get_children():
+		child.queue_free()
+	_countdown_label = null
+	_timer_bar = null
+	_progress_label = null
+	_score_label = null
+	_tiles.clear()
+	_deadline_usec = 0
+
+
+func _start_countdown(ms: int, format: Callable = Callable()) -> void:
+	_countdown_ms = maxi(ms, 0)
+	_countdown_text = format if format.is_valid() else _short_text
+	_deadline_usec = Time.get_ticks_usec() + _countdown_ms * 1000 if ms > 0 else 0
+	if _countdown_label != null:
+		_countdown_label.text = _countdown_text.call(_countdown_ms)
+	if _timer_bar != null:
+		_timer_bar.value = 100.0
+
+
+func _panel(rect: Rect2) -> VBoxContainer:
+	var frame := PanelContainer.new()
+	frame.theme_type_variation = &"OnlinePanel"
+	frame.position = rect.position
+	frame.custom_minimum_size = rect.size
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override(&"separation", 3)
+	frame.add_child(rows)
+	_layer.add_child(frame)
+	return rows
+
+
+func _label(text: String, variation: StringName, wrap: bool = false) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = variation
+	label.text = text
+	if wrap:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+func _chip(text: String, face: Color, ink: Color) -> PanelContainer:
+	var chip := PanelContainer.new()
+	chip.add_theme_stylebox_override(&"panel", _flat(face, INK, 3))
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var label := _label(text, &"UiInkLabel")
+	label.add_theme_color_override(&"font_color", ink)
+	chip.add_child(label)
+	return chip
+
+
+## A chip whose label changes later (returns the label; its parent is the chip).
+func _chip_label(text: String) -> Label:
+	var chip := _chip(text, PANEL, INK)
+	return chip.get_child(0) as Label
+
+
+func _flat(face: Color, border: Color, margin: int = 0) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = face
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_content_margin_all(margin)
+	return style
+
+
+## The question is the biggest text that fits two rows of its panel: the title size (32) or the body size (16). The
+## bitmap font only scales by whole numbers (UI_STYLE §5), so there is nothing in between.
+func _question_variation(text: String) -> StringName:
+	var big := get_theme_font(&"font", &"OnlineHeading")
+	var width := big.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"font_size", &"OnlineHeading")).x
+	return &"OnlineHeading" if width <= QUESTION_WIDTH * 1.8 else &"OnlineTitle"
+
+
+## "07": the seconds of a question's countdown.
+static func _short_text(ms: int) -> String:
+	return "%02d" % ceili(ms / 1000.0)
+
+
+## "0:42": the lobby's countdown.
+static func _clock_text(ms: int) -> String:
+	var seconds := ceili(ms / 1000.0)
+	return "%d:%02d" % [seconds / 60, seconds % 60]
+
+
+## "3,1" (Vietnamese decimal comma).
+static func _seconds(ms: int) -> String:
+	return ("%.1f" % (ms / 1000.0)).replace(".", ",")
+
+
+## "2 340" (a space between thousands, as the Figma sketches).
+static func _points(score: int) -> String:
+	var text := str(absi(score))
+	var grouped := ""
+	while text.length() > 3:
+		grouped = " " + text.right(3) + grouped
+		text = text.left(text.length() - 3)
+	return ("-" if score < 0 else "") + text + grouped

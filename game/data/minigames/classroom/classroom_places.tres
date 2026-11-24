@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ClassroomPlaces" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/classroom/core/classroom_places.gd" id="1_places"]
+
+[resource]
+script = ExtResource("1_places")
+seats = PackedVector2Array(-96, -64, -64, -64, -32, -64, 0, -64, 64, -64, 96, -64, -96, -32, -64, -32, -32, -32, 0, -32, 64, -32, 96, -32, -96, 0, -64, 0, -32, 0, 0, 0, 64, 0, 96, 0, -96, 48, -64, 48, -32, 48, 0, 48, 64, 48, 96, 48, -96, 80, -64, 80, -32, 80, 0, 80, 64, 80, 96, 80, -96, 112, -64, 112, -32, 112, 0, 112, 64, 112, 96, 112)
+metadata/note = "The 36 seats of toa_c_classroom.tscn (6 rows of 3 two-seat desks; a seat is its chair's x and 2 px behind the desk front). classroom_room_test checks them against the scene's chairs and seat entries."

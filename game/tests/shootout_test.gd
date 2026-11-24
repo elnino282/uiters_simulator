@@ -20,7 +20,7 @@ const COURTS := {
 }
 const MENU_TEXT := {
 	"BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Sân bóng rổ", "ShootoutCard/Rows/Title": "Ném bóng",
-	"ShootoutCard/Rows/Line1": "Kéo chuột để ngắm · thả để ném", "ShootoutCard/Rows/Line2": "Ném càng nhiều quả càng tốt",
+	"ShootoutCard/Rows/Line1": "Kéo lên phía rổ · thả để ném", "ShootoutCard/Rows/Line2": "Ném càng nhiều quả càng tốt",
 	"%PlayShootout": "Arcade · 60 giây", "%PlayPractice": "Luyện tập", "VersusCard/Rows/Title": "Đối kháng",
 	"VersusCard/Rows/Line1": "1v1 · nhìn ngang · 2 rổ", "VersusCard/Rows/Line2": "60 giây · 2/3 điểm · Siêu ném",
 	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chơi Đối kháng",
@@ -260,6 +260,9 @@ func _test_round() -> void:
 	var grades := await _shoot_at_rim(screen)
 	check(screen.rules.attempts == 1 and screen.rules.clock_started, "A pull aimed at the rim from anywhere shoots, and the clock starts")
 	check(grades.size() == 1 and ShootoutRules.is_make(grades[0][0]), "and it scores (%s)" % [grades])
+	# Sound (audit 2026-11-24): the release, then the net (or the perfect bell) for a make.
+	check(screen.audio.played.has(&"dash"), "The release is heard (%s)" % [screen.audio.played])
+	check(screen.audio.played.has(&"swish") or screen.audio.played.has(&"perfect"), "and so is the make (%s)" % [screen.audio.played])
 	var gained := int((grades[0][1] as Dictionary).gained) if not grades.is_empty() else 0
 	check(fx.texts().has("+%d" % gained), "+%d rises from the hoop (%s)" % [gained, fx.texts()])
 	if not grades.is_empty() and ShotFx.WORDS.has(grades[0][0]):

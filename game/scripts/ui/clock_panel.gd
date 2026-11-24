@@ -6,9 +6,13 @@ extends PanelContainer
 
 const STATUS_FORMAT := "%s · Khám phá %d%%"
 
+## The period of the day shown changed (also sent by the first refresh): Sáng, Trưa, Chiều, Tối or Đêm.
+signal period_changed(period: String)
+
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _percent: int = 0
 var _since: float = 1.0
+var _period: String = ""
 
 @onready var _date: Label = %Date
 @onready var _status: Label = %Status
@@ -28,7 +32,11 @@ func show_explored(percent: int) -> void:
 func refresh() -> void:
 	var unix: int = clock.call()
 	_date.text = WallClock.date_line(unix)
-	_status.text = STATUS_FORMAT % [WallClock.period_of(int(WallClock.vn_now(unix).hour)), _percent]
+	var period := WallClock.period_of(int(WallClock.vn_now(unix).hour))
+	_status.text = STATUS_FORMAT % [period, _percent]
+	if period != _period:
+		_period = period
+		period_changed.emit(period)
 
 
 func _process(delta: float) -> void:

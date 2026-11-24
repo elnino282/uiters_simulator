@@ -37,7 +37,7 @@ class CheckQuestionsTest(unittest.TestCase):
     def test_sample_bank_size(self) -> None:
         errors, count = tool.check_all()
         self.assertEqual(errors, [])
-        self.assertEqual(count, 30)
+        self.assertEqual(count, 66)
 
     def test_good_file(self) -> None:
         self.assertEqual(errors_of(good_file()), [])

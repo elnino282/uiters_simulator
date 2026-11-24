@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "door_mat_v01",
+  "kind": "building",
+  "status": "review",
+  "description": "Doorway through the front wall of the Tòa A lobby interior (audit Sprint 3), 40x16: a dark threshold with a brown mat. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 40,
+    "height": 16,
+    "frame_width": 40,
+    "frame_height": 16
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_a/door_mat_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 40,
+        "height": 16,
+        "frame_width": 40,
+        "frame_height": 16
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_a_interior.tscn"
+  ]
+}

@@ -1,6 +1,6 @@
 class_name OverheadLabels
 extends Node2D
-## The name tag and chat bubble above a character's head (G2c, Figma 57:76 "Tên", "Bong bóng chat"). Place it at the
+## The name tag, the title over it and the chat bubble above a character's head (G2c, Figma 57:76 "Tên", "Bong bóng chat"). Place it at the
 ## top of the sprite: the tag sits GAP px above that point, centred, and the bubble GAP px above the tag (or above the
 ## head when there is no tag). A bubble shows at most BUBBLE_MAX_LINES lines and hides after `bubble_seconds`.
 ## Presentation only; it draws above the world (z_index) and takes no input.
@@ -14,6 +14,7 @@ const BUBBLE_MAX_LINES := 2
 var _bubble_left: float = 0.0
 
 @onready var _tag: Label = $Tag
+@onready var _title: Label = $Title
 @onready var _bubble: Label = $Bubble
 
 
@@ -28,6 +29,16 @@ func set_display_name(text: String) -> void:
 	_tag.text = text
 	_tag.visible = not text.is_empty()
 	_layout()
+
+
+## A title over the name (the daily challenges, PD-070); "" hides it. It shows only with a name.
+func set_title(text: String) -> void:
+	_title.text = text
+	_layout()
+
+
+func title() -> String:
+	return _title.text
 
 
 func display_name() -> String:
@@ -64,6 +75,13 @@ func _layout() -> void:
 		_tag.size.x = _even(_tag.size.x)
 		_tag.position = Vector2(-_tag.size.x / 2.0, top - _tag.size.y)
 		top = _tag.position.y - GAP
+	_title.visible = _tag.visible and not _title.text.is_empty()
+	if _title.visible:
+		_title.reset_size()
+		_title.size.x = _even(_title.size.x)
+		# No gap: the title sits on the name like a ribbon.
+		_title.position = Vector2(-_title.size.x / 2.0, _tag.position.y - _title.size.y)
+		top = _title.position.y - GAP
 	if _bubble.visible:
 		var style := _bubble.get_theme_stylebox(&"normal")
 		var font_size := _bubble.get_theme_font_size(&"font_size")

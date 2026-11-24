@@ -9,6 +9,8 @@ const TITLE_FORMAT := "Phòng %s"
 const PUBLIC_TITLE := "Phòng UIT chung"
 const COUNT_FORMAT := "%d/%d người"
 const COPIED_TEXT := "Đã chép mã phòng"
+const OFFLINE_TITLE := "Ngoại tuyến"
+const OFFLINE_NOTE := "Không lưu tiến độ"
 
 var room_code: String = ""
 
@@ -28,6 +30,15 @@ func show_room(code: String, count: int = 1) -> void:
 	_title.text = PUBLIC_TITLE if shared else TITLE_FORMAT % code
 	_copy.visible = not shared
 	set_count(count)
+	show()
+
+
+## Without a server (the player chose to look around, ConnectionScreen): says so where the room would show.
+func show_offline() -> void:
+	room_code = ""
+	_title.text = OFFLINE_TITLE
+	_count.text = OFFLINE_NOTE
+	_copy.hide()
 	show()
 
 

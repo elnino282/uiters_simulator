@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-23 (roadmap statuses synced with main; PD-067 accepted, classroom C1 merged, C2 core). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-24 (audit Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,42 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Audit Sprint 4 (2026-11-24, branch `feat/audit-sprint4`, not merged; details in ARCHITECTURE.md):** daily
+  challenges (PD-070: three a day from the saved rounds, shown on the quest card once the first quest is done, the
+  title "Chăm chỉ" over the name tag for a finished day); matches against the computer are saved on the server
+  (`versus_npc`, `football_npc`) and `tools/playtest_report.py` turns the database into a balance table
+  ([PLAYTEST.md](PLAYTEST.md)); one throw hint, football's shots on target fixed, Google's button rendered into a fresh
+  slot. **Waiting on the owner:** the playtest with five players; the computer's levels are unchanged until then.
+- **Audit Sprint 3 (2026-11-24, branch `feat/audit-sprint3`, not merged; details in ARCHITECTURE.md):** the title
+  screen shows **UITERS** on a plaque over a render of gate A, with motion (pan, drop-in, typed subtitle, letter glint,
+  closing shutter); the login screen drops its block scenery; the classroom lobby has **Vào học ngay** (alone:
+  question 1 comes 1.3 s after sitting down, was 60 s), opaque answer tiles, "Hiệp 1" chips and 66 questions (ten a
+  subject); An and Huy are 16x32 paperdolls; the Tòa A lobby and the CLC classroom have code-drawn surface art (floor,
+  walls, carpet and doorway; in the classroom also windows, door glass, curtains and air conditioners; status
+  `review`). Not done: a 16x32 guard; art for the classroom's desks and whiteboard.
+- **Audit Sprint 2 (2026-11-24, branch `feat/audit-sprint2`, not merged; details in ARCHITECTURE.md):** the campus
+  map reads its layout once and draws it as one mesh (map open 24 ms → 1.4 ms a frame, no hitch coming out of an
+  interior); a window smaller than 1280x720 scales by a fraction instead of dropping to 1x (PD-069: 1366x650 shows the
+  game at 85 % of the window, was 26 %), and the title screen has Toàn màn hình. Measured and not done: removing the
+  4,349 hidden campus nodes (2 ms faster to load, 12 MB less memory). Not done: 1440x900 and 1536x864 windows still
+  show 2x (69–71 % of the window) by the owner's choice of whole numbers from 2x up; no Web export was built or
+  measured on a 768p laptop.
+- **Audit Sprint 1 (2026-11-24, branch `feat/audit-sprint1`, not merged; details in ARCHITECTURE.md):** an
+  unreachable server or a lost connection opens the connection screen (Thử lại, or Xem thử trường with "Ngoại tuyến" in
+  the room's place); the map marks the play spots and, after the first quest completes, the "!" and the edge arrow lead
+  to the ones not seen yet (no second quest: GDD §2 #1); the HUD shows one big panel in the top-left corner at a time,
+  hides the empty emote bar and keeps the [E] prompt off the panels (30.6 % → 21–22 % of the screen in a room); the UI
+  has synthesised sounds and Ném bóng plays the court's sounds. Not done from that sprint's goals: the HUD is not under
+  15 % (the chat box needs the new layout, which was left for an A/B), there is no music or ambience on the campus, the
+  quest card can still cover the objective for its 4 s when the objective is in the top-left of the view, and nobody
+  has played it by hand.
+- **Audit Sprint 0 (2026-11-24, branch `fix/audit-sprint0`, not merged):** five fixes from the quality audit of
+  2026-11-24. The inspection zoom and the campus debug keys act only while exploring and only in debug builds (PD-033
+  amendment); a toast shows under the clock, not behind it; the campus map draws each name once; the quest card goes
+  away when the loaded progress has no quest left, and its period follows the clock; Bình no longer explains the removed
+  photo keys. Still open from that audit: the connection-failure screen, what to do after the first quest, map drawing
+  cost and integer scaling in the browser (both done in Sprint 2), HUD size, sound, and
+  the classroom's lobby and answer tiles. "Fur Elise" stays until the font gets "ü"; "Canteen" stays (owner, 2026-11-10).
 - **Classroom C1 (2026-11-23, PD-067):** E in the west opening of the Tòa C lobby goes into the CLC classroom, a shared
   greybox interior (16x22 tiles, 36 seats, screen and whiteboard, front and back doors back to the campus). The chairs are code-drawn pixel art after the owner's photo
   (`prop_class_chair_{back,front}_v01`, approved by the owner 2026-11-23); the desks are still greybox. No quiz in the room yet
@@ -25,7 +61,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 - **Classroom C2 (2026-11-23, PD-067):** the quiz core without nodes in `scripts/minigames/classroom/core/`: scoring by
   the approved table (`ClassRules`, `ClassParams`), the weekday subjects in Vietnam time (`ClassSchedule`), the question
   files and lesson draws (`QuestionBank`, format 1, checked by `tools/check_questions.py`) and the NPC classmates
-  (`ClassBot`). 30 sample questions; the 6 about UIT wait for the owner's check (C9). Not wired into the game yet.
+  (`ClassBot`). 30 sample questions; the 6 about UIT wait for the owner's check (C9).
+- **Classroom C3 (2026-11-23, PD-067):** E on a seat of the classroom sits the player there (online only). The server's
+  `ClassSession` runs a lesson per room: a 60 s lobby from the first sitter, NPC classmates drawn on the seats up to 12,
+  then round 1 (five questions, keys 1–4) with the reveal, the board and the result, and a new lobby. Members see each
+  other seated. Rounds 2–3, Thầy Biến and recording scores come in C4–C7.
 - **UIT Head Football (2026-11-19, PD-066 Proposed):** on the campus, E at the football pitch (between Tòa C and the
   Tòa D plaza) opens a 1v1 against the computer at Dễ / Vừa / Khó (60 s, 3-2-1 kick-off, one Super each, draws allowed).
   The ball flies at 0.75 of the players' clock with air drag, grass grip, a cap on header speed and a ball that rolls off
@@ -113,12 +153,58 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | Done, merged (PR #75) |
 | G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | Done, merged (PR #75) |
 | HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Done, merged (PR #78); PD-066 still Proposed, waiting for the six-pair playtest |
-| C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (3 hiệp), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 xong 2026-11-23** trên `feat/classroom-c2` (lõi thuần, định dạng câu hỏi, 30 câu mẫu). C3–C9 chưa làm |
+| C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (3 hiệp), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 đã merge** (PR #81: lõi thuần, định dạng câu hỏi, 30 câu mẫu). **C3 xong 2026-11-23** trên `feat/classroom-c3` (buổi học hiệp 1 online, NPC ngồi trên ghế, HUD màn 25/26/29), chờ chơi thử. C4–C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile / Android / iOS (PD-068, [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md)): widget đa chạm dùng chung (`VirtualStick`, `TouchActionButton`), `TouchSettings` trong Cài đặt, `CampusTouchHud` ngoài campus, chạm hộp thoại/biển hiệu/bản đồ | **Pha 1 xong 2026-11-24** (`touch_controls_test` 18 checks, chưa push); Pha 2–4 chưa làm |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
 
+- Audit Sprint 4 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint4`): `validate.yml` has 95 Godot commands
+  (new: `daily_test` 148). Run on a copy of `game/` pointed at another server port: 94 exit 0 and `net_test` fails only
+  its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:
+  `football_versus_test` 55 (a scoring kick is on target), `shootout_test` 194 (the one throw hint). Unchanged counts
+  that cover the changed code: `scores_test` 59, `hud_widgets_test` 196, `net_rooms_test` 66, `game_shell_test` 30,
+  `versus_test` 55, `interior_presence_test` 31. Python: the nine `assets.yml` commands pass; `unittest` has 59 tests
+  (new: `test_playtest_report` 5). Played by hand-off script in the real shell against a separate server: one football
+  and one basketball match against the easy computer, both saved (`football_npc`, `versus_npc`) and the daily list
+  sent again after each. Not run: Web export and Google's button in a browser, the playtest with real players.
+- Audit Sprint 3 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint3`): `validate.yml` still has 94 Godot
+  commands (no new suite; the new checks went into existing ones). Run on a copy of `game/` pointed at another server
+  port: 93 exit 0 and `net_test` fails only its check of the 9080 setting, so it was not run against the unchanged
+  setting. Changed suites: `classroom_session_test` 99, `classroom_online_test` 42, `classroom_core_test` 101,
+  `ui_screens_test` 1145 (title motion, UITERS, backdrop). Unchanged counts that cover the changed scenes:
+  `ui_theme_test` 2091, `login_screen_test` 45, `scene_load_test` 359, `interior_presence_test` 31,
+  `classroom_room_test` 58. Python: the nine `assets.yml` commands pass (`check_questions` 66 questions in 7 subjects).
+  Not run: Web export, a hearing check of the sounds, two real players pressing Vào học ngay in two windows (covered
+  by `classroom_session_test` only).
+- Audit Sprint 2 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint2`): `validate.yml` has 94 Godot commands
+  (new: `pixel_scale_test` 18). Run on a copy of `game/` pointed at another server port: 93 exit 0 and `net_test` fails
+  only its check of the 9080 setting, so it was not run against the unchanged setting. Changed suites:
+  `campus_pixel_art_test` 152 → 154, `ui_screens_test` 1063. Python checks and unittest 54 pass. Frame times and
+  window sizes were measured in a windowed run. Not run: a Web export (so Google's button under fractional scaling is
+  unchecked), a manual keyboard playtest.
+- Audit Sprint 1 (2026-11-24, macOS, Godot 4.7.2, branch `feat/audit-sprint1`): `validate.yml` now has 93 Godot
+  commands (new: `connection_screen_test` 37, `ui_audio_test` 35). Run on a copy of `game/` pointed at another server
+  port, as for Sprint 0: 92 exit 0 and `net_test` fails only its check of the 9080 setting (44 of 45), so it was not run
+  against the unchanged setting. Changed suites: `guidance_test` 77, `orientation_quest_test` 42, `hud_widgets_test`
+  190 → 196, `room_screen_test` 130, `chat_panel_test` 72, `login_screen_test` 46, `toast_test` 36, `shootout_test`
+  194. Three older assertions changed with the behaviour they described: a lost connection now asks before the player
+  walks on (`chat_panel_test`, `login_screen_test`), the emote bar is hidden, and after the quest the guidance points
+  at the piano instead of nothing (`orientation_quest_test`). Python: `validate_repo`, the `--check` commands (new:
+  `make_ui_sfx.py --check`) and unittest 54 pass. Checked on screenshots from the real shell with a dev-login server.
+  Not run: a Web export, a manual keyboard playtest, listening to the sounds.
+- Audit Sprint 0 (2026-11-24, macOS, Godot 4.7.2, branch `fix/audit-sprint0`): the 91 Godot commands of `validate.yml`
+  were run on a copy of `game/` whose `uiters/network/server_url` pointed at another port (a development server was
+  running on 9080). 90 exit 0; `net_test` fails only its check that the setting is `ws://127.0.0.1:9080` (44 of 45
+  checks pass), which is the copy's change, so `net_test` was not run against the unchanged setting. New checks:
+  `gameplay_loop_test` 102 → 111, `toast_test` 23 → 35, `campus_pixel_art_test` 150 → 152, `hud_widgets_test`
+  186 → 190, `game_menu_test` 89 → 90, `campus_debug_keys_test` 24 → 28. Run against the old code, the new checks fail (zoom 0.107
+  under a minigame, 27 names instead of 9 on the map, the stale quest card). Python (`validate_repo`, the two
+  `--check`, `check_questions.py --check`, unittest 54) passes. Not run: a Web export, a manual keyboard playtest.
+- Lớp học C3 (2026-11-23, macOS, Godot 4.7.2): cả 91 lệnh Godot trong `validate.yml` (thêm `classroom_session_test` 90 và
+  `classroom_online_test` 38; `classroom_room_test` 53 → 58, `scene_load_test` 355 → 357) thoát 0 với cờ CI, không có
+  dòng FAIL hay SCRIPT ERROR. Python (`validate_repo`, hai `--check`, `check_questions.py --check`, unittest 54) đạt;
+  không file `.import` nào đổi. Chưa chơi thử bằng người.
 - Lớp học C2 (2026-11-23, macOS, Godot 4.7.2): cả 89 lệnh Godot trong `validate.yml` (thêm `classroom_core_test` 101)
   thoát 0 với cờ CI, không có dòng FAIL hay SCRIPT ERROR; các suite khác giữ nguyên số kiểm. Python (`validate_repo`,
   hai `--check`, `check_questions.py --check`, unittest 54 test gồm `test_check_questions`) đạt; không file `.import` nào đổi.
@@ -318,7 +404,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | `NetServer` is 266 lines (login, chat and progress split out; G5a added the away and look handlers) | Split the join logic into its own helper before G6 adds scores |
 | Tòa A is private: players inside do not see each other; the door and counter places are provisional | Shared interiors later; verify the counter (GDD §2a [MỞ]) |
 | The server trusts that a reported quest event happened (it checks only the order) | Acceptable for the first quest; minigame scores get server checks (PD-047) |
-| Web performance on slower machines (about 5,000 nodes in the main scene, one fast machine measured) | Measure on a slower laptop before optimizing |
+| Web performance on slower machines (about 12,000 nodes in the campus, 4,349 of them hidden; on the development Mac the campus costs 1.3 ms a frame and the hidden nodes 2 ms of loading, measured 2026-11-24) | Measure a Web export on a slower laptop before optimizing |
 | `GameShell` is 277 lines (online screens, chat, doors, progress, wardrobe) | Split the online screen flow into a `*_wiring.gd` helper before G6 adds the minigame frame |
 | `GameplayRoot` grows into a god object (171 lines after G5a, PD-002 limit about 150) | Split the level binding out as a `*_wiring.gd` before it grows again |
 | Basketball paperdoll animation volume (about 18 frames × 4 directions × layers) | Greybox first; art only on request |
@@ -331,4 +417,5 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 2. PD-023 (NPC roster spawning) is still `Proposed`.
 3. The open questions marked [MỞ] in [GDD.md](GDD.md) §8, for example the server host and domain.
 4. PD-066 (Head Football) is `Proposed`. PD-067 (classroom) was accepted on 2026-11-23; playtest C1
-   ([CLASSROOM.md](CLASSROOM.md) §14.1) and check the 6 sample UIT questions (`data/minigames/classroom/questions/uit.json`).
+   ([CLASSROOM.md](CLASSROOM.md) §14.1) and C3 (§14.2), and check the 6 sample UIT questions
+   (`data/minigames/classroom/questions/uit.json`).

@@ -83,6 +83,7 @@ func _test_room_layout() -> void:
 	check(facade.exits[0].global_position.y < -80.0 and facade.exits[1].global_position.y > 112.0, "one at the front, one at the back")
 	check(_free_box(space, Vector2(32, 20)), "The aisle between rows 3 and 4 is free (the start zone of round 3)")
 	_check_chairs_sort_behind_players(interior, space)
+	_check_seats(interior, space)
 	interior.queue_free()
 	await ticks(1)
 
@@ -120,6 +121,32 @@ func _check_chairs_sort_behind_players(interior: Node, space: PhysicsDirectSpace
 	check_eq(chairs.size(), 37, "36 student chairs and the lecturer's")
 	check_eq(wrong_art, 0, "Students' chairs are drawn from behind and the lecturer's from the front, 16x20, on their ground lines")
 	check_eq(drawn_over, 0, "A player standing at any chair is drawn in front of it, never under its seat")
+
+
+## C3: the 36 seats you sit on (ClassroomPlaces) match the chairs, row by row from the front, left to right. A seated
+## body stands between its desk and its chair in the Y-sort (the backrest hides its lower body); the E spot in front
+## of each chair (a MinigameEntry of the classroom, no hint icon) is on free floor. The facade names the crowd of NPCs.
+func _check_seats(interior: Node, space: PhysicsDirectSpaceState2D) -> void:
+	var places: ClassroomPlaces = load("res://data/minigames/classroom/classroom_places.tres")
+	var facade := interior.get_node("LevelFacade") as LevelFacade
+	check_eq(places.level_id, LEVEL, "The places belong to the classroom level")
+	check_eq(places.seats.size(), 36, "36 seats in the places")
+	check_eq(facade.minigame_entries.size(), 36, "and 36 seat entries")
+	check(facade.classroom_crowd != null and facade.classroom_crowd.get_parent() == interior.get_node("World"), "The crowd of NPCs sits in the Y-sorted World")
+	var index := 0
+	var wrong := 0
+	for desk: Node2D in interior.get_node("World/Desks").get_children():
+		for side in [&"ChairLeft", &"ChairRight"]:
+			var chair := desk.get_node(NodePath(side)) as Node2D
+			var seat := places.seats[index]
+			var entry := facade.minigame_entries[index] if index < facade.minigame_entries.size() else null
+			if seat.x != chair.global_position.x or seat.y <= desk.global_position.y or seat.y >= chair.global_position.y \
+					or entry == null or entry.game_id != &"classroom" or entry.court_id != ClassroomPlaces.seat_id(index) \
+					or entry.global_position != seat + places.stand_offset or entry.show_hint or entry.prompt != "Ngồi vào chỗ" \
+					or not _free_box(space, entry.global_position):
+				wrong += 1
+			index += 1
+	check_eq(wrong, 0, "Each seat sits behind its desk and before its chair, with its E spot on free floor in front")
 
 
 func _test_campus_door() -> void:

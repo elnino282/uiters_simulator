@@ -61,6 +61,12 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/auth_test.gd
       - name: Login screen and logging in from the shell (G3)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/login_screen_test.gd
+      - name: Connection screen (server unreachable or lost, retry, look around offline)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/connection_screen_test.gd
+      - name: UI sounds (cues, one per frame, watched buttons, shell events)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/ui_audio_test.gd
+      - name: Pixel scale (whole numbers from 2x up, a fraction below)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/pixel_scale_test.gd
       - name: Avatars (catalog, look, paperdoll, student NPCs, majors, G4)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/avatar_test.gd
       - name: Character creator and its shell flow (G4)
@@ -107,6 +113,12 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_room_test.gd
       - name: Classroom core (rules, schedule, questions, bots, PD-067, C2)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/classroom_core_test.gd
+      - name: Classroom session (seats, lobby, NPCs, round 1, PD-067, C3)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/classroom_session_test.gd
+      - name: Classroom online (sit, lesson, HUD, get up, PD-067, C3)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_online_test.gd
+      - name: Daily challenges (rules, pool, NPC match rounds, card, title, PD-070)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/daily_test.gd
       - name: Piano core (chart, judge, rules, clock, G7)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/piano_core_test.gd
       - name: Piano in the shell (song list, play, pause, result, calibration, G7)

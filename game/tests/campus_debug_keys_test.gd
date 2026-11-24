@@ -8,8 +8,17 @@ func run_tests() -> void:
 	_test_pressed_key()
 	_test_overlay_keys()
 	_test_toggles()
+	_test_inspection_allowed()
 	await _test_scene(load("res://scenes/main/main.tscn") as PackedScene, "main")
 	await _test_scene(load("res://scenes/campus/GatePixelArtDemo.tscn") as PackedScene, "gate demo")
+
+
+## The inspection zoom and the debug keys are for development and act only while the player explores.
+func _test_inspection_allowed() -> void:
+	check(CampusDebugKeys.inspection_allowed(true, true), "Exploring in a debug build: the keys act")
+	check(not CampusDebugKeys.inspection_allowed(false, true), "Not under a dialogue, a menu or a minigame")
+	check(not CampusDebugKeys.inspection_allowed(true, false), "Never in a release export")
+	check_eq(CampusDebugKeys.inspection_allowed(true), OS.is_debug_build(), "The build is read from the engine")
 
 
 func _key(code: Key, pressed: bool = true, echo: bool = false) -> InputEventKey:

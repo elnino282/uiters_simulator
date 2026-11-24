@@ -1,0 +1,56 @@
+class_name ServerDaily
+extends RefCounted
+## The daily challenges on the server (PD-070). It keeps nothing: the day's challenges come from the day's number
+## (DailyRules.pick), and a player's progress from the rounds ServerScores saved that day
+## (AccountStore.rounds_between). A player who finished every challenge today or yesterday holds the title
+## (DailyRules.TITLE); NetServer puts it on the player's node, which shows it to the room.
+
+var lobby: NetLobby
+var accounts: AccountStore
+var login: ServerLogin
+var pool: DailyChallengeList = preload("res://data/daily/daily_challenges.tres")
+## Unix seconds now (tests replace it).
+var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+
+
+func _init(daily_lobby: NetLobby, store: AccountStore, server_login: ServerLogin) -> void:
+	lobby = daily_lobby
+	accounts = store
+	login = server_login
+
+
+## {day, challenges: [{id, text, progress, target, done}], done, total, title} for `player_id` at Unix time `now`.
+func state(player_id: int, now: int) -> Dictionary:
+	var day := DailyRules.day_of(now)
+	var rounds := _rounds(player_id, day)
+	var rows: Array[Dictionary] = []
+	var done := 0
+	for challenge in DailyRules.pick(pool.challenges, day):
+		var finished := DailyRules.is_done(challenge, rounds)
+		done += int(finished)
+		rows.append({"id": String(challenge.challenge_id), "text": challenge.text,
+				"progress": DailyRules.progress(challenge, rounds), "target": challenge.target, "done": finished})
+	var held := (not rows.is_empty() and done == rows.size()) or finished_day(player_id, day - 1)
+	return {"day": day, "challenges": rows, "done": done, "total": rows.size(), "title": DailyRules.TITLE if held else ""}
+
+
+## Whether `player_id` finished every challenge of day `day`.
+func finished_day(player_id: int, day: int) -> bool:
+	return DailyRules.all_done(DailyRules.pick(pool.challenges, day), _rounds(player_id, day))
+
+
+## The title the peer's account holds now ("" for none, or when it is not logged in).
+func title_of(peer_id: int) -> String:
+	if not login.is_logged_in(peer_id):
+		return ""
+	return str(state(login.account_of(peer_id), int(clock.call())).title)
+
+
+## Sends the peer its challenges of today.
+func send(peer_id: int) -> void:
+	if login.is_logged_in(peer_id):
+		lobby.send_daily(peer_id, JSON.stringify(state(login.account_of(peer_id), int(clock.call()))))
+
+
+func _rounds(player_id: int, day: int) -> Array[Dictionary]:
+	return accounts.rounds_between(player_id, DailyRules.day_start(day), DailyRules.day_start(day + 1))

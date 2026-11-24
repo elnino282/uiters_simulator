@@ -30,6 +30,8 @@ const PIANO_BATCH_NOTES := 16
 @onready var players: Node2D = $Players
 ## The online versus match's RPCs (G9).
 @onready var match: NetMatch = $Match
+## The classroom's RPCs (PD-067).
+@onready var classroom: NetClassroom = $Classroom
 
 
 ## Client side: sends the local player's position to the server (unreliable: a newer one follows soon).

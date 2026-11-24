@@ -88,7 +88,7 @@ text = "Ném bóng"
 [node name="Line1" type="Label" parent="ShootoutCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Kéo chuột để ngắm · thả để ném"
+text = "Kéo lên phía rổ · thả để ném"
 
 [node name="Line2" type="Label" parent="ShootoutCard/Rows"]
 layout_mode = 2

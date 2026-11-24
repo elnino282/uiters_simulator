@@ -14,12 +14,18 @@ extends Node
 ## Wardrobe (G5b): I opens "Thẻ SV & Tủ đồ" while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost; the piano
-## in Tòa A opens the piano flow (PianoWiring, G7).
+## in Tòa A opens the piano flow (PianoWiring, G7). The seats of the classroom in Tòa C open the classroom
+## (ClassroomWiring, PD-067).
+## Daily challenges (PD-070): in a room the server sends the day's three challenges; DailyWiring shows them on the
+## quest card once the quests are done, and the title they earn sits over the player's own name tag.
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
 const SELF_NAME := "Bạn"
+## The emote bar has no emotes yet (GDD §2 #16: the owner designs them): it stays hidden so its empty slots do not
+## cover the campus (audit 2026-11-24). Turn it on with the first emote.
+const EMOTES_READY := false
 
 @export var level_host: LevelHost
 @export var gameplay: GameplayRoot
@@ -32,6 +38,8 @@ const SELF_NAME := "Bạn"
 @export var minigame_host: Control
 @export var game_menu: GameMenu
 @export var clock_panel: ClockPanel
+@export var connection_screen: ConnectionScreen
+@export var ui_audio: UiAudio
 @export var room_screen: RoomScreen
 @export var room_panel: RoomPanel
 @export var quest_hud: Control
@@ -45,6 +53,8 @@ const SELF_NAME := "Bạn"
 
 var _quest_top: float = 0.0
 var _in_room: bool = false
+## True while the room panel has something to say: the joined room, or "Ngoại tuyến".
+var _room_shown: bool = false
 ## True while the chat field holds MENU (the room screen holds it too, so a close must not release theirs).
 var _chat_holds_menu: bool = false
 ## The account's look (AvatarLook JSON), drawn on the local player; kept for the next level.
@@ -55,12 +65,18 @@ var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
 var football: FootballWiring
+var classroom: ClassroomWiring
 ## The Esc menu (G10): its tabs across the wardrobe, the map and the menu's pages, and what the pages show.
 var menu: MenuWiring
+## The screen for an unreachable server or a lost connection, and the choice to go on without one.
+var connection: ConnectionWiring
 var menu_pages: MenuPages
+## The day's challenges on the quest card and the title they earn (PD-070).
+var daily: DailyWiring
 
 
 func _ready() -> void:
+	PixelScale.apply(get_window())
 	level_host.level_loaded.connect(_on_level_loaded)
 	_quest_top = quest_hud.offset_top
 	net.connected.connect(_on_connected)
@@ -91,6 +107,8 @@ func _ready() -> void:
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
+	if quest_hud is QuestHud:
+		(quest_hud as QuestHud).view_changed.connect(_refresh_bottom_hud)
 	gameplay.quest_event.connect(net.report_quest_event)
 	basketball = BasketballWiring.new(gameplay.modes, minigame_host)
 	basketball.bind_net(net)
@@ -108,6 +126,11 @@ func _ready() -> void:
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
+	football.bind_net(net)
+	classroom = ClassroomWiring.new(gameplay.modes, minigame_host)
+	classroom.bind_net(net)
+	classroom.player = func() -> Player: return gameplay.player
+	classroom.notice.connect(toast.show_message)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
 	menu.open_wardrobe = _on_wardrobe_requested
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
@@ -118,7 +141,18 @@ func _ready() -> void:
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
+	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
+	if quest_hud is QuestHud:
+		daily = DailyWiring.new(net, quest_hud as QuestHud, toast)
+		daily.changed.connect(_refresh_bottom_hud)
+	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker, level_host)
+	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
+
+
+## The window may be resized at any time and sends nothing when it is (PixelScale).
+func _process(_delta: float) -> void:
+	PixelScale.apply(get_window())
 
 
 func _on_level_loaded(facade: LevelFacade) -> void:
@@ -126,6 +160,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	net.bind_level(facade)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade)
+	classroom.bind_level(facade)
 	# M opens the map only where the level has one (not indoors).
 	for hint in [^"Row/MapKey", ^"Row/MapLabel"]:
 		(key_hints.get_node(hint) as CanvasItem).visible = facade.campus_map != null
@@ -164,6 +199,8 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			piano.open(court_id)
 		&"football":
 			football.open(court_id)
+		&"classroom":
+			classroom.open(court_id)
 
 
 ## Đăng xuất in Cài đặt: leave the server and go back to the title screen (there is no local save, PD-048).
@@ -295,7 +332,7 @@ func _on_room_joined(code: String) -> void:
 	room_screen.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	room_panel.show_room(code)
-	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP)
+	_room_shown = true
 	_in_room = true
 	chat_panel.clear_log()
 	_refresh_bottom_hud()
@@ -307,10 +344,19 @@ func _on_left_room() -> void:
 	wardrobe_screen.close()
 	room_screen.close()
 	room_panel.clear()
+	_room_shown = false
 	_in_room = false
+	if daily != null:
+		daily.clear()
 	chat_panel.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
-	_move_quest_hud(_quest_top)
+	_refresh_bottom_hud()
+
+
+## Xem thử trường (ConnectionScreen): the room panel says the game is offline and that nothing is saved.
+func _on_offline_started() -> void:
+	room_panel.show_offline()
+	_room_shown = true
 	_refresh_bottom_hud()
 
 
@@ -348,7 +394,13 @@ func _refresh_bottom_hud() -> void:
 	var touch := TouchSettings.is_enabled(LocalSettings.new(settings_path))
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
-	emote_bar.visible = _in_room and free
+	emote_bar.visible = EMOTES_READY and _in_room and free
+	# The top-left corner holds one big panel at a time: the open quest card, or the room with the quest chip under
+	# it. Neither shows under an overlay (a menu, the map, a minigame).
+	var tracker := quest_hud as QuestHud
+	var card := tracker != null and tracker.visible and tracker.view == QuestHud.View.CARD
+	room_panel.visible = _room_shown and free and not card
+	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP if room_panel.visible else _quest_top)
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring(), _in_room, gameplay.campus_map != null)
@@ -357,6 +409,7 @@ func _refresh_bottom_hud() -> void:
 	menu_pages.refresh_explored()
 	if gameplay.player != null:
 		gameplay.player.overhead().set_display_name(SELF_NAME if _in_room else "")
+		gameplay.player.overhead().set_title(daily.title if _in_room and daily != null else "")
 
 
 ## Moves the quest card to `top`, keeping its height (it grows downward with its lines).

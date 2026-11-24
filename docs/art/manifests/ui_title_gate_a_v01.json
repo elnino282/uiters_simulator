@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_title_gate_a_v01",
+  "kind": "ui",
+  "status": "review",
+  "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 960,
+    "height": 360,
+    "frame_width": 960,
+    "frame_height": 360
+  },
+  "campus_verified": false,
+  "provenance": "Not new art: the in-game render (1:1, nearest, HUD, player and NPCs hidden) of existing campus art around gate A, centred on world point (-4, 15), made by game/scripts/ui/title_backdrop_cli.gd on 2026-11-24. Rebuild it with that tool when the gate area changes.",
+  "rights": "Derived from the project's own campus art (see depends_on).",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/ui/title/title_gate_a_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 960,
+        "height": 360,
+        "frame_width": 960,
+        "frame_height": 360
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "uit_gate_stone_sign_v04",
+    "uit_gate_guard_booth_v04",
+    "uit_gate_retractable_gate_v04",
+    "uit_street_lamp_v01"
+  ],
+  "integration": [
+    "game/scenes/ui/title_screen.tscn"
+  ]
+}

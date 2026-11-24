@@ -123,8 +123,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Vị trí (8, 8), rộng 320 (20 ô), cao 50 cho 2 dòng; mỗi dòng thêm 18 px. Lề trong: 8 px mọi phía (đã gồm
   khung).
 - Đã triển khai (gọn lại 11/11/2026, [UX_AUDIT.md](../UX_AUDIT.md)): **thẻ** 2 dòng, dòng 1 "<Buổi> · <tên quest>"
-  bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 50 px. "Buổi" tạm là `QuestHud.period` (mặc định "Sáng") cho đến khi
-  có `TimeSystem`.
+  bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 50 px. "Buổi" là buổi của đồng hồ giờ thật: `ClockPanel.period_changed` → `QuestHud.set_period` (24/11/2026); đứng riêng thì `QuestHud.period` mặc định "Sáng".
 - Mô tả bước rộng tối đa 304 px (một dòng, đo bằng font); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng
   (panel cao thêm 18 px) nhưng không được viết như vậy.
 - **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (4 s) thu về **chip**
@@ -139,9 +138,25 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Mũi tên mép màn không bao giờ nằm dưới thẻ nhiệm vụ hay toast. Nếu điểm lý tưởng rơi vào một trong hai, mũi tên
   trượt dọc theo cạnh màn hình ra ngoài panel, cách mép panel 4 px. Hướng vẫn giữ nguyên.
 
+### Góc trên trái: một khung lớn mỗi lúc (24/11/2026)
+
+- Khi thẻ nhiệm vụ đang mở, nó nằm ở (8, 8) và bảng phòng ẩn. Khi thẻ thu về chip, bảng phòng hiện ở (10, 10) và chip
+  nằm dưới nó 4 px. Bảng phòng ẩn dưới mọi lớp phủ (menu, bản đồ, minigame, hộp thoại).
+- Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
+
+### Mất kết nối (24/11/2026, không có frame Figma)
+
+- Lớp phủ như màn tạm dừng 07b; thẻ `OnlinePanel` 300×168 ở giữa: tiêu đề (`OnlineTitle`) "Không kết nối được máy chủ"
+  hoặc "Mất kết nối máy chủ", một đoạn giải thích tối đa 3 dòng (`OnlineMeta`), "Thử lại" (`OnlinePrimary`), "Xem thử
+  trường (không lưu)" (`OnlineButton`), dòng trạng thái "Đang kết nối…".
+
+### Bản đồ: điểm chơi (24/11/2026)
+
+- Mỗi điểm chơi là một ô vuông 8×8 `#a4bb72` viền mực 1 px; chú giải thêm "Điểm chơi" sau "Nhiệm vụ".
+
 ### Toast (góc trên phải, từ 11/11/2026)
 
-- Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Rộng theo nội
+- Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Khi bảng đồng hồ góc trên phải đang hiện (lúc đi lại), toast nằm ngay dưới nó, cách 4 px (`Toast.below`, y = 62; 24/11/2026), không nằm sau nó. Rộng theo nội
   dung, chữ rộng tối đa 280 px (`Toast.MAX_TEXT_WIDTH`). Không đè thẻ nhiệm vụ ở góc trái.
 - Các tin xếp hàng, mỗi tin hiện 2,5 s. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
 
@@ -173,6 +188,9 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
   sprite 16×24). Kẹp trong lề an toàn 8 px. Nhún 1 px theo nhịp chậm; vị trí luôn nguyên pixel.
 - Hiện/ẩn: trượt 4 px trong 0,08 s, không dùng alpha.
 - Nhãn hành động nằm bên phải phím, cách 2 px, trong ô `#eee5cf` viền 1 px `#222034`, chữ `#3f3f55`.
+- Không đè lên khung HUD (24/11/2026): nếu vị trí trên chạm bảng phòng, thẻ nhiệm vụ, đồng hồ, khung chat hay phím
+  nhanh đang hiện (`InteractionPrompt.avoid`), prompt dời ra ngay ngoài khung đó, cách 4 px (xuống dưới với khung ở nửa
+  trên màn, lên trên với khung ở nửa dưới).
 - Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; ẩn khi hộp thoại mở (detector phát
   `focus_changed(null)`). Ẩn khi menu mở chưa cần xử lý riêng: lớp phủ menu nằm trên.
 
@@ -255,7 +273,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
   nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất.
   Chỉ hiện khi đã vào phòng. Tin là chữ thường, không phải BBCode.
-- **Thanh emote** (x 245): phím T và 6 ô trống 22×22 (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
+- **Thanh emote** (x 245; **ẩn từ 24/11/2026** cho tới khi có emote, `GameShell.EMOTES_READY`): phím T và 6 ô trống 22×22 (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
   4 px. Chưa bấm được; emote chờ chủ dự án thiết kế. Chỉ hiện khi đã vào phòng.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline.
 - **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,
@@ -316,8 +334,18 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 ### Màn hình tiêu đề
 
-- `scenes/ui/title_screen.tscn`: panel chuẩn trên nền `#674c3b`, tên game bậc Tiêu đề, các nút Bắt đầu / Tiếp tục
-  / Thoát. Thoát ẩn trên Web. Dòng trống dưới các nút dành cho lý do khóa.
+- **Từ audit Sprint 3 (24/11/2026):** tên hiện trên màn là **UITERS**. Nền là ảnh cổng A của chính game
+  (`assets/ui/title/title_gate_a_v01.png`, 960×360, lia ngang 6 px/s rồi quay lại). Tên nằm trên bảng gỗ
+  `OnlineTitlePanel` ở trên, sáu chữ `OnlineLogo` rời nhau; phụ đề "Đời sống sinh viên UIT · Online" (`OnlineTitle`) bên dưới. Panel nút ở dưới.
+  Chuyển động chỉ dùng dịch chuyển nguyên pixel và đổi màu trong palette, không dùng alpha: bảng tên rơi xuống và panel
+  nút trồi lên trong 0,45 s (nảy nhẹ), phụ đề tự gõ trong 0,9 s, mỗi 3,5 s một vệt sáng `#c46c56` chạy qua từng chữ
+  (0,07 s mỗi chữ), bấm Bắt đầu thì hai dải `#222034` đóng lại theo bước 20 px trong 0,3 s rồi mới vào game.
+  `animate = false` cho màn đứng yên (test, bản xem trước).
+- `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Toàn màn
+  hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
+  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng trống dưới các nút dành cho lý do khóa.
+- Phóng hình (PD-069, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
+  chiều cao cửa sổ, pixel khi đó không đều hẳn. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
 - Tiếp tục (VS6, 11/11/2026): khóa ("Chưa có bản lưu") khi chưa có file lưu. Có bản lưu thì mở khóa và nhận focus đầu
   tiên. Bắt đầu khi đã có bản lưu: lần bấm đầu đổi nhãn thành "Xoá bản lưu? Bấm lại", rời nút thì huỷ.
   Đây là `run/main_scene`; nút "Về màn hình chính" của menu tạm dừng cũng quay về đây.
@@ -382,3 +410,26 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - Không gradient, khử răng cưa, bo góc mượt, bóng mờ, chữ nướng vào texture hay scale lẻ.
 - Không đặt UI gameplay vào scene campus sinh tự động: HUD thuộc shell `scenes/main/game.tscn` (PD-018;
   trước khi có shell thì ở `scenes/main/main.tscn`).
+
+## Bổ sung audit Sprint 3 (24/11/2026)
+
+- **Đăng nhập:** không còn trời, cỏ, đường và cổng vẽ bằng khối. Màn mở trên cảnh game, sau lớp phủ `#222034`
+  alpha 0.70 như Chọn phòng; logo nằm trên bảng riêng ở (170, 10)–(470, 112).
+- **Lớp học, ô đáp án:** ô bị khóa (đã chọn ô khác, hoặc hết giờ) đổi sang màu đặc trong palette: nền `#c7c7b3`,
+  chữ và hình `#696a6a`, viền `#9b9c91`. Không dùng alpha. Ô đã chọn giữ màu của nó.
+- **Lớp học, chip:** "Hiệp 1 · Bấm đáp án" (không ghi "1/3" khi buổi học mới có một hiệp).
+- **Lớp học, câu hỏi:** bậc Tiêu đề (32) khi câu vừa hai dòng trong 566 px, nếu không thì bậc Chữ đậm (16). Không
+  dùng cỡ 24.
+- **Lớp học, sảnh chờ:** nút "Vào học ngay" dưới đồng hồ; sau khi bấm đổi thành "Đã sẵn sàng" và khóa, dòng dưới ghi
+  "x/y bạn sẵn sàng" khi có hơn một người thật.
+
+## Bổ sung audit Sprint 4 (24/11/2026)
+
+- **Thẻ thử thách ngày** (PD-070): dùng chính thẻ nhiệm vụ (UI-4), cùng vị trí và bề rộng 320. Hàng 1 (bậc Phụ):
+  "<buổi> · Thử thách hôm nay"; hàng 2: "Đã xong x/3"; ba hàng tiếp là ba thử thách, "… (2/5)" khi chưa xong và
+  "… · Xong" khi xong. Mỗi dòng phải vừa một hàng (`daily_test` kiểm bề rộng). Chip khi gập: "[Tab] Thử thách". Thẻ tự
+  mở 4 giây khi danh sách tới và khi có thêm một thử thách xong; khi đó các hàng nháy nền `#e5ac69` 0,25 s như lúc đổi
+  bước nhiệm vụ.
+- **Danh hiệu trên bảng tên:** nhãn giấy (`UiTagLabel`) nằm sát trên nhãn tên tối (`NameTag`), không có khe; bong bóng
+  chat nằm trên danh hiệu. Chỉ hiện khi có nhãn tên.
+- **Câu hướng dẫn ném:** mọi màn Ném bóng dùng một câu "Kéo lên phía rổ · thả để ném".

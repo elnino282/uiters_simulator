@@ -49,6 +49,78 @@
     "IP"
    ],
    "answer": 1
+  },
+  {
+   "id": "q_net_005",
+   "kind": "text",
+   "text": "Địa chỉ IPv4 dài bao nhiêu bit?",
+   "choices": [
+    "16",
+    "64",
+    "32",
+    "128"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_net_006",
+   "kind": "text",
+   "text": "Giao thức nào cấp địa chỉ IP tự động cho máy trong mạng?",
+   "choices": [
+    "FTP",
+    "SMTP",
+    "ARP",
+    "DHCP"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "q_net_007",
+   "kind": "text",
+   "text": "Giao thức tầng giao vận nào không thiết lập kết nối?",
+   "choices": [
+    "UDP",
+    "TCP",
+    "HTTP",
+    "TLS"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q_net_008",
+   "kind": "text",
+   "text": "Mã trạng thái HTTP 404 nghĩa là gì?",
+   "choices": [
+    "Thành công",
+    "Không tìm thấy tài nguyên",
+    "Lỗi máy chủ",
+    "Chuyển hướng"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q_net_009",
+   "kind": "text",
+   "text": "Thiết bị nào định tuyến gói tin giữa các mạng khác nhau?",
+   "choices": [
+    "Switch",
+    "Hub",
+    "Router",
+    "Repeater"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q_net_010",
+   "kind": "text",
+   "text": "Địa chỉ 127.0.0.1 dùng để chỉ gì?",
+   "choices": [
+    "Máy chủ DNS",
+    "Cổng mặc định",
+    "Địa chỉ quảng bá",
+    "Chính máy đang dùng"
+   ],
+   "answer": 3
   }
  ]
 }
