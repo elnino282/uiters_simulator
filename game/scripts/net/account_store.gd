@@ -18,6 +18,8 @@ const SCHEMA_VERSION := 4
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
+## The most rows a ranking query reads.
+const MAX_ROWS := 100000
 const DEFAULT_PATH := "user://uiters.db"
 const MEMORY := ":memory:"
 
@@ -207,6 +209,37 @@ func board(game: String, since: int, limit: int, song_id: String = "") -> Array[
 	for row: Dictionary in rows:
 		out.append({"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})
 	return out
+
+
+## The leaderboard of `game` (and `song_id`) by the sum of each player's scores from `since` up to (not including)
+## `until`, highest first (then whoever got there first), at most `limit` rows of {player_id, name, score}. The
+## classroom's week (PD-067: next week's "Thủ khoa" is its first place).
+func sum_board(game: String, since: int, until: int, limit: int, song_id: String = "") -> Array[Dictionary]:
+	var rows := _select("""SELECT s.player_id AS player_id, p.name AS name, SUM(s.score) AS score, MAX(s.created_at) AS last
+		FROM scores s JOIN players p ON p.id = s.player_id
+		WHERE s.game = ? AND s.song_id = ? AND s.created_at >= ? AND s.created_at < ?
+		GROUP BY s.player_id ORDER BY score DESC, last ASC, s.player_id ASC LIMIT ?""", [game, song_id, since, until, limit])
+	var out: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		out.append({"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})
+	return out
+
+
+## `player_id`'s place on that summed leaderboard: {rank (1-based, 0 if not on it), score (its sum, -1 if none)}.
+func sum_place(player_id: int, game: String, since: int, until: int, song_id: String = "") -> Dictionary:
+	var rows := sum_board(game, since, until, MAX_ROWS, song_id)
+	for index in rows.size():
+		if int(rows[index].player_id) == player_id:
+			return {"rank": index + 1, "score": int(rows[index].score)}
+	return {"rank": 0, "score": -1}
+
+
+## How many saved rounds of `player_id` in `game` (and `song_id`) reached accuracy `min_accuracy` (the classroom's
+## grade book: lessons that count for the subject).
+func passed_count(player_id: int, game: String, song_id: String, min_accuracy: float) -> int:
+	var rows := _select("SELECT COUNT(*) AS n FROM scores WHERE player_id = ? AND game = ? AND song_id = ? AND accuracy >= ?",
+			[player_id, game, song_id, min_accuracy - 0.000001])
+	return int(rows[0].n) if not rows.is_empty() else 0
 
 
 ## The 1-based rank of `player_id` on that leaderboard (0 if not on it).

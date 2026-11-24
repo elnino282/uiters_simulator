@@ -94,6 +94,20 @@ class PlaytestReportTest(unittest.TestCase):
         self.assertIn("| Bóng rổ đối kháng | Vừa | 1 | 1 | 100% |", text)
         self.assertIn("Chưa có lượt nào được lưu.", text)
 
+    def test_classroom(self) -> None:
+        rows = [(1, "classroom", "net", 4200, 0.8, {"correct": 4, "total": 5, "passed": 1}, MONDAY),
+                (2, "classroom", "net", 1800, 0.4, {"correct": 2, "total": 5, "passed": 0}, MONDAY),
+                (1, "classroom", "db", 3000, 0.6, {"correct": 3, "total": 5, "passed": 1}, MONDAY)]
+        with tempfile.TemporaryDirectory() as folder:
+            rounds = tool.load_rounds(make_db(folder, rows))
+        table = {row["subject"]: row for row in tool.classroom_rows(rounds)}
+        self.assertEqual((table["net"]["lessons"], table["net"]["players"]), (2, 2))
+        self.assertAlmostEqual(table["net"]["accuracy"], 0.6)
+        self.assertAlmostEqual(table["net"]["passed"], 0.5)
+        self.assertAlmostEqual(table["db"]["score"], 3000.0)
+        self.assertIn("| net | 2 | 2 | 60% | 50% | 3000 |", tool.render(rounds))
+        self.assertIn("Chưa có buổi nào được lưu.", tool.render([]))
+
     def test_missing_database(self) -> None:
         err = io.StringIO()
         with contextlib.redirect_stderr(err):

@@ -17,6 +17,9 @@
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_door_glass_v01.png" id="15_door_glass"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_curtain_v01.png" id="16_curtain"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_c/class_aircon_v01.png" id="17_aircon"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="18_npc"]
+[ext_resource type="Resource" path="res://data/npcs/npc_lecturer_bien.tres" id="19_lecturer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/overhead_labels.tscn" id="20_overhead"]
 
 [sub_resource type="RectangleShape2D" id="Wall_front"]
 size = Vector2(256, 32)
@@ -642,7 +645,7 @@ shape = SubResource("Footprint_side_table")
 
 [node name="Desks" type="Node2D" parent="World"]
 y_sort_enabled = true
-metadata/note = "36 seats: 6 rows of three two-seat desks; rows 3 and 4 are one tile apart (the start zone of round 3 sits in the aisle there, C5)."
+metadata/note = "36 seats: 6 rows of three two-seat desks; rows 3 and 4 are one tile apart (an aisle across the room)."
 
 [node name="R1D1" parent="World/Desks" instance=ExtResource("6_desk")]
 position = Vector2(-80, -66)
@@ -698,13 +701,22 @@ position = Vector2(-16, 110)
 [node name="R6D3" parent="World/Desks" instance=ExtResource("6_desk")]
 position = Vector2(80, 110)
 
-[node name="Crowd" type="Node2D" parent="World"]
+[node name="Crowd" type="Node2D" parent="World" node_paths=PackedStringArray("teacher_talk")]
 y_sort_enabled = true
 script = ExtResource("9_crowd")
+teacher_talk = NodePath("../NPCs/ThayBien/Talk")
 metadata/note = "NPC classmates seated by ClassroomWiring from the room's state (PD-067, C3)."
 
 [node name="NPCs" type="Node2D" parent="World"]
 y_sort_enabled = true
+
+[node name="ThayBien" parent="World/NPCs" instance=ExtResource("18_npc")]
+position = Vector2(24, -118)
+definition = ExtResource("19_lecturer")
+metadata/note = "The classroom's made-up lecturer (C6): stands left of the lecturer's desk, facing the class. ClassroomCrowd.teacher_talk shows the lines the server sends in the bubble of Talk."
+
+[node name="Talk" parent="World/NPCs/ThayBien" instance=ExtResource("20_overhead")]
+position = Vector2(0, -26)
 
 [node name="Player" parent="World" instance=ExtResource("2_player")]
 position = Vector2(-96, -120)

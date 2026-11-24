@@ -7,36 +7,43 @@
 script = ExtResource("1_subject")
 subject_id = &"prog"
 display_name = "Nhập môn lập trình"
+short_name = "Lập trình"
 
 [sub_resource type="Resource" id="Subject_dsa"]
 script = ExtResource("1_subject")
 subject_id = &"dsa"
 display_name = "Cấu trúc dữ liệu và giải thuật"
+short_name = "Giải thuật"
 
 [sub_resource type="Resource" id="Subject_net"]
 script = ExtResource("1_subject")
 subject_id = &"net"
 display_name = "Mạng máy tính"
+short_name = "Mạng"
 
 [sub_resource type="Resource" id="Subject_db"]
 script = ExtResource("1_subject")
 subject_id = &"db"
 display_name = "Cơ sở dữ liệu"
+short_name = "CSDL"
 
 [sub_resource type="Resource" id="Subject_os"]
 script = ExtResource("1_subject")
 subject_id = &"os"
 display_name = "Hệ điều hành"
+short_name = "Hệ điều hành"
 
 [sub_resource type="Resource" id="Subject_ai"]
 script = ExtResource("1_subject")
 subject_id = &"ai"
 display_name = "AI và Dữ liệu"
+short_name = "AI"
 
 [sub_resource type="Resource" id="Subject_review"]
 script = ExtResource("1_subject")
 subject_id = &"review"
 display_name = "Ôn tập tổng hợp"
+short_name = "Ôn tập"
 
 [sub_resource type="Resource" id="Subject_uit"]
 script = ExtResource("1_subject")

@@ -2,7 +2,11 @@ class_name ClassroomScreen
 extends Control
 ## The classroom HUD while the player is seated (PD-067, C3), in the shell's MinigameHost, after the Figma sketches
 ## at half scale: the lobby (screen 25, left panel), a round 1 question with its four coloured answers (26), the
-## reveal and the board (29), and the lesson's result. Built in code from the UI theme's type variations; no blue
+## reveal and the board (29), round 2 (C4, screens 27 and 32: raise a hand with Space, answer on the player's own
+## turn, guess Right or Wrong with 1 and 2 on someone else's), the events of C6 (the golden question's chip, screen
+## 30; the roll call's "Có!" on Space; the lecturer's line in a bar at the bottom; the podium, screen 31), and the
+## lesson's result with what the server saved and the subject's leaderboard (C7;
+## the lobby has the Sổ điểm column). Built in code from the UI theme's type variations; no blue
 ## (UI v2): the answers are brick red, orange, green and navy, each with a shape. Keys 1–4 (cl_answer_1…4) or a click
 ## pick an answer once; Esc (pause) gets up. ClassroomWiring feeds it the server's messages; it shows, never decides.
 
@@ -10,6 +14,11 @@ signal answer_chosen(choice: int)
 signal leave_requested
 ## Vào học ngay was pressed in the lobby.
 signal start_requested
+## Round 2 (C4): the player raised a hand; the player guessed Right (true) or Wrong on the one answering.
+signal hand_raised
+signal guess_chosen(right: bool)
+## The roll call (C6): the player answered "Có!".
+signal present_pressed
 
 const ACTIONS: Array[StringName] = [&"cl_answer_1", &"cl_answer_2", &"cl_answer_3", &"cl_answer_4"]
 const LETTERS := ["A", "B", "C", "D"]
@@ -26,10 +35,27 @@ const BRICK := Color("c46c56")
 const UNPICKED_FACE := Color("c7c7b3")
 const UNPICKED_INK := Color("696a6a")
 const UNPICKED_EDGE := Color("9b9c91")
+const PRESENT_ACTION := &"cl_present"
+const PRESENT := "Có! · Space"
+const PRESENT_DONE := "Đã điểm danh"
+const GOLDEN_CHIP := "Câu vàng ×3 · sai -500"
+const PODIUM_TITLE := "Bục vinh danh"
+## How long a line of the lecturer stays in the HUD.
+const TEACHER_SECONDS := 4.5
+const RAISE_ACTION := &"cl_raise_hand"
+const ROUND_NAMES := {1: "Bấm đáp án", 2: "Giơ tay giành quyền"}
+const RAISE := "Giơ tay · Space"
+const RAISED_FORMAT := "Đã giơ tay · thứ %d"
+const RAISED_LATE := "Đã có hai bạn giơ tay"
+const GUESS_RIGHT := "1 · Đúng"
+const GUESS_WRONG := "2 · Sai"
 const START_NOW := "Vào học ngay"
 ## The question panel's text width (the panel is 588 wide with 11 px insets).
 const QUESTION_WIDTH := 566.0
 const START_WAITING := "Đã sẵn sàng"
+const BOARD := preload("res://scenes/minigames/piano/piano_board.tscn")
+const GRADES_TITLE := "Sổ điểm"
+const GRADES_LOADING := "Đang tải…"
 const WEEKDAYS := ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
 
 ## The question on screen (1-based) and whether the player already picked an answer.
@@ -59,6 +85,30 @@ var _score_label: Label
 var _score: int = 0
 var _rank_text: String = ""
 var _streak: int = 0
+## The round of the question on screen, and what the player may do in it now: &"tap" (round 1), &"hand" (hands may
+## go up), &"answer" (the player's own turn), &"guess" (someone else's turn), &"wait" (nothing: reading, the pass).
+var _round: int = 1
+var _mode: StringName = &"wait"
+## The player's seat (ClassroomWiring sets it), to find the player among the raised hands.
+var seat: int = -1
+var _hand_seats: Array = []
+var _hand_names: Array = []
+var _hand_button: Button
+var _guess_buttons: Array[Button] = []
+var _tally_label: Label
+## The question on screen is the lesson's golden question (C6).
+var _golden: bool = false
+## The roll call's "Có!" button while the player's name is called.
+var _present_button: Button
+## The lecturer's line: a bar at the bottom that outlives the frames above it, and when it hides.
+var _teacher_bar: PanelContainer
+var _teacher_label: Label
+var _teacher_left: float = 0.0
+## The subject's grade book and leaderboard (ServerScores.board with ClassroomScoreGame.board_extra); {} before it
+## arrives. The lobby's Sổ điểm rows and the result's leaderboard show it when they are on screen.
+var _grades: Dictionary = {}
+var _grade_rows: VBoxContainer
+var _result_board: PianoBoard
 
 
 func _ready() -> void:
@@ -68,10 +118,24 @@ func _ready() -> void:
 	_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_layer)
+	_teacher_bar = PanelContainer.new()
+	_teacher_bar.add_theme_stylebox_override(&"panel", _flat(PANEL, INK, 3))
+	_teacher_bar.position = Vector2(96, 337)
+	_teacher_bar.custom_minimum_size = Vector2(536, 20)
+	_teacher_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_teacher_label = _label("", &"UiInkLabel")
+	_teacher_label.clip_text = true
+	_teacher_bar.add_child(_teacher_label)
+	_teacher_bar.hide()
+	add_child(_teacher_bar)
 	show_waiting()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _teacher_bar.visible:
+		_teacher_left -= delta
+		if _teacher_left <= 0.0:
+			_teacher_bar.hide()
 	if _countdown_label == null or _deadline_usec == 0:
 		return
 	var left := maxi(int((_deadline_usec - Time.get_ticks_usec()) / 1000), 0)
@@ -85,16 +149,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		leave_requested.emit()
 		return
+	if event.is_action_pressed(PRESENT_ACTION) and _present_button != null and not _present_button.disabled:
+		get_viewport().set_input_as_handled()
+		answer_roll_call()
+		return
+	if event.is_action_pressed(RAISE_ACTION) and _mode == &"hand":
+		get_viewport().set_input_as_handled()
+		raise_hand()
+		return
 	for index in ACTIONS.size():
 		if event.is_action_pressed(ACTIONS[index]):
 			get_viewport().set_input_as_handled()
-			pick(index)
+			if _mode == &"guess":
+				if index < 2:
+					guess(index == 0)
+			else:
+				pick(index)
 			return
 
 
 ## Taps answer `index` of the question on screen (once).
 func pick(index: int) -> void:
-	if picked >= 0 or _tiles.size() != ClassQuestion.CHOICES or index < 0 or index >= _tiles.size():
+	if not _mode in [&"tap", &"answer"] or picked >= 0 or _tiles.size() != ClassQuestion.CHOICES or index < 0 or index >= _tiles.size():
 		return
 	picked = index
 	for i in _tiles.size():
@@ -102,6 +178,33 @@ func pick(index: int) -> void:
 		if i != index:
 			_fade_tile(_tiles[i])
 	answer_chosen.emit(index)
+
+
+## Round 2: raises a hand (once) while hands may go up.
+func raise_hand() -> void:
+	if _mode != &"hand" or _hand_button == null or _hand_button.disabled:
+		return
+	_hand_button.disabled = true
+	hand_raised.emit()
+
+
+## The roll call: answers "Có!" (once) while the player's name is called.
+func answer_roll_call() -> void:
+	if _present_button == null or _present_button.disabled:
+		return
+	_present_button.disabled = true
+	_present_button.text = PRESENT_DONE
+	present_pressed.emit()
+
+
+## Round 2: guesses Right or Wrong on the one answering (once a turn).
+func guess(right: bool) -> void:
+	if _mode != &"guess" or _guess_buttons.size() != 2 or _guess_buttons[0].disabled:
+		return
+	for button in _guess_buttons:
+		button.disabled = true
+	_fade_tile(_guess_buttons[1 if right else 0])
+	guess_chosen.emit(right)
 
 
 ## An answer that was not picked keeps its letter and text, in the opaque locked colours (no alpha, UI_STYLE §1).
@@ -141,16 +244,147 @@ func show_question(payload: Dictionary) -> void:
 	number = int(payload.get("number", 0))
 	_total = int(payload.get("total", 0))
 	_question_text = str(payload.get("text", ""))
+	_round = int(payload.get("round", 1))
+	_golden = bool(payload.get("golden", false))
 	_choices = []
+	_hand_seats = []
+	_hand_names = []
 	picked = -1
-	_show_question_frame(int(payload.get("read_ms", 0)), false)
+	_mode = &"wait"
+	_show_question_frame(int(payload.get("read_ms", 0)), "Đọc câu hỏi…" if _round == 1 else "Đọc câu hỏi… Giơ tay sớm sẽ bị khóa 1 giây.")
 
 
+## Round 1: the answers, to tap. Round 2 (the payload has `hand_ms`): the answers, and hands may go up.
 func show_choices(payload: Dictionary) -> void:
 	if int(payload.get("number", 0)) != number:
 		return
 	_choices = payload.get("choices", [])
-	_show_question_frame(int(payload.get("answer_ms", 0)), true)
+	if payload.has("hand_ms"):
+		_mode = &"hand"
+		_show_question_frame(int(payload.get("hand_ms", 0)), "Biết câu này? Giơ tay để giành quyền trả lời.")
+	else:
+		_mode = &"tap"
+		_show_question_frame(int(payload.get("answer_ms", 0)), "Chọn đáp án: phím 1–4 hoặc bấm chuột")
+
+
+## Round 2: whose hands are up, in order (sent to the whole room).
+func show_hands(payload: Dictionary) -> void:
+	if int(payload.get("number", 0)) != number:
+		return
+	_hand_seats = payload.get("seats", [])
+	_hand_names = payload.get("names", [])
+	_show_hand_list()
+
+
+## Round 2: a turn starts: the player's own (answer with 1–4) or someone else's (guess Right or Wrong).
+func show_turn(payload: Dictionary) -> void:
+	if int(payload.get("number", 0)) != number:
+		return
+	picked = -1
+	var order := int(payload.get("order", 1))
+	if bool(payload.get("me", false)):
+		_mode = &"answer"
+		_show_question_frame(int(payload.get("answer_ms", 0)), "Lượt của bạn! Chọn đáp án: phím 1–4 hoặc bấm chuột")
+	else:
+		_mode = &"guess"
+		_show_question_frame(int(payload.get("answer_ms", 0)), "%s đang trả lời%s. Bạn đoán Đúng hay Sai?" % [
+				str(payload.get("name", "")), " (lượt 2)" if order == 2 else ""])
+
+
+## Round 2: the first answer was wrong (or never came) and the second hand is next.
+func show_pass(payload: Dictionary) -> void:
+	if int(payload.get("number", 0)) != number:
+		return
+	_mode = &"wait"
+	var what := "trả lời sai" if bool(payload.get("answered", false)) else "hết giờ"
+	var next := "bạn" if bool(payload.get("me_next", false)) else str(payload.get("next", ""))
+	_show_question_frame(int(payload.get("ms", 0)), "%s %s! Đến lượt %s." % [str(payload.get("name", "")), what, next])
+
+
+## The lecturer says a line (C6): it stays in a bar at the bottom for a few seconds, whatever shows above.
+func show_teacher(speaker: String, text: String) -> void:
+	_teacher_label.text = "%s: %s" % [speaker, text]
+	_teacher_left = TEACHER_SECONDS
+	_teacher_bar.show()
+
+
+## The surprise roll call (C6), on a board: who is called, and a "Có!" button when the player is. The outcome is told
+## by ClassroomWiring (a notice), since the next question replaces this panel at once.
+func show_roll_call(payload: Dictionary) -> void:
+	if payload.has("done") or payload.has("answered"):
+		return
+	var panel := _panel(Rect2(170, 248, 300, 80))
+	panel.add_child(_chip("Điểm danh bất chợt!", BRICK, PANEL))
+	var names: Array = payload.get("names", [])
+	var called := _label("Thầy gọi: %s" % ", ".join(PackedStringArray(names)), &"UiInkLabel")
+	called.clip_text = true
+	panel.add_child(called)
+	if bool(payload.get("me", false)):
+		_present_button = Button.new()
+		_present_button.theme_type_variation = &"OnlinePrimary"
+		_present_button.custom_minimum_size = Vector2(0, 30)
+		_present_button.text = PRESENT
+		_present_button.focus_mode = Control.FOCUS_NONE
+		_present_button.pressed.connect(answer_roll_call)
+		panel.add_child(_present_button)
+	else:
+		panel.add_child(_label("Thầy không gọi tên bạn.", &"OnlineMeta"))
+
+
+## The podium (C6, screen 31): the top three on three steps, then the result follows.
+func show_podium(payload: Dictionary) -> void:
+	_clear()
+	_mode = &"wait"
+	var panel := _panel(Rect2(140, 30, 360, 250))
+	panel.add_child(_label(PODIUM_TITLE, &"OnlineHeading"))
+	panel.add_child(_label(_subject_name, &"OnlineMeta"))
+	var top: Array = payload.get("top", [])
+	var stage := Control.new()
+	stage.custom_minimum_size = Vector2(338, 130)
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Second on the left, first in the middle and highest, third on the right.
+	for slot: Array in [[1, 8.0, 56.0], [0, 118.0, 84.0], [2, 228.0, 36.0]]:
+		var place: int = slot[0]
+		if place >= top.size():
+			continue
+		var row: Dictionary = top[place]
+		var me := bool(row.get("me", false))
+		var step := ColorRect.new()
+		step.color = HIGHLIGHT if me else (BRICK if place == 0 else META)
+		step.position = Vector2(slot[1], 130.0 - slot[2])
+		step.size = Vector2(102, slot[2])
+		step.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stage.add_child(step)
+		var rank := _label(str(place + 1), &"OnlineHeading")
+		rank.add_theme_color_override(&"font_color", INK if me else PANEL)
+		rank.position = Vector2(slot[1] + 42, 130.0 - slot[2] + 2)
+		stage.add_child(rank)
+		var who := _label("Bạn" if me else str(row.get("name", "")), &"OnlineTitle")
+		who.position = Vector2(slot[1], 130.0 - slot[2] - 38)
+		who.size = Vector2(102, 16)
+		who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		who.clip_text = true
+		stage.add_child(who)
+		var points := _label(_points(int(row.get("score", 0))), &"UiInkLabel")
+		points.position = Vector2(slot[1], 130.0 - slot[2] - 20)
+		points.size = Vector2(102, 16)
+		points.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stage.add_child(points)
+	panel.add_child(stage)
+	panel.add_child(_chip("Hạng của bạn: %d/%d" % [int(payload.get("rank", 0)), int(payload.get("count", 0))], PANEL, INK))
+	var next := HBoxContainer.new()
+	next.add_child(_label("Kết quả sau", &"OnlineMeta"))
+	_countdown_label = _label("", &"OnlineMeta")
+	next.add_child(_countdown_label)
+	panel.add_child(next)
+	_start_countdown(int(payload.get("ms", 0)), func(ms: int) -> String: return "%d giây" % ceili(ms / 1000.0))
+	_leave_hint()
+
+
+## Round 2, the player's own turn: how the class guesses.
+func show_guesses(payload: Dictionary) -> void:
+	if _tally_label != null and int(payload.get("number", 0)) == number:
+		_tally_label.text = "Cả lớp đoán: Đúng %d · Sai %d" % [int(payload.get("right", 0)), int(payload.get("wrong", 0))]
 
 
 func show_progress(payload: Dictionary) -> void:
@@ -163,11 +397,17 @@ func show_reveal(payload: Dictionary) -> void:
 		return
 	_score = int(payload.get("score", _score))
 	_streak = int(payload.get("streak", 0))
+	_mode = &"wait"
+	if int(payload.get("round", 1)) == 2:
+		_show_reveal_round2(payload)
+		return
 	_clear()
 	var panel := _panel(Rect2(13, 6, 330, 236))
 	var chips := HBoxContainer.new()
 	chips.add_child(_chip("Hiệp 1 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	chips.add_child(_chip("Đáp án", GOOD, PANEL))
+	if _golden:
+		chips.add_child(_chip(GOLDEN_CHIP, INK, HIGHLIGHT))
 	panel.add_child(chips)
 	panel.add_child(_label(_question_text, &"OnlineTitle", true))
 	var counts: Array = payload.get("counts", [0, 0, 0, 0])
@@ -189,6 +429,48 @@ func show_reveal(payload: Dictionary) -> void:
 	_leave_hint()
 
 
+## Round 2: the right answer, what each turn came to, and what the question gave the player.
+func _show_reveal_round2(payload: Dictionary) -> void:
+	_clear()
+	var panel := _panel(Rect2(13, 6, 330, 236))
+	var chips := HBoxContainer.new()
+	chips.add_child(_chip("Hiệp 2 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
+	chips.add_child(_chip("Đáp án", GOOD, PANEL))
+	if _golden:
+		chips.add_child(_chip(GOLDEN_CHIP, INK, HIGHLIGHT))
+	panel.add_child(chips)
+	panel.add_child(_label(_question_text, &"OnlineTitle", true))
+	var right := int(payload.get("answer", -1))
+	if right >= 0 and right < _choices.size():
+		var answer := HBoxContainer.new()
+		answer.add_child(_chip(LETTERS[right], TILE_FACE[right], TILE_INK[right]))
+		var text := _label(str(_choices[right]), &"UiInkLabel")
+		text.clip_text = true
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		answer.add_child(text)
+		answer.add_child(_chip("Đúng", GOOD, PANEL))
+		panel.add_child(answer)
+	var turns: Array = payload.get("turns", [])
+	if turns.is_empty():
+		panel.add_child(_label("Không ai giơ tay: thầy đọc đáp án, không ai được điểm.", &"UiInkLabel", true))
+	for turn: Dictionary in turns:
+		var mine := int(payload.get("my_turn", 0)) == int(turn.get("order", 0))
+		var choice := int(turn.get("choice", -1))
+		var said := "không trả lời" if choice < 0 else "chọn %s, %s" % [LETTERS[choice], "đúng" if bool(turn.get("correct", false)) else "sai"]
+		var points := int(turn.get("points", 0))
+		panel.add_child(_label("Lượt %d · %s: %s%s" % [int(turn.get("order", 0)), "Bạn" if mine else str(turn.get("name", "")), said,
+				" (%+d)" % points if points != 0 else ""], &"UiInkLabel", true))
+		panel.add_child(_label("Cả lớp đoán: Đúng %d · Sai %d" % [int(turn.get("guessed_right", 0)), int(turn.get("guessed_wrong", 0))], &"OnlineMeta"))
+	var line := HBoxContainer.new()
+	var gained := int(payload.get("points", 0))
+	line.add_child(_chip("Câu này của bạn", PANEL, INK))
+	line.add_child(_chip("%+d điểm" % gained if gained != 0 else "0 điểm", GOOD if gained > 0 else (BRICK if gained < 0 else META), PANEL))
+	if bool(payload.get("counted", false)):
+		line.add_child(_chip("Tính vào sổ điểm", HIGHLIGHT, INK))
+	panel.add_child(line)
+	_leave_hint()
+
+
 func show_board(payload: Dictionary) -> void:
 	_score = int(payload.get("score", _score))
 	_rank_text = "Hạng %d/%d" % [int(payload.get("rank", 0)), int(payload.get("count", 0))]
@@ -197,15 +479,38 @@ func show_board(payload: Dictionary) -> void:
 	_board_rows(panel, payload)
 
 
+## The subject's grade book and leaderboard arrived (C7).
+func show_grades(board: Dictionary) -> void:
+	_grades = board
+	if _grade_rows != null:
+		_fill_grades()
+	if _result_board != null:
+		_result_board.show_board(board)
+
+
+## The lesson's ranking on the left; what the server saved (C7) under it; the subject's leaderboard on the right.
 func show_result(payload: Dictionary) -> void:
 	_clear()
-	var panel := _panel(Rect2(170, 30, 300, 260))
+	var panel := _panel(Rect2(88, 14, 286, 250))
 	panel.add_child(_label("Hết giờ học!", &"OnlineTitle"))
-	panel.add_child(_label("%s · hiệp 1" % _subject_name, &"OnlineMeta"))
-	_board_rows(panel, payload)
+	panel.add_child(_label("%s · %d câu" % [_subject_name, int(payload.get("total", 0))], &"OnlineMeta"))
+	_board_rows(panel, payload, false)
 	var passed := bool(payload.get("passed", false))
 	panel.add_child(_chip("Đúng %d/%d câu · %s" % [int(payload.get("correct", 0)), int(payload.get("total", 0)),
 			"đạt buổi" if passed else "chưa đạt buổi"], GOOD if passed else META, PANEL))
+	if bool(payload.get("saved", false)):
+		var record := bool(payload.get("new_record", false))
+		panel.add_child(_chip("Đã lưu · kỷ lục mới!" if record else "Đã lưu · cao nhất %s" % _points(int(payload.get("best", 0))),
+				HIGHLIGHT if record else PANEL, INK))
+		panel.add_child(_label("Tuần này: %s điểm · hạng %d" % [_points(int(payload.get("week_total", 0))),
+				int(payload.get("week_rank", 0))], &"UiInkLabel"))
+		panel.add_child(_label(_grade_text(int(payload.get("passed_lessons", 0)), int(payload.get("lessons_to_pass", 0))), &"UiInkLabel"))
+	elif payload.has("saved"):
+		panel.add_child(_label("Điểm buổi này không lưu được.", &"OnlineMeta"))
+	_result_board = BOARD.instantiate() as PianoBoard
+	_result_board.position = Vector2(382, 14)
+	_layer.add_child(_result_board)
+	_result_board.show_song(_subject_name, "Lớp học", true)
 	var next := HBoxContainer.new()
 	next.add_child(_label("Buổi mới sau", &"OnlineMeta"))
 	_countdown_label = _label("", &"OnlineMeta")
@@ -256,17 +561,56 @@ func _show_lobby() -> void:
 	else:
 		panel.add_child(_label("Lớp đang học. Bạn vào học từ buổi sau." if _seated else "Lớp đang học.", &"UiInkLabel", true))
 	panel.add_child(_label("%d bạn + %d bạn NPC · %d/%d chỗ" % [real, bots, real + bots, int(state.get("capacity", 36))], &"OnlineMeta", true))
+	# Sổ điểm (C7, the right column of screen 25): the player's grade book of today's subject.
+	_grade_rows = _panel(Rect2(456, 12, 176, 110))
+	_fill_grades()
 	_leave_hint()
 
 
-## The question frame: reading (no answers yet) or answering (answers and the timer).
-func _show_question_frame(duration_ms: int, answering: bool) -> void:
+## "Buổi đạt 2/5", or that the subject is passed.
+static func _grade_text(passed: int, needed: int) -> String:
+	return "Đã qua môn · %d buổi đạt" % passed if needed > 0 and passed >= needed else "Buổi đạt %d/%d" % [passed, needed]
+
+
+func _fill_grades() -> void:
+	for child in _grade_rows.get_children():
+		_grade_rows.remove_child(child)
+		child.queue_free()
+	_grade_rows.add_child(_label(GRADES_TITLE, &"OnlineTitle"))
+	var label := _label(_subject_name, &"OnlineMeta")
+	label.clip_text = true
+	_grade_rows.add_child(label)
+	if _grades.is_empty() or str(_grades.get("variant", "")) != str(state.get("subject", "")):
+		_grade_rows.add_child(_label(GRADES_LOADING, &"OnlineMeta"))
+		return
+	var passed := int(_grades.get("passed", 0))
+	var needed := int(_grades.get("lessons_to_pass", 0))
+	_grade_rows.add_child(_chip(_grade_text(passed, needed), GOOD if needed > 0 and passed >= needed else HIGHLIGHT,
+			PANEL if needed > 0 and passed >= needed else INK))
+	var best := int(_grades.get("best", -1))
+	_grade_rows.add_child(_label("Cao nhất: %s" % (_points(best) if best >= 0 else "chưa có"), &"UiInkLabel"))
+	var own: Dictionary = (_grades.get("week", {}) as Dictionary).get("own", {})
+	if int(own.get("rank", 0)) > 0:
+		_grade_rows.add_child(_label("Tuần này: %s · hạng %d" % [_points(int(own.get("score", 0))), int(own.get("rank", 0))], &"UiInkLabel"))
+	else:
+		_grade_rows.add_child(_label("Tuần này: chưa học", &"UiInkLabel"))
+	var champion := str(_grades.get("champion", ""))
+	if not champion.is_empty():
+		var held := _label("Thủ khoa: %s" % champion, &"OnlineMeta")
+		held.clip_text = true
+		_grade_rows.add_child(held)
+
+
+## The question frame, by `_mode`: reading or waiting (no answers to tap), tapping (round 1), and round 2's hands,
+## own turn and guessing. `hint` is the line under the timer.
+func _show_question_frame(duration_ms: int, hint: String) -> void:
 	_clear()
 	var panel := _panel(Rect2(26, 12, 588, 138))
 	var top := HBoxContainer.new()
-	top.add_child(_chip("Hiệp 1 · Bấm đáp án", HIGHLIGHT, INK))
+	top.add_child(_chip("Hiệp %d · %s" % [_round, ROUND_NAMES.get(_round, "")], HIGHLIGHT, INK))
 	top.add_child(_chip("Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
-	top.add_child(_chip(_subject_name, HIGHLIGHT, INK))
+	# The golden question (C6, screen 30) wears its own chip instead of the subject's, in ink with gold letters.
+	top.add_child(_chip(GOLDEN_CHIP, INK, HIGHLIGHT) if _golden else _chip(_subject_name, HIGHLIGHT, INK))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
@@ -281,25 +625,76 @@ func _show_question_frame(duration_ms: int, answering: bool) -> void:
 	_timer_bar.add_theme_stylebox_override(&"background", _flat(PANEL, INK))
 	_timer_bar.add_theme_stylebox_override(&"fill", _flat(BRICK, BRICK))
 	panel.add_child(_timer_bar)
-	panel.add_child(_label("Đọc câu hỏi…" if not answering else "Chọn đáp án: phím 1–4 hoặc bấm chuột", &"OnlineMeta"))
+	panel.add_child(_label(hint, &"OnlineMeta"))
 	_start_countdown(duration_ms)
 	_tiles.clear()
-	if answering and _choices.size() == ClassQuestion.CHOICES:
+	var tappable := _mode in [&"tap", &"answer"]
+	if _choices.size() == ClassQuestion.CHOICES:
 		for index in ClassQuestion.CHOICES:
 			var tile := _tile(index, str(_choices[index]))
 			tile.position = Vector2(30 + (index % 2) * 300, 194 + (index / 2) * 50)
+			# The answers always show once they are known; they can be tapped only when it is the player's to answer.
+			tile.disabled = not tappable
 			_layer.add_child(tile)
 			_tiles.append(tile)
 	var chips := HBoxContainer.new()
 	chips.position = Vector2(30, 316)
 	_score_label = _chip_label("Điểm %d%s" % [_score, (" · " + _rank_text) if not _rank_text.is_empty() else ""])
 	chips.add_child(_score_label.get_parent())
-	if _streak >= 1:
+	if _streak >= 1 and _round == 1:
 		chips.add_child(_chip("Chuỗi đúng ×%d" % _streak, HIGHLIGHT, INK))
 	_progress_label = _chip_label("")
 	chips.add_child(_progress_label.get_parent())
 	_layer.add_child(chips)
+	if _mode == &"hand":
+		_hand_button = Button.new()
+		_hand_button.theme_type_variation = &"OnlinePrimary"
+		_hand_button.position = Vector2(424, 298)
+		_hand_button.size = Vector2(186, 36)
+		_hand_button.text = RAISE
+		_hand_button.focus_mode = Control.FOCUS_NONE
+		_hand_button.pressed.connect(raise_hand)
+		_layer.add_child(_hand_button)
+	elif _mode == &"guess":
+		for index in 2:
+			var button := Button.new()
+			button.position = Vector2(330 + index * 142, 298)
+			button.size = Vector2(138, 36)
+			button.text = GUESS_RIGHT if index == 0 else GUESS_WRONG
+			button.focus_mode = Control.FOCUS_NONE
+			for style in [&"normal", &"hover", &"pressed", &"disabled"]:
+				button.add_theme_stylebox_override(style, _flat(GOOD if index == 0 else BRICK, INK))
+			for colour in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_disabled_color", &"font_focus_color"]:
+				button.add_theme_color_override(colour, PANEL)
+			button.pressed.connect(guess.bind(index == 0))
+			_layer.add_child(button)
+			_guess_buttons.append(button)
+	elif _mode == &"answer":
+		_tally_label = _chip_label("Cả lớp đoán: Đúng 0 · Sai 0")
+		chips.add_child(_tally_label.get_parent())
+	if _round == 2:
+		_show_hand_list()
 	_leave_hint()
+
+
+## Round 2: the hands up, in order, on the chip beside the score; the player's own button says its place.
+func _show_hand_list() -> void:
+	if _progress_label == null or _round != 2:
+		return
+	var mine := _hand_seats.find(float(seat)) if seat >= 0 else -1
+	if mine < 0 and seat >= 0:
+		mine = _hand_seats.find(seat)
+	var parts := PackedStringArray()
+	for index in _hand_names.size():
+		parts.append("%d. %s" % [index + 1, "Bạn" if index == mine else str(_hand_names[index])])
+	_progress_label.text = "Giơ tay: %s" % (", ".join(parts) if not parts.is_empty() else "chưa ai")
+	if _hand_button != null:
+		if mine >= 0:
+			_hand_button.text = RAISED_FORMAT % (mine + 1)
+			_hand_button.disabled = true
+		elif _hand_names.size() >= 2:
+			_hand_button.text = RAISED_LATE
+			_hand_button.disabled = true
 
 
 func _tile(index: int, text: String) -> Button:
@@ -363,7 +758,8 @@ func _reveal_row(index: int, share: float, right: bool) -> Control:
 	return row
 
 
-func _board_rows(panel: VBoxContainer, payload: Dictionary) -> void:
+## `note` adds the line that explains the NPCs (the board between questions has room for it; the result does not).
+func _board_rows(panel: VBoxContainer, payload: Dictionary, note: bool = true) -> void:
 	var top: Array = payload.get("top", [])
 	var shown_me := false
 	for index in top.size():
@@ -376,7 +772,8 @@ func _board_rows(panel: VBoxContainer, payload: Dictionary) -> void:
 	var gap := int(payload.get("gap", 0))
 	if int(payload.get("rank", 1)) > 1:
 		panel.add_child(_chip("Cách hạng %d: %d điểm" % [int(payload.get("rank", 1)) - 1, gap], PANEL, BRICK))
-	panel.add_child(_label("Tên \"Bot\" = NPC bạn học: được xếp hạng nhưng không nhận thưởng.", &"OnlineMeta", true))
+	if note:
+		panel.add_child(_label("Tên \"Bot\" = NPC bạn học: được xếp hạng nhưng không nhận thưởng.", &"OnlineMeta", true))
 
 
 func _board_row(rank: int, display_name: String, score: int, me: bool) -> Control:
@@ -410,6 +807,12 @@ func _clear() -> void:
 	_timer_bar = null
 	_progress_label = null
 	_score_label = null
+	_grade_rows = null
+	_result_board = null
+	_hand_button = null
+	_tally_label = null
+	_present_button = null
+	_guess_buttons.clear()
 	_tiles.clear()
 	_deadline_usec = 0
 

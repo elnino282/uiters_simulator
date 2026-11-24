@@ -5,6 +5,7 @@ extends RefCounted
 ## (ClassroomScreen, in MinigameHost) follows the server's messages. Esc gets up. It holds the MINIGAME mode while the
 ## player is seated, so movement, chat and the menu stay off. It also draws the room as the server says: the NPC
 ## classmates (the level's ClassroomCrowd) and the other members seated (RemotePlayer.seated → their proxies sit).
+## C7: it asks the server for the subject's grade book and leaderboard when the lobby shows and after each result.
 
 ## The flow closed and gave the controls back.
 signal closed
@@ -13,6 +14,8 @@ signal notice(text: String)
 
 const SCREEN := preload("res://scenes/minigames/classroom/classroom_screen.tscn")
 const OFFLINE_TEXT := "Lớp học chỉ mở khi bạn đang ở trong phòng online."
+const ROLL_CALL_PRESENT := "Điểm danh: có mặt"
+const ROLL_CALL_MISSED := "Điểm danh: vắng, trừ %d điểm"
 const REFUSAL_TEXT := {
 	ClassSession.Refusal.BAD_SEAT: "Không có chỗ này.",
 	ClassSession.Refusal.TAKEN: "Chỗ này có người ngồi rồi.",
@@ -34,6 +37,8 @@ var _showing_result: bool = false
 var _state: Dictionary = {}
 var _net: NetClient
 var _crowd: ClassroomCrowd
+## The subject whose grade book and leaderboard were last asked for ("" before the first).
+var _grades_subject: String = ""
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -45,6 +50,7 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.room_joined.connect(_on_room_joined)
 	net.disconnected.connect(_on_disconnected)
+	net.board_received.connect(_on_board)
 
 
 ## A level loaded: in the classroom, ask the server who sits where; elsewhere, get up.
@@ -72,11 +78,21 @@ func open(seat_id: StringName) -> bool:
 	if not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	_wanted = index
+	_grades_subject = ""
 	screen = SCREEN.instantiate() as ClassroomScreen
 	host.add_child(screen)
 	screen.leave_requested.connect(close)
 	screen.answer_chosen.connect(_on_answer_chosen)
 	screen.start_requested.connect(_on_start_requested)
+	screen.present_pressed.connect(func() -> void:
+		if _is_online():
+			_net.room.classroom.present())
+	screen.hand_raised.connect(func() -> void:
+		if _is_online():
+			_net.room.classroom.raise_hand())
+	screen.guess_chosen.connect(func(right: bool) -> void:
+		if _is_online() and screen != null:
+			_net.room.classroom.guess(screen.number, right))
 	_net.room.classroom.sit(index)
 	return true
 
@@ -114,6 +130,18 @@ func _on_disconnected() -> void:
 		_crowd.show_seats([])
 
 
+## Asks the server for the grade book and the leaderboard of `subject` (C7); the answer goes to the screen.
+func _request_grades(subject: String) -> void:
+	if _is_online() and not subject.is_empty():
+		_grades_subject = subject
+		_net.request_board(ClassRules.GAME_ID, &"", subject)
+
+
+func _on_board(board: Dictionary) -> void:
+	if is_open() and str(board.get("game", "")) == ClassRules.GAME_ID and str(board.get("variant", "")) == _grades_subject:
+		screen.show_grades(board)
+
+
 func _on_start_requested() -> void:
 	if _is_online():
 		_net.room.classroom.start_now()
@@ -143,6 +171,33 @@ func _on_received(kind: StringName, payload: Dictionary) -> void:
 		&"progress":
 			if is_open():
 				screen.show_progress(payload)
+		&"hands":
+			_show_hands(payload)
+			if is_open():
+				screen.show_hands(payload)
+		&"turn":
+			if is_open():
+				screen.show_turn(payload)
+		&"pass":
+			if is_open():
+				screen.show_pass(payload)
+		&"guesses":
+			if is_open():
+				screen.show_guesses(payload)
+		&"teacher":
+			# The lecturer speaks in the room (a bubble anyone in the classroom sees) and in the HUD of the seated.
+			if _crowd != null:
+				_crowd.teacher_say(str(payload.get("text", "")))
+			if is_open():
+				screen.show_teacher(str(payload.get("speaker", "")), str(payload.get("text", "")))
+		&"roll_call":
+			if is_open():
+				screen.show_roll_call(payload)
+				if bool(payload.get("done", false)) and bool(payload.get("me", false)):
+					notice.emit(ROLL_CALL_MISSED % absi(int(payload.get("points", 0))) if int(payload.get("points", 0)) < 0 else ROLL_CALL_PRESENT)
+		&"podium":
+			if is_open():
+				screen.show_podium(payload)
 		&"reveal":
 			if is_open():
 				screen.show_reveal(payload)
@@ -154,6 +209,8 @@ func _on_received(kind: StringName, payload: Dictionary) -> void:
 				_in_lesson = false
 				_showing_result = true
 				screen.show_result(payload)
+				# The lesson was just saved: the grade book and the leaderboard changed.
+				_request_grades(str(_state.get("subject", _grades_subject)))
 
 
 ## Who sits where: NPCs on the crowd, members' proxies sitting, and the player seated once the server says so.
@@ -178,6 +235,7 @@ func _apply_state(state: Dictionary) -> void:
 		return
 	if mine >= 0 and mine != seat:
 		seat = mine
+		screen.seat = seat
 		_wanted = -1
 		var body: Player = player.call()
 		if body != null:
@@ -192,6 +250,30 @@ func _apply_state(state: Dictionary) -> void:
 	# In a lesson the question screens hold the HUD, and after it the result does until the next lobby.
 	if not _in_lesson and not _showing_result:
 		screen.show_state(state, seat >= 0, false)
+		if str(state.get("subject", "")) != _grades_subject:
+			_request_grades(str(state.get("subject", "")))
+
+
+## Round 2: whose hands are up, drawn in the room for everyone in it: over the NPCs (the crowd) and over the other
+## members seated (their proxies). The one answering is marked apart.
+func _show_hands(payload: Dictionary) -> void:
+	var up := {}
+	for value: Variant in payload.get("seats", []):
+		up[int(value)] = true
+	var answering := int(payload.get("answering", -1))
+	if _crowd != null:
+		_crowd.show_hands(up, answering)
+	if _net == null or _net.room == null:
+		return
+	var peer_seats := {}
+	for row: Array in _state.get("seats", []):
+		if not bool(row[3]):
+			peer_seats[int(row[1])] = int(row[0])
+	for node in _net.room.players.get_children():
+		var member := node as RemotePlayer
+		if member != null:
+			var at: int = peer_seats.get(member.peer_id, -1)
+			member.hand = 2 if at >= 0 and at == answering else (1 if up.has(at) else 0)
 
 
 func _stand_player() -> void:

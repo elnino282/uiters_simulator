@@ -4,6 +4,8 @@ extends RefCounted
 ## (PD-056) says where a round is played, how long it lasts, whether a summary fits and what it earns: Ném bóng
 ## (ShootoutScoreGame), the piano (PianoScoreGame, one leaderboard per song and difficulty: the `variant`) and the
 ## matches against the computer (NpcMatchScoreGame, kept for balancing and the daily challenges; no leaderboard).
+## The classroom (ClassroomScoreGame) is played and scored by the server, which saves its lessons itself
+## (record_server_round); its week's leaderboard adds up.
 ## A client opens a round when it starts; the server checks the player is logged in, in a room and standing at that
 ## place, and notes the time. When the round ends the client sends its summary; the server takes it only for an open
 ## round of at least the round's length (minus a little), not older than MAX_ROUND_SECONDS, that the game accepts.
@@ -18,6 +20,7 @@ signal round_saved(peer_id: int)
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE }
 
 const BOARD_SIZE := 5
+const WEEK_SECONDS := 7 * 86400
 ## Vietnam time (UTC+7) for the week's start.
 const TIME_ZONE := 7 * 3600
 ## An open round older than this is stale (the clock waits for the first throw, and the player may pause).
@@ -47,7 +50,7 @@ func _init(score_lobby: NetLobby, store: AccountStore, server_login: ServerLogin
 	room_of = peer_room
 	members = room_members
 	for game: ScoreGame in [ShootoutScoreGame.new(), PianoScoreGame.new(), NpcMatchScoreGame.basketball(),
-			NpcMatchScoreGame.football()]:
+			NpcMatchScoreGame.football(), ClassroomScoreGame.new()]:
 		games[game.game_id()] = game
 
 
@@ -109,6 +112,23 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	round_saved.emit(peer_id)
 
 
+## Saves a round the server itself played and scored (the classroom's lesson, PD-067 point 7): no client summary
+## is involved. Returns what the player is told: {saved, best, new_record, week_total, week_rank}; `saved` is false
+## for a peer that is not logged in or a game or variant the server does not know.
+func record_server_round(peer_id: int, game: String, variant: String, score: int, accuracy: float, detail: Dictionary) -> Dictionary:
+	var rules: ScoreGame = games.get(game)
+	if not login.is_logged_in(peer_id) or rules == null or not rules.has_variant(variant):
+		return {"saved": false}
+	var player_id := login.account_of(peer_id)
+	var now := int(clock.call())
+	var best_before := accounts.best_score(player_id, game, 0, variant)
+	accounts.add_score(player_id, game, score, accuracy, JSON.stringify(detail), now, variant)
+	var week := _rows(player_id, game, week_start(now), variant).own as Dictionary
+	round_saved.emit(peer_id)
+	return {"saved": true, "best": maxi(best_before, score), "new_record": score > best_before,
+			"week_total": int(week.score), "week_rank": int(week.rank)}
+
+
 ## The place of the peer's open round of `game` and `variant`, or "" when it has none.
 func open_place(peer_id: int, game: String, variant: String) -> String:
 	var entry: Dictionary = _rounds.get(peer_id, {})
@@ -141,18 +161,26 @@ func board(peer_id: int, game: String, court_id: String, variant: String = "") -
 	var player_id := login.account_of(peer_id)
 	var week := week_start(int(clock.call()))
 	var names := watching_names(peer_id, game, court_id)
-	lobby.send_board(peer_id, JSON.stringify({"game": game, "variant": variant,
+	var payload := {"game": game, "variant": variant,
 			"week": _rows(player_id, game, week, variant), "all": _rows(player_id, game, 0, variant),
 			"best": accounts.best_score(player_id, game, 0, variant),
 			"best_accuracy": accounts.best_accuracy(player_id, game, variant),
-			"watching": names.size(), "watching_names": names}))
+			"watching": names.size(), "watching_names": names}
+	payload.merge(rules.board_extra(accounts, player_id, variant, week))
+	lobby.send_board(peer_id, JSON.stringify(payload))
 
 
 ## {top: [{rank, name, score, mine}], own: {rank, score}} since `since`.
+## A game whose week adds up (the classroom) sums the week's rounds; all time (`since` 0) is always the best round.
 func _rows(player_id: int, game: String, since: int, variant: String) -> Dictionary:
+	var adds := since > 0 and games[game].week_adds_up()
 	var top: Array[Dictionary] = []
-	for row in accounts.board(game, since, BOARD_SIZE, variant):
+	var rows := accounts.sum_board(game, since, since + WEEK_SECONDS, BOARD_SIZE, variant) if adds \
+			else accounts.board(game, since, BOARD_SIZE, variant)
+	for row in rows:
 		top.append({"rank": top.size() + 1, "name": row.name, "score": row.score, "mine": row.player_id == player_id})
+	if adds:
+		return {"top": top, "own": accounts.sum_place(player_id, game, since, since + WEEK_SECONDS, variant)}
 	return {"top": top, "own": {"rank": accounts.rank_of(player_id, game, since, variant),
 			"score": accounts.best_score(player_id, game, since, variant)}}
 

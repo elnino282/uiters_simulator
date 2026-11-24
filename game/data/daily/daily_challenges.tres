@@ -75,7 +75,23 @@ game = "football_npc"
 metric = &"score"
 target = 3
 
+[sub_resource type="Resource" id="c9"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_classroom_play"
+text = "Lớp học: học trọn một buổi"
+game = "classroom"
+metric = &"rounds"
+target = 1
+
+[sub_resource type="Resource" id="c10"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_classroom_right"
+text = "Lớp học: đúng 5 câu trong một buổi"
+game = "classroom"
+metric = &"correct"
+target = 5
+
 [resource]
 script = ExtResource("1_list")
-challenges = Array[ExtResource("2_challenge")]([SubResource("c0"), SubResource("c1"), SubResource("c2"), SubResource("c3"), SubResource("c4"), SubResource("c5"), SubResource("c6"), SubResource("c7"), SubResource("c8")])
-metadata/note = "The pool of the daily challenges (PD-070). Targets are provisional until the playtest (docs/PLAYTEST.md); classroom challenges join when the classroom saves its rounds (C7)."
+challenges = Array[ExtResource("2_challenge")]([SubResource("c0"), SubResource("c1"), SubResource("c2"), SubResource("c3"), SubResource("c4"), SubResource("c5"), SubResource("c6"), SubResource("c7"), SubResource("c8"), SubResource("c9"), SubResource("c10")])
+metadata/note = "The pool of the daily challenges (PD-070). Targets are provisional until the playtest (docs/PLAYTEST.md); the classroom's joined with C7 (2026-11-24)."

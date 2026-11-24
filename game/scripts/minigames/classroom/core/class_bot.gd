@@ -5,7 +5,7 @@ extends RefCounted
 ## the lesson like anyone, but never get rewards, titles or a place on the server's leaderboards.
 
 ## NERD answers fast and right and often raises a hand; SLEEPY is slow and may miss the roll call; EAGER raises a hand
-## first and often answers wrong; FOLLOWER goes to the most crowded mat in round 3.
+## first and often answers wrong; FOLLOWER is the middling one (its part was round 3, dropped on 2026-11-24).
 enum Persona { NERD, SLEEPY, EAGER, FOLLOWER }
 
 const PERSONAS := 4
@@ -63,19 +63,6 @@ func guess() -> bool:
 
 func misses_roll_call() -> bool:
 	return _rng.randf() < _params.bot_roll_call_miss[persona]
-
-
-## Round 3: the mat (0..3) this bot ends on. `right` is the right mat; `crowd` counts who stands on each mat now.
-## A FOLLOWER goes where most stand (when anyone stands anywhere); the others go by what they know.
-func pick_mat(right: int, crowd: PackedInt32Array) -> int:
-	if persona == Persona.FOLLOWER:
-		var most := 0
-		for mat in range(1, crowd.size()):
-			if crowd[mat] > crowd[most]:
-				most = mat
-		if crowd.size() > 0 and crowd[most] > 0:
-			return most
-	return right if knows() else _wrong(right, ClassQuestion.CHOICES)
 
 
 func _wrong(right: int, count: int) -> int:

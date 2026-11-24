@@ -1,0 +1,351 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/classroom_events_test.gd
+## C6 (PD-067): the lesson's events. TeacherLines: every event has lines, only the named ones hold a "%s", every line
+## fits a chat bubble and the HUD bar. ClassSession on a hand clock: at most one golden question a lesson and never the
+## first, its points tripled and a wrong answer costing 500 in both rounds; at most one roll call, on a board that
+## then lasts its own time, answered in time or -200, only by whoever was called; the lecturer's lines at the lesson's
+## moments, to the whole room; the podium before the result. The classroom level has the lecturer, whose bubble shows
+## a line. The HUD: the golden chip, the roll call's button on Space, the lecturer's bar, the podium.
+
+const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
+const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
+const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
+const LINES: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
+const LEVEL_SCENE := "res://scenes/levels/toa_c_classroom.tscn"
+const SCREEN := preload("res://scenes/minigames/classroom/classroom_screen.tscn")
+const WEDNESDAY := 1795366800 + 2 * 86400 + 10 * 3600
+const A := 101
+const B := 102
+const WATCHER := 103
+
+var _bank: QuestionBank
+var _inbox: Dictionary = {}
+var _room: Array[int] = [A, B, WATCHER]
+
+
+func run_tests() -> void:
+	_bank = QuestionBank.load_bank(SCHEDULE.bank_subjects())
+	_test_lines()
+	_test_golden_placement()
+	_test_golden_round1()
+	_test_golden_round2()
+	_test_roll_call()
+	_test_roll_call_with_bots()
+	_test_teacher_and_podium()
+	await _test_level()
+	await _test_screen()
+
+
+func _on_send(peer: int, kind: StringName, payload: Dictionary) -> void:
+	if not _inbox.has(peer):
+		_inbox[peer] = []
+	_inbox[peer].append([kind, payload])
+
+
+func _got(peer: int, kind: StringName) -> Array:
+	return (_inbox.get(peer, []) as Array).filter(func(m: Array) -> bool: return m[0] == kind).map(func(m: Array) -> Dictionary: return m[1])
+
+
+func _last(peer: int, kind: StringName) -> Dictionary:
+	var all := _got(peer, kind)
+	return all[-1] if not all.is_empty() else {}
+
+
+## A lesson of A and B (no NPC unless `min_class` asks) with the chances given, at the reading time of question 1.
+func _lesson(rng_seed: int, golden: float, roll_call: float, min_class: int = 2, lines: TeacherLines = null) -> Array:
+	_inbox.clear()
+	var params := PARAMS.duplicate() as ClassParams
+	params.min_class = min_class
+	params.golden_chance = golden
+	params.roll_call_chance = roll_call
+	var session := ClassSession.new(params, _bank, SCHEDULE, PLACES, _on_send, func() -> Array[int]: return _room, rng_seed)
+	session.now_unix = func() -> int: return WEDNESDAY
+	session.teacher_lines = lines
+	session.sit(A, "Lan", 3, 0)
+	session.sit(B, "Huy", 4, 0)
+	session.tick(PARAMS.lobby_ms)
+	return [session, PARAMS.lobby_ms]
+
+
+## Plays the question being read to the end of its board without anyone doing anything; returns the new time.
+func _idle_question(session: ClassSession, now: int) -> int:
+	var number: int = session.state()["question"]
+	while session.state()["question"] == number and session.phase != ClassSession.Phase.PODIUM and session.phase != ClassSession.Phase.RESULT:
+		now += 100
+		session.tick(now)
+	return now
+
+
+func _test_lines() -> void:
+	for event in TeacherLines.EVENTS:
+		var lines := LINES.lines(event)
+		check(lines.size() >= 2, "%s: at least two lines" % event)
+		for line in lines:
+			var named := TeacherLines.NAMED.has(event)
+			check(line.count("%s") == (1 if named else 0), "%s: %s" % [event, "one name in the line" if named else "no name in the line"])
+			var shown := line.replace("%s", "Nguyễn Minh Khoa")
+			check(text_width(shown) <= OverheadLabels.BUBBLE_MAX_WIDTH * OverheadLabels.BUBBLE_MAX_LINES - 24.0,
+					"%s: fits a two-line bubble (%s)" % [event, shown])
+			check(text_width("%s: %s" % [LINES.speaker, shown]) <= 528.0, "%s: fits the HUD bar" % event)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	check(LINES.pick(TeacherLines.STREAK, rng, "Lan").contains("Lan") and not LINES.pick(TeacherLines.STREAK, rng, "Lan").contains("%s"),
+			"A named line carries the player's name")
+	check(LINES.pick(&"nonsense", rng).is_empty() and LINES.lines(&"nonsense").is_empty(), "An unknown event has no line")
+	check_eq(LINES.speaker, "Thầy Biến", "The lecturer's name")
+
+
+func _test_golden_placement() -> void:
+	var with_golden := 0
+	var ok := true
+	var numbers := {}
+	for rng_seed in range(1, 41):
+		var start := _lesson(rng_seed, 1.0 if rng_seed <= 30 else 0.0, 0.0)
+		var session: ClassSession = start[0]
+		var now: int = start[1]
+		while session.phase != ClassSession.Phase.PODIUM and session.phase != ClassSession.Phase.RESULT:
+			now = _idle_question(session, now)
+		var golden := _got(A, &"question").filter(func(q: Dictionary) -> bool: return bool(q.golden))
+		if rng_seed <= 30:
+			ok = ok and golden.size() == 1 and int(golden[0].number) >= 2
+			with_golden += golden.size()
+			if golden.size() == 1:
+				numbers[int(golden[0].number)] = true
+		else:
+			ok = ok and golden.is_empty()
+	check(ok and with_golden == 30, "A lesson has one golden question at most, never the first; none when the chance is 0")
+	check(numbers.size() >= 5, "It falls on different questions (%s)" % [numbers.keys()])
+
+
+## A lesson (seeds tried in turn) whose golden question is in round `wanted`, taken to that question's reading time.
+func _to_golden(wanted: int) -> Array:
+	for rng_seed in range(1, 200):
+		var start := _lesson(rng_seed, 1.0, 0.0)
+		var session: ClassSession = start[0]
+		var now: int = start[1]
+		while not session.is_golden() and session.phase == ClassSession.Phase.READ:
+			now = _idle_question(session, now)
+		if session.is_golden() and session.round_number() == wanted:
+			return [session, now]
+	return []
+
+
+func _test_golden_round1() -> void:
+	var start := _to_golden(1)
+	check(not start.is_empty(), "A lesson with its golden question in round 1")
+	if start.is_empty():
+		return
+	var session: ClassSession = start[0]
+	var now: int = start[1] + PARAMS.read_ms
+	session.tick(now)
+	var number: int = session.state()["question"]
+	session.answer(A, number, session.current_question().answer, now + 2500)
+	session.answer(B, number, (session.current_question().answer + 1) % 4, now + 3000)
+	session.tick(now + PARAMS.r1_answer_ms)
+	check_eq(int(_last(A, &"reveal").points), 3 * ClassRules.round1_points(true, 2500, false, PARAMS), "A right answer to the golden question is tripled")
+	check(int(_last(B, &"reveal").points) == PARAMS.golden_wrong and _last(B, &"reveal").golden == true, "A wrong one costs 500")
+	var again := _to_golden(1)
+	var session2: ClassSession = again[0]
+	var now2: int = again[1] + PARAMS.read_ms
+	session2.tick(now2)
+	session2.tick(now2 + PARAMS.r1_answer_ms)
+	check_eq(int(_last(A, &"reveal").points), 0, "Not answering the golden question costs nothing")
+
+
+func _test_golden_round2() -> void:
+	var start := _to_golden(2)
+	check(not start.is_empty(), "A lesson with its golden question in round 2")
+	if start.is_empty():
+		return
+	var session: ClassSession = start[0]
+	var now: int = start[1] + PARAMS.read_ms
+	session.tick(now)
+	var number: int = session.state()["question"]
+	session.raise_hand(A, now + 100)
+	session.raise_hand(B, now + 200)
+	session.answer(A, number, (session.current_question().answer + 1) % 4, now + 600)
+	now += 600 + PARAMS.r2_pass_ms
+	session.tick(now)
+	session.answer(B, number, session.current_question().answer, now + 500)
+	check(int(_last(A, &"reveal").points) == PARAMS.golden_wrong and int(_last(B, &"reveal").points) == 3 * PARAMS.r2_second_correct,
+			"Round 2's golden question: the first hand wrong loses 500, the second right wins 2100")
+
+
+## A lesson with a roll call (and no golden question), played idle up to the board that carries it. Returns
+## [session, now at the board's start, the open message A got].
+func _to_roll_call(rng_seed: int, min_class: int = 2, lines: TeacherLines = null) -> Array:
+	var start := _lesson(rng_seed, 0.0, 1.0, min_class, lines)
+	var session: ClassSession = start[0]
+	var now: int = start[1]
+	while _got(A, &"roll_call").is_empty() and session.phase != ClassSession.Phase.PODIUM and session.phase != ClassSession.Phase.RESULT:
+		now += 50
+		session.tick(now)
+	return [session, now, _last(A, &"roll_call")]
+
+
+func _test_roll_call() -> void:
+	var start := _to_roll_call(5)
+	var session: ClassSession = start[0]
+	var now: int = start[1]
+	var open: Dictionary = start[2]
+	check(session.phase == ClassSession.Phase.BOARD and not open.is_empty(), "The roll call comes on a board, never while anyone answers")
+	var called := A if bool(open.me) else B
+	var other := B if called == A else A
+	check(open.names.size() == 1 and int(open.ms) == PARAMS.roll_call_ms and bool(_last(other, &"roll_call").me) == false, "One real player is called")
+	var before := _score(session, called)
+	session.present(other, now + 100)
+	check(not _last(other, &"roll_call").has("answered"), "Someone who was not called cannot answer")
+	session.tick(now + PARAMS.board_ms + 100)
+	check_eq(session.phase, ClassSession.Phase.BOARD, "The board stays for the roll call's time")
+	session.present(called, now + 1500)
+	check(_last(called, &"roll_call").get("answered", false) == true, "The called player answers Có")
+	session.tick(now + PARAMS.roll_call_ms)
+	var done: Dictionary = _got(called, &"roll_call").filter(func(m: Dictionary) -> bool: return m.has("done"))[-1]
+	check(done.results[0].present == true and int(done.points) == 0 and _score(session, called) == before, "Answered in time: no points lost")
+	check_eq(_got(A, &"roll_call").filter(func(m: Dictionary) -> bool: return m.has("names")).size(), 1, "Once")
+	while session.phase != ClassSession.Phase.PODIUM:
+		now += 100
+		session.tick(now)
+	check_eq(_got(A, &"roll_call").filter(func(m: Dictionary) -> bool: return m.has("names")).size(), 1, "and only once in the lesson")
+
+	# The same lesson, nobody answers.
+	start = _to_roll_call(5, 2, LINES)
+	session = start[0]
+	now = start[1]
+	called = A if bool(start[2].me) else B
+	before = _score(session, called)
+	session.tick(now + PARAMS.roll_call_ms)
+	done = _got(called, &"roll_call").filter(func(m: Dictionary) -> bool: return m.has("done"))[-1]
+	check(done.results[0].present == false and int(done.points) == PARAMS.roll_call_miss and _score(session, called) == before + PARAMS.roll_call_miss,
+			"Not answering in time costs 200")
+	var said := _got(WATCHER, &"teacher").filter(func(m: Dictionary) -> bool: return m.event == "roll_call_miss")
+	check(said.size() == 1 and str(said[0].text).contains("Lan" if called == A else "Huy"), "and the lecturer names the absent one")
+	var without := _lesson(5, 0.0, 0.0)
+	var quiet: ClassSession = without[0]
+	var t: int = without[1]
+	while quiet.phase != ClassSession.Phase.PODIUM:
+		t += 100
+		quiet.tick(t)
+	check(_got(A, &"roll_call").is_empty(), "With the chance at 0 there is no roll call")
+
+
+func _test_roll_call_with_bots() -> void:
+	var start := _to_roll_call(9, 12)
+	var open: Dictionary = start[2]
+	check(open.names.size() == 2 and not str(open.names[0]).begins_with("Bot") and str(open.names[1]).begins_with("Bot"),
+			"With NPCs in class one real player and one NPC are called")
+
+
+func _score(session: ClassSession, peer: int) -> int:
+	for member: ClassSession.Member in session.members():
+		if member.peer == peer:
+			return member.score
+	return 0
+
+
+func _test_teacher_and_podium() -> void:
+	var start := _lesson(21, 1.0, 0.0, 2, LINES)
+	var session: ClassSession = start[0]
+	var now: int = start[1]
+	var events := func() -> Array: return _got(WATCHER, &"teacher").map(func(m: Dictionary) -> String: return m.event)
+	check(events.call() == ["open"] and _last(WATCHER, &"teacher").speaker == "Thầy Biến" and not str(_last(WATCHER, &"teacher").text).is_empty(),
+			"The lecturer opens the lesson, for the whole room")
+	# Round 1: A answers right three times in a row (a named line), then both stay silent.
+	for index in 3:
+		now += PARAMS.read_ms
+		session.tick(now)
+		session.answer(A, index + 1, session.current_question().answer, now + 500)
+		session.answer(B, index + 1, (session.current_question().answer + 1) % 4, now + 600)
+		now += PARAMS.r1_answer_ms
+		session.tick(now)
+		now += PARAMS.reveal_ms
+		session.tick(now)
+		now += PARAMS.board_ms
+		session.tick(now)
+	var streak := _got(WATCHER, &"teacher").filter(func(m: Dictionary) -> bool: return m.event == "streak")
+	check(streak.size() == 1 and str(streak[0].text).contains("Lan"), "Three right in a row: the lecturer names the player")
+	while session.phase != ClassSession.Phase.PODIUM:
+		now += 100
+		session.tick(now)
+	var said: Array = events.call()
+	check(said.has("all_wrong") and said.has("no_hands") and said.count("golden") == 1 and said[-1] == "close",
+			"and speaks when nobody is right, when nobody raises a hand, at the golden question and to close (%s)" % [said])
+	var podium := _last(A, &"podium")
+	check(session.state()["phase"] == "podium" and podium.top.size() == 2 and podium.top[0].me == true and int(podium.rank) == 1
+			and int(podium.ms) == PARAMS.podium_ms, "After the last board the podium: the top players, A first")
+	check(_got(A, &"result").is_empty(), "The result waits for the podium")
+	session.tick(now + PARAMS.podium_ms - 1)
+	check_eq(session.phase, ClassSession.Phase.PODIUM, "The podium stays its time")
+	session.tick(now + PARAMS.podium_ms)
+	check(session.phase == ClassSession.Phase.RESULT and _got(A, &"result").size() == 1, "then the result")
+	var crowded := _lesson(22, 0.0, 0.0, 12)
+	var big: ClassSession = crowded[0]
+	var t: int = crowded[1]
+	while big.phase != ClassSession.Phase.PODIUM:
+		t += 100
+		big.tick(t)
+	check_eq(_last(A, &"podium").top.size(), 3, "In a full class the podium holds three")
+
+
+func _test_level() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	root.add_child(level)
+	await ticks(2)
+	var facade := level.get_node("LevelFacade") as LevelFacade
+	var lecturer := facade.npcs.get_node_or_null("ThayBien") as NPC
+	check(lecturer != null and lecturer.npc_id() == &"npc_lecturer_bien" and lecturer.definition.display_name == "Thầy Biến",
+			"The classroom has its lecturer, a made-up character")
+	check(lecturer != null and lecturer.get_node_or_null("Paperdoll") != null and Rect2(-112, -144, 224, 60).has_point(lecturer.position),
+			"drawn as a 16x32 paperdoll in the front of the room")
+	var crowd := facade.classroom_crowd
+	check(crowd.teacher_talk != null and crowd.teacher_talk.bubble_text().is_empty(), "The crowd knows the lecturer's bubble, empty at first")
+	crowd.teacher_say("Cả lớp ổn định, mình bắt đầu nhé.")
+	check_eq(crowd.teacher_talk.bubble_text(), "Cả lớp ổn định, mình bắt đầu nhé.", "A line shows in the bubble over the lecturer")
+	level.queue_free()
+	await ticks(1)
+
+
+func _texts(screen: ClassroomScreen) -> Array:
+	return screen.find_children("*", "Label", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()) \
+			.map(func(n: Node) -> String: return (n as Label).text)
+
+
+func _test_screen() -> void:
+	check(InputMap.has_action(ClassroomScreen.PRESENT_ACTION), "cl_present is an InputMap action")
+	var screen := SCREEN.instantiate() as ClassroomScreen
+	root.add_child(screen)
+	await ticks(1)
+	screen.show_question({"number": 4, "total": 10, "round": 1, "golden": true, "text": "Câu hỏi?", "read_ms": 3000})
+	check(_texts(screen).has(ClassroomScreen.GOLDEN_CHIP), "The golden question wears its chip")
+	screen.show_question({"number": 5, "total": 10, "round": 1, "golden": false, "text": "Câu hỏi?", "read_ms": 3000})
+	await ticks(1)
+	check(not _texts(screen).has(ClassroomScreen.GOLDEN_CHIP), "An ordinary question does not")
+	# The roll call: the button, Space, once.
+	var pressed := record(screen.present_pressed)
+	screen.show_roll_call({"number": 5, "names": ["Lan", "Bot Ngủ gật"], "me": true, "ms": 3000})
+	await ticks(1)
+	check(_texts(screen).has("Thầy gọi: Lan, Bot Ngủ gật"), "The roll call names who is called")
+	await tap_action(ClassroomScreen.PRESENT_ACTION)
+	await tap_action(ClassroomScreen.PRESENT_ACTION)
+	check_eq(pressed.size(), 1, "Space answers Có, once")
+	screen.show_question({"number": 6, "total": 10, "round": 2, "golden": false, "text": "Câu hỏi?", "read_ms": 3000})
+	screen.show_roll_call({"number": 6, "names": ["Huy"], "me": false, "ms": 3000})
+	await ticks(1)
+	await tap_action(ClassroomScreen.PRESENT_ACTION)
+	check(pressed.size() == 1 and _texts(screen).has("Thầy không gọi tên bạn."), "A player who is not called has no button")
+	# The lecturer's bar outlives the frames and hides by itself.
+	screen.show_teacher("Thầy Biến", "Cả lớp ổn định, mình bắt đầu nhé.")
+	screen.show_question({"number": 7, "total": 10, "round": 2, "golden": false, "text": "Câu hỏi?", "read_ms": 3000})
+	await ticks(1)
+	check(_texts(screen).has("Thầy Biến: Cả lớp ổn định, mình bắt đầu nhé."), "The lecturer's line stays in its bar across frames")
+	await ticks(int(ClassroomScreen.TEACHER_SECONDS * 60) + 10)
+	check(not screen._teacher_bar.visible, "and hides after a few seconds")
+	# The podium.
+	screen.show_podium({"top": [{"name": "Bot Mọt sách", "score": 5200, "bot": true, "me": false}, {"name": "Lan", "score": 4100, "bot": false, "me": true},
+			{"name": "Bot Hăng hái", "score": 3900, "bot": true, "me": false}], "rank": 2, "count": 12, "ms": 6000})
+	await ticks(1)
+	var texts := _texts(screen)
+	check(texts.has(ClassroomScreen.PODIUM_TITLE) and texts.has("Bot Mọt sách") and texts.has("Bạn") and texts.has("Bot Hăng hái")
+			and texts.has("Hạng của bạn: 2/12"), "The podium names the top three, the player as Bạn, and the player's rank")
+	screen.queue_free()
+	await ticks(1)

@@ -81,7 +81,7 @@ func _test_room_layout() -> void:
 		var stand := Vector2(-104, door.global_position.y)
 		check(_free_box(space, stand) and stand.distance_to(door.global_position) <= REACH, "%s can be reached from the floor" % door.name)
 	check(facade.exits[0].global_position.y < -80.0 and facade.exits[1].global_position.y > 112.0, "one at the front, one at the back")
-	check(_free_box(space, Vector2(32, 20)), "The aisle between rows 3 and 4 is free (the start zone of round 3)")
+	check(_free_box(space, Vector2(32, 20)), "The aisle between rows 3 and 4 is free")
 	_check_chairs_sort_behind_players(interior, space)
 	_check_seats(interior, space)
 	interior.queue_free()

@@ -8,6 +8,7 @@ extends RefCounted
 const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
 const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
 const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
+const TEACHER: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
 
 var lobby: NetLobby
 var room_of: Callable
@@ -19,6 +20,8 @@ var now_unix: Callable = func() -> int: return int(Time.get_unix_time_from_syste
 ## Tests set their own (shorter lobby, no NPC delay…).
 var params: ClassParams = PARAMS
 var rng := RandomNumberGenerator.new()
+## Where finished lessons are saved (NetServer sets it); without it nothing is saved.
+var scores: ServerScores
 var _bank: QuestionBank
 ## Room code → its classroom.
 var _sessions: Dictionary[String, ClassSession] = {}
@@ -67,6 +70,24 @@ func answer(peer_id: int, number: int, choice: int, code: String) -> void:
 		classroom.answer(peer_id, number, choice, clock.call())
 
 
+func present(peer_id: int, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.present(peer_id, clock.call())
+
+
+func raise_hand(peer_id: int, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.raise_hand(peer_id, clock.call())
+
+
+func guess(peer_id: int, number: int, right: bool, code: String) -> void:
+	var classroom := session(code)
+	if classroom != null and room_of.call(peer_id) == code:
+		classroom.guess(peer_id, number, right, clock.call())
+
+
 ## Vào học ngay: a seated member asks to start without waiting.
 func start_now(peer_id: int, code: String) -> void:
 	var classroom := session(code)
@@ -108,8 +129,33 @@ func _open(code: String) -> ClassSession:
 	if not _sessions.has(code):
 		var classroom := ClassSession.new(params, _bank, SCHEDULE, PLACES, _send.bind(code), members.bind(code), rng.randi())
 		classroom.now_unix = now_unix
+		classroom.on_result = _save_lesson
+		classroom.teacher_lines = TEACHER
 		_sessions[code] = classroom
 	return _sessions[code]
+
+
+## A real player finished a lesson (C7): the server saves its score for the subject and tells the player its record,
+## its week and its grade book. NPCs never get here (ClassSession only reports real players).
+func _save_lesson(peer_id: int, row: Dictionary) -> Dictionary:
+	if scores == null:
+		return {"saved": false}
+	var game := scores.games[ClassRules.GAME_ID] as ClassroomScoreGame
+	var total := maxi(int(row.total), 1)
+	var saved := scores.record_server_round(peer_id, ClassRules.GAME_ID, str(row.subject), int(row.score),
+			float(row.correct) / total, {"correct": int(row.correct), "total": int(row.total), "rank": int(row.rank),
+			"count": int(row.count), "passed": int(bool(row.passed))})
+	if bool(saved.saved):
+		saved["passed_lessons"] = game.passed_lessons(scores.accounts, scores.login.account_of(peer_id), str(row.subject))
+		saved["lessons_to_pass"] = params.lessons_to_pass
+	return saved
+
+
+## The title account `player_id` holds at Unix time `now`: "Thủ khoa <môn>" for last week's first place of a subject.
+func champion_title(player_id: int, now: int) -> String:
+	if scores == null:
+		return ""
+	return (scores.games[ClassRules.GAME_ID] as ClassroomScoreGame).champion_title(scores.accounts, player_id, ServerScores.week_start(now))
 
 
 func _member_node(peer_id: int, code: String) -> RemotePlayer:

@@ -5,7 +5,97 @@
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
 > minigames since G6 (PD-044…046): Ném bóng, and the piano since G7. Versus (G8, G9) is in
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
-> friends (G10). Touch UI (Pha 1, PD-068) adds shared multi-touch widgets for campus exploration.
+> friends (G10). Touch UI (Pha 1–2, PD-068) adds shared multi-touch widgets for campus exploration and Basketball Versus.
+
+## Lớp học C6: lecturer, golden question, roll call, podium (2026-11-24)
+
+- **Golden question:** when a lesson starts the session draws at most one (`ClassParams.golden_chance`, never the
+  first question). Its `question` message carries `golden: true` and it is scored with the `golden` flag
+  `ClassRules` has had since C2: points tripled, any wrong answer costs `golden_wrong`, no answer costs nothing, in
+  both rounds. The HUD shows the chip "Câu vàng ×3 · sai -500" in place of the subject's.
+- **Surprise roll call:** at most one a lesson (`roll_call_chance`), on the board of one question, which then stays
+  `roll_call_ms`. One real player of the lesson is called, and one NPC when there is one. Message `roll_call` (open:
+  `names`, `me`, `ms`; then `answered` to the one who pressed; then `done` with the results). Client RPC `present`,
+  action `cl_present` (Space) and a "Có!" button. Whoever was called and did not answer loses `roll_call_miss`.
+  NPCs miss by `ClassBot.misses_roll_call()`. The outcome reaches the player as a notice, since the next question
+  replaces the panel at once.
+- **Lecturer:** `TeacherLines` (`scripts/minigames/classroom/core/`, data `teacher_lines.tres`) holds a few lines for
+  each event: open, a run of three right answers (named), nobody right, everybody right, the golden question,
+  nobody raising a hand, the roll call, a missed roll call (named), close. The session picks one with its own RNG
+  and sends `teacher {event, speaker, text}` to the whole room. In the level the lecturer is an ordinary NPC
+  (`npc_lecturer_bien`, a 16x32 paperdoll by `avatar_json`, no new art) under `World/NPCs`, with an `OverheadLabels`
+  child the crowd knows (`ClassroomCrowd.teacher_talk`): the line shows in a bubble over his head for anyone in the
+  room, and in a bar at the bottom of the HUD of the seated (it outlives the frames above it, 4.5 s).
+- **Podium:** phase `PODIUM` (`podium_ms`, 0 skips it) after the last board and before `RESULT`; message `podium`
+  with the top three (NPCs included), the player's rank and the time. The HUD draws three steps with names and
+  scores. Characters do not walk to a podium in the room.
+- **Tests keep control:** suites that check exact scores or timing set `golden_chance`, `roll_call_chance` and
+  `podium_ms` to 0 on their own copy of the parameters; `classroom_events_test` turns them on.
+
+## Lớp học C4: round 2, raise a hand (2026-11-24)
+
+A lesson is now both rounds (`ClassParams.rounds_played` 2): questions 6 to 10 are round 2.
+
+- **`ClassSession`** gained three phases: `HAND` (after the reading time the answers show and hands may go up for
+  `r2_hand_ms`; the server orders them as they arrive and the second hand closes the window), `TURN` (the hand whose
+  turn it is has `r2_answer_ms` to answer; everyone else in the lesson may guess Right or Wrong, first guess only) and
+  `PASS` (after a wrong or missing first answer, `r2_pass_ms` before the second hand's turn). A hand raised during the
+  reading time locks its player out for `r2_early_lock_ms` once hands may go up. Nobody raising goes straight to the
+  reveal and nobody scores. Points are `ClassRules.round2_points` and `guess_points` (unchanged since C2). The
+  reveal of round 2 stays `r2_reveal_ms`.
+- **Grade book in round 2:** a question counts as right for whoever answered it right **or guessed right on a turn
+  of it** (`Member.counted`, once a question). Without this a lesson of ten could hardly reach the pass share, since
+  only one or two players answer a round 2 question. This reading was chosen while coding; the owner has not ruled
+  on it.
+- **Messages:** `question` carries the real `round`; in round 2 `choices` carries `hand_ms` instead of `answer_ms`;
+  new kinds `hands` (to the whole room: seats and names in order, and the seat answering), `turn` (whose turn, `me`,
+  the time), `pass`, `guesses` (to the one answering: the class's tally) and the round 2 `reveal` (`turns`, `my_turn`,
+  `counted`, `points`). Client RPCs `raise_hand` and `guess(number, right)` on `NetClassroom`; `answer` in a turn is
+  taken only from the one whose turn it is.
+- **NPCs** raise by `ClassBot.hand_delay_ms()`, answer with `choose()` and guess with `guess()` after
+  `bot_guess_min_ms`…`bot_guess_max_ms`.
+- **Client:** `ClassroomScreen` has a mode per moment (`tap`, `hand`, `answer`, `guess`, `wait`): a Giơ tay button
+  (Space, the new `cl_raise_hand` action) that then says the player's place, the four answers always shown but
+  tappable only in round 1 and on the player's own turn (with the class's tally on a chip), two buttons Đúng and Sai
+  (keys 1 and 2) on someone else's turn, and a reveal that lists the turns. Every control is a button as well as a
+  key (touch). `ClassroomWiring` routes the new kinds and marks raised hands in the room: `ClassroomCrowd.show_hands`
+  for NPCs and `RemotePlayer.hand` (client side) for members, drawn by `ClassroomCrowd.draw_hand` (a mark beside the
+  head: the paperdoll has no raised-arm frame).
+- **Known limits:** during a question the answer tiles cover most of the room, so the marks are seen mainly around
+  them; NPCs raise fast (`bot_hand_min_ms` from 250 ms), so a real player wins a turn only by pressing at once: to
+  tune in the playtest.
+
+## Lớp học C7: saved lessons (2026-11-24)
+
+Round 3 (C5) was dropped by the owner the same day: a lesson is two rounds of five questions (`ClassParams.rounds`
+2; 7 questions of the day's subject and 3 of UIT life). C7 follows PD-067 point 7; no schema change.
+
+- **Saving:** `ClassSession.on_result` (a Callable the server sets) is called for each real player when a lesson
+  reaches its result, with `{subject, score, correct, total, rank, count, passed}`; what it returns joins that
+  player's `result` message. `ServerClassroom._save_lesson` calls `ServerScores.record_server_round(peer, "classroom",
+  subject, score, correct / total, detail)`: the first save path with no client summary. It answers
+  `{saved, best, new_record, week_total, week_rank}`, to which the classroom adds `passed_lessons` and
+  `lessons_to_pass`. NPC classmates are never reported, so never saved. `round_saved` fires, so the daily list and the
+  title refresh.
+- **`ClassroomScoreGame`** (`scripts/net/score_games/`): game `classroom`, variants are the subjects a lesson can be
+  on. `is_at` is never true, so a client cannot open a round of it. `ScoreGame` gained `week_adds_up()` and
+  `board_extra()`: the classroom's week is the **sum** of the week's lessons (`AccountStore.sum_board`, `sum_place`),
+  all time stays the best single lesson. Its board carries the grade book (`passed`, `lessons_to_pass`, from
+  `AccountStore.passed_count`: rows whose accuracy reaches `ClassParams.pass_ratio`) and last week's first place
+  (`champion`).
+- **Thủ khoa:** `ClassroomScoreGame.champion_title` gives "Thủ khoa <short name>" to the first place of a subject's
+  summed scores of the week before (`ClassSubject.short_name`, so the title fits a name tag). `ServerDaily.extra_title`
+  (set to `ServerClassroom.champion_title`) comes before "Chăm chỉ"; the title travels as before
+  (`RemotePlayer.title`).
+- **Client:** `ClassroomWiring` asks for the subject's board when the lobby shows and after each result
+  (`NetClient.request_board("classroom", "", subject)`). `ClassroomScreen` shows **Sổ điểm** in the lobby (passed
+  lessons of 5 or "Đã qua môn", best lesson, this week's sum and rank, last week's Thủ khoa) and, on the result, what
+  was saved ("Đã lưu · kỷ lục mới!", the week, the grade book) beside the leaderboard (`PianoBoard`, reused, with its
+  Tuần này / Mọi lúc tabs).
+- **Daily challenges:** two classroom challenges joined the pool (a whole lesson; three right answers in a lesson).
+- **Report:** `tools/playtest_report.py` has a Lớp học table (lessons, players, mean accuracy, passed share).
+- **Not done:** the certificate ("bằng khen") of a passed subject has no place to show yet (there is no profile
+  screen); the leaderboard shows only inside the classroom.
 
 ## Giao diện cảm ứng (PD-068, Pha 1–2 — 2026-11-24)
 
