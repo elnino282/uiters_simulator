@@ -1,6 +1,6 @@
 class_name DailyWiring
 extends RefCounted
-## The daily challenges in the shell (PD-069): the server's list (NetClient.daily_received) goes to the quest card,
+## The daily challenges in the shell (PD-070): the server's list (NetClient.daily_received) goes to the quest card,
 ## which shows it once the quests are done; finishing the last one says so in a notice; `title` is what the player's
 ## own name tag carries (the shell sets it, as the room sees it on the player's node).
 

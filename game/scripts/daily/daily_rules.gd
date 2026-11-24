@@ -1,6 +1,6 @@
 class_name DailyRules
 extends RefCounted
-## The rules of the daily challenges (PD-069), pure and static: which day it is (Vietnam time), which PER_DAY
+## The rules of the daily challenges (PD-070), pure and static: which day it is (Vietnam time), which PER_DAY
 ## challenges of the pool belong to a day (the same for every player, from the day's number alone), how far a player's
 ## saved rounds of that day take a challenge, and the title a finished day earns. A round is
 ## {game, score, accuracy, detail} as AccountStore.rounds_between returns it.

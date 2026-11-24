@@ -1,6 +1,6 @@
 class_name ServerDaily
 extends RefCounted
-## The daily challenges on the server (PD-069). It keeps nothing: the day's challenges come from the day's number
+## The daily challenges on the server (PD-070). It keeps nothing: the day's challenges come from the day's number
 ## (DailyRules.pick), and a player's progress from the rounds ServerScores saved that day
 ## (AccountStore.rounds_between). A player who finished every challenge today or yesterday holds the title
 ## (DailyRules.TITLE); NetServer puts it on the player's node, which shows it to the room.

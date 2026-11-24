@@ -7,7 +7,7 @@ extends PanelContainer
 ##   quest completes, then folds back after `peek_seconds` (4 s). Tab (`toggle_quest`) pins it open or folds it.
 ## - CHIP: a small "[Tab] Nhiệm vụ" reminder while a quest is active and the card is folded.
 ## - HIDDEN: no active quest and no daily challenges.
-## Daily challenges (PD-069, show_daily): with no quest left to do, the card lists the day's challenges with their
+## Daily challenges (PD-070, show_daily): with no quest left to do, the card lists the day's challenges with their
 ## progress and the chip reads "Thử thách". It opens by itself when they arrive and when one is finished.
 ## While another overlay holds the controls (dialogue, sign, map, see ModeController) it hides completely.
 ## `text` sets the card rows directly (previews): three lines are period, quest and step; two lines are a header

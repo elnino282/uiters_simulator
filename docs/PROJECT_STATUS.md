@@ -19,7 +19,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 ## Where the code stands
 
 - **Audit Sprint 4 (2026-11-24, branch `feat/audit-sprint4`, not merged; details in ARCHITECTURE.md):** daily
-  challenges (PD-069: three a day from the saved rounds, shown on the quest card once the first quest is done, the
+  challenges (PD-070: three a day from the saved rounds, shown on the quest card once the first quest is done, the
   title "Chăm chỉ" over the name tag for a finished day); matches against the computer are saved on the server
   (`versus_npc`, `football_npc`) and `tools/playtest_report.py` turns the database into a balance table
   ([PLAYTEST.md](PLAYTEST.md)); one throw hint, football's shots on target fixed, Google's button rendered into a fresh
@@ -33,7 +33,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   `review`). Not done: a 16x32 guard; art for the classroom's desks and whiteboard.
 - **Audit Sprint 2 (2026-11-24, branch `feat/audit-sprint2`, not merged; details in ARCHITECTURE.md):** the campus
   map reads its layout once and draws it as one mesh (map open 24 ms → 1.4 ms a frame, no hitch coming out of an
-  interior); a window smaller than 1280x720 scales by a fraction instead of dropping to 1x (PD-068: 1366x650 shows the
+  interior); a window smaller than 1280x720 scales by a fraction instead of dropping to 1x (PD-069: 1366x650 shows the
   game at 85 % of the window, was 26 %), and the title screen has Toàn màn hình. Measured and not done: removing the
   4,349 hidden campus nodes (2 ms faster to load, 12 MB less memory). Not done: 1440x900 and 1536x864 windows still
   show 2x (69–71 % of the window) by the owner's choice of whole numbers from 2x up; no Web export was built or
@@ -154,6 +154,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | Done, merged (PR #75) |
 | HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Done, merged (PR #78); PD-066 still Proposed, waiting for the six-pair playtest |
 | C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (3 hiệp), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 đã merge** (PR #81: lõi thuần, định dạng câu hỏi, 30 câu mẫu). **C3 xong 2026-11-23** trên `feat/classroom-c3` (buổi học hiệp 1 online, NPC ngồi trên ghế, HUD màn 25/26/29), chờ chơi thử. C4–C9 chưa làm |
+| Touch | Giao diện cảm ứng Web mobile / Android / iOS (PD-068, [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md)): widget đa chạm dùng chung (`VirtualStick`, `TouchActionButton`), `TouchSettings` trong Cài đặt, `CampusTouchHud` ngoài campus, chạm hộp thoại/biển hiệu/bản đồ | **Pha 1 xong 2026-11-24** (`touch_controls_test` 18 checks, chưa push); Pha 2–4 chưa làm |
 | G11 | Release: server container, Web export, Android | Not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline

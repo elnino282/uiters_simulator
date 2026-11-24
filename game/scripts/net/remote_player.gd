@@ -36,7 +36,7 @@ const MAX_SNAPSHOTS := 16
 		avatar_json = value
 		if is_node_ready():
 			_apply_look()
-## The title the player holds (the daily challenges, PD-069), set by the server and sent again when it changes; ""
+## The title the player holds (the daily challenges, PD-070), set by the server and sent again when it changes; ""
 ## for none. It shows over the name.
 @export var title: String = "":
 	set(value):

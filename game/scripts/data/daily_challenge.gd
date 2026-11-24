@@ -1,6 +1,6 @@
 class_name DailyChallenge
 extends Resource
-## One daily challenge (PD-069): something to do in one minigame today. It is judged from the rounds the server saved
+## One daily challenge (PD-070): something to do in one minigame today. It is judged from the rounds the server saved
 ## for the player that day (AccountStore.rounds_between), so it keeps no state of its own. Read-only data.
 
 ## Stable ID, `daily_*`.

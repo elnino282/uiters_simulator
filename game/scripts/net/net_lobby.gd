@@ -36,7 +36,7 @@ signal refused(reason: RoomRules.Refusal)
 signal member_count_changed(count: int)
 signal round_result_received(result_json: String)
 signal board_received(board_json: String)
-## Client side: the player's daily challenges (ServerDaily.state as JSON, PD-069).
+## Client side: the player's daily challenges (ServerDaily.state as JSON, PD-070).
 signal daily_received(state_json: String)
 
 const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")

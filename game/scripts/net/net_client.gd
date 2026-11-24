@@ -48,7 +48,7 @@ signal piano_notes_received(peer_id: int, notes: PackedInt32Array)
 signal round_result(result: Dictionary)
 ## A leaderboard: {week: {top, own}, all: {top, own}, best, watching}.
 signal board_received(board: Dictionary)
-## The player's daily challenges (ServerDaily.state, PD-069): sent on entering a room and after each saved round.
+## The player's daily challenges (ServerDaily.state, PD-070): sent on entering a room and after each saved round.
 signal daily_received(state: Dictionary)
 
 const SEND_RATE := 20.0

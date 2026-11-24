@@ -68,7 +68,7 @@
 - Sân: 2 sân sau Tòa C. Ném bóng mỗi rổ 1 người; Đối kháng chiếm cả sân, mỗi sân 1 trận một lúc trong mỗi phòng.
 - BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Android xuất **APK** (điều khiển cảm ứng chưa làm).
 
-### 2d. Thử thách ngày (24/11, PD-069)
+### 2d. Thử thách ngày (24/11, PD-070)
 - **Mỗi ngày 3 thử thách**, giống nhau cho mọi người chơi, đổi lúc 00:00 giờ Việt Nam. Ba thử thách thuộc ba trò khác nhau, lấy từ một danh sách (hiện có 9: Ném bóng, Piano, đấu máy bóng rổ, đấu máy bóng đá).
 - Ví dụ: "Ném bóng: vào 5 quả trong một lượt", "Piano: đạt 70% chính xác ở một bài", "Bóng đá: ghi 3 bàn trong một trận với máy".
 - **Tiến độ do server tính** từ các lượt chơi đã lưu trong ngày; chỉ tính khi đang online trong một phòng.
@@ -157,7 +157,7 @@ Theo [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 5 (G0–G11, khoảng 26–35 ngày)
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
 - Thiết kế emote (người dùng tự làm).
 - Ý tưởng minigame tiếp theo và địa điểm của chúng.
-- Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày và danh hiệu "Chăm chỉ" đã có từ 24/11 (mục 2d, PD-069); danh hiệu tuần và bằng khen của lớp học vẫn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
+- Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày và danh hiệu "Chăm chỉ" đã có từ 24/11 (mục 2d, PD-070); danh hiệu tuần và bằng khen của lớp học vẫn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
 - Màn còn thiếu: Thẻ SV & Tủ đồ, Bạn bè, Sổ tay (tab menu), hiệu chỉnh độ trễ, chọn bài piano, tạm dừng piano, hộp thoại nhận vật phẩm (thẻ / áo).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album của Chương 1: có giữ cho tab Sổ tay không (hiện tắt khỏi luồng, code vẫn còn).

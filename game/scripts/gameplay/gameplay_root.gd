@@ -152,4 +152,6 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	guidance.set_active(exploring)
 	_level.set_inspection_enabled(CampusDebugKeys.inspection_allowed(exploring))
 	if campus_map != null:
-		campus_map.set_process_unhandled_key_input(exploring or mode == ModeController.Mode.MAP)
+		var map_active := exploring or mode == ModeController.Mode.MAP
+		campus_map.set_process_unhandled_key_input(map_active)
+		campus_map.set_process_unhandled_input(map_active)

@@ -393,7 +393,7 @@ Mỗi môn một nhóm clip, khớp lịch môn ở mục 2:
 
 ## 12. Còn mở [MỞ]
 - Vị trí cửa, tầng và số chỗ thật của phòng CLC (mục 3.1).
-- Thử thách ngày và danh hiệu trên bảng tên đã có chung cho các minigame (24/11, GDD mục 2d, PD-069); lớp học sẽ có thử thách riêng khi C7 lưu điểm. Danh hiệu tuần "Thủ khoa", bằng khen và hồ sơ: vẫn chưa quyết.
+- Thử thách ngày và danh hiệu trên bảng tên đã có chung cho các minigame (24/11, GDD mục 2d, PD-070); lớp học sẽ có thử thách riêng khi C7 lưu điểm. Danh hiệu tuần "Thủ khoa", bằng khen và hồ sơ: vẫn chưa quyết.
 - Minigame gõ code C++ ở phòng máy: chưa có trong GDD.
 - Phòng: xác minh số hàng, số chỗ thật và kiểu cửa sau (mục 3.1).
 - Màn chiếu, để sau:

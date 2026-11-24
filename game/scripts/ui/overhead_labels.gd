@@ -31,7 +31,7 @@ func set_display_name(text: String) -> void:
 	_layout()
 
 
-## A title over the name (the daily challenges, PD-069); "" hides it. It shows only with a name.
+## A title over the name (the daily challenges, PD-070); "" hides it. It shows only with a name.
 func set_title(text: String) -> void:
 	_title.text = text
 	_layout()

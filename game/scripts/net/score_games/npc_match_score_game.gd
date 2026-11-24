@@ -2,7 +2,7 @@ class_name NpcMatchScoreGame
 extends ScoreGame
 ## A match against the computer for ServerScores (audit Sprint 4): the basketball versus match and the head football
 ## match against an NPC. They are saved so that the levels can be balanced from real players' results
-## (tools/playtest/balance_report.py) and so that the daily challenges can count them (PD-069). One instance per game
+## (tools/playtest_report.py) and so that the daily challenges can count them (PD-070). One instance per game
 ## ID; the variant is the level (easy, normal, hard). A round is at least the match's length (minus a little): a tie
 ## only makes it longer. The summary is the client's word, as for Ném bóng. Nothing is earned and no leaderboard in
 ## the game shows these rows.

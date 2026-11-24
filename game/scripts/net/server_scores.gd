@@ -12,7 +12,7 @@ extends RefCounted
 ## and of all time, top BOARD_SIZE plus the player's own row, with the room members near the place ("Đang xem").
 ## The summary is the client's word: the server can only check that it fits, not that it was played.
 
-## An accepted round of the peer was saved (the daily challenges count it, PD-069).
+## An accepted round of the peer was saved (the daily challenges count it, PD-070).
 signal round_saved(peer_id: int)
 
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE }

@@ -16,7 +16,7 @@ extends Node
 ## the campus when it comes out.
 ## Scores (G6b): ServerScores opens and checks minigame rounds, saves accepted ones, grants the headband and answers
 ## leaderboards.
-## Daily challenges (PD-069): ServerDaily derives each player's three challenges of the day and their progress from
+## Daily challenges (PD-070): ServerDaily derives each player's three challenges of the day and their progress from
 ## the saved rounds; a finished day gives a title on the player's node.
 ## Friends (G10, PD-058): ServerFriends is the only writer of friendships; a player's friends who are online get
 ## their lists again when it enters a room or its connection ends.
@@ -322,7 +322,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	classroom.level_changed(peer_id, level_id)
 
 
-## The peer's daily challenges, on entering a room and after each saved round (PD-069): the peer gets its list, and
+## The peer's daily challenges, on entering a room and after each saved round (PD-070): the peer gets its list, and
 ## its node carries the title it holds for the room to see (replicated on change).
 func _refresh_daily(peer_id: int) -> void:
 	var code := room_of(peer_id)

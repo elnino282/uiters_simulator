@@ -170,7 +170,7 @@ func add_score(player_id: int, game: String, score: int, accuracy: float, detail
 
 
 ## Every saved round of `player_id` from Unix time `since` up to (not including) `until`, oldest first:
-## {game, song_id, score, accuracy, detail} with the details parsed (the daily challenges, PD-069).
+## {game, song_id, score, accuracy, detail} with the details parsed (the daily challenges, PD-070).
 func rounds_between(player_id: int, since: int, until: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row: Dictionary in _select("""SELECT game, song_id, score, accuracy, detail_json FROM scores

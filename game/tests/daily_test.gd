@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/daily_test.gd
-## PD-069 (audit Sprint 4): the daily challenges. DailyRules: the Vietnam day, three challenges a day from different
+## PD-070 (audit Sprint 4): the daily challenges. DailyRules: the Vietnam day, three challenges a day from different
 ## games (the same for a day, whoever asks), progress from the day's saved rounds (rounds, score, accuracy, a detail;
 ## best round or the day's total), and a finished day. The shipped pool: IDs, games ServerScores knows, texts that fit
 ## the card. NpcMatchScoreGame: which summaries of a match against the computer are taken and what is kept.
