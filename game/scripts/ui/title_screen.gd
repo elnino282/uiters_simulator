@@ -26,7 +26,9 @@ const SHUTTER_STEP := 20.0
 const SHUTTER_SECONDS := 0.3
 ## Web: the page's loading screen (web/shell.html) settles its photo on the backdrop and then sets this flag; the
 ## intro waits for it, at most OPENING_WAIT seconds. A page without that loading screen counts as done.
-const OPENING_DONE_JS := "window.uitersOpening === undefined || window.uitersOpeningDone === true"
+## Asked as 1 or 0: JavaScriptBridge.eval hands a JavaScript boolean back as an integer, so a comparison with `true`
+## never held and a title run on its own always waited the whole OPENING_WAIT (fixed 2026-11-25).
+const OPENING_DONE_JS := "(window.uitersOpening === undefined || window.uitersOpeningDone === true) ? 1 : 0"
 const OPENING_WAIT := 6.0
 const FULLSCREEN_ON := "Toàn màn hình"
 const FULLSCREEN_OFF := "Thoát toàn màn hình"
@@ -70,7 +72,7 @@ func _ready() -> void:
 
 
 static func page_opening_done() -> bool:
-	return not OS.has_feature("web") or JavaScriptBridge.eval(OPENING_DONE_JS, true) == true
+	return not OS.has_feature("web") or int(JavaScriptBridge.eval(OPENING_DONE_JS, true)) == 1
 
 
 ## The buttons rise from below with a small overshoot. They wait off screen while the page's loading screen is still
