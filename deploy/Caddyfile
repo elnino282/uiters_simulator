@@ -1,0 +1,36 @@
+# University Pixel Life: Web build + game server proxy (G11). TLS is terminated by Cloudflare
+# (public) or the SSH tunnel (staging), so Caddy only speaks plain HTTP inside the stack.
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	log {
+		output stdout
+		format json
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	# NetConfig.SAME_ORIGIN_PATH: the "Web Hosted" export connects to wss://<page host>/ws.
+	handle /ws {
+		reverse_proxy server:9080
+	}
+
+	handle {
+		root * /srv
+		# index.wasm / index.pck keep their names between releases: revalidate every load (ETag -> 304).
+		header Cache-Control "no-cache"
+		header X-Content-Type-Options "nosniff"
+		header Referrer-Policy "strict-origin-when-cross-origin"
+		file_server {
+			precompressed br gzip
+		}
+	}
+}

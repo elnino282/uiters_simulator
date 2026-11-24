@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Shared helpers for the scripts that run on the VPS. Sourced, not run.
+# APP_DIR is ~/apps/uiters: current -> releases/<ver>, data/, backups/, .env (chmod 600).
+
+APP_DIR="${UITERS_APP_DIR:-$HOME/apps/uiters}"
+HTTP_PORT="${UITERS_HTTP_PORT:-8080}"
+KEEP_RELEASES=5
+KEEP_BACKUPS=20
+
+log() { printf '[uiters %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
+die() { log "ERROR: $*"; exit 1; }
+
+# One deploy, rollback or restore at a time.
+lock() {
+	mkdir -p "$APP_DIR"
+	exec 9>"$APP_DIR/.lock"
+	flock -n 9 || die "another deploy, rollback or restore is running"
+}
+
+ensure_env_file() {
+	if [[ ! -f "$APP_DIR/.env" ]]; then
+		(umask 077 && : > "$APP_DIR/.env")
+	fi
+	chmod 600 "$APP_DIR/.env"
+}
+
+compose() {
+	ensure_env_file
+	docker compose -p uiters --project-directory "$APP_DIR" \
+		-f "$APP_DIR/current/deploy/compose.yaml" --env-file "$APP_DIR/.env" "$@"
+}
+
+current_release() {
+	local target
+	target="$(readlink "$APP_DIR/current" 2>/dev/null || true)"
+	basename "${target:-none}"
+}
+
+# Releases sorted oldest -> newest (names start with a UTC timestamp).
+list_releases() {
+	find "$APP_DIR/releases" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
+}
+
+switch_to() {
+	local ver="$1"
+	[[ -d "$APP_DIR/releases/$ver" ]] || die "no release $ver"
+	ln -sfn "releases/$ver" "$APP_DIR/current.tmp"
+	mv -Tf "$APP_DIR/current.tmp" "$APP_DIR/current"
+	log "current -> $ver"
+}
+
+container_health() {
+	local id
+	id="$(compose ps -q "$1" 2>/dev/null)"
+	[[ -n "$id" ]] || { echo missing; return; }
+	docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id"
+}
+
+# Healthy containers, /healthz, the page, the served VERSION and a WebSocket upgrade on /ws.
+check_health() {
+	local ver="$1" i
+	for i in $(seq 1 30); do
+		if [[ "$(container_health server)" == healthy && "$(container_health caddy)" == healthy ]]; then
+			break
+		fi
+		sleep 2
+	done
+	[[ "$(container_health server)" == healthy ]] || { log "server is $(container_health server)"; return 1; }
+	[[ "$(container_health caddy)" == healthy ]] || { log "caddy is $(container_health caddy)"; return 1; }
+	local base="http://127.0.0.1:$HTTP_PORT"
+	curl -fsS -m 5 "$base/healthz" >/dev/null || { log "/healthz failed"; return 1; }
+	curl -fsS -m 5 "$base/" | grep -q '<canvas' || { log "index.html not served"; return 1; }
+	[[ "$(curl -fsS -m 5 "$base/VERSION")" == "$ver" ]] || { log "served VERSION is not $ver"; return 1; }
+	# The upgraded connection stays open, so curl ends on its timeout (exit 28) after printing the status.
+	local ws_code
+	ws_code="$(curl -s -m 2 -o /dev/null -w '%{http_code}' --http1.1 \
+		-H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+		-H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$base/ws" || true)"
+	[[ "$ws_code" == 101 ]] || { log "WebSocket upgrade on /ws answered $ws_code"; return 1; }
+	log "healthy: $ver"
+}

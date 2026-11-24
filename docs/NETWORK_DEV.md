@@ -137,7 +137,9 @@ temporary `wss://` address without an account.
    two players see each other.
 
 Checked on 2026-11-16 (macOS, `cloudflared` 2026.11.0): a Web tab and a desktop window joined through the tunnel and saw
-each other. A quick tunnel is for testing only: its address changes every time and it has no uptime guarantee. Hosting is G11.
+each other. A quick tunnel is for testing only: its address changes every time and it has no uptime guarantee. Hosting is G11:
+the "Web Hosted" export finds its server on its own page (`wss://<host>/ws`) and runs on the VPS, see
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Automated check
 

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Operate the live stack from this Mac (G11). See docs/DEPLOYMENT.md.
+#   deploy/ctl.sh status              what is live, health, resources, releases, backups
+#   deploy/ctl.sh rollback [version]  previous release (or the given one); database is kept
+#   deploy/ctl.sh backup              database backup now
+#   deploy/ctl.sh restore <file>      database from backups/<file> (safety backup first)
+#   deploy/ctl.sh logs [service]      last 100 lines and follow (server, caddy, cloudflared)
+#   deploy/ctl.sh tunnel              open http://localhost:8060 -> staging (Ctrl-C to close)
+set -euo pipefail
+HOST="${UITERS_HOST:-vps}"
+R="apps/uiters/current/deploy/remote"
+cmd="${1:-status}"; shift || true
+args=""
+[[ $# -gt 0 ]] && args="$(printf "%q " "$@")"
+
+case "$cmd" in
+	status | rollback | backup | restore)
+		ssh "$HOST" "bash $R/$cmd.sh $args" ;;
+	logs)
+		ssh -t "$HOST" "source $R/common.sh && compose logs --tail 100 -f $args" ;;
+	tunnel)
+		echo "Staging on http://localhost:8060 (Ctrl-C to close)"
+		ssh -N -L 8060:127.0.0.1:8080 "$HOST" ;;
+	*)
+		sed -n '2,9p' "$0"; exit 1 ;;
+esac
