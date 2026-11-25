@@ -28,6 +28,7 @@ var host: Control
 var places: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
 ## The local player (the shell's): () → Player.
 var player: Callable = func() -> Player: return null
+var settings: LocalSettings
 var screen: ClassroomScreen = null
 ## The seat the server put the player on, and the one asked for (-1: none).
 var seat: int = -1
@@ -80,6 +81,7 @@ func open(seat_id: StringName) -> bool:
 	_wanted = index
 	_grades_subject = ""
 	screen = SCREEN.instantiate() as ClassroomScreen
+	screen.settings = settings
 	host.add_child(screen)
 	screen.leave_requested.connect(close)
 	screen.answer_chosen.connect(_on_answer_chosen)

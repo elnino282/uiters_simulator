@@ -101,6 +101,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_menus_test.gd
       - name: Head football Học chơi (PD-066)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_tutorial_test.gd
+      - name: Head football touch controls (PD-068 Pha 3)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_touch_test.gd
       - name: Basketball core (G6a)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/basketball_core_test.gd
       - name: Ném bóng camera (G6a)
@@ -133,6 +135,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/piano_test.gd
       - name: Piano on the server (scores per song, relay to listeners, G7)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/piano_relay_test.gd
+      - name: Piano and shootout touch controls (PD-068 Pha 4)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/piano_touch_test.gd
       - name: Versus rules, Intent, court frame, timing ring (G8)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/match_rules_test.gd
       - name: Versus simulation (determinism, shots, steal, block, pass, G8)
@@ -149,6 +153,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_audio_test.gd
       - name: Versus Học chơi (12 lessons passed by their demos, rules, lesson screen, chapters, G8T-5, PD-065)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/tutorial_test.gd
+      - name: Versus touch controls (PD-068 Pha 2)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_touch_test.gd
       - name: Elo and schema 4 (ratings, matches, G9)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/elo_test.gd
       - name: Versus netcode over a simulated link (prediction, lag compensation, rejoin, G9)
@@ -159,6 +165,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/game_menu_test.gd
       - name: Touch controls and campus touch HUD (PD-068)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/touch_controls_test.gd
+      - name: Touch UI conversion across onboarding, HUD, menus, minigames, and classroom (Figma A00-A42)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd
       - name: Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/friends_test.gd
       - name: Friends tab (page, notices, shell with a real server; G10, Figma 100:140)

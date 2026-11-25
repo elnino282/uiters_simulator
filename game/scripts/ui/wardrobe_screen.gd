@@ -32,6 +32,7 @@ var _opened_look := AvatarLook.new()
 ## Avatar option IDs the player owns (locked options it may wear).
 var _owned: Array[StringName] = []
 var _turn: int = 0
+var _touch_enabled: bool = false
 
 @onready var _preview: Paperdoll = %Preview
 @onready var _portrait: Paperdoll = %Portrait
@@ -61,6 +62,26 @@ func _ready() -> void:
 	_portrait.set_process(false)
 	(%PreviewStage as Control).resized.connect(_place_dolls)
 	(%PortraitStage as Control).resized.connect(_place_dolls)
+
+
+## Adapts close button, tab bar height, and wardrobe cyclers for touch screens (Figma A13).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	TouchUi.apply_close_button(get_node_or_null("CloseHint") as Control, get_node_or_null("%Close") as Button, on)
+	if _tabs != null:
+		_tabs.custom_minimum_size.y = 40.0 if on else 0.0
+		_tabs.offset_top = 12.0 if on else 23.0
+		_tabs.offset_bottom = 52.0
+	for path: String in ["%RotateLeft", "%RotateRight"]:
+		var btn := get_node_or_null(path) as Button
+		if btn != null:
+			btn.custom_minimum_size = Vector2(38, 30) if on else Vector2(32, 22)
+	for path: String in ["%TopPrev", "%TopNext", "%BottomPrev", "%BottomNext"]:
+		var btn := get_node_or_null(path) as Button
+		if btn != null:
+			btn.custom_minimum_size = Vector2(28, 30) if on else Vector2(22, 22)
+	TouchUi.apply_min_height(%Undo, on, 36.0)
+	TouchUi.apply_min_height(%Save, on, 36.0)
 
 
 ## While open, I and Esc close it before anything else sees them (the pause menu also listens to Esc).

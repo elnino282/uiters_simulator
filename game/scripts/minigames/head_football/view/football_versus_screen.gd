@@ -37,7 +37,10 @@ const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys"
 
 @onready var pitch: FootballPitchView = %Pitch
 @onready var hud: FootballHud = %Hud
+@onready var _touch_hud: FootballTouchHud = %TouchHud
 var sim: FootballMatch
+var settings: LocalSettings
+var touch_allowed: bool = true
 ## The computer on seat 1, or null (a lesson's still defender).
 var ai: FootballAI
 var difficulty: StringName = &"normal"
@@ -136,6 +139,7 @@ func pause() -> void:
 	pitch.clear_aim()
 	pitch.set_paused(true)
 	_pause.call(&"open", false)
+	_refresh_touch_hud()
 
 
 func resume() -> void:
@@ -150,17 +154,20 @@ func resume() -> void:
 		sim.players[0].previous = _buttons()
 	if was_paused:
 		get_viewport().gui_release_focus()
+	_refresh_touch_hud()
 
 
 func _open_how_to() -> void:
 	_pause.call(&"close")
 	_how_to.call(&"setup", false)
 	_how_to.show()
+	_refresh_touch_hud()
 	_how_to.call(&"focus_default")
 
 
 func _close_how_to() -> void:
 	_how_to.hide()
+	_refresh_touch_hud()
 	_pause.call(&"open", false)
 
 
@@ -206,6 +213,22 @@ func _physics_process(_delta: float) -> void:
 func _refresh() -> void:
 	hud.show_match(sim, 0, sim.players[0].super_available or sim.players[1].super_available or not tutorial)
 	hud.advance()
+	_refresh_touch_hud()
+
+
+func _refresh_touch_hud() -> void:
+	if _touch_hud == null:
+		return
+	var touch := TouchSettings.is_enabled(settings)
+	hud.touch_enabled = touch
+	var active := touch and touch_allowed and sim != null and not paused and not is_over() and (_how_to == null or not _how_to.visible)
+	_touch_hud.set_active(active)
+	if active:
+		_touch_hud.set_super_ready(sim.players[0].super_available)
+	(hud.get_node("%Hints") as Control).visible = not touch
+	var pause_hint := hud.get_node_or_null("PauseHint") as Control
+	if pause_hint != null:
+		pause_hint.visible = not touch
 
 
 ## True on a frame the slowed screen leaves out: a decisive goal-bound shot plays at half speed (SLOW_FRAMES at most).
@@ -302,6 +325,9 @@ static func _new_stats() -> Dictionary:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		_refresh_touch_hud()
 	if sim == null or not is_visible_in_tree():
 		return
 	if event.is_action_pressed(&"pause") and not event.is_echo() and not tutorial:

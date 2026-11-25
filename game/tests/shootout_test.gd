@@ -12,6 +12,7 @@ extends SceneTreeTest
 ## no clock, the arrows and ←/→ change the spot and it stays, Chơi Arcade from the pause.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
+const TEST_SETTINGS := "user://test_shootout_settings.cfg"
 const SAFE := Rect2(8, 8, 624, 344)
 ## Ground v02 bounding boxes of the two courts (CAMPUS_REFERENCE.md).
 const COURTS := {
@@ -46,7 +47,9 @@ var basketball: BasketballWiring
 
 
 func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	game = (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
 	root.add_child(game)
 	current_scene = game
 	await ticks(3)
@@ -59,6 +62,7 @@ func run_tests() -> void:
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
 func _fits(control: Control) -> bool:

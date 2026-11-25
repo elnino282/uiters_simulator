@@ -1,0 +1,215 @@
+class_name TouchComposeBar
+extends Control
+## Floating top compose bar shown when a LineEdit gains focus on touch/mobile screens (Figma A06, A07, A12, A15).
+## Keeps typing unobstructed above mobile virtual keyboards, mirrors changes live to the bound LineEdit,
+## provides a confirm/send button, and closes when tapping outside the bar.
+
+signal opened(target: LineEdit)
+signal closed(target: LineEdit)
+
+const SCRIM_COLOR := Color(0.133333, 0.12549, 0.203922, 0.45)
+
+var enabled: bool = false:
+	set(value):
+		enabled = value
+		if not enabled and visible:
+			dismiss(false)
+
+var default_top: float = 8.0
+
+var _scrim: ColorRect
+var _panel: PanelContainer
+var _input: LineEdit
+var _action: Button
+var _entries: Array[Dictionary] = []
+var _active: LineEdit = null
+var _active_submit: Callable
+var _active_bar_top: float = 8.0
+var _syncing: bool = false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	hide()
+
+	_scrim = ColorRect.new()
+	_scrim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_scrim.color = SCRIM_COLOR
+	_scrim.gui_input.connect(_on_backdrop_input)
+	add_child(_scrim)
+
+	_panel = PanelContainer.new()
+	_panel.theme_type_variation = &"OnlinePanel"
+	_panel.anchor_left = 0.0
+	_panel.anchor_right = 1.0
+	_panel.offset_left = 8.0
+	_panel.offset_right = -8.0
+	_panel.offset_top = default_top
+	_panel.offset_bottom = default_top + 46.0
+	add_child(_panel)
+
+	var row := HBoxContainer.new()
+	row.theme_type_variation = &"UiHStackTight"
+	_panel.add_child(row)
+
+	_input = LineEdit.new()
+	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_input.custom_minimum_size = Vector2(0, 32)
+	_input.text_changed.connect(_on_compose_text_changed)
+	_input.text_submitted.connect(_on_compose_submitted)
+	row.add_child(_input)
+
+	_action = Button.new()
+	_action.theme_type_variation = &"OnlinePrimary"
+	_action.custom_minimum_size = Vector2(76, 32)
+	_action.focus_mode = Control.FOCUS_NONE
+	_action.text = "Xong"
+	_action.pressed.connect(_on_action_pressed)
+	row.add_child(_action)
+
+
+## Registers `target` so focusing or tapping it while `enabled` is true opens the compose bar.
+## Options: {action_text: String, on_submit: Callable, bar_top: float, keep_open_on_submit: bool}
+func bind_field(target: LineEdit, options: Dictionary = {}) -> void:
+	if target == null:
+		return
+	for entry: Dictionary in _entries:
+		if entry.get("target") == target:
+			entry["options"] = options
+			return
+	_entries.append({"target": target, "options": options})
+	target.gui_input.connect(_on_target_gui_input.bind(target))
+	target.text_changed.connect(_on_target_text_changed.bind(target))
+
+
+func is_open_for(target: LineEdit) -> bool:
+	return visible and _active == target
+
+
+## Opens the compose bar for a registered field immediately.
+func open_for(target: LineEdit) -> void:
+	if not enabled or target == null or not target.editable:
+		return
+	var opts := _options_of(target)
+	_active = target
+	_active_submit = opts.get("on_submit", Callable())
+	_active_bar_top = float(opts.get("bar_top", default_top))
+	_syncing = true
+	_input.text = target.text
+	_input.placeholder_text = target.placeholder_text
+	_input.max_length = target.max_length
+	_syncing = false
+	_action.text = str(opts.get("action_text", "Xong"))
+	_place_bar()
+	show()
+	_input.grab_focus()
+	_input.caret_column = _input.text.length()
+	opened.emit(target)
+
+
+func dismiss(release_target_focus: bool = true) -> void:
+	var prev := _active
+	_active = null
+	_active_submit = Callable()
+	hide()
+	if _input != null and _input.has_focus():
+		_input.release_focus()
+	if release_target_focus and prev != null and is_instance_valid(prev) and prev.has_focus():
+		prev.release_focus()
+	if prev != null:
+		closed.emit(prev)
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		_place_bar()
+
+
+func _place_bar() -> void:
+	if _panel == null:
+		return
+	var top := _active_bar_top
+	var vk_px := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
+	if vk_px > 0:
+		var win_size := get_viewport().get_visible_rect().size
+		var screen_h := float(DisplayServer.window_get_size().y)
+		if screen_h > 0.0:
+			var vk_game_top := win_size.y - (float(vk_px) * win_size.y / screen_h)
+			top = minf(top, maxf(8.0, vk_game_top - 54.0))
+	_panel.offset_top = roundf(top)
+	_panel.offset_bottom = roundf(top + 46.0)
+
+
+func _on_target_gui_input(event: InputEvent, target: LineEdit) -> void:
+	if not enabled or _syncing or _active == target:
+		return
+	var tapped := event is InputEventScreenTouch and event.is_pressed()
+	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+	if tapped or clicked:
+		target.accept_event()
+		open_for(target)
+
+
+func _on_target_text_changed(new_text: String, target: LineEdit) -> void:
+	if _syncing or _active != target:
+		return
+	_syncing = true
+	_input.text = new_text
+	_input.caret_column = new_text.length()
+	_syncing = false
+
+
+func _on_compose_text_changed(new_text: String) -> void:
+	if _syncing or _active == null or not is_instance_valid(_active):
+		return
+	_syncing = true
+	_active.text = new_text
+	_active.text_changed.emit(new_text)
+	_syncing = false
+
+
+func _on_compose_submitted(text: String) -> void:
+	_commit(text)
+
+
+func _on_action_pressed() -> void:
+	_commit(_input.text)
+
+
+func _commit(text: String) -> void:
+	var target := _active
+	if target == null or not is_instance_valid(target):
+		dismiss(false)
+		return
+	var opts := _options_of(target)
+	var on_submit: Callable = opts.get("on_submit", Callable())
+	if on_submit.is_valid():
+		on_submit.call(text)
+	else:
+		target.text_submitted.emit(text)
+	if bool(opts.get("keep_open_on_submit", false)):
+		_syncing = true
+		_input.text = target.text
+		_input.caret_column = _input.text.length()
+		_syncing = false
+	else:
+		dismiss(true)
+
+
+func _on_backdrop_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	var tapped := event is InputEventScreenTouch and event.is_pressed()
+	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+	if tapped or clicked:
+		accept_event()
+		dismiss(true)
+
+
+func _options_of(target: LineEdit) -> Dictionary:
+	for entry: Dictionary in _entries:
+		if entry.get("target") == target:
+			return entry.get("options", {})
+	return {}

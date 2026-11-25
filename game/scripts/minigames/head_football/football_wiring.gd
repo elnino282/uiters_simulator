@@ -109,6 +109,7 @@ func _start_match() -> void:
 	game.leave_requested.connect(close)
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 	next_seed = 0
+	game.settings = settings
 	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
 	game.start(difficulty, rng_seed)
 	if _net != null:
@@ -148,6 +149,7 @@ func _start_tutorial(chapter: int) -> void:
 	lessons.chapters_requested.connect(open_tutorial)
 	lessons.match_requested.connect(_on_mode_chosen.bind(&"npc_1v1"))
 	lessons.exit_requested.connect(_show_modes)
+	lessons.screen.settings = settings
 	lessons.screen.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
 	lessons.start(chapter)
 
@@ -166,6 +168,8 @@ func _on_chapter_completed(chapter: int) -> void:
 
 func _show(path: String) -> Control:
 	var next := (load(path) as PackedScene).instantiate() as Control
+	if next.has_method(&"set_touch_enabled"):
+		next.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 	_swap(next)
 	return next
 

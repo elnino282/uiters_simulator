@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_voices.gd" id="5_voices"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_pause.tscn" id="6_pause"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_calibration.tscn" id="7_calibration"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_touch_hud.tscn" id="8_touch"]
 
 [node name="PianoScreen" type="Control"]
 layout_mode = 3
@@ -341,6 +342,7 @@ text = ""
 max_lines_visible = 5
 
 [node name="PauseHint" type="PanelContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 12.0
 offset_top = 309.0
@@ -365,6 +367,10 @@ text = "Esc"
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Tạm dừng"
+
+[node name="TouchHud" parent="." instance=ExtResource("8_touch")]
+unique_name_in_owner = true
+visible = false
 
 [node name="Pause" parent="." instance=ExtResource("6_pause")]
 unique_name_in_owner = true

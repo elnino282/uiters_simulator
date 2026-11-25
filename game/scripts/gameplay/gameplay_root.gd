@@ -31,6 +31,7 @@ var quest_tracker: QuestTracker
 var modes := ModeController.new()
 var guidance: GuidanceWiring
 var play_spots := PlaySpots.new()
+var touch_enabled: bool = false
 ## The bound level's nodes (LevelFacade); optional ones stay null in levels without them.
 var player: Player
 var detector: InteractionDetector
@@ -76,8 +77,10 @@ func bind_level(level: LevelFacade) -> void:
 	if interact_hints != null:
 		interact_hints.bind(level.hint_sensor, detector)
 	if toast != null:
-		guidance.map_unlocked.connect(toast.show_message.bind(Toast.MAP_UNLOCKED))
-		guidance.tour_started.connect(toast.show_message.bind(Toast.PLAY_SPOTS))
+		guidance.map_unlocked.connect(func() -> void:
+			toast.show_message(Toast.MAP_UNLOCKED_TOUCH if touch_enabled else Toast.MAP_UNLOCKED))
+		guidance.tour_started.connect(func() -> void:
+			toast.show_message(Toast.PLAY_SPOTS_TOUCH if touch_enabled else Toast.PLAY_SPOTS))
 		if campus_map != null:
 			_links.link(campus_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
 	if gate != null:

@@ -23,7 +23,34 @@ func _ready() -> void:
 	(%Tutorial as Button).pressed.connect(tutorial_chosen.emit)
 	(%OfferYes as Button).pressed.connect(tutorial_chosen.emit)
 	(%OfferNo as Button).pressed.connect(close_offer)
+	_bind_card_tap("Npc1v1Card", %Npc1v1 as Button)
+	_bind_card_tap("Friend1v1Card", %Friend1v1 as Button)
+	_bind_card_tap("TutorialCard", %Tutorial as Button)
 	set_online_enabled(false)
+
+
+## Adapts Back button for touch screens ("‹ Quay lại", 44 px tall, Figma A32/A36).
+func set_touch_enabled(on: bool) -> void:
+	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
+			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+
+
+func _bind_card_tap(card_name: String, button: Button) -> void:
+	var card := get_node_or_null(card_name) as Control
+	if card == null or button == null:
+		return
+	var on_gui := func(event: InputEvent, source: Control) -> void:
+		if button.disabled:
+			return
+		var tapped := event is InputEventScreenTouch and event.is_pressed()
+		var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+		if tapped or clicked:
+			source.accept_event()
+			button.pressed.emit()
+	card.gui_input.connect(on_gui.bind(card))
+	for child in card.find_children("*", "PanelContainer", true, false):
+		if child is Control and child != card:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 ## The first-time card: Học chơi or Để sau.

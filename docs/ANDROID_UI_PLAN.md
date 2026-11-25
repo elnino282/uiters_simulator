@@ -1,7 +1,6 @@
 # Kế hoạch giao diện cảm ứng (Web mobile trước, APK sau)
 
-> Trạng thái: **Bản nháp chờ duyệt** (2026-11-24). Chưa ghi `PD-068` vào `PATTERN_DECISIONS.md`, chưa có code.
-> File này chỉ nằm trên máy, chưa commit.
+> Trạng thái: **Đã triển khai trên nhánh `feat/android-touch-ui` (2026-11-25)** — bao gồm Pha 1–4 (`TouchSettings`, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`) và chuyển đổi toàn bộ màn Figma `A00–A42` (trừ `A01`/`A03` chưa có art mới theo rule `AGENTS.md` và `A41` Hiệp 3 đã bỏ). Chờ test tay trên điện thoại thật qua bản export Web.
 
 ## 1. Mục tiêu và hướng đã chốt
 
@@ -146,6 +145,11 @@ Mục đích: xác minh những điều plan đang giả định, trên điện 
   - Chạy tay trên điện thoại thật (Web) theo tiêu chí đạt của pha.
   - Cập nhật `PATTERN_DECISIONS.md` (PD-068), `ARCHITECTURE.md`, `PROJECT_STATUS.md`.
 
-## 5. Kết quả Pha 0
+## 5. Kết quả Pha 0 & Chuyển đổi Figma A00–A42 (2026-11-25)
 
-(Chưa làm.)
+- **Đã làm trong code & tự kiểm (`touch_ui_conversion_test.gd`, `touch_controls_test.gd`, `versus_touch_test.gd`, `football_touch_test.gd`, `piano_touch_test.gd`, `tests/test_web_shell.py`):**
+  - Web shell (`game/web/shell.html`, `export_presets.cfg`): lớp phủ `#uiters-rotate` `"Xoay ngang điện thoại"` ở màn đứng và `html/experimental_virtual_keyboard=true`.
+  - Onboarding (`A03–A07`): nút chạm 44 px ở Title/Login/Connection; Tạo nhân vật & Chọn phòng thêm `TouchComposeBar` ghim trên cùng tránh bàn phím ảo và cập nhật live.
+  - Campus & Menu (`A08–A17`, `A28`): `CampusTouchHud` 44×44 (`Bản đồ`), `Toast.MAP_UNLOCKED_TOUCH`/`PLAY_SPOTS_TOUCH`, `InteractionPrompt` ẩn `[E]`, `QuestHud` chạm chip/thẻ, `DialogueBox` lựa chọn 40 px, `SignView` chạm nền + nút `Đóng`, `ChatPanel` dời lên nửa trên khi mở + nút `Gửi`, `GameMenu`/`WardrobeScreen`/`FriendsPage`/`SettingsPage` thích ứng chạm.
+  - Minigame & Lớp học (`A18–A27`, `A30–A42`): Shootout `PauseButton` 44×44 chạm lần 2 tiếp tục, `TouchUi.apply_back_panel` (`‹ Quay lại`), `VersusModeMenu` chạm thẻ chọn chế độ, `VersusHowTo` mặc định tab `Android` kèm sơ đồ nút mini, `PianoMenu` `Đóng` + chạm đúp phát, `PianoTouchHud` 7 phím `Đô..Si` & `II` 44×44, `PianoCalibration` nút `CHẠM`, `ClassroomScreen` nút `Rời lớp`, ô 290×42 ẩn số, `Giơ tay` 64×64, `Đúng`/`Sai` và `Có!` (không mở lại `A41` Hiệp 3 đã bỏ; giữ nguyên art Title vì thiếu `A01`/`A03` theo `AGENTS.md`).
+- **Còn chờ kiểm tra tay trên điện thoại thật:** test Web export bằng trình duyệt Chrome Android / Safari iOS (bàn phím ảo thực tế, popup Google OAuth, tai thỏ, xoay ngang).

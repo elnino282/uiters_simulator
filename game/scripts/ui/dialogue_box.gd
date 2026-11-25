@@ -10,8 +10,9 @@ extends PanelContainer
 ## At most this many lines show at once; a longer line is split into pages (docs/art/UI_STYLE.md).
 const MAX_LINES := 3
 const PORTRAIT_GAP := 4.0
-## Choice buttons: one row of the 16 px body text (G2f); the text must fit next to the ▸ cursor.
+## Choice buttons: one row of the 16 px body text (G2f); 40 px on touch for comfortable finger tapping (A10).
 const CHOICE_SIZE := Vector2(288, 24)
+const CHOICE_SIZE_TOUCH := Vector2(288, 40)
 ## How Label wraps with AUTOWRAP_WORD_SMART, so pages break exactly where the text does.
 const WRAP_FLAGS := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE \
 		| TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
@@ -34,6 +35,7 @@ var _blink_time: float = 0.0
 ## The choice menu takes presses only once armed (after the input lock); the focused row survives a pause.
 var _choices_armed: bool = false
 var _choice_focus: int = 0
+var _touch_enabled: bool = false
 @onready var _frame: PanelContainer = $Frame
 @onready var _speaker: Label = %Speaker
 @onready var _text: Label = %Text
@@ -186,10 +188,11 @@ func _finish_page() -> void:
 ## Builds one UiMenuButton per choice. They take no focus and no clicks until _arm_choices().
 func _open_choices(choices: Array[DialogueChoice]) -> void:
 	_close_choices()
+	var choice_size := CHOICE_SIZE_TOUCH if _touch_enabled else CHOICE_SIZE
 	for i in choices.size():
 		var button := UiMenuButton.new()
 		button.text = choices[i].text
-		button.custom_minimum_size = CHOICE_SIZE
+		button.custom_minimum_size = choice_size
 		button.pressed.connect(_on_choice_pressed.bind(i))
 		button.focus_entered.connect(func() -> void: _choice_focus = i)
 		_choice_list.add_child(button)
@@ -197,6 +200,14 @@ func _open_choices(choices: Array[DialogueChoice]) -> void:
 	_cursor.hide()
 	_choices.show()
 	_disarm_choices()
+
+
+## Adapts choice button height (40 px on touch vs 24 px desktop, Figma A10).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	var choice_size := CHOICE_SIZE_TOUCH if on else CHOICE_SIZE
+	for button in choice_buttons():
+		button.custom_minimum_size = choice_size
 
 
 func _disarm_choices() -> void:

@@ -5,7 +5,7 @@
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
 > minigames since G6 (PD-044…046): Ném bóng, and the piano since G7. Versus (G8, G9) is in
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
-> friends (G10). Touch UI (Pha 1, PD-068) adds shared multi-touch widgets for campus exploration.
+> friends (G10). Touch UI (Pha 1–4, PD-068 + Figma A00–A42 conversion) adds shared multi-touch widgets, `TouchUi` layout helpers, floating `TouchComposeBar`, Web portrait rotation/virtual-keyboard shell config, and desktop-reversible touch adaptations across onboarding, HUD, menus, Basketball Versus, Head Football, Piano, Shootout, and Classroom.
 
 ## Lớp học C6: lecturer, golden question, roll call, podium (2026-11-24)
 
@@ -97,15 +97,18 @@ Round 3 (C5) was dropped by the owner the same day: a lesson is two rounds of fi
 - **Not done:** the certificate ("bằng khen") of a passed subject has no place to show yet (there is no profile
   screen); the leaderboard shows only inside the classroom.
 
-## Giao diện cảm ứng (PD-068, Pha 1 — 2026-11-24)
+## Giao diện cảm ứng (PD-068, Pha 1–4 — 2026-11-24)
 
 Chi tiết lộ trình: [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md). Không thêm autoload và không đổi logic mô phỏng (`Player`, `MatchSim`, `FootballMatch`, `PianoJudge`).
 
 - **`TouchSettings`** (`scripts/state/touch_settings.gd`): đọc/ghi mục `settings/touch_mode` (`auto` / `on` / `off`, mặc định `auto`) qua `LocalSettings`. Chế độ `auto` bật khi chạy trên `web_android` / `web_ios` / `mobile` hoặc sau lần chạm màn hình đầu tiên trong phiên (không dùng `DisplayServer.is_touchscreen_available()` để tránh bật nhầm trên laptop màn cảm ứng).
 - **Widget dùng chung** (`scripts/ui/touch/`):
   - `TouchInput`: bơm trạng thái nhấn/nhả và `strength` vào `InputMap` qua `Input.parse_input_event(InputEventAction)` để đồng nhất cho cả polling và `_input`/`_unhandled_input`.
-  - `VirtualStick` và `TouchActionButton`: tự đọc đa chạm (`InputEventScreenTouch`/`Drag` theo `event.index`) kèm chuột để test trên PC; tự `release_all()` khi ẩn hoặc thoát cây.
-- **HUD khám phá & sửa đầu vào** (`CampusTouchHud` trong `game.tscn`): hiện khi `EXPLORE` và cảm ứng đang bật, ẩn `KeyHints`, tự đẩy `VirtualStick` lên trên `ChatPanel` khi trong phòng. `SignView` và `CampusPixelMap` chuyển sang `_unhandled_input` (`GameplayRoot` đồng bộ bật/tắt `set_process_unhandled_input`); `DialogueBox` và `SignView` nhận chạm trực tiếp. `GameMenu` và `WardrobeScreen` có nút `%Close` phủ lên nhãn `Esc Đóng`; `ChatPanel` đóng khi chạm ra ngoài; `PianoCalibration` nhận chạm trên `BigKey`. `SettingsPage` có thêm hàng chọn **Cảm ứng** (`Tự động` / `Bật` / `Tắt`).
+  - `VirtualStick` và `TouchActionButton`: tự đọc đa chạm (`InputEventScreenTouch`/`Drag` theo `event.index`) kèm chuột để test trên PC; tự `release_all()` khi ẩn hoặc thoát cây; `TouchActionButton` vẽ mũi tên pixel (`KeyCap.ARROW`) cho `"←"` và `"→"`.
+- **Pha 1 — HUD khám phá & sửa đầu vào** (`CampusTouchHud` trong `game.tscn`): hiện khi `EXPLORE` và cảm ứng đang bật, ẩn `KeyHints`, tự đẩy `VirtualStick` lên trên `ChatPanel` khi trong phòng. `SignView` và `CampusPixelMap` chuyển sang `_unhandled_input` (`GameplayRoot` đồng bộ bật/tắt `set_process_unhandled_input`); `DialogueBox` và `SignView` nhận chạm trực tiếp. `GameMenu` và `WardrobeScreen` có nút `%Close` phủ lên nhãn `Esc Đóng`; `ChatPanel` đóng khi chạm ra ngoài; `PianoCalibration` nhận chạm trên `BigKey`. `SettingsPage` có thêm hàng chọn **Cảm ứng** (`Tự động` / `Bật` / `Tắt`).
+- **Pha 2 — Đối kháng Bóng rổ** (`VersusTouchHud`, `versus_touch_hud.tscn`): gắn vào `versus.tscn`, nhận `settings` từ `VersusWiring`. Hiện khi cảm ứng bật, có ghế (`my_seat >= 0`), không tạm dừng/kết thúc/đang mở `Cách chơi` và `touch_allowed` (tắt khi `VersusTutorial` ở `DEMO`/`DONE`). Cụm trái: `←`, `→`, `Thủ` (`move_down`); cụm phải: `Ném` (`bb_throw`), `Nhảy` (`bb_jump`), `Cướp` (`bb_steal`), `Lướt` (`bb_dash`), `Siêu` (`bb_super`, sáng khi đầy năng lượng); góc trên trái: `II` (`pause`). `VersusHowTo` mở khóa tab **Android** cho bóng rổ (`football_how_to.tscn` giữ `android_enabled = false` tới Pha 3); `VersusTutorial` thêm nút `%SkipDemo` ("Bỏ qua").
+- **Pha 3 — UIT Head Football** (`FootballTouchHud`, `football_touch_hud.tscn`): gắn vào `football_versus.tscn`, nhận `settings` từ `FootballWiring`. Hiện khi cảm ứng bật, không tạm dừng/kết thúc/đang mở `Cách chơi` và `touch_allowed` (`FootballTutorial` ở `PLAY`). Cụm trái: `←`, `→` (`hf_p1_left/right`); cụm phải: `Sút`, `Nhảy`, `Siêu` (`hf_p1_kick/jump/super`, sáng khi có Siêu sút); góc trên trái: `II` (`pause`). `football_how_to.tscn` mở khóa tab **Android** với hướng dẫn bóng đá; `FootballTutorial` thêm nút `%SkipDemo`.
+- **Pha 4 — Piano & Ném bóng** (`PianoTouchHud`, `piano_touch_hud.tscn`): gắn vào `piano_screen.tscn`, nhận `settings` từ `PianoWiring`. Vùng chạm 7 làn (`180..460 × 228..352`, 40 px mỗi làn) theo dõi từng ngón (`_finger_lanes`) hỗ trợ bấm hợp âm đa chạm đồng thời vào `pn_lane_0..6`, kèm nút `Tạm dừng` thay `PauseHint`. Ném bóng (`ShootoutScreen`) dùng sẵn vuốt chạm và nút `PauseButton` / `PrevSpot` / `NextSpot`.
 
 ## Audit Sprint 4 (2026-11-24)
 

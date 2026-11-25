@@ -276,13 +276,18 @@ func _on_connected() -> void:
 	connected.emit()
 
 
+func _disconnect_if_same(target_api: SceneMultiplayer) -> void:
+	if api == target_api:
+		disconnect_from_server()
+
+
 func _on_failed() -> void:
-	disconnect_from_server.call_deferred()
+	_disconnect_if_same.call_deferred(api)
 	connect_failed.emit()
 
 
 func _on_lost() -> void:
-	disconnect_from_server.call_deferred()
+	_disconnect_if_same.call_deferred(api)
 	disconnected.emit()
 	connection_lost.emit()
 

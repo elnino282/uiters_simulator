@@ -28,6 +28,9 @@ const NAME_COUNT := 3
 @onready var _name: LineEdit = %NameInput
 @onready var _status: Label = %Status
 
+var _touch_enabled: bool = false
+var _compose_bar: TouchComposeBar
+
 
 func _ready() -> void:
 	hide()
@@ -37,8 +40,32 @@ func _ready() -> void:
 	_join_public.pressed.connect(_on_join_public)
 	_join_code.pressed.connect(_on_join_code)
 	_create.pressed.connect(_on_create)
+	_compose_bar = TouchUi.ensure_compose_bar(self)
+	_compose_bar.bind_field(_code_input, {"action_text": "Vào", "bar_top": 8.0, "on_submit": func(_text: String) -> void: _on_join_code()})
+	_compose_bar.bind_field(_name, {"action_text": "Xong", "bar_top": 8.0})
 	set_room_info(0, PackedStringArray())
 	_on_code_changed("")
+
+
+## Adapts buttons and binds the top compose bar above the mobile virtual keyboard (Figma A07).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	if _compose_bar != null:
+		_compose_bar.enabled = on
+	var card_bottom := 225.0 if on else 215.0
+	for card_name: String in ["CardPublic", "CardCode", "CardCreate"]:
+		var card := get_node_or_null(card_name) as Control
+		if card != null:
+			card.offset_bottom = card_bottom
+	var name_panel := get_node_or_null("NamePanel") as Control
+	if name_panel != null:
+		name_panel.offset_top = 241.0 if on else 239.0
+		name_panel.offset_bottom = 297.0 if on else 291.0
+	TouchUi.apply_min_height(_join_public, on, 36.0)
+	TouchUi.apply_min_height(_join_code, on, 36.0)
+	TouchUi.apply_min_height(_create, on, 36.0)
+	TouchUi.apply_min_height(_private, on, 28.0)
+	TouchUi.apply_min_height(_listed, on, 28.0)
 
 
 func open(display_name: String) -> void:
@@ -53,6 +80,8 @@ func open(display_name: String) -> void:
 ## Gives keyboard focus back before hiding: a name or code field that kept focus would keep the OS text input on, and
 ## the movement keys would go to it instead of the game.
 func close() -> void:
+	if _compose_bar != null:
+		_compose_bar.dismiss(false)
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and is_ancestor_of(focused):
 		focused.release_focus()

@@ -1,0 +1,113 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/football_touch_test.gd
+## PD-068 Pha 3: FootballTouchHud on FootballVersusScreen (visibility by TouchSettings, pause, tutorial DEMO/PLAY),
+## touch buttons feeding hf_p1_* actions (including short taps between ticks), super highlight, FootballHowTo AndroidTab,
+## and FootballTutorial SkipDemo button.
+
+const VERSUS_SCENE := "res://scenes/minigames/head_football/football_versus.tscn"
+const HOW_TO_SCENE := "res://scenes/minigames/head_football/football_how_to.tscn"
+const TUTORIAL_SCENE := "res://scenes/minigames/head_football/football_tutorial.tscn"
+const TEST_SETTINGS := "user://test_football_touch_settings.cfg"
+
+
+func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	TouchSettings.reset_session_touch()
+	await _test_versus_touch()
+	await _test_how_to_android()
+	await _test_tutorial_touch()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _test_versus_touch() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.OFF)
+	var screen := (load(VERSUS_SCENE) as PackedScene).instantiate() as FootballVersusScreen
+	screen.settings = local
+	root.add_child(screen)
+	screen.start(&"normal", 1)
+	await ticks(2)
+	var touch_hud := screen.get_node("%TouchHud") as FootballTouchHud
+	check(not touch_hud.visible, "FootballTouchHud stays hidden when touch mode is OFF")
+	check((screen.hud.get_node("%Hints") as Control).visible, "Football PC hints stay visible when OFF")
+
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	screen._refresh_touch_hud()
+	await ticks(1)
+	check(touch_hud.visible, "FootballTouchHud shows when touch mode is ON")
+	check(not (screen.hud.get_node("%Hints") as Control).visible, "Football PC hints hide when ON")
+	check(not (screen.hud.get_node("PauseHint") as Control).visible, "Football PC pause hint hides when ON")
+
+	# Touching KickBtn sets hf_p1_kick.
+	var kick_btn := touch_hud.get_node("%KickBtn") as TouchActionButton
+	var center := kick_btn.get_global_rect().get_center()
+	var touch_down := InputEventScreenTouch.new()
+	touch_down.index = 0
+	touch_down.pressed = true
+	touch_down.position = center
+	Input.parse_input_event(touch_down)
+	await ticks(1)
+	check(kick_btn.is_pressed(), "KickBtn presses on touch")
+	check(Input.is_action_pressed(&"hf_p1_kick"), "KickBtn drives hf_p1_kick")
+	var touch_up := InputEventScreenTouch.new()
+	touch_up.index = 0
+	touch_up.pressed = false
+	touch_up.position = center
+	Input.parse_input_event(touch_up)
+	await ticks(1)
+	check(not kick_btn.is_pressed(), "KickBtn releases on touch up")
+
+	# Super button highlights with super_available.
+	var super_btn := touch_hud.get_node("%SuperBtn") as TouchActionButton
+	screen.sim.players[0].super_available = false
+	screen._refresh_touch_hud()
+	check(not super_btn.accent, "SuperBtn unlit when super not available")
+	screen.sim.players[0].super_available = true
+	screen._refresh_touch_hud()
+	check(super_btn.accent, "SuperBtn lit when super available")
+
+	screen.pause()
+	await ticks(1)
+	check(not touch_hud.visible, "FootballTouchHud hides on pause")
+	screen.resume()
+	await ticks(1)
+	check(touch_hud.visible, "FootballTouchHud returns on resume")
+	screen.queue_free()
+	await ticks(1)
+
+
+func _test_how_to_android() -> void:
+	var page := (load(HOW_TO_SCENE) as PackedScene).instantiate() as VersusHowTo
+	root.add_child(page)
+	page.setup(true)
+	await ticks(1)
+	var android := page.get_node("%AndroidTab") as Button
+	check(not android.disabled, "FootballHowTo AndroidTab is unlocked (PD-068 Pha 3)")
+	android.pressed.emit()
+	await ticks(1)
+	check((page.get_node("%AndroidColumns") as Control).visible, "FootballHowTo AndroidTab shows football touch guide")
+	page.queue_free()
+	await ticks(1)
+
+
+func _test_tutorial_touch() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	var tut := (load(TUTORIAL_SCENE) as PackedScene).instantiate() as FootballTutorial
+	root.add_child(tut)
+	tut.screen.settings = local
+	tut.start(0)
+	await ticks(2)
+	var touch_hud := tut.screen.get_node("%TouchHud") as FootballTouchHud
+	var skip_btn := tut.get_node("%SkipDemo") as Button
+	check(tut.phase == FootballTutorial.Phase.DEMO, "FootballTutorial starts in DEMO")
+	check(skip_btn.visible, "FootballTutorial SkipDemo visible during DEMO")
+	check(not touch_hud.visible, "FootballTouchHud hidden during DEMO")
+	skip_btn.pressed.emit()
+	await ticks(2)
+	check(tut.phase == FootballTutorial.Phase.PLAY, "FootballTutorial SkipDemo moves to PLAY")
+	check(not skip_btn.visible, "FootballTutorial SkipDemo hides during PLAY")
+	check(touch_hud.visible, "FootballTouchHud visible during PLAY")
+	tut.queue_free()
+	await ticks(1)
+

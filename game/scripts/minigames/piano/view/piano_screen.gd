@@ -48,6 +48,7 @@ var offset_ms: int = 0
 var judge: PianoJudge
 var clock := PianoClock.new()
 var finished: bool = false
+var settings: LocalSettings
 var _notes: Array[Vector3i] = []
 var _backing: Array[Vector3i] = []
 var _backing_cursor: int = 0
@@ -60,6 +61,7 @@ var _counting_in: bool = false
 @onready var _lanes: PianoLanes = %Lanes
 @onready var _pause: PianoPause = %Pause
 @onready var _calibration: PianoCalibration = %Calibration
+@onready var _touch_hud: PianoTouchHud = %TouchHud
 
 
 func _ready() -> void:
@@ -95,6 +97,7 @@ func start(song: PianoChart, level: StringName, offset: int) -> void:
 	if use_audio_clock:
 		_voices.start_track((chart.lead_in_ms + chart.duration_ms + TAIL_MS) / 1000.0 + 1.0)
 	session_changed.emit(true, -chart.lead_in_ms)
+	_refresh_touch_hud()
 
 
 func is_paused() -> bool:
@@ -115,6 +118,7 @@ func pause() -> void:
 	_lanes.held.fill(0)
 	_pause.open()
 	session_changed.emit(false, song_ms())
+	_refresh_touch_hud()
 
 
 ## Continues after a count-in: the song goes back `resume_ms` so the next notes fall in again.
@@ -129,6 +133,7 @@ func resume() -> void:
 	if use_audio_clock:
 		_voices.start_track((chart.lead_in_ms + chart.duration_ms + TAIL_MS) / 1000.0 + 1.0, (from + chart.lead_in_ms) / 1000.0)
 	session_changed.emit(true, from)
+	_refresh_touch_hud()
 
 
 ## The people near the piano (the server's list).
@@ -170,6 +175,9 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		_refresh_touch_hud()
 	if not is_visible_in_tree() or chart == null or event.is_echo():
 		return
 	if _calibration.visible:
@@ -245,7 +253,26 @@ func _finish() -> void:
 	summary["difficulty"] = String(difficulty)
 	summary["letter"] = PianoRules.letter(judge.accuracy(), PARAMS)
 	session_changed.emit(false, song_ms())
+	_refresh_touch_hud()
 	round_finished.emit(summary)
+
+
+func _refresh_touch_hud() -> void:
+	if _touch_hud == null:
+		return
+	var touch := TouchSettings.is_enabled(settings)
+	_touch_hud.set_active(touch and chart != null and not finished and not is_paused())
+	if _calibration != null and _calibration.has_method(&"set_touch_enabled"):
+		_calibration.set_touch_enabled(touch)
+	var keys_row := get_node_or_null("LanesPanel/Rows/Keys")
+	if keys_row != null:
+		for lane in PianoChart.LANES:
+			var cap := keys_row.get_node_or_null("Key%d/Cap" % lane) as Control
+			if cap != null:
+				cap.visible = not touch
+	var pause_hint := get_node_or_null("%PauseHint") as Control
+	if pause_hint != null:
+		pause_hint.visible = not touch
 
 
 func _show_offset() -> void:
@@ -255,11 +282,13 @@ func _show_offset() -> void:
 func _open_calibration() -> void:
 	_pause.close()
 	_calibration.open(offset_ms)
+	_refresh_touch_hud()
 
 
 func _close_calibration() -> void:
 	_calibration.close()
 	_pause.open()
+	_refresh_touch_hud()
 
 
 func _on_calibrated(value: int) -> void:

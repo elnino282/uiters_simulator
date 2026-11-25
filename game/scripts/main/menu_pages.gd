@@ -103,4 +103,5 @@ func _calibrate() -> void:
 		_calibration.cancelled.connect(func() -> void:
 			_calibration.close()
 			fill(GameMenu.Tab.SETTINGS))
+	_calibration.set_touch_enabled(TouchSettings.is_enabled(LocalSettings.new(settings_path)))
 	_calibration.open(LocalSettings.new(settings_path).piano_offset_ms())
