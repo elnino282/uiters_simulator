@@ -3,7 +3,7 @@
   "asset_id": "app_icon_uit_v01",
   "kind": "ui",
   "status": "approved",
-  "description": "The game's icon (window, taskbar, browser tab and home-screen icon of the Web build): the UIT logo on the UI's paper colour with an ink border. Replaces the engine's default icon; the engine's boot picture is turned off as well (project.godot).",
+  "description": "The game's icon (window, taskbar, browser tab and home-screen icon of the Web build): the UIT logo on the UI's paper colour with an ink border. Replaces the engine's default icon; the engine's boot picture is turned off as well (project.godot). Replaced by app_icon_uit_v02 on 2026-11-25; the file is kept.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {

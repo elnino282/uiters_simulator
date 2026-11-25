@@ -10,7 +10,8 @@ const SHELL := "res://web/shell.html"
 const TEST_SETTINGS := "user://test_boot_settings.cfg"
 const SCREEN_SIZE := Vector2(640, 360)
 const SLOGAN := "Chọn UIT, chọn để dẫn đầu"
-const PAPER := "eee5cf"
+## White: the owner's choice for the splash and the loading page (2026-11-25), outside the UI palette on purpose.
+const GROUND := "ffffff"
 const LOGO_BLUE := "0954d3"
 ## Where the logo stands in the 640 x 360 view; the page's loading screen draws it at the same place.
 const LOGO_RECT := Rect2(276, 104, 88, 88)
@@ -114,7 +115,7 @@ func _test_loading_page() -> void:
 	check(page.contains("const LOGO = { x: %d, y: %d, size: %d };" % [int(LOGO_RECT.position.x), int(LOGO_RECT.position.y), int(LOGO_RECT.size.x)]), "The loading page draws the logo where the splash has it")
 	var blocks := ", ".join(Array(config.logo_blocks).map(func(block: int) -> String: return str(block)))
 	check(page.contains("const BLOCKS = [%s];" % blocks), "in the splash's block sizes")
-	check(page.contains("#" + PAPER) and page.contains("#" + LOGO_BLUE), "on the same ground, with the same blue")
+	check(page.contains("#" + GROUND) and page.contains("#" + LOGO_BLUE), "on the same ground, with the same blue")
 	check(not page.contains("hero.webp"), "The photo is gone from the loading page")
 
 
@@ -125,12 +126,12 @@ func _test_look() -> void:
 	var slogan := splash.get_node("%Slogan") as Label
 	var prompt := splash.get_node("%Prompt") as Label
 	check(top.offset_bottom == 180.0 and (splash.get_node("%ShutterBottom") as ColorRect).offset_top == -180.0, "A light screen covers everything from the first frame")
-	check_eq(top.color.to_html(false), PAPER, "in the UI's paper colour, the logo's own ground: no frame round the logo")
+	check_eq(top.color.to_html(false), GROUND, "in white, the logo's own ground: no frame round the logo")
 	check_eq(logo.get_global_rect(), LOGO_RECT, "The logo stands in the middle, a little above the centre")
 	check(splash.get_node_or_null("%Dim") == null and splash.get_node_or_null("Backdrop") == null, "No photo, no key art and no dark layer in the splash")
 	for label: Label in [slogan, prompt]:
 		check_eq(label.get_theme_color(&"font_color").to_html(false), LOGO_BLUE, "%s is in the logo's blue" % label.name)
-		check(label.get_theme_font(&"font").resource_path.contains("uiters_pixel"), "%s is in Uiters Pixel" % label.name)
+		check(label.get_theme_font(&"font").resource_path.contains("be_vietnam_pro_bold"), "%s is in Be Vietnam Pro Bold (PD-072)" % label.name)
 	check_eq(prompt.get_rect(), slogan.get_rect(), "The press prompt stands where the slogan will be")
 	_unmount(splash)
 

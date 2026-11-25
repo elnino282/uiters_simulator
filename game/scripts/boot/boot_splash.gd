@@ -1,6 +1,6 @@
 class_name BootSplash
 extends Control
-## The game's first scene (PD-071): a light screen in the UI's paper colour with the UIT logo in its middle, no
+## The game's first scene (PD-071): a white screen with the UIT logo in its middle, no
 ## frame; a voice reads the slogan while its words show under the logo in the logo's blue; the music comes in under
 ## the voice; the screen opens on the title. What plays and when is in BootSplashConfig (data/boot/boot_splash.tres);
 ## the AnimationPlayer's animations are built from it.
@@ -59,7 +59,7 @@ var title: TitleScreen
 ## How many times the voice was started (tests).
 var voice_plays: int = 0
 
-## 0 open … 1 closed: two paper-coloured bars from the top and the bottom, in SHUTTER_STEP steps.
+## 0 open … 1 closed: two white bars from the top and the bottom, in SHUTTER_STEP steps.
 var shutter: float = 0.0:
 	set(value):
 		shutter = value

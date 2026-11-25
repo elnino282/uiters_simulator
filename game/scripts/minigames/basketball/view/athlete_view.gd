@@ -191,7 +191,10 @@ func _draw_stamina(box: Rect2) -> void:
 func _draw_tag(box: Rect2) -> void:
 	box.position -= position
 	draw_rect(box, TEAM_COLOURS[state.team])
-	draw_string(_font(), box.position + Vector2(TAG_PADDING, TAG_BASELINE), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size(), PANEL)
+	var font := _font()
+	var font_size := _font_size()
+	var baseline := roundf((box.size.y + font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
+	draw_string(font, box.position + Vector2(TAG_PADDING, baseline), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PANEL)
 
 
 static func _font() -> Font:

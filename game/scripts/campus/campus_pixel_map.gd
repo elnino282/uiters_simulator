@@ -226,43 +226,44 @@ func _draw() -> void:
 	draw_rect(panel.grow(-1), WOOD)
 	draw_rect(panel.grow(-4), MAP_GROUND)
 	var ui_font := get_theme_default_font()
-	draw_string(ui_font, panel.position + Vector2(12, 22), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	var ui_size := get_theme_default_font_size()
+	draw_string(ui_font, panel.position + Vector2(12, 10 + ui_font.get_ascent(ui_size)), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, ui_size, PAPER)
 	if _mesh != null and _mesh.get_surface_count() > 0:
 		draw_set_transform(_origin - area.position * _scale, 0.0, Vector2(_scale, _scale))
 		draw_mesh(_mesh, null)
 		draw_set_transform(Vector2.ZERO)
 	for l in _labels:
-		draw_string(ui_font, _to_map(l[1]) + Vector2(-40, 4), l[0], HORIZONTAL_ALIGNMENT_CENTER, 80, UI_FONT_SIZE, INK)
+		draw_string(ui_font, _to_map(l[1]) + Vector2(-40, 4), l[0], HORIZONTAL_ALIGNMENT_CENTER, 80, ui_size, INK)
 	for g in _gates:
 		var at := _to_map(g[1])
 		draw_circle(at, 3.0, PIN)
-		draw_string(ui_font, at + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PIN)
-	_draw_legend(ui_font)
+		draw_string(ui_font, at + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, ui_size, PIN)
+	_draw_legend(ui_font, ui_size)
 	for i in _play_spots.size():
 		_draw_play_spot(play_spot_marker_position(i))
 	for i in _objectives.size():
 		_draw_objective(objective_marker_position(i))
 	if player != null:
-		_draw_pin(player_marker_position(), ui_font)
+		_draw_pin(player_marker_position(), ui_font, ui_size)
 
 
-func _draw_legend(font: Font) -> void:
+func _draw_legend(font: Font, font_size: int) -> void:
 	var y := panel.end.y - 8.0
 	var x := panel.position.x + 14.0
 	_draw_pin_dot(Vector2(x + 4, y - 5))
-	draw_string(font, Vector2(x + 14, y), "Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
-	var next := x + 14.0 + font.get_string_size("Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x + 16.0
+	draw_string(font, Vector2(x + 14, y), "Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PAPER)
+	var next := x + 14.0 + font.get_string_size("Bạn", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 16.0
 	_draw_objective(Vector2(next, y - 5))
-	draw_string(font, Vector2(next + 10, y), "Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
-	next += 10.0 + font.get_string_size("Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x + 16.0
+	draw_string(font, Vector2(next + 10, y), "Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PAPER)
+	next += 10.0 + font.get_string_size("Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 16.0
 	_draw_play_spot(Vector2(next, y - 5))
-	draw_string(font, Vector2(next + 10, y), PLAY_SPOT_LEGEND, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
-	var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x
-	draw_string(font, Vector2(panel.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	draw_string(font, Vector2(next + 10, y), PLAY_SPOT_LEGEND, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PAPER)
+	var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(font, Vector2(panel.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PAPER)
 
 
 ## "You are here": a ring that blinks between two colours (no alpha), a pin with an ink outline and a "Bạn" tag.
-func _draw_pin(p: Vector2, font: Font) -> void:
+func _draw_pin(p: Vector2, font: Font, font_size: int) -> void:
 	var blink := _drawn_blink
 	draw_circle(p, 8.0, INK)
 	draw_circle(p, 7.0, PIN if blink else PAPER)
@@ -271,7 +272,8 @@ func _draw_pin(p: Vector2, font: Font) -> void:
 	var tag := Rect2(p + Vector2(-13, -27), Vector2(26, 17))
 	draw_rect(tag, INK)
 	draw_rect(tag.grow(-1), PIN)
-	draw_string(font, tag.position + Vector2(0, 13), "Bạn", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, UI_FONT_SIZE, INK)
+	var tag_y := roundf((tag.size.y + font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
+	draw_string(font, tag.position + Vector2(0, tag_y), "Bạn", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, font_size, INK)
 
 
 func _draw_pin_dot(p: Vector2) -> void:

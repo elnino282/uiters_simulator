@@ -12,6 +12,13 @@ chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem th�
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
+> **25/11/2026 (PD-072):** chữ thân và chữ UI đổi sang **Be Vietnam Pro** (Medium, Bold; TTF, vẽ nét ở độ phân giải cửa
+> sổ nhờ chế độ co giãn `canvas_items`), cỡ mặc định 10 px logic, `OnlineSubheading` 16 px. Chữ hiển thị
+> (`UiTitleLabel`, `OnlineLogo`, `OnlineHeading`) vẫn là Uiters Pixel v2. Các số đo chữ ở mục 5 bên dưới viết cho
+> Uiters Pixel 16 px và chỉ còn đúng cho chữ hiển thị; số đo mới nằm trong `ui_theme.tres` và `ui_theme_test`.
+> **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
+> `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
+
 ## 1. Quyết định UI-1 (06/11/2026)
 
 - Hướng: **A · Sổ tay gỗ thuần**, **không dùng xanh dương** (đã bỏ dải xanh UIT ngày 06/11/2026). Bản sắc

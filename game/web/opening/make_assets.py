@@ -19,7 +19,10 @@ LOGO_SOURCE = ROOT / "game" / "references" / "opening" / "logo-uit-logo-truong-d
 PAPER = (0xEE, 0xE5, 0xCF, 255)
 INK = (0x22, 0x20, 0x34, 255)
 LOGO_SIZE = 256
-ICON = ROOT / "game" / "assets" / "ui" / "icon" / "app_icon_uit_v01.png"
+ICON = ROOT / "game" / "assets" / "ui" / "icon" / "app_icon_uit_v02.png"
+# The emblem (orbit and lotus) in the logo file, without the word UIT under it: rows and columns measured on the file.
+EMBLEM_BOX = (61, 44, 657, 525)
+WHITE = (255, 255, 255, 255)
 
 
 def logo() -> Image.Image:
@@ -31,13 +34,24 @@ def logo() -> Image.Image:
     return Image.fromarray(rgba, "RGBA").resize((LOGO_SIZE, LOGO_SIZE), Image.LANCZOS)
 
 
+def emblem() -> Image.Image:
+    """The emblem alone, blue on transparent, at the logo file's own size."""
+    source = np.array(Image.open(LOGO_SOURCE).convert("RGB")).astype(np.int32)
+    red, green, blue = source[:, :, 0], source[:, :, 1], source[:, :, 2]
+    alpha = np.clip((blue - np.maximum(red, green)) * 4, 0, 255).astype(np.uint8)
+    rgba = np.dstack([source.astype(np.uint8), alpha])
+    return Image.fromarray(rgba, "RGBA").crop(EMBLEM_BOX)
+
+
 def app_icon() -> Image.Image:
-    """The game's icon (window, taskbar, browser tab): the logo on the UI's paper colour with an ink border."""
-    size, border, margin = 256, 8, 22
-    icon = Image.new("RGBA", (size, size), INK)
-    icon.paste(Image.new("RGBA", (size - 2 * border, size - 2 * border), PAPER), (border, border))
-    mark = logo().resize((size - 2 * margin, size - 2 * margin), Image.LANCZOS)
-    icon.alpha_composite(mark, (margin, margin))
+    """The game's icon (window, taskbar, browser tab): the school's emblem alone on white, no frame and no word
+    (owner, 2026-11-25; v01 was the whole logo on the UI's paper colour with an ink border)."""
+    size, margin = 256, 20
+    mark = emblem()
+    scale = (size - 2 * margin) / max(mark.size)
+    mark = mark.resize((round(mark.size[0] * scale), round(mark.size[1] * scale)), Image.LANCZOS)
+    icon = Image.new("RGBA", (size, size), WHITE)
+    icon.alpha_composite(mark, ((size - mark.size[0]) // 2, (size - mark.size[1]) // 2))
     return icon.convert("RGB")
 
 

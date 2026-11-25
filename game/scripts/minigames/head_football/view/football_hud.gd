@@ -117,7 +117,8 @@ func _draw_super(seat: int, font: Font, font_size: int) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var x := panel.position.x + PANEL_PADDING if seat == 0 else panel.end.x - PANEL_PADDING - width
 	var colour := HIGHLIGHT if ready else (PANEL if _super[seat] else TRACK)
-	draw_string(font, Vector2(roundf(x), panel.position.y + LABEL_BASELINE), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+	var baseline := roundf(3.0 + font.get_ascent(font_size))
+	draw_string(font, Vector2(roundf(x), panel.position.y + baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
 	# One pip: the one Siêu sút of the match, lit in the team's colour while it is still there.
 	var pip_x := panel.position.x + PANEL_PADDING if seat == 0 else panel.end.x - PANEL_PADDING - PIP.x
 	var pip := Rect2(Vector2(pip_x, panel.position.y + PIP_TOP), PIP)

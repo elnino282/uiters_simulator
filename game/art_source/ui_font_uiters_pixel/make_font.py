@@ -108,10 +108,16 @@ p("|", 4, ["#"] * 10); p("$", 3, ["..#..",".####","#.#..",".###.","..#.#","..#.#
 p("°", 4, [".#.", "#.#", ".#."]); p("×", 6, ["#...#",".#.#.","..#..",".#.#.","#...#"])
 p("“", 4, ["#.#", "#.#"]); p("”", 4, ["#.#", "#.#"]); p("‘", 4, ["#", "#"]); p("’", 4, ["#", "#"])
 p("•", 7, [".##.", "####", "####", ".##."]); p("€", 4, ["..###",".#...","####.",".#...","####.",".#...",".#...","..###"])
+p("₫", 4, ["....#","...###",".####","#...#","#...#","#...#","#...#",".####",".....",".####"])
+p("←", 6, ["..#..",".#...","#####",".#...","..#.."])
+p("→", 6, ["..#..","...#.","#####","...#.","..#.."])
+p("↑", 6, ["..#..",".#.#.","#.#.#","..#..","..#.."])
+p("↓", 6, ["..#..","..#..","#.#.#",".#.#.","..#.."])
 
 # ---------- Dau tieng Viet ----------
 M = {"acute": [".#", "#."], "grave": ["#.", ".#"], "hook3": ["##.", "..#", ".#."], "hook2": ["##", ".#"],
-     "tilde": [".#..#", "#.##."], "circ": [".#.", "#.#"], "breve": ["#.#", ".#."], "dot": ["#"]}
+     "tilde": [".#..#", "#.##."], "tilde4": [".#.#", "#.#."], "circ": [".#.", "#.#"], "breve": ["#.#", ".#."],
+     "umlaut": ["#.#"], "dot": ["#"]}
 TONES = {"́": "acute", "̀": "grave", "̉": "hook", "̃": "tilde", "̣": "dot"}
 
 def grid_of(ch):
@@ -123,6 +129,7 @@ def grid_of(ch):
     return px, w
 
 MARKS = {}
+HORNS = {}
 def stamp(px, mark, x0, y0, key=None):
     for i, r in enumerate(M[mark]):
         for x, c in enumerate(r):
@@ -141,33 +148,65 @@ def build_vn(ch):
     shape = None
     if "̂" in marks: shape = "circ"
     if "̆" in marks: shape = "breve"
+    if "̈" in marks: shape = "umlaut"
     horn = "̛" in marks
     bkey = "ı" if base == "i" and (tone and tone != "dot") else base
     px, w = grid_of(bkey); body_w = w
+    if base == "y" and tone == "dot":
+        # Compact descender by 1 px so the under-dot fits cleanly at y=15 inside CELL_H=16.
+        px = {(x, y) for x, y in px if y <= 11}
+        px |= {(4, 12), (1, 13), (2, 13), (3, 13)}
     if horn:
         top = 4 if upper else 6
-        px |= {(w, top - 1), (w, top)}; w += 1
-    if base in "dD" and "̵" in dec or ch in "Đđ":
-        pass
+        horn_px = {(w, top - 1), (w, top)}
+        px |= horn_px
+        HORNS[ch] = horn_px
+        w += 1
     top_body = 4 if upper else 6
+    if shape == "umlaut":
+        sy = 1 if upper else 3
+        stamp(px, "umlaut", center_x(body_w, "umlaut"), sy, ch)
+        return px, w
     if shape:
-        sy = top_body - 2 if upper else top_body - 3
-        stamp(px, shape, center_x(body_w, shape), sy, ch)
-    if tone and tone != "dot":
-        if shape:
-            m = "hook2" if tone == "hook" else tone
-            ty = (sy - 2)
+        if upper:
+            if tone == "grave":
+                # Shift body right by 1 px so grave sits cleanly on the left shoulder of the cap shape.
+                px = {(x + 1, y) for x, y in px}
+                w += 1
+                sy = 1
+                stamp(px, shape, 1 + center_x(body_w, shape), sy, ch)
+                stamp(px, "grave", 0, 0, ch)
+            elif tone in ("acute", "hook"):
+                sy = 1
+                stamp(px, shape, center_x(body_w, shape), sy, ch)
+                m = "hook2" if tone == "hook" else "acute"
+                stamp(px, m, body_w - 1, 0, ch)
+                w = max(w, body_w + 1)
+            elif tone == "tilde":
+                sy = 2
+                stamp(px, shape, center_x(body_w, shape), sy, ch)
+                stamp(px, "tilde4", center_x(body_w, "tilde4"), 0, ch)
+            else:
+                sy = 1
+                stamp(px, shape, center_x(body_w, shape), sy, ch)
         else:
-            m = "hook3" if tone == "hook" else tone
-            ty = (top_body - 3 if upper else top_body - 3) if m != "hook3" else (top_body - 4 if upper else top_body - 4)
-            if upper and m != "hook3": ty = 1
-            if upper and m == "hook3": ty = 0
-            if not upper and m != "hook3": ty = 3
-            if not upper and m == "hook3": ty = 2
+            sy = top_body - 3
+            stamp(px, shape, center_x(body_w, shape), sy, ch)
+            if tone and tone != "dot":
+                m = "hook2" if tone == "hook" else tone
+                ty = sy - 2
+                stamp(px, m, center_x(body_w, m), ty, ch)
+    elif tone and tone != "dot":
+        m = "hook3" if tone == "hook" else tone
+        if upper:
+            ty = 0 if m == "hook3" else 1
+        else:
+            ty = 2 if m == "hook3" else 3
         stamp(px, m, center_x(body_w, m), ty, ch)
     if tone == "dot":
-        lowest = max(y for _, y in px if True)
-        stamp(px, "dot", (body_w - 1) // 2, max(13, lowest + 2) if base in "yY" else 13, ch)
+        lowest = max(y for _, y in px)
+        dy = min(CELL_H - 1, max(13, lowest + 2))
+        stamp(px, "dot", (body_w - 1) // 2, dy, ch)
     return px, w
 
 VN_BASE = "aăâeêioôơuưyAĂÂEÊIOÔƠUƯY"
@@ -175,7 +214,7 @@ vn_chars = []
 for b in VN_BASE:
     for t in ["", "́", "̀", "̉", "̃", "̣"]:
         vn_chars.append(unicodedata.normalize("NFC", b + t))
-vn_chars += ["đ", "Đ"]
+vn_chars += ["đ", "Đ", "ü", "Ü"]
 
 GLYPH = {}
 for ch in G:
@@ -184,16 +223,33 @@ for ch in G:
 for ch in vn_chars:
     if ch in GLYPH: continue
     if ch == "Đ":
-        px, w = grid_of("D"); px = {(x + 1, y) for x, y in px}; px |= {(0, 7), (1, 7), (2, 7)}; GLYPH[ch] = (px, w + 1)
+        px, w = grid_of("D"); px = {(x + 1, y) for x, y in px}
+        bar = {(0, 7), (1, 7), (2, 7)}
+        px |= bar; MARKS["Đ"] = bar
+        GLYPH[ch] = (px, w + 1)
     elif ch == "đ":
-        px, w = grid_of("d"); px |= {(3, 5), (5, 5)}; GLYPH[ch] = (px, w + 1)
+        px, w = grid_of("d")
+        bar = {(3, 5), (4, 5), (5, 5)}
+        px |= bar; MARKS["đ"] = bar
+        GLYPH[ch] = (px, w + 1)
     else:
         GLYPH[ch] = build_vn(ch)
 GLYPH[" "] = (set(), 3)
 
 def bold(px, w, ch=None):
-    mk = MARKS.get(ch, set()); body = px - mk
-    return body | {(x + 1, y) for x, y in body} | {(x + (1 if len(mk) > 1 else 0), y) for x, y in mk}, w + 1
+    if ch == "…":
+        return {(0, 11), (1, 11), (3, 11), (4, 11), (6, 11), (7, 11)}, 8
+    mk = MARKS.get(ch, set())
+    hn = HORNS.get(ch, set())
+    body = px - mk - hn
+    bold_body = body | {(x + 1, y) for x, y in body}
+    bold_mk = {(x + (1 if len(mk) > 1 and ch not in ("Đ", "đ") else 0), y) for x, y in mk}
+    if ch == "đ":
+        bold_mk = {(3, 5), (4, 5), (5, 5), (6, 5)}
+    elif ch == "Đ":
+        bold_mk = {(0, 7), (1, 7), (2, 7), (3, 7)}
+    bold_hn = {(x + 1, y) for x, y in hn}
+    return bold_body | bold_mk | bold_hn, w + 1
 
 def save_variant(name, glyphs):
     # ---- BMFont ----
@@ -205,7 +261,7 @@ def save_variant(name, glyphs):
     for i, ch in enumerate(chars):
         px, w = glyphs[ch]; ox, oy = (i % cols) * cw, (i // cols) * CELL_H
         for x, y in px:
-            if 0 <= y < CELL_H: atlas.putpixel((ox + x, oy + y), (255, 255, 255, 255))
+            if 0 <= x < cw and 0 <= y < CELL_H: atlas.putpixel((ox + x, oy + y), (255, 255, 255, 255))
         lines.append(f"char id={ord(ch)} x={ox} y={oy} width={cw if w>cw else w} height={CELL_H} xoffset=0 yoffset=0 xadvance={w + 1} page=0 chnl=15")
     atlas.save(f"{OUT}/{name}.png")
     with open(f"{OUT}/{name}.fnt", "w", encoding="utf-8") as fh:
@@ -213,8 +269,11 @@ def save_variant(name, glyphs):
         fh.write(f"common lineHeight=16 base={BASE} scaleW={atlas.width} scaleH={atlas.height} pages=1 packed=0\n")
         fh.write(f'page id=0 file="{name}.png"\nchars count={len(chars)}\n' + "\n".join(lines) + "\n")
     # ---- TTF ----
-    from fontTools.fontBuilder import FontBuilder
-    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    try:
+        from fontTools.fontBuilder import FontBuilder
+        from fontTools.pens.ttGlyphPen import TTGlyphPen
+    except ImportError:
+        return
     U = 64
     order = [".notdef"] + [f"uni{ord(c):04X}" for c in chars]
     fb = FontBuilder(1024, isTTF=True); fb.setupGlyphOrder(order)

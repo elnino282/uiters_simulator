@@ -50,4 +50,4 @@ func _fade_to(alpha: float) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(roof, "modulate:a", alpha, duration)
+	_tween.tween_property(roof, "modulate:a", alpha, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
