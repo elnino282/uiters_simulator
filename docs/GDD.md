@@ -131,6 +131,9 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 ### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
 Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC/Android) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md) mục 5.
 
+### 6c. Android cảm ứng (màn A00–A27, 25/11)
+Section "Android – cảm ứng (A00–A27)" cùng file, flow prototype "Android – cảm ứng" (bắt đầu ở A01). Khung điện thoại 20:9 ngang 1600×720 (game 1280×720 ở giữa + viền đen), component `Touch/Nút`, `Touch/Cần gạt`, `Android/Viền 20:9`. Danh sách màn và node ID ở [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md) mục 6.
+
 ### 6a. UI v2 (15/11)
 - **Phân tích tham khảo:** interfaceingame.com/games/stardew-valley – khung 9-slice pixel, font bitmap có bóng 1px, icon thay chữ, HUD tối giản, hội thoại có chân dung, menu tab overlay. Chỉ học nguyên tắc.
 - **Font: Uiters Pixel** (Regular + Bold, tự làm bằng `make_font.py`; 241 glyph, đủ 134 chữ có dấu tiếng Việt; ô 16px, chữ hoa 8px, rộng chủ yếu 5px). Bản sao cục bộ, không commit: `ref/uiters_online_handoff/fonts/`.
