@@ -15,6 +15,7 @@ const NO_CLIENT_ID := "Máy chủ chưa cấu hình đăng nhập Google"
 var _client_id: String = ""
 var _web: bool = false
 var _touch_enabled: bool = false
+var _compose_bar: TouchComposeBar
 
 @onready var _google: Button = %Google
 @onready var _dev_row: Control = %DevRow
@@ -35,6 +36,10 @@ func _ready() -> void:
 	# Google's button follows the slot: after the panel's first layout, and when the page resizes the canvas.
 	_google.item_rect_changed.connect(_place_google_button)
 	get_tree().root.size_changed.connect(_place_google_button)
+	_compose_bar = TouchUi.ensure_compose_bar(self)
+	_compose_bar.bind_field(_dev_name, {"action_text": "Vào", "bar_top": 8.0, "on_submit": func(_t: String) -> void: _submit_dev()})
+	_compose_bar.opened.connect(func(_target: LineEdit) -> void: _sign_in.hide_button())
+	_compose_bar.closed.connect(func(_target: LineEdit) -> void: _place_google_button.call_deferred())
 
 
 ## Shows the screen for a server that allows `dev_login`, with the OAuth `client_id`; `web` is the Web build.
@@ -57,15 +62,19 @@ func open(dev_login: bool, client_id: String, saved_name: String = "", web: bool
 	_place_google_button.call_deferred()
 
 
-## Adapts the Google sign-in button slot for touch screens (Figma A04: 44 px tall) while keeping desktop 30 px.
+## Adapts the Google sign-in button slot and dev name compose bar for touch screens (Figma A04) while keeping desktop 30 px.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
+	if _compose_bar != null:
+		_compose_bar.enabled = on
 	if _google != null:
 		TouchUi.apply_min_height(_google, _touch_enabled)
 		_place_google_button.call_deferred()
 
 
 func close() -> void:
+	if _compose_bar != null and _compose_bar.visible:
+		_compose_bar.dismiss(false)
 	_sign_in.hide_button()
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and is_ancestor_of(focused):

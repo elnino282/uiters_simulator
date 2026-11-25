@@ -14,6 +14,8 @@ class WebShellMobileTests(unittest.TestCase):
         self.assertIn("Xoay ngang điện thoại", html)
         self.assertIn("orientation: portrait", html)
         self.assertIn("touch-action: none", html)
+        self.assertIn("fitButton", html)
+        self.assertIn("box.style.overflow = 'hidden'", html)
 
     def test_web_export_enables_virtual_keyboard(self) -> None:
         presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")

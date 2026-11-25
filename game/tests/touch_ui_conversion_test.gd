@@ -78,9 +78,14 @@ func _test_title_login_connection() -> void:
 
 	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
 	login.set_touch_enabled(true)
-	login.open(false, "client-id", "", true)
+	login.open(true, "client-id", "", true)
 	await ticks(2)
 	check((login.get_node("%Google") as Control).size.y >= 44.0, "A04: Google login button >= 44 px tall on touch")
+	var dev_name := login.get_node("%DevName") as LineEdit
+	await _tap_gui(dev_name.get_global_rect().get_center())
+	var login_bar := login.get_node("TouchComposeBar") as TouchComposeBar
+	check(login_bar.visible and login_bar.is_open_for(dev_name), "A04: Tapping DevName opens top TouchComposeBar")
+	login_bar.dismiss(false)
 	login.get_parent().free()
 
 	var conn := await _mount_control("res://scenes/ui/connection_screen.tscn") as ConnectionScreen

@@ -4,6 +4,7 @@ extends Control
 ## Keeps typing unobstructed above mobile virtual keyboards, mirrors changes live to the bound LineEdit,
 ## provides a confirm/send button, and closes when tapping outside the bar.
 
+signal opened(target: LineEdit)
 signal closed(target: LineEdit)
 
 const SCRIM_COLOR := Color(0.133333, 0.12549, 0.203922, 0.45)
@@ -105,6 +106,7 @@ func open_for(target: LineEdit) -> void:
 	show()
 	_input.grab_focus()
 	_input.caret_column = _input.text.length()
+	opened.emit(target)
 
 
 func dismiss(release_target_focus: bool = true) -> void:

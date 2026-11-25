@@ -182,6 +182,7 @@ body {
 window.uitersGoogle = (function () {
 	let initialisedFor = '';
 	let onToken = null;
+	let resizeObs = null;
 	function whenReady(run, tries) {
 		if (window.google && google.accounts && google.accounts.id) {
 			run();
@@ -211,25 +212,48 @@ window.uitersGoogle = (function () {
 				const offsetX = Math.floor((canvas.width - baseW * game) / 2);
 				const offsetY = Math.floor((canvas.height - baseH * game) / 2);
 				const css = rect.width / canvas.width;
+				const boxW = Math.max(1, Math.round(w * game * css));
+				const boxH = Math.max(1, Math.round(h * game * css));
 				const box = document.getElementById('uiters-google');
-				box.style.left = (rect.left + window.scrollX + (offsetX + x * game) * css) + 'px';
-				box.style.top = (rect.top + window.scrollY + (offsetY + y * game) * css) + 'px';
-				box.style.width = (w * game * css) + 'px';
-				box.style.height = (h * game * css) + 'px';
+				box.style.left = Math.round(rect.left + window.scrollX + (offsetX + x * game) * css) + 'px';
+				box.style.top = Math.round(rect.top + window.scrollY + (offsetY + y * game) * css) + 'px';
+				box.style.width = boxW + 'px';
+				box.style.height = boxH + 'px';
 				box.style.display = 'flex';
 				box.style.alignItems = 'center';
 				box.style.justifyContent = 'center';
+				box.style.overflow = 'hidden';
 				// A fresh slot each time: a render that finishes late lands in a slot that is no longer on the page,
 				// so two calls in a row cannot leave two buttons.
 				const slot = document.createElement('div');
+				slot.style.flexShrink = '0';
+				slot.style.transformOrigin = 'center center';
 				box.replaceChildren(slot);
+				const fitButton = () => {
+					slot.style.transform = 'none';
+					const sw = slot.scrollWidth || slot.offsetWidth;
+					const sh = slot.scrollHeight || slot.offsetHeight;
+					if (!sw || !sh) return;
+					const s = Math.min(1, boxW / sw, boxH / sh);
+					slot.style.transform = s < 0.999 ? 'scale(' + s.toFixed(4) + ')' : 'none';
+				};
 				google.accounts.id.renderButton(slot, {
-					type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular',
-					locale: 'vi', width: Math.min(400, Math.max(200, Math.round(w * game * css))),
+					type: 'standard', theme: 'outline', size: boxH >= 38 ? 'large' : 'medium', text: 'signin_with',
+					shape: 'rectangular', locale: 'vi', width: Math.min(400, Math.max(200, boxW)),
 				});
+				fitButton();
+				if (window.ResizeObserver) {
+					if (resizeObs) resizeObs.disconnect();
+					resizeObs = new ResizeObserver(fitButton);
+					resizeObs.observe(slot);
+				}
 			});
 		},
 		hide() {
+			if (resizeObs) {
+				resizeObs.disconnect();
+				resizeObs = null;
+			}
 			const box = document.getElementById('uiters-google');
 			if (box) {
 				box.style.display = 'none';
