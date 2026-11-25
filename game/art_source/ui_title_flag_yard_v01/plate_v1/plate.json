@@ -1,0 +1,151 @@
+{
+  "schema": "generate2dmap.hibit_plate.v1",
+  "tool": {
+    "name": "hibit_plate",
+    "version": "0.5.0"
+  },
+  "hibit": "forge.hibit.v1",
+  "source": {
+    "path": "../master_v1/generated.png",
+    "sha256": "746f92b2262566184929adce4b90dc6d52a5beef848277c7c8cbc2035737c101",
+    "bytes": 2145907,
+    "size": [
+      1536,
+      1024
+    ]
+  },
+  "size": [
+    640,
+    360
+  ],
+  "crop": [
+    0,
+    80,
+    1536,
+    944
+  ],
+  "focus": [
+    0.5,
+    0.5
+  ],
+  "colors": 20,
+  "palette": [
+    "#222034",
+    "#3f3f55",
+    "#696a6a",
+    "#9b9c91",
+    "#c7c7b3",
+    "#eee5cf",
+    "#365b3d",
+    "#527a49",
+    "#71936b",
+    "#a4bb72",
+    "#674c3b",
+    "#987051",
+    "#c49a6c",
+    "#dfbf8a",
+    "#35566b",
+    "#558999",
+    "#8bbbc1",
+    "#914b4b",
+    "#c46c56",
+    "#e5ac69"
+  ],
+  "paletteGiven": true,
+  "seed": 0,
+  "smooth": 1,
+  "previewScale": 2,
+  "engine": {
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "draw at whole-number zoom (480x270 x4 = 1920x1080); never filter the plate"
+  },
+  "warnings": [],
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "hibit_plate v1 (forge_hibit, the hi-bit studio recipe): cover crop of the painting to the plate aspect; one palette (k-means++ on luminance-weighted RGB, or a given palette); every source pixel indexed to its nearest palette colour and every plate pixel the colour covering most of its cell (majority, never a blend); forge_hibit.clean_isolated (lone pixels take the 4-neighbour majority unless 90 apart in luminance-weighted RGB); 3x3 majority smoothing passes; opaque; nearest preview only for review",
+    "notProven": [
+      "That the painting reads as the intended scene at the plate size (look at plate-x4.png at gameplay scale).",
+      "That characters and FX read against it: finish the sprites with their own palettes and look at a mock-up.",
+      "Where the walkable ground is: the tool does not find the floor line in the art."
+    ],
+    "checks": [
+      {
+        "id": "size",
+        "status": "pass",
+        "value": [
+          640,
+          360
+        ],
+        "threshold": [
+          640,
+          360
+        ]
+      },
+      {
+        "id": "opaque",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "colours",
+        "status": "pass",
+        "value": 20,
+        "threshold": 20
+      },
+      {
+        "id": "lone-pixels",
+        "status": "info",
+        "value": 0.00248,
+        "threshold": null,
+        "note": "share of plate pixels with no 4-neighbour of their colour (kept features: lights, stars, eyes)"
+      },
+      {
+        "id": "reduction",
+        "status": "pass",
+        "value": 2.4,
+        "threshold": 2.0,
+        "note": "painting px per plate px; under 2x the majority has little to vote"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../master_v1/generated.png",
+        "sha256": "746f92b2262566184929adce4b90dc6d52a5beef848277c7c8cbc2035737c101",
+        "bytes": 2145907
+      },
+      {
+        "path": "../palette_env.hex",
+        "sha256": "d8acc3e8682af4072ec69ca60315ccc5a9c408ea9b85258f93e6eb943fc88bcc",
+        "bytes": 140
+      }
+    ],
+    "outputs": [
+      {
+        "path": "plate.png",
+        "sha256": "3800720f25bfbcf2c21a174a9b5dc873aee64f60f5e6febfee91397819735380",
+        "bytes": 59088
+      },
+      {
+        "path": "plate-x2.png",
+        "sha256": "3422c322792b0a2e7531f16f0dc0bebbcd5ff3a9fd6ebc305aafb44165f1cbab",
+        "bytes": 77520
+      },
+      {
+        "path": "palette.json",
+        "sha256": "03e21547ba9118ddcf7a29014c96c512b41fae40c9a4b3a30290ae7c80a890bc",
+        "bytes": 890
+      },
+      {
+        "path": "shade-maps.json",
+        "sha256": "7ef86330651a82d07fd2ac124e250e066d71e49bc6749762c2cc982a81cd8a83",
+        "bytes": 866
+      }
+    ],
+    "tool": {
+      "name": "hibit_plate",
+      "version": "0.5.0"
+    }
+  }
+}

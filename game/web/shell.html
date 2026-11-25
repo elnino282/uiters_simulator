@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -26,68 +26,71 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
+/* Uiters (PD-071): the loading screen. The stage is the rectangle the game will fill (same rule as PixelScale), in
+   white; the view draws the UIT logo where the boot splash will have it, in blocks that get smaller
+   as the download goes on, so the splash can take over without a seam. */
+#uiters-opening {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background-color: black;
+	overflow: hidden;
+}
+
+#uiters-opening-stage {
+	position: absolute;
+	overflow: hidden;
+	background-color: #ffffff;
+	color: #0954d3;
+	font-family: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+	font-size: clamp(11px, 1.4vw, 15px);
+	text-align: center;
+}
+
+#uiters-opening-view {
 	position: absolute;
 	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
 	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: $GODOT_SPLASH_COLOR;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
 	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
+	height: 100%;
 	image-rendering: pixelated;
 }
 
-#status-progress, #status-notice {
+#uiters-opening-note {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 66%;
+}
+
+#uiters-opening-credit {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 4%;
+	color: #696a6a;
+}
+
+#uiters-opening-reload {
 	display: none;
+	margin-top: 0.8em;
+	padding: 0.4em 1.2em;
+	border: 2px solid #222034;
+	background-color: #dfbf8a;
+	color: #222034;
+	font: inherit;
+	font-weight: bold;
+	cursor: pointer;
 }
 
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
+#uiters-google-notice {
+	padding: 0.5em;
+	background-color: #eee5cf;
+	border: 2px solid #222034;
+	color: #222034;
+	font-family: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+	font-size: 13px;
 	text-align: center;
-	z-index: 1;
 }
 
 #uiters-rotate {
@@ -144,17 +147,22 @@ body {
 	</head>
 	<body>
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			Trình duyệt của bạn không hỗ trợ thẻ canvas.
 		</canvas>
 
 		<noscript>
-			Your browser does not support JavaScript.
+			Game cần JavaScript để chạy.
 		</noscript>
 
-		<div id="status">
-			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+		<div id="uiters-opening">
+			<div id="uiters-opening-stage">
+				<canvas id="uiters-opening-view"></canvas>
+				<div id="uiters-opening-note">
+					<div id="uiters-opening-text">Đang tải…</div>
+					<button id="uiters-opening-reload" type="button">Tải lại</button>
+				</div>
+				<div id="uiters-opening-credit">Dự án của sinh viên UIT, không phải sản phẩm chính thức của trường.</div>
+			</div>
 		</div>
 
 		<!-- Uiters (G3): Google Identity Services for the login screen (game/scripts/net/google_sign_in_web.gd). -->
@@ -177,22 +185,159 @@ body {
 		</div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
+// The loading screen (PD-071). It is the first half of the boot splash (game/scenes/boot/splash.tscn): the same
+// white ground and the same UIT logo at the same place. While the engine downloads, the logo is drawn in blocks that
+// get smaller with the progress (the splash's own block sizes), over a thin progress bar. When the engine has
+// started, the splash is already drawn on the game canvas underneath with the logo whole, so this screen simply goes
+// away and sets window.uitersOpeningDone, which the splash waits for before it asks for the press. Without the logo
+// picture (a build copied without opening/) it is a plain progress screen.
+window.uitersOpening = (function () {
+	// The game's base viewport (project.godot) and the scale rule of scripts/main/pixel_scale.gd.
+	const BASE_W = 640;
+	const BASE_H = 360;
+	// Where the splash has the logo, in game pixels (boot_splash_test checks both against the scene and its config).
+	const LOGO = { x: 276, y: 104, size: 88 };
+	const BLOCKS = [16, 12, 8, 6, 4, 3, 2, 1];
+	// The bar, in game pixels: under the logo, where the splash's prompt and slogan will be.
+	const BAR = { x: 256, y: 224, w: 128, h: 4 };
+	const PAPER = '#ffffff';
+	const BLUE = '#0954d3';
+	const TRACK = '#d6e0f5';
+	const overlay = document.getElementById('uiters-opening');
+	const stage = document.getElementById('uiters-opening-stage');
+	const view = document.getElementById('uiters-opening-view');
+	const text = document.getElementById('uiters-opening-text');
+	const reload = document.getElementById('uiters-opening-reload');
+	const small = document.createElement('canvas');
+	const logo = new Image();
+	let logoReady = false;
+	let share = 0;
+	let showBar = true;
+	let finished = false;
+
+	// The rectangle the game fills: whole-number scale from 2x up, a fraction below, centred.
+	function place() {
+		const ratio = window.devicePixelRatio || 1;
+		const fit = Math.min(window.innerWidth * ratio / BASE_W, window.innerHeight * ratio / BASE_H);
+		const scale = (fit >= 2 ? Math.floor(fit) : fit) / ratio;
+		const width = BASE_W * scale;
+		const height = BASE_H * scale;
+		stage.style.left = Math.floor((window.innerWidth - width) / 2) + 'px';
+		stage.style.top = Math.floor((window.innerHeight - height) / 2) + 'px';
+		stage.style.width = width + 'px';
+		stage.style.height = height + 'px';
+		view.width = Math.round(width * ratio);
+		view.height = Math.round(height * ratio);
+		draw();
+	}
+
+	// The logo in blocks of the size the progress has reached, and the bar.
+	function draw() {
+		const context = view.getContext('2d');
+		const unit = view.width / BASE_W;
+		context.fillStyle = PAPER;
+		context.fillRect(0, 0, view.width, view.height);
+		if (logoReady) {
+			const block = BLOCKS[Math.min(BLOCKS.length - 1, Math.floor(share * BLOCKS.length))];
+			small.width = Math.ceil(LOGO.size / block);
+			small.height = small.width;
+			const reduced = small.getContext('2d');
+			reduced.imageSmoothingEnabled = false;
+			reduced.drawImage(logo, 0, 0, small.width, small.height);
+			context.imageSmoothingEnabled = false;
+			context.save();
+			context.beginPath();
+			context.rect(LOGO.x * unit, LOGO.y * unit, LOGO.size * unit, LOGO.size * unit);
+			context.clip();
+			context.drawImage(small, LOGO.x * unit, LOGO.y * unit, small.width * block * unit, small.height * block * unit);
+			context.restore();
+		}
+		if (showBar) {
+			context.fillStyle = TRACK;
+			context.fillRect(BAR.x * unit, BAR.y * unit, BAR.w * unit, BAR.h * unit);
+			context.fillStyle = BLUE;
+			context.fillRect(BAR.x * unit, BAR.y * unit, Math.round(BAR.w * share) * unit, BAR.h * unit);
+		}
+	}
+
+	logo.onload = () => {
+		logoReady = true;
+		draw();
+	};
+	logo.src = 'opening/logo.png';
+	place();
+	window.addEventListener('resize', place);
+	reload.addEventListener('click', () => window.location.reload());
+
+	return {
+		progress(current, total) {
+			if (current > 0 && total > 0) {
+				share = Math.min(1, current / total);
+				text.textContent = share < 1 ? 'Đang tải… ' + Math.round(share * 100) + '%' : 'Đang khởi động…';
+				draw();
+			}
+		},
+		// The engine runs and the splash is drawn under this screen, with the logo whole.
+		settle() {
+			if (finished) {
+				return;
+			}
+			finished = true;
+			window.removeEventListener('resize', place);
+			overlay.remove();
+			window.uitersOpeningDone = true;
+			const canvas = document.getElementById('canvas');
+			if (canvas) {
+				canvas.focus();
+			}
+		},
+		// The game cannot start: says why and offers to load the page again.
+		fail(message) {
+			showBar = false;
+			draw();
+			text.textContent = message;
+			reload.style.display = 'inline-block';
+		},
+	};
+}());
+
 // Godot calls show() with the rect of the login screen's "Đăng nhập Google UIT" slot in game coordinates (a baseW×baseH
 // viewport, scaled by whole numbers from 2x up and by a fraction below, centred in the canvas, as PixelScale does); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
 window.uitersGoogle = (function () {
 	let initialisedFor = '';
 	let onToken = null;
 	let resizeObs = null;
-	function whenReady(run, tries) {
+	function whenReady(run, missing, tries) {
 		if (window.google && google.accounts && google.accounts.id) {
 			run();
 		} else if ((tries || 0) < 100) {
-			setTimeout(() => whenReady(run, (tries || 0) + 1), 100);
+			setTimeout(() => whenReady(run, missing, (tries || 0) + 1), 100);
+		} else {
+			missing();
 		}
 	}
 	return {
 		show(clientId, x, y, w, h, baseW, baseH, callback) {
 			onToken = callback;
+			const canvas = document.getElementById('canvas');
+			const rect = canvas.getBoundingClientRect();
+			// Same rule as PixelScale (scripts/main/pixel_scale.gd): whole numbers from 2x up, a fraction below.
+			const fit = Math.min(canvas.width / baseW, canvas.height / baseH);
+			const game = fit >= 2 ? Math.floor(fit) : fit;
+			const offsetX = Math.floor((canvas.width - baseW * game) / 2);
+			const offsetY = Math.floor((canvas.height - baseH * game) / 2);
+			const css = rect.width / canvas.width;
+			const boxW = Math.max(1, Math.round(w * game * css));
+			const boxH = Math.max(1, Math.round(h * game * css));
+			const box = document.getElementById('uiters-google');
+			box.style.left = Math.round(rect.left + window.scrollX + (offsetX + x * game) * css) + 'px';
+			box.style.top = Math.round(rect.top + window.scrollY + (offsetY + y * game) * css) + 'px';
+			box.style.width = boxW + 'px';
+			box.style.height = boxH + 'px';
+			box.style.display = 'flex';
+			box.style.alignItems = 'center';
+			box.style.justifyContent = 'center';
+			box.style.overflow = 'hidden';
 			whenReady(() => {
 				if (initialisedFor !== clientId) {
 					google.accounts.id.initialize({
@@ -204,25 +349,6 @@ window.uitersGoogle = (function () {
 					});
 					initialisedFor = clientId;
 				}
-				const canvas = document.getElementById('canvas');
-				const rect = canvas.getBoundingClientRect();
-				// Same rule as PixelScale (scripts/main/pixel_scale.gd): whole numbers from 2x up, a fraction below.
-				const fit = Math.min(canvas.width / baseW, canvas.height / baseH);
-				const game = fit >= 2 ? Math.floor(fit) : fit;
-				const offsetX = Math.floor((canvas.width - baseW * game) / 2);
-				const offsetY = Math.floor((canvas.height - baseH * game) / 2);
-				const css = rect.width / canvas.width;
-				const boxW = Math.max(1, Math.round(w * game * css));
-				const boxH = Math.max(1, Math.round(h * game * css));
-				const box = document.getElementById('uiters-google');
-				box.style.left = Math.round(rect.left + window.scrollX + (offsetX + x * game) * css) + 'px';
-				box.style.top = Math.round(rect.top + window.scrollY + (offsetY + y * game) * css) + 'px';
-				box.style.width = boxW + 'px';
-				box.style.height = boxH + 'px';
-				box.style.display = 'flex';
-				box.style.alignItems = 'center';
-				box.style.justifyContent = 'center';
-				box.style.overflow = 'hidden';
 				// A fresh slot each time: a render that finishes late lands in a slot that is no longer on the page,
 				// so two calls in a row cannot leave two buttons.
 				const slot = document.createElement('div');
@@ -247,6 +373,14 @@ window.uitersGoogle = (function () {
 					resizeObs = new ResizeObserver(fitButton);
 					resizeObs.observe(slot);
 				}
+			}, () => {
+				// Google's script never arrived (no network, or a blocker): say so in the button's place.
+				if (box.style.display !== 'none') {
+					const notice = document.createElement('div');
+					notice.id = 'uiters-google-notice';
+					notice.textContent = 'Không tải được đăng nhập Google. Kiểm tra mạng hoặc tắt trình chặn rồi tải lại trang.';
+					box.replaceChildren(notice);
+				}
 			});
 		},
 		hide() {
@@ -270,50 +404,15 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
 	function displayFailureNotice(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
+		let text = 'Game không khởi động được.';
+		if (err instanceof Error && err.message) {
+			text += ' (' + err.message + ')';
 		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
+			text = err;
 		}
-		setStatusMode('notice');
-		initializing = false;
+		window.uitersOpening.fail(text);
 	}
 
 	const missing = Engine.getMissingFeatures({
@@ -347,24 +446,16 @@ const engine = new Engine(GODOT_CONFIG);
 				console.error('Error while registering service worker:', err);
 			});
 		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+			displayFailureNotice('Trình duyệt này thiếu tính năng cần để chạy game: ' + missing.join(', ')
+				+ '. Hãy dùng bản mới của Chrome, Edge hoặc Firefox.');
 		}
 	} else {
-		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
+				window.uitersOpening.progress(current, total);
 			},
 		}).then(() => {
-			setStatusMode('hidden');
+			window.uitersOpening.settle();
 		}, displayFailureNotice);
 	}
 }());

@@ -12,6 +12,13 @@ chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem th�
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
+> **25/11/2026 (PD-072):** chữ thân và chữ UI đổi sang **Be Vietnam Pro** (Medium, Bold; TTF, vẽ nét ở độ phân giải cửa
+> sổ nhờ chế độ co giãn `canvas_items`), cỡ mặc định 10 px logic, `OnlineSubheading` 16 px. Chữ hiển thị
+> (`UiTitleLabel`, `OnlineLogo`, `OnlineHeading`) vẫn là Uiters Pixel v2. Các số đo chữ ở mục 5 bên dưới viết cho
+> Uiters Pixel 16 px và chỉ còn đúng cho chữ hiển thị; số đo mới nằm trong `ui_theme.tres` và `ui_theme_test`.
+> **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
+> `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
+
 ## 1. Quyết định UI-1 (06/11/2026)
 
 - Hướng: **A · Sổ tay gỗ thuần**, **không dùng xanh dương** (đã bỏ dải xanh UIT ngày 06/11/2026). Bản sắc
@@ -334,16 +341,18 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 ### Màn hình tiêu đề
 
-- **Từ audit Sprint 3 (24/11/2026):** tên hiện trên màn là **UITERS**. Nền là ảnh cổng A của chính game
-  (`assets/ui/title/title_gate_a_v01.png`, 960×360, lia ngang 6 px/s rồi quay lại). Tên nằm trên bảng gỗ
-  `OnlineTitlePanel` ở trên, sáu chữ `OnlineLogo` rời nhau; phụ đề "Đời sống sinh viên UIT · Online" (`OnlineTitle`) bên dưới. Panel nút ở dưới.
-  Chuyển động chỉ dùng dịch chuyển nguyên pixel và đổi màu trong palette, không dùng alpha: bảng tên rơi xuống và panel
-  nút trồi lên trong 0,45 s (nảy nhẹ), phụ đề tự gõ trong 0,9 s, mỗi 3,5 s một vệt sáng `#c46c56` chạy qua từng chữ
-  (0,07 s mỗi chữ), bấm Bắt đầu thì hai dải `#222034` đóng lại theo bước 20 px trong 0,3 s rồi mới vào game.
+- **Từ 25/11/2026 (Opening Experience):** nền là tranh Sân cờ `assets/ui/title/ui_title_flag_yard_v01.png` (640×360,
+  đứng yên, vì ảnh thật ở màn tải Web chuyển thành đúng tranh này). Các nút xếp một hàng ngang (mỗi nút 144×24, cách 4)
+  trong panel ở đáy màn; panel không được che ba lá cờ, ba chữ U I T, dòng chữ vàng và hàng chậu cây (`ui_screens_test`
+  kiểm tra). Bảng tên UITERS của audit Sprint 3 (bảng gỗ, sáu chữ, phụ đề tự gõ, vệt sáng) đã bỏ khỏi màn này theo yêu
+  cầu chủ dự án (25/11/2026); tên game hiện ở màn tải Web và màn đăng nhập. Ảnh cổng A cũ (`title_gate_a_v01.png`) còn
+  giữ nhưng không dùng.
+- Chuyển động chỉ dùng dịch chuyển nguyên pixel, không dùng alpha: panel nút trồi lên trong 0,45 s (nảy nhẹ), bấm
+  Bắt đầu thì hai dải `#222034` đóng lại theo bước 20 px trong 0,3 s rồi mới vào game.
   `animate = false` cho màn đứng yên (test, bản xem trước).
 - `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Toàn màn
   hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
-  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng trống dưới các nút dành cho lý do khóa.
+  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
 - Phóng hình (PD-069, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
   chiều cao cửa sổ, pixel khi đó không đều hẳn. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
 - Tiếp tục (VS6, 11/11/2026): khóa ("Chưa có bản lưu") khi chưa có file lưu. Có bản lưu thì mở khóa và nhận focus đầu

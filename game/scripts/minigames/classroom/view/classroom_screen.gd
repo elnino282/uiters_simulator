@@ -909,12 +909,11 @@ func _flat(face: Color, border: Color, margin: int = 0) -> StyleBoxFlat:
 	return style
 
 
-## The question is the biggest text that fits two rows of its panel: the title size (32) or the body size (16). The
-## bitmap font only scales by whole numbers (UI_STYLE §5), so there is nothing in between.
+## The question uses the medium high-DPI subheading (16 px Bold) when it fits two rows, else OnlineTitle (12 px Bold).
 func _question_variation(text: String) -> StringName:
-	var big := get_theme_font(&"font", &"OnlineHeading")
-	var width := big.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"font_size", &"OnlineHeading")).x
-	return &"OnlineHeading" if width <= QUESTION_WIDTH * 1.8 else &"OnlineTitle"
+	var sub := get_theme_font(&"font", &"OnlineSubheading")
+	var width := sub.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"font_size", &"OnlineSubheading")).x
+	return &"OnlineSubheading" if width <= QUESTION_WIDTH * 1.9 else &"OnlineTitle"
 
 
 ## "07": the seconds of a question's countdown.

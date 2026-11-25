@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_logo_uit_pixel_v01",
+  "kind": "ui",
+  "status": "approved",
+  "description": "The UIT logo as a one-colour pixel mark on the UI's paper badge (ink line, wood frame), 112x112, opaque. The source of ui_logo_uit_mark_v01, the same mark without the frame, which the boot splash shows; the badge itself is not in a scene.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 112,
+    "height": 112,
+    "frame_width": 112,
+    "frame_height": 112
+  },
+  "campus_verified": false,
+  "provenance": "Built by game/art_source/ui_logo_uit_pixel_v01/make_logo.py (Claude Code) on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is keyed out of the file's checkerboard, reduced by area coverage to 88x88 (a pixel is on from 38 % coverage) and drawn in the palette's UIT blues (0954d3, edge pixels 0f2c96) on paper eee5cf. No image model; nothing of the shape is invented. The word UIT under the mark is drawn by hand in the same place (the reduction clipped the I). Known rough spot: the striped arc at the top left aliases at this size. The 88x88 file is the badge's inside, cut by the same script (2026-11-25, when the splash moved from a badge on ink to the kit's wood panel after the owner's review).",
+  "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it in the boot splash on 2026-11-25. A student project, not an official product of the university.",
+  "reviewer": "Project owner, approved 2026-11-25 after one review round (the word UIT)",
+  "files": [
+    {
+      "path": "game/assets/ui/boot/ui_logo_uit_pixel_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 112,
+        "frame_width": 112,
+        "frame_height": 112
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/ui_logo_uit_pixel_v01/candidate_v1.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 112,
+        "height": 112,
+        "frame_width": 112,
+        "frame_height": 112
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": []
+}

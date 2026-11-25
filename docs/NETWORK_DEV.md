@@ -122,7 +122,12 @@ temporary `wss://` address without an account.
 
    ```sh
    godot --headless --path game --export-release "Web" ../builds/web/index.html
+   mkdir -p builds/web/opening
+   cp game/assets/ui/boot/ui_logo_uit_mark_v02.png builds/web/opening/logo.png
    ```
+
+   `opening/logo.png` is the loading screen's logo (`deploy/deploy.sh` copies it too). Without it the page still
+   loads, with a plain progress bar.
 
 4. Serve it over HTTP and open it with the server in the query:
 

@@ -103,7 +103,7 @@ func _test_prompt_style() -> void:
 	check_eq((key.get_node("Shadow") as ColorRect).color.to_html(false), "914b4b", "Key shadow color")
 	check_eq(glyph.text, "E", "Key shows E")
 	check_eq(glyph.get_theme_color(&"font_color").to_html(false), "222034", "Key glyph color")
-	check_eq(glyph.get_theme_font_size(&"font_size"), 16, "Key glyph stays on the font's native size")
+	check_eq(glyph.get_theme_font_size(&"font_size"), 10, "Key glyph stays on the theme's body size")
 	check_eq(tag.theme_type_variation, &"UiTagLabel", "Action label sits on the paper tag")
 	check_eq(tag.position.x - key.get_rect().end.x, 2.0, "Action label stands 2 px from the key")
 	check_eq(key.get_rect().end.y, tag.get_rect().end.y, "Key and tag share a bottom edge")

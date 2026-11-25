@@ -11,11 +11,14 @@ config_version=5
 [application]
 
 config/name="University Pixel Life"
-run/main_scene="res://scenes/ui/title_screen.tscn"
+run/main_scene="res://scenes/boot/splash.tscn"
 run/main_scene.head_football_playtest="res://scenes/minigames/head_football/prototype.tscn"
 run/main_scene.dedicated_server="res://scenes/net/server_main.tscn"
 run/flush_stdout_on_print.dedicated_server=true
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.133333, 0.12549, 0.203922, 1)
+boot_splash/show_image=false
+config/icon="res://assets/ui/icon/app_icon_uit_v02.png"
 
 [display]
 
@@ -23,7 +26,7 @@ window/size/viewport_width=640
 window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=720
-window/stretch/mode="viewport"
+window/stretch/mode="canvas_items"
 window/stretch/scale_mode="integer"
 
 [gui]

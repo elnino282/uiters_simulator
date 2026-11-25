@@ -1,0 +1,16 @@
+Repaint the first reference image as a flat, lineless background illustration for a game title screen. Output size 1536x1024, landscape.
+
+Composition: keep the first reference's straight-on, symmetric framing exactly, with the same relative positions and sizes of every element. The reference is 16:9; extend it with a little more sky and building above and a little more plaza paving below so that the middle 16:9 band of the 1536x1024 image is the reference frame. Nothing important in the top 80 or bottom 80 pixel rows.
+
+What is in the scene, back to front:
+- A tall teal glass curtain-wall building filling the centre background, with a white tower of stacked round balconies and a white spiral staircase on its right side, and a low wing with a row of posters at ground level.
+- Five thin steel flagpoles in a row. The middle three carry flags: white flag with a small blue emblem, red flag with one yellow star, white flag with a small blue emblem.
+- Tall date palms between and beside the poles, and broad shade trees framing the left and right edges.
+- In the centre, three very large free-standing letters "U", "I", "T": brushed steel frames with dark teal glass inside, standing on short steel legs. Keep them exactly as large and as centred as in the reference.
+- In front of and below the big letters, a long row of thin steel posts carrying one horizontal band of yellow sign lettering. Paint that band as a clean row of simple yellow block shapes on posts, not as readable words; the words will be drawn by hand afterwards. A shorter band of yellow blocks sits above its left end.
+- A low dark-green clipped hedge, then a row of six white bowl planters with round green topiary on small square plinths.
+- A pale granite plaza in the foreground with a few thin dark inlaid lines forming an angular circuit-like pattern. Dappled tree shade is fine but keep it to two flat tones.
+
+Style: flat poster-like painting made of clean, solid colour shapes with crisp edges. No outlines, no gradients, no photographic texture, no lens blur, no glow, no noise, no film grain. Foliage as large simple clusters in three or four greens, not individual leaves. Glass as a few flat teal tones with a simple grid. Calm late-morning daylight from the upper left, pale warm sky. Muted, slightly desaturated colours: deep greens, teal and blue-grey glass, warm cream stone, tan trunks, soft brick red for the flag, warm ochre yellow for the sign blocks.
+
+Do not add people, vehicles, extra text, logos, watermarks, borders or UI. The second and third reference images are real photographs of the same place: use them only to keep the big letters, the flagpoles and the building truthful.

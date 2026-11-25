@@ -3,7 +3,7 @@
   "asset_id": "ui_font_uiters_pixel",
   "kind": "ui",
   "status": "review",
-  "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. Since G2f it is the font of the whole project theme (owner, 2026-11-16): Regular 16 px for body text (18 px line pitch), Bold 16 px for buttons and tabs, Bold 32 px for titles. It has no glyphs for the ▸ ▼ ✓ marks, which UiMarks draws.",
+  "description": "Uiters Pixel v2, the project's own bitmap display font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 248 glyphs including all 134 Vietnamese letters, ü/Ü, ₫ and arrows. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at whole multiples (32/48 px) for pixel display headings, logos and arcade popups under PD-071 (with Be Vietnam Pro for body/UI text). v2 fixes the clipped ỵ under-dot, separates stacked uppercase Vietnamese diacritics, keeps crisp horns/crossbars/ellipsis in Bold and adds ü/Ü/₫/arrows.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -13,7 +13,7 @@
     "frame_height": 128
   },
   "campus_verified": false,
-  "provenance": "Glyphs drawn row by row in game/art_source/ui_font_uiters_pixel/make_font.py (Python + Pillow + fontTools, no outside font), delivered in the owner's handoff ref/uiters_online_handoff/fonts on 2026-11-15; the .fnt files were copied with only the page file name changed to the snake_case PNG names on 2026-11-16. The TTF versions (for Figma) are kept beside the script. Page SHA-256: regular 9583fbe3a3a6c91dd1741fa3216b76e0d84302232c9e7ff1a66c180fdf4b8421, bold 36699c60c9dfcf8e495ce6e57cb8cf16c5f24b7e9a91c89c99df52e65eb7b440.",
+  "provenance": "Glyphs drawn row by row in game/art_source/ui_font_uiters_pixel/make_font.py (Python + Pillow, no outside font), regenerated for v2 on 2026-11-24 (PD-071). Page SHA-256: regular d5f4f74605c525461c224ba0483d2e67a674b67740d61d4252d1dd31e25551a3, bold db039e1ee4d5f84655d1621ac73959069b009f63cefb4d72dc35b69f629b0a05.",
   "rights": "Project-owned: made for Uiters by the project's own script; no third-party font data.",
   "reviewer": "",
   "files": [

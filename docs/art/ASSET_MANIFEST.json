@@ -19,13 +19,67 @@
     }
   },
   "counts": {
-    "approved": 92,
+    "approved": 98,
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 47
+    "review": 48
   },
   "assets": [
+    {
+      "id": "app_icon_uit_v01",
+      "category": "ui",
+      "description": "The game's icon (window, taskbar, browser tab and home-screen icon of the Web build): the UIT logo on the UI's paper colour with an ink border. Replaces the engine's default icon; the engine's boot picture is turned off as well (project.godot). Replaced by app_icon_uit_v02 on 2026-11-25; the file is kept.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/web/opening/make_assets.py on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is kept, the file's checkerboard background is removed, nothing is redrawn. Not pixel art: an icon is shown by the operating system and the browser at their own sizes."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/icon/app_icon_uit_v01.png",
+      "expected_size": {
+        "width": 256,
+        "height": 256,
+        "frame_width": 256,
+        "frame_height": 256
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, requested 2026-11-25",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it as the game's icon on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/app_icon_uit_v01.json"
+    },
+    {
+      "id": "app_icon_uit_v02",
+      "category": "ui",
+      "description": "The game's icon (window, taskbar, browser tab and home-screen icon of the Web build): the school's emblem alone (orbit and lotus, without the word UIT), blue on white, no frame. 256x256.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/web/opening/make_assets.py on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is kept, the file's checkerboard background removed, the emblem cut out above the word UIT and set on white. Nothing is redrawn. Not pixel art: an icon is shown by the operating system and the browser at their own sizes. White is outside upl_core_v1 on the owner's choice."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/icon/app_icon_uit_v02.png",
+      "expected_size": {
+        "width": 256,
+        "height": 256,
+        "frame_width": 256,
+        "frame_height": 256
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, requested 2026-11-25 (emblem only, white ground)",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it as the game's icon on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/app_icon_uit_v02.json"
+    },
     {
       "id": "bb_side_athlete_shadow_v01",
       "category": "effect",
@@ -2481,13 +2535,42 @@
       "manifest": "docs/art/manifests/ui_album_places_v01.json"
     },
     {
-      "id": "ui_font_uiters_pixel",
+      "id": "ui_font_be_vietnam_pro",
       "category": "ui",
-      "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. Since G2f it is the font of the whole project theme (owner, 2026-11-16): Regular 16 px for body text (18 px line pitch), Bold 16 px for buttons and tabs, Bold 32 px for titles. It has no glyphs for the ▸ ▼ ✓ marks, which UiMarks draws.",
+      "description": "Be Vietnam Pro (Medium and Bold), the project's high-DPI body and UI font under PD-072 (canvas_items stretch mode): rendered at native display resolution for body text, dialogue, chat, buttons, tabs, map labels and classroom questions (10 px logical body with 16 px line height, 16 px logical subheading), paired with Uiters Pixel v2 for pixel logos, headings and arcade popups. Runtime files game/assets/ui/font/be_vietnam_pro_medium.ttf and be_vietnam_pro_bold.ttf with licence game/assets/ui/font/BE_VIETNAM_PRO_OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Glyphs drawn row by row in game/art_source/ui_font_uiters_pixel/make_font.py (Python + Pillow + fontTools, no outside font), delivered in the owner's handoff ref/uiters_online_handoff/fonts on 2026-11-15; the .fnt files were copied with only the page file name changed to the snake_case PNG names on 2026-11-16. The TTF versions (for Figma) are kept beside the script. Page SHA-256: regular 9583fbe3a3a6c91dd1741fa3216b76e0d84302232c9e7ff1a66c180fdf4b8421, bold 36699c60c9dfcf8e495ce6e57cb8cf16c5f24b7e9a91c89c99df52e65eb7b440."
+        "provenance": "Official release TTFs downloaded from https://github.com/bettergui/BeVietnamPro (main/fonts/ttf/ and OFL.txt) on 2026-11-24; used unmodified. SHA-256: medium b60832bfa0fcd015158112c64d7e3fdad3b0c6287d1823f85a3103636e845268 (135980 bytes), bold 7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847 (140300 bytes), OFL.txt 6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85 (4397 bytes). Covers all 134 Vietnamese letters plus ü/Ü, ₫ and ellipsis."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 10,
+        "height": 10,
+        "frame_width": 10,
+        "frame_height": 10
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/ui/ui_theme.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "SIL Open Font License 1.1 (game/assets/ui/font/BE_VIETNAM_PRO_OFL.txt). Licence text ships in the Web export through include_filter.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_font_be_vietnam_pro.json"
+    },
+    {
+      "id": "ui_font_uiters_pixel",
+      "category": "ui",
+      "description": "Uiters Pixel v2, the project's own bitmap display font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 248 glyphs including all 134 Vietnamese letters, ü/Ü, ₫ and arrows. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at whole multiples (32/48 px) for pixel display headings, logos and arcade popups under PD-071 (with Be Vietnam Pro for body/UI text). v2 fixes the clipped ỵ under-dot, separates stacked uppercase Vietnamese diacritics, keeps crisp horns/crossbars/ellipsis in Bold and adds ü/Ü/₫/arrows.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Glyphs drawn row by row in game/art_source/ui_font_uiters_pixel/make_font.py (Python + Pillow, no outside font), regenerated for v2 on 2026-11-24 (PD-071). Page SHA-256: regular d5f4f74605c525461c224ba0483d2e67a674b67740d61d4252d1dd31e25551a3, bold db039e1ee4d5f84655d1621ac73959069b009f63cefb4d72dc35b69f629b0a05."
       },
       "editable_source": null,
       "exported_png": "game/assets/ui/font/uiters_pixel_regular.png",
@@ -2568,9 +2651,127 @@
       "manifest": "docs/art/manifests/ui_kit_wood_v1.json"
     },
     {
+      "id": "ui_logo_uit_mark_v01",
+      "category": "ui",
+      "description": "The UIT logo as a one-colour pixel mark on paper, 88x88, opaque: the inside of the badge ui_logo_uit_pixel_v01, pixel for pixel. The boot splash shows it on its light screen, which has the same paper colour, in blocks that step down to its own pixels. Not shown since 2026-11-25: the splash uses ui_logo_uit_mark_v02 (white ground).",
+      "source_refs": {
+        "depends_on": [
+          "ui_logo_uit_pixel_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Built by game/art_source/ui_logo_uit_pixel_v01/make_logo.py (Claude Code) on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is keyed out of the file's checkerboard, reduced by area coverage to 88x88 (a pixel is on from 38 % coverage) and drawn in the palette's UIT blues (0954d3, edge pixels 0f2c96) on paper eee5cf. No image model; nothing of the shape is invented. The word UIT under the mark is drawn by hand in the same place (the reduction clipped the I). Known rough spot: the striped arc at the top left aliases at this size. The 88x88 file is the badge's inside, cut by the same script (2026-11-25, when the splash moved from a badge on ink to the kit's wood panel after the owner's review)."
+      },
+      "editable_source": "game/art_source/ui_logo_uit_pixel_v01/mark_v1.png",
+      "exported_png": "game/assets/ui/boot/ui_logo_uit_mark_v01.png",
+      "expected_size": {
+        "width": 88,
+        "height": 88,
+        "frame_width": 88,
+        "frame_height": 88
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, approved 2026-11-25 after one review round (the word UIT)",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it in the boot splash on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_logo_uit_mark_v01.json"
+    },
+    {
+      "id": "ui_logo_uit_mark_v02",
+      "category": "ui",
+      "description": "The UIT logo as a one-colour pixel mark on white, 88x88, opaque: ui_logo_uit_mark_v01 with its paper ground made white, pixel for pixel. The boot splash shows it on its white screen, and the Web loading page shows the same file.",
+      "source_refs": {
+        "depends_on": [
+          "ui_logo_uit_mark_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Built by game/art_source/ui_logo_uit_pixel_v01/make_logo.py (Claude Code) on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is keyed out of the file's checkerboard, reduced by area coverage to 88x88 (a pixel is on from 38 % coverage) and drawn in the palette's UIT blues (0954d3, edge pixels 0f2c96) on paper eee5cf. No image model; nothing of the shape is invented. The word UIT under the mark is drawn by hand in the same place (the reduction clipped the I). Known rough spot: the striped arc at the top left aliases at this size. The 88x88 file is the badge's inside, cut by the same script (2026-11-25, when the splash moved from a badge on ink to the kit's wood panel after the owner's review). The white ground is the owner's choice of 2026-11-25 for the splash and the loading page; white is outside upl_core_v1 on purpose."
+      },
+      "editable_source": "game/art_source/ui_logo_uit_pixel_v01/mark_v2.png",
+      "exported_png": "game/assets/ui/boot/ui_logo_uit_mark_v02.png",
+      "expected_size": {
+        "width": 88,
+        "height": 88,
+        "frame_width": 88,
+        "frame_height": 88
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/boot/splash.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, asked for the white ground on 2026-11-25",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it in the boot splash on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/ui_logo_uit_mark_v02.json"
+    },
+    {
+      "id": "ui_logo_uit_pixel_v01",
+      "category": "ui",
+      "description": "The UIT logo as a one-colour pixel mark on the UI's paper badge (ink line, wood frame), 112x112, opaque. The source of ui_logo_uit_mark_v01, the same mark without the frame, which the boot splash shows; the badge itself is not in a scene.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/art_source/ui_logo_uit_pixel_v01/make_logo.py (Claude Code) on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is keyed out of the file's checkerboard, reduced by area coverage to 88x88 (a pixel is on from 38 % coverage) and drawn in the palette's UIT blues (0954d3, edge pixels 0f2c96) on paper eee5cf. No image model; nothing of the shape is invented. The word UIT under the mark is drawn by hand in the same place (the reduction clipped the I). Known rough spot: the striped arc at the top left aliases at this size. The 88x88 file is the badge's inside, cut by the same script (2026-11-25, when the splash moved from a badge on ink to the kit's wood panel after the owner's review)."
+      },
+      "editable_source": "game/art_source/ui_logo_uit_pixel_v01/candidate_v1.png",
+      "exported_png": "game/assets/ui/boot/ui_logo_uit_pixel_v01.png",
+      "expected_size": {
+        "width": 112,
+        "height": 112,
+        "frame_width": 112,
+        "frame_height": 112
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, approved 2026-11-25 after one review round (the word UIT)",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it in the boot splash on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_logo_uit_pixel_v01.json"
+    },
+    {
+      "id": "ui_title_flag_yard_v01",
+      "category": "ui",
+      "description": "Key art for the title screen (Opening Experience, direction D): a front view of the Sân cờ in front of Tòa E with the big U, I, T letters, the yellow welcome sign, the five flagpoles and the palms. 640x360, opaque. It follows the composition of the photo the Web loading screen will show, so that the photo can break into pixels and settle on this picture. The backdrop of the title screen since 2026-11-25.",
+      "source_refs": {
+        "depends_on": [
+          "ui_font_uiters_pixel"
+        ],
+        "reference_files": [],
+        "provenance": "Master: Agent Sprite Forge generate2dmap (baked_scene_mode) through generate2dmedia route_media.py, route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend), 2026-11-24; prompt, job and result in game/art_source/ui_title_flag_yard_v01/master_v1/ (sha256 746f92b2262566184929adce4b90dc6d52a5beef848277c7c8cbc2035737c101). References given to the model, in game/art_source/ui_title_flag_yard_v01/reference/: the owner's AI-sharpened front view (composition) and two of the owner's real photos (truth of the letters, poles and building). Reduced with generate2dmap hibit_plate.py to 640x360 on the 20 environment colours of upl_core_v1 (palette_env.hex: no skin ramp, no UIT brand blues), in plate_v1/. Finished by rule in compose.py (Claude Code): the three letters redrawn on exact shapes (steel frame, teal glass with fins), the T's stem centred under its bar (the plate had merged it with the flagpole behind, which is drawn again two pixels wide), the three flags redrawn after the owner's review of 2026-11-25 (the two white UIT flags hang limp in a narrow drape tied to their poles, with no gap and no logo showing; the national flag flies open, 30x20, with a five-pointed star in its middle), the master's blank sign bands turned into a low hedge, and the words WELCOME TO / UNIVERSITY OF INFORMATION TECHNOLOGY set in Uiters Pixel Bold. A front view on purpose, unlike the top-down campus art: it is an illustration for the title, not a map piece. Open points for the review: the sign's yellow is the palette's e5ac69 (the palette has no pure yellow); the lettering is baked into the picture; the planters and the inlaid plaza appear together as on the reference, which the real photos do not confirm (docs/CAMPUS_REFERENCE.md)."
+      },
+      "editable_source": "game/art_source/ui_title_flag_yard_v01/candidate_v1.png",
+      "exported_png": "game/assets/ui/title/ui_title_flag_yard_v01.png",
+      "expected_size": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/title_screen.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, approved 2026-11-25 after three review rounds (the T, the flags, the limp flags)",
+      "rights": "Original game art made from the owner's photos, which the owner says are free to use (2026-11-24). The UIT name and the letters on the monument belong to the University of Information Technology; the owner allowed the title art on 2026-11-24. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/ui_title_flag_yard_v01.json"
+    },
+    {
       "id": "ui_title_gate_a_v01",
       "category": "ui",
-      "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it.",
+      "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it. Not shown since 2026-11-25: the title screen uses ui_title_flag_yard_v01; the file and its builder are kept.",
       "source_refs": {
         "depends_on": [
           "uit_gate_stone_sign_v04",
@@ -2590,9 +2791,7 @@
         "frame_height": 360
       },
       "pivot": null,
-      "godot_scenes": [
-        "game/scenes/ui/title_screen.tscn"
-      ],
+      "godot_scenes": [],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",

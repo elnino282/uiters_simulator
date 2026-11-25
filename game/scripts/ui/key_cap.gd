@@ -65,8 +65,11 @@ func _draw() -> void:
 					var at := ARROW[row].length() - 1 - column if left else column
 					draw_rect(Rect2(x + at, (COMPACT_ARROW_TOP if compact else ARROW_TOP) + row, 1, 1), INK)
 		return
-	draw_string(get_theme_default_font(), Vector2(x, COMPACT_BASELINE if compact else BASELINE), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			get_theme_default_font_size(), INK)
+	var font := get_theme_default_font()
+	var font_size := get_theme_default_font_size()
+	var face_height := height - 3.0
+	var baseline := 1.0 + roundf((face_height + font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
+	draw_string(font, Vector2(x, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 
 
 func _is_arrow() -> bool:

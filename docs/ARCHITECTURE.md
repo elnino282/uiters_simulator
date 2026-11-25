@@ -160,15 +160,50 @@ on 2026-11-24. New decision: PD-070. No autoload, plugin or schema change.
 The opening screens, the first interior and the classroom's wait. The owner chose each approach on 2026-11-24. No new
 autoload, node type or decision.
 
-- **Title screen:** the name on screen is **UITERS** (`TitleScreen.TITLE`; `application/config/name` stays, so the
-  user data folder does not move). The backdrop is `assets/ui/title/title_gate_a_v01.png` (960x360), a render of the
-  game's own campus at gate A made by `scripts/ui/title_backdrop_cli.gd` (`--script res://scripts/ui/title_backdrop_cli.gd`:
-  loads `main.tscn`, hides the HUD, NPCs and player, saves the PNG; run it again when the gate art changes). Motion,
-  all by whole pixels and palette swaps, no fades: the backdrop pans 6 px/s there and back, the plaque drops in and
-  the buttons rise with a small overshoot, the subtitle types itself, a glint crosses the six letters every 3.5 s, and
+- **Stretch mode and fonts (2026-11-25, PD-072, from the owner's branch `fix_font_building_opacity`):** the window
+  stretch mode is `canvas_items`: the base is still 640x360 and `PixelScale` still picks whole-number scales from 2x
+  up and a fraction below, but the canvas is drawn at the window's resolution, so the dynamic fonts are sharp. Body
+  and UI text is Be Vietnam Pro (Medium, Bold; theme default 10 px, `OnlineSubheading` 16 px); display text
+  (`UiTitleLabel`, `OnlineLogo`, `OnlineHeading`) stays Uiters Pixel v2. Pixel art keeps nearest filtering.
+- **Building occlusion (2026-11-25, PD-073, same branch):** `BuildingOcclusionController` in `main.tscn` opens a
+  radial cutout in a building's upper sprites when they really cover the player, and `PlayerSilhouette` in
+  `player.tscn` draws the player's rimmed silhouette over the occluder; `building_occlusion_test` covers both.
+- **White ground (2026-11-25, owner):** the boot splash, the Web loading page and the game's icon use white
+  (`#ffffff`), outside `upl_core_v1` on purpose: `ui_logo_uit_mark_v02` (the mark on white), `app_icon_uit_v02`
+  (the emblem alone, no word and no frame). The splash's prompt and slogan are Be Vietnam Pro Bold 20 px in the
+  logo's blue. Where the text below says "paper colour" for the splash or the loading page, read white.
+- **Boot splash and loading screen (2026-11-25, PD-071):** the main scene is `scenes/boot/splash.tscn` (`BootSplash`,
+  `scripts/boot/boot_splash.gd`): a light screen in the UI's paper colour, the pixel UIT logo
+  (`ui_logo_uit_mark_v01`) in its middle with no frame, and text in the logo's blue. **Web:** the page's loading
+  screen (`game/web/shell.html`, `window.uitersOpening`) is the first half of it: the same ground and the same logo
+  at the same place (`LOGO`, `BLOCKS` in the page; `boot_splash_test` checks them against the scene and the config),
+  drawn in blocks that get smaller with the download (16 → 1) over a thin progress bar. When the engine has started
+  the page removes that screen and sets `window.uitersOpeningDone`; the splash, already drawn underneath with the
+  logo whole, shows "Nhấn để bắt đầu" blinking under the logo (the press unlocks the browser's audio). The earlier
+  loading screen with the owner's photo breaking into pixels was removed on the owner's instruction. **Desktop:** no
+  loading page and no press; the logo steps through the blocks in the splash itself. Then the `AnimationPlayer`
+  (`intro`, or `intro_web` without the logo's blocks; both built from `data/boot/boot_splash.tres`,
+  `BootSplashConfig`) plays the voice with the slogan "Chọn UIT, chọn để dẫn đầu" shown in its three phrases, brings
+  the music in under the end of the voice, and opens the light shutter on the title screen, which the splash hosts
+  as a child so that the music it owns plays on over the title (it starts again when it ends); Bắt đầu takes the
+  music down. The voice plays on every start: there is no shorter intro and no "seen" flag. A press, `ui_accept` or
+  `ui_cancel` skips to the title. `BootSplash.intro_played` (static) lets a return in the same run skip the gate
+  and the intro (`PauseMenu.TITLE_SCENE` points at the splash). In `_ready` the splash applies the saved volumes,
+  loads the title and the shell (so Bắt đầu does not stop for a load) and opens one throwaway WebSocket connection
+  to the server. Audio sources and rights: `game/assets/audio/boot/README.md`. `JavaScriptBridge.eval` returns a
+  JavaScript boolean as an integer, so both the splash (`PAGE_DONE_JS`) and the title (`OPENING_DONE_JS`) ask the
+  page for 1 or 0. The page's one picture, `opening/logo.png`, is copied beside `index.html` by `deploy/deploy.sh`.
+- **Title screen:** the game's name is **UITERS** (`application/config/name` stays, so the
+  user data folder does not move); it shows on the Web loading screen and on the login screen. The title screen had it
+  on a wood plaque from audit Sprint 3 until the owner took the plaque off on 2026-11-25. Since 2026-11-25 (Opening Experience) the backdrop is the key art of the Sân cờ,
+  `assets/ui/title/ui_title_flag_yard_v01.png` (640x360, still; built by
+  `game/art_source/ui_title_flag_yard_v01/compose.py`) and the buttons are one
+  row at the bottom, so the flags, the letters and the sign stay in view. The gate A render
+  (`title_gate_a_v01.png`, `scripts/ui/title_backdrop_cli.gd`) is kept but no longer shown. The Web loading screen is described under "Boot splash and loading screen" above; a failed start shows a
+  Vietnamese notice with Tải lại, and a blocked Google script shows a notice in the button's place. Motion,
+  all by whole pixels, no fades: the buttons rise with a small overshoot, and
   Bắt đầu closes a two-bar ink shutter (0.3 s, 20 px steps) before the shell loads. `animate = false` shows the
-  settled screen at once (tests, the screens preview). The letters are separate `OnlineLogo` labels in `%Logo`;
-  `title_text()` joins them.
+  settled screen at once (tests, the screens preview).
 - **Login screen:** the block sky, grass, road and gate are gone. It opens over the level like every other shell
   screen, behind a `#222034` 0.7 overlay, with the logo on its own plaque.
 - **Classroom, "Vào học ngay":** `ClassSession.ready_up(peer, now_ms)` marks a seated player ready in LOBBY; when

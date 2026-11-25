@@ -3,7 +3,7 @@
   "asset_id": "ui_title_gate_a_v01",
   "kind": "ui",
   "status": "review",
-  "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it.",
+  "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it. Not shown since 2026-11-25: the title screen uses ui_title_flag_yard_v01; the file and its builder are kept.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -35,7 +35,5 @@
     "uit_gate_retractable_gate_v04",
     "uit_street_lamp_v01"
   ],
-  "integration": [
-    "game/scenes/ui/title_screen.tscn"
-  ]
+  "integration": []
 }

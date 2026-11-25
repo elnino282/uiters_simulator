@@ -29,6 +29,37 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   (bottom-left `Rời lớp`, 290×42 answers, 64×64 `Giơ tay`, prefix-free `Đúng`/`Sai` & `Có!`). **Deferred/skipped by rules:**
   `A01` splash image and `A03` flag yard backdrop (missing art assets, not generated per `AGENTS.md`); `A41` Round 3
   already dropped on 2026-11-24. Verified in `tests/touch_ui_conversion_test.gd` and `tests/test_web_shell.py`.
+- **Fonts, building occlusion, white splash (2026-11-25, branch `feat/font-occlusion-integration`, not merged;
+  PD-072, PD-073):** the owner's branch `fix_font_building_opacity` is merged in (no conflict): `canvas_items`
+  stretch with Be Vietnam Pro for body and UI text, and buildings that open a cutout over the player with a
+  silhouette. On top of it: the game's icon is the school's emblem alone on white, and the loading page and the
+  boot splash are white with the prompt and the slogan in the new font. Not checked by eye: the campus with the
+  cutout, and windows under 1280x720 (fractional scale) with the new stretch mode.
+
+- **Logo loading screen (2026-11-25, branch `feat/logo-loading`, not merged; PD-071 amended, details in
+  ARCHITECTURE.md "Boot splash and loading screen"):** the Web page now loads on a light screen with the UIT logo
+  resolving from blocks with the progress, and the splash continues it with "Nhấn để bắt đầu" under the logo; the
+  photo loading screen and its pixel transition are gone. The slogan voice plays on every start (the shorter intro
+  for returning players is removed: the owner took its silence for a fault). The music starts again when it ends.
+  Measured in a browser with a Web Audio hook: the voice (2.93 s) and then the music are started on a running
+  context. **Waiting on the owner:** a listen on the Web.
+
+- **Boot splash (2026-11-25, branch `feat/boot-splash`, not merged; PD-071, details in ARCHITECTURE.md "Boot
+  splash"):** the game opens on a splash: on the Web "Nhấn để bắt đầu", then the UIT logo in pixel blocks, a voice
+  reading "Chọn UIT, chọn để dẫn đầu" with the words in time, the song "Khát Vọng 20" coming in, and the unchanged
+  title with the music looping. A device that saw it gets a short version; a press, Enter or Esc skips.
+  The music is the song's first 48 s (owner's choice). **Waiting on the owner:** approval of the pixel logo
+  (status `review`; the word UIT under the mark was redrawn by hand after the owner's review), and a listen: nobody has heard the voice, the music or their levels in the game.
+
+- **Opening Experience, step 1 (2026-11-25, branch `feat/opening-title-art`, not merged; details in ARCHITECTURE.md
+  "Title screen"):** the Web page shows a loading screen with the owner's photo of the Sân cờ, the progress and a
+  "student project" line; when the engine has started the photo breaks into pixels and settles on the title screen,
+  whose backdrop is new key art of the same place (`ui_title_flag_yard_v01`, approved by the owner). The title's
+  buttons are one row at the bottom and its UITERS plaque is gone (owner, 2026-11-25). Not done: title music and a sound
+  toggle, "reduce motion" in Cài đặt, automatic Google sign-in for returning players (needs a decision), a measured
+  Web baseline. Open in [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md): whether the planters and the inlaid plaza exist
+  together.
+
 - **Classroom C6 (2026-11-24, branch `feat/classroom-c6` on top of C4, not merged; details in ARCHITECTURE.md
   "Lớp học C6"):** the made-up lecturer Thầy Biến stands in the room and says a line at the lesson's moments; a lesson
   may have one golden question (tripled, -500 when wrong) and one surprise roll call (Space within 3 s or -200); the
@@ -184,6 +215,34 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- Font and occlusion integration (2026-11-25, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`): right
+  after the merge all 101 Godot commands of `validate.yml` exit 0 with 0 failures (new from the branch:
+  `building_occlusion_test`); `room_screen_test` prints one error line and still reports 0 failures. After the icon
+  and white-splash changes: `boot_splash_test` 88, `ui_theme_test`, `scene_load_test`, `pixel_scale_test` again, and
+  the Python checks. The "Web" export in a browser: white loading page and splash, slogan in the new font, title,
+  login screen with Google's button in its slot, no console error but the known "rpc node checksum" against the
+  local development server. Not run: Firefox and Safari; nobody walked the campus.
+- Logo loading screen (2026-11-25, macOS, Godot 4.7.2, branch `feat/logo-loading`): `boot_splash_test` 88 checks, 0
+  failures (rewritten for the new flow). The "Web" export in a browser from a local server: the loading screen at 20,
+  70 and 100 % on a copy of the page without the engine, then the real page: "Nhấn để bắt đầu" under the logo, click,
+  slogan, title; no console error. Other suites and checks run: see the report of this change.
+- Boot splash (2026-11-25, macOS, Godot 4.7.2, branch `feat/boot-splash`): `validate.yml` has one more command
+  (`boot_splash_test` 74 checks, 0 failures). Also run, 0 failures: import, smoke, `scene_load_test` 363,
+  `ui_theme_test` 2151, `ui_screens_test` 1055 (with the known flake while a server listens on 9080),
+  `pixel_scale_test` 20, `campus_pixel_art_test` 154, `game_shell_test` 30, `login_screen_test` 45, `game_menu_test`
+  90; Python: `validate_repo`, the two `--check`, `unittest` 60. The "Web" export in a browser: loading screen →
+  "Nhấn để bắt đầu" → click → logo → slogan → title, no console error; frames of the same run on the desktop were
+  looked at. Not run: the other suites of `validate.yml`, the short intro and the return from the game in a browser,
+  Firefox and Safari, and no one has listened to the audio.
+- Opening Experience step 1 (2026-11-25, macOS, Godot 4.7.2, branch `feat/opening-title-art`): import exits 0;
+  `ui_screens_test` 1060 checks, 0 failures (title checks rewritten for the row of buttons, the new backdrop and no
+  plaque; two new ones for the intro waiting on the page); in some runs it shows the known two "Về màn hình chính" failures with
+  "rpc node checksum failed" while a development server listens on 9080. Also run, 0 failures: `scene_load_test` 361,
+  `ui_theme_test` 2151, `login_screen_test` 45, `game_shell_test` 30; the smoke run printed no script error. Python: `validate_repo`,
+  `build_asset_index --check`, `unittest` 60 pass. The "Web" export was built and opened in a browser from a local
+  HTTP server: the title appears with no console error; the loading screen's states were looked at on a slowed copy
+  of the page (progress, block steps, key art). Not run: the other Godot suites of `validate.yml`,
+  Firefox and Safari, a slow network, the "Web Hosted" export and the deploy, Google's blocked-script notice.
 - Classroom C6 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c6`): `validate.yml` has 99 Godot commands (new:
   `classroom_events_test` 131). On the copy: 98 exit 0 and `net_test` fails only its check of the 9080 setting. Python:
   the nine `assets.yml` commands pass. Played in the real shell against a separate server, with the two events forced
