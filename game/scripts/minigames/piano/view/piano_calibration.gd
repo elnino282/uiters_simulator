@@ -10,6 +10,8 @@ signal cancelled
 
 const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
 const TAP_ACTION := &"pn_lane_4"
+const HINT_PC := "Gõ phím J đúng lúc nghe tiếng gõ nhịp."
+const HINT_TOUCH := "Chạm vào ô bên dưới đúng lúc nghe tiếng gõ nhịp."
 const COUNT_FORMAT := "%d/%d"
 const RESULT_FORMAT := "Độ trễ đo được: %+d ms"
 const CURRENT_FORMAT := "Đang dùng: %+d ms"
@@ -38,6 +40,7 @@ var errors: PackedInt32Array = PackedInt32Array()
 var offset_ms: int = 0
 var _ticks_played: int = 0
 var _last_tick_ms: int = -99999
+var _touch_enabled: bool = false
 
 @onready var _voices: PianoVoices = %Voices
 
@@ -50,6 +53,18 @@ func _ready() -> void:
 	(%BigKey as Control).gui_input.connect(_on_big_key_input)
 	(%Pips as Control).draw.connect(_draw_pips)
 	hide()
+
+
+## Swaps "Gõ phím J" for a wide "CHẠM" touch zone on mobile screens (Figma A25).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	var hint := get_node_or_null("Card/Rows/Hint") as Label
+	if hint != null:
+		hint.text = HINT_TOUCH if on else HINT_PC
+	var key := get_node_or_null("%BigKey") as Control
+	if key != null:
+		key.custom_minimum_size = Vector2(140, 58) if on else Vector2(56, 58)
+		key.queue_redraw()
 
 
 func _on_big_key_input(event: InputEvent) -> void:
@@ -139,8 +154,17 @@ func _refresh() -> void:
 func _draw_key() -> void:
 	var key := %BigKey as Control
 	var lit := not is_done() and clock.song_ms(now_usec.call()) - _last_tick_ms <= LIT_MS
-	key.draw_rect(Rect2(0, 0, 56, 56), FACE_LIT if lit else FACE)
-	key.draw_rect(Rect2(0, 56, 56, 2), SHADOW)
+	var w := key.size.x
+	key.draw_rect(Rect2(0, 0, w, 56), FACE_LIT if lit else FACE)
+	key.draw_rect(Rect2(0, 56, w, 2), SHADOW)
+	if _touch_enabled:
+		key.draw_rect(Rect2(1, 1, w - 2, 55), INK, false, 1.0)
+		var font := key.get_theme_font(&"font", &"OnlineHeading")
+		var fsize := key.get_theme_font_size(&"font_size", &"OnlineHeading")
+		var label := "CHẠM"
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		key.draw_string(font, Vector2(floorf((w - tw) * 0.5), 38.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+		return
 	# The letter J, drawn as blocks: no font in the project has this size.
 	for block: Rect2 in [Rect2(18, 12, 20, 5), Rect2(31, 12, 7, 28), Rect2(21, 38, 15, 6), Rect2(18, 32, 6, 9)]:
 		key.draw_rect(block, PANEL)

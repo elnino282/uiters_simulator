@@ -168,6 +168,8 @@ func _on_chapter_completed(chapter: int) -> void:
 
 func _show(path: String) -> Control:
 	var next := (load(path) as PackedScene).instantiate() as Control
+	if next.has_method(&"set_touch_enabled"):
+		next.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 	_swap(next)
 	return next
 

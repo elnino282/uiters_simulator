@@ -7,6 +7,7 @@ extends SceneTreeTest
 ## door, and the card now opens the gate with no conversation.
 
 const QUEST_ID := &"quest_orientation_day"
+const TEST_SETTINGS := "user://test_orientation_quest_settings.cfg"
 
 var game: GameShell
 var gameplay: GameplayRoot
@@ -17,7 +18,9 @@ var toast: Toast
 
 
 func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	game = (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
 	root.add_child(game)
 	current_scene = game
 	await ticks(3)
@@ -31,6 +34,7 @@ func run_tests() -> void:
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
 func _test_data() -> void:

@@ -31,6 +31,7 @@ signal open_refused
 ## A locked map does not open; GameplayRoot locks it until the map_unlocked flag (unlocked by default, so the
 ## review scenes are unchanged).
 var locked: bool = false
+var touch_enabled: bool = false
 ## Display names that differ from the Phase 01 export (which is byte-pinned and never edited). Keyed by record id.
 const LABEL_OVERRIDES := {"building_03": "Canteen"}
 const COLORS := {
@@ -257,8 +258,9 @@ func _draw_legend(font: Font) -> void:
 	next += 10.0 + font.get_string_size("Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x + 16.0
 	_draw_play_spot(Vector2(next, y - 5))
 	draw_string(font, Vector2(next + 10, y), PLAY_SPOT_LEGEND, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
-	var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x
-	draw_string(font, Vector2(panel.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
+	if not touch_enabled:
+		var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE).x
+		draw_string(font, Vector2(panel.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, UI_FONT_SIZE, PAPER)
 
 
 ## "You are here": a ring that blinks between two colours (no alpha), a pin with an ink outline and a "Bạn" tag.

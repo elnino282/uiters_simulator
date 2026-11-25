@@ -29,6 +29,12 @@ func _ready() -> void:
 	show_elo(-1)
 
 
+## Adapts the top-left Back button for touch screens (Figma A32 style) while keeping desktop Esc keycap.
+func set_touch_enabled(on: bool) -> void:
+	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
+			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+
+
 ## Keyboard focus on Arcade (the wiring calls it when the menu opens in the game).
 func focus_default() -> void:
 	(%PlayShootout as Button).grab_focus()

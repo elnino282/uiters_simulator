@@ -70,6 +70,7 @@ var _daily: Array = []
 ## True while the card's rows are the daily challenges.
 var _showing_daily: bool = false
 var _suppressed: bool = false
+var _touch_enabled: bool = false
 var _flash_tween: Tween = null
 var _peek_tween: Tween = null
 
@@ -78,12 +79,33 @@ var _peek_tween: Tween = null
 @onready var _step: Label = %Step
 @onready var _flash: ColorRect = %Flash
 @onready var _chip: Control = %Chip
+@onready var _chip_key: Control = %Chip.get_node(^"Key")
 @onready var _chip_label: Label = %Chip.get_node(^"Label")
 
 
 func _ready() -> void:
 	hide()
+	gui_input.connect(_on_hud_gui_input)
+	_chip.gui_input.connect(_on_hud_gui_input)
 	_show_lines()
+
+
+## Toggles touch chip button (hiding [Tab] cap and allowing direct tap to pin/fold, Figma A28).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+	if _chip != null:
+		_chip.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_IGNORE
+	_show_lines()
+
+
+func _on_hud_gui_input(event: InputEvent) -> void:
+	if not _touch_enabled or view == View.HIDDEN:
+		return
+	var tapped := event is InputEventScreenTouch and event.is_pressed()
+	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+	if (tapped or clicked) and toggle():
+		accept_event()
 
 
 func bind(tracker: QuestTracker) -> void:
@@ -256,7 +278,11 @@ func _show_lines() -> void:
 		return
 	var chip := view == View.CHIP
 	_chip.visible = chip
+	_chip_key.visible = not _touch_enabled
 	_chip_label.text = DAILY_CHIP if _showing_daily else QUEST_CHIP
+	var tap_filter := Control.MOUSE_FILTER_STOP if _touch_enabled and view != View.HIDDEN else Control.MOUSE_FILTER_IGNORE
+	mouse_filter = tap_filter
+	_chip.mouse_filter = tap_filter
 	var count := _lines.size()
 	_meta.visible = not chip and count >= 2
 	_meta.text = _lines[0] if count >= 2 else ""

@@ -6,8 +6,10 @@ extends PanelContainer
 
 const ITEM_FORMAT := "Nhận: %s"
 const MAP_UNLOCKED := "Đã có bản đồ: nhấn M"
+const MAP_UNLOCKED_TOUCH := "Đã có bản đồ: chạm nút Bản đồ"
 const MAP_LOCKED := "Qua cổng để có bản đồ"
 const PLAY_SPOTS := "Bản đồ (M) có các điểm chơi"
+const PLAY_SPOTS_TOUCH := "Bản đồ có các điểm chơi"
 const PHOTO_SAVED := "Album: %s"
 const PHOTO_AGAIN := "Đã có trong Album"
 ## A notice is one row of text at most this wide (measured in the theme font; the toast keeps to the right half).

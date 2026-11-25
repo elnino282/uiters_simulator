@@ -473,3 +473,16 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Bục** (màn 31): panel (140, 30) 360×250: "Bục vinh danh" (bậc Tiêu đề), tên môn, ba bậc rộng 102: hạng 2 bên trái
   (cao 56), hạng 1 ở giữa (cao 84, nền `#c46c56`), hạng 3 bên phải (cao 36); bậc của người chơi nền `#e5ac69`; tên và
   điểm nằm trên mỗi bậc; chip "Hạng của bạn: n/m"; dòng "Kết quả sau n giây".
+
+## Chế độ cảm ứng (Android / Web di động, Figma A00–A42, 25/11/2026)
+
+- **Nguyên tắc chung:** chỉ đổi kích thước/nhãn khi `TouchSettings.is_enabled()` bật; tắt cảm ứng giữ nguyên bố cục desktop.
+  Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
+  `‹ Quay lại`, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
+  đều ẩn).
+- **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
+  màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè; `ChatPanel` dời lên nửa trên (`top = 64`,
+  `bottom = 172`) kèm nút `Gửi`. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt báo chiều cao.
+- **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` mặc định tab `Android`
+  với sơ đồ mini; Piano `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở
+  `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.

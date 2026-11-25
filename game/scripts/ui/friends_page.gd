@@ -35,6 +35,8 @@ const DOT_OFFLINE := Color("9b9c91")
 var selected: int = 0
 var _data: Dictionary = {}
 var _online: bool = false
+var _touch_enabled: bool = false
+var _compose_bar: TouchComposeBar
 
 @onready var _count: Label = %FriendsCount
 @onready var _list: VBoxContainer = %FriendList
@@ -50,7 +52,19 @@ func _ready() -> void:
 	_send.pressed.connect(_submit)
 	_name.text_submitted.connect(func(_text: String) -> void: _submit())
 	_name.text_changed.connect(func(_text: String) -> void: _refresh_send())
+	_compose_bar = TouchUi.ensure_compose_bar(self)
+	_compose_bar.bind_field(_name, {"action_text": "Gửi", "bar_top": 8.0, "on_submit": func(_text: String) -> void: _submit()})
 	show_list({}, false)
+
+
+## Enables >= 33 px action buttons and top compose bar on touch screens (Figma A15).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	if _compose_bar != null:
+		_compose_bar.enabled = on
+	TouchUi.apply_min_height(_send, on, 33.0)
+	if is_node_ready():
+		show_list(_data, _online)
 
 
 func focus_default() -> void:
@@ -122,7 +136,7 @@ func _friend_row(row: Dictionary) -> Control:
 	card.add_child(rows)
 	var head := Button.new()
 	head.name = "Head"
-	head.custom_minimum_size = Vector2(0, 20)
+	head.custom_minimum_size = Vector2(0, 33 if _touch_enabled else 20)
 	head.focus_mode = FOCUS_ALL
 	var fill := HIGHLIGHT if open else ROW
 	for state: StringName in [&"normal", &"pressed", &"disabled"]:
@@ -210,6 +224,8 @@ func _button(text: String, variation: StringName, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.theme_type_variation = variation
+	if _touch_enabled:
+		button.custom_minimum_size.y = 33.0
 	button.pressed.connect(action)
 	return button
 

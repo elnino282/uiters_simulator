@@ -89,6 +89,56 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+
+#uiters-rotate {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	background: #222034;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	box-sizing: border-box;
+	text-align: center;
+	font-family: monospace;
+	image-rendering: pixelated;
+}
+
+#uiters-rotate .card {
+	background: #eee5cf;
+	border: 4px solid #674c3b;
+	outline: 2px solid #222034;
+	padding: 20px 24px;
+	max-width: 320px;
+	color: #222034;
+}
+
+#uiters-rotate .icon {
+	width: 56px;
+	height: 56px;
+	margin: 0 auto 12px;
+	display: block;
+}
+
+#uiters-rotate h2 {
+	margin: 0 0 8px;
+	font-size: 20px;
+	color: #222034;
+}
+
+#uiters-rotate p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.45;
+	color: #3f3f55;
+}
+
+@media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 720px) and (hover: none) {
+	#uiters-rotate {
+		display: flex;
+	}
+}
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -109,6 +159,22 @@ body {
 
 		<!-- Uiters (G3): Google Identity Services for the login screen (game/scripts/net/google_sign_in_web.gd). -->
 		<div id="uiters-google" style="position: absolute; display: none; z-index: 2;"></div>
+		<div id="uiters-rotate" role="dialog" aria-live="polite">
+			<div class="card">
+				<svg class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+					<rect x="2" y="1" width="6" height="11" fill="#222034"/>
+					<rect x="3" y="2" width="4" height="8" fill="#c7c7b3"/>
+					<rect x="4" y="10" width="2" height="1" fill="#696a6a"/>
+					<rect x="7" y="8" width="8" height="6" fill="#222034"/>
+					<rect x="8" y="9" width="6" height="4" fill="#dfbf8a"/>
+					<rect x="10" y="2" width="3" height="1" fill="#c46c56"/>
+					<rect x="12" y="3" width="2" height="3" fill="#c46c56"/>
+					<rect x="11" y="5" width="4" height="1" fill="#c46c56"/>
+				</svg>
+				<h2>Xoay ngang điện thoại</h2>
+				<p>Game chỉ chơi ngang (640×360). Xoay ngang màn hình để tiếp tục.</p>
+			</div>
+		</div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
 // Godot calls show() with the rect of the login screen's "Đăng nhập Google UIT" slot in game coordinates (a baseW×baseH

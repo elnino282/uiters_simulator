@@ -342,6 +342,7 @@ func _refresh_touch_hud() -> void:
 	if _touch_hud == null:
 		return
 	var touch := TouchSettings.is_enabled(settings)
+	hud.touch_enabled = touch
 	var active := touch and touch_allowed and sim != null and my_seat >= 0 and not paused and not is_over() and (_how_to == null or not _how_to.visible)
 	_touch_hud.set_active(active)
 	if active and my_seat < sim.athletes.size():

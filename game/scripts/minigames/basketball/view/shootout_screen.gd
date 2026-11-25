@@ -32,6 +32,7 @@ var aiming: bool = false
 ## Screen pixels from the press point to the pointer while aiming.
 var swipe := Vector2.ZERO
 var paused: bool = false
+var settings: LocalSettings
 var _press_at := Vector2.ZERO
 ## Where the ball is held (court units); the camera stands behind it.
 var _at := Vector3.ZERO
@@ -70,7 +71,11 @@ func _ready() -> void:
 	_ball_view.camera = camera
 	_ball_view.ball = ball
 	_ball_view.court = _hoop
-	_hud.pause_pressed.connect(pause)
+	_hud.pause_pressed.connect(func() -> void:
+		if paused:
+			resume()
+		else:
+			pause())
 	_hud.spot_step.connect(_step_spot)
 	_pause.resume_requested.connect(resume)
 	_pause.replay_requested.connect(replay_requested.emit)
@@ -79,6 +84,7 @@ func _ready() -> void:
 	_hud.setup(false, -1)
 	_hold(params.spot_point(0))
 	_hud.show_state(rules)
+	_refresh_touch_ui()
 
 
 ## Starts an Arcade round (or Luyện tập when `practice_mode`); `best_points` is the best Arcade score so far (below
@@ -98,6 +104,7 @@ func start(best_points: int, practice_mode: bool = false) -> void:
 	_hint.show_at(ball_screen())
 	_hud.show_state(rules)
 	_sync_aim()
+	_refresh_touch_ui()
 
 
 func ball_screen() -> Vector2:
@@ -125,12 +132,23 @@ func pause() -> void:
 	paused = true
 	aiming = false
 	_sync_aim()
+	_refresh_touch_ui()
 	_pause.open(practice)
 
 
 func resume() -> void:
 	paused = false
 	_pause.close()
+	_refresh_touch_ui()
+
+
+func _refresh_touch_ui() -> void:
+	var touch := TouchSettings.is_enabled(settings)
+	if _hud != null:
+		_hud.set_touch_enabled(touch)
+		_hud.set_pause_highlighted(touch and paused)
+	if _pause != null:
+		_pause.set_touch_enabled(touch)
 
 
 ## Holds the ball at `at` with the camera behind it.
@@ -254,6 +272,9 @@ func _throw() -> void:
 
 ## Esc cancels the aim, else opens or closes the pause, before the game's pause menu sees it.
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		_refresh_touch_ui()
 	if not is_visible_in_tree() or not rules.running or event.is_echo() or not event.is_action_pressed(&"pause"):
 		return
 	get_viewport().set_input_as_handled()

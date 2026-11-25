@@ -6,6 +6,7 @@ extends SceneTreeTest
 ## quest (G5) is in orientation_quest_test.
 
 const QUEST_ID := &"quest_orientation_day"
+const TEST_SETTINGS := "user://test_gameplay_loop_settings.cfg"
 
 ## The shell (PD-018) and the campus level under its LevelHost.
 var game: Node
@@ -21,7 +22,9 @@ var barrier: GateBarrier
 
 
 func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	game = (load("res://scenes/main/game.tscn") as PackedScene).instantiate()
+	(game as GameShell).settings_path = TEST_SETTINGS
 	root.add_child(game)
 	await ticks(3)
 	main = game.get_node("LevelHost/Main") as Node2D
@@ -41,6 +44,7 @@ func run_tests() -> void:
 	await _test_inspection_lock()
 	game.queue_free()
 	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
 func _test_wiring() -> void:

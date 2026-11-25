@@ -6,7 +6,10 @@ extends Control
 
 const LANE_WIDTH := PianoLanes.LANE_STEP
 const NOTE_HIGHLIGHT := Color("e5ac69")
+const KEY_FACE := Color("dfbf8a")
+const WOOD := Color("674c3b")
 const INK := Color("222034")
+const NOTE_NAMES: PackedStringArray = ["Đô", "Rê", "Mi", "Fa", "Sol", "La", "Si"]
 
 ## finger_id (-2 for mouse) -> lane index 0..6
 var _finger_lanes: Dictionary[int, int] = {}
@@ -114,10 +117,21 @@ func _set_finger(finger: int, new_lane: int) -> void:
 
 
 func _draw_pad() -> void:
+	var font := get_theme_default_font()
+	var font_size := get_theme_default_font_size()
+	var key_h := minf(44.0, _pad.size.y - 2.0)
+	var key_y := _pad.size.y - key_h - 1.0
 	for lane in PianoChart.LANES:
-		var x := lane * LANE_WIDTH
-		if _held_counts[lane] > 0:
-			_pad.draw_rect(Rect2(x + 1.0, 0.0, LANE_WIDTH - 2.0, _pad.size.y), Color(NOTE_HIGHLIGHT, 0.28))
-		if lane > 0:
-			_pad.draw_rect(Rect2(x, 0.0, 1.0, _pad.size.y), Color(INK, 0.25))
+		var x := lane * LANE_WIDTH + 1.0
+		var w := LANE_WIDTH - 2.0
+		var held := _held_counts[lane] > 0
+		var rect := Rect2(x, key_y, w, key_h)
+		_pad.draw_rect(rect, INK)
+		_pad.draw_rect(rect.grow(-1.0), WOOD)
+		_pad.draw_rect(rect.grow(-3.0), NOTE_HIGHLIGHT if held else KEY_FACE)
+		var label: String = NOTE_NAMES[lane]
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var tx := floorf(rect.position.x + (rect.size.x - tw) * 0.5)
+		var ty := floorf(rect.position.y + (rect.size.y + 10.0) * 0.5)
+		_pad.draw_string(font, Vector2(tx, ty), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 

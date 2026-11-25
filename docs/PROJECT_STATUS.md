@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-24 (classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-25 (Android/Web touch UI conversion A00–A42 on `feat/android-touch-ui`; prior: classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,17 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Android / Mobile-Web Touch UI conversion (2026-11-25, branch `feat/android-touch-ui`):** converted Figma section
+  `"Android – cảm ứng (A00–A42)"` onto the Web/desktop build with desktop parity intact (`TouchSettings.is_enabled()`):
+  Web portrait overlay (`#uiters-rotate`, `"Xoay ngang điện thoại"`) + `html/experimental_virtual_keyboard=true`; shared
+  `TouchUi` sizing helpers and floating top `TouchComposeBar` (Character/Room/Friends fields); enlarged 44 px actions across
+  Title/Login/Connection, `CampusTouchHud`, tappable `QuestHud` chip, 40 px dialogue choices, tap-scrim/44 px close
+  `SignView`, keyboard-safe upper `ChatPanel` with `Gửi`, `"Đóng"` menu chrome + Settings `TouchGuide`; `44×44` pause and
+  resume/back adaptation across Shootout, Basketball Versus (`Android` mini diagram tab + card tap), Head Football, and
+  Piano (Menu double-tap row + `Đóng`, Piano screen `Đô..Si` 7-key pad, `CHẠM` calibration); and Classroom touch controls
+  (bottom-left `Rời lớp`, 290×42 answers, 64×64 `Giơ tay`, prefix-free `Đúng`/`Sai` & `Có!`). **Deferred/skipped by rules:**
+  `A01` splash image and `A03` flag yard backdrop (missing art assets, not generated per `AGENTS.md`); `A41` Round 3
+  already dropped on 2026-11-24. Verified in `tests/touch_ui_conversion_test.gd` and `tests/test_web_shell.py`.
 - **Classroom C6 (2026-11-24, branch `feat/classroom-c6` on top of C4, not merged; details in ARCHITECTURE.md
   "Lớp học C6"):** the made-up lecturer Thầy Biến stands in the room and says a line at the lesson's moments; a lesson
   may have one golden question (tripled, -500 when wrong) and one surprise roll call (Space within 3 s or -200); the

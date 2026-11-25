@@ -1,0 +1,388 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd
+## Comprehensive verification of Figma A00–A42 mobile/touch UI conversions across onboarding,
+## campus HUD/menus/dialogues, minigames (Shootout, Versus Basketball, Head Football, Piano),
+## and Classroom, plus clean desktop parity when touch mode is disabled.
+
+const TEST_SETTINGS := "user://test_touch_ui_conversion_settings.cfg"
+
+
+func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	TouchSettings.reset_session_touch()
+	await _test_title_login_connection()
+	await _test_character_and_room_compose_bars()
+	await _test_campus_hud_prompt_quest_dialogue_sign()
+	await _test_chat_and_menus()
+	await _test_shootout_and_versus_menus()
+	await _test_piano_touch_conversion()
+	await _test_classroom_touch_conversion()
+	TouchSettings.reset_session_touch()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _mount_control(path: String) -> Control:
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var scene := (load(path) as PackedScene).instantiate() as Control
+	cell.add_child(scene)
+	await ticks(2)
+	return scene
+
+
+func _tap_gui(pos: Vector2) -> void:
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = pos
+	down.global_position = pos
+	root.push_input(down, true)
+	await ticks(1)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = pos
+	up.global_position = pos
+	root.push_input(up, true)
+	await ticks(1)
+
+
+func _press_at(pos: Vector2, index: int = 0) -> void:
+	var down := InputEventScreenTouch.new()
+	down.index = index
+	down.pressed = true
+	down.position = pos
+	Input.parse_input_event(down)
+	await ticks(1)
+	var up := InputEventScreenTouch.new()
+	up.index = index
+	up.pressed = false
+	up.position = pos
+	Input.parse_input_event(up)
+	await ticks(1)
+
+
+func _test_title_login_connection() -> void:
+	var title := await _mount_control("res://scenes/ui/title_screen.tscn") as TitleScreen
+	title.animate = false
+	title.handle_navigation = false
+	title.set_touch_enabled(true)
+	await ticks(1)
+	check_eq((title.get_node("%Start") as Control).size.y, 44.0, "A03: Title Bắt đầu is 44 px tall on touch")
+	check_eq((title.get_node("%Fullscreen") as Control).size.y, 44.0, "A03: Title Toàn màn hình is 44 px tall on touch")
+	title.set_touch_enabled(false)
+	await ticks(1)
+	check_eq((title.get_node("%Start") as Control).size.y, 24.0, "Title restores 24 px desktop height")
+	title.get_parent().free()
+
+	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
+	login.set_touch_enabled(true)
+	login.open(false, "client-id", "", true)
+	await ticks(2)
+	check((login.get_node("%Google") as Control).size.y >= 44.0, "A04: Google login button >= 44 px tall on touch")
+	login.get_parent().free()
+
+	var conn := await _mount_control("res://scenes/ui/connection_screen.tscn") as ConnectionScreen
+	conn.set_touch_enabled(true)
+	conn.open(NetClient.FAILED_TEXT, false)
+	await ticks(2)
+	check((conn.get_node("Card") as Control).size.x >= 340.0, "A05: Connection card widens for touch")
+	check((conn.get_node("%Retry") as Control).size.y >= 44.0, "A05: Retry button >= 44 px on touch")
+	check((conn.get_node("%Offline") as Control).size.y >= 44.0, "A05: Offline button >= 44 px on touch")
+	conn.set_touch_enabled(false)
+	await ticks(1)
+	check_eq((conn.get_node("Card") as Control).size.x, 300.0, "Connection card restores 300 px desktop width")
+	conn.get_parent().free()
+
+
+func _test_character_and_room_compose_bars() -> void:
+	var char_scr := await _mount_control("res://scenes/ui/character_screen.tscn") as CharacterScreen
+	char_scr.set_touch_enabled(true)
+	char_scr.open("An", &"major_se")
+	await ticks(2)
+	check_eq((char_scr.get_node("%HairStylePrev") as Control).size, Vector2(32, 32), "A06: Hair arrow is 32x32 on touch")
+	var first_swatch := (char_scr.get_node("%HairColourSwatches") as Node).get_child(0) as Control
+	check_eq(first_swatch.size, Vector2(28, 28), "A06: Hair swatch is 28x28 on touch")
+	var name_input := char_scr.get_node("%NameInput") as LineEdit
+	await _tap_gui(name_input.get_global_rect().get_center())
+	var char_bar := char_scr.get_node("TouchComposeBar") as TouchComposeBar
+	check(char_bar.visible and char_bar.is_open_for(name_input), "A06: Tapping NameInput opens top TouchComposeBar")
+	char_bar._input.text = "Minh Khôi"
+	char_bar._input.text_changed.emit("Minh Khôi")
+	check_eq((char_scr.get_node("%CardName") as Label).text, "Minh Khôi", "A06: Compose bar updates CardName live")
+	char_bar._action.pressed.emit()
+	await ticks(1)
+	check(not char_bar.visible, "A06: Pressing Xong closes compose bar")
+	char_scr.set_touch_enabled(false)
+	await ticks(1)
+	check_eq((char_scr.get_node("%HairStylePrev") as Control).custom_minimum_size, Vector2(22, 22), "Character arrows restore desktop minimum size")
+	char_scr.get_parent().free()
+
+	var room := await _mount_control("res://scenes/ui/room_screen.tscn") as RoomScreen
+	room.set_touch_enabled(true)
+	room.open("Lan")
+	await ticks(2)
+	var joins := record(room.join_requested)
+	var code_input := room.get_node("%CodeInput") as LineEdit
+	await _tap_gui(code_input.get_global_rect().get_center())
+	var room_bar := room.get_node("TouchComposeBar") as TouchComposeBar
+	check(room_bar.visible and room_bar.is_open_for(code_input), "A07: Tapping CodeInput opens top TouchComposeBar")
+	check(room_bar._panel.offset_top <= 20.0, "A07: Compose bar stays at top above mobile keyboard")
+	room_bar._input.text = "k7f2qa"
+	room_bar._input.text_changed.emit("k7f2qa")
+	check_eq((room.get_node("%Code1") as Label).text, "K", "A07: Code boxes mirror compose bar live")
+	room_bar._action.pressed.emit()
+	await ticks(1)
+	check_eq(joins, [["Lan", "K7F2QA"]], "A07: Vào button submits the entered room code")
+	room.get_parent().free()
+
+
+func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
+	var hud := await _mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
+	hud.configure(true, true, true, true)
+	await ticks(1)
+	for path: String in ["%ChatBtn", "%MapBtn", "%MenuBtn", "%InteractBtn"]:
+		check_eq((hud.get_node(path) as Control).size, Vector2(44, 44), "A08: %s is 44x44 game px" % path)
+	check_eq((hud.get_node("%MapBtn") as TouchActionButton).label_text, "Bản đồ", "A08: MapBtn shows Bản đồ")
+	hud.get_parent().free()
+
+	var prompt := await _mount_control("res://scenes/ui/interaction_prompt.tscn") as InteractionPrompt
+	prompt.set_touch_enabled(true)
+	prompt.text = "[E] Ngồi vào chỗ"
+	prompt.show()
+	await ticks(1)
+	check(not (prompt.get_node("%Key") as Control).visible, "A09/A39: Touch mode hides [E] keycap above target")
+	check_eq((prompt.get_node("%Tag") as Control).position.x, 0.0, "A09/A39: Prompt tag starts at x=0")
+	prompt.get_parent().free()
+
+	var qhud := await _mount_control("res://scenes/ui/quest_hud.tscn") as QuestHud
+	var state := GameState.new()
+	var quest := QuestDefinition.new()
+	quest.quest_id = &"q1"
+	quest.title = "Khám phá"
+	var obj := QuestObjective.new()
+	obj.description = "Đi cổng A"
+	quest.objectives.append(obj)
+	var tracker := QuestTracker.new(state, [quest])
+	qhud.bind(tracker)
+	qhud.set_touch_enabled(true)
+	qhud.show_daily([{"text": "Đi cổng A", "progress": 0, "target": 1, "done": false}])
+	qhud.view = QuestHud.View.CHIP
+	await ticks(1)
+	check(not (qhud.get_node("Frame/Rows/Chip/Key") as Control).visible, "A28: Touch mode hides [Tab] chip key")
+	await _tap_gui((qhud.get_node("%Chip") as Control).get_global_rect().get_center())
+	check_eq(qhud.view, QuestHud.View.CARD, "A28: Tapping Quest chip expands card")
+	await _tap_gui(qhud.get_global_rect().get_center())
+	check_eq(qhud.view, QuestHud.View.CHIP, "A28: Tapping Quest card folds back to chip")
+	check_eq(Toast.MAP_UNLOCKED_TOUCH, "Đã có bản đồ: chạm nút Bản đồ", "A28: Touch map-unlock toast copy")
+	qhud.get_parent().free()
+
+	var dbox := await _mount_control("res://scenes/ui/dialogue_box.tscn") as DialogueBox
+	dbox.set_touch_enabled(true)
+	dbox.chars_per_second = 0.0
+	var runner := DialogueRunner.new(GameState.new())
+	dbox.bind(runner)
+	var data := DialogueData.new()
+	var line := DialogueLine.new()
+	line.speaker = "An"
+	line.text = "Chọn?"
+	var c1 := DialogueChoice.new()
+	c1.text = "Đồng ý"
+	line.choices.append(c1)
+	data.lines.append(line)
+	runner.start(data, &"npc_test")
+	await ticks(2)
+	check_eq(dbox.choice_buttons()[0].size.y, 40.0, "A10: Dialogue choice buttons are 40 px tall on touch")
+	dbox.get_parent().free()
+
+	var sign := await _mount_control("res://scenes/ui/sign_view.tscn") as SignView
+	sign.set_touch_enabled(true)
+	var tex := ImageTexture.create_from_image(Image.create(64, 32, false, Image.FORMAT_RGBA8))
+	sign.show_sign(tex)
+	await ticks(1)
+	check(not (sign.get_node("%Hint") as Control).visible, "A11: SignView hides [E] Đóng on touch")
+	var close_btn := sign.get_node("%TouchClose") as Button
+	check(close_btn.visible and close_btn.size.x >= 44.0 and close_btn.size.y >= 44.0, "A11: SignView shows >= 44x44 TouchClose")
+	await _press_at(Vector2(16, 16))
+	check(not sign.visible, "A11: Tapping outside the image closes SignView")
+	sign.get_parent().free()
+
+
+func _test_chat_and_menus() -> void:
+	var chat := await _mount_control("res://scenes/ui/chat_panel.tscn") as ChatPanel
+	chat.set_touch_enabled(true)
+	chat.enabled = true
+	await ticks(1)
+	check_eq((chat.get_node("%Input") as LineEdit).placeholder_text, "Chạm để chat…", "A08: Touch chat placeholder")
+	chat.open()
+	await ticks(2)
+	check((chat.get_node("%Send") as Button).visible, "A12: Send button shows when typing on touch")
+	check(chat.get_global_rect().position.y <= 80.0 and chat.get_global_rect().end.y <= 180.0, "A12: Chat moves above mobile keyboard")
+	var sent := record(chat.message_submitted)
+	(chat.get_node("%Input") as LineEdit).text = "Xin chào"
+	(chat.get_node("%Send") as Button).pressed.emit()
+	check_eq(sent, [["Xin chào"]], "A12: Gửi button submits chat message")
+	chat.close()
+	await ticks(1)
+	check(not (chat.get_node("%Send") as Button).visible and chat.get_global_rect().end.y > 300.0, "A12: Closing returns chat to bottom")
+	chat.get_parent().free()
+
+	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
+	menu.set_touch_enabled(true)
+	menu.open(GameMenu.Tab.SETTINGS)
+	await ticks(2)
+	check(not (menu.get_node("CloseHint") as Control).visible, "A13: GameMenu hides Esc CloseHint on touch")
+	var mclose := menu.get_node("%Close") as Button
+	check_eq(mclose.text, "Đóng", "A13: GameMenu Close says Đóng")
+	check(mclose.size.x >= 44.0 and mclose.size.y >= 44.0, "A13: GameMenu Close is >= 44x44 px")
+	check((menu.get_node("%Tabs") as Control).size.y >= 40.0, "A13: GameMenu tabs enlarged for touch")
+	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	check(not (settings.get_node("Columns/Right/Key0") as Control).visible, "A17: Settings hides PC key rows on touch")
+	check((settings.get_node("Columns/Right/TouchGuide") as Control).visible, "A17: Settings shows TouchGuide on touch")
+	menu.open(GameMenu.Tab.FRIENDS)
+	await ticks(1)
+	var friends := menu.page(GameMenu.Tab.FRIENDS) as FriendsPage
+	check((friends.get_node("%SendRequest") as Control).size.y >= 33.0, "A15: Friends SendRequest >= 33 px tall on touch")
+	check(friends.get_node_or_null("TouchComposeBar") != null, "A15: FriendsPage mounts TouchComposeBar")
+	menu.get_parent().free()
+
+	var wardrobe := await _mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
+	wardrobe.set_touch_enabled(true)
+	wardrobe.open(AvatarLook.new(), "Lan", &"major_se", false, [])
+	await ticks(2)
+	check(not (wardrobe.get_node("CloseHint") as Control).visible, "A13: Wardrobe hides Esc CloseHint on touch")
+	var wclose := wardrobe.get_node("%Close") as Button
+	check(wclose.size.x >= 44.0 and wclose.size.y >= 44.0, "A13: Wardrobe Close is >= 44x44 px")
+	wardrobe.get_parent().free()
+
+
+func _test_shootout_and_versus_menus() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+
+	var shootout := (load("res://scenes/minigames/basketball/shootout.tscn") as PackedScene).instantiate() as ShootoutScreen
+	shootout.settings = local
+	root.add_child(shootout)
+	shootout.start(10, false)
+	await ticks(2)
+	var pause_btn := shootout.get_node("Hud/%PauseButton") as Button
+	check_eq(pause_btn.size, Vector2(44, 44), "A18: Shootout pause button is 44x44 on touch")
+	pause_btn.pressed.emit()
+	await ticks(1)
+	check(shootout.paused and not (shootout.get_node("Pause/Card/Rows/EscRow") as Control).visible, "A30: ShootoutPause hides EscRow")
+	pause_btn.pressed.emit()
+	await ticks(1)
+	check(not shootout.paused, "A30: Tapping II again resumes Shootout")
+	shootout.queue_free()
+	await ticks(1)
+
+	var mode_menu := await _mount_control("res://scenes/minigames/basketball/versus_mode_menu.tscn") as VersusModeMenu
+	mode_menu.set_touch_enabled(true)
+	await ticks(1)
+	check(not (mode_menu.get_node("BackPanel/Row/EscKey") as Control).visible, "A32: ModeMenu hides EscKey on touch")
+	check((mode_menu.get_node("BackPanel") as Control).size.y >= 44.0, "A32: BackPanel >= 44 px tall")
+	check_eq((mode_menu.get_node("BackPanel/Row/BackLabel") as Label).text, "‹ Quay lại", "A32: BackPanel shows ‹ Quay lại")
+	var chosen := record(mode_menu.mode_chosen)
+	await _tap_gui((mode_menu.get_node("Npc1v1Card") as Control).get_global_rect().position + Vector2(12, 12))
+	check_eq(chosen, [[&"npc_1v1"]], "A32: Tapping mode card chooses mode")
+	mode_menu.get_parent().free()
+
+	var fdiff := await _mount_control("res://scenes/minigames/head_football/football_difficulty.tscn") as VersusDifficulty
+	fdiff.set_touch_enabled(true)
+	await ticks(1)
+	check((fdiff.get_node("RulesPanel/Rows/Rule4") as Label).text.contains("nút Siêu sút"), "A37: FootballDifficulty replaces (I) with (nút Siêu sút)")
+	fdiff.get_parent().free()
+
+	var how_to := await _mount_control("res://scenes/minigames/basketball/versus_how_to.tscn") as VersusHowTo
+	how_to.set_touch_enabled(true)
+	await ticks(2)
+	check((how_to.get_node("%AndroidTab") as Button).button_pressed, "A20: VersusHowTo defaults to AndroidTab on touch")
+	check((how_to.get_node("%AndroidColumns") as Control).visible, "A20: AndroidColumns shows mini diagram")
+	check(how_to.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null, "A20: MiniLayout diagram exists")
+	how_to.get_parent().free()
+
+	var vtouch := await _mount_control("res://scenes/minigames/basketball/versus_touch_hud.tscn") as VersusTouchHud
+	check_eq((vtouch.get_node("%PauseBtn") as Control).size, Vector2(44, 44), "A19: VersusTouchHud PauseBtn is 44x44")
+	vtouch.get_parent().free()
+	var ftouch := await _mount_control("res://scenes/minigames/head_football/football_touch_hud.tscn") as FootballTouchHud
+	check_eq((ftouch.get_node("%PauseBtn") as Control).size, Vector2(44, 44), "A21: FootballTouchHud PauseBtn is 44x44")
+	ftouch.get_parent().free()
+
+
+func _test_piano_touch_conversion() -> void:
+	var pmenu := await _mount_control("res://scenes/minigames/piano/piano_menu.tscn") as PianoMenu
+	var charts: Array[PianoChart] = [PianoChart.load_song(PianoChart.SONG_IDS[0]), PianoChart.load_song(PianoChart.SONG_IDS[1])]
+	pmenu.setup(charts, 0, false)
+	pmenu.set_touch_enabled(true)
+	await ticks(1)
+	check(not (pmenu.get_node("Card/Rows/Hints") as Control).visible, "A23: PianoMenu hides Enter/Esc hints on touch")
+	var tclose := pmenu.get_node("%TouchClose") as Button
+	check(tclose.visible and tclose.size.x >= 44.0 and tclose.size.y >= 44.0, "A23: PianoMenu shows >= 44x44 TouchClose")
+	var played := record(pmenu.play_requested)
+	var row0 := (pmenu.get_node("%Songs") as Node).get_child(0) as Button
+	await _tap_gui(row0.get_global_rect().get_center())
+	await _tap_gui(row0.get_global_rect().get_center())
+	check_eq(played.size(), 1, "A23: Double-tapping a song row starts play")
+	pmenu.get_parent().free()
+
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	var pscreen := (load("res://scenes/minigames/piano/piano_screen.tscn") as PackedScene).instantiate() as PianoScreen
+	pscreen.settings = local
+	pscreen.use_audio_clock = false
+	root.add_child(pscreen)
+	pscreen.start(charts[0], &"normal", 0)
+	await ticks(1)
+	check(not (pscreen.get_node("LanesPanel/Rows/Keys/Key0/Cap") as Control).visible, "A24: PianoScreen hides PC KeyCap letters on touch")
+	var ptouch := pscreen.get_node("%TouchHud") as PianoTouchHud
+	check_eq((ptouch.get_node("%PauseBtn") as Control).size, Vector2(44, 44), "A24: Piano PauseBtn is 44x44 II button")
+	pscreen.queue_free()
+	await ticks(1)
+
+	var pcal := await _mount_control("res://scenes/minigames/piano/piano_calibration.tscn") as PianoCalibration
+	pcal.use_audio_clock = false
+	pcal.set_touch_enabled(true)
+	pcal.open(0)
+	await ticks(1)
+	check_eq((pcal.get_node("Card/Rows/Hint") as Label).text, PianoCalibration.HINT_TOUCH, "A25: Calibration uses touch hint")
+	check((pcal.get_node("%BigKey") as Control).size.x >= 140.0, "A25: BigKey expands into wide CHẠM button")
+	pcal.get_parent().free()
+
+
+func _test_classroom_touch_conversion() -> void:
+	var scr := (load("res://scenes/minigames/classroom/classroom_screen.tscn") as PackedScene).instantiate() as ClassroomScreen
+	scr.touch_override = 1
+	root.add_child(scr)
+	await ticks(1)
+	var leaves := record(scr.leave_requested)
+	scr.show_state({"phase": "lobby", "subject": "Tin học đại cương", "subject_name": "Tin học đại cương", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
+	await ticks(1)
+	var leave_btn := scr._layer.get_node_or_null("TouchLeaveBtn") as Button
+	check(leave_btn != null and leave_btn.text == "Rời lớp", "A39: Touch mode shows tappable Rời lớp button")
+	if leave_btn != null:
+		leave_btn.pressed.emit()
+	check_eq(leaves.size(), 1, "A39: TouchLeaveBtn emits leave_requested")
+
+	scr.show_question({"number": 1, "total": 10, "round": 1, "subject_name": "Tin", "text": "1+1?"})
+	scr.show_choices({"number": 1, "choices": ["1", "2", "3", "4"], "answer_ms": 5000})
+	await ticks(1)
+	check_eq(scr._tiles[0].size, Vector2(290, 42), "A27: Answer tile is 290x42 on touch")
+	check(not scr._tiles[0].get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text == "1"), "A27: Answer tile hides 1–4 keycap label")
+
+	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
+	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
+	await ticks(1)
+	check(scr._hand_button != null and scr._hand_button.size == Vector2(64, 64) and scr._hand_button.text == ClassroomScreen.RAISE_TOUCH, "A27/A40: Hand button is 64x64 Giơ tay")
+
+	scr.show_turn({"number": 6, "me": false, "name": "Huy", "answer_ms": 3000})
+	await ticks(1)
+	check(scr._guess_buttons.size() == 2 and scr._guess_buttons[0].text == "Đúng" and scr._guess_buttons[1].text == "Sai", "A40: Guess buttons drop 1 · / 2 · prefixes")
+	check(scr._guess_buttons[0].size.y >= 42.0, "A40: Guess buttons >= 42 px tall")
+
+	scr.show_roll_call({"number": 2, "names": ["Lan"], "me": true, "ms": 3000})
+	await ticks(1)
+	check(scr._present_button != null and scr._present_button.text == "Có!" and scr._present_button.size.y >= 40.0, "Roll call uses Có! >= 40 px without Space hint")
+
+	scr.queue_free()
+	await ticks(1)

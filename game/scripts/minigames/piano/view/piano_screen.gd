@@ -262,6 +262,14 @@ func _refresh_touch_hud() -> void:
 		return
 	var touch := TouchSettings.is_enabled(settings)
 	_touch_hud.set_active(touch and chart != null and not finished and not is_paused())
+	if _calibration != null and _calibration.has_method(&"set_touch_enabled"):
+		_calibration.set_touch_enabled(touch)
+	var keys_row := get_node_or_null("LanesPanel/Rows/Keys")
+	if keys_row != null:
+		for lane in PianoChart.LANES:
+			var cap := keys_row.get_node_or_null("Key%d/Cap" % lane) as Control
+			if cap != null:
+				cap.visible = not touch
 	var pause_hint := get_node_or_null("%PauseHint") as Control
 	if pause_hint != null:
 		pause_hint.visible = not touch

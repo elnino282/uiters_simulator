@@ -5,7 +5,7 @@
 > for what they describe as removed or out of the flow. Network and accounts exist since G1–G5a (PD-047, PD-048);
 > minigames since G6 (PD-044…046): Ném bóng, and the piano since G7. Versus (G8, G9) is in
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
-> friends (G10). Touch UI (Pha 1–4, PD-068) adds shared multi-touch widgets across campus exploration, Basketball Versus, Head Football, and Piano.
+> friends (G10). Touch UI (Pha 1–4, PD-068 + Figma A00–A42 conversion) adds shared multi-touch widgets, `TouchUi` layout helpers, floating `TouchComposeBar`, Web portrait rotation/virtual-keyboard shell config, and desktop-reversible touch adaptations across onboarding, HUD, menus, Basketball Versus, Head Football, Piano, Shootout, and Classroom.
 
 ## Lớp học C6: lecturer, golden question, roll call, podium (2026-11-24)
 

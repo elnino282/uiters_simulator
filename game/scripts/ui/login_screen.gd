@@ -14,6 +14,7 @@ const NO_CLIENT_ID := "Máy chủ chưa cấu hình đăng nhập Google"
 
 var _client_id: String = ""
 var _web: bool = false
+var _touch_enabled: bool = false
 
 @onready var _google: Button = %Google
 @onready var _dev_row: Control = %DevRow
@@ -54,6 +55,14 @@ func open(dev_login: bool, client_id: String, saved_name: String = "", web: bool
 	if dev_login:
 		_dev_name.grab_focus()
 	_place_google_button.call_deferred()
+
+
+## Adapts the Google sign-in button slot for touch screens (Figma A04: 44 px tall) while keeping desktop 30 px.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	if _google != null:
+		TouchUi.apply_min_height(_google, _touch_enabled)
+		_place_google_button.call_deferred()
 
 
 func close() -> void:

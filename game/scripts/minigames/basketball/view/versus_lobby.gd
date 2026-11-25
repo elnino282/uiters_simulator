@@ -50,6 +50,12 @@ func _ready() -> void:
 	(%Start as Button).pressed.connect(start_requested.emit)
 
 
+## Adapts top-left Back button for touch screens ("‹ Rời phòng chờ", 44 px tall, Figma A34).
+func set_touch_enabled(on: bool) -> void:
+	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
+			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+
+
 func focus_default() -> void:
 	(%Ready as Button).grab_focus()
 

@@ -20,6 +20,7 @@ signal closed
 var can_open: Callable = func() -> bool: return false
 ## True while the bar sits over the level's map instead of over one of this node's pages.
 var over_map: bool = false
+var _touch_enabled: bool = false
 
 @onready var _tabs: TabBar = %Tabs
 @onready var _overlay: Control = %Overlay
@@ -31,6 +32,20 @@ func _ready() -> void:
 	hide()
 	_tabs.tab_changed.connect(func(tab: int) -> void: tab_requested.emit(tab as Tab))
 	(%Close as Button).pressed.connect(_on_close_pressed)
+
+
+## Adapts menu chrome (44x44 Close button, taller touch tabs) and inner pages for touch screens (A13–A17).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	TouchUi.apply_close_button(get_node_or_null("CloseHint") as Control, get_node_or_null("%Close") as Button, on)
+	if _tabs != null:
+		_tabs.custom_minimum_size.y = 40.0 if on else 0.0
+		_tabs.offset_top = 12.0 if on else 23.0
+		_tabs.offset_bottom = 52.0
+	if _pages[Tab.SETTINGS].has_method(&"set_touch_enabled"):
+		_pages[Tab.SETTINGS].call(&"set_touch_enabled", on)
+	if _pages[Tab.FRIENDS].has_method(&"set_touch_enabled"):
+		_pages[Tab.FRIENDS].call(&"set_touch_enabled", on)
 
 
 func _on_close_pressed() -> void:

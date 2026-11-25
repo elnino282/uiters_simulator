@@ -47,6 +47,7 @@ const FULLSCREEN_OFF := "Thoát toàn màn hình"
 var _time: float = 0.0
 var _letters: Array[Label] = []
 var _starting: bool = false
+var _touch_enabled: bool = false
 
 @onready var _backdrop: TextureRect = %Backdrop
 @onready var _plaque: Control = %Plaque
@@ -78,8 +79,24 @@ func _ready() -> void:
 		button.focus_entered.connect(_show_lock_reason.bind(button))
 	if auto_focus:
 		_start.grab_focus()
+	set_touch_enabled(TouchSettings.is_mobile_platform())
 	if animate:
 		_intro.call_deferred()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		set_touch_enabled(true)
+
+
+## Enlarges buttons for touch screens (Figma A03: 44 px tall) while keeping desktop 24 px.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	var height := 44.0 if on else 24.0
+	for button: UiMenuButton in [_start, _fullscreen, _quit]:
+		if button != null:
+			button.custom_minimum_size = Vector2(240.0, height)
 
 
 func title_text() -> String:

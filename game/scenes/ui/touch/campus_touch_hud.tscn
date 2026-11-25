@@ -35,7 +35,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -104.0
-offset_top = -100.0
+offset_top = -102.0
 offset_right = -10.0
 offset_bottom = -8.0
 grow_horizontal = 0
@@ -47,7 +47,7 @@ columns = 2
 
 [node name="ChatBtn" type="Control" parent="RightButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 42)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 script = ExtResource("3_btn")
 action = &"chat_open"
@@ -55,15 +55,15 @@ label_text = "Chat"
 
 [node name="MapBtn" type="Control" parent="RightButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 42)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 script = ExtResource("3_btn")
 action = &"toggle_map"
-label_text = "M"
+label_text = "Bản đồ"
 
 [node name="MenuBtn" type="Control" parent="RightButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 42)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 script = ExtResource("3_btn")
 action = &"pause"
@@ -71,7 +71,7 @@ label_text = "Menu"
 
 [node name="InteractBtn" type="Control" parent="RightButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 42)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 script = ExtResource("3_btn")
 action = &"interact"

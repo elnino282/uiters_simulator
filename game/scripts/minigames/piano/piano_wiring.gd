@@ -101,6 +101,7 @@ func chart_of(song_id: StringName) -> PianoChart:
 func _show_menu() -> void:
 	var menu := MENU.instantiate() as PianoMenu
 	_swap(menu)
+	menu.set_touch_enabled(TouchSettings.is_enabled(settings))
 	menu.selection_changed.connect(_request_board)
 	menu.play_requested.connect(_start)
 	menu.back_requested.connect(close)

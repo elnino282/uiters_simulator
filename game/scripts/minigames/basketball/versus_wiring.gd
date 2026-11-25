@@ -324,6 +324,8 @@ func _end_online() -> void:
 ## name: they are plain views with no types this flow depends on.
 func _show(path: String) -> Control:
 	var screen := (load(path) as PackedScene).instantiate() as Control
+	if screen.has_method(&"set_touch_enabled"):
+		screen.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 	swap.call(screen)
 	_screen = screen
 	return screen

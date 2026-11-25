@@ -19,6 +19,8 @@ const SOON := "Sắp có"
 const SAVED := "Đã lưu"
 
 var settings := LocalSettings.new()
+var _touch_enabled: bool = false
+var _touch_guide: VBoxContainer
 
 @onready var _sliders: Dictionary[StringName, HSlider] = {&"Music": %MusicSlider, &"SFX": %SfxSlider, &"Piano": %PianoSlider}
 @onready var _percents: Dictionary[StringName, Label] = {&"Music": %MusicPercent, &"SFX": %SfxPercent, &"Piano": %PianoPercent}
@@ -47,6 +49,44 @@ func _ready() -> void:
 	for locked: Button in [%LightOn, %LightOff, %TextNormal, %TextLarge]:
 		locked.disabled = true
 		locked.tooltip_text = SOON
+	_build_touch_guide()
+
+
+## Swaps the PC key legend for the touch controls summary when touch is enabled (Figma A17).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	var right := get_node_or_null("Columns/Right")
+	if right == null:
+		return
+	for i in 5:
+		var row := right.get_node_or_null("Key%d" % i) as Control
+		if row != null:
+			row.visible = not on
+	if _touch_guide != null:
+		_touch_guide.visible = on
+
+
+func _build_touch_guide() -> void:
+	var right := get_node_or_null("Columns/Right")
+	var keys_title := get_node_or_null("Columns/Right/KeysTitle")
+	if right == null or keys_title == null:
+		return
+	_touch_guide = VBoxContainer.new()
+	_touch_guide.name = "TouchGuide"
+	_touch_guide.visible = false
+	_touch_guide.add_theme_constant_override(&"separation", 2)
+	for line_text: String in [
+		"Tự động: bật khi chạm hoặc trên điện thoại.",
+		"• Trái: cần gạt di chuyển 8 hướng",
+		"• Phải: Chat, Bản đồ, Menu, Tương tác [E]",
+	]:
+		var lbl := Label.new()
+		lbl.text = line_text
+		lbl.theme_type_variation = &"OnlineMeta"
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_touch_guide.add_child(lbl)
+	right.add_child(_touch_guide)
+	right.move_child(_touch_guide, keys_title.get_index() + 1)
 
 
 ## Reads the saved settings into the controls; `display_name` is the account's name.

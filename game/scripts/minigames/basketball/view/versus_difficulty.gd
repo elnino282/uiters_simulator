@@ -26,6 +26,18 @@ func setup(mode: StringName) -> void:
 	(%Heading as Label).text = TITLES.get(mode, TITLES[&"npc_1v1"])
 
 
+## Adapts Back button and Football's "Siêu sút (I)" rule text for touch screens (Figma A33/A37).
+func set_touch_enabled(on: bool) -> void:
+	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
+			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+	var rule4 := get_node_or_null("RulesPanel/Rows/Rule4") as Label
+	if rule4 != null:
+		if not rule4.has_meta(&"_desktop_text"):
+			rule4.set_meta(&"_desktop_text", rule4.text)
+		var base := str(rule4.get_meta(&"_desktop_text", rule4.text))
+		rule4.text = base.replace("(I)", "(nút Siêu sút)") if on else base
+
+
 ## The level picked now: &"easy", &"normal" or &"hard".
 func level() -> StringName:
 	for id: StringName in ROWS:

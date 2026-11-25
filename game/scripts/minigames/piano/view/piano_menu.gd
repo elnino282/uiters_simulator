@@ -24,6 +24,9 @@ var _letters: Dictionary[String, String] = {}
 var _rows: Array[Button] = []
 var _letter_labels: Array[Label] = []
 var _song_index: int = 0
+var _touch_enabled: bool = false
+var _last_tapped_row: int = -1
+var _last_tap_ms: int = 0
 
 @onready var _board: PianoBoard = %Board
 @onready var _calibration: PianoCalibration = %Calibration
@@ -39,6 +42,9 @@ func _ready() -> void:
 				_selection_changed())
 	(%Play as Button).pressed.connect(_play)
 	(%Back as Button).pressed.connect(back_requested.emit)
+	var touch_close := get_node_or_null("%TouchClose") as Button
+	if touch_close != null:
+		touch_close.pressed.connect(back_requested.emit)
 	(%Calibrate as Button).pressed.connect(func() -> void: _calibration.open(offset_ms))
 	_calibration.saved.connect(func(value: int) -> void:
 		_show_offset(value)
@@ -48,6 +54,19 @@ func _ready() -> void:
 	_calibration.cancelled.connect(func() -> void:
 		_calibration.close()
 		focus_default())
+
+
+## Hides PC key hints and reveals the top-right 44x44 Close button on touch screens (Figma A23).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	var hints := get_node_or_null("Card/Rows/Hints") as Control
+	if hints != null:
+		hints.visible = not on
+	var touch_close := get_node_or_null("%TouchClose") as Button
+	if touch_close != null:
+		touch_close.visible = on
+	if _calibration != null and _calibration.has_method(&"set_touch_enabled"):
+		_calibration.set_touch_enabled(on)
 
 
 ## Fills the list; `is_online` decides whether the leaderboard waits for the server.
@@ -66,9 +85,28 @@ func setup(songs: Array[PianoChart], current_offset: int, is_online: bool) -> vo
 		var row := _song_row(songs[index])
 		row.button_group = group
 		row.focus_entered.connect(_select_song.bind(index))
+		row.gui_input.connect(_on_song_row_gui_input.bind(index))
 		songs_box.add_child(row)
 		_rows.append(row)
 	_select_song(0)
+
+
+func _on_song_row_gui_input(event: InputEvent, index: int) -> void:
+	if not _touch_enabled:
+		return
+	var tapped := event is InputEventScreenTouch and event.is_pressed()
+	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+	if not tapped and not clicked:
+		return
+	var now := Time.get_ticks_msec()
+	if _last_tapped_row == index and now - _last_tap_ms <= 650:
+		_last_tapped_row = -1
+		_select_song(index)
+		_play()
+	else:
+		_last_tapped_row = index
+		_last_tap_ms = now
+		_select_song(index)
 
 
 func focus_default() -> void:
