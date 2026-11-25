@@ -28,6 +28,9 @@ signal room_joined(peer_id: int, code: String)
 
 ## main.tscn's SpawnPoint: the local Player starts there too.
 const SPAWN := Vector2(-4, 70)
+## Seconds between WebSocket pings to each client (G11): proxies such as Cloudflare close a connection that stays
+## silent for about 100 s, which happens on the login and room screens and in private interiors.
+const HEARTBEAT_INTERVAL := 30.0
 
 @export var lobby: NetLobby
 ## 0 reads the port from the command line (NetConfig).
@@ -196,6 +199,10 @@ func _open_room(code: String) -> NetRoom:
 
 
 func _on_peer_connected(peer_id: int) -> void:
+	var ws := api.multiplayer_peer as WebSocketMultiplayerPeer
+	var socket := ws.get_peer(peer_id) if ws != null else null
+	if socket != null:
+		socket.heartbeat_interval = HEARTBEAT_INTERVAL
 	login.greet(peer_id)
 	peer_joined.emit(peer_id)
 

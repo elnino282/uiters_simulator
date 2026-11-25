@@ -17,7 +17,8 @@ class WebShellMobileTests(unittest.TestCase):
 
     def test_web_export_enables_virtual_keyboard(self) -> None:
         presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
-        self.assertIn("html/experimental_virtual_keyboard=true", presets)
+        self.assertGreaterEqual(presets.count("html/experimental_virtual_keyboard=true"), 2)
+        self.assertNotIn("html/experimental_virtual_keyboard=false", presets)
 
 
 if __name__ == "__main__":

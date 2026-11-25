@@ -13,6 +13,8 @@ config_version=5
 config/name="University Pixel Life"
 run/main_scene="res://scenes/ui/title_screen.tscn"
 run/main_scene.head_football_playtest="res://scenes/minigames/head_football/prototype.tscn"
+run/main_scene.dedicated_server="res://scenes/net/server_main.tscn"
+run/flush_stdout_on_print.dedicated_server=true
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
@@ -241,3 +243,4 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 auth/google_client_id="667794766129-heq1e1acao97k7s3oejt2id2u3kac4he.apps.googleusercontent.com"
 network/server_url="ws://127.0.0.1:9080"
+network/server_url.hosted="same-origin"
