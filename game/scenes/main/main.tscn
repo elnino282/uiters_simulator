@@ -84,6 +84,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings.tscn" id="108_court_markings"]
 [ext_resource type="PackedScene" path="res://scenes/world/football_pitch.tscn" id="109_football_pitch"]
 [ext_resource type="Script" path="res://scripts/world/building_occlusion_controller.gd" id="110_occlusion"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_ground.tscn" id="111_san_co_ground"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_welcome_sign.tscn" id="112_san_co_welcome"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_uit_sculpture.tscn" id="113_san_co_uit"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4198,10 +4201,25 @@ y_sort_enabled = true
 metadata/note = "Sân cờ and the Tòa E forecourt: flagpoles, bowl planters, palms, lettered benches (panoramas 02, 41)."
 
 [node name="Flagpole0" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
-position = Vector2(-70, -975)
+position = Vector2(-67, -988)
 
 [node name="Flagpole1" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
-position = Vector2(40, -975)
+position = Vector2(-41, -988)
+
+[node name="Flagpole2" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
+position = Vector2(-15, -988)
+
+[node name="Flagpole3" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
+position = Vector2(11, -988)
+
+[node name="Flagpole4" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
+position = Vector2(37, -988)
+
+[node name="UITSculpture" parent="World/Landscape/SanCo" instance=ExtResource("113_san_co_uit")]
+position = Vector2(-15, -980)
+
+[node name="WelcomeSign" parent="World/Landscape/SanCo" instance=ExtResource("112_san_co_welcome")]
+position = Vector2(-15, -952)
 
 [node name="Planter0" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
 position = Vector2(-112, -978)
@@ -4590,6 +4608,9 @@ position = Vector2(-32, -2741)
 [node name="CampusGroundV02" parent="." instance=ExtResource("71_ground_v02")]
 
 [node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
+
+[node name="SanCoGround" parent="." instance=ExtResource("111_san_co_ground")]
+position = Vector2(-16, -880)
 
 [node name="FootballPitchGround" parent="." instance=ExtResource("109_football_pitch")]
 position = Vector2(118.2, -2268)

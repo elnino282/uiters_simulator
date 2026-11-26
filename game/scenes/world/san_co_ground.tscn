@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[node name="SanCoGround" type="Node2D"]
+z_index = -48
+texture_filter = 1
+metadata/note = "Display only, above CampusGroundV02 (PD-031): 8x8 courtyard maze inlaid directly along the 16 px campus paver seams in warm grey, south of the flagpoles and welcome sign."
+
+[node name="MazeLines" type="Node2D" parent="."]
+
+[node name="H0" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-64, -64, 18, -64, 18, -62, -64, -62)
+
+[node name="H1" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(32, -64, 65, -64, 65, -62, 32, -62)
+
+[node name="H2" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(16, -48, 34, -48, 34, -46, 16, -46)
+
+[node name="H3" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-32, -32, 18, -32, 18, -30, -32, -30)
+
+[node name="H4" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-48, -16, -14, -16, -14, -14, -48, -14)
+
+[node name="H5" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(0, -16, 18, -16, 18, -14, 0, -14)
+
+[node name="H6" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(32, -16, 50, -16, 50, -14, 32, -14)
+
+[node name="H7" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-64, 0, -14, 0, -14, 2, -64, 2)
+
+[node name="H8" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(16, 0, 34, 0, 34, 2, 16, 2)
+
+[node name="H9" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(48, 0, 65, 0, 65, 2, 48, 2)
+
+[node name="H10" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(0, 16, 18, 16, 18, 18, 0, 18)
+
+[node name="H11" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-32, 32, 2, 32, 2, 34, -32, 34)
+
+[node name="H12" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(16, 32, 50, 32, 50, 34, 16, 34)
+
+[node name="H13" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-48, 48, -30, 48, -30, 50, -48, 50)
+
+[node name="H14" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(0, 48, 34, 48, 34, 50, 0, 50)
+
+[node name="H15" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-64, 63, -30, 63, -30, 65, -64, 65)
+
+[node name="H16" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-16, 63, 65, 63, 65, 65, -16, 65)
+
+[node name="V17" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-64, -64, -62, -64, -62, 65, -64, 65)
+
+[node name="V18" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-48, -64, -46, -64, -46, -30, -48, -30)
+
+[node name="V19" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-48, 16, -46, 16, -46, 50, -48, 50)
+
+[node name="V20" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-32, -48, -30, -48, -30, -14, -32, -14)
+
+[node name="V21" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-32, 16, -30, 16, -30, 34, -32, 34)
+
+[node name="V22" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-32, 48, -30, 48, -30, 65, -32, 65)
+
+[node name="V23" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-16, -64, -14, -64, -14, -46, -16, -46)
+
+[node name="V24" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(-16, 0, -14, 0, -14, 50, -16, 50)
+
+[node name="V25" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(0, -48, 2, -48, 2, -30, 0, -30)
+
+[node name="V26" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(0, -16, 2, -16, 2, 18, 0, 18)
+
+[node name="V27" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(16, -64, 18, -64, 18, -46, 16, -46)
+
+[node name="V28" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(16, -32, 18, -32, 18, -14, 16, -14)
+
+[node name="V29" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(16, 16, 18, 16, 18, 50, 16, 50)
+
+[node name="V30" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(32, -48, 34, -48, 34, 18, 32, 18)
+
+[node name="V31" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(48, -64, 50, -64, 50, -30, 48, -30)
+
+[node name="V32" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(48, 0, 50, 0, 50, 34, 48, 34)
+
+[node name="V33" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(48, 48, 50, 48, 50, 65, 48, 65)
+
+[node name="V34" type="Polygon2D" parent="MazeLines"]
+color = Color(0.47, 0.48, 0.44, 1)
+polygon = PackedVector2Array(63, -64, 65, -64, 65, 65, 63, 65)
