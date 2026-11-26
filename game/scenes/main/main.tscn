@@ -4607,6 +4607,33 @@ position = Vector2(-32, -2741)
 
 [node name="CampusGroundV02" parent="." instance=ExtResource("71_ground_v02")]
 
+[node name="lawn_7c516110_0" parent="CampusGroundV02/Lawn"]
+visible = false
+
+[node name="pavement_95957e27_0_hole4" parent="CampusGroundV02/Pavement"]
+visible = false
+
+[node name="pavement_95957e27_0_hole5" parent="CampusGroundV02/Pavement"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Verges"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Verges"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Kerbs"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Kerbs"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Roads"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Roads"]
+visible = false
+
 [node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
 
 [node name="SanCoGround" parent="." instance=ExtResource("111_san_co_ground")]
@@ -4729,3 +4756,4 @@ metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings pl
 [editable path="Phase02/Fences/fence_a68e9c88"]
 [editable path="Phase02/Fences/fence_fa3dbe3f"]
 [editable path="World/GateAArtSet"]
+[editable path="CampusGroundV02"]

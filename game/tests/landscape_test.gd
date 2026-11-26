@@ -28,6 +28,7 @@ func run_tests() -> void:
 	_test_areas()
 	_test_props()
 	_test_clearances()
+	_test_san_co()
 
 
 func _test_areas() -> void:
@@ -96,3 +97,34 @@ func _test_clearances() -> void:
 		if _occupied(p):
 			blocked.append(p)
 	check(blocked.is_empty(), "The footpath beside the entrance road is clear (%s)" % [blocked])
+
+
+func _test_san_co() -> void:
+	var san_co := landscape.get_node_or_null("SanCo") as Node2D
+	check(san_co != null, "World/Landscape/SanCo exists")
+	if san_co == null:
+		return
+	for i in 5:
+		check(san_co.get_node_or_null("Flagpole%d" % i) != null, "SanCo has Flagpole%d" % i)
+	check(san_co.get_node_or_null("UITSculpture") is StaticBody2D, "SanCo has UITSculpture")
+	check(san_co.get_node_or_null("WelcomeSign") is StaticBody2D, "SanCo has WelcomeSign")
+	var ground := main.get_node_or_null("SanCoGround") as Node2D
+	check(ground != null, "SanCoGround is in the main scene")
+	if ground != null:
+		check_eq(ground.z_index, -48, "SanCoGround draws above CampusGroundV02 and below World")
+		check(ground.find_children("*", "CollisionObject2D", true, false).is_empty(), "SanCoGround is display only")
+		check(is_equal_approx(fposmod(ground.global_position.x, 16.0), 0.0) and is_equal_approx(fposmod(ground.global_position.y, 16.0), 0.0),
+			"SanCoGround aligns to the 16 px paver grid (%s)" % ground.global_position)
+	for stray_path in [
+		"CampusGroundV02/Lawn/lawn_7c516110_0",
+		"CampusGroundV02/Pavement/pavement_95957e27_0_hole4",
+		"CampusGroundV02/Pavement/pavement_95957e27_0_hole5",
+		"CampusGroundV02/Verges/road_12bdbb69_0",
+		"CampusGroundV02/Verges/road_12bdbb69_1",
+		"CampusGroundV02/Kerbs/road_12bdbb69_0",
+		"CampusGroundV02/Kerbs/road_12bdbb69_1",
+		"CampusGroundV02/Roads/road_12bdbb69_0",
+		"CampusGroundV02/Roads/road_12bdbb69_1",
+	]:
+		var stray := main.get_node_or_null(stray_path) as CanvasItem
+		check(stray != null and not stray.visible, "Stray GroundV02 sliver %s is hidden" % stray_path)

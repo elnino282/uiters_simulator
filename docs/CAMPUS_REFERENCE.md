@@ -269,8 +269,7 @@ rights: the owner says the photos are free to use):
 - **Open:** the photos with the row of white bowl planters show asphalt in front; the photos with the granite plaza and
   its dark inlaid lines show no planters. Whether both exist today is not known. The owner's AI-sharpened front view
   (`hero_front_ai_enhanced.webp`), which the title art follows, shows both.
-- Used only by the title screen's key art (`ui_title_flag_yard_v01`, a front view, `campus_verified: false`). The
-  playable campus still does not draw the letters, the yellow sign or the sculpture; nothing in the layout changed.
+- Used by the title screen's key art (`ui_title_flag_yard_v01`, a front view, `campus_verified: false`), and now also drawn provisionally on the playable campus under `World/Landscape/SanCo` (`main.tscn`): five flagpoles (`Flagpole0..4`), the `UITSculpture` (`san_co_uit_sculpture.tscn`), the yellow `WelcomeSign` (`san_co_welcome_sign.tscn`, "WELCOME TO / UNIVERSITY OF INFORMATION TECHNOLOGY"), and the `8×8` grey courtyard maze inlaid along the 16 px paving seams (`SanCoGround`, `san_co_ground.tscn`). Exact positions and counts remain provisional game choices (`campus_verified: false`); stray `CampusGroundV02` slivers under the flagpoles (`lawn_7c516110_0`, `pavement_95957e27_0_hole4/5`, `road_12bdbb69_0/1`) are hidden via scene overrides in `main.tscn`.
 
 Tòa C (`building_c_v01` draft, then v02 in the game, 2026-11-08) is measured from the 3D site model (NewMap.glb,
 `building_02`):
