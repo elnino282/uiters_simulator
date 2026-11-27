@@ -86,6 +86,13 @@ Owner approved 2026-11-27 (Sân cờ UIT letters). `game/art_source/palettes/upl
 of the UIT letter sculpture, which the cool ramp cannot match: `#0e3b3c`, `#17605d`, `#25857b` and a glint `#6cc4b4`.
 Use it only for that glass (`uit_sanco_letters_v02`); the steel frame stays in the `upl_core_v1` neutrals.
 
+## Gold palette extension: upl_gold_v1
+
+Added 2026-11-28 with the Sân cờ welcome sign rework (owner asked for a nicer sign). `game/art_source/palettes/upl_gold_v1.*`
+holds the sign's gold lettering: `#a8742c`, `#e5ac47`, `#f7d44c` and a glint `#fff1a6`. The two middle golds are the
+ones PR 99's polygon sign already used. Use it only for that lettering (`uit_sanco_welcome_sign_v02`); posts and plinth
+stay in the `upl_core_v1` neutrals.
+
 ## Godot integration
 
 Keep Compatibility rendering, project texture filter Nearest, integer viewport

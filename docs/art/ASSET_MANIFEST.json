@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 55
+    "review": 56
   },
   "assets": [
     {
@@ -5709,6 +5709,45 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/uit_sanco_letters_v02.json"
+    },
+    {
+      "id": "uit_sanco_welcome_sign_v02",
+      "category": "prop",
+      "description": "Sân cờ welcome sign: gold capitals, a 5 px WELCOME TO left-aligned above a 6 px UNIVERSITY OF INFORMATION TECHNOLOGY, lit top edges and shaded feet, seven thin steel posts under the letters' feet, a stone plinth with joints and a contact shadow.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_welcome_sign_v02/draw_welcome_sign_v02.py), 2026-11-28, at the owner's request (PR 99: redraw the welcome sign as a nicer sprite). Replaces PR 99's ~760 per-pixel Polygon2D sign; same wording and layout. No image model and no paid API. Palette upl_core_v1 (steel, stone, outline) plus the gold extension upl_gold_v1 (game/art_source/palettes/upl_gold_v1.json, STYLE_GUIDE). Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_welcome_sign_v02.png",
+      "expected_size": {
+        "width": 156,
+        "height": 27,
+        "frame_width": 156,
+        "frame_height": 27
+      },
+      "pivot": {
+        "x": 78.0,
+        "y": 27.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_welcome_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_welcome_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-28; visual review pending; letter shapes, post count and size unverified.",
+      "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_sanco_welcome_sign_v02.json"
     },
     {
       "id": "uit_scale_test_16x24",

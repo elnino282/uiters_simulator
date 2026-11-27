@@ -165,7 +165,6 @@ func _test_san_co_flags(san_co: Node2D) -> void:
 ## posts, one continuous clipped hedge runs along the sign's foot, and six bowl planters stand in an even row centred on the letters.
 func _test_san_co_front(san_co: Node2D) -> void:
 	const LETTER_POSTS := 6
-	const SIGN_HEIGHT := 24
 	const HEDGE_MIN_WIDTH := 150
 	var sculpture := san_co.get_node_or_null("UITSculpture") as StaticBody2D
 	var sign := san_co.get_node_or_null("WelcomeSign") as StaticBody2D
@@ -177,8 +176,13 @@ func _test_san_co_front(san_co: Node2D) -> void:
 	check(sprites.size() == 1 and sculpture.find_children("*", "Polygon2D", true, false).is_empty(),
 		"The UIT letters are one sprite, not per-pixel polygons")
 	check(sign.position.y > sculpture.position.y, "The welcome sign stands in front of the letters")
-	check(sign.position.y - SIGN_HEIGHT < sculpture.position.y - LETTER_POSTS,
-		"The welcome sign hides the letters' posts (sign top %s)" % (sign.position.y - SIGN_HEIGHT))
+	var sign_sprites := sign.find_children("*", "Sprite2D", true, false)
+	check(sign_sprites.size() == 1 and sign.find_children("*", "Polygon2D", true, false).is_empty(),
+		"The welcome sign is one sprite, not per-pixel polygons")
+	if sign_sprites.size() == 1:
+		var sign_height := (sign_sprites[0] as Sprite2D).texture.get_height()
+		check(sign.position.y - sign_height < sculpture.position.y - LETTER_POSTS,
+			"The welcome sign hides the letters' posts (sign top %s)" % (sign.position.y - sign_height))
 	check_eq(sign.position.x, sculpture.position.x, "The welcome sign is centred on the letters")
 	var hedge := san_co.get_node_or_null("Hedge") as StaticBody2D
 	check(hedge != null, "SanCo has one Hedge")
