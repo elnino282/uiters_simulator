@@ -482,6 +482,17 @@ def png_bytes(im):
     return buf.getvalue()
 
 
+def same(path, data):
+    """The file holds `data`: the same pixels for a PNG (its bytes depend on the zlib of the machine), else the same
+    bytes."""
+    if not os.path.exists(path):
+        return False
+    if not path.endswith(".png"):
+        return open(path, "rb").read() == data
+    with Image.open(path) as a, Image.open(io.BytesIO(data)) as b:
+        return a.size == b.size and a.convert("RGBA").tobytes() == b.convert("RGBA").tobytes()
+
+
 def outputs(sp, info):
     files = {os.path.join(RUNTIME, PREFIX + name + ".png"): png_bytes(im) for name, im in sp.items()}
     files[COURT_JSON] = json_text(court_data(sp, info)).encode("utf-8")
@@ -620,7 +631,7 @@ def main():
     sp, info = build()
     files = outputs(sp, info)
     if "--check" in sys.argv:
-        stale = [p for p, data in files.items() if not os.path.exists(p) or open(p, "rb").read() != data]
+        stale = [p for p, data in files.items() if not same(p, data)]
         if stale:
             print("stale:", *stale, sep="\n  ")
             sys.exit(1)
