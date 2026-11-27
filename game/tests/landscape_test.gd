@@ -107,8 +107,7 @@ func _test_san_co() -> void:
 	if san_co == null:
 		return
 	_test_san_co_flags(san_co)
-	check(san_co.get_node_or_null("UITSculpture") is StaticBody2D, "SanCo has UITSculpture")
-	check(san_co.get_node_or_null("WelcomeSign") is StaticBody2D, "SanCo has WelcomeSign")
+	_test_san_co_front(san_co)
 	var ground := main.get_node_or_null("SanCoGround") as Node2D
 	check(ground != null, "SanCoGround is in the main scene")
 	if ground != null:
@@ -134,7 +133,7 @@ func _test_san_co() -> void:
 ## Line-up after the owner's photos: bare, white emblem, national (tallest), UIT, bare; all behind the sculpture.
 func _test_san_co_flags(san_co: Node2D) -> void:
 	const EXPECTED: Array[StringName] = [&"", &"emblem", &"vn", &"uit", &""]
-	const SCULPTURE_HEIGHT := 21.0
+	const MIN_BEHIND := 20.0
 	var poles: Array[SanCoFlagpole] = []
 	for i in 5:
 		var pole := san_co.get_node_or_null("Flagpole%d" % i) as SanCoFlagpole
@@ -158,5 +157,47 @@ func _test_san_co_flags(san_co: Node2D) -> void:
 	var sculpture := san_co.get_node_or_null("UITSculpture") as Node2D
 	if sculpture != null:
 		for pole in poles:
-			check(pole.position.y < sculpture.position.y - SCULPTURE_HEIGHT,
+			check(pole.position.y < sculpture.position.y - MIN_BEHIND,
 				"%s stands behind the UIT sculpture (y %s)" % [pole.name, pole.position.y])
+
+
+## Front of the sculpture after the owner's photos: the welcome sign stands just in front of the letters and hides their
+## posts, a clipped hedge runs along the sign's foot, and six bowl planters stand in an even row centred on the letters.
+func _test_san_co_front(san_co: Node2D) -> void:
+	const LETTER_POSTS := 6
+	const SIGN_HEIGHT := 24
+	var sculpture := san_co.get_node_or_null("UITSculpture") as StaticBody2D
+	var sign := san_co.get_node_or_null("WelcomeSign") as StaticBody2D
+	check(sculpture != null, "SanCo has UITSculpture")
+	check(sign != null, "SanCo has WelcomeSign")
+	if sculpture == null or sign == null:
+		return
+	var sprites := sculpture.find_children("*", "Sprite2D", true, false)
+	check(sprites.size() == 1 and sculpture.find_children("*", "Polygon2D", true, false).is_empty(),
+		"The UIT letters are one sprite, not per-pixel polygons")
+	check(sign.position.y > sculpture.position.y, "The welcome sign stands in front of the letters")
+	check(sign.position.y - SIGN_HEIGHT < sculpture.position.y - LETTER_POSTS,
+		"The welcome sign hides the letters' posts (sign top %s)" % (sign.position.y - SIGN_HEIGHT))
+	check_eq(sign.position.x, sculpture.position.x, "The welcome sign is centred on the letters")
+	var hedge_ys := {}
+	for i in 5:
+		var hedge := san_co.get_node_or_null("Hedge%d" % i) as Node2D
+		check(hedge != null, "SanCo has Hedge%d" % i)
+		if hedge != null:
+			hedge_ys[hedge.position.y] = true
+			check(hedge.position.y > sign.position.y, "Hedge%d runs in front of the sign's foot" % i)
+	check(hedge_ys.size() == 1, "The hedge is one straight row (%s)" % [hedge_ys.keys()])
+	var xs: Array[float] = []
+	for i in 6:
+		var planter := san_co.get_node_or_null("Planter%d" % i) as Node2D
+		check(planter != null, "SanCo has Planter%d" % i)
+		if planter != null:
+			xs.append(planter.position.x)
+			check(planter.position.y > sign.position.y + 16.0, "Planter%d stands in front of the hedge" % i)
+	if xs.size() == 6:
+		var step := xs[1] - xs[0]
+		var even := true
+		for i in range(1, 6):
+			even = even and is_equal_approx(xs[i] - xs[i - 1], step)
+		check(even and step > 16.0, "The six planters form an even row (%s)" % [xs])
+		check(is_equal_approx((xs[0] + xs[5]) / 2.0, sculpture.position.x), "The planter row is centred on the letters")

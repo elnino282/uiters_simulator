@@ -80,6 +80,12 @@ cloth (`uit_flag_*_v02`); poles, finials and emblems stay in `upl_core_v1` (embl
 Thin poles (`uit_flagpole_v02`, 2 px shaft) get a selective outline: the dark edge on the shaded right side and around
 the finial and foot only, so the pole stays slender.
 
+## Glass palette extension: upl_glass_v1
+
+Owner approved 2026-11-27 (Sân cờ UIT letters). `game/art_source/palettes/upl_glass_v1.*` holds the teal-green glass
+of the UIT letter sculpture, which the cool ramp cannot match: `#0e3b3c`, `#17605d`, `#25857b` and a glint `#6cc4b4`.
+Use it only for that glass (`uit_sanco_letters_v02`); the steel frame stays in the `upl_core_v1` neutrals.
+
 ## Godot integration
 
 Keep Compatibility rendering, project texture filter Nearest, integer viewport

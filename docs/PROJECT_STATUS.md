@@ -23,6 +23,9 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   taller, and waving 6-frame flags (national flag in the centre, white UIT and emblem flags beside it, outer poles
   bare) after the owner's photos. The poles now stand behind the UIT sculpture instead of on the letters' edges. New
   flag-cloth palette `upl_flag_v1` (STYLE_GUIDE). Checked in `tests/landscape_test.gd`; art review pending.
+  The UIT letters are redrawn too (`uit_sanco_letters_v02`, one sprite instead of ~1,100 per-pixel polygons):
+  steel-framed letters with teal glass fins (new palette `upl_glass_v1`), taller and on posts, and the front is laid
+  out like the photos (sign over the letters' posts, hedge, six bowl planters, palms between the poles).
 - **Android / Mobile-Web Touch UI conversion (2026-11-25, branch `feat/android-touch-ui`):** converted Figma section
   `"Android – cảm ứng (A00–A42)"` onto the Web/desktop build with desktop parity intact (`TouchSettings.is_enabled()`):
   Web portrait overlay (`#uiters-rotate`, `"Xoay ngang điện thoại"`) + `html/experimental_virtual_keyboard=true`; shared

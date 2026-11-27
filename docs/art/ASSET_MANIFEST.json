@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 53
+    "review": 54
   },
   "assets": [
     {
@@ -5631,6 +5631,45 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_road_zebra_v01.json"
+    },
+    {
+      "id": "uit_sanco_letters_v02",
+      "category": "prop",
+      "description": "Sân cờ UIT letter sculpture: stainless-steel framed U, I and T filled with vertical teal glass fins, top faces extruded 3 px, each letter on steel posts (hidden by the welcome sign in main.tscn). Letter faces 34 px tall; the block is 88 px wide.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_letters_v02/draw_letters_v02.py), 2026-11-27, at the owner's request (PR 99: make the UIT letters look like the owner's photos). Replaces the per-pixel Polygon2D sculpture of PR 99. No image model and no paid API. Palette upl_core_v1 (steel, outline) plus the glass extension upl_glass_v1 (game/art_source/palettes/upl_glass_v1.json, STYLE_GUIDE). Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_letters_v02.png",
+      "expected_size": {
+        "width": 90,
+        "height": 45,
+        "frame_width": 90,
+        "frame_height": 45
+      },
+      "pivot": {
+        "x": 45.0,
+        "y": 45.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_uit_sculpture.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_uit_sculpture.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; proportions after the owner's photos, size and position unverified.",
+      "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_sanco_letters_v02.json"
     },
     {
       "id": "uit_scale_test_16x24",
