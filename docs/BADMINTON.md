@@ -12,8 +12,9 @@ nháp, chủ dự án chưa duyệt. Chưa có người chơi thử bằng tay c
 - Trong Godot: mở `game/scenes/minigames/badminton/prototype.tscn` rồi bấm F6.
 - Dòng lệnh: `godot --path game res://scenes/minigames/badminton/prototype.tscn`.
 - Khi export: feature tag `badminton_playtest` đổi scene chính sang scene này (chưa có preset export riêng).
-  Preset đó sẽ cần `data/minigames/badminton/*.json` trong `include_filter` (như bóng rổ), vì art đọc hai bảng JSON
-  bằng `FileAccess`; chưa export thử.
+  Art đọc hai bảng JSON bằng `FileAccess`, nên preset nào có cầu lông cũng cần `data/minigames/badminton/*.json`
+  trong `include_filter` (như bóng rổ): các preset `Web`, `Web Hosted` và `Linux Server` đã có (2026-11-28, đã export
+  thử `Web Hosted` và thấy hai file trong `index.pck`).
 
 Thẻ mở đầu cho chọn **Tập đánh** (bên kia đứng yên, cầu tự giao sau 3 giây) hoặc **Đấu máy Dễ / Vừa / Khó**, và ba
 công tắc: hiện điểm rơi của cầu, trợ lực cho chạm sớm, giảm chuyển động.
