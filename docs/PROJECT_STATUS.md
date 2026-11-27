@@ -18,6 +18,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Sân cờ flagpoles v02 (2026-11-27, PR 99 `fix/playtest-fixes`):** the five identical red-flag poles are replaced
+  by `san_co_flagpole.tscn` (`SanCoFlagpole`): slender code-drawn steel poles with a gold finial, the centre one
+  taller, and waving 6-frame flags (national flag in the centre, white UIT and emblem flags beside it, outer poles
+  bare) after the owner's photos. The poles now stand behind the UIT sculpture instead of on the letters' edges. New
+  flag-cloth palette `upl_flag_v1` (STYLE_GUIDE). Checked in `tests/landscape_test.gd`; art review pending.
 - **Android / Mobile-Web Touch UI conversion (2026-11-25, branch `feat/android-touch-ui`):** converted Figma section
   `"Android – cảm ứng (A00–A42)"` onto the Web/desktop build with desktop parity intact (`TouchSettings.is_enabled()`):
   Web portrait overlay (`#uiters-rotate`, `"Xoay ngang điện thoại"`) + `html/experimental_virtual_keyboard=true`; shared

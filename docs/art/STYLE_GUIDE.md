@@ -71,6 +71,15 @@ cloth and banner. Buildings and other blue things keep the cool ramp.
 Exception (owner approved 2026-11-23): the CLC classroom furniture in Tòa C (C1) uses the UIT blues, because its navy
 chairs and blue desks match them; first used by `prop_class_chair_{back,front}_v01`.
 
+## Flag palette extension: upl_flag_v1
+
+Owner approved 2026-11-27 (Sân cờ flagpole rework). `game/art_source/palettes/upl_flag_v1.*` adds the colours a flag
+cloth needs and `upl_core_v1` lacks: the national flag's red `#da251d` with a fold shade `#a51c17` and a crest light
+`#ef4a36`, the star yellow `#ffdd00`, and a flag white `#f7f7f2` with its fold shade `#d4d6dc`. Use them only for flag
+cloth (`uit_flag_*_v02`); poles, finials and emblems stay in `upl_core_v1` (emblems in the UIT brand ramp).
+Thin poles (`uit_flagpole_v02`, 2 px shaft) get a selective outline: the dark edge on the shaded right side and around
+the finial and foot only, so the pole stays slender.
+
 ## Godot integration
 
 Keep Compatibility rendering, project texture filter Nearest, integer viewport

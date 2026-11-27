@@ -1,0 +1,31 @@
+{
+  "name": "upl_flag_v1",
+  "extends": "upl_core_v1",
+  "note": "Flag cloth only (Sân cờ flagpoles v02): the national flag's red and star yellow, and the white of the campus flags. Poles, finials and emblems use upl_core_v1 (neutral, warm and UIT brand ramps).",
+  "colors": [
+    {
+      "name": "flag_red_dark",
+      "hex": "#a51c17"
+    },
+    {
+      "name": "flag_red",
+      "hex": "#da251d"
+    },
+    {
+      "name": "flag_red_light",
+      "hex": "#ef4a36"
+    },
+    {
+      "name": "flag_star",
+      "hex": "#ffdd00"
+    },
+    {
+      "name": "flag_white",
+      "hex": "#f7f7f2"
+    },
+    {
+      "name": "flag_white_shade",
+      "hex": "#d4d6dc"
+    }
+  ]
+}

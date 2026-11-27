@@ -1,0 +1,167 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/campus/landscape/uit_flag_vn_v02_sheet.png" id="1_vn"]
+[ext_resource type="Texture2D" path="res://assets/campus/landscape/uit_flag_uit_v02_sheet.png" id="2_uit"]
+[ext_resource type="Texture2D" path="res://assets/campus/landscape/uit_flag_emblem_v02_sheet.png" id="3_emblem"]
+
+[sub_resource type="AtlasTexture" id="Atlas_vn_0"]
+atlas = ExtResource("1_vn")
+region = Rect2(0, 0, 19, 19)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_vn_1"]
+atlas = ExtResource("1_vn")
+region = Rect2(19, 0, 19, 19)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_vn_2"]
+atlas = ExtResource("1_vn")
+region = Rect2(38, 0, 19, 19)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_vn_3"]
+atlas = ExtResource("1_vn")
+region = Rect2(57, 0, 19, 19)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_vn_4"]
+atlas = ExtResource("1_vn")
+region = Rect2(76, 0, 19, 19)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_vn_5"]
+atlas = ExtResource("1_vn")
+region = Rect2(95, 0, 19, 19)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_uit_0"]
+atlas = ExtResource("2_uit")
+region = Rect2(0, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_uit_1"]
+atlas = ExtResource("2_uit")
+region = Rect2(17, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_uit_2"]
+atlas = ExtResource("2_uit")
+region = Rect2(34, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_uit_3"]
+atlas = ExtResource("2_uit")
+region = Rect2(51, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_uit_4"]
+atlas = ExtResource("2_uit")
+region = Rect2(68, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_uit_5"]
+atlas = ExtResource("2_uit")
+region = Rect2(85, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_emblem_0"]
+atlas = ExtResource("3_emblem")
+region = Rect2(0, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_emblem_1"]
+atlas = ExtResource("3_emblem")
+region = Rect2(17, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_emblem_2"]
+atlas = ExtResource("3_emblem")
+region = Rect2(34, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_emblem_3"]
+atlas = ExtResource("3_emblem")
+region = Rect2(51, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_emblem_4"]
+atlas = ExtResource("3_emblem")
+region = Rect2(68, 0, 17, 18)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_emblem_5"]
+atlas = ExtResource("3_emblem")
+region = Rect2(85, 0, 17, 18)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_vn_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_vn_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_vn_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_vn_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_vn_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_vn_5")
+}],
+"loop": true,
+"name": &"vn",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_uit_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_uit_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_uit_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_uit_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_uit_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_uit_5")
+}],
+"loop": true,
+"name": &"uit",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_emblem_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_emblem_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_emblem_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_emblem_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_emblem_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_emblem_5")
+}],
+"loop": true,
+"name": &"emblem",
+"speed": 7.0
+}]

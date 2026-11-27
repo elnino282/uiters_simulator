@@ -49,7 +49,9 @@ func _bodies() -> Array[Node]:
 func _test_props() -> void:
 	var roads: Array[PackedVector2Array] = []
 	for node in main.get_node("CampusGroundV02/Roads").get_children():
-		roads.append((node as Polygon2D).polygon)
+		# Slivers hidden by main.tscn (under the Sân cờ plaza) are not drawn, so they are not roads to keep off.
+		if (node as Polygon2D).visible:
+			roads.append((node as Polygon2D).polygon)
 	var fractional := PackedStringArray()
 	var on_road := PackedStringArray()
 	var wrong_layer := PackedStringArray()
@@ -104,8 +106,7 @@ func _test_san_co() -> void:
 	check(san_co != null, "World/Landscape/SanCo exists")
 	if san_co == null:
 		return
-	for i in 5:
-		check(san_co.get_node_or_null("Flagpole%d" % i) != null, "SanCo has Flagpole%d" % i)
+	_test_san_co_flags(san_co)
 	check(san_co.get_node_or_null("UITSculpture") is StaticBody2D, "SanCo has UITSculpture")
 	check(san_co.get_node_or_null("WelcomeSign") is StaticBody2D, "SanCo has WelcomeSign")
 	var ground := main.get_node_or_null("SanCoGround") as Node2D
@@ -128,3 +129,34 @@ func _test_san_co() -> void:
 	]:
 		var stray := main.get_node_or_null(stray_path) as CanvasItem
 		check(stray != null and not stray.visible, "Stray GroundV02 sliver %s is hidden" % stray_path)
+
+
+## Line-up after the owner's photos: bare, white emblem, national (tallest), UIT, bare; all behind the sculpture.
+func _test_san_co_flags(san_co: Node2D) -> void:
+	const EXPECTED: Array[StringName] = [&"", &"emblem", &"vn", &"uit", &""]
+	const SCULPTURE_HEIGHT := 21.0
+	var poles: Array[SanCoFlagpole] = []
+	for i in 5:
+		var pole := san_co.get_node_or_null("Flagpole%d" % i) as SanCoFlagpole
+		check(pole != null, "SanCo has Flagpole%d (SanCoFlagpole)" % i)
+		if pole != null:
+			poles.append(pole)
+	if poles.size() != 5:
+		return
+	var starts: Dictionary = {}
+	for i in 5:
+		var pole := poles[i]
+		var flag := pole.get_node("Flag") as AnimatedSprite2D
+		check_eq(pole.flag, EXPECTED[i], "Flagpole%d flies the expected flag" % i)
+		check_eq(flag.visible, EXPECTED[i] != &"", "Flagpole%d flag visibility matches" % i)
+		if flag.visible:
+			check(flag.is_playing() and flag.animation == EXPECTED[i], "Flagpole%d flag waves (%s)" % [i, flag.animation])
+			starts["%d:%.2f" % [flag.frame, flag.frame_progress]] = true
+		if i != 2:
+			check(poles[2].pole_height() > pole.pole_height(), "The national flag's pole is taller than Flagpole%d" % i)
+	check(starts.size() == 3, "The three flags start at different points of the wave (%s)" % [starts.keys()])
+	var sculpture := san_co.get_node_or_null("UITSculpture") as Node2D
+	if sculpture != null:
+		for pole in poles:
+			check(pole.position.y < sculpture.position.y - SCULPTURE_HEIGHT,
+				"%s stands behind the UIT sculpture (y %s)" % [pole.name, pole.position.y])
