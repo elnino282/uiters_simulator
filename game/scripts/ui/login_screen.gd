@@ -1,7 +1,8 @@
 class_name LoginScreen
 extends Control
-## The login screen (G3, Figma 56:42 "01 · Vào game", half scale): the gate under a sky, the UITERS logo and a wood
-## panel. On the Web build Google's own sign-in button sits over the "Đăng nhập Google UIT" slot (GoogleSignInWeb);
+## The login screen (G3; owner 2026-11-28): a UIT student card over the Sân cờ key art, with a band in the UIT
+## blue, the mascot Đậu Đậu as its photo and the card's empty fields. On the Web build Google's own sign-in button sits over the
+## "Đăng nhập bằng Google" slot (GoogleSignInWeb);
 ## a desktop build cannot show Google's sign-in, so a development server offers a name field instead. Only a view: it
 ## emits what the player chose and shows the server's answer. The guest button and Cài đặt are hidden for now.
 

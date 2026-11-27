@@ -54,6 +54,8 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 		return LoginRules.Refusal.NONE
 	var sub := ""
 	var name := ""
+	# Google's own order of the name, the default before 2026-11-28.
+	var old_default := ""
 	if kind == NetLobby.LOGIN_DEV:
 		if not dev_login:
 			return _refuse(peer_id, LoginRules.Refusal.DEV_LOGIN_OFF)
@@ -68,12 +70,17 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 		if reason != LoginRules.Refusal.NONE:
 			return _refuse(peer_id, reason)
 		sub = "google:" + str(check.claims.get("sub", ""))
-		name = LoginRules.default_name(str(check.claims.get("name", "")))
+		name = LoginRules.name_from_claims(check.claims)
+		old_default = LoginRules.default_name(str(check.claims.get("name", "")))
 	if not is_connected.call():
 		return LoginRules.Refusal.NONE
 	if not accounts.is_open():
 		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
 	var account := accounts.find_or_create(sub, name)
+	# An account still carrying the old default (never renamed by the player) gets the family name first.
+	if not account.is_new and not name.is_empty() and account.name == old_default and account.name != name:
+		accounts.set_name(account.id, name)
+		account.name = name
 	if _account_of.values().has(account.id):
 		return _refuse(peer_id, LoginRules.Refusal.ALREADY_ONLINE)
 	_account_of[peer_id] = account.id

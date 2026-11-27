@@ -80,15 +80,7 @@ func _test_title_navigation() -> void:
 	var quit_button := screen.get_node("%Quit") as UiMenuButton
 	var hint := screen.get_node("%Hint") as Label
 	check(screen.get_node_or_null("%Continue") == null, "No Tiếp tục: there is no local save")
-	var fullscreen := screen.get_node("%Fullscreen") as UiMenuButton
-	await tap_action(&"ui_right")
-	check(fullscreen.has_focus(), "ui_right reaches Toàn màn hình")
-	var asked := record(screen.fullscreen_requested)
-	await tap_action(&"ui_accept")
-	check_eq(asked, [[true]], "Toàn màn hình asks for fullscreen")
-	check_eq(fullscreen.text, TitleScreen.FULLSCREEN_OFF, "and then offers the way back")
-	await tap_action(&"ui_accept")
-	check(asked.size() == 2 and asked[1] == [false] and fullscreen.text == TitleScreen.FULLSCREEN_ON, "A second press asks to leave it")
+	check(screen.get_node_or_null("%Fullscreen") == null, "No Toàn màn hình on the title (owner, 2026-11-28): it is a setting in the Esc menu")
 	await tap_action(&"ui_right")
 	check(quit_button.has_focus(), "ui_right reaches Thoát")
 	await tap_action(&"ui_right")
@@ -112,7 +104,7 @@ func _test_title_navigation() -> void:
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size() + quit_calls.size(), 0, "A locked button does not press")
 	await tap_action(&"ui_left")
-	check(fullscreen.has_focus() and hint.text.is_empty(), "The lock reason clears when focus leaves")
+	check(start.has_focus() and hint.text.is_empty(), "The lock reason clears when focus leaves")
 	cell.free()
 
 
@@ -125,7 +117,7 @@ func _test_title_web() -> void:
 	check(not quit_button.visible, "Thoát hides on Web")
 	await tap_action(&"ui_right")
 	await tap_action(&"ui_right")
-	check((screen.get_node("%Fullscreen") as Button).has_focus(), "Focus stops at Toàn màn hình and never lands on the hidden Thoát")
+	check((screen.get_node("%Start") as Button).has_focus(), "Focus stays on Bắt đầu and never lands on the hidden Thoát")
 	cell.free()
 
 
@@ -139,14 +131,14 @@ func _test_title_layout() -> void:
 	check_eq((screen.get_node("%Hint") as Label).theme_type_variation, &"UiMetaLabel", "Lock reason uses the label tier")
 	# Opening Experience (2026-11-25): the buttons are one row on the plaza, and nothing covers the monument.
 	var row: Array[Rect2] = []
-	for button: Control in [screen.get_node("%Start"), screen.get_node("%Fullscreen"), screen.get_node("%Quit")]:
+	for button: Control in [screen.get_node("%Start"), screen.get_node("%Quit")]:
 		row.append(button.get_global_rect())
 	for i in row.size():
 		check_eq(row[i].size.y, BUTTON_HEIGHT, "Title button %d height" % i)
 		check_eq(row[i].position.y, row[0].position.y, "Title button %d sits on the row" % i)
 		if i > 0:
 			check_eq(row[i].position.x - row[i - 1].end.x, BUTTON_GAP, "Title button %d gap" % i)
-	check_eq(row[0].position.x + row[2].end.x, SCREEN_SIZE.x, "The row is centred")
+	check_eq(row[0].position.x + row[-1].end.x, SCREEN_SIZE.x, "The row is centred")
 	var panel := (screen.get_node("%Panel") as Control).get_global_rect()
 	check(not panel.intersects(TITLE_FLAGS) and not panel.intersects(TITLE_MONUMENT), "The flags, the letters, the sign and the planters stay in view")
 	_check_screen(screen, "Title")

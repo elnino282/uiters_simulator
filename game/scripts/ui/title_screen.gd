@@ -13,8 +13,6 @@ extends Control
 
 signal start_requested
 signal quit_requested
-## Toàn màn hình was pressed: `on` is what the player asked for.
-signal fullscreen_requested(on: bool)
 
 ## The persistent shell (PD-018); it loads the campus level itself.
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -30,8 +28,6 @@ const SHUTTER_SECONDS := 0.3
 ## never held and a title run on its own always waited the whole OPENING_WAIT (fixed 2026-11-25).
 const OPENING_DONE_JS := "(window.uitersOpening === undefined || window.uitersOpeningDone === true) ? 1 : 0"
 const OPENING_WAIT := 6.0
-const FULLSCREEN_ON := "Toàn màn hình"
-const FULLSCREEN_OFF := "Thoát toàn màn hình"
 
 ## Off: the buttons only emit their signals.
 @export var handle_navigation: bool = true
@@ -39,8 +35,6 @@ const FULLSCREEN_OFF := "Thoát toàn màn hình"
 @export var auto_focus: bool = true
 ## Off: no motion, the settled screen at once.
 @export var animate: bool = true
-## Where the fullscreen choice is remembered, with the settings page's own (tests use their own file).
-@export var settings_path: String = LocalSettings.DEFAULT_PATH
 
 ## Tells whether the page's loading screen is gone (tests give their own).
 var opening_done: Callable = page_opening_done
@@ -52,7 +46,6 @@ var _touch_enabled: bool = false
 @onready var _shutter_top: ColorRect = %ShutterTop
 @onready var _shutter_bottom: ColorRect = %ShutterBottom
 @onready var _start: UiMenuButton = %Start
-@onready var _fullscreen: UiMenuButton = %Fullscreen
 @onready var _quit: UiMenuButton = %Quit
 @onready var _hint: Label = %Hint
 
@@ -61,10 +54,8 @@ func _ready() -> void:
 	apply_platform(OS.has_feature("web"))
 	PixelScale.apply(get_window())
 	_start.pressed.connect(_on_start_pressed)
-	_fullscreen.pressed.connect(_on_fullscreen_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
-	show_fullscreen(is_fullscreen())
-	for button: UiMenuButton in [_start, _fullscreen, _quit]:
+	for button: UiMenuButton in [_start, _quit]:
 		button.focus_entered.connect(_show_lock_reason.bind(button))
 	if auto_focus:
 		_start.grab_focus()
@@ -83,7 +74,7 @@ func _input(event: InputEvent) -> void:
 ## the buttons sit in one row on the plaza, which has no room for wider ones.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	for button: UiMenuButton in [_start, _fullscreen, _quit]:
+	for button: UiMenuButton in [_start, _quit]:
 		TouchUi.apply_min_height(button, on)
 
 
@@ -119,6 +110,9 @@ func _process(_delta: float) -> void:
 ## A browser tab cannot be closed by the game, so Web builds have no Thoát.
 func apply_platform(is_web: bool) -> void:
 	_quit.visible = not is_web
+	# The panel is as wide as the buttons it shows and stays centred.
+	_panel.offset_left = 0.0
+	_panel.offset_right = 0.0
 
 
 func _show_lock_reason(button: UiMenuButton) -> void:
@@ -149,26 +143,6 @@ func _close_shutter() -> void:
 		_shutter_top.offset_bottom = stepped
 		_shutter_bottom.offset_top = -stepped, 0.0, half, SHUTTER_SECONDS)
 	await tween.finished
-
-
-static func is_fullscreen() -> bool:
-	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
-
-
-## The button names what a press will do.
-func show_fullscreen(on: bool) -> void:
-	_fullscreen.text = FULLSCREEN_OFF if on else FULLSCREEN_ON
-
-
-## A press is an input event, which is what a browser needs to allow fullscreen. The choice is saved where the
-## settings page keeps its own.
-func _on_fullscreen_pressed() -> void:
-	var on := _fullscreen.text == FULLSCREEN_ON
-	fullscreen_requested.emit(on)
-	show_fullscreen(on)
-	if handle_navigation:
-		SettingsPage.apply_fullscreen(on)
-		LocalSettings.new(settings_path).set_value(SettingsPage.SECTION, "fullscreen", on)
 
 
 func _on_quit_pressed() -> void:

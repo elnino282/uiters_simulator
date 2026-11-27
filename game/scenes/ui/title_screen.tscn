@@ -32,9 +32,7 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -228.0
 offset_top = -8.0
-offset_right = 228.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -58,14 +56,6 @@ custom_minimum_size = Vector2(144, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Bắt đầu"
-script = ExtResource("2_button")
-
-[node name="Fullscreen" type="Button" parent="Panel/Frame/Content/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(144, 24)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Toàn màn hình"
 script = ExtResource("2_button")
 
 [node name="Quit" type="Button" parent="Panel/Frame/Content/Buttons"]

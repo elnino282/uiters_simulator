@@ -1,6 +1,7 @@
 class_name BuildingOcclusionController
 extends Node
-## Y-sort-aware smooth radial cutout controller for campus buildings (PD-073).
+## Y-sort-aware pixel window controller for campus buildings (PD-073): a small window with a dithered rim opens in
+## the wall around the player by growing; nothing is blurred or half transparent (owner, 2026-11-28).
 ## Assigns one shared ShaderMaterial per building to its Upper*/Porch sprites (and single-sprite buildings such as
 ## Tòa A's building_07) at runtime without modifying generated CampusPixelArt.tscn or breaking PD-024..030 Y-sorting.
 ## A building fades only when an opaque pixel of a sprite with pivot_y > player_feet_y actually covers the player's
@@ -29,10 +30,8 @@ const BODY_RECT_SIZE := Vector2(16.0, 26.0)
 @export var fade_in_duration: float = 0.16
 @export var fade_out_duration: float = 0.22
 @export var body_center_offset: Vector2 = Vector2(0.0, -14.0)
-@export var outer_radii: Vector2 = Vector2(56.0, 68.0)
-@export_range(0.1, 0.9) var inner_ratio: float = 0.46
-@export_range(0.0, 1.0) var core_alpha: float = 0.08
-@export_range(1.0, 32.0) var y_feather: float = 10.0
+@export var outer_radii: Vector2 = Vector2(30.0, 38.0)
+@export_range(0.1, 0.9) var inner_ratio: float = 0.6
 
 var _buildings: Array[Dictionary] = []
 var _image_cache: Dictionary = {}
@@ -158,8 +157,6 @@ func _register_building(label: String, sprites: Array[Sprite2D]) -> void:
 	mat.set_shader_parameter(&"fade_strength", 0.0)
 	mat.set_shader_parameter(&"outer_radii", outer_radii)
 	mat.set_shader_parameter(&"inner_ratio", inner_ratio)
-	mat.set_shader_parameter(&"core_alpha", core_alpha)
-	mat.set_shader_parameter(&"y_feather", y_feather)
 	var items: Array[Dictionary] = []
 	var bounds := Rect2()
 	var has_bounds := false

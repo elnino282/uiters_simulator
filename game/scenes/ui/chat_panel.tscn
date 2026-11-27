@@ -1,20 +1,21 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/chat_panel.gd" id="1_chat"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
 
 [node name="ChatPanel" type="PanelContainer"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
+offset_left = 8.0
 offset_top = -8.0
-offset_right = 230.0
+offset_right = 8.0
 offset_bottom = -8.0
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"OnlinePanel"
+theme_type_variation = &"HudChip"
 script = ExtResource("1_chat")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:145 (Khung chat, HUD 04), half scale"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:145 (Khung chat, HUD 04), half scale: the open box. Closed it folds to a thin line (owner, 2026-11-28; ChatPanel)."
 
 [node name="Rows" type="VBoxContainer" parent="."]
 layout_mode = 2
@@ -31,7 +32,26 @@ scroll_following = true
 autowrap_mode = 3
 shortcut_keys_enabled = false
 
+[node name="Hint" type="HBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Key" type="Control" parent="Rows/Hint"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_key")
+text = "Enter"
+
+[node name="Label" type="Label" parent="Rows/Hint"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Chat"
+
 [node name="InputRow" type="HBoxContainer" parent="Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
 

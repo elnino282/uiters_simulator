@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="1_key"]
+[ext_resource type="Script" path="res://scripts/ui/key_hints.gd" id="2_hints"]
 
 [node name="KeyHints" type="PanelContainer"]
 anchors_preset = 3
@@ -8,15 +9,16 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -10.0
+offset_left = -8.0
 offset_top = -8.0
-offset_right = -10.0
+offset_right = -8.0
 offset_bottom = -8.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"OnlinePanel"
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:184 (Phím nhanh, HUD 04), half scale"
+theme_type_variation = &"HudChip"
+script = ExtResource("2_hints")
+metadata/note = "Owner, 2026-11-28: a thin line (HudChip) instead of the wood panel of Figma 57:184; the words fold away after a while (KeyHints)."
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2

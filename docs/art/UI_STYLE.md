@@ -19,6 +19,27 @@ chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem th�
 > **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
 > `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
 
+> **28/11/2026 (chủ dự án, bản production):**
+> - **Màn logo:** khẩu hiệu viết hoa "CHỌN UIT, CHỌN ĐỂ DẪN ĐẦU" và dòng "NHẤN ĐỂ BẮT ĐẦU" dùng Uiters Pixel Bold
+>   16 px (chữ khối như chữ "UIT" trong logo), vẫn màu xanh logo `#0954d3`. Màn tải Web không còn dòng "Dự án của
+>   sinh viên UIT…"; tiêu đề tab là "UITERS".
+> - **Màn tiêu đề:** không còn nút "Toàn màn hình" (vẫn có trong Esc → Cài đặt). Khung nút rộng vừa các nút đang hiện.
+> - **Đăng nhập = thẻ sinh viên UIT.** Nền là ảnh Sân cờ của màn tiêu đề (`ui_title_flag_yard_v01`) dưới lớp phủ
+>   `#222034` alpha 0.50. Thẻ rộng 320, viền mực 2 px, nền giấy; dải đầu **xanh UIT `#0954d3`** (viền dưới `#0f2c96`)
+>   với chữ "UITERS" Uiters Pixel Bold 32 màu trắng và "THẺ SINH VIÊN"; ô ảnh thẻ là chân dung linh vật **Đậu Đậu** 88×88 đúng
+>   từng pixel (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống; nút "Đăng nhập bằng Google"; dòng "Dùng tài khoản sinh viên UIT".
+>   Không còn "v0.1" và "Chỉ nhận email @gm.uit.edu.vn". **Đây là ngoại lệ của mục 1** (không dùng xanh dương): xanh
+>   UIT chỉ dùng trên tấm thẻ này, đúng quy tắc "dải màu thương hiệu chỉ cho vật mang thương hiệu UIT" của STYLE_GUIDE.
+>   Thay cho khung Figma 56:42 và ghi chú audit Sprint 3 về màn đăng nhập bên dưới.
+> - **HUD trong phòng gọn lại** để nhường màn hình cho campus (thay số đo ở mục "HUD trong phòng"). Biến thể theme mới
+>   `HudChip`: nền giấy, viền gỗ 1 px, lề trong 6/2. Các thẻ cách mép 8 px.
+>   - Phòng: một dòng "Phòng UIT chung · 8/20" (phòng riêng thêm nút "Sao chép mã").
+>   - Đồng hồ: một dòng "T7 28/11 · 01:26"; dòng "Đêm · Khám phá 44%" chỉ hiện 4 giây khi buổi hoặc phần trăm đổi.
+>   - Chat: khi đóng (có bàn phím) chỉ còn thẻ phím "Enter Chat"; có tin mới thì hiện 2 dòng cuối trong 8 giây rồi ẩn.
+>     Mở ra vẫn là khung gỗ 220 px như cũ. Trên màn cảm ứng khung giữ ô nhập để chạm vào.
+>   - Phím nhanh: thẻ mỏng; chữ "Bản đồ", "Menu" hiện 10 giây đầu rồi chỉ còn hai phím M, Esc.
+>   - Không có hiệu ứng mờ dần: thẻ hiện hoặc ẩn hẳn (mục 1).
+
 ## 1. Quyết định UI-1 (06/11/2026)
 
 - Hướng: **A · Sổ tay gỗ thuần**, **không dùng xanh dương** (đã bỏ dải xanh UIT ngày 06/11/2026). Bản sắc

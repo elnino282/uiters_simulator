@@ -4,7 +4,7 @@ extends Resource
 ## Times are seconds. The slogan appears in parts, each at its cue after the voice starts.
 
 @export_group("Texts")
-@export var press_text: String = "Nhấn để bắt đầu"
+@export var press_text: String = "NHẤN ĐỂ BẮT ĐẦU"
 ## The slogan cut where the voice pauses; joined, they are the line on screen.
 @export var slogan_parts: PackedStringArray = PackedStringArray()
 ## Seconds after the voice starts at which each part appears; as many as slogan_parts.

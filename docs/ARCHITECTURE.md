@@ -222,12 +222,13 @@ autoload, node type or decision.
   and UI text is Be Vietnam Pro (Medium, Bold; theme default 10 px, `OnlineSubheading` 16 px); display text
   (`UiTitleLabel`, `OnlineLogo`, `OnlineHeading`) stays Uiters Pixel v2. Pixel art keeps nearest filtering.
 - **Building occlusion (2026-11-25, PD-073, same branch):** `BuildingOcclusionController` in `main.tscn` opens a
-  radial cutout in a building's upper sprites when they really cover the player, and `PlayerSilhouette` in
+  small pixel window (clear inside, ordered-dither rim, opening by growing; 2026-11-28, it was a soft radial fade) in a
+  building's upper sprites when they really cover the player, and `PlayerSilhouette` in
   `player.tscn` draws the player's rimmed silhouette over the occluder; `building_occlusion_test` covers both.
 - **White ground (2026-11-25, owner):** the boot splash, the Web loading page and the game's icon use white
   (`#ffffff`), outside `upl_core_v1` on purpose: `ui_logo_uit_mark_v02` (the mark on white), `app_icon_uit_v02`
-  (the emblem alone, no word and no frame). The splash's prompt and slogan are Be Vietnam Pro Bold 20 px in the
-  logo's blue. Where the text below says "paper colour" for the splash or the loading page, read white.
+  (the emblem alone, no word and no frame). The splash's prompt and slogan are upper case in Uiters Pixel Bold 16 px (2026-11-28; they were
+  Be Vietnam Pro Bold 20 px), in the logo's blue. Where the text below says "paper colour" for the splash or the loading page, read white.
 - **Boot splash and loading screen (2026-11-25, PD-071):** the main scene is `scenes/boot/splash.tscn` (`BootSplash`,
   `scripts/boot/boot_splash.gd`): a light screen in the UI's paper colour, the pixel UIT logo
   (`ui_logo_uit_mark_v01`) in its middle with no frame, and text in the logo's blue. **Web:** the page's loading
@@ -302,8 +303,8 @@ autoload, node type or decision.
   `size_changed` signal and no `NOTIFICATION_WM_SIZE_CHANGED` to nodes when the window is resized (measured), so
   nothing can be listened to. `web/shell.html` places Google's sign-in button with the same rule. Measured: a
   1366x650 window shows the game at 1155x650 (85 % of the window, was 26 %); 1000x700 at 80 % (was 33 %); windows of
-  1280x720 and more are unchanged (2x or 3x). The title screen has **Toàn màn hình**, saved with the settings page's
-  own choice: fullscreen on a 1366x768 laptop is 2x.
+  1280x720 and more are unchanged (2x or 3x). Fullscreen is a setting in the Esc menu (the title screen's
+  **Toàn màn hình** button was removed on 2026-11-28): fullscreen on a 1366x768 laptop is 2x.
 - **Hidden campus nodes: measured and left alone.** The generated campus has 4,349 nodes in hidden Phase 02 layers
   (`ReviewLayer` 1,976, `RoadLayer` 727, `PavementLayer` 698, `GroundLayer` 650, `Details` 298). Packed as a binary
   scene without them, the campus loads in 131 ms instead of 133 ms and instantiates in 15 ms instead of 17 ms; memory

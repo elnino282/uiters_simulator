@@ -66,6 +66,11 @@ func _test_registration_and_materials() -> void:
 	var toa_a_mat := toa_a.material as ShaderMaterial
 	check(toa_a_mat != null and toa_a_mat.shader != null and toa_a_mat.shader.resource_path == SHADER_PATH,
 			"Tòa A (building_07) uses building_occlusion.gdshader")
+	# Owner, 2026-11-28: a small pixel window with a dithered rim, not a soft blurred hole.
+	var radii: Vector2 = toa_a_mat.get_shader_parameter(&"outer_radii")
+	check(radii.x <= 32.0 and radii.y <= 40.0, "The window is small: it keeps the building readable (%s)" % radii)
+	var code := BuildingOcclusionController.SHADER.code
+	check(code.contains("BAYER") and not code.contains("smoothstep") and not code.contains("mix("), "Its rim is an ordered dither: no pixel is blended or half transparent")
 	check_eq(silhouette.z_index, 50, "PlayerSilhouette draws above buildings (0) and canopies (1) and under OverheadLabels (100)")
 
 

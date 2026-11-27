@@ -1,0 +1,13 @@
+Create exactly ONE square image (1024x1024).
+
+Style: premium 16-bit pixel art (SNES era), crisp visible chunky pixels, limited palette, strong dark outline, 3-tone cel shading, no smooth gradients, no blur, no photo-realism, no 3D render look. It is a student ID-card portrait photo for a cosy top-down pixel-art university game.
+
+No text, no letters, no numbers, no watermark, no signature, no UI, no border, no frame, no grid. The ONLY mark allowed anywhere is one small plain white oval emblem on the chest of the shirt; nothing carries any character, letter or word.
+
+The FIRST, SECOND and THIRD attached images are photos of the same plush toy: copy this exact character. Do not copy the photo backgrounds, hands, or other objects.
+
+Subject: the university mascot, a chubby plush giant panda, seen straight from the FRONT, looking at the viewer, head and shoulders only (a bust portrait, cut off below the chest). Big round fluffy white head; two round black fluffy ears on the top corners; large black oval eye patches that slant slightly outward; round shiny amber-brown eyes with a dark pupil and a small highlight; a small white muzzle with a little black nose and a simple curved smiling "w" mouth. On the top of the head, slightly to the left of centre, a small bright lime-green sprout of exactly two pointed leaves. Black fluffy arms at the sides. It wears a bright royal-blue short-sleeved T-shirt with the one small white oval emblem on the chest. Friendly, calm, cute.
+
+Framing: the tips of the leaves about 8 percent below the top edge of the canvas; the head fills most of the upper two thirds; the blue shirt and shoulders reach the bottom edge and are cut by it, like an ID photo; centred horizontally; a small margin left and right of the ears.
+
+Everything is drawn with solid, fully opaque pixels. Background: one solid flat pale sky-blue colour everywhere behind the panda, like an ID-photo backdrop; no gradient, no shadow, no pattern, no objects.

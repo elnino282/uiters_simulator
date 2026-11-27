@@ -24,6 +24,7 @@ signal title_shown
 
 enum State { WAIT_PAGE, PRESS, INTRO, TITLE }
 
+const WINDOW_TITLE := "UITERS"
 const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
 ## The whole intro (desktop), and the same without the logo's blocks (Web, where the loading page showed them).
 const INTRO := &"intro"
@@ -95,6 +96,9 @@ var _preloaded: Dictionary[String, PackedScene] = {}
 
 
 func _ready() -> void:
+	# The window and the browser tab carry the game's name; `application/config/name` stays as it is, because the
+	# user-data folder is named after it.
+	get_window().title = WINDOW_TITLE
 	PixelScale.apply(get_window())
 	SettingsPage.apply_saved(LocalSettings.new(settings_path))
 	_prompt.text = config.press_text
@@ -270,7 +274,6 @@ func _finish() -> void:
 	if packed == null:
 		packed = load(TITLE_SCENE) as PackedScene
 	title = packed.instantiate() as TitleScreen
-	title.settings_path = settings_path
 	# The title's buttons rise only when the light screen has opened on them.
 	title.opening_done = func() -> bool: return _title_revealed
 	title.start_requested.connect(_on_title_start)
