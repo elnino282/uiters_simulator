@@ -3055,7 +3055,7 @@
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "Pending: project owner (one take generated, not yet reviewed)",
-      "rights": "Đậu Đậu is the mascot of the University of Information Technology; the owner supplied the photos and asked for the mascot on the login card on 2026-11-28. Where the photos come from was not recorded. A student project.",
+      "rights": "Đậu Đậu is the mascot of the University of Information Technology; the photos in game/references/mascot_dau_dau/ are the owner's own (confirmed 2026-11-28), and the owner asked for the mascot on the login card that day. A student project.",
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_portrait_dau_dau_v01.json"

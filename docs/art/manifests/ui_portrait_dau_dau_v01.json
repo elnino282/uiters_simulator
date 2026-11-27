@@ -14,7 +14,7 @@
   },
   "campus_verified": false,
   "provenance": "Generated on 2026-11-28 with Agent Sprite Forge (generate2dsprite via generate2dmedia route_media.py, route local:codex-cli, model codex-image_gen, the owner's own Codex sign-in, estimate 0 USD) from the prompt game/art_source/ui_portrait_dau_dau_v01/prompt.txt and the owner's three photos of the plush toy in game/references/mascot_dau_dau/ (take1/job.json has the sha256). Pixel finish by game/art_source/ui_portrait_dau_dau_v01/make_portrait.py (Claude Code): area downscale of the 1254x1254 take to 88x88 and one 24-colour palette, no dither. The colours are the portrait's own, not snapped to upl_core_v1. The shirt's UIT logo and words are left out (one plain white oval instead): they do not read at this size.",
-  "rights": "Đậu Đậu is the mascot of the University of Information Technology; the owner supplied the photos and asked for the mascot on the login card on 2026-11-28. Where the photos come from was not recorded. A student project.",
+  "rights": "Đậu Đậu is the mascot of the University of Information Technology; the photos in game/references/mascot_dau_dau/ are the owner's own (confirmed 2026-11-28), and the owner asked for the mascot on the login card that day. A student project.",
   "reviewer": "Pending: project owner (one take generated, not yet reviewed)",
   "files": [
     {
