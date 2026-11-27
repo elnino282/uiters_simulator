@@ -1,0 +1,308 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/badminton_prototype_test.gd
+## The badminton playtest scene (PD-074): its keys (no new physical key, PD-046), the flow setup → match → pause →
+## result → again, the records kept on the device, the view following the match with the badminton art (the court
+## set's table agrees with the match, the athletes' poses and rackets, the net's two layers), and that the feel never
+## changes the match.
+
+const SCREEN := preload("res://scenes/minigames/badminton/prototype.tscn")
+const Page = BadmintonScreen.Page
+const Phase = BadmintonMatch.Phase
+const SETTINGS := "user://badminton_prototype_test.cfg"
+
+var _bot: BadmintonAI
+var _screen: BadmintonScreen
+
+
+func run_tests() -> void:
+	_bindings()
+	_art_tables()
+	await _art_on_court()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
+	physics_frame.connect(_drive)
+	await _flow()
+	await _feel_leaves_the_match_alone()
+	physics_frame.disconnect(_drive)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
+	check(true, "Ran to the end")
+
+
+## Before each tick of the screen: a computer player holds seat 0's buttons, as a person's keys would.
+func _drive() -> void:
+	if _bot != null and is_instance_valid(_screen) and _screen.page == Page.LIVE and _screen.sim != null:
+		_screen.pressed_between_ticks = _bot.decide(_screen.sim)
+
+
+func _bindings() -> void:
+	var others := {}
+	for action in InputMap.get_actions():
+		if String(action).begins_with("bd_") or String(action).begins_with("ui_"):
+			continue
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				others[(event as InputEventKey).physical_keycode] = true
+	for action: StringName in BadmintonScreen.ACTIONS:
+		check(InputMap.has_action(action), "%s is an InputMap action" % action)
+		var keys := InputMap.action_get_events(action)
+		check(not keys.is_empty(), "%s has a key" % action)
+		for event in keys:
+			check(others.has((event as InputEventKey).physical_keycode), "%s uses a key the game already had (PD-046)" % action)
+	check_eq(BadmintonScreen.ACTIONS.size(), 5, "Five actions: left, right, jump, one swing and the slide")
+	for i in BadmintonScreen.ACTIONS.size():
+		check_eq(1 << i, [BadmintonPlayer.Action.LEFT, BadmintonPlayer.Action.RIGHT, BadmintonPlayer.Action.JUMP, BadmintonPlayer.Action.SWING,
+				BadmintonPlayer.Action.DASH][i], "%s is bit %d of the match's buttons" % [BadmintonScreen.ACTIONS[i], i])
+
+
+## The art tables keep the match's geometry and every sprite they name loads.
+func _art_tables() -> void:
+	var art := BadmintonArt.new()
+	check_eq(art.floor_y(), BadmintonMatch.FLOOR, "The court set stands on the match's floor")
+	check_eq([float(art.court["net_x"]), float(art.court["net_top"]), float(art.court["net_depth"])],
+			[BadmintonMatch.NET_X, BadmintonMatch.NET_TOP, BadmintonMatch.NET_DEPTH], "The drawn net is the match's net")
+	check_eq(VersusArt.vector(art.court["back_lines"]), Vector2(BadmintonMatch.LINE_LEFT, BadmintonMatch.LINE_RIGHT), "The drawn back lines are the match's")
+	check_eq(float(art.court["service_line"]), BadmintonMatch.SERVICE_LINE, "The drawn service lines are the match's")
+	var net := art.part("net_back")
+	check_eq(VersusArt.vector(net["position"]).y + float(net["tape_row"]), BadmintonMatch.NET_TOP, "The tape's top row is the height to clear")
+	var missing := PackedStringArray()
+	for layer: Dictionary in art.court["layers"]:
+		if art.texture(str(layer["path"])) == null:
+			missing.append(str(layer["id"]))
+	for id: String in ["net_back", "net_front", "racket", "shuttle", "shuttle_shadow", "athlete_shadow", "fx_hit", "fx_dust", "fx_mark", "fx_arrow"]:
+		if art.part_texture(id) == null:
+			missing.append(id)
+	check(missing.is_empty(), "Every sprite of the court set loads (%s)" % ", ".join(missing))
+	check_eq(art.athlete_layers(1, &"ponytail", true).size(), 3, "An athlete is body, jersey and hair")
+	for move: StringName in [&"idle", &"run", &"jump", &"serve", &"over", &"smash", &"under", &"net", &"slide", &"stun", &"celebrate"]:
+		check(art.has_anim(move) and (art.anim(move)["racket"] as Array).size() == int(art.anim(move)["count"]), "%s has a racket frame for every pose" % move)
+	check_eq([BadmintonArt.direction(Vector2.RIGHT), BadmintonArt.direction(Vector2.DOWN), BadmintonArt.direction(Vector2.LEFT), BadmintonArt.direction(Vector2.UP), BadmintonArt.direction(Vector2(1, -1))],
+			[0, 4, 8, 12, 14], "Sixteen directions, clockwise from screen right")
+
+
+## One tick of `sim` and of the view on it.
+func _advance(court: BadmintonCourtView, sim: BadmintonMatch, left: int = 0, right: int = 0) -> void:
+	sim.step(left, right)
+	court.advance()
+
+
+## The shuttle held at `rel` from seat 0's chest, seat 0 swinging until its racket meets it; the view follows.
+func _struck(court: BadmintonCourtView, rel: Vector2, keys: int, jump_first: bool = false) -> BadmintonMatch:
+	var sim := BadmintonMatch.new()
+	sim.players[0].feet = Vector2(150, BadmintonMatch.FLOOR)
+	sim.put_in_play(Vector2(400, 100), Vector2.ZERO, 1)
+	court.bind(sim, true, false)
+	if jump_first:
+		for i in 12:
+			sim.put_in_play(Vector2(400, 100), Vector2.ZERO, 1)
+			_advance(court, sim, BadmintonPlayer.Action.JUMP if i == 0 else 0)
+	for i in 14:
+		sim.put_in_play(sim.players[0].chest() + rel, Vector2.ZERO, 1)
+		_advance(court, sim, keys | (BadmintonPlayer.Action.SWING if i == 0 else 0))
+		if sim.players[0].hit:
+			break
+	# A hard stroke holds the view for a moment (hitstop): let it show the contact.
+	var held := court.hold > 0
+	while court.hold > 0:
+		court.advance()
+	if held:
+		court.advance()
+	return sim
+
+
+## The athletes take the badminton poses, the racket follows the hand and points at the shuttle on contact, and the
+## net shakes when the shuttle meets it.
+func _art_on_court() -> void:
+	var court := BadmintonCourtView.new()
+	root.add_child(court)
+	await ticks(1)
+	var serve := BadmintonMatch.new(BadmintonMatch.PARAMS, 0)
+	court.bind(serve, true, false)
+	_advance(court, serve)
+	check_eq([court.athletes[0].stance, court.athletes[0].frame, court.athletes[1].stance], [&"serve", 0, &"idle"], "The server holds the shuttle out, the receiver stands ready")
+	check_eq(court.shuttle_frame, 4, "The shuttle is held cork down")
+	check(court.athletes[0].racket.texture != null and court.athletes[0].racket.region_rect.size == Vector2(80, 80), "The athlete carries the racket sprite")
+	_advance(court, serve, BadmintonPlayer.Action.SWING)
+	check_eq([court.athletes[0].stance, court.athletes[0].frame], [&"serve", 1], "A serve is struck underhand")
+	check(court.shuttle_frame != 4 and court.shuttle_frame == BadmintonArt.direction(serve.velocity), "The shuttle flies cork first")
+	var hand := court.art.anchor(&"serve", "hand", 1)
+	check_eq(court.athletes[0].racket.position, hand - Vector2(40, 40), "The racket's grip is on the pose's hand")
+	# [where the shuttle is from the chest, extra keys, jumping, the pose at contact, the stroke]
+	for case: Array in [[Vector2(4, -50), 0, false, &"over", &"drive"], [Vector2(30, 26), 0, false, &"under", &"lift"],
+			[Vector2(30, 26), BadmintonPlayer.Action.RIGHT, false, &"net", &"drop"], [Vector2(40, -30), 0, true, &"smash", &"jump_smash"]]:
+		var sim := _struck(court, case[0], case[1], case[2])
+		var athlete := court.athletes[0]
+		check_eq([sim.last_shot, athlete.stance], [case[4], case[3]], "A %s shows the %s pose" % [case[4], case[3]])
+		var reach := sim.hit_at - sim.players[0].feet - court.art.anchor(athlete.stance, "hand", athlete.frame)
+		check_eq(athlete.racket_frame, BadmintonArt.direction(reach), "At contact the %s racket points at the shuttle" % case[4])
+		check(court.flash_ticks > 0, "A %s sparks" % case[4])
+	# A slide: the pose, the save, the stamina bar going down and grey, the red flash when the breath is gone.
+	var save := BadmintonMatch.new()
+	save.players[0].feet = Vector2(150, BadmintonMatch.FLOOR)
+	var spot := Vector2(290, BadmintonMatch.FLOOR - 12)
+	save.put_in_play(spot, Vector2.ZERO, 1)
+	court.bind(save, true, false)
+	var athlete := court.athletes[0]
+	check(athlete.stamina_share == 1.0 and athlete.can_slide and athlete.stamina_colour() == BadmintonAthlete.STAMINA_COLOURS[0], "A fresh player's bar is full, in its colour")
+	for i in save.params.slide_ticks:
+		if save.last_hitter != 0:
+			save.put_in_play(spot, Vector2.ZERO, 1)
+		_advance(court, save, (BadmintonPlayer.Action.DASH | BadmintonPlayer.Action.RIGHT) if i == 0 else 0)
+		if i == 0:
+			check_eq([athlete.stance, athlete.frame], [&"slide", 0], "The dash key shows the slide")
+	check_eq([save.last_shot, athlete.stance, athlete.frame], [&"save", &"slide", 1], "A save is made sliding low")
+	check(court.audio.played.has(&"slide") and court.dust_ticks >= 0, "The slide is heard")
+	check(athlete.stamina_share < 0.7 and athlete.stamina_share > 0.6, "The bar shows what the slide cost (%.2f)" % athlete.stamina_share)
+	save.players[0].stamina = save.params.slide_cost - 5.0
+	_advance(court, save)
+	check(not athlete.can_slide and athlete.stamina_colour() == BadmintonAthlete.STAMINA_LOW, "Too little for a slide: the bar is grey")
+	var tired := BadmintonMatch.new()
+	tired.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+	tired.players[0].stamina = 10.0
+	court.bind(tired, true, false)
+	_advance(court, tired, BadmintonPlayer.Action.DASH)
+	check(court.athletes[0].tired_ticks > 0 and court.athletes[0].stamina_colour() == BadmintonAthlete.STAMINA_TIRED and court.audio.played.has(&"tired"),
+			"A slide refused for want of breath flashes the bar red, and is heard")
+	check_eq(court.callout, "MỆT!", "The player is told it is out of breath")
+	var miss := BadmintonMatch.new()
+	miss.put_in_play(Vector2(500, 60), Vector2.ZERO, 1)
+	court.bind(miss, true, false)
+	_advance(court, miss, BadmintonPlayer.Action.SWING)
+	for i in 12:
+		miss.put_in_play(Vector2(500, 60), Vector2.ZERO, 1)
+		_advance(court, miss)
+	check(court.audio.played.has(&"whiff"), "A swing through the air is heard")
+	# Into the mesh: both layers of the net shake together, then rest.
+	var netted := BadmintonMatch.new()
+	netted.put_in_play(Vector2(BadmintonMatch.NET_X - 6, BadmintonMatch.NET_TOP + 12), Vector2(700, 0), 0)
+	court.bind(netted, true, false)
+	_advance(court, netted)
+	check(court.net_shake > 0, "A shuttle in the mesh shakes the net")
+	_advance(court, netted)
+	check(court.net_frame != 0 and court.net_front.region_rect == court.art.part_region("net_front", court.net_frame), "The net's front layer shakes with the back one")
+	for i in BadmintonCourtView.NET_SHAKE_TICKS:
+		_advance(court, netted)
+	check_eq(court.net_frame, 0, "The net comes to rest")
+	check(court.get_children().find(court.net_front) > court.get_children().find(court.shuttle_node), "The near half of the net is drawn over the shuttle")
+	court.queue_free()
+	await ticks(1)
+
+
+func _open() -> BadmintonScreen:
+	var screen := SCREEN.instantiate() as BadmintonScreen
+	screen.settings_path = SETTINGS
+	root.add_child(screen)
+	_screen = screen
+	return screen
+
+
+func _button(name: String) -> Button:
+	return _screen.get_node("%" + name) as Button
+
+
+func _label(name: String) -> Label:
+	return _screen.get_node("%" + name) as Label
+
+
+## Runs the live match until it is over and the result is on show.
+func _play_out(limit: int = 30000) -> void:
+	var count := 0
+	while _screen.page == Page.LIVE and count < limit:
+		await physics_frame
+		count += 1
+	await process_frame
+
+
+func _flow() -> void:
+	var screen := _open()
+	await ticks(2)
+	check(screen.page == Page.SETUP and screen.get_node("%Setup").visible and not screen.get_node("%HUD").visible, "It opens on the setup card")
+	check_eq(screen.rival.item_count, 4, "Practice and three levels to pick from")
+	check(_label("Controls").text.contains("J") and _label("Controls").text.contains("A"), "The card tells the keys")
+	check(_label("Records").text.contains("0/3 sao"), "No stars yet")
+	check_eq(screen.court.athletes.size(), 2, "Two athletes stand on the court")
+	# Practice: the other side stands still, the player serves with the real key.
+	screen.rival.select(0)
+	_button("Start").pressed.emit()
+	await ticks(2)
+	check(screen.page == Page.LIVE and screen.ai == null and screen.sim.phase == Phase.SERVE and screen.sim.server == 0, "Practice starts on the player's serve")
+	check(_label("Status").text.contains("giao cầu"), "The HUD says how to serve")
+	var seen := record(screen.sim.event)
+	await tap_action(&"bd_swing")
+	await ticks(2)
+	check(seen.any(func(e: Array) -> bool: return e[0] == &"serve" and e[1] == 0), "The swing key serves")
+	check(screen.court.shown_shuttle.distance_to(screen.sim.shuttle) < 30.0, "The view follows the shuttle")
+	var before := screen.sim.players[0].feet.x
+	var hold := InputEventAction.new()
+	hold.action = &"bd_right"
+	hold.pressed = true
+	Input.parse_input_event(hold)
+	await ticks(10)
+	hold = InputEventAction.new()
+	hold.action = &"bd_right"
+	hold.pressed = false
+	Input.parse_input_event(hold)
+	check(screen.sim.players[0].feet.x > before + 10.0, "The run key moves the player")
+	check(screen.court.athletes[0].position.distance_to(screen.sim.players[0].feet) < 6.0, "The athlete stands where the player is")
+	# Pause and resume with Esc; the match waits.
+	await tap_action(&"pause")
+	check(screen.page == Page.PAUSED and _label("BreakHeading").text == "Tạm dừng" and _button("Continue").visible, "Esc pauses")
+	var frozen := screen.sim.ticks
+	await ticks(5)
+	check_eq(screen.sim.ticks, frozen, "A paused match does not run")
+	await tap_action(&"pause")
+	check_eq(screen.page, Page.LIVE, "Esc resumes")
+	_button("Pause").pressed.emit()
+	_button("SetupButton").pressed.emit()
+	await ticks(1)
+	check_eq(screen.page, Page.SETUP, "The pause leads back to the setup card")
+	# A whole match against the easy level, seat 0 played by a strong computer player.
+	screen.rival.select(1)
+	screen.next_seed = 5
+	_bot = BadmintonAI.new(load("res://data/minigames/badminton/ai_hard.tres") as BadmintonAIParams, 0, 77)
+	_button("Start").pressed.emit()
+	await ticks(2)
+	check(screen.ai != null and screen.level.level_id == &"easy" and screen.sim.phase == Phase.COUNTDOWN, "A match against the computer opens with the 3-2-1")
+	check(_label("Banner").visible and _label("Score").text.contains(screen.level.rival_name), "The HUD counts down and names the rival")
+	await _play_out()
+	check(screen.page == Page.RESULT and screen.sim.phase == Phase.FINISHED, "The match ends on the result card")
+	check_eq(screen.sim.winner, 0, "The strong seat won it")
+	check(_label("BreakHeading").text == "Thắng!" and _label("FinalScore").text.begins_with(str(screen.sim.score[0])), "The card tells the result")
+	check(screen.stars >= 1 and screen.stars == BadmintonScreen.stars_for(screen.sim) and _label("Stars").text == "%d/3 sao" % screen.stars, "And the stars")
+	check(_label("Stats").text.contains("Perfect") and _label("Stats").text.contains(str(screen.sim.longest_rally)), "And the match's numbers")
+	check(not _button("Continue").visible and _button("Replay").text == "Đấu lại", "Play again is offered")
+	var settings := LocalSettings.new(SETTINGS)
+	check_eq(int(settings.value(BadmintonScreen.SETTINGS_SECTION, "stars_easy", 0)), screen.stars, "The stars are kept on the device")
+	check_eq(int(settings.value(BadmintonScreen.SETTINGS_SECTION, "longest_rally", 0)), screen.sim.longest_rally, "And the longest rally")
+	check(screen.court.audio.played.has(&"hit") or screen.court.audio.played.has(&"lift") or screen.court.audio.played.has(&"smash"), "The strokes were heard")
+	# Again, at once.
+	var old := screen.sim
+	_button("Replay").pressed.emit()
+	await ticks(2)
+	check(screen.page == Page.LIVE and screen.sim != old and screen.sim.score[0] == 0, "Play again starts a new match")
+	_button("Pause").pressed.emit()
+	_button("SetupButton").pressed.emit()
+	await ticks(1)
+	check(_label("Records").text.contains("%d/3 sao" % screen.stars), "The setup card shows the stars")
+	_bot = null
+	screen.queue_free()
+	await ticks(2)
+
+
+## The same match with the feel on and with reduced motion: hitstop, shake and slow motion never reach the match.
+func _feel_leaves_the_match_alone() -> void:
+	var results: Array = []
+	for reduced: bool in [false, true]:
+		var screen := _open()
+		await ticks(2)
+		screen.rival.select(1)
+		(screen.get_node("%Reduced") as CheckButton).button_pressed = reduced
+		screen.next_seed = 9
+		_bot = BadmintonAI.new(load("res://data/minigames/badminton/ai_hard.tres") as BadmintonAIParams, 0, 31)
+		_button("Start").pressed.emit()
+		await ticks(1)
+		check_eq(screen.court.reduced_motion, reduced, "Reduced motion reaches the court")
+		await _play_out()
+		results.append([screen.sim.score, screen.sim.ticks, screen.sim.stats[0], screen.sim.stats[1], screen.sim.longest_rally])
+		_bot = null
+		screen.queue_free()
+		await ticks(2)
+	check(results[0] == results[1], "The feel does not change the match (%s against %s)" % [results[0], results[1]])

@@ -82,6 +82,7 @@
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_2.tres" id="107_loc_court_2"]
 [ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings.tscn" id="108_court_markings"]
 [ext_resource type="PackedScene" path="res://scenes/world/football_pitch.tscn" id="109_football_pitch"]
+[ext_resource type="PackedScene" path="res://scenes/world/badminton_court_markings.tscn" id="111_badminton_courts"]
 [ext_resource type="Script" path="res://scripts/world/building_occlusion_controller.gd" id="110_occlusion"]
 [ext_resource type="PackedScene" path="res://scenes/world/san_co_ground.tscn" id="111_san_co_ground"]
 [ext_resource type="PackedScene" path="res://scenes/world/san_co_welcome_sign.tscn" id="112_san_co_welcome"]
@@ -4685,6 +4686,14 @@ rotation = -0.8087828
 position = Vector2(324.5578, -2032.3191)
 rotation = -0.8087828
 
+[node name="BadmintonCourtMarkings1" parent="." instance=ExtResource("111_badminton_courts")]
+position = Vector2(-2080.9124, -1992.3546)
+rotation = -2.3795788
+
+[node name="BadmintonCourtMarkings2" parent="." instance=ExtResource("111_badminton_courts")]
+position = Vector2(-1996.3015, -1858.532)
+rotation = -0.8087828
+
 [node name="GateStreet" parent="." instance=ExtResource("25_street")]
 
 [node name="NetLobby" parent="World" instance=ExtResource("101_net_lobby")]
@@ -4724,6 +4733,23 @@ prompt = "Sân bóng rổ"
 game_id = &"basketball"
 court_id = &"loc_basketball_court_2"
 
+[node name="BadmintonCourts" type="Node2D" parent="World"]
+metadata/note = "UIT Badminton entry points (PD-074 part b) at the centres of the two court areas the owner named as the badminton courts on 2026-11-27 (ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, CAMPUS_REFERENCE.md); provisional, not surveyed. The painted courts and nets are BadmintonCourtMarkings1/2 (display only)."
+
+[node name="Court1" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
+position = Vector2(-2081, -1992)
+subject_id = &"court_badminton_1"
+prompt = "Sân cầu lông"
+game_id = &"badminton"
+court_id = &"loc_badminton_court_1"
+
+[node name="Court2" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
+position = Vector2(-1996, -1859)
+subject_id = &"court_badminton_2"
+prompt = "Sân cầu lông"
+game_id = &"badminton"
+court_id = &"loc_badminton_court_2"
+
 [node name="FootballPitch" type="Node2D" parent="World"]
 metadata/note = "Head football entry point (PD-066) at the centre of the football pitch between Tòa C and the Tòa D plaza (FootballPitchGround, display only); provisional like the courts."
 
@@ -4760,8 +4786,8 @@ readable_signs = [NodePath("../World/GateA/StoneSignReader")]
 spawns = NodePath("../World/Spawns")
 exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor")]
 camera = NodePath("../Camera2D")
-minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry")]
-play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry")]
+minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
+play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1")]
 metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost loads the campus."
 
 [node name="BuildingOcclusion" type="Node" parent="." node_paths=PackedStringArray("player", "canopies", "silhouette")]

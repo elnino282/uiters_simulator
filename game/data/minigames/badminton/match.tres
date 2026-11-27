@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="BadmintonParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/badminton/core/badminton_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

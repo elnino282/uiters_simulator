@@ -77,6 +77,15 @@
 - Lớp học có thử thách riêng từ C7 (24/11): học trọn một buổi; đúng 5 câu trong một buổi.
 - **Chưa có:** chuỗi ngày, mục tiêu tuần, phụ kiện thưởng. Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
+### 2e. Cầu lông (PD-074; trên campus từ 27/11)
+- **Đấu máy 1v1**, nhìn ngang, ba mức Dễ / Vừa / Khó. Luật arcade có biên sân: chạm 7, cách 2, trần 10; ai thắng điểm thì giao cầu.
+- **Một nút đánh.** Cú đánh do vị trí của cầu quanh ngực lúc chạm quyết định (clear, drive, smash khi nhảy, đỡ nâng, cứu cầu); giữ hướng về lưới là bỏ nhỏ. Chạm đúng mặt vợt là **Perfect**; chạm sớm dễ ra ngoài, chạm muộn dễ rúc lưới.
+- **Lưới và giao cầu theo luật thật (26/11):** lưới chỉ có mắt lưới ở nửa trên, cầu chui gầm lưới là lỗi; người giao đứng yên trong ô giao cầu, người nhận đứng sau vạch giao cầu ngắn, quả giao rơi trước vạch là lỗi.
+- **Thể lực và trượt cứu cầu (27/11):** vung hụt, smash và trượt tốn thể lực; hết hơi thì đánh yếu và không trượt được. Cầu thấp ngoài tầm chỉ cứu được bằng **Shift** (trượt), không còn tự cứu. Bấm đánh liên tục sẽ thua người đánh đúng nhịp.
+- **Khắc chế:** đối thủ đứng sâu thì bỏ nhỏ, lên lưới thì đánh sâu ra sau, cầu cao ngắn thì smash, đỡ smash phải chạm Perfect, đối thủ vừa trượt thì đánh vào khoảng trống.
+- **Trên campus (27/11):** hai bãi sân cầu lông ở phía tây (chủ dự án chỉ vị trí, chưa khảo sát), bấm E để vào: Kiểu đấu → độ khó → Cách chơi → trận → kết quả. Kết quả lưu lên server khi online (`badminton_npc`), không tính Elo; sao và rally dài nhất lưu trên máy. Art và tiếng cầu lông ở mức bản nháp, chờ duyệt. Chi tiết, số liệu và phiếu chơi thử: [BADMINTON.md](BADMINTON.md).
+- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, HUD cảm ứng, Học chơi từng bài, đấu online.
+
 ## 3. Kỹ thuật
 - **Server:** Godot headless, `WebSocketMultiplayerPeer` (web không dùng ENet/UDP). Bắt buộc **WSS (TLS)**. (PD-047)
 - **Phòng:** nhiều phòng trong **1 tiến trình server**; mỗi phòng là một node con, lọc đồng bộ bằng visibility của `MultiplayerSynchronizer`.
@@ -130,6 +139,9 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 
 ### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
 Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC/Android) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md) mục 5.
+
+### 6c. Android cảm ứng (màn A00–A27, 25/11)
+Section "Android – cảm ứng (A00–A27)" cùng file, flow prototype "Android – cảm ứng" (bắt đầu ở A01). Khung điện thoại 20:9 ngang 1600×720 (game 1280×720 ở giữa + viền đen), component `Touch/Nút`, `Touch/Cần gạt`, `Android/Viền 20:9`. Danh sách màn và node ID ở [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md) mục 6.
 
 ### 6a. UI v2 (15/11)
 - **Phân tích tham khảo:** interfaceingame.com/games/stardew-valley – khung 9-slice pixel, font bitmap có bóng 1px, icon thay chữ, HUD tối giản, hội thoại có chân dung, menu tab overlay. Chỉ học nguyên tắc.

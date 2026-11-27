@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "bd_side_v01_fx_mark",
+  "kind": "effect",
+  "status": "review",
+  "description": "Landing mark v01: a 9x5 cream cross laid on the floor where the shuttle will come down. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 9,
+    "height": 5,
+    "frame_width": 9,
+    "frame_height": 5
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+  "files": [
+    {
+      "path": "game/assets/minigames/badminton/side_v01/bd_side_v01_fx_mark.png",
+      "role": "production",
+      "dimensions": {
+        "width": 9,
+        "height": 5,
+        "frame_width": 9,
+        "frame_height": 5
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/minigames/badminton/prototype.tscn"
+  ]
+}

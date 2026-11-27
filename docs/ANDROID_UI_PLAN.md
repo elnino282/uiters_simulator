@@ -153,3 +153,48 @@ Mục đích: xác minh những điều plan đang giả định, trên điện 
   - Campus & Menu (`A08–A17`, `A28`): `CampusTouchHud` 44×44 (`Bản đồ`), `Toast.MAP_UNLOCKED_TOUCH`/`PLAY_SPOTS_TOUCH`, `InteractionPrompt` ẩn `[E]`, `QuestHud` chạm chip/thẻ, `DialogueBox` lựa chọn 40 px, `SignView` chạm nền + nút `Đóng`, `ChatPanel` dời lên nửa trên khi mở + nút `Gửi`, `GameMenu`/`WardrobeScreen`/`FriendsPage`/`SettingsPage` thích ứng chạm.
   - Minigame & Lớp học (`A18–A27`, `A30–A42`): Shootout `PauseButton` 44×44 chạm lần 2 tiếp tục, `TouchUi.apply_back_panel` (`‹ Quay lại`), `VersusModeMenu` chạm thẻ chọn chế độ, `VersusHowTo` mặc định tab `Android` kèm sơ đồ nút mini, `PianoMenu` `Đóng` + chạm đúp phát, `PianoTouchHud` 7 phím `Đô..Si` & `II` 44×44, `PianoCalibration` nút `CHẠM`, `ClassroomScreen` nút `Rời lớp`, ô 290×42 ẩn số, `Giơ tay` 64×64, `Đúng`/`Sai` và `Có!` (không mở lại `A41` Hiệp 3 đã bỏ; giữ nguyên art Title vì thiếu `A01`/`A03` theo `AGENTS.md`).
 - **Còn chờ kiểm tra tay trên điện thoại thật:** test Web export bằng trình duyệt Chrome Android / Safari iOS (bàn phím ảo thực tế, popup Google OAuth, tai thỏ, xoay ngang).
+
+## 6. Thiết kế Figma (A00–A27, 2026-11-25)
+
+File Figma `x5P1rmDvcDGn8Jp3A7Yxiz`, section **"Android – cảm ứng (A00–A27)"** (node `171:2740`, dưới các màn cũ),
+flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
+
+- **Khung:** điện thoại 20:9 ngang 1600×720 (thang ×2: 1 px game = 2 px Figma). Vùng game 1280×720 ở giữa; viền đen
+  160 px mỗi bên (stretch `integer` trên máy 2400×1080). Có lỗ camera và thanh cử chỉ hệ thống ở giữa đáy: không đặt nút
+  ở đó.
+- **Component** (trong A00): `Touch/Nút` (Cỡ 44 | 64 × Thường | Nhấn | Sáng | Khóa, thuộc tính chữ `Nhãn`) vẽ như
+  `touch_action_button.gd`; `Touch/Cần gạt` (Nghỉ | Đang kéo) như `virtual_stick.gd`; `Android/Viền 20:9` (đặt trên
+  cùng mỗi khung, có lớp "Vùng an toàn 16 px" ẩn). Biến màu mới trong "UI gỗ": `trạng thái/khóa`, `trạng thái/khóa viền`,
+  `chữ/khóa`.
+- **Nền mỗi màn** là bản nhân bản của màn PC tương ứng; chỉ thay gợi ý phím bằng nút chạm. Không vẽ art mới; logo UIT và
+  key art Sân cờ lấy từ `game/assets/ui/`.
+
+| Màn | Node | Nội dung |
+|---|---|---|
+| A00 Thành phần cảm ứng | `171:2741` | Component nút, cần gạt, viền 20:9 |
+| A01 Màn logo · Nhấn để bắt đầu | `172:2742` | Splash trắng, chạm bất kỳ đâu |
+| A02 Xoay ngang điện thoại | `172:2756` | Lớp phủ khi máy dựng đứng (khung 720×1600) |
+| A03 Màn tiêu đề | `172:2768` | Bắt đầu, Toàn màn hình (không có Thoát trên Web) |
+| A04 Đăng nhập Google UIT | `172:2785` | Ẩn nút khách và Cài đặt; nút Google cao 44 px |
+| A05 Lỗi kết nối | `172:2833` | Thử lại, Xem thử trường (không lưu) |
+| A06 Tạo nhân vật | `172:2890` | Như màn 02 |
+| A07 Chọn phòng · đang nhập mã | `172:3026` | Thanh soạn ở trên + bàn phím Android |
+| A08 HUD khám phá campus | `175:2779` | Cần gạt; lưới Chat, Bản đồ, Menu, E |
+| A09 HUD gần NPC/đồ vật | `175:2931` | Nút E trạng thái Sáng |
+| A10 Hội thoại + lựa chọn | `175:3083` | Ẩn nút; lựa chọn cao 40 px game |
+| A11 Biển hiệu cận cảnh | `175:3223` | Nút Đóng thay "[E] Đóng" |
+| A12 Chat đang gõ + bàn phím | `175:3361` | Thanh soạn + nút Gửi |
+| A13–A17 Menu 5 tab | `175:3563`, `175:3670`, `175:3794`, `175:3897`, `175:4078` | Nút Đóng 44 px; A17 có hàng "Cảm ứng: Tự động / Bật / Tắt" |
+| A18 Bóng rổ · Ném bóng | `178:2902` | Nút II 44 px, gợi ý vuốt |
+| A19 Bóng rổ đối kháng · HUD | `178:3156` | ← ↓ →; Ném (64), Nhảy, Cướp, Lướt, Siêu ném; II |
+| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
+| A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II (nền giữ chỗ) |
+| A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
+| A23 Piano · Chọn bài | `179:2975` | Bỏ dải phím Enter/Esc, nút Đóng |
+| A24 Piano · HUD 7 phím chạm | `179:3108` | 7 phím 40×44 px game dưới 7 làn; II |
+| A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
+| A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
+| A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |
+
+Chưa làm trong Figma: màn kết quả minigame, lớp học Hiệp 2/3 riêng, Head Football chưa có art (khối giữ chỗ). A06 giữ
+kích thước nút của bản PC (mũi tên ‹ › chỉ khoảng 15 px game): khi làm code cần vùng chạm mở rộng tới 44 px.

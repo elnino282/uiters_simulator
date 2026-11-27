@@ -66,6 +66,18 @@ overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces
 | `court_or_plaza_f087a84d` | (478, -1886) | x 390…566, y -1975…-1796 | (-3.8, 6.2) | `loc_basketball_court_1` |
 | `court_or_plaza_ea31bca0` | (324, -2032) | x 236…412, y -2122…-1943 | (-3.0, 6.2) | `loc_basketball_court_2` |
 
+Badminton courts (2026-11-27): **"2 bãi sân cầu lông – chủ dự án xác nhận 27/11/2026"**. The owner pointed at two of
+the court surfaces by Nhà phục vụ sinh viên on a screenshot of the campus scene ("hai sân bên trái màu xanh"). The
+panoramas 26–29 show blue badminton surfaces on concrete somewhere in this group (`docs/campus/APPEARANCE_EVIDENCE.md`),
+but which surface is which, how many courts each holds and their exact place are **not surveyed**, so
+`placement_verified` stays false. The game draws three courts in each (a guess that fits the area) and puts a
+`MinigameEntry` at each centre (PD-074 part b):
+
+| Polygon ID | Ground v02 centre (main-scene px) | Size and rotation | Bounding box used by the server | Entry point |
+|---|---|---|---|---|
+| `court_or_plaza_4a61f474` | (-2081, -1992) | 176.6 × 74.2 px, -2.380 rad | x -2171…-1991, y -2080…-1904 | `loc_badminton_court_1` |
+| `court_or_plaza_1355dcb5` | (-1996, -1859) | 151 × 74.2 px, -0.809 rad | x -2075…-1917, y -1940…-1778 | `loc_badminton_court_2` |
+
 What one of the courts looks like (owner's photo, 2026-11-16, `game/references/basketball/uit_court_1_reference.png`;
 which of the two it shows is not stated): a green hard surface with white lines (baseline, key with hash marks,
 free-throw arc, a small arc under the hoop, three-point line); the main hoop on a white lattice ladder stand with a

@@ -1,0 +1,100 @@
+{
+  "frame": [
+    64,
+    96
+  ],
+  "columns": 6,
+  "rows": 11,
+  "sheet": [
+    384,
+    1056
+  ],
+  "origin": [
+    32,
+    92
+  ],
+  "layout": "One row per animation (rows in `anims` order), frames left to right from column `start`; unused cells are transparent. Every layer sheet uses the same layout.",
+  "origin_note": "Frame pixel (32, 92): the ground point between the feet (the shoe soles end on row 91). Frames face RIGHT in a three-quarter view; mirror the sprite to face left (negate the x of hand/palm/head) and use the jersey's `left` sheet. Airborne frames are poses only: the game lifts the sprite.",
+  "anchor_note": "Per-frame points relative to the origin (x right, y down), all inside the frame. hand: the racket hand (the grip's holding point goes here). palm: the same point. racket: which of the 16 frames of bd_side_v01_racket.png to lay on it (frame k points k * 22.5 degrees clockwise from screen right; a mirrored athlete mirrors the racket). head, head_tilt, face: as in athlete_v02_frames.json. The racket and the shuttle are never drawn in the sheets.",
+  "layers": {
+    "order": [
+      "body",
+      "jersey",
+      "hair"
+    ],
+    "body": "res://assets/minigames/badminton/side_v01/athlete_bd_body.png",
+    "jersey": {
+      "red": {
+        "right": "res://assets/minigames/badminton/side_v01/athlete_bd_jersey_red.png",
+        "left": "res://assets/minigames/badminton/side_v01/athlete_bd_jersey_red_mirror.png"
+      },
+      "green": {
+        "right": "res://assets/minigames/badminton/side_v01/athlete_bd_jersey_green.png",
+        "left": "res://assets/minigames/badminton/side_v01/athlete_bd_jersey_green_mirror.png"
+      }
+    },
+    "hair": {
+      "short": "res://assets/minigames/badminton/side_v01/athlete_bd_hair_short.png",
+      "side_part": "res://assets/minigames/badminton/side_v01/athlete_bd_hair_side_part.png",
+      "curly": "res://assets/minigames/badminton/side_v01/athlete_bd_hair_curly.png",
+      "ponytail": "res://assets/minigames/badminton/side_v01/athlete_bd_hair_ponytail.png",
+      "long": "res://assets/minigames/badminton/side_v01/athlete_bd_hair_long.png",
+      "bun": "res://assets/minigames/badminton/side_v01/athlete_bd_hair_bun.png"
+    }
+  },
+  "jersey": {
+    "red": {
+      "number": 7,
+      "ramp": [
+        "#ec8a6e",
+        "#c46c56",
+        "#914b4b",
+        "#73304a"
+      ]
+    },
+    "green": {
+      "number": 3,
+      "ramp": [
+        "#71936b",
+        "#527a49",
+        "#365b3d",
+        "#2d4838"
+      ]
+    }
+  },
+  "jersey_note": "Composite body -> jersey -> hair. The jersey sheets differ only in the number: `right` reads correctly as drawn (facing right), `left` holds the glyph pre-flipped so it reads correctly once the sprite is mirrored to face left. Trim, socks and shoes are team-neutral.",
+  "hair_styles": [
+    "short",
+    "side_part",
+    "curly",
+    "ponytail",
+    "long",
+    "bun"
+  ],
+  "skin_key": [
+    "#ffe3c2",
+    "#f6cfa6",
+    "#dba07c",
+    "#a8685a"
+  ],
+  "hair_key": [
+    "#c38558",
+    "#9b6440",
+    "#774631",
+    "#552f27"
+  ],
+  "swap_note": "Skin and hair use the paperdoll's key ramps (avatar_catalog.tres skin_key / hair_key); the paperdoll swap shader recolours them to the player's AvatarLook. The eyebrows are drawn with the hair key, so they follow the hair colour.",
+  "anims": {
+    "idle": {"row": 0, "start": 0, "count": 4, "fps": 5, "loop": true, "hand": [[15, -32], [15, -31], [16, -31], [16, -32]], "palm": [[15, -32], [15, -31], [16, -31], [16, -32]], "head": [[4, -65], [4, -64], [7, -64], [5, -65]], "head_tilt": [0, 0, 1, 0], "airborne": [false, false, false, false], "face": ["neutral", "neutral", "neutral", "neutral"], "racket": [14, 14, 14, 14]},
+    "run": {"row": 1, "start": 0, "count": 6, "fps": 12, "loop": true, "hand": [[13, -33], [12, -31], [11, -33], [11, -32], [12, -31], [13, -33]], "palm": [[13, -33], [12, -31], [11, -33], [11, -32], [12, -31], [13, -33]], "head": [[6, -67], [5, -65], [5, -69], [6, -67], [5, -65], [5, -69]], "head_tilt": [1, 0, 0, 1, 0, 0], "airborne": [false, false, false, false, false, false], "face": ["neutral", "neutral", "neutral", "neutral", "neutral", "neutral"], "racket": [14, 14, 14, 14, 14, 14]},
+    "jump": {"row": 2, "start": 0, "count": 4, "fps": 10, "loop": false, "hand": [[5, -29], [-12, -65], [-8, -60], [9, -32]], "palm": [[5, -29], [-12, -65], [-8, -60], [9, -32]], "head": [[4, -57], [2, -69], [4, -64], [4, -55]], "head_tilt": [0, -1, 0, 0], "airborne": [false, true, true, false], "face": ["effort", "effort", "neutral", "effort"], "racket": [14, 12, 12, 14]},
+    "serve": {"row": 3, "start": 0, "count": 3, "fps": 10, "loop": false, "hand": [[-13, -25], [-1, -21], [13, -40]], "palm": [[-13, -25], [-1, -21], [13, -40]], "head": [[2, -65], [5, -65], [6, -66]], "head_tilt": [0, 0, 0], "airborne": [false, false, false], "face": ["neutral", "effort", "neutral"], "racket": [5, 15, 13]},
+    "over": {"row": 4, "start": 0, "count": 4, "fps": 12, "loop": false, "hand": [[-15, -63], [-6, -77], [5, -81], [16, -38]], "palm": [[-15, -63], [-6, -77], [5, -81], [16, -38]], "head": [[-1, -65], [2, -67], [5, -68], [10, -64]], "head_tilt": [-1, 0, 0, 1], "airborne": [false, false, false, false], "face": ["effort", "effort", "effort", "neutral"], "racket": [6, 10, 13, 2]},
+    "smash": {"row": 5, "start": 0, "count": 3, "fps": 12, "loop": false, "hand": [[-16, -65], [9, -82], [20, -42]], "palm": [[-16, -65], [9, -82], [20, -42]], "head": [[-3, -67], [8, -67], [12, -62]], "head_tilt": [-2, 1, 2], "airborne": [true, true, true], "face": ["effort", "effort", "effort"], "racket": [7, 14, 2]},
+    "under": {"row": 6, "start": 0, "count": 3, "fps": 12, "loop": false, "hand": [[-18, -31], [13, -20], [19, -52]], "palm": [[-18, -31], [13, -20], [19, -52]], "head": [[4, -61], [9, -60], [6, -65]], "head_tilt": [0, 1, -1], "airborne": [false, false, false], "face": ["effort", "effort", "neutral"], "racket": [7, 1, 13]},
+    "net": {"row": 7, "start": 0, "count": 2, "fps": 10, "loop": false, "hand": [[20, -41], [20, -44]], "palm": [[20, -41], [20, -44]], "head": [[9, -60], [9, -61]], "head_tilt": [0, 0], "airborne": [false, false], "face": ["effort", "neutral"], "racket": [0, 15]},
+    "slide": {"row": 8, "start": 0, "count": 3, "fps": 10, "loop": false, "hand": [[23, -19], [24, -13], [11, -27]], "palm": [[23, -19], [24, -13], [11, -27]], "head": [[10, -50], [12, -43], [6, -58]], "head_tilt": [2, 3, 0], "airborne": [false, false, false], "face": ["effort", "effort", "neutral"], "racket": [1, 0, 15]},
+    "stun": {"row": 9, "start": 0, "count": 2, "fps": 6, "loop": true, "hand": [[-14, -19], [-4, -17]], "palm": [[-14, -19], [-4, -17]], "head": [[-5, -59], [11, -59]], "head_tilt": [-3, 3], "airborne": [false, false], "face": ["stunned", "stunned"], "racket": [4, 4]},
+    "celebrate": {"row": 10, "start": 0, "count": 4, "fps": 8, "loop": true, "hand": [[-12, -34], [-12, -62], [-16, -73], [-9, -29]], "palm": [[-12, -34], [-12, -62], [-16, -73], [-9, -29]], "head": [[3, -59], [2, -67], [2, -61], [2, -59]], "head_tilt": [0, -1, 0, 0], "airborne": [false, true, true, false], "face": ["happy", "happy", "happy", "happy"], "racket": [11, 12, 12, 11]}
+  }
+}

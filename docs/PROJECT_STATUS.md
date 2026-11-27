@@ -139,6 +139,25 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   (inherited scenes, shared `VersusHudBase`): Kiểu đấu, Độ khó, Cách chơi, the wood HUD, the pause, a result with
   statistics and draws, Học chơi (2 chapters, 8 lessons) and the basketball music and crowd. The standalone A/B/C prototype and its Web preset stay for
   the six-pair playtest. [How to play and test](HEAD_FOOTBALL_PLAYTEST.md).
+- **UIT Badminton on the campus (2026-11-27, PD-074 parts a and b Accepted):** two badminton court areas on the
+  west side (the owner named them; three display-only courts painted in each; not surveyed) with a `MinigameEntry`
+  each. E opens the shared versus menus with badminton copy, then a match and the shared result; online the round is
+  saved as `badminton_npc` (`BadmintonScoreGame`). New rules the same day: stamina (a bar under each athlete), a
+  slide on Shift (`bd_dash`) as the only save for a low shuttle out of reach (the automatic lunge is gone), and a
+  cost for swinging through the air, so blind pressing loses (measured: 50 points to 86 against the easy level,
+  where swinging once in time scores 85 to 28). New draft assets: the `slide` poses and nine synthesised badminton
+  sounds. Nobody has played the new rules by hand yet. History of the earlier rounds follows.
+- **UIT Badminton, playtest build (2026-11-25):** a standalone scene
+  (`scenes/minigames/badminton/prototype.tscn`, feature tag `badminton_playtest`), still there beside the campus
+  flow. A 1v1 against the computer at Dễ / Vừa / Khó or a practice mode; first to 7, win by 2, cap 10, with
+  lines. One swing key: the shot follows from where the shuttle is around the chest (clear, drive, jump smash, lift,
+  lunge save), holding toward the net makes it a drop, and the contact is graded (Perfect, Good, Early, Late). Stars
+  and the longest rally are kept on the device. Round of 2026-11-26 (owner's request): the net is a real one (mesh
+  below the tape, open under it: a shuttle under the net is a fault), the server stands still and a serve must reach
+  the far service line; draft art replaces the placeholders (`bd_side_v01`: court, net in two layers, racket and
+  shuttle in 16 directions; `char_athlete_bd_v01`: 38 badminton poses on the v02 rig), manifests at `review`, not
+  hand-polished and not yet reviewed by the owner. Still the basketball sounds. Balance is measured between computer
+  players only; nobody has played it by hand yet. [Design, numbers and the playtest sheet](BADMINTON.md).
 
 - **Playable today:** title screen (Bắt đầu, Thoát) → outside gate A → show the admission letter to the guard, which
   unlocks the M map → the "!" leads to the Tòa A door → E goes into a greybox lobby where An takes the letter and
@@ -219,12 +238,48 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | Done, merged (PR #75) |
 | G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | Done, merged (PR #75) |
 | HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Done, merged (PR #78); PD-066 still Proposed, waiting for the six-pair playtest |
+| BD | UIT Badminton: lõi 60 Hz một nút đánh (cú đánh theo vị trí cầu, bỏ nhỏ, xếp loại Perfect / Tốt / Sớm / Muộn, biên sân, chạm 7 cách 2 trần 10), máy ba mức, scene chơi thử có feel, sao và kỷ lục lưu trên máy (PD-074, [BADMINTON.md](BADMINTON.md)) | Bản thử xong, chưa commit; chờ chủ dự án chơi thử. Chưa làm: campus, khung menu đối kháng, lưu server, cảm ứng, art (PD-074 phần b) |
 | C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (2 hiệp từ 24/11: chủ dự án bỏ hiệp 3, C5), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 đã merge** (PR #81: lõi thuần, định dạng câu hỏi, 30 câu mẫu). **C3 xong 2026-11-23** trên `feat/classroom-c3` (buổi học hiệp 1 online, NPC ngồi trên ghế, HUD màn 25/26/29), chờ chơi thử. C4–C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile / Android / iOS (PD-068, [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md)): widget đa chạm dùng chung (`VirtualStick`, `TouchActionButton`), `TouchUi`/`TouchComposeBar`, `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud` và chuyển đổi Figma `A00–A42` (trừ `A01`/`A03` & `A41`) | **Hoàn tất Pha 1–4 + A00–A42 (2026-11-25)** (`touch_ui_conversion_test` 76, `touch_controls_test` 23, `versus_touch_test` 19, `football_touch_test` 20, `piano_touch_test` 9) |
 | G11 | Release: server container, Web export, Android | In progress: VPS staging live 2026-11-24 (Docker Compose, Caddy, exported dedicated server, backups, rollback; [DEPLOYMENT.md](DEPLOYMENT.md)). Not public yet; Android not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
 
+- Merge of `main` into `feat/uit-badminton` (2026-11-28, macOS, Godot 4.7.2; conflicts in `validate.yml`,
+  `ANDROID_UI_PLAN.md` and the generated `ASSET_MANIFEST.json`, which was rebuilt): `validate.yml` has 110 Godot
+  commands (the badminton suites plus the touch suites from `main`). One run of all 110: all exit 0 with 0 failures
+  and no script error; `room_screen_test` again printed one "FAIL" line in the batch (130 checks, 0 failures, exit
+  0) and none when run alone. The 10 Python checks of `assets.yml` and the import pass. Not run: Web export, a real
+  server round, badminton with the touch controls (it has no touch HUD yet).
+- UIT Badminton campus, stamina and slide round (2026-11-27, macOS, Godot 4.7.2, branch `feat/uit-badminton`,
+  uncommitted): `validate.yml` has 106 Godot commands (new: `badminton_campus_test` 67). One run of all 106: 105 exit
+  0 with 0 failures; `guidance_test` failed 2 checks that counted four play spots on the campus (now five with a
+  badminton court), was corrected and passes alone (77). `room_screen_test` printed one "FAIL" line in that run while
+  reporting 130 checks, 0 failures and exit 0; run again alone it is clean (not investigated further). Badminton:
+  core 188, ai 32, balance 26, prototype 109; neighbours `scene_load_test` 377, `football_versus_test` 55,
+  `sports_ground_test` 31, `orientation_quest_test` 42. Python: all ten `assets.yml` commands pass (new:
+  `make_bd_sfx.py --check`), `unittest` 62 tests. The campus flow was run in a window and checked from screenshots
+  (painted courts, menus, slide, stamina bars, result). Not run: a person playing, Web export, a touch device, a
+  real server round (the server's rules are tested on their own).
+- UIT Badminton rules and art round (2026-11-26, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`,
+  uncommitted): all 105 Godot commands of `validate.yml` exit 0 with 0 failures and no script error, run in place
+  with nothing listening on port 9080 (`badminton_core_test` 146, `badminton_ai_test` 32, `badminton_balance_test` 20,
+  `badminton_prototype_test` 93; unchanged neighbours `scene_load_test` 365, `head_football_test` 231,
+  `ui_theme_test` 2311). After that run the athlete's run poses were re-exported (pixels and hand anchors only); the
+  import, `badminton_prototype_test` and every Python check were run again and pass. Python, with the repository's
+  `.venv` (the 2026-11-25 note below that seven checks could not run was wrong: only the system interpreters lack
+  the modules): all nine `assets.yml` commands pass, `unittest` 62 tests. The scene was run in a window with computer
+  players on both seats and its strokes checked from screenshots. Not run: a match played by a person, Web export, a
+  touch device.
+- UIT Badminton playtest build (2026-11-25, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`, uncommitted):
+  `validate.yml` has 105 Godot commands (new: `badminton_core_test` 129, `badminton_ai_test` 32,
+  `badminton_balance_test` 20, `badminton_prototype_test` 51). All 105 exit 0 with 0 failures and no script error, run
+  in place with nothing listening on port 9080; unchanged neighbours: `scene_load_test` 365, `head_football_test` 231,
+  `ui_theme_test` 2311. Python: `build_asset_index.py --check` and `check_questions.py --check` pass; the other seven
+  `assets.yml` commands were **not run** (the Python interpreters on this machine lack Pillow, numpy and mido). The
+  playtest scene was run in a window with computer players on both seats and its screens checked from screenshots
+  (setup, 3-2-1, serve, rally, Perfect smash, point, result). Not run: a match played by a person, Web export, a
+  touch device.
 - Font and occlusion integration (2026-11-25, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`): right
   after the merge all 101 Godot commands of `validate.yml` exit 0 with 0 failures (new from the branch:
   `building_occlusion_test`); `room_screen_test` prints one error line and still reports 0 failures. After the icon
@@ -530,3 +585,6 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 4. PD-066 (Head Football) is `Proposed`. PD-067 (classroom) was accepted on 2026-11-23; playtest C1
    ([CLASSROOM.md](CLASSROOM.md) §14.1) and C3 (§14.2), and check the 6 sample UIT questions
    (`data/minigames/classroom/questions/uit.json`).
+5. UIT Badminton (PD-074): play it on the campus and fill in the sheet in [BADMINTON.md](BADMINTON.md) §8 (stamina,
+   the slide and the missing automatic save are the new questions); review the draft art and sounds; survey where
+   the badminton courts really are and how many (`CAMPUS_REFERENCE.md`).

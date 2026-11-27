@@ -207,8 +207,8 @@ func _test_returning_player() -> void:
 	await ticks(3)
 	var gameplay := game.gameplay
 	var facade := game.level_host.facade()
-	check_eq(facade.play_spots.size(), 4, "The campus lists its play spots: two doors, the courts, the pitch")
-	check_eq(facade.campus_map.play_spot_count(), 4, "and the map marks them from the start")
+	check_eq(facade.play_spots.size(), 5, "The campus lists its play spots: two doors, the courts, the pitch, the badminton courts")
+	check_eq(facade.campus_map.play_spot_count(), 5, "and the map marks them from the start")
 	var done := GameState.new()
 	done.quest_status[&"quest_orientation_day"] = GameState.QuestStatus.COMPLETED
 	gameplay.load_progress(done.to_progress_json())
