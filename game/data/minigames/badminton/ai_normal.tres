@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BadmintonAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/badminton/ai/badminton_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"normal"
+display_name = "Vừa"
+rival_name = "Lan"
+reaction_ticks = 14
+think_ticks = 8
+speed = 0.92
+read_error = 11.0
+timing_jitter = 2
+mistake_chance = 0.08
+pressure_errors = 0.4
+smash_read = 0.6
+smash_rate = 0.35
+clear_share = 0.6
+drop_rate = 0.2
+lift_rate = 0.15
+leave_margin = 24.0
+recover_ticks = 12
+serve_wait_min = 35
+serve_wait_max = 70
+short_serve_rate = 0.2

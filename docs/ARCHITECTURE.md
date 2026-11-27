@@ -7,6 +7,45 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10). Touch UI (Pha 1, PD-068) adds shared multi-touch widgets for campus exploration.
 
+## UIT Badminton playtest build (PD-074 part a, 2026-11-25; rules and art round 2026-11-26)
+
+A standalone minigame module on the pattern of PD-045; it is not on the campus and the shell, the campus level and
+the server do not know it. Design, numbers and the playtest sheet: [BADMINTON.md](BADMINTON.md).
+
+- **Core** (`game/scripts/minigames/badminton/core/`, headless, 60 Hz, pixels and seconds):
+  - `BadmintonParams` (Resource, `data/minigames/badminton/match.tres`): every tuning number; the script defaults are
+    the table.
+  - `BadmintonFlight` (static): `tick(at, velocity, params)` is the only integrator of the shuttle (gravity and a
+    linear drag on each axis); `landing()`, `height_at()` and `path()` fly it ahead. Positions move in distances
+    from the net's line on a 1/256 grid, so mirrored play gives exactly mirrored numbers.
+  - `BadmintonPlayer`: `enum Action { LEFT, RIGHT, JUMP, SWING }`, running, jumping and the swing's phases
+    (wind-up, active, recovery; a lunge recovers for longer).
+  - `BadmintonMatch`: `step(left_keys, right_keys)`, `signal event(kind: StringName, seat: int)` (`swing`, `serve`,
+    `hit`, `net`, `tape`, `floor`, `point`, `match`) with the detail in fields (`last_shot`, `last_grade`, `hit_at`,
+    `point_reason`, `landed_at`, `stats`). Phases `COUNTDOWN`, `SERVE`, `RALLY`, `POINT`, `FINISHED`. It holds the
+    rules (lines, scoring to 7 by 2 with a cap of 10; a real net: mesh `NET_DEPTH` below the tape and open under it,
+    so a shuttle under the net is a fault, event `under`; the serve: the server stands still, the receiver waits
+    behind `SERVICE_LINE`, a serve that falls before the far service line is a fault), the shot from the contact's
+    place, the touch (drop), the block of a smash, the grades and the assists. No clock, no RNG; `copy_state_from()`
+    copies a match.
+- **Computer player** (`ai/`): `BadmintonAI.decide(sim) -> int` returns its seat's button mask from what it reads of
+  the match with `BadmintonFlight`; its level is a `BadmintonAIParams` resource (`ai_{easy,normal,hard}.tres`) and
+  its RNG is seeded.
+- **View** (`view/`): `BadmintonArt` (extends `VersusArt`; reads `data/minigames/badminton/side_court_v01.json`
+  and `athlete_bd_frames.json`, written by the scripts under `game/art_source/bd_side_v01/`),
+  `BadmintonCourtView` (Node2D: the backdrop layers, the court, the net's back layer under the athletes and its
+  front layer over them and the shuttle, the shuttle in 16 directions, shadows, words, sparks, shake, hitstop, the
+  trail, `VersusAudio` with `badminton_sounds.tres`; it interpolates between ticks and never writes to the match),
+  `BadmintonAthlete` (the badminton moves of the v02 athlete and the racket sprite on each frame's hand point; for a
+  moment after contact the racket points at the shuttle) and `BadmintonScreen` (the playtest scene
+  `scenes/minigames/badminton/prototype.tscn`: setup, match, pause, result; records in `LocalSettings`, section
+  `badminton`).
+- **Input:** `bd_left`, `bd_right`, `bd_jump`, `bd_swing` (PD-046: keys the game already had).
+  `run/main_scene.badminton_playtest` makes the scene the main scene of an export with that feature tag.
+- **Not built** (PD-074 part b): `BadmintonWiring`, the menus in the shared versus frame, a campus entry, saved
+  rounds, a touch HUD, a tutorial, online play, badminton sounds. The art is a draft waiting for the owner's review.
+- **Tests:** `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test` (pure), `badminton_prototype_test`.
+
 ## Lớp học C6: lecturer, golden question, roll call, podium (2026-11-24)
 
 - **Golden question:** when a lesson starts the session draws at most one (`ClassParams.golden_chance`, never the

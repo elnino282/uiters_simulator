@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BadmintonAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/badminton/ai/badminton_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"hard"
+display_name = "Khó"
+rival_name = "Khoa"
+reaction_ticks = 10
+think_ticks = 6
+speed = 1.0
+read_error = 5.0
+timing_jitter = 2
+mistake_chance = 0.07
+pressure_errors = 0.6
+smash_read = 0.7
+smash_rate = 0.65
+clear_share = 0.5
+drop_rate = 0.28
+lift_rate = 0.08
+leave_margin = 12.0
+recover_ticks = 8
+serve_wait_min = 25
+serve_wait_max = 55
+short_serve_rate = 0.35

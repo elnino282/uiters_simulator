@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="VersusSounds" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_sounds.gd" id="1_sounds"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/dribble.wav" id="2_dribble"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/rim.wav" id="3_rim"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/dunk.wav" id="4_dunk"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/block.wav" id="5_block"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/dash.wav" id="6_dash"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/perfect.wav" id="7_perfect"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/whistle.wav" id="8_whistle"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/beep.wav" id="9_beep"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/cheer.wav" id="10_cheer"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/ooh.wav" id="11_ooh"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/crowd_loop.wav" id="12_crowd_loop"]
+[ext_resource type="AudioStream" path="res://assets/audio/basketball/music_loop.wav" id="13_music_loop"]
+
+[resource]
+script = ExtResource("1_sounds")
+cues = Dictionary[StringName, AudioStream]({
+&"swing": ExtResource("6_dash"),
+&"hit": ExtResource("5_block"),
+&"smash": ExtResource("4_dunk"),
+&"lift": ExtResource("2_dribble"),
+&"perfect": ExtResource("7_perfect"),
+&"net": ExtResource("3_rim"),
+&"floor": ExtResource("2_dribble"),
+&"whistle": ExtResource("8_whistle"),
+&"beep": ExtResource("9_beep"),
+&"cheer": ExtResource("10_cheer"),
+&"ooh": ExtResource("11_ooh")
+})
+cue_db = Dictionary[StringName, float]({
+&"swing": -16.0,
+&"hit": -4.0,
+&"smash": -2.0,
+&"lift": -7.0,
+&"perfect": -8.0,
+&"net": -7.0,
+&"floor": -12.0,
+&"whistle": -8.0,
+&"beep": -10.0,
+&"cheer": -2.0,
+&"ooh": -4.0
+})
+crowd = ExtResource("12_crowd_loop")
+music = ExtResource("13_music_loop")

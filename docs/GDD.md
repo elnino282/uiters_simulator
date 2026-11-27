@@ -77,6 +77,13 @@
 - Lớp học có thử thách riêng từ C7 (24/11): học trọn một buổi; đúng 5 câu trong một buổi.
 - **Chưa có:** chuỗi ngày, mục tiêu tuần, phụ kiện thưởng. Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
+### 2e. Cầu lông (bản thử 25/11, PD-074)
+- **Đấu máy 1v1**, nhìn ngang, ba mức Dễ / Vừa / Khó. Luật arcade có biên sân: chạm 7, cách 2, trần 10; ai thắng điểm thì giao cầu.
+- **Một nút đánh.** Cú đánh do vị trí của cầu quanh ngực lúc chạm quyết định (clear, drive, smash khi nhảy, đỡ nâng, cứu cầu); giữ hướng về lưới là bỏ nhỏ. Chạm đúng mặt vợt là **Perfect**; chạm sớm dễ ra ngoài, chạm muộn dễ rúc lưới.
+- **Lưới và giao cầu theo luật thật (26/11):** lưới chỉ có mắt lưới ở nửa trên, cầu chui gầm lưới là lỗi; người giao đứng yên trong ô giao cầu, người nhận đứng sau vạch giao cầu ngắn, quả giao rơi trước vạch là lỗi.
+- Bản thử chạy bằng scene riêng, **chưa có trên campus**, chưa lưu server (sao và rally dài nhất lưu trên máy). Art riêng (sân, lưới, vợt, quả cầu, tư thế nhân vật) ở mức bản nháp, chờ duyệt. Chi tiết, số liệu và phiếu chơi thử: [BADMINTON.md](BADMINTON.md).
+- **Còn mở:** vị trí sân cầu lông trên campus (chưa xác minh), duyệt và chỉnh tay art, tiếng cầu lông, lưu vòng đấu và thử thách ngày, HUD cảm ứng, đấu online.
+
 ## 3. Kỹ thuật
 - **Server:** Godot headless, `WebSocketMultiplayerPeer` (web không dùng ENet/UDP). Bắt buộc **WSS (TLS)**. (PD-047)
 - **Phòng:** nhiều phòng trong **1 tiến trình server**; mỗi phòng là một node con, lọc đồng bộ bằng visibility của `MultiplayerSynchronizer`.

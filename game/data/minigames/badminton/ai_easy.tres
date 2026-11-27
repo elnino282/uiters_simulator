@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BadmintonAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/badminton/ai/badminton_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"easy"
+display_name = "Dễ"
+rival_name = "Minh"
+reaction_ticks = 20
+think_ticks = 10
+speed = 0.82
+read_error = 20.0
+timing_jitter = 3
+mistake_chance = 0.14
+pressure_errors = 0.5
+smash_read = 0.35
+smash_rate = 0.1
+clear_share = 0.75
+drop_rate = 0.08
+lift_rate = 0.35
+leave_margin = 10000.0
+recover_ticks = 18
+serve_wait_min = 45
+serve_wait_max = 80
+short_serve_rate = 0.05

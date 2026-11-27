@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "asset_id": "char_athlete_bd_v01",
+  "kind": "character",
+  "status": "review",
+  "description": "Badminton moves of the side-view v02 athlete (PD-074): the same chibi, frame, origin, layers and look swap as char_athlete_v02, in badminton poses facing right (toward the net), the racket in the near hand. 64x96 frames, origin (32, 92), one row per move, 6 columns; layout, per-frame anchors and the racket frame of each pose in game/data/minigames/badminton/athlete_bd_frames.json. Eleven 384x1056 layer sheets (body, jersey red/green and their _mirror sheets, six hair styles). Moves: idle 4 (ready stance), run 6, jump 4, serve 3 (holding the shuttle out, contact, follow-through), over 4 (wind-up, the racket coming round, contact above the head, follow-through), smash 3 (the same in the air), under 3 (wind-up, contact below the chest, follow-through), net 2 (a touch at the net), lunge 3 (the save, held, getting up), stun 2, celebrate 4. The racket is not in the sheets: bd_side_v01_racket is laid on the hand anchor.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 384,
+    "height": 1056,
+    "frame_width": 64,
+    "frame_height": 96
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn by the v02 athlete rig, no image model and no paid API, at the owner's request (2026-11-25: extend the existing rig for badminton; 2026-11-26: complete the art). game/art_source/bd_side_v01/athlete/make_athlete_bd.py reuses game/art_source/bb_side_v02/athlete/make_athlete_v02.py unchanged (parts, palette, IK legs and arms, layer split, pixel checks) with the pose table badminton_poses.json, and exports the runtime sheets straight from the rig strips: there is no Pixelorama hand-polish pass. Every colour is in upl_core_v1 / upl_avatar_v1 (checked by the export). Review images: game/art_source/bd_side_v01/athlete/review/ (athlete_bd_moves_3x.png, athlete_bd_moves_x2.gif, rig_preview.png).",
+  "rights": "Original game art, drawn for this project by its own rig script at the owner's request; no third-party art.",
+  "reviewer": "Pending: project owner (draft rig output, not hand-polished, 2026-11-26)",
+  "files": [
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_body.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_jersey_red.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_jersey_red_mirror.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_jersey_green.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_jersey_green_mirror.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_hair_short.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_hair_side_part.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_hair_curly.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_hair_ponytail.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_hair_long.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/badminton/side_v01/athlete_bd_hair_bun.png",
+      "role": "production",
+      "dimensions": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "char_athlete_v02",
+    "char_paperdoll_v02",
+    "bd_side_v01_racket"
+  ],
+  "integration": [
+    "game/scenes/minigames/badminton/prototype.tscn"
+  ]
+}
