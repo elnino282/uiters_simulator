@@ -1,0 +1,33 @@
+class_name FootballTouchHud
+extends Control
+## Touch controls for 1v1 UIT Head Football (PD-068 Pha 3).
+## Left: Left/Right (`hf_p1_left`, `hf_p1_right`); Right: Kick, Jump, Super (`hf_p1_kick/jump/super`); Top-left: Pause.
+
+@onready var _left: TouchActionButton = %LeftBtn
+@onready var _right: TouchActionButton = %RightBtn
+@onready var _kick: TouchActionButton = %KickBtn
+@onready var _jump: TouchActionButton = %JumpBtn
+@onready var _super: TouchActionButton = %SuperBtn
+@onready var _pause: TouchActionButton = %PauseBtn
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func release_all() -> void:
+	for btn: TouchActionButton in [_left, _right, _kick, _jump, _super, _pause]:
+		if btn != null:
+			btn.release_all()
+
+
+func set_super_ready(ready: bool) -> void:
+	if _super != null:
+		_super.accent = ready
+
+
+func set_active(active: bool) -> void:
+	visible = active
+	if not active:
+		release_all()
+

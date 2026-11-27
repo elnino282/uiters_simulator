@@ -28,6 +28,7 @@ const MARKER_GAP := 4.0
 		_action = value.trim_prefix(KEY_PREFIX)
 		_refresh_label()
 
+var touch_enabled: bool = false
 var _action: String = ""
 var _target: Interactable = null
 var _leaving: bool = false
@@ -140,9 +141,17 @@ func _clear_of_panels(place: Vector2, area: Vector2) -> Vector2:
 	return place.round()
 
 
+## Hides the [E] keycap badge on touch devices (Figma A09/A39) while keeping desktop layout exact.
+func set_touch_enabled(on: bool) -> void:
+	touch_enabled = on
+	_refresh_label()
+
+
 func _refresh_label() -> void:
 	if not is_node_ready():
 		return
+	_key.visible = not touch_enabled
+	_tag.position.x = 0.0 if touch_enabled else 16.0
 	_tag.text = _action
 	_tag.visible = not _action.is_empty()
 	_tag.reset_size()

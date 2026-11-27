@@ -1,0 +1,10 @@
+GIMP Palette
+Name: upl_flag_v1
+Columns: 3
+#
+165  28  23	flag_red_dark
+218  37  29	flag_red
+239  74  54	flag_red_light
+255 221   0	flag_star
+247 247 242	flag_white
+212 214 220	flag_white_shade

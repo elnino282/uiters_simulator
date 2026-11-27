@@ -24,6 +24,8 @@ var major: StringName = &""
 var _rng := RandomNumberGenerator.new()
 var _turn: int = 0
 var _swatch_groups: Dictionary = {}
+var _touch_enabled: bool = false
+var _compose_bar: TouchComposeBar
 
 @onready var _preview: Paperdoll = %Preview
 @onready var _portrait: Paperdoll = %Portrait
@@ -55,7 +57,45 @@ func _ready() -> void:
 	_portrait.set_process(false)
 	(%PreviewStage as Control).resized.connect(_place_dolls)
 	(%PortraitStage as Control).resized.connect(_place_dolls)
+	_compose_bar = TouchUi.ensure_compose_bar(self)
+	_compose_bar.bind_field(_name, {"action_text": "Xong", "bar_top": 8.0})
 	_refresh()
+
+
+## Adapts arrows (32x32), colour swatches (28x28), action buttons, and name input compose bar for touch (Figma A06).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	if _compose_bar != null:
+		_compose_bar.enabled = on
+	var arrow_size := Vector2(32, 32) if on else Vector2(22, 22)
+	var rotate_size := Vector2(40, 32) if on else Vector2(32, 22)
+	var swatch_size := Vector2(28, 28) if on else Vector2(18, 18)
+	var value_size := Vector2(88, 24) if on else Vector2(98, 22)
+	for btn: Button in [%RotateLeft, %RotateRight]:
+		if btn != null:
+			btn.custom_minimum_size = rotate_size
+	for path: String in ["%HairStylePrev", "%HairStyleNext", "%TopPrev", "%TopNext", "%BottomPrev", "%BottomNext"]:
+		var btn := get_node_or_null(path) as Button
+		if btn != null:
+			btn.custom_minimum_size = arrow_size
+	for path: String in ["%HairStyleValue", "%TopValue", "%BottomValue"]:
+		var lbl := get_node_or_null(path) as Label
+		var slot := lbl.get_parent() as Control if lbl != null else null
+		if slot != null:
+			slot.custom_minimum_size = value_size
+	for path: String in ["%MajorPrev", "%MajorNext"]:
+		var btn := get_node_or_null(path) as Button
+		if btn != null:
+			btn.custom_minimum_size = Vector2(30, 32) if on else Vector2(22, 22)
+	for row_path: String in ["%HairColourSwatches", "%SkinSwatches"]:
+		var row := get_node_or_null(row_path) as HBoxContainer
+		if row != null:
+			row.add_theme_constant_override(&"separation", 2 if on else 4)
+			for child in row.get_children():
+				if child is Button:
+					(child as Button).custom_minimum_size = swatch_size
+	TouchUi.apply_min_height(%Random, on, 38.0)
+	TouchUi.apply_min_height(_continue, on, 40.0)
 
 
 ## Shows the creator with the account's name and major and a starting look (lenient JSON; empty gives defaults).
@@ -73,6 +113,8 @@ func open(display_name: String, major_id: StringName = &"", avatar_json: String 
 
 ## Gives the keyboard back before hiding (an open text field keeps the OS input method on).
 func close() -> void:
+	if _compose_bar != null:
+		_compose_bar.dismiss(false)
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and is_ancestor_of(focused):
 		focused.release_focus()

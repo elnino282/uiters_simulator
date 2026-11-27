@@ -65,3 +65,21 @@ text = "Đứng yên đón bóng chậm để đệm ngực, đệm đùi"
 
 [node name="Text" parent="Panel/Rows/Tips/Tip6"]
 text = "Trận 60 giây · Bằng điểm là hòa · Siêu sút: I"
+
+[node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
+text = "← / → : Chạy tiến / lùi"
+
+[node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Nhảy + Sút : Móc bóng trên không"
+
+[node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
+text = "II (góc trên trái) : Tạm dừng"
+
+[node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Sút : Vô-lê / Hất bổng · Nhảy : Đánh đầu"
+
+[node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Đứng yên đón bóng : Đệm ngực, đệm đùi"
+
+[node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Siêu : Siêu sút (1 lần mỗi trận)"

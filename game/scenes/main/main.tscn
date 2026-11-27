@@ -34,7 +34,6 @@
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_sign_post.tscn" id="75_sign_post"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_hedge.tscn" id="76_hedge"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_palm.tscn" id="77_palm"]
-[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_flagpole.tscn" id="78_flagpole"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bike_shed.tscn" id="79_bike_shed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_motorbike_red.tscn" id="80_motorbike_red"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_motorbike_blue.tscn" id="81_motorbike_blue"]
@@ -85,6 +84,11 @@
 [ext_resource type="PackedScene" path="res://scenes/world/football_pitch.tscn" id="109_football_pitch"]
 [ext_resource type="PackedScene" path="res://scenes/world/badminton_court_markings.tscn" id="111_badminton_courts"]
 [ext_resource type="Script" path="res://scripts/world/building_occlusion_controller.gd" id="110_occlusion"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_ground.tscn" id="111_san_co_ground"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_welcome_sign.tscn" id="112_san_co_welcome"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_uit_sculpture.tscn" id="113_san_co_uit"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_flagpole.tscn" id="114_san_co_flagpole"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_hedge.tscn" id="115_san_co_hedge"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4196,25 +4200,73 @@ position = Vector2(-440, -642)
 
 [node name="SanCo" type="Node2D" parent="World/Landscape"]
 y_sort_enabled = true
-metadata/note = "Sân cờ and the Tòa E forecourt: flagpoles, bowl planters, palms, lettered benches (panoramas 02, 41)."
+metadata/note = "Sân cờ and the Tòa E forecourt (panoramas 02, 41; owner's photos): from the back, palms and five flagpoles, the UIT letters, the welcome sign over the letters' posts, a clipped hedge, a row of six bowl planters; lettered benches at the side."
 
-[node name="Flagpole0" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
-position = Vector2(-70, -975)
+[node name="Flagpole0" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(-71, -1007)
 
-[node name="Flagpole1" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
-position = Vector2(40, -975)
+[node name="Flagpole1" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(-43, -1007)
+flag = &"emblem"
+wave_phase = 0.35
+
+[node name="Flagpole2" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(-15, -1009)
+flag = &"vn"
+tall = true
+
+[node name="Flagpole3" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(13, -1007)
+flag = &"uit"
+wave_phase = 0.6
+
+[node name="Flagpole4" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(41, -1007)
+
+[node name="UITSculpture" parent="World/Landscape/SanCo" instance=ExtResource("113_san_co_uit")]
+position = Vector2(-15, -980)
+
+[node name="WelcomeSign" parent="World/Landscape/SanCo" instance=ExtResource("112_san_co_welcome")]
+position = Vector2(-15, -965)
+
+[node name="Hedge" parent="World/Landscape/SanCo" instance=ExtResource("115_san_co_hedge")]
+position = Vector2(-15, -961)
 
 [node name="Planter0" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
-position = Vector2(-112, -978)
+position = Vector2(-95, -938)
 
 [node name="Planter1" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
-position = Vector2(82, -978)
+position = Vector2(-63, -938)
+
+[node name="Planter2" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(-31, -938)
+
+[node name="Planter3" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(1, -938)
+
+[node name="Planter4" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(33, -938)
+
+[node name="Planter5" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(65, -938)
 
 [node name="Palm0" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
 position = Vector2(-176, -1062)
 
 [node name="Palm1" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
 position = Vector2(-176, -992)
+
+[node name="Palm2" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(-100, -1004)
+
+[node name="Palm3" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(-57, -1016)
+
+[node name="Palm4" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(27, -1016)
+
+[node name="Palm5" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(70, -1004)
 
 [node name="Bench0" parent="World/Landscape/SanCo" instance=ExtResource("72_bench_lettered")]
 position = Vector2(-112, -1088)
@@ -4590,7 +4642,37 @@ position = Vector2(-32, -2741)
 
 [node name="CampusGroundV02" parent="." instance=ExtResource("71_ground_v02")]
 
+[node name="lawn_7c516110_0" parent="CampusGroundV02/Lawn"]
+visible = false
+
+[node name="pavement_95957e27_0_hole4" parent="CampusGroundV02/Pavement"]
+visible = false
+
+[node name="pavement_95957e27_0_hole5" parent="CampusGroundV02/Pavement"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Verges"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Verges"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Kerbs"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Kerbs"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Roads"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Roads"]
+visible = false
+
 [node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
+
+[node name="SanCoGround" parent="." instance=ExtResource("111_san_co_ground")]
+position = Vector2(-16, -880)
 
 [node name="FootballPitchGround" parent="." instance=ExtResource("109_football_pitch")]
 position = Vector2(118.2, -2268)
@@ -4734,3 +4816,4 @@ metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings pl
 [editable path="Phase02/Fences/fence_a68e9c88"]
 [editable path="Phase02/Fences/fence_fa3dbe3f"]
 [editable path="World/GateAArtSet"]
+[editable path="CampusGroundV02"]

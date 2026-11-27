@@ -14,6 +14,7 @@ const WAITING := "Đang kết nối…"
 @onready var _retry: Button = %Retry
 @onready var _offline: Button = %Offline
 @onready var _status: Label = %Status
+@onready var _card: PanelContainer = $Card
 
 
 func _ready() -> void:
@@ -25,12 +26,22 @@ func _ready() -> void:
 	hide()
 
 
+## Adapts card width and action buttons for touch screens (Figma A05: 44 px tall buttons) while keeping desktop 300 px.
+func set_touch_enabled(on: bool) -> void:
+	if _card != null:
+		_card.custom_minimum_size.x = 340.0 if on else 0.0
+		_card.offset_left = -170.0 if on else -150.0
+		_card.offset_right = 170.0 if on else 150.0
+	TouchUi.apply_min_height(_retry, on)
+	TouchUi.apply_min_height(_offline, on)
+
+
 ## Shows the screen under `title` (what went wrong); `focus` puts the keyboard on Thử lại (off in previews).
 func open(title: String, focus: bool = true) -> void:
 	_title.text = title
 	set_busy(false)
 	show()
-	if focus:
+	if focus and _retry.is_inside_tree():
 		_retry.grab_focus()
 
 

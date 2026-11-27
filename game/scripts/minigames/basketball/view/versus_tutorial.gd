@@ -89,6 +89,7 @@ func _ready() -> void:
 	(%Next as Button).pressed.connect(func() -> void: start(chapter + 1))
 	(%Play as Button).pressed.connect(match_requested.emit)
 	(%DoneChapters as Button).pressed.connect(chapters_requested.emit)
+	(%SkipDemo as Button).pressed.connect(skip_demo)
 	(%PauseMenu as Control).hide()
 	(%Done as Control).hide()
 
@@ -191,6 +192,7 @@ func _stage() -> void:
 	opponent_bot.reset()
 	var player: Variant = player_source if player_source != null else screen.player_input()
 	screen.inputs = [demo_bot if phase == Phase.DEMO else player, opponent_bot]
+	screen.touch_allowed = phase == Phase.PLAY
 	_wait = -1
 	_demo_ticks = 0
 	_refresh_panel()
@@ -277,6 +279,7 @@ func _refresh_panel() -> void:
 	var demo := phase == Phase.DEMO
 	(%Phase as Label).text = DEMO_LABEL if demo else PLAY_LABEL
 	(%Phase as Label).add_theme_color_override(&"font_color", DEMO_COLOUR if demo else PLAY_COLOUR)
+	(%SkipDemo as Button).visible = demo
 	(%Instruction as Label).text = current.instruction
 	(%Progress as Label).text = PROGRESS_FORMAT % [current.goal_label, rules.count if not demo else 0, current.goal_count]
 	(%Hint as Label).visible = not demo and rules.hint_shown() and not current.hint.is_empty()

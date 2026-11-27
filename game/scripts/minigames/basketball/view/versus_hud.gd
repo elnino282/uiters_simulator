@@ -20,6 +20,7 @@ const OVERTIME := "Hiệp phụ"
 const PING_FORMAT := "Online · %d ms"
 const ENERGY := "Siêu ném"
 const ENERGY_READY := "SIÊU NÉM sẵn sàng · I"
+const ENERGY_READY_TOUCH := "SIÊU NÉM sẵn sàng"
 const WORDS := {&"block": "CHẶN!", &"steal": "CƯỚP!", &"dunk": "ÚP RỔ!", &"super": "SIÊU NÉM!", &"perfect": "HOÀN HẢO!",
 		&"brick": "HỤT!", &"block_score": "CHẶN GHI ĐIỂM!", &"dunk_block": "CHẶN ÚP RỔ!", &"air_steal": "CƯỚP TRÊN KHÔNG!",
 		&"charge": "ĐÂM ĐỔ!", &"bait": "BẮT BÀI!", &"super_dunk": "SIÊU ÚP!"}
@@ -47,6 +48,7 @@ const CURSOR_SIZE := Vector2(2, 7)
 var params: MatchParams
 ## Instead of the clock and the period (Học chơi), when not empty.
 var practice_label: String = ""
+var touch_enabled: bool = false
 var _energy: Array[float] = [0.0, 0.0]
 ## The team whose full bar says "sẵn sàng · I" (the player's), or -1.
 var _my_team: int = -1
@@ -157,7 +159,9 @@ func energy_label(team: int) -> String:
 
 
 func _label(team: int) -> String:
-	return ENERGY_READY if _energy[team] >= 1.0 and team == _my_team else ENERGY
+	if _energy[team] >= 1.0 and team == _my_team:
+		return ENERGY_READY_TOUCH if touch_enabled else ENERGY_READY
+	return ENERGY
 
 
 func _label_width(text: String) -> float:

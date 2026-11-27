@@ -12,24 +12,43 @@ signal message_submitted(text: String)
 
 ## Messages kept in the log; older ones are dropped.
 const MAX_MESSAGES := 50
+const PLACEHOLDER_PC := "Nhấn Enter để chat…"
+const PLACEHOLDER_TOUCH := "Chạm để chat…"
 
 ## The shell turns it on while the player is in a room and exploring.
 var enabled: bool = false
 var _open: bool = false
 var _messages: int = 0
+var _touch_enabled: bool = false
 
 @onready var _log: RichTextLabel = %Log
 @onready var _field: LineEdit = %Input
+@onready var _send: Button = %Send
 
 
 func _ready() -> void:
 	_field.max_length = ChatRules.MAX_LENGTH
 	_field.text_submitted.connect(_on_text_submitted)
+	_send.pressed.connect(func() -> void:
+		_on_text_submitted(_field.text))
 	# A click on the field opens the chat like the key does, so the shell takes the controls.
 	_field.focus_entered.connect(func() -> void:
 		if not _open:
 			open())
 	_log.get_v_scroll_bar().modulate.a = 0.0
+	_refresh_touch_layout()
+
+
+## Adapts placeholder, inline Send button, and upper-half keyboard-safe placement on touch (Figma A08/A12).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	if is_node_ready():
+		_refresh_touch_layout()
+
+
+func _process(_delta: float) -> void:
+	if _touch_enabled and _open:
+		_place_above_keyboard()
 
 
 ## _unhandled_input, not _unhandled_key_input: the action may come from any event (tests send InputEventAction).
@@ -66,6 +85,7 @@ func open() -> void:
 		return
 	_open = true
 	_field.grab_focus()
+	_refresh_touch_layout()
 	opened.emit()
 
 
@@ -76,7 +96,43 @@ func close() -> void:
 	_open = false
 	_field.clear()
 	_field.release_focus()
+	_refresh_touch_layout()
 	closed.emit()
+
+
+func _refresh_touch_layout() -> void:
+	_field.placeholder_text = PLACEHOLDER_TOUCH if _touch_enabled else PLACEHOLDER_PC
+	_send.visible = _touch_enabled and _open
+	if _touch_enabled and _open:
+		anchor_top = 0.0
+		anchor_bottom = 0.0
+		grow_vertical = Control.GROW_DIRECTION_END
+		offset_left = 10.0
+		offset_right = 310.0
+		_place_above_keyboard()
+	else:
+		anchor_top = 1.0
+		anchor_bottom = 1.0
+		grow_vertical = Control.GROW_DIRECTION_BEGIN
+		offset_left = 10.0
+		offset_top = -8.0
+		offset_right = 230.0
+		offset_bottom = -8.0
+
+
+func _place_above_keyboard() -> void:
+	var top := 64.0
+	var bottom := 172.0
+	var vk_px := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
+	if vk_px > 0:
+		var win_size := get_viewport().get_visible_rect().size
+		var screen_h := float(DisplayServer.window_get_size().y)
+		if screen_h > 0.0:
+			var vk_game_top := win_size.y - (float(vk_px) * win_size.y / screen_h)
+			bottom = minf(bottom, maxf(116.0, vk_game_top - 6.0))
+			top = minf(top, maxf(8.0, bottom - 108.0))
+	offset_top = roundf(top)
+	offset_bottom = roundf(bottom)
 
 
 func add_message(display_name: String, text: String) -> void:

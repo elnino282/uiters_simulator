@@ -31,6 +31,12 @@ func _ready() -> void:
 	setup([])
 
 
+## Adapts Back button for touch screens while keeping desktop Esc keycap.
+func set_touch_enabled(on: bool) -> void:
+	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
+			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+
+
 ## Marks the chapters in `done` as finished.
 func setup(done: Array) -> void:
 	for chapter in course.chapter_count():

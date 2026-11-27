@@ -1,0 +1,8 @@
+GIMP Palette
+Name: upl_glass_v1
+Columns: 4
+#
+ 14  59  60	glass_deep
+ 23  96  93	glass_dark
+ 37 133 123	glass_mid
+108 196 180	glass_glint

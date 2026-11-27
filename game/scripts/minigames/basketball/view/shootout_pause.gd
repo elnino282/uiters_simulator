@@ -26,6 +26,13 @@ func _ready() -> void:
 	hide()
 
 
+## Hides the PC "Esc Tiếp tục" row on touch screens (Figma A30).
+func set_touch_enabled(on: bool) -> void:
+	var esc_row := get_node_or_null("Card/Rows/EscRow") as Control
+	if esc_row != null:
+		esc_row.visible = not on
+
+
 ## Shows the pause for Arcade or Luyện tập; `focus` puts the keyboard on Tiếp tục (off in previews).
 func open(practice_mode: bool, focus: bool = true) -> void:
 	practice = practice_mode

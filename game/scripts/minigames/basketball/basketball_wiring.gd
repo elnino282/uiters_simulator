@@ -33,6 +33,7 @@ var court_id: StringName = &""
 var has_item: Callable = func(_item_id: StringName) -> bool: return false
 ## The best Arcade score: the server's all-time best online, the session's best offline (below 0: none).
 var best_points: int = -1
+var settings: LocalSettings
 var versus: VersusWiring
 var _net: NetClient
 
@@ -96,6 +97,7 @@ func _open_for_match(court: StringName) -> bool:
 func _show_menu() -> void:
 	var menu := MENU.instantiate() as CourtMenu
 	_swap(menu)
+	menu.set_touch_enabled(TouchSettings.is_enabled(settings))
 	menu.show_record(best_points)
 	menu.show_online(is_online())
 	menu.focus_default()
@@ -108,6 +110,7 @@ func _show_menu() -> void:
 
 func _start_shootout(practice: bool = false) -> void:
 	var game := SHOOTOUT.instantiate() as ShootoutScreen
+	game.settings = settings
 	_swap(game)
 	game.round_finished.connect(_show_result)
 	game.replay_requested.connect(_start_shootout.bind(practice))

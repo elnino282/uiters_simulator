@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-24 (classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-25 (Android/Web touch UI conversion A00–A42 on `feat/android-touch-ui`; prior: classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,27 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Sân cờ flagpoles v02 (2026-11-27, PR 99 `fix/playtest-fixes`):** the five identical red-flag poles are replaced
+  by `san_co_flagpole.tscn` (`SanCoFlagpole`): slender code-drawn steel poles with a gold finial, the centre one
+  taller, and waving 6-frame flags (national flag in the centre, white UIT and emblem flags beside it, outer poles
+  bare) after the owner's photos. The poles now stand behind the UIT sculpture instead of on the letters' edges. New
+  flag-cloth palette `upl_flag_v1` (STYLE_GUIDE). Checked in `tests/landscape_test.gd`; art review pending.
+  The UIT letters are redrawn too (`uit_sanco_letters_v02`, one sprite instead of ~1,100 per-pixel polygons):
+  steel-framed letters with teal glass fins (new palette `upl_glass_v1`), taller and on posts, and the front is laid
+  out like the photos (sign over the letters' posts, hedge, six bowl planters, palms between the poles). The hedge is one
+  seamless sprite (`uit_sanco_hedge_v02`) instead of five 32 px segments. The welcome sign is one sprite too
+  (`uit_sanco_welcome_sign_v02`, gold palette `upl_gold_v1`) instead of ~760 polygons; both lines are now at least 5 px tall.
+- **Android / Mobile-Web Touch UI conversion (2026-11-25, branch `feat/android-touch-ui`):** converted Figma section
+  `"Android – cảm ứng (A00–A42)"` onto the Web/desktop build with desktop parity intact (`TouchSettings.is_enabled()`):
+  Web portrait overlay (`#uiters-rotate`, `"Xoay ngang điện thoại"`) + `html/experimental_virtual_keyboard=true`; shared
+  `TouchUi` sizing helpers and floating top `TouchComposeBar` (Character/Room/Friends fields); enlarged 44 px actions across
+  Title/Login/Connection, `CampusTouchHud`, tappable `QuestHud` chip, 40 px dialogue choices, tap-scrim/44 px close
+  `SignView`, keyboard-safe upper `ChatPanel` with `Gửi`, `"Đóng"` menu chrome + Settings `TouchGuide`; `44×44` pause and
+  resume/back adaptation across Shootout, Basketball Versus (`Android` mini diagram tab + card tap), Head Football, and
+  Piano (Menu double-tap row + `Đóng`, Piano screen `Đô..Si` 7-key pad, `CHẠM` calibration); and Classroom touch controls
+  (bottom-left `Rời lớp`, 290×42 answers, 64×64 `Giơ tay`, prefix-free `Đúng`/`Sai` & `Có!`). **Deferred/skipped by rules:**
+  `A01` splash image and `A03` flag yard backdrop (missing art assets, not generated per `AGENTS.md`); `A41` Round 3
+  already dropped on 2026-11-24. Verified in `tests/touch_ui_conversion_test.gd` and `tests/test_web_shell.py`.
 - **Fonts, building occlusion, white splash (2026-11-25, branch `feat/font-occlusion-integration`, not merged;
   PD-072, PD-073):** the owner's branch `fix_font_building_opacity` is merged in (no conflict): `canvas_items`
   stretch with Be Vietnam Pro for body and UI text, and buildings that open a cutout over the player with a
@@ -219,11 +240,17 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Done, merged (PR #78); PD-066 still Proposed, waiting for the six-pair playtest |
 | BD | UIT Badminton: lõi 60 Hz một nút đánh (cú đánh theo vị trí cầu, bỏ nhỏ, xếp loại Perfect / Tốt / Sớm / Muộn, biên sân, chạm 7 cách 2 trần 10), máy ba mức, scene chơi thử có feel, sao và kỷ lục lưu trên máy (PD-074, [BADMINTON.md](BADMINTON.md)) | Bản thử xong, chưa commit; chờ chủ dự án chơi thử. Chưa làm: campus, khung menu đối kháng, lưu server, cảm ứng, art (PD-074 phần b) |
 | C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (2 hiệp từ 24/11: chủ dự án bỏ hiệp 3, C5), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 đã merge** (PR #81: lõi thuần, định dạng câu hỏi, 30 câu mẫu). **C3 xong 2026-11-23** trên `feat/classroom-c3` (buổi học hiệp 1 online, NPC ngồi trên ghế, HUD màn 25/26/29), chờ chơi thử. C4–C9 chưa làm |
-| Touch | Giao diện cảm ứng Web mobile / Android / iOS (PD-068, [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md)): widget đa chạm dùng chung (`VirtualStick`, `TouchActionButton`), `TouchSettings` trong Cài đặt, `CampusTouchHud` ngoài campus, chạm hộp thoại/biển hiệu/bản đồ | **Pha 1 xong 2026-11-24** (`touch_controls_test` 18 checks, chưa push); Pha 2–4 chưa làm |
+| Touch | Giao diện cảm ứng Web mobile / Android / iOS (PD-068, [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md)): widget đa chạm dùng chung (`VirtualStick`, `TouchActionButton`), `TouchUi`/`TouchComposeBar`, `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud` và chuyển đổi Figma `A00–A42` (trừ `A01`/`A03` & `A41`) | **Hoàn tất Pha 1–4 + A00–A42 (2026-11-25)** (`touch_ui_conversion_test` 76, `touch_controls_test` 23, `versus_touch_test` 19, `football_touch_test` 20, `piano_touch_test` 9) |
 | G11 | Release: server container, Web export, Android | In progress: VPS staging live 2026-11-24 (Docker Compose, Caddy, exported dedicated server, backups, rollback; [DEPLOYMENT.md](DEPLOYMENT.md)). Not public yet; Android not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
 
+- Merge of `main` into `feat/uit-badminton` (2026-11-28, macOS, Godot 4.7.2; conflicts in `validate.yml`,
+  `ANDROID_UI_PLAN.md` and the generated `ASSET_MANIFEST.json`, which was rebuilt): `validate.yml` has 110 Godot
+  commands (the badminton suites plus the touch suites from `main`). One run of all 110: all exit 0 with 0 failures
+  and no script error; `room_screen_test` again printed one "FAIL" line in the batch (130 checks, 0 failures, exit
+  0) and none when run alone. The 10 Python checks of `assets.yml` and the import pass. Not run: Web export, a real
+  server round, badminton with the touch controls (it has no touch HUD yet).
 - UIT Badminton campus, stamina and slide round (2026-11-27, macOS, Godot 4.7.2, branch `feat/uit-badminton`,
   uncommitted): `validate.yml` has 106 Godot commands (new: `badminton_campus_test` 67). One run of all 106: 105 exit
   0 with 0 failures; `guidance_test` failed 2 checks that counted four play spots on the campus (now five with a

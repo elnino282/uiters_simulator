@@ -46,6 +46,7 @@ const FULLSCREEN_OFF := "Thoát toàn màn hình"
 var opening_done: Callable = page_opening_done
 
 var _starting: bool = false
+var _touch_enabled: bool = false
 
 @onready var _panel: Control = %Panel
 @onready var _shutter_top: ColorRect = %ShutterTop
@@ -67,8 +68,23 @@ func _ready() -> void:
 		button.focus_entered.connect(_show_lock_reason.bind(button))
 	if auto_focus:
 		_start.grab_focus()
+	set_touch_enabled(TouchSettings.is_mobile_platform())
 	if animate:
 		_intro.call_deferred()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		set_touch_enabled(true)
+
+
+## Enlarges buttons for touch screens (Figma A03: 44 px tall) while keeping desktop 24 px. Only the height changes:
+## the buttons sit in one row on the plaza, which has no room for wider ones.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	for button: UiMenuButton in [_start, _fullscreen, _quit]:
+		TouchUi.apply_min_height(button, on)
 
 
 static func page_opening_done() -> bool:

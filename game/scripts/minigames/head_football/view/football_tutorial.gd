@@ -81,6 +81,7 @@ func _ready() -> void:
 	(%Next as Button).pressed.connect(func() -> void: start(chapter + 1))
 	(%Play as Button).pressed.connect(match_requested.emit)
 	(%DoneChapters as Button).pressed.connect(chapters_requested.emit)
+	(%SkipDemo as Button).pressed.connect(skip_demo)
 	(%PauseMenu as Control).hide()
 	(%Done as Control).hide()
 	screen.stepped.connect(_on_stepped)
@@ -185,6 +186,7 @@ func _stage() -> void:
 	var drill := rules.stage()
 	screen.start_lesson(drill, null)
 	screen.demo = rules.demo_keys if phase == Phase.DEMO or autoplay else Callable()
+	screen.touch_allowed = phase == Phase.PLAY
 	_wait = -1
 	_demo_ticks = 0
 	_refresh_panel()
@@ -266,6 +268,7 @@ func _refresh_panel() -> void:
 	var demo := phase == Phase.DEMO
 	(%Phase as Label).text = DEMO_LABEL if demo else PLAY_LABEL
 	(%Phase as Label).add_theme_color_override(&"font_color", DEMO_COLOUR if demo else PLAY_COLOUR)
+	(%SkipDemo as Button).visible = demo
 	(%Instruction as Label).text = current.instruction
 	(%Progress as Label).text = PROGRESS_FORMAT % [current.goal_label, rules.count if not demo else 0, maxi(current.goal_count, 1)]
 	(%Hint as Label).visible = not demo and rules.hint_shown() and not current.hint.is_empty()

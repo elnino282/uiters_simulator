@@ -12,13 +12,111 @@ signal back_requested
 signal tutorial_requested
 
 const SOON := "Sắp có"
+const INK := Color("222034")
+const COURT_GREEN := Color("527a49")
+const BTN_FACE := Color("dfbf8a")
+const SUPER_RED := Color("c46c56")
+
+@export var android_enabled: bool = true
+
+@onready var _pc_tab: Button = %PcTab
+@onready var _android_tab: Button = %AndroidTab
+@onready var _pc_columns: Control = $Panel/Rows/Columns
+@onready var _android_columns: Control = %AndroidColumns
+var _touch_enabled: bool = false
+var _mini_layout: Control
 
 
 func _ready() -> void:
 	(%Start as Button).pressed.connect(start_requested.emit)
 	(%Tutorial as Button).pressed.connect(tutorial_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
-	(%AndroidTab as Button).tooltip_text = SOON
+	_android_tab.disabled = not android_enabled
+	_android_tab.tooltip_text = "" if android_enabled else SOON
+	var group := ButtonGroup.new()
+	_pc_tab.button_group = group
+	_android_tab.button_group = group
+	_pc_tab.pressed.connect(func() -> void: _show_tab(false))
+	_android_tab.pressed.connect(func() -> void: _show_tab(true))
+	_build_android_diagram()
+	_show_tab(false)
+
+
+## Adapts Back button and defaults to Android tab on touch screens (Figma A20/A22).
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
+			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+	if on and android_enabled:
+		_show_tab(true)
+
+
+func _build_android_diagram() -> void:
+	if _android_columns == null or _mini_layout != null:
+		return
+	var wrap := VBoxContainer.new()
+	wrap.name = "DiagramWrap"
+	wrap.theme_type_variation = &"UiVStackTight"
+	_mini_layout = Control.new()
+	_mini_layout.name = "MiniLayout"
+	_mini_layout.custom_minimum_size = Vector2(170, 96)
+	_mini_layout.draw.connect(_draw_mini_layout)
+	wrap.add_child(_mini_layout)
+	var note := Label.new()
+	note.text = "Đa chạm: giữ nhiều nút cùng lúc."
+	note.theme_type_variation = &"OnlineMeta"
+	note.custom_minimum_size = Vector2(170, 0)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	wrap.add_child(note)
+	_android_columns.add_child(wrap)
+	_android_columns.move_child(wrap, 0)
+	for side_name: String in ["Left", "Right"]:
+		var col := _android_columns.get_node_or_null(side_name)
+		if col == null:
+			continue
+		for child in col.get_children():
+			if child is Label:
+				(child as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _draw_mini_layout() -> void:
+	if _mini_layout == null:
+		return
+	var r := Rect2(Vector2.ZERO, _mini_layout.size)
+	_mini_layout.draw_rect(r, INK)
+	_mini_layout.draw_rect(r.grow(-1), COURT_GREEN)
+	var font := _mini_layout.get_theme_default_font()
+	var fsize := 16
+	var is_football := name.contains("Football")
+	# Top-left II pause
+	_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
+	# Bottom-left directions
+	_mini_box(_mini_layout, Rect2(4, r.size.y - 20, 14, 14), BTN_FACE)
+	_mini_box(_mini_layout, Rect2(20, r.size.y - 20, 14, 14), BTN_FACE)
+	if not is_football:
+		_mini_box(_mini_layout, Rect2(12, r.size.y - 36, 14, 14), BTN_FACE)
+	# Bottom-right primary + action cluster
+	_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), BTN_FACE)
+	_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
+	if not is_football:
+		_mini_box(_mini_layout, Rect2(r.size.x - 22, r.size.y - 42, 14, 14), BTN_FACE)
+		_mini_box(_mini_layout, Rect2(r.size.x - 60, r.size.y - 20, 14, 14), BTN_FACE)
+	_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 40, 14, 14), SUPER_RED)
+	_mini_layout.draw_string(font, Vector2(6, 30), "II" if not is_football else "Football", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+
+
+static func _mini_box(canvas: Control, rect: Rect2, fill: Color) -> void:
+	canvas.draw_rect(rect, INK)
+	canvas.draw_rect(rect.grow(-1), fill)
+
+
+func _show_tab(android: bool) -> void:
+	var use_android := android and android_enabled
+	_pc_columns.visible = not use_android
+	if _android_columns != null:
+		_android_columns.visible = use_android
+	_pc_tab.set_pressed_no_signal(not use_android)
+	_android_tab.set_pressed_no_signal(use_android)
 
 
 ## `can_start` shows "Đã hiểu, vào trận" and Học chơi; false when the page is read during a match (only back).

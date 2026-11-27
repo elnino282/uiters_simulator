@@ -99,6 +99,18 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, w, h), INK)
 	draw_rect(Rect2(1, 1, w - 2, h - 2), border)
 	draw_rect(Rect2(3, 3, w - 6, h - 6), bg)
+	if label_text == "←" or label_text == "→":
+		var left := label_text == "←"
+		var aw := KeyCap.ARROW[0].length()
+		var ah := KeyCap.ARROW.size()
+		var ax := floorf((w - aw) * 0.5)
+		var ay := floorf((h - ah) * 0.5)
+		for row in ah:
+			for col in aw:
+				if KeyCap.ARROW[row][col] == "#":
+					var px := aw - 1 - col if left else col
+					draw_rect(Rect2(ax + px, ay + row, 1, 1), INK)
+		return
 	var font := get_theme_default_font()
 	var font_size := get_theme_default_font_size()
 	var text_w := font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x

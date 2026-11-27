@@ -37,6 +37,7 @@ const UNPICKED_INK := Color("696a6a")
 const UNPICKED_EDGE := Color("9b9c91")
 const PRESENT_ACTION := &"cl_present"
 const PRESENT := "Có! · Space"
+const PRESENT_TOUCH := "Có!"
 const PRESENT_DONE := "Đã điểm danh"
 const GOLDEN_CHIP := "Câu vàng ×3 · sai -500"
 const PODIUM_TITLE := "Bục vinh danh"
@@ -45,10 +46,15 @@ const TEACHER_SECONDS := 4.5
 const RAISE_ACTION := &"cl_raise_hand"
 const ROUND_NAMES := {1: "Bấm đáp án", 2: "Giơ tay giành quyền"}
 const RAISE := "Giơ tay · Space"
+const RAISE_TOUCH := "Giơ tay"
 const RAISED_FORMAT := "Đã giơ tay · thứ %d"
+const RAISED_TOUCH_FORMAT := "Hạng %d"
 const RAISED_LATE := "Đã có hai bạn giơ tay"
+const RAISED_LATE_TOUCH := "Đã đủ"
 const GUESS_RIGHT := "1 · Đúng"
+const GUESS_RIGHT_TOUCH := "Đúng"
 const GUESS_WRONG := "2 · Sai"
+const GUESS_WRONG_TOUCH := "Sai"
 const START_NOW := "Vào học ngay"
 ## The question panel's text width (the panel is 588 wide with 11 px insets).
 const QUESTION_WIDTH := 566.0
@@ -79,6 +85,9 @@ var _countdown_label: Label
 var _timer_bar: ProgressBar
 var _tiles: Array[Button] = []
 var _layer: Control
+var settings: LocalSettings
+## Test helper override (-1 uses TouchSettings.is_enabled(settings), 0 = force PC, 1 = force touch).
+var touch_override: int = -1
 var _progress_label: Label
 var _score_label: Label
 ## The player's score, rank and streak after the last reveal and board.
@@ -320,10 +329,11 @@ func show_roll_call(payload: Dictionary) -> void:
 	called.clip_text = true
 	panel.add_child(called)
 	if bool(payload.get("me", false)):
+		var touch := _touch_enabled()
 		_present_button = Button.new()
 		_present_button.theme_type_variation = &"OnlinePrimary"
-		_present_button.custom_minimum_size = Vector2(0, 30)
-		_present_button.text = PRESENT
+		_present_button.custom_minimum_size = Vector2(0, 40 if touch else 30)
+		_present_button.text = PRESENT_TOUCH if touch else PRESENT
 		_present_button.focus_mode = Control.FOCUS_NONE
 		_present_button.pressed.connect(answer_roll_call)
 		panel.add_child(_present_button)
@@ -637,8 +647,9 @@ func _show_question_frame(duration_ms: int, hint: String) -> void:
 			tile.disabled = not tappable
 			_layer.add_child(tile)
 			_tiles.append(tile)
+	var touch := _touch_enabled()
 	var chips := HBoxContainer.new()
-	chips.position = Vector2(30, 316)
+	chips.position = Vector2(98, 318) if touch else Vector2(30, 316)
 	_score_label = _chip_label("Điểm %d%s" % [_score, (" · " + _rank_text) if not _rank_text.is_empty() else ""])
 	chips.add_child(_score_label.get_parent())
 	if _streak >= 1 and _round == 1:
@@ -649,18 +660,21 @@ func _show_question_frame(duration_ms: int, hint: String) -> void:
 	if _mode == &"hand":
 		_hand_button = Button.new()
 		_hand_button.theme_type_variation = &"OnlinePrimary"
-		_hand_button.position = Vector2(424, 298)
-		_hand_button.size = Vector2(186, 36)
-		_hand_button.text = RAISE
+		_hand_button.position = Vector2(560, 284) if touch else Vector2(424, 298)
+		_hand_button.size = Vector2(64, 64) if touch else Vector2(186, 36)
+		_hand_button.text = RAISE_TOUCH if touch else RAISE
 		_hand_button.focus_mode = Control.FOCUS_NONE
 		_hand_button.pressed.connect(raise_hand)
 		_layer.add_child(_hand_button)
 	elif _mode == &"guess":
 		for index in 2:
 			var button := Button.new()
-			button.position = Vector2(330 + index * 142, 298)
-			button.size = Vector2(138, 36)
-			button.text = GUESS_RIGHT if index == 0 else GUESS_WRONG
+			button.position = Vector2(330 + index * 146, 306) if touch else Vector2(330 + index * 142, 298)
+			button.size = Vector2(138, 42) if touch else Vector2(138, 36)
+			if touch:
+				button.text = GUESS_RIGHT_TOUCH if index == 0 else GUESS_WRONG_TOUCH
+			else:
+				button.text = GUESS_RIGHT if index == 0 else GUESS_WRONG
 			button.focus_mode = Control.FOCUS_NONE
 			for style in [&"normal", &"hover", &"pressed", &"disabled"]:
 				button.add_theme_stylebox_override(style, _flat(GOOD if index == 0 else BRICK, INK))
@@ -689,37 +703,40 @@ func _show_hand_list() -> void:
 		parts.append("%d. %s" % [index + 1, "Bạn" if index == mine else str(_hand_names[index])])
 	_progress_label.text = "Giơ tay: %s" % (", ".join(parts) if not parts.is_empty() else "chưa ai")
 	if _hand_button != null:
+		var touch := _touch_enabled()
 		if mine >= 0:
-			_hand_button.text = RAISED_FORMAT % (mine + 1)
+			_hand_button.text = (RAISED_TOUCH_FORMAT if touch else RAISED_FORMAT) % (mine + 1)
 			_hand_button.disabled = true
 		elif _hand_names.size() >= 2:
-			_hand_button.text = RAISED_LATE
+			_hand_button.text = RAISED_LATE_TOUCH if touch else RAISED_LATE
 			_hand_button.disabled = true
 
 
 func _tile(index: int, text: String) -> Button:
+	var touch := _touch_enabled()
 	var tile := Button.new()
-	tile.size = Vector2(280, 40)
+	tile.size = Vector2(290, 42) if touch else Vector2(280, 40)
 	tile.focus_mode = Control.FOCUS_NONE
 	for style in [&"normal", &"hover", &"pressed", &"disabled"]:
 		tile.add_theme_stylebox_override(style, _flat(TILE_FACE[index], INK))
 	tile.pressed.connect(pick.bind(index))
 	var icon := Control.new()
-	icon.position = Vector2(10, 12)
+	icon.position = Vector2(10, 13 if touch else 12)
 	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.draw.connect(_draw_shape.bind(icon, index))
 	tile.add_child(icon)
 	var label := _label("%s  %s" % [LETTERS[index], text], &"OnlineTitle")
 	label.add_theme_color_override(&"font_color", TILE_INK[index])
-	label.position = Vector2(34, 8)
-	label.size = Vector2(220, 24)
+	label.position = Vector2(34, 9 if touch else 8)
+	label.size = Vector2(246 if touch else 220, 24)
 	label.clip_text = true
 	tile.add_child(label)
-	var key := _label(str(index + 1), &"OnlineTitle")
-	key.add_theme_color_override(&"font_color", TILE_INK[index])
-	key.position = Vector2(260, 8)
-	tile.add_child(key)
+	if not touch:
+		var key := _label(str(index + 1), &"OnlineTitle")
+		key.add_theme_color_override(&"font_color", TILE_INK[index])
+		key.position = Vector2(260, 8)
+		tile.add_child(key)
 	return tile
 
 
@@ -792,6 +809,17 @@ func _board_row(rank: int, display_name: String, score: int, me: bool) -> Contro
 
 
 func _leave_hint() -> void:
+	if _touch_enabled():
+		var leave_btn := Button.new()
+		leave_btn.name = "TouchLeaveBtn"
+		leave_btn.theme_type_variation = &"OnlineButton"
+		leave_btn.text = "Rời lớp"
+		leave_btn.focus_mode = Control.FOCUS_NONE
+		leave_btn.position = Vector2(8, 314)
+		leave_btn.size = Vector2(82, 38)
+		leave_btn.pressed.connect(leave_requested.emit)
+		_layer.add_child(leave_btn)
+		return
 	var hint := HBoxContainer.new()
 	hint.position = Vector2(8, 336)
 	hint.add_child(_chip("Esc", BRICK, PANEL))
@@ -800,8 +828,15 @@ func _leave_hint() -> void:
 	_layer.add_child(hint)
 
 
+func _touch_enabled() -> bool:
+	if touch_override >= 0:
+		return touch_override > 0
+	return TouchSettings.is_enabled(settings)
+
+
 func _clear() -> void:
 	for child in _layer.get_children():
+		_layer.remove_child(child)
 		child.queue_free()
 	_countdown_label = null
 	_timer_bar = null

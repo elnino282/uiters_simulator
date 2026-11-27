@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/san_co_flagpole.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/campus/landscape/uit_flagpole_v02.png" id="3_pole"]
+[ext_resource type="SpriteFrames" path="res://assets/campus/landscape/uit_flags_v02_frames.tres" id="2_flags"]
+
+[sub_resource type="RectangleShape2D" id="Footprint_san_co_flagpole"]
+size = Vector2(4, 4)
+
+[node name="SanCoFlagpole" type="StaticBody2D"]
+texture_filter = 1
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_script")
+metadata/asset_id = "uit_flagpole_v02"
+metadata/art_status = "review"
+metadata/note = "Display only. Pole texture and flag are chosen by `tall` and `flag` (san_co_flagpole.gd)."
+
+[node name="Pole" type="Sprite2D" parent="."]
+texture = ExtResource("3_pole")
+centered = false
+offset = Vector2(-4, -72)
+
+[node name="Flag" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_flags")
+animation = &"vn"
+centered = false
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("Footprint_san_co_flagpole")

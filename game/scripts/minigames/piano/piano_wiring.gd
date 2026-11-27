@@ -101,6 +101,7 @@ func chart_of(song_id: StringName) -> PianoChart:
 func _show_menu() -> void:
 	var menu := MENU.instantiate() as PianoMenu
 	_swap(menu)
+	menu.set_touch_enabled(TouchSettings.is_enabled(settings))
 	menu.selection_changed.connect(_request_board)
 	menu.play_requested.connect(_start)
 	menu.back_requested.connect(close)
@@ -115,6 +116,7 @@ func _start(song_id: StringName, difficulty: StringName) -> void:
 		return
 	_key = PianoChart.board_key(song_id, difficulty)
 	var game := SCREEN.instantiate() as PianoScreen
+	game.settings = settings
 	_swap(game)
 	game.round_finished.connect(_show_result)
 	game.replay_requested.connect(_start.bind(song_id, difficulty))

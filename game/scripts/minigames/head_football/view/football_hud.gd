@@ -10,6 +10,7 @@ extends VersusHudBase
 
 const SUPER := "Siêu sút"
 const SUPER_READY := "SIÊU SÚT · I"
+const SUPER_READY_TOUCH := "SIÊU SÚT"
 const SUPER_USED := "Đã dùng"
 const TRACK := Color("674c3b")
 const HURRY := Color("ff6b6b")
@@ -27,6 +28,7 @@ const GLOW_TICKS := 30
 var level_name: String = ""
 ## Instead of the clock (Học chơi), when not empty.
 var practice_label: String = ""
+var touch_enabled: bool = false
 var _super: Array[bool] = [false, false]
 var _shows_super: bool = true
 var _my_seat: int = 0
@@ -84,7 +86,9 @@ func panel_rect(seat: int) -> Rect2:
 func super_label(seat: int) -> String:
 	if not _super[seat]:
 		return SUPER_USED
-	return SUPER_READY if seat == _my_seat else SUPER
+	if seat == _my_seat:
+		return SUPER_READY_TOUCH if touch_enabled else SUPER_READY
+	return SUPER
 
 
 func super_shown() -> bool:

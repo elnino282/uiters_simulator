@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 3,
-    "review": 58
+    "review": 66
   },
   "assets": [
     {
@@ -4298,6 +4298,122 @@
       "manifest": "docs/art/manifests/uit_fence_pillar_v02.json"
     },
     {
+      "id": "uit_flag_emblem_v02",
+      "category": "prop",
+      "description": "White flag with a blue round emblem (owner's photos: left of the national flag). The emblem is not identified; drawn as a generic blue disc. 6-frame wave loop.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 (UIT brand ramp for the disc) plus upl_flag_v1 for the white cloth. Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flag_emblem_v02_sheet.png",
+      "expected_size": {
+        "width": 102,
+        "height": 18,
+        "frame_width": 17,
+        "frame_height": 18
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/campus/landscape/uit_flags_v02_frames.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flag_emblem_v02.json"
+    },
+    {
+      "id": "uit_flag_uit_v02",
+      "category": "prop",
+      "description": "White UIT flag (owner's photos: right of the national flag), simplified to a blue ring mark; no lettering at this size. 6-frame wave loop.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 (UIT brand ramp for the mark) plus upl_flag_v1 for the white cloth. Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flag_uit_v02_sheet.png",
+      "expected_size": {
+        "width": 102,
+        "height": 18,
+        "frame_width": 17,
+        "frame_height": 18
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/campus/landscape/uit_flags_v02_frames.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flag_uit_v02.json"
+    },
+    {
+      "id": "uit_flag_vn_v02",
+      "category": "prop",
+      "description": "National flag of Viet Nam flying from the Sân cờ centre pole: red cloth with a five-pointed yellow star, 6-frame wave loop (frames side by side, about 7 fps).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 plus the flag-cloth extension upl_flag_v1 (game/art_source/palettes/upl_flag_v1.json, STYLE_GUIDE). Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flag_vn_v02_sheet.png",
+      "expected_size": {
+        "width": 114,
+        "height": 19,
+        "frame_width": 19,
+        "frame_height": 19
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/campus/landscape/uit_flags_v02_frames.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flag_vn_v02.json"
+    },
+    {
+      "id": "uit_flagpole_tall_v02",
+      "category": "prop",
+      "description": "Sân cờ centre flagpole, taller than the four others (owner's photos: the national flag flies highest).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 only, binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flagpole_tall_v02.png",
+      "expected_size": {
+        "width": 7,
+        "height": 86,
+        "frame_width": 7,
+        "frame_height": 86
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/san_co_flagpole.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flagpole_tall_v02.json"
+    },
+    {
       "id": "uit_flagpole_v01",
       "category": "prop",
       "description": "Flagpole with a red flag, stand-alone copy of the Tòa E flagpole.",
@@ -4335,6 +4451,45 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_flagpole_v01.json"
+    },
+    {
+      "id": "uit_flagpole_v02",
+      "category": "prop",
+      "description": "Sân cờ flagpole, normal height: slender 2 px steel pole (lit left, shaded right, dark edge on the shaded side only), gold ball finial, halyard cleat, round stone foot with a short contact shadow. The flag is a separate animated sprite.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 only, binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flagpole_v02.png",
+      "expected_size": {
+        "width": 7,
+        "height": 72,
+        "frame_width": 7,
+        "frame_height": 72
+      },
+      "pivot": {
+        "x": 4.0,
+        "y": 72.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_flagpole.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_flagpole.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flagpole_v02.json"
     },
     {
       "id": "uit_gate",
@@ -5770,6 +5925,123 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_road_zebra_v01.json"
+    },
+    {
+      "id": "uit_sanco_hedge_v02",
+      "category": "prop",
+      "description": "Sân cờ hedge: one continuous 160 px clipped hedge with a scalloped top of leaf clumps, lit top face over a front face, contact shadow; replaces five uit_hedge_v01 segments whose outlines showed a seam every 32 px.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_hedge_v02/draw_hedge_v02.py), 2026-11-27, at the owner's request (PR 99: redraw the Sân cờ hedge without seams). No image model and no paid API. Palette upl_core_v1 only, binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_hedge_v02.png",
+      "expected_size": {
+        "width": 162,
+        "height": 15,
+        "frame_width": 162,
+        "frame_height": 15
+      },
+      "pivot": {
+        "x": 81.0,
+        "y": 15.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_hedge.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_hedge.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; length and position unverified.",
+      "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_sanco_hedge_v02.json"
+    },
+    {
+      "id": "uit_sanco_letters_v02",
+      "category": "prop",
+      "description": "Sân cờ UIT letter sculpture: stainless-steel framed U, I and T filled with vertical teal glass fins, top faces extruded 3 px, each letter on steel posts (hidden by the welcome sign in main.tscn). Letter faces 34 px tall; the block is 88 px wide.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_letters_v02/draw_letters_v02.py), 2026-11-27, at the owner's request (PR 99: make the UIT letters look like the owner's photos). Replaces the per-pixel Polygon2D sculpture of PR 99. No image model and no paid API. Palette upl_core_v1 (steel, outline) plus the glass extension upl_glass_v1 (game/art_source/palettes/upl_glass_v1.json, STYLE_GUIDE). Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_letters_v02.png",
+      "expected_size": {
+        "width": 90,
+        "height": 45,
+        "frame_width": 90,
+        "frame_height": 45
+      },
+      "pivot": {
+        "x": 45.0,
+        "y": 45.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_uit_sculpture.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_uit_sculpture.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; proportions after the owner's photos, size and position unverified.",
+      "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_sanco_letters_v02.json"
+    },
+    {
+      "id": "uit_sanco_welcome_sign_v02",
+      "category": "prop",
+      "description": "Sân cờ welcome sign: gold capitals, a 5 px WELCOME TO left-aligned above a 6 px UNIVERSITY OF INFORMATION TECHNOLOGY, lit top edges and shaded feet, seven thin steel posts under the letters' feet, a stone plinth with joints and a contact shadow.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_welcome_sign_v02/draw_welcome_sign_v02.py), 2026-11-28, at the owner's request (PR 99: redraw the welcome sign as a nicer sprite). Replaces PR 99's ~760 per-pixel Polygon2D sign; same wording and layout. No image model and no paid API. Palette upl_core_v1 (steel, stone, outline) plus the gold extension upl_gold_v1 (game/art_source/palettes/upl_gold_v1.json, STYLE_GUIDE). Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_welcome_sign_v02.png",
+      "expected_size": {
+        "width": 156,
+        "height": 27,
+        "frame_width": 156,
+        "frame_height": 27
+      },
+      "pivot": {
+        "x": 78.0,
+        "y": 27.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_welcome_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_welcome_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-28; visual review pending; letter shapes, post count and size unverified.",
+      "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_sanco_welcome_sign_v02.json"
     },
     {
       "id": "uit_scale_test_16x24",

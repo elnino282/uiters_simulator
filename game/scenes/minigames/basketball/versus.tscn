@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_fx.gd" id="6_fx"]
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_hud.gd" id="7_hud"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/ui_kit_wood_v1.png" id="8_kit"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_touch_hud.tscn" id="9_touch"]
 
 [sub_resource type="StyleBoxTexture" id="wood_board"]
 content_margin_left = 7.0
@@ -370,3 +371,7 @@ compact = true
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Tạm dừng"
+
+[node name="TouchHud" parent="." instance=ExtResource("9_touch")]
+unique_name_in_owner = true
+visible = false

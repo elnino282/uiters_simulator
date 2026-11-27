@@ -115,6 +115,7 @@ func _ready() -> void:
 	basketball.bind_net(net)
 	basketball.has_item = gameplay.inventory.has_item
 	basketball.items_received.connect(_on_items_received)
+	basketball.settings = LocalSettings.new(settings_path)
 	basketball.versus.notice.connect(toast.show_message)
 	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	basketball.versus.settings = LocalSettings.new(settings_path)
@@ -134,6 +135,7 @@ func _ready() -> void:
 	badminton.settings_path = settings_path
 	badminton.bind_net(net)
 	classroom = ClassroomWiring.new(gameplay.modes, minigame_host)
+	classroom.settings = LocalSettings.new(settings_path)
 	classroom.bind_net(net)
 	classroom.player = func() -> Player: return gameplay.player
 	classroom.notice.connect(toast.show_message)
@@ -400,6 +402,7 @@ func _refresh_bottom_hud() -> void:
 	var free := gameplay.modes.is_exploring() or _chat_holds_menu
 	var in_match := basketball != null and basketball.versus.is_online_match()
 	var touch := TouchSettings.is_enabled(LocalSettings.new(settings_path))
+	_sync_touch_ui(touch)
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
 	emote_bar.visible = EMOTES_READY and _in_room and free
@@ -411,8 +414,39 @@ func _refresh_bottom_hud() -> void:
 	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP if room_panel.visible else _quest_top)
 	key_hints.visible = free and not touch
 	if touch_hud != null:
-		touch_hud.configure(touch, gameplay.modes.is_exploring(), _in_room, gameplay.campus_map != null)
+		touch_hud.configure(touch, gameplay.modes.is_exploring() and not _chat_holds_menu, _in_room, gameplay.campus_map != null)
 	clock_panel.visible = free
+
+
+func _sync_touch_ui(touch: bool) -> void:
+	gameplay.touch_enabled = touch
+	if gameplay.campus_map != null:
+		gameplay.campus_map.touch_enabled = touch
+	if gameplay.prompt != null and gameplay.prompt.has_method(&"set_touch_enabled"):
+		gameplay.prompt.set_touch_enabled(touch)
+	if gameplay.dialogue_box != null and gameplay.dialogue_box.has_method(&"set_touch_enabled"):
+		gameplay.dialogue_box.set_touch_enabled(touch)
+	if gameplay.sign_view != null and gameplay.sign_view.has_method(&"set_touch_enabled"):
+		gameplay.sign_view.set_touch_enabled(touch)
+	if quest_hud is QuestHud:
+		(quest_hud as QuestHud).set_touch_enabled(touch)
+	chat_panel.set_touch_enabled(touch)
+	game_menu.set_touch_enabled(touch)
+	wardrobe_screen.set_touch_enabled(touch)
+	login_screen.set_touch_enabled(touch)
+	connection_screen.set_touch_enabled(touch)
+	character_screen.set_touch_enabled(touch)
+	room_screen.set_touch_enabled(touch)
+	var active_settings := LocalSettings.new(settings_path)
+	if basketball != null:
+		basketball.settings = active_settings
+		basketball.versus.settings = active_settings
+	if piano != null:
+		piano.settings = active_settings
+	if football != null:
+		football.settings = active_settings
+	if classroom != null:
+		classroom.settings = active_settings
 	menu_pages.display_name = _display_name
 	menu_pages.refresh_explored()
 	if gameplay.player != null:
