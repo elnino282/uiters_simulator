@@ -87,6 +87,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/san_co_welcome_sign.tscn" id="112_san_co_welcome"]
 [ext_resource type="PackedScene" path="res://scenes/world/san_co_uit_sculpture.tscn" id="113_san_co_uit"]
 [ext_resource type="PackedScene" path="res://scenes/world/san_co_flagpole.tscn" id="114_san_co_flagpole"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_hedge.tscn" id="115_san_co_hedge"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4227,20 +4228,8 @@ position = Vector2(-15, -980)
 [node name="WelcomeSign" parent="World/Landscape/SanCo" instance=ExtResource("112_san_co_welcome")]
 position = Vector2(-15, -965)
 
-[node name="Hedge0" parent="World/Landscape/SanCo" instance=ExtResource("76_hedge")]
-position = Vector2(-79, -961)
-
-[node name="Hedge1" parent="World/Landscape/SanCo" instance=ExtResource("76_hedge")]
-position = Vector2(-47, -961)
-
-[node name="Hedge2" parent="World/Landscape/SanCo" instance=ExtResource("76_hedge")]
+[node name="Hedge" parent="World/Landscape/SanCo" instance=ExtResource("115_san_co_hedge")]
 position = Vector2(-15, -961)
-
-[node name="Hedge3" parent="World/Landscape/SanCo" instance=ExtResource("76_hedge")]
-position = Vector2(17, -961)
-
-[node name="Hedge4" parent="World/Landscape/SanCo" instance=ExtResource("76_hedge")]
-position = Vector2(49, -961)
 
 [node name="Planter0" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
 position = Vector2(-95, -938)

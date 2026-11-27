@@ -162,10 +162,11 @@ func _test_san_co_flags(san_co: Node2D) -> void:
 
 
 ## Front of the sculpture after the owner's photos: the welcome sign stands just in front of the letters and hides their
-## posts, a clipped hedge runs along the sign's foot, and six bowl planters stand in an even row centred on the letters.
+## posts, one continuous clipped hedge runs along the sign's foot, and six bowl planters stand in an even row centred on the letters.
 func _test_san_co_front(san_co: Node2D) -> void:
 	const LETTER_POSTS := 6
 	const SIGN_HEIGHT := 24
+	const HEDGE_MIN_WIDTH := 150
 	var sculpture := san_co.get_node_or_null("UITSculpture") as StaticBody2D
 	var sign := san_co.get_node_or_null("WelcomeSign") as StaticBody2D
 	check(sculpture != null, "SanCo has UITSculpture")
@@ -179,14 +180,17 @@ func _test_san_co_front(san_co: Node2D) -> void:
 	check(sign.position.y - SIGN_HEIGHT < sculpture.position.y - LETTER_POSTS,
 		"The welcome sign hides the letters' posts (sign top %s)" % (sign.position.y - SIGN_HEIGHT))
 	check_eq(sign.position.x, sculpture.position.x, "The welcome sign is centred on the letters")
-	var hedge_ys := {}
-	for i in 5:
-		var hedge := san_co.get_node_or_null("Hedge%d" % i) as Node2D
-		check(hedge != null, "SanCo has Hedge%d" % i)
-		if hedge != null:
-			hedge_ys[hedge.position.y] = true
-			check(hedge.position.y > sign.position.y, "Hedge%d runs in front of the sign's foot" % i)
-	check(hedge_ys.size() == 1, "The hedge is one straight row (%s)" % [hedge_ys.keys()])
+	var hedge := san_co.get_node_or_null("Hedge") as StaticBody2D
+	check(hedge != null, "SanCo has one Hedge")
+	check(san_co.get_node_or_null("Hedge0") == null, "The hedge is no longer built from 32 px segments")
+	if hedge != null:
+		check(hedge.position.y > sign.position.y, "The hedge runs in front of the sign's foot")
+		check_eq(hedge.position.x, sculpture.position.x, "The hedge is centred on the letters")
+		var hedge_sprites := hedge.find_children("*", "Sprite2D", true, false)
+		check(hedge_sprites.size() == 1, "The hedge is one sprite, so it has no seams")
+		if hedge_sprites.size() == 1:
+			check((hedge_sprites[0] as Sprite2D).texture.get_width() >= HEDGE_MIN_WIDTH,
+				"The hedge is as wide as the welcome sign (%d px)" % (hedge_sprites[0] as Sprite2D).texture.get_width())
 	var xs: Array[float] = []
 	for i in 6:
 		var planter := san_co.get_node_or_null("Planter%d" % i) as Node2D

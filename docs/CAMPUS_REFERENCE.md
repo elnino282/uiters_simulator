@@ -276,7 +276,7 @@ rights: the owner says the photos are free to use):
   outer poles ever fly flags is not known. The poles stand a few pixels behind the sculpture so they read as a row
   behind the letters; the real distance is a game choice.
   The front follows the same photos: the welcome sign stands right in front of the letters and hides their posts, a
-  clipped hedge runs along the sign's foot, and six white bowl planters stand in an even row in front; palms grow
+  clipped hedge runs along the sign's foot (one continuous `uit_sanco_hedge_v02` sprite; its length is a game choice), and six white bowl planters stand in an even row in front; palms grow
   between and beside the flagpoles. The letters' proportions (block about 0.53 of the sign's width, U and T almost
   square, wider gap between U and I) are read from the photos; their real size and the number of planters and palms
   are not measured.
