@@ -69,7 +69,7 @@ func _ready() -> void:
 		label.text = letter
 		_logo.add_child(label)
 		_letters.append(label)
-	apply_platform(OS.has_feature("web"))
+	apply_platform(OS.has_feature("web"), MobilePlatform.is_android())
 	PixelScale.apply(get_window())
 	_start.pressed.connect(_on_start_pressed)
 	_fullscreen.pressed.connect(_on_fullscreen_pressed)
@@ -136,9 +136,15 @@ func _process(delta: float) -> void:
 		_letters[index].add_theme_color_override(&"font_color", GLINT if index == lit else INK)
 
 
-## A browser tab cannot be closed by the game, so Web builds have no Thoát.
-func apply_platform(is_web: bool) -> void:
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		_on_quit_pressed()
+
+
+## A browser tab cannot be closed by the game, so Web builds have no Thoát; Android runs fullscreen natively.
+func apply_platform(is_web: bool, is_android: bool = MobilePlatform.is_android()) -> void:
 	_quit.visible = not is_web
+	_fullscreen.visible = not is_android
 
 
 func _show_lock_reason(button: UiMenuButton) -> void:

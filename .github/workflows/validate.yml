@@ -165,6 +165,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/touch_controls_test.gd
       - name: Touch UI conversion across onboarding, HUD, menus, minigames, and classroom (Figma A00-A42)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd
+      - name: Android native platform adaptation, Back routing, and safe-area helpers
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/android_platform_test.gd
       - name: Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/friends_test.gd
       - name: Friends tab (page, notices, shell with a real server; G10, Figma 100:140)

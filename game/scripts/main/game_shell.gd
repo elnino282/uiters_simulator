@@ -19,6 +19,8 @@ extends Node
 ## Daily challenges (PD-070): in a room the server sends the day's three challenges; DailyWiring shows them on the
 ## quest card once the quests are done, and the title they earn sits over the player's own name tag.
 
+signal back_to_title_requested
+
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
@@ -50,6 +52,8 @@ const EMOTES_READY := false
 @export var touch_hud: CampusTouchHud
 ## Where the display name is remembered (tests use their own file).
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
+## Off in headless tests so Back navigation checks do not swap out the test SceneTree.
+@export var handle_navigation: bool = true
 
 var _quest_top: float = 0.0
 var _in_room: bool = false
@@ -77,6 +81,11 @@ var daily: DailyWiring
 
 func _ready() -> void:
 	PixelScale.apply(get_window())
+	if get_viewport() != null:
+		get_viewport().size_changed.connect(_apply_safe_area)
+	_apply_safe_area()
+	if MobilePlatform.is_android():
+		get_tree().set_auto_accept_quit(false)
 	level_host.level_loaded.connect(_on_level_loaded)
 	_quest_top = quest_hud.offset_top
 	net.connected.connect(_on_connected)
@@ -85,6 +94,7 @@ func _ready() -> void:
 	net.login_refused.connect(login_screen.show_refusal)
 	login_screen.dev_login_requested.connect(net.login_dev)
 	login_screen.token_received.connect(net.login_google)
+	login_screen.offline_requested.connect(_on_login_offline_requested)
 	character_screen.profile_submitted.connect(net.save_profile)
 	net.profile_saved.connect(_on_profile_saved)
 	net.profile_refused.connect(func(reason: LoginRules.Refusal) -> void:
@@ -208,8 +218,40 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 ## Đăng xuất in Cài đặt: leave the server and go back to the title screen (there is no local save, PD-048).
 func _on_logout_requested() -> void:
 	menu.close()
+	_return_to_title()
+
+
+func _return_to_title() -> void:
 	net.disconnect_from_server()
-	get_tree().change_scene_to_file(PauseMenu.TITLE_SCENE)
+	back_to_title_requested.emit()
+	if handle_navigation:
+		get_tree().change_scene_to_file(PauseMenu.TITLE_SCENE)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		handle_back_request()
+
+
+## Handles Android system Back: closes open TouchComposeBar, leaves onboarding screens, or emits `pause`.
+func handle_back_request() -> bool:
+	var friends := game_menu.page(GameMenu.Tab.FRIENDS)
+	if MobilePlatform.dismiss_open_compose_bar([login_screen, character_screen, room_screen, friends]):
+		return true
+	if connection_screen.visible or login_screen.visible or character_screen.visible or room_screen.visible:
+		_return_to_title()
+		return true
+	if gameplay.dialogue_box != null and gameplay.dialogue_box.visible:
+		return false
+	MobilePlatform.trigger_back()
+	return true
+
+
+func _on_login_offline_requested() -> void:
+	login_screen.close()
+	net.disconnect_from_server()
+	gameplay.modes.release(ModeController.Mode.MENU)
+	_on_offline_started()
 
 
 ## A minigame gave items (the headband, the headphones): one toast each.
@@ -407,6 +449,7 @@ func _refresh_bottom_hud() -> void:
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not _chat_holds_menu, _in_room, gameplay.campus_map != null)
+	_apply_safe_area()
 	clock_panel.visible = free
 
 
@@ -451,3 +494,13 @@ func _move_quest_hud(top: float) -> void:
 	var delta := top - quest_hud.offset_top
 	quest_hud.offset_top += delta
 	quest_hud.offset_bottom += delta
+
+
+func _apply_safe_area() -> void:
+	if touch_hud == null:
+		return
+	var vp := get_viewport()
+	var viewport_size := vp.get_visible_rect().size if vp != null else Vector2(640, 360)
+	var window := get_window()
+	var window_size := window.size if window != null else Vector2i.ZERO
+	touch_hud.apply_safe_area(MobilePlatform.safe_area_insets(viewport_size, window_size))

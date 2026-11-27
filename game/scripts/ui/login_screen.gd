@@ -7,9 +7,11 @@ extends Control
 
 signal dev_login_requested(display_name: String)
 signal token_received(token: String)
+signal offline_requested
 
 const WAITING := "Đang đăng nhập…"
 const WEB_ONLY := "Đăng nhập Google chỉ có trên bản Web"
+const ANDROID_OAUTH_PENDING := "Đăng nhập Google trên app Android sắp có"
 const NO_CLIENT_ID := "Máy chủ chưa cấu hình đăng nhập Google"
 
 var _client_id: String = ""
@@ -22,6 +24,7 @@ var _compose_bar: TouchComposeBar
 @onready var _dev_name: LineEdit = %DevName
 @onready var _dev_button: Button = %DevLogin
 @onready var _status: Label = %Status
+@onready var _offline: Button = %Offline
 @onready var _sign_in: GoogleSignInWeb = %SignIn
 
 
@@ -29,6 +32,7 @@ func _ready() -> void:
 	hide()
 	_dev_button.pressed.connect(_submit_dev)
 	_dev_name.text_submitted.connect(func(_text: String) -> void: _submit_dev())
+	_offline.pressed.connect(offline_requested.emit)
 	_sign_in.token_received.connect(_on_token)
 	_google.pressed.connect(func() -> void:
 		if not _sign_in.is_available():
@@ -43,17 +47,20 @@ func _ready() -> void:
 
 
 ## Shows the screen for a server that allows `dev_login`, with the OAuth `client_id`; `web` is the Web build.
-func open(dev_login: bool, client_id: String, saved_name: String = "", web: bool = OS.has_feature("web")) -> void:
+## On Android without dev login or OAuth plugin, shows the Android placeholder status and offers offline exploration.
+func open(dev_login: bool, client_id: String, saved_name: String = "", web: bool = OS.has_feature("web"),
+		android: bool = MobilePlatform.is_android()) -> void:
 	_client_id = client_id
 	_web = web
 	_google.visible = web
 	_dev_row.visible = dev_login
 	_dev_name.text = saved_name
+	_offline.visible = android and not web and not dev_login
 	_set_busy(false)
 	if web and client_id.is_empty():
 		_set_status(NO_CLIENT_ID)
 	elif not web and not dev_login:
-		_set_status(WEB_ONLY)
+		_set_status(ANDROID_OAUTH_PENDING if android else WEB_ONLY)
 	else:
 		_set_status("")
 	show()
@@ -62,7 +69,7 @@ func open(dev_login: bool, client_id: String, saved_name: String = "", web: bool
 	_place_google_button.call_deferred()
 
 
-## Adapts the Google sign-in button slot and dev name compose bar for touch screens (Figma A04) while keeping desktop 30 px.
+## Adapts the Google sign-in button slot, offline fallback, and dev name compose bar for touch screens.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if _compose_bar != null:
@@ -70,6 +77,8 @@ func set_touch_enabled(on: bool) -> void:
 	if _google != null:
 		TouchUi.apply_min_height(_google, _touch_enabled)
 		_place_google_button.call_deferred()
+	if _offline != null:
+		TouchUi.apply_min_height(_offline, _touch_enabled)
 
 
 func close() -> void:
@@ -115,6 +124,7 @@ func _set_status(text: String) -> void:
 func _set_busy(busy: bool) -> void:
 	_dev_button.disabled = busy
 	_google.disabled = busy
+	_offline.disabled = busy
 	if busy:
 		_set_status(WAITING)
 		_sign_in.hide_button()

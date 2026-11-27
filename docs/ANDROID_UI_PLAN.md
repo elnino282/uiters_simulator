@@ -125,8 +125,10 @@ Mục đích: xác minh những điều plan đang giả định, trên điện 
 
 ### Sau này: APK
 
-- Preset Android, đăng nhập Google trên Android (cần plugin, phải xin phép chủ dự án), kiểm tra phiên bản
-  client–server, nút Back của Android → `pause`. Ngoài phạm vi plan này.
+- Hạ tầng APK cơ bản đã dựng (lát cắt 1–4 bên dưới, chưa bật Google Sign-In OAuth): preset `"Android"`,
+  giữ màn hình sáng, khóa xoay ngang cảm biến, safe-area tai thỏ, nút Back → `pause` / `MobilePlatform`,
+  và nút fallback `"Xem thử trường (không lưu)"` trên `LoginScreen`. Còn chờ plugin Google Sign-In và
+  kiểm tra phiên bản client–server trước phát hành.
 
 ## 4. Rủi ro và kiểm tra
 
@@ -153,3 +155,17 @@ Mục đích: xác minh những điều plan đang giả định, trên điện 
   - Campus & Menu (`A08–A17`, `A28`): `CampusTouchHud` 44×44 (`Bản đồ`), `Toast.MAP_UNLOCKED_TOUCH`/`PLAY_SPOTS_TOUCH`, `InteractionPrompt` ẩn `[E]`, `QuestHud` chạm chip/thẻ, `DialogueBox` lựa chọn 40 px, `SignView` chạm nền + nút `Đóng`, `ChatPanel` dời lên nửa trên khi mở + nút `Gửi`, `GameMenu`/`WardrobeScreen`/`FriendsPage`/`SettingsPage` thích ứng chạm.
   - Minigame & Lớp học (`A18–A27`, `A30–A42`): Shootout `PauseButton` 44×44 chạm lần 2 tiếp tục, `TouchUi.apply_back_panel` (`‹ Quay lại`), `VersusModeMenu` chạm thẻ chọn chế độ, `VersusHowTo` mặc định tab `Android` kèm sơ đồ nút mini, `PianoMenu` `Đóng` + chạm đúp phát, `PianoTouchHud` 7 phím `Đô..Si` & `II` 44×44, `PianoCalibration` nút `CHẠM`, `ClassroomScreen` nút `Rời lớp`, ô 290×42 ẩn số, `Giơ tay` 64×64, `Đúng`/`Sai` và `Có!` (không mở lại `A41` Hiệp 3 đã bỏ; giữ nguyên art Title vì thiếu `A01`/`A03` theo `AGENTS.md`).
 - **Còn chờ kiểm tra tay trên điện thoại thật:** test Web export bằng trình duyệt Chrome Android / Safari iOS (bàn phím ảo thực tế, popup Google OAuth, tai thỏ, xoay ngang).
+
+## 6. Chuẩn bị App Android thuần — APK chưa Google OAuth (2026-11-27)
+
+- **Điều hướng Back & safe area (`scripts/ui/touch/mobile_platform.gd`, `scripts/main/game_shell.gd`, `scripts/ui/touch/campus_touch_hud.gd`):**
+  - Helper tĩnh `MobilePlatform` (không autoload, giữ nguyên `PD-009`) tắt auto-accept-quit trên Android và định tuyến `NOTIFICATION_WM_GO_BACK_REQUEST`: đóng `TouchComposeBar` đang mở trước → thoát màn onboarding (`ConnectionScreen`/`LoginScreen`/`CharacterScreen`/`RoomScreen`) về `TitleScreen` → giữ nguyên hội thoại NPC đang mở → phát action `&"pause"` cho tầng HUD/Menu/Map/Minigame/Classroom (`WardrobeScreen` / `GameMenu` mở khi đang tự do đi dạo).
+  - `CampusTouchHud.apply_safe_area()` dịch lề theo `MobilePlatform.safe_area_insets()` khi thiết bị có cutout/tai thỏ, giữ nguyên `0` trên desktop và headless.
+- **Thích ứng màn hình Android native (`title_screen.gd`, `settings_page.gd`, `login_screen.tscn`, `login_screen.gd`):**
+  - Ẩn nút/dòng `Toàn màn hình` trên `TitleScreen` và `SettingsPage` khi `OS.has_feature("android")`; giữ nút `Thoát` trên `TitleScreen`.
+  - Khi chưa có Google Sign-In plugin và server tắt `--dev-login`, `LoginScreen` hiển thị `ANDROID_OAUTH_PENDING` (`"Đăng nhập Google trên app Android sắp có"`) kèm nút `%Offline` (`"Xem thử trường (không lưu)"`) nối vào `GameShell` để vào tham quan campus không bị kẹt.
+- **Cấu hình & Export (`game/project.godot`, `game/export_presets.cfg`):**
+  - Khóa `window/handheld/orientation=4` (sensor landscape), bật `keep_screen_on.mobile=true` và `import_etc2_astc=true`.
+  - Debug APK mặc định nối `ws://127.0.0.1:9080` qua `adb reverse tcp:9080 tcp:9080`; sẵn sàng override `uiters/network/server_url.android_hosted="wss://uiters.vinci-048.tech/ws"` cho export có custom feature `android_hosted`.
+  - Preset `"Android"` (`[preset.4]`) dùng `arm64-v8a`, quyền `INTERNET`, exclude `tests/*,scenes/tests/*,addons/godot-sqlite/*`, không lưu keystore/mật khẩu vào Git.
+- **Kiểm thử tự động:** `game/tests/android_platform_test.gd` (gắn vào `.github/workflows/validate.yml`) và `tests/test_android_export.py`.

@@ -50,6 +50,14 @@ func _ready() -> void:
 		locked.disabled = true
 		locked.tooltip_text = SOON
 	_build_touch_guide()
+	apply_platform(MobilePlatform.is_android())
+
+
+## Hides the Desktop/Web fullscreen toggle row on Android where the app is natively immersive fullscreen.
+func apply_platform(is_android: bool) -> void:
+	var row := get_node_or_null("Columns/Left/FullscreenRow") as Control
+	if row != null:
+		row.visible = not is_android
 
 
 ## Swaps the PC key legend for the touch controls summary when touch is enabled (Figma A17).
@@ -149,5 +157,5 @@ static func apply_volume(bus: StringName, percent: int) -> void:
 
 
 static func apply_fullscreen(on: bool) -> void:
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not MobilePlatform.is_android():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)

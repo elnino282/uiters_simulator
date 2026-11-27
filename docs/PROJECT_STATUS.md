@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-25 (Android/Web touch UI conversion A00–A42 on `feat/android-touch-ui`; prior: classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-27 (Android native APK prep without Google OAuth + Android/Web touch UI conversion A00–A42 on `feat/android-touch-ui`; prior: classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,6 +18,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Android native APK preparation without Google OAuth (2026-11-27, branch `feat/android-touch-ui`):** added `MobilePlatform` (`scripts/ui/touch/mobile_platform.gd`, static helper without autoload per `PD-009`) for `NOTIFICATION_WM_GO_BACK_REQUEST` routing across `TitleScreen` and `GameShell` (dismisses `TouchComposeBar` → exits onboarding screens → leaves NPC dialogue intact → dispatches `&"pause"`), `CampusTouchHud.apply_safe_area()` inset adjustment, Android UI adaptation (`TitleScreen` / `SettingsPage` hide `Toàn màn hình` on Android while keeping `Thoát`; `LoginScreen` shows `ANDROID_OAUTH_PENDING` + `%Offline` fallback when `--dev-login` is off and OAuth plugin is absent), `project.godot` landscape lock / `keep_screen_on.mobile` / `import_etc2_astc` / `android_hosted` URL override, and `[preset.4]` `"Android"` export preset in `game/export_presets.cfg`. Automated suites: `game/tests/android_platform_test.gd` (in `.github/workflows/validate.yml`) and `tests/test_android_export.py`. Still pending: native Android Google Sign-In plugin + Play/version checks.
 - **Android / Mobile-Web Touch UI conversion (2026-11-25, branch `feat/android-touch-ui`):** converted Figma section
   `"Android – cảm ứng (A00–A42)"` onto the Web/desktop build with desktop parity intact (`TouchSettings.is_enabled()`):
   Web portrait overlay (`#uiters-rotate`, `"Xoay ngang điện thoại"`) + `html/experimental_virtual_keyboard=true`; shared

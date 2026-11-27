@@ -120,3 +120,21 @@ browser window, public access through the tunnel.
 - The VPS is a laptop on home Wi-Fi: uptime depends on power and Wi-Fi (lid close is ignored, it runs on AC).
 - Backups live on the same disk. Copy them off the machine from time to time:
   `rsync -a vps:apps/uiters/backups/ ~/Backups/uiters/`.
+
+## 8. Android debug APK (USB testing, without Google OAuth)
+
+- **Export preset (`game/export_presets.cfg`, `[preset.4]` `"Android"`):** `arm64-v8a`, `INTERNET` permission, immersive
+  landscape (`window/handheld/orientation=4`, `keep_screen_on.mobile=true`, `import_etc2_astc=true`), excluding `tests/*`,
+  `scenes/tests/*`, and `addons/godot-sqlite/*`. Signing keys and passwords are never stored in `export_presets.cfg`;
+  debug builds use the local Godot Editor debug keystore (`debug.keystore`).
+- **Server URL:** debug builds default to `ws://127.0.0.1:9080` for local `--dev-login` server testing over USB. Adding
+  the custom feature `android_hosted` selects `uiters/network/server_url.android_hosted="wss://uiters.vinci-048.tech/ws"`
+  automatically via `ProjectSettings.get_setting_with_override()`. Without `--dev-login` (until native Google OAuth is
+  integrated), `LoginScreen` offers `"Xem thử trường (không lưu)"` offline exploration.
+- **Local build & USB install (Windows):**
+  ```powershell
+  adb reverse tcp:9080 tcp:9080
+  godot --headless --path game --editor --quit
+  godot --headless --path game --export-debug "Android" ../builds/android/uiters_debug.apk
+  adb install -r builds/android/uiters_debug.apk
+  ```
