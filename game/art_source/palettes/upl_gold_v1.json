@@ -1,0 +1,23 @@
+{
+  "name": "upl_gold_v1",
+  "extends": "upl_core_v1",
+  "note": "Gold lettering of the Sân cờ welcome sign (owner's photos). gold_mid and gold_light are the two golds PR 99's polygon sign already used; gold_deep and gold_glint finish the ramp. Sign lettering only.",
+  "colors": [
+    {
+      "name": "gold_deep",
+      "hex": "#a8742c"
+    },
+    {
+      "name": "gold_mid",
+      "hex": "#e5ac47"
+    },
+    {
+      "name": "gold_light",
+      "hex": "#f7d44c"
+    },
+    {
+      "name": "gold_glint",
+      "hex": "#fff1a6"
+    }
+  ]
+}

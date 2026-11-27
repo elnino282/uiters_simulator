@@ -1,0 +1,8 @@
+GIMP Palette
+Name: upl_gold_v1
+Columns: 4
+#
+168 116  44	gold_deep
+229 172  71	gold_mid
+247 212  76	gold_light
+255 241 166	gold_glint
