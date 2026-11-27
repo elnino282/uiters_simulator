@@ -41,6 +41,9 @@ const TOP := 36.0
 ## A word shouted over the court: its text, the point under it and its colour.
 signal shouted(text: String, at: Vector2, colour: Color)
 
+## A backdrop only (the menus behind their cards): the campus, the court and the net; no athletes, shuttle or sound.
+@export var standalone: bool = false
+
 var art := BadmintonArt.new()
 var athletes: Array[BadmintonAthlete] = []
 var sim: BadmintonMatch
@@ -84,6 +87,9 @@ var _advanced_on: int = -1
 
 
 func _ready() -> void:
+	if standalone:
+		_add_net_front()
+		return
 	for seat in 2:
 		var athlete := BadmintonAthlete.new()
 		var look := AvatarLook.new()
@@ -95,17 +101,26 @@ func _ready() -> void:
 		add_child(athlete)
 	add_child(shuttle_node)
 	shuttle_node.draw.connect(_draw_shuttle)
+	_add_net_front()
+	add_child(fx_node)
+	fx_node.draw.connect(_draw_fx)
+	audio = VersusAudio.new()
+	add_child(audio)
+	audio.setup(SOUNDS, 1)
+
+
+func _add_net_front() -> void:
 	net_front.texture = art.part_texture("net_front")
 	net_front.region_enabled = true
 	net_front.centered = false
 	net_front.position = VersusArt.vector(art.part("net_front").get("position", [0, 0]))
 	net_front.region_rect = art.part_region("net_front", 0)
 	add_child(net_front)
-	add_child(fx_node)
-	fx_node.draw.connect(_draw_fx)
-	audio = VersusAudio.new()
-	add_child(audio)
-	audio.setup(SOUNDS, 1)
+
+
+## Seat `seat`'s athlete wears `look` (the player's own, on the campus).
+func set_look(seat: int, look: AvatarLook) -> void:
+	athletes[seat].setup(art, seat, look)
 
 
 func bind(model: BadmintonMatch, with_effects: bool, reduced: bool) -> void:
@@ -235,6 +250,17 @@ func _on_event(kind: StringName, seat: int) -> void:
 	match kind:
 		&"swing":
 			audio.play(&"swing")
+		&"whiff":
+			audio.play(&"whiff")
+		&"slide":
+			audio.play(&"slide")
+			dust_ticks = DUST_TICKS
+			dust_at = sim.players[seat].feet
+		&"tired":
+			audio.play(&"tired")
+			athletes[seat].flash_tired()
+			if effects and seat == coached_seat:
+				shout("MỆT!", sim.players[seat].chest(), GREY)
 		&"serve":
 			audio.play(&"hit", -4.0)
 		&"hit":

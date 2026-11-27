@@ -60,6 +60,8 @@ var _move_budget: float = 0.0
 var _rival_deep: bool = false
 var _fresh: bool = false
 var _misread: bool = false
+## Whether it throws itself at this shuttle if it cannot run to it (slide_rate).
+var _will_slide: bool = false
 
 
 func _init(ai_params: BadmintonAIParams, ai_seat: int, rng_seed: int) -> void:
@@ -99,6 +101,7 @@ func decide(sim: BadmintonMatch) -> int:
 		_swung = false
 		_fresh = true
 		_error = rng.randfn(0.0, params.read_error)
+		_will_slide = rng.randf() < params.slide_rate
 		_offset = rng.randi_range(-params.timing_jitter, params.timing_jitter)
 		# A smash it did not see coming (smash_read): a late start and a bad read.
 		var smashed := sim.last_shot == &"smash" or sim.last_shot == &"jump_smash"
@@ -119,8 +122,15 @@ func decide(sim: BadmintonMatch) -> int:
 	var keys := 0 if _swung else _walk(me, target_x)
 	if _swung and stroke in TOUCHED and not me.hit:
 		keys = Keys.RIGHT if side > 0 else Keys.LEFT
-	if stroke == Stroke.SCRAMBLE and not _swung and _in_lunge(sim, me):
-		swing_on = sim.ticks
+	if stroke == Stroke.SCRAMBLE and not _swung:
+		if _in_reach(sim, me):
+			swing_on = sim.ticks
+		elif _will_slide and me.stamina >= sim.params.slide_cost and me.swing_tick == 0 and me.slide_tick == 0:
+			var way := _slide_way(sim, me)
+			if way != 0:
+				# It cannot run to it: it throws itself along the floor.
+				_swung = true
+				return Keys.DASH | (Keys.RIGHT if way > 0 else Keys.LEFT)
 	if jump_on >= 0 and sim.ticks >= jump_on and me.feet.y >= BadmintonMatch.FLOOR:
 		jump_on = -1
 		keys |= Keys.JUMP
@@ -206,7 +216,8 @@ func _judge(path: PackedVector2Array, index: int, me: BadmintonPlayer) -> void:
 
 ## The stroke it goes for: a smash when it can and feels like it, else an overhead stroke, else a lift, else a scramble.
 func _choose(path: PackedVector2Array, me: BadmintonPlayer) -> Stroke:
-	if rng.randf() < params.smash_rate:
+	var breath := BadmintonMatch.PARAMS.swing_cost + BadmintonMatch.PARAMS.smash_cost + params.stamina_reserve
+	if rng.randf() < params.smash_rate and me.stamina >= breath:
 		for candidate: Stroke in JUMPED:
 			var index := _arrival(path, candidate)
 			if index < JUMP_LEAD + 2 or not _reachable(path, candidate, index, me):
@@ -260,12 +271,28 @@ func _reachable(path: PackedVector2Array, kind: Stroke, index: int, me: Badminto
 	return run + spare <= index - lead
 
 
-## A low shuttle that a swing begun now would meet with a lunge (or the racket).
-func _in_lunge(sim: BadmintonMatch, me: BadmintonPlayer) -> bool:
+## A shuttle that a swing begun now would meet with the racket.
+func _in_reach(sim: BadmintonMatch, me: BadmintonPlayer) -> bool:
 	var ahead := BadmintonFlight.path(sim.shuttle, sim.velocity, sim.params, BadmintonMatch.FLOOR, sim.params.windup_ticks + 2)
 	var at := ahead[ahead.size() - 1]
 	var rel := Vector2((at.x - me.chest().x) * side, at.y - me.chest().y)
-	return rel.length() <= sim.params.lunge_reach and rel.x > -10.0
+	return rel.length() <= sim.params.reach_max and rel.x > -10.0
+
+
+## The way (+1 right, -1 left) a slide begun now would come under the shuttle before it is down, or 0 when none would.
+func _slide_way(sim: BadmintonMatch, me: BadmintonPlayer) -> int:
+	var rules := sim.params
+	var ahead := BadmintonFlight.path(sim.shuttle, sim.velocity, rules, BadmintonMatch.FLOOR, rules.slide_ticks)
+	if ahead.is_empty():
+		return 0
+	var way := 1 if ahead[ahead.size() - 1].x > me.feet.x else -1
+	var per_tick := rules.slide_speed * BadmintonFlight.DT
+	for i in ahead.size():
+		var chest_x := clampf(me.feet.x + way * per_tick * (i + 1), _low, _high)
+		var rel := Vector2(ahead[i].x - chest_x, ahead[i].y - me.chest().y)
+		if rel.y > 0.0 and rel.length() <= rules.slide_reach - 8.0 and rel.x * way > -6.0:
+			return way
+	return 0
 
 
 ## The keys that run toward `x`, at its share of full speed.

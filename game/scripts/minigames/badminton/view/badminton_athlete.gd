@@ -12,8 +12,18 @@ const LANDING_HEIGHT := 24.0
 const SNAP_DISTANCE := 40.0
 ## Ticks the contact pose stays on show before the follow-through; the racket points at the shuttle meanwhile.
 const CONTACT_TICKS := 4
-## Ticks of a lunge's start and of its getting up.
-const LUNGE_TICKS := 6
+## Ticks of a slide's start and of its getting up.
+const SLIDE_START_TICKS := 3
+const SLIDE_RISE_TICKS := 8
+## The stamina bar under the feet (inner size), its colours when too low to slide and while it flashes after the
+## player ran out of breath; like the basketball athlete's.
+const STAMINA_SIZE := Vector2(28, 2)
+const STAMINA_DROP := 6.0
+const INK := Color("222034")
+const STAMINA_COLOURS: Array[Color] = [Color("7fa0e6"), Color("eee5cf")]
+const STAMINA_LOW := Color("8b8b8b")
+const STAMINA_TIRED := Color("c42d2d")
+const TIRED_TICKS := 20
 
 var art: BadmintonArt
 var sheets: Array[Sprite2D] = []
@@ -32,12 +42,24 @@ var _placed: bool = false
 var _since_hit: int = -1
 var _wind: StringName = &"over"
 var _struck_in_air: bool = false
+var _seat: int = 0
+## Breath shown (0 to 1), whether it is enough for a slide, and ticks left of the red flash.
+var stamina_share: float = 1.0
+var can_slide: bool = true
+var tired_ticks: int = 0
+## Off for a backdrop: no stamina bar.
+var show_stamina: bool = true
 
 
 ## `seat` 0 wears the UIT blues, seat 1 a cool white kit; skin and hair follow `look`.
 func setup(assets: BadmintonArt, seat: int, look: AvatarLook) -> void:
 	art = assets
+	_seat = seat
 	scale.x = 1 if seat == 0 else -1
+	for old in sheets:
+		remove_child(old)
+		old.queue_free()
+	sheets.clear()
 	var textures := art.athlete_layers(seat, look.get_id(&"hair_style"), seat == 1)
 	for i in textures.size():
 		var layer := Sprite2D.new()
@@ -59,7 +81,10 @@ func setup(assets: BadmintonArt, seat: int, look: AvatarLook) -> void:
 	racket.texture = art.part_texture("racket")
 	racket.region_enabled = true
 	racket.centered = false
-	add_child(racket)
+	if racket.get_parent() == null:
+		add_child(racket)
+	# The racket stays over the body's sheets.
+	move_child(racket, -1)
 
 
 ## Shows `p` this tick. `serving`: it holds the shuttle for a serve. `aim`: where its racket met the shuttle (the
@@ -70,7 +95,8 @@ func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, 
 	_air_ticks = _air_ticks + 1 if airborne else 0
 	if not airborne:
 		_stride += absf(p.velocity.x) * BadmintonFlight.DT
-	if p.swing_tick == 0 or not p.hit:
+	var met := (p.swing_tick > 0 and p.hit) or p.saved
+	if not met:
 		_since_hit = -1
 	elif _since_hit < 0:
 		_since_hit = 0
@@ -79,11 +105,17 @@ func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, 
 		_since_hit += 1
 	if p.swing_tick > 0 and not p.hit and p.move in [&"over", &"under"]:
 		_wind = p.move
+	stamina_share = clampf(p.stamina / maxf(params.stamina_max, 1.0), 0.0, 1.0)
+	can_slide = p.stamina >= params.slide_cost
+	tired_ticks = maxi(tired_ticks - 1, 0)
 	stance = reaction
 	frame = 0
 	if not stance.is_empty():
 		var shown := art.anim(stance)
 		frame = int(_clock * float(shown.get("fps", 8)) / 60.0) % int(shown.get("count", 1))
+	elif p.slide_tick > 0:
+		stance = &"slide"
+		frame = 0 if p.slide_tick <= SLIDE_START_TICKS else (2 if p.slide_tick > p.slide_total - SLIDE_RISE_TICKS else 1)
 	elif p.swing_tick > 0 and not p.move.is_empty():
 		var pose: Array = _swing_pose(p, params, airborne)
 		stance = pose[0]
@@ -118,6 +150,30 @@ func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, 
 		from_position = to_position
 		_placed = true
 	position = to_position.round()
+	queue_redraw()
+
+
+## The bar flashes red for a moment: the player is out of breath.
+func flash_tired() -> void:
+	tired_ticks = TIRED_TICKS
+
+
+## The fill of the stamina bar now: the seat's colour, grey when too low to slide, red while flashing.
+func stamina_colour() -> Color:
+	if tired_ticks > 0 and ((TIRED_TICKS - tired_ticks) / 4) % 2 == 0:
+		return STAMINA_TIRED
+	return STAMINA_COLOURS[_seat] if can_slide else STAMINA_LOW
+
+
+## The stamina bar, on the floor under the feet (drawn before the sheets, which never reach that low).
+func _draw() -> void:
+	if art == null or not show_stamina:
+		return
+	var box := Rect2(-STAMINA_SIZE.x / 2.0 - 1.0, STAMINA_DROP, STAMINA_SIZE.x + 2.0, STAMINA_SIZE.y + 2.0)
+	draw_rect(box, INK)
+	var width := roundf(STAMINA_SIZE.x * stamina_share)
+	# The bar empties toward the player's back whichever way the athlete is mirrored.
+	draw_rect(Rect2(box.position + Vector2.ONE, Vector2(width, STAMINA_SIZE.y)), stamina_colour())
 
 
 ## [animation, frame] of a swing: the wind-up, the racket coming round, the contact, the follow-through.
@@ -133,10 +189,6 @@ func _swing_pose(p: BadmintonPlayer, params: BadmintonParams, airborne: bool) ->
 			return [&"smash", 2 if missed else 0]
 		return [&"over", 3 if missed else (0 if p.swing_tick <= params.windup_ticks else 1)]
 	var struck := _since_hit < CONTACT_TICKS
-	if p.move == &"save":
-		if _since_hit < LUNGE_TICKS:
-			return [&"lunge", 0]
-		return [&"lunge", 2 if p.swing_tick > p.swing_total - LUNGE_TICKS else 1]
 	if _wind == &"under":
 		if p.move == &"drop":
 			return [&"net", 0 if struck else 1]

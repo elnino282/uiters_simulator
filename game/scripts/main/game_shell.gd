@@ -65,6 +65,7 @@ var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
 var football: FootballWiring
+var badminton: BadmintonWiring
 var classroom: ClassroomWiring
 ## The Esc menu (G10): its tabs across the wardrobe, the map and the menu's pages, and what the pages show.
 var menu: MenuWiring
@@ -127,6 +128,11 @@ func _ready() -> void:
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
 	football.bind_net(net)
+	badminton = BadmintonWiring.new(gameplay.modes, minigame_host)
+	badminton.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
+	badminton.settings = LocalSettings.new(settings_path)
+	badminton.settings_path = settings_path
+	badminton.bind_net(net)
 	classroom = ClassroomWiring.new(gameplay.modes, minigame_host)
 	classroom.bind_net(net)
 	classroom.player = func() -> Player: return gameplay.player
@@ -199,6 +205,8 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			piano.open(court_id)
 		&"football":
 			football.open(court_id)
+		&"badminton":
+			badminton.open(court_id)
 		&"classroom":
 			classroom.open(court_id)
 

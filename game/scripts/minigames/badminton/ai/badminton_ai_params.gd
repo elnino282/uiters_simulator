@@ -31,6 +31,10 @@ extends Resource
 @export_range(0.0, 1.0) var drop_rate: float = 0.2
 ## Chance it lets a shuttle drop to lift it although it could have met it overhead.
 @export_range(0.0, 1.0) var lift_rate: float = 0.15
+## Chance it slides for a shuttle it cannot run to (when it has the breath for it).
+@export_range(0.0, 1.0) var slide_rate: float = 0.6
+## Breath it keeps back when it thinks of a smash: it smashes only with this much left afterwards.
+@export var stamina_reserve: float = 20.0
 ## It leaves a shuttle it reads as landing this far past its line (a large number: it plays everything).
 @export var leave_margin: float = 20.0
 ## Ticks it stands still after its stroke.

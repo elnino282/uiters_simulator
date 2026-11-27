@@ -34,8 +34,36 @@ extends Resource
 @export var jump_speed: float = 420.0
 @export var player_gravity: float = 1465.0
 @export var jump_buffer_ticks: int = 6
-## Share of the running speed left during the recovery of a lunge.
-@export_range(0.0, 1.0) var lunge_run_share: float = 0.3
+
+@export_group("Stamina")
+## Breath: a swing, a swing through the air, a smash in the air and a slide spend it; it comes back by itself after
+## `stamina_delay_ticks` without spending. Timed play never runs out; pressing the swing key blindly does.
+@export var stamina_max: float = 100.0
+## A swing needs this much left, or the racket stays down.
+@export var swing_cost: float = 6.0
+## More for a swing that meets nothing, and the ticks its recovery grows by.
+@export var whiff_cost: float = 8.0
+@export var whiff_recover_ticks: int = 12
+## More for a smash struck in the air.
+@export var smash_cost: float = 14.0
+@export var slide_cost: float = 35.0
+@export var stamina_per_second: float = 18.0
+@export var stamina_delay_ticks: int = 24
+## Below this a player is tired: no slide, no jump-smash power, every stroke at `tired_power` and a swing that
+## recovers `tired_recover_ticks` longer.
+@export var tired_below: float = 20.0
+@export_range(0.0, 1.0) var tired_power: float = 0.75
+@export var tired_recover_ticks: int = 4
+
+@export_group("Slide")
+## The dash key throws the player along the floor the way it holds (toward the net when it holds neither): it
+## travels for `slide_ticks`, then gets up for `slide_recover_ticks` at `slide_run_share` of the running speed.
+## While it travels, a shuttle below the chest within `slide_reach` ahead is saved (lifted at `save_power`).
+@export var slide_speed: float = 420.0
+@export var slide_ticks: int = 14
+@export var slide_recover_ticks: int = 22
+@export_range(0.0, 1.0) var slide_run_share: float = 0.3
+@export var slide_reach: float = 90.0
 
 @export_group("Swing")
 ## One press: wind-up, then the racket can meet the shuttle, then recovery. A held key does not swing again.
@@ -43,8 +71,6 @@ extends Resource
 @export var active_ticks: int = 6
 @export var recover_ticks: int = 9
 @export var swing_buffer_ticks: int = 6
-## Recovery after a lunge (a save), instead of recover_ticks.
-@export var lunge_recover_ticks: int = 20
 ## The racket meets a shuttle between these distances from the chest, except in a wedge behind the back.
 @export var reach_min: float = 18.0
 @export var reach_max: float = 70.0
@@ -54,8 +80,6 @@ extends Resource
 @export var sweet_min: float = 46.0
 @export var sweet_max: float = 60.0
 @export var late_max: float = 32.0
-## A low shuttle in front, beyond the reach but within this, is saved by a lunge.
-@export var lunge_reach: float = 90.0
 
 @export_group("Shots")
 ## Speed along the racket's arc at contact, and the forward-and-up bias added to it.

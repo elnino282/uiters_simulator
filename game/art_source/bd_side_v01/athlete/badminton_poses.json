@@ -1,5 +1,5 @@
 {
- "_doc": "Badminton poses for the v02 athlete rig (make_athlete_bd.py reuses make_athlete_v02.py). Same frame and fields as bb_side_v02/athlete/athlete_poses.json: 64x96, origin (32, 92) on the ground between the feet, the figure faces right (toward the net). The racket is in the near hand (the character's right, toward the camera) and is not drawn here: `racket` is the way it points from that hand in degrees clockwise from screen right, and the game lays the racket sprite of the nearest of 16 directions on the `hand` anchor. serve: holding the shuttle out in the far hand, contact, follow-through. over: wind-up, the racket coming round, contact above the head, follow-through. smash: the same in the air. under: wind-up, contact below the chest, follow-through. net: a touch at the net. lunge: the save, held, and getting up.",
+ "_doc": "Badminton poses for the v02 athlete rig (make_athlete_bd.py reuses make_athlete_v02.py). Same frame and fields as bb_side_v02/athlete/athlete_poses.json: 64x96, origin (32, 92) on the ground between the feet, the figure faces right (toward the net). The racket is in the near hand (the character's right, toward the camera) and is not drawn here: `racket` is the way it points from that hand in degrees clockwise from screen right, and the game lays the racket sprite of the nearest of 16 directions on the `hand` anchor. serve: holding the shuttle out in the far hand, contact, follow-through. over: wind-up, the racket coming round, contact above the head, follow-through. smash: the same in the air. under: wind-up, contact below the chest, follow-through. net: a touch at the net. slide: thrown along the floor to save a shuttle, sliding low, and getting up.",
  "anims": {
   "idle": {
    "fps": 5,
@@ -1351,7 +1351,7 @@
     }
    ]
   },
-  "lunge": {
+  "slide": {
    "fps": 10,
    "loop": false,
    "ball": {
@@ -1364,10 +1364,10 @@
    "frames": [
     {
      "pelvis": [
-      30,
-      71
+      29,
+      74
      ],
-     "lean": 8,
+     "lean": 9,
      "squash": 2,
      "head": {
       "face": "effort",
@@ -1383,23 +1383,23 @@
       },
       "far": {
        "wrist": [
-        20,
-        62
+        18,
+        64
        ]
       }
      },
      "legs": {
       "near": {
        "ankle": [
-        9,
-        84
+        8,
+        85
        ],
        "shoe": "toe"
       },
       "far": {
        "ankle": [
         52,
-        85
+        86
        ],
        "shoe": "heel"
       }
@@ -1408,43 +1408,44 @@
     },
     {
      "pelvis": [
-      30,
-      72
+      29,
+      79
      ],
-     "lean": 8,
-     "squash": 2,
+     "lean": 10,
+     "squash": 3,
      "head": {
       "face": "effort",
-      "tilt": 2,
-      "dy": 2
+      "tilt": 3,
+      "dy": 3
      },
      "arms": {
       "near": {
        "wrist": [
         55,
-        74
+        78
        ]
       },
       "far": {
        "wrist": [
-        19,
-        63
+        16,
+        68
        ]
       }
      },
      "legs": {
       "near": {
        "ankle": [
-        9,
-        84
+        7,
+        86
        ],
        "shoe": "toe"
       },
       "far": {
        "ankle": [
-        52,
-        85
-       ]
+        53,
+        87
+       ],
+       "shoe": "heel"
       }
      },
      "racket": 5
@@ -1452,10 +1453,10 @@
     {
      "pelvis": [
       31,
-      66
+      68
      ],
      "lean": 4,
-     "squash": 1,
+     "squash": 2,
      "head": {
       "face": "neutral"
      },
@@ -1463,20 +1464,20 @@
       "near": {
        "wrist": [
         42,
-        62
+        64
        ]
       },
       "far": {
        "wrist": [
         47,
-        64
+        66
        ]
       }
      },
      "legs": {
       "near": {
        "ankle": [
-        18,
+        17,
         84
        ],
        "shoe": "toe"

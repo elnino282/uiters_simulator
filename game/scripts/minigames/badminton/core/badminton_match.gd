@@ -14,7 +14,9 @@ enum Phase { COUNTDOWN, SERVE, RALLY, POINT, FINISHED }
 ## or on the sweet band.
 enum Grade { LATE, EARLY, GOOD, PERFECT }
 
-## &"swing", &"serve", &"hit", &"net", &"tape", &"floor", &"point", &"match". The fields below say the rest.
+## &"swing", &"serve", &"hit", &"net", &"tape", &"under", &"floor", &"point", &"match"; &"whiff" (a swing through the
+## air), &"slide" (a slide begins) and &"tired" (out of breath, or a slide refused for want of it). The fields below
+## say the rest.
 signal event(kind: StringName, seat: int)
 
 const PARAMS: BadmintonParams = preload("res://data/minigames/badminton/match.tres")
@@ -37,8 +39,10 @@ const HOME := 170.0
 const DT := BadmintonFlight.DT
 ## Points along a tick's flight tested against a racket.
 const SAMPLES := 4
+## A slide still saves a shuttle this far behind the chest (px).
+const SLIDE_BEHIND := 10.0
 const STAT_KEYS: Array[StringName] = [&"hits", &"perfects", &"smashes", &"perfect_smashes", &"saves", &"winners",
-		&"errors"]
+		&"errors", &"swings", &"whiffs", &"slides", &"tired"]
 
 var params: BadmintonParams
 var players: Array[BadmintonPlayer] = []
@@ -79,7 +83,9 @@ var stats: Array[Dictionary] = []
 func _init(tuning: BadmintonParams = PARAMS, first_server: int = 0, countdown: bool = false) -> void:
 	params = tuning
 	for side: int in [1, -1]:
-		players.append(BadmintonPlayer.new(side))
+		var player := BadmintonPlayer.new(side)
+		player.stamina = params.stamina_max
+		players.append(player)
 		var counts := {}
 		for key in STAT_KEYS:
 			counts[key] = 0
@@ -145,6 +151,7 @@ func step(left_keys: int, right_keys: int) -> void:
 		_step_player(seat, held, not serving, SERVICE_LINE if serving else NET_GAP)
 		if players[seat].swing_tick == 1 and not players[seat].hit:
 			players[seat].move = &"under" if shuttle.y > players[seat].chest().y else &"over"
+			stats[seat][&"swings"] += 1
 			event.emit(&"swing", seat)
 	if serving:
 		_step_serve(keys[server])
@@ -152,12 +159,25 @@ func step(left_keys: int, right_keys: int) -> void:
 		_step_rally()
 
 
-## One tick of a player, kept `gap` from the net.
+## One tick of a player, kept `gap` from the net; tells its whiff, its slide and its running out of breath.
 func _step_player(seat: int, keys: int, may_swing: bool, gap: float) -> void:
+	var p := players[seat]
+	var was_tired := p.tired(params)
 	if seat == 0:
-		players[seat].step(keys, params, EDGE, NET_X - gap, may_swing)
+		p.step(keys, params, EDGE, NET_X - gap, may_swing)
 	else:
-		players[seat].step(keys, params, NET_X + gap, WIDTH - EDGE, may_swing)
+		p.step(keys, params, NET_X + gap, WIDTH - EDGE, may_swing)
+	if p.whiffed:
+		stats[seat][&"whiffs"] += 1
+		event.emit(&"whiff", seat)
+	if p.slid:
+		stats[seat][&"slides"] += 1
+		event.emit(&"slide", seat)
+	if p.tired(params) and not was_tired:
+		stats[seat][&"tired"] += 1
+		event.emit(&"tired", seat)
+	elif p.refused:
+		event.emit(&"tired", seat)
 
 
 func _step_serve(keys: int) -> void:
@@ -205,13 +225,15 @@ func _step_rally() -> void:
 		_award()
 
 
-## A racket meets the shuttle somewhere along this tick's flight; a low shuttle just out of reach is saved by a lunge.
+## A racket meets the shuttle somewhere along this tick's flight: a swing in its window, or a slide that comes under
+## a low shuttle ahead of it.
 func _strike(from: Vector2) -> bool:
 	if under_net:
 		return false
 	for seat in 2:
 		var p := players[seat]
-		if seat == last_hitter or not p.can_strike(params):
+		var slide := p.sliding(params) and not p.saved
+		if seat == last_hitter or not (slide or p.can_strike(params)):
 			continue
 		var chest := p.chest()
 		for i in range(1, SAMPLES + 1):
@@ -221,15 +243,13 @@ func _strike(from: Vector2) -> bool:
 				continue
 			var rel := Vector2((at.x - chest.x) * p.side, at.y - chest.y)
 			var reach := rel.length()
-			if reach >= params.reach_min and reach <= params.reach_max and not _behind(rel):
+			if slide:
+				if rel.y > 0.0 and reach <= params.slide_reach and (at.x - chest.x) * p.slide_dir > -SLIDE_BEHIND:
+					_hit(seat, at, rel, true)
+					return true
+			elif reach >= params.reach_min and reach <= params.reach_max and not _behind(rel):
 				_hit(seat, at, rel, false)
 				return true
-		if (shuttle.x - NET_X) * p.side >= 0.0:
-			continue
-		var low := Vector2((shuttle.x - chest.x) * p.side, shuttle.y - chest.y)
-		if low.x > 0.0 and low.y > 0.0 and low.length() > params.reach_max and low.length() <= params.lunge_reach:
-			_hit(seat, shuttle, low, true)
-			return true
 	return false
 
 
@@ -272,8 +292,13 @@ func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
 			power = params.perfect_power
 		elif grade == Grade.LATE:
 			power = params.late_power
+		var worn := p.tired(params)
 		if in_air and speed.y > 0.0:
-			power *= params.jump_smash_power
+			if not worn:
+				power *= params.jump_smash_power
+			p.spend(params.smash_cost)
+		if worn:
+			power *= params.tired_power
 		speed *= power
 		if grade != Grade.LATE:
 			speed = _assisted(left, speed, grade != Grade.EARLY or params.early_depth_assist)
@@ -286,7 +311,10 @@ func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
 	last_hitter = seat
 	serve_live = false
 	rally_hits += 1
-	p.connect_shot(last_shot, save, params)
+	if save:
+		p.connect_save()
+	else:
+		p.connect_shot(last_shot)
 	var counts := stats[seat]
 	counts[&"hits"] += 1
 	var smash := last_shot == &"smash" or last_shot == &"jump_smash"

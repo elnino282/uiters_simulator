@@ -133,7 +133,8 @@ horizontal_alignment = 1
 [node name="Legend" type="Label" parent="Shade/Center/Panel/Setup"]
 theme_type_variation = &"UiInkLabel"
 text = "Cầu trên đầu: đánh cao · Nhảy, cầu phía trước: smash
-Cầu dưới ngực: đỡ nâng · Giữ hướng về lưới: bỏ nhỏ"
+Cầu dưới ngực: đỡ nâng · Giữ hướng về lưới: bỏ nhỏ
+Cầu thấp ngoài tầm: trượt cứu cầu · Vung hụt và trượt tốn thể lực"
 horizontal_alignment = 1
 
 [node name="Records" type="Label" parent="Shade/Center/Panel/Setup"]

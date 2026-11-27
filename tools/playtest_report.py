@@ -22,7 +22,7 @@ import statistics
 import sys
 from pathlib import Path
 
-NPC_GAMES = {"versus_npc": "Bóng rổ đối kháng", "football_npc": "Bóng đá"}
+NPC_GAMES = {"versus_npc": "Bóng rổ đối kháng", "football_npc": "Bóng đá", "badminton_npc": "Cầu lông"}
 LEVELS = {"easy": "Dễ", "normal": "Vừa", "hard": "Khó"}
 # Proposed share of matches a real player should win at each level (low, high).
 WIN_BANDS = {"easy": (0.60, 0.85), "normal": (0.40, 0.60), "hard": (0.15, 0.40)}

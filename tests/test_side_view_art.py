@@ -154,7 +154,7 @@ class SideViewArtTests(unittest.TestCase):
         basketball = json.loads((ROOT / "game/data/minigames/basketball/athlete_v02_frames.json").read_text(encoding="utf-8"))
         for key in ("frame", "origin", "columns", "hair_styles", "skin_key", "hair_key"):
             self.assertEqual(frames[key], basketball[key], key)
-        want = {"idle": 4, "run": 6, "jump": 4, "serve": 3, "over": 4, "smash": 3, "under": 3, "net": 2, "lunge": 3,
+        want = {"idle": 4, "run": 6, "jump": 4, "serve": 3, "over": 4, "smash": 3, "under": 3, "net": 2, "slide": 3,
                 "stun": 2, "celebrate": 4}
         self.assertEqual({name: anim["count"] for name, anim in frames["anims"].items()}, want)
         for name, anim in frames["anims"].items():

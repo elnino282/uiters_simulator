@@ -47,7 +47,10 @@ func _bindings() -> void:
 		check(not keys.is_empty(), "%s has a key" % action)
 		for event in keys:
 			check(others.has((event as InputEventKey).physical_keycode), "%s uses a key the game already had (PD-046)" % action)
-	check_eq(BadmintonScreen.ACTIONS.size(), 4, "Four actions: left, right, jump and one swing")
+	check_eq(BadmintonScreen.ACTIONS.size(), 5, "Five actions: left, right, jump, one swing and the slide")
+	for i in BadmintonScreen.ACTIONS.size():
+		check_eq(1 << i, [BadmintonPlayer.Action.LEFT, BadmintonPlayer.Action.RIGHT, BadmintonPlayer.Action.JUMP, BadmintonPlayer.Action.SWING,
+				BadmintonPlayer.Action.DASH][i], "%s is bit %d of the match's buttons" % [BadmintonScreen.ACTIONS[i], i])
 
 
 ## The art tables keep the match's geometry and every sprite they name loads.
@@ -69,7 +72,7 @@ func _art_tables() -> void:
 			missing.append(id)
 	check(missing.is_empty(), "Every sprite of the court set loads (%s)" % ", ".join(missing))
 	check_eq(art.athlete_layers(1, &"ponytail", true).size(), 3, "An athlete is body, jersey and hair")
-	for move: StringName in [&"idle", &"run", &"jump", &"serve", &"over", &"smash", &"under", &"net", &"lunge", &"stun", &"celebrate"]:
+	for move: StringName in [&"idle", &"run", &"jump", &"serve", &"over", &"smash", &"under", &"net", &"slide", &"stun", &"celebrate"]:
 		check(art.has_anim(move) and (art.anim(move)["racket"] as Array).size() == int(art.anim(move)["count"]), "%s has a racket frame for every pose" % move)
 	check_eq([BadmintonArt.direction(Vector2.RIGHT), BadmintonArt.direction(Vector2.DOWN), BadmintonArt.direction(Vector2.LEFT), BadmintonArt.direction(Vector2.UP), BadmintonArt.direction(Vector2(1, -1))],
 			[0, 4, 8, 12, 14], "Sixteen directions, clockwise from screen right")
@@ -131,15 +134,42 @@ func _art_on_court() -> void:
 		var reach := sim.hit_at - sim.players[0].feet - court.art.anchor(athlete.stance, "hand", athlete.frame)
 		check_eq(athlete.racket_frame, BadmintonArt.direction(reach), "At contact the %s racket points at the shuttle" % case[4])
 		check(court.flash_ticks > 0, "A %s sparks" % case[4])
+	# A slide: the pose, the save, the stamina bar going down and grey, the red flash when the breath is gone.
 	var save := BadmintonMatch.new()
 	save.players[0].feet = Vector2(150, BadmintonMatch.FLOOR)
+	var spot := Vector2(290, BadmintonMatch.FLOOR - 12)
+	save.put_in_play(spot, Vector2.ZERO, 1)
 	court.bind(save, true, false)
-	for i in 14:
-		save.put_in_play(save.players[0].chest() + Vector2(70, 40), Vector2.ZERO, 1)
-		_advance(court, save, BadmintonPlayer.Action.SWING if i == 0 else 0)
-		if save.players[0].hit:
-			break
-	check_eq([save.last_shot, court.athletes[0].stance], [&"save", &"lunge"], "A save shows the lunge")
+	var athlete := court.athletes[0]
+	check(athlete.stamina_share == 1.0 and athlete.can_slide and athlete.stamina_colour() == BadmintonAthlete.STAMINA_COLOURS[0], "A fresh player's bar is full, in its colour")
+	for i in save.params.slide_ticks:
+		if save.last_hitter != 0:
+			save.put_in_play(spot, Vector2.ZERO, 1)
+		_advance(court, save, (BadmintonPlayer.Action.DASH | BadmintonPlayer.Action.RIGHT) if i == 0 else 0)
+		if i == 0:
+			check_eq([athlete.stance, athlete.frame], [&"slide", 0], "The dash key shows the slide")
+	check_eq([save.last_shot, athlete.stance, athlete.frame], [&"save", &"slide", 1], "A save is made sliding low")
+	check(court.audio.played.has(&"slide") and court.dust_ticks >= 0, "The slide is heard")
+	check(athlete.stamina_share < 0.7 and athlete.stamina_share > 0.6, "The bar shows what the slide cost (%.2f)" % athlete.stamina_share)
+	save.players[0].stamina = save.params.slide_cost - 5.0
+	_advance(court, save)
+	check(not athlete.can_slide and athlete.stamina_colour() == BadmintonAthlete.STAMINA_LOW, "Too little for a slide: the bar is grey")
+	var tired := BadmintonMatch.new()
+	tired.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+	tired.players[0].stamina = 10.0
+	court.bind(tired, true, false)
+	_advance(court, tired, BadmintonPlayer.Action.DASH)
+	check(court.athletes[0].tired_ticks > 0 and court.athletes[0].stamina_colour() == BadmintonAthlete.STAMINA_TIRED and court.audio.played.has(&"tired"),
+			"A slide refused for want of breath flashes the bar red, and is heard")
+	check_eq(court.callout, "MỆT!", "The player is told it is out of breath")
+	var miss := BadmintonMatch.new()
+	miss.put_in_play(Vector2(500, 60), Vector2.ZERO, 1)
+	court.bind(miss, true, false)
+	_advance(court, miss, BadmintonPlayer.Action.SWING)
+	for i in 12:
+		miss.put_in_play(Vector2(500, 60), Vector2.ZERO, 1)
+		_advance(court, miss)
+	check(court.audio.played.has(&"whiff"), "A swing through the air is heard")
 	# Into the mesh: both layers of the net shake together, then rest.
 	var netted := BadmintonMatch.new()
 	netted.put_in_play(Vector2(BadmintonMatch.NET_X - 6, BadmintonMatch.NET_TOP + 12), Vector2(700, 0), 0)

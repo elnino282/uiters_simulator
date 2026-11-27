@@ -5,7 +5,8 @@ extends Control
 ## or nobody in the practice mode. Stars and the longest rally are kept on this device (LocalSettings).
 
 enum Page { SETUP, LIVE, PAUSED, RESULT }
-const ACTIONS: Array[StringName] = [&"bd_left", &"bd_right", &"bd_jump", &"bd_swing"]
+## In the order of BadmintonPlayer.Action's bits.
+const ACTIONS: Array[StringName] = [&"bd_left", &"bd_right", &"bd_jump", &"bd_swing", &"bd_dash"]
 const RIVALS := ["Tập đánh · bên kia đứng yên", "Đấu máy · Dễ", "Đấu máy · Vừa", "Đấu máy · Khó"]
 const AI_LEVELS: Array[StringName] = [&"", &"easy", &"normal", &"hard"]
 const SETTINGS_SECTION := "badminton"
@@ -55,8 +56,8 @@ func show_setup() -> void:
 	%Shade.show()
 	%Setup.show()
 	%Break.hide()
-	%Controls.text = "Chạy %s / %s   ·   Nhảy %s   ·   Đánh %s" % [_key_name(&"bd_left"), _key_name(&"bd_right"),
-			_key_name(&"bd_jump"), _key_name(&"bd_swing")]
+	%Controls.text = "Chạy %s / %s   ·   Nhảy %s   ·   Đánh %s   ·   Trượt cứu cầu %s" % [_key_name(&"bd_left"),
+			_key_name(&"bd_right"), _key_name(&"bd_jump"), _key_name(&"bd_swing"), _key_name(&"bd_dash")]
 	%Records.text = _records_line()
 	%Start.grab_focus()
 
@@ -143,8 +144,8 @@ func _show_break(finished: bool) -> void:
 	%Break.show()
 	%FinalScore.text = "%d  –  %d" % [sim.score[0], sim.score[1]]
 	var mine := sim.stats[0]
-	%Stats.text = "Perfect %d   ·   Smash %d   ·   Cứu cầu %d\nRally dài nhất %d" % [mine[&"perfects"], mine[&"smashes"],
-			mine[&"saves"], sim.longest_rally]
+	%Stats.text = "Perfect %d   ·   Smash %d   ·   Cứu cầu %d\nVung hụt %d   ·   Hết hơi %d lần   ·   Rally dài nhất %d" % [
+			mine[&"perfects"], mine[&"smashes"], mine[&"saves"], mine[&"whiffs"], mine[&"tired"], sim.longest_rally]
 	%Continue.visible = not finished
 	%Stars.visible = finished and ai != null
 	if finished:
@@ -186,6 +187,8 @@ func _update_hud() -> void:
 				banner = "ĐIỂM QUYẾT ĐỊNH"
 			if sim.server == 0:
 				status = "%s để giao cầu   ·   giữ %s để giao ngắn" % [_key_name(&"bd_swing"), _key_name(&"bd_right")]
+	if status.is_empty() and sim.phase == BadmintonMatch.Phase.RALLY and sim.players[0].tired(sim.params):
+		status = "Hết hơi: đừng bấm đánh liên tục, chờ cầu tới rồi mới vung"
 	%Banner.text = banner
 	%Banner.visible = not banner.is_empty()
 	%Status.text = status

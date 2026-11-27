@@ -1,7 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/badminton_core_test.gd
 ## The badminton core (PD-074): the shuttle's flight, the net and the lines, the swing's window and grades, the shots
-## by where the racket meets the shuttle, the assists, the serve, the scoring, mirrored play and repeatability.
+## by where the racket meets the shuttle, the assists, the stamina, the slide, the serve, the scoring, mirrored play
+## and repeatability.
 
 const Keys = BadmintonPlayer.Action
 const Phase = BadmintonMatch.Phase
@@ -21,6 +22,8 @@ func run_tests() -> void:
 	_block()
 	_reach_limits()
 	_assists()
+	_stamina()
+	_slide()
 	_serve()
 	_scoring()
 	_countdown()
@@ -174,7 +177,7 @@ func _swing_window() -> void:
 	var miss := BadmintonMatch.new()
 	miss.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
 	var swings := record(miss.event)
-	var total := p.windup_ticks + p.active_ticks + p.recover_ticks
+	var total := p.windup_ticks + p.active_ticks + p.recover_ticks + p.whiff_recover_ticks
 	for i in total + 6:
 		miss.step(Keys.SWING if i == 0 or i == total - 3 else 0, 0)
 	check_eq(_kinds(swings, &"swing"), 2, "A press late in a swing starts the next one when it ends")
@@ -314,19 +317,11 @@ func _reach_limits() -> void:
 	over.put_in_play(over.players[0].chest() + rel, Vector2.ZERO, 1)
 	_swing_at(over, rel, Keys.SWING, 12)
 	check(over.last_hitter != 0, "No reaching over the net")
-	# Low, in front and just out of reach: the same key lunges, at the cost of a long recovery.
+	# Low, in front and just out of reach: the swing key does not save it any more (that is the slide's work).
 	var low := Vector2(74, 30)
-	var save := _held(low)
-	_swing_at(save, low, Keys.SWING, 4)
-	check(save.last_shot == &"save" and save.players[0].lunging and save.stats[0][&"saves"] == 1, "A low shuttle just out of reach is saved by a lunge")
-	var busy := 0
-	while save.players[0].swing_tick > 0 and busy < 100:
-		save.step(0, 0)
-		busy += 1
-	check(busy >= save.params.lunge_recover_ticks - 2, "A lunge recovers slowly (%d ticks)" % busy)
-	var high := _held(Vector2(74, -30))
-	_swing_at(high, Vector2(74, -30), Keys.SWING, 12)
-	check(high.last_hitter != 0, "No lunge for a shuttle above the chest")
+	var out_of_reach := _held(low)
+	_swing_at(out_of_reach, low, Keys.SWING, 12)
+	check(out_of_reach.last_hitter != 0 and out_of_reach.stats[0][&"saves"] == 0, "A swing does not lunge for a shuttle out of reach")
 
 
 func _assists() -> void:
@@ -367,6 +362,175 @@ func _assists() -> void:
 	var late := _held(jam, 60.0)
 	_swing_at(late, jam, Keys.SWING, 4)
 	check(late.last_grade == Grade.LATE and BadmintonFlight.landing(late.shuttle, late.velocity, p, FLOOR).x < NET_X, "A Late contact from the back falls short")
+
+
+## Seat 0 swings once at a shuttle pinned at `rel` from its chest (jumping first with `jump`), starting with
+## `breath`; the match on the tick of contact.
+func _stroke(rel: Vector2, breath: float, jump: bool = false) -> BadmintonMatch:
+	var sim := _held(rel)
+	if jump:
+		for i in 12:
+			sim.put_in_play(Vector2(500, 60), Vector2.ZERO, 1)
+			sim.step(Keys.JUMP if i == 0 else 0, 0)
+		sim.put_in_play(sim.players[0].chest() + rel, Vector2.ZERO, 1)
+	sim.players[0].stamina = breath
+	sim.players[0].stamina_idle = 0
+	_swing_at(sim, rel, Keys.SWING, 6)
+	return sim
+
+
+func _stamina() -> void:
+	var p := BadmintonMatch.PARAMS
+	var fresh := BadmintonMatch.new()
+	check_eq([fresh.players[0].stamina, fresh.players[1].stamina], [p.stamina_max, p.stamina_max], "Both start with all their breath")
+	# A stroke that meets the shuttle costs the swing; a smash in the air costs more.
+	var drive := _stroke(Vector2(0, -52), p.stamina_max)
+	check(drive.last_hitter == 0 and is_equal_approx(drive.players[0].stamina, p.stamina_max - p.swing_cost), "A stroke costs %.0f (%.1f left)" % [p.swing_cost, drive.players[0].stamina])
+	var smash := _stroke(Vector2(40, -30), p.stamina_max, true)
+	check(smash.last_shot == &"jump_smash" and is_equal_approx(smash.players[0].stamina, p.stamina_max - p.swing_cost - p.smash_cost),
+			"A smash in the air costs %.0f more (%.1f left)" % [p.smash_cost, smash.players[0].stamina])
+	# A swing through the air costs more and takes longer.
+	var miss := BadmintonMatch.new()
+	miss.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
+	var seen := record(miss.event)
+	var busy := 0
+	miss.step(Keys.SWING, 0)
+	while miss.players[0].swing_tick > 0 and busy < 100:
+		miss.step(0, 0)
+		busy += 1
+	check(_kinds(seen, &"whiff") == 1 and miss.stats[0][&"whiffs"] == 1 and miss.stats[0][&"swings"] == 1, "A swing at nothing is a whiff")
+	check_eq(busy, p.windup_ticks + p.active_ticks + p.recover_ticks + p.whiff_recover_ticks, "A whiff takes longer to recover from")
+	check(miss.players[0].stamina < p.stamina_max - p.swing_cost - p.whiff_cost + 1.0, "A whiff costs %.0f more (%.1f left)" % [p.whiff_cost, miss.players[0].stamina])
+	check_eq(_kinds(record(drive.event), &"whiff") + drive.stats[0][&"whiffs"], 0, "A stroke that meets the shuttle is no whiff")
+	# Rest gives it back, after a moment.
+	var rest := BadmintonMatch.new()
+	rest.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
+	rest.players[0].spend(60.0)
+	for i in p.stamina_delay_ticks - 1:
+		rest.step(0, 0)
+	check_eq(rest.players[0].stamina, p.stamina_max - 60.0, "No breath comes back for %d ticks" % p.stamina_delay_ticks)
+	for i in 61:
+		rest.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
+		rest.step(0, 0)
+	check(absf(rest.players[0].stamina - (p.stamina_max - 60.0 + p.stamina_per_second)) < 1.0, "Then %.0f a second (%.1f)" % [p.stamina_per_second, rest.players[0].stamina])
+	for i in 600:
+		rest.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
+		rest.step(0, 0)
+	check_eq(rest.players[0].stamina, p.stamina_max, "It fills to the top and no further")
+	# Pressing the swing key blindly runs a player out of breath; swinging on the beat of a rally does not.
+	var mash := BadmintonMatch.new()
+	var mashed := record(mash.event)
+	for i in 240:
+		mash.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
+		mash.step(Keys.SWING if i % 2 == 0 else 0, 0)
+	check(mash.players[0].tired(p) and _kinds(mashed, &"tired") >= 1 and mash.stats[0][&"tired"] == 1, "Four seconds of blind swinging leave a player tired (%.1f left)" % mash.players[0].stamina)
+	var beat := BadmintonMatch.new()
+	var lowest := p.stamina_max
+	for i in 1200:
+		var rel := Vector2(0, -52)
+		if beat.last_hitter != 0 or beat.phase != Phase.RALLY:
+			beat.put_in_play(beat.players[0].chest() + rel, Vector2.ZERO, 1)
+		beat.step(Keys.SWING if i % 80 == 0 else 0, 0)
+		lowest = minf(lowest, beat.players[0].stamina)
+	check(beat.stats[0][&"hits"] >= 14 and lowest > p.stamina_max - 2.0 * p.swing_cost, "A stroke every 80 ticks never tires (lowest %.1f)" % lowest)
+	# Tired: a slower racket, weaker strokes, no jump-smash power.
+	var worn := BadmintonMatch.new()
+	worn.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
+	worn.players[0].stamina = p.tired_below - 1.0
+	var slow := 0
+	worn.step(Keys.SWING, 0)
+	while worn.players[0].swing_tick > 0 and slow < 100:
+		worn.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
+		worn.players[0].stamina_idle = 0
+		worn.step(0, 0)
+		slow += 1
+	check_eq(slow, busy + p.tired_recover_ticks, "A tired swing recovers more slowly still")
+	var strong := _stroke(Vector2(40, -30), p.stamina_max, true)
+	var weak := _stroke(Vector2(40, -30), p.tired_below - 1.0, true)
+	check(weak.last_hitter == 0 and weak.velocity.length() < strong.velocity.length() * 0.8, "A tired smash has no power (%.0f against %.0f px/s)" % [weak.velocity.length(), strong.velocity.length()])
+	# With no breath at all the racket stays down, and the match says so.
+	var empty := BadmintonMatch.new()
+	empty.put_in_play(Vector2(500, 100), Vector2.ZERO, 1)
+	empty.players[0].stamina = p.swing_cost - 1.0
+	empty.players[0].stamina_idle = 0
+	var told := record(empty.event)
+	empty.step(Keys.SWING, 0)
+	check(_kinds(told, &"swing") == 0 and _kinds(told, &"tired") == 1 and empty.players[0].swing_tick == 0, "Without the breath for it there is no swing")
+	var copy := BadmintonMatch.new()
+	copy.copy_state_from(mash)
+	check(copy.players[0].stamina == mash.players[0].stamina and copy.players[0].stamina_idle == mash.players[0].stamina_idle, "A copied match keeps the breath")
+
+
+func _slide() -> void:
+	var p := BadmintonMatch.PARAMS
+	# The dash key throws the player along the floor the way it holds, then it gets up slowly.
+	for case: Array in [[Keys.RIGHT, 1, "the way it holds"], [Keys.LEFT, -1, "the other way"], [0, 1, "toward the net when it holds neither"]]:
+		var sim := BadmintonMatch.new()
+		sim.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+		sim.players[0].feet = Vector2(150, FLOOR)
+		var seen := record(sim.event)
+		sim.step(Keys.DASH | int(case[0]), 0)
+		check(_kinds(seen, &"slide") == 1 and sim.players[0].sliding(p) and sim.players[0].slide_dir == int(case[1]), "It slides %s" % case[2])
+		check_eq(sim.players[0].stamina, p.stamina_max - p.slide_cost, "A slide costs %.0f" % p.slide_cost)
+		for i in p.slide_ticks - 1:
+			sim.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+			sim.step(Keys.JUMP | Keys.SWING if i == 3 else 0, 0)
+		var travelled := (sim.players[0].feet.x - 150.0) * int(case[1])
+		check(absf(travelled - p.slide_speed * BadmintonFlight.DT * p.slide_ticks) < 1.0 and sim.players[0].feet.y == FLOOR, "It travels %.0f px along the floor" % travelled)
+		check_eq([_kinds(seen, &"swing"), sim.players[0].swing_tick], [0, 0], "No swing and no jump in a slide")
+		var down := 0
+		while sim.players[0].slide_tick > 0 and down < 100:
+			sim.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+			sim.step(int(case[0]), 0)
+			down += 1
+		check_eq(down - 1, p.slide_recover_ticks, "Then it gets up for %d ticks" % p.slide_recover_ticks)
+		check_eq(sim.stats[0][&"slides"], 1, "The slide is counted")
+	# A slide comes under a low shuttle ahead and lifts it back over the net, into the court.
+	var save := BadmintonMatch.new()
+	save.players[0].feet = Vector2(150, FLOOR)
+	var spot := Vector2(290, FLOOR - 12)
+	save.put_in_play(spot, Vector2.ZERO, 1)
+	var seen_save := record(save.event)
+	for i in p.slide_ticks:
+		if save.last_hitter != 0:
+			save.put_in_play(spot, Vector2.ZERO, 1)
+		save.step((Keys.DASH | Keys.RIGHT) if i == 0 else 0, 0)
+	var land := BadmintonFlight.landing(save.shuttle, save.velocity, p, FLOOR)
+	check(save.last_hitter == 0 and save.last_shot == &"save" and save.stats[0][&"saves"] == 1 and _kinds(seen_save, &"hit") == 1, "A slide saves a low shuttle it could not have run to")
+	check(save.players[0].move == &"save" and save.players[0].saved, "The player shows the save")
+	check(land.x > NET_X and land.x <= BadmintonMatch.LINE_RIGHT, "The save goes back over the net, into the court (%.1f)" % land.x)
+	# Not a high one, not one behind the slide, and only once.
+	for case: Array in [[Vector2(250, FLOOR - 80), Keys.RIGHT, "a shuttle above the chest"], [Vector2(60, FLOOR - 12), Keys.RIGHT, "a shuttle behind the slide"]]:
+		var sim := BadmintonMatch.new()
+		sim.players[0].feet = Vector2(150, FLOOR)
+		for i in p.slide_ticks:
+			if sim.last_hitter != 0:
+				sim.put_in_play(case[0], Vector2.ZERO, 1)
+			sim.step((Keys.DASH | int(case[1])) if i == 0 else 0, 0)
+		check(sim.last_hitter != 0 and sim.stats[0][&"saves"] == 0, "A slide does not save %s" % case[2])
+	# No breath, no slide; none in the air, in a swing or while a serve waits.
+	var spent := BadmintonMatch.new()
+	spent.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+	spent.players[0].stamina = p.slide_cost - 1.0
+	var refused := record(spent.event)
+	spent.step(Keys.DASH, 0)
+	check(_kinds(refused, &"slide") == 0 and _kinds(refused, &"tired") == 1 and spent.players[0].slide_tick == 0, "Without the breath a slide is refused, and told")
+	var air := BadmintonMatch.new()
+	air.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+	air.step(Keys.JUMP, 0)
+	for i in 6:
+		air.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+		air.step(0, 0)
+	air.step(Keys.DASH, 0)
+	check_eq(air.players[0].slide_tick, 0, "No slide in the air")
+	var swinging := BadmintonMatch.new()
+	swinging.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+	swinging.step(Keys.SWING, 0)
+	swinging.step(Keys.SWING | Keys.DASH, 0)
+	check_eq(swinging.players[0].slide_tick, 0, "No slide in a swing")
+	var serving := BadmintonMatch.new(p, 1)
+	serving.step(Keys.DASH, Keys.DASH)
+	check_eq([serving.players[0].slide_tick, serving.players[1].slide_tick, serving.players[0].stamina], [0, 0, p.stamina_max], "No slide while a serve waits")
 
 
 func _serve() -> void:
@@ -504,13 +668,19 @@ func _mirrored(keys: int) -> int:
 	return out
 
 
-## The keys of a scripted player that chases the shuttle and swings and jumps on a fixed beat.
+## The keys of a scripted player that chases the shuttle and swings, jumps and slides on a fixed beat.
 func _script_keys(sim: BadmintonMatch, seat: int, tick: int) -> int:
 	var me := sim.players[seat]
 	var keys := 0
 	var gap := sim.shuttle.x - me.side * 20.0 - me.feet.x
 	if absf(gap) > 6.0:
 		keys |= Keys.RIGHT if gap > 0.0 else Keys.LEFT
+	# Every 131 ticks it stops swinging and jumping for a moment, then slides.
+	var beat := (tick + seat * 17) % 131
+	if beat == 130:
+		return keys | Keys.DASH
+	if beat > 90:
+		return keys
 	if (tick + seat * 7) % 11 == 0:
 		keys |= Keys.SWING
 	if (tick + seat * 13) % 37 == 0:
@@ -531,11 +701,13 @@ func _mirror() -> void:
 		b.step(_mirrored(right), _mirrored(left))
 		largest = maxf(largest, maxf(absf(a.shuttle.x + b.shuttle.x - BadmintonMatch.WIDTH), absf(a.shuttle.y - b.shuttle.y)))
 		same = same and a.score[0] == b.score[1] and a.score[1] == b.score[0] and a.phase == b.phase
+		same = same and a.players[0].stamina == b.players[1].stamina and a.players[1].slide_tick == b.players[0].slide_tick
 		hits = a.stats[0][&"hits"] + a.stats[1][&"hits"]
 		if a.phase == Phase.FINISHED:
 			break
 	check(largest < 0.01 and same, "Mirrored play agrees (max %.3f px)" % largest)
 	check(hits >= 6 and a.score[0] + a.score[1] >= 3, "The mirrored match really played (%d hits, %d-%d)" % [hits, a.score[0], a.score[1]])
+	check(a.stats[0][&"slides"] + a.stats[1][&"slides"] >= 2, "It slid too (%d slides)" % (a.stats[0][&"slides"] + a.stats[1][&"slides"]))
 
 
 func _repeatable() -> void:

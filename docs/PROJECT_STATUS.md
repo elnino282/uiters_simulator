@@ -118,9 +118,17 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   (inherited scenes, shared `VersusHudBase`): Kiểu đấu, Độ khó, Cách chơi, the wood HUD, the pause, a result with
   statistics and draws, Học chơi (2 chapters, 8 lessons) and the basketball music and crowd. The standalone A/B/C prototype and its Web preset stay for
   the six-pair playtest. [How to play and test](HEAD_FOOTBALL_PLAYTEST.md).
-- **UIT Badminton, playtest build (2026-11-25, PD-074 part a Accepted, part b Proposed):** a standalone scene
-  (`scenes/minigames/badminton/prototype.tscn`, feature tag `badminton_playtest`), not on the campus and not saved by
-  the server. A 1v1 against the computer at Dễ / Vừa / Khó or a practice mode; first to 7, win by 2, cap 10, with
+- **UIT Badminton on the campus (2026-11-27, PD-074 parts a and b Accepted):** two badminton court areas on the
+  west side (the owner named them; three display-only courts painted in each; not surveyed) with a `MinigameEntry`
+  each. E opens the shared versus menus with badminton copy, then a match and the shared result; online the round is
+  saved as `badminton_npc` (`BadmintonScoreGame`). New rules the same day: stamina (a bar under each athlete), a
+  slide on Shift (`bd_dash`) as the only save for a low shuttle out of reach (the automatic lunge is gone), and a
+  cost for swinging through the air, so blind pressing loses (measured: 50 points to 86 against the easy level,
+  where swinging once in time scores 85 to 28). New draft assets: the `slide` poses and nine synthesised badminton
+  sounds. Nobody has played the new rules by hand yet. History of the earlier rounds follows.
+- **UIT Badminton, playtest build (2026-11-25):** a standalone scene
+  (`scenes/minigames/badminton/prototype.tscn`, feature tag `badminton_playtest`), still there beside the campus
+  flow. A 1v1 against the computer at Dễ / Vừa / Khó or a practice mode; first to 7, win by 2, cap 10, with
   lines. One swing key: the shot follows from where the shuttle is around the chest (clear, drive, jump smash, lift,
   lunge save), holding toward the net makes it a drop, and the contact is graded (Perfect, Good, Early, Late). Stars
   and the longest rally are kept on the device. Round of 2026-11-26 (owner's request): the net is a real one (mesh
@@ -216,6 +224,16 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- UIT Badminton campus, stamina and slide round (2026-11-27, macOS, Godot 4.7.2, branch `feat/uit-badminton`,
+  uncommitted): `validate.yml` has 106 Godot commands (new: `badminton_campus_test` 67). One run of all 106: 105 exit
+  0 with 0 failures; `guidance_test` failed 2 checks that counted four play spots on the campus (now five with a
+  badminton court), was corrected and passes alone (77). `room_screen_test` printed one "FAIL" line in that run while
+  reporting 130 checks, 0 failures and exit 0; run again alone it is clean (not investigated further). Badminton:
+  core 188, ai 32, balance 26, prototype 109; neighbours `scene_load_test` 377, `football_versus_test` 55,
+  `sports_ground_test` 31, `orientation_quest_test` 42. Python: all ten `assets.yml` commands pass (new:
+  `make_bd_sfx.py --check`), `unittest` 62 tests. The campus flow was run in a window and checked from screenshots
+  (painted courts, menus, slide, stamina bars, result). Not run: a person playing, Web export, a touch device, a
+  real server round (the server's rules are tested on their own).
 - UIT Badminton rules and art round (2026-11-26, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`,
   uncommitted): all 105 Godot commands of `validate.yml` exit 0 with 0 failures and no script error, run in place
   with nothing listening on port 9080 (`badminton_core_test` 146, `badminton_ai_test` 32, `badminton_balance_test` 20,
@@ -540,5 +558,6 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 4. PD-066 (Head Football) is `Proposed`. PD-067 (classroom) was accepted on 2026-11-23; playtest C1
    ([CLASSROOM.md](CLASSROOM.md) §14.1) and C3 (§14.2), and check the 6 sample UIT questions
    (`data/minigames/classroom/questions/uit.json`).
-5. UIT Badminton (PD-074): play the playtest build and fill in the sheet in [BADMINTON.md](BADMINTON.md) §8; part (b)
-   is `Proposed` and waits for PD-066 and for a verified place for the badminton court on the campus.
+5. UIT Badminton (PD-074): play it on the campus and fill in the sheet in [BADMINTON.md](BADMINTON.md) §8 (stamina,
+   the slide and the missing automatic save are the new questions); review the draft art and sounds; survey where
+   the badminton courts really are and how many (`CAMPUS_REFERENCE.md`).
