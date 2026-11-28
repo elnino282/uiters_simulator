@@ -136,9 +136,11 @@ static func headgear_entries(look: AvatarLook) -> Array[Array]:
 	return out
 
 
-## Draws `look`'s glasses and hat centered on `head_anchor` in an already-oriented canvas (`AthleteView._draw`).
-static func draw_headgear(canvas: CanvasItem, look: AvatarLook, head_anchor: Vector2) -> void:
-	for pair: Array in headgear_entries(look):
+## Draws headgear `entries` (from headgear_entries()) centered on `head_anchor` in an already-oriented canvas
+## (`AthleteView._draw`). The caller keeps `entries` alive: a texture loaded inside `_draw` and dropped when it
+## returns is freed before the frame renders, and its quad comes out white.
+static func draw_headgear(canvas: CanvasItem, entries: Array[Array], head_anchor: Vector2) -> void:
+	for pair: Array in entries:
 		var tex := pair[0] as Texture2D
 		if tex != null:
 			canvas.draw_texture(tex, (head_anchor + (pair[1] as Vector2)).round())

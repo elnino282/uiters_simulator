@@ -110,6 +110,18 @@ func _test_screen() -> void:
 	check(me.look().equals(look) and me.is_local and me.display_name == "Bạn", "The player's athlete wears the player's look")
 	check(not screen.views[1].look().equals(look) and screen.views[1].display_name == "Gia Huy", "The computer player has a look and a name of its own")
 	check(screen.views[0].material is ShaderMaterial, "and is recoloured by its own material")
+	# The hat and glasses are drawn in _draw from textures the view holds: one loaded inside _draw and dropped when
+	# it returns is freed before the frame renders, and the head came out as a white box (live site, 2026-11-28).
+	var gear := AvatarLook.new()
+	gear.set_id(&"accessory", &"helmet_uit")
+	gear.set_id(&"glasses", &"glasses_square")
+	var geared := _screen(43, gear)
+	await ticks(1)
+	var held: Array[Array] = geared.views[0]._headgear
+	check(held.size() == 2 and held.all(func(e: Array) -> bool: return e[0] is Texture2D and (e[0] as Texture2D).get_rid().is_valid()),
+			"The player's athlete holds its hat and glasses textures for drawing")
+	check(geared.views[1]._headgear.is_empty(), "the computer player wears none")
+	geared.queue_free()
 	# Draw order: court and back hoops, shadows, athletes, ball, front hoops, effects; then the HUD.
 	var world := screen.world
 	var order := [screen.court_back, screen.shadows, screen.athletes, screen.ball_view, screen.court_front, screen.fx].map(func(n: Node) -> int: return n.get_index())
