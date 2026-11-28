@@ -2034,14 +2034,14 @@
     {
       "id": "char_paperdoll_v02_g12_layers_v01",
       "category": "character",
-      "description": "G12 paperdoll layers (PROGRESSION §2.3, §3) on the char_paperdoll_v02 sheet layout (16x32 frames, 7 columns x 4 rows). Hats drawn over the hair: the UIT helmet (UIT blue, a white band, a black peak), the bachelor's cap (black board, gold tassel), the Santa hat. Tops: faculty shirt (a common stand-in until a photo), club shirt, Đoàn youth shirt (light blue, collar, red badge), raincoat (yellow, press studs), Mùa hè xanh (green), Xuân yêu thương (red, gold print), bachelor's gown (full body, UIT-blue stole). The UIT backpack: navy body, piping and pocket zip in the trim colour (red, yellow; BAG_TRIMS adds more), white logo dot; facing down only the straps show. Held items below the near hand: power strip, thesis, diploma. The intern card on the lanyard (orange band).",
+      "description": "G12 paperdoll layers (PROGRESSION §2.3, §3) on the char_paperdoll_v02 sheet layout (16x32 frames, 7 columns x 4 rows). Hats drawn over the hair: the UIT helmet (UIT blue, a white band, a black peak), the bachelor's cap (black board, gold tassel), the Santa hat. Tops: faculty shirt (a common stand-in until a photo), club shirt, Đoàn youth shirt (royal blue, collar, button placket, two flap pockets, red badge on the wearer's left pocket; after the owner's photo), raincoat (yellow, press studs), Mùa hè xanh (green), Xuân yêu thương (red, gold print), bachelor's gown (full body, UIT-blue stole). The UIT backpack: navy body, piping and pocket zip in the trim colour (red, yellow; BAG_TRIMS adds more), white logo dot; facing down only the straps show. Held items below the near hand: power strip, thesis, diploma. The intern card on the lanyard (orange band).",
       "source_refs": {
         "depends_on": [
           "char_paperdoll_v02",
           "uit_gear_reference"
         ],
         "reference_files": [],
-        "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Claude Code, 2026-11-28), the same script and region labels as char_paperdoll_v02, so every layer lines up with the body in every frame. The backpack and helmet follow the owner's reference images in game/references/uit_gear/ (uit_gear_reference). The 16 older sheets and avatar_catalog.tres came out byte-identical. Checked by script: binary alpha. The colours of the Đoàn, Mùa hè xanh, Xuân yêu thương, club and faculty shirts are common ones, not checked against the real shirts. On 2026-11-28 (G12d) the catalog was regenerated with these options (kinds accessory, top, bag, held, card), so avatar_catalog.tres changed then; the sheets did not."
+        "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Claude Code, 2026-11-28), the same script and region labels as char_paperdoll_v02, so every layer lines up with the body in every frame. The backpack and helmet follow the owner's reference images in game/references/uit_gear/ (uit_gear_reference). The 16 older sheets and avatar_catalog.tres came out byte-identical. Checked by script: binary alpha. The Đoàn shirt was redrawn on 2026-11-28 after the owner's photo (game/references/uit_gear/youth_union_shirt_reference.png); only its sheet changed. The colours of the Mùa hè xanh, Xuân yêu thương, club and faculty shirts are common ones, not checked against the real shirts. The owner found the G12 art fine on 2026-11-28 and plans a later character and item refactor. On 2026-11-28 (G12d) the catalog was regenerated with these options (kinds accessory, top, bag, held, card), so avatar_catalog.tres changed then; the sheets did not."
       },
       "editable_source": "game/art_source/char_paperdoll_v02/review/preview_g12_bag_x6.png",
       "exported_png": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_grad_cap.png",
@@ -5461,15 +5461,16 @@
     {
       "id": "uit_gear_reference",
       "category": "character",
-      "description": "The owner's reference images for two Năm 1 items (G12): the UIT backpack (navy, red piping and zips, a white UIT logo on the front, black mesh side pockets; front and back), the same backpack with yellow trim, and the UIT half helmet (blue, a white band printed with the school's name, a black peak). Visual reference for the code-drawn paperdoll layers char_paperdoll_v02_g12_layers_v01; no runtime export.",
+      "description": "The owner's reference images for two Năm 1 items (G12): the UIT backpack (navy, red piping and zips, a white UIT logo on the front, black mesh side pockets; front and back), the same backpack with yellow trim, and the UIT half helmet (blue, a white band printed with the school's name, a black peak), and the Đoàn youth shirt (royal blue, short sleeves, collar, button placket, two flap pockets, the Thanh niên Việt Nam badge on the left pocket). Visual reference for the code-drawn paperdoll layers char_paperdoll_v02_g12_layers_v01; no runtime export.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [
           "game/references/uit_gear/uit_backpack_red_reference.png",
           "game/references/uit_gear/uit_backpack_yellow_reference.png",
-          "game/references/uit_gear/uit_helmet_reference.png"
+          "game/references/uit_gear/uit_helmet_reference.png",
+          "game/references/uit_gear/youth_union_shirt_reference.png"
         ],
-        "provenance": "Sent by the project owner in chat on 2026-11-28 as UIT's promotional images of the school backpack and helmet; WebP converted to PNG without other changes."
+        "provenance": "Sent by the project owner in chat on 2026-11-28 as UIT's promotional images of the school backpack and helmet; WebP converted to PNG without other changes. The Đoàn youth shirt photo was sent by the owner in chat later the same day (PNG, unchanged)."
       },
       "editable_source": null,
       "exported_png": null,
@@ -5484,7 +5485,7 @@
       "art_status": "reference_ready",
       "review_status": "not_started",
       "reviewer": "",
-      "rights": "UIT's promotional images; the logo and the products belong to the University of Information Technology. Kept only as a drawing reference, not shipped in the game. A student project.",
+      "rights": "UIT's promotional images; the logo and the products belong to the University of Information Technology. The Đoàn shirt photo is a product photo sent by the owner; the badge belongs to its owner. Kept only as a drawing reference, not shipped in the game. A student project.",
       "campus_verified": false,
       "pipeline_status": "reference",
       "manifest": "docs/art/manifests/uit_gear_reference.json"

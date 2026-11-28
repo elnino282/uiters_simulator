@@ -343,8 +343,10 @@ Màn cần vẽ cho G12: **Thẻ thu nhỏ khi di chuột/nhấn người chơi*
 - **Một nhánh** cho cả G12, thứ tự: G12-0 → Art → G12a → G12b → G12e → Figma (3 màn thiếu) → G12c → G12d.
 - **Figma:** Claude vẽ 3 màn còn thiếu (thẻ thu nhỏ, hộp Nhận vật phẩm / Lên năm, thông báo Tốt nghiệp) trong file Figma, chủ dự án duyệt.
 - **Art:** vẽ hết bằng code (`make_paperdoll.py` và các script trong `game/art_source/`), trạng thái `review`. Balo UIT: thân luôn navy,
-  viền đổi màu (đỏ, vàng; thêm màu viền là thêm một dòng `BAG_TRIMS`). Màu áo Đoàn, Mùa hè xanh, Xuân yêu thương, áo CLB, áo khoa là
-  phỏng đoán, chưa kiểm với đồ thật.
+  viền đổi màu (đỏ, vàng; thêm màu viền là thêm một dòng `BAG_TRIMS`). Áo thanh niên Đoàn vẽ lại theo ảnh thật chủ dự án gửi
+  (28/11, `game/references/uit_gear/youth_union_shirt_reference.png`): xanh dương đậm, cổ sơ mi, nẹp nút, hai túi nắp, huy hiệu
+  đỏ ngực trái. Màu áo Mùa hè xanh, Xuân yêu thương, áo CLB, áo khoa vẫn là phỏng đoán. Chủ dự án thấy art ổn (28/11); nhân vật
+  và vật phẩm sẽ được refactor ở một bước sau.
 - **Chơi cùng bạn (+20%)**: chỉ tính khi có người thật khác **cùng chơi**: trận đối kháng online (đối thủ hoặc đồng đội là bạn) và
   buổi Lớp học có bạn cùng học. Lượt chơi một mình (Ném bóng, Piano, đấu với máy) không có người cùng chơi nên không có thưởng này.
 - **Bí mật UIT**: game chưa có điểm ẩn nào; nguồn `secret` có trong luật nhưng chưa nối. Tem địa điểm là 9 nơi của
@@ -361,13 +363,14 @@ Màn cần vẽ cho G12: **Thẻ thu nhỏ khi di chuột/nhấn người chơi*
 - **Đồ Năm 1:** lần đầu vào phòng sau khi cập nhật, mọi tài khoản nhận đồ Năm 1 (mốc 0 ĐRL). Đồ nhận lúc vừa vào phòng chỉ báo
   bằng toast "Nhận N món mới · xem trong Tủ đồ" và chấm đỏ trên tab menu (không bật hộp, để không chặn người vừa vào); hộp
   "Nhận vật phẩm / Lên năm" chỉ bật khi đạt mốc trong lúc chơi.
-- **Figma (Claude vẽ 28/11, chờ chủ dự án duyệt):** 27 Thẻ thu nhỏ `208:4223`, 28 Nhận vật phẩm · Lên năm `207:4220`, 29 Tốt
-  nghiệp `209:4224`. Code đã làm theo ba màn này; nếu duyệt có thay đổi thì chỉnh lại.
+- **Figma (Claude vẽ 28/11, chủ dự án thấy ổn cùng ngày):** 27 Thẻ thu nhỏ `208:4223`, 28 Nhận vật phẩm · Lên năm `207:4220`,
+  29 Tốt nghiệp `209:4224`. Code đã làm theo ba màn này.
+- **Để sau (chủ dự án, 28/11):** nội dung Bí mật UIT (chưa đưa vào kế hoạch), xác nhận ngày Giáng sinh, chơi thử bằng tay §7.1.
 
 ### 7.1 Chơi thử bằng tay (G12)
 1. Server: `godot --headless --path game res://scenes/net/server_main.tscn -- --port 9090 --dev-login --dev-mssv 26520001 --db /tmp/g12.db`
    (thêm `--event-now=xmas_2026` để thử Giáng sinh). Hai client: `godot --path game -- --server ws://127.0.0.1:9090`, đăng nhập dev.
-2. Vào phòng: hộp "Nhận vật phẩm" với đồ Năm 1; toast "+N ĐRL" nếu có tiến độ cũ. Esc → Thẻ SV: thẻ có tên in hoa, MSSV 26520001,
+2. Vào phòng: toast "Nhận N món mới · xem trong Tủ đồ" và chấm đỏ trên tab menu (đồ Năm 1); toast "+N ĐRL" nếu có tiến độ cũ. Esc → Thẻ SV: thẻ có tên in hoa, MSSV 26520001,
    Khoá 2026; ĐRL, 9 mốc, ô Hôm nay.
 3. Chơi một trận bóng rổ với máy: "+2 ĐRL" (thắng hoặc kỷ lục: +3). Chơi tiếp tới khi hết cộng (20/ngày).
 4. Ra cổng, quẹt thẻ (E ở bốt gác khi đã có thẻ): "+3 ĐRL", ô điểm danh hôm nay sáng.

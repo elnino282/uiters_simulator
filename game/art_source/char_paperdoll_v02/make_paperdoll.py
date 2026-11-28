@@ -65,11 +65,11 @@ CLOTH = {
     "jeans": ["#6a80a8", "#45577d", "#323f5e", "#232c45"],
     "kaki": ["#d6bd8a", "#b2966a", "#8b724e", "#634f39"],
     "card": ["#ffffff", "#f1f1ee", "#c9c9c4", "#9b9c91"],
-    # G12 (PROGRESSION §2.3, §3): milestone outfits. The colours of the Đoàn, Mùa hè xanh, Xuân yêu thương, club and
-    # faculty shirts are common ones, not checked against the real shirts.
+    # G12 (PROGRESSION §2.3, §3): milestone outfits. The Đoàn shirt follows the owner's photo (28/11); the colours of
+    # the Mùa hè xanh, Xuân yêu thương, club and faculty shirts are common ones, not checked against the real shirts.
     "faculty": ["#5a6fb8", "#3d4f96", "#2c3a75", "#1f2a57"],
     "club": ["#a99ad6", "#7d6bb5", "#5a4a8f", "#3d3166"],
-    "youth_union": ["#9fd4f5", "#62a9de", "#4180bc", "#2f5c8f"],
+    "youth_union": ["#4a68d8", "#2c47b4", "#1f3593", "#152570"],  # royal blue, sampled from the owner's photo
     "raincoat": ["#ffe98a", "#f2c53d", "#c99a24", "#8f6a1c"],
     "mhx": ["#a3dd7f", "#5fae47", "#3f8638", "#2d5e30"],
     "xyt": ["#f27a6e", "#d63a3a", "#a3262f", "#6e1a2a"],
@@ -444,12 +444,19 @@ def top_labels(body, view, top):
                 g[sleeve_end][x] = "b"  # sleeve trim
     if top in CHEST_DOT and view == "down":
         put(torso_row + 2, 10, CHEST_DOT[top])
-    if top == "youth_union":
+    if top == "youth_union":  # the owner's photo: short-sleeved shirt, collar, button placket, two flap pockets
         cols = [5, 6, 9, 10] if view == "down" else ([6, 7, 8, 9] if view == "up" else [8, 9, 10])
         for x in cols:
             put(torso_row, x, "2")  # collar points
         if view == "down":
-            put(torso_row + 2, 10, "r")  # the Đoàn badge
+            for y in range(torso_row + 2, torso_row + 7, 2):
+                put(y, 7, "3")  # buttons
+            put(torso_row + 2, 5, "2")  # pocket flaps
+            put(torso_row + 2, 6, "2")
+            put(torso_row + 2, 9, "2")
+            put(torso_row + 2, 10, "r")  # the Đoàn badge on the wearer's left pocket
+        elif view != "up":
+            put(torso_row + 2, 10, "2")  # the near pocket flap
     if top == "raincoat" and view == "down":
         for y in range(torso_row + 1, torso_row + 8, 2):
             put(y, 8, "2")  # press studs

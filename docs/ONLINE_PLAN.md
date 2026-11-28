@@ -160,9 +160,9 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | 85:110 | 11 · Thẻ SV & Tủ đồ (G5b) – **cũ**, thay bằng 195:4218 và 195:4306 |
 | 195:4218 | 25 Thẻ SV (G12c; số 25 của nhóm G12, khác số màn Lớp học) |
 | 195:4306 | 26 Tủ đồ (G12d) |
-| 208:4223 | 27 Thẻ thu nhỏ (vẽ 2026-11-28 theo prompt F; G12c; chờ duyệt) |
-| 207:4220 | 28 Nhận vật phẩm · Lên năm (vẽ 2026-11-28; G12b; chờ duyệt) |
-| 209:4224 | 29 Tốt nghiệp (vẽ 2026-11-28; G12b; chờ duyệt) |
+| 208:4223 | 27 Thẻ thu nhỏ (vẽ 2026-11-28 theo prompt F; G12c; chủ dự án thấy ổn 28/11) |
+| 207:4220 | 28 Nhận vật phẩm · Lên năm (vẽ 2026-11-28; G12b; chủ dự án thấy ổn 28/11) |
+| 209:4224 | 29 Tốt nghiệp (vẽ 2026-11-28; G12b; chủ dự án thấy ổn 28/11) |
 
 ---
 
