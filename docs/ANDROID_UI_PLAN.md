@@ -154,9 +154,9 @@ Mục đích: xác minh những điều plan đang giả định, trên điện 
   - Minigame & Lớp học (`A18–A27`, `A30–A42`): Shootout `PauseButton` 44×44 chạm lần 2 tiếp tục, `TouchUi.apply_back_panel` (`‹ Quay lại`), `VersusModeMenu` chạm thẻ chọn chế độ, `VersusHowTo` mặc định tab `Android` kèm sơ đồ nút mini, `PianoMenu` `Đóng` + chạm đúp phát, `PianoTouchHud` 7 phím `Đô..Si` & `II` 44×44, `PianoCalibration` nút `CHẠM`, `ClassroomScreen` nút `Rời lớp`, ô 290×42 ẩn số, `Giơ tay` 64×64, `Đúng`/`Sai` và `Có!` (không mở lại `A41` Hiệp 3 đã bỏ; giữ nguyên art Title vì thiếu `A01`/`A03` theo `AGENTS.md`).
 - **Còn chờ kiểm tra tay trên điện thoại thật:** test Web export bằng trình duyệt Chrome Android / Safari iOS (bàn phím ảo thực tế, popup Google OAuth, tai thỏ, xoay ngang).
 
-## 6. Thiết kế Figma (A00–A27, 2026-11-25)
+## 6. Thiết kế Figma (A00–A42, 2026-11-25)
 
-File Figma `x5P1rmDvcDGn8Jp3A7Yxiz`, section **"Android – cảm ứng (A00–A27)"** (node `171:2740`, dưới các màn cũ),
+File Figma `x5P1rmDvcDGn8Jp3A7Yxiz`, section **"Android – cảm ứng (A00–A42)"** (node `171:2740`, dưới các màn cũ),
 flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 
 - **Khung:** điện thoại 20:9 ngang 1600×720 (thang ×2: 1 px game = 2 px Figma). Vùng game 1280×720 ở giữa; viền đen
@@ -177,7 +177,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A03 Màn tiêu đề | `172:2768` | Bắt đầu, Toàn màn hình (không có Thoát trên Web) |
 | A04 Đăng nhập Google UIT | `172:2785` | Ẩn nút khách và Cài đặt; nút Google cao 44 px |
 | A05 Lỗi kết nối | `172:2833` | Thử lại, Xem thử trường (không lưu) |
-| A06 Tạo nhân vật | `172:2890` | Như màn 02 |
+| A06 Tạo nhân vật | `172:2890` | Như màn 02; mũi tên ‹ › 32 px game, ô màu 24 px, vùng chạm mở rộng tới 44 px |
 | A07 Chọn phòng · đang nhập mã | `172:3026` | Thanh soạn ở trên + bàn phím Android |
 | A08 HUD khám phá campus | `175:2779` | Cần gạt; lưới Chat, Bản đồ, Menu, E |
 | A09 HUD gần NPC/đồ vật | `175:2931` | Nút E trạng thái Sáng |
@@ -188,7 +188,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A18 Bóng rổ · Ném bóng | `178:2902` | Nút II 44 px, gợi ý vuốt |
 | A19 Bóng rổ đối kháng · HUD | `178:3156` | ← ↓ →; Ném (64), Nhảy, Cướp, Lướt, Siêu ném; II |
 | A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
-| A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II (nền giữ chỗ) |
+| A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
 | A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
 | A23 Piano · Chọn bài | `179:2975` | Bỏ dải phím Enter/Esc, nút Đóng |
 | A24 Piano · HUD 7 phím chạm | `179:3108` | 7 phím 40×44 px game dưới 7 làn; II |
@@ -196,5 +196,25 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
 | A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |
 
-Chưa làm trong Figma: màn kết quả minigame, lớp học Hiệp 2/3 riêng, Head Football chưa có art (khối giữ chỗ). A06 giữ
-kích thước nút của bản PC (mũi tên ‹ › chỉ khoảng 15 px game): khi làm code cần vùng chạm mở rộng tới 44 px.
+| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ" chạm được (thay "[Tab] Nhiệm vụ"); toast "Đã có bản đồ: chạm nút Bản đồ" |
+| A29 Piano · Kết quả | `186:3395` | Như màn 06 |
+| A30 Bóng rổ · Ném bóng · Tạm dừng | `186:3497` | Bỏ "Esc Tiếp tục"; II trạng thái Nhấn |
+| A31 Bóng rổ · Ném bóng · Kết quả | `186:3768` | Như màn 08 |
+| A32 Đối kháng · Chọn kiểu đấu | `186:3870` | "‹ Quay lại" chạm được thay Esc |
+| A33 Đối kháng · Đấu máy: độ khó | `186:3945` | Như trên |
+| A34 Đối kháng · Phòng chờ trận | `190:3315` | Như trên |
+| A35 Đối kháng · Kết quả + Elo | `190:3424` | Như màn 19 v2 |
+| A36 Head Football · Chọn chế độ | `190:3524` | Đấu máy 1v1, Online (khóa), Học chơi |
+| A37 Head Football · Đấu máy: độ khó | `190:3557` | 3 mức + luật; "Siêu sút (I)" thành "nút Siêu sút" |
+| A38 Head Football · Kết quả | `190:3588` | Tỉ số + bảng thống kê của football_result (số minh họa) |
+| A39 Lớp học · Sảnh chờ | `190:3631` | Cần gạt; E "Ngồi vào chỗ"; nút Rời lớp |
+| A40 Lớp học · Hiệp 2 | `190:3935` | Ẩn phím 1–4; Đúng/Sai trong bảng Đoán |
+| A41 Lớp học · Hiệp 3 | `190:4256` | Chạy tới thảm bằng cần gạt |
+| A42 Lớp học · Bục + kết quả buổi | `190:4352` | Như màn 31 |
+
+Nền Head Football (A21, A22, A36–A38) ghép từ art có sẵn đúng như `football_pitch_view.gd` vẽ: các lớp
+`bb_side_v02_bg_*`, khung thành `fb_goal_v01`, cầu thủ `athlete_fb_*` (khung kick_drive 0), phóng ×2 không làm mịn.
+Không vẽ art mới.
+
+Còn để sau: Head Football hướng dẫn từng bài (football_tutorial), lớp học các màn phụ (lật đáp án, câu hỏi vàng,
+câu hỏi xem clip, đuổi hình bắt chữ, bảng xếp hạng): bố cục giống A27/A40, không có điều khiển mới.
