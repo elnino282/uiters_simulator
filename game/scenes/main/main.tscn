@@ -4336,7 +4336,7 @@ step = 48
 
 [node name="Lawns" type="Node2D" parent="World/Landscape"]
 y_sort_enabled = true
-metadata/note = "Scattered trees on the open lawns (audit F-04). Laid out by game/art_source/uit_landscape_v01/scatter_lawn_trees.py; a game choice."
+metadata/note = "Scattered trees on the open lawns (audit F-04) and street-tree perimeters around three clear grass plots; a game choice."
 
 [node name="Tree000" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-2085, -2756)
@@ -4631,6 +4631,107 @@ position = Vector2(469, -201)
 
 [node name="Tree101" parent="World/Landscape/Lawns" instance=ExtResource("29_tree_tall")]
 position = Vector2(219, -113)
+
+[node name="GrassPlotTrees" type="Node2D" parent="World/Landscape/Lawns"]
+y_sort_enabled = true
+
+[node name="NorthwestTop" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-2176, -2832)
+to = Vector2(-464, -2832)
+step = 64
+
+[node name="NorthwestBottom" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-2176, -2608)
+to = Vector2(-464, -2608)
+step = 64
+
+[node name="NorthwestLeft" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-2176, -2832)
+to = Vector2(-2176, -2608)
+step = 64
+
+[node name="NorthwestRight" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(-464, -2832)
+to = Vector2(-464, -2608)
+step = 64
+
+[node name="ToaCRearTop" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(448, -2448)
+to = Vector2(704, -2448)
+step = 64
+
+[node name="ToaCRearBottom" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(448, -2000)
+to = Vector2(704, -2000)
+step = 64
+
+[node name="ToaCRearLeft" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(448, -2448)
+to = Vector2(448, -2000)
+step = 64
+
+[node name="ToaCRearRight" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(704, -2448)
+to = Vector2(704, -2000)
+step = 64
+
+[node name="Gate1EastTop" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(192, -784)
+to = Vector2(720, -784)
+step = 64
+
+[node name="Gate1EastBottom" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(192, -16)
+to = Vector2(720, -16)
+step = 64
+
+[node name="Gate1EastLeft" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(192, -784)
+to = Vector2(192, -16)
+step = 64
+
+[node name="Gate1EastRight" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("30_tree_street")
+from = Vector2(720, -784)
+to = Vector2(720, -16)
+step = 64
+
+[node name="GrassPlotBlockers" type="Node2D" parent="World/Landscape/Lawns"]
+
+[node name="Northwest" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
+position = Vector2(-1320, -2720)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest"]
+polygon = PackedVector2Array(-872, -128, 872, -128, 872, 128, -872, 128)
+
+[node name="ToaCRear" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
+position = Vector2(576, -2224)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/ToaCRear"]
+polygon = PackedVector2Array(-144, -232, 144, -232, 144, 232, -144, 232)
+
+[node name="Gate1East" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
+position = Vector2(456, -400)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Gate1East"]
+polygon = PackedVector2Array(-280, -400, 280, -400, 280, 400, -280, 400)
 
 [node name="HUD" parent="." index="6" unique_id=1699159294]
 
