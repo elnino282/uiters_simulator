@@ -192,11 +192,21 @@ def draw_body_and_clothes_frame(direction: str, col: str) -> dict[str, Image.Ima
 		fpx = face_det.load()
 		torso_hw = 4 if build == "standard" else 5
 
-		# Head & neck
-		for dy, w in enumerate((6, 8, 10, 10, 10, 10, 10, 10, 10, 8, 6)):
+		# Head & neck. The face stays light (owner, 2026-11-28: the diagonal shade4 bands made it look dark): the
+		# lightest skin tone, the next one on the side away from the light and along the jaw, and the shade tone only
+		# at the chin's corners.
+		widths = (6, 8, 10, 10, 10, 10, 10, 10, 10, 8, 6)
+		for dy, w in enumerate(widths):
 			y = hy0 + dy
-			for x in range(12 - w // 2, 12 + w // 2):
-				bpx[x, y] = shade4(SKIN_KEY, x, y, 11.5, hy0 + 5.0, 5.5, 5.5)
+			left, right = 12 - w // 2, 12 + w // 2 - 1
+			for x in range(left, right + 1):
+				shaded_side = x == right if direction != "right" else x == left
+				if dy == len(widths) - 1 and x in (left, right):
+					bpx[x, y] = SKIN_KEY[2]
+				elif dy >= len(widths) - 2 or shaded_side:
+					bpx[x, y] = SKIN_KEY[1]
+				else:
+					bpx[x, y] = SKIN_KEY[0]
 		if direction == "right":
 			bpx[6, hy0 + 6] = SKIN_KEY[2]; bpx[6, hy0 + 7] = SKIN_KEY[3]
 		for y in (hy0 + 11, hy0 + 12):
