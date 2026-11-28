@@ -18,6 +18,10 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Fix: white head in basketball versus (2026-11-28, branch `fix/versus-headgear-white`, not committed):** found on the
+  live site. `AthleteView` loaded the hat and glasses textures inside `_draw` (`VersusArt.draw_headgear`) and dropped
+  them on return, so they were freed before the frame rendered and drew as a white 40×36 box over the head. The view
+  now holds `VersusArt.headgear_entries(look)` from `setup()`; `side_view_test` checks it.
 - **Wardrobe redesign "Sân khấu nhân vật" (2026-11-28, branch `dev`, not committed):** the Tủ đồ page rebuilt for
   readability: `WardrobeStage` (room, platform, doll ×4 that turns by itself, hop and sparkles when something is worn),
   ten worn icon slots on the stage's sides instead of the "Đang mặc" text column, icon category tabs, a ×2 icon grid
