@@ -106,6 +106,11 @@ func _test_server() -> void:
 		return net_b.room.player_node(a_id) if net_b.room != null else null
 	check(await NetTestSupport.wait_until(self, func() -> bool: return seen_by_b.call() != null), "B sees A in the room")
 	var account_id := server.login.account_of(a_id)
+	# Entering the room gives the Năm 1 gear (G12b), which comes as one more progress: count the replies from here.
+	check(await NetTestSupport.wait_until(self, func() -> bool: return received.size() >= 2), "Entering the room sends the Năm 1 gear")
+	var latest: Array = received.back()
+	received.clear()
+	received.append(latest)
 
 	net_a.report_quest_event(QuestTracker.TALKED_TO, &"npc_guide_an")
 	check(await _wait_reply(received, 2), "An out-of-order event is answered")

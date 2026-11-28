@@ -46,6 +46,26 @@ static func default_name(google_name: String, family_name: String = "", given_na
 	return name if RoomRules.is_valid_name(name) else ""
 
 
+## The student number (MSSV) in a UIT email (G12c): the part before "@" when it is exactly 8 digits, else "".
+static func mssv_from_email(email: String) -> String:
+	var local := email.get_slice("@", 0).strip_edges()
+	if local.length() != 8:
+		return ""
+	for ch in local:
+		if not ch in "0123456789":
+			return ""
+	return local
+
+
+## The intake year (Khoá) of a student (G12c): 2000 + the first two digits of the MSSV; without an MSSV, the year the
+## account was made (`created_at`, "YYYY-MM-DD…"); 0 if neither is known.
+static func cohort(mssv: String, created_at: String) -> int:
+	if mssv.length() == 8:
+		return 2000 + int(mssv.substr(0, 2))
+	var year := created_at.substr(0, 4)
+	return int(year) if year.is_valid_int() else 0
+
+
 ## The default display name for a verified Google ID token's claims.
 static func name_from_claims(claims: Dictionary) -> String:
 	return default_name(str(claims.get("name", "")), str(claims.get("family_name", "")), str(claims.get("given_name", "")))

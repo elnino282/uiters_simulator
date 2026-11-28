@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_xmas_lights_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "A 48x8 string of Christmas lights (red, gold, blue, green bulbs on a sagging ink wire) to hang near the Christmas tree (G12e).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 48,
+    "height": 8,
+    "frame_width": 48,
+    "frame_height": 8
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28).",
+  "rights": "Project-owned: drawn for Uiters by the project's own script.",
+  "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+  "files": [
+    {
+      "path": "game/assets/props/xmas/prop_xmas_lights_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 8,
+        "frame_width": 48,
+        "frame_height": 8
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/props/xmas_lights.tscn"
+  ]
+}

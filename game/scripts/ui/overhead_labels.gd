@@ -8,14 +8,22 @@ extends Node2D
 const GAP := 2.0
 const BUBBLE_MAX_WIDTH := 160.0
 const BUBBLE_MAX_LINES := 2
+## The school-year badges before the name (G12b): index 1 to 4 the years, 5 graduated.
+const BADGES: Array[Texture2D] = [null, preload("res://assets/ui/progression/badge_year_1.png"),
+		preload("res://assets/ui/progression/badge_year_2.png"), preload("res://assets/ui/progression/badge_year_3.png"),
+		preload("res://assets/ui/progression/badge_year_4.png"), preload("res://assets/ui/progression/badge_year_grad.png")]
+## Between the badge and the name tag.
+const BADGE_GAP := 1.0
 
 @export var bubble_seconds: float = 4.0
 
 var _bubble_left: float = 0.0
+var _year: int = 0
 
 @onready var _tag: Label = $Tag
 @onready var _title: Label = $Title
 @onready var _bubble: Label = $Bubble
+@onready var _badge: TextureRect = $Badge
 
 
 func _ready() -> void:
@@ -39,6 +47,18 @@ func set_title(text: String) -> void:
 
 func title() -> String:
 	return _title.text
+
+
+## The school-year badge before the name (G12b): 1 to 4, 5 graduated, 0 hides it. It shows only with a name.
+func set_year(value: int) -> void:
+	_year = value if value >= 0 and value < BADGES.size() else 0
+	if is_node_ready():
+		_badge.texture = BADGES[_year]
+	_layout()
+
+
+func year() -> int:
+	return _year
 
 
 func display_name() -> String:
@@ -75,6 +95,14 @@ func _layout() -> void:
 		_tag.size.x = _even(_tag.size.x)
 		_tag.position = Vector2(-_tag.size.x / 2.0, top - _tag.size.y)
 		top = _tag.position.y - GAP
+	_badge.visible = _tag.visible and _year > 0
+	if _badge.visible:
+		# The badge and the tag are centred together; the badge sits level with the tag's middle.
+		var badge_w := _badge.texture.get_width()
+		_tag.position.x += floorf((badge_w + BADGE_GAP) / 2.0)
+		_badge.size = Vector2(badge_w, _badge.texture.get_height())
+		_badge.position = Vector2(_tag.position.x - BADGE_GAP - badge_w,
+				_tag.position.y + floorf((_tag.size.y - _badge.size.y) / 2.0))
 	_title.visible = _tag.visible and not _title.text.is_empty()
 	if _title.visible:
 		_title.reset_size()

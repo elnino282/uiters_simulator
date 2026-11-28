@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/student_card.gd" id="1_card"]
+
+[node name="StudentCard" type="Control"]
+custom_minimum_size = Vector2(240, 152)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 240.0
+offset_bottom = 152.0
+mouse_filter = 2
+script = ExtResource("1_card")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 201:4220 (Thẻ sinh viên theo thẻ thật UIT, in 25 Thẻ SV 195:4218), half scale"

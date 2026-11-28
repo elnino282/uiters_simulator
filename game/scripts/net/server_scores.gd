@@ -16,6 +16,9 @@ extends RefCounted
 
 ## An accepted round of the peer was saved (the daily challenges count it, PD-070).
 signal round_saved(peer_id: int)
+## A round the client played was saved (G12a, the ĐRL ledger): {row_id, new_record, won} (`won` for matches against
+## the computer).
+signal round_recorded(peer_id: int, game: String, info: Dictionary)
 
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE }
 
@@ -101,7 +104,7 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	var now := int(clock.call())
 	var score := rules.score(summary)
 	var best_before := accounts.best_score(player_id, game, 0, variant)
-	accounts.add_score(player_id, game, score, rules.accuracy(summary), JSON.stringify(rules.detail(summary)), now, variant)
+	var row_id := accounts.add_score(player_id, game, score, rules.accuracy(summary), JSON.stringify(rules.detail(summary)), now, variant)
 	var items: Array[String] = []
 	for item_id in rules.rewards(summary):
 		if progress.grant(peer_id, item_id):
@@ -109,11 +112,13 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	lobby.send_round_result(peer_id, JSON.stringify({"game": game, "variant": variant, "saved": true, "score": score,
 			"best": maxi(best_before, score), "new_record": score > best_before,
 			"rank_week": accounts.rank_of(player_id, game, week_start(now), variant), "items": items}))
+	var won: bool = summary.has("winner") and summary.has("my_team") and int(summary.winner) == int(summary.my_team)
+	round_recorded.emit(peer_id, game, {"row_id": row_id, "new_record": score > best_before, "won": won})
 	round_saved.emit(peer_id)
 
 
 ## Saves a round the server itself played and scored (the classroom's lesson, PD-067 point 7): no client summary
-## is involved. Returns what the player is told: {saved, best, new_record, week_total, week_rank}; `saved` is false
+## is involved. Returns what the player is told: {saved, best, new_record, week_total, week_rank, row_id}; `saved` is false
 ## for a peer that is not logged in or a game or variant the server does not know.
 func record_server_round(peer_id: int, game: String, variant: String, score: int, accuracy: float, detail: Dictionary) -> Dictionary:
 	var rules: ScoreGame = games.get(game)
@@ -122,11 +127,11 @@ func record_server_round(peer_id: int, game: String, variant: String, score: int
 	var player_id := login.account_of(peer_id)
 	var now := int(clock.call())
 	var best_before := accounts.best_score(player_id, game, 0, variant)
-	accounts.add_score(player_id, game, score, accuracy, JSON.stringify(detail), now, variant)
+	var row_id := accounts.add_score(player_id, game, score, accuracy, JSON.stringify(detail), now, variant)
 	var week := _rows(player_id, game, week_start(now), variant).own as Dictionary
 	round_saved.emit(peer_id)
 	return {"saved": true, "best": maxi(best_before, score), "new_record": score > best_before,
-			"week_total": int(week.score), "week_rank": int(week.rank)}
+			"week_total": int(week.score), "week_rank": int(week.rank), "row_id": row_id}
 
 
 ## The place of the peer's open round of `game` and `variant`, or "" when it has none.

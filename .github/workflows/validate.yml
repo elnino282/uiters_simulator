@@ -87,7 +87,7 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/orientation_quest_test.gd
       - name: Server progress (G5)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/progress_test.gd
-      - name: Wardrobe (G5b)
+      - name: Thẻ SV & Tủ đồ (G5b; StudentCard page, slots, grid, save on close, G12c/G12d)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd
       - name: Head football prototype (mirrored contacts, scoring, variants and local flow)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/head_football_test.gd
@@ -139,6 +139,14 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_events_test.gd
       - name: Daily challenges (rules, pool, NPC match rounds, card, title, PD-070)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/daily_test.gd
+      - name: ĐRL ledger (rules, schema 5, sources, caps, friend bonus, G12a, PD-075)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/drl_test.gd
+      - name: ĐRL road (milestones, titles, year badge, graduation, G12b, PD-076)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/progression_test.gd
+      - name: Seasonal events (dates, event challenge, limited item, ×1.5, decor, G12e, PD-077)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/seasonal_test.gd
+      - name: Student card (MSSV, Khoá, StudentCard, check-in, mini card, picker, G12c)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/student_card_test.gd
       - name: Piano core (chart, judge, rules, clock, G7)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/piano_core_test.gd
       - name: Piano in the shell (song list, play, pause, result, calibration, G7)

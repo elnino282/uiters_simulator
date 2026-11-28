@@ -23,7 +23,8 @@ func run_tests() -> void:
 
 func _test_catalog() -> void:
 	check(catalog != null, "The avatar catalog loads")
-	var counts := {&"skin": 3, &"hair_style": 6, &"hair_colour": 6, &"top": 4, &"bottom": 2}
+	# Tops: the creator's three, the UIT polo and the seven G12 milestone tops (PD-076).
+	var counts := {&"skin": 3, &"hair_style": 6, &"hair_colour": 6, &"top": 11, &"bottom": 2}
 	for kind: StringName in counts:
 		var options := catalog.options(kind)
 		check_eq(options.size(), counts[kind], "GDD §5 level 2: %s options" % kind)
@@ -42,7 +43,14 @@ func _test_catalog() -> void:
 	var polo := catalog.find(&"top", &"uit_polo")
 	check(polo != null and polo.locked, "The UIT polo is locked (given at Tòa A, G5)")
 	check(not catalog.choosable(&"top").has(polo), "and not offered by the creator")
-	check_eq(catalog.accessories.map(func(o: AvatarOption) -> String: return o.display_name), ["Tai nghe", "Băng đô", "Mũ tân SV"], "Figma's locked accessories")
+	check_eq(catalog.choosable(&"top").size(), 3, "The creator offers three tops; the G12 ones are locked")
+	check_eq(catalog.accessories.map(func(o: AvatarOption) -> String: return o.display_name).slice(0, 3), ["Tai nghe", "Băng đô", "Mũ tân SV"], "Figma's locked accessories")
+	check_eq(catalog.accessories.map(func(o: AvatarOption) -> String: return String(o.id)).slice(3), ["helmet_uit", "grad_cap", "santa_hat"], "then the G12 hats (the Mũ slot, PD-076)")
+	check(catalog.bags.size() == 2 and catalog.helds.size() == 3 and catalog.cards.size() == 2, "G12d: two backpacks, three held items, two cards")
+	check(catalog.bags.all(func(o: AvatarOption) -> bool: return o.locked and o.texture != null) and catalog.find(&"card", &"intern").locked
+			and not catalog.find(&"card", &"student").locked, "all locked but the student card, each with a sheet")
+	var gown := catalog.find(&"top", &"grad_gown")
+	check(gown != null and gown.full_body and gown.locked, "The bachelor's gown is a locked full-body top")
 	check(catalog.accessories.all(func(o: AvatarOption) -> bool: return o.locked and o.unlock_hint.begins_with("Khóa · ")), "each with its unlock hint")
 	var cap := catalog.find(&"accessory", &"freshman_cap")
 	check(cap != null and cap.texture != null and cap.texture.get_size() == SHEET, "The freshman cap has a 7 x 4 sheet (G5b)")
@@ -119,7 +127,19 @@ func _test_paperdoll() -> void:
 	doll.apply(look)
 	check_eq(doll.layer_texture(&"accessory"), catalog.find(&"accessory", &"freshman_cap").texture, "The cap shows when worn")
 	var layers := doll.get_children().filter(func(n: Node) -> bool: return n is Sprite2D)
-	check_eq(layers.map(func(n: Node) -> String: return n.name), ["Body", "Bottom", "Top", "Lanyard", "Hair", "Accessory"], "Layers draw body, bottom, top, lanyard, hair, accessory")
+	check_eq(layers.map(func(n: Node) -> String: return n.name), ["Body", "Bottom", "Top", "Lanyard", "Bag", "Held", "Hair", "Accessory"], "Layers draw body, bottom, top, lanyard, bag, held, hair, accessory")
+	var g12 := AvatarLook.new()
+	g12.set_id(&"top", &"grad_gown")
+	g12.set_id(&"bag", &"uit_red")
+	g12.set_id(&"held", &"diploma")
+	g12.set_id(&"card", &"intern")
+	g12.lanyard = true
+	doll.apply(g12)
+	check(doll.layer_texture(&"bottom") == null, "A full-body top hides the bottom (G12d)")
+	check(doll.layer_texture(&"bag") == catalog.find(&"bag", &"uit_red").texture and doll.layer_texture(&"held") == catalog.find(&"held", &"diploma").texture,
+			"The backpack and the held item show")
+	check_eq(doll.layer_texture(&"lanyard"), catalog.find(&"card", &"intern").texture, "and the intern card on the lanyard")
+	doll.apply(look)
 	check(layers.all(func(s: Sprite2D) -> bool: return s.offset == Vector2(-8, -24) and s.hframes == 7 and s.vframes == 4), "Feet on the origin, 7 x 4 frames")
 	check_eq(doll.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest filtering even inside UI viewports")
 	doll.update_motion(Vector2.LEFT, Vector2.LEFT * 100)

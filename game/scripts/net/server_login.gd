@@ -18,6 +18,10 @@ var majors: MajorList = preload("res://data/avatar/majors.tres")
 var progress: ServerProgress
 ## peer → account id, for logged-in peers.
 var _account_of: Dictionary[int, int] = {}
+## The student number dev logins get (`--dev-mssv`, G12c).
+var dev_mssv: String = ""
+## peer → Unix time of the account's login before this one (0: none), for the ĐRL return bonus (G12a).
+var _previous_login: Dictionary[int, int] = {}
 
 
 func _init(login_lobby: NetLobby, store: AccountStore, google_keys: GoogleKeys, allow_dev: bool, oauth_client_id: String) -> void:
@@ -56,7 +60,9 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 	var name := ""
 	# Google's own order of the name, the default before 2026-11-28.
 	var old_default := ""
+	var mssv := ""
 	if kind == NetLobby.LOGIN_DEV:
+		mssv = dev_mssv
 		if not dev_login:
 			return _refuse(peer_id, LoginRules.Refusal.DEV_LOGIN_OFF)
 		name = RoomRules.clean_name(value)
@@ -72,6 +78,7 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 		sub = "google:" + str(check.claims.get("sub", ""))
 		name = LoginRules.name_from_claims(check.claims)
 		old_default = LoginRules.default_name(str(check.claims.get("name", "")))
+		mssv = LoginRules.mssv_from_email(str(check.claims.get("email", "")))
 	if not is_connected.call():
 		return LoginRules.Refusal.NONE
 	if not accounts.is_open():
@@ -84,6 +91,8 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 	if _account_of.values().has(account.id):
 		return _refuse(peer_id, LoginRules.Refusal.ALREADY_ONLINE)
 	_account_of[peer_id] = account.id
+	_previous_login[peer_id] = accounts.touch_login(account.id, int(Time.get_unix_time_from_system()))
+	accounts.set_mssv(account.id, mssv)  # read from the email at every login (G12c)
 	lobby.send_logged_in(peer_id, account.name, account.major, account.is_new, account.avatar_json)
 	if progress != null:
 		progress.load_player(peer_id)
@@ -123,6 +132,19 @@ func remember_name(peer_id: int, name: String) -> void:
 
 func forget(peer_id: int) -> void:
 	_account_of.erase(peer_id)
+	_previous_login.erase(peer_id)
+
+
+## Every logged-in peer.
+func logged_in_peers() -> Array[int]:
+	var out: Array[int] = []
+	out.assign(_account_of.keys())
+	return out
+
+
+## Unix time of the login before the peer's current one (0 for none or a peer not logged in).
+func previous_login(peer_id: int) -> int:
+	return _previous_login.get(peer_id, 0)
 	if progress != null:
 		progress.forget(peer_id)
 

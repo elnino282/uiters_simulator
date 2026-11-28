@@ -34,6 +34,8 @@ extends Node
 @export var play_spots: Array[Interactable] = []
 ## The classroom's NPC classmates (PD-067), if this level is the classroom.
 @export var classroom_crowd: ClassroomCrowd
+## Decorations of seasonal events (G12e, PD-077), shown while the server says their event runs.
+@export var decorations: Array[SeasonalDecor] = []
 
 
 func spawn_point(spawn_id: StringName) -> Marker2D:

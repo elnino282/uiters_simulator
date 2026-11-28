@@ -75,3 +75,48 @@ Columns: 4
 241 241 238	card_1
 201 201 196	card_2
 155 156 145	card_3
+ 90 111 184	faculty_0
+ 61  79 150	faculty_1
+ 44  58 117	faculty_2
+ 31  42  87	faculty_3
+169 154 214	club_0
+125 107 181	club_1
+ 90  74 143	club_2
+ 61  49 102	club_3
+159 212 245	youth_union_0
+ 98 169 222	youth_union_1
+ 65 128 188	youth_union_2
+ 47  92 143	youth_union_3
+255 233 138	raincoat_0
+242 197  61	raincoat_1
+201 154  36	raincoat_2
+143 106  28	raincoat_3
+163 221 127	mhx_0
+ 95 174  71	mhx_1
+ 63 134  56	mhx_2
+ 45  94  48	mhx_3
+242 122 110	xyt_0
+214  58  58	xyt_1
+163  38  47	xyt_2
+110  26  42	xyt_3
+ 93  94 116	gown_0
+ 62  62  84	gown_1
+ 44  43  64	gown_2
+ 28  26  43	gown_3
+251 224 138	gold_0
+240 192  64	gold_1
+201 148  42	gold_2
+143 100  32	gold_3
+240 122 110	badge_red_0
+216  52  58	badge_red_1
+163  34  47	badge_red_2
+ 61  76 156	bag_navy_0
+ 40  56 132	bag_navy_1
+ 29  41 102	bag_navy_2
+ 20  28  74	bag_navy_3
+255 176 102	intern_0
+240 138  46	intern_1
+196 100  30	intern_2
+138  68  22	intern_3
+105 106 106	dark_1
+ 63  63  85	dark_2

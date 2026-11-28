@@ -10,11 +10,15 @@ extends RefCounted
 ## `match_players(match_id, player_id, team, seat, left, rating_before, rating_after)`; and `friendships(user_a,
 ## user_b, status, created_at)` for G10 (user_a asked; status 0 pending, 1 accepted; one row per pair). Writes that
 ## touch several rows go through transaction().
+## Schema 5 (G12, PD-075) adds the ĐRL ledger `drl_events(id, player_id, source, ref, amount, day, created_at)` (one row
+## per award, unique per (player_id, source, ref), `day` the Vietnam day number of DailyRules) and three player columns:
+## `mssv` (the student number from the UIT email), `drl_total` (a cache of the ledger's sum) and `last_login` (Unix
+## seconds of the previous login, for the return bonus).
 ## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 4
+const SCHEMA_VERSION := 5
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -46,7 +50,10 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		major TEXT NOT NULL DEFAULT '',
 		avatar_json TEXT NOT NULL DEFAULT '',
 		created_at TEXT NOT NULL,
-		progress_json TEXT NOT NULL DEFAULT '')""")
+		progress_json TEXT NOT NULL DEFAULT '',
+		mssv TEXT NOT NULL DEFAULT '',
+		drl_total INTEGER NOT NULL DEFAULT 0,
+		last_login INTEGER NOT NULL DEFAULT 0)""")
 	_exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", [str(SCHEMA_VERSION)])
 	_migrate()
 	_exec("""CREATE TABLE IF NOT EXISTS scores (
@@ -95,17 +102,33 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		status INTEGER NOT NULL,
 		created_at INTEGER NOT NULL)""")
 	_exec("CREATE UNIQUE INDEX IF NOT EXISTS friendships_pair ON friendships (min(user_a, user_b), max(user_a, user_b))")
+	_exec("""CREATE TABLE IF NOT EXISTS drl_events (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		player_id INTEGER NOT NULL REFERENCES players(id),
+		source TEXT NOT NULL,
+		ref TEXT NOT NULL,
+		amount INTEGER NOT NULL,
+		day INTEGER NOT NULL,
+		created_at INTEGER NOT NULL,
+		UNIQUE (player_id, source, ref))""")
+	_exec("CREATE INDEX IF NOT EXISTS drl_by_day ON drl_events (player_id, day)")
 	return true
 
 
 ## Schema 1 (G3) → 2 (G5): adds players.progress_json; existing accounts keep their rows and start without progress.
 ## Schema 2 → 3 (G6b) only adds the scores table and 3 → 4 (G9) the rating, match and friendship tables (created in
-## open()).
+## open()). 4 → 5 (G12) adds the players columns mssv, drl_total and last_login; the ledger table is created in open().
 func _migrate() -> void:
-	if schema_version() < 2:
-		var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
-		if not columns.has("progress_json"):
-			_exec("ALTER TABLE players ADD COLUMN progress_json TEXT NOT NULL DEFAULT ''")
+	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
+	if schema_version() < 2 and not columns.has("progress_json"):
+		_exec("ALTER TABLE players ADD COLUMN progress_json TEXT NOT NULL DEFAULT ''")
+	if schema_version() < 5:
+		if not columns.has("mssv"):
+			_exec("ALTER TABLE players ADD COLUMN mssv TEXT NOT NULL DEFAULT ''")
+		if not columns.has("drl_total"):
+			_exec("ALTER TABLE players ADD COLUMN drl_total INTEGER NOT NULL DEFAULT 0")
+		if not columns.has("last_login"):
+			_exec("ALTER TABLE players ADD COLUMN last_login INTEGER NOT NULL DEFAULT 0")
 	_exec("UPDATE meta SET value = ? WHERE key = 'schema_version'", [str(SCHEMA_VERSION)])
 
 
@@ -155,7 +178,8 @@ func set_name(id: int, name: String) -> void:
 
 ## The row of account `id` (empty if none).
 func player(id: int) -> Dictionary:
-	var rows := _select("SELECT id, google_sub, name, major, avatar_json, created_at, progress_json FROM players WHERE id = ?", [id])
+	var rows := _select("""SELECT id, google_sub, name, major, avatar_json, created_at, progress_json, mssv, drl_total,
+		last_login FROM players WHERE id = ?""", [id])
 	return rows[0] if not rows.is_empty() else {}
 
 
@@ -164,11 +188,84 @@ func count() -> int:
 	return int(rows[0].n) if not rows.is_empty() else 0
 
 
+## The student number (G12c): "" when the email is not an 8-digit UIT one.
+func set_mssv(id: int, mssv: String) -> void:
+	_exec("UPDATE players SET mssv = ? WHERE id = ?", [mssv, id])
+
+
+## Records a login at Unix time `at` and returns the previous one (0 for none) (G12a, the return bonus).
+func touch_login(id: int, at: int) -> int:
+	var rows := _select("SELECT last_login FROM players WHERE id = ?", [id])
+	var before := int(rows[0].last_login) if not rows.is_empty() else 0
+	_exec("UPDATE players SET last_login = ? WHERE id = ?", [at, id])
+	return before
+
+
+# --- ĐRL ledger (G12a, PD-075): append only; one row per (player, source, ref) ---
+
+## Adds `amount` ĐRL to `player_id` for (`source`, `ref`) on Vietnam day `day`, and the cached total with it.
+## False if that award exists already (nothing changes) or `amount` is not positive.
+func add_drl_event(player_id: int, source: String, ref: String, amount: int, day: int, at: int) -> bool:
+	if amount <= 0 or drl_has(player_id, source, ref):
+		return false
+	return transaction(func() -> bool:
+		return _exec("INSERT INTO drl_events (player_id, source, ref, amount, day, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+				[player_id, source, ref, amount, day, at]) \
+				and _exec("UPDATE players SET drl_total = drl_total + ? WHERE id = ?", [amount, player_id]))
+
+
+func drl_has(player_id: int, source: String, ref: String) -> bool:
+	return not _select("SELECT 1 AS x FROM drl_events WHERE player_id = ? AND source = ? AND ref = ?",
+			[player_id, source, ref]).is_empty()
+
+
+## The cached total of `player_id` (0 if none).
+func drl_total(player_id: int) -> int:
+	var rows := _select("SELECT drl_total FROM players WHERE id = ?", [player_id])
+	return int(rows[0].drl_total) if not rows.is_empty() else 0
+
+
+## The ledger's own sum for `player_id` (the cache can be rebuilt from it).
+func drl_sum(player_id: int) -> int:
+	var rows := _select("SELECT COALESCE(SUM(amount), 0) AS n FROM drl_events WHERE player_id = ?", [player_id])
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+## ĐRL of `player_id` on Vietnam day `day`, from the sources in `sources` (every source when empty).
+func drl_on_day(player_id: int, day: int, sources: Array = []) -> int:
+	var sql := "SELECT COALESCE(SUM(amount), 0) AS n FROM drl_events WHERE player_id = ? AND day = ?"
+	var bindings: Array = [player_id, day]
+	if not sources.is_empty():
+		sql += " AND source IN (%s)" % ", ".join(sources.map(func(_s: Variant) -> String: return "?"))
+		bindings.append_array(sources)
+	var rows := _select(sql, bindings)
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+## How many awards of `source` `player_id` has from day `first` to day `last` (inclusive).
+func drl_count(player_id: int, source: String, first: int, last: int) -> int:
+	var rows := _select("SELECT COUNT(*) AS n FROM drl_events WHERE player_id = ? AND source = ? AND day >= ? AND day <= ?",
+			[player_id, source, first, last])
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+## The days (Vietnam day numbers) from `first` to `last` on which `player_id` has an award of `source`.
+func drl_days(player_id: int, source: String, first: int, last: int) -> Array[int]:
+	var out: Array[int] = []
+	for row: Dictionary in _select("""SELECT DISTINCT day FROM drl_events WHERE player_id = ? AND source = ?
+			AND day >= ? AND day <= ? ORDER BY day""", [player_id, source, first, last]):
+		out.append(int(row.day))
+	return out
+
+
 ## Saves an accepted round of `game` (G6b): its score, accuracy (0 to 1) and details, at Unix time `at`. `song_id`
 ## names what was played inside the game (a piano song and difficulty, G7); "" for games without songs.
-func add_score(player_id: int, game: String, score: int, accuracy: float, detail_json: String, at: int, song_id: String = "") -> void:
-	_exec("INSERT INTO scores (player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-			[player_id, game, song_id, score, accuracy, detail_json, at])
+## Returns the row's ID (G12a: the ĐRL ledger refers to it), 0 if the write failed.
+func add_score(player_id: int, game: String, score: int, accuracy: float, detail_json: String, at: int, song_id: String = "") -> int:
+	if not _exec("INSERT INTO scores (player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+			[player_id, game, song_id, score, accuracy, detail_json, at]):
+		return 0
+	return int(_db.get(&"last_insert_rowid"))
 
 
 ## Every saved round of `player_id` from Unix time `since` up to (not including) `until`, oldest first:

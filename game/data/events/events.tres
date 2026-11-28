@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SeasonalEventList" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/seasonal_event_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/progression/seasonal_event.gd" id="2_event"]
+[ext_resource type="Script" path="res://scripts/data/daily_challenge.gd" id="3_challenge"]
+
+[sub_resource type="Resource" id="xmas_challenge"]
+script = ExtResource("3_challenge")
+challenge_id = &"daily_xmas_shootout"
+text = "Giáng sinh: vào 10 quả trong một lượt Ném bóng"
+game = "basketball_shootout"
+metric = &"makes"
+target = 10
+
+[sub_resource type="Resource" id="xmas_2026"]
+script = ExtResource("2_event")
+event_id = &"xmas_2026"
+display_name = "Giáng sinh"
+first_day = "2026-12-15"
+last_day = "2026-12-31"
+challenge = SubResource("xmas_challenge")
+limited_item = &"item_santa_hat"
+drl_multiplier = 1.5
+multiplier_games = Array[String](["basketball_shootout"])
+
+[resource]
+script = ExtResource("1_list")
+events = Array[ExtResource("2_event")]([SubResource("xmas_2026")])

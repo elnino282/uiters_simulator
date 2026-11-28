@@ -37,6 +37,8 @@ stack "uiters" (deploy/compose.yaml)
 - Mac: Godot 4.7.2 at `~/Downloads/Godot.app`; export templates 4.7.2 with `web_*` and `linux_*.x86_64`
   (official `Godot_v4.7.2-stable_export_templates.tpz`, SHA-512 checked). `brotli` (Homebrew) is optional.
 - `~/.ssh/config` host `vps` with key login as `quynhdev` (docker group, no sudo needed).
+- G12 (2026-11-28): the first start of a G12 server migrates the database to schema 5 in place (new `drl_events` table and
+  three `players` columns; every row is kept). The deploy's own backup runs first; keep it until the new build is checked.
 - VPS: `~/apps/uiters` is created by the first deploy; the first deploy also adds the backup line to the user crontab.
 
 ## 3. Everyday commands (from the repository root on the Mac)

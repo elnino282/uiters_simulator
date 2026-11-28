@@ -8,12 +8,15 @@ extends RefCounted
 
 const DEFAULTS := {
 	&"skin": &"skin_light", &"hair_style": &"short", &"hair_colour": &"hair_black", &"top": &"tee", &"bottom": &"jeans",
-	&"accessory": &"",
+	&"accessory": &"", &"bag": &"", &"held": &"", &"card": &"",
 }
 
 var ids: Dictionary = DEFAULTS.duplicate()
 ## Worn once the player has the student card; only the server sets it.
 var lanyard: bool = false
+## The title chosen in the wardrobe (G12b, PD-076): TitleRules.AUTO, a temporary title or a title item ID. Written to
+## JSON only when it is not AUTO, so older looks read and write the same.
+var title: StringName = TitleRules.AUTO
 
 
 func get_id(kind: StringName) -> StringName:
@@ -28,11 +31,12 @@ func duplicate_look() -> AvatarLook:
 	var copy := AvatarLook.new()
 	copy.ids = ids.duplicate()
 	copy.lanyard = lanyard
+	copy.title = title
 	return copy
 
 
 func equals(other: AvatarLook) -> bool:
-	return other != null and other.ids == ids and other.lanyard == lanyard
+	return other != null and other.ids == ids and other.lanyard == lanyard and other.title == title
 
 
 func to_json() -> String:
@@ -40,6 +44,8 @@ func to_json() -> String:
 	for kind: StringName in AvatarCatalog.KINDS:
 		data[String(kind)] = String(get_id(kind))
 	data["lanyard"] = lanyard
+	if title != TitleRules.AUTO:
+		data["title"] = String(title)
 	return JSON.stringify(data)
 
 
@@ -80,6 +86,10 @@ static func from_json(text: String, catalog: AvatarCatalog, strict: bool = false
 			continue
 		look.set_id(kind, id)
 	look.lanyard = data.get("lanyard", false) == true
+	var chosen := StringName(str(data.get("title", TitleRules.AUTO)))
+	if strict and not TitleRules.is_valid_choice(chosen, owned):
+		return null
+	look.title = chosen if not chosen.is_empty() else TitleRules.AUTO
 	return look
 
 

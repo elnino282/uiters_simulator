@@ -10,8 +10,15 @@ var lobby: NetLobby
 var accounts: AccountStore
 var login: ServerLogin
 var pool: DailyChallengeList = preload("res://data/daily/daily_challenges.tres")
+## Seasonal events (G12e, PD-077): while one runs its challenge replaces the day's third.
+var events: SeasonalEventList = preload("res://data/events/events.tres")
+## An event to run whatever the date (`--event-now`, dev builds).
+var forced_event: StringName = &""
 ## A title that comes before the daily one (the classroom's "Thủ khoa"): (player_id, now) → String, "" for none.
 var extra_title: Callable
+## The player's title choice and title items (G12b): player_id → {choice: StringName, owned: {item ID: text}} for
+## TitleRules.pick; without it the choice is AUTO and no title item is held.
+var titles: Callable
 ## Unix seconds now (tests replace it).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
@@ -28,21 +35,36 @@ func state(player_id: int, now: int) -> Dictionary:
 	var rounds := _rounds(player_id, day)
 	var rows: Array[Dictionary] = []
 	var done := 0
-	for challenge in DailyRules.pick(pool.challenges, day):
+	var event := active_event(now)
+	for challenge in picked(day, event):
 		var finished := DailyRules.is_done(challenge, rounds)
 		done += int(finished)
 		rows.append({"id": String(challenge.challenge_id), "text": challenge.text,
 				"progress": DailyRules.progress(challenge, rounds), "target": challenge.target, "done": finished})
 	var held := (not rows.is_empty() and done == rows.size()) or finished_day(player_id, day - 1)
-	var title := str(extra_title.call(player_id, now)) if extra_title.is_valid() else ""
-	if title.is_empty() and held:
-		title = DailyRules.TITLE
-	return {"day": day, "challenges": rows, "done": done, "total": rows.size(), "title": title}
+	var champion := str(extra_title.call(player_id, now)) if extra_title.is_valid() else ""
+	var mine: Dictionary = titles.call(player_id) if titles.is_valid() else {}
+	var title := TitleRules.pick(mine.get("choice", TitleRules.AUTO), champion, held, mine.get("owned", {}))
+	return {"day": day, "challenges": rows, "done": done, "total": rows.size(), "title": title,
+			"event": String(event.event_id) if event != null else "", "event_name": event.display_name if event != null else ""}
+
+
+## The seasonal event running at Unix time `now`, or null.
+func active_event(now: int) -> SeasonalEvent:
+	return SeasonRules.active(events, now, forced_event)
+
+
+## The challenges of day `day`: the pool's three, the third replaced by the event's while `event` runs.
+func picked(day: int, event: SeasonalEvent) -> Array[DailyChallenge]:
+	var list := DailyRules.pick(pool.challenges, day)
+	if event != null and event.challenge != null and not list.is_empty():
+		list[list.size() - 1] = event.challenge
+	return list
 
 
 ## Whether `player_id` finished every challenge of day `day`.
 func finished_day(player_id: int, day: int) -> bool:
-	return DailyRules.all_done(DailyRules.pick(pool.challenges, day), _rounds(player_id, day))
+	return DailyRules.all_done(picked(day, active_event(DailyRules.day_start(day))), _rounds(player_id, day))
 
 
 ## The title the peer's account holds now ("" for none, or when it is not logged in).

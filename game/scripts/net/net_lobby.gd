@@ -20,6 +20,10 @@ signal rooms_requested(peer_id: int)
 signal join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool)
 signal room_ready(peer_id: int, code: String)
 signal quest_event_reported(peer_id: int, kind: String, id: String)
+## Server side: the peer swiped its student card at the gate (G12c, the weekly check-in).
+signal checkin_reported(peer_id: int)
+## Server side: the peer asks for another room member's mini card (G12c).
+signal profile_requested(peer_id: int, other_peer: int)
 signal round_open_requested(peer_id: int, game: String, court: String, variant: String)
 signal round_finish_requested(peer_id: int, game: String, summary_json: String)
 signal board_requested(peer_id: int, game: String, court: String, variant: String)
@@ -38,6 +42,12 @@ signal round_result_received(result_json: String)
 signal board_received(board_json: String)
 ## Client side: the player's daily challenges (ServerDaily.state as JSON, PD-070).
 signal daily_received(state_json: String)
+## Client side: the player's ĐRL (ServerDrl.state as JSON, G12a).
+signal drl_received(state_json: String)
+## Client side: another member's mini card (G12c): {peer, name, major, mssv, cohort, badge, title, drl, friend}.
+signal profile_received(profile_json: String)
+## Client side: a line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
+signal announcement_received(text: String, celebrate: bool)
 
 const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")
 const PREFIX := "room_"
@@ -102,6 +112,35 @@ func report_quest_event(kind: String, id: String) -> void:
 func _report_quest_event(kind: String, id: String) -> void:
 	if multiplayer.is_server():
 		quest_event_reported.emit(multiplayer.get_remote_sender_id(), kind, id)
+
+
+func report_checkin() -> void:
+	_report_checkin.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _report_checkin() -> void:
+	if multiplayer.is_server():
+		checkin_reported.emit(multiplayer.get_remote_sender_id())
+
+
+func request_profile(other_peer: int) -> void:
+	_request_profile.rpc_id(1, other_peer)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_profile(other_peer: int) -> void:
+	if multiplayer.is_server():
+		profile_requested.emit(multiplayer.get_remote_sender_id(), other_peer)
+
+
+func send_profile(peer_id: int, profile_json: String) -> void:
+	_profile.rpc_id(peer_id, profile_json)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _profile(profile_json: String) -> void:
+	profile_received.emit(profile_json)
 
 
 ## `variant` names what is played inside the game (a piano song and difficulty); "" for games without it.
@@ -218,6 +257,26 @@ func send_daily(peer_id: int, state_json: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _daily(state_json: String) -> void:
 	daily_received.emit(state_json)
+
+
+## Server side: a line for one peer from the whole server (G12b).
+func send_announcement(peer_id: int, text: String, celebrate: bool) -> void:
+	_announcement.rpc_id(peer_id, text, celebrate)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _announcement(text: String, celebrate: bool) -> void:
+	announcement_received.emit(text, celebrate)
+
+
+## Server side: sends one peer its ĐRL (G12a).
+func send_drl(peer_id: int, state_json: String) -> void:
+	_drl.rpc_id(peer_id, state_json)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _drl(state_json: String) -> void:
+	drl_received.emit(state_json)
 
 
 @rpc("authority", "call_remote", "reliable")

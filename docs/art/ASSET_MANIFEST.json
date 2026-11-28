@@ -22,8 +22,8 @@
     "approved": 98,
     "draft": 28,
     "missing": 2,
-    "reference_ready": 3,
-    "review": 67
+    "reference_ready": 4,
+    "review": 73
   },
   "assets": [
     {
@@ -2032,6 +2032,38 @@
       "manifest": "docs/art/manifests/char_paperdoll_v02.json"
     },
     {
+      "id": "char_paperdoll_v02_g12_layers_v01",
+      "category": "character",
+      "description": "G12 paperdoll layers (PROGRESSION §2.3, §3) on the char_paperdoll_v02 sheet layout (16x32 frames, 7 columns x 4 rows). Hats drawn over the hair: the UIT helmet (UIT blue, a white band, a black peak), the bachelor's cap (black board, gold tassel), the Santa hat. Tops: faculty shirt (a common stand-in until a photo), club shirt, Đoàn youth shirt (light blue, collar, red badge), raincoat (yellow, press studs), Mùa hè xanh (green), Xuân yêu thương (red, gold print), bachelor's gown (full body, UIT-blue stole). The UIT backpack: navy body, piping and pocket zip in the trim colour (red, yellow; BAG_TRIMS adds more), white logo dot; facing down only the straps show. Held items below the near hand: power strip, thesis, diploma. The intern card on the lanyard (orange band).",
+      "source_refs": {
+        "depends_on": [
+          "char_paperdoll_v02",
+          "uit_gear_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Claude Code, 2026-11-28), the same script and region labels as char_paperdoll_v02, so every layer lines up with the body in every frame. The backpack and helmet follow the owner's reference images in game/references/uit_gear/ (uit_gear_reference). The 16 older sheets and avatar_catalog.tres came out byte-identical. Checked by script: binary alpha. The colours of the Đoàn, Mùa hè xanh, Xuân yêu thương, club and faculty shirts are common ones, not checked against the real shirts. On 2026-11-28 (G12d) the catalog was regenerated with these options (kinds accessory, top, bag, held, card), so avatar_catalog.tres changed then; the sheets did not."
+      },
+      "editable_source": "game/art_source/char_paperdoll_v02/review/preview_g12_bag_x6.png",
+      "exported_png": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_grad_cap.png",
+      "expected_size": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script. The backpack and helmet are drawn after UIT's products (UIT brand blues, STYLE_GUIDE); no logo is copied, only a white dot.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/char_paperdoll_v02_g12_layers_v01.json"
+    },
+    {
       "id": "class_aircon_v01",
       "category": "architecture",
       "description": "A wall air conditioner of the CLC classroom seen from above (audit Sprint 3), 7x18: the vent slot faces the room. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
@@ -2755,6 +2787,84 @@
       "manifest": "docs/art/manifests/prop_piano_toa_a_v01.json"
     },
     {
+      "id": "prop_xmas_lights_v01",
+      "category": "prop",
+      "description": "A 48x8 string of Christmas lights (red, gold, blue, green bulbs on a sagging ink wire) to hang near the Christmas tree (G12e).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/props/xmas/prop_xmas_lights_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 8,
+        "frame_width": 48,
+        "frame_height": 8
+      },
+      "pivot": {
+        "x": 24.0,
+        "y": 0.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/props/xmas_lights.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/props/xmas_lights.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_xmas_lights_v01.json"
+    },
+    {
+      "id": "prop_xmas_tree_v01",
+      "category": "prop",
+      "description": "Christmas pine tree, 32x40, for the Sân cờ and the Tòa A lobby during the Christmas event (G12e): four tiers of green, a gold star, red, gold and light-blue baubles, a brown trunk in a terracotta pot; the origin is the bottom centre of the pot.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/props/xmas/prop_xmas_tree_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 40,
+        "frame_width": 32,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/props/xmas_tree.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/props/xmas_tree.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_xmas_tree_v01.json"
+    },
+    {
       "id": "shirt_polo_uit_v01",
       "category": "ui",
       "description": "Áo polo UIT mặt trước, trắng phối xanh, có logo UIT trên ngực. Dùng làm mẫu chung cho các áo khoa sau này; chưa gắn vào UI.",
@@ -2827,6 +2937,35 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_album_places_v01.json"
+    },
+    {
+      "id": "ui_card_portrait_frame_v01",
+      "category": "ui",
+      "description": "44x56 frame for the photo on the student card (Năm 1 'khung chân dung'): a thin UIT-blue border, a white mat, light corner dots, transparent inside.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28). A common design until the owner sends a photo of the real one."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/progression/ui_portrait_frame.png",
+      "expected_size": {
+        "width": 44,
+        "height": 56,
+        "frame_width": 44,
+        "frame_height": 56
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/student_card.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_card_portrait_frame_v01.json"
     },
     {
       "id": "ui_font_be_vietnam_pro",
@@ -2912,6 +3051,69 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_font_vt323.json"
+    },
+    {
+      "id": "ui_g12_badges_v01",
+      "category": "ui",
+      "description": "7x7 G12 marks: the school-year badges 1-4 (ink border, highlight fill, ink digit) and the graduate badge (a bachelor's cap), told apart by the digit or shape, not only by colour (PROGRESSION §2.5); the lock, the tick and the red \"new\" dot of the wardrobe.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/progression/badge_year_1.png",
+      "expected_size": {
+        "width": 7,
+        "height": 7,
+        "frame_width": 7,
+        "frame_height": 7
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/overhead_labels.tscn",
+        "game/scenes/ui/wardrobe_screen.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_g12_badges_v01.json"
+    },
+    {
+      "id": "ui_g12_wardrobe_icons_v01",
+      "category": "ui",
+      "description": "24x24 wardrobe icons (G12d, Figma 26): one per wearable option, cut from the option's own paperdoll sheet (down or back frame), scaled by the largest whole number that fits and centred, so the icon matches what is worn; plus a ribbon rosette for titles.",
+      "source_refs": {
+        "depends_on": [
+          "char_paperdoll_v02",
+          "char_paperdoll_v02_g12_layers_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28) from the char_paperdoll_v02 sheets."
+      },
+      "editable_source": "game/art_source/ui_g12_v01/review/preview_ui_g12_x6.png",
+      "exported_png": "game/assets/ui/wardrobe/icons/icon_bag_uit_red.png",
+      "expected_size": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/wardrobe_screen.tscn",
+        "game/data/items/item_club_shirt.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_g12_wardrobe_icons_v01.json"
     },
     {
       "id": "ui_kit_wood_v1",
@@ -5255,6 +5457,37 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_gate_stone_sign_v04.json"
+    },
+    {
+      "id": "uit_gear_reference",
+      "category": "character",
+      "description": "The owner's reference images for two Năm 1 items (G12): the UIT backpack (navy, red piping and zips, a white UIT logo on the front, black mesh side pockets; front and back), the same backpack with yellow trim, and the UIT half helmet (blue, a white band printed with the school's name, a black peak). Visual reference for the code-drawn paperdoll layers char_paperdoll_v02_g12_layers_v01; no runtime export.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [
+          "game/references/uit_gear/uit_backpack_red_reference.png",
+          "game/references/uit_gear/uit_backpack_yellow_reference.png",
+          "game/references/uit_gear/uit_helmet_reference.png"
+        ],
+        "provenance": "Sent by the project owner in chat on 2026-11-28 as UIT's promotional images of the school backpack and helmet; WebP converted to PNG without other changes."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 2000,
+        "height": 1463,
+        "frame_width": 2000,
+        "frame_height": 1463
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "reference_ready",
+      "review_status": "not_started",
+      "reviewer": "",
+      "rights": "UIT's promotional images; the logo and the products belong to the University of Information Technology. Kept only as a drawing reference, not shipped in the game. A student project.",
+      "campus_verified": false,
+      "pipeline_status": "reference",
+      "manifest": "docs/art/manifests/uit_gear_reference.json"
     },
     {
       "id": "uit_granite_slab_v02",
