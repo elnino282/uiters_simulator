@@ -20,11 +20,11 @@
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_round.png" id="sh_glasses_round"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_glasses_round_v02.png" id="ic_icon_glasses_round_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_tee.png" id="sh_top_tee"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_tee_v02.png" id="ic_icon_top_tee_v02"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_tee_v03.png" id="ic_icon_top_tee_v03"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_shirt.png" id="sh_top_shirt"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_shirt_v02.png" id="ic_icon_top_shirt_v02"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_shirt_v03.png" id="ic_icon_top_shirt_v03"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_hoodie.png" id="sh_top_hoodie"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_hoodie_v02.png" id="ic_icon_top_hoodie_v02"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_hoodie_v03.png" id="ic_icon_top_hoodie_v03"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_uit_polo.png" id="sh_top_uit_polo"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_uit_polo_v02.png" id="ic_icon_top_uit_polo_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_faculty_shirt.png" id="sh_top_faculty_shirt"]
@@ -34,13 +34,13 @@
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_youth_union.png" id="sh_top_youth_union"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_youth_union_v02.png" id="ic_icon_top_youth_union_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_raincoat.png" id="sh_top_raincoat"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_raincoat_v02.png" id="ic_icon_top_raincoat_v02"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_raincoat_v03.png" id="ic_icon_top_raincoat_v03"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_mhx.png" id="sh_top_mhx"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_mhx_v02.png" id="ic_icon_top_mhx_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_xyt.png" id="sh_top_xyt"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_xyt_v02.png" id="ic_icon_top_xyt_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_grad_gown.png" id="sh_top_grad_gown"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_grad_gown_v02.png" id="ic_icon_top_grad_gown_v02"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_grad_gown_v03.png" id="ic_icon_top_grad_gown_v03"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_guard_uniform.png" id="sh_top_guard_uniform"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_lecturer_vest.png" id="sh_top_lecturer_vest"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_jeans.png" id="sh_bottom_jeans"]
@@ -203,21 +203,21 @@ script = ExtResource("2_option")
 id = &"tee"
 display_name = "Áo thun"
 texture = ExtResource("sh_top_tee")
-icon = ExtResource("ic_icon_top_tee_v02")
+icon = ExtResource("ic_icon_top_tee_v03")
 
 [sub_resource type="Resource" id="top_shirt"]
 script = ExtResource("2_option")
 id = &"shirt"
 display_name = "Sơ mi"
 texture = ExtResource("sh_top_shirt")
-icon = ExtResource("ic_icon_top_shirt_v02")
+icon = ExtResource("ic_icon_top_shirt_v03")
 
 [sub_resource type="Resource" id="top_hoodie"]
 script = ExtResource("2_option")
 id = &"hoodie"
 display_name = "Hoodie"
 texture = ExtResource("sh_top_hoodie")
-icon = ExtResource("ic_icon_top_hoodie_v02")
+icon = ExtResource("ic_icon_top_hoodie_v03")
 
 [sub_resource type="Resource" id="top_uit_polo"]
 script = ExtResource("2_option")
@@ -260,7 +260,7 @@ script = ExtResource("2_option")
 id = &"raincoat"
 display_name = "Áo mưa"
 texture = ExtResource("sh_top_raincoat")
-icon = ExtResource("ic_icon_top_raincoat_v02")
+icon = ExtResource("ic_icon_top_raincoat_v03")
 locked = true
 unlock_hint = "Mốc 300 ĐRL"
 
@@ -287,7 +287,7 @@ script = ExtResource("2_option")
 id = &"grad_gown"
 display_name = "Áo cử nhân"
 texture = ExtResource("sh_top_grad_gown")
-icon = ExtResource("ic_icon_top_grad_gown_v02")
+icon = ExtResource("ic_icon_top_grad_gown_v03")
 full_body = true
 locked = true
 unlock_hint = "Tốt nghiệp"

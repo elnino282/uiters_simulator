@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_wardrobe_icons_v03",
+  "kind": "ui",
+  "status": "review",
+  "description": "Six 24x24 wardrobe icons: distinct silhouettes for the tee, button-up shirt, hoodie, raincoat and bachelor's gown (v02 drew them all as polos), and a painter's palette for the hair-colour tab.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 24,
+    "height": 24,
+    "frame_width": 24,
+    "frame_height": 24
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model, no paid API (codeart2d requested by the owner in chat, 2026-11-28): part maps in game/art_source/ui_wardrobe_icons_v03/make_icons_v03.py write PixelSpec files (specs/), rendered by codeart2d render_pixelspec.py --strict-qc (render/, codeart-meta.json art_source code, QA pass). Cloth colours come from the matching char_paperdoll_v03 top sheets; palette dots from the AvatarCatalog hair_colour ramps; outline #222034; binary alpha.",
+  "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+  "reviewer": "Pending owner review (wardrobe redesign, dev branch).",
+  "depends_on": [
+    "ui_g12_wardrobe_icons_v02",
+    "char_paperdoll_v03"
+  ],
+  "integration": [
+    "game/scenes/ui/wardrobe_screen.tscn",
+    "game/data/avatar/avatar_catalog.tres"
+  ],
+  "files": [
+    {
+      "path": "game/assets/ui/wardrobe/icons_v03/icon_tab_hair_colour_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v03/icon_top_grad_gown_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v03/icon_top_hoodie_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v03/icon_top_raincoat_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v03/icon_top_shirt_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v03/icon_top_tee_v03.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    }
+  ]
+}

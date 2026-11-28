@@ -1547,17 +1547,17 @@ CATALOG_SPEC = {
 		("glasses_round", "Kính gọng tròn", False, "", "icon_glasses_round_v02"),
 	],
 	"top": [
-		("tee", "Áo thun", False, "", "icon_top_tee_v02"),
-		("shirt", "Sơ mi", False, "", "icon_top_shirt_v02"),
-		("hoodie", "Hoodie", False, "", "icon_top_hoodie_v02"),
+		("tee", "Áo thun", False, "", "icon_top_tee_v03"),
+		("shirt", "Sơ mi", False, "", "icon_top_shirt_v03"),
+		("hoodie", "Hoodie", False, "", "icon_top_hoodie_v03"),
 		("uit_polo", "Polo UIT", True, "Nhận ở tòa A", "icon_top_uit_polo_v02"),
 		("faculty_shirt", "Áo khoa", True, "Năm 1", "icon_top_faculty_shirt_v02"),
 		("club_shirt", "Áo CLB", True, "Năm 2", "icon_top_club_shirt_v02"),
 		("youth_union", "Áo thanh niên Đoàn", True, "Năm 2", "icon_top_youth_union_v02"),
-		("raincoat", "Áo mưa", True, "Mốc 300 ĐRL", "icon_top_raincoat_v02"),
+		("raincoat", "Áo mưa", True, "Mốc 300 ĐRL", "icon_top_raincoat_v03"),
 		("mhx", "Áo Mùa hè xanh", True, "Năm 3", "icon_top_mhx_v02"),
 		("xyt", "Áo Xuân yêu thương", True, "Năm 3", "icon_top_xyt_v02"),
-		("grad_gown", "Áo cử nhân", True, "Tốt nghiệp", "icon_top_grad_gown_v02"),
+		("grad_gown", "Áo cử nhân", True, "Tốt nghiệp", "icon_top_grad_gown_v03"),
 		("guard_uniform", "Đồng phục bảo vệ", True, "NPC", ""),
 		("lecturer_vest", "Áo giảng viên", True, "NPC", ""),
 	],
@@ -1596,7 +1596,7 @@ CATALOG_SPEC = {
 
 def write_avatar_catalog(path: Path) -> None:
 	sh_dir = "res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_%s.png"
-	ic_dir = "res://assets/ui/wardrobe/icons_v02/%s.png"
+	ic_dir = "res://assets/ui/wardrobe/icons_%s/%s.png"  # the version is the icon id suffix (v03: ui_wardrobe_icons_v03)
 	ext = [
 		'[ext_resource type="Script" path="res://scripts/avatar/avatar_catalog.gd" id="1_catalog"]',
 		'[ext_resource type="Script" path="res://scripts/avatar/avatar_option.gd" id="2_option"]',
@@ -1650,7 +1650,7 @@ def write_avatar_catalog(path: Path) -> None:
 				}[kind]
 				lines.append(f'texture = {ext_tex(sh_dir % sh_name, "sh_" + sh_name)}')
 			if icon_id:
-				lines.append(f'icon = {ext_tex(ic_dir % icon_id, "ic_" + icon_id)}')
+				lines.append(f'icon = {ext_tex(ic_dir % (icon_id[-3:], icon_id), "ic_" + icon_id)}')
 			if oid == "grad_gown":
 				lines.append("full_body = true")
 			if locked:

@@ -18,6 +18,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Wardrobe redesign "Sân khấu nhân vật" (2026-11-28, branch `dev`, not committed):** the Tủ đồ page rebuilt for
+  readability: `WardrobeStage` (room, platform, doll ×4 that turns by itself, hop and sparkles when something is worn),
+  ten worn icon slots on the stage's sides instead of the "Đang mặc" text column, icon category tabs, a ×2 icon grid
+  (50 px cells, conditions in tooltips and the details instead of 6 px text), details with source, description and a
+  "Đang mặc" chip; no text under 8 px on the page. Six code-drawn icons `ui_wardrobe_icons_v03` (status `review`): the
+  tee, shirt, hoodie, raincoat and bachelor's gown get their own silhouettes, and a palette for the Màu tab. Not
+  changed: the Thẻ SV page, the bag screen (still not wired), the character creator.
 - **Character & Item Overhaul v03 (2026-11-28, branch `dev`, PD-078/079/080):** upgraded `Paperdoll` to `char_paperdoll_v03` (`24×32` padded semi-chibi cells in `12×4 = 288×128` sheets: expressive vertical eyes with lid highlight & `blink`, outer-only `#222034` outline, flat side lanyard, 6-frame arm-swinging walk at `120 px/s`, 4-dir `sit`, `raise_hand`, `item_overhead` celebration on receiving items, direction-aware `LAYER_Z`, and high-clarity `glasses_square` / `glasses_round` slot). Unlocked changing `hair_style`, `hair_colour` and `glasses` in `WardrobeScreen`; unified `game.tscn` and `server_main.tscn` on `data/items/item_catalog.tres` (`ItemCatalog`) with dedicated `24×24` 3/4 icons (`ui_g12_wardrobe_icons_v02`) on all 26 items; upgraded `npc_gate_guard` (fixing the 16×24 height mismatch), `npc_guide_an` and `npc_lecturer_bien` with role outfits and `48×48` bust-up portraits (`npc_portraits_v01`) wired into `DialogueBox`; replaced Classroom block hands with real `raise_hand` poses and bridged `glasses` + hats onto the `head` anchor of `64×96` athletes across Basketball Versus, Badminton and Head Football. Old `v02` sheets kept on disk for rollback safety.
 - **G12 ĐRL, school years, student card, wardrobe, Christmas (2026-11-28, branch `claude/drl-progression-plan-b5c80a`,
   not committed):** built from [PROGRESSION.md](PROGRESSION.md) with PD-075/076/077 (accepted with the plan); details
