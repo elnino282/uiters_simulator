@@ -37,8 +37,8 @@ func _run() -> void:
     camera = player.get_node("Camera2D") as Camera2D
     await _tick()
     _check(_anim() == &"idle_down", "Starts idle facing down")
-    # G4: a 16x32 paperdoll; every direction has its own sheet row and a 4-step walk.
-    _check(sprite.layer_texture(&"body").get_size() == Vector2(16 * Paperdoll.COLUMNS, 32 * Paperdoll.ROWS), "Paperdoll sheet is 7 x 4 frames of 16x32")
+    # PD-078: a 24x32 paperdoll (v03); every direction has its own sheet row and a 6-step walk.
+    _check(sprite.layer_texture(&"body").get_size() == Vector2(Paperdoll.CELL_SIZE * Vector2i(Paperdoll.COLUMNS, Paperdoll.ROWS)), "Paperdoll sheet is 12 x 4 frames of 24x32")
     _check(Paperdoll.WALK_COLUMNS.size() >= 3, "Walk has distinct poses")
     for direction in ["up", "down", "left", "right"]:
         _check(Paperdoll.ROW_OF.has(StringName(direction)), "Direction has a row: " + direction)

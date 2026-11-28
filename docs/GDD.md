@@ -114,7 +114,8 @@
 
 ## 5. Avatar & phong cách nhân vật
 - **Tham chiếu phong cách:** Stardew Valley – pixel 2D retro 16-bit, sprite 16×32, tỷ lệ stylized đầu tương đối lớn (~1/3), top-down 3/4, màu tươi ấm, đổ bóng theo cụm pixel, ít frame. Portrait (nếu có) 64×64. Chỉ học nguyên tắc, không chép tài nguyên của Stardew.
-- **Kích thước:** 16×32 (1×2 ô, ô map = 16×16).
+- **Kích thước:** ô sprite 24×32 (paperdoll v03, PD-078). Thân nhân vật vẫn rộng khoảng 16 px; phần đệm hai bên là
+  chỗ cho tay vung, balo và đồ cầm. Hitbox vật lý giữ 13×14, ô map 16×16.
 - **Hướng:** vẽ 4 hướng (xuống, lên, ngang; lật ngang), di chuyển 8 hướng.
 - **Hoạt ảnh:** đứng 2 khung, đi 4 khung, ngồi 1 khung. Sheet: 7 cột (idle0, idle1, walk0–3, sit) × 4 hàng (xuống, trái, phải, lên). Bóng rổ đối kháng cần thêm ~18 khung/hướng (dẫn bóng, lướt, nhảy ném, chặn, cướp, úp rổ, ăn mừng).
 - **Paperdoll:** thân → quần → áo → **dây đeo thẻ** → tóc → phụ kiện; đổi màu bằng shader palette swap.
