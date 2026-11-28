@@ -65,6 +65,7 @@ func _process(delta: float) -> void:
 		_overhead.set_year(source.year)
 	if source.hand != _hand:
 		_hand = source.hand
+		_sprite.raising_hand = _hand > 0
 		queue_redraw()
 
 

@@ -27,6 +27,7 @@ var art: VersusArt
 var moves_art: FootballArt
 var sheets: Array[Sprite2D] = []
 var move_sheets: Array[Sprite2D] = []
+var headgear: Array[Dictionary] = []
 var stance: StringName
 var frame: int
 var card: bool
@@ -70,6 +71,13 @@ func setup(assets: VersusArt, seat: int, look: AvatarLook) -> void:
 				layer.material.set_shader_parameter(&"skin_to", to)
 			layers.append(layer)
 			add_child(layer)
+	for pair: Array in VersusArt.headgear_entries(look):
+		var hg := Sprite2D.new()
+		hg.texture = pair[0] as Texture2D
+		hg.centered = false
+		hg.show_behind_parent = true
+		add_child(hg)
+		headgear.append({"sprite": hg, "offset": pair[1] as Vector2})
 
 
 func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2) -> void:
@@ -108,6 +116,8 @@ func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2
 		sprite.region_rect = region
 	layers[1].texture = (right_jersey if p.facing > 0 else left_jersey)[1 if football else 0]
 	head_offset = shown.anchor(stance, &"head", frame)
+	for entry in headgear:
+		(entry.sprite as Sprite2D).position = (head_offset + (entry.offset as Vector2)).round()
 	# An overhead kick turns the athlete back about the hips (counter-clockwise when facing right).
 	var turn := 0.0
 	if stance == &"bicycle":

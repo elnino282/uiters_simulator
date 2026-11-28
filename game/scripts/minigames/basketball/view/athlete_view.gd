@@ -144,6 +144,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
 	for sheet in art.athlete_layers(state.team, _look.get_id(&"hair_style"), mirror):
 		draw_texture_rect_region(sheet, Rect2(-origin, region.size), region)
+	VersusArt.draw_headgear(self, _look, art.anchor(shown[0], "head", shown[1]))
 	draw_set_transform(Vector2.ZERO)
 	if pose == &"stun":
 		_draw_stars(head_top() - position - Vector2(0.0, STARS_GAP))

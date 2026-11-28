@@ -38,13 +38,15 @@ const WEAR := "Mặc"
 const TAKE_OFF := "Cởi"
 const LIMITED := "Giới hạn"
 const DAYS: Array[String] = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
-## Categories in order: (kind, label). "title" is the title choice, not a catalog kind.
-const CATEGORIES: Array = [[&"accessory", "Mũ"], [&"top", "Áo"], [&"bottom", "Quần"], [&"bag", "Balo"],
-		[&"held", "Cầm tay"], [&"card", "Thẻ"], [&"title", "Danh hiệu"]]
+## Categories in order: (kind, label). Indices 0..6 keep G12d shortcuts; 7..9 add Kính, Kiểu tóc & Màu tóc (PD-078).
+const CATEGORIES: Array = [
+	[&"accessory", "Mũ"], [&"top", "Áo"], [&"bottom", "Quần"], [&"bag", "Balo"],
+	[&"held", "Cầm tay"], [&"card", "Thẻ"], [&"title", "Danh hiệu"],
+	[&"glasses", "Kính"], [&"hair_style", "Tóc"], [&"hair_colour", "Màu"],
+]
 ## Kinds that may be empty (nothing worn): pressing a worn item takes it off.
-const OPTIONAL: Array[StringName] = [&"accessory", &"bag", &"held"]
-const ICON_DIR := "res://assets/ui/wardrobe/icons/icon_%s.png"
-const ICON_PREFIX := {&"accessory": "hat_", &"top": "top_", &"bottom": "bottom_", &"bag": "bag_", &"held": "held_", &"card": "card_"}
+const OPTIONAL: Array[StringName] = [&"accessory", &"glasses", &"bag", &"held"]
+const TITLE_ICON := preload("res://assets/ui/wardrobe/icons_v02/icon_title_v02.png")
 const SEEN_SECTION := "wardrobe"
 const SEEN_KEY := "seen"
 const PREVIEW_SCALE := 3
@@ -290,19 +292,21 @@ func _entries(kind: StringName) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if kind == &"title":
 		for pair: Array in [[TitleRules.AUTO, AUTO_TITLE], [TitleRules.DILIGENT, DailyRules.TITLE], [TitleRules.CHAMPION, "Thủ khoa"]]:
-			out.append({"id": pair[0], "name": pair[1], "icon": _icon("title"), "owned": true, "hint": "", "item": null,
+			out.append({"id": pair[0], "name": pair[1], "icon": TITLE_ICON, "owned": true, "hint": "", "item": null,
 					"limited": false, "new": false})
 		for item_id in MILESTONES.reward_order():
 			var item := _find_item(item_id)
 			if item != null and not item.title_text.is_empty():
 				var owned := _owned.has(item.item_id)
-				out.append({"id": item.item_id, "name": item.title_text, "icon": _icon("title"), "owned": owned,
+				out.append({"id": item.item_id, "name": item.title_text, "icon": item.icon if item.icon != null else TITLE_ICON, "owned": owned,
 						"hint": item.received_at, "item": item, "limited": false, "new": owned and not _seen.has(String(item.item_id))})
 	else:
-		for option in catalog.options(kind):
+		for option in catalog.player_options(kind):
 			var owned := not option.locked or _owned.has(option.id)
 			var item := _item_for(option.id)
-			out.append({"id": option.id, "name": option.display_name, "icon": _icon(ICON_PREFIX[kind] + String(option.id)),
+			var opt_icon: Texture2D = option.icon if option.icon != null else (item.icon if item != null else null)
+			out.append({"id": option.id, "name": option.display_name, "icon": opt_icon,
+					"swatch": option.swatch() if not option.ramp.is_empty() else Color.TRANSPARENT,
 					"owned": owned, "hint": option.unlock_hint.trim_prefix("Khóa · "), "item": item,
 					"limited": item != null and item.limited,
 					"new": owned and option.locked and not _seen.has(String(option.id))})
@@ -326,9 +330,11 @@ func _find_item(item_id: StringName) -> ItemDefinition:
 	return load(path) as ItemDefinition if ResourceLoader.exists(path) else null
 
 
-func _icon(name: String) -> Texture2D:
-	var path := ICON_DIR % name
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+func _category_index(target_kind: StringName) -> int:
+	for i in CATEGORIES.size():
+		if CATEGORIES[i][0] == target_kind:
+			return i
+	return 0
 
 
 func _mark_seen(list: Array[Dictionary]) -> void:
@@ -417,7 +423,7 @@ func _refresh_wear() -> void:
 		var slot := _ui.slots[i] as Dictionary
 		(slot.value as Label).text = worn_name(kind)
 		var worn_entry := _entry(kind, _worn(kind))
-		(slot.icon as TextureRect).texture = worn_entry.get("icon") if not worn_entry.is_empty() and (kind != &"accessory" or not _worn(kind).is_empty()) else null
+		(slot.icon as TextureRect).texture = worn_entry.get("icon") if not worn_entry.is_empty() and (not OPTIONAL.has(kind) or not _worn(kind).is_empty()) else null
 		(slot.button as Button).set_pressed_no_signal(i == category)
 		(_ui.categories[i] as Button).set_pressed_no_signal(i == category)
 	_build_grid()
@@ -453,12 +459,21 @@ func _build_grid() -> void:
 			icon.modulate = Color(0.55, 0.55, 0.55, 0.7)
 		cell.add_child(icon)
 		if entry.icon == null:
-			var label := _label(str(entry.name).left(6), 7, INK if bool(entry.owned) else LOCKED_TEXT)
-			label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			cell.add_child(label)
+			var swatch: Color = entry.get("swatch", Color.TRANSPARENT)
+			if swatch.a > 0.0:
+				var rect := ColorRect.new()
+				rect.color = swatch
+				rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				rect.position = Vector2(6, 6)
+				rect.size = Vector2(CELL.x - 12, CELL.y - 12)
+				cell.add_child(rect)
+			else:
+				var label := _label(str(entry.name).left(6), 7, INK if bool(entry.owned) else LOCKED_TEXT)
+				label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				cell.add_child(label)
 		if is_worn:
 			cell.add_child(_corner(TICK, Vector2(CELL.x - 9, CELL.y - 9)))
 		if bool(entry.new):
@@ -586,7 +601,7 @@ func _build_card_page() -> Control:
 	change.text = "Đổi"
 	change.add_theme_font_size_override(&"font_size", 8)
 	change.pressed.connect(func() -> void:
-		category = CATEGORIES.size() - 1
+		category = _category_index(&"title")
 		show_page(Page.WARDROBE))
 	line.add_child(change)
 	var badges := HBoxContainer.new()
@@ -730,15 +745,15 @@ func _build_wear_page() -> Control:
 	var worn := VBoxContainer.new()
 	worn.name = "Worn"
 	worn.custom_minimum_size.x = 120
-	worn.add_theme_constant_override(&"separation", 2)
+	worn.add_theme_constant_override(&"separation", 1)
 	page_box.add_child(worn)
-	worn.add_child(_label("Đang mặc", 12, INK, true))
+	worn.add_child(_label("Đang mặc", 11, INK, true))
 	_ui.slots = []
 	for i in CATEGORIES.size():
 		var button := Button.new()
 		button.name = "Slot_" + String(CATEGORIES[i][0])
 		button.toggle_mode = true
-		button.custom_minimum_size = Vector2(120, 25)
+		button.custom_minimum_size = Vector2(120, 21)
 		for state: StringName in [&"normal", &"hover", &"focus"]:
 			button.add_theme_stylebox_override(state, _box(SUB, INK, 1))
 		button.add_theme_stylebox_override(&"pressed", _box(HIGHLIGHT, INK, 1))
@@ -750,7 +765,7 @@ func _build_wear_page() -> Control:
 		row.offset_left = 3
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(row)
-		var icon := _texture(null, Vector2(20, 20))
+		var icon := _texture(null, Vector2(16, 16))
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
 		var texts := VBoxContainer.new()
@@ -758,9 +773,9 @@ func _build_wear_page() -> Control:
 		texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(texts)
 		texts.add_child(_label(CATEGORIES[i][1], 6, MUTED))
-		var value := _label("", 9, INK, true)
+		var value := _label("", 8, INK, true)
 		value.clip_text = true
-		value.custom_minimum_size.x = 90
+		value.custom_minimum_size.x = 92
 		texts.add_child(value)
 		worn.add_child(button)
 		_ui.slots.append({"button": button, "icon": icon, "value": value})
@@ -771,7 +786,7 @@ func _build_wear_page() -> Control:
 	store.add_theme_constant_override(&"separation", 3)
 	page_box.add_child(store)
 	var cats := HBoxContainer.new()
-	cats.add_theme_constant_override(&"separation", 2)
+	cats.add_theme_constant_override(&"separation", 1)
 	store.add_child(cats)
 	_ui.categories = []
 	for i in CATEGORIES.size():
@@ -779,11 +794,11 @@ func _build_wear_page() -> Control:
 		tab.name = "Category_" + String(CATEGORIES[i][0])
 		tab.text = CATEGORIES[i][1]
 		tab.toggle_mode = true
-		tab.add_theme_font_size_override(&"font_size", 8)
-		tab.add_theme_stylebox_override(&"normal", _box(SUB, INK, 1, 2))
-		tab.add_theme_stylebox_override(&"hover", _box(SUB.lightened(0.1), INK, 1, 2))
-		tab.add_theme_stylebox_override(&"pressed", _box(HIGHLIGHT, INK, 1, 2))
-		tab.add_theme_stylebox_override(&"focus", _box(Color.TRANSPARENT, HIGHLIGHT, 1, 2))
+		tab.add_theme_font_size_override(&"font_size", 7)
+		tab.add_theme_stylebox_override(&"normal", _box(SUB, INK, 1, 1))
+		tab.add_theme_stylebox_override(&"hover", _box(SUB.lightened(0.1), INK, 1, 1))
+		tab.add_theme_stylebox_override(&"pressed", _box(HIGHLIGHT, INK, 1, 1))
+		tab.add_theme_stylebox_override(&"focus", _box(Color.TRANSPARENT, HIGHLIGHT, 1, 1))
 		tab.pressed.connect(show_category.bind(i))
 		cats.add_child(tab)
 		_ui.categories.append(tab)

@@ -47,6 +47,7 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var client_id: String = ""
 ## The quest and item data the server replays progress with (the same as the client's Gameplay).
 @export var quests: Array[QuestDefinition] = []
+@export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
 @export var items: Array[ItemDefinition] = []
 
 var api: SceneMultiplayer
@@ -111,7 +112,8 @@ func start() -> Error:
 		add_child(google_keys)
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
 	login.dev_mssv = dev_mssv
-	progress = ServerProgress.new(lobby, accounts, login, quests, items)
+	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
+	progress = ServerProgress.new(lobby, accounts, login, quests, defs)
 	login.progress = progress
 	progress.look_changed.connect(_on_look_changed)
 	lobby.quest_event_reported.connect(progress.report)

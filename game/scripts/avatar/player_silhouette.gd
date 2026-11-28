@@ -5,8 +5,8 @@ extends Node2D
 ## Zero per-frame cost while hidden; syncs textures and animation frame from the injected Paperdoll while visible.
 
 const SHADER: Shader = preload("res://assets/characters/player_silhouette.gdshader")
-const LAYER_NAMES: Array[StringName] = [&"body", &"hair", &"accessory"]
-const SPRITE_OFFSET := Vector2(-8.0, -24.0)
+const LAYER_NAMES: Array[StringName] = [&"body", &"hair", &"glasses", &"accessory"]
+const SPRITE_OFFSET := Paperdoll.CELL_OFFSET
 
 @export var paperdoll: Paperdoll
 @export var fade_in_duration: float = 0.16

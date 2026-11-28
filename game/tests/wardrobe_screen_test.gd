@@ -106,7 +106,7 @@ func _test_wardrobe_page() -> void:
 			"item_grad_gown", "item_santa_hat", "item_title_qua_mon", "item_intern_card"])
 	screen.show_page(WardrobeScreen.Page.WARDROBE)
 	await ticks(2)
-	check_eq(screen.find_child("Worn", true, false).get_child_count(), 8, "Đang mặc: a title and seven slots")
+	check_eq(screen.find_child("Worn", true, false).get_child_count(), 1 + WardrobeScreen.CATEGORIES.size(), "Đang mặc: heading and ten slots (including Kính, Tóc, Màu)")
 	screen.show_category(1)
 	await ticks(1)
 	var tops := screen.entries(&"top")
@@ -146,6 +146,17 @@ func _test_wardrobe_page() -> void:
 	check_eq(screen.look.title, &"item_title_qua_mon", "Danh hiệu: a title item is chosen")
 	screen.press(&"item_title_sv5t")
 	check_eq(screen.look.title, &"item_title_qua_mon", "a title not held is not")
+	# Decision #3 (PD-078): separate Glasses slot and unlocked Hair / Hair Colour in Wardrobe.
+	screen.show_category(7)
+	screen.press(&"glasses_square")
+	check_eq(screen.look.get_id(&"glasses"), &"glasses_square", "Kính: square glasses go on independently of hats")
+	screen.show_category(8)
+	screen.press(&"curly")
+	check_eq(screen.look.get_id(&"hair_style"), &"curly", "Tóc: hair style can be changed in the wardrobe")
+	screen.show_category(9)
+	screen.press(&"hair_dark_brown")
+	check_eq(screen.look.get_id(&"hair_colour"), &"hair_dark_brown", "Màu: hair colour can be changed in the wardrobe")
+	screen.show_category(6)
 	screen.show_page(WardrobeScreen.Page.WARDROBE)
 	await ticks(2)
 	_fits_all(screen, "Tủ đồ")
@@ -162,8 +173,10 @@ func _test_wardrobe_page() -> void:
 	screen.close()
 	check(saved.size() == 1, "Closing saves the look once")
 	var stored := AvatarLook.from_json(saved[0][0], screen.catalog)
-	check(stored.get_id(&"accessory") == &"helmet_uit" and stored.get_id(&"top") == &"grad_gown" and stored.get_id(&"card") == &"intern"
-			and stored.title == &"item_title_qua_mon", "with the helmet, the gown, the intern card and the title")
+	check(stored.get_id(&"accessory") == &"helmet_uit" and stored.get_id(&"glasses") == &"glasses_square"
+			and stored.get_id(&"hair_style") == &"curly" and stored.get_id(&"hair_colour") == &"hair_dark_brown"
+			and stored.get_id(&"top") == &"grad_gown" and stored.get_id(&"card") == &"intern"
+			and stored.title == &"item_title_qua_mon", "with helmet + glasses + edited hair + gown + intern card + title")
 	screen.show_drl(STATE)
 	_open(screen, ["item_student_card"])
 	screen.close()

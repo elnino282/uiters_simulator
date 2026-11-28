@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="ItemDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_freshman_cap_v02.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
 item_id = &"item_freshman_cap"
 display_name = "Mũ tân sinh viên"
 description = "Mũ của tân sinh viên UIT, nhận sau khi làm xong thủ tục ở tòa A. Đội trong Tủ đồ."
+icon = ExtResource("2_icon")
 wearable = true
 avatar_option = &"freshman_cap"
 received_at = "Tòa A"

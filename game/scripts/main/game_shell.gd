@@ -305,6 +305,9 @@ func _on_item_added(item_id: StringName) -> void:
 	if look.receive_item(item_id, gameplay.inventory, doll.catalog):
 		_avatar_json = look.to_json()
 		_apply_look()
+	var item := gameplay.inventory.definition(item_id)
+	if item != null and item.icon != null and gameplay.modes.current() != ModeController.Mode.MINIGAME:
+		doll.celebrate_item(item.icon)
 
 
 func _on_connected() -> void:
