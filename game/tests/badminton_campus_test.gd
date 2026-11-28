@@ -35,6 +35,7 @@ func run_tests() -> void:
 	await _test_match()
 	physics_frame.disconnect(_drive)
 	_test_server_rules()
+	await _test_exported_layout()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -142,6 +143,14 @@ func _test_match() -> void:
 	_bot = BadmintonAI.new(load("res://data/minigames/badminton/ai_hard.tres"), 0, 5)
 	await ticks(150)
 	check(live.sim.ticks > 100 and live.sim.phase != BadmintonMatch.Phase.COUNTDOWN, "The match runs")
+	# The score strip (playtest 2026-11-28: the Web build showed Tạm dừng at the top left and no score).
+	var strip := (live.get_node("%HUD/Strip") as Control).get_global_rect()
+	var score := (live.get_node("%Score") as Control).get_global_rect()
+	var pause_rect := (live.get_node("%Pause") as Control).get_global_rect()
+	check_eq(strip, Rect2(0, 0, 640, 32), "The score strip spans the top of the screen")
+	check_eq(score, Rect2(0, 0, 640, 32), "The score is centred in the strip")
+	check_eq(pause_rect, Rect2(529, 3, 105, 26), "Tạm dừng sits at the strip's right end")
+	check((live.get_node("%Score") as Label).text.begins_with("Bạn"), "The strip shows the score")
 	# Esc: the shared pause, Cách chơi and back.
 	var at := live.sim.ticks
 	await tap_action(&"pause")
@@ -188,6 +197,26 @@ func _test_match() -> void:
 
 
 ## What the server takes as a saved badminton round.
+## An export stores every scene packed again from its nodes. Packed that way, the match scene (which inherits the
+## playtest scene) must keep its score strip: a HUD node without a stored layout mode gets "position" as an override
+## of the inherited scene, which is applied after its anchors and offsets and throws it to the top left corner
+## (playtest 2026-11-28: the Web build showed Tạm dừng there and no score).
+func _test_exported_layout() -> void:
+	var source := (load(BadmintonWiring.MATCH) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN_INHERITED)
+	var exported := PackedScene.new()
+	check_eq(exported.pack(source), OK, "The match scene packs")
+	source.free()
+	var live := exported.instantiate() as BadmintonVersusScreen
+	root.add_child(live)
+	live.begin(&"easy", 5)
+	await ticks(2)
+	check_eq((live.get_node("%HUD/Strip") as Control).get_global_rect(), Rect2(0, 0, 640, 32), "Exported: the score strip spans the top")
+	check_eq((live.get_node("%Score") as Control).get_global_rect(), Rect2(0, 0, 640, 32), "Exported: the score is centred in the strip")
+	check_eq((live.get_node("%Pause") as Control).get_global_rect(), Rect2(529, 3, 105, 26), "Exported: Tạm dừng sits at the strip's right end")
+	check_eq((live.get_node("%Banner") as Control).get_global_rect().position, Vector2(0, 70), "Exported: the banner keeps its place")
+	live.free()
+
+
 func _test_server_rules() -> void:
 	var rules := BadmintonScoreGame.new()
 	check_eq(rules.game_id(), "badminton_npc", "The saved game is badminton_npc")

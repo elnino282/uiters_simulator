@@ -1,16 +1,22 @@
 shader_type canvas_item;
 
-// Localized smooth radial cutout around the occluded player (PD-073).
+// A pixel window around the occluded player (PD-073; owner 2026-11-28: no soft, blurred hole).
 // Preserves per-strip Y-sorting (PD-024..030): only strips whose ground pivot (MODEL_MATRIX[3].y)
-// sits in front of the player's feet fade, leaving walls behind the player 100% opaque.
+// sits in front of the player's feet open, leaving walls behind the player 100% opaque.
+// Everything is decided per world pixel and a pixel is either drawn or not: the window is clear
+// inside, its rim is an ordered 4x4 dither, and it opens by growing (fade_strength scales its size).
 
 uniform vec2 player_center_world = vec2(0.0, 0.0);
 uniform float player_feet_y = 0.0;
+// 0 = closed, 1 = fully open.
 uniform float fade_strength : hint_range(0.0, 1.0) = 0.0;
-uniform vec2 outer_radii = vec2(56.0, 68.0);
-uniform float inner_ratio : hint_range(0.1, 0.9) = 0.46;
-uniform float core_alpha : hint_range(0.0, 1.0) = 0.08;
-uniform float y_feather : hint_range(1.0, 32.0) = 10.0;
+uniform vec2 outer_radii = vec2(30.0, 38.0);
+// The clear part of the window, as a share of its radius; the rest is the dithered rim.
+uniform float inner_ratio : hint_range(0.1, 0.9) = 0.6;
+
+const float BAYER[16] = { 0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0 };
+// The rim steps through this many dither densities.
+const float RIM_STEPS = 3.0;
 
 varying vec2 v_world_pos;
 varying float v_pivot_y;
@@ -22,17 +28,19 @@ void vertex() {
 
 void fragment() {
 	vec4 tex = texture(TEXTURE, UV) * COLOR;
-	if (fade_strength <= 0.001 || tex.a <= 0.001) {
-		COLOR = tex;
-	} else {
-		float behind_mask = smoothstep(player_feet_y - 2.0, player_feet_y + y_feather, v_pivot_y);
-		vec2 norm_delta = (v_world_pos - player_center_world) / max(outer_radii, vec2(1.0));
-		float dist = length(norm_delta);
-		float window = smoothstep(inner_ratio, 1.0, dist);
-		float veil = (1.0 - window) * fade_strength * behind_mask;
-		float target_a = mix(core_alpha, 1.0, window);
-		float final_a = mix(1.0, target_a, fade_strength * behind_mask);
-		vec3 tinted_rgb = mix(tex.rgb, tex.rgb * vec3(0.92, 0.94, 1.0), veil * 0.25);
-		COLOR = vec4(tinted_rgb, tex.a * final_a);
+	COLOR = tex;
+	if (fade_strength > 0.001 && tex.a > 0.001 && v_pivot_y > player_feet_y) {
+		vec2 pixel = floor(v_world_pos);
+		vec2 radii = max(outer_radii * fade_strength, vec2(1.0));
+		float dist = length((pixel + 0.5 - floor(player_center_world)) / radii);
+		if (dist < 1.0) {
+			// 0 in the clear part, rising in steps to 1 at the edge of the window.
+			float rim = clamp((dist - inner_ratio) / (1.0 - inner_ratio), 0.0, 1.0);
+			float density = floor(rim * RIM_STEPS) / RIM_STEPS;
+			int cell = int(mod(pixel.x, 4.0)) + int(mod(pixel.y, 4.0)) * 4;
+			if ((BAYER[cell] + 0.5) / 16.0 >= density) {
+				COLOR.a = 0.0;
+			}
+		}
 	}
 }

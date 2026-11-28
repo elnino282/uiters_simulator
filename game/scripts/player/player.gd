@@ -4,6 +4,8 @@ extends CharacterBody2D
 
 signal motion_updated(direction: Vector2, actual_velocity: Vector2)
 
+const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+
 @export_range(0.0, 600.0, 1.0) var move_speed: float = 120.0
 ## Direction the player faces on start. Zero keeps the animation's default.
 @export var start_facing: Vector2 = Vector2.ZERO
@@ -17,7 +19,22 @@ func _ready() -> void:
 
 
 func set_controls_enabled(enabled: bool) -> void:
+    if enabled and not controls_enabled:
+        release_move_keys()
     controls_enabled = enabled
+
+
+## Forgets the held move keys. A key's release can get lost while something else has the keyboard: a Vietnamese IME
+## composing in the chat field (Telex uses W, A, S, D) or the window losing focus. The key would stay "pressed" and
+## walk the player on its own, so the keys are let go whenever the controls come back or the window loses focus.
+func release_move_keys() -> void:
+    for action: StringName in MOVE_ACTIONS:
+        Input.action_release(action)
+
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+        release_move_keys()
 
 
 ## The layered character drawing (G4): apply_look() changes what the player looks like.

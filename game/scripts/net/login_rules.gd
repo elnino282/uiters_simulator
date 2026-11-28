@@ -35,7 +35,17 @@ static func from_token(reason: GoogleIdToken.Reason) -> Refusal:
 	return Refusal.BAD_TOKEN
 
 
-## A default display name from Google's `name` claim: kept only if it is a valid room name (RoomRules).
-static func default_name(google_name: String) -> String:
-	var name := RoomRules.clean_name(google_name)
+## A default display name from Google's profile: kept only if it is a valid room name (RoomRules). Google writes
+## `name` given name first ("Quỳnh Hồ Ngọc"); with both parts known the name is put the Vietnamese way, family name
+## first ("Hồ Ngọc Quỳnh").
+static func default_name(google_name: String, family_name: String = "", given_name: String = "") -> String:
+	var ordered := google_name
+	if not family_name.strip_edges().is_empty() and not given_name.strip_edges().is_empty():
+		ordered = family_name + " " + given_name
+	var name := RoomRules.clean_name(ordered)
 	return name if RoomRules.is_valid_name(name) else ""
+
+
+## The default display name for a verified Google ID token's claims.
+static func name_from_claims(claims: Dictionary) -> String:
+	return default_name(str(claims.get("name", "")), str(claims.get("family_name", "")), str(claims.get("given_name", "")))

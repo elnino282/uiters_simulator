@@ -70,7 +70,6 @@ func _test_title_login_connection() -> void:
 	title.set_touch_enabled(true)
 	await ticks(1)
 	check_eq((title.get_node("%Start") as Control).size.y, 44.0, "A03: Title Bắt đầu is 44 px tall on touch")
-	check_eq((title.get_node("%Fullscreen") as Control).size.y, 44.0, "A03: Title Toàn màn hình is 44 px tall on touch")
 	title.set_touch_enabled(false)
 	await ticks(1)
 	check_eq((title.get_node("%Start") as Control).size.y, 24.0, "Title restores 24 px desktop height")

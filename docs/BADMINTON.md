@@ -231,6 +231,14 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 - **Lưu kết quả:** khi online, mỗi trận gửi lên server là `badminton_npc` (`BadmintonScoreGame`): người chơi phải
   đứng trong bãi sân, trận dài ít nhất 15 giây và tỉ số phải là tỉ số kết thúc hợp lệ (chạm 7 cách 2, hoặc chạm 10).
   Không có bảng xếp hạng và không tính Elo. Sao và rally dài nhất vẫn lưu trên máy.
+- **Thanh điểm trên bản export (28/11/2026):** bản Web hiện nút Tạm dừng ở góc trái và mất thanh điểm. Bản export
+  đóng gói lại scene từ các node; node `Control` viết tay thiếu `layout_mode` bị ghi `layout_mode = 0` thành phần ghi
+  đè của scene kế thừa (`badminton_versus.tscn`), áp sau anchor và offset nên bị đẩy về góc trái trên. Các node HUD
+  của `prototype.tscn` nay ghi rõ `layout_mode` và `anchors_preset`; `badminton_campus_test` đóng gói lại scene để kiểm.
+  `head_football/prototype.tscn` viết cùng kiểu và chưa sửa (chỉ dùng trong bản chơi thử riêng).
+  Lưu ý khi export: Godot giữ bản đã chuyển đổi của từng scene trong `game/.godot/exported/` và không làm lại
+  `badminton_versus.tscn` khi chỉ scene gốc của nó đổi. Sau lần sửa này phải xoá mục `*-badminton_versus.scn` ở đó
+  (hoặc cả thư mục) trước khi export, nếu không bản build vẫn mang scene cũ.
 - Chưa có: bạn bè 1v1 online, thử thách ngày, mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
 
 ## 8. Phiếu chơi thử

@@ -170,8 +170,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	menu.bind_level(facade)
 	classroom.bind_level(facade)
 	# M opens the map only where the level has one (not indoors).
-	for hint in [^"Row/MapKey", ^"Row/MapLabel"]:
-		(key_hints.get_node(hint) as CanvasItem).visible = facade.campus_map != null
+	(key_hints as KeyHints).set_map_available(facade.campus_map != null)
 	for door in facade.exits:
 		if not door.exit_requested.is_connected(_on_exit_requested):
 			door.exit_requested.connect(_on_exit_requested)
@@ -411,7 +410,7 @@ func _refresh_bottom_hud() -> void:
 	var tracker := quest_hud as QuestHud
 	var card := tracker != null and tracker.visible and tracker.view == QuestHud.View.CARD
 	room_panel.visible = _room_shown and free and not card
-	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP if room_panel.visible else _quest_top)
+	_move_quest_hud(room_panel.bottom() + QUEST_GAP if room_panel.visible else _quest_top)
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not _chat_holds_menu, _in_room, gameplay.campus_map != null)

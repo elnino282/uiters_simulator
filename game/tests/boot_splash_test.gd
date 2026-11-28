@@ -9,7 +9,7 @@ const CONFIG := "res://data/boot/boot_splash.tres"
 const SHELL := "res://web/shell.html"
 const TEST_SETTINGS := "user://test_boot_settings.cfg"
 const SCREEN_SIZE := Vector2(640, 360)
-const SLOGAN := "Chọn UIT, chọn để dẫn đầu"
+const SLOGAN := "CHỌN UIT, CHỌN ĐỂ DẪN ĐẦU"
 ## White: the owner's choice for the splash and the loading page (2026-11-25), outside the UI palette on purpose.
 const GROUND := "ffffff"
 const LOGO_BLUE := "0954d3"
@@ -94,6 +94,7 @@ func _test_config() -> void:
 	check(config != null, "The splash's values load from data/boot/boot_splash.tres")
 	check_eq(config.problems(), PackedStringArray(), "and they are playable")
 	check_eq(config.slogan(), SLOGAN, "The slogan is the owner's line")
+	check_eq(BootSplash.WINDOW_TITLE, "UITERS", "The window and the browser tab are titled with the game's name")
 	check_eq(config.slogan_parts.size(), 3, "in three parts, one for each phrase of the voice")
 	check(config.voice != null and config.music != null, "The voice and the music are set")
 	var broken := config.duplicate() as BootSplashConfig
@@ -131,7 +132,7 @@ func _test_look() -> void:
 	check(splash.get_node_or_null("%Dim") == null and splash.get_node_or_null("Backdrop") == null, "No photo, no key art and no dark layer in the splash")
 	for label: Label in [slogan, prompt]:
 		check_eq(label.get_theme_color(&"font_color").to_html(false), LOGO_BLUE, "%s is in the logo's blue" % label.name)
-		check(label.get_theme_font(&"font").resource_path.contains("be_vietnam_pro_bold"), "%s is in Be Vietnam Pro Bold (PD-072)" % label.name)
+		check(label.get_theme_font(&"font").resource_path.contains("uiters_pixel_bold") and label.get_theme_font_size(&"font_size") == 16, "%s is in the pixel display font at 16 px, like the logo's letters" % label.name)
 	check_eq(prompt.get_rect(), slogan.get_rect(), "The press prompt stands where the slogan will be")
 	_unmount(splash)
 
@@ -149,10 +150,10 @@ func _test_desktop_intro() -> void:
 	check(splash.logo_block == 1 and first > 1, "and steps down to its own pixels")
 	check(splash.shown_slogan() == "" and splash.voice_plays == 0, "No slogan and no voice yet")
 	await _seconds(config.logo_hold_seconds + 0.1)
-	check_eq(splash.shown_slogan(), "Chọn UIT,", "The first words show when the voice starts")
+	check_eq(splash.shown_slogan(), "CHỌN UIT,", "The first words show when the voice starts")
 	check_eq(splash.voice_plays, 1, "and the voice itself was started")
 	await _seconds(config.slogan_cues[1])
-	check_eq(splash.shown_slogan(), "Chọn UIT, chọn", "the next with the second phrase")
+	check_eq(splash.shown_slogan(), "CHỌN UIT, CHỌN", "the next with the second phrase")
 	await _seconds(config.slogan_cues[2] - config.slogan_cues[1])
 	check_eq(splash.shown_slogan(), SLOGAN, "and the whole line with the third")
 	check(not splash.music_playing(), "The music waits for the end of the voice")
@@ -182,7 +183,7 @@ func _test_web_gate() -> void:
 	gate[0] = true
 	await ticks(2)
 	check_eq(splash.state, BootSplash.State.PRESS, "Then it asks for a press")
-	check(prompt.visible and prompt.text == "Nhấn để bắt đầu", "with \"Nhấn để bắt đầu\" under the logo")
+	check(prompt.visible and prompt.text == "NHẤN ĐỂ BẮT ĐẦU", "with \"Nhấn để bắt đầu\" under the logo")
 	var blinked := false
 	for i in 90:
 		await ticks(1)
@@ -195,7 +196,7 @@ func _test_web_gate() -> void:
 	check_eq(started, [[&"intro_web"]], "the one without the logo's blocks")
 	check(not prompt.visible and splash.logo_block == 1, "The prompt goes and the logo stays as it is")
 	await _seconds(splash.config.logo_hold_seconds + 0.1)
-	check(splash.voice_plays == 1 and splash.shown_slogan() == "Chọn UIT,", "The voice and the slogan start in the prompt's place")
+	check(splash.voice_plays == 1 and splash.shown_slogan() == "CHỌN UIT,", "The voice and the slogan start in the prompt's place")
 	_unmount(splash)
 	var keyed := await _mount({"is_web": true, "opening_done": func() -> bool: return true})
 	await ticks(2)

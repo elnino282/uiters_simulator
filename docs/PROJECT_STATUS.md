@@ -18,6 +18,18 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Production polish (2026-11-28, branch `feat/production-polish`, not committed):** after the owner's playtest of
+  the live build. Bugs: the badminton score strip was thrown to the top-left corner in exported builds (hand-written
+  HUD nodes without `layout_mode`, see BADMINTON.md); a move key whose release an IME swallowed while the chat field
+  had the keys (Vietnamese Telex) walked the player when the chat closed (`Player.release_move_keys`, also on window
+  focus loss); Google's name was shown given name first (`LoginRules.name_from_claims` puts the family name first,
+  and an account still carrying the old default is renamed at its next login). Screens: the splash slogan is upper
+  case in the pixel display font; the loading page has no "student project" line and the tab is titled UITERS; the
+  title has no Toàn màn hình button; the login is a UIT student card in the UIT blue over the Sân cờ key art, with the mascot Đậu Đậu as its photo
+  (`ui_portrait_dau_dau_v01`, generated, status `review`); the
+  room HUD is thin lines that fold (`HudChip`, UI_STYLE 28/11/2026); the building cutout is a small dithered pixel
+  window (PD-073 amended). **Not checked:** a real Telex keyboard, a real Google sign-in, a phone. The Figma frames
+  56:42, 57:76, 57:115, 57:145 and 57:184 no longer match the code.
 - **Sân cờ flagpoles v02 (2026-11-27, PR 99 `fix/playtest-fixes`):** the five identical red-flag poles are replaced
   by `san_co_flagpole.tscn` (`SanCoFlagpole`): slender code-drawn steel poles with a gold finial, the centre one
   taller, and waving 6-frame flags (national flag in the centre, white UIT and emblem flags beside it, outer poles

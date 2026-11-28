@@ -6,8 +6,8 @@
 
 [resource]
 script = ExtResource("1_config")
-press_text = "Nhấn để bắt đầu"
-slogan_parts = PackedStringArray("Chọn UIT,", " chọn", " để dẫn đầu")
+press_text = "NHẤN ĐỂ BẮT ĐẦU"
+slogan_parts = PackedStringArray("CHỌN UIT,", " CHỌN", " ĐỂ DẪN ĐẦU")
 slogan_cues = PackedFloat32Array(0, 1.51, 1.98)
 voice = ExtResource("2_voice")
 music = ExtResource("3_music")

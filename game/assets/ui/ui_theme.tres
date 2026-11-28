@@ -286,6 +286,19 @@ region_rect = Rect2(40, 82, 32, 8)
 
 [sub_resource type="StyleBoxEmpty" id="kit_empty"]
 
+[sub_resource type="StyleBoxFlat" id="hud_chip"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.933333, 0.898039, 0.811765, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.403922, 0.298039, 0.231373, 1)
+anti_aliasing = false
+
 [sub_resource type="StyleBoxFlat" id="name_tag"]
 content_margin_left = 4.0
 content_margin_top = 1.0
@@ -465,6 +478,8 @@ Button/styles/normal = SubResource("button_normal")
 Button/styles/pressed = SubResource("button_pressed")
 CardHeader/base_type = &"PanelContainer"
 CardHeader/styles/panel = SubResource("card_header")
+HudChip/base_type = &"PanelContainer"
+HudChip/styles/panel = SubResource("hud_chip")
 ChatBubble/base_type = &"Label"
 ChatBubble/colors/font_color = Color(0.247059, 0.247059, 0.333333, 1)
 ChatBubble/styles/normal = SubResource("chat_bubble")

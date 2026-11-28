@@ -87,6 +87,11 @@ func _test_rules_and_config() -> void:
 		check(not LoginRules.refusal_text(reason).is_empty(), "Login refusal %d has a message" % reason)
 	check_eq(LoginRules.default_name("  Nguyễn  Văn A "), "Nguyễn Văn A", "Google's name becomes the default display name")
 	check_eq(LoginRules.default_name("Nguyễn Hoàng Phương Thảo Nhi"), "", "A name over 16 characters is left for the player to type")
+	# Google writes `name` given name first ("Quỳnh Hồ Ngọc"); a Vietnamese name reads family name first.
+	check_eq(LoginRules.default_name("Quỳnh Hồ Ngọc", "Hồ Ngọc", " Quỳnh "), "Hồ Ngọc Quỳnh", "Family name, then given name")
+	check_eq(LoginRules.default_name("Quỳnh Hồ Ngọc", "", "Quỳnh"), "Quỳnh Hồ Ngọc", "Without both parts Google's name is kept")
+	check_eq(LoginRules.name_from_claims({"name": "Quỳnh Hồ Ngọc", "family_name": "Hồ Ngọc", "given_name": "Quỳnh"}), "Hồ Ngọc Quỳnh", "The claims give the name in that order")
+	check_eq(LoginRules.name_from_claims({"name": "Nguyễn Văn A"}), "Nguyễn Văn A", "Claims with only `name` still give a name")
 	check_eq(GoogleKeys.max_age(PackedStringArray(["Cache-Control: public, max-age=19800, must-revalidate"])), 19800.0, "Key cache time comes from max-age")
 	check(NetConfig.dev_login(PackedStringArray(["--dev-login"]), false), "--dev-login turns dev login on")
 	check(not NetConfig.dev_login(PackedStringArray(["--dev-login"]), true), "but never in a release build")
@@ -212,6 +217,13 @@ func _test_server() -> void:
 	check(await _wait(func() -> bool: return c_in.size() == 1), "The same Google account logs in again from another window")
 	check_eq(c_in[0] if not c_in.is_empty() else [], ["Lan Anh", "major_se", false, stored], "and gets its saved account back, with major and look")
 	check_eq(server.accounts.count(), 1, "No second account is created")
+	# An account made before the name order was fixed still has Google's order, unless the player changed it.
+	server.accounts.find_or_create("google:777", "An Trần Văn")
+	var b_in := record(b.logged_in)
+	b.login_google(_token(_claims({"sub": "777", "name": "An Trần Văn", "family_name": "Trần Văn", "given_name": "An"})))
+	check(await _wait(func() -> bool: return b_in.size() == 1), "An older account logs in")
+	check_eq(b_in[0][0] if not b_in.is_empty() else "", "Trần Văn An", "and its untouched default name is put family name first")
+	check_eq(server.accounts.player(server.login.account_of(_peer_of(server, clients[1]))).get("name"), "Trần Văn An", "and stored that way")
 	NetTestSupport.cleanup(server, clients)
 
 

@@ -51,11 +51,23 @@ func _test_panel() -> void:
 	var opened := record(panel.opened)
 	check_eq(input.placeholder_text, "Nhấn Enter để chat…", "Placeholder copied from Figma")
 	check_eq(input.max_length, ChatRules.MAX_LENGTH, "The field stops at 120 characters")
+	# Folded (owner, 2026-11-28): closed, the box is a thin line with the key that opens it.
+	var log := panel.get_node("%Log") as Control
+	var hint := panel.get_node("%Hint") as Control
+	check(panel.is_folded() and hint.visible and not input.is_visible_in_tree() and not log.visible, "Closed, the box folds to its key hint")
+	check_eq(panel.theme_type_variation, &"HudChip", "as a thin line")
+	check(panel.size.y <= 26.0 and panel.size.x < 80.0, "that takes little of the screen (%s)" % panel.size)
+	check_eq(panel.get_global_rect().end.y, 352.0, "and stands 8 px above the bottom")
 	await _press(&"chat_open")
 	check(not panel.is_open(), "chat_open does nothing while the panel is disabled")
 	panel.enabled = true
 	await _press(&"chat_open")
 	check(panel.is_open() and input.has_focus() and opened.size() == 1, "T or Enter opens the field and focuses it")
+	await ticks(1)
+	check(not panel.is_folded() and not hint.visible and log.visible and panel.theme_type_variation == &"OnlinePanel", "Open, it is the whole box")
+	check_eq(panel.get_global_rect().size.x, ChatPanel.OPEN_WIDTH, "220 px wide (Figma 440)")
+	check_eq((panel.get_theme_stylebox(&"panel") as StyleBoxTexture).region_rect, Rect2(0, 0, 48, 48), "in the kit's wood panel")
+	check(text_width(input.placeholder_text) <= input.size.x - input.get_theme_stylebox(&"normal").get_minimum_size().x, "The placeholder fits the field")
 	input.text = "Chào cả phòng"
 	input.text_submitted.emit(input.text)
 	check_eq(sent, [["Chào cả phòng"]], "Enter sends the message")
@@ -67,7 +79,17 @@ func _test_panel() -> void:
 	check(panel.is_open(), "Opens again")
 	await _press(&"pause")
 	check(not panel.is_open() and not input.has_focus(), "Esc closes the field")
+	check(panel.is_folded() and not log.visible, "With nothing said, the closed box shows no lines")
 	panel.add_message("Minh Anh", "ra sân bóng không?")
+	await ticks(1)
+	check(log.visible and log.size.y == ChatPanel.RECENT_HEIGHT and hint.visible, "A message shows on the folded box, two lines high")
+	check(panel.get_global_rect().end.y == 352.0 and SAFE.encloses(panel.get_global_rect()), "which stays in its corner")
+	await ticks(int(ChatPanel.RECENT_SECONDS * 60.0) + 2)
+	check(not log.visible and hint.visible, "and leaves after a while")
+	panel.set_touch_enabled(true)
+	await ticks(1)
+	check(not panel.is_folded() and input.is_visible_in_tree(), "On touch the closed box keeps its field: a finger opens it there")
+	panel.set_touch_enabled(false)
 	panel.add_message("Gia Huy", "đợi tui đánh xong bài này")
 	panel.add_system("Thu Trang đã vào phòng")
 	check_eq(panel.log_text(), "Minh Anh: ra sân bóng không?\nGia Huy: đợi tui đánh xong bài này\nHệ thống: Thu Trang đã vào phòng", "The log reads like Figma")
@@ -96,22 +118,37 @@ func _test_bottom_layout() -> void:
 		check(SAFE.encloses(rect), "%s stays in the safe margin (%s)" % [control.name, rect])
 		check_eq(rect.position, rect.position.round(), control.name + " sits on whole pixels")
 		check_eq(rect.end.y, 352.0, control.name + " stands 8 px above the bottom")
-		check_eq((control.get_theme_stylebox(&"panel") as StyleBoxTexture).region_rect, Rect2(0, 0, 48, 48), control.name + " is the kit's wood panel")
+	check_eq(((cell.get_child(1) as Control).get_theme_stylebox(&"panel") as StyleBoxTexture).region_rect, Rect2(0, 0, 48, 48), "The emote bar is the kit's wood panel")
+	for index in [0, 2]:
+		check_eq((cell.get_child(index) as Control).theme_type_variation, &"HudChip", "%s is a thin line" % cell.get_child(index).name)
+		check(rects[index].size.y <= 26.0, "%s is at most 26 px tall (%s)" % [cell.get_child(index).name, rects[index].size])
 	check(rects[0].end.x < rects[1].position.x and rects[1].end.x < rects[2].position.x, "Chat, emote bar and key hints do not overlap")
-	check_eq(rects[0].position.x, 10.0, "The chat box starts 10 px from the left (Figma 20)")
-	check_eq(rects[0].size.x, 220.0, "and is 220 px wide (Figma 440)")
+	check_eq(rects[0].position.x, 8.0, "The chat box starts 8 px from the left")
 	check_eq(rects[1].position.x, 245.0, "The emote bar starts at 245 (Figma 490)")
-	check_eq(rects[2].end.x, 630.0, "The key hints end 10 px from the right")
+	check_eq(rects[2].end.x, 632.0, "The key hints end 8 px from the right")
+	# The key hints spell the keys out only for a while.
+	var hints := cell.get_child(2) as KeyHints
+	var map_label := hints.get_node("Row/MapLabel") as Control
+	var menu_label := hints.get_node("Row/MenuLabel") as Control
+	check(hints.labels_shown() and map_label.visible and menu_label.visible, "The key hints say what M and Esc do at first")
+	hints.set_map_available(false)
+	check(not (hints.get_node("Row/MapKey") as Control).visible and not map_label.visible and menu_label.visible, "Where there is no map, M is not offered")
+	hints.set_map_available(true)
+	var wide := hints.size.x
+	await ticks(int(KeyHints.LABEL_SECONDS * 60.0) + 3)
+	check(not hints.labels_shown() and not map_label.visible and not menu_label.visible, "then the words fold away")
+	check((hints.get_node("Row/MapKey") as Control).visible and (hints.get_node("Row/MenuKey") as Control).visible, "and the keys stay")
+	check(hints.size.x < wide and hints.get_global_rect().end.x == 632.0, "The line shrinks to its keys, still in the corner (%s)" % hints.size)
+	hints.set_map_available(true)
+	check(not map_label.visible, "A new level does not bring the words back")
 	var slots := (cell.get_child(1) as Control).find_children("Slot*", "Panel", true, false)
 	check_eq(slots.size(), 6, "Six empty emote slots")
 	check(slots.all(func(s: Panel) -> bool: return s.size == Vector2(22, 22)), "Each slot is 22×22 (Figma 44)")
 	var keys: Array = cell.find_children("*", "KeyCap", true, false)
-	check_eq(keys.map(func(k: KeyCap) -> String: return k.text), ["T", "M", "Esc"], "Keys T, M and Esc")
+	check_eq(keys.map(func(k: KeyCap) -> String: return k.text), ["Enter", "T", "M", "Esc"], "Keys Enter, T, M and Esc")
 	for key: KeyCap in keys:
 		check(key.size.y == KeyCap.HEIGHT and int(key.size.x) % 2 == 0, "Key %s is 19 px tall with an even width (%s)" % [key.text, key.size])
 		check(text_width(key.text) <= key.size.x - 2.0 * (KeyCap.PADDING + 1.0), "Key %s fits its text" % key.text)
-	var input := cell.get_node("ChatPanel").get_node("%Input") as LineEdit
-	check(text_width(input.placeholder_text) <= input.size.x - input.get_theme_stylebox(&"normal").get_minimum_size().x, "The placeholder fits the field")
 	cell.free()
 
 
@@ -180,8 +217,19 @@ func _test_shell_flow() -> void:
 	input.text_submitted.emit(input.text)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().ends_with("Lan: Chào mọi người")), "The message comes back from the server into the log")
 	check_eq(player.overhead().bubble_text(), "Chào mọi người", "and into a bubble over the player")
+	# A Vietnamese IME (Telex composes with W, A, S, D) can swallow a key's release while the field has the keys
+	# (playtest 2026-11-28): the move key then stays "pressed" and walked the player once the chat closed.
+	var stuck := InputEventKey.new()
+	stuck.physical_keycode = KEY_W
+	stuck.pressed = true
+	Input.parse_input_event(stuck)
+	await ticks(1)
+	check(Input.is_action_pressed(&"move_up"), "A move key pressed while typing whose release never arrives")
 	await _press(&"pause")
 	check(not chat.is_open() and modes.is_exploring() and player.controls_enabled, "Esc closes the chat and gives the controls back")
+	before = player.global_position
+	await ticks(10)
+	check(not Input.is_action_pressed(&"move_up") and player.global_position == before, "does not walk the player when the chat closes")
 	check(not paused and not (game.get_node("HUD/PauseMenu") as Control).visible, "without opening the pause menu")
 
 	modes.request(ModeController.Mode.DIALOGUE)

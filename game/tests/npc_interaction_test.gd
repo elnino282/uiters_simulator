@@ -105,7 +105,12 @@ func _test_controls() -> void:
 	Input.action_press(&"move_right")
 	await ticks(10)
 	check(player.global_position.is_equal_approx(Vector2(600, 300)), "No movement while controls are disabled")
+	# A key held while something else had the controls is forgotten when they come back (2026-11-28): its release may
+	# have been swallowed (a Vietnamese IME in a text field), and it would walk the player on its own.
 	player.set_controls_enabled(true)
 	await ticks(10)
+	check(player.global_position.is_equal_approx(Vector2(600, 300)), "A key held through the pause does not walk the player")
+	Input.action_press(&"move_right")
+	await ticks(10)
 	Input.action_release(&"move_right")
-	check(player.global_position.x > 610.0, "Movement resumes when re-enabled")
+	check(player.global_position.x > 610.0, "Movement resumes with a new press")

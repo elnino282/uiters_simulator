@@ -1,16 +1,16 @@
 class_name RoomPanel
 extends Control
-## Top-left HUD panel for the joined room (Figma 57:76, G2b): "Phòng K7F2Q" with the member count and "Sao chép mã",
-## or "Phòng UIT chung" without a code to copy. Hidden while not in a room.
+## Top-left HUD line for the joined room (G2b; one thin line since 2026-11-28): "Phòng K7F2Q · 8/20" with
+## "Sao chép mã", or "Phòng UIT chung · 8/20" without a code to copy. Hidden while not in a room.
 
 signal code_copied(code: String)
 
 const TITLE_FORMAT := "Phòng %s"
 const PUBLIC_TITLE := "Phòng UIT chung"
-const COUNT_FORMAT := "%d/%d người"
+const COUNT_FORMAT := "· %d/%d"
 const COPIED_TEXT := "Đã chép mã phòng"
 const OFFLINE_TITLE := "Ngoại tuyến"
-const OFFLINE_NOTE := "Không lưu tiến độ"
+const OFFLINE_NOTE := "· Không lưu tiến độ"
 
 var room_code: String = ""
 
@@ -49,6 +49,11 @@ func set_count(count: int) -> void:
 func clear() -> void:
 	room_code = ""
 	hide()
+
+
+## Where the line ends on the screen now, also right after its text changed (the shell puts the quest chip under it).
+func bottom() -> float:
+	return offset_top + get_combined_minimum_size().y
 
 
 func _on_copy() -> void:

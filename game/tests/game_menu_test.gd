@@ -37,7 +37,7 @@ func run_tests() -> void:
 	await _test_not_in_other_modes()
 	await _test_exploration_and_notebook()
 	await _test_settings()
-	_test_clock_panel()
+	await _test_clock_panel()
 	check(not paused, "Nothing ever paused the game")
 	game.queue_free()
 	await ticks(1)
@@ -240,6 +240,13 @@ func _test_clock_panel() -> void:
 	panel.show_explored(42)
 	check_eq(str(panel.get_node("%Date").get(&"text")), "T3 17/11 · 09:30", "The HUD shows Việt Nam's date and time")
 	check_eq(str(panel.get_node("%Status").get(&"text")), "Sáng · Khám phá 42%", "the period and the exploration share")
+	var status := panel.get_node("%Status") as Control
+	check(status.visible, "which show for a moment when they change")
+	# The shell puts the real share back within a few frames, which shows the line once more.
+	await ticks(int(ClockPanel.PEEK_SECONDS * 60.0) + 60)
+	check(not status.visible and panel.size.y <= 22.0, "and then leave one thin line (%s)" % panel.size)
+	panel.show_explored(43)
+	check(status.visible, "A new share of the campus shows them again")
 	check(panel.visible and panel.get_global_rect().end.x <= 640.0 and panel.get_global_rect().position.x > 400.0, "at the top right")
 	var periods := record(panel.period_changed)
 	panel.clock = func() -> int: return 1794848400 + 23 * 3600

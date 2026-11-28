@@ -5,6 +5,9 @@ extends PanelContainer
 ## `enabled`; Enter sends and keeps it open, Enter on an empty field or Esc closes it. Only a view: it emits
 ## `message_submitted` and shows what it is given. The shell holds MENU while it is open (PD-033), so typing never
 ## moves the player, and Esc closes the field before the pause menu sees it.
+## Closed, with a keyboard, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus):
+## the key that opens it, and above it the last lines for RECENT_SECONDS after one arrives. On touch the box keeps
+## its field, which is what a finger taps to open it.
 
 signal opened
 signal closed
@@ -14,16 +17,28 @@ signal message_submitted(text: String)
 const MAX_MESSAGES := 50
 const PLACEHOLDER_PC := "Nhấn Enter để chat…"
 const PLACEHOLDER_TOUCH := "Chạm để chat…"
+## How long the last lines stay on the folded box after a message.
+const RECENT_SECONDS := 8.0
+const LEFT := 8.0
+const OPEN_WIDTH := 220.0
+## The log's height open, and folded (two lines).
+const LOG_HEIGHT := 52.0
+const RECENT_HEIGHT := 32.0
+## The folded log is as wide as the open one's.
+const RECENT_WIDTH := 198.0
 
 ## The shell turns it on while the player is in a room and exploring.
 var enabled: bool = false
 var _open: bool = false
 var _messages: int = 0
 var _touch_enabled: bool = false
+var _recent_left: float = 0.0
 
 @onready var _log: RichTextLabel = %Log
 @onready var _field: LineEdit = %Input
 @onready var _send: Button = %Send
+@onready var _hint: Control = %Hint
+@onready var _input_row: Control = %InputRow
 
 
 func _ready() -> void:
@@ -46,9 +61,18 @@ func set_touch_enabled(on: bool) -> void:
 		_refresh_touch_layout()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _touch_enabled and _open:
 		_place_above_keyboard()
+	if _recent_left > 0.0:
+		_recent_left -= delta
+		if _recent_left <= 0.0:
+			_refresh_touch_layout()
+
+
+## Folded to its thin line: closed, and not on a touch screen.
+func is_folded() -> bool:
+	return not _open and not _touch_enabled
 
 
 ## _unhandled_input, not _unhandled_key_input: the action may come from any event (tests send InputEventAction).
@@ -96,6 +120,7 @@ func close() -> void:
 	_open = false
 	_field.clear()
 	_field.release_focus()
+	_recent_left = RECENT_SECONDS if _messages > 0 else 0.0
 	_refresh_touch_layout()
 	closed.emit()
 
@@ -103,6 +128,12 @@ func close() -> void:
 func _refresh_touch_layout() -> void:
 	_field.placeholder_text = PLACEHOLDER_TOUCH if _touch_enabled else PLACEHOLDER_PC
 	_send.visible = _touch_enabled and _open
+	var folded := is_folded()
+	theme_type_variation = &"HudChip" if folded else &"OnlinePanel"
+	_hint.visible = folded
+	_input_row.visible = not folded
+	_log.visible = not folded or _recent_left > 0.0
+	_log.custom_minimum_size = Vector2(RECENT_WIDTH, RECENT_HEIGHT) if folded else Vector2(0.0, LOG_HEIGHT)
 	if _touch_enabled and _open:
 		anchor_top = 0.0
 		anchor_bottom = 0.0
@@ -114,9 +145,10 @@ func _refresh_touch_layout() -> void:
 		anchor_top = 1.0
 		anchor_bottom = 1.0
 		grow_vertical = Control.GROW_DIRECTION_BEGIN
-		offset_left = 10.0
+		offset_left = LEFT
 		offset_top = -8.0
-		offset_right = 230.0
+		# Folded, the box is as wide as what it shows.
+		offset_right = LEFT if folded else LEFT + OPEN_WIDTH
 		offset_bottom = -8.0
 
 
@@ -161,6 +193,9 @@ func log_text() -> String:
 
 
 func _new_line() -> void:
+	_recent_left = RECENT_SECONDS
+	if is_node_ready() and not _log.visible:
+		_refresh_touch_layout()
 	if _messages >= MAX_MESSAGES:
 		_log.remove_paragraph(0)
 		_messages -= 1
