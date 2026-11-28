@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://data/dialogue/lecturer_bien_default.tres" id="2_dialogue"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_lecturer_bien_default_v01.png" id="p_default"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_lecturer_bien_happy_v01.png" id="p_happy"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_lecturer_bien_thinking_v01.png" id="p_thinking"]
 
 [resource]
 script = ExtResource("1_npc")
@@ -10,5 +13,6 @@ display_name = "Thầy Biến"
 role = "Giảng viên của lớp học CLC Tòa C trong minigame Lớp học (C6): đứng cạnh bàn giảng viên, nói một câu ngắn theo diễn biến buổi học. Nhân vật hư cấu, không dùng tên hay hình giảng viên thật."
 dialogue = ExtResource("2_dialogue")
 tint = Color(1, 1, 1, 1)
-avatar_json = "{\"skin\":\"skin_medium\",\"hair_style\":\"side_part\",\"hair_colour\":\"hair_grey\",\"top\":\"shirt\",\"bottom\":\"kaki\",\"lanyard\":true}"
+avatar_json = "{\"skin\":\"skin_medium\",\"hair_style\":\"lecturer_silver\",\"hair_colour\":\"hair_black\",\"glasses\":\"glasses_square\",\"top\":\"lecturer_vest\",\"bottom\":\"slacks_navy\",\"held\":\"lecture_notes\",\"lanyard\":true}"
 facing = Vector2(0, 1)
+portraits = Dictionary[StringName, Texture2D]({&"default": ExtResource("p_default"), &"happy": ExtResource("p_happy"), &"thinking": ExtResource("p_thinking")})

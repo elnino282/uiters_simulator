@@ -1,0 +1,54 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "icon_top_tee_v03",
+ "canvas": [
+  24,
+  24
+ ],
+ "palette": {
+  "l": "#ec8a6e",
+  "m": "#cf5f50",
+  "s": "#a24343",
+  "d": "#73304a",
+  "k": "#222034"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "k"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "........................",
+    "........................",
+    "........................",
+    ".......lls....lls.......",
+    ".....llmmmsddsmmsss.....",
+    "...llmmmmmssssmmmmsss...",
+    "..llmmmmmmmmmmmmmmmsss..",
+    ".llmmmmmmmmmmmmmmmmmsss.",
+    ".ddddmmmmmmmmmmmmmmdddd.",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....llmmmmmmmmmsss.....",
+    ".....dddddddddddddd.....",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+   ]
+  }
+ ]
+}

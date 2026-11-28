@@ -1,0 +1,56 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "icon_top_grad_gown_v03",
+ "canvas": [
+  24,
+  24
+ ],
+ "palette": {
+  "l": "#5d5e74",
+  "m": "#3e3e54",
+  "s": "#2c2b40",
+  "d": "#1c1a2b",
+  "t": "#0954d3",
+  "g": "#f7d44c",
+  "k": "#222034"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "k"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "........................",
+    "........................",
+    "........tttddttt........",
+    "......lltttddtttss......",
+    ".....llmmttttttmsss.....",
+    "....llmmmmtggtmmmsss....",
+    "...llmmmmmtggtmmmmsss...",
+    "..llmmmmmmtggtmmmmmsss..",
+    ".llmmmmmmmtmmtmmmmmmsss.",
+    ".llmmdmmmmtmmtmmmmdmsss.",
+    ".llmddmmmmtmmtmmmmddsss.",
+    ".ddd..llmmtmmtmsss..ddd.",
+    "......llmmtmmtmsss......",
+    "......llmmtmmtmsss......",
+    "......llmmtmmtmsss......",
+    "......llmmtmmtmsss......",
+    "......llmmtmmtmsss......",
+    "......llmmtmmtmsss......",
+    ".....llmmmtmmtmmsss.....",
+    ".....llmmmtmmtmmsss.....",
+    ".....dddddddddddddd.....",
+    "........................",
+    "........................",
+    "........................"
+   ]
+  }
+ ]
+}

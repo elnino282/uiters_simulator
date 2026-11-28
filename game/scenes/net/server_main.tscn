@@ -31,12 +31,13 @@
 [ext_resource type="Resource" path="res://data/items/item_grad_cap.tres" id="g12_item_grad_cap"]
 [ext_resource type="Resource" path="res://data/items/item_diploma.tres" id="g12_item_diploma"]
 [ext_resource type="Resource" path="res://data/items/item_santa_hat.tres" id="g12_item_santa_hat"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="v03_item_catalog"]
 
 [node name="ServerMain" type="Node" node_paths=PackedStringArray("lobby")]
 script = ExtResource("1_server")
 lobby = NodePath("NetLobby")
 quests = Array[ExtResource("3_quest_script")]([ExtResource("4_quest")])
-items = Array[ExtResource("5_item_script")]([ExtResource("6_item_letter"), ExtResource("7_item_card"), ExtResource("8_item_shirt"), ExtResource("9_item_cap"), ExtResource("10_item_headband"), ExtResource("11_item_headphones"), ExtResource("g12_item_faculty_shirt"), ExtResource("g12_item_uit_backpack_red"), ExtResource("g12_item_uit_backpack_yellow"), ExtResource("g12_item_uit_helmet"), ExtResource("g12_item_portrait_frame"), ExtResource("g12_item_title_qua_mon"), ExtResource("g12_item_club_shirt"), ExtResource("g12_item_youth_union_shirt"), ExtResource("g12_item_raincoat"), ExtResource("g12_item_power_strip"), ExtResource("g12_item_mhx_shirt"), ExtResource("g12_item_xyt_shirt"), ExtResource("g12_item_title_sv5t"), ExtResource("g12_item_title_english"), ExtResource("g12_item_intern_card"), ExtResource("g12_item_thesis"), ExtResource("g12_item_grad_gown"), ExtResource("g12_item_grad_cap"), ExtResource("g12_item_diploma"), ExtResource("g12_item_santa_hat")])
+item_catalog = ExtResource("v03_item_catalog")
 metadata/note = "The quest and item data must match game.tscn's Gameplay: the server replays the first quest's progress with it (G5)."
 
 [node name="NetLobby" parent="." instance=ExtResource("2_lobby")]

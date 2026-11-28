@@ -1,0 +1,134 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "0f5fe0c30918053d1a6afe8c08b4ac36b23a954edd325341ba7ecbb9a40b27c8",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "l": "#5d5e74",
+      "m": "#3e3e54",
+      "s": "#2c2b40",
+      "d": "#1c1a2b",
+      "t": "#0954d3",
+      "g": "#f7d44c",
+      "k": "#222034"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/icon_top_grad_gown_v03.png",
+      "sha256": "fa2d8e150df95e346c589aa237bc61d1dfb9452559ca52b48f66bf751f794af8",
+      "bytes": 338
+    },
+    {
+      "path": "preview-x6.png",
+      "sha256": "88608360d762551f0eaf7953767c40c1d9e35d627bc9eedd854d753defac441c",
+      "bytes": 672
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 2,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/icon_top_grad_gown_v03.pixelspec.json",
+        "sha256": "0f5fe0c30918053d1a6afe8c08b4ac36b23a954edd325341ba7ecbb9a40b27c8",
+        "bytes": 1161
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/icon_top_grad_gown_v03.png",
+        "sha256": "fa2d8e150df95e346c589aa237bc61d1dfb9452559ca52b48f66bf751f794af8",
+        "bytes": 338
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.5.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/icon_top_grad_gown_v03.png",
+        "variant": "base",
+        "frame": "icon_top_grad_gown_v03",
+        "visible": 358,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 7,
+        "orphans": 10,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          0,
+          1,
+          24,
+          22
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "icon_top_grad_gown_v03",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      24,
+      24
+    ],
+    "anchor_px": null,
+    "outline": "solid",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/icon_top_grad_gown_v03.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x6.png",
+      "scale": 6,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

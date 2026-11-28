@@ -21,6 +21,7 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	await _test_card_page()
 	await _test_wardrobe_page()
+	await _test_stage()
 	await _test_shell_offline()
 	await _test_shell_online()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -106,7 +107,15 @@ func _test_wardrobe_page() -> void:
 			"item_grad_gown", "item_santa_hat", "item_title_qua_mon", "item_intern_card"])
 	screen.show_page(WardrobeScreen.Page.WARDROBE)
 	await ticks(2)
-	check_eq(screen.find_child("Worn", true, false).get_child_count(), 8, "Đang mặc: a title and seven slots")
+	var stage := screen.find_child("Stage", true, false) as WardrobeStage
+	var slots := screen.find_child("Worn", true, false).find_children("Slot_*", "Button", true, false)
+	check_eq(slots.size(), WardrobeScreen.CATEGORIES.size(), "Đang mặc: ten icon slots (including Kính, Tóc, Màu)")
+	check(slots.all(func(b: Node) -> bool: return stage.get_global_rect().encloses((b as Control).get_global_rect())),
+			"on the sides of the stage")
+	for i in WardrobeScreen.CATEGORIES.size():
+		var tab := screen.find_child("Category_" + String(WardrobeScreen.CATEGORIES[i][0]), true, false) as Button
+		check(tab.tooltip_text == WardrobeScreen.CATEGORIES[i][1] and tab.find_children("*", "TextureRect", true, false).size() == 1,
+				"Tab %s: an icon and its name as a tooltip" % WardrobeScreen.CATEGORIES[i][1])
 	screen.show_category(1)
 	await ticks(1)
 	var tops := screen.entries(&"top")
@@ -115,18 +124,22 @@ func _test_wardrobe_page() -> void:
 	var grid := screen.find_child("Grid", true, false) as GridContainer
 	check(grid.columns == 6 and grid.get_child_count() == 11, "in a grid of six columns")
 	var youth := grid.get_node("Item_youth_union")
-	check(youth.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text == "Năm 2"), "A locked top shows its condition")
+	check((youth as Control).tooltip_text.contains("Năm 2"), "A locked top shows its condition in the tooltip")
+	check(youth.find_children("*", "Label", true, false).is_empty(), "and no tiny text in the cell")
 	var club: Dictionary = screen.entries(&"top").filter(func(e: Dictionary) -> bool: return e.id == &"club_shirt")[0]
 	check(club.new, "A milestone top not seen yet is new")
 	check(screen.has_new(), "so the tab has a red dot")
 	screen.press(&"club_shirt")
 	check_eq(screen.look.get_id(&"top"), &"club_shirt", "Pressing an owned top wears it at once")
+	check(stage.is_celebrating() and stage.facing() == &"down", "Wearing it turns the doll to the front and celebrates")
 	screen.press(&"youth_union")
 	check_eq(screen.look.get_id(&"top"), &"club_shirt", "a top not owned is not worn")
+	check(_text_in(screen.find_child("Detail", true, false)).contains("Mở khóa: Năm 2"), "its details show how to unlock it")
 	screen.press(&"grad_gown")
 	var doll := screen.find_child("Paperdoll", true, false) as Paperdoll
 	check(doll.layer_texture(&"bottom") == null, "The bachelor's gown covers the bottom in the preview")
-	screen.show_category(3)
+	(screen.find_child("Slot_bag", true, false) as Button).pressed.emit()
+	check_eq(WardrobeScreen.CATEGORIES[screen.category][0], &"bag", "A worn slot opens its category")
 	check(not screen.entries(&"top").filter(func(e: Dictionary) -> bool: return e.id == &"club_shirt")[0].new, "Leaving Áo marks its items seen")
 	screen.press(&"uit_red")
 	check_eq(screen.look.get_id(&"bag"), &"uit_red", "Balo: the UIT backpack goes on")
@@ -146,9 +159,24 @@ func _test_wardrobe_page() -> void:
 	check_eq(screen.look.title, &"item_title_qua_mon", "Danh hiệu: a title item is chosen")
 	screen.press(&"item_title_sv5t")
 	check_eq(screen.look.title, &"item_title_qua_mon", "a title not held is not")
+	# Decision #3 (PD-078): separate Glasses slot and unlocked Hair / Hair Colour in Wardrobe.
+	screen.show_category(7)
+	screen.press(&"glasses_square")
+	check_eq(screen.look.get_id(&"glasses"), &"glasses_square", "Kính: square glasses go on independently of hats")
+	screen.show_category(8)
+	screen.press(&"curly")
+	check_eq(screen.look.get_id(&"hair_style"), &"curly", "Tóc: hair style can be changed in the wardrobe")
+	screen.show_category(9)
+	screen.press(&"hair_dark_brown")
+	check_eq(screen.look.get_id(&"hair_colour"), &"hair_dark_brown", "Màu: hair colour can be changed in the wardrobe")
+	screen.show_category(6)
 	screen.show_page(WardrobeScreen.Page.WARDROBE)
 	await ticks(2)
 	_fits_all(screen, "Tủ đồ")
+	for node in screen.find_child("WardrobePage", true, false).find_children("*", "Label", true, false):
+		var label := node as Label
+		if label.is_visible_in_tree():
+			check(label.get_theme_font_size(&"font_size") >= 8, "Tủ đồ: '%s' is at least 8 px" % label.text)
 	Input.action_press(&"wardrobe_prev")
 	var event := InputEventAction.new()
 	event.action = &"wardrobe_prev"
@@ -162,12 +190,43 @@ func _test_wardrobe_page() -> void:
 	screen.close()
 	check(saved.size() == 1, "Closing saves the look once")
 	var stored := AvatarLook.from_json(saved[0][0], screen.catalog)
-	check(stored.get_id(&"accessory") == &"helmet_uit" and stored.get_id(&"top") == &"grad_gown" and stored.get_id(&"card") == &"intern"
-			and stored.title == &"item_title_qua_mon", "with the helmet, the gown, the intern card and the title")
+	check(stored.get_id(&"accessory") == &"helmet_uit" and stored.get_id(&"glasses") == &"glasses_square"
+			and stored.get_id(&"hair_style") == &"curly" and stored.get_id(&"hair_colour") == &"hair_dark_brown"
+			and stored.get_id(&"top") == &"grad_gown" and stored.get_id(&"card") == &"intern"
+			and stored.title == &"item_title_qua_mon", "with helmet + glasses + edited hair + gown + intern card + title")
 	screen.show_drl(STATE)
 	_open(screen, ["item_student_card"])
 	screen.close()
 	check_eq(saved.size(), 1, "Closing without a change saves nothing")
+	cell.queue_free()
+	await ticks(1)
+
+
+## The stage turns the doll by itself until the player turns it; opening the screen turns it on again.
+func _test_stage() -> void:
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var screen := (load(SCREEN) as PackedScene).instantiate() as WardrobeScreen
+	screen.settings_path = TEST_SETTINGS
+	cell.add_child(screen)
+	await ticks(1)
+	_open(screen, ["item_student_card"])
+	screen.show_page(WardrobeScreen.Page.WARDROBE)
+	await ticks(1)
+	var stage := screen.find_child("Stage", true, false) as WardrobeStage
+	check(stage.auto_turn and screen.facing() == &"down", "The doll faces front and turns by itself")
+	stage._process(WardrobeStage.AUTO_TURN_SECONDS + 0.01)
+	check_eq(screen.facing(), &"right", "a quarter turn after %s s" % WardrobeStage.AUTO_TURN_SECONDS)
+	(screen.find_child("RotateLeft", true, false) as Button).pressed.emit()
+	check(not stage.auto_turn and screen.facing() == &"down", "Turning it by hand stops the auto-turn")
+	stage._process(WardrobeStage.AUTO_TURN_SECONDS * 2)
+	check_eq(screen.facing(), &"down", "so it stays")
+	var doll := stage.doll()
+	check(doll.is_processing(), "The doll keeps its idle animation")
+	screen.close()
+	_open(screen, ["item_student_card"])
+	check(stage.auto_turn and screen.facing() == &"down", "Opening again faces front and turns by itself")
 	cell.queue_free()
 	await ticks(1)
 

@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 73
+    "review": 78
   },
   "assets": [
     {
@@ -2064,6 +2064,35 @@
       "manifest": "docs/art/manifests/char_paperdoll_v02_g12_layers_v01.json"
     },
     {
+      "id": "char_paperdoll_v03",
+      "category": "character",
+      "description": "Modular 24x32 semi-chibi paperdoll v03 (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_freshman_cap.png",
+      "expected_size": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/char_paperdoll_v03.json"
+    },
+    {
       "id": "class_aircon_v01",
       "category": "architecture",
       "description": "A wall air conditioner of the CLC classroom seen from above (audit Sprint 3), 7x18: the vent slot faces the room. Replaces a flat greybox rectangle of the same size and colour. Not a claim about the real room: its finishes are game-only (CAMPUS_REFERENCE.md).",
@@ -2453,6 +2482,35 @@
       "manifest": "docs/art/manifests/floor_terrazzo_v01.json"
     },
     {
+      "id": "minigame_headgear_v01",
+      "category": "character",
+      "description": "Side-view 40x36 chibi headgear & glasses overlays anchored to the `head` point of the 64x96 athlete_v02 rig across Basketball Versus, Head Football, and Badminton.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/shared/headgear_v01/mg_headgear_freshman_cap_v01.png",
+      "expected_size": {
+        "width": 40,
+        "height": 36,
+        "frame_width": 40,
+        "frame_height": 36
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/minigame_headgear_v01.json"
+    },
+    {
       "id": "npc_desk_staff_v01",
       "category": "character",
       "description": "Huy (provisional name), Chapter 1 card-desk staff (fictional): short black hair, white UIT polo with blue collar and cuffs, navy trousers. 16x24, 4 directions, idle only.",
@@ -2545,6 +2603,35 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/npc_guide_an_v01.json"
+    },
+    {
+      "id": "npc_portraits_v01",
+      "category": "ui",
+      "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and Lecturer Bien, matching DialogueBox %Portrait (48x48).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/npc/portraits/npc_gate_guard_default_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/dialogue_box.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/npc_portraits_v01.json"
     },
     {
       "id": "prop_class_chair_back_v01",
@@ -3116,6 +3203,35 @@
       "manifest": "docs/art/manifests/ui_g12_wardrobe_icons_v01.json"
     },
     {
+      "id": "ui_g12_wardrobe_icons_v02",
+      "category": "ui",
+      "description": "Dedicated 24x24 3/4-angled pixel-art icons for all 26 items, wardrobe categories, titles, and the new glasses slot (replaces cut_icon auto-crops).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/wardrobe/icons_v02/icon_admission_letter_v02.png",
+      "expected_size": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/wardrobe_screen.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_g12_wardrobe_icons_v02.json"
+    },
+    {
       "id": "ui_kit_wood_v1",
       "category": "ui",
       "description": "Wood UI kit for the online screens (G2b onward): a 128x112 atlas of 9-slice regions (panel, dialogue, tabs, buttons normal/hover/pressed, slot, tooltip, progress bar background/fill, close, keycap, sun icon). Region rectangles and patch margins are in game/assets/ui/kit/ui_kit_wood_v1.json; NinePatchRects and theme StyleBoxTextures cut their regions from this sheet. Matches the 'UI gỗ' colours of the Figma file x5P1rmDvcDGn8Jp3A7Yxiz.",
@@ -3324,6 +3440,39 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_title_gate_a_v01.json"
+    },
+    {
+      "id": "ui_wardrobe_icons_v03",
+      "category": "ui",
+      "description": "Six 24x24 wardrobe icons: distinct silhouettes for the tee, button-up shirt, hoodie, raincoat and bachelor's gown (v02 drew them all as polos), and a painter's palette for the hair-colour tab.",
+      "source_refs": {
+        "depends_on": [
+          "ui_g12_wardrobe_icons_v02",
+          "char_paperdoll_v03"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (codeart2d requested by the owner in chat, 2026-11-28): part maps in game/art_source/ui_wardrobe_icons_v03/make_icons_v03.py write PixelSpec files (specs/), rendered by codeart2d render_pixelspec.py --strict-qc (render/, codeart-meta.json art_source code, QA pass). Cloth colours come from the matching char_paperdoll_v03 top sheets; palette dots from the AvatarCatalog hair_colour ramps; outline #222034; binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/wardrobe/icons_v03/icon_tab_hair_colour_v03.png",
+      "expected_size": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/wardrobe_screen.tscn",
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending owner review (wardrobe redesign, dev branch).",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_wardrobe_icons_v03.json"
     },
     {
       "id": "uit_asphalt_v02",

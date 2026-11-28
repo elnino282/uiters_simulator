@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="NPCDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="NPCDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://data/dialogue/an_desk_default.tres" id="2_dialogue"]
-
-[ext_resource type="SpriteFrames" path="res://assets/npc/npc_guide_an_v01_frames.tres" id="3_frames"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_guide_an_default_v01.png" id="p_default"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_guide_an_happy_v01.png" id="p_happy"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_guide_an_thinking_v01.png" id="p_thinking"]
 
 [resource]
 script = ExtResource("1_npc")
@@ -11,7 +12,7 @@ npc_id = &"npc_guide_an"
 display_name = "An"
 role = "Cán bộ quầy nhận thẻ tân sinh viên trong sảnh tòa A, đứng yên sau quầy; trao thẻ sinh viên kèm dây đeo (G5; nhân vật hư cấu, vị trí quầy chưa xác minh)."
 dialogue = ExtResource("2_dialogue")
-sprite_frames = ExtResource("3_frames")
 tint = Color(1, 1, 1, 1)
-avatar_json = "{\"skin\":\"skin_light\",\"hair_style\":\"bun\",\"hair_colour\":\"hair_black\",\"top\":\"uit_polo\",\"bottom\":\"kaki\",\"lanyard\":true}"
+avatar_json = "{\"skin\":\"skin_light\",\"hair_style\":\"bun\",\"hair_colour\":\"hair_dark_brown\",\"glasses\":\"glasses_round\",\"top\":\"uit_polo\",\"bottom\":\"skirt_navy\",\"held\":\"uit_folder\",\"lanyard\":true}"
 facing = Vector2(0, 1)
+portraits = Dictionary[StringName, Texture2D]({&"default": ExtResource("p_default"), &"happy": ExtResource("p_happy"), &"thinking": ExtResource("p_thinking")})

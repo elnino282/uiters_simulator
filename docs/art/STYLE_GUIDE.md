@@ -12,11 +12,10 @@ require repainting existing art.
   frame size, ground anchor and footprint in their manifest before production.
 - Reference viewport: 640×360. Work at native resolution; preview at integer zoom.
 - Characters: NPC art defaults to 16×24 frames, roughly 8px head and 16px body/legs,
-  with the feet anchored at bottom center. **Players and student NPCs are the 16×32
-  paperdoll** (`char_paperdoll_v02`, G4, approved by the owner 2026-11-16; GDD §5):
-  layered sheets of 7 × 4 frames (idle0, idle1, walk0–3, sit × down, left, right, up),
-  feet at the bottom centre. Keep the same anchor and canvas across idle/walk
-  directions. The old 64×96 placeholder atlas stays for the NPCs that still use it.
+  with the feet anchored at bottom center. **Players and campus role NPCs use the 24×32
+  semi-chibi paperdoll** (`char_paperdoll_v03`, PD-078, approved for `dev` playtest 2026-11-28, superseding `char_paperdoll_v02` 16×32):
+  layered sheets of 12 × 4 frames (`idle0`, `idle1`, `blink`, `walk0..5`, `sit`, `raise_hand`, `item_overhead` × `down`, `left`, `right`, `up`, `288×128 px`),
+  feet at bottom centre (`offset = Vector2(-12, -24)`). Keep the same anchor and canvas across all layers and directions.
 - Architecture is gameplay-scaled, not a surveyed model. Do not infer gate
   dimensions, lettering, logos, entrances or building functions from this guide.
 

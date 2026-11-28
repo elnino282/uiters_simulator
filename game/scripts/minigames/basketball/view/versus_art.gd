@@ -12,6 +12,9 @@ const COURT_ART := "res://data/minigames/basketball/side_court_v02.json"
 const ATHLETE_FRAMES := "res://data/minigames/basketball/athlete_v02_frames.json"
 const CATALOG: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 const SWAP_SHADER: Shader = preload("res://assets/characters/paperdoll_swap.gdshader")
+const HEADGEAR_DIR := "res://assets/minigames/shared/headgear_v01/mg_headgear_%s_v01.png"
+const GLASSES_OFFSET := Vector2(-21.0, -19.0)
+const HAT_OFFSET := Vector2(-21.0, -24.0)
 const TEAMS: PackedStringArray = ["red", "green"]
 
 ## The court set's table.
@@ -113,6 +116,32 @@ static func swap_material(look: AvatarLook) -> ShaderMaterial:
 	material.set_shader_parameter(&"skin_to", skin.ramp if skin != null else CATALOG.skin_key)
 	material.set_shader_parameter(&"hair_to", hair.ramp if hair != null else CATALOG.hair_key)
 	return material
+
+
+## Side-view chibi headgear & glasses overlays (`[texture, offset]`) synced from `look` (PD-080).
+static func headgear_entries(look: AvatarLook) -> Array[Array]:
+	if look == null:
+		return []
+	var out: Array[Array] = []
+	var gl_id := look.get_id(&"glasses")
+	if not gl_id.is_empty():
+		var gl_path := HEADGEAR_DIR % String(gl_id)
+		if ResourceLoader.exists(gl_path):
+			out.append([load(gl_path) as Texture2D, GLASSES_OFFSET])
+	var hat_id := look.get_id(&"accessory")
+	if not hat_id.is_empty():
+		var hat_path := HEADGEAR_DIR % String(hat_id)
+		if ResourceLoader.exists(hat_path):
+			out.append([load(hat_path) as Texture2D, HAT_OFFSET])
+	return out
+
+
+## Draws `look`'s glasses and hat centered on `head_anchor` in an already-oriented canvas (`AthleteView._draw`).
+static func draw_headgear(canvas: CanvasItem, look: AvatarLook, head_anchor: Vector2) -> void:
+	for pair: Array in headgear_entries(look):
+		var tex := pair[0] as Texture2D
+		if tex != null:
+			canvas.draw_texture(tex, (head_anchor + (pair[1] as Vector2)).round())
 
 
 ## A look for someone whose own look this screen does not know (the computer player, a remote player): the same

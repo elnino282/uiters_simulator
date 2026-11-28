@@ -7,10 +7,17 @@ extends Resource
 @export var display_name: String
 @export_multiline var role: String
 @export var dialogue: DialogueData
-## Null keeps the scene's placeholder frames (the existing player frames).
+## Legacy fallback frames when `avatar_json` is empty.
 @export var sprite_frames: SpriteFrames
-## Placeholder distinction until approved NPC art exists.
 @export var tint: Color = Color.WHITE
-## A student NPC drawn as a paperdoll (G4): an AvatarLook JSON. Empty keeps the frames above.
+## Paperdoll look JSON (G4, PD-078).
 @export var avatar_json: String = ""
 @export var facing: Vector2 = Vector2.DOWN
+## Optional 48x48 bust-up dialogue portraits keyed by expression (`default`, `happy`, `thinking`; PD-080).
+@export var portraits: Dictionary[StringName, Texture2D] = {}
+
+
+func portrait_for(expression: StringName = &"default") -> Texture2D:
+	if portraits.has(expression):
+		return portraits[expression]
+	return portraits.get(&"default", null)

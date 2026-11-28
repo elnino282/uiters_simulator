@@ -4,6 +4,8 @@ extends Resource
 
 @export var speaker: String
 @export_multiline var text: String
+## Portrait expression shown on DialogueBox when the speaker has portraits (`default`, `happy`, `thinking`; PD-080).
+@export var expression: StringName = &"default"
 ## Shown only if every listed GameState flag is true (GameState.ITEM_FLAGS). Empty = always.
 @export var requires_flags: Array[StringName] = []
 ## Hidden if any listed GameState flag is true. Empty = never hidden.

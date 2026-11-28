@@ -63,6 +63,7 @@
 [ext_resource type="Script" path="res://scripts/ui/player_picker.gd" id="g12_picker"]
 [ext_resource type="PackedScene" path="res://scenes/ui/reward_dialog.tscn" id="g12_reward"]
 [ext_resource type="PackedScene" path="res://scenes/ui/celebration.tscn" id="g12_celebration"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="v03_item_catalog"]
 
 [node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration")]
 script = ExtResource("1_shell")
@@ -106,7 +107,7 @@ objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 toast = NodePath("../HUD/Toast")
 quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
-items = Array[ExtResource("7_item_script")]([ExtResource("8_item_letter"), ExtResource("9_item_card"), ExtResource("10_item_shirt"), ExtResource("27_item_cap"), ExtResource("32_item_headband"), ExtResource("33_item_headphones"), ExtResource("g12_item_faculty_shirt"), ExtResource("g12_item_uit_backpack_red"), ExtResource("g12_item_uit_backpack_yellow"), ExtResource("g12_item_uit_helmet"), ExtResource("g12_item_portrait_frame"), ExtResource("g12_item_title_qua_mon"), ExtResource("g12_item_club_shirt"), ExtResource("g12_item_youth_union_shirt"), ExtResource("g12_item_raincoat"), ExtResource("g12_item_power_strip"), ExtResource("g12_item_mhx_shirt"), ExtResource("g12_item_xyt_shirt"), ExtResource("g12_item_title_sv5t"), ExtResource("g12_item_title_english"), ExtResource("g12_item_intern_card"), ExtResource("g12_item_thesis"), ExtResource("g12_item_grad_gown"), ExtResource("g12_item_grad_cap"), ExtResource("g12_item_diploma"), ExtResource("g12_item_santa_hat")])
+item_catalog = ExtResource("v03_item_catalog")
 
 [node name="Net" type="Node" parent="."]
 script = ExtResource("11_net_client")

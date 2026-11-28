@@ -51,6 +51,12 @@ Design: [PROGRESSION.md](PROGRESSION.md). No autoload or plugin; schema 5 (a mig
   (per-device "seen" list in `LocalSettings`) and limited states; pressing wears at once and closing saves once. The
   menu's first tab carries a red dot (`GameMenu.set_tab_dot`) while something new is unseen. The server's strict look
   check covers the new kinds and the title through `owned_options`.
+- **Wardrobe stage (2026-11-28, `dev`).** The Tủ đồ page is a "Sân khấu nhân vật": `WardrobeStage`
+  (`scripts/ui/wardrobe_stage.gd`, a code-built `Control`) owns the preview only: the room backdrop and platform drawn
+  on whole pixels, the `Paperdoll` ×4 with its `OverheadLabels`, the auto-turn (a quarter every 2.5 s until the player
+  turns it; `reset()` on open) and the celebration when something is worn (`celebrate()`: face front, 4 px hop,
+  pixel sparkles). `WardrobeScreen` keeps the model and places the ten worn icon slots on the stage's sides, the icon
+  category tabs (icons in `CATEGORIES[i][2]`), the ×2 icon grid (in a `ScrollContainer`) and the details.
 
 ## UIT Badminton (PD-074; playtest build 2026-11-25, rules and art 2026-11-26, campus, stamina and slide 2026-11-27)
 

@@ -2,39 +2,83 @@
 
 [ext_resource type="Script" path="res://scripts/avatar/avatar_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://scripts/avatar/avatar_option.gd" id="2_option"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_short.png" id="t_hair_short"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_side_part.png" id="t_hair_side_part"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_curly.png" id="t_hair_curly"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_ponytail.png" id="t_hair_ponytail"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_long.png" id="t_hair_long"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_hair_bun.png" id="t_hair_bun"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_tee.png" id="t_top_tee"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_shirt.png" id="t_top_shirt"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_hoodie.png" id="t_top_hoodie"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_uit_polo.png" id="t_top_uit_polo"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_faculty_shirt.png" id="t_top_faculty_shirt"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_club_shirt.png" id="t_top_club_shirt"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_youth_union.png" id="t_top_youth_union"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_raincoat.png" id="t_top_raincoat"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_mhx.png" id="t_top_mhx"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_xyt.png" id="t_top_xyt"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_grad_gown.png" id="t_top_grad_gown"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bottom_jeans.png" id="t_bottom_jeans"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bottom_kaki.png" id="t_bottom_kaki"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_headphones.png" id="t_accessory_headphones"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_headband.png" id="t_accessory_headband"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_freshman_cap.png" id="t_accessory_freshman_cap"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_helmet_uit.png" id="t_accessory_helmet_uit"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_grad_cap.png" id="t_accessory_grad_cap"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_santa_hat.png" id="t_accessory_santa_hat"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bag_uit_red.png" id="t_bag_uit_red"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_bag_uit_yellow.png" id="t_bag_uit_yellow"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_held_power_strip.png" id="t_held_power_strip"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_held_thesis.png" id="t_held_thesis"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_held_diploma.png" id="t_held_diploma"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_lanyard.png" id="t_lanyard"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_lanyard_intern.png" id="t_lanyard_intern"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v02/char_paperdoll_v02_body.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_short.png" id="sh_hair_short"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_short_v02.png" id="ic_icon_hair_short_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_side_part.png" id="sh_hair_side_part"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_side_part_v02.png" id="ic_icon_hair_side_part_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_curly.png" id="sh_hair_curly"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_curly_v02.png" id="ic_icon_hair_curly_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_ponytail.png" id="sh_hair_ponytail"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_ponytail_v02.png" id="ic_icon_hair_ponytail_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_long.png" id="sh_hair_long"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_long_v02.png" id="ic_icon_hair_long_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_bun.png" id="sh_hair_bun"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_bun_v02.png" id="ic_icon_hair_bun_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver.png" id="sh_hair_lecturer_silver"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_square.png" id="sh_glasses_square"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_glasses_square_v02.png" id="ic_icon_glasses_square_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_round.png" id="sh_glasses_round"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_glasses_round_v02.png" id="ic_icon_glasses_round_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_tee.png" id="sh_top_tee"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_tee_v03.png" id="ic_icon_top_tee_v03"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_shirt.png" id="sh_top_shirt"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_shirt_v03.png" id="ic_icon_top_shirt_v03"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_hoodie.png" id="sh_top_hoodie"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_hoodie_v03.png" id="ic_icon_top_hoodie_v03"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_uit_polo.png" id="sh_top_uit_polo"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_uit_polo_v02.png" id="ic_icon_top_uit_polo_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_faculty_shirt.png" id="sh_top_faculty_shirt"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_faculty_shirt_v02.png" id="ic_icon_top_faculty_shirt_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_club_shirt.png" id="sh_top_club_shirt"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_club_shirt_v02.png" id="ic_icon_top_club_shirt_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_youth_union.png" id="sh_top_youth_union"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_youth_union_v02.png" id="ic_icon_top_youth_union_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_raincoat.png" id="sh_top_raincoat"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_raincoat_v03.png" id="ic_icon_top_raincoat_v03"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_mhx.png" id="sh_top_mhx"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_mhx_v02.png" id="ic_icon_top_mhx_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_xyt.png" id="sh_top_xyt"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_xyt_v02.png" id="ic_icon_top_xyt_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_grad_gown.png" id="sh_top_grad_gown"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_grad_gown_v03.png" id="ic_icon_top_grad_gown_v03"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_guard_uniform.png" id="sh_top_guard_uniform"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_lecturer_vest.png" id="sh_top_lecturer_vest"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_jeans.png" id="sh_bottom_jeans"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bottom_jeans_v02.png" id="ic_icon_bottom_jeans_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_kaki.png" id="sh_bottom_kaki"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bottom_kaki_v02.png" id="ic_icon_bottom_kaki_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_slacks_navy.png" id="sh_bottom_slacks_navy"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_skirt_navy.png" id="sh_bottom_skirt_navy"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_headphones.png" id="sh_accessory_headphones"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_headphones_v02.png" id="ic_icon_hat_headphones_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_headband.png" id="sh_accessory_headband"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_headband_v02.png" id="ic_icon_hat_headband_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_freshman_cap.png" id="sh_accessory_freshman_cap"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_freshman_cap_v02.png" id="ic_icon_hat_freshman_cap_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_helmet_uit.png" id="sh_accessory_helmet_uit"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_helmet_uit_v02.png" id="ic_icon_hat_helmet_uit_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_grad_cap.png" id="sh_accessory_grad_cap"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_grad_cap_v02.png" id="ic_icon_hat_grad_cap_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_santa_hat.png" id="sh_accessory_santa_hat"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_santa_hat_v02.png" id="ic_icon_hat_santa_hat_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_guard_cap.png" id="sh_accessory_guard_cap"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bag_uit_red.png" id="sh_bag_uit_red"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bag_uit_red_v02.png" id="ic_icon_bag_uit_red_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bag_uit_yellow.png" id="sh_bag_uit_yellow"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bag_uit_yellow_v02.png" id="ic_icon_bag_uit_yellow_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_power_strip.png" id="sh_held_power_strip"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_held_power_strip_v02.png" id="ic_icon_held_power_strip_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_thesis.png" id="sh_held_thesis"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_held_thesis_v02.png" id="ic_icon_held_thesis_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_diploma.png" id="sh_held_diploma"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_held_diploma_v02.png" id="ic_icon_held_diploma_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_uit_folder.png" id="sh_held_uit_folder"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_lecture_notes.png" id="sh_held_lecture_notes"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_lanyard.png" id="sh_lanyard"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_card_student_v02.png" id="ic_icon_card_student_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_lanyard_intern.png" id="sh_lanyard_intern"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_card_intern_v02.png" id="ic_icon_card_intern_v02"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_body.png" id="sh_body"]
 
 [sub_resource type="Resource" id="skin_skin_light"]
 script = ExtResource("2_option")
@@ -58,37 +102,51 @@ ramp = PackedColorArray(0.827451, 0.603922, 0.447059, 1, 0.72549, 0.466667, 0.35
 script = ExtResource("2_option")
 id = &"short"
 display_name = "Ngắn gọn"
-texture = ExtResource("t_hair_short")
+texture = ExtResource("sh_hair_short")
+icon = ExtResource("ic_icon_hair_short_v02")
 
 [sub_resource type="Resource" id="hair_style_side_part"]
 script = ExtResource("2_option")
 id = &"side_part"
 display_name = "Rẽ ngôi"
-texture = ExtResource("t_hair_side_part")
+texture = ExtResource("sh_hair_side_part")
+icon = ExtResource("ic_icon_hair_side_part_v02")
 
 [sub_resource type="Resource" id="hair_style_curly"]
 script = ExtResource("2_option")
 id = &"curly"
 display_name = "Uốn nhẹ"
-texture = ExtResource("t_hair_curly")
+texture = ExtResource("sh_hair_curly")
+icon = ExtResource("ic_icon_hair_curly_v02")
 
 [sub_resource type="Resource" id="hair_style_ponytail"]
 script = ExtResource("2_option")
 id = &"ponytail"
 display_name = "Buộc đuôi ngựa"
-texture = ExtResource("t_hair_ponytail")
+texture = ExtResource("sh_hair_ponytail")
+icon = ExtResource("ic_icon_hair_ponytail_v02")
 
 [sub_resource type="Resource" id="hair_style_long"]
 script = ExtResource("2_option")
 id = &"long"
 display_name = "Dài thẳng"
-texture = ExtResource("t_hair_long")
+texture = ExtResource("sh_hair_long")
+icon = ExtResource("ic_icon_hair_long_v02")
 
 [sub_resource type="Resource" id="hair_style_bun"]
 script = ExtResource("2_option")
 id = &"bun"
 display_name = "Búi tóc"
-texture = ExtResource("t_hair_bun")
+texture = ExtResource("sh_hair_bun")
+icon = ExtResource("ic_icon_hair_bun_v02")
+
+[sub_resource type="Resource" id="hair_style_lecturer_silver"]
+script = ExtResource("2_option")
+id = &"lecturer_silver"
+display_name = "Rẽ ngôi điểm bạc"
+texture = ExtResource("sh_hair_lecturer_silver")
+locked = true
+npc_only = true
 
 [sub_resource type="Resource" id="hair_colour_hair_black"]
 script = ExtResource("2_option")
@@ -126,29 +184,47 @@ id = &"hair_red"
 display_name = "Đỏ"
 ramp = PackedColorArray(0.85098, 0.478431, 0.360784, 1, 0.709804, 0.321569, 0.290196, 1, 0.545098, 0.227451, 0.243137, 1, 0.396078, 0.164706, 0.231373, 1)
 
+[sub_resource type="Resource" id="glasses_glasses_square"]
+script = ExtResource("2_option")
+id = &"glasses_square"
+display_name = "Kính vuông IT"
+texture = ExtResource("sh_glasses_square")
+icon = ExtResource("ic_icon_glasses_square_v02")
+
+[sub_resource type="Resource" id="glasses_glasses_round"]
+script = ExtResource("2_option")
+id = &"glasses_round"
+display_name = "Kính gọng tròn"
+texture = ExtResource("sh_glasses_round")
+icon = ExtResource("ic_icon_glasses_round_v02")
+
 [sub_resource type="Resource" id="top_tee"]
 script = ExtResource("2_option")
 id = &"tee"
 display_name = "Áo thun"
-texture = ExtResource("t_top_tee")
+texture = ExtResource("sh_top_tee")
+icon = ExtResource("ic_icon_top_tee_v03")
 
 [sub_resource type="Resource" id="top_shirt"]
 script = ExtResource("2_option")
 id = &"shirt"
 display_name = "Sơ mi"
-texture = ExtResource("t_top_shirt")
+texture = ExtResource("sh_top_shirt")
+icon = ExtResource("ic_icon_top_shirt_v03")
 
 [sub_resource type="Resource" id="top_hoodie"]
 script = ExtResource("2_option")
 id = &"hoodie"
 display_name = "Hoodie"
-texture = ExtResource("t_top_hoodie")
+texture = ExtResource("sh_top_hoodie")
+icon = ExtResource("ic_icon_top_hoodie_v03")
 
 [sub_resource type="Resource" id="top_uit_polo"]
 script = ExtResource("2_option")
 id = &"uit_polo"
 display_name = "Polo UIT"
-texture = ExtResource("t_top_uit_polo")
+texture = ExtResource("sh_top_uit_polo")
+icon = ExtResource("ic_icon_top_uit_polo_v02")
 locked = true
 unlock_hint = "Nhận ở tòa A"
 
@@ -156,7 +232,8 @@ unlock_hint = "Nhận ở tòa A"
 script = ExtResource("2_option")
 id = &"faculty_shirt"
 display_name = "Áo khoa"
-texture = ExtResource("t_top_faculty_shirt")
+texture = ExtResource("sh_top_faculty_shirt")
+icon = ExtResource("ic_icon_top_faculty_shirt_v02")
 locked = true
 unlock_hint = "Năm 1"
 
@@ -164,7 +241,8 @@ unlock_hint = "Năm 1"
 script = ExtResource("2_option")
 id = &"club_shirt"
 display_name = "Áo CLB"
-texture = ExtResource("t_top_club_shirt")
+texture = ExtResource("sh_top_club_shirt")
+icon = ExtResource("ic_icon_top_club_shirt_v02")
 locked = true
 unlock_hint = "Năm 2"
 
@@ -172,7 +250,8 @@ unlock_hint = "Năm 2"
 script = ExtResource("2_option")
 id = &"youth_union"
 display_name = "Áo thanh niên Đoàn"
-texture = ExtResource("t_top_youth_union")
+texture = ExtResource("sh_top_youth_union")
+icon = ExtResource("ic_icon_top_youth_union_v02")
 locked = true
 unlock_hint = "Năm 2"
 
@@ -180,7 +259,8 @@ unlock_hint = "Năm 2"
 script = ExtResource("2_option")
 id = &"raincoat"
 display_name = "Áo mưa"
-texture = ExtResource("t_top_raincoat")
+texture = ExtResource("sh_top_raincoat")
+icon = ExtResource("ic_icon_top_raincoat_v03")
 locked = true
 unlock_hint = "Mốc 300 ĐRL"
 
@@ -188,7 +268,8 @@ unlock_hint = "Mốc 300 ĐRL"
 script = ExtResource("2_option")
 id = &"mhx"
 display_name = "Áo Mùa hè xanh"
-texture = ExtResource("t_top_mhx")
+texture = ExtResource("sh_top_mhx")
+icon = ExtResource("ic_icon_top_mhx_v02")
 locked = true
 unlock_hint = "Năm 3"
 
@@ -196,7 +277,8 @@ unlock_hint = "Năm 3"
 script = ExtResource("2_option")
 id = &"xyt"
 display_name = "Áo Xuân yêu thương"
-texture = ExtResource("t_top_xyt")
+texture = ExtResource("sh_top_xyt")
+icon = ExtResource("ic_icon_top_xyt_v02")
 locked = true
 unlock_hint = "Năm 3"
 
@@ -204,28 +286,64 @@ unlock_hint = "Năm 3"
 script = ExtResource("2_option")
 id = &"grad_gown"
 display_name = "Áo cử nhân"
-texture = ExtResource("t_top_grad_gown")
+texture = ExtResource("sh_top_grad_gown")
+icon = ExtResource("ic_icon_top_grad_gown_v03")
 full_body = true
 locked = true
 unlock_hint = "Tốt nghiệp"
+
+[sub_resource type="Resource" id="top_guard_uniform"]
+script = ExtResource("2_option")
+id = &"guard_uniform"
+display_name = "Đồng phục bảo vệ"
+texture = ExtResource("sh_top_guard_uniform")
+locked = true
+npc_only = true
+
+[sub_resource type="Resource" id="top_lecturer_vest"]
+script = ExtResource("2_option")
+id = &"lecturer_vest"
+display_name = "Áo giảng viên"
+texture = ExtResource("sh_top_lecturer_vest")
+locked = true
+npc_only = true
 
 [sub_resource type="Resource" id="bottom_jeans"]
 script = ExtResource("2_option")
 id = &"jeans"
 display_name = "Jeans"
-texture = ExtResource("t_bottom_jeans")
+texture = ExtResource("sh_bottom_jeans")
+icon = ExtResource("ic_icon_bottom_jeans_v02")
 
 [sub_resource type="Resource" id="bottom_kaki"]
 script = ExtResource("2_option")
 id = &"kaki"
 display_name = "Kaki"
-texture = ExtResource("t_bottom_kaki")
+texture = ExtResource("sh_bottom_kaki")
+icon = ExtResource("ic_icon_bottom_kaki_v02")
+
+[sub_resource type="Resource" id="bottom_slacks_navy"]
+script = ExtResource("2_option")
+id = &"slacks_navy"
+display_name = "Quần tây xanh đen"
+texture = ExtResource("sh_bottom_slacks_navy")
+locked = true
+npc_only = true
+
+[sub_resource type="Resource" id="bottom_skirt_navy"]
+script = ExtResource("2_option")
+id = &"skirt_navy"
+display_name = "Chân váy xanh"
+texture = ExtResource("sh_bottom_skirt_navy")
+locked = true
+npc_only = true
 
 [sub_resource type="Resource" id="accessory_headphones"]
 script = ExtResource("2_option")
 id = &"headphones"
 display_name = "Tai nghe"
-texture = ExtResource("t_accessory_headphones")
+texture = ExtResource("sh_accessory_headphones")
+icon = ExtResource("ic_icon_hat_headphones_v02")
 locked = true
 unlock_hint = "Khóa · Piano hạng A"
 
@@ -233,7 +351,8 @@ unlock_hint = "Khóa · Piano hạng A"
 script = ExtResource("2_option")
 id = &"headband"
 display_name = "Băng đô"
-texture = ExtResource("t_accessory_headband")
+texture = ExtResource("sh_accessory_headband")
+icon = ExtResource("ic_icon_hat_headband_v02")
 locked = true
 unlock_hint = "Khóa · 20 quả bóng rổ"
 
@@ -241,7 +360,8 @@ unlock_hint = "Khóa · 20 quả bóng rổ"
 script = ExtResource("2_option")
 id = &"freshman_cap"
 display_name = "Mũ tân SV"
-texture = ExtResource("t_accessory_freshman_cap")
+texture = ExtResource("sh_accessory_freshman_cap")
+icon = ExtResource("ic_icon_hat_freshman_cap_v02")
 locked = true
 unlock_hint = "Khóa · Nhận ở tòa A"
 
@@ -249,7 +369,8 @@ unlock_hint = "Khóa · Nhận ở tòa A"
 script = ExtResource("2_option")
 id = &"helmet_uit"
 display_name = "Mũ bảo hiểm UIT"
-texture = ExtResource("t_accessory_helmet_uit")
+texture = ExtResource("sh_accessory_helmet_uit")
+icon = ExtResource("ic_icon_hat_helmet_uit_v02")
 locked = true
 unlock_hint = "Khóa · Năm 1"
 
@@ -257,7 +378,8 @@ unlock_hint = "Khóa · Năm 1"
 script = ExtResource("2_option")
 id = &"grad_cap"
 display_name = "Mũ cử nhân"
-texture = ExtResource("t_accessory_grad_cap")
+texture = ExtResource("sh_accessory_grad_cap")
+icon = ExtResource("ic_icon_hat_grad_cap_v02")
 locked = true
 unlock_hint = "Khóa · Tốt nghiệp"
 
@@ -265,15 +387,25 @@ unlock_hint = "Khóa · Tốt nghiệp"
 script = ExtResource("2_option")
 id = &"santa_hat"
 display_name = "Mũ Noel"
-texture = ExtResource("t_accessory_santa_hat")
+texture = ExtResource("sh_accessory_santa_hat")
+icon = ExtResource("ic_icon_hat_santa_hat_v02")
 locked = true
 unlock_hint = "Khóa · Sự kiện"
+
+[sub_resource type="Resource" id="accessory_guard_cap"]
+script = ExtResource("2_option")
+id = &"guard_cap"
+display_name = "Mũ bảo vệ"
+texture = ExtResource("sh_accessory_guard_cap")
+locked = true
+npc_only = true
 
 [sub_resource type="Resource" id="bag_uit_red"]
 script = ExtResource("2_option")
 id = &"uit_red"
 display_name = "Balo UIT viền đỏ"
-texture = ExtResource("t_bag_uit_red")
+texture = ExtResource("sh_bag_uit_red")
+icon = ExtResource("ic_icon_bag_uit_red_v02")
 locked = true
 unlock_hint = "Khóa · Năm 1"
 
@@ -281,7 +413,8 @@ unlock_hint = "Khóa · Năm 1"
 script = ExtResource("2_option")
 id = &"uit_yellow"
 display_name = "Balo UIT viền vàng"
-texture = ExtResource("t_bag_uit_yellow")
+texture = ExtResource("sh_bag_uit_yellow")
+icon = ExtResource("ic_icon_bag_uit_yellow_v02")
 locked = true
 unlock_hint = "Khóa · Năm 1"
 
@@ -289,7 +422,8 @@ unlock_hint = "Khóa · Năm 1"
 script = ExtResource("2_option")
 id = &"power_strip"
 display_name = "Ổ cắm điện"
-texture = ExtResource("t_held_power_strip")
+texture = ExtResource("sh_held_power_strip")
+icon = ExtResource("ic_icon_held_power_strip_v02")
 locked = true
 unlock_hint = "Khóa · Mốc 300 ĐRL"
 
@@ -297,7 +431,8 @@ unlock_hint = "Khóa · Mốc 300 ĐRL"
 script = ExtResource("2_option")
 id = &"thesis"
 display_name = "Quyển khóa luận"
-texture = ExtResource("t_held_thesis")
+texture = ExtResource("sh_held_thesis")
+icon = ExtResource("ic_icon_held_thesis_v02")
 locked = true
 unlock_hint = "Khóa · Mốc 700 ĐRL"
 
@@ -305,36 +440,56 @@ unlock_hint = "Khóa · Mốc 700 ĐRL"
 script = ExtResource("2_option")
 id = &"diploma"
 display_name = "Bằng tốt nghiệp"
-texture = ExtResource("t_held_diploma")
+texture = ExtResource("sh_held_diploma")
+icon = ExtResource("ic_icon_held_diploma_v02")
 locked = true
 unlock_hint = "Khóa · Tốt nghiệp"
+
+[sub_resource type="Resource" id="held_uit_folder"]
+script = ExtResource("2_option")
+id = &"uit_folder"
+display_name = "Bìa hồ sơ UIT"
+texture = ExtResource("sh_held_uit_folder")
+locked = true
+npc_only = true
+
+[sub_resource type="Resource" id="held_lecture_notes"]
+script = ExtResource("2_option")
+id = &"lecture_notes"
+display_name = "Giáo trình"
+texture = ExtResource("sh_held_lecture_notes")
+locked = true
+npc_only = true
 
 [sub_resource type="Resource" id="card_student"]
 script = ExtResource("2_option")
 id = &"student"
 display_name = "Thẻ SV"
-texture = ExtResource("t_lanyard")
+texture = ExtResource("sh_lanyard")
+icon = ExtResource("ic_icon_card_student_v02")
 
 [sub_resource type="Resource" id="card_intern"]
 script = ExtResource("2_option")
 id = &"intern"
 display_name = "Thẻ thực tập"
-texture = ExtResource("t_lanyard_intern")
+texture = ExtResource("sh_lanyard_intern")
+icon = ExtResource("ic_icon_card_intern_v02")
 locked = true
 unlock_hint = "Khóa · Năm 4"
 
 [resource]
 script = ExtResource("1_catalog")
-body = ExtResource("t_body")
-lanyard = ExtResource("t_lanyard")
+body = ExtResource("sh_body")
+lanyard = ExtResource("sh_lanyard")
 skin_key = PackedColorArray(1, 0.890196, 0.760784, 1, 0.964706, 0.811765, 0.65098, 1, 0.858824, 0.627451, 0.486275, 1, 0.658824, 0.407843, 0.352941, 1)
 hair_key = PackedColorArray(0.764706, 0.521569, 0.345098, 1, 0.607843, 0.392157, 0.25098, 1, 0.466667, 0.27451, 0.192157, 1, 0.333333, 0.184314, 0.152941, 1)
 skin_tones = Array[ExtResource("2_option")]([SubResource("skin_skin_light"), SubResource("skin_skin_medium"), SubResource("skin_skin_tan")])
-hair_styles = Array[ExtResource("2_option")]([SubResource("hair_style_short"), SubResource("hair_style_side_part"), SubResource("hair_style_curly"), SubResource("hair_style_ponytail"), SubResource("hair_style_long"), SubResource("hair_style_bun")])
+hair_styles = Array[ExtResource("2_option")]([SubResource("hair_style_short"), SubResource("hair_style_side_part"), SubResource("hair_style_curly"), SubResource("hair_style_ponytail"), SubResource("hair_style_long"), SubResource("hair_style_bun"), SubResource("hair_style_lecturer_silver")])
 hair_colours = Array[ExtResource("2_option")]([SubResource("hair_colour_hair_black"), SubResource("hair_colour_hair_dark_brown"), SubResource("hair_colour_hair_brown"), SubResource("hair_colour_hair_blonde"), SubResource("hair_colour_hair_grey"), SubResource("hair_colour_hair_red")])
-tops = Array[ExtResource("2_option")]([SubResource("top_tee"), SubResource("top_shirt"), SubResource("top_hoodie"), SubResource("top_uit_polo"), SubResource("top_faculty_shirt"), SubResource("top_club_shirt"), SubResource("top_youth_union"), SubResource("top_raincoat"), SubResource("top_mhx"), SubResource("top_xyt"), SubResource("top_grad_gown")])
-bottoms = Array[ExtResource("2_option")]([SubResource("bottom_jeans"), SubResource("bottom_kaki")])
-accessories = Array[ExtResource("2_option")]([SubResource("accessory_headphones"), SubResource("accessory_headband"), SubResource("accessory_freshman_cap"), SubResource("accessory_helmet_uit"), SubResource("accessory_grad_cap"), SubResource("accessory_santa_hat")])
+glasses = Array[ExtResource("2_option")]([SubResource("glasses_glasses_square"), SubResource("glasses_glasses_round")])
+tops = Array[ExtResource("2_option")]([SubResource("top_tee"), SubResource("top_shirt"), SubResource("top_hoodie"), SubResource("top_uit_polo"), SubResource("top_faculty_shirt"), SubResource("top_club_shirt"), SubResource("top_youth_union"), SubResource("top_raincoat"), SubResource("top_mhx"), SubResource("top_xyt"), SubResource("top_grad_gown"), SubResource("top_guard_uniform"), SubResource("top_lecturer_vest")])
+bottoms = Array[ExtResource("2_option")]([SubResource("bottom_jeans"), SubResource("bottom_kaki"), SubResource("bottom_slacks_navy"), SubResource("bottom_skirt_navy")])
+accessories = Array[ExtResource("2_option")]([SubResource("accessory_headphones"), SubResource("accessory_headband"), SubResource("accessory_freshman_cap"), SubResource("accessory_helmet_uit"), SubResource("accessory_grad_cap"), SubResource("accessory_santa_hat"), SubResource("accessory_guard_cap")])
 bags = Array[ExtResource("2_option")]([SubResource("bag_uit_red"), SubResource("bag_uit_yellow")])
-helds = Array[ExtResource("2_option")]([SubResource("held_power_strip"), SubResource("held_thesis"), SubResource("held_diploma")])
+helds = Array[ExtResource("2_option")]([SubResource("held_power_strip"), SubResource("held_thesis"), SubResource("held_diploma"), SubResource("held_uit_folder"), SubResource("held_lecture_notes")])
 cards = Array[ExtResource("2_option")]([SubResource("card_student"), SubResource("card_intern")])

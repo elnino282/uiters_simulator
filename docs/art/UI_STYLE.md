@@ -291,6 +291,50 @@ Tab đầu của menu (GDD #14), mở bằng phím I khi đang đi lại. Số �
     hiện gợi ý mở khóa. Đáy: "Hoàn tác" (phụ) và "Lưu" (chính), dòng báo lỗi ngay trên.
 - I hoặc Esc đóng màn. Tóc và màu da không đổi ở đây.
 
+#### Trang Tủ đồ "Sân khấu nhân vật" (28/11/2026, thay bố cục ba cột G5b/G12d)
+
+Trang con thứ hai của tab đầu (sau "Thẻ SV"). Trang rộng 552 px. Bên trái là sân khấu, bên phải là kho đồ, hai cột
+cách nhau 10 px. Trên trang không có chữ nhỏ hơn 8 px (`wardrobe_screen_test` có kiểm tra điều này).
+
+- **Sân khấu** (`WardrobeStage`, 196×208, viền mực 1 px):
+  - Vẽ theo pixel nguyên và không dùng alpha. Tường `#dfbf8a` có vân ván `#c49a6c` cách nhau 16 px. Vầng sáng sau
+    nhân vật là hình tròn bậc thang `#eee5cf`. Sàn `#987051` từ y 150, chân tường và khe ván `#674c3b`.
+  - Bệ gỗ là elip 92×18: mặt `#c49a6c`, cạnh và bóng `#674c3b`.
+  - Paperdoll phóng ×4, đứng giữa bệ, có bảng tên như ngoài thế giới.
+  - Nhân vật tự xoay một phần tư vòng mỗi 2,5 s và thôi tự xoay khi người chơi bấm `<` `>`. Mỗi lần mở màn, nhân vật
+    quay mặt ra trước và lại tự xoay.
+  - Khi mặc một món: nhân vật quay ra trước, nhảy 4 px trong 0,24 s, và 8 đốm chữ thập (`#fbfcff` / `#e5ac69`) bung
+    từ bán kính 22 đến 50 px trong 0,4 s. Ô đang mặc của danh mục đó nảy (scale 1,15).
+- **Ô đang mặc:** 10 nút 26×26 (nền `#eee5cf`, viền `#674c3b`), icon 24 px để nguyên cỡ.
+  - Bên trái: Mũ, Kính, Tóc, Màu, Danh hiệu. Bên phải: Áo, Quần, Balo, Cầm tay, Thẻ.
+  - Ô của danh mục đang chọn viền 2 px `#e5ac69`.
+  - Ô trống hiện icon của danh mục, nhuộm tối.
+  - Bấm vào ô thì mở danh mục đó. Tooltip ghi "Danh mục: món".
+- **Dưới sân khấu:** nút `<` `>` 24×22, "Năm N" (Bold 10), "x / y ĐRL" (8, `#987051`) và thanh năm cao 6 px.
+- **Tab danh mục:**
+  - 10 nút 32×28, mỗi nút chỉ có icon 24 px. Tên danh mục là tooltip.
+  - Tab thường: nền `#dfbf8a`. Tab đang chọn: nền `#e5ac69`, viền mực 2 px.
+  - Icon của từng tab: mũ tân sinh viên, áo thun v03, quần jeans, balo UIT đỏ, bằng tốt nghiệp, thẻ SV, danh hiệu,
+    kính tròn, tóc ngắn, bảng màu v03.
+- **Dòng đếm:** "Áo · đã có x/y" (Bold 10) và "Q / E đổi mục · Enter mặc" (8).
+- **Lưới:** 6 cột, ô 50×50 cách nhau 4 px, nằm trong `ScrollContainer`. Icon phóng ×2 thành 48 px.
+  - Đồ đã có: nền `#dfbf8a`. Rê chuột thì nền đổi `#eee5cf`.
+  - Đồ khóa: nền `#c7c7b3`, viền `#696a6a`, icon tối, ổ khóa ở góc trên phải. Điều kiện mở khóa nằm ở tooltip và thẻ
+    chi tiết, không viết trong ô.
+  - Đang mặc: viền mực 2 px và dấu tick ở góc trên phải. Đồ mới: chấm đỏ ở góc trên trái.
+  - Đồ sự kiện: ruy băng "Giới hạn" (Bold 8, chữ `#eee5cf` trên `#c46c56`) ở đáy ô.
+  - Màu tóc: ô màu 30×30 viền mực.
+- **Thẻ chi tiết** (nền `#dfbf8a`, viền mực):
+  - Icon ×2 trên ô 50×50 nền `#eee5cf`.
+  - Tên (Bold 12). Chip nguồn (8): `received_at` của món; "Có sẵn" cho đồ cơ bản; "Mở khóa: …" cho đồ khóa.
+  - Mô tả (9, tối đa 2 dòng). Đồ cơ bản ghi "Lựa chọn … có sẵn từ khi tạo nhân vật."
+  - Nút "Mặc" / "Cởi" 52×24, chữ Bold, nền `#e5ac69`.
+  - Món đang mặc không cởi được thì nút được thay bằng chip "Đang mặc" kèm tick (chữ `#527a49` trên `#eee5cf`), không
+    để nút xám.
+  - Danh mục đang để trống: icon danh mục nhuộm tối và dòng "Đang để trống · chọn một món ở trên để mặc."
+- **Icon áo v03** (`ui_wardrobe_icons_v03`): áo thun, sơ mi, hoodie, áo mưa và áo cử nhân có dáng riêng. Ở v02 cả
+  năm chiếc đều vẽ dáng polo.
+
 ### HUD trong phòng (G2c, Figma 57:76)
 
 Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlinePanel` (`StyleBoxTexture`, vùng panel 48×48 của

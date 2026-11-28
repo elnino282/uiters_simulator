@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="NPCDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="NPCDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://data/dialogue/binh_default.tres" id="2_dialogue"]
@@ -9,5 +9,6 @@ npc_id = &"npc_student_binh"
 display_name = "Bình"
 role = "Sinh viên năm hai, bạn của An (nhân vật hư cấu)."
 dialogue = ExtResource("2_dialogue")
-avatar_json = "{\"skin\":\"skin_medium\",\"hair_style\":\"side_part\",\"hair_colour\":\"hair_black\",\"top\":\"shirt\",\"bottom\":\"kaki\"}"
+tint = Color(1, 1, 1, 1)
+avatar_json = "{\"skin\":\"skin_medium\",\"hair_style\":\"side_part\",\"hair_colour\":\"hair_black\",\"glasses\":\"glasses_square\",\"top\":\"shirt\",\"bottom\":\"kaki\",\"lanyard\":true}"
 facing = Vector2(0, 1)

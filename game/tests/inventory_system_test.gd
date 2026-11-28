@@ -138,7 +138,10 @@ func _test_authored_items() -> void:
 	for file in DirAccess.get_files_at("res://data/items"):
 		if not file.ends_with(".tres"):
 			continue
-		var item := load("res://data/items/" + file) as ItemDefinition
+		var resource := load("res://data/items/" + file)
+		if resource is ItemCatalog:
+			continue
+		var item := resource as ItemDefinition
 		check(item != null, "Loads as ItemDefinition: " + file)
 		if item == null:
 			continue
@@ -157,11 +160,16 @@ func _test_authored_items() -> void:
 				check(GameState.STORY_FLAGS.has(flag), "Reward flag is a story flag: %s in %s" % [flag, file])
 	var game := load("res://scenes/main/game.tscn") as PackedScene
 	var gameplay := game.instantiate()
-	var root_items: Array[ItemDefinition] = (gameplay.get_node("Gameplay") as GameplayRoot).items
+	var root := gameplay.get_node("Gameplay") as GameplayRoot
+	# PD-079: the root reads the shared ItemCatalog unless its own list is set.
+	var root_items: Array[ItemDefinition] = root.items if not root.items.is_empty() else root.item_catalog.items
 	var wired := {}
 	for item in root_items:
 		wired[item.item_id] = true
 	check_eq(wired.size(), ids.size(), "GameplayRoot knows every authored item")
+	var catalog := load("res://data/items/item_catalog.tres") as ItemCatalog
+	check(catalog != null and catalog.items.all(func(i: ItemDefinition) -> bool: return ids.has(i.item_id)),
+			"The ItemCatalog lists only authored items")
 	gameplay.free()
 
 
