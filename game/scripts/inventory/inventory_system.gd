@@ -21,6 +21,13 @@ func _init(game_state: GameState, definitions: Array[ItemDefinition] = []) -> vo
 		_definitions[item.item_id] = item
 
 
+## Every item this inventory knows (the wardrobe shows the ones not owned yet, G12d).
+func definitions() -> Array[ItemDefinition]:
+	var out: Array[ItemDefinition] = []
+	out.assign(_definitions.values())
+	return out
+
+
 func definition(item_id: StringName) -> ItemDefinition:
 	return _definitions.get(item_id)
 

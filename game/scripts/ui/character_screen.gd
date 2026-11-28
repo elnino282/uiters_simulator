@@ -15,6 +15,8 @@ const PREVIEW_SCALE := 4
 const PORTRAIT_SCALE := 3
 ## The head's centre above the paperdoll's origin (sheet rows 2–15 of a 32 px frame).
 const HEAD_CENTRE := 16.0
+## The locked accessories the creator lists (Figma 56:85); the G12 hats live in the wardrobe only.
+const CREATOR_ACCESSORIES: Array[StringName] = [&"headphones", &"headband", &"freshman_cap"]
 
 @export var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 @export var majors: MajorList = preload("res://data/avatar/majors.tres")
@@ -220,6 +222,8 @@ func _build_swatches(kind: StringName, row: HBoxContainer) -> void:
 func _build_accessories() -> void:
 	var list := %Accessories as VBoxContainer
 	for option in catalog.accessories:
+		if not CREATOR_ACCESSORIES.has(option.id):
+			continue
 		var slot := PanelContainer.new()
 		slot.theme_type_variation = &"AvatarSlot"
 		var row := HBoxContainer.new()

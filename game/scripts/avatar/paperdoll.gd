@@ -1,6 +1,7 @@
 class_name Paperdoll
 extends Node2D
-## A 16x32 character drawn from layers (G4): body → bottom → top → lanyard → hair → accessory (G5b), each a Sprite2D
+## A 16x32 character drawn from layers (G4): body → bottom → top → lanyard (the card, G12d) → bag → held → hair →
+## accessory (the Mũ slot, G5b; bag and held G12d), each a Sprite2D
 ## over the same 7 x 4 sheet layout (columns idle0, idle1, walk0–3, sit; rows down, left, right, up). One ShaderMaterial per
 ## instance swaps the key skin and hair ramps for the look's colours. Same motion API as PlayerAnimation
 ## (`update_motion`, `facing`), so the player, remote players and NPCs drive it alike. The origin is the ground
@@ -27,7 +28,8 @@ var _time: float = 0.0
 
 @onready var _material: ShaderMaterial = (material as ShaderMaterial).duplicate() as ShaderMaterial
 @onready var _layers: Dictionary = {
-	&"body": $Body, &"bottom": $Bottom, &"top": $Top, &"lanyard": $Lanyard, &"hair": $Hair, &"accessory": $Accessory,
+	&"body": $Body, &"bottom": $Bottom, &"top": $Top, &"lanyard": $Lanyard, &"bag": $Bag, &"held": $Held, &"hair": $Hair,
+	&"accessory": $Accessory,
 }
 
 
@@ -98,9 +100,14 @@ func _apply_textures() -> void:
 	if not is_node_ready():
 		return
 	_set_layer(&"body", catalog.body)
-	_set_layer(&"bottom", _texture(&"bottom", look.get_id(&"bottom")))
-	_set_layer(&"top", _texture(&"top", look.get_id(&"top")))
-	_set_layer(&"lanyard", catalog.lanyard if look.lanyard else null)
+	var top := catalog.find(&"top", look.get_id(&"top"))
+	# A full-body top (the bachelor's gown, G12d) covers the bottom.
+	_set_layer(&"bottom", null if top != null and top.full_body else _texture(&"bottom", look.get_id(&"bottom")))
+	_set_layer(&"top", top.texture if top != null else null)
+	var card := catalog.find(&"card", look.get_id(&"card"))
+	_set_layer(&"lanyard", (card.texture if card != null else catalog.lanyard) if look.lanyard else null)
+	_set_layer(&"bag", _texture(&"bag", look.get_id(&"bag")))
+	_set_layer(&"held", _texture(&"held", look.get_id(&"held")))
 	_set_layer(&"hair", _texture(&"hair_style", look.get_id(&"hair_style")))
 	_set_layer(&"accessory", _texture(&"accessory", look.get_id(&"accessory")))
 

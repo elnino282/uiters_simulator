@@ -294,6 +294,186 @@
     {
       "name": "card_3",
       "hex": "#9b9c91"
+    },
+    {
+      "name": "faculty_0",
+      "hex": "#5a6fb8"
+    },
+    {
+      "name": "faculty_1",
+      "hex": "#3d4f96"
+    },
+    {
+      "name": "faculty_2",
+      "hex": "#2c3a75"
+    },
+    {
+      "name": "faculty_3",
+      "hex": "#1f2a57"
+    },
+    {
+      "name": "club_0",
+      "hex": "#a99ad6"
+    },
+    {
+      "name": "club_1",
+      "hex": "#7d6bb5"
+    },
+    {
+      "name": "club_2",
+      "hex": "#5a4a8f"
+    },
+    {
+      "name": "club_3",
+      "hex": "#3d3166"
+    },
+    {
+      "name": "youth_union_0",
+      "hex": "#4a68d8"
+    },
+    {
+      "name": "youth_union_1",
+      "hex": "#2c47b4"
+    },
+    {
+      "name": "youth_union_2",
+      "hex": "#1f3593"
+    },
+    {
+      "name": "youth_union_3",
+      "hex": "#152570"
+    },
+    {
+      "name": "raincoat_0",
+      "hex": "#ffe98a"
+    },
+    {
+      "name": "raincoat_1",
+      "hex": "#f2c53d"
+    },
+    {
+      "name": "raincoat_2",
+      "hex": "#c99a24"
+    },
+    {
+      "name": "raincoat_3",
+      "hex": "#8f6a1c"
+    },
+    {
+      "name": "mhx_0",
+      "hex": "#a3dd7f"
+    },
+    {
+      "name": "mhx_1",
+      "hex": "#5fae47"
+    },
+    {
+      "name": "mhx_2",
+      "hex": "#3f8638"
+    },
+    {
+      "name": "mhx_3",
+      "hex": "#2d5e30"
+    },
+    {
+      "name": "xyt_0",
+      "hex": "#f27a6e"
+    },
+    {
+      "name": "xyt_1",
+      "hex": "#d63a3a"
+    },
+    {
+      "name": "xyt_2",
+      "hex": "#a3262f"
+    },
+    {
+      "name": "xyt_3",
+      "hex": "#6e1a2a"
+    },
+    {
+      "name": "gown_0",
+      "hex": "#5d5e74"
+    },
+    {
+      "name": "gown_1",
+      "hex": "#3e3e54"
+    },
+    {
+      "name": "gown_2",
+      "hex": "#2c2b40"
+    },
+    {
+      "name": "gown_3",
+      "hex": "#1c1a2b"
+    },
+    {
+      "name": "gold_0",
+      "hex": "#fbe08a"
+    },
+    {
+      "name": "gold_1",
+      "hex": "#f0c040"
+    },
+    {
+      "name": "gold_2",
+      "hex": "#c9942a"
+    },
+    {
+      "name": "gold_3",
+      "hex": "#8f6420"
+    },
+    {
+      "name": "badge_red_0",
+      "hex": "#f07a6e"
+    },
+    {
+      "name": "badge_red_1",
+      "hex": "#d8343a"
+    },
+    {
+      "name": "badge_red_2",
+      "hex": "#a3222f"
+    },
+    {
+      "name": "bag_navy_0",
+      "hex": "#3d4c9c"
+    },
+    {
+      "name": "bag_navy_1",
+      "hex": "#283884"
+    },
+    {
+      "name": "bag_navy_2",
+      "hex": "#1d2966"
+    },
+    {
+      "name": "bag_navy_3",
+      "hex": "#141c4a"
+    },
+    {
+      "name": "intern_0",
+      "hex": "#ffb066"
+    },
+    {
+      "name": "intern_1",
+      "hex": "#f08a2e"
+    },
+    {
+      "name": "intern_2",
+      "hex": "#c4641e"
+    },
+    {
+      "name": "intern_3",
+      "hex": "#8a4416"
+    },
+    {
+      "name": "dark_1",
+      "hex": "#696a6a"
+    },
+    {
+      "name": "dark_2",
+      "hex": "#3f3f55"
     }
   ]
 }

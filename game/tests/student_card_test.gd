@@ -1,0 +1,199 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/student_card_test.gd
+## G12c (PROGRESSION.md §2.6, §2.8): the student card. LoginRules: the MSSV is the part of the UIT email before "@"
+## when it is 8 digits; the Khoá is 2000 + its first two digits, else the account's year. NetConfig --dev-mssv.
+## StudentCard: the real card's parts, the name in capitals, "—" without an MSSV, the intern card, text that fits.
+## With a real server and two clients: a dev login stores the MSSV, the ĐRL state carries it; the gate check-in counts
+## once a day (+3) and the fifth day of a week gives +15 once; only on the campus; another member's mini card comes
+## with its data and the friend state, never for someone outside the room. PlayerPicker: the member under a point.
+## MiniCard: its data, "Kết bạn" or the friend state, inside the screen.
+
+const CARD := "res://scenes/ui/student_card.tscn"
+const MINI := "res://scenes/ui/mini_card.tscn"
+## Monday 2026-11-16 00:00 in Vietnam (UTC+7).
+const MONDAY := 1794762000
+const SAFE := Rect2(8, 8, 624, 344)
+
+
+func run_tests() -> void:
+	_test_rules()
+	await _test_card()
+	await _test_mini_card()
+	await _test_picker()
+	await _test_server()
+
+
+func _test_rules() -> void:
+	check_eq(LoginRules.mssv_from_email("26520001@gm.uit.edu.vn"), "26520001", "An 8-digit email gives the MSSV")
+	check_eq(LoginRules.mssv_from_email("lan.nguyen@gm.uit.edu.vn"), "", "a name is not one")
+	check_eq(LoginRules.mssv_from_email("2652000@gm.uit.edu.vn"), "", "seven digits are not")
+	check_eq(LoginRules.mssv_from_email("265200011@gm.uit.edu.vn"), "", "nor nine")
+	check_eq(LoginRules.mssv_from_email(""), "", "nor nothing")
+	check_eq(LoginRules.cohort("19520324", "2026-11-20T01:02:03"), 2019, "Khoá 2019 from 19…")
+	check_eq(LoginRules.cohort("", "2026-11-20T01:02:03"), 2026, "without an MSSV: the account's year")
+	check_eq(LoginRules.cohort("", ""), 0, "neither: none")
+	check_eq(NetConfig.dev_mssv(PackedStringArray(["--dev-mssv=26520001"]), false), "26520001", "--dev-mssv in a dev build")
+	check_eq(NetConfig.dev_mssv(PackedStringArray(["--dev-mssv", "abc"]), false), "", "a bad one is ignored")
+	check_eq(NetConfig.dev_mssv(PackedStringArray(["--dev-mssv=26520001"]), true), "", "never in a release export")
+
+
+func _fits(label: Label) -> bool:
+	var width := label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+	return width <= label.size.x + 0.5
+
+
+func _test_card() -> void:
+	var card := (load(CARD) as PackedScene).instantiate() as StudentCard
+	root.add_child(card)
+	await ticks(1)
+	check_eq(card.size, StudentCard.SIZE, "The card keeps the CR80 proportions (240 x 152)")
+	check(absf(card.size.x / card.size.y - 85.6 / 54.0) < 0.02, "85.6 : 54")
+	card.show_card({"name": "Hồ Ngọc Quỳnh", "major": "Kỹ thuật Phần mềm", "mssv": "26520001", "cohort": 2026})
+	await ticks(1)
+	check_eq(card.text_of(&"name"), "HỒ NGỌC QUỲNH", "The name in capitals")
+	check(card.text_of(&"title") == StudentCard.TITLE and card.text_of(&"band_school") == StudentCard.SCHOOL
+			and card.text_of(&"band_top") == StudentCard.SCHOOL_TOP and card.text_of(&"website") == StudentCard.WEBSITE, "The real card's lines")
+	check(card.text_of(&"cohort") == "Khoá 2026" and card.text_of(&"mssv") == "26520001" and card.text_of(&"major") == "Kỹ thuật Phần mềm",
+			"Khoá, MSSV and the major (not the faculty)")
+	for part: StringName in [&"band_top", &"band_school", &"website", &"title", &"name", &"cohort", &"major", &"mssv"]:
+		var label := card.label(part)
+		check(_fits(label) and Rect2(Vector2.ZERO, card.size).encloses(label.get_rect()), "Text fits on the card: %s" % part)
+	card.show_card({"name": "Lan", "major": "", "mssv": "", "cohort": 0})
+	check(card.text_of(&"mssv") == StudentCard.NO_MSSV and card.text_of(&"cohort").is_empty(), "Without an MSSV: —")
+	card.show_card({"name": "Lan", "intern": true})
+	check(card.is_intern() and card.text_of(&"title") == StudentCard.INTERN_TITLE and card.text_of(&"band_school") == StudentCard.INTERN_COMPANY,
+			"The intern card: same layout, the company and THẺ THỰC TẬP SINH")
+	card.show_look(AvatarLook.new())
+	check(card.photo().get_node("Picture").visible == false, "A look draws the photo from the paperdoll")
+	card.show_picture(load("res://assets/ui/login/ui_portrait_dau_dau_v01.png"))
+	check((card.photo().get_node("Picture") as TextureRect).visible, "or a picture (Đậu Đậu on the login card)")
+	card.queue_free()
+	await ticks(1)
+
+
+func _test_mini_card() -> void:
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var mini := (load(MINI) as PackedScene).instantiate() as MiniCard
+	cell.add_child(mini)
+	await ticks(1)
+	var requests := record(mini.friend_requested)
+	mini.show_profile({"peer": 5, "name": "Lan Anh", "major": "major_is", "mssv": "24520117", "cohort": 2024, "badge": 2,
+			"title": "Qua môn", "drl": 320, "avatar_json": "", "friend": "none"}, Vector2(600, 200))
+	await ticks(2)
+	check(mini.visible and mini.card().text_of(&"name") == "LAN ANH" and mini.card().text_of(&"mssv") == "24520117", "The other player's card")
+	check_eq(mini.card().text_of(&"major"), (load("res://data/avatar/majors.tres") as MajorList).name_of(&"major_is"), "with the major's name")
+	check(SAFE.encloses(mini.get_rect()), "inside the safe margin, even near the right edge (%s)" % mini.get_rect())
+	check(mini.get_rect().end.x <= 600 - MiniCard.GAP + 0.5, "on the player's left when there is no room on its right")
+	var add := mini.find_child("AddFriend", true, false) as Button
+	check(add.visible, "Not friends: Kết bạn")
+	add.pressed.emit()
+	check(requests.size() == 1 and requests[0][0] == "Lan Anh" and not add.visible, "Kết bạn asks for the request and shows it sent")
+	mini.show_profile({"peer": 5, "name": "Lan Anh", "badge": 5, "drl": 800, "friend": "friend"}, Vector2(100, 100))
+	check(not add.visible and mini.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text == MiniCard.FRIEND),
+			"Friends: Đã là bạn")
+	cell.queue_free()
+	await ticks(1)
+
+
+func _test_picker() -> void:
+	var picker := PlayerPicker.new()
+	root.add_child(picker)
+	picker.candidates = func() -> Array: return [[7, Vector2(100, 100)], [8, Vector2(104, 110)]]
+	check_eq(picker.peer_at(Vector2(93, 90)), 7, "A point on a member's sprite picks it")
+	check_eq(picker.peer_at(Vector2(104, 100)), 8, "where two overlap, the one in front")
+	check_eq(picker.peer_at(Vector2(200, 200)), 0, "nothing elsewhere")
+	var picks := record(picker.picked)
+	var releases := record(picker.released)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = picker.get_viewport().get_canvas_transform() * Vector2(93, 90)
+	picker._unhandled_input(click)
+	check(picks.size() == 1 and picks[0][0] == 7 and picker.current == 7, "A click picks it")
+	click.position = Vector2(600, 20)
+	picker._unhandled_input(click)
+	check(releases.size() == 1 and picker.current == 0, "a click elsewhere lets go")
+	picker.candidates = func() -> Array: return []
+	check_eq(picker.peer_at(Vector2(100, 90)), 0, "Without candidates (a menu open) nothing is picked")
+	picker.queue_free()
+	await ticks(1)
+
+
+func _test_server() -> void:
+	var server := NetTestSupport.start_server(self)
+	server.login.dev_mssv = "26520001"
+	var now := [MONDAY + 3600]
+	var clock := func() -> int: return now[0]
+	server.scores.clock = clock
+	server.daily.clock = clock
+	server.drl.clock = clock
+	var a: Dictionary = NetTestSupport.make_client(self, "A")
+	var b: Dictionary = NetTestSupport.make_client(self, "B")
+	var net_a := a.net as NetClient
+	var net_b := b.net as NetClient
+	for net: NetClient in [net_a, net_b]:
+		net.connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net_a.is_online() and net_b.is_online()), "Two clients connect")
+	check(await NetTestSupport.login(self, a, "Minh Khoa") and await NetTestSupport.login(self, b, "Bao Ngoc"), "and log in")
+	var a_id := net_a.api.get_unique_id()
+	var b_id := net_b.api.get_unique_id()
+	var account := server.login.account_of(a_id)
+	check_eq(str(server.accounts.player(account).mssv), "26520001", "The login stores the MSSV")
+	var states := record(net_a.drl_received)
+	var profiles := record(net_a.profile_received)
+	net_a.join("Minh Khoa", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return states.size() >= 1), "A enters the room")
+	check(str(states[0][0].mssv) == "26520001" and int(states[0][0].cohort) == 2026, "The ĐRL state carries the MSSV and the Khoá")
+
+	# Another member's mini card: only in the same room.
+	net_a.request_profile(b_id)
+	await ticks(20)
+	check(profiles.is_empty(), "No card for someone outside the room")
+	net_b.join("Bao Ngoc", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return server.lobby.room(RoomRules.PUBLIC_CODE).player_node(b_id) != null), "B enters the room")
+	net_a.request_profile(b_id)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 1), "A asks for B's card")
+	var card: Dictionary = profiles[0][0]
+	check(int(card.peer) == b_id and str(card.name) == "Bao Ngoc" and str(card.mssv) == "26520001" and int(card.badge) == 1,
+			"and gets B's name, MSSV and year")
+	check_eq(str(card.friend), "none", "not friends yet")
+	server.accounts.add_friend_request(account, server.login.account_of(b_id), now[0])
+	net_a.request_profile(b_id)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 2) and str(profiles[1][0].friend) == "pending",
+			"a sent request shows as pending")
+
+	# The gate check-in: once a day, the fifth day of the week +15, only on the campus.
+	var day := DailyRules.day_of(now[0])
+	net_a.report_checkin()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.accounts.drl_count(account, DrlRules.CHECKIN, day, day) == 1),
+			"The first swipe of the day is the check-in")
+	var after_one := server.accounts.drl_total(account)
+	net_a.report_checkin()
+	await ticks(20)
+	check_eq(server.accounts.drl_total(account), after_one, "a second swipe that day counts nothing")
+	server.lobby.room(RoomRules.PUBLIC_CODE).player_node(a_id).level_id = &"level_toa_a"
+	now[0] += DailyRules.DAY
+	net_a.report_checkin()
+	await ticks(20)
+	check_eq(server.accounts.drl_count(account, DrlRules.CHECKIN, day, day + 6), 1, "A swipe reported from inside Tòa A is not counted")
+	server.lobby.room(RoomRules.PUBLIC_CODE).player_node(a_id).level_id = &""
+	for i in 3:
+		net_a.report_checkin()
+		check(await NetTestSupport.wait_until(self, func() -> bool:
+			return server.accounts.drl_count(account, DrlRules.CHECKIN, day, day + 6) == i + 2), "Day %d checks in" % (i + 2))
+		now[0] += DailyRules.DAY
+	check_eq(server.accounts.drl_count(account, DrlRules.CHECKIN_WEEK, day, day + 6), 0, "Four days: no week bonus yet")
+	net_a.report_checkin()
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return server.accounts.drl_count(account, DrlRules.CHECKIN_WEEK, day, day + 6) == 1), "The fifth day gives the week's +15")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (states.back()[0].week_checkins as Array).size() == 5),
+			"and the state shows five days of the week")
+	now[0] += DailyRules.DAY
+	net_a.report_checkin()
+	await ticks(20)
+	check_eq(server.accounts.drl_count(account, DrlRules.CHECKIN_WEEK, day, day + 6), 1, "The week's bonus is given once")
+	NetTestSupport.cleanup(server, [a, b])
+	await ticks(2)

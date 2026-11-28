@@ -18,6 +18,19 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **G12 ĐRL, school years, student card, wardrobe, Christmas (2026-11-28, branch `claude/drl-progression-plan-b5c80a`,
+  not committed):** built from [PROGRESSION.md](PROGRESSION.md) with PD-075/076/077 (accepted with the plan); details
+  in ARCHITECTURE.md "G12". G12a: the ĐRL ledger (schema 5) fed by minigame rounds, online matches, lessons, the daily
+  challenges, the first quest and places, the gate check-in, Thủ khoa and the return bonus, with the day caps and the
+  friend bonus; "+N ĐRL" notices. G12b: the milestone road as data, items and titles granted by the server, the year
+  badge before every name, the reward box (Figma 28) and graduation told to every room (Figma 29). G12e: seasonal
+  events as data, Christmas 15–31/12/2026 (event challenge, Santa hat, Ném bóng ×1.5, trees at Sân cờ and in the Tòa A
+  lobby), `--event-now`. G12c: the shared StudentCard (login, Thẻ SV page, mini card), MSSV from the email and Khoá,
+  the weekly check-in, the mini card on hover or tap (Figma 27). G12d: the wardrobe rebuilt on Figma 26 with the
+  Mũ/Áo/Quần/Balo/Cầm tay/Thẻ/Danh hiệu slots. Art (code-drawn, status `review`): the UIT backpack (navy, red or yellow
+  trim) and UIT helmet from UIT's promo images, seven milestone tops, three hats, three held items, the intern card,
+  wardrobe icons, year badges, Christmas props. Figma 27–29 drawn by Claude, waiting for the owner. Not deployed
+  (schema 5 migrates on the server's first start; the deploy backs up first).
 - **Production polish (2026-11-28, branch `feat/production-polish`, not committed):** after the owner's playtest of
   the live build. Bugs: the badminton score strip was thrown to the top-left corner in exported builds (hand-written
   HUD nodes without `layout_mode`, see BADMINTON.md); a move key whose release an IME swallowed while the chat field
@@ -257,6 +270,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- **2026-11-28, G12 (branch `claude/drl-progression-plan-b5c80a`, not committed):** `validate.yml` now has 114 Godot
+  commands (five new suites: `drl`, `progression`, `seasonal`, `student_card`, and `wardrobe_screen` rewritten); all
+  exit 0 with 0 failures, run locally on macOS with Godot 4.7.2. Python: `validate_repo`, `build_uit_campus --check`,
+  `build_asset_index --check`, `unittest` (64 tests) pass. Not run: Web export, a real Google sign-in, a phone, the
+  manual playtest of PROGRESSION.md §7.1.
 - Merge of `main` into `feat/uit-badminton` (2026-11-28, macOS, Godot 4.7.2; conflicts in `validate.yml`,
   `ANDROID_UI_PLAN.md` and the generated `ASSET_MANIFEST.json`, which was rebuilt): `validate.yml` has 110 Godot
   commands (the badminton suites plus the touch suites from `main`). One run of all 110: all exit 0 with 0 failures

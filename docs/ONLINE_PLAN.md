@@ -78,13 +78,20 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | **G2f** | **Đồng bộ font:** Uiters Pixel thay VT323 cho toàn game (theme chung, cỡ 16/32, layout và test đo chữ, UI_STYLE). Làm sau G2b, trước G2c (chủ dự án, 16/11) | 1 | G2b | 10:32 (Kiểu chữ) |
 | **G3** | Đăng nhập Google `@gm.uit.edu.vn` (Web), server kiểm token, SQLite `players`; dev-login chỉ để test cục bộ | 1–2 | G2, PD-048, OAuth Client ID | 01 |
 | **G4** | Tạo nhân vật paperdoll (mức 2), dây đeo thẻ, Tủ đồ, đồng bộ ngoại hình | 2–3 | G3 | 02 + màn Tủ đồ (vẽ thêm) |
-| **G5** | Nhiệm vụ "Trở thành Uiter": cổng, nội thất tòa A (greybox), thẻ + dây, áo, mũ; tiến độ lưu server. Chia 2 PR (chủ dự án, 16/11): **G5a** nhiệm vụ, nội thất, tiến độ trên server, dây và áo hiện ngay (PD-049); **G5b** Tủ đồ (dựng Figma trước, chủ dự án duyệt) và art mũ tân SV bằng `make_paperdoll.py` | 2 | G4 | G5b: 85:110 (11 · Thẻ SV & Tủ đồ) |
+| **G5** | Nhiệm vụ "Trở thành Uiter": cổng, nội thất tòa A (greybox), thẻ + dây, áo, mũ; tiến độ lưu server. Chia 2 PR (chủ dự án, 16/11): **G5a** nhiệm vụ, nội thất, tiến độ trên server, dây và áo hiện ngay (PD-049); **G5b** Tủ đồ (dựng Figma trước, chủ dự án duyệt) và art mũ tân SV bằng `make_paperdoll.py` | 2 | G4 | G5b: 85:110 (11 · Thẻ SV & Tủ đồ; cũ, thay bằng 25 + 26 ở G12) |
 | **G6** | Khung minigame + **Ném bóng** (bóng rổ P0) ở 2 sân sau Tòa C, kỷ lục lên server. Chia 2 PR (chủ dự án, 16/11): **G6a** mode, lõi, Ném bóng chơi được trên máy; **G6b** điểm trên server, BXH, mở khóa băng đô khi 1 lượt vào 20 quả (art bằng script). Màn chơi G6a đã tối giản (không còn bảng Kỷ lục), nên "Top tuần" và "Đang xem" của G6b đặt ở màn kết quả hoặc màn chọn trò; chỉ gửi điểm lượt Arcade, không gửi Luyện tập. **G6a xong (PR #68); G6b xong 16/11** (BXH và kỷ lục xếp theo điểm, theo chủ dự án) | 2 | G2 (có thể làm lõi song song từ G1) | 07, 08, 11 |
 | **G7** | Piano 7 phím + tool MIDI → beatmap + hiệu chỉnh độ trễ | 2–3 | G6 | 05, 06 |
 | **G8** | Đối kháng offline (P1–P2): Athlete, luật, AI 3 mức, 2v2, HUD | 5–6 | G6 | 12, 13, 15, 16, 18, 19 |
 | **G9** | Đối kháng online (P3–P4), Elo, BXH SQLite cho mọi minigame, người xem | 4–6 | G8, G3 | 14, 19 |
 | **G10** | UI hoàn chỉnh: menu 5 tab, bản đồ M, cài đặt, các màn còn thiếu (font đã đồng bộ ở G2f) | 2–3 | – | 09, 10 + vẽ thêm |
 | **G11** | Deploy VPS (Docker + Caddy), bản Web, APK Android, playtest 20 người | 2–3 | Tất cả | 17 |
+| **G12-0** | Tài liệu G12: [PROGRESSION.md](PROGRESSION.md), PD-075…077 (Accepted 28/11), GDD 2f | 0,5 | G11 | – |
+| **G12a** | Lõi ĐRL: `DrlRules`, schema 5 (`drl_events`), `ServerDrl`, nối mọi nguồn, trần ngày, +20% bạn, toast "+N ĐRL" | 2 | G12-0 | – |
+| **G12b** | Năm học + mốc thưởng: bảng mốc dữ liệu, trao vật phẩm/danh hiệu, hộp nhận vật phẩm, huy hiệu năm, tốt nghiệp | 1,5 | G12a | 25 (dải Hồ sơ), 28, 29 |
+| **G12c** | Thẻ SV giống thẻ thật (MSSV từ email, Khoá), `StudentCard` dùng chung, tab con Thẻ SV, điểm danh tuần, thẻ thu nhỏ | 2 | G12b | 25 (195:4218), 27 |
+| **G12d** | Tủ đồ mới: slot Mũ/Balo/Cầm tay/Thẻ/Danh hiệu, lưới + trạng thái, áo cả bộ | 2–3 | G12b, Art | 26 (195:4306) |
+| **G12e** | Sự kiện theo mùa bằng dữ liệu + Giáng sinh (trang trí, thử thách, mũ Noel, ×1,5 ĐRL) | 1–1,5 | G12a | – |
+| **G12 Art** | Balo UIT, mũ bảo hiểm, áo theo mốc, mũ, đồ cầm tay, thẻ thực tập, huy hiệu, icon Tủ đồ, cây thông (vẽ bằng code, review) | 2–3 | – | – |
 
 **Tổng khoảng 26–35 ngày.** Rủi ro lớn nhất nằm ở G1 (mạng), nên làm sớm nhất. Lõi Ném bóng (G6) không phụ thuộc mạng, có thể làm song song ở một nhánh khác nếu muốn.
 
@@ -150,6 +157,12 @@ tools) chỉ có trên máy chủ dự án, không có trong bản clone.
 | 112:173 | 16 HUD thi đấu PC v2 (G8R, 2026-11-17) |
 | 112:294 | 17 HUD thi đấu Android v2 (G8R, 2026-11-17) |
 | 141:138 | Section Lớp học (phác thảo 2026-11-22, chưa duyệt): màn 25–36, node từng màn ở [CLASSROOM.md](CLASSROOM.md) mục 13 |
+| 85:110 | 11 · Thẻ SV & Tủ đồ (G5b) – **cũ**, thay bằng 195:4218 và 195:4306 |
+| 195:4218 | 25 Thẻ SV (G12c; số 25 của nhóm G12, khác số màn Lớp học) |
+| 195:4306 | 26 Tủ đồ (G12d) |
+| 208:4223 | 27 Thẻ thu nhỏ (vẽ 2026-11-28 theo prompt F; G12c; chủ dự án thấy ổn 28/11) |
+| 207:4220 | 28 Nhận vật phẩm · Lên năm (vẽ 2026-11-28; G12b; chủ dự án thấy ổn 28/11) |
+| 209:4224 | 29 Tốt nghiệp (vẽ 2026-11-28; G12b; chủ dự án thấy ổn 28/11) |
 
 ---
 
@@ -352,6 +365,10 @@ Dùng skill godot-testing.
 - docs/PLAYTEST_ONLINE.md: checklist 20 người (vào phòng, chat, nhiệm vụ đầu, 2 minigame, đối kháng online).
 Báo rõ những gì chưa chạy được.
 ```
+
+### G12 – ĐRL, Năm học, Thẻ SV, Tủ đồ, Sự kiện mùa
+Prompt từng bước G12-0, G12a…G12e và màn F cần vẽ nằm ở [PROGRESSION.md](PROGRESSION.md) mục 5 (không chép lại để khỏi lệch).
+Bước có UI thêm khối "UI theo Figma" ở 6.3; ngoại lệ màu: thẻ SV dùng UIT brand ramp của STYLE_GUIDE.
 
 ### F – Vẽ màn còn thiếu trên Figma (dùng trước bước có UI mới)
 ```

@@ -86,6 +86,13 @@
 - **Trên campus (27/11):** hai bãi sân cầu lông ở phía tây (chủ dự án chỉ vị trí, chưa khảo sát), bấm E để vào: Kiểu đấu → độ khó → Cách chơi → trận → kết quả. Kết quả lưu lên server khi online (`badminton_npc`), không tính Elo; sao và rally dài nhất lưu trên máy. Art và tiếng cầu lông ở mức bản nháp, chờ duyệt. Chi tiết, số liệu và phiếu chơi thử: [BADMINTON.md](BADMINTON.md).
 - **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, HUD cảm ứng, Học chơi từng bài, đấu online.
 
+### 2f. ĐRL & năm học (G12, PD-075…077; chi tiết [PROGRESSION.md](PROGRESSION.md))
+- **Điểm rèn luyện (ĐRL)** là tiền tệ duy nhất: chỉ tăng, server tính. Nguồn: nhiệm vụ đầu, tem địa điểm, lượt minigame (trần 20/ngày), thử thách ngày, buổi Lớp học (2 buổi/ngày), điểm danh ở cổng, quay lại sau ≥ 3 ngày; chơi cùng bạn +20%.
+- **Năm học:** mỗi năm 200 ĐRL (Năm 2 = 200 … Tốt nghiệp = 800). Huy hiệu số năm trước tên trên bảng tên; tốt nghiệp thì có pháo giấy và thông báo toàn server.
+- **Phần thưởng chỉ để trang trí** theo mốc (áo CLB, áo Đoàn, Mùa hè xanh, thẻ thực tập, áo cử nhân…) và danh hiệu ("Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ"). Không ảnh hưởng BXH, Elo hay minigame nào.
+- **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, Khoá từ MSSV) và **Tủ đồ** 7 slot (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu) theo Figma 25/26.
+- **Sự kiện theo mùa** bằng dữ liệu; Giáng sinh 15–31/12/2026 làm trước.
+
 ## 3. Kỹ thuật
 - **Server:** Godot headless, `WebSocketMultiplayerPeer` (web không dùng ENet/UDP). Bắt buộc **WSS (TLS)**. (PD-047)
 - **Phòng:** nhiều phòng trong **1 tiến trình server**; mỗi phòng là một node con, lọc đồng bộ bằng visibility của `MultiplayerSynchronizer`.
@@ -118,7 +125,9 @@
   - Huy hiệu ngành trên áo và thẻ (9 ngành)
   - Dây đeo thẻ (nhận cùng thẻ SV)
   - 3 phụ kiện mở khóa: tai nghe (piano hạng A+), băng đô (20 quả bóng rổ), mũ tân sinh viên (hoàn thành nhiệm vụ "Trở thành Uiter")
-- **Mức 3 (sau):** cửa hàng, balo (gồm balo UIT), thú cưng, đồ theo mùa.
+- **Mức 3 (sau):** cửa hàng, thú cưng. Balo UIT, mũ bảo hiểm, áo khoa đã chuyển lên **đồ Năm 1** và đồ theo mùa thuộc G12 ([PROGRESSION.md](PROGRESSION.md) §2.3, §2.7).
+- **Slot trang phục (G12d, PD-076):** Mũ (gộp mũ tân SV, băng đô, tai nghe và đồ mới) · Áo (áo cử nhân là đồ cả bộ) · Quần · Balo · Cầm tay · Thẻ (thẻ SV hoặc thẻ thực tập) · Danh hiệu. Tóc, màu tóc, da không đổi sau khi tạo nhân vật.
+- **Art G12 (28/11):** balo UIT (navy, viền đỏ/vàng), mũ bảo hiểm UIT và các món theo mốc vẽ bằng code, trạng thái review.
 - **Quy trình art:** Claude thiết kế (theo ảnh/mô tả) bằng script sinh sprite → PNG mỗi lớp → người dùng mở Pixelorama duyệt / chỉnh.
 - **Trạng thái (16/11, G4):** đã có **v02** vẽ bằng code (`game/art_source/char_paperdoll_v02/make_paperdoll.py`), chủ dự án duyệt: đủ mức 2 ở trên + dây đeo thẻ, nét sinh viên châu Á (mắt hẹp, tóc mái, tóc đen là chính), ramp 4 sắc, nhún người khi đi; màn Tạo nhân vật (Figma 56:85) lưu `avatar_json` trên server. Phụ kiện mới chỉ là dòng khóa, chưa có art.
 - **Trạng thái cũ (15/11):** đã có **v1 nháp**: thân gốc + tóc ngắn + polo UIT + quần jeans, script `make_paperdoll.py` (bản sao cục bộ, không commit: `ref/uiters_online_handoff/paperdoll_v1/`). Cần tinh chỉnh: dáng nghiêng còn mảnh, frame ngồi, chưa có nhún người khi đi.
@@ -181,3 +190,4 @@ Theo [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 5 (G0–G11, khoảng 26–35 ngày)
 - Chọn VPS / tên miền.
 - Hỗ trợ điện thoại (sau) – hướng đề xuất ở 2b.
 - Đối kháng: giới hạn thời gian dự phòng cho trận online, zoom camera cả sân, hằng số Elo.
+- G12 ([PROGRESSION.md](PROGRESSION.md) §6): số liệu ĐRL chốt sau playtest; ngày sự kiện Giáng sinh (mặc định 15–31/12/2026); ảnh thật cho áo khoa và khung chân dung; điểm "Bí mật UIT" chưa có nội dung; để sau: Xu, căng tin, lưu bộ đồ phối sẵn, thử thách tuần cả phòng, giờ vàng, rủ bạn, thời tiết.

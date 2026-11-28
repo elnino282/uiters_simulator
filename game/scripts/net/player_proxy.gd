@@ -29,6 +29,7 @@ func _ready() -> void:
 	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
 	_overhead.set_display_name(source.display_name)
 	_overhead.set_title(source.title)
+	_overhead.set_year(source.year)
 	_apply_look()
 
 
@@ -60,6 +61,8 @@ func _process(delta: float) -> void:
 		_apply_look()
 	if source.title != _overhead.title():
 		_overhead.set_title(source.title)
+	if source.year != _overhead.year():
+		_overhead.set_year(source.year)
 	if source.hand != _hand:
 		_hand = source.hand
 		queue_redraw()

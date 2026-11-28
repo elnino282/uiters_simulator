@@ -14,12 +14,19 @@ extends Resource
 @export var hair_colours: Array[AvatarOption] = []
 @export var tops: Array[AvatarOption] = []
 @export var bottoms: Array[AvatarOption] = []
-## Locked on the creator; the wardrobe (G5b) offers the ones a player owns. Only the freshman cap has a sheet so far.
+## The wardrobe's Mũ slot (G5b; G12d keeps the kind ID "accessory" so saved looks read unchanged). Locked on the
+## creator; the wardrobe offers the ones a player owns.
 @export var accessories: Array[AvatarOption] = []
+## G12d (PD-076): the Balo slot, the Cầm tay slot (one held item) and the Thẻ slot (the student card or the intern card
+## on the lanyard; "" is the student card).
+@export var bags: Array[AvatarOption] = []
+@export var helds: Array[AvatarOption] = []
+@export var cards: Array[AvatarOption] = []
 
-const KINDS: Array[StringName] = [&"skin", &"hair_style", &"hair_colour", &"top", &"bottom", &"accessory"]
-## Kinds where an empty ID is valid: nothing worn.
-const OPTIONAL_KINDS: Array[StringName] = [&"accessory"]
+const KINDS: Array[StringName] = [&"skin", &"hair_style", &"hair_colour", &"top", &"bottom", &"accessory", &"bag",
+		&"held", &"card"]
+## Kinds where an empty ID is valid: nothing worn (for the card: the student card).
+const OPTIONAL_KINDS: Array[StringName] = [&"accessory", &"bag", &"held", &"card"]
 
 
 func options(kind: StringName) -> Array[AvatarOption]:
@@ -36,6 +43,12 @@ func options(kind: StringName) -> Array[AvatarOption]:
 			return bottoms
 		&"accessory":
 			return accessories
+		&"bag":
+			return bags
+		&"held":
+			return helds
+		&"card":
+			return cards
 	return []
 
 

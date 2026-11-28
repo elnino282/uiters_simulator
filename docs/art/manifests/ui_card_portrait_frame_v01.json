@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_card_portrait_frame_v01",
+  "kind": "ui",
+  "status": "review",
+  "description": "44x56 frame for the photo on the student card (Năm 1 'khung chân dung'): a thin UIT-blue border, a white mat, light corner dots, transparent inside.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 44,
+    "height": 56,
+    "frame_width": 44,
+    "frame_height": 56
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28). A common design until the owner sends a photo of the real one.",
+  "rights": "Project-owned: drawn for Uiters by the project's own script.",
+  "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+  "files": [
+    {
+      "path": "game/assets/ui/progression/ui_portrait_frame.png",
+      "role": "production",
+      "dimensions": {
+        "width": 44,
+        "height": 56,
+        "frame_width": 44,
+        "frame_height": 56
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/ui/student_card.tscn"
+  ]
+}

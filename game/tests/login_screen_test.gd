@@ -9,11 +9,9 @@ const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_login_settings.cfg"
 const SAFE := Rect2(8, 8, 624, 344)
 const CARD := "Panel/Rows/Body/Rows/"
-## The copy of the student card (owner, 2026-11-28); it replaces Figma 56:42.
+## The copy around the student card (owner, 2026-11-28; the card itself is StudentCard, G12c); it replaces Figma 56:42.
 const FIGMA_TEXT := {
-	"Panel/Rows/Band/Row/Logo": "UITERS", "Panel/Rows/Band/Row/CardTitle": "THẺ SINH VIÊN",
-	CARD + "Info/Details/Subtitle": "Đời sống sinh viên UIT", CARD + "Info/Details/Intro": "Đăng nhập để nhận thẻ sinh viên của bạn.",
-	CARD + "Info/Details/NameRow/Label": "Họ tên", CARD + "Info/Details/IdRow/Label": "MSSV",
+	CARD + "Intro": "Đăng nhập để nhận thẻ sinh viên của bạn.",
 	CARD + "Google": "Đăng nhập bằng Google", CARD + "Footer": "Dùng tài khoản sinh viên UIT",
 }
 const UIT_BLUE := "0954d3"
@@ -27,8 +25,9 @@ func run_tests() -> void:
 
 func _fits(control: Control) -> bool:
 	var width := text_width(control.get("text"), control is Button or control.theme_type_variation in [&"OnlineTitle", &"OnlineOnDark"])
-	if control.name == &"Logo":
-		width = control.get_theme_font(&"font").get_string_size(control.get("text"), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	if control.get_parent() is StudentCard:  # the card's labels have their own fonts and sizes
+		width = control.get_theme_font(&"font").get_string_size(control.get("text"), HORIZONTAL_ALIGNMENT_LEFT, -1,
+				control.get_theme_font_size(&"font_size")).x
 	var room := control.size.x
 	if control is Button:
 		room -= control.get_theme_stylebox(&"normal").get_minimum_size().x
@@ -60,16 +59,19 @@ func _test_screen() -> void:
 	check(SAFE.encloses(panel), "The panel stays in the safe margin (%s)" % panel)
 	check_eq(panel.position, panel.position.round(), "The panel sits on whole pixels")
 	check_eq(panel.get_center().x, 320.0, "The card is centred")
-	check_eq(((screen.get_node("Panel/Rows/Band") as Control).get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color.to_html(false), UIT_BLUE, "The card's band is the UIT blue")
-	var photo := screen.get_node(CARD + "Info/Photo/Mark") as TextureRect
+	var card := screen.get_node("%Card") as StudentCard
+	check(card != null and card.text_of(&"title") == StudentCard.TITLE, "The card is the shared student card (G12c)")
+	check_eq(StudentCard.UIT_BLUE.to_html(false), UIT_BLUE, "its band is the UIT blue")
+	check(card.text_of(&"name").is_empty() and card.text_of(&"mssv") == StudentCard.NO_MSSV, "with its fields empty before signing in")
+	var photo := card.photo().get_node("Picture") as TextureRect
 	check(photo.texture.resource_path.ends_with("ui_portrait_dau_dau_v01.png"), "The card's photo is Đậu Đậu, the UIT mascot (owner, 2026-11-28)")
-	check_eq(photo.size, Vector2(88, 88), "drawn pixel for pixel")
+	check(photo.visible and photo.size == card.photo().size, "filling the card's photo slot")
 	check_eq((screen.get_node("Backdrop") as TextureRect).texture.get_size(), Vector2(640, 360), "Behind it is the Sân cờ key art, one screen exactly")
 	for node in screen.find_children("*", "Control", true, false):
 		var control := node as Control
 		if control.is_visible_in_tree() and (control is Button or (control is Label and (control as Label).autowrap_mode == TextServer.AUTOWRAP_OFF)):
 			check(_fits(control), "Text fits: %s '%s'" % [control.name, control.get("text")])
-	check((screen.get_node(CARD + "Info/Details/Intro") as Label).get_line_count() <= 2, "The intro needs at most two lines")
+	check((screen.get_node(CARD + "Intro") as Label).get_line_count() <= 2, "The intro needs at most two lines")
 	dev_name.text = "x"
 	(screen.get_node("%DevLogin") as Button).pressed.emit()
 	check(devs.is_empty() and screen.status_text() == LoginRules.refusal_text(LoginRules.Refusal.BAD_NAME), "A bad name is not sent")

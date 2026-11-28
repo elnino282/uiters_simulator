@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons/icon_hat_helmet_uit.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"item_uit_helmet"
+display_name = "Mũ bảo hiểm UIT"
+description = "Đội mũ khi đi xe, kể cả chỉ chạy từ ký túc xá sang trường."
+icon = ExtResource("2_icon")
+wearable = true
+avatar_option = &"helmet_uit"
+received_at = "Năm 1"

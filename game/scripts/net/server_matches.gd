@@ -10,6 +10,9 @@ extends RefCounted
 
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, BUSY, FULL, UNKNOWN_MODE }
 
+## A match was saved (G12a, the ĐRL ledger): [{peer_id, account_id, won}] for its human players.
+signal match_saved(match_id: int, players: Array)
+
 const MODES: Array[String] = ["friend_1v1"]
 const GAME := EloRules.GAME_ID
 const BOARD_SIZE := 5
@@ -243,7 +246,7 @@ func _on_ended(result: Dictionary, key: String) -> void:
 				"rating_before": before[account], "rating_after": after[account],
 				"won": int(entry.team) == int(result.winner) and not bool(entry.left)})
 	var now := int(clock.call())
-	accounts.record_match({"game": GAME, "mode": result.mode, "room": result.room, "court": result.court,
+	var match_id := accounts.record_match({"game": GAME, "mode": result.mode, "room": result.room, "court": result.court,
 			"score_a": int(result.score[0]), "score_b": int(result.score[1]), "winner": int(result.winner),
 			"rated": bool(result.rated), "started_at": _started_at.get(key, now), "ended_at": now}, rows)
 	var common := {"winner": int(result.winner), "score": result.score, "mode": result.mode, "rated": bool(result.rated),
@@ -256,4 +259,10 @@ func _on_ended(result: Dictionary, key: String) -> void:
 				"elo_before": before[account], "elo_after": after[account], "board": _rating_of(account).board})])
 	for peer_id in found.spectators:
 		_send(str(result.room), peer_id, &"ended", [common.merged({"my_team": -1})])
+	if match_id > 0:
+		var saved: Array = []
+		for entry: Dictionary in players:
+			saved.append({"peer_id": int(entry.peer_id), "account_id": int(entry.account_id),
+					"won": int(entry.team) == int(result.winner) and not bool(entry.left)})
+		match_saved.emit(match_id, saved)
 	_drop(key)  # the court is free at once

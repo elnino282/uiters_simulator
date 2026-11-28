@@ -775,9 +775,13 @@ func _result(now_ms: int) -> void:
 			board["passed"] = ClassRules.lesson_passed(member.correct, _questions.size(), _params)
 			board["next_ms"] = _params.result_ms
 			if on_result.is_valid():
+				var peers: Array = []
+				for other: Member in ranked:
+					if other.bot == null and other.peer != member.peer:
+						peers.append(other.peer)
 				board.merge(on_result.call(member.peer, {"subject": String(subject), "score": member.score,
 						"correct": member.correct, "total": _questions.size(), "rank": board.rank, "count": board.count,
-						"passed": board.passed}))
+						"passed": board.passed, "peers": peers}))
 			send.call(member.peer, &"result", board)
 	_send_state()
 

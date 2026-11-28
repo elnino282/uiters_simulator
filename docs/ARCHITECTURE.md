@@ -7,6 +7,51 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10). Touch UI (Pha 1–4, PD-068 + Figma A00–A42 conversion) adds shared multi-touch widgets, `TouchUi` layout helpers, floating `TouchComposeBar`, Web portrait rotation/virtual-keyboard shell config, and desktop-reversible touch adaptations across onboarding, HUD, menus, Basketball Versus, Head Football, Piano, Shootout, and Classroom.
 
+## G12: ĐRL, school years, student card, wardrobe, seasonal events (PD-075…077, 2026-11-28)
+
+Design: [PROGRESSION.md](PROGRESSION.md). No autoload or plugin; schema 5 (a migration that keeps every row).
+
+- **Ledger (G12a, PD-075).** `AccountStore` schema 5: `drl_events(id, player_id, source, ref, amount, day, created_at)`,
+  unique per `(player_id, source, ref)`, and `players.mssv`, `players.drl_total` (cache), `players.last_login`.
+  `DrlRules` (`scripts/progression/`, static) holds the points, the caps (minigames 20 a day, two lessons), the friend
+  bonus (+20%, rounded up), the seasonal multiplier and the years (200 each, graduation at 800). `ServerDrl`
+  (`scripts/net/server_drl.gd`, made in `NetServer.start()`) adds an award only for a peer in a room and listens to the
+  sources: `ServerScores.round_recorded` (a saved round: +2, +1 for a record or a win; `add_score` now returns the row
+  ID used as the ref), `ServerMatches.match_saved` (an online match, friends from `accounts.friendship`),
+  `ServerClassroom.lesson_saved` (`ClassSession` now passes the real classmates), `ServerProgress.progress_changed`
+  (first quest, first visits), the room entry (`on_room_ready`: saved progress from before G12, last week's Thủ khoa, the
+  return after three days from `ServerLogin.previous_login`) and the gate check-in (`NetLobby.report_checkin`, campus
+  only). After each award it sends `NetLobby.send_drl` (state with `gained`); `DrlWiring` (shell) shows "+N ĐRL".
+- **Road and titles (G12b, PD-076).** `DrlMilestone`/`DrlMilestoneList` (`data/progression/drl_milestones.tres`);
+  before each send `ServerDrl` grants the items of every milestone reached (`ServerProgress.grant(…, notify=false)`,
+  one progress message) and reports `items`, `year_up`, `just_graduated`. Twenty new `ItemDefinition`s (new fields
+  `title_text`, `limited`) are listed in both `server_main.tscn` and `game.tscn`. `TitleRules.pick` chooses the title
+  (the player's choice in `AvatarLook.title`, else Thủ khoa > Chăm chỉ > the highest ĐRL title); `ServerDaily.titles`
+  is set by `NetServer._titles_of`. `RemotePlayer.year` (replicated like `title`) and `OverheadLabels.set_year` draw the
+  7x7 badge before the name. Graduation: `ServerDrl.graduated` → `NetLobby.send_announcement` to every logged-in peer
+  (the graduate's room celebrates); the shell shows `Celebration` (banner + CPU confetti) and a system line.
+  `RewardDialog` (Figma 28) shows milestone items when the player is free (it holds MENU while open).
+- **Seasonal events (G12e, PD-077).** `SeasonalEvent`/`SeasonalEventList` (`data/events/events.tres`), `SeasonRules`
+  (static). `ServerDaily.picked()` replaces the third challenge with the event's; the state names the event;
+  `ServerDrl` grants the event item when its challenge is done and applies the multiplier through
+  `ServerDrl.multiplier`. `--event-now=<id>` (`NetConfig.event_now`, dev only). Levels list `SeasonalDecor` nodes in
+  `LevelFacade.decorations` (display-only props `scenes/props/xmas_*.tscn`); the shell shows them for the daily state's
+  event.
+- **Student card (G12c).** `StudentCard` (`scenes/ui/student_card.tscn`, built by its script) is the one card for the
+  login screen (with Đậu Đậu), the Thẻ SV page and the `MiniCard`. The MSSV is read from the Google email at each login
+  (`LoginRules.mssv_from_email`; `--dev-mssv` for dev logins) and the Khoá from it (`LoginRules.cohort`); both travel
+  in the ĐRL state. `PlayerPicker` (a Node in the shell) finds the room member under the mouse or a tap from
+  `PlayerCardWiring.members_here` (no physics); `NetLobby.request_profile` → `send_profile` (same room only) →
+  `MiniCard` (Figma 27) with Kết bạn through the friends channel.
+- **Wardrobe (G12c/G12d, PD-076).** `AvatarCatalog` gains `bags`, `helds`, `cards` (kinds `bag`, `held`, `card`,
+  optional) and `AvatarOption.full_body`; the Mũ slot keeps the kind ID `accessory`, so saved looks read unchanged.
+  `Paperdoll` draws body → bottom → top → lanyard (the chosen card) → bag → held → hair → accessory, and a full-body top
+  hides the bottom. `WardrobeScreen` is rebuilt by its script with two sub-tabs (Thẻ SV, Figma 25; Tủ đồ, Figma 26):
+  seven slots, seven categories (`wardrobe_prev`/`wardrobe_next`, Q/E), a six-column grid with locked, worn, new
+  (per-device "seen" list in `LocalSettings`) and limited states; pressing wears at once and closing saves once. The
+  menu's first tab carries a red dot (`GameMenu.set_tab_dot`) while something new is unseen. The server's strict look
+  check covers the new kinds and the title through `owned_options`.
+
 ## UIT Badminton (PD-074; playtest build 2026-11-25, rules and art 2026-11-26, campus, stamina and slide 2026-11-27)
 
 A minigame module on the pattern of PD-045, on the campus since 2026-11-27 (part b) and still runnable by itself.

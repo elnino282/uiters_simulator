@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "asset_id": "char_paperdoll_v02_g12_layers_v01",
+  "kind": "character",
+  "status": "review",
+  "description": "G12 paperdoll layers (PROGRESSION §2.3, §3) on the char_paperdoll_v02 sheet layout (16x32 frames, 7 columns x 4 rows). Hats drawn over the hair: the UIT helmet (UIT blue, a white band, a black peak), the bachelor's cap (black board, gold tassel), the Santa hat. Tops: faculty shirt (a common stand-in until a photo), club shirt, Đoàn youth shirt (royal blue, collar, button placket, two flap pockets, red badge on the wearer's left pocket; after the owner's photo), raincoat (yellow, press studs), Mùa hè xanh (green), Xuân yêu thương (red, gold print), bachelor's gown (full body, UIT-blue stole). The UIT backpack: navy body, piping and pocket zip in the trim colour (red, yellow; BAG_TRIMS adds more), white logo dot; facing down only the straps show. Held items below the near hand: power strip, thesis, diploma. The intern card on the lanyard (orange band).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 112,
+    "height": 128,
+    "frame_width": 16,
+    "frame_height": 32
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Claude Code, 2026-11-28), the same script and region labels as char_paperdoll_v02, so every layer lines up with the body in every frame. The backpack and helmet follow the owner's reference images in game/references/uit_gear/ (uit_gear_reference). The 16 older sheets and avatar_catalog.tres came out byte-identical. Checked by script: binary alpha. The Đoàn shirt was redrawn on 2026-11-28 after the owner's photo (game/references/uit_gear/youth_union_shirt_reference.png); only its sheet changed. The colours of the Mùa hè xanh, Xuân yêu thương, club and faculty shirts are common ones, not checked against the real shirts. The owner found the G12 art fine on 2026-11-28 and plans a later character and item refactor. On 2026-11-28 (G12d) the catalog was regenerated with these options (kinds accessory, top, bag, held, card), so avatar_catalog.tres changed then; the sheets did not.",
+  "rights": "Project-owned: drawn for Uiters by the project's own script. The backpack and helmet are drawn after UIT's products (UIT brand blues, STYLE_GUIDE); no logo is copied, only a white dot.",
+  "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+  "files": [
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_grad_cap.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_helmet_uit.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_santa_hat.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_bag_uit_red.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_bag_uit_yellow.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_held_diploma.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_held_power_strip.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_held_thesis.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_lanyard_intern.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_club_shirt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_faculty_shirt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_grad_gown.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_mhx.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_raincoat.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_xyt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_top_youth_union.png",
+      "role": "production",
+      "dimensions": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/char_paperdoll_v02/review/preview_g12_bag_x6.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 3696,
+        "height": 192,
+        "frame_width": 3696,
+        "frame_height": 192
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/char_paperdoll_v02/review/preview_g12_tops_x6.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 4944,
+        "height": 192,
+        "frame_width": 4944,
+        "frame_height": 192
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/char_paperdoll_v02/review/preview_g12_held_x6.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 1824,
+        "height": 192,
+        "frame_width": 1824,
+        "frame_height": 192
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/char_paperdoll_v02/review/preview_helmet_x6.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 3696,
+        "height": 192,
+        "frame_width": 3696,
+        "frame_height": 192
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/char_paperdoll_v02/review/preview_grad_cap_x6.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 3696,
+        "height": 192,
+        "frame_width": 3696,
+        "frame_height": 192
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/char_paperdoll_v02/review/preview_santa_x6.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 3696,
+        "height": 192,
+        "frame_width": 3696,
+        "frame_height": 192
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "char_paperdoll_v02",
+    "uit_gear_reference"
+  ],
+  "integration": [
+    "game/data/avatar/avatar_catalog.tres"
+  ]
+}

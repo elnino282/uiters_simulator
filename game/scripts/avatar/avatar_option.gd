@@ -13,6 +13,8 @@ extends Resource
 @export var locked: bool = false
 ## Why a locked option is locked, as shown on the creator ("Khóa · Piano hạng A").
 @export var unlock_hint: String = ""
+## A top that covers the bottom too (the bachelor's gown, G12d).
+@export var full_body: bool = false
 
 
 ## The swatch colour of a colour option (its base step).
