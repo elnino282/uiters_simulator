@@ -7,7 +7,7 @@
 3. Lần đầu sẽ có câu hỏi **Lần đầu chơi bóng đá?**: chọn có để vào **Học chơi**, hoặc không để chọn kiểu đấu.
 4. Màn **Kiểu đấu** giống bóng rổ: **Đấu máy 1v1**, **Bạn bè 1v1** (Sắp có) và thẻ **Học chơi**. Chọn Đấu máy 1v1, chọn **Dễ / Vừa / Khó**, xem **Cách chơi**, rồi vào trận. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, S sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận).
-6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc rời sân để về campus.
+6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc rời sân để về campus.
 
 **Học chơi** (2 chương, 8 bài): Cơ bản (sút căng, hất bổng qua người, đánh đầu, đệm bóng) và Nâng cao (vô-lê, móc bóng, Siêu sút, cứu thua). Mỗi bài cho máy làm mẫu trước (Enter bỏ qua), rồi tới lượt bạn; trượt ba lần thì hiện mẹo. Esc mở pause của bài (Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát). Chương đã xong được nhớ trên máy.
 

@@ -33,7 +33,8 @@ const SLOW_LOOKAHEAD := 20
 ## Slow motion is kept for the last ten seconds (a shot that ties or wins) and for a Siêu sút.
 const SLOW_CLOCK_TICKS := 600
 const YOU := "Bạn"
-const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys", "supers", "saves", "traps"]
+## own_goals: balls this side put into its own goal (the other side's goal, though nobody there shot on target).
+const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys", "supers", "saves", "traps", "own_goals"]
 
 @onready var pitch: FootballPitchView = %Pitch
 @onready var hud: FootballHud = %Hud
@@ -291,6 +292,8 @@ func _on_contact(kind: StringName, seat: int) -> void:
 			if sim.last_touch == seat and sim.touch_style == sim.last_kick_style and _kick_missed[seat]:
 				_kick_missed[seat] = false
 				stats[seat].on_target += 1
+			if sim.own_goal:
+				stats[1 - seat].own_goals += 1
 			hud.flash_score(seat)
 			hud.show_banner(goal_line())
 		&"buzzer":

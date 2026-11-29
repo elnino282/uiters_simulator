@@ -19,8 +19,15 @@ content_margin_bottom = 0.0
 bg_color = Color(0.333333, 0.537255, 0.6, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxEmpty" id="row_plain"]
+content_margin_left = 3.0
+content_margin_top = 2.0
+content_margin_right = 3.0
+content_margin_bottom = 2.0
+
 [node name="FootballResult" instance=ExtResource("1_base")]
-stat_keys = PackedStringArray("", "on_target/shots", "headers", "volleys", "supers", "saves", "traps")
+stat_keys = PackedStringArray("", "own_goals", "on_target/shots", "headers", "volleys", "supers", "saves", "traps")
+stat_rows = PackedStringArray("Points", "OwnGoals", "Shots", "Threes", "Dunks", "Supers", "Steals", "Blocks")
 metadata/figma = "No frame yet: 19 · Kết quả trận + Elo v2 (109:642), football copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -40,6 +47,34 @@ text = "TRẮNG"
 
 [node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
 text = "Bàn thắng"
+
+[node name="OwnGoals" type="PanelContainer" parent="Center/Card/Columns/Left/Table/TableRows" index="2"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("row_plain")
+
+[node name="Cells" type="HBoxContainer" parent="Center/Card/Columns/Left/Table/TableRows/OwnGoals"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/OwnGoals/Cells"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Phản lưới"
+
+[node name="OwnGoalsValue" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/OwnGoals/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "0"
+horizontal_alignment = 1
+
+[node name="OwnGoalsTheirs" type="Label" parent="Center/Card/Columns/Left/Table/TableRows/OwnGoals/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
 
 [node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Shots/Cells"]
 text = "Sút trúng / sút"

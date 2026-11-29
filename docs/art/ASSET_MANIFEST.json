@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 98,
+    "approved": 100,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 78
+    "review": 76
   },
   "assets": [
     {
@@ -2084,12 +2084,12 @@
       "godot_scenes": [
         "game/data/avatar/avatar_catalog.tres"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29), including the lighter face of 2026-11-28; glasses upgraded in v03c.",
       "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/char_paperdoll_v03.json"
     },
     {
@@ -3466,12 +3466,12 @@
         "game/scenes/ui/wardrobe_screen.tscn",
         "game/data/avatar/avatar_catalog.tres"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "Pending owner review (wardrobe redesign, dev branch).",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) from the side-by-side review board against v02.",
       "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/ui_wardrobe_icons_v03.json"
     },
     {

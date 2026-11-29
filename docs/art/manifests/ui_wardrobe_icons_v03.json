@@ -2,7 +2,7 @@
   "schema_version": 1,
   "asset_id": "ui_wardrobe_icons_v03",
   "kind": "ui",
-  "status": "review",
+  "status": "approved",
   "description": "Six 24x24 wardrobe icons: distinct silhouettes for the tee, button-up shirt, hoodie, raincoat and bachelor's gown (v02 drew them all as polos), and a painter's palette for the hair-colour tab.",
   "palette": "upl_core_v1",
   "tile_size": 16,
@@ -15,7 +15,7 @@
   "campus_verified": false,
   "provenance": "Code-drawn, no image model, no paid API (codeart2d requested by the owner in chat, 2026-11-28): part maps in game/art_source/ui_wardrobe_icons_v03/make_icons_v03.py write PixelSpec files (specs/), rendered by codeart2d render_pixelspec.py --strict-qc (render/, codeart-meta.json art_source code, QA pass). Cloth colours come from the matching char_paperdoll_v03 top sheets; palette dots from the AvatarCatalog hair_colour ramps; outline #222034; binary alpha.",
   "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
-  "reviewer": "Pending owner review (wardrobe redesign, dev branch).",
+  "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) from the side-by-side review board against v02.",
   "depends_on": [
     "ui_g12_wardrobe_icons_v02",
     "char_paperdoll_v03"

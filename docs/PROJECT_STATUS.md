@@ -18,7 +18,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
-- **Fix: white head in basketball versus (2026-11-28, branch `fix/versus-headgear-white`, not committed):** found on the
+- **Fix: "Phản lưới" row in the football result (2026-11-29, branch `fix/football-shot-stats`, not committed):** found
+  on the live site, where the computer won 12-0 with "Sút trúng / sút" 0/13. The count was right: the goals were own
+  goals (the computer's kick off target, then off the player and into the player's net), and the table had no row for
+  them. `FootballVersusScreen` now counts `own_goals` for the side that put the ball in its own net, and the football
+  result shows them as "Phản lưới" under "Bàn thắng" (`VersusResult.stat_rows` lets an inherited result add a row).
+  Checked in `football_versus_test` and `football_menus_test`. Also: the owner approved `char_paperdoll_v03` (with the
+  lighter face) and `ui_wardrobe_icons_v03` on 2026-11-29.
+- **Fix: white head in basketball versus (2026-11-28, branch `fix/versus-headgear-white`, merged in PR #106):** found on the
   live site. `AthleteView` loaded the hat and glasses textures inside `_draw` (`VersusArt.draw_headgear`) and dropped
   them on return, so they were freed before the frame rendered and drew as a white 40×36 box over the head. The view
   now holds `VersusArt.headgear_entries(look)` from `setup()`; `side_view_test` checks it.
@@ -26,7 +33,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   readability: `WardrobeStage` (room, platform, doll ×4 that turns by itself, hop and sparkles when something is worn),
   ten worn icon slots on the stage's sides instead of the "Đang mặc" text column, icon category tabs, a ×2 icon grid
   (50 px cells, conditions in tooltips and the details instead of 6 px text), details with source, description and a
-  "Đang mặc" chip; no text under 8 px on the page. Six code-drawn icons `ui_wardrobe_icons_v03` (status `review`): the
+  "Đang mặc" chip; no text under 8 px on the page. Six code-drawn icons `ui_wardrobe_icons_v03` (owner approved 2026-11-29): the
   tee, shirt, hoodie, raincoat and bachelor's gown get their own silhouettes, and a palette for the Màu tab. Not
   changed: the Thẻ SV page, the bag screen (still not wired), the character creator.
 - **Lighter paperdoll face (2026-11-28, `dev`, not committed):** the v03 face no longer uses the diagonal `shade4`

@@ -36,7 +36,7 @@ const HOW_TO_ROWS := {
 	"Panel/Rows/Columns/Right/Dash": [["W", "S"], "Nhảy rồi sút: móc bóng"],
 	"Panel/Rows/Columns/Right/Super": [["Esc"], "Tạm dừng"],
 }
-const RESULT_ROWS := {"Points": "Bàn thắng", "Shots": "Sút trúng / sút", "Threes": "Đánh đầu", "Dunks": "Vô-lê · móc bóng",
+const RESULT_ROWS := {"Points": "Bàn thắng", "OwnGoals": "Phản lưới", "Shots": "Sút trúng / sút", "Threes": "Đánh đầu", "Dunks": "Vô-lê · móc bóng",
 		"Supers": "Siêu sút", "Steals": "Cứu thua", "Blocks": "Đệm bóng"}
 
 
@@ -168,8 +168,8 @@ func _test_how_to() -> void:
 
 func _test_result() -> void:
 	var result := await _open("football_result", false) as VersusResult
-	var stats := {"shots": 7, "on_target": 4, "headers": 2, "volleys": 1, "supers": 1, "saves": 3, "traps": 2}
-	var theirs := {"shots": 5, "on_target": 2, "headers": 1, "volleys": 0, "supers": 0, "saves": 1, "traps": 0}
+	var stats := {"shots": 7, "on_target": 4, "headers": 2, "volleys": 1, "supers": 1, "saves": 3, "traps": 2, "own_goals": 1}
+	var theirs := {"shots": 5, "on_target": 2, "headers": 1, "volleys": 0, "supers": 0, "saves": 1, "traps": 0, "own_goals": 0}
 	result.show_result({"winner": 0, "my_team": 0, "score": [3, 1], "stats": stats, "opponent_stats": theirs,
 			"opponent": "Minh Anh", "rated": false})
 	await ticks(1)
@@ -178,9 +178,12 @@ func _test_result() -> void:
 	for row: String in RESULT_ROWS:
 		copy["Center/Card/Columns/Left/Table/TableRows/%s/Cells/Name" % row] = RESULT_ROWS[row]
 	_check_screen(result, copy, "Kết quả")
+	var table := result.get_node("Center/Card/Columns/Left/Table/TableRows") as Control
+	check(table.get_child(1).name == &"Points" and table.get_child(2).name == &"OwnGoals",
+			"Phản lưới sits right under Bàn thắng")
 	_check_backdrop(result)
-	var mine := ["3", "4/7", "2", "1", "1", "3", "2"]
-	var other := ["1", "2/5", "1", "0", "0", "1", "0"]
+	var mine := ["3", "1", "4/7", "2", "1", "1", "3", "2"]
+	var other := ["1", "0", "2/5", "1", "0", "0", "1", "0"]
 	var rows := RESULT_ROWS.keys()
 	for i in rows.size():
 		check_eq((result.get_node("%%%sValue" % rows[i]) as Label).text, mine[i], "Bạn: %s" % RESULT_ROWS[rows[i]])

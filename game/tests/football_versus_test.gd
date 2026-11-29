@@ -168,6 +168,19 @@ func _test_match() -> void:
 	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "A kick that scores counts as on target")
 	screen._on_contact(&"goal", 1)
 	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "It counts once")
+	# A ball the player puts into their own goal scores for the computer and counts as the player's own goal.
+	var mine_before := int(screen.stats[0].own_goals)
+	var own := [sim.own_goal, sim.scorer]
+	sim.own_goal = true
+	sim.scorer = 1
+	sim.last_touch = 0
+	screen._on_contact(&"goal", 1)
+	check_eq(int(screen.stats[0].own_goals), mine_before + 1, "An own goal counts for the side that put it in")
+	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "and is not the computer's shot on target")
+	check_eq(screen.goal_line(), "Bạn phản lưới!", "The banner names the player's own goal")
+	sim.own_goal = own[0]
+	sim.scorer = own[1]
+	screen.stats[0].own_goals = mine_before
 	screen.stats[1] = kept
 	sim.last_touch = touch[0]
 	sim.touch_style = touch[1]
@@ -356,7 +369,8 @@ func _test_result() -> void:
 	var stats: Dictionary = summary.stats
 	check(stats.keys().size() == FootballVersusScreen.STAT_KEYS.size() and (result.get_node("%PointsValue") as Label).text == "2"
 			and (result.get_node("%ShotsValue") as Label).text == "%d/%d" % [int(stats.on_target), int(stats.shots)]
-			and (result.get_node("%StealsValue") as Label).text == str(int(stats.saves)),
+			and (result.get_node("%StealsValue") as Label).text == str(int(stats.saves))
+			and (result.get_node("%OwnGoalsValue") as Label).text == str(int(stats.own_goals)),
 			"The table shows the football statistics (%s)" % stats)
 	await _press(result.get_node("%Rematch"))
 	var again := football.screen as FootballVersusScreen
