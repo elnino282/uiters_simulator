@@ -2,8 +2,7 @@
   1. char_paperdoll_v03 (288x128 sheets = 12 cols x 4 dirs of 24x32 padded semi-chibi cells)
   2. ui_g12_wardrobe_icons_v02 (dedicated 24x24 3/4 pixel-art item & wardrobe icons — zero cut_icon crops)
   3. npc_portraits_v01 (9 native 48x48 bust-up dialogue portraits: Gate Guard, Guide An, Lecturer Bien x 3 expressions)
-  4. minigame_headgear_v01 (8 chibi 40x36 side-view headgear & glasses overlays anchored to `head` of 64x96 athlete_v02)
-  5. minigame_headgear_v02 (8 side-view 52x42 overlays drawn on the athlete_v02 head; `--only headgear` writes just these)
+  4. minigame_headgear_v02 (8 side-view 52x42 overlays drawn on the athlete_v02 head; `--only headgear` writes just these)
 
 Option B (100% Public-Repo-Safe, deterministic Python pixel-cluster art, no image model, no paid API).
 Strictly adheres to upl_core_v1, upl_avatar_v1, upl_flag_v1, and upl_gold_v1 with 100% binary alpha (0 or 255).
@@ -1480,115 +1479,7 @@ def build_portraits_48() -> dict[str, Image.Image]:
 
 
 # ==============================================================================
-# PART 4: MINIGAME HEADGEAR & GLASSES OVERLAYS (40x36 for 64x96 Athlete Rig)
-# ==============================================================================
-
-def build_minigame_headgear_v01() -> dict[str, Image.Image]:
-	overlays: dict[str, Image.Image] = {}
-	W, H = 40, 36
-	ub, dk, wh, sky = RAMPS["uit_blue"], RAMPS["dark"], hx("#fbfcff"), hx("#8bbbc1")
-
-	# 1. Freshman Cap
-	cap = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	cpx = cap.load()
-	for dy, (x0, x1) in enumerate([(10, 28), (7, 30), (5, 31), (4, 32), (4, 32), (4, 32), (4, 32), (5, 32), (6, 36), (12, 38), (18, 38)]):
-		y = 4 + dy
-		for x in range(x0, x1):
-			cpx[x, y] = ub[2 if dy == 8 else 3] if dy >= 8 else shade4(ub, x, y, 16.0, 7.0, 14.0, 6.0)
-	for y in range(8, 11):
-		for x in range(24, 28):
-			cpx[x, y] = wh
-	overlays["mg_headgear_freshman_cap_v01"] = clean_alpha(add_outer_outline(cap))
-
-	# 2. UIT Helmet
-	hel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	hpx = hel.load()
-	for dy in range(13):
-		y = 2 + dy
-		hw = [8, 11, 13, 14, 15, 15, 15, 15, 15, 15, 14, 7, 5][dy]
-		cx = 18 if dy < 11 else 10
-		for x in range(cx - hw, cx + (hw if dy < 11 else 4)):
-			if 0 <= x < W:
-				hpx[x, y] = RAMPS["cream"][0 if x < 24 else 1] if dy in (8, 9) else shade4(ub, x, y, 16.0, 6.0, 15.0, 8.0)
-	for y in (11, 12, 13):
-		for x in range(28, 38):
-			hpx[x, y] = OUTLINE
-	overlays["mg_headgear_helmet_uit_v01"] = clean_alpha(add_outer_outline(hel))
-
-	# 3. Headphones
-	hp = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	hppx = hp.load()
-	for y in range(3, 18):
-		for x in range(14, 18):
-			if y < 6 or x in (15, 16):
-				hppx[x, y] = dk[1 if x == 15 else 2]
-	for y in range(16, 26):
-		for x in range(12, 19):
-			hppx[x, y] = RAMPS["cool"][1] if (14 <= x <= 16 and 18 <= y <= 23) else dk[2]
-	overlays["mg_headgear_headphones_v01"] = clean_alpha(add_outer_outline(hp))
-
-	# 4. Headband
-	hbd = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	hbpx = hbd.load()
-	for y in range(10, 15):
-		for x in range(5, 33):
-			hbpx[x, y] = RAMPS["cream"][1] if y == 12 else RAMPS["headband"][1 if x < 22 else 2]
-	overlays["mg_headgear_headband_v01"] = clean_alpha(add_outer_outline(hbd))
-
-	# 5. Grad Cap
-	gc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	gcpx = gc.load()
-	for dy, (x0, x1) in enumerate([(12, 26), (6, 32), (2, 36), (6, 32), (8, 30), (8, 30), (8, 30)]):
-		for x in range(x0, x1):
-			gcpx[x, 3 + dy] = RAMPS["gown"][0 if dy <= 2 and x < 22 else 2]
-	for y in range(6, 15):
-		gcpx[34, y] = RAMPS["gold"][1]
-	overlays["mg_headgear_grad_cap_v01"] = clean_alpha(add_outer_outline(gc))
-
-	# 6. Santa Hat
-	sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	shpx = sh.load()
-	for dy, (x0, x1) in enumerate([(14, 24), (10, 26), (8, 28), (6, 30), (5, 31), (5, 32), (4, 33), (4, 33)]):
-		for x in range(x0, x1):
-			shpx[x, 3 + dy] = RAMPS["cream"][0 if x < 22 else 1] if dy >= 6 else RAMPS["red"][0 if x < 20 else 1]
-	for x in range(5, 10):
-		for y in range(7, 12):
-			shpx[x, y] = wh
-	overlays["mg_headgear_santa_hat_v01"] = clean_alpha(add_outer_outline(sh))
-
-	# 7. Glasses Square (high contrast)
-	gl_sq = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	gpx = gl_sq.load()
-	for x in range(9, 18):
-		gpx[x, 19] = OUTLINE
-	for (lx0, lx1) in ((18, 26), (28, 34)):
-		for x in range(lx0, lx1):
-			gpx[x, 17] = OUTLINE; gpx[x, 24] = OUTLINE
-		for y in range(17, 25):
-			gpx[lx0, y] = OUTLINE; gpx[lx1 - 1, y] = OUTLINE
-		gpx[lx0 + 1, 18] = wh; gpx[lx0 + 2, 18] = sky
-	gpx[26, 19] = OUTLINE; gpx[27, 19] = OUTLINE
-	overlays["mg_headgear_glasses_square_v01"] = clean_alpha(gl_sq)
-
-	# 8. Glasses Round (gold & ink)
-	gl_rd = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	grpx = gl_rd.load()
-	for x in range(9, 18):
-		grpx[x, 19] = RAMPS["gold"][1]
-	for (lx0, lx1) in ((18, 26), (28, 34)):
-		for x in range(lx0 + 1, lx1 - 1):
-			grpx[x, 17] = OUTLINE; grpx[x, 24] = OUTLINE
-		for y in range(18, 24):
-			grpx[lx0, y] = OUTLINE; grpx[lx1 - 1, y] = RAMPS["gold"][3]
-		grpx[lx0 + 1, 18] = wh; grpx[lx0 + 2, 18] = sky
-	grpx[26, 19] = RAMPS["gold"][0]; grpx[27, 19] = RAMPS["gold"][1]
-	overlays["mg_headgear_glasses_round_v01"] = clean_alpha(gl_rd)
-
-	return dict(sorted(overlays.items()))
-
-
-# ==============================================================================
-# PART 4b: MINIGAME HEADGEAR v02 (52x40, drawn on the athlete_v02 head)
+# PART 4: MINIGAME HEADGEAR v02 (52x40, drawn on the athlete_v02 head)
 # ==============================================================================
 # Every v02 overlay shares one canvas: the athlete's `head` anchor sits at HG2_ANCHOR, so the game places each one at
 # `head - HG2_ANCHOR` (two rows of headroom above the tallest hat's outline). Coordinates below are relative to that anchor (x right, y down, facing right), measured on the
@@ -2023,17 +1914,15 @@ def main() -> int:
 	sh_out = ROOT / "game/assets/characters/char_paperdoll_v03"
 	ic_out = ROOT / "game/assets/ui/wardrobe/icons_v02"
 	pt_out = ROOT / "game/assets/npc/portraits"
-	mg_out = ROOT / "game/assets/minigames/shared/headgear_v01"
-	for d in (sh_out, ic_out, pt_out, mg_out):
+	for d in (sh_out, ic_out, pt_out):
 		d.mkdir(parents=True, exist_ok=True)
 
 	sheets = build_paperdoll_v03_sheets()
 	icons = build_all_icons_v02(sheets)
 	portraits = build_portraits_48()
-	mg_head = build_minigame_headgear_v01()
 	mg2_paths = write_headgear_v02(args.check)
 
-	sh_paths, ic_paths, pt_paths, mg_paths = [], [], [], []
+	sh_paths, ic_paths, pt_paths = [], [], []
 	for name, im in sheets.items():
 		fp = sh_out / f"char_paperdoll_v03_{name}.png"
 		if not args.check:
@@ -2049,19 +1938,13 @@ def main() -> int:
 		if not args.check:
 			im.save(fp)
 		pt_paths.append(fp.relative_to(ROOT).as_posix())
-	for name, im in mg_head.items():
-		fp = mg_out / f"{name}.png"
-		if not args.check:
-			im.save(fp)
-		mg_paths.append(fp.relative_to(ROOT).as_posix())
 
 	if not args.check:
 		write_avatar_catalog(ROOT / "game/data/avatar/avatar_catalog.tres")
 		mdir = ROOT / "docs/art/manifests"
 		write_manifest(
-			mdir, "char_paperdoll_v03", "character",
-			"Modular 24x32 semi-chibi paperdoll v03 (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes.",
-			288, 128, 24, 32, True, sh_paths, ["game/data/avatar/avatar_catalog.tres"],
+			mdir, "char_paperdoll_v03", "character", PAPERDOLL_DESC,
+			288, 128, 24, 32, True, sh_paths, ["game/data/avatar/avatar_catalog.tres"], PAPERDOLL_REVIEW, "approved",
 		)
 		write_manifest(
 			mdir, "ui_g12_wardrobe_icons_v02", "ui",
@@ -2073,18 +1956,12 @@ def main() -> int:
 			"Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and Lecturer Bien, matching DialogueBox %Portrait (48x48).",
 			48, 48, 48, 48, False, pt_paths, ["game/scenes/ui/dialogue_box.tscn"],
 		)
-		write_manifest(
-			mdir, "minigame_headgear_v01", "character",
-			"Side-view 40x36 chibi headgear & glasses overlays anchored to the `head` point of the 64x96 athlete_v02 rig across Basketball Versus, Head Football, and Badminton.",
-			40, 36, 40, 36, True, mg_paths, ["game/data/avatar/avatar_catalog.tres"],
-		)
 
 	print(json.dumps({
 		"ok": True,
 		"sheets_288x128": len(sh_paths),
 		"icons_24x24": len(ic_paths),
 		"portraits_48x48": len(pt_paths),
-		"minigame_headgear_40x36": len(mg_paths),
 		"minigame_headgear_v02_52x42": len(mg2_paths),
 	}))
 	return 0
