@@ -13,7 +13,7 @@ require repainting existing art.
 - Reference viewport: 640×360. Work at native resolution; preview at integer zoom.
 - Characters: NPC art defaults to 16×24 frames, roughly 8px head and 16px body/legs,
   with the feet anchored at bottom center. **Players and campus role NPCs use the 24×32
-  semi-chibi paperdoll** (`char_paperdoll_v03`, PD-078, approved for `dev` playtest 2026-11-28, superseding `char_paperdoll_v02` 16×32):
+  semi-chibi paperdoll** (`char_paperdoll_v03`, PD-078, owner approved 2026-11-29 with the lighter face, superseding `char_paperdoll_v02` 16×32):
   layered sheets of 12 × 4 frames (`idle0`, `idle1`, `blink`, `walk0..5`, `sit`, `raise_hand`, `item_overhead` × `down`, `left`, `right`, `up`, `288×128 px`),
   feet at bottom centre (`offset = Vector2(-12, -24)`). Keep the same anchor and canvas across all layers and directions.
 - Architecture is gameplay-scaled, not a surveyed model. Do not infer gate
