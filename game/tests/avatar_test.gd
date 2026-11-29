@@ -19,6 +19,7 @@ func run_tests() -> void:
 	_test_item_catalog_and_portraits()
 	_test_look()
 	await _test_paperdoll()
+	_test_paperdoll_fit()
 	await _test_npc_and_remote()
 	_test_majors()
 
@@ -158,6 +159,12 @@ func _test_paperdoll() -> void:
 	look.set_id(&"accessory", &"freshman_cap")
 	doll.apply(look)
 	check_eq(doll.layer_texture(&"accessory"), catalog.find(&"accessory", &"freshman_cap").texture, "The cap shows when worn")
+	check_eq(doll.layer_texture(&"hair"), catalog.find(&"hair_style", &"long").capped, "and the hair under it is the capped sheet")
+	look.set_id(&"accessory", &"headband")
+	doll.apply(look)
+	check_eq(doll.layer_texture(&"hair"), catalog.find(&"hair_style", &"long").texture, "A headband keeps the whole hair")
+	look.set_id(&"accessory", &"freshman_cap")
+	doll.apply(look)
 	var layers := doll.get_children().filter(func(n: Node) -> bool: return n is Sprite2D)
 	check_eq(layers.map(func(n: Node) -> String: return n.name), ["Body", "Bottom", "Top", "Lanyard", "Bag", "Held", "Hair", "Glasses", "Accessory"],
 			"Layers draw body, bottom, top, lanyard, bag, held, hair, glasses, accessory")
@@ -179,7 +186,11 @@ func _test_paperdoll() -> void:
 	doll.set_facing(&"up")
 	check((doll.get_node("Bag") as Sprite2D).z_index > (doll.get_node("Hair") as Sprite2D).z_index, "Facing up draws backpack above hair")
 	doll.set_facing(&"left")
-	check((doll.get_node("Held") as Sprite2D).z_index < (doll.get_node("Body") as Sprite2D).z_index, "Facing left tucks right-hand prop behind body")
+	check((doll.get_node("Held") as Sprite2D).z_index > (doll.get_node("Body") as Sprite2D).z_index,
+			"Facing left keeps the held prop in front (the left row mirrors the right one: the prop is in the near hand)")
+	doll.set_facing(&"up")
+	check((doll.get_node("Held") as Sprite2D).z_index < (doll.get_node("Body") as Sprite2D).z_index, "Facing up tucks it behind the body")
+	doll.set_facing(&"left")
 	doll.update_motion(Vector2.LEFT, Vector2.LEFT * 100)
 	check(doll.facing == &"left" and doll.walking, "Walking left")
 	check(doll.current_frame() >= Paperdoll.COLUMNS and doll.current_frame() < Paperdoll.COLUMNS * 2 and doll.current_column() in Paperdoll.WALK_COLUMNS, "Left row, a walk column")
@@ -197,6 +208,8 @@ func _test_paperdoll() -> void:
 	var card_item := load("res://data/items/item_student_card.tres") as ItemDefinition
 	doll.celebrate_item(card_item.icon, 0.5)
 	check(doll.is_celebrating() and doll.current_column() == Paperdoll.ITEM_OVERHEAD_COLUMN, "celebrate_item shows ITEM_OVERHEAD_COLUMN")
+	var icon := doll.get_node("OverheadItem") as Sprite2D
+	check(not icon.z_as_relative and icon.z_index > 100, "The celebrated item draws above the name tag (OverheadLabels, z 100)")
 	doll.update_motion(Vector2.RIGHT, Vector2.RIGHT * 100)
 	check(not doll.is_celebrating(), "Moving cancels item celebration immediately without locking controls")
 	doll.update_motion(Vector2.ZERO, Vector2.ZERO)
@@ -209,6 +222,71 @@ func _test_paperdoll() -> void:
 	doll.queue_free()
 	other.queue_free()
 	await ticks(1)
+
+
+## v03d art, checked on the sheets' pixels: no hair, glasses or hat covers a raised arm; facing down, the pixels beside
+## the eyes are never the hair's outline; every hat that covers the hair has a capped sheet under it with nothing above
+## the hat, and no capped sheet keeps hair above the hat line.
+func _test_paperdoll_fit() -> void:
+	var body := catalog.body.get_image()
+	var ink := Color("222034")
+	var gear: Array[Image] = []
+	var hairs: Dictionary[StringName, AvatarOption] = {}
+	for option in catalog.player_options(&"hair_style"):
+		hairs[option.id] = option
+		gear.append(option.texture.get_image())
+		gear.append(option.capped.get_image())
+	for option in catalog.player_options(&"glasses") + catalog.player_options(&"accessory"):
+		gear.append(option.texture.get_image())
+	# Raised arms: above the shoulders (y < 16) and clear of the head and its outline (x <= 5 or x >= 18), the body's
+	# pixels are the arm.
+	var covered := 0
+	for column: int in [Paperdoll.RAISE_HAND_COLUMN, Paperdoll.ITEM_OVERHEAD_COLUMN]:
+		for row in Paperdoll.ROWS:
+			for y in 16:
+				for x in Paperdoll.CELL_SIZE.x:
+					# Seen from the side only the front side holds the arm (the back one is the ear, under the hair).
+					if (x > 5 and x < 18) or (row == 1 and x >= 18) or (row == 2 and x <= 5):
+						continue
+					var at := Vector2i(column * 24 + x, row * 32 + y)
+					if body.get_pixelv(at).a < 0.5:
+						continue
+					for img in gear:
+						covered += int(img.get_pixelv(at).a > 0.5)
+	check_eq(covered, 0, "No hair, glasses or hat covers a raised arm")
+	# Facing down, idle: the eyes are at x 9 and 14 (row hy0 + 7 = 11); x 8 and 15 stay skin.
+	var crowding: Array[StringName] = []
+	for id: StringName in hairs:
+		var hair := hairs[id].texture.get_image()
+		for x in [8, 15]:
+			for y in range(9, 14):
+				var c := hair.get_pixel(x, y)
+				if c.a > 0.5 and c.is_equal_approx(ink):
+					crowding.append(id)
+	check(crowding.is_empty(), "No hair outline beside the eyes facing down (%s)" % [crowding])
+	# Hats that cover the hair.
+	var covering := catalog.player_options(&"accessory").filter(func(o: AvatarOption) -> bool: return o.covers_hair)
+	check(covering.size() >= 4, "The cap, helmet, santa hat and graduation cap cover the hair")
+	var poking: Array[String] = []
+	for hat_option: AvatarOption in covering:
+		var hat := hat_option.texture.get_image()
+		for id: StringName in hairs:
+			var capped := hairs[id].capped.get_image()
+			for cell in Paperdoll.COLUMNS * Paperdoll.ROWS:
+				var corner := Vector2i(cell % Paperdoll.COLUMNS * 24, cell / Paperdoll.COLUMNS * 32)
+				for x in 24:
+					var top := -1
+					for y in 32:
+						if hat.get_pixelv(corner + Vector2i(x, y)).a > 0.5:
+							top = y
+							break
+					if top < 0:
+						continue
+					for y in top:
+						if capped.get_pixelv(corner + Vector2i(x, y)).a > 0.5 or body.get_pixelv(corner + Vector2i(x, y)).a > 0.5:
+							poking.append("%s/%s cell %d x%d" % [hat_option.id, id, cell, x])
+							break
+	check(poking.is_empty(), "Nothing pokes above a hat that covers the hair (%d, e.g. %s)" % [poking.size(), poking.slice(0, 4)])
 
 
 func _test_npc_and_remote() -> void:

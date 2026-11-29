@@ -65,6 +65,13 @@ func _test_card() -> void:
 			"The intern card: same layout, the company and THẺ THỰC TẬP SINH")
 	card.show_look(AvatarLook.new())
 	check(card.photo().get_node("Picture").visible == false, "A look draws the photo from the paperdoll")
+	# Head and shoulders: the top of the doll's cell (a bun, the tallest hat) 2 px under the photo's top, the chin
+	# (cell row 15) well above the frame along the bottom (3 px), the shoulders under it.
+	var doll := card.photo().get_children().filter(func(n: Node) -> bool: return n is Paperdoll)[0] as Paperdoll
+	var top := doll.position.y + Paperdoll.CELL_OFFSET.y * doll.scale.y
+	var chin := doll.position.y + (Paperdoll.CELL_OFFSET.y + 15) * doll.scale.y
+	check(is_equal_approx(top, StudentCard.PORTRAIT_TOP), "The photo shows the whole head (cell top at %.0f)" % top)
+	check(chin < card.photo().size.y - 6, "and the chin above the frame (%.0f)" % chin)
 	card.show_picture(load("res://assets/ui/login/ui_portrait_dau_dau_v01.png"))
 	check((card.photo().get_node("Picture") as TextureRect).visible, "or a picture (Đậu Đậu on the login card)")
 	card.queue_free()

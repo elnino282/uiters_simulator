@@ -227,7 +227,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 Số đo là một nửa frame Figma. Lớp phủ `#222034` alpha 0.70 như màn Chọn phòng. Tiêu đề "Tạo nhân vật" (Bold 32)
 trong khung gỗ `OnlineTitlePanel` ở trên giữa (y 8). Ba bảng `OnlinePanel` từ y 56 tới 352:
 
-- **Xem trước** (x 20, rộng 150): paperdoll phóng ×4 trong ô 85×160 (`AvatarSlot`: nền `#dfbf8a`, viền 1 px
+- **Xem trước** (x 20, rộng 150): paperdoll phóng ×4 trong ô 106×160 (`AvatarSlot`: nền `#dfbf8a`, viền 1 px
   `#987051`); nút `<` `>` 32×22 xoay nhân vật (`>` quay sang phải trước); "Ngẫu nhiên" ở đáy.
 - **Tùy biến** (x 180, rộng 260): mỗi hàng là nhãn 60 px (Bold) rồi `<` ô 98×22 `>`; "Màu tóc" 6 ô màu và
   "Màu da" 3 ô màu 18×18 (`AvatarSwatch`: viền 1 px `#987051`, ô đang chọn viền 2 px `#222034`). "Phụ kiện mở
@@ -285,7 +285,7 @@ Tab đầu của menu (GDD #14), mở bằng phím I khi đang đi lại. Số �
 - **Bảng** `OnlinePanel` từ (25, 52) tới (615, 352), ba cột cách nhau 8 px:
   - **Thẻ** (rộng 160): đầu thẻ, chân dung, tên, ngành, "Khóa 2026" như màn Tạo nhân vật; ô "Thẻ SV" với "Đã nhận ·
     đeo dây" hoặc "Chưa nhận · đến quầy tòa A"; "Đã nhận" liệt kê đồ có kèm lựa chọn ngoại hình (tên lựa chọn, nơi nhận).
-  - **Xem trước** (rộng 130): paperdoll ×4 trong ô 85×160, nút `<` `>`.
+  - **Xem trước** (rộng 130): paperdoll ×4 trong ô 106×160, nút `<` `>`.
   - **Tủ đồ** (rộng 250): "Áo" và "Quần" `<` ô 98×22 `>` (polo UIT chỉ có khi đã nhận); "Phụ kiện": đồ đã có trước,
     mỗi dòng là một nút `AvatarSlotButton` (nhấn để đội hoặc bỏ, ghi "Đang đội · nhấn để bỏ" / "Nhấn để đội"), đồ khóa
     hiện gợi ý mở khóa. Đáy: "Hoàn tác" (phụ) và "Lưu" (chính), dòng báo lỗi ngay trên.

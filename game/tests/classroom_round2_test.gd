@@ -112,6 +112,8 @@ func run_tests() -> void:
 	crowd.show_hands({20: true, 3: true}, 20)
 	check(crowd.bot_count() == 2 and crowd.hand_count() == 1 and crowd.get_node_or_null("HandMarks") != null,
 			"A raised NPC hand is a mark over its doll; an empty seat shows none")
+	check(crowd._dolls[20].raising_hand and crowd._dolls[20].position.y == 0.0 and crowd._dolls[21].position.y == -ClassroomPlaces.SIT_RAISE,
+			"A student raising a hand stands up beside the chair (the raise pose stands); the others stay seated")
 	crowd.show_hands({}, -1)
 	crowd.show_seats([])
 	check_eq(crowd.hand_count(), 0, "and it goes when the hands go down")

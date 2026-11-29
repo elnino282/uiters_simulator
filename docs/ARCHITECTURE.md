@@ -849,6 +849,15 @@ Chi tiết đầy đủ ở [PIANO.md](PIANO.md). Tóm tắt những gì đã c�
   per-instance ShaderMaterial (`paperdoll_swap.gdshader`: key skin and hair ramps → the look's ramps); nearest
   filtering on the node; `update_motion`/`facing` like PlayerAnimation, `apply(look)`, `set_facing`, `sitting`,
   `uniform` (UIT polo over the look), `HEAD_TOP = 24`. The origin is the ground point; the figure spans y -24…+8.
+  Art v03d (`make_paperdoll_v03.py --only paperdoll`): a hat whose `AvatarOption.covers_hair` is set makes the doll
+  wear the hair style's `AvatarOption.capped` sheet (the hair above the hat line removed: nothing pokes through or
+  above the hat, a bun hides under it); a raised arm (columns 10–11) is never covered by hair, glasses or a hat; hair
+  keeps no side outline inside the face. The held prop stays in front facing left (the left row mirrors the right),
+  behind the body facing up. The celebrated item draws above the name tags (absolute z 110). A seated student who
+  raises a hand stands up beside the chair (the raise pose stands): `ClassroomCrowd` and `PlayerProxy` drop the
+  SIT_RAISE lift while the hand is up, and the proxy's name tag follows the lift. `StudentCard.place_portrait()`
+  frames both the card's photo and the creator's portrait: the top of the cell 2 px under the box's top, so every
+  look shows the whole head (any hat) and the shoulders.
 - **Characters:** the local `Player` (`paperdoll()`, `apply_look()`; `set_uniform` shows the polo), `RemotePlayer`
   (`avatar_json`, replicated once with the spawn), and student NPCs whose `NPCDefinition.avatar_json` is set
   (Bình, Chi: the NPC swaps its AnimatedSprite2D for a Paperdoll and raises `marker_height` to 28). Overhead labels

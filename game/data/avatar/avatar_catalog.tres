@@ -3,18 +3,25 @@
 [ext_resource type="Script" path="res://scripts/avatar/avatar_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://scripts/avatar/avatar_option.gd" id="2_option"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_short.png" id="sh_hair_short"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_short_capped.png" id="sh_hair_short_capped"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_short_v02.png" id="ic_icon_hair_short_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_side_part.png" id="sh_hair_side_part"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_side_part_capped.png" id="sh_hair_side_part_capped"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_side_part_v02.png" id="ic_icon_hair_side_part_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_curly.png" id="sh_hair_curly"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_curly_capped.png" id="sh_hair_curly_capped"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_curly_v02.png" id="ic_icon_hair_curly_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_ponytail.png" id="sh_hair_ponytail"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_ponytail_capped.png" id="sh_hair_ponytail_capped"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_ponytail_v02.png" id="ic_icon_hair_ponytail_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_long.png" id="sh_hair_long"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_long_capped.png" id="sh_hair_long_capped"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_long_v02.png" id="ic_icon_hair_long_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_bun.png" id="sh_hair_bun"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_bun_capped.png" id="sh_hair_bun_capped"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_bun_v02.png" id="ic_icon_hair_bun_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver.png" id="sh_hair_lecturer_silver"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver_capped.png" id="sh_hair_lecturer_silver_capped"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_square.png" id="sh_glasses_square"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_glasses_square_v02.png" id="ic_icon_glasses_square_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_round.png" id="sh_glasses_round"]
@@ -103,6 +110,7 @@ script = ExtResource("2_option")
 id = &"short"
 display_name = "Ngắn gọn"
 texture = ExtResource("sh_hair_short")
+capped = ExtResource("sh_hair_short_capped")
 icon = ExtResource("ic_icon_hair_short_v02")
 
 [sub_resource type="Resource" id="hair_style_side_part"]
@@ -110,6 +118,7 @@ script = ExtResource("2_option")
 id = &"side_part"
 display_name = "Rẽ ngôi"
 texture = ExtResource("sh_hair_side_part")
+capped = ExtResource("sh_hair_side_part_capped")
 icon = ExtResource("ic_icon_hair_side_part_v02")
 
 [sub_resource type="Resource" id="hair_style_curly"]
@@ -117,6 +126,7 @@ script = ExtResource("2_option")
 id = &"curly"
 display_name = "Uốn nhẹ"
 texture = ExtResource("sh_hair_curly")
+capped = ExtResource("sh_hair_curly_capped")
 icon = ExtResource("ic_icon_hair_curly_v02")
 
 [sub_resource type="Resource" id="hair_style_ponytail"]
@@ -124,6 +134,7 @@ script = ExtResource("2_option")
 id = &"ponytail"
 display_name = "Buộc đuôi ngựa"
 texture = ExtResource("sh_hair_ponytail")
+capped = ExtResource("sh_hair_ponytail_capped")
 icon = ExtResource("ic_icon_hair_ponytail_v02")
 
 [sub_resource type="Resource" id="hair_style_long"]
@@ -131,6 +142,7 @@ script = ExtResource("2_option")
 id = &"long"
 display_name = "Dài thẳng"
 texture = ExtResource("sh_hair_long")
+capped = ExtResource("sh_hair_long_capped")
 icon = ExtResource("ic_icon_hair_long_v02")
 
 [sub_resource type="Resource" id="hair_style_bun"]
@@ -138,6 +150,7 @@ script = ExtResource("2_option")
 id = &"bun"
 display_name = "Búi tóc"
 texture = ExtResource("sh_hair_bun")
+capped = ExtResource("sh_hair_bun_capped")
 icon = ExtResource("ic_icon_hair_bun_v02")
 
 [sub_resource type="Resource" id="hair_style_lecturer_silver"]
@@ -145,6 +158,7 @@ script = ExtResource("2_option")
 id = &"lecturer_silver"
 display_name = "Rẽ ngôi điểm bạc"
 texture = ExtResource("sh_hair_lecturer_silver")
+capped = ExtResource("sh_hair_lecturer_silver_capped")
 locked = true
 npc_only = true
 
@@ -361,6 +375,7 @@ script = ExtResource("2_option")
 id = &"freshman_cap"
 display_name = "Mũ tân SV"
 texture = ExtResource("sh_accessory_freshman_cap")
+covers_hair = true
 icon = ExtResource("ic_icon_hat_freshman_cap_v02")
 locked = true
 unlock_hint = "Khóa · Nhận ở tòa A"
@@ -370,6 +385,7 @@ script = ExtResource("2_option")
 id = &"helmet_uit"
 display_name = "Mũ bảo hiểm UIT"
 texture = ExtResource("sh_accessory_helmet_uit")
+covers_hair = true
 icon = ExtResource("ic_icon_hat_helmet_uit_v02")
 locked = true
 unlock_hint = "Khóa · Năm 1"
@@ -379,6 +395,7 @@ script = ExtResource("2_option")
 id = &"grad_cap"
 display_name = "Mũ cử nhân"
 texture = ExtResource("sh_accessory_grad_cap")
+covers_hair = true
 icon = ExtResource("ic_icon_hat_grad_cap_v02")
 locked = true
 unlock_hint = "Khóa · Tốt nghiệp"
@@ -388,6 +405,7 @@ script = ExtResource("2_option")
 id = &"santa_hat"
 display_name = "Mũ Noel"
 texture = ExtResource("sh_accessory_santa_hat")
+covers_hair = true
 icon = ExtResource("ic_icon_hat_santa_hat_v02")
 locked = true
 unlock_hint = "Khóa · Sự kiện"
@@ -397,6 +415,7 @@ script = ExtResource("2_option")
 id = &"guard_cap"
 display_name = "Mũ bảo vệ"
 texture = ExtResource("sh_accessory_guard_cap")
+covers_hair = true
 locked = true
 npc_only = true
 

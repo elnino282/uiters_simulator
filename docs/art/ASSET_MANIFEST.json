@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 100,
+    "approved": 99,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 77
+    "review": 78
   },
   "assets": [
     {
@@ -2066,7 +2066,7 @@
     {
       "id": "char_paperdoll_v03",
       "category": "character",
-      "description": "Modular 24x32 semi-chibi paperdoll v03 (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes.",
+      "description": "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -2084,12 +2084,12 @@
       "godot_scenes": [
         "game/data/avatar/avatar_catalog.tres"
       ],
-      "art_status": "approved",
-      "review_status": "approved",
-      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29), including the lighter face of 2026-11-28; glasses upgraded in v03c.",
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) wait for the owner's review.",
       "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
       "campus_verified": false,
-      "pipeline_status": "approved",
+      "pipeline_status": "review",
       "manifest": "docs/art/manifests/char_paperdoll_v03.json"
     },
     {

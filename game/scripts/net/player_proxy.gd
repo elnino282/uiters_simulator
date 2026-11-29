@@ -10,6 +10,8 @@ const INK := Color("222034")
 const NOTE := Color("e5ac69")
 ## Seconds per bob of the note.
 const BOB_SECONDS := 0.4
+## The name tag's height when standing (player_proxy.tscn); a seated member's tag rises with the seat lift.
+const OVERHEAD_Y := -24.0
 
 var source: RemotePlayer
 var _bob: float = 0.0
@@ -55,7 +57,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if _sprite.sitting != sits:
 		_sprite.sitting = sits
-		_sprite.position.y = -ClassroomPlaces.SIT_RAISE if source.seated else 0
+		_place_on_seat()
 		queue_redraw()
 	if source.avatar_json != _look_json:
 		_apply_look()
@@ -66,13 +68,22 @@ func _process(delta: float) -> void:
 	if source.hand != _hand:
 		_hand = source.hand
 		_sprite.raising_hand = _hand > 0
+		_place_on_seat()
 		queue_redraw()
+
+
+## A seated member sits on the chair (lifted SIT_RAISE) and stands up beside it to raise a hand (the raise pose is a
+## standing one); the name tag stays the same distance above the head.
+func _place_on_seat() -> void:
+	var lift := ClassroomPlaces.SIT_RAISE if source.seated and _hand <= 0 else 0
+	_sprite.position.y = -lift
+	_overhead.position.y = OVERHEAD_Y - lift
 
 
 ## A small eighth note beside the head while the member plays the piano; a raised hand in the classroom's round 2.
 func _draw() -> void:
 	if source != null and source.hand > 0:
-		ClassroomCrowd.draw_hand(self, ClassroomCrowd.HAND_AT - Vector2(0, ClassroomPlaces.SIT_RAISE), source.hand == 2)
+		ClassroomCrowd.draw_hand(self, ClassroomCrowd.HAND_AT, source.hand == 2)
 	if source == null or not source.playing_piano:
 		return
 	var at := Vector2(8, -30 - (2 if fmod(_bob, BOB_SECONDS * 2.0) < BOB_SECONDS else 0))

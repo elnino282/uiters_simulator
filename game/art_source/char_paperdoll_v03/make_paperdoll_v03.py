@@ -363,6 +363,24 @@ def draw_body_and_clothes_frame(direction: str, col: str) -> dict[str, Image.Ima
 			body_out = add_outer_outline(body_fill)
 			body_out.alpha_composite(face_det)
 			out["body"] = body_out
+			# Masks for build_paperdoll_v03_sheets (never saved): the head, where hair keeps no side outline, and a
+			# raised arm with its outline, which no hair, glasses or hat may cover.
+			head_mask = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+			hmpx = head_mask.load()
+			for dy, w in enumerate(widths):
+				for x in range(12 - w // 2, 12 + w // 2):
+					hmpx[x, hy0 + dy] = (255, 255, 255, 255)
+			out["_head"] = head_mask
+			if mode in ("raise", "overhead"):
+				arm_mask = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+				ampx = arm_mask.load()
+				for (x, y, _kind, _seam) in arm_cells:
+					if y <= ty0:
+						for dx in (-1, 0, 1):
+							for dy in (-1, 0, 1):
+								if 0 <= x + dx < CW and 0 <= y + dy < CH:
+									ampx[x + dx, y + dy] = (255, 255, 255, 255)
+				out["_arm"] = arm_mask
 
 			# Bottoms
 			for bname, bramp in (("bottom_jeans", RAMPS["jeans"]), ("bottom_kaki", RAMPS["kaki"]), ("bottom_slacks_navy", RAMPS["slacks_navy"])):
@@ -602,6 +620,14 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 		merged = add_outer_outline(back) if style in ("ponytail", "long") else back
 		merged.alpha_composite(add_outer_outline(front, selective_top_col=hk[3]))
 		res[f"hair_{style}"] = merged
+		# Worn under a hat that covers the hair (AvatarOption.covers_hair): every hat covers the head from row hy0 + 1
+		# up, so the hair above it goes (the curly crown, the bun) and nothing pokes through or above the hat.
+		capped = merged.copy()
+		cppx = capped.load()
+		for y in range(0, hy0 + 2):
+			for x in range(CW):
+				cppx[x, y] = (0, 0, 0, 0)
+		res[f"hair_{style}_capped"] = capped
 
 	# 2. HIGH-CLARITY GLASSES v03c (Owner feedback #1: unmistakable rims + white/sky glass reflection!)
 	ey = hy0 + 7
@@ -727,9 +753,10 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 	for dy, w in enumerate((6, 12, 16, 12, 10)):
 		for x in range(12 - w // 2, 12 + w // 2):
 			gc_p[x, max(0, hy0 - 2 + dy)] = gw[0 if dy <= 1 and x < 13 else 2]
-	# Gold tassel hanging on right!
+	# Gold tassel hanging on the right (on the left seen from the back).
+	tassel_x = 6 if direction == "up" else 17
 	for ty_t in range(hy0, hy0 + 5):
-		gc_p[17, ty_t] = gold_mid
+		gc_p[tassel_x, ty_t] = gold_mid
 	res["accessory_grad_cap"] = add_outer_outline(gc)
 
 	# Santa Hat (`santa_hat`)
@@ -740,8 +767,8 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 		y = max(0, hy0 - 2 + dy)
 		for x in range(x0, x1):
 			spx[x, y] = RAMPS["cream"][0 if x < 13 else 1] if dy == 4 else rd[0 if x < 12 else 1]
-	# White pom-pom on right droop!
-	for x in (16, 17):
+	# White pom-pom on the right droop (on the left seen from the back).
+	for x in ((6, 7) if direction == "up" else (16, 17)):
 		for y in (hy0, hy0 + 1):
 			spx[x, y] = wh
 	res["accessory_santa_hat"] = add_outer_outline(shat)
@@ -861,10 +888,35 @@ def build_paperdoll_v03_sheets() -> dict[str, Image.Image]:
 			else:
 				bc = draw_body_and_clothes_frame(d, col)
 				hg = draw_hair_glasses_gear_frame(d, col)
+			hg = {k: _fit_to_body(k, v, bc) for k, v in hg.items()}
 			for k, fimg in list(bc.items()) + list(hg.items()):
-				ensure(k).paste(fimg, (ci * CW, ri * CH))
+				if not k.startswith("_"):
+					ensure(k).paste(fimg, (ci * CW, ri * CH))
 	return {k: clean_alpha(v) for k, v in sorted(sheets.items())}
 
+
+def _fit_to_body(key: str, layer: Image.Image, bc: dict[str, Image.Image]) -> Image.Image:
+	"""Fits a hair, glasses or hat cell to its body cell (v03d): a raised arm (with its outline) is never covered, and
+	hair keeps no outline on its sides inside the face (it crowded the eyes: long hair, sideburns)."""
+	out = layer.copy()
+	px = out.load()
+	covers_arm = key.startswith(("hair_", "glasses_", "accessory_"))
+	arm = bc["_arm"].load() if "_arm" in bc and covers_arm else None
+	head = bc["_head"].load()
+	src = layer.load()
+	for y in range(CH):
+		for x in range(CW):
+			if src[x, y][3] == 0:
+				continue
+			if arm is not None and arm[x, y][3] > 0:
+				px[x, y] = (0, 0, 0, 0)
+				continue
+			if key.startswith("hair_") and head[x, y][3] > 0 and src[x, y][:3] == OUTLINE[:3]:
+				above = src[x, y - 1] if y > 0 else (0, 0, 0, 0)
+				side = any(0 <= x + dx < CW and src[x + dx, y][3] > 0 and src[x + dx, y][:3] != OUTLINE[:3] for dx in (-1, 1))
+				if side and not (above[3] > 0 and above[:3] != OUTLINE[:3]):
+					px[x, y] = (0, 0, 0, 0)
+	return out
 
 
 # ==============================================================================
@@ -1763,6 +1815,10 @@ CATALOG_SPEC = {
 }
 
 
+## Hats that cover the hair: the paperdoll wears the hair's `_capped` sheet under them (v03d).
+COVERING_HATS = ("freshman_cap", "helmet_uit", "santa_hat", "grad_cap", "guard_cap")
+
+
 def write_avatar_catalog(path: Path) -> None:
 	sh_dir = "res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_%s.png"
 	ic_dir = "res://assets/ui/wardrobe/icons_%s/%s.png"  # the version is the icon id suffix (v03: ui_wardrobe_icons_v03)
@@ -1818,6 +1874,10 @@ def write_avatar_catalog(path: Path) -> None:
 					"card": "lanyard" if oid == "student" else f"lanyard_{oid}",
 				}[kind]
 				lines.append(f'texture = {ext_tex(sh_dir % sh_name, "sh_" + sh_name)}')
+				if kind == "hair_style":
+					lines.append(f'capped = {ext_tex(sh_dir % (sh_name + "_capped"), "sh_" + sh_name + "_capped")}')
+				if kind == "accessory" and oid in COVERING_HATS:
+					lines.append("covers_hair = true")
 			if icon_id:
 				lines.append(f'icon = {ext_tex(ic_dir % (icon_id[-3:], icon_id), "ic_" + icon_id)}')
 			if oid == "grad_gown":
@@ -1912,16 +1972,51 @@ def write_headgear_v02(check: bool) -> list[str]:
 	return paths
 
 
+PAPERDOLL_DESC = "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back."
+PAPERDOLL_REVIEW = "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) wait for the owner's review."
+
+
+def write_paperdoll_only(check: bool) -> int:
+	"""Writes the paperdoll sheets, the catalog and their manifest; the v02 icons only when the sheets change them."""
+	sh_out = ROOT / "game/assets/characters/char_paperdoll_v03"
+	ic_out = ROOT / "game/assets/ui/wardrobe/icons_v02"
+	sheets = build_paperdoll_v03_sheets()
+	icons = build_all_icons_v02(sheets)
+	sh_paths, changed_icons = [], []
+	for name, im in sheets.items():
+		fp = sh_out / f"char_paperdoll_v03_{name}.png"
+		if not check:
+			im.save(fp)
+		sh_paths.append(fp.relative_to(ROOT).as_posix())
+	for name, im in icons.items():
+		fp = ic_out / f"{name}.png"
+		if not fp.exists() or Image.open(fp).convert("RGBA").tobytes() != im.convert("RGBA").tobytes():
+			changed_icons.append(name)
+			if not check:
+				im.save(fp)
+	if not check:
+		write_avatar_catalog(ROOT / "game/data/avatar/avatar_catalog.tres")
+		write_manifest(
+			ROOT / "docs/art/manifests", "char_paperdoll_v03", "character", PAPERDOLL_DESC,
+			288, 128, 24, 32, True, sh_paths, ["game/data/avatar/avatar_catalog.tres"], PAPERDOLL_REVIEW,
+		)
+	print(json.dumps({"ok": True, "sheets_288x128": len(sh_paths), "icons_changed": changed_icons}))
+	return 0
+
+
 def main() -> int:
 	ap = argparse.ArgumentParser()
 	ap.add_argument("--check", action="store_true")
-	ap.add_argument("--only", choices=["all", "headgear"], default="all",
-			help="headgear: write only the v02 athlete headgear and its manifest (leaves the paperdoll, icons, portraits, catalog and their manifests alone)")
+	ap.add_argument("--only", choices=["all", "headgear", "paperdoll"], default="all",
+			help="headgear: write only the v02 athlete headgear and its manifest; paperdoll: only the paperdoll sheets, the "
+			"icons drawn from them, the catalog and those manifests (portraits and headgear are left alone)")
 	args = ap.parse_args()
 	if args.only == "headgear":
 		paths = write_headgear_v02(args.check)
 		print(json.dumps({"ok": True, "minigame_headgear_v02_52x42": len(paths)}))
 		return 0
+	if args.only == "paperdoll":
+		return write_paperdoll_only(args.check)
 
 	sh_out = ROOT / "game/assets/characters/char_paperdoll_v03"
 	ic_out = ROOT / "game/assets/ui/wardrobe/icons_v02"

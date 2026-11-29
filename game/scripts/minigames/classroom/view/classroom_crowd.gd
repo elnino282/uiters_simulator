@@ -67,7 +67,9 @@ func show_hands(up: Dictionary, answering: int) -> void:
 	_hands = up
 	_answering = answering
 	for seat: int in _dolls:
+		# The raise pose is a standing one: the student stands up beside the chair instead of floating above it.
 		_dolls[seat].raising_hand = _hands.has(seat)
+		_dolls[seat].position.y = 0.0 if _hands.has(seat) else -ClassroomPlaces.SIT_RAISE
 	if _marks == null:
 		_marks = Node2D.new()
 		_marks.name = "HandMarks"
@@ -85,7 +87,7 @@ func hand_count() -> int:
 func _draw_marks() -> void:
 	for seat: int in _hands:
 		if _dolls.has(seat):
-			draw_hand(_marks, places.seats[seat] + HAND_AT, seat == _answering)
+			draw_hand(_marks, places.seats[seat] + HAND_AT + Vector2(0, ClassroomPlaces.SIT_RAISE), seat == _answering)
 
 
 ## Small golden/coral badge beside a raised arm so the teacher and back rows spot who is answering immediately.
