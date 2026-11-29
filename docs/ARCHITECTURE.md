@@ -1417,7 +1417,11 @@ and without the letter → card exchange (MVP step 2).
   `North`, `Parking`, `Lawns`. Rows use `PropRow`; props are the scenes in `scenes/campus/gate_demo/props/`
   (new: lettered bench, dolphin bin, round planter, sign post, hedge, palm, flagpole, bike shed, red and blue
   motorbike). The bike shed roof fades with `CanopyFade` (PD-027). `Phase02/Details` (placeholder marks) is hidden.
-  Guarded by `tests/landscape_test.gd`.
+  `Lawns` also holds segmented `StaticBody2D` barriers and `PropRow` round trees tracing the owner's grass boundaries.
+  Rows are spaced at joins and away from existing lawn trees; roots and barriers avoid paved surfaces and courts.
+  The northwest forecourt row stops on the grass rather than crossing the building. No generated campus scene or new
+  runtime system is involved.
+  Guarded by `tests/landscape_test.gd` and `tests/campus_boundary_test.gd`.
 - **Map edge (P3a):** `CampusBoundaryGround` (`scenes/world/campus_boundary.tscn`, z −51, display only) is a lawn below the
   ground tiles, so cells without tiles never show the clear colour. `World/Boundary` holds the edge `Blocker`
   (StaticBody2D, layer 2, five rotated rectangles along the painted edge) and `Trees` (PropRows). Seven placeholder

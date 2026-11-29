@@ -53,6 +53,11 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   out like the photos (sign over the letters' posts, hedge, six bowl planters, palms between the poles). The hedge is one
   seamless sprite (`uit_sanco_hedge_v02`) instead of five 32 px segments. The welcome sign is one sprite too
   (`uit_sanco_welcome_sign_v02`, gold palette `upl_gold_v1`) instead of ~760 polygons; both lines are now at least 5 px tall.
+- **Grass plot boundaries:** `main.tscn` places tree rows and segmented collision along the owner's marked boundaries
+  around the north, west, south and east lawns. Roots are adjusted onto grass and row joins spaced to avoid crowding;
+  roads, walks and sports courts remain open.
+  Checked by `tests/landscape_test.gd` and `tests/campus_boundary_test.gd`; visual playtest remains necessary.
+  See [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md).
 - **Android / Mobile-Web Touch UI conversion (2026-11-25, branch `feat/android-touch-ui`):** converted Figma section
   `"Android – cảm ứng (A00–A42)"` onto the Web/desktop build with desktop parity intact (`TouchSettings.is_enabled()`):
   Web portrait overlay (`#uiters-rotate`, `"Xoay ngang điện thoại"`) + `html/experimental_virtual_keyboard=true`; shared
