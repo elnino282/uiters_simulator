@@ -18,10 +18,17 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
-- **Fix: "Phản lưới" row in the football result (2026-11-29, branch `fix/football-shot-stats`, not committed):** found
-  on the live site, where the computer won 12-0 with "Sút trúng / sút" 0/13. The count was right: the goals were own
-  goals (the computer's kick off target, then off the player and into the player's net), and the table had no row for
-  them. `FootballVersusScreen` now counts `own_goals` for the side that put the ball in its own net, and the football
+- **Fix: result tables of football and badminton on the Web (2026-11-29, branch `fix/result-stat-keys-export`, not
+  committed):** after PR #107 went live the football table was shifted (0/7 under "Phản lưới", "Blocks" in the last
+  row). Cause, reproduced with the deployed `index.pck` and with `--export-pack "Web Hosted"`: the Godot 4.7.2 export
+  dropped the inherited result scenes' `stat_keys` override (a PackedStringArray of 7 entries like the default, or
+  holding ""), so football and badminton read basketball's keys and showed zeros. That, not the own goals alone, was
+  the live 0/13: it read `makes` (always 0) over `shots`. `VersusResult.stat_keys`/`stat_rows` are now `Array[String]`
+  with constant defaults and the score key is `"score"`, not `""`; the exported pack then shows all three tables right.
+  `football_menus_test` checks that the result scenes hold no PackedStringArray override. Not run in CI: an export.
+- **Fix: "Phản lưới" row in the football result (2026-11-29, merged in PR #107):** found on the live site, where the
+  computer won 12-0 with "Sút trúng / sút" 0/13. Most of those goals were own goals (the computer's kick off target,
+  then off the player and into the player's net), and the table had no row for them. `FootballVersusScreen` now counts `own_goals` for the side that put the ball in its own net, and the football
   result shows them as "Phản lưới" under "Bàn thắng" (`VersusResult.stat_rows` lets an inherited result add a row).
   Checked in `football_versus_test` and `football_menus_test`. Also: the owner approved `char_paperdoll_v03` (with the
   lighter face) and `ui_wardrobe_icons_v03` on 2026-11-29.
