@@ -53,6 +53,19 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "x2"
 
+[node name="PlayerChip" type="Control" parent="ScoreBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="PlayerName" type="Label" parent="ScoreBox/PlayerChip"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_type_variation = &"OnlineMeta"
+text = "Bạn"
+
 [node name="Clock" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1

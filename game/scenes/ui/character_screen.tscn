@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/character_screen.gd" id="1_screen"]
 [ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="2_doll"]
+[ext_resource type="Script" path="res://scripts/minigames/shared/athlete_figure.gd" id="3_figure"]
 
 [node name="CharacterScreen" type="Control"]
 layout_mode = 3
@@ -69,24 +70,74 @@ mouse_filter = 2
 [node name="Preview" parent="PreviewPanel/Rows/PreviewBox/PreviewStage" instance=ExtResource("2_doll")]
 unique_name_in_owner = true
 
-[node name="RotateRow" type="HBoxContainer" parent="PreviewPanel/Rows"]
-layout_mode = 2
-alignment = 1
-theme_type_variation = &"UiHStackTight"
-
-[node name="RotateLeft" type="Button" parent="PreviewPanel/Rows/RotateRow"]
+[node name="Athlete" type="Control" parent="PreviewPanel/Rows/PreviewBox/PreviewStage"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 22)
-layout_mode = 2
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_figure")
+
+[node name="RotateLeft" type="Button" parent="PreviewPanel/Rows/PreviewBox/PreviewStage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = -2.0
+grow_vertical = 0
 theme_type_variation = &"OnlineButton"
 text = "<"
 
-[node name="RotateRight" type="Button" parent="PreviewPanel/Rows/RotateRow"]
+[node name="RotateRight" type="Button" parent="PreviewPanel/Rows/PreviewBox/PreviewStage"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 22)
-layout_mode = 2
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -24.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 0
 theme_type_variation = &"OnlineButton"
 text = ">"
+
+[node name="ModeRow" type="HBoxContainer" parent="PreviewPanel/Rows"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="SchoolMode" type="Button" parent="PreviewPanel/Rows/ModeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Đi học"
+
+[node name="SportMode" type="Button" parent="PreviewPanel/Rows/ModeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Thể thao"
 
 [node name="Spacer" type="Control" parent="PreviewPanel/Rows"]
 layout_mode = 2

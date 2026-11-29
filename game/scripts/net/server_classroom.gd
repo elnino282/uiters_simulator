@@ -18,6 +18,8 @@ var lobby: NetLobby
 var room_of: Callable
 var members: Callable
 var name_of: Callable
+## A peer's avatar_json (NetServer: ServerLogin.avatar_of), so the podium dresses each person in their look; unset: "".
+var avatar_of: Callable = func(_peer_id: int) -> String: return ""
 ## The server clock in milliseconds and the Unix time in seconds; tests give their own.
 var clock: Callable = Time.get_ticks_msec
 var now_unix: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -133,6 +135,7 @@ func _open(code: String) -> ClassSession:
 	if not _sessions.has(code):
 		var classroom := ClassSession.new(params, _bank, SCHEDULE, PLACES, _send.bind(code), members.bind(code), rng.randi())
 		classroom.now_unix = now_unix
+		classroom.avatar_of = avatar_of
 		classroom.on_result = _save_lesson
 		classroom.teacher_lines = TEACHER
 		_sessions[code] = classroom

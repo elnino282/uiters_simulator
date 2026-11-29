@@ -1,7 +1,8 @@
 class_name CharacterScreen
 extends Control
 ## The character creator (G4, Figma 56:85): three wood panels. Xem trước shows the paperdoll at 4x with turn buttons
-## and Ngẫu nhiên; Tùy biến picks hair style and colour, skin, top and bottom (locked options such as the UIT polo
+## (in the box's lower corners) and, under it, Đi học / Thể thao, which switches it to the side-view athlete at x1 as it
+## plays the minigames (AthleteFigure, Đội Đỏ's jersey, character sync S1; no turning there), then Ngẫu nhiên; Tùy biến picks hair style and colour, skin, top and bottom (locked options such as the UIT polo
 ## are not offered) and lists the locked accessories; Thẻ sinh viên shows the card with an automatic portrait, the
 ## display name and the major. Only a view: Tiếp tục emits `profile_submitted`; GameShell sends it to the server.
 
@@ -23,6 +24,8 @@ var look := AvatarLook.new()
 var major: StringName = &""
 var _rng := RandomNumberGenerator.new()
 var _turn: int = 0
+## The preview shows the minigame athlete instead of the campus paperdoll.
+var sport: bool = false
 var _swatch_groups: Dictionary = {}
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
@@ -45,6 +48,13 @@ func _ready() -> void:
 	(%RotateLeft as Button).pressed.connect(_rotate.bind(-1))
 	(%RotateRight as Button).pressed.connect(_rotate.bind(1))
 	(%Random as Button).pressed.connect(randomize_look)
+	var modes := ButtonGroup.new()
+	for pair: Array in [[%SchoolMode, false], [%SportMode, true]]:
+		var mode_button := pair[0] as Button
+		mode_button.button_group = modes
+		mode_button.toggled.connect(func(on: bool) -> void:
+			if on:
+				set_sport(pair[1]))
 	for kind: StringName in [&"hair_style", &"top", &"bottom"]:
 		(get_node("%" + _pascal(kind) + "Prev") as Button).pressed.connect(cycle.bind(kind, -1))
 		(get_node("%" + _pascal(kind) + "Next") as Button).pressed.connect(cycle.bind(kind, 1))
@@ -68,7 +78,7 @@ func set_touch_enabled(on: bool) -> void:
 	if _compose_bar != null:
 		_compose_bar.enabled = on
 	var arrow_size := Vector2(32, 32) if on else Vector2(22, 22)
-	var rotate_size := Vector2(40, 32) if on else Vector2(32, 22)
+	var rotate_size := Vector2(32, 32) if on else Vector2(22, 22)
 	var swatch_size := Vector2(28, 28) if on else Vector2(18, 18)
 	var value_size := Vector2(88, 24) if on else Vector2(98, 22)
 	for btn: Button in [%RotateLeft, %RotateRight]:
@@ -94,6 +104,9 @@ func set_touch_enabled(on: bool) -> void:
 			for child in row.get_children():
 				if child is Button:
 					(child as Button).custom_minimum_size = swatch_size
+	# 28 on touch: Xem trước's column has no more room (its panel ends at the safe margin).
+	for btn: Button in [%SchoolMode, %SportMode]:
+		btn.custom_minimum_size.y = 28.0 if on else 22.0
 	TouchUi.apply_min_height(%Random, on, 38.0)
 	TouchUi.apply_min_height(_continue, on, 40.0)
 
@@ -154,6 +167,18 @@ func facing() -> StringName:
 	return TURN_ORDER[_turn]
 
 
+## Xem trước as the campus paperdoll (false, with the turn buttons) or as the minigame athlete (true).
+func set_sport(on: bool) -> void:
+	sport = on
+	(%SchoolMode as Button).set_pressed_no_signal(not on)
+	(%SportMode as Button).set_pressed_no_signal(on)
+	_preview.visible = not on
+	(%Athlete as Control).visible = on
+	(%RotateLeft as Control).visible = not on
+	(%RotateRight as Control).visible = not on
+	_refresh()
+
+
 func _rotate(step: int) -> void:
 	_turn = posmod(_turn + step, TURN_ORDER.size())
 	_preview.set_facing(facing())
@@ -174,6 +199,8 @@ func _refresh() -> void:
 		return
 	_preview.apply(look)
 	_preview.set_facing(facing())
+	if sport:
+		(%Athlete as AthleteFigure).show_look(look, 0)
 	_portrait.apply(look)
 	for kind: StringName in _values:
 		var option := catalog.find(kind, look.get_id(kind))

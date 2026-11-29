@@ -139,13 +139,14 @@ func can_start() -> bool:
 	return true
 
 
-## The lobby as its screen shows it.
+## The lobby as its screen shows it (each seat's avatar_json as "look", for the face on its row).
 func lobby_state() -> Dictionary:
 	var rows: Array[Dictionary] = []
 	for seat in slots.size():
 		var slot: Variant = slots[seat]
 		rows.append({"seat": seat, "team": seat / team_size, "npc": slot == null, "name": str(slot.name) if slot != null else "",
-				"ready": slot != null and bool(slot.ready), "peer_id": int(slot.peer_id) if slot != null else 0})
+				"ready": slot != null and bool(slot.ready), "peer_id": int(slot.peer_id) if slot != null else 0,
+				"look": str(slot.get("look", "")) if slot != null else ""})
 	var state := {"mode": String(mode), "court": court, "seats": rows, "host": host(), "can_start": can_start(),
 			"rated": not slots.has(null)}
 	return decorate.call(state, self) if decorate.is_valid() else state

@@ -202,8 +202,10 @@ func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
 	if _net != null:
 		_net.finish_round(NpcMatchScoreGame.BASKETBALL, summary)
+	var looks: Array = (_screen as VersusScreen).team_looks if _screen is VersusScreen else []
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
+	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", leave_requested.emit)
 	result.call(&"focus_default")
@@ -291,6 +293,7 @@ func _on_ended(result: Dictionary) -> void:
 	var stats: Dictionary = screen.stats.duplicate() if screen != null else {}
 	var opponent_stats: Dictionary = screen.opponent_stats.duplicate() if screen != null else {}
 	var opponent := screen.opponent_name() if screen != null else ""
+	var looks: Array = screen.team_looks if screen != null else []
 	_end_online()
 	if _screen == null or not is_instance_valid(_screen):
 		return
@@ -300,6 +303,7 @@ func _on_ended(result: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
 	var view := _show(RESULT)
 	view.call(&"show_result", summary)
+	view.call(&"show_faces", looks)
 	if bool(result.rated) and result.has("elo_after"):
 		view.call(&"show_elo", int(result.elo_before), int(result.elo_after), result.get("board", {}))
 	view.connect(&"rematch_requested", open.bind(court_id))

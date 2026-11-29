@@ -173,7 +173,7 @@ func _test_result() -> void:
 	result.show_result({"winner": 0, "my_team": 0, "score": [3, 1], "stats": stats, "opponent_stats": theirs,
 			"opponent": "Minh Anh", "rated": false})
 	await ticks(1)
-	var copy := {"Center/Card/Columns/Left/Heading": "Thắng!", "Center/Card/Columns/Left/ScoreRow/RedChip": "XANH",
+	var copy := {"Center/Card/Columns/Left/ScoreRow/Heading": "Thắng!", "Center/Card/Columns/Left/ScoreRow/RedChip": "XANH",
 			"Center/Card/Columns/Left/ScoreRow/GreenChip": "TRẮNG", "Center/Card/Columns/Left/Unrated": "Đấu máy không tính Elo"}
 	for row: String in RESULT_ROWS:
 		copy["Center/Card/Columns/Left/Table/TableRows/%s/Cells/Name" % row] = RESULT_ROWS[row]
