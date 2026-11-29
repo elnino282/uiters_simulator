@@ -475,7 +475,9 @@ Khung sút đi theo `swing`: lấy đà → chạm → theo đà → thu chân. 
 
 Màn tạm dừng (`versus_pause.tscn` của bóng rổ) chỉ dừng trận, không dừng SceneTree. Màn trận xếp lớp như `versus.tscn`: `%World` chứa `FootballPitchView` (lớp duy nhất rung), `%Hud` là `FootballHud`. `FootballPitchView` có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại, và máy mặc `VersusArt.look_for("football:<tên máy>")`, đúng look mặt máy trên bảng điểm; lời hô của sân phát qua signal `shouted` để HUD vẽ (`draw_words = false`).
 
-**HUD dùng chung.** `VersusHudBase` (`scripts/minigames/shared/`) giữ lời hô (theo `VersusFeel`), banner, đếm ngược, nháy điểm, mặt cầu thủ và chip đội. Mặt trên bảng điểm vẽ cả kính và mũ của look (`VersusArt.headgear_entries`), đặt như `AthleteView` rồi cắt theo ô mặt; HUD giữ texture trong `_face_headgear` để chúng còn sống khi frame được vẽ. `VersusHud` (bóng rổ) thêm thanh lực và thanh Siêu; `FootballHud` thêm hai ô Siêu sút sát bảng điểm gỗ và đồng hồ nháy đỏ 10 giây cuối.
+**HUD dùng chung.** `VersusHudBase` (`scripts/minigames/shared/`) giữ lời hô (theo `VersusFeel`), banner, đếm ngược, nháy điểm, mặt cầu thủ và chip đội. Mặt trên bảng điểm là `AthleteHead.small()` (`scripts/minigames/shared/athlete_head.gd`): đầu của khung idle 0 ghép trên CPU từ đúng các sheet, bảng đổi màu và headgear mà `AthleteView` dùng, cắt hộp 36×40 quanh neo `head` (đỉnh mũ tới cằm) rồi thu nửa thành 18×20. Mỗi ô 2×2 thành màu viền nếu có 2 pixel viền (giữ mắt và silhouette), không thì lấy màu nhiều nhất; kính không sống sót khi thu nửa nên đầu được thu không kèm kính rồi vẽ một cặp kính làm riêng cho cỡ này (gọng trên, cạnh tròng, điểm sáng). HUD giữ `ImageTexture` trong `_faces`. `VersusHud` (bóng rổ) thêm thanh lực và thanh Siêu; `FootballHud` thêm hai ô Siêu sút sát bảng điểm gỗ và đồng hồ nháy đỏ 10 giây cuối.
+
+**Kính và mũ của vận động viên (headgear v02, PD-080).** Tám overlay 52×42 (`assets/minigames/shared/headgear_v02/`, vẽ bằng `art_source/char_paperdoll_v03/make_paperdoll_v03.py --only headgear`) vẽ trên chính đầu vận động viên v02: neo `head` ở (28, 26) của canvas (`VersusArt.HEADGEAR_ORIGIN`). `VersusArt.headgear_entries(look)` trả `[texture, over_hair]`: kính nằm **dưới** tóc (càng kính chui vào tóc; không kiểu tóc nào che mắt), mũ nằm **trên** tóc. `VersusArt.headgear_position(entry, head, tilt)` đặt overlay theo `head_tilt` của khung (`VersusArt.tilt`): mũ dịch thêm `floor(tilt/2)` theo đỉnh đầu, kính lùi 1 px ở khung nghiêng tới lẻ (neo bị làm tròn nửa pixel tới, mắt thì không). Bốn nơi vẽ dùng chung quy tắc này: `AthleteView._draw`, `FootballAthlete` (sprite kính luôn ngay dưới lớp tóc của bộ sheet đang hiện), `BadmintonAthlete`, `AthleteHead`. `tests/headgear_fit_test.gd` kiểm mọi khung của ba môn với mọi kiểu tóc (mắt nằm trong tròng, kính không lơ lửng ngoài đầu, tóc không lộ trên hay trước mũ); `tests/tools/capture_character_review.gd` xuất bảng duyệt vào `art_source/char_paperdoll_v03/review/headgear_v02/`.
 
 **Thống kê.** `FootballVersusScreen` đếm cho từng ghế từ signal `contact` và `player.move`: sút, sút trúng (`goal_ahead(120)` hướng vào khung đối phương), đánh đầu, vô-lê/móc bóng, Siêu sút, cứu thua, đệm bóng. `summary()` gửi `stats` và `opponent_stats` cho `VersusResult`.
 
@@ -847,6 +849,15 @@ Chi tiết đầy đủ ở [PIANO.md](PIANO.md). Tóm tắt những gì đã c�
   per-instance ShaderMaterial (`paperdoll_swap.gdshader`: key skin and hair ramps → the look's ramps); nearest
   filtering on the node; `update_motion`/`facing` like PlayerAnimation, `apply(look)`, `set_facing`, `sitting`,
   `uniform` (UIT polo over the look), `HEAD_TOP = 24`. The origin is the ground point; the figure spans y -24…+8.
+  Art v03d (`make_paperdoll_v03.py --only paperdoll`): a hat whose `AvatarOption.covers_hair` is set makes the doll
+  wear the hair style's `AvatarOption.capped` sheet (the hair above the hat line removed: nothing pokes through or
+  above the hat, a bun hides under it); a raised arm (columns 10–11) is never covered by hair, glasses or a hat; hair
+  keeps no side outline inside the face. The held prop stays in front facing left (the left row mirrors the right),
+  behind the body facing up. The celebrated item draws above the name tags (absolute z 110). A seated student who
+  raises a hand stands up beside the chair (the raise pose stands): `ClassroomCrowd` and `PlayerProxy` drop the
+  SIT_RAISE lift while the hand is up, and the proxy's name tag follows the lift. `StudentCard.place_portrait()`
+  frames both the card's photo and the creator's portrait: the top of the cell 2 px under the box's top, so every
+  look shows the whole head (any hat) and the shoulders.
 - **Characters:** the local `Player` (`paperdoll()`, `apply_look()`; `set_uniform` shows the polo), `RemotePlayer`
   (`avatar_json`, replicated once with the spawn), and student NPCs whose `NPCDefinition.avatar_json` is set
   (Bình, Chi: the NPC swaps its AnimatedSprite2D for a Paperdoll and raises `marker_height` to 28). Overhead labels

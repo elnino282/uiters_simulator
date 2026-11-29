@@ -71,13 +71,13 @@ func setup(assets: VersusArt, seat: int, look: AvatarLook) -> void:
 				layer.material.set_shader_parameter(&"skin_to", to)
 			layers.append(layer)
 			add_child(layer)
-	for pair: Array in VersusArt.headgear_entries(look):
+	for entry: Array in VersusArt.headgear_entries(look):
 		var hg := Sprite2D.new()
-		hg.texture = pair[0] as Texture2D
+		hg.texture = entry[0] as Texture2D
 		hg.centered = false
 		hg.show_behind_parent = true
 		add_child(hg)
-		headgear.append({"sprite": hg, "offset": pair[1] as Vector2})
+		headgear.append({"sprite": hg, "entry": entry})
 
 
 func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2) -> void:
@@ -116,8 +116,12 @@ func present(p: FootballPlayer, _ticks: int, reaction: StringName, ball: Vector2
 		sprite.region_rect = region
 	layers[1].texture = (right_jersey if p.facing > 0 else left_jersey)[1 if football else 0]
 	head_offset = shown.anchor(stance, &"head", frame)
-	for entry in headgear:
-		(entry.sprite as Sprite2D).position = (head_offset + (entry.offset as Vector2)).round()
+	var tilt := shown.tilt(stance, frame)
+	for gear in headgear:
+		var sprite := gear.sprite as Sprite2D
+		sprite.position = VersusArt.headgear_position(gear.entry, head_offset, tilt)
+		if not bool(gear.entry[1]):
+			_tuck_under(sprite, layers[layers.size() - 1])
 	# An overhead kick turns the athlete back about the hips (counter-clockwise when facing right).
 	var turn := 0.0
 	if stance == &"bicycle":
@@ -172,6 +176,15 @@ func _jump_frame(p: FootballPlayer) -> int:
 	if FootballMatch.FLOOR - p.feet.y < LANDING_HEIGHT:
 		return 3
 	return 2
+
+
+## Keeps `sprite` (the glasses) right under `hair` in the draw order: the shown layer set changes between the
+## basketball and the football sheets.
+func _tuck_under(sprite: Sprite2D, hair: Sprite2D) -> void:
+	var at := sprite.get_index()
+	var hair_at := hair.get_index()
+	if at != hair_at - 1:
+		move_child(sprite, hair_at if at > hair_at else hair_at - 1)
 
 
 ## The next tick starts from where the athlete stands (a new match or drill: no slide from the old spot).

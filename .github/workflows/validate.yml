@@ -187,6 +187,8 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_online_test.gd
       - name: Character look in every versus match (online seat looks, computer looks, scoreboard headgear)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/character_sync_test.gd
+      - name: Headgear v02 fits the athlete in every frame of the three games (lenses on the eyes, hats over the hair)
+        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/headgear_fit_test.gd
       - name: Esc menu with five tabs, clock, exploration, settings (G10; replaces the pause flow, PD-057)
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/game_menu_test.gd
       - name: Touch controls and campus touch HUD (PD-068)

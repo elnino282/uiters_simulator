@@ -60,9 +60,11 @@ hue-shifted ramps. Skin bases are the Figma 56:85 swatches `#f6cfa6`, `#e3a77d`,
 UIT polo (UIT brand blues), jeans, kaki and shoes. Outline `#222034`. The sheets are drawn with the
 `skin_light` and `hair_brown` ramps as keys; the game swaps them per player (`paperdoll_swap.gdshader`).
 Look: Asian students (narrow eyes, full bangs, black hair first).
-Accessory layer (G5b): the freshman cap is a UIT-blue cap (the `uit_blue` ramp) with a white logo dot, drawn over every
-hair style on its own sheet (`char_paperdoll_v02_accessory_freshman_cap.png`); a bun still shows above it, a ponytail
-and long hair behind it.
+Accessory layer (G5b; v03d 2026-11-29): the freshman cap is a UIT-blue cap (the `uit_blue` ramp) with a white logo dot,
+on its own sheet (`char_paperdoll_v03_accessory_freshman_cap.png`). A hat that covers the hair (cap, helmet, santa hat,
+graduation cap, guard cap) is worn over the hair style's `_capped` sheet: nothing shows above or through the hat (the
+bun hides under it); a ponytail and long hair still hang below and behind it. Headbands and headphones sit on the
+whole hair.
 
 **UIT brand ramp** (owner approved 2026-11-11): the three blues of the owner's UIT polo sample
 (`shirt_polo_uit_v01`). Use them only for UIT-branded items: the polo's collar and cuffs, the UIT mark, the card-desk

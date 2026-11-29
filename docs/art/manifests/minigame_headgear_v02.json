@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "asset_id": "minigame_headgear_v02",
+  "kind": "character",
+  "status": "review",
+  "description": "Side-view 52x42 headgear & glasses overlays v02 for the 64x96 athlete_v02 rig (Basketball Versus, Head Football, Badminton): drawn on the athlete's own head (lenses round the eyes, hats covering every hair style), the `head` anchor at (28,26). Glasses are drawn under the hair, hats over it; hats follow `head_tilt`. Replaces v01 (frames in the outline colour, lenses 2 px high, hats narrower than the hair).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 52,
+    "height": 42,
+    "frame_width": 52,
+    "frame_height": 42
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/.",
+  "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+  "reviewer": "Waiting for the project owner's review (review sheets: game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd).",
+  "files": [
+    {
+      "path": "game/assets/minigames/shared/headgear_v02/mg_headgear_freshman_cap_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/headgear_v02/mg_headgear_glasses_round_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/headgear_v02/mg_headgear_glasses_square_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/headgear_v02/mg_headgear_grad_cap_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/headgear_v02/mg_headgear_headband_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/headgear_v02/mg_headgear_headphones_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/headgear_v02/mg_headgear_helmet_uit_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/headgear_v02/mg_headgear_santa_hat_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/minigames/basketball/versus.tscn",
+    "game/scenes/minigames/head_football/football_versus.tscn",
+    "game/scenes/minigames/badminton/badminton_versus.tscn"
+  ]
+}

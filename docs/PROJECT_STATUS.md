@@ -305,6 +305,16 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- **2026-11-29, character polish (branch `fix/athlete-headgear-v02`, on top of `fix/character-sync`, not committed):**
+  athlete headgear v02 (glasses on the eyes and under the hair, hats over every hair style and following `head_tilt`;
+  new suite `headgear_fit_test` 44 checks), scoreboard heads from `AthleteHead` (18×20, size-made glasses), paperdoll
+  v03d (raised arm never covered, no hair outline by the eyes, `_capped` hair under hats, held prop in front facing
+  left, the celebrated item above the name tag, a student stands up to raise a hand, one portrait framing for the card
+  and the creator). `validate.yml` has 116 Godot commands; all exit 0 with 0 failures on macOS with Godot 4.7.2
+  (`avatar_test` 265, `student_card_test` 64, `classroom_round2_test` 50, `character_sync_test` 22); `toast_test`
+  still prints its old `SCRIPT ERROR`. Python checks pass (`unittest` 64). Review sheets:
+  `game/art_source/char_paperdoll_v03/review/headgear_v02/`. Not run: Web export, a phone, two real clients; the new
+  art (headgear v02, paperdoll v03d) waits for the owner's review.
 - **2026-11-29, character sync (branch `fix/character-sync`, not committed):** online basketball sends each seat's
   `avatar_json` in `started`, the football and badminton computers wear one seeded look on the field and the
   scoreboard, and the scoreboard heads show glasses and hats. `validate.yml` has 115 Godot commands (new:

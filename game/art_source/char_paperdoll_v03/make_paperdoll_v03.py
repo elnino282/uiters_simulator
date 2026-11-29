@@ -3,6 +3,7 @@
   2. ui_g12_wardrobe_icons_v02 (dedicated 24x24 3/4 pixel-art item & wardrobe icons — zero cut_icon crops)
   3. npc_portraits_v01 (9 native 48x48 bust-up dialogue portraits: Gate Guard, Guide An, Lecturer Bien x 3 expressions)
   4. minigame_headgear_v01 (8 chibi 40x36 side-view headgear & glasses overlays anchored to `head` of 64x96 athlete_v02)
+  5. minigame_headgear_v02 (8 side-view 52x42 overlays drawn on the athlete_v02 head; `--only headgear` writes just these)
 
 Option B (100% Public-Repo-Safe, deterministic Python pixel-cluster art, no image model, no paid API).
 Strictly adheres to upl_core_v1, upl_avatar_v1, upl_flag_v1, and upl_gold_v1 with 100% binary alpha (0 or 255).
@@ -362,6 +363,24 @@ def draw_body_and_clothes_frame(direction: str, col: str) -> dict[str, Image.Ima
 			body_out = add_outer_outline(body_fill)
 			body_out.alpha_composite(face_det)
 			out["body"] = body_out
+			# Masks for build_paperdoll_v03_sheets (never saved): the head, where hair keeps no side outline, and a
+			# raised arm with its outline, which no hair, glasses or hat may cover.
+			head_mask = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+			hmpx = head_mask.load()
+			for dy, w in enumerate(widths):
+				for x in range(12 - w // 2, 12 + w // 2):
+					hmpx[x, hy0 + dy] = (255, 255, 255, 255)
+			out["_head"] = head_mask
+			if mode in ("raise", "overhead"):
+				arm_mask = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+				ampx = arm_mask.load()
+				for (x, y, _kind, _seam) in arm_cells:
+					if y <= ty0:
+						for dx in (-1, 0, 1):
+							for dy in (-1, 0, 1):
+								if 0 <= x + dx < CW and 0 <= y + dy < CH:
+									ampx[x + dx, y + dy] = (255, 255, 255, 255)
+				out["_arm"] = arm_mask
 
 			# Bottoms
 			for bname, bramp in (("bottom_jeans", RAMPS["jeans"]), ("bottom_kaki", RAMPS["kaki"]), ("bottom_slacks_navy", RAMPS["slacks_navy"])):
@@ -601,6 +620,14 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 		merged = add_outer_outline(back) if style in ("ponytail", "long") else back
 		merged.alpha_composite(add_outer_outline(front, selective_top_col=hk[3]))
 		res[f"hair_{style}"] = merged
+		# Worn under a hat that covers the hair (AvatarOption.covers_hair): every hat covers the head from row hy0 + 1
+		# up, so the hair above it goes (the curly crown, the bun) and nothing pokes through or above the hat.
+		capped = merged.copy()
+		cppx = capped.load()
+		for y in range(0, hy0 + 2):
+			for x in range(CW):
+				cppx[x, y] = (0, 0, 0, 0)
+		res[f"hair_{style}_capped"] = capped
 
 	# 2. HIGH-CLARITY GLASSES v03c (Owner feedback #1: unmistakable rims + white/sky glass reflection!)
 	ey = hy0 + 7
@@ -726,9 +753,10 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 	for dy, w in enumerate((6, 12, 16, 12, 10)):
 		for x in range(12 - w // 2, 12 + w // 2):
 			gc_p[x, max(0, hy0 - 2 + dy)] = gw[0 if dy <= 1 and x < 13 else 2]
-	# Gold tassel hanging on right!
+	# Gold tassel hanging on the right (on the left seen from the back).
+	tassel_x = 6 if direction == "up" else 17
 	for ty_t in range(hy0, hy0 + 5):
-		gc_p[17, ty_t] = gold_mid
+		gc_p[tassel_x, ty_t] = gold_mid
 	res["accessory_grad_cap"] = add_outer_outline(gc)
 
 	# Santa Hat (`santa_hat`)
@@ -739,8 +767,8 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 		y = max(0, hy0 - 2 + dy)
 		for x in range(x0, x1):
 			spx[x, y] = RAMPS["cream"][0 if x < 13 else 1] if dy == 4 else rd[0 if x < 12 else 1]
-	# White pom-pom on right droop!
-	for x in (16, 17):
+	# White pom-pom on the right droop (on the left seen from the back).
+	for x in ((6, 7) if direction == "up" else (16, 17)):
 		for y in (hy0, hy0 + 1):
 			spx[x, y] = wh
 	res["accessory_santa_hat"] = add_outer_outline(shat)
@@ -860,9 +888,35 @@ def build_paperdoll_v03_sheets() -> dict[str, Image.Image]:
 			else:
 				bc = draw_body_and_clothes_frame(d, col)
 				hg = draw_hair_glasses_gear_frame(d, col)
+			hg = {k: _fit_to_body(k, v, bc) for k, v in hg.items()}
 			for k, fimg in list(bc.items()) + list(hg.items()):
-				ensure(k).paste(fimg, (ci * CW, ri * CH))
+				if not k.startswith("_"):
+					ensure(k).paste(fimg, (ci * CW, ri * CH))
 	return {k: clean_alpha(v) for k, v in sorted(sheets.items())}
+
+
+def _fit_to_body(key: str, layer: Image.Image, bc: dict[str, Image.Image]) -> Image.Image:
+	"""Fits a hair, glasses or hat cell to its body cell (v03d): a raised arm (with its outline) is never covered, and
+	hair keeps no outline on its sides inside the face (it crowded the eyes: long hair, sideburns)."""
+	out = layer.copy()
+	px = out.load()
+	covers_arm = key.startswith(("hair_", "glasses_", "accessory_"))
+	arm = bc["_arm"].load() if "_arm" in bc and covers_arm else None
+	head = bc["_head"].load()
+	src = layer.load()
+	for y in range(CH):
+		for x in range(CW):
+			if src[x, y][3] == 0:
+				continue
+			if arm is not None and arm[x, y][3] > 0:
+				px[x, y] = (0, 0, 0, 0)
+				continue
+			if key.startswith("hair_") and head[x, y][3] > 0 and src[x, y][:3] == OUTLINE[:3]:
+				above = src[x, y - 1] if y > 0 else (0, 0, 0, 0)
+				side = any(0 <= x + dx < CW and src[x + dx, y][3] > 0 and src[x + dx, y][:3] != OUTLINE[:3] for dx in (-1, 1))
+				if side and not (above[3] > 0 and above[:3] != OUTLINE[:3]):
+					px[x, y] = (0, 0, 0, 0)
+	return out
 
 
 # ==============================================================================
@@ -1534,6 +1588,163 @@ def build_minigame_headgear_v01() -> dict[str, Image.Image]:
 
 
 # ==============================================================================
+# PART 4b: MINIGAME HEADGEAR v02 (52x40, drawn on the athlete_v02 head)
+# ==============================================================================
+# Every v02 overlay shares one canvas: the athlete's `head` anchor sits at HG2_ANCHOR, so the game places each one at
+# `head - HG2_ANCHOR` (two rows of headroom above the tallest hat's outline). Coordinates below are relative to that anchor (x right, y down, facing right), measured on the
+# athlete_v02 sheets (bb_side_v02/athlete/athlete_parts.py): near eye x -3..+1 y +1..+6, far eye x +7..+9, face edge
+# +14, skull top -16, hair top -21, short hair -19..+16 at the temples, curly -22..+19, bun knot to -25.
+# Glasses go UNDER the hair (the arm tucks into it, the lenses stay clear: no hair style covers the eyes); hats go over.
+
+HG2_W, HG2_H = 52, 42
+HG2_ANCHOR = (28, 26)
+
+
+def _hg2_canvas() -> tuple[Image.Image, object, callable]:
+	img = Image.new("RGBA", (HG2_W, HG2_H), (0, 0, 0, 0))
+	px = img.load()
+
+	def put(x: int, y: int, c: tuple) -> None:
+		ax, ay = x + HG2_ANCHOR[0], y + HG2_ANCHOR[1]
+		if 0 <= ax < HG2_W and 0 <= ay < HG2_H:
+			px[ax, ay] = c
+
+	return img, px, put
+
+
+def _hg2_dome(put: callable, ramp: list[tuple], x0: float, x1: float, top: int, bottom: int, fullness: float = 3.0) -> None:
+	"""A side-view crown: the upper half of a superellipse (`fullness` 2 is an ellipse; 3 fills the shoulders so even
+	curly hair stays under it) from `top` to `bottom` (inclusive) across x0..x1, lit from the front-top like the hair."""
+	cx, rx = (x0 + x1) / 2.0, (x1 - x0) / 2.0
+	ry = float(bottom - top) + 0.5
+	for y in range(top, bottom + 1):
+		t = (bottom + 0.5 - y) / ry
+		half = rx * max(0.0, 1.0 - t ** fullness) ** (1.0 / fullness)
+		for x in range(int(round(cx - half)), int(round(cx + half)) + 1):
+			put(x, y, shade4(ramp, x, y, cx + 4.0, top + 2.0, rx, ry))
+
+
+def _hg2_finish(img: Image.Image) -> Image.Image:
+	return clean_alpha(add_outer_outline(img))
+
+
+def _hg2_glasses(frame: tuple, shade: tuple, rounded: bool) -> Image.Image:
+	img, _px, put = _hg2_canvas()
+	wh, sky = hx("#fbfcff"), hx("#8bbbc1")
+	# Near lens x -6..+3, far lens (seen at three quarters) x +5..+11, both y -1..+7: the eyes (near -4..+1, far
+	# +6..+9, y +1..+6, one px further back on odd forward tilts, which the game follows) sit inside the rims with room.
+	for (x0, x1) in ((-6, 3), (5, 11)):
+		for x in range(x0, x1 + 1):
+			if not (rounded and x in (x0, x1)):
+				put(x, -1, frame)
+				put(x, 7, shade)
+		for y in range(0, 7):
+			put(x0, y, frame)
+			put(x1, y, shade if x1 == 11 else frame)
+		if rounded:
+			put(x0 + 1, 0, frame); put(x1 - 1, 0, frame)
+			put(x0 + 1, 6, shade); put(x1 - 1, 6, shade)
+		# A glint in the lens' top corner away from the nose, clear of the eye.
+		gx = x0 + (2 if rounded else 1) if x0 < 0 else x1 - (2 if rounded else 1)
+		put(gx, 0, wh)
+	put(4, 1, frame); put(4, 2, frame)
+	# The arm runs back to the ear; the game draws it under the hair, which hides its end.
+	for x in range(-13, -6):
+		put(x, 2, shade if x < -9 else frame)
+	return clean_alpha(img)
+
+
+def build_minigame_headgear_v02() -> dict[str, Image.Image]:
+	overlays: dict[str, Image.Image] = {}
+	ub, dk, cream, red, gown, gold = RAMPS["uit_blue"], RAMPS["dark"], RAMPS["cream"], RAMPS["red"], RAMPS["gown"], RAMPS["gold"]
+	wh = hx("#fbfcff")
+
+	# Glasses: coloured frames (never the #222034 outline colour, which is also the eyes and the hair line).
+	overlays["mg_headgear_glasses_square_v02"] = _hg2_glasses(hx("#3f3f55"), hx("#3f3f55"), False)
+	overlays["mg_headgear_glasses_round_v02"] = _hg2_glasses(gold[2], gold[3], True)
+
+	# Freshman cap: a crown over the whole hair line, the peak forward, the white UIT patch on the side.
+	img, _px, put = _hg2_canvas()
+	_hg2_dome(put, ub, -19, 17, -23, -11)
+	for x in range(-19, 18):
+		put(x, -10, ub[2])
+	for y, (x0, x1) in ((-10, (12, 22)), (-9, (13, 23))):
+		for x in range(x0, x1 + 1):
+			put(x, y, ub[3] if y == -9 else ub[1])
+	for y in range(-18, -15):
+		for x in range(3, 7):
+			put(x, y, wh)
+	overlays["mg_headgear_freshman_cap_v02"] = _hg2_finish(img)
+
+	# UIT helmet: a deeper shell, the cream stripe, the strap in front of the ear down to the jaw.
+	img, _px, put = _hg2_canvas()
+	_hg2_dome(put, ub, -20, 18, -23, -8)
+	for y in (-13, -12):
+		for x in range(-20, 19):
+			put(x, y, cream[1] if x < 6 else cream[2])
+	for y in range(-7, 11):
+		put(-9 + (y + 7) // 9, y, dk[2])
+	for x in range(-7, -2):
+		put(x, 11, dk[2])
+	overlays["mg_headgear_helmet_uit_v02"] = _hg2_finish(img)
+
+	# Santa hat: a red crown, the tip falling back to the pompom, the fur band over the hair line.
+	img, _px, put = _hg2_canvas()
+	_hg2_dome(put, red, -18, 16, -22, -13)
+	for y, (x0, x1) in ((-23, (-12, -2)), (-22, (-17, -4)), (-21, (-21, -10)), (-20, (-23, -15)), (-19, (-24, -18))):
+		for x in range(x0, x1 + 1):
+			put(x, y, red[1] if y < -21 else red[2])
+	for (x, y) in ((-26, -19), (-25, -20), (-24, -21), (-27, -18), (-26, -18), (-25, -18), (-26, -17), (-25, -17), (-27, -17), (-26, -16), (-25, -16), (-24, -17), (-24, -18), (-25, -19), (-24, -19), (-26, -20)):
+		put(x, y, cream[0] if y < -17 else cream[1])
+	for y in range(-12, -8):
+		for x in range(-20, 19):
+			put(x, y, cream[0] if y == -12 else (cream[1] if y < -9 else cream[2]))
+	overlays["mg_headgear_santa_hat_v02"] = _hg2_finish(img)
+
+	# Graduation cap: a skull cap under the board, the board seen edge-on, the gold tassel falling back.
+	img, _px, put = _hg2_canvas()
+	_hg2_dome(put, gown, -20, 18, -21, -10)
+	for y, (x0, x1) in ((-23, (-16, 18)), (-22, (-22, 20)), (-21, (-20, 14))):
+		for x in range(x0, x1 + 1):
+			put(x, y, gown[0] if y == -23 else (gown[1] if y == -22 else gown[3]))
+	# The tassel: the button on top, the cord back along the board, over its back edge and down.
+	for x in range(-22, 1):
+		put(x, -24, gold[1] if x > -2 else gold[2])
+	for y in range(-23, -15):
+		put(-23, y, gold[2])
+	for y in (-15, -14, -13):
+		for x in (-24, -23, -22):
+			put(x, y, gold[1] if y < -13 else gold[2])
+	overlays["mg_headgear_grad_cap_v02"] = _hg2_finish(img)
+
+	# Headband: round the head just above the fringe, the knot ends at the back.
+	img, _px, put = _hg2_canvas()
+	hb = RAMPS["headband"]
+	for y in range(-14, -9):
+		for x in range(-19, 17):
+			put(x, y, cream[1] if y == -12 else hb[1 if x < 6 else 2])
+	for (x, y) in ((-21, -11), (-22, -10), (-22, -9), (-23, -8), (-20, -10), (-21, -9)):
+		put(x, y, hb[2])
+	overlays["mg_headgear_headband_v02"] = _hg2_finish(img)
+
+	# Headphones: the cup on the ear (under the side hair line), the band over the crown.
+	img, _px, put = _hg2_canvas()
+	band = [(-12, -2), (-12, -4), (-12, -6), (-12, -8), (-11, -10), (-11, -12), (-10, -14), (-9, -16), (-8, -18), (-6, -20),
+		(-4, -21), (-2, -22), (0, -22), (2, -22)]
+	for (x, y) in band:
+		put(x, y, dk[2]); put(x + 1, y, dk[1]); put(x, y + 1, dk[2]); put(x + 1, y + 1, dk[1])
+	for y in range(-1, 8):
+		for x in range(-16, -7):
+			if (x in (-16, -8)) and y in (-1, 7):
+				continue
+			put(x, y, RAMPS["cool"][1] if (-14 <= x <= -10 and 1 <= y <= 5) else dk[2])
+	put(-13, 1, RAMPS["cool"][0])
+	overlays["mg_headgear_headphones_v02"] = _hg2_finish(img)
+
+	return dict(sorted(overlays.items()))
+
+
+# ==============================================================================
 # PART 5: WRITE AVATAR_CATALOG.TRES & ART MANIFESTS
 # ==============================================================================
 
@@ -1604,6 +1815,10 @@ CATALOG_SPEC = {
 }
 
 
+## Hats that cover the hair: the paperdoll wears the hair's `_capped` sheet under them (v03d).
+COVERING_HATS = ("freshman_cap", "helmet_uit", "santa_hat", "grad_cap", "guard_cap")
+
+
 def write_avatar_catalog(path: Path) -> None:
 	sh_dir = "res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_%s.png"
 	ic_dir = "res://assets/ui/wardrobe/icons_%s/%s.png"  # the version is the icon id suffix (v03: ui_wardrobe_icons_v03)
@@ -1659,6 +1874,10 @@ def write_avatar_catalog(path: Path) -> None:
 					"card": "lanyard" if oid == "student" else f"lanyard_{oid}",
 				}[kind]
 				lines.append(f'texture = {ext_tex(sh_dir % sh_name, "sh_" + sh_name)}')
+				if kind == "hair_style":
+					lines.append(f'capped = {ext_tex(sh_dir % (sh_name + "_capped"), "sh_" + sh_name + "_capped")}')
+				if kind == "accessory" and oid in COVERING_HATS:
+					lines.append("covers_hair = true")
 			if icon_id:
 				lines.append(f'icon = {ext_tex(ic_dir % (icon_id[-3:], icon_id), "ic_" + icon_id)}')
 			if oid == "grad_gown":
@@ -1702,7 +1921,8 @@ def write_avatar_catalog(path: Path) -> None:
 
 
 def write_manifest(manifest_dir: Path, asset_id: str, kind: str, desc: str, w: int, h: int, fw: int, fh: int,
-		transparency: bool, rel_paths: list[str], integration: list[str]) -> None:
+		transparency: bool, rel_paths: list[str], integration: list[str],
+		reviewer: str = "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.") -> None:
 	data = {
 		"schema_version": 1,
 		"asset_id": asset_id,
@@ -1715,7 +1935,7 @@ def write_manifest(manifest_dir: Path, asset_id: str, kind: str, desc: str, w: i
 		"campus_verified": False,
 		"provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/.",
 		"rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
-		"reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+		"reviewer": reviewer,
 		"files": [
 			{
 				"path": p,
@@ -1731,10 +1951,72 @@ def write_manifest(manifest_dir: Path, asset_id: str, kind: str, desc: str, w: i
 	(manifest_dir / f"{asset_id}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def write_headgear_v02(check: bool) -> list[str]:
+	"""Writes the v02 athlete headgear and its manifest (status review: a new art version waits for the owner)."""
+	out = ROOT / "game/assets/minigames/shared/headgear_v02"
+	out.mkdir(parents=True, exist_ok=True)
+	paths = []
+	for name, im in build_minigame_headgear_v02().items():
+		fp = out / f"{name}.png"
+		if not check:
+			im.save(fp)
+		paths.append(fp.relative_to(ROOT).as_posix())
+	if not check:
+		write_manifest(
+			ROOT / "docs/art/manifests", "minigame_headgear_v02", "character",
+			"Side-view 52x42 headgear & glasses overlays v02 for the 64x96 athlete_v02 rig (Basketball Versus, Head Football, Badminton): drawn on the athlete's own head (lenses round the eyes, hats covering every hair style), the `head` anchor at (28,26). Glasses are drawn under the hair, hats over it; hats follow `head_tilt`. Replaces v01 (frames in the outline colour, lenses 2 px high, hats narrower than the hair).",
+			52, 42, 52, 42, True, paths, ["game/scenes/minigames/basketball/versus.tscn",
+				"game/scenes/minigames/head_football/football_versus.tscn", "game/scenes/minigames/badminton/badminton_versus.tscn"],
+			"Waiting for the project owner's review (review sheets: game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd).",
+		)
+	return paths
+
+
+PAPERDOLL_DESC = "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back."
+PAPERDOLL_REVIEW = "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) wait for the owner's review."
+
+
+def write_paperdoll_only(check: bool) -> int:
+	"""Writes the paperdoll sheets, the catalog and their manifest; the v02 icons only when the sheets change them."""
+	sh_out = ROOT / "game/assets/characters/char_paperdoll_v03"
+	ic_out = ROOT / "game/assets/ui/wardrobe/icons_v02"
+	sheets = build_paperdoll_v03_sheets()
+	icons = build_all_icons_v02(sheets)
+	sh_paths, changed_icons = [], []
+	for name, im in sheets.items():
+		fp = sh_out / f"char_paperdoll_v03_{name}.png"
+		if not check:
+			im.save(fp)
+		sh_paths.append(fp.relative_to(ROOT).as_posix())
+	for name, im in icons.items():
+		fp = ic_out / f"{name}.png"
+		if not fp.exists() or Image.open(fp).convert("RGBA").tobytes() != im.convert("RGBA").tobytes():
+			changed_icons.append(name)
+			if not check:
+				im.save(fp)
+	if not check:
+		write_avatar_catalog(ROOT / "game/data/avatar/avatar_catalog.tres")
+		write_manifest(
+			ROOT / "docs/art/manifests", "char_paperdoll_v03", "character", PAPERDOLL_DESC,
+			288, 128, 24, 32, True, sh_paths, ["game/data/avatar/avatar_catalog.tres"], PAPERDOLL_REVIEW,
+		)
+	print(json.dumps({"ok": True, "sheets_288x128": len(sh_paths), "icons_changed": changed_icons}))
+	return 0
+
+
 def main() -> int:
 	ap = argparse.ArgumentParser()
 	ap.add_argument("--check", action="store_true")
+	ap.add_argument("--only", choices=["all", "headgear", "paperdoll"], default="all",
+			help="headgear: write only the v02 athlete headgear and its manifest; paperdoll: only the paperdoll sheets, the "
+			"icons drawn from them, the catalog and those manifests (portraits and headgear are left alone)")
 	args = ap.parse_args()
+	if args.only == "headgear":
+		paths = write_headgear_v02(args.check)
+		print(json.dumps({"ok": True, "minigame_headgear_v02_52x42": len(paths)}))
+		return 0
+	if args.only == "paperdoll":
+		return write_paperdoll_only(args.check)
 
 	sh_out = ROOT / "game/assets/characters/char_paperdoll_v03"
 	ic_out = ROOT / "game/assets/ui/wardrobe/icons_v02"
@@ -1747,6 +2029,7 @@ def main() -> int:
 	icons = build_all_icons_v02(sheets)
 	portraits = build_portraits_48()
 	mg_head = build_minigame_headgear_v01()
+	mg2_paths = write_headgear_v02(args.check)
 
 	sh_paths, ic_paths, pt_paths, mg_paths = [], [], [], []
 	for name, im in sheets.items():
@@ -1800,6 +2083,7 @@ def main() -> int:
 		"icons_24x24": len(ic_paths),
 		"portraits_48x48": len(pt_paths),
 		"minigame_headgear_40x36": len(mg_paths),
+		"minigame_headgear_v02_52x42": len(mg2_paths),
 	}))
 	return 0
 

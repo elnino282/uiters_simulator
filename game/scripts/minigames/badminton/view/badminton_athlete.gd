@@ -84,12 +84,15 @@ func setup(assets: BadmintonArt, seat: int, look: AvatarLook) -> void:
 			layer.material.set_shader_parameter(&"skin_to", to)
 		sheets.append(layer)
 		add_child(layer)
-	for pair: Array in VersusArt.headgear_entries(look):
+	for entry: Array in VersusArt.headgear_entries(look):
 		var hg := Sprite2D.new()
-		hg.texture = pair[0] as Texture2D
+		hg.texture = entry[0] as Texture2D
 		hg.centered = false
 		add_child(hg)
-		headgear.append({"sprite": hg, "offset": pair[1] as Vector2})
+		# The glasses' arm tucks under the hair (the last sheet); a hat goes over it.
+		if not bool(entry[1]):
+			move_child(hg, sheets[sheets.size() - 1].get_index())
+		headgear.append({"sprite": hg, "entry": entry})
 	racket.texture = art.part_texture("racket")
 	racket.region_enabled = true
 	racket.centered = false
@@ -148,8 +151,9 @@ func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, 
 	for sprite in sheets:
 		sprite.region_rect = region
 	var head_pt := art.anchor(stance, "head", frame)
-	for entry in headgear:
-		(entry.sprite as Sprite2D).position = (head_pt + (entry.offset as Vector2)).round()
+	var tilt := art.tilt(stance, frame)
+	for gear in headgear:
+		(gear.sprite as Sprite2D).position = VersusArt.headgear_position(gear.entry, head_pt, tilt)
 	var hand := art.anchor(stance, "hand", frame)
 	racket_frame = art.racket(stance, frame)
 	if _since_hit >= 0 and _since_hit < CONTACT_TICKS and p.move != &"serve":

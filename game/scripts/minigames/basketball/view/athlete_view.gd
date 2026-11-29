@@ -46,7 +46,7 @@ var dash_cost: float = 35.0
 ## View ticks the stamina bar still flashes red (a dash was refused for want of stamina).
 var tired_ticks: int = 0
 var _look: AvatarLook = AvatarLook.new()
-## The look's glasses and hat overlays ([texture, offset]); held here so their textures outlive each `_draw`.
+## The look's glasses and hat overlays ([texture, over_hair]); held here so their textures outlive each `_draw`.
 var _headgear: Array[Array] = []
 
 
@@ -145,9 +145,15 @@ func _draw() -> void:
 	var mirror := mirrored()
 	if mirror:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
-	for sheet in art.athlete_layers(state.team, _look.get_id(&"hair_style"), mirror):
-		draw_texture_rect_region(sheet, Rect2(-origin, region.size), region)
-	VersusArt.draw_headgear(self, _headgear, art.anchor(shown[0], "head", shown[1]))
+	# Body and jersey, the glasses, the hair, the hat (the glasses' arm tucks under the hair).
+	var head := art.anchor(shown[0], "head", shown[1])
+	var tilt := art.tilt(shown[0], shown[1])
+	var sheets := art.athlete_layers(state.team, _look.get_id(&"hair_style"), mirror)
+	for i in sheets.size():
+		if i == sheets.size() - 1:
+			VersusArt.draw_headgear(self, _headgear, head, tilt, false)
+		draw_texture_rect_region(sheets[i], Rect2(-origin, region.size), region)
+	VersusArt.draw_headgear(self, _headgear, head, tilt, true)
 	draw_set_transform(Vector2.ZERO)
 	if pose == &"stun":
 		_draw_stars(head_top() - position - Vector2(0.0, STARS_GAP))

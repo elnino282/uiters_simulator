@@ -17,6 +17,11 @@ extends Resource
 @export var unlock_hint: String = ""
 ## A top that covers the bottom too (the bachelor's gown, G12d).
 @export var full_body: bool = false
+## A hair style's sheet for under a hat that covers the hair (`covers_hair`): the hair above the hat line removed, so
+## nothing pokes through or above the hat (art v03d).
+@export var capped: Texture2D
+## A hat that covers the hair: the paperdoll wears the hair style's `capped` sheet under it.
+@export var covers_hair: bool = false
 ## Worn exclusively by campus role NPCs (guard uniform, lecturer blazer); hidden from player creator and wardrobe.
 @export var npc_only: bool = false
 

@@ -31,7 +31,7 @@ const LAYER_Z := {
 	&"top":       [2, 2, 2, 2],
 	&"lanyard":   [3, 3, 3, 3],
 	&"bag":       [4, 8, 8, 8],
-	&"held":      [5, -1, 5, -1],
+	&"held":      [5, 5, 5, -1],
 	&"hair":      [6, 6, 6, 6],
 	&"glasses":   [7, 7, 7, 7],
 	&"accessory": [9, 9, 9, 9],
@@ -114,7 +114,9 @@ func celebrate_item(icon: Texture2D, duration: float = 0.9) -> void:
 		_overhead_sprite.name = "OverheadItem"
 		_overhead_sprite.use_parent_material = false
 		_overhead_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_overhead_sprite.z_index = 12
+		# Above everything in the world, the name tag included (OverheadLabels: z 100, absolute).
+		_overhead_sprite.z_as_relative = false
+		_overhead_sprite.z_index = 110
 		add_child(_overhead_sprite)
 	_overhead_sprite.texture = icon
 	_overhead_sprite.position = OVERHEAD_ICON_OFFSET
@@ -182,7 +184,13 @@ func _apply_textures() -> void:
 	_set_layer(&"lanyard", (card.texture if card != null else catalog.lanyard) if look.lanyard else null)
 	_set_layer(&"bag", _texture(&"bag", look.get_id(&"bag")))
 	_set_layer(&"held", _texture(&"held", look.get_id(&"held")))
-	_set_layer(&"hair", _texture(&"hair_style", look.get_id(&"hair_style")))
+	# Under a hat that covers the hair, the hair style's capped sheet (nothing pokes through or above the hat).
+	var hat := catalog.find(&"accessory", look.get_id(&"accessory"))
+	var hair := catalog.find(&"hair_style", look.get_id(&"hair_style"))
+	var hair_sheet := hair.texture if hair != null else null
+	if hat != null and hat.covers_hair and hair != null and hair.capped != null:
+		hair_sheet = hair.capped
+	_set_layer(&"hair", hair_sheet)
 	_set_layer(&"glasses", _texture(&"glasses", look.get_id(&"glasses")))
 	_set_layer(&"accessory", _texture(&"accessory", look.get_id(&"accessory")))
 

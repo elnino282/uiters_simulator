@@ -13,8 +13,6 @@ const WAITING := "Đang lưu…"
 const TURN_ORDER: Array[StringName] = [&"down", &"right", &"up", &"left"]
 const PREVIEW_SCALE := 4
 const PORTRAIT_SCALE := 3
-## The head's centre above the paperdoll's origin (sheet rows 2–15 of a 32 px frame).
-const HEAD_CENTRE := 16.0
 ## The locked accessories the creator lists (Figma 56:85); the G12 hats live in the wardrobe only.
 const CREATOR_ACCESSORIES: Array[StringName] = [&"headphones", &"headband", &"freshman_cap"]
 
@@ -239,15 +237,14 @@ func _build_accessories() -> void:
 		list.add_child(slot)
 
 
-## Puts the preview's feet near the bottom of its box and the portrait's head in the middle of its box.
+## Puts the preview's feet near the bottom of its box and frames the portrait like the student card's photo.
 func _place_dolls() -> void:
 	var stage := %PreviewStage as Control
 	_preview.scale = Vector2.ONE * PREVIEW_SCALE
 	_preview.position = Vector2(roundf(stage.size.x / 2.0), stage.size.y - 8.0 * PREVIEW_SCALE - 4.0)
 	var portrait_stage := %PortraitStage as Control
 	_portrait.scale = Vector2.ONE * PORTRAIT_SCALE
-	_portrait.position = Vector2(roundf(portrait_stage.size.x / 2.0),
-			roundf(portrait_stage.size.y / 2.0 + HEAD_CENTRE * PORTRAIT_SCALE))
+	StudentCard.place_portrait(_portrait, portrait_stage.size, PORTRAIT_SCALE)
 
 
 func _set_status(text: String) -> void:
