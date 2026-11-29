@@ -18,8 +18,13 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
-- **Fix: result tables of football and badminton on the Web (2026-11-29, branch `fix/result-stat-keys-export`, not
-  committed):** after PR #107 went live the football table was shifted (0/7 under "Phản lưới", "Blocks" in the last
+- **CI: Web export check (2026-11-29, branch `ci/web-export-check`, not committed):** `validate.yml` now exports the
+  "Web Hosted" pack (no templates needed; the pack is byte-identical to the deployed one) and
+  `tests/export_overrides_check.gd` instances all 152 shipped scenes from the source and from the pack and compares
+  the 66,002 properties they set. It fails on the pre-#108 result scenes (the two `stat_keys`) and passes on `main`.
+  Two accepted differences: the export also drops `enabled = false` on the Player camera in Tòa A and the classroom,
+  harmless because `LevelHost` makes the room's fixed camera current.
+- **Fix: result tables of football and badminton on the Web (2026-11-29, merged in PR #108):** after PR #107 went live the football table was shifted (0/7 under "Phản lưới", "Blocks" in the last
   row). Cause, reproduced with the deployed `index.pck` and with `--export-pack "Web Hosted"`: the Godot 4.7.2 export
   dropped the inherited result scenes' `stat_keys` override (a PackedStringArray of 7 entries like the default, or
   holding ""), so football and badminton read basketball's keys and showed zeros. That, not the own goals alone, was
