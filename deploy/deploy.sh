@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build on this Mac and ship one release to the VPS (G11). One command for every update:
+# Build on this Mac (deploy/build.sh) and ship one release to the VPS (G11). One command for every update:
 #   deploy/deploy.sh                 export, compress, upload, activate (auto-rollback on a failed health check)
 #   deploy/deploy.sh --allow-dirty   also from a working tree with uncommitted changes (version gets "-dirty")
 # Env: GODOT (Godot 4.7.2 editor binary), UITERS_HOST (ssh host, default "vps"). See docs/DEPLOYMENT.md.
@@ -25,32 +25,11 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)$suffix"
 stage="$ROOT/builds/release/$ver"
-mkdir -p "$stage/web" "$stage/server" "$stage/deploy/remote"
+mkdir -p "$stage/deploy/remote"
 echo "== release $ver"
-
-echo "== export Web Hosted"
-"$GODOT" --headless --path game --export-release "Web Hosted" "$stage/web/index.html" >"$stage/export-web.log" 2>&1 \
-	|| { tail -20 "$stage/export-web.log"; exit 1; }
-echo "== export Linux Server"
-"$GODOT" --headless --path game --export-release "Linux Server" "$stage/server/uiters_server.x86_64" >"$stage/export-server.log" 2>&1 \
-	|| { tail -20 "$stage/export-server.log"; exit 1; }
-for f in index.html index.wasm index.pck index.js; do [[ -s "$stage/web/$f" ]] || { echo "missing web/$f" >&2; exit 1; }; done
-[[ -s "$stage/server/uiters_server.pck" ]] || { echo "missing server pck" >&2; exit 1; }
-rm -f "$stage"/export-*.log
-# The loading screen of web/shell.html shows the boot splash's own logo.
-mkdir -p "$stage/web/opening"
-cp game/assets/ui/boot/ui_logo_uit_mark_v02.png "$stage/web/opening/logo.png"
-
-echo "== precompress (brotli + gzip)"
-for f in "$stage"/web/*.{wasm,pck,js,html}; do
-	gzip -9 -k -n "$f"
-	if command -v brotli >/dev/null; then brotli -q 11 -k "$f"; fi
-done
-echo "$ver" > "$stage/web/VERSION"
-echo "$ver" > "$stage/VERSION"
+GODOT="$GODOT" bash "$ROOT/deploy/build.sh" "$stage" "$ver"
 cp deploy/compose.yaml deploy/Caddyfile "$stage/deploy/"
 cp deploy/remote/*.sh "$stage/deploy/remote/"
-du -sh "$stage/web" "$stage/server"
 
 echo "== upload to $HOST:~/$REMOTE_DIR/releases/$ver"
 # Start from a hard-linked copy of the live release so unchanged files (the 73 MB server binary) are neither

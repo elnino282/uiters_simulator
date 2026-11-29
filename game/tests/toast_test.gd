@@ -104,8 +104,9 @@ func _test_copy() -> void:
 	for text in [Toast.MAP_UNLOCKED, Toast.MAP_LOCKED, Toast.PLAY_SPOTS]:
 		check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "Notice fits one row: " + text)
 	for file in DirAccess.get_files_at("res://data/items"):
-		if file.ends_with(".tres"):
-			var item := load("res://data/items/" + file) as ItemDefinition
+		# The folder also holds the item catalog (an ItemCatalog), which has no notice of its own.
+		var item := load("res://data/items/" + file) as ItemDefinition if file.ends_with(".tres") else null
+		if item != null:
 			var text := Toast.ITEM_FORMAT % item.display_name
 			check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "Item notice fits one row: " + text)
 

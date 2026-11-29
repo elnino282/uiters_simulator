@@ -42,6 +42,21 @@ churn in `git status`; do not commit it. To reproduce CI locally, export the ind
 (`git -c core.autocrlf=false -c core.eol=lf checkout-index -a -f --prefix=<dir>/`) and run the Python
 checks there.
 
+## CI pipeline (2026-11-29)
+
+- **Required checks** (ruleset `protect-main`): `assets` (`assets.yml`, the Python checks) and `headless`
+  (`validate.yml`). Both workflows run on pull requests and on pushes to `main` only (no second run per push to a PR
+  branch); a newer push to a pull request cancels the older run.
+- **Godot checks** (`validate.yml`): `tools/run_godot_suites.py` runs `game/tests/suites.txt` in three parallel
+  shards (`godot (1/3)` … `(3/3)`), balanced by each check's measured seconds; every shard imports first. Every check
+  runs even after one fails, and each failure is an annotation on the pull request. The `headless` job passes when
+  all shards pass. A pull request that changes only documentation (`docs/`, `*.md`) skips the shards and `headless`
+  still passes (no Godot check reads those files).
+- **Release build** (`build.yml`): every push to `main` (or a manual run) builds the release with `deploy/build.sh`
+  (the 4.7.2 Web and Linux templates, cached) and keeps it as the artifact `uiters-<version>` for 14 days. It
+  deploys nothing ([DEPLOYMENT.md](DEPLOYMENT.md)).
+- The Godot editor and the export templates are cached by version (`actions/cache`).
+
 ## UI gallery
 
 `game/scenes/tests/ui_gallery.tscn` shows every UI sample at once on a 1920x1080 page, a 3x3 grid of 640x360 screens,
@@ -117,6 +132,6 @@ a separate spike branch if one of these happens:
   non-zero on failure.
 - Tests build their own fixtures (as `player_day2_test.gd` does) unless they
   test the real main scene on purpose.
-- Every new suite is added to `.github/workflows/validate.yml` in the same PR.
+- Every new suite is added to `game/tests/suites.txt` in the same PR (CI runs that list in three shards).
 - Report the exact command and its summary line in the PR. Name every suite
   that was not run.
