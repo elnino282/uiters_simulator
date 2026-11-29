@@ -37,7 +37,8 @@ var team_size: int
 var phase: Phase = Phase.LOBBY
 var sim: MatchSim
 var rated: bool = false
-## Seat → {account_id, peer_id, name, ready} for a person, or null (played by the computer once the match starts).
+## Seat → {account_id, peer_id, name, look, ready} for a person (look: the account's avatar_json), or null (played by
+## the computer once the match starts).
 var slots: Array = []
 ## Seat → what the match needs: {npc, left, deadline, queue, last, idle, queued_seq, ai}.
 var seats: Array[Dictionary] = []
@@ -93,7 +94,8 @@ func host() -> int:
 # --- lobby ---
 
 ## Takes a free seat (on the team with fewer people). False when the lobby is full or the match has started.
-func join(peer_id: int, account_id: int, display_name: String) -> bool:
+## `avatar_json` is the person's AvatarLook, sent with the match so every screen dresses its athlete alike.
+func join(peer_id: int, account_id: int, display_name: String, avatar_json: String = "") -> bool:
 	if phase != Phase.LOBBY or seat_of(peer_id) >= 0 or seat_of_account(account_id) >= 0:
 		return false
 	var counts := [0, 0]
@@ -101,7 +103,8 @@ func join(peer_id: int, account_id: int, display_name: String) -> bool:
 		if slots[seat] != null:
 			counts[seat / team_size] += 1
 	for team: int in ([0, 1] if counts[0] <= counts[1] else [1, 0]):
-		if _sit(team, {"account_id": account_id, "peer_id": peer_id, "name": display_name, "ready": false}):
+		if _sit(team, {"account_id": account_id, "peer_id": peer_id, "name": display_name, "look": avatar_json,
+				"ready": false}):
 			_send_lobby()
 			return true
 	return false
@@ -278,6 +281,14 @@ func names() -> PackedStringArray:
 	return result
 
 
+## Each seat's avatar_json ("" for a seat the computer plays: every client then picks the same look for it).
+func looks() -> PackedStringArray:
+	var result := PackedStringArray()
+	for slot: Variant in slots:
+		result.append(str(slot.get("look", "")) if slot != null else "")
+	return result
+
+
 func _sit(team: int, slot: Dictionary) -> bool:
 	for seat in range(team * team_size, (team + 1) * team_size):
 		if slots[seat] == null:
@@ -337,7 +348,7 @@ func _send_lobby() -> void:
 
 func _send_started(peer_id: int, resumed: bool) -> void:
 	send.call(peer_id, &"started", [{"seat": seat_of(peer_id), "team_size": team_size, "mode": String(mode), "court": court,
-			"names": names(), "rated": rated, "resumed": resumed, "tick": sim.tick}, sim.snapshot()])
+			"names": names(), "looks": looks(), "rated": rated, "resumed": resumed, "tick": sim.tick}, sim.snapshot()])
 
 
 func _finish() -> void:
