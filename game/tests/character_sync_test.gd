@@ -90,9 +90,6 @@ func _test_football() -> void:
 	var rival := VersusArt.look_for("football:%s" % screen.opponent)
 	check(_same_dress(screen.pitch.athletes[0], _football_athlete(0, _dressed())), "Football: the player wears its look on the pitch")
 	check(_same_dress(screen.pitch.athletes[1], _football_athlete(1, rival)), "the computer wears its seeded look on the pitch")
-	var green := screen.hud.get_node("%GreenFace") as Control
-	check_eq((green.material as ShaderMaterial).get_shader_parameter(&"hair_to"),
-			VersusArt.swap_material(rival).get_shader_parameter(&"hair_to"), "and the same look on the scoreboard")
 	_check_faces(screen.hud, rival, "Football")
 	screen.free()
 
@@ -122,12 +119,18 @@ func _test_badminton() -> void:
 	screen.free()
 
 
-## The scoreboard heads hold the glasses and hat of their looks (the player is dressed with both), alive after a frame.
+## The scoreboard heads are the looks' heads (AthleteHead: glasses and hat included; the player is dressed with both),
+## held by the HUD so they outlive the frame that draws them.
 func _check_faces(hud: VersusHudBase, rival: AvatarLook, label: String) -> void:
-	check_eq(hud._face_headgear[0].size(), 2, "%s: the player's scoreboard head has glasses and a hat" % label)
-	check_eq(hud._face_headgear[1].size(), VersusArt.headgear_entries(rival).size(), "%s: the computer's head as many as its look" % label)
-	for pair: Array in hud._face_headgear[0]:
-		check(is_instance_valid(pair[0]) and (pair[0] as Texture2D).get_size().x > 0, "%s: its headgear texture is alive" % label)
+	var art := VersusArt.new()
+	for team in 2:
+		var face := hud._faces[team]
+		var look := _dressed() if team == 0 else rival
+		check(face != null and face.get_size() == Vector2(18, 20), "%s: scoreboard head %d is 18 x 20" % [label, team])
+		check(face != null and face.get_image().get_data() == AthleteHead.small(art, look, team).get_image().get_data(),
+				"%s: scoreboard head %d is that seat's look, the same as on the field" % [label, team])
+	var bare := AthleteHead.small(art, AvatarLook.new(), 0).get_image().get_data()
+	check(hud._faces[0] != null and hud._faces[0].get_image().get_data() != bare, "%s: the player's head shows its glasses and hat" % label)
 
 
 ## Two athletes (football or badminton) dressed alike: the same body and hair sheets, palette swap and headgear (the

@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 76
+    "review": 77
   },
   "assets": [
     {
@@ -2509,6 +2509,37 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/minigame_headgear_v01.json"
+    },
+    {
+      "id": "minigame_headgear_v02",
+      "category": "character",
+      "description": "Side-view 52x42 headgear & glasses overlays v02 for the 64x96 athlete_v02 rig (Basketball Versus, Head Football, Badminton): drawn on the athlete's own head (lenses round the eyes, hats covering every hair style), the `head` anchor at (28,26). Glasses are drawn under the hair, hats over it; hats follow `head_tilt`. Replaces v01 (frames in the outline colour, lenses 2 px high, hats narrower than the hair).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/shared/headgear_v02/mg_headgear_freshman_cap_v02.png",
+      "expected_size": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/minigames/head_football/football_versus.tscn",
+        "game/scenes/minigames/badminton/badminton_versus.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Waiting for the project owner's review (review sheets: game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd).",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/minigame_headgear_v02.json"
     },
     {
       "id": "npc_desk_staff_v01",
