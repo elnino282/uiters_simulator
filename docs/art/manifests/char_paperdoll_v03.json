@@ -2,7 +2,7 @@
   "schema_version": 1,
   "asset_id": "char_paperdoll_v03",
   "kind": "character",
-  "status": "review",
+  "status": "approved",
   "description": "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back.",
   "palette": "upl_core_v1",
   "tile_size": 16,
@@ -15,7 +15,7 @@
   "campus_verified": false,
   "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/.",
   "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
-  "reviewer": "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) wait for the owner's review.",
+  "reviewer": "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) approved in chat by project owner (elnino282, 2026-11-29).",
   "files": [
     {
       "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_freshman_cap.png",
