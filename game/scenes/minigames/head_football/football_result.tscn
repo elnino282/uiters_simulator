@@ -26,8 +26,8 @@ content_margin_right = 3.0
 content_margin_bottom = 2.0
 
 [node name="FootballResult" instance=ExtResource("1_base")]
-stat_keys = PackedStringArray("", "own_goals", "on_target/shots", "headers", "volleys", "supers", "saves", "traps")
-stat_rows = PackedStringArray("Points", "OwnGoals", "Shots", "Threes", "Dunks", "Supers", "Steals", "Blocks")
+stat_keys = Array[String](["score", "own_goals", "on_target/shots", "headers", "volleys", "supers", "saves", "traps"])
+stat_rows = Array[String](["Points", "OwnGoals", "Shots", "Threes", "Dunks", "Supers", "Steals", "Blocks"])
 metadata/figma = "No frame yet: 19 · Kết quả trận + Elo v2 (109:642), football copy"
 
 [node name="CourtBack" parent="." index="0"]

@@ -23,7 +23,7 @@ const MORE := "···"
 const YOU := "Bạn"
 const OPPONENT := "Đối thủ"
 ## The statistics: the row's node prefix and how its value reads from a stats dictionary.
-const STAT_ROWS: PackedStringArray = ["Points", "Shots", "Threes", "Dunks", "Supers", "Steals", "Blocks"]
+const STAT_ROWS: Array[String] = ["Points", "Shots", "Threes", "Dunks", "Supers", "Steals", "Blocks"]
 const GOOD := Color("527a49")
 ## Elo gained and lost, on the ink box.
 const ELO_UP := Color("a4bb72")
@@ -41,11 +41,18 @@ const ARROW: PackedStringArray = [
 ## Top of the arrow inside its 16 px line, so it sits at the digits' middle.
 const ARROW_TOP := 5
 
-## How each `stat_rows` row reads from a stats dictionary: "" is the side's score, "a/b" reads "a/b", any other key its
-## count. Another minigame's result (head football, PD-066) sets its own keys and row names in its inherited scene.
-@export var stat_keys: PackedStringArray = ["", "makes/shots", "threes", "dunks", "supers", "steals", "blocks"]
+## The `stat_keys` entry for the side's score.
+const SCORE_KEY := "score"
+## Basketball's keys, the default of `stat_keys`. Both lists are typed Arrays with constant defaults, and no key is "":
+## the Godot 4.7.2 Web export dropped the football and badminton results' PackedStringArray overrides (a 7-entry list
+## like the default, or one holding ""), so their tables fell back to basketball's keys and showed zeros.
+const STAT_KEYS: Array[String] = [SCORE_KEY, "makes/shots", "threes", "dunks", "supers", "steals", "blocks"]
+
+## How each `stat_rows` row reads from a stats dictionary: SCORE_KEY is the side's score, "a/b" reads "a/b", any other
+## key its count. Another minigame's result (head football, PD-066) sets its own keys and row names in its inherited scene.
+@export var stat_keys: Array[String] = STAT_KEYS
 ## The table's rows (node prefixes, one per `stat_keys` entry). An inherited scene that adds a row lists it here.
-@export var stat_rows: PackedStringArray = STAT_ROWS
+@export var stat_rows: Array[String] = STAT_ROWS
 
 var _elo_colour := ELO_UP
 var _row_padding := StyleBoxEmpty.new()
@@ -136,7 +143,7 @@ func show_elo(before: int, after: int, board: Dictionary) -> void:
 func _stat_values(stats: Dictionary, points: int) -> PackedStringArray:
 	var values := PackedStringArray()
 	for key in stat_keys:
-		if key.is_empty():
+		if key == SCORE_KEY:
 			values.append(str(points))
 		elif "/" in key:
 			var pair := key.split("/")

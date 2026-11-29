@@ -20,7 +20,7 @@ bg_color = Color(0.333333, 0.537255, 0.6, 1)
 anti_aliasing = false
 
 [node name="BadmintonResult" instance=ExtResource("1_base")]
-stat_keys = PackedStringArray("", "perfects/hits", "winners", "errors", "smashes", "saves", "whiffs")
+stat_keys = Array[String](["score", "perfects/hits", "winners", "errors", "smashes", "saves", "whiffs"])
 metadata/figma = "No frame yet: 19 · Kết quả trận + Elo v2 (109:642), badminton copy"
 
 [node name="CourtBack" parent="." index="0"]

@@ -180,6 +180,7 @@ func _test_match() -> void:
 	check(BadmintonScoreGame.new().is_possible(summary, "easy"), "The report is a round the server would take (%s)" % [summary.score])
 	check(summary.stats.has("perfects") and summary.stats.has("whiffs") and summary.opponent_stats.has("hits"), "Both sides' statistics are in it, by plain names")
 	check_eq((result.get_node("%Score") as Label).text, "%d – %d" % [summary.score[0], summary.score[1]], "The result shows the score")
+	check(not result.stat_keys.has(""), "No empty stat key: the Web export drops an override that starts with one")
 	check_eq((result.get_node("%ShotsValue") as Label).text, "%d/%d" % [summary.stats.perfects, summary.stats.hits], "It shows the player's Perfect contacts of its contacts")
 	check_eq((result.get_node("%BlocksTheirs") as Label).text, str(summary.opponent_stats.whiffs), "And the rival's whiffs")
 	check_eq((result.get_node("%Opponent") as Label).text, "Minh", "The rival is named")

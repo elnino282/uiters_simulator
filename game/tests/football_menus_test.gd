@@ -178,6 +178,15 @@ func _test_result() -> void:
 	for row: String in RESULT_ROWS:
 		copy["Center/Card/Columns/Left/Table/TableRows/%s/Cells/Name" % row] = RESULT_ROWS[row]
 	_check_screen(result, copy, "Kết quả")
+	check(not result.stat_keys.has(""), "No empty stat key: the Web export drops an override that starts with one")
+	for path in ["res://scenes/minigames/head_football/football_result.tscn", "res://scenes/minigames/badminton/badminton_result.tscn"]:
+		var state := (load(path) as PackedScene).get_state()
+		var packed := []
+		for i in state.get_node_property_count(0):
+			if typeof(state.get_node_property_value(0, i)) == TYPE_PACKED_STRING_ARRAY:
+				packed.append(state.get_node_property_name(0, i))
+		check(packed.is_empty(), "%s keeps its lists as Array[String] (the Web export dropped PackedStringArray overrides): %s"
+				% [path.get_file(), packed])
 	var table := result.get_node("Center/Card/Columns/Left/Table/TableRows") as Control
 	check(table.get_child(1).name == &"Points" and table.get_child(2).name == &"OwnGoals",
 			"Phản lưới sits right under Bàn thắng")
