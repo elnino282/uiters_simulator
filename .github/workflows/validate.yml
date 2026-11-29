@@ -19,6 +19,12 @@ jobs:
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --editor --quit
       - name: Smoke test
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --quit-after 60
+      - name: Web export keeps every scene's properties (export the pack, compare each scene with the source)
+        run: |
+          ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/export_overrides_check.gd -- --dump "$RUNNER_TEMP/scenes.json"
+          ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --export-pack "Web Hosted" "$RUNNER_TEMP/web.pck"
+          ./Godot_v4.7.2-stable_linux.x86_64 --headless --main-pack "$RUNNER_TEMP/web.pck" --script "$GITHUB_WORKSPACE/game/tests/export_overrides_check.gd" -- --compare "$RUNNER_TEMP/scenes.json" | tee "$RUNNER_TEMP/export_check.txt"
+          grep -q "^EXPORT_OVERRIDES: .*, 0 differences$" "$RUNNER_TEMP/export_check.txt"
       - name: Scene loading
         run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/scene_load_test.gd
       - name: Dialogue runner

@@ -17,7 +17,7 @@ report a check as passing unless it was run.
 | GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (72 suites, 2026-11-17; G8R thêm `side_view_test`: chiếu lên màn, tư thế, look, HUD, cảm giác không đổi trận) | All in `validate.yml`, plus four builder freshness checks |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |
-| Web export | `game/export_presets.cfg` (`Web`, `Web Hosted` and `Linux Server` presets). Templates are installed on the dev machine. `deploy/deploy.sh` exports both hosted builds and its health check covers page, `VERSION` and the `/ws` upgrade ([DEPLOYMENT.md](DEPLOYMENT.md)). There is no CI job yet. | — | No |
+| Web export | `game/export_presets.cfg` (`Web`, `Web Hosted` and `Linux Server` presets). Templates are installed on the dev machine. `deploy/deploy.sh` exports both hosted builds and its health check covers page, `VERSION` and the `/ws` upgrade ([DEPLOYMENT.md](DEPLOYMENT.md)). CI exports the "Web Hosted" pack (no templates needed) and `export_overrides_check.gd` compares every scene instanced from the pack with the source: a property the export drops or changes fails the step. Known harmless differences are listed in its `ACCEPTED`. | `game/tests/export_overrides_check.gd` | `validate.yml` (pack only) |
 
 **Strengths:** deterministic, dependency-free, pinned Godot download in CI,
 real physics walk tests, idempotent builder checks.
@@ -26,7 +26,8 @@ real physics walk tests, idempotent builder checks.
 - Older suites (`player_day2`, `fence_row`, `campus_2d_prototype`, `gate_pixel_art_demo`,
   `campus_pixel_art`) still carry their own check boilerplate instead of `SceneTreeTest` (PD-005:
   migrate when touched).
-- Web export is verified by hand only, on one browser and machine (`PROJECT_STATUS.md`, "Web build").
+- The Web build itself (boot, browser, input) is verified by hand only, on one browser and machine (`PROJECT_STATUS.md`,
+  "Web build"); CI only checks that the exported pack keeps every scene's properties.
 - Visual checks are manual only.
 
 Closed: the shared `SceneTreeTest` base and the scene-load test exist (Phase B). The legacy suites
