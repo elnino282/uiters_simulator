@@ -48,6 +48,8 @@ func begin(level_id: StringName, rng_seed: int) -> void:
 	if my_look != null:
 		court.set_look(0, my_look)
 	start()
+	# The computer's look from its name, as the football and basketball computers get theirs.
+	court.set_look(1, VersusArt.look_for("badminton:%s" % level.rival_name))
 
 
 func _pause() -> void:

@@ -79,7 +79,7 @@ func open(peer_id: int, court: String, mode: String, code: String) -> void:
 			existing.decorate = _decorate.bind(code)
 			existing.ended.connect(_on_ended.bind(key))
 			_matches[key] = existing
-		if existing.join(peer_id, login.account_of(peer_id), str(name_of.call(peer_id))):
+		if existing.join(peer_id, login.account_of(peer_id), str(name_of.call(peer_id)), login.avatar_of(peer_id)):
 			_of_peer[peer_id] = key
 			return
 		refusal = Refusal.FULL

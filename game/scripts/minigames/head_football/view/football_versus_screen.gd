@@ -113,12 +113,14 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	stats = [_new_stats(), _new_stats()]
 	_moves = [&"", &""]
 	_kick_missed = [false, false]
-	if my_look != null:
-		pitch.set_look(0, my_look)
-	pitch.bind(sim, true, false)
-	sim.contact.connect(_on_contact)
+	# One look per seat for the pitch and the scoreboard heads alike (the computer's from its name).
 	var looks: Array[AvatarLook] = [my_look if my_look != null else VersusArt.look_for("seat0"),
 			VersusArt.look_for("football:%s" % opponent)]
+	if my_look != null:
+		pitch.set_look(0, my_look)
+	pitch.set_look(1, looks[1])
+	pitch.bind(sim, true, false)
+	sim.contact.connect(_on_contact)
 	hud.setup(VersusArt.new(), FEEL, looks, level_label)
 	(hud.get_node("%RedChip") as Label).text = "XANH"
 	(hud.get_node("%GreenChip") as Label).text = "TRẮNG"

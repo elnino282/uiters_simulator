@@ -154,6 +154,12 @@ static func look_for(key: String) -> AvatarLook:
 	return AvatarLook.random(CATALOG, rng)
 
 
+## A seat's look: its avatar_json when the server sent one (a person, lenient: a bad value gives the defaults),
+## else look_for(`key`) (the computer, or an older server that sends no looks).
+static func look_of(avatar_json: String, key: String) -> AvatarLook:
+	return AvatarLook.from_json(avatar_json, CATALOG) if not avatar_json.is_empty() else look_for(key)
+
+
 func texture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null

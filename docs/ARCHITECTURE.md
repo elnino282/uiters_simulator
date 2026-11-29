@@ -473,9 +473,9 @@ Khung sút đi theo `swing`: lấy đà → chạm → theo đà → thu chân. 
 - Khi có bàn, lưới khung bị ghi bàn phồng 1 → 2 → 3 rồi về 0. Bóng trúng xà thì xà rung 1 px trong 6 tick.
 - Khung phải là ảnh khung trái lật ngang.
 
-Màn tạm dừng (`versus_pause.tscn` của bóng rổ) chỉ dừng trận, không dừng SceneTree. Màn trận xếp lớp như `versus.tscn`: `%World` chứa `FootballPitchView` (lớp duy nhất rung), `%Hud` là `FootballHud`. `FootballPitchView` có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại; lời hô của sân phát qua signal `shouted` để HUD vẽ (`draw_words = false`).
+Màn tạm dừng (`versus_pause.tscn` của bóng rổ) chỉ dừng trận, không dừng SceneTree. Màn trận xếp lớp như `versus.tscn`: `%World` chứa `FootballPitchView` (lớp duy nhất rung), `%Hud` là `FootballHud`. `FootballPitchView` có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại, và máy mặc `VersusArt.look_for("football:<tên máy>")`, đúng look mặt máy trên bảng điểm; lời hô của sân phát qua signal `shouted` để HUD vẽ (`draw_words = false`).
 
-**HUD dùng chung.** `VersusHudBase` (`scripts/minigames/shared/`) giữ lời hô (theo `VersusFeel`), banner, đếm ngược, nháy điểm, mặt cầu thủ và chip đội. `VersusHud` (bóng rổ) thêm thanh lực và thanh Siêu; `FootballHud` thêm hai ô Siêu sút sát bảng điểm gỗ và đồng hồ nháy đỏ 10 giây cuối.
+**HUD dùng chung.** `VersusHudBase` (`scripts/minigames/shared/`) giữ lời hô (theo `VersusFeel`), banner, đếm ngược, nháy điểm, mặt cầu thủ và chip đội. Mặt trên bảng điểm vẽ cả kính và mũ của look (`VersusArt.headgear_entries`), đặt như `AthleteView` rồi cắt theo ô mặt; HUD giữ texture trong `_face_headgear` để chúng còn sống khi frame được vẽ. `VersusHud` (bóng rổ) thêm thanh lực và thanh Siêu; `FootballHud` thêm hai ô Siêu sút sát bảng điểm gỗ và đồng hồ nháy đỏ 10 giây cuối.
 
 **Thống kê.** `FootballVersusScreen` đếm cho từng ghế từ signal `contact` và `player.move`: sút, sút trúng (`goal_ahead(120)` hướng vào khung đối phương), đánh đầu, vô-lê/móc bóng, Siêu sút, cứu thua, đệm bóng. `summary()` gửi `stats` và `opponent_stats` cho `VersusResult`.
 
@@ -502,7 +502,7 @@ Luật và art: [BASKETBALL.md](BASKETBALL.md) mục R (R.10 là màn đấu). L
   - `versus_feel.tres`: bảng tư thế → khung hình, rung, hitstop, chữ nổi, đếm ngược.
   - Bản Web cần `data/minigames/basketball/*.json` trong `include_filter` của `export_presets.cfg` (đã thêm).
 - **Chiếu lên màn:** điểm `(x, z)` của trận vẽ ở `(x, floor_y − z)`. Camera đứng yên (PD-059 thay phần camera của PD-053).
-- **Look:** `GameShell` gán `VersusWiring.player_look` (look trên paperdoll của người chơi). `VersusWiring` đưa nó vào `VersusScreen.my_look` trước khi bắt đầu trận. Người khác nhận `VersusArt.look_for(ghế:tên)`, cố định. Màu đổi bằng `paperdoll_swap.gdshader`, như trên campus. Không có tra cứu `/root`.
+- **Look:** `GameShell` gán `VersusWiring.player_look` (look trên paperdoll của người chơi). `VersusWiring` đưa nó vào `VersusScreen.my_look` trước khi bắt đầu trận. Online, `ServerMatches` đưa `avatar_json` của tài khoản vào `ServerMatch.join()`; ghế giữ nó (cả khi người chơi rớt mạng rồi vào lại) và payload `started` có thêm `looks` (mỗi ghế một `avatar_json`, `""` cho ghế máy). Màn của mọi người, kể cả người xem, chọn look qua `VersusArt.look_of(json, ghế:tên)`: json khác rỗng thì dùng nó (đọc lenient: json hỏng ra look mặc định), rỗng thì `VersusArt.look_for(ghế:tên)` có seed, nên máy (và server cũ không gửi `looks`) vẫn giống nhau trên mọi client. Màu đổi bằng `paperdoll_swap.gdshader`, như trên campus. Không có tra cứu `/root`.
 - **Cảm giác chỉ ở phần nhìn:**
   - Rung, hitstop, chữ nổi và hiệu ứng không gọi vào sim và không đổi Intent.
   - Hitstop chỉ dừng việc vẽ sân; sim và mạng vẫn chạy.

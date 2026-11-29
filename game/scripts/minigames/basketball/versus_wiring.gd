@@ -278,8 +278,11 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 	for seat_name: Variant in info.get("names", []):
 		names.append(str(seat_name))
 	screen.settings = settings
+	var looks := PackedStringArray()
+	for seat_look: Variant in info.get("looks", []):
+		looks.append(str(seat_look))
 	screen.my_look = _player_look()
-	screen.start_online(_client, mode, names)
+	screen.start_online(_client, mode, names, looks)
 	online_changed.emit()
 
 

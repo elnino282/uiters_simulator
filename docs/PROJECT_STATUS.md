@@ -305,6 +305,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- **2026-11-29, character sync (branch `fix/character-sync`, not committed):** online basketball sends each seat's
+  `avatar_json` in `started`, the football and badminton computers wear one seeded look on the field and the
+  scoreboard, and the scoreboard heads show glasses and hats. `validate.yml` has 115 Godot commands (new:
+  `character_sync_test` 22 checks); all exit 0 with 0 failures, run locally on macOS with Godot 4.7.2.
+  `toast_test` (31 checks, 0 failures) prints one `SCRIPT ERROR` from a `data/items` resource that is not an
+  `ItemDefinition`; this change does not touch either. Python: `validate_repo`, `build_uit_campus --check`,
+  `build_asset_index --check`, `unittest` (64 tests) pass. Not run: Web export (`--export-pack`), two real clients
+  online, a manual playtest.
 - **2026-11-28, G12 (branch `claude/drl-progression-plan-b5c80a`, not committed):** `validate.yml` now has 114 Godot
   commands (five new suites: `drl`, `progression`, `seasonal`, `student_card`, and `wardrobe_screen` rewritten); all
   exit 0 with 0 failures, run locally on macOS with Godot 4.7.2. Python: `validate_repo`, `build_uit_campus --check`,

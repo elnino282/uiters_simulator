@@ -41,6 +41,8 @@ var _banner_age: int = 0
 var _countdown: String = ""
 var _ticks: int = 0
 var _score_flash: Array[int] = [0, 0]
+## Each scoreboard head's glasses and hat (VersusArt.headgear_entries), kept here so their textures outlive _draw.
+var _face_headgear: Array[Array] = [[], []]
 
 
 ## One frame of the HUD's own animation (the words, the banner, the flashes).
@@ -140,10 +142,12 @@ func _draw_word(word: Array, font: Font, font_size: int, top: float) -> void:
 	OutlineLabel.draw_chunky(self, font, corner, text, font_size, WORD_SCALE, word[1])
 
 
-## Draws `looks[team]`'s head on the face controls of the scoreboard chips (the right one mirrored).
+## Draws `looks[team]`'s head, with its glasses and hat, on the face controls of the scoreboard chips (the right one
+## mirrored).
 func _bind_faces(faces: Array[Control], looks: Array[AvatarLook]) -> void:
 	for team in 2:
 		var face := faces[team]
+		_face_headgear[team] = VersusArt.headgear_entries(looks[team])
 		face.material = VersusArt.swap_material(looks[team])
 		for connection in face.draw.get_connections():
 			face.draw.disconnect(connection.callable)
@@ -154,13 +158,26 @@ func _bind_faces(faces: Array[Control], looks: Array[AvatarLook]) -> void:
 ## The head of `look`'s athlete in team `team`'s jersey, facing the middle of the scoreboard.
 func _draw_face(face: Control, team: int, look: AvatarLook) -> void:
 	var region := art.frame_region(&"idle", 0)
-	var head := art.origin() + art.anchor(&"idle", "head", 0)
+	var anchor := art.anchor(&"idle", "head", 0)
+	var head := art.origin() + anchor
 	var crop := Rect2(region.position + head - Vector2(FACE_CROP, FACE_CROP) / 2.0, Vector2(FACE_CROP, FACE_CROP))
 	var mirrored := team == 1
 	if mirrored:
 		face.draw_set_transform(Vector2(face.size.x, 0.0), 0.0, Vector2(-1.0, 1.0))
 	for sheet in art.athlete_layers(team, look.get_id(&"hair_style"), mirrored):
 		face.draw_texture_rect_region(sheet, Rect2(Vector2.ZERO, face.size), crop)
+	# Glasses and hat where AthleteView puts them (VersusArt.draw_headgear), cut to the same square as the head.
+	var zoom := face.size / FACE_CROP
+	var square := Rect2(Vector2.ZERO, Vector2(FACE_CROP, FACE_CROP))
+	for pair: Array in _face_headgear[team]:
+		var tex := pair[0] as Texture2D
+		if tex == null:
+			continue
+		var at := (anchor + (pair[1] as Vector2)).round() - anchor + square.size / 2.0
+		var shown := square.intersection(Rect2(at, tex.get_size()))
+		if shown.has_area():
+			face.draw_texture_rect_region(tex, Rect2(shown.position * zoom, shown.size * zoom),
+					Rect2(shown.position - at, shown.size))
 	face.draw_set_transform(Vector2.ZERO)
 
 
