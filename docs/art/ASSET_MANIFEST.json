@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 99,
+    "approved": 101,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 78
+    "review": 76
   },
   "assets": [
     {
@@ -2084,12 +2084,12 @@
       "godot_scenes": [
         "game/data/avatar/avatar_catalog.tres"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) wait for the owner's review.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) approved in chat by project owner (elnino282, 2026-11-29).",
       "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/char_paperdoll_v03.json"
     },
     {
@@ -2533,12 +2533,12 @@
         "game/scenes/minigames/head_football/football_versus.tscn",
         "game/scenes/minigames/badminton/badminton_versus.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "Waiting for the project owner's review (review sheets: game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd).",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames.",
       "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/minigame_headgear_v02.json"
     },
     {

@@ -1922,12 +1922,13 @@ def write_avatar_catalog(path: Path) -> None:
 
 def write_manifest(manifest_dir: Path, asset_id: str, kind: str, desc: str, w: int, h: int, fw: int, fh: int,
 		transparency: bool, rel_paths: list[str], integration: list[str],
-		reviewer: str = "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.") -> None:
+		reviewer: str = "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+		status: str = "review") -> None:
 	data = {
 		"schema_version": 1,
 		"asset_id": asset_id,
 		"kind": kind,
-		"status": "review",
+		"status": status,
 		"description": desc,
 		"palette": "upl_core_v1",
 		"tile_size": 16,
@@ -1967,13 +1968,14 @@ def write_headgear_v02(check: bool) -> list[str]:
 			"Side-view 52x42 headgear & glasses overlays v02 for the 64x96 athlete_v02 rig (Basketball Versus, Head Football, Badminton): drawn on the athlete's own head (lenses round the eyes, hats covering every hair style), the `head` anchor at (28,26). Glasses are drawn under the hair, hats over it; hats follow `head_tilt`. Replaces v01 (frames in the outline colour, lenses 2 px high, hats narrower than the hair).",
 			52, 42, 52, 42, True, paths, ["game/scenes/minigames/basketball/versus.tscn",
 				"game/scenes/minigames/head_football/football_versus.tscn", "game/scenes/minigames/badminton/badminton_versus.tscn"],
-			"Waiting for the project owner's review (review sheets: game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd).",
+			"Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames.",
+			"approved",
 		)
 	return paths
 
 
 PAPERDOLL_DESC = "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back."
-PAPERDOLL_REVIEW = "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) wait for the owner's review."
+PAPERDOLL_REVIEW = "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) approved in chat by project owner (elnino282, 2026-11-29)."
 
 
 def write_paperdoll_only(check: bool) -> int:
@@ -1998,7 +2000,7 @@ def write_paperdoll_only(check: bool) -> int:
 		write_avatar_catalog(ROOT / "game/data/avatar/avatar_catalog.tres")
 		write_manifest(
 			ROOT / "docs/art/manifests", "char_paperdoll_v03", "character", PAPERDOLL_DESC,
-			288, 128, 24, 32, True, sh_paths, ["game/data/avatar/avatar_catalog.tres"], PAPERDOLL_REVIEW,
+			288, 128, 24, 32, True, sh_paths, ["game/data/avatar/avatar_catalog.tres"], PAPERDOLL_REVIEW, "approved",
 		)
 	print(json.dumps({"ok": True, "sheets_288x128": len(sh_paths), "icons_changed": changed_icons}))
 	return 0
