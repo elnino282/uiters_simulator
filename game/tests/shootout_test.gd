@@ -212,6 +212,7 @@ func _test_round() -> void:
 	var fx := screen.get_node("%ShotFx") as ShotFx
 	var hint := screen.get_node("%AimHint") as AimHint
 	check(screen != null and screen.rules.running and not screen.practice, "Arcade · 60 giây starts a round")
+	check(hud.get_node("%PlayerChip").visible and (hud.get_node("%PlayerName") as Label).text == game._player_name(), "The HUD's player chip shows the player's name (character sync S7a)")
 	_check_screen(hud, HUD_TEXT, "HUD")
 	var panels := screen.find_children("*", "PanelContainer", true, false).filter(func(p: Node) -> bool: return (p as Control).is_visible_in_tree())
 	check(panels.is_empty(), "No panels cover the court (minimal HUD)")
@@ -306,6 +307,7 @@ func _test_round() -> void:
 	screen.rules.time_left = 0.2
 	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "At zero the result shows")
 	var result := basketball.screen as ShootoutResult
+	check((result.get_node("%Portrait") as LookPortrait).visible and (result.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(gameplay_look()), "The result shows the player's portrait (character sync S7b)")
 	_check_screen(result, RESULT_TEXT, "Result")
 	check_eq((result.get_node("%MakesValue") as Label).text, "%d / 2 quả" % makes, "Vào rổ")
 	check_eq((result.get_node("%PointsLabel") as Label).text, "%d điểm" % points, "Points")
@@ -385,3 +387,7 @@ func _test_practice() -> void:
 	(arcade.get_node("%Pause/%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(not basketball.is_open() and gameplay.modes.is_exploring(), "Rời sân in the pause leaves the court")
+
+
+func gameplay_look() -> AvatarLook:
+	return game.gameplay.player.paperdoll().look

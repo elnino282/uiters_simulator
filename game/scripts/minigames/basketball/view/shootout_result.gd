@@ -5,6 +5,7 @@ extends Control
 ## the Băng đô (20 makes in one round, or "Đã mở khóa Băng đô!"), Chơi lại and Rời sân. Right, the leaderboard (G6b):
 ## Tuần này / Mọi lúc, the top five with the player's own row lit (and its rank below when outside the five), and a
 ## status line while the server saves and loads, or when the round was not saved. Offline it says scores are not saved.
+## With the player's look (show_player; character sync S7b) their portrait heads the card, the ball shrunk beside it.
 
 signal replay_requested
 signal leave_requested
@@ -26,6 +27,8 @@ const YOU := "Bạn"
 const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
 		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở sân"}
 const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
+## The ball beside the portrait.
+const SMALL_BALL := Vector2(16, 16)
 
 var _board: Dictionary = {}
 
@@ -63,6 +66,17 @@ func show_summary(summary: Dictionary, new_record: bool = false, has_headband: b
 	(%PerfectValue as Label).text = str(int(summary.get("perfect_makes", 0)))
 	(%NewRecord as Control).visible = new_record
 	_show_headband(mini(makes, HEADBAND_MAKES), has_headband)
+
+
+## The player's portrait (LookPortrait) before the ball, which shrinks and sits at its foot.
+func show_player(look: AvatarLook) -> void:
+	var portrait := %Portrait as LookPortrait
+	portrait.show_look(look)
+	portrait.show()
+	var ball := %BallIcon as Control
+	ball.custom_minimum_size = SMALL_BALL
+	ball.size_flags_vertical = Control.SIZE_SHRINK_END
+	ball.queue_redraw()
 
 
 ## Online the board waits for the server ("Đang lưu…"); offline it says scores are not saved.

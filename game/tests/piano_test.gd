@@ -158,6 +158,9 @@ func _test_play() -> void:
 		return
 	check_eq(screen.song_ms(), -screen.chart.lead_in_ms, "The song clock starts in the lead-in")
 	check_eq(str(screen.get_node("%SongTitle").get(&"text")), "Ode an die Freude", "The song's title shows")
+	check((screen.get_node("%Player") as Control).visible and (screen.get_node("%PlayerName") as Label).text == game._player_name()
+			and (screen.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(game.gameplay.player.paperdoll().look),
+			"The info panel's first row is the player: portrait and name (character sync S8a)")
 	check_eq(str(screen.get_node("%SongMeta").get(&"text")), "Dễ · 0:38", "with the difficulty and length")
 	check_eq(str(screen.get_node("%OffsetLabel").get(&"text")), "Độ trễ +0 ms", "and the offset in use")
 	var notes := screen.chart.notes(&"easy")
@@ -231,6 +234,7 @@ func _test_whole_song() -> void:
 		return
 	var summary: Dictionary = finished[0][1]
 	check(summary.song == "song_ode_to_joy" and summary.difficulty == "easy" and summary.letter == "S", "The summary names the song, the difficulty and the letter")
+	check((result.get_node("%Portrait") as Control).visible, "The result shows the player's portrait before the letter (character sync S8b)")
 	check_eq(int(summary.score), PianoRules.best_score(notes.size(), 0, PARAMS), "A full combo of Perfects is the best score")
 	check(PianoRules.is_possible(summary, notes.size(), PARAMS), "The summary is one the server would take")
 	_texts(result, RESULT_TEXT, "Result")

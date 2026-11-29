@@ -129,6 +129,7 @@ func start() -> Error:
 		get_tree().physics_frame.connect(matches.tick)
 	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	classroom.scores = scores
+	classroom.avatar_of = login.avatar_of
 	daily.extra_title = classroom.champion_title
 	if not get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.connect(classroom.tick)

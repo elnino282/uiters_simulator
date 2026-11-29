@@ -59,6 +59,8 @@ var tutorial: bool = false
 ## The Intents of the last step, one per seat.
 var last_intents: Array[Intent] = []
 var art := VersusArt.new()
+## Each team's look as the court and the scoreboard show it ([red, green]), for the result's faces.
+var team_looks: Array[AvatarLook] = [null, null]
 var feel: VersusFeel = FEEL
 ## One input source per seat: LocalInput or AIInput.
 var inputs: Array = []
@@ -312,6 +314,7 @@ func _build(names: PackedStringArray = PackedStringArray(), seat_looks: PackedSt
 	for i in views.size():
 		_last_z[i] = sim.athletes[i].z
 		_last_action[i] = sim.athletes[i].action
+	team_looks = looks
 	hud.setup(art, feel, PARAMS, looks)
 
 

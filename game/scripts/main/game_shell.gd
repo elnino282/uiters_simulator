@@ -140,6 +140,8 @@ func _ready() -> void:
 	basketball.settings = LocalSettings.new(settings_path)
 	basketball.versus.notice.connect(toast.show_message)
 	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
+	basketball.player_look = basketball.versus.player_look
+	basketball.player_name = _player_name
 	basketball.versus.settings = LocalSettings.new(settings_path)
 	basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	piano = PianoWiring.new(gameplay.modes, minigame_host)
@@ -147,6 +149,8 @@ func _ready() -> void:
 	piano.bind_net(net)
 	piano.has_item = gameplay.inventory.has_item
 	piano.items_received.connect(_on_items_received)
+	piano.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
+	piano.player_name = _player_name
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
@@ -344,6 +348,12 @@ func _on_profile_saved(display_name: String, major: String, avatar_json: String)
 		return
 	character_screen.close()
 	_open_rooms(display_name)
+
+
+## The player's display name for the minigames' player rows ("Bạn" before there is one).
+func _player_name() -> String:
+	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	return name if not name.is_empty() else "Bạn"
 
 
 ## I while exploring: the wardrobe with the player's look, card details and owned items.

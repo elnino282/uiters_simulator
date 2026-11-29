@@ -18,6 +18,22 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
+- **Character sync, phase 3: the S1–S8 screens (2026-11-29, branch `feat/character-sync-ui`, not committed):** the
+  screens around the minigames now show the player's look (Figma section 218:4224). S1 character creator and S2
+  wardrobe: Đi học / Thể thao shows the side-view athlete at x1 (`AthleteFigure`); S3 versus lobby: a 36×40 head per
+  seat (`AthleteFace`, the lobby state now carries each seat's `look`), a dotted outline for a free seat; S4 versus
+  result (basketball, football, badminton): heading and score on one row with both heads, a star on the winner; S5
+  badminton HUD: an 18×20 head on each side of the score; S6 classroom podium: each top-3 paperdoll at x2 on its step
+  (board rows carry `look` and `look_seed`), first place with a hand up; S7 shootout: a 20 px player chip on the HUD,
+  a portrait on the result; S8 piano: a portrait and name row in the info panel, a portrait on the result. New suite
+  `character_sync_ui_test` (117 checks); `football_menus_test` follows the heading into the score row;
+  `classroom_events_test` checks the podium rows' looks; `shootout_test` and `piano_test` check that the shell gives
+  the look and name. All 118 Godot checks of `suites.txt` pass on macOS with Godot 4.7.2 (192 s, the Web export check
+  included); Python checks pass. Captures of every screen were checked by eye. Not run: a phone, two real clients
+  online, a manual playtest. Not done: the Figma S3 empty-seat
+  wording ("Ghế trống · Máy chơi nếu không ai vào") was not adopted (the existing copy stays); first place raises one
+  hand (the paperdoll's raise pose), not the item-overhead pose, because that pose needs an item icon.
+
 - **CI: Web export check (2026-11-29, branch `ci/web-export-check`, not committed):** `validate.yml` now exports the
   "Web Hosted" pack (no templates needed; the pack is byte-identical to the deployed one) and
   `tests/export_overrides_check.gd` instances all 152 shipped scenes from the source and from the pack and compares

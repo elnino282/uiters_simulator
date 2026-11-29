@@ -61,6 +61,7 @@ func _lesson(rng_seed: int, golden: float, roll_call: float, min_class: int = 2,
 	var session := ClassSession.new(params, _bank, SCHEDULE, PLACES, _on_send, func() -> Array[int]: return _room, rng_seed)
 	session.now_unix = func() -> int: return WEDNESDAY
 	session.teacher_lines = lines
+	session.avatar_of = func(peer: int) -> String: return "look of %d" % peer
 	session.sit(A, "Lan", 3, 0)
 	session.sit(B, "Huy", 4, 0)
 	session.tick(PARAMS.lobby_ms)
@@ -285,6 +286,14 @@ func _test_teacher_and_podium() -> void:
 		t += 100
 		big.tick(t)
 	check_eq(_last(A, &"podium").top.size(), 3, "In a full class the podium holds three")
+	var seeds := {}
+	for seat: Array in big.state()["seats"]:
+		seeds[str(seat[2])] = int(seat[4])
+	var dressed := true
+	for row: Dictionary in _last(A, &"podium").top:
+		var wanted: String = "" if bool(row.bot) else "look of %d" % (A if row.name == "Lan" else B)
+		dressed = dressed and str(row.look) == wanted and int(row.look_seed) == int(seeds.get(str(row.name), -1))
+	check(dressed, "Each podium row carries its look: a person's avatar_json, an NPC's look_seed (character sync S6)")
 
 
 func _test_level() -> void:

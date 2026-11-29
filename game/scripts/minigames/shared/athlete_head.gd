@@ -11,6 +11,8 @@ extends RefCounted
 const CROP := Vector2i(36, 40)
 const CROP_FROM := Vector2i(-18, -25)
 const INK := Color("222034")
+## Rows above the frame in `figure()`.
+const FIGURE_HEADROOM := 8
 
 ## Half-size glasses (in the half-size box), placed on the v02 lenses (near x -6..+3, far +5..+11, rim at y -1):
 ## the rim, the lens sides at eye height (near lens first, then far), the glint; frame and shade colours per pair.
@@ -30,6 +32,20 @@ static func image(art: VersusArt, look: AvatarLook, team: int, left_jersey: bool
 	return compose(art, look, team, &"idle", 0, CROP_FROM, CROP, left_jersey)
 
 
+## The whole athlete standing (idle frame 0) facing right, FIGURE_HEADROOM taller than the frame so a hat's top shows:
+## the character creator's and the wardrobe's Thể thao preview (character sync S1/S2). Its feet are at
+## `figure_feet(art)`.
+static func figure(art: VersusArt, look: AvatarLook, team: int) -> Image:
+	var anchor := Vector2i(art.origin() + art.anchor(&"idle", "head", 0))
+	var size := Vector2i(art.frame_size()) + Vector2i(0, FIGURE_HEADROOM)
+	return compose(art, look, team, &"idle", 0, -anchor - Vector2i(0, FIGURE_HEADROOM), size)
+
+
+## Where the ground point between the feet is in `figure()`.
+static func figure_feet(art: VersusArt) -> Vector2:
+	return art.origin() + Vector2(0.0, FIGURE_HEADROOM)
+
+
 ## Frame `index` of `anim_name` as the game draws it (body and jersey, the glasses, the hair, the hat; palette swapped),
 ## facing right: the `size` box whose top-left is `from` relative to the `head` anchor.
 static func compose(art: VersusArt, look: AvatarLook, team: int, anim_name: StringName, index: int, from: Vector2i,
@@ -38,14 +54,16 @@ static func compose(art: VersusArt, look: AvatarLook, team: int, anim_name: Stri
 	var anchor := art.anchor(anim_name, "head", index)
 	var tilt := art.tilt(anim_name, index)
 	var corner := Vector2i(art.origin() + anchor) + from
-	var source := Rect2i(Vector2i(region.position) + corner, size)
+	# Only this frame's cell of the sheets (a box reaching past it, as figure()'s headroom does, stays clear there).
+	var source := Rect2i(Vector2i(region.position) + corner, size).intersection(Rect2i(region))
+	var at := source.position - (Vector2i(region.position) + corner)
 	var out := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var gear := VersusArt.headgear_entries(look)
 	var sheets := art.athlete_layers(team, look.get_id(&"hair_style"), left_jersey)
 	for i in sheets.size():
 		if i == sheets.size() - 1:
 			_add_gear(out, gear, false, anchor, tilt, corner, art)
-		out.blend_rect(_image_of(sheets[i]), source, Vector2i.ZERO)
+		out.blend_rect(_image_of(sheets[i]), source, at)
 	_add_gear(out, gear, true, anchor, tilt, corner, art)
 	_swap(out, look)
 	return out

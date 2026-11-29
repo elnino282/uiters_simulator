@@ -120,8 +120,10 @@ func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
 	if _net != null:
 		_net.finish_round(NpcMatchScoreGame.FOOTBALL, summary)
+	var looks: Array = (screen as FootballVersusScreen).team_looks if screen is FootballVersusScreen else []
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
+	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
 	result.call(&"focus_default")

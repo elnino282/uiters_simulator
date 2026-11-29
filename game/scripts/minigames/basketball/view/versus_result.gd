@@ -3,6 +3,7 @@ extends Control
 ## 19 · Kết quả trận + Elo (G8; v2 G8R, Figma 109:642, half scale). Left: "Thắng!" or "Thua!", the score between the
 ## two teams' chips, the statistics of the player and of the opponent side by side (Điểm, Ném vào / ném, Ném 3 điểm,
 ## Úp rổ, Siêu ném, Cướp, Chặn), Đấu lại and Rời sân.
+## Each chip has its side's athlete head beside it (AthleteFace, show_faces; character sync S4), the winner's with a star.
 ## Right, for a rated match (G9): the Elo change, the player's rank and the top five of the Elo leaderboard with the
 ## player's own row lit (below the five when outside them). A match against the computer is not rated: the right side
 ## is hidden and one line says so. Esc leaves. A view only: VersusWiring listens to its signals.
@@ -59,6 +60,8 @@ var _row_padding := StyleBoxEmpty.new()
 
 
 func _ready() -> void:
+	(%RedFace as Control).hide()
+	(%GreenFace as Control).hide()
 	(%Rematch as Button).pressed.connect(rematch_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
 	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
@@ -86,6 +89,8 @@ func show_result(summary: Dictionary) -> void:
 	var score: Array = summary.score
 	var me := maxi(my_team, 0)
 	var heading := %Heading as Label
+	for team in 2:
+		(get_node("%RedFace" if team == 0 else "%GreenFace") as AthleteFace).star = int(summary.winner) == team
 	if int(summary.winner) == my_team:
 		heading.text = WON
 		heading.add_theme_color_override(&"font_color", GOOD)
@@ -107,6 +112,16 @@ func show_result(summary: Dictionary) -> void:
 	(%EloAfter as Label).hide()
 	(%EloRank as Label).hide()
 	_clear_rows()
+
+
+## The two sides' looks [red, green] as the match showed them: their heads beside the chips. Until then (or for a
+## side with no look) the head is hidden.
+func show_faces(looks: Array) -> void:
+	for team in 2:
+		var face := get_node("%RedFace" if team == 0 else "%GreenFace") as AthleteFace
+		var look: AvatarLook = looks[team] if team < looks.size() and looks[team] is AvatarLook else null
+		face.show_look(look, team)
+		face.visible = look != null
 
 
 ## The server's answer for a rated match (G9): the player's Elo before and after, and the Elo leaderboard

@@ -4,6 +4,8 @@ extends Control
 ## an auto-turn (one quarter every AUTO_TURN_SECONDS until the player turns it by hand), and a short celebration when
 ## something is worn (the doll faces front, hops 4 px and pixel sparkles burst around it). Only a view: the
 ## WardrobeScreen tells it the look and asks it to turn or celebrate. Drawn on whole pixels in the UI palette, no alpha.
+## In Thể thao (set_sport; character sync S2) the platform holds the look's side-view athlete at x1 instead, as it plays
+## the minigames (AthleteFigure), and it does not turn.
 
 const SCALE := 4
 const SIZE := Vector2(196, 208)
@@ -39,6 +41,10 @@ var _doll: Paperdoll
 var _tag: OverheadLabels
 var _fx: Control
 var _hop: Tween
+var _athlete: AthleteFigure
+var _look := AvatarLook.new()
+## The platform shows the minigame athlete instead of the paperdoll.
+var sport := false
 
 
 func _init() -> void:
@@ -55,6 +61,12 @@ func _init() -> void:
 	_tag = OVERHEAD.instantiate() as OverheadLabels
 	_tag.position = Vector2(DOLL_ROOT.x, DOLL_ROOT.y - Paperdoll.HEAD_TOP * SCALE - 2)
 	_figure.add_child(_tag)
+	_athlete = AthleteFigure.new()
+	_athlete.name = "Athlete"
+	_athlete.visible = false
+	_athlete.feet_margin = SIZE.y - (PLATFORM_Y + 4)
+	_athlete.size = SIZE
+	_figure.add_child(_athlete)
 	_fx = Control.new()
 	_fx.name = "Sparkles"
 	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,11 +85,27 @@ func tag() -> OverheadLabels:
 
 ## Shows a look with the name tag (name, year badge, title over the name; "" for none).
 func show_look(look: AvatarLook, display_name: String, year: int, title_text: String) -> void:
+	_look = look.duplicate_look()
+	if sport:
+		_athlete.show_look(_look, 0)
 	_doll.apply(look)
 	_doll.set_facing(facing())
 	_tag.set_display_name(display_name)
 	_tag.set_year(year)
 	_tag.set_title(title_text)
+
+
+func athlete() -> AthleteFigure:
+	return _athlete
+
+
+## Thể thao (true): the athlete on the platform instead of the paperdoll; the name tag stays.
+func set_sport(on: bool) -> void:
+	sport = on
+	_doll.visible = not on
+	_athlete.visible = on
+	if on:
+		_athlete.show_look(_look, 0)
 
 
 func facing() -> StringName:
@@ -119,7 +147,7 @@ func _process(delta: float) -> void:
 	if _celebrate_left > 0.0:
 		_celebrate_left = maxf(_celebrate_left - delta, 0.0)
 		_fx.queue_redraw()
-	if not auto_turn or not is_visible_in_tree():
+	if not auto_turn or sport or not is_visible_in_tree():
 		return
 	_auto_left -= delta
 	while _auto_left <= 0.0:

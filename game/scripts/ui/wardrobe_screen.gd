@@ -80,6 +80,8 @@ const INK := Color("222034")
 const TEXT := Color("3f3f55")
 const MUTED := Color("987051")
 const HIGHLIGHT := Color("e5ac69")
+## Đi học / Thể thao on the stage: small, so the athlete's feet stay clear.
+const MODE_FONT := 8
 const KEY := Color("c46c56")
 const DONE := Color("527a49")
 const PROGRESS := Color("a4bb72")
@@ -571,6 +573,16 @@ func _show_detail(kind: StringName) -> void:
 		button.pressed.connect(press.bind(entry.id))
 
 
+## The stage as the campus doll (false, with the turn buttons) or the minigame athlete (true).
+func _set_sport(on: bool) -> void:
+	var stage := _ui.stage as WardrobeStage
+	stage.set_sport(on)
+	for button_name: String in ["RotateLeft", "RotateRight"]:
+		var button := stage.get_parent().find_child(button_name, true, false) as Control
+		if button != null:
+			button.visible = not on
+
+
 func _rotate(step: int) -> void:
 	(_ui.stage as WardrobeStage).turn(step)
 
@@ -779,6 +791,24 @@ func _build_wear_page() -> Control:
 		worn.add_child(column)
 		for i: int in (SLOTS_LEFT if side == 0 else SLOTS_RIGHT):
 			column.add_child(_worn_slot(i))
+	# Đi học / Thể thao on the platform's left (character sync S2): the stage as the campus doll or the minigame athlete.
+	var modes := HBoxContainer.new()
+	modes.name = "Modes"
+	modes.add_theme_constant_override(&"separation", 0)
+	stage.add_child(modes)
+	var mode_group := ButtonGroup.new()
+	for sport: bool in [false, true]:
+		var mode_button := _toggle("Thể thao" if sport else "Đi học", func() -> void: pass)
+		mode_button.toggled.connect(func(on: bool) -> void:
+			if on:
+				_set_sport(sport))
+		mode_button.name = "SportMode" if sport else "SchoolMode"
+		mode_button.add_theme_font_size_override(&"font_size", MODE_FONT)
+		mode_button.button_pressed = not sport
+		mode_button.button_group = mode_group
+		mode_button.focus_mode = Control.FOCUS_NONE
+		modes.add_child(mode_button)
+	modes.position = Vector2(4, WardrobeStage.SIZE.y - 4 - modes.get_combined_minimum_size().y)
 	var turns := HBoxContainer.new()
 	turns.add_theme_constant_override(&"separation", 4)
 	preview.add_child(turns)

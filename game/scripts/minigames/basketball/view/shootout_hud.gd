@@ -3,7 +3,8 @@ extends Control
 ## The minimal HUD of Ném bóng (G6): the score top left with the record under it and a combo chip while a streak
 ## runs; the clock top centre (Arcade only; red and blinking in the last 10 seconds); the pause button top right.
 ## Luyện tập shows makes over attempts instead of the score, no clock, and two arrows at the bottom corners that
-## change the spot. No panels: the text sits on the court with an ink outline (OutlineLabel).
+## change the spot. No panels: the text sits on the court with an ink outline (OutlineLabel). Under the score, a small
+## chip with the player's athlete head and name (show_player; character sync S7a), drawn here, not a panel.
 
 signal pause_pressed
 ## Luyện tập: the previous (-1) or next (+1) spot.
@@ -20,6 +21,12 @@ const TEXT := Color("eee5cf")
 const WARN := Color("e5ac69")
 const FLASH := Color("a4bb72")
 const FLASH_SECONDS := 0.25
+const CHIP_FILL := Color("eee5cf")
+## The player chip: its height (the head's), the head's left edge and the name's, the room after the name.
+const CHIP_HEIGHT := 20.0
+const CHIP_FACE_X := 2.0
+const CHIP_NAME_X := 22.0
+const CHIP_PAD := 5.0
 
 var practice: bool = false
 var _flash_left: float = 0.0
@@ -27,6 +34,7 @@ var _blink: float = 0.0
 var _warn: bool = false
 var _touch_enabled: bool = false
 var _pause_highlighted: bool = false
+var _chip_face: Texture2D
 
 
 func _ready() -> void:
@@ -40,6 +48,12 @@ func _ready() -> void:
 			pause.draw_rect(Rect2(Vector2(2, 2), pause.size - Vector2(4, 4)), WARN)
 		pause.draw_rect(Rect2(middle + Vector2(-5, -half_h), Vector2(3, bar_h)), INK)
 		pause.draw_rect(Rect2(middle + Vector2(2, -half_h), Vector2(3, bar_h)), INK))
+	var chip := %PlayerChip as Control
+	chip.draw.connect(func() -> void:
+		chip.draw_rect(Rect2(Vector2.ZERO, chip.size), INK)
+		chip.draw_rect(Rect2(Vector2.ONE, chip.size - Vector2(2, 2)), CHIP_FILL)
+		if _chip_face != null:
+			chip.draw_texture(_chip_face, Vector2(CHIP_FACE_X, 0.0)))
 	for pair: Array in [[%PrevSpot, -1], [%NextSpot, 1]]:
 		var arrow := pair[0] as Button
 		var direction: int = pair[1]
@@ -50,6 +64,18 @@ func _ready() -> void:
 				var reach := 6 - absi(row - 3)
 				var x := middle.x - 3.0 if direction > 0 else middle.x + 3.0 - reach
 				arrow.draw_rect(Rect2(x, middle.y - 3.0 + row, reach, 1), INK))
+
+
+## The player's chip under the score: `look`'s head (AthleteHead.small, as the versus scoreboards) and the name.
+func show_player(look: AvatarLook, display_name: String) -> void:
+	var chip := %PlayerChip as Control
+	var label := %PlayerName as Label
+	_chip_face = AthleteHead.small(VersusArt.new(), look, 0)
+	label.text = display_name
+	label.position = Vector2(CHIP_NAME_X, roundf((CHIP_HEIGHT - label.get_combined_minimum_size().y) / 2.0))
+	chip.custom_minimum_size = Vector2(ceilf(CHIP_NAME_X + label.get_combined_minimum_size().x + CHIP_PAD), CHIP_HEIGHT)
+	chip.show()
+	chip.queue_redraw()
 
 
 ## Expands the top-right pause button to 44x44 px on touch screens (Figma A18) while keeping desktop 22x22.

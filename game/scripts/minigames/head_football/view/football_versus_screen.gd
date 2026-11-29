@@ -49,6 +49,8 @@ var level_name: String = ""
 var opponent: String = ""
 ## The player's look (FootballWiring sets it before start), or null for the default athlete.
 var my_look: AvatarLook
+## Each side's look as the pitch and the scoreboard show it ([player, computer]), for the result's faces.
+var team_looks: Array[AvatarLook] = [null, null]
 var paused: bool = false
 ## Học chơi: no Esc pause of its own and no end of match.
 var tutorial: bool = false
@@ -121,6 +123,7 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	pitch.set_look(1, looks[1])
 	pitch.bind(sim, true, false)
 	sim.contact.connect(_on_contact)
+	team_looks = looks
 	hud.setup(VersusArt.new(), FEEL, looks, level_label)
 	(hud.get_node("%RedChip") as Label).text = "XANH"
 	(hud.get_node("%GreenChip") as Label).text = "TRẮNG"
