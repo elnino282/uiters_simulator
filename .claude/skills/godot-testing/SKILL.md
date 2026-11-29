@@ -14,7 +14,8 @@ pipeline change before reporting it as done.
 
 ## Required context
 `AGENTS.md` ("Testing requirements", "Definition of Done"); `docs/TESTING_STRATEGY.md`;
-`.github/workflows/validate.yml` and `assets.yml` (the authoritative suite list); the current
+`game/tests/suites.txt` (the authoritative Godot check list, run by `tools/run_godot_suites.py` and CI
+`validate.yml`) and `assets.yml`; the current
 baseline in `docs/PROJECT_STATUS.md`; and an existing suite as the model
 (`game/tests/player_day2_test.gd`).
 
@@ -34,17 +35,16 @@ The change under test, its acceptance criteria, and the path to the Godot 4.7.2 
    (`game/tests/support/scene_tree_test.gd`: `run_tests()`, `check()`, `check_eq()`, `record(signal)`,
    `ticks()`, `tap_action()`). Model it on `gameplay_loop_test.gd`. Add a header comment with the exact
    run command. Build your own fixtures. Print a summary line and exit non-zero on failure.
-3. **Add to CI:** add the suite to `.github/workflows/validate.yml` in the same change.
+3. **Add to CI:** add a `suite` line to `game/tests/suites.txt` in the same change (kind, seconds, flags and
+   `--script res://tests/<feature>_test.gd`, label); CI picks it up and balances it into a shard.
 4. **Run, in this order:**
    1. Python checks.
-   2. `--editor --quit`.
-   3. `--quit-after 60`.
-   4. Every Godot suite in `validate.yml`.
-   5. The builder `--check` / `--dry-run` commands.
+   2. `python tools/run_godot_suites.py --godot <Godot 4.7.2>`: the import, smoke, Web export check, every suite
+      and the builder `--check` / `--dry-run` commands, in the order of `game/tests/suites.txt`.
 
    Run long batches in the background and capture each summary line.
 5. **Compare with the baseline:** the baseline is all green. Investigate every failure before
-   reporting it. Remember that the smoke command exits 0 even on script errors.
+   reporting it. The runner fails any check whose output has a `SCRIPT ERROR`, even when Godot exits 0.
 6. **Clean up:** revert `.import` churn caused by the headless import unless it was intended.
    Never commit `.godot/`.
 

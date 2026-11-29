@@ -32,6 +32,14 @@ stack "uiters" (deploy/compose.yaml)
 - **Limits:** server 1.5 CPU / 768 MB, caddy 0.5 / 128 MB, cloudflared 0.5 / 128 MB. Measured idle: server ≈ 49 MB,
   caddy ≈ 10 MB. `restart: unless-stopped`; health checks on both. Logs use the daemon default (`local`, 10 MB × 3).
 
+### Build from CI
+
+`deploy/build.sh <stage_dir> <version>` is the build half of `deploy.sh`: the "Web Hosted" export (precompressed), the
+"Linux Server" export and `VERSION`. `deploy.sh` calls it before uploading. The **Release build** workflow
+(`.github/workflows/build.yml`) runs the same script on every push to `main` (or by hand from the Actions tab) and keeps
+the result as the artifact `uiters-<version>` for 14 days, so an export problem shows up on merge, not at deploy time.
+Deploying is still `deploy/deploy.sh` from the Mac.
+
 ## 2. One-time setup (done 2026-11-24)
 
 - Mac: Godot 4.7.2 at `~/Downloads/Godot.app`; export templates 4.7.2 with `web_*` and `linux_*.x86_64`

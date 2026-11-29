@@ -305,6 +305,14 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Test baseline
 
+- **2026-11-29, CI/CD (branch `ci/faster-pipeline`):** the Godot checks live in `game/tests/suites.txt` (117: import,
+  smoke, Web export check, 110 suites, 4 builder checks) and run through `tools/run_godot_suites.py`, locally and in
+  CI (three balanced shards). One local run of all 117 on macOS with Godot 4.7.2: all pass in 192 s; the runner fails a
+  check on a non-zero exit, a `SCRIPT ERROR`, a missing summary line or failures in it (checked with a deliberately
+  broken suite, not committed). `toast_test` no longer hits a `SCRIPT ERROR` (it skipped the item catalog) and now
+  runs all 56 checks. `deploy/build.sh` (split from `deploy.sh`) built the Web and server release on the Mac.
+  Not checked here: the new workflows on GitHub (measured in the PR), a documentation-only PR skipping the shards.
+
 - **2026-11-29, character polish (branch `fix/athlete-headgear-v02`, on top of `fix/character-sync`, not committed):**
   athlete headgear v02 (glasses on the eyes and under the hair, hats over every hair style and following `head_tilt`;
   new suite `headgear_fit_test` 44 checks), scoreboard heads from `AthleteHead` (18×20, size-made glasses), paperdoll

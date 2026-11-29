@@ -88,13 +88,11 @@ Rationale: `docs/DESIGN_RATIONALE.md`.
 Run from the repository root (use the full Godot path if `godot` is not on PATH):
 - Python (CI `assets.yml`): `python tools/validate_repo.py`, `python tools/build_uit_campus.py --check`,
   `python tools/art/build_asset_index.py --check`, `python -m unittest discover -s tests -v`
-- `godot --headless --path game --editor --quit` (import and parse; always)
-- `godot --headless --path game --quit-after 60` (smoke)
-- Every suite listed in `.github/workflows/validate.yml`, with the exact flags used there
-  (`godot --headless --path game [--fixed-fps 60] --script res://tests/<suite>.gd`)
-- Builder freshness: `res://scripts/campus/campus_reimport_cli.gd -- --dry-run` and
-  `res://scripts/campus/{gate_demo_cli,campus_pixel_cli}.gd -- --check`
-New logic needs a GDScript test (see `docs/TESTING_STRATEGY.md`), added to CI in the same PR.
+- Godot (CI `validate.yml`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
+  `game/tests/suites.txt` in order: the import (`--editor --quit`), the smoke run (`--quit-after 60`), the Web export
+  check, every suite with its flags and the builder freshness checks. It fails a check on a non-zero exit, a
+  `SCRIPT ERROR` or a suite without its summary line. `--only <name>` runs a few; `--list` shows them.
+New logic needs a GDScript test (see `docs/TESTING_STRATEGY.md`), added to `game/tests/suites.txt` in the same PR.
 Never claim a test passed unless you ran it. Name the checks you did not run.
 
 ## Definition of Done
