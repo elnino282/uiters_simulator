@@ -72,3 +72,33 @@ Từ audit 24/11, người chơi điều khiển bằng script đơn giản, ch�
 - Ném bóng: 19 quả được tính, 0 quả vào, với các cú vuốt thẳng lên.
 
 Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
+
+## Kiểm tra trên điện thoại thật
+
+Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục dưới đây **chưa ai thử trên điện thoại thật**. Chuyển từ
+[ANDROID_UI_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/ANDROID_UI_PLAYTEST.md)
+(bản đó có thêm cách thử bằng chuột trên PC).
+
+**Cách chạy:** xuất bản Web (preset "Web", ví dụ vào `builds/web/`), rồi phục vụ thư mục đó cho điện thoại:
+- **Cùng Wi-Fi:** `python -m http.server 8060 --directory builds/web` trên máy tính, rồi trên điện thoại mở
+  `http://<IP máy tính>:8060/` (offline) hoặc `http://<IP máy tính>:8060/?server=ws://<IP máy tính>:9080` (server dev).
+  Địa chỉ `http://` trong LAN không có HTTPS nên trình duyệt chặn Google Sign-In: chạy server với `--dev-login`.
+- **Như thật (HTTPS/WSS, đăng nhập Google):** mở tunnel cho server và cho bản Web theo [NETWORK_DEV.md](NETWORK_DEV.md)
+  mục 3, rồi mở `https://<tunnel web>/?server=wss://<tunnel server>`.
+
+Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Safari iPhone).
+
+- [ ] **Tự bật trên điện thoại:** để Cảm ứng là `Tự động` (hoặc chạm màn hình lần đầu) thì cần gạt và các nút tự hiện; trên
+  PC không chạm thì vẫn ẩn.
+- [ ] **Đa chạm:** vừa giữ kéo cần gạt vừa bấm **E** hoặc **Menu** cùng lúc: không nhảy, không kẹt hướng.
+- [ ] **Tương tác và hội thoại:** tới gần NPC, cửa, biển hiệu thì nút **E** nổi bật, bấm mở được thoại, vào Tòa A, mở biển
+  hiệu. Chạm vào khung thoại để hiện hết chữ, qua trang, qua câu; chạm chọn đáp án được. Đang xem biển hiệu, chạm màn hình
+  để đóng.
+- [ ] **Bản đồ và Menu:** nút **M** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 5 tab (Thẻ SV & Tủ đồ, Bản
+  đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
+- [ ] **Bàn phím ảo:** chạm vào ô nhập tên, mã phòng, ô Chat thì bàn phím điện thoại bật lên
+  (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
+- [ ] **Màn hình:** xoay ngang, thanh địa chỉ trình duyệt và hai dải đen trên màn hình dài (20:9) không che hay làm khó bấm
+  nút nào.
+- [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 7 làn của Piano
+  (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.

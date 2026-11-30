@@ -1,4 +1,8 @@
-# UIT Head Football
+# UIT Head Football (bóng đá đầu to)
+
+> Minigame 1v1 nhìn ngang ở sân bóng đá campus: luật, động tác, trình diễn và cách chơi thử. Quyết định: **PD-066, vẫn
+> `Proposed`**, chờ buổi thử 6 cặp (phiếu ở cuối tài liệu). Tài liệu mô tả bản đang chạy; lịch sử các vòng chỉnh nằm trong
+> git, bản cuối trước khi dọn: [HEAD_FOOTBALL_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/HEAD_FOOTBALL_PLAYTEST.md).
 
 ## Chơi trên campus: đấu máy (PD-066)
 
@@ -24,44 +28,28 @@ Máy dùng cùng luật với bản B, có phản hồi hình, tiếng và cú s
 So với lúc đầu, bóng bay chậm hơn 25% nhưng giữ nguyên quỹ đạo. Bóng chịu thêm các tác động sau:
 - cản không khí (mất 10% tốc độ mỗi giây);
 - mất 10% tốc độ ngang mỗi lần nảy trên cỏ;
-- tốc độ sau khi chạm thân bị chặn ở 385 px/s, sau khi đánh đầu bị chặn ở 290 px/s (vòng 7);
+- tốc độ sau khi chạm thân bị chặn ở 385 px/s, sau khi đánh đầu bị chặn ở 290 px/s (`header_max_speed`);
 - bóng nằm trên đỉnh đầu tự lăn về phía khung mà người đó tấn công.
 
 Các thông số này lưu trong `data/minigames/head_football/match.tres` và áp dụng cho cả sân thử bên dưới.
 
-### Vòng 7 (2026-11-21): sút là chính, chuyển động mượt, khung thành mới
+Cân bằng "sút là chính" (luật B/C; luật A, Classic, giữ nguyên):
+- Sút bóng trên cỏ ở xa mũi chân đi căng thấp 14° (`ground_drive_angle`).
+- Đầu trả lại bóng ×1,4 (`head_rebound`); lực nhảy chỉ cộng 50 % vào cú đánh đầu (`header_jump_share`); bóng nảy trên
+  cỏ ×0,5 (`ground_rebound`).
+- Cửa sổ chân chạm bóng khi sút: 6 tick. Bấm S đúng lúc bóng chạm đầu mà bóng còn trong tầm chân thì là sút, không phải
+  đánh đầu.
+- Số đo máy đấu máy (seed cố định, `tests/football_balance_test.gd`): Vừa đấu Vừa có 48–57 % bàn từ cú sút và 16–21 %
+  bàn đánh đầu; Khó đấu Dễ 52–54 % và 15–16 %. Phần còn lại là phản lưới (khoảng 20–30 %) và bàn chạm thân.
 
-Cân bằng (chỉ luật B/C; Classic giữ nguyên):
-
-| Thay đổi | Trước | Sau |
-|---|---|---|
-| Sút bóng trên cỏ, xa mũi chân (`ground_drive_angle`) | bay lên từ 35° trở lên | căng thấp 14° |
-| Đầu trả lại bóng (`head_rebound`) | 1.62 | 1.4 |
-| Lực nhảy cộng vào cú đánh đầu (`header_jump_share`) | 100% | 50% |
-| Tốc độ tối đa sau đánh đầu (`header_max_speed`) | 385 | 290 |
-| Bóng nảy trên cỏ (`ground_rebound`) | 0.66 | 0.5 |
-| Cửa sổ chân chạm bóng khi sút | 4 tick | 6 tick |
-| Bấm S đúng lúc bóng chạm đầu, bóng trong tầm chân | đánh đầu | sút |
-| Máy | đứng sẵn dưới bóng, nhảy trước rồi mới sút | đứng lùi để vô-lê, thử sút trước; tỉ lệ nhảy giảm 40% |
-
-Số đo máy đấu máy (seed cố định, `tests/football_balance_test.gd`):
-
-| Cặp | Bàn từ cú sút | Bàn đánh đầu | Lượt sút / lượt đánh đầu |
-|---|---|---|---|
-| Vừa đấu Vừa, trước | 28% | 47% | 187 / 410 |
-| Vừa đấu Vừa, sau | 48–57% | 16–21% | 171 / 186 |
-| Khó đấu Dễ, trước | 40% | 21% | 68 / 211 |
-| Khó đấu Dễ, sau | 52–54% | 15–16% | 120–179 / 178–240 |
-
-Phần còn lại là bàn phản lưới (khoảng 20–30%, tương đương trước) và bàn chạm thân.
-
-Chuyển động:
+Chuyển động và khung thành:
 - Sân chỉ đứng hình khi có bàn, cứu thua hoặc Siêu sút; cú chạm thường chỉ rung nhẹ.
-- Cầu thủ và bóng được vẽ nội suy giữa hai tick, nên mượt trên màn 120/144 Hz.
+- `FootballPitchView` vẽ cầu thủ và bóng nội suy giữa hai tick (không bật `physics_interpolation` cho cả project), nên mượt
+  trên màn 120/144 Hz.
 - Chạy đổi frame theo quãng đường, khớp bước chân. Nhảy hiện đúng thu người → bay lên → rơi → chạm đất.
 - Slow motion chỉ dùng cho Siêu sút hoặc bàn quyết định trong 10 giây cuối.
-
-Khung thành: ảnh pixel giống rổ bóng rổ, gồm cột, xà, lưới hai lớp có chiều sâu, đế và bóng đổ. Bóng vào lưới nằm sau lưới gần; lưới phồng khi có bàn, xà rung khi bóng trúng xà. Kích thước và vùng tính bàn không đổi.
+- Khung thành `fb_goal_v01` (vẽ bằng script, chờ duyệt): cột, xà, lưới hai lớp có chiều sâu, đế và bóng đổ. Bóng vào lưới
+  nằm sau lưới gần; lưới phồng khi có bàn, xà rung khi bóng trúng xà.
 
 ## Động tác bóng đá
 
@@ -69,7 +57,7 @@ Cầu thủ có bộ tư thế bóng đá riêng, vẽ bằng chính rig của c
 
 | Động tác | Cách làm | Trông thế nào |
 |---|---|---|
-| Sút căng | S khi bóng ở xa mũi chân; bóng trên cỏ đi căng thấp (vòng 7) | lấy đà (chân ra sau) → chạm bóng → theo đà (chân lên cao) → thu chân |
+| Sút căng | S khi bóng ở xa mũi chân; bóng trên cỏ đi căng thấp | lấy đà (chân ra sau) → chạm bóng → theo đà (chân lên cao) → thu chân |
 | Hất bổng | S khi bóng trên cỏ sát mũi chân | chân xúc dưới bóng, người ngả sau |
 | Vô-lê | S khi bóng ở trên gối hoặc đang bay | nghiêng người, đùi ngang hông |
 | Móc bóng chổng ngược | Nhảy, chờ bóng tới ngay trên đầu, bấm S | quay lưng về khung đang tấn công, ngả người ra sau gần nằm ngang, chân vung qua đầu; bóng bay về khung đối phương, có lời hô MÓC BÓNG! |

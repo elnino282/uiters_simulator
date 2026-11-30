@@ -96,11 +96,9 @@ stay in the `upl_core_v1` neutrals.
 
 ## Godot integration
 
-Keep Compatibility rendering, project texture filter Nearest, integer viewport
-scaling and existing pixel camera behavior. Import PNGs at native size with
-mipmaps disabled and lossless compression; verify node overrides do not enable
-linear filtering. Keep collision and ground footprint in scene/data resources,
-separate from painted pixels. Test Y sorting/occlusion around large props.
+Keep the render settings listed under "Pixel-perfect render settings" below and the existing pixel camera behavior.
+Keep collision and ground footprint in scene/data resources, separate from painted pixels. Test Y sorting/occlusion
+around large props.
 
 ## Phase 03 production rules (2026-11-05)
 
@@ -172,7 +170,7 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
 
 ### Pixel-perfect render settings (verified by `tests/gate_pixel_art_demo_test.gd`)
 
-- Compatibility renderer, 640×360 base viewport, stretch `viewport` with integer scaling.
+- Compatibility renderer, 640×360 base viewport, stretch mode `canvas_items` with scale mode `integer` (`game/project.godot`).
 - `default_texture_filter = Nearest` and `snap_2d_transforms_to_pixel = true`.
 - PNG import: lossless (`compress/mode=0`), no mipmaps.
 - Whole-pixel node positions; no linear or mipmapped filter overrides on any node.

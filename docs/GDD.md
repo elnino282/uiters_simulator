@@ -1,7 +1,6 @@
 # Uiters Online – Bản nháp tổng hợp (GDD online)
 
-> Trạng thái: **NHÁP**, tổng hợp từ brainstorm 13–15/11/2026. Chưa chốt cứng; mục **[MỞ]** là phần còn thảo luận.
-> **15/11:** bỏ hẳn Chương 1 chơi một mình và chế độ chương. Game chỉ online. Code nào dùng lại, code nào gỡ: xem [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 3. Lộ trình và prompt: cùng file đó.
+> Thiết kế game online, tổng hợp từ brainstorm 13–15/11/2026 và các quyết định sau đó. Mục **[MỞ]** là phần còn thảo luận. Game chỉ online (không còn chế độ chơi một mình). Trạng thái và lộ trình: [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## 1. Tầm nhìn
 - Game **online** mô phỏng khuôn viên UIT cho **sinh viên UIT thật**: đi khám phá trường, gặp bạn bè, chơi minigame.
@@ -25,7 +24,7 @@
 | 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11). Hai chế độ: **Ném bóng** – **kéo lên phía rổ rồi thả để ném** (nhấn vào bóng, kéo về phía rổ, thả; kéo càng xa lực càng mạnh; câu hướng dẫn duy nhất trên mọi màn là "Kéo lên phía rổ · thả để ném", chốt 24/11; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
 | 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: bảng trong thế giới cạnh chỗ chơi, ô kỷ lục trong màn chơi, bảng ở màn kết quả. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
-| 12 | UI | **v2: bố cục kiểu Stardew + tông màu sổ tay gỗ cũ** (`ui-style-decisions.md`), **khung gỗ pixel nhiều lớp**, font **Uiters Pixel** (font tự làm) cho toàn bộ chữ trong game (xem 6a). Tông gỗ cam kiểu Stardew và bộ Handjet/VT323 đã thử và **bỏ** |
+| 12 | UI | **v2: bố cục kiểu Stardew + tông màu sổ tay gỗ cũ** (`ui-style-decisions.md`), **khung gỗ pixel nhiều lớp**, font **Uiters Pixel** (font tự làm) cho chữ hiển thị, **Be Vietnam Pro** cho chữ thân và chữ UI (PD-072; xem 6a). Tông gỗ cam kiểu Stardew và bộ Handjet/VT323 đã thử và **bỏ** |
 | 13 | HUD trên phải | Cụm đồng hồ **giờ thật VN** (thứ, ngày, giờ, buổi + icon) – ánh sáng map đổi theo buổi thật; dưới là **% khám phá trường**. Chưa có tiền tệ |
 | 14 | Menu | **Một bảng có tab** (Esc; phím M mở thẳng tab Bản đồ): **Thẻ SV & Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt**. Không có tab Xếp hạng |
 | 15 | Chân dung | Người chơi: **tự động** – cắt đầu 16×16 của sprite, phóng ×4 = 64×64; sau này vẽ tay dần. NPC: chưa làm ở bản đầu |
@@ -33,7 +32,7 @@
 | 17 | Kết quả minigame | Mỗi minigame có màn kết quả: điểm/hạng, thống kê, kỷ lục mới, tiến độ mở khóa phụ kiện, nút Chơi lại / Rời; bên phải là BXH của minigame đó (tab Tuần này / Mọi lúc, dòng của mình được tô sáng) |
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
-| 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042; bảng đổi số ở [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 1 |
+| 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042, nay là PD-044…048 |
 | 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 2 hiệp (bấm 4 ô màu · giơ tay giành quyền; hiệp 3 chạy thảm bỏ ngày 24/11), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm; màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
@@ -64,16 +63,16 @@
 - **Năng lượng / Siêu ném:** năng lượng lên theo thời gian và theo pha hay (ném, cướp, chặn, ghi điểm). Đầy thì bấm I để Siêu ném (không sai số, không bị chặn, bóng có vệt lửa); ném xong năng lượng về 0.
 - Ném: giữ rồi thả J theo thanh lực trên đầu. Chế độ Ném bóng vẫn kéo chuột. Hai chế độ dùng chung lõi `BallSim` / `ShotSolver`.
 - Phím PC: A/D chạy, W (↑, Space, L) nhảy và chặn, J ném (chạm nhanh là giả ném), K cướp, Shift lướt, I siêu ném. Cầm bóng nhảy sát rổ đối phương là úp rổ. Là action riêng `bb_*`, chỉ chạy trong mode `MINIGAME` (PD-046).
-- Nhân vật mặc look của người chơi (da, tóc), áo theo đội Đỏ / Xanh lá. Chi tiết: [BASKETBALL.md](BASKETBALL.md) mục R.
+- Nhân vật mặc look của người chơi (da, tóc), áo theo đội Đỏ / Xanh lá. Chi tiết: [BASKETBALL.md](BASKETBALL.md) mục 4.
 - Sân: 2 sân sau Tòa C. Ném bóng mỗi rổ 1 người; Đối kháng chiếm cả sân, mỗi sân 1 trận một lúc trong mỗi phòng.
-- BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Android xuất **APK** (điều khiển cảm ứng chưa làm).
+- BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Điều khiển cảm ứng đã có trên Web di động (PD-068); bản Android **APK** chưa làm.
 
 ### 2d. Thử thách ngày (24/11, PD-070)
 - **Mỗi ngày 3 thử thách**, giống nhau cho mọi người chơi, đổi lúc 00:00 giờ Việt Nam. Ba thử thách thuộc ba trò khác nhau, lấy từ một danh sách (hiện có 9: Ném bóng, Piano, đấu máy bóng rổ, đấu máy bóng đá).
 - Ví dụ: "Ném bóng: vào 5 quả trong một lượt", "Piano: đạt 70% chính xác ở một bài", "Bóng đá: ghi 3 bàn trong một trận với máy".
 - **Tiến độ do server tính** từ các lượt chơi đã lưu trong ngày; chỉ tính khi đang online trong một phòng.
 - **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ.
-- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Danh hiệu giữ tới hết ngày hôm sau; muốn giữ tiếp thì làm lại thử thách của ngày mới. Ai đang là "Thủ khoa <môn>" của Lớp học (đứng đầu tổng điểm tuần trước, CLASSROOM.md mục 14.3) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
+- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Danh hiệu giữ tới hết ngày hôm sau; muốn giữ tiếp thì làm lại thử thách của ngày mới. Ai đang là "Thủ khoa <môn>" của Lớp học (đứng đầu tổng điểm tuần trước, CLASSROOM.md mục 2) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
 - Lớp học có thử thách riêng từ C7 (24/11): học trọn một buổi; đúng 5 câu trong một buổi.
 - **Chưa có:** chuỗi ngày, mục tiêu tuần, phụ kiện thưởng. Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
@@ -100,24 +99,23 @@
 - **Database:** **SQLite** trên server (plugin `godot-sqlite`), nằm trong Docker volume, sao lưu hằng ngày. Chỉ server được ghi. Client không giữ save tiến độ. (PD-048)
   - `players(id, google_sub, name, major, avatar_json, created_at)`
   - `scores(player_id, game, song_id, score, accuracy, created_at)` – cột `game` tách BXH theo từng minigame
-  - Cần thêm chỗ lưu **tiến độ nhiệm vụ đầu + vật phẩm đã nhận** (thẻ + dây thẻ, áo, mũ) theo người chơi.
-  - Cần thêm **Elo đối kháng** theo người chơi và lịch sử trận.
+  - Tiến độ nhiệm vụ, vật phẩm đã nhận, **Elo đối kháng**, ĐRL và năm học cũng lưu trên server (schema hiện tại: [ARCHITECTURE.md](ARCHITECTURE.md)).
   - Nâng lên Postgres khi cần.
-- **Deploy:** giai đoạn đầu chạy máy local + Cloudflare Tunnel để có `wss`; sau đó VPS + Docker + Caddy (tự cấp TLS). [MỞ] chọn VPS.
+- **Deploy:** VPS + Docker Compose + Caddy, ra internet qua Cloudflare Tunnel tại `uiters.vinci-048.tech` ([DEPLOYMENT.md](DEPLOYMENT.md)).
 - **Kiến trúc client:** shell `game.tscn` giữ `GameplayRoot`, HUD và `LevelHost` (PD-018); campus và nội thất tòa A là level. Không thêm autoload. Hệ thống tương tác, thoại, nhiệm vụ, `ModeController` dùng lại từ code cũ. Mỗi minigame là một module riêng (scene + script + dữ liệu) để dễ thêm minigame mới.
 
 ## 4. Piano – beatmap tự sinh
 - Tool Python ngoài game: **MIDI → JSON beatmap** (`mido`): gán nốt vào 7 làn theo nốt trắng, dồn nốt đen về nốt trắng gần nhất, lọc mật độ + gộp hợp âm → Dễ / Thường / Khó.
 - Godot **tự phát tiếng piano từ sample theo chart** → âm và nốt luôn khớp, không cần file nhạc.
 - Bắt buộc có **màn hiệu chỉnh độ trễ (offset)**; tính nhịp theo thời gian phát nhạc, không theo `delta`.
-- Nhạc: cổ điển phạm vi công cộng (ví dụ Mutopia Project); ghi lại giấy phép từng bài. [MỞ] chọn bài demo (Für Elise / Canon…).
+- Nhạc: cổ điển phạm vi công cộng (ví dụ Mutopia Project); ghi lại giấy phép từng bài. Danh sách bài: [PIANO.md](PIANO.md).
 
 ## 5. Avatar & phong cách nhân vật
-- **Tham chiếu phong cách:** Stardew Valley – pixel 2D retro 16-bit, sprite 16×32, tỷ lệ stylized đầu tương đối lớn (~1/3), top-down 3/4, màu tươi ấm, đổ bóng theo cụm pixel, ít frame. Portrait (nếu có) 64×64. Chỉ học nguyên tắc, không chép tài nguyên của Stardew.
+- **Tham chiếu phong cách:** Stardew Valley – pixel 2D retro 16-bit, nhân vật cao 32 px, tỷ lệ stylized đầu tương đối lớn (~1/3), top-down 3/4, màu tươi ấm, đổ bóng theo cụm pixel, ít frame. Portrait (nếu có) 64×64. Chỉ học nguyên tắc, không chép tài nguyên của Stardew.
 - **Kích thước:** ô sprite 24×32 (paperdoll v03, PD-078). Thân nhân vật vẫn rộng khoảng 16 px; phần đệm hai bên là
   chỗ cho tay vung, balo và đồ cầm. Hitbox vật lý giữ 13×14, ô map 16×16.
 - **Hướng:** vẽ 4 hướng (xuống, lên, ngang; lật ngang), di chuyển 8 hướng.
-- **Hoạt ảnh:** đứng 2 khung, đi 4 khung, ngồi 1 khung. Sheet: 7 cột (idle0, idle1, walk0–3, sit) × 4 hàng (xuống, trái, phải, lên). Bóng rổ đối kháng cần thêm ~18 khung/hướng (dẫn bóng, lướt, nhảy ném, chặn, cướp, úp rổ, ăn mừng).
+- **Hoạt ảnh:** đứng 2 khung, đi 4 khung, ngồi 1 khung. Sheet v03: 12×4 ô 24×32 (PD-078). Minigame đối kháng dùng athlete nhìn ngang riêng (64×96, mặc look của người chơi).
 - **Paperdoll:** thân → quần → áo → **dây đeo thẻ** → tóc → phụ kiện; đổi màu bằng shader palette swap.
 - **Áo đồng phục UIT:** polo trắng, cổ và viền tay áo xanh dương, logo UIT ở ngực trái (ở 16px thể hiện bằng 1 chấm xanh). **Không chọn được lúc tạo nhân vật** – nhận qua nhiệm vụ đầu, nằm trong Tủ đồ.
 - **Dây đeo thẻ:** lớp riêng vài pixel (dây quanh cổ + thẻ SV nhỏ trước ngực), vẽ đủ 4 hướng và mọi khung hoạt ảnh, phải nổi trên mọi màu áo; **luôn hiện từ khi nhận thẻ SV** (thẻ và dây là một vật phẩm).
@@ -134,7 +132,7 @@
 - **Trạng thái cũ (15/11):** đã có **v1 nháp**: thân gốc + tóc ngắn + polo UIT + quần jeans, script `make_paperdoll.py` (bản sao cục bộ, không commit: `ref/uiters_online_handoff/paperdoll_v1/`). Cần tinh chỉnh: dáng nghiêng còn mảnh, frame ngồi, chưa có nhún người khi đi.
 
 ## 6. Luồng màn hình
-Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Online – UI v2" (bản cũ đã xóa), 10 màn 1280×720, tất cả dùng khung gỗ pixel. Node ID của từng màn: [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 6.4.
+Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Online – UI v2" (bản cũ đã xóa), 10 màn 1280×720, tất cả dùng khung gỗ pixel. Node ID của từng màn: [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.
 
 1. **Vào game:** logo "UITERS", nền cổng UIT + mây; bảng gỗ: đăng nhập Google UIT / vào với tư cách khách (**nút khách ẩn ở bản đầu** – chế độ khách hoãn); góc dưới: phiên bản, Cài đặt.
 2. **Tạo nhân vật** (đã duyệt: khá ổn): Xem trước (sprite, xoay, Ngẫu nhiên) · Tùy biến (kiểu tóc, màu tóc, màu da, áo, quần, phụ kiện khóa) · Thẻ SV (chân dung tự động, tên hiển thị, ngành, Tiếp tục). **Cần sửa:** bỏ polo UIT khỏi lựa chọn áo (nhận qua nhiệm vụ).
@@ -148,15 +146,15 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh), tài khoản (đăng xuất); Khôi phục mặc định / Lưu.
 
 ### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
-Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC/Android) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md) mục 5.
+Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC/Android) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md); node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.
 
 ### 6c. Android cảm ứng (màn A00–A42, 25/11)
-Section "Android – cảm ứng (A00–A42)" cùng file, flow prototype "Android – cảm ứng" (bắt đầu ở A01). Khung điện thoại 20:9 ngang 1600×720 (game 1280×720 ở giữa + viền đen), component `Touch/Nút`, `Touch/Cần gạt`, `Android/Viền 20:9`. Danh sách màn và node ID ở [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md) mục 6.
+Section "Android – cảm ứng (A00–A42)" cùng file, flow prototype "Android – cảm ứng" (bắt đầu ở A01). Khung điện thoại 20:9 ngang 1600×720 (game 1280×720 ở giữa + viền đen), component `Touch/Nút`, `Touch/Cần gạt`, `Android/Viền 20:9`. Danh sách màn và node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.
 
 ### 6a. UI v2 (15/11)
 - **Phân tích tham khảo:** interfaceingame.com/games/stardew-valley – khung 9-slice pixel, font bitmap có bóng 1px, icon thay chữ, HUD tối giản, hội thoại có chân dung, menu tab overlay. Chỉ học nguyên tắc.
 - **Font: Uiters Pixel** (Regular + Bold, tự làm bằng `make_font.py`; 241 glyph, đủ 134 chữ có dấu tiếng Việt; ô 16px, chữ hoa 8px, rộng chủ yếu 5px). Bản sao cục bộ, không commit: `ref/uiters_online_handoff/fonts/`.
-  - Trong game: BMFont đã có trong repo từ G2b (`game/assets/ui/font/uiters_pixel_*.fnt`, manifest `ui_font_uiters_pixel`); màn Chọn phòng dùng trước, **toàn game đã đổi sang ở bước G2f** (16/11; thân chữ Regular 16, nút và tab Bold 16, tiêu đề Bold 32; số đo trong `docs/art/UI_STYLE.md`). Dùng **BMFont** (`.fnt` + `.png`) cho khớp pixel; TTF nếu cần (Antialiasing = None, Hinting = None, Subpixel = Disabled). Chỉ dùng cỡ 16 hoặc bội số; khoảng cách dòng 18px.
+  - Trong game: BMFont đã có trong repo từ G2b (`game/assets/ui/font/uiters_pixel_*.fnt`, manifest `ui_font_uiters_pixel`); màn Chọn phòng dùng trước, nay dùng cho chữ hiển thị; chữ thân và chữ UI là Be Vietnam Pro (PD-072; số đo trong `docs/art/UI_STYLE.md`). Dùng **BMFont** (`.fnt` + `.png`) cho khớp pixel; TTF nếu cần (Antialiasing = None, Hinting = None, Subpixel = Disabled). Chỉ dùng cỡ 16 hoặc bội số; khoảng cách dòng 18px.
   - Trong Figma (lớp 1280×720 = ×2): cần **cài TTF lên máy** để Figma thấy font. Ánh xạ text style dự kiến:
 
 | Text style | Uiters Pixel | Cỡ |
@@ -174,21 +172,16 @@ Section "Android – cảm ứng (A00–A42)" cùng file, flow prototype "Androi
 - **Bảng màu (tông sổ tay gỗ cũ):** mực `#222034`; gỗ `#dfbf8a` / `#c49a6c` / `#987051` / `#674c3b`; giấy `#eee5cf`; nút thường `#dfbf8a`, hover `#e5ac69`, nhấn `#c49a6c`; phím/nút đóng `#c46c56` + bóng `#914b4b`; tiến độ `#a4bb72` / `#527a49`; chữ `#3f3f55`, chữ phụ `#987051`.
 
 ## 7. Thứ tự làm
-Theo [ONLINE_PLAN.md](ONLINE_PLAN.md) mục 5 (G0–G11, khoảng 26–35 ngày): dọn tài liệu và gỡ Chương 1 → mạng → phòng + chat → đăng nhập → avatar → nhiệm vụ đầu → Ném bóng → piano → Đối kháng offline → Đối kháng online + BXH → hoàn thiện UI → phát hành. Chế độ khách để sau cùng.
+Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS.md), mục Lộ trình. Chế độ khách để sau cùng.
 
 ## 8. Còn mở [MỞ]
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
 - Thiết kế emote (người dùng tự làm).
 - Ý tưởng minigame tiếp theo và địa điểm của chúng.
 - Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày và danh hiệu "Chăm chỉ" đã có từ 24/11 (mục 2d, PD-070); danh hiệu tuần và bằng khen của lớp học vẫn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
-- Màn còn thiếu: Thẻ SV & Tủ đồ, Bạn bè, Sổ tay (tab menu), hiệu chỉnh độ trễ, chọn bài piano, tạm dừng piano, hộp thoại nhận vật phẩm (thẻ / áo).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
-- Chụp ảnh / album của Chương 1: có giữ cho tab Sổ tay không (hiện tắt khỏi luồng, code vẫn còn).
+- Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).
 - Chế độ khách: hoãn; khi làm lại cần chốt thẻ + dây của khách.
 - Icon pixel cho tab menu, nút HUD.
-- ~~Ghi ID polygon 2 sân bóng rổ sau Tòa C vào `CAMPUS_REFERENCE.md` (bước G0).~~ Xong 15/11: [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md).
-- Chọn bài piano demo.
-- Chọn VPS / tên miền.
-- Hỗ trợ điện thoại (sau) – hướng đề xuất ở 2b.
 - Đối kháng: giới hạn thời gian dự phòng cho trận online, zoom camera cả sân, hằng số Elo.
 - G12 ([PROGRESSION.md](PROGRESSION.md) §6): số liệu ĐRL chốt sau playtest; ngày sự kiện Giáng sinh (mặc định 15–31/12/2026); ảnh thật cho áo khoa và khung chân dung; điểm "Bí mật UIT" chưa có nội dung; để sau: Xu, căng tin, lưu bộ đồ phối sẵn, thử thách tuần cả phòng, giờ vàng, rủ bạn, thời tiết.

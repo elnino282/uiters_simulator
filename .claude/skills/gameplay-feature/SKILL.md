@@ -45,7 +45,7 @@ and the affected stable IDs.
    checklist in `docs/`, and update `docs/PROJECT_STATUS.md`.
 
 ## Verification
-- The new suites pass, and every suite listed in `.github/workflows/validate.yml` was run and reported.
+- The new suites pass, and `python tools/run_godot_suites.py` (every check in `game/tests/suites.txt`) was run and reported.
 - Import/parse and smoke commands exit 0. The builder `--check` commands are still fresh.
 - Manual playtest steps are written. If you could not run them, say so.
 - `git diff` reviewed: no unrelated files, no `.import` churn, no generated-scene edits.

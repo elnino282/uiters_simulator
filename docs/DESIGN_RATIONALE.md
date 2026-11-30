@@ -1,9 +1,7 @@
 # Design rationale
 
 Why the gameplay layer is built the way it is. What exists is in [ARCHITECTURE.md](ARCHITECTURE.md);
-the binding decisions (and their status) are in [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md). This page
-replaces the former `ARCHITECTURE_PROPOSAL.md` and `DESIGN_PATTERNS.md` (accepted and implemented
-2026-11-05; the full 23-pattern evaluation is in Git history).
+the binding decisions (and their status) are in [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md).
 
 ## Goals and constraints
 
@@ -14,16 +12,17 @@ replaces the former `ARCHITECTURE_PROPOSAL.md` and `DESIGN_PATTERNS.md` (accepte
 - Godot 4.7.2, Compatibility renderer, Web target. No plugins, network calls or new dependencies, except those PD-047
   and PD-048 accept for the online game (2026-11-15): the game server over WebSocket, Google sign-in and `godot-sqlite`
   on the server.
-- Out of scope: campus geometry, the 3D-to-2D pipeline, art replacement, interiors. Multiplayer is in scope since 2026-11-15 (PD-047).
-  Inventory was a Day 1 non-goal. Since 2026-11-11, Chapter 1 has a **minimal key-item bag** (PD-034): item IDs in
-  `GameState`, no grid, stacks, use or trade. Anything beyond that needs a new decision.
+- Out of scope: campus geometry, the 3D-to-2D pipeline and replacing approved art. Multiplayer (PD-047) and shared
+  interiors (PD-049, PD-050) are in scope.
+- Items stay a **minimal key-item bag** (PD-034): item IDs in `GameState`, no grid, stacks, use or trade. Anything
+  beyond that needs a new decision.
 
 ## Dependency rules
 
 1. Data → nothing. Simulation → data only. World and UI → simulation via signals or injected
    references. `GameplayRoot` → everything. Nothing → `GameplayRoot`.
-2. No `get_node("/root/...")`, no group lookups for system discovery, and no new autoload before
-   PD-009 is accepted.
+2. No `get_node("/root/...")`, no group lookups for system discovery, and no autoload: state that must
+   outlive a level lives in the persistent `game.tscn` shell (PD-018).
 3. Gameplay code never addresses builder-generated node paths (`Phase02/*`, `Ground`,
    `World/BuildingArt/*`, `World/Trees/*`). It goes through the `CampusLocations` facade.
 4. Definitions (`.tres`) are never mutated at runtime. Mutable state lives in `GameState`.
@@ -47,7 +46,7 @@ Build none of these before the trigger occurs; an interface with one implementat
 | Pattern | Future design | Trigger | PD |
 |---|---|---|---|
 | Command | `Resource` effects (`StartQuestEffect`, `SetFlagEffect`…) with `apply(state)`, attached to dialogue endings or quest steps. **Trigger fired 2026-11-11 and answered without Command:** quest-step rewards are typed fields on `QuestObjective` (PD-032) | 2+ kinds of side effects authored in data (fired) | 007, 032 |
-| Memento | **Accepted for the MVP (PD-019, PD-022).** `GameState.to_snapshot()` / `restore()` with `schema_version`; `SaveService` writes JSON to `user://save_slot_1.json` (IndexedDB on Web); migrations keyed by version; round-trip tested; nodes never serialized | MVP save (fired) | 019 (was 008) |
+| Memento | **Not used.** The local save (PD-019, PD-022) was removed with the single-player game; account data lives on the server (PD-048) | Local save/load (no longer planned) | 019, 048 |
 | Singleton | **Not adopted (PD-018).** State survives scene changes through the persistent `game.tscn` shell and `LevelHost`; no autoload | First scene change that must keep state, or save/load (fired) | 018 (was 009) |
 | GoF State | One object per NPC state with enter/exit/update | More than about 4 states or per-state logic | 006 |
 | Strategy | `NPCMovementBehavior` resources (stationary, route, schedule) | A second movement behaviour | 010 |
@@ -67,7 +66,7 @@ Build none of these before the trigger occurs; an interface with one implementat
 | Chain of Responsibility | Input propagation: new keys are `InputMap` actions, the consumer calls `set_input_as_handled()` (PD-014) |
 | Interpreter | Typed `Resource` conditions (e.g. `flag_id` + `expected`); `Expression` only if that is not enough |
 | Iterator | GDScript `for … in` |
-| Visitor | Save goes through `GameState` data, not node traversal |
+| Visitor | Server data goes through `GameState`/messages, not node traversal |
 
 ## Non-GoF practices the design relies on
 
@@ -83,6 +82,5 @@ Build none of these before the trigger occurs; an interface with one implementat
 
 ## Known risks
 
-- A builder renaming `World` or `HUD` breaks the `main.tscn` additions; `scene_load_test.gd` guards this.
-- Vietnamese glyph coverage in a Web export is unverified.
+- A builder renaming `World` breaks the `main.tscn` additions; `scene_load_test.gd` guards this.
 - Location and NPC positions are provisional game placements, recorded in `CAMPUS_REFERENCE.md`.

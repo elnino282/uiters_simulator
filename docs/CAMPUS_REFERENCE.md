@@ -9,7 +9,7 @@ them is a claim about the real campus:
 |---|---|---|
 | `loc_gate_a_arrival` | (-4, -150) | Just inside Gate A spawn; convenience point |
 | `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
-| `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; since PR 1.1 behind the Chapter 1 card desk (below) |
+| `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; now behind the card desk (below) |
 | `npc_student_binh` | (-466, -2262) | Beside `loc_cafe_voi`, in front of the Canteen (VS4, 2026-11-11); game choice, not a campus claim |
 | `npc_student_chi` | (-1094, -2178) | Ambient, by `loc_nha_an_door` (VS4, 2026-11-11); game choice, not a campus claim |
 
@@ -26,7 +26,7 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 `loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
 player is hidden behind the building there. No quest uses the point.
 
-Chapter 1 placements (decided 2026-11-11, PD-036; built in PR 1.1):
+Card desk placements (decided 2026-11-11):
 
 | ID | Position | Basis |
 |---|---|---|
@@ -401,7 +401,7 @@ final production visual review remain open; manifests stay at review while
 recording runtime files and integration links. The 16px runtime baseline remains
 unchanged; concepts use a 32px reference.
 
-## Historical Day 3 evidence review — 2026-11-03
+## Building identity sources (2026-11-03)
 
 **The Day 3 map is a provisional gameplay layout, not a surveyed UIT plan.** Building names A–E are verified; their placement, footprints, entrances, paths, planting and perimeter are provisional. Screen up is not geographic north. Pixels do not imply real-world distances.
 
@@ -412,20 +412,6 @@ Sources inspected:
 3. [UIT: Đăng ký lớp cảm tình Đoàn năm 2025](https://www.uit.edu.vn/bai-viet/dang-ky-lop-cam-tinh-doan-nam-2025), published 2025-03-05. The contact address explicitly names **Tòa nhà D**. Used only to confirm D exists; no office or event system is implemented.
 
 The linked 2023 English terminology PDF returned 404, and some UIT news pages exposed only article headings. Those sources are not used as verification evidence. No current, labeled campus site plan was verified.
-
-## Historical Day 3 confirmation checklist (before layout correction)
-
-| Fact | Evidence/status | Day 3 treatment |
-| --- | --- | --- |
-| Building identities A, B, C, E | Official training portal | Include verified names |
-| Building identity D | Official UIT article | Include verified name |
-| Relative placement / orientation of A–E | Not established by labeled evidence | Explicitly provisional arrangement |
-| Footprints, scale, building height / appearance | Not verified per named building | Original generic placeholders; no floor-count claims |
-| Public entrances and accessible approaches | Not verified | Game-only recessed entry aprons; no interiors |
-| Gates, paths and roads | Photos show circulation, not a verified network | Connected game-only loop and spurs |
-| Vegetation and outdoor gathering space | Broadly visible in photos | Decorative placeholder lawn / plaza, no named real POIs |
-| Campus perimeter / outside access | Not surveyed | Rectangular gameplay fence; no claim of real boundary |
-| Other major buildings / changed construction | Needs current campus review | Do not claim A–E is an exhaustive real-campus inventory |
 
 ## Stable location register
 

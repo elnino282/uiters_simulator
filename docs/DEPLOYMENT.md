@@ -97,7 +97,8 @@ with a log line. Other zone settings: Always Use HTTPS on.
 The steps below are how it was done, for a rebuild.
 
 
-Needs: a domain on Cloudflare and the project owner's approval after staging.
+Done: the site is public at `https://uiters.vinci-048.tech` (approved by the owner after staging). The steps below
+rebuild it.
 
 1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → create a tunnel (connector: Docker). Copy its token.
    Public hostname: `<sub>.<domain>` → service `HTTP` `caddy:80`.
@@ -111,7 +112,7 @@ Needs: a domain on Cloudflare and the project owner's approval after staging.
 
 To go private again: remove `COMPOSE_PROFILES=public` from `.env` and re-activate (step 2).
 
-## 6. Checks done on staging (2026-11-24)
+## 6. Checks done
 
 - Containers healthy; `index.wasm` served as `application/wasm` with `Content-Encoding: br` (39.5 MB → 6.9 MB;
   gzip 10.1 MB for clients without brotli); a repeat request answers 304.
@@ -121,8 +122,8 @@ To go private again: remove `COMPOSE_PROFILES=public` from `.env` and re-activat
 - Backup is a consistent SQLite copy (`PRAGMA integrity_check` = ok); restore round-trip worked.
 - Cockpit, Portainer (local and tailnet), SSH and Tailscale answered after every deploy; port 8080 is closed on the LAN.
 
-Not checked yet: Google sign-in, rooms and chat between two tabs (needs a UIT test account), frame rate on a visible
-browser window, public access through the tunnel.
+Public access through the tunnel works (`/VERSION` answers on the public hostname). Not checked yet: Google sign-in,
+rooms and chat between two tabs on the public site (needs a UIT test account), frame rate on a visible browser window.
 
 ## 7. Known limits
 

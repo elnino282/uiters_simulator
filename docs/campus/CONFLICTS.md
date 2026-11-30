@@ -13,7 +13,7 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 - **Interpretation:** The model is roughly to scale; the best single value is 24–25 m/unit (10.2–10.6 px/m). The prior 23 (11 px/m) is within the band. See C-13 for why no single value fits everywhere.
 - **Proposed resolution:** Record 24.7 (midpoint, band 22–26.5) as the provisional calibration in `campus_layout.json`; keep **11 px/m as the authoring constant** (no pixel-scale change, no sprite regeneration). Re-check once a nadir plan or field measurement exists.
 - **Remaining uncertainty:** ±2 m/unit globally; local model distortion up to ±20 % (C-13).
-- **User verification required:** Accept the provisional value and the "keep 11 px/m" rule (LAYOUT_REVIEW Q2).
+- **User verification required:** Accept the provisional value and the "keep 11 px/m" rule ([LAYOUT_REVIEW](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/campus/LAYOUT_REVIEW.md) Q2).
 - **Owner decision (2026-11-10):** Accepted — 24.7 m/unit (band 22–26.5) is the provisional calibration; 11 px/m stays the authoring constant (Q2).
 
 ## C-02 — Café Vối storeys: `building_sprites.json` says 2, all descriptions say 1 tall hall  — `PROPOSED`
@@ -28,7 +28,7 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 - **Interpretation:** Two buildings, three names in circulation. The drum (`building_05`) is the canteen ("Căn tin"/"Nhà ăn") and is what Google and the tour call the services house; the 3D site transfers "Nhà phục vụ sinh viên" to the small café hall (`building_03`). The café's real structure may be the 2-storey 25×32 m OSM building rather than the model's 26×13 m one-storey hall.
 - **Proposed resolution:** Layout display names: `bld_nha_an` = "Nhà ăn (Căn tin / Nhà phục vụ sinh viên?)", `bld_cafe_voi` = "Café Vối (name unverified)". Do not rename gameplay ids (`loc_nha_an_door`, `loc_cafe_voi`, `door_nha_an`, `counter_cafe_voi`). Fix the duplicate label in `CAMPUS_REFERENCE.md` in a later docs PR.
 - **Remaining uncertainty:** Which building officially carries "Nhà phục vụ sinh viên"; whether Café Vối is a separate building or a tenant; the café's real size.
-- **User verification required:** Yes — the owner knows the campus (LAYOUT_REVIEW Q4).
+- **User verification required:** Yes — the owner knows the campus ([LAYOUT_REVIEW](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/campus/LAYOUT_REVIEW.md) Q4).
 - **Owner decision (2026-11-10):** "Nhà phục vụ sinh viên" is the building beside Tòa B (`building_05`), also called Nhà ăn; the in-game label stays "Nhà ăn". The building beside Tòa C (`building_03`) is renamed **"Canteen"** for display. Stable ids keep `cafe_voi` / `nha_an`. The display rename (location name, dialogue speaker, in-game map label) and the `CAMPUS_REFERENCE.md` fix are delivered by the separate PR `feat/canteen-rename`. Still unverified: whether the real building at that spot is the 2-storey 25×32 m structure OSM maps (Q4).
 
 ## C-04 — Tòa C storeys: model 3 vs photo possibly 4  — `RECORDED` → resolved as 3
@@ -78,7 +78,7 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 ## C-10 — Two coordinate systems and three "layout" files  — `PROPOSED`
 - **Evidence:** `data/campus/uit_layout.json` → `UIT_LANDMARKS.json`/`UIT_BLUEPRINT.png` (legacy schematic, validated in CI, used by nothing at runtime); `game/data/campus_3d/campus_layout.json` (3D export, runtime input); new `docs/campus/campus_layout.json` (Phase 1 review proposal).
 - **Interpretation:** The legacy artefacts now mainly cost CI time (CRLF failures) and can mislead readers (`AGENTS.md`, `docs/README.md` present them as maintained).
-- **Proposed resolution:** Phase 1 only documents the relationship (PREFLIGHT §4). A later docs PR may retire or clearly label the legacy schematic; out of scope here.
+- **Proposed resolution:** Phase 1 only documents the relationship ([PREFLIGHT](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/campus/PREFLIGHT.md) §4). A later docs PR may retire or clearly label the legacy schematic; out of scope here.
 - **User verification required:** Decide later.
 
 ## C-11 — Dated change: CNTT.B5 construction  — `DECIDED`
