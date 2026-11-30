@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_how_to.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_court_view.gd" id="2_court"]
+
+[node name="BadmintonHowTo" instance=ExtResource("1_base")]
+metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), badminton copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_court")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Jump/Row"]
+text = "Nhảy · Smash trên không"
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+text = "Đánh · Giao cầu"
+
+[node name="K" parent="Panel/Rows/Columns/Right/Steal/Row/Keys"]
+text = "D"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
+text = "Giữ về lưới lúc chạm: bỏ nhỏ"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Dash/Row"]
+text = "Trượt cứu cầu"
+
+[node name="I" parent="Panel/Rows/Columns/Right/Super/Row/Keys"]
+text = "Esc"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
+text = "Tạm dừng"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip1"]
+text = "Cầu trên đầu: đánh cao sâu · Nhảy, cầu phía trước: smash · Dưới ngực: đỡ nâng"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip2"]
+text = "Đối thủ đứng sâu: bỏ nhỏ · Đối thủ lên lưới: đánh cao sâu ra sau lưng"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip3"]
+text = "Cầu cao và ngắn: smash · Đỡ smash: đứng giữa sân, chạm Perfect mới đỡ sâu được"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip4"]
+text = "Thanh dưới chân là thể lực: vung hụt, smash và trượt đều tốn; đứng yên thì hồi"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip5"]
+text = "Hết hơi thì đánh yếu, không trượt được: chờ cầu tới mới vung, đừng bấm liên tục"
+
+[node name="Text" parent="Panel/Rows/Tips/Tip6"]
+text = "Đối thủ vừa trượt: đánh sang khoảng trống · Chạm 7, cách 2, trần 10"
+
+[node name="Tutorial" parent="Panel/Rows/Actions"]
+visible = false

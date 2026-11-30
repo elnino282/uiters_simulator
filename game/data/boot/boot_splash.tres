@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BootSplashConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/boot/boot_splash_config.gd" id="1_config"]
+[ext_resource type="AudioStream" path="res://assets/audio/boot/voice_slogan.wav" id="2_voice"]
+[ext_resource type="AudioStream" path="res://assets/audio/boot/music_khat_vong_20.ogg" id="3_music"]
+
+[resource]
+script = ExtResource("1_config")
+press_text = "NHẤN ĐỂ BẮT ĐẦU"
+slogan_parts = PackedStringArray("CHỌN UIT,", " CHỌN", " ĐỂ DẪN ĐẦU")
+slogan_cues = PackedFloat32Array(0, 1.51, 1.98)
+voice = ExtResource("2_voice")
+music = ExtResource("3_music")
+voice_seconds = 2.93
+music_lead_seconds = 0.45
+music_fade_seconds = 1.2
+music_db = -6.0
+music_silent_db = -40.0
+music_out_seconds = 0.3
+shutter_seconds = 0.3
+logo_blocks = PackedInt32Array(16, 12, 8, 6, 4, 3, 2, 1)
+logo_step_seconds = 0.15
+logo_hold_seconds = 0.4
+end_hold_seconds = 0.4
+probe_timeout_seconds = 3.0
+metadata/note = "Boot splash (PD-071): what plays and when. slogan_cues are the starts of the three phrases in voice_slogan.wav (measured with ffmpeg silencedetect, 2026-11-25)."

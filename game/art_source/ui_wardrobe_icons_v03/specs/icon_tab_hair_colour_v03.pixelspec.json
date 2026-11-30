@@ -1,0 +1,59 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "icon_tab_hair_colour_v03",
+ "canvas": [
+  24,
+  24
+ ],
+ "palette": {
+  "l": "#fbfcff",
+  "m": "#eee5cf",
+  "s": "#dfbf8a",
+  "d": "#987051",
+  "a": "#2b1d2a",
+  "b": "#9b6440",
+  "c": "#c99a5b",
+  "e": "#b5524a",
+  "w": "#fbfcff",
+  "k": "#222034"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "k"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........llllllll........",
+    "......llmmmmmmmmll......",
+    ".....lmmaammmbbmmmd.....",
+    "....lmmaaaammbbbbmmd....",
+    "...lmmmaaaammbbbbmmmd...",
+    "...lmmmmaammmmbbmmmmd...",
+    "..lmmdddmmmmmmmmmccmmd..",
+    "..lmmd..dmmmmmmmccccmd..",
+    "..lmmd..dmmmmmmmccccmd..",
+    "..lmmmddmmmmmmmmmccmmd..",
+    "...lmmmmmmmmmeemmmmmd...",
+    "...lmmmmmmmmeeeemmmd....",
+    "....smmmmmmmeeeemmsd....",
+    ".....ssmmmmmmeemssd.....",
+    "......dssssssssssd......",
+    "........dddddddd........",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+   ]
+  }
+ ]
+}

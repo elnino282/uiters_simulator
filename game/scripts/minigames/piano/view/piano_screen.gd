@@ -76,6 +76,13 @@ func _ready() -> void:
 	_calibration.cancelled.connect(_close_calibration)
 
 
+## The first row of the info panel: the player's portrait (LookPortrait, their campus look) and name (character sync S8a).
+func show_player(look: AvatarLook, display_name: String) -> void:
+	(%Portrait as LookPortrait).show_look(look)
+	(%PlayerName as Label).text = display_name
+	(%Player as Control).show()
+
+
 ## Starts `song` at `level` with the saved latency `offset` (milliseconds).
 func start(song: PianoChart, level: StringName, offset: int) -> void:
 	chart = song

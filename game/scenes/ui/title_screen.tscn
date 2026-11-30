@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
 [ext_resource type="Script" path="res://scripts/ui/ui_menu_button.gd" id="2_button"]
-[ext_resource type="Texture2D" path="res://assets/ui/title/title_gate_a_v01.png" id="3_backdrop"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/ui_title_flag_yard_v01.png" id="3_backdrop"]
 [ext_resource type="Script" path="res://scripts/ui/ui_audio.gd" id="4_audio"]
 
 [node name="TitleScreen" type="Control"]
@@ -18,60 +18,24 @@ script = ExtResource("1_title")
 [node name="Backdrop" type="TextureRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -160.0
-offset_right = 800.0
+offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
 texture = ExtResource("3_backdrop")
-metadata/note = "Gate A rendered from the game (title_backdrop_cli.gd), one and a half screens wide: the screen pans across it."
-
-[node name="Plaque" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -150.0
-offset_top = 20.0
-offset_right = 150.0
-offset_bottom = 20.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_type_variation = &"OnlineTitlePanel"
-
-[node name="Rows" type="VBoxContainer" parent="Plaque"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"UiVStackTight"
-
-[node name="Logo" type="HBoxContainer" parent="Plaque/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"UiHStackTight"
-alignment = 1
-
-[node name="Subtitle" type="Label" parent="Plaque/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Đời sống sinh viên UIT · Online"
-horizontal_alignment = 1
+metadata/note = "Key art of the Sân cờ (ui_title_flag_yard_v01), exactly one screen: the Web loading screen's photo settles on it, so it does not move. The buttons keep clear of the flags, the letters and the sign; the game's name is not on this screen (owner, 2026-11-25): the loading screen and the login screen show it."
 
 [node name="Panel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = 7
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -140.0
-offset_top = 36.0
-offset_right = 140.0
-offset_bottom = 36.0
+anchor_bottom = 1.0
+offset_top = -8.0
+offset_bottom = -8.0
 grow_horizontal = 2
+grow_vertical = 0
 
 [node name="Frame" type="PanelContainer" parent="Panel"]
 layout_mode = 2
@@ -81,29 +45,22 @@ theme_type_variation = &"UiFrame"
 layout_mode = 2
 theme_type_variation = &"UiVStackLoose"
 
-[node name="Buttons" type="VBoxContainer" parent="Panel/Frame/Content"]
+[node name="Buttons" type="HBoxContainer" parent="Panel/Frame/Content"]
 layout_mode = 2
-theme_type_variation = &"UiVStackTight"
+theme_type_variation = &"UiHStackTight"
+alignment = 1
 
 [node name="Start" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 24)
+custom_minimum_size = Vector2(144, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Bắt đầu"
 script = ExtResource("2_button")
 
-[node name="Fullscreen" type="Button" parent="Panel/Frame/Content/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 24)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Toàn màn hình"
-script = ExtResource("2_button")
-
 [node name="Quit" type="Button" parent="Panel/Frame/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 24)
+custom_minimum_size = Vector2(144, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Thoát"
@@ -111,6 +68,7 @@ script = ExtResource("2_button")
 
 [node name="Hint" type="Label" parent="Panel/Frame/Content"]
 unique_name_in_owner = true
+visible = false
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 theme_type_variation = &"UiMetaLabel"

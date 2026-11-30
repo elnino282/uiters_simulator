@@ -14,3 +14,7 @@ extends Resource
 @export var avatar_option: StringName
 ## Where the item is received (the wardrobe's "Đã nhận" list, G5b), e.g. "Tòa A".
 @export var received_at: String
+## A title the player can choose to show over its name (G12b, PD-076), e.g. "Qua môn"; empty for other items.
+@export var title_text: String
+## A limited item of a seasonal event (G12e): the wardrobe marks it "Giới hạn".
+@export var limited: bool = false

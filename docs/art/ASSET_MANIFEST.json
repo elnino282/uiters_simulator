@@ -19,13 +19,67 @@
     }
   },
   "counts": {
-    "approved": 92,
+    "approved": 101,
     "draft": 28,
     "missing": 2,
-    "reference_ready": 3,
-    "review": 47
+    "reference_ready": 4,
+    "review": 75
   },
   "assets": [
+    {
+      "id": "app_icon_uit_v01",
+      "category": "ui",
+      "description": "The game's icon (window, taskbar, browser tab and home-screen icon of the Web build): the UIT logo on the UI's paper colour with an ink border. Replaces the engine's default icon; the engine's boot picture is turned off as well (project.godot). Replaced by app_icon_uit_v02 on 2026-11-25; the file is kept.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/web/opening/make_assets.py on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is kept, the file's checkerboard background is removed, nothing is redrawn. Not pixel art: an icon is shown by the operating system and the browser at their own sizes."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/icon/app_icon_uit_v01.png",
+      "expected_size": {
+        "width": 256,
+        "height": 256,
+        "frame_width": 256,
+        "frame_height": 256
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, requested 2026-11-25",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it as the game's icon on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/app_icon_uit_v01.json"
+    },
+    {
+      "id": "app_icon_uit_v02",
+      "category": "ui",
+      "description": "The game's icon (window, taskbar, browser tab and home-screen icon of the Web build): the school's emblem alone (orbit and lotus, without the word UIT), blue on white, no frame. 256x256.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/web/opening/make_assets.py on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is kept, the file's checkerboard background removed, the emblem cut out above the word UIT and set on white. Nothing is redrawn. Not pixel art: an icon is shown by the operating system and the browser at their own sizes. White is outside upl_core_v1 on the owner's choice."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/icon/app_icon_uit_v02.png",
+      "expected_size": {
+        "width": 256,
+        "height": 256,
+        "frame_width": 256,
+        "frame_height": 256
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, requested 2026-11-25 (emblem only, white ground)",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it as the game's icon on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/app_icon_uit_v02.json"
+    },
     {
       "id": "bb_side_athlete_shadow_v01",
       "category": "effect",
@@ -834,6 +888,267 @@
       "manifest": "docs/art/manifests/bb_versus_shadow_v01.json"
     },
     {
+      "id": "bd_side_v01_bg_court",
+      "category": "prop",
+      "description": "Side-view badminton court v01 floor: a concrete yard and a teal mat seen slightly from above (doubles side lines y 290 and 342, feet line y 316), white lines of a badminton court: side lines for doubles and singles, back lines at x 64 and 576, doubles long service lines 29 px inside them, short service lines 76 px from the net, centre lines. Generic court, not a surveyed UIT one. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_bg_court.png",
+      "expected_size": {
+        "width": 640,
+        "height": 86,
+        "frame_width": 640,
+        "frame_height": 86
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_bg_court.json"
+    },
+    {
+      "id": "bd_side_v01_fx_arrow",
+      "category": "effect",
+      "description": "Off-screen arrow v01: an 11x8 outlined cream arrow pointing up at a shuttle above the top of the screen. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_fx_arrow.png",
+      "expected_size": {
+        "width": 11,
+        "height": 8,
+        "frame_width": 11,
+        "frame_height": 8
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_fx_arrow.json"
+    },
+    {
+      "id": "bd_side_v01_fx_hit",
+      "category": "effect",
+      "description": "Stroke spark v01: 4 frames of 32x32, eight cream rays flying out from the contact point; tinted gold at runtime for a Perfect contact. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_fx_hit.png",
+      "expected_size": {
+        "width": 128,
+        "height": 32,
+        "frame_width": 32,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_fx_hit.json"
+    },
+    {
+      "id": "bd_side_v01_fx_mark",
+      "category": "effect",
+      "description": "Landing mark v01: a 9x5 cream cross laid on the floor where the shuttle will come down. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_fx_mark.png",
+      "expected_size": {
+        "width": 9,
+        "height": 5,
+        "frame_width": 9,
+        "frame_height": 5
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_fx_mark.json"
+    },
+    {
+      "id": "bd_side_v01_net_back",
+      "category": "prop",
+      "description": "Side-view badminton net v01, back layer: the far post on the far side line and the far half of the net (left of x 320): the white tape, whose top row (y 246) is the height the shuttle must clear, and the dark square mesh hanging 34 px from it at the feet line, open below. Drawn as seen from tape height a little to one side, so the tape is level. 4 frames: rest, then the mesh swinging after a shuttle meets the net. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_net_back.png",
+      "expected_size": {
+        "width": 80,
+        "height": 49,
+        "frame_width": 20,
+        "frame_height": 49
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_net_back.json"
+    },
+    {
+      "id": "bd_side_v01_net_front",
+      "category": "prop",
+      "description": "Side-view badminton net v01, front layer: the near half of the tape and mesh and the near post (ink outline, lit from the upper left) with its cap, collar and foot plate on the near side line, drawn over the athletes and the shuttle. 4 frames that go with the back layer's. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_net_front.png",
+      "expected_size": {
+        "width": 96,
+        "height": 103,
+        "frame_width": 24,
+        "frame_height": 103
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_net_front.json"
+    },
+    {
+      "id": "bd_side_v01_racket",
+      "category": "prop",
+      "description": "Badminton racket v01: 16 frames of 80x80 pointing every 22.5 degrees clockwise from screen right, the holding point of the grip on the frame's centre; warm grip, grey shaft, cream frame with see-through strings, ink outline. Nothing is turned at runtime. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_racket.png",
+      "expected_size": {
+        "width": 1280,
+        "height": 80,
+        "frame_width": 80,
+        "frame_height": 80
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_racket.json"
+    },
+    {
+      "id": "bd_side_v01_shuttle",
+      "category": "prop",
+      "description": "Shuttlecock v01: 16 frames of 28x28 flying every 22.5 degrees clockwise from screen right, the cork on the frame's centre; cream cork, a red band, a feather skirt with quill lines, ink outline. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_shuttle.png",
+      "expected_size": {
+        "width": 448,
+        "height": 28,
+        "frame_width": 28,
+        "frame_height": 28
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_shuttle.json"
+    },
+    {
+      "id": "bd_side_v01_shuttle_shadow",
+      "category": "effect",
+      "description": "Shuttle shadow v01: 3 frames of 12x4 ink ellipses (solid core, checker rim) for a low, a mid and a high shuttle. Layout and anchors in game/data/minigames/badminton/side_court_v01.json.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/bd_side_v01/court/make_bd_side_v01.py (Python + Pillow) draws the sprite, side_court_v01.json and the review images at the owner's request (UIT Badminton art, 2026-11-26), built like game/art_source/bb_side_v02/court/make_side_court_v02.py. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script stops on any other colour or a half-transparent pixel; two runs give byte-identical files (`--check` rebuilds in memory and compares). No reference image was used. Review images: game/art_source/bd_side_v01/court/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/bd_side_v01_shuttle_shadow.png",
+      "expected_size": {
+        "width": 36,
+        "height": 4,
+        "frame_width": 12,
+        "frame_height": 4
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/bd_side_v01_shuttle_shadow.json"
+    },
+    {
       "id": "building_01_draft_v01",
       "category": "architecture",
       "description": "Code-drawn 3/4 draft of Tòa D (ToaD) from its Phase 01 ground footprint: 1 floors x 32 px facade. Generic facade, no real detail; replace with reviewed hand-made art.",
@@ -1533,6 +1848,39 @@
       "manifest": "docs/art/manifests/carpet_runner_v01.json"
     },
     {
+      "id": "char_athlete_bd_v01",
+      "category": "character",
+      "description": "Badminton moves of the side-view v02 athlete (PD-074): the same chibi, frame, origin, layers and look swap as char_athlete_v02, in badminton poses facing right (toward the net), the racket in the near hand. 64x96 frames, origin (32, 92), one row per move, 6 columns; layout, per-frame anchors and the racket frame of each pose in game/data/minigames/badminton/athlete_bd_frames.json. Eleven 384x1056 layer sheets (body, jersey red/green and their _mirror sheets, six hair styles). Moves: idle 4 (ready stance), run 6, jump 4, serve 3 (holding the shuttle out, contact, follow-through), over 4 (wind-up, the racket coming round, contact above the head, follow-through), smash 3 (the same in the air), under 3 (wind-up, contact below the chest, follow-through), net 2 (a touch at the net), slide 3 (thrown along the floor to save a shuttle, sliding low, getting up), stun 2, celebrate 4. The racket is not in the sheets: bd_side_v01_racket is laid on the hand anchor.",
+      "source_refs": {
+        "depends_on": [
+          "char_athlete_v02",
+          "char_paperdoll_v02",
+          "bd_side_v01_racket"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn by the v02 athlete rig, no image model and no paid API, at the owner's request (2026-11-25: extend the existing rig for badminton; 2026-11-26: complete the art). game/art_source/bd_side_v01/athlete/make_athlete_bd.py reuses game/art_source/bb_side_v02/athlete/make_athlete_v02.py unchanged (parts, palette, IK legs and arms, layer split, pixel checks) with the pose table badminton_poses.json, and exports the runtime sheets straight from the rig strips: there is no Pixelorama hand-polish pass. Every colour is in upl_core_v1 / upl_avatar_v1 (checked by the export). Review images: game/art_source/bd_side_v01/athlete/review/ (athlete_bd_moves_3x.png, athlete_bd_moves_x2.gif, rig_preview.png)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/badminton/side_v01/athlete_bd_body.png",
+      "expected_size": {
+        "width": 384,
+        "height": 1056,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/prototype.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft rig output, not hand-polished, 2026-11-26)",
+      "rights": "Original game art, drawn for this project by its own rig script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/char_athlete_bd_v01.json"
+    },
+    {
       "id": "char_athlete_chibi_v01",
       "category": "character",
       "description": "Side-view chibi basketball athletes (G8R): a 20 px head on a 23 px body in 32x48 frames, facing right (mirror for left), feet on the bottom row, origin = frame pixel (16, 48) between the feet. Nine 128x672 layer sheets with one layout (4 columns, one row per animation; game/data/minigames/basketball/athlete_chibi_frames.json), composited body -> jersey_<team> -> hair_<style>: body (skin, face, navy shorts, white socks and shoes), jersey_red (#c46c56) and jersey_green (#527a49) (sleeveless jersey, pale trim, numbers 7 and 3, team stripe on the shorts), and the paperdoll's six hair styles (short, side_part, curly, ponytail, long, bun) reshaped for the chibi head. Skin and hair use the paperdoll key ramps for the swap shader. Animations: idle 2, run 4, dribble 4, jump 2, shoot_charge 1, shoot 2, fake 2, dunk 3, steal 2, block 2, dash 2, super 2, stun 1, celebrate 2; the ball is never drawn, the JSON gives its centre (`hand`) per frame; airborne frames are poses only. Planned integration: the G8R side-view versus scene (not listed under integration until the scene uses it).",
@@ -1682,6 +2030,67 @@
       "campus_verified": false,
       "pipeline_status": "approved",
       "manifest": "docs/art/manifests/char_paperdoll_v02.json"
+    },
+    {
+      "id": "char_paperdoll_v02_g12_layers_v01",
+      "category": "character",
+      "description": "G12 paperdoll layers (PROGRESSION §2.3, §3) on the char_paperdoll_v02 sheet layout (16x32 frames, 7 columns x 4 rows). Hats drawn over the hair: the UIT helmet (UIT blue, a white band, a black peak), the bachelor's cap (black board, gold tassel), the Santa hat. Tops: faculty shirt (a common stand-in until a photo), club shirt, Đoàn youth shirt (royal blue, collar, button placket, two flap pockets, red badge on the wearer's left pocket; after the owner's photo), raincoat (yellow, press studs), Mùa hè xanh (green), Xuân yêu thương (red, gold print), bachelor's gown (full body, UIT-blue stole). The UIT backpack: navy body, piping and pocket zip in the trim colour (red, yellow; BAG_TRIMS adds more), white logo dot; facing down only the straps show. Held items below the near hand: power strip, thesis, diploma. The intern card on the lanyard (orange band).",
+      "source_refs": {
+        "depends_on": [
+          "char_paperdoll_v02",
+          "uit_gear_reference"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/char_paperdoll_v02/make_paperdoll.py (Claude Code, 2026-11-28), the same script and region labels as char_paperdoll_v02, so every layer lines up with the body in every frame. The backpack and helmet follow the owner's reference images in game/references/uit_gear/ (uit_gear_reference). The 16 older sheets and avatar_catalog.tres came out byte-identical. Checked by script: binary alpha. The Đoàn shirt was redrawn on 2026-11-28 after the owner's photo (game/references/uit_gear/youth_union_shirt_reference.png); only its sheet changed. The colours of the Mùa hè xanh, Xuân yêu thương, club and faculty shirts are common ones, not checked against the real shirts. The owner found the G12 art fine on 2026-11-28 and plans a later character and item refactor. On 2026-11-28 (G12d) the catalog was regenerated with these options (kinds accessory, top, bag, held, card), so avatar_catalog.tres changed then; the sheets did not."
+      },
+      "editable_source": "game/art_source/char_paperdoll_v02/review/preview_g12_bag_x6.png",
+      "exported_png": "game/assets/characters/char_paperdoll_v02/char_paperdoll_v02_accessory_grad_cap.png",
+      "expected_size": {
+        "width": 112,
+        "height": 128,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script. The backpack and helmet are drawn after UIT's products (UIT brand blues, STYLE_GUIDE); no logo is copied, only a white dot.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/char_paperdoll_v02_g12_layers_v01.json"
+    },
+    {
+      "id": "char_paperdoll_v03",
+      "category": "character",
+      "description": "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_freshman_cap.png",
+      "expected_size": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) approved in chat by project owner (elnino282, 2026-11-29).",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/char_paperdoll_v03.json"
     },
     {
       "id": "class_aircon_v01",
@@ -2073,6 +2482,37 @@
       "manifest": "docs/art/manifests/floor_terrazzo_v01.json"
     },
     {
+      "id": "minigame_headgear_v02",
+      "category": "character",
+      "description": "Side-view 52x42 headgear & glasses overlays v02 for the 64x96 athlete_v02 rig (Basketball Versus, Head Football, Badminton): drawn on the athlete's own head (lenses round the eyes, hats covering every hair style), the `head` anchor at (28,26). Glasses are drawn under the hair, hats over it; hats follow `head_tilt`. Replaces v01 (frames in the outline colour, lenses 2 px high, hats narrower than the hair).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/shared/headgear_v02/mg_headgear_freshman_cap_v02.png",
+      "expected_size": {
+        "width": 52,
+        "height": 42,
+        "frame_width": 52,
+        "frame_height": 42
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/minigames/head_football/football_versus.tscn",
+        "game/scenes/minigames/badminton/badminton_versus.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/minigame_headgear_v02.json"
+    },
+    {
       "id": "npc_desk_staff_v01",
       "category": "character",
       "description": "Huy (provisional name), Chapter 1 card-desk staff (fictional): short black hair, white UIT polo with blue collar and cuffs, navy trousers. 16x24, 4 directions, idle only.",
@@ -2165,6 +2605,35 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/npc_guide_an_v01.json"
+    },
+    {
+      "id": "npc_portraits_v01",
+      "category": "ui",
+      "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and Lecturer Bien, matching DialogueBox %Portrait (48x48).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/npc/portraits/npc_gate_guard_default_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/dialogue_box.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/npc_portraits_v01.json"
     },
     {
       "id": "prop_class_chair_back_v01",
@@ -2407,6 +2876,84 @@
       "manifest": "docs/art/manifests/prop_piano_toa_a_v01.json"
     },
     {
+      "id": "prop_xmas_lights_v01",
+      "category": "prop",
+      "description": "A 48x8 string of Christmas lights (red, gold, blue, green bulbs on a sagging ink wire) to hang near the Christmas tree (G12e).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/props/xmas/prop_xmas_lights_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 8,
+        "frame_width": 48,
+        "frame_height": 8
+      },
+      "pivot": {
+        "x": 24.0,
+        "y": 0.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/props/xmas_lights.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/props/xmas_lights.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_xmas_lights_v01.json"
+    },
+    {
+      "id": "prop_xmas_tree_v01",
+      "category": "prop",
+      "description": "Christmas pine tree, 32x40, for the Sân cờ and the Tòa A lobby during the Christmas event (G12e): four tiers of green, a gold star, red, gold and light-blue baubles, a brown trunk in a terracotta pot; the origin is the bottom centre of the pot.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/props/xmas/prop_xmas_tree_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 40,
+        "frame_width": 32,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/props/xmas_tree.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/props/xmas_tree.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_xmas_tree_v01.json"
+    },
+    {
       "id": "shirt_polo_uit_v01",
       "category": "ui",
       "description": "Áo polo UIT mặt trước, trắng phối xanh, có logo UIT trên ngực. Dùng làm mẫu chung cho các áo khoa sau này; chưa gắn vào UI.",
@@ -2481,13 +3028,71 @@
       "manifest": "docs/art/manifests/ui_album_places_v01.json"
     },
     {
-      "id": "ui_font_uiters_pixel",
+      "id": "ui_card_portrait_frame_v01",
       "category": "ui",
-      "description": "Uiters Pixel, the project's own bitmap font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 241 glyphs including all 134 Vietnamese letters. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at 16 px or whole multiples, nearest filter. Since G2f it is the font of the whole project theme (owner, 2026-11-16): Regular 16 px for body text (18 px line pitch), Bold 16 px for buttons and tabs, Bold 32 px for titles. It has no glyphs for the ▸ ▼ ✓ marks, which UiMarks draws.",
+      "description": "44x56 frame for the photo on the student card (Năm 1 'khung chân dung'): a thin UIT-blue border, a white mat, light corner dots, transparent inside.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Glyphs drawn row by row in game/art_source/ui_font_uiters_pixel/make_font.py (Python + Pillow + fontTools, no outside font), delivered in the owner's handoff ref/uiters_online_handoff/fonts on 2026-11-15; the .fnt files were copied with only the page file name changed to the snake_case PNG names on 2026-11-16. The TTF versions (for Figma) are kept beside the script. Page SHA-256: regular 9583fbe3a3a6c91dd1741fa3216b76e0d84302232c9e7ff1a66c180fdf4b8421, bold 36699c60c9dfcf8e495ce6e57cb8cf16c5f24b7e9a91c89c99df52e65eb7b440."
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28). A common design until the owner sends a photo of the real one."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/progression/ui_portrait_frame.png",
+      "expected_size": {
+        "width": 44,
+        "height": 56,
+        "frame_width": 44,
+        "frame_height": 56
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/student_card.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_card_portrait_frame_v01.json"
+    },
+    {
+      "id": "ui_font_be_vietnam_pro",
+      "category": "ui",
+      "description": "Be Vietnam Pro (Medium and Bold), the project's high-DPI body and UI font under PD-072 (canvas_items stretch mode): rendered at native display resolution for body text, dialogue, chat, buttons, tabs, map labels and classroom questions (10 px logical body with 16 px line height, 16 px logical subheading), paired with Uiters Pixel v2 for pixel logos, headings and arcade popups. Runtime files game/assets/ui/font/be_vietnam_pro_medium.ttf and be_vietnam_pro_bold.ttf with licence game/assets/ui/font/BE_VIETNAM_PRO_OFL.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Official release TTFs downloaded from https://github.com/bettergui/BeVietnamPro (main/fonts/ttf/ and OFL.txt) on 2026-11-24; used unmodified. SHA-256: medium b60832bfa0fcd015158112c64d7e3fdad3b0c6287d1823f85a3103636e845268 (135980 bytes), bold 7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847 (140300 bytes), OFL.txt 6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85 (4397 bytes). Covers all 134 Vietnamese letters plus ü/Ü, ₫ and ellipsis."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 10,
+        "height": 10,
+        "frame_width": 10,
+        "frame_height": 10
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/ui/ui_theme.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "SIL Open Font License 1.1 (game/assets/ui/font/BE_VIETNAM_PRO_OFL.txt). Licence text ships in the Web export through include_filter.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_font_be_vietnam_pro.json"
+    },
+    {
+      "id": "ui_font_uiters_pixel",
+      "category": "ui",
+      "description": "Uiters Pixel v2, the project's own bitmap display font (Regular and Bold): 16 px cells, caps 8 px, baseline at 12, line height 16, 248 glyphs including all 134 Vietnamese letters, ü/Ü, ₫ and arrows. Runtime BMFont files game/assets/ui/font/uiters_pixel_regular.fnt and uiters_pixel_bold.fnt with their 320x128 glyph pages (registered below). Used at whole multiples (32/48 px) for pixel display headings, logos and arcade popups under PD-071 (with Be Vietnam Pro for body/UI text). v2 fixes the clipped ỵ under-dot, separates stacked uppercase Vietnamese diacritics, keeps crisp horns/crossbars/ellipsis in Bold and adds ü/Ü/₫/arrows.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Glyphs drawn row by row in game/art_source/ui_font_uiters_pixel/make_font.py (Python + Pillow, no outside font), regenerated for v2 on 2026-11-24 (PD-071). Page SHA-256: regular d5f4f74605c525461c224ba0483d2e67a674b67740d61d4252d1dd31e25551a3, bold db039e1ee4d5f84655d1621ac73959069b009f63cefb4d72dc35b69f629b0a05."
       },
       "editable_source": null,
       "exported_png": "game/assets/ui/font/uiters_pixel_regular.png",
@@ -2537,6 +3142,98 @@
       "manifest": "docs/art/manifests/ui_font_vt323.json"
     },
     {
+      "id": "ui_g12_badges_v01",
+      "category": "ui",
+      "description": "7x7 G12 marks: the school-year badges 1-4 (ink border, highlight fill, ink digit) and the graduate badge (a bachelor's cap), told apart by the digit or shape, not only by colour (PROGRESSION §2.5); the lock, the tick and the red \"new\" dot of the wardrobe.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/progression/badge_year_1.png",
+      "expected_size": {
+        "width": 7,
+        "height": 7,
+        "frame_width": 7,
+        "frame_height": 7
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/overhead_labels.tscn",
+        "game/scenes/ui/wardrobe_screen.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_g12_badges_v01.json"
+    },
+    {
+      "id": "ui_g12_wardrobe_icons_v01",
+      "category": "ui",
+      "description": "24x24 wardrobe icons (G12d, Figma 26): one per wearable option, cut from the option's own paperdoll sheet (down or back frame), scaled by the largest whole number that fits and centred, so the icon matches what is worn; plus a ribbon rosette for titles.",
+      "source_refs": {
+        "depends_on": [
+          "char_paperdoll_v02",
+          "char_paperdoll_v02_g12_layers_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28) from the char_paperdoll_v02 sheets."
+      },
+      "editable_source": "game/art_source/ui_g12_v01/review/preview_ui_g12_x6.png",
+      "exported_png": "game/assets/ui/wardrobe/icons/icon_bag_uit_red.png",
+      "expected_size": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/wardrobe_screen.tscn",
+        "game/data/items/item_club_shirt.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_g12_wardrobe_icons_v01.json"
+    },
+    {
+      "id": "ui_g12_wardrobe_icons_v02",
+      "category": "ui",
+      "description": "Dedicated 24x24 3/4-angled pixel-art icons for all 26 items, wardrobe categories, titles, and the new glasses slot (replaces cut_icon auto-crops).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/wardrobe/icons_v02/icon_admission_letter_v02.png",
+      "expected_size": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/wardrobe_screen.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_g12_wardrobe_icons_v02.json"
+    },
+    {
       "id": "ui_kit_wood_v1",
       "category": "ui",
       "description": "Wood UI kit for the online screens (G2b onward): a 128x112 atlas of 9-slice regions (panel, dialogue, tabs, buttons normal/hover/pressed, slot, tooltip, progress bar background/fill, close, keycap, sun icon). Region rectangles and patch margins are in game/assets/ui/kit/ui_kit_wood_v1.json; NinePatchRects and theme StyleBoxTextures cut their regions from this sheet. Matches the 'UI gỗ' colours of the Figma file x5P1rmDvcDGn8Jp3A7Yxiz.",
@@ -2568,9 +3265,156 @@
       "manifest": "docs/art/manifests/ui_kit_wood_v1.json"
     },
     {
+      "id": "ui_logo_uit_mark_v01",
+      "category": "ui",
+      "description": "The UIT logo as a one-colour pixel mark on paper, 88x88, opaque: the inside of the badge ui_logo_uit_pixel_v01, pixel for pixel. The boot splash shows it on its light screen, which has the same paper colour, in blocks that step down to its own pixels. Not shown since 2026-11-25: the splash uses ui_logo_uit_mark_v02 (white ground).",
+      "source_refs": {
+        "depends_on": [
+          "ui_logo_uit_pixel_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Built by game/art_source/ui_logo_uit_pixel_v01/make_logo.py (Claude Code) on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is keyed out of the file's checkerboard, reduced by area coverage to 88x88 (a pixel is on from 38 % coverage) and drawn in the palette's UIT blues (0954d3, edge pixels 0f2c96) on paper eee5cf. No image model; nothing of the shape is invented. The word UIT under the mark is drawn by hand in the same place (the reduction clipped the I). Known rough spot: the striped arc at the top left aliases at this size. The 88x88 file is the badge's inside, cut by the same script (2026-11-25, when the splash moved from a badge on ink to the kit's wood panel after the owner's review)."
+      },
+      "editable_source": "game/art_source/ui_logo_uit_pixel_v01/mark_v1.png",
+      "exported_png": "game/assets/ui/boot/ui_logo_uit_mark_v01.png",
+      "expected_size": {
+        "width": 88,
+        "height": 88,
+        "frame_width": 88,
+        "frame_height": 88
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, approved 2026-11-25 after one review round (the word UIT)",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it in the boot splash on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_logo_uit_mark_v01.json"
+    },
+    {
+      "id": "ui_logo_uit_mark_v02",
+      "category": "ui",
+      "description": "The UIT logo as a one-colour pixel mark on white, 88x88, opaque: ui_logo_uit_mark_v01 with its paper ground made white, pixel for pixel. The boot splash shows it on its white screen, and the Web loading page shows the same file.",
+      "source_refs": {
+        "depends_on": [
+          "ui_logo_uit_mark_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Built by game/art_source/ui_logo_uit_pixel_v01/make_logo.py (Claude Code) on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is keyed out of the file's checkerboard, reduced by area coverage to 88x88 (a pixel is on from 38 % coverage) and drawn in the palette's UIT blues (0954d3, edge pixels 0f2c96) on paper eee5cf. No image model; nothing of the shape is invented. The word UIT under the mark is drawn by hand in the same place (the reduction clipped the I). Known rough spot: the striped arc at the top left aliases at this size. The 88x88 file is the badge's inside, cut by the same script (2026-11-25, when the splash moved from a badge on ink to the kit's wood panel after the owner's review). The white ground is the owner's choice of 2026-11-25 for the splash and the loading page; white is outside upl_core_v1 on purpose."
+      },
+      "editable_source": "game/art_source/ui_logo_uit_pixel_v01/mark_v2.png",
+      "exported_png": "game/assets/ui/boot/ui_logo_uit_mark_v02.png",
+      "expected_size": {
+        "width": 88,
+        "height": 88,
+        "frame_width": 88,
+        "frame_height": 88
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/boot/splash.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, asked for the white ground on 2026-11-25",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it in the boot splash on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/ui_logo_uit_mark_v02.json"
+    },
+    {
+      "id": "ui_logo_uit_pixel_v01",
+      "category": "ui",
+      "description": "The UIT logo as a one-colour pixel mark on the UI's paper badge (ink line, wood frame), 112x112, opaque. The source of ui_logo_uit_mark_v01, the same mark without the frame, which the boot splash shows; the badge itself is not in a scene.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/art_source/ui_logo_uit_pixel_v01/make_logo.py (Claude Code) on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is keyed out of the file's checkerboard, reduced by area coverage to 88x88 (a pixel is on from 38 % coverage) and drawn in the palette's UIT blues (0954d3, edge pixels 0f2c96) on paper eee5cf. No image model; nothing of the shape is invented. The word UIT under the mark is drawn by hand in the same place (the reduction clipped the I). Known rough spot: the striped arc at the top left aliases at this size. The 88x88 file is the badge's inside, cut by the same script (2026-11-25, when the splash moved from a badge on ink to the kit's wood panel after the owner's review)."
+      },
+      "editable_source": "game/art_source/ui_logo_uit_pixel_v01/candidate_v1.png",
+      "exported_png": "game/assets/ui/boot/ui_logo_uit_pixel_v01.png",
+      "expected_size": {
+        "width": 112,
+        "height": 112,
+        "frame_width": 112,
+        "frame_height": 112
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, approved 2026-11-25 after one review round (the word UIT)",
+      "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it in the boot splash on 2026-11-25. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_logo_uit_pixel_v01.json"
+    },
+    {
+      "id": "ui_portrait_dau_dau_v01",
+      "category": "ui",
+      "description": "ID-card portrait of Đậu Đậu, the UIT panda mascot (plush panda, green two-leaf sprout, UIT-blue T-shirt), 88x88, opaque, on a pale blue ID-photo ground. It stands in the photo slot of the login screen's student card until the player signs in.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Generated on 2026-11-28 with Agent Sprite Forge (generate2dsprite via generate2dmedia route_media.py, route local:codex-cli, model codex-image_gen, the owner's own Codex sign-in, estimate 0 USD) from the prompt game/art_source/ui_portrait_dau_dau_v01/prompt.txt and the owner's three photos of the plush toy in game/references/mascot_dau_dau/ (take1/job.json has the sha256). Pixel finish by game/art_source/ui_portrait_dau_dau_v01/make_portrait.py (Claude Code): area downscale of the 1254x1254 take to 88x88 and one 24-colour palette, no dither. The colours are the portrait's own, not snapped to upl_core_v1. The shirt's UIT logo and words are left out (one plain white oval instead): they do not read at this size."
+      },
+      "editable_source": "game/art_source/ui_portrait_dau_dau_v01/source_take1.png",
+      "exported_png": "game/assets/ui/login/ui_portrait_dau_dau_v01.png",
+      "expected_size": {
+        "width": 88,
+        "height": 88,
+        "frame_width": 88,
+        "frame_height": 88
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/login_screen.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (one take generated, not yet reviewed)",
+      "rights": "Đậu Đậu is the mascot of the University of Information Technology; the photos in game/references/mascot_dau_dau/ are the owner's own (confirmed 2026-11-28), and the owner asked for the mascot on the login card that day. A student project.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_portrait_dau_dau_v01.json"
+    },
+    {
+      "id": "ui_title_flag_yard_v01",
+      "category": "ui",
+      "description": "Key art for the title screen (Opening Experience, direction D): a front view of the Sân cờ in front of Tòa E with the big U, I, T letters, the yellow welcome sign, the five flagpoles and the palms. 640x360, opaque. It follows the composition of the photo the Web loading screen will show, so that the photo can break into pixels and settle on this picture. The backdrop of the title screen since 2026-11-25.",
+      "source_refs": {
+        "depends_on": [
+          "ui_font_uiters_pixel"
+        ],
+        "reference_files": [],
+        "provenance": "Master: Agent Sprite Forge generate2dmap (baked_scene_mode) through generate2dmedia route_media.py, route 'Codex (local CLI)' (codex-image_gen, the owner's own sign-in, no API spend), 2026-11-24; prompt, job and result in game/art_source/ui_title_flag_yard_v01/master_v1/ (sha256 746f92b2262566184929adce4b90dc6d52a5beef848277c7c8cbc2035737c101). References given to the model, in game/art_source/ui_title_flag_yard_v01/reference/: the owner's AI-sharpened front view (composition) and two of the owner's real photos (truth of the letters, poles and building). Reduced with generate2dmap hibit_plate.py to 640x360 on the 20 environment colours of upl_core_v1 (palette_env.hex: no skin ramp, no UIT brand blues), in plate_v1/. Finished by rule in compose.py (Claude Code): the three letters redrawn on exact shapes (steel frame, teal glass with fins), the T's stem centred under its bar (the plate had merged it with the flagpole behind, which is drawn again two pixels wide), the three flags redrawn after the owner's review of 2026-11-25 (the two white UIT flags hang limp in a narrow drape tied to their poles, with no gap and no logo showing; the national flag flies open, 30x20, with a five-pointed star in its middle), the master's blank sign bands turned into a low hedge, and the words WELCOME TO / UNIVERSITY OF INFORMATION TECHNOLOGY set in Uiters Pixel Bold. A front view on purpose, unlike the top-down campus art: it is an illustration for the title, not a map piece. Open points for the review: the sign's yellow is the palette's e5ac69 (the palette has no pure yellow); the lettering is baked into the picture; the planters and the inlaid plaza appear together as on the reference, which the real photos do not confirm (docs/CAMPUS_REFERENCE.md)."
+      },
+      "editable_source": "game/art_source/ui_title_flag_yard_v01/candidate_v1.png",
+      "exported_png": "game/assets/ui/title/ui_title_flag_yard_v01.png",
+      "expected_size": {
+        "width": 640,
+        "height": 360,
+        "frame_width": 640,
+        "frame_height": 360
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/title_screen.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, approved 2026-11-25 after three review rounds (the T, the flags, the limp flags)",
+      "rights": "Original game art made from the owner's photos, which the owner says are free to use (2026-11-24). The UIT name and the letters on the monument belong to the University of Information Technology; the owner allowed the title art on 2026-11-24. A student project, not an official product of the university.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/ui_title_flag_yard_v01.json"
+    },
+    {
       "id": "ui_title_gate_a_v01",
       "category": "ui",
-      "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it.",
+      "description": "Backdrop of the title screen (audit Sprint 3): gate A and its street, one and a half screens wide (960x360), so the title screen pans slowly across it. Not shown since 2026-11-25: the title screen uses ui_title_flag_yard_v01; the file and its builder are kept.",
       "source_refs": {
         "depends_on": [
           "uit_gate_stone_sign_v04",
@@ -2590,9 +3434,7 @@
         "frame_height": 360
       },
       "pivot": null,
-      "godot_scenes": [
-        "game/scenes/ui/title_screen.tscn"
-      ],
+      "godot_scenes": [],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
@@ -2600,6 +3442,39 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_title_gate_a_v01.json"
+    },
+    {
+      "id": "ui_wardrobe_icons_v03",
+      "category": "ui",
+      "description": "Six 24x24 wardrobe icons: distinct silhouettes for the tee, button-up shirt, hoodie, raincoat and bachelor's gown (v02 drew them all as polos), and a painter's palette for the hair-colour tab.",
+      "source_refs": {
+        "depends_on": [
+          "ui_g12_wardrobe_icons_v02",
+          "char_paperdoll_v03"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (codeart2d requested by the owner in chat, 2026-11-28): part maps in game/art_source/ui_wardrobe_icons_v03/make_icons_v03.py write PixelSpec files (specs/), rendered by codeart2d render_pixelspec.py --strict-qc (render/, codeart-meta.json art_source code, QA pass). Cloth colours come from the matching char_paperdoll_v03 top sheets; palette dots from the AvatarCatalog hair_colour ramps; outline #222034; binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/wardrobe/icons_v03/icon_tab_hair_colour_v03.png",
+      "expected_size": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/wardrobe_screen.tscn",
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) from the side-by-side review board against v02.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_wardrobe_icons_v03.json"
     },
     {
       "id": "uit_asphalt_v02",
@@ -3805,6 +4680,122 @@
       "manifest": "docs/art/manifests/uit_fence_pillar_v02.json"
     },
     {
+      "id": "uit_flag_emblem_v02",
+      "category": "prop",
+      "description": "White flag with a blue round emblem (owner's photos: left of the national flag). The emblem is not identified; drawn as a generic blue disc. 6-frame wave loop.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 (UIT brand ramp for the disc) plus upl_flag_v1 for the white cloth. Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flag_emblem_v02_sheet.png",
+      "expected_size": {
+        "width": 102,
+        "height": 18,
+        "frame_width": 17,
+        "frame_height": 18
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/campus/landscape/uit_flags_v02_frames.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flag_emblem_v02.json"
+    },
+    {
+      "id": "uit_flag_uit_v02",
+      "category": "prop",
+      "description": "White UIT flag (owner's photos: right of the national flag), simplified to a blue ring mark; no lettering at this size. 6-frame wave loop.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 (UIT brand ramp for the mark) plus upl_flag_v1 for the white cloth. Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flag_uit_v02_sheet.png",
+      "expected_size": {
+        "width": 102,
+        "height": 18,
+        "frame_width": 17,
+        "frame_height": 18
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/campus/landscape/uit_flags_v02_frames.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flag_uit_v02.json"
+    },
+    {
+      "id": "uit_flag_vn_v02",
+      "category": "prop",
+      "description": "National flag of Viet Nam flying from the Sân cờ centre pole: red cloth with a five-pointed yellow star, 6-frame wave loop (frames side by side, about 7 fps).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 plus the flag-cloth extension upl_flag_v1 (game/art_source/palettes/upl_flag_v1.json, STYLE_GUIDE). Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flag_vn_v02_sheet.png",
+      "expected_size": {
+        "width": 114,
+        "height": 19,
+        "frame_width": 19,
+        "frame_height": 19
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/assets/campus/landscape/uit_flags_v02_frames.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flag_vn_v02.json"
+    },
+    {
+      "id": "uit_flagpole_tall_v02",
+      "category": "prop",
+      "description": "Sân cờ centre flagpole, taller than the four others (owner's photos: the national flag flies highest).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 only, binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flagpole_tall_v02.png",
+      "expected_size": {
+        "width": 7,
+        "height": 86,
+        "frame_width": 7,
+        "frame_height": 86
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/world/san_co_flagpole.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flagpole_tall_v02.json"
+    },
+    {
       "id": "uit_flagpole_v01",
       "category": "prop",
       "description": "Flagpole with a red flag, stand-alone copy of the Tòa E flagpole.",
@@ -3842,6 +4833,45 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_flagpole_v01.json"
+    },
+    {
+      "id": "uit_flagpole_v02",
+      "category": "prop",
+      "description": "Sân cờ flagpole, normal height: slender 2 px steel pole (lit left, shaded right, dark edge on the shaded side only), gold ball finial, halyard cleat, round stone foot with a short contact shadow. The flag is a separate animated sprite.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 only, binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_flagpole_v02.png",
+      "expected_size": {
+        "width": 7,
+        "height": 72,
+        "frame_width": 7,
+        "frame_height": 72
+      },
+      "pivot": {
+        "x": 4.0,
+        "y": 72.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_flagpole.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_flagpole.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+      "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_flagpole_v02.json"
     },
     {
       "id": "uit_gate",
@@ -4580,6 +5610,38 @@
       "manifest": "docs/art/manifests/uit_gate_stone_sign_v04.json"
     },
     {
+      "id": "uit_gear_reference",
+      "category": "character",
+      "description": "The owner's reference images for two Năm 1 items (G12): the UIT backpack (navy, red piping and zips, a white UIT logo on the front, black mesh side pockets; front and back), the same backpack with yellow trim, and the UIT half helmet (blue, a white band printed with the school's name, a black peak), and the Đoàn youth shirt (royal blue, short sleeves, collar, button placket, two flap pockets, the Thanh niên Việt Nam badge on the left pocket). Visual reference for the code-drawn paperdoll layers char_paperdoll_v02_g12_layers_v01; no runtime export.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [
+          "game/references/uit_gear/uit_backpack_red_reference.png",
+          "game/references/uit_gear/uit_backpack_yellow_reference.png",
+          "game/references/uit_gear/uit_helmet_reference.png",
+          "game/references/uit_gear/youth_union_shirt_reference.png"
+        ],
+        "provenance": "Sent by the project owner in chat on 2026-11-28 as UIT's promotional images of the school backpack and helmet; WebP converted to PNG without other changes. The Đoàn youth shirt photo was sent by the owner in chat later the same day (PNG, unchanged)."
+      },
+      "editable_source": null,
+      "exported_png": null,
+      "expected_size": {
+        "width": 2000,
+        "height": 1463,
+        "frame_width": 2000,
+        "frame_height": 1463
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "reference_ready",
+      "review_status": "not_started",
+      "reviewer": "",
+      "rights": "UIT's promotional images; the logo and the products belong to the University of Information Technology. The Đoàn shirt photo is a product photo sent by the owner; the badge belongs to its owner. Kept only as a drawing reference, not shipped in the game. A student project.",
+      "campus_verified": false,
+      "pipeline_status": "reference",
+      "manifest": "docs/art/manifests/uit_gear_reference.json"
+    },
+    {
       "id": "uit_granite_slab_v02",
       "category": "terrain",
       "description": "Repeating granite slabs in a staggered bond for plazas (ground v02).",
@@ -5277,6 +6339,123 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_road_zebra_v01.json"
+    },
+    {
+      "id": "uit_sanco_hedge_v02",
+      "category": "prop",
+      "description": "Sân cờ hedge: one continuous 160 px clipped hedge with a scalloped top of leaf clumps, lit top face over a front face, contact shadow; replaces five uit_hedge_v01 segments whose outlines showed a seam every 32 px.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_hedge_v02/draw_hedge_v02.py), 2026-11-27, at the owner's request (PR 99: redraw the Sân cờ hedge without seams). No image model and no paid API. Palette upl_core_v1 only, binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_hedge_v02.png",
+      "expected_size": {
+        "width": 162,
+        "height": 15,
+        "frame_width": 162,
+        "frame_height": 15
+      },
+      "pivot": {
+        "x": 81.0,
+        "y": 15.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_hedge.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_hedge.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; length and position unverified.",
+      "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_sanco_hedge_v02.json"
+    },
+    {
+      "id": "uit_sanco_letters_v02",
+      "category": "prop",
+      "description": "Sân cờ UIT letter sculpture: stainless-steel framed U, I and T filled with vertical teal glass fins, top faces extruded 3 px, each letter on steel posts (hidden by the welcome sign in main.tscn). Letter faces 34 px tall; the block is 88 px wide.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_letters_v02/draw_letters_v02.py), 2026-11-27, at the owner's request (PR 99: make the UIT letters look like the owner's photos). Replaces the per-pixel Polygon2D sculpture of PR 99. No image model and no paid API. Palette upl_core_v1 (steel, outline) plus the glass extension upl_glass_v1 (game/art_source/palettes/upl_glass_v1.json, STYLE_GUIDE). Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_letters_v02.png",
+      "expected_size": {
+        "width": 90,
+        "height": 45,
+        "frame_width": 90,
+        "frame_height": 45
+      },
+      "pivot": {
+        "x": 45.0,
+        "y": 45.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_uit_sculpture.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_uit_sculpture.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; proportions after the owner's photos, size and position unverified.",
+      "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_sanco_letters_v02.json"
+    },
+    {
+      "id": "uit_sanco_welcome_sign_v02",
+      "category": "prop",
+      "description": "Sân cờ welcome sign: gold capitals, a 5 px WELCOME TO left-aligned above a 6 px UNIVERSITY OF INFORMATION TECHNOLOGY, lit top edges and shaded feet, seven thin steel posts under the letters' feet, a stone plinth with joints and a contact shadow.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_welcome_sign_v02/draw_welcome_sign_v02.py), 2026-11-28, at the owner's request (PR 99: redraw the welcome sign as a nicer sprite). Replaces PR 99's ~760 per-pixel Polygon2D sign; same wording and layout. No image model and no paid API. Palette upl_core_v1 (steel, stone, outline) plus the gold extension upl_gold_v1 (game/art_source/palettes/upl_gold_v1.json, STYLE_GUIDE). Binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/landscape/uit_sanco_welcome_sign_v02.png",
+      "expected_size": {
+        "width": 156,
+        "height": 27,
+        "frame_width": 156,
+        "frame_height": 27
+      },
+      "pivot": {
+        "x": 78.0,
+        "y": 27.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/world/san_co_welcome_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/world/san_co_welcome_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 requested the rework, 2026-11-28; visual review pending; letter shapes, post count and size unverified.",
+      "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_sanco_welcome_sign_v02.json"
     },
     {
       "id": "uit_scale_test_16x24",

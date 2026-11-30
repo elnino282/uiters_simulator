@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "asset_id": "npc_portraits_v01",
+  "kind": "ui",
+  "status": "review",
+  "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and Lecturer Bien, matching DialogueBox %Portrait (48x48).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 48,
+    "height": 48,
+    "frame_width": 48,
+    "frame_height": 48
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/.",
+  "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+  "reviewer": "Reviewed in chat by project owner (elnino282, 2026-11-28, glasses upgraded in v03c); playtest on dev branch.",
+  "files": [
+    {
+      "path": "game/assets/npc/portraits/npc_gate_guard_default_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_gate_guard_happy_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_gate_guard_thinking_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_guide_an_default_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_guide_an_happy_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_guide_an_thinking_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_default_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_happy_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_thinking_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/ui/dialogue_box.tscn"
+  ]
+}

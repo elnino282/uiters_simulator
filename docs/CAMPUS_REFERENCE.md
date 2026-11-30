@@ -66,6 +66,18 @@ overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces
 | `court_or_plaza_f087a84d` | (478, -1886) | x 390…566, y -1975…-1796 | (-3.8, 6.2) | `loc_basketball_court_1` |
 | `court_or_plaza_ea31bca0` | (324, -2032) | x 236…412, y -2122…-1943 | (-3.0, 6.2) | `loc_basketball_court_2` |
 
+Badminton courts (2026-11-27): **"2 bãi sân cầu lông – chủ dự án xác nhận 27/11/2026"**. The owner pointed at two of
+the court surfaces by Nhà phục vụ sinh viên on a screenshot of the campus scene ("hai sân bên trái màu xanh"). The
+panoramas 26–29 show blue badminton surfaces on concrete somewhere in this group (`docs/campus/APPEARANCE_EVIDENCE.md`),
+but which surface is which, how many courts each holds and their exact place are **not surveyed**, so
+`placement_verified` stays false. The game draws three courts in each (a guess that fits the area) and puts a
+`MinigameEntry` at each centre (PD-074 part b):
+
+| Polygon ID | Ground v02 centre (main-scene px) | Size and rotation | Bounding box used by the server | Entry point |
+|---|---|---|---|---|
+| `court_or_plaza_4a61f474` | (-2081, -1992) | 176.6 × 74.2 px, -2.380 rad | x -2171…-1991, y -2080…-1904 | `loc_badminton_court_1` |
+| `court_or_plaza_1355dcb5` | (-1996, -1859) | 151 × 74.2 px, -0.809 rad | x -2075…-1917, y -1940…-1778 | `loc_badminton_court_2` |
+
 What one of the courts looks like (owner's photo, 2026-11-16, `game/references/basketball/uit_court_1_reference.png`;
 which of the two it shows is not stated): a green hard surface with white lines (baseline, key with hash marks,
 free-throw arc, a small arc under the hoop, three-point line); the main hoop on a white lattice ladder stand with a
@@ -256,6 +268,30 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   stair foot) has `placement_verified = false`. The roof letters are drawn upright on stepped baselines along the canopy
   edges so they read at 1x; the real letters stand straight along the edge. The campus's generated trees around E were
   kept, and the new props were placed in the gaps between them, so their positions are game choices.
+
+Sân cờ in front of Tòa E, owner's photos (2026-11-24; copies in `game/art_source/ui_title_flag_yard_v01/reference/`,
+rights: the owner says the photos are free to use):
+- Seen on six real photos from the front and from the low left: three free-standing letters "U", "I", "T" (steel
+  frames with dark teal glass, on short legs); below them one band of yellow letters "WELCOME TO / UNIVERSITY OF
+  INFORMATION TECHNOLOGY" on thin posts; five flagpoles, the middle three with flags (white UIT flag, the national
+  flag, white UIT flag); date palms between the poles; behind, the teal glass slab with a white tower of round balconies
+  and a spiral stair on its right.
+- One dusk photo shows lit edges on the letters and scaffolding beside them: the letters may have been rebuilt, date
+  unknown.
+- **Open:** the photos with the row of white bowl planters show asphalt in front; the photos with the granite plaza and
+  its dark inlaid lines show no planters. Whether both exist today is not known. The owner's AI-sharpened front view
+  (`hero_front_ai_enhanced.webp`), which the title art follows, shows both.
+- Used by the title screen's key art (`ui_title_flag_yard_v01`, a front view, `campus_verified: false`), and now also drawn provisionally on the playable campus under `World/Landscape/SanCo` (`main.tscn`): five flagpoles (`Flagpole0..4`, `san_co_flagpole.tscn`, art `uit_flagpole_v02` and `uit_flag_*_v02`), the `UITSculpture` (`san_co_uit_sculpture.tscn`, art `uit_sanco_letters_v02`), the gold `WelcomeSign` (`san_co_welcome_sign.tscn`, art `uit_sanco_welcome_sign_v02`, "WELCOME TO / UNIVERSITY OF INFORMATION TECHNOLOGY"; letter shapes and post count are game choices), and the `8×8` grey courtyard maze inlaid along the 16 px paving seams (`SanCoGround`, `san_co_ground.tscn`). Exact positions and counts remain provisional game choices (`campus_verified: false`); stray `CampusGroundV02` slivers under the flagpoles (`lawn_7c516110_0`, `pavement_95957e27_0_hole4/5`, `road_12bdbb69_0/1`) are hidden via scene overrides in `main.tscn`.
+  The flag line-up follows the owner's photos: the centre pole is the tallest and flies the national flag, the pole to
+  its right a white UIT flag, the pole to its left a white flag with a blue round emblem, and the two outer poles are
+  bare. **Open:** which emblem the left white flag carries is not known (drawn as a generic blue disc); whether the
+  outer poles ever fly flags is not known. The poles stand a few pixels behind the sculpture so they read as a row
+  behind the letters; the real distance is a game choice.
+  The front follows the same photos: the welcome sign stands right in front of the letters and hides their posts, a
+  clipped hedge runs along the sign's foot (one continuous `uit_sanco_hedge_v02` sprite; its length is a game choice), and six white bowl planters stand in an even row in front; palms grow
+  between and beside the flagpoles. The letters' proportions (block about 0.53 of the sign's width, U and T almost
+  square, wider gap between U and I) are read from the photos; their real size and the number of planters and palms
+  are not measured.
 
 Tòa C (`building_c_v01` draft, then v02 in the game, 2026-11-08) is measured from the 3D site model (NewMap.glb,
 `building_02`):

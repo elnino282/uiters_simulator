@@ -9,6 +9,8 @@ extends RefCounted
 
 ## The look of `peer_id` changed (its room shows the new look to the others).
 signal look_changed(peer_id: int, avatar_json: String)
+## The saved progress of `peer_id` moved on (a quest step, a first visit): ServerDrl awards what it now holds (G12a).
+signal progress_changed(peer_id: int)
 
 const EVENT_KINDS: Array[StringName] = [QuestTracker.TALKED_TO, QuestTracker.VISITED, QuestTracker.PHOTOGRAPHED,
 		QuestTracker.EQUIPPED]
@@ -59,7 +61,22 @@ func owned_options(peer_id: int) -> Array[StringName]:
 		for definition in items:
 			if state.items.has(definition.item_id) and not definition.avatar_option.is_empty():
 				owned.append(definition.avatar_option)
+			if state.items.has(definition.item_id) and not definition.title_text.is_empty():
+				owned.append(definition.item_id)  # a title item (G12b): the wardrobe's title choice
 	return owned
+
+
+## The title items the peer holds, item ID → title text, in the order of `order` (the ĐRL road, G12b).
+func owned_titles(peer_id: int, order: Array[StringName]) -> Dictionary:
+	var out := {}
+	var state := state_of(peer_id)
+	if state == null:
+		return out
+	for item_id in order:
+		for definition in items:
+			if definition.item_id == item_id and not definition.title_text.is_empty() and state.items.has(item_id):
+				out[item_id] = definition.title_text
+	return out
 
 
 func has_card(peer_id: int) -> bool:
@@ -84,16 +101,25 @@ func report(peer_id: int, kind: String, id: String) -> void:
 		_save(peer_id)
 		_wear(peer_id, given)
 	_send(peer_id)
+	if changed:
+		progress_changed.emit(peer_id)
 
 
 ## Gives `item_id` to the peer outside the quests (the headband for 20 makes, G6b): saves and sends the progress.
-## False if the peer is unknown or has it already. Accessories are only unlocked, never put on.
-func grant(peer_id: int, item_id: StringName) -> bool:
+## False if the peer is unknown or has it already. Accessories are only unlocked, never put on. With `notify` false the
+## progress is saved but not sent (several items at once: the caller sends once with send_progress).
+func grant(peer_id: int, item_id: StringName, notify: bool = true) -> bool:
 	if not _players.has(peer_id) or not (_players[peer_id][1] as InventorySystem).give(item_id):
 		return false
 	_save(peer_id)
-	_send(peer_id)
+	if notify:
+		_send(peer_id)
 	return true
+
+
+func send_progress(peer_id: int) -> void:
+	if _players.has(peer_id):
+		_send(peer_id)
 
 
 func forget(peer_id: int) -> void:

@@ -33,7 +33,8 @@ const SLOW_LOOKAHEAD := 20
 ## Slow motion is kept for the last ten seconds (a shot that ties or wins) and for a Siêu sút.
 const SLOW_CLOCK_TICKS := 600
 const YOU := "Bạn"
-const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys", "supers", "saves", "traps"]
+## own_goals: balls this side put into its own goal (the other side's goal, though nobody there shot on target).
+const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys", "supers", "saves", "traps", "own_goals"]
 
 @onready var pitch: FootballPitchView = %Pitch
 @onready var hud: FootballHud = %Hud
@@ -48,6 +49,8 @@ var level_name: String = ""
 var opponent: String = ""
 ## The player's look (FootballWiring sets it before start), or null for the default athlete.
 var my_look: AvatarLook
+## Each side's look as the pitch and the scoreboard show it ([player, computer]), for the result's faces.
+var team_looks: Array[AvatarLook] = [null, null]
 var paused: bool = false
 ## Học chơi: no Esc pause of its own and no end of match.
 var tutorial: bool = false
@@ -112,12 +115,15 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	stats = [_new_stats(), _new_stats()]
 	_moves = [&"", &""]
 	_kick_missed = [false, false]
-	if my_look != null:
-		pitch.set_look(0, my_look)
-	pitch.bind(sim, true, false)
-	sim.contact.connect(_on_contact)
+	# One look per seat for the pitch and the scoreboard heads alike (the computer's from its name).
 	var looks: Array[AvatarLook] = [my_look if my_look != null else VersusArt.look_for("seat0"),
 			VersusArt.look_for("football:%s" % opponent)]
+	if my_look != null:
+		pitch.set_look(0, my_look)
+	pitch.set_look(1, looks[1])
+	pitch.bind(sim, true, false)
+	sim.contact.connect(_on_contact)
+	team_looks = looks
 	hud.setup(VersusArt.new(), FEEL, looks, level_label)
 	(hud.get_node("%RedChip") as Label).text = "XANH"
 	(hud.get_node("%GreenChip") as Label).text = "TRẮNG"
@@ -291,6 +297,8 @@ func _on_contact(kind: StringName, seat: int) -> void:
 			if sim.last_touch == seat and sim.touch_style == sim.last_kick_style and _kick_missed[seat]:
 				_kick_missed[seat] = false
 				stats[seat].on_target += 1
+			if sim.own_goal:
+				stats[1 - seat].own_goals += 1
 			hud.flash_score(seat)
 			hud.show_banner(goal_line())
 		&"buzzer":

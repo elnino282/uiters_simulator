@@ -12,6 +12,34 @@ chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem th�
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
+> **25/11/2026 (PD-072):** chữ thân và chữ UI đổi sang **Be Vietnam Pro** (Medium, Bold; TTF, vẽ nét ở độ phân giải cửa
+> sổ nhờ chế độ co giãn `canvas_items`), cỡ mặc định 10 px logic, `OnlineSubheading` 16 px. Chữ hiển thị
+> (`UiTitleLabel`, `OnlineLogo`, `OnlineHeading`) vẫn là Uiters Pixel v2. Các số đo chữ ở mục 5 bên dưới viết cho
+> Uiters Pixel 16 px và chỉ còn đúng cho chữ hiển thị; số đo mới nằm trong `ui_theme.tres` và `ui_theme_test`.
+> **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
+> `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
+
+> **28/11/2026 (chủ dự án, bản production):**
+> - **Màn logo:** khẩu hiệu viết hoa "CHỌN UIT, CHỌN ĐỂ DẪN ĐẦU" và dòng "NHẤN ĐỂ BẮT ĐẦU" dùng Uiters Pixel Bold
+>   16 px (chữ khối như chữ "UIT" trong logo), vẫn màu xanh logo `#0954d3`. Màn tải Web không còn dòng "Dự án của
+>   sinh viên UIT…"; tiêu đề tab là "UITERS".
+> - **Màn tiêu đề:** không còn nút "Toàn màn hình" (vẫn có trong Esc → Cài đặt). Khung nút rộng vừa các nút đang hiện.
+> - **Đăng nhập = thẻ sinh viên UIT.** Nền là ảnh Sân cờ của màn tiêu đề (`ui_title_flag_yard_v01`) dưới lớp phủ
+>   `#222034` alpha 0.50. Thẻ rộng 320, viền mực 2 px, nền giấy; dải đầu **xanh UIT `#0954d3`** (viền dưới `#0f2c96`)
+>   với chữ "UITERS" Uiters Pixel Bold 32 màu trắng và "THẺ SINH VIÊN"; ô ảnh thẻ là chân dung linh vật **Đậu Đậu** 88×88 đúng
+>   từng pixel (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống; nút "Đăng nhập bằng Google"; dòng "Dùng tài khoản sinh viên UIT".
+>   Không còn "v0.1" và "Chỉ nhận email @gm.uit.edu.vn". **Đây là ngoại lệ của mục 1** (không dùng xanh dương): xanh
+>   UIT chỉ dùng trên tấm thẻ này, đúng quy tắc "dải màu thương hiệu chỉ cho vật mang thương hiệu UIT" của STYLE_GUIDE.
+>   Thay cho khung Figma 56:42 và ghi chú audit Sprint 3 về màn đăng nhập bên dưới.
+> - **HUD trong phòng gọn lại** để nhường màn hình cho campus (thay số đo ở mục "HUD trong phòng"). Biến thể theme mới
+>   `HudChip`: nền giấy, viền gỗ 1 px, lề trong 6/2. Các thẻ cách mép 8 px.
+>   - Phòng: một dòng "Phòng UIT chung · 8/20" (phòng riêng thêm nút "Sao chép mã").
+>   - Đồng hồ: một dòng "T7 28/11 · 01:26"; dòng "Đêm · Khám phá 44%" chỉ hiện 4 giây khi buổi hoặc phần trăm đổi.
+>   - Chat: khi đóng (có bàn phím) chỉ còn thẻ phím "Enter Chat"; có tin mới thì hiện 2 dòng cuối trong 8 giây rồi ẩn.
+>     Mở ra vẫn là khung gỗ 220 px như cũ. Trên màn cảm ứng khung giữ ô nhập để chạm vào.
+>   - Phím nhanh: thẻ mỏng; chữ "Bản đồ", "Menu" hiện 10 giây đầu rồi chỉ còn hai phím M, Esc.
+>   - Không có hiệu ứng mờ dần: thẻ hiện hoặc ẩn hẳn (mục 1).
+
 ## 1. Quyết định UI-1 (06/11/2026)
 
 - Hướng: **A · Sổ tay gỗ thuần**, **không dùng xanh dương** (đã bỏ dải xanh UIT ngày 06/11/2026). Bản sắc
@@ -199,7 +227,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 Số đo là một nửa frame Figma. Lớp phủ `#222034` alpha 0.70 như màn Chọn phòng. Tiêu đề "Tạo nhân vật" (Bold 32)
 trong khung gỗ `OnlineTitlePanel` ở trên giữa (y 8). Ba bảng `OnlinePanel` từ y 56 tới 352:
 
-- **Xem trước** (x 20, rộng 150): paperdoll phóng ×4 trong ô 85×160 (`AvatarSlot`: nền `#dfbf8a`, viền 1 px
+- **Xem trước** (x 20, rộng 150): paperdoll phóng ×4 trong ô 106×160 (`AvatarSlot`: nền `#dfbf8a`, viền 1 px
   `#987051`); nút `<` `>` 32×22 xoay nhân vật (`>` quay sang phải trước); "Ngẫu nhiên" ở đáy.
 - **Tùy biến** (x 180, rộng 260): mỗi hàng là nhãn 60 px (Bold) rồi `<` ô 98×22 `>`; "Màu tóc" 6 ô màu và
   "Màu da" 3 ô màu 18×18 (`AvatarSwatch`: viền 1 px `#987051`, ô đang chọn viền 2 px `#222034`). "Phụ kiện mở
@@ -257,11 +285,55 @@ Tab đầu của menu (GDD #14), mở bằng phím I khi đang đi lại. Số �
 - **Bảng** `OnlinePanel` từ (25, 52) tới (615, 352), ba cột cách nhau 8 px:
   - **Thẻ** (rộng 160): đầu thẻ, chân dung, tên, ngành, "Khóa 2026" như màn Tạo nhân vật; ô "Thẻ SV" với "Đã nhận ·
     đeo dây" hoặc "Chưa nhận · đến quầy tòa A"; "Đã nhận" liệt kê đồ có kèm lựa chọn ngoại hình (tên lựa chọn, nơi nhận).
-  - **Xem trước** (rộng 130): paperdoll ×4 trong ô 85×160, nút `<` `>`.
+  - **Xem trước** (rộng 130): paperdoll ×4 trong ô 106×160, nút `<` `>`.
   - **Tủ đồ** (rộng 250): "Áo" và "Quần" `<` ô 98×22 `>` (polo UIT chỉ có khi đã nhận); "Phụ kiện": đồ đã có trước,
     mỗi dòng là một nút `AvatarSlotButton` (nhấn để đội hoặc bỏ, ghi "Đang đội · nhấn để bỏ" / "Nhấn để đội"), đồ khóa
     hiện gợi ý mở khóa. Đáy: "Hoàn tác" (phụ) và "Lưu" (chính), dòng báo lỗi ngay trên.
 - I hoặc Esc đóng màn. Tóc và màu da không đổi ở đây.
+
+#### Trang Tủ đồ "Sân khấu nhân vật" (28/11/2026, thay bố cục ba cột G5b/G12d)
+
+Trang con thứ hai của tab đầu (sau "Thẻ SV"). Trang rộng 552 px. Bên trái là sân khấu, bên phải là kho đồ, hai cột
+cách nhau 10 px. Trên trang không có chữ nhỏ hơn 8 px (`wardrobe_screen_test` có kiểm tra điều này).
+
+- **Sân khấu** (`WardrobeStage`, 196×208, viền mực 1 px):
+  - Vẽ theo pixel nguyên và không dùng alpha. Tường `#dfbf8a` có vân ván `#c49a6c` cách nhau 16 px. Vầng sáng sau
+    nhân vật là hình tròn bậc thang `#eee5cf`. Sàn `#987051` từ y 150, chân tường và khe ván `#674c3b`.
+  - Bệ gỗ là elip 92×18: mặt `#c49a6c`, cạnh và bóng `#674c3b`.
+  - Paperdoll phóng ×4, đứng giữa bệ, có bảng tên như ngoài thế giới.
+  - Nhân vật tự xoay một phần tư vòng mỗi 2,5 s và thôi tự xoay khi người chơi bấm `<` `>`. Mỗi lần mở màn, nhân vật
+    quay mặt ra trước và lại tự xoay.
+  - Khi mặc một món: nhân vật quay ra trước, nhảy 4 px trong 0,24 s, và 8 đốm chữ thập (`#fbfcff` / `#e5ac69`) bung
+    từ bán kính 22 đến 50 px trong 0,4 s. Ô đang mặc của danh mục đó nảy (scale 1,15).
+- **Ô đang mặc:** 10 nút 26×26 (nền `#eee5cf`, viền `#674c3b`), icon 24 px để nguyên cỡ.
+  - Bên trái: Mũ, Kính, Tóc, Màu, Danh hiệu. Bên phải: Áo, Quần, Balo, Cầm tay, Thẻ.
+  - Ô của danh mục đang chọn viền 2 px `#e5ac69`.
+  - Ô trống hiện icon của danh mục, nhuộm tối.
+  - Bấm vào ô thì mở danh mục đó. Tooltip ghi "Danh mục: món".
+- **Dưới sân khấu:** nút `<` `>` 24×22, "Năm N" (Bold 10), "x / y ĐRL" (8, `#987051`) và thanh năm cao 6 px.
+- **Tab danh mục:**
+  - 10 nút 32×28, mỗi nút chỉ có icon 24 px. Tên danh mục là tooltip.
+  - Tab thường: nền `#dfbf8a`. Tab đang chọn: nền `#e5ac69`, viền mực 2 px.
+  - Icon của từng tab: mũ tân sinh viên, áo thun v03, quần jeans, balo UIT đỏ, bằng tốt nghiệp, thẻ SV, danh hiệu,
+    kính tròn, tóc ngắn, bảng màu v03.
+- **Dòng đếm:** "Áo · đã có x/y" (Bold 10) và "Q / E đổi mục · Enter mặc" (8).
+- **Lưới:** 6 cột, ô 50×50 cách nhau 4 px, nằm trong `ScrollContainer`. Icon phóng ×2 thành 48 px.
+  - Đồ đã có: nền `#dfbf8a`. Rê chuột thì nền đổi `#eee5cf`.
+  - Đồ khóa: nền `#c7c7b3`, viền `#696a6a`, icon tối, ổ khóa ở góc trên phải. Điều kiện mở khóa nằm ở tooltip và thẻ
+    chi tiết, không viết trong ô.
+  - Đang mặc: viền mực 2 px và dấu tick ở góc trên phải. Đồ mới: chấm đỏ ở góc trên trái.
+  - Đồ sự kiện: ruy băng "Giới hạn" (Bold 8, chữ `#eee5cf` trên `#c46c56`) ở đáy ô.
+  - Màu tóc: ô màu 30×30 viền mực.
+- **Thẻ chi tiết** (nền `#dfbf8a`, viền mực):
+  - Icon ×2 trên ô 50×50 nền `#eee5cf`.
+  - Tên (Bold 12). Chip nguồn (8): `received_at` của món; "Có sẵn" cho đồ cơ bản; "Mở khóa: …" cho đồ khóa.
+  - Mô tả (9, tối đa 2 dòng). Đồ cơ bản ghi "Lựa chọn … có sẵn từ khi tạo nhân vật."
+  - Nút "Mặc" / "Cởi" 52×24, chữ Bold, nền `#e5ac69`.
+  - Món đang mặc không cởi được thì nút được thay bằng chip "Đang mặc" kèm tick (chữ `#527a49` trên `#eee5cf`), không
+    để nút xám.
+  - Danh mục đang để trống: icon danh mục nhuộm tối và dòng "Đang để trống · chọn một món ở trên để mặc."
+- **Icon áo v03** (`ui_wardrobe_icons_v03`): áo thun, sơ mi, hoodie, áo mưa và áo cử nhân có dáng riêng. Ở v02 cả
+  năm chiếc đều vẽ dáng polo.
 
 ### HUD trong phòng (G2c, Figma 57:76)
 
@@ -334,16 +406,18 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 ### Màn hình tiêu đề
 
-- **Từ audit Sprint 3 (24/11/2026):** tên hiện trên màn là **UITERS**. Nền là ảnh cổng A của chính game
-  (`assets/ui/title/title_gate_a_v01.png`, 960×360, lia ngang 6 px/s rồi quay lại). Tên nằm trên bảng gỗ
-  `OnlineTitlePanel` ở trên, sáu chữ `OnlineLogo` rời nhau; phụ đề "Đời sống sinh viên UIT · Online" (`OnlineTitle`) bên dưới. Panel nút ở dưới.
-  Chuyển động chỉ dùng dịch chuyển nguyên pixel và đổi màu trong palette, không dùng alpha: bảng tên rơi xuống và panel
-  nút trồi lên trong 0,45 s (nảy nhẹ), phụ đề tự gõ trong 0,9 s, mỗi 3,5 s một vệt sáng `#c46c56` chạy qua từng chữ
-  (0,07 s mỗi chữ), bấm Bắt đầu thì hai dải `#222034` đóng lại theo bước 20 px trong 0,3 s rồi mới vào game.
+- **Từ 25/11/2026 (Opening Experience):** nền là tranh Sân cờ `assets/ui/title/ui_title_flag_yard_v01.png` (640×360,
+  đứng yên, vì ảnh thật ở màn tải Web chuyển thành đúng tranh này). Các nút xếp một hàng ngang (mỗi nút 144×24, cách 4)
+  trong panel ở đáy màn; panel không được che ba lá cờ, ba chữ U I T, dòng chữ vàng và hàng chậu cây (`ui_screens_test`
+  kiểm tra). Bảng tên UITERS của audit Sprint 3 (bảng gỗ, sáu chữ, phụ đề tự gõ, vệt sáng) đã bỏ khỏi màn này theo yêu
+  cầu chủ dự án (25/11/2026); tên game hiện ở màn tải Web và màn đăng nhập. Ảnh cổng A cũ (`title_gate_a_v01.png`) còn
+  giữ nhưng không dùng.
+- Chuyển động chỉ dùng dịch chuyển nguyên pixel, không dùng alpha: panel nút trồi lên trong 0,45 s (nảy nhẹ), bấm
+  Bắt đầu thì hai dải `#222034` đóng lại theo bước 20 px trong 0,3 s rồi mới vào game.
   `animate = false` cho màn đứng yên (test, bản xem trước).
 - `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Toàn màn
   hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
-  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng trống dưới các nút dành cho lý do khóa.
+  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
 - Phóng hình (PD-069, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
   chiều cao cửa sổ, pixel khi đó không đều hẳn. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
 - Tiếp tục (VS6, 11/11/2026): khóa ("Chưa có bản lưu") khi chưa có file lưu. Có bản lưu thì mở khóa và nhận focus đầu

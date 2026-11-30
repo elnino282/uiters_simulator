@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_sanco_hedge_v02",
+  "kind": "prop",
+  "status": "review",
+  "description": "Sân cờ hedge: one continuous 160 px clipped hedge with a scalloped top of leaf clumps, lit top face over a front face, contact shadow; replaces five uit_hedge_v01 segments whose outlines showed a seam every 32 px.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 162,
+    "height": 15,
+    "frame_width": 162,
+    "frame_height": 15
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn by Claude Code (game/art_source/uit_sanco_hedge_v02/draw_hedge_v02.py), 2026-11-27, at the owner's request (PR 99: redraw the Sân cờ hedge without seams). No image model and no paid API. Palette upl_core_v1 only, binary alpha.",
+  "rights": "Original art made for this project at the owner's request, after the owner's own photos of the Sân cờ.",
+  "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; length and position unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/landscape/uit_sanco_hedge_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 162,
+        "height": 15,
+        "frame_width": 162,
+        "frame_height": 15
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/world/san_co_hedge.tscn"
+  ]
+}

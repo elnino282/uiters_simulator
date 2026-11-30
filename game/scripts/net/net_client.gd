@@ -50,6 +50,12 @@ signal round_result(result: Dictionary)
 signal board_received(board: Dictionary)
 ## The player's daily challenges (ServerDaily.state, PD-070): sent on entering a room and after each saved round.
 signal daily_received(state: Dictionary)
+## The player's ĐRL (ServerDrl.state, G12a): on entering a room and after each award; `gained` is what was just added.
+signal drl_received(state: Dictionary)
+## Another room member's mini card (G12c).
+signal profile_received(profile: Dictionary)
+## A line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
+signal announcement(text: String, celebrate: bool)
 
 const SEND_RATE := 20.0
 ## set_away(true) without a level: some private interior.
@@ -124,7 +130,8 @@ func connect_to(url: String) -> Error:
 			[lobby.room_info_received, _on_room_info], [lobby.joined, _on_joined],
 			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count],
 			[lobby.round_result_received, _on_round_result], [lobby.board_received, _on_board],
-			[lobby.daily_received, _on_daily]]:
+			[lobby.daily_received, _on_daily], [lobby.drl_received, _on_drl],
+			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -323,6 +330,30 @@ func _on_daily(state_json: String) -> void:
 	var state: Variant = JSON.parse_string(state_json)
 	if state is Dictionary:
 		daily_received.emit(state)
+
+
+func _on_profile(profile_json: String) -> void:
+	var profile: Variant = JSON.parse_string(profile_json)
+	if profile is Dictionary:
+		profile_received.emit(profile)
+
+
+## The student card was swiped at the gate (G12c): the server counts the day's check-in.
+func report_checkin() -> void:
+	if is_online() and room != null:
+		lobby.report_checkin()
+
+
+## Asks for another member's mini card (G12c).
+func request_profile(other_peer: int) -> void:
+	if is_online() and room != null:
+		lobby.request_profile(other_peer)
+
+
+func _on_drl(state_json: String) -> void:
+	var state: Variant = JSON.parse_string(state_json)
+	if state is Dictionary:
+		drl_received.emit(state)
 
 
 func _on_board(board_json: String) -> void:

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_logo_uit_mark_v02",
+  "kind": "ui",
+  "status": "integrated",
+  "description": "The UIT logo as a one-colour pixel mark on white, 88x88, opaque: ui_logo_uit_mark_v01 with its paper ground made white, pixel for pixel. The boot splash shows it on its white screen, and the Web loading page shows the same file.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 88,
+    "height": 88,
+    "frame_width": 88,
+    "frame_height": 88
+  },
+  "campus_verified": false,
+  "provenance": "Built by game/art_source/ui_logo_uit_pixel_v01/make_logo.py (Claude Code) on 2026-11-25 from the owner's logo file game/references/opening/logo-uit-logo-truong-dai-hoc-cong-nghe-thong-tin-2.webp: the blue is keyed out of the file's checkerboard, reduced by area coverage to 88x88 (a pixel is on from 38 % coverage) and drawn in the palette's UIT blues (0954d3, edge pixels 0f2c96) on paper eee5cf. No image model; nothing of the shape is invented. The word UIT under the mark is drawn by hand in the same place (the reduction clipped the I). Known rough spot: the striped arc at the top left aliases at this size. The 88x88 file is the badge's inside, cut by the same script (2026-11-25, when the splash moved from a badge on ink to the kit's wood panel after the owner's review). The white ground is the owner's choice of 2026-11-25 for the splash and the loading page; white is outside upl_core_v1 on purpose.",
+  "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it in the boot splash on 2026-11-25. A student project, not an official product of the university.",
+  "reviewer": "Project owner, asked for the white ground on 2026-11-25",
+  "files": [
+    {
+      "path": "game/assets/ui/boot/ui_logo_uit_mark_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 88,
+        "height": 88,
+        "frame_width": 88,
+        "frame_height": 88
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/art_source/ui_logo_uit_pixel_v01/mark_v2.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 88,
+        "height": 88,
+        "frame_width": 88,
+        "frame_height": 88
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "ui_logo_uit_mark_v01"
+  ],
+  "integration": [
+    "game/scenes/boot/splash.tscn"
+  ]
+}

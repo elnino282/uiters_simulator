@@ -1,0 +1,42 @@
+{
+  "frames": 6,
+  "fps": 7,
+  "hoist_y": 5,
+  "margin_y": 3,
+  "frame_size": {
+    "vn": [
+      19,
+      19
+    ],
+    "uit": [
+      17,
+      18
+    ],
+    "emblem": [
+      17,
+      18
+    ]
+  },
+  "files": {
+    "uit_flagpole_v02": [
+      7,
+      72
+    ],
+    "uit_flagpole_tall_v02": [
+      7,
+      86
+    ],
+    "uit_flag_vn_v02_sheet": [
+      114,
+      19
+    ],
+    "uit_flag_uit_v02_sheet": [
+      102,
+      18
+    ],
+    "uit_flag_emblem_v02_sheet": [
+      102,
+      18
+    ]
+  }
+}

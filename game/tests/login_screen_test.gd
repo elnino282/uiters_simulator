@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/login_screen_test.gd
-## G3 UI (Figma 56:42): the login screen's layout and Figma copy, its desktop modes (dev name or "Web only"), the Web
+## G3 UI (student card, owner 2026-11-28): the login screen's layout and copy, its desktop modes (dev name or "Web only"), the Web
 ## mode without a client ID, refusals, and the shell flow against a real dev-login server: connect → login screen
 ## holding the controls → log in → room screen with the account's name.
 
@@ -8,11 +8,13 @@ const LOGIN_SCREEN := "res://scenes/ui/login_screen.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_login_settings.cfg"
 const SAFE := Rect2(8, 8, 624, 344)
+const CARD := "Panel/Rows/Body/Rows/"
+## The copy around the student card (owner, 2026-11-28; the card itself is StudentCard, G12c); it replaces Figma 56:42.
 const FIGMA_TEXT := {
-	"Logo": "UITERS", "Subtitle": "Đời sống sinh viên UIT · Online", "Panel/Rows/Greeting": "Chào Uiter!",
-	"Panel/Rows/Intro": "Đăng nhập bằng tài khoản trường để nhận thẻ sinh viên.",
-	"Panel/Rows/Google": "Đăng nhập Google UIT", "Panel/Rows/Footer": "Chỉ nhận email @gm.uit.edu.vn", "Version": "v0.1",
+	CARD + "Intro": "Đăng nhập để nhận thẻ sinh viên của bạn.",
+	CARD + "Google": "Đăng nhập bằng Google", CARD + "Footer": "Dùng tài khoản sinh viên UIT",
 }
+const UIT_BLUE := "0954d3"
 
 
 func run_tests() -> void:
@@ -22,9 +24,10 @@ func run_tests() -> void:
 
 
 func _fits(control: Control) -> bool:
-	var width := text_width(control.get("text"), control is Button or control.theme_type_variation in [&"OnlineTitle", &"OnlineLogo"])
-	if control.theme_type_variation == &"OnlineLogo":
-		width *= 3.0
+	var width := text_width(control.get("text"), control is Button or control.theme_type_variation in [&"OnlineTitle", &"OnlineOnDark"])
+	if control.get_parent() is StudentCard:  # the card's labels have their own fonts and sizes
+		width = control.get_theme_font(&"font").get_string_size(control.get("text"), HORIZONTAL_ALIGNMENT_LEFT, -1,
+				control.get_theme_font_size(&"font_size")).x
 	var room := control.size.x
 	if control is Button:
 		room -= control.get_theme_stylebox(&"normal").get_minimum_size().x
@@ -40,8 +43,9 @@ func _test_screen() -> void:
 	await ticks(2)
 	check(not screen.visible, "The login screen starts hidden")
 	for path: String in FIGMA_TEXT:
-		check_eq(screen.get_node(path).get("text"), FIGMA_TEXT[path], "Figma copy: " + path)
-	check(not (screen.get_node("Panel/Rows/Guest") as Control).visible, "The guest button is hidden")
+		check_eq(screen.get_node(path).get("text"), FIGMA_TEXT[path], "Card copy: " + path)
+	check(screen.get_node_or_null("Version") == null, "No version tag on the production screen")
+	check(not (screen.get_node(CARD + "Guest") as Control).visible, "The guest button is hidden")
 	check(not (screen.get_node("Settings") as Control).visible, "Cài đặt is hidden until G10")
 	var devs := record(screen.dev_login_requested)
 
@@ -54,12 +58,20 @@ func _test_screen() -> void:
 	var panel := (screen.get_node("Panel") as Control).get_global_rect()
 	check(SAFE.encloses(panel), "The panel stays in the safe margin (%s)" % panel)
 	check_eq(panel.position, panel.position.round(), "The panel sits on whole pixels")
-	check_eq((screen.get_node("Panel") as Control).get_theme_stylebox(&"panel").region_rect, Rect2(0, 0, 48, 48), "The panel is the kit's wood frame")
+	check_eq(panel.get_center().x, 320.0, "The card is centred")
+	var card := screen.get_node("%Card") as StudentCard
+	check(card != null and card.text_of(&"title") == StudentCard.TITLE, "The card is the shared student card (G12c)")
+	check_eq(StudentCard.UIT_BLUE.to_html(false), UIT_BLUE, "its band is the UIT blue")
+	check(card.text_of(&"name").is_empty() and card.text_of(&"mssv") == StudentCard.NO_MSSV, "with its fields empty before signing in")
+	var photo := card.photo().get_node("Picture") as TextureRect
+	check(photo.texture.resource_path.ends_with("ui_portrait_dau_dau_v01.png"), "The card's photo is Đậu Đậu, the UIT mascot (owner, 2026-11-28)")
+	check(photo.visible and photo.size == card.photo().size, "filling the card's photo slot")
+	check_eq((screen.get_node("Backdrop") as TextureRect).texture.get_size(), Vector2(640, 360), "Behind it is the Sân cờ key art, one screen exactly")
 	for node in screen.find_children("*", "Control", true, false):
 		var control := node as Control
 		if control.is_visible_in_tree() and (control is Button or (control is Label and (control as Label).autowrap_mode == TextServer.AUTOWRAP_OFF)):
 			check(_fits(control), "Text fits: %s '%s'" % [control.name, control.get("text")])
-	check((screen.get_node("Panel/Rows/Intro") as Label).get_line_count() <= 2, "The intro needs at most two lines")
+	check((screen.get_node(CARD + "Intro") as Label).get_line_count() <= 2, "The intro needs at most two lines")
 	dev_name.text = "x"
 	(screen.get_node("%DevLogin") as Button).pressed.emit()
 	check(devs.is_empty() and screen.status_text() == LoginRules.refusal_text(LoginRules.Refusal.BAD_NAME), "A bad name is not sent")

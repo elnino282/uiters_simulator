@@ -80,6 +80,16 @@ static func dev_login(args: PackedStringArray, is_release: bool = OS.has_feature
 	return args.has("--dev-login") and not is_release
 
 
+## `--dev-mssv=<8 digits>`: the student number dev logins get (G12c); never in a release export.
+static func dev_mssv(args: PackedStringArray, is_release: bool = OS.has_feature("template_release")) -> String:
+	return "" if is_release else LoginRules.mssv_from_email(_arg(args, "--dev-mssv") + "@")
+
+
+## `--event-now=<id>`: run that seasonal event whatever the date (G12e); never in a release export.
+static func event_now(args: PackedStringArray, is_release: bool = OS.has_feature("template_release")) -> StringName:
+	return &"" if is_release else StringName(_arg(args, "--event-now"))
+
+
 ## `--port <n>` / `--port=<n>` in `args`, else DEFAULT_PORT. A value outside 1…65535 is ignored.
 static func pick_port(args: PackedStringArray) -> int:
 	var value := _arg(args, "--port")

@@ -28,7 +28,7 @@ func _test_rule() -> void:
 func _test_window() -> void:
 	var window := Window.new()
 	window.content_scale_size = BASE
-	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	window.size = Vector2i(1280, 720)
 	root.add_child(window)
 	await ticks(1)
@@ -44,7 +44,7 @@ func _test_window() -> void:
 	# The title screen and the shell apply the rule every frame: a resized window sends no signal in viewport mode.
 	var size := root.size
 	var stretch := root.content_scale_stretch
-	for scene: String in ["res://scenes/ui/title_screen.tscn", "res://scenes/main/game.tscn"]:
+	for scene: String in ["res://scenes/boot/splash.tscn", "res://scenes/ui/title_screen.tscn", "res://scenes/main/game.tscn"]:
 		var node := (load(scene) as PackedScene).instantiate()
 		if node is TitleScreen:
 			(node as TitleScreen).handle_navigation = false

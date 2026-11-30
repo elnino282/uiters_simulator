@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_mode_menu.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_court_view.gd" id="2_court"]
+
+[node name="BadmintonModeMenu" instance=ExtResource("1_base")]
+metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), badminton copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_court")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Heading" parent="TitleFrame"]
+text = "Sân cầu lông"
+
+[node name="Title" parent="Npc1v1Card/Rows/Head"]
+text = "Đấu máy 1v1"
+
+[node name="Line1" parent="Npc1v1Card/Rows"]
+text = "Chạm 7 điểm · 3 độ khó · không tính Elo"
+
+[node name="Line1" parent="Friend1v1Card/Rows"]
+text = "Online trong phòng · sắp có cho cầu lông"
+
+[node name="Title" parent="TutorialCard/Row/Text"]
+text = "Cách chơi"
+
+[node name="Line1" parent="TutorialCard/Row/Text"]
+text = "Phím bấm · các cú đánh · cách khắc chế · thể lực"
+
+[node name="Tutorial" parent="TutorialCard/Row"]
+text = "Xem"
+
+[node name="Title" parent="Offer/Center/Card/Rows"]
+text = "Lần đầu chơi cầu lông?"
+
+[node name="Line" parent="Offer/Center/Card/Rows"]
+text = "Xem Cách chơi một phút: các phím, cú đánh nào khắc cú nào, và vì sao không nên bấm đánh liên tục."
+
+[node name="OfferYes" parent="Offer/Center/Card/Rows/Buttons"]
+text = "Xem cách chơi"

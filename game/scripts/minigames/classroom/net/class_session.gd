@@ -71,6 +71,9 @@ var send: Callable
 var audience: Callable
 ## The Unix time in seconds (the subject of the day); tests give their own.
 var now_unix: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## A person's avatar_json (ServerClassroom passes ServerLogin.avatar_of): the board rows carry it as "look" (an NPC's
+## row carries its look_seed instead), so the podium shows everyone as they look in the room.
+var avatar_of: Callable = func(_peer_id: int) -> String: return ""
 ## Question IDs the room has seen (kept across lessons: ID → true).
 var seen: Dictionary = {}
 var subject: StringName = &""
@@ -680,7 +683,8 @@ func _board_for(member: Member, ranked: Array, rows: int) -> Dictionary:
 	var top: Array = []
 	for index in mini(rows, ranked.size()):
 		var other: Member = ranked[index]
-		top.append({"name": other.name, "score": other.score, "bot": other.bot != null, "me": other == member})
+		top.append({"name": other.name, "score": other.score, "bot": other.bot != null, "me": other == member,
+				"look": avatar_of.call(other.peer) if other.bot == null else "", "look_seed": other.look_seed})
 	var rank := ranked.find(member)
 	return {
 		"number": _index + 1, "total": _questions.size(), "top": top, "rank": rank + 1, "count": ranked.size(),
@@ -775,9 +779,13 @@ func _result(now_ms: int) -> void:
 			board["passed"] = ClassRules.lesson_passed(member.correct, _questions.size(), _params)
 			board["next_ms"] = _params.result_ms
 			if on_result.is_valid():
+				var peers: Array = []
+				for other: Member in ranked:
+					if other.bot == null and other.peer != member.peer:
+						peers.append(other.peer)
 				board.merge(on_result.call(member.peer, {"subject": String(subject), "score": member.score,
 						"correct": member.correct, "total": _questions.size(), "rank": board.rank, "count": board.count,
-						"passed": board.passed}))
+						"passed": board.passed, "peers": peers}))
 			send.call(member.peer, &"result", board)
 	_send_state()
 

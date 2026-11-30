@@ -43,6 +43,13 @@ const MAX_SNAPSHOTS := 16
 		title = value
 		if is_node_ready():
 			_overhead.set_title(value)
+## The school-year badge (G12b, PD-076): 1 to 4, 5 once graduated, 0 for none yet; set by the server, shown before
+## the name.
+@export var year: int = 0:
+	set(value):
+		year = value
+		if is_node_ready():
+			_overhead.set_year(value)
 ## The level the player is in; "" is the campus. Elsewhere this node is not drawn (PD-050).
 @export var level_id: StringName = &"":
 	set(value):
@@ -80,6 +87,7 @@ func _ready() -> void:
 	position = net_position
 	_overhead.set_display_name(display_name)
 	_overhead.set_title(title)
+	_overhead.set_year(year)
 	_apply_look()
 	_update_visibility()
 

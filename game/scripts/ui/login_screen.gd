@@ -1,7 +1,8 @@
 class_name LoginScreen
 extends Control
-## The login screen (G3, Figma 56:42 "01 · Vào game", half scale): the gate under a sky, the UITERS logo and a wood
-## panel. On the Web build Google's own sign-in button sits over the "Đăng nhập Google UIT" slot (GoogleSignInWeb);
+## The login screen (G3; owner 2026-11-28): the shared UIT student card (StudentCard, G12c) over the Sân cờ key art,
+## the mascot Đậu Đậu as its photo and the card's fields empty until the player signs in. On the Web build Google's own sign-in button sits over the
+## "Đăng nhập bằng Google" slot (GoogleSignInWeb);
 ## a desktop build cannot show Google's sign-in, so a development server offers a name field instead. Only a view: it
 ## emits what the player chose and shows the server's answer. The guest button and Cài đặt are hidden for now.
 
@@ -10,6 +11,8 @@ signal token_received(token: String)
 signal offline_requested
 
 const WAITING := "Đang đăng nhập…"
+## The photo of the card before signing in: Đậu Đậu, the UIT panda mascot (owner, 2026-11-28).
+const MASCOT := preload("res://assets/ui/login/ui_portrait_dau_dau_v01.png")
 const WEB_ONLY := "Đăng nhập Google chỉ có trên bản Web"
 const ANDROID_OAUTH_PENDING := "Đăng nhập Google trên app Android sắp có"
 const NO_CLIENT_ID := "Máy chủ chưa cấu hình đăng nhập Google"
@@ -20,6 +23,7 @@ var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
 
 @onready var _google: Button = %Google
+@onready var _card: StudentCard = %Card
 @onready var _dev_row: Control = %DevRow
 @onready var _dev_name: LineEdit = %DevName
 @onready var _dev_button: Button = %DevLogin
@@ -30,6 +34,8 @@ var _compose_bar: TouchComposeBar
 
 func _ready() -> void:
 	hide()
+	_card.show_card({})
+	_card.show_picture(MASCOT)
 	_dev_button.pressed.connect(_submit_dev)
 	_dev_name.text_submitted.connect(func(_text: String) -> void: _submit_dev())
 	_offline.pressed.connect(offline_requested.emit)

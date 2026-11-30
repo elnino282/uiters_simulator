@@ -3,7 +3,8 @@ extends Control
 ## 06 · Kết quả piano (G7, Figma 59:49, half scale) under "Hoàn thành!". Left, the play: the letter, the song and
 ## difficulty, the score, "Kỷ lục mới!", accuracy, the longest combo, Perfect / Good / Miss, the headphones line
 ## (unlocked by a play graded A), and Chơi lại, Chọn bài khác, Rời đàn. Right, the leaderboard of this song and
-## difficulty with a status line while the server saves and loads, or when the play was not saved.
+## difficulty with a status line while the server saves and loads, or when the play was not saved. With the player's look
+## (show_player; character sync S8b) their portrait stands before the letter.
 
 signal replay_requested
 signal songs_requested
@@ -33,6 +34,12 @@ func _ready() -> void:
 		box.draw_rect(Rect2(Vector2.ZERO, box.size), INK)
 		box.draw_rect(Rect2(Vector2(2, 2), box.size - Vector2(4, 4)), BOX))
 	box.move_child(%Letter, -1)
+
+
+## The player's portrait (LookPortrait, as they look on campus) before the letter.
+func show_player(look: AvatarLook) -> void:
+	(%Portrait as LookPortrait).show_look(look)
+	(%Portrait as Control).show()
 
 
 ## Keyboard focus on Chơi lại (the wiring calls it when the result opens in the game).

@@ -60,6 +60,11 @@ func current_tab() -> Tab:
 	return _tabs.current_tab as Tab
 
 
+## A red dot on a tab (G12d: new items in the wardrobe), or none.
+func set_tab_dot(tab: Tab, on: bool) -> void:
+	_tabs.set_tab_icon(tab, WardrobeScreen.NEW_DOT if on else null)
+
+
 func page(tab: Tab) -> Control:
 	return _pages.get(tab)
 

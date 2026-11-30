@@ -12,6 +12,9 @@ const COURT_ART := "res://data/minigames/basketball/side_court_v02.json"
 const ATHLETE_FRAMES := "res://data/minigames/basketball/athlete_v02_frames.json"
 const CATALOG: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 const SWAP_SHADER: Shader = preload("res://assets/characters/paperdoll_swap.gdshader")
+const HEADGEAR_DIR := "res://assets/minigames/shared/headgear_v02/mg_headgear_%s_v02.png"
+## Every headgear overlay shares one canvas whose (28, 26) is the athlete's `head` anchor (make_paperdoll_v03.py, HG2_ANCHOR).
+const HEADGEAR_ORIGIN := Vector2(-28.0, -26.0)
 const TEAMS: PackedStringArray = ["red", "green"]
 
 ## The court set's table.
@@ -87,6 +90,12 @@ func anchor(anim_name: StringName, kind: String, index: int) -> Vector2:
 	return vector(points[clampi(index, 0, points.size() - 1)])
 
 
+## How far frame `index` of `anim_name` leans the top of the head forward (px, the frames' `head_tilt`).
+func tilt(anim_name: StringName, index: int) -> int:
+	var tilts: Array = anim(anim_name).get("head_tilt", [])
+	return int(tilts[clampi(index, 0, tilts.size() - 1)]) if not tilts.is_empty() else 0
+
+
 ## The layer sheets of an athlete, back to front (body, jersey, hair). A mirrored athlete (facing left) wears the
 ## jersey's `left` sheet, whose number is pre-flipped so it reads right once mirrored.
 func athlete_layers(team: int, hair_style: StringName, mirrored: bool) -> Array[Texture2D]:
@@ -115,12 +124,50 @@ static func swap_material(look: AvatarLook) -> ShaderMaterial:
 	return material
 
 
+## The look's glasses and hat as `[texture, over_hair]` (PD-080, art v02): the glasses go under the hair (their arm
+## tucks into it; no hair style covers the eyes), the hat over it.
+static func headgear_entries(look: AvatarLook) -> Array[Array]:
+	if look == null:
+		return []
+	var out: Array[Array] = []
+	for kind: StringName in [&"glasses", &"accessory"]:
+		var id := look.get_id(kind)
+		var path := HEADGEAR_DIR % String(id)
+		if not id.is_empty() and ResourceLoader.exists(path):
+			out.append([load(path) as Texture2D, kind == &"accessory"])
+	return out
+
+
+## Where an overlay's top-left corner goes on a frame whose `head` anchor is `head` and whose head leans `tilt` px
+## (measured on all three athlete sheets): a hat follows the top of the head, which leans floor(tilt / 2) px further
+## than the anchor; the glasses follow the eyes, which the anchor follows except on odd forward tilts (the anchor is
+## rounded half a pixel forward there, the eyes are not).
+static func headgear_position(entry: Array, head: Vector2, tilt: int) -> Vector2:
+	var lean := floori(tilt / 2.0) if bool(entry[1]) else (-1 if tilt > 0 and tilt % 2 == 1 else 0)
+	return (head + HEADGEAR_ORIGIN + Vector2(lean, 0.0)).round()
+
+
+## Draws the `over_hair` (or under-hair) overlays of `entries` in an already-oriented canvas (`AthleteView._draw`).
+## The caller keeps `entries` alive: a texture loaded inside `_draw` and dropped when it returns is freed before the
+## frame renders, and its quad comes out white.
+static func draw_headgear(canvas: CanvasItem, entries: Array[Array], head: Vector2, tilt: int, over_hair: bool) -> void:
+	for entry: Array in entries:
+		if bool(entry[1]) == over_hair and entry[0] != null:
+			canvas.draw_texture(entry[0] as Texture2D, headgear_position(entry, head, tilt))
+
+
 ## A look for someone whose own look this screen does not know (the computer player, a remote player): the same
 ## `key` (a seat and a name) always gives the same look.
 static func look_for(key: String) -> AvatarLook:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key)
 	return AvatarLook.random(CATALOG, rng)
+
+
+## A seat's look: its avatar_json when the server sent one (a person, lenient: a bad value gives the defaults),
+## else look_for(`key`) (the computer, or an older server that sends no looks).
+static func look_of(avatar_json: String, key: String) -> AvatarLook:
+	return AvatarLook.from_json(avatar_json, CATALOG) if not avatar_json.is_empty() else look_for(key)
 
 
 func texture(path: String) -> Texture2D:

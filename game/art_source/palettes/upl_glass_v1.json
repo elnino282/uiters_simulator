@@ -1,0 +1,23 @@
+{
+  "name": "upl_glass_v1",
+  "extends": "upl_core_v1",
+  "note": "Teal-green glass of the Sân cờ UIT letter sculpture (owner's photos). Glass only; the steel frame stays in the upl_core_v1 neutrals.",
+  "colors": [
+    {
+      "name": "glass_deep",
+      "hex": "#0e3b3c"
+    },
+    {
+      "name": "glass_dark",
+      "hex": "#17605d"
+    },
+    {
+      "name": "glass_mid",
+      "hex": "#25857b"
+    },
+    {
+      "name": "glass_glint",
+      "hex": "#6cc4b4"
+    }
+  ]
+}

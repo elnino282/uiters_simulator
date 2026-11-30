@@ -1,0 +1,133 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "2530d38ac9b59577e47fad0813e4556a7aadc5ddb57d6aff8e56b98feb14e859",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "l": "#86b46f",
+      "m": "#5e8d55",
+      "s": "#426844",
+      "d": "#2d4838",
+      "t": "#eee5cf",
+      "k": "#222034"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/icon_top_hoodie_v03.png",
+      "sha256": "a92096175e513ab308f4bf1265f48f425878fddae1c51256ec82da80052ee930",
+      "bytes": 351
+    },
+    {
+      "path": "preview-x6.png",
+      "sha256": "43a17b2a6f37aadbb2ba4007d2e1a2c44802c97ba40ed3a5cf9d6d0c5a00b1f3",
+      "bytes": 655
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 2,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/icon_top_hoodie_v03.pixelspec.json",
+        "sha256": "2530d38ac9b59577e47fad0813e4556a7aadc5ddb57d6aff8e56b98feb14e859",
+        "bytes": 1140
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/icon_top_hoodie_v03.png",
+        "sha256": "a92096175e513ab308f4bf1265f48f425878fddae1c51256ec82da80052ee930",
+        "bytes": 351
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.5.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/icon_top_hoodie_v03.png",
+        "variant": "base",
+        "frame": "icon_top_hoodie_v03",
+        "visible": 397,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 15,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          0,
+          24,
+          21
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "icon_top_hoodie_v03",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      24,
+      24
+    ],
+    "anchor_px": null,
+    "outline": "solid",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/icon_top_hoodie_v03.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x6.png",
+      "scale": 6,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

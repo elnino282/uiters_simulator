@@ -11,6 +11,7 @@ repository rules in [AGENTS.md](../AGENTS.md).
 | [ONLINE_PLAN.md](ONLINE_PLAN.md) | Online master plan (Vietnamese, 2026-11-15): decisions, what Chapter 1 code stays, roadmap G0–G11, Figma node IDs, prompts |
 | [GDD.md](GDD.md) | Online game design (Vietnamese draft, 2026-11-15): vision, decisions, first quest, piano, avatars, screens, technology |
 | [BASKETBALL.md](BASKETBALL.md) | Basketball minigame (Vietnamese, 2026-11-15): Ném bóng and Đối kháng, rules, controls, technical design, Figma 11–19, repo audit |
+| [BADMINTON.md](BADMINTON.md) | UIT Badminton (Vietnamese, 2026-11-27): how to run it on the campus and by itself, controls, rules and how they compare with real badminton, shots and timing, stamina, the slide and the counters, numbers, computer levels, measured balance, the draft art, the campus courts and saved rounds, playtest sheet, what is not built |
 | [CLASSROOM.md](CLASSROOM.md) | Classroom quiz minigame (Vietnamese draft, 2026-11-22): Kahoot-style class contest in the Tòa C CLC room, 3 rounds, scoring, room layout from the 360 tour, engagement analysis |
 | [UX_AUDIT.md](UX_AUDIT.md) | UX audit of the HUD, overlays and menus (2026-11-11): principles, findings, what was fixed |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What exists: gameplay layer, campus scene tree and build pipeline, FenceRow guide, player |

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_held_power_strip_v02.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"item_power_strip"
+display_name = "Ổ cắm điện"
+description = "Vật phẩm quý nhất mùa thi: ai có ổ cắm, người đó có bạn."
+icon = ExtResource("2_icon")
+wearable = true
+avatar_option = &"power_strip"
+received_at = "Mốc 300 ĐRL"

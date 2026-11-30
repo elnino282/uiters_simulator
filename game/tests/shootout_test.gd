@@ -66,13 +66,12 @@ func run_tests() -> void:
 
 
 func _fits(control: Control) -> bool:
-	var variation := control.theme_type_variation
-	var bold := control is Button or variation in BOLD or variation in BIG
-	var scale := 2.0 if variation in BIG else 1.0
+	var font := control.get_theme_font(&"font")
+	var size := control.get_theme_font_size(&"font_size")
 	var room := control.size.x
 	if control is Button:
 		room -= control.get_theme_stylebox(&"normal").get_minimum_size().x
-	return text_width(control.get("text"), bold) * scale <= room + 0.5
+	return font.get_string_size(control.get("text"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room + 0.5
 
 
 ## Copy, safe margin, whole pixels and fitting text of a minigame screen.
@@ -213,6 +212,7 @@ func _test_round() -> void:
 	var fx := screen.get_node("%ShotFx") as ShotFx
 	var hint := screen.get_node("%AimHint") as AimHint
 	check(screen != null and screen.rules.running and not screen.practice, "Arcade · 60 giây starts a round")
+	check(hud.get_node("%PlayerChip").visible and (hud.get_node("%PlayerName") as Label).text == game._player_name(), "The HUD's player chip shows the player's name (character sync S7a)")
 	_check_screen(hud, HUD_TEXT, "HUD")
 	var panels := screen.find_children("*", "PanelContainer", true, false).filter(func(p: Node) -> bool: return (p as Control).is_visible_in_tree())
 	check(panels.is_empty(), "No panels cover the court (minimal HUD)")
@@ -307,6 +307,7 @@ func _test_round() -> void:
 	screen.rules.time_left = 0.2
 	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "At zero the result shows")
 	var result := basketball.screen as ShootoutResult
+	check((result.get_node("%Portrait") as LookPortrait).visible and (result.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(gameplay_look()), "The result shows the player's portrait (character sync S7b)")
 	_check_screen(result, RESULT_TEXT, "Result")
 	check_eq((result.get_node("%MakesValue") as Label).text, "%d / 2 quả" % makes, "Vào rổ")
 	check_eq((result.get_node("%PointsLabel") as Label).text, "%d điểm" % points, "Points")
@@ -386,3 +387,7 @@ func _test_practice() -> void:
 	(arcade.get_node("%Pause/%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(not basketball.is_open() and gameplay.modes.is_exploring(), "Rời sân in the pause leaves the court")
+
+
+func gameplay_look() -> AvatarLook:
+	return game.gameplay.player.paperdoll().look

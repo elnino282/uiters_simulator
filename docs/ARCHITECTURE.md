@@ -7,6 +7,113 @@
 > [BASKETBALL.md](BASKETBALL.md) §4.7–4.8 and its side-view redo (G8R) in the first section below; then the Esc menu and
 > friends (G10). Touch UI (Pha 1–4, PD-068 + Figma A00–A42 conversion) adds shared multi-touch widgets, `TouchUi` layout helpers, floating `TouchComposeBar`, Web portrait rotation/virtual-keyboard shell config, and desktop-reversible touch adaptations across onboarding, HUD, menus, Basketball Versus, Head Football, Piano, Shootout, and Classroom.
 
+## G12: ĐRL, school years, student card, wardrobe, seasonal events (PD-075…077, 2026-11-28)
+
+Design: [PROGRESSION.md](PROGRESSION.md). No autoload or plugin; schema 5 (a migration that keeps every row).
+
+- **Ledger (G12a, PD-075).** `AccountStore` schema 5: `drl_events(id, player_id, source, ref, amount, day, created_at)`,
+  unique per `(player_id, source, ref)`, and `players.mssv`, `players.drl_total` (cache), `players.last_login`.
+  `DrlRules` (`scripts/progression/`, static) holds the points, the caps (minigames 20 a day, two lessons), the friend
+  bonus (+20%, rounded up), the seasonal multiplier and the years (200 each, graduation at 800). `ServerDrl`
+  (`scripts/net/server_drl.gd`, made in `NetServer.start()`) adds an award only for a peer in a room and listens to the
+  sources: `ServerScores.round_recorded` (a saved round: +2, +1 for a record or a win; `add_score` now returns the row
+  ID used as the ref), `ServerMatches.match_saved` (an online match, friends from `accounts.friendship`),
+  `ServerClassroom.lesson_saved` (`ClassSession` now passes the real classmates), `ServerProgress.progress_changed`
+  (first quest, first visits), the room entry (`on_room_ready`: saved progress from before G12, last week's Thủ khoa, the
+  return after three days from `ServerLogin.previous_login`) and the gate check-in (`NetLobby.report_checkin`, campus
+  only). After each award it sends `NetLobby.send_drl` (state with `gained`); `DrlWiring` (shell) shows "+N ĐRL".
+- **Road and titles (G12b, PD-076).** `DrlMilestone`/`DrlMilestoneList` (`data/progression/drl_milestones.tres`);
+  before each send `ServerDrl` grants the items of every milestone reached (`ServerProgress.grant(…, notify=false)`,
+  one progress message) and reports `items`, `year_up`, `just_graduated`. Twenty new `ItemDefinition`s (new fields
+  `title_text`, `limited`) are listed in both `server_main.tscn` and `game.tscn`. `TitleRules.pick` chooses the title
+  (the player's choice in `AvatarLook.title`, else Thủ khoa > Chăm chỉ > the highest ĐRL title); `ServerDaily.titles`
+  is set by `NetServer._titles_of`. `RemotePlayer.year` (replicated like `title`) and `OverheadLabels.set_year` draw the
+  7x7 badge before the name. Graduation: `ServerDrl.graduated` → `NetLobby.send_announcement` to every logged-in peer
+  (the graduate's room celebrates); the shell shows `Celebration` (banner + CPU confetti) and a system line.
+  `RewardDialog` (Figma 28) shows milestone items when the player is free (it holds MENU while open).
+- **Seasonal events (G12e, PD-077).** `SeasonalEvent`/`SeasonalEventList` (`data/events/events.tres`), `SeasonRules`
+  (static). `ServerDaily.picked()` replaces the third challenge with the event's; the state names the event;
+  `ServerDrl` grants the event item when its challenge is done and applies the multiplier through
+  `ServerDrl.multiplier`. `--event-now=<id>` (`NetConfig.event_now`, dev only). Levels list `SeasonalDecor` nodes in
+  `LevelFacade.decorations` (display-only props `scenes/props/xmas_*.tscn`); the shell shows them for the daily state's
+  event.
+- **Student card (G12c).** `StudentCard` (`scenes/ui/student_card.tscn`, built by its script) is the one card for the
+  login screen (with Đậu Đậu), the Thẻ SV page and the `MiniCard`. The MSSV is read from the Google email at each login
+  (`LoginRules.mssv_from_email`; `--dev-mssv` for dev logins) and the Khoá from it (`LoginRules.cohort`); both travel
+  in the ĐRL state. `PlayerPicker` (a Node in the shell) finds the room member under the mouse or a tap from
+  `PlayerCardWiring.members_here` (no physics); `NetLobby.request_profile` → `send_profile` (same room only) →
+  `MiniCard` (Figma 27) with Kết bạn through the friends channel.
+- **Wardrobe (G12c/G12d, PD-076).** `AvatarCatalog` gains `bags`, `helds`, `cards` (kinds `bag`, `held`, `card`,
+  optional) and `AvatarOption.full_body`; the Mũ slot keeps the kind ID `accessory`, so saved looks read unchanged.
+  `Paperdoll` draws body → bottom → top → lanyard (the chosen card) → bag → held → hair → accessory, and a full-body top
+  hides the bottom. `WardrobeScreen` is rebuilt by its script with two sub-tabs (Thẻ SV, Figma 25; Tủ đồ, Figma 26):
+  seven slots, seven categories (`wardrobe_prev`/`wardrobe_next`, Q/E), a six-column grid with locked, worn, new
+  (per-device "seen" list in `LocalSettings`) and limited states; pressing wears at once and closing saves once. The
+  menu's first tab carries a red dot (`GameMenu.set_tab_dot`) while something new is unseen. The server's strict look
+  check covers the new kinds and the title through `owned_options`.
+- **Wardrobe stage (2026-11-28, `dev`).** The Tủ đồ page is a "Sân khấu nhân vật": `WardrobeStage`
+  (`scripts/ui/wardrobe_stage.gd`, a code-built `Control`) owns the preview only: the room backdrop and platform drawn
+  on whole pixels, the `Paperdoll` ×4 with its `OverheadLabels`, the auto-turn (a quarter every 2.5 s until the player
+  turns it; `reset()` on open) and the celebration when something is worn (`celebrate()`: face front, 4 px hop,
+  pixel sparkles). `WardrobeScreen` keeps the model and places the ten worn icon slots on the stage's sides, the icon
+  category tabs (icons in `CATEGORIES[i][2]`), the ×2 icon grid (in a `ScrollContainer`) and the details.
+
+## UIT Badminton (PD-074; playtest build 2026-11-25, rules and art 2026-11-26, campus, stamina and slide 2026-11-27)
+
+A minigame module on the pattern of PD-045, on the campus since 2026-11-27 (part b) and still runnable by itself.
+Design, numbers and the playtest sheet: [BADMINTON.md](BADMINTON.md).
+
+- **On the campus:** two `MinigameEntry` nodes (`World/BadmintonCourts/Court1`, `Court2`, `game_id = &"badminton"`,
+  `court_id = &"loc_badminton_court_1/2"`) at the centres of two generated court areas, with three display-only
+  courts painted in each (`scenes/world/badminton_court_markings.tscn`, instanced in `main.tscn`). `GameShell` owns
+  a `BadmintonWiring` (a Mediator like `FootballWiring`: it holds the `MINIGAME` mode and shows, in `MinigameHost`,
+  the inherited versus menus `badminton_{mode_menu,difficulty,how_to,result}.tscn` and the match
+  `badminton_versus.tscn`). `BadmintonVersusScreen` extends the playtest's `BadmintonScreen` (same match loop, HUD and
+  records), replaces its cards with the shared `VersusPause` and reports `match_finished(summary)`. Online the
+  wiring opens and finishes a round `badminton_npc`; the server's `BadmintonScoreGame` (extends
+  `NpcMatchScoreGame`) checks the place (`data/minigames/badminton/courts.tres`), a minimum length and that the
+  score is a finished badminton score.
+
+- **Core** (`game/scripts/minigames/badminton/core/`, headless, 60 Hz, pixels and seconds):
+  - `BadmintonParams` (Resource, `data/minigames/badminton/match.tres`): every tuning number; the script defaults are
+    the table.
+  - `BadmintonFlight` (static): `tick(at, velocity, params)` is the only integrator of the shuttle (gravity and a
+    linear drag on each axis); `landing()`, `height_at()` and `path()` fly it ahead. Positions move in distances
+    from the net's line on a 1/256 grid, so mirrored play gives exactly mirrored numbers.
+  - `BadmintonPlayer`: `enum Action { LEFT, RIGHT, JUMP, SWING, DASH }`, running, jumping, the swing's phases
+    (wind-up, active, recovery; longer after a swing through the air), the slide (travel, then getting up) and the
+    stamina they spend (`stamina`, `tired()`; rest gives it back).
+  - `BadmintonMatch`: `step(left_keys, right_keys)`, `signal event(kind: StringName, seat: int)` (`swing`, `serve`,
+    `hit`, `net`, `tape`, `floor`, `point`, `match`) with the detail in fields (`last_shot`, `last_grade`, `hit_at`,
+    `point_reason`, `landed_at`, `stats`). Phases `COUNTDOWN`, `SERVE`, `RALLY`, `POINT`, `FINISHED`. It holds the
+    rules (lines, scoring to 7 by 2 with a cap of 10; a real net: mesh `NET_DEPTH` below the tape and open under it,
+    so a shuttle under the net is a fault, event `under`; the serve: the server stands still, the receiver waits
+    behind `SERVICE_LINE`, a serve that falls before the far service line is a fault), the shot from the contact's
+    place, the touch (drop), the block of a smash, the grades and the assists; a slide saves a low shuttle ahead of
+    it (there is no automatic lunge), and events `whiff`, `slide` and `tired` tell the stamina's story. No clock, no
+    RNG; `copy_state_from()` copies a match.
+- **Computer player** (`ai/`): `BadmintonAI.decide(sim) -> int` returns its seat's button mask from what it reads of
+  the match with `BadmintonFlight`; its level is a `BadmintonAIParams` resource (`ai_{easy,normal,hard}.tres`) and
+  its RNG is seeded.
+- **View** (`view/`): `BadmintonArt` (extends `VersusArt`; reads `data/minigames/badminton/side_court_v01.json`
+  and `athlete_bd_frames.json`, written by the scripts under `game/art_source/bd_side_v01/`),
+  `BadmintonCourtView` (Node2D: the backdrop layers, the court, the net's back layer under the athletes and its
+  front layer over them and the shuttle, the shuttle in 16 directions, shadows, words, sparks, shake, hitstop, the
+  trail, `VersusAudio` with `badminton_sounds.tres`; it interpolates between ticks and never writes to the match),
+  `BadmintonAthlete` (the badminton moves of the v02 athlete and the racket sprite on each frame's hand point; for a
+  moment after contact the racket points at the shuttle; a stamina bar under the feet), `BadmintonVersusScreen` (the
+  campus match) and `BadmintonScreen` (the playtest scene
+  `scenes/minigames/badminton/prototype.tscn`: setup, match, pause, result; records in `LocalSettings`, section
+  `badminton`).
+- **Input:** `bd_left`, `bd_right`, `bd_jump`, `bd_swing`, `bd_dash` (Shift) (PD-046: keys the game already had).
+- **Sound:** `tools/audio/make_bd_sfx.py` synthesises nine cues into `game/assets/audio/badminton/` (helpers of
+  `make_bb_sfx.py`; `--check` in `assets.yml`); crowd, whistle and music are the basketball set's.
+  `run/main_scene.badminton_playtest` makes the scene the main scene of an export with that feature tag.
+- **Not built:** a touch HUD, a lesson-by-lesson tutorial, daily challenges, online play, unlocking rivals by
+  stars. The art and the sounds are drafts waiting for the owner's review.
+- **Tests:** `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test` (pure), `badminton_prototype_test`,
+  `badminton_campus_test` (the shell: entries, menus, match, pause, result, the server's rules).
+
 ## Lớp học C6: lecturer, golden question, roll call, podium (2026-11-24)
 
 - **Golden question:** when a lesson starts the session draws at most one (`ClassParams.golden_chance`, never the
@@ -109,7 +216,7 @@ Chi tiết lộ trình: [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md). Không thêm a
 - **Pha 2 — Đối kháng Bóng rổ** (`VersusTouchHud`, `versus_touch_hud.tscn`): gắn vào `versus.tscn`, nhận `settings` từ `VersusWiring`. Hiện khi cảm ứng bật, có ghế (`my_seat >= 0`), không tạm dừng/kết thúc/đang mở `Cách chơi` và `touch_allowed` (tắt khi `VersusTutorial` ở `DEMO`/`DONE`). Cụm trái: `←`, `→`, `Thủ` (`move_down`); cụm phải: `Ném` (`bb_throw`), `Nhảy` (`bb_jump`), `Cướp` (`bb_steal`), `Lướt` (`bb_dash`), `Siêu` (`bb_super`, sáng khi đầy năng lượng); góc trên trái: `II` (`pause`). `VersusHowTo` mở khóa tab **Android** cho bóng rổ (`football_how_to.tscn` giữ `android_enabled = false` tới Pha 3); `VersusTutorial` thêm nút `%SkipDemo` ("Bỏ qua").
 - **Pha 3 — UIT Head Football** (`FootballTouchHud`, `football_touch_hud.tscn`): gắn vào `football_versus.tscn`, nhận `settings` từ `FootballWiring`. Hiện khi cảm ứng bật, không tạm dừng/kết thúc/đang mở `Cách chơi` và `touch_allowed` (`FootballTutorial` ở `PLAY`). Cụm trái: `←`, `→` (`hf_p1_left/right`); cụm phải: `Sút`, `Nhảy`, `Siêu` (`hf_p1_kick/jump/super`, sáng khi có Siêu sút); góc trên trái: `II` (`pause`). `football_how_to.tscn` mở khóa tab **Android** với hướng dẫn bóng đá; `FootballTutorial` thêm nút `%SkipDemo`.
 - **Pha 4 — Piano & Ném bóng** (`PianoTouchHud`, `piano_touch_hud.tscn`): gắn vào `piano_screen.tscn`, nhận `settings` từ `PianoWiring`. Vùng chạm 7 làn (`180..460 × 228..352`, 40 px mỗi làn) theo dõi từng ngón (`_finger_lanes`) hỗ trợ bấm hợp âm đa chạm đồng thời vào `pn_lane_0..6`, kèm nút `Tạm dừng` thay `PauseHint`. Ném bóng (`ShootoutScreen`) dùng sẵn vuốt chạm và nút `PauseButton` / `PrevSpot` / `NextSpot`.
-- **Android thuần — vòng đời & nền tảng (`scripts/ui/touch/mobile_platform.gd`, 2026-11-27):** `MobilePlatform` (helper tĩnh, giữ nguyên `PD-009`) xử lý nút/cử chỉ Back (`NOTIFICATION_WM_GO_BACK_REQUEST`) tại `TitleScreen` (thoát) và `GameShell` (đóng `TouchComposeBar` → thoát onboarding về `TitleScreen` → bỏ qua hội thoại đang chạy → bơm action `&"pause"`), dịch lề safe-area cho `CampusTouchHud` trên màn cutout, ẩn tùy chọn `Toàn màn hình` trên `TitleScreen`/`SettingsPage` khi chạy Android, và thêm fallback `"Xem thử trường (không lưu)"` trên `LoginScreen` khi chưa có Google OAuth plugin.
+- **Android thuần — vòng đời & nền tảng (`scripts/ui/touch/mobile_platform.gd`, 2026-11-27, đồng bộ `main` 2026-11-30):** `MobilePlatform` (helper tĩnh, giữ nguyên `PD-009`) xử lý nút/cử chỉ Back (`NOTIFICATION_WM_GO_BACK_REQUEST`) tại `BootSplash` (bỏ qua intro), `TitleScreen` (thoát) và `GameShell` (đóng `TouchComposeBar` → thoát onboarding về `TitleScreen` → bỏ qua hội thoại đang chạy → bơm action `&"pause"`), dịch lề safe-area cho `CampusTouchHud` trên màn cutout, ẩn tùy chọn `Toàn màn hình` trên `SettingsPage` khi chạy Android, và thêm fallback `"Xem thử trường (không lưu)"` trên `LoginScreen` khi chưa có Google OAuth plugin.
 
 ## Audit Sprint 4 (2026-11-24)
 
@@ -161,15 +268,51 @@ on 2026-11-24. New decision: PD-070. No autoload, plugin or schema change.
 The opening screens, the first interior and the classroom's wait. The owner chose each approach on 2026-11-24. No new
 autoload, node type or decision.
 
-- **Title screen:** the name on screen is **UITERS** (`TitleScreen.TITLE`; `application/config/name` stays, so the
-  user data folder does not move). The backdrop is `assets/ui/title/title_gate_a_v01.png` (960x360), a render of the
-  game's own campus at gate A made by `scripts/ui/title_backdrop_cli.gd` (`--script res://scripts/ui/title_backdrop_cli.gd`:
-  loads `main.tscn`, hides the HUD, NPCs and player, saves the PNG; run it again when the gate art changes). Motion,
-  all by whole pixels and palette swaps, no fades: the backdrop pans 6 px/s there and back, the plaque drops in and
-  the buttons rise with a small overshoot, the subtitle types itself, a glint crosses the six letters every 3.5 s, and
+- **Stretch mode and fonts (2026-11-25, PD-072, from the owner's branch `fix_font_building_opacity`):** the window
+  stretch mode is `canvas_items`: the base is still 640x360 and `PixelScale` still picks whole-number scales from 2x
+  up and a fraction below, but the canvas is drawn at the window's resolution, so the dynamic fonts are sharp. Body
+  and UI text is Be Vietnam Pro (Medium, Bold; theme default 10 px, `OnlineSubheading` 16 px); display text
+  (`UiTitleLabel`, `OnlineLogo`, `OnlineHeading`) stays Uiters Pixel v2. Pixel art keeps nearest filtering.
+- **Building occlusion (2026-11-25, PD-073, same branch):** `BuildingOcclusionController` in `main.tscn` opens a
+  small pixel window (clear inside, ordered-dither rim, opening by growing; 2026-11-28, it was a soft radial fade) in a
+  building's upper sprites when they really cover the player, and `PlayerSilhouette` in
+  `player.tscn` draws the player's rimmed silhouette over the occluder; `building_occlusion_test` covers both.
+- **White ground (2026-11-25, owner):** the boot splash, the Web loading page and the game's icon use white
+  (`#ffffff`), outside `upl_core_v1` on purpose: `ui_logo_uit_mark_v02` (the mark on white), `app_icon_uit_v02`
+  (the emblem alone, no word and no frame). The splash's prompt and slogan are upper case in Uiters Pixel Bold 16 px (2026-11-28; they were
+  Be Vietnam Pro Bold 20 px), in the logo's blue. Where the text below says "paper colour" for the splash or the loading page, read white.
+- **Boot splash and loading screen (2026-11-25, PD-071):** the main scene is `scenes/boot/splash.tscn` (`BootSplash`,
+  `scripts/boot/boot_splash.gd`): a light screen in the UI's paper colour, the pixel UIT logo
+  (`ui_logo_uit_mark_v01`) in its middle with no frame, and text in the logo's blue. **Web:** the page's loading
+  screen (`game/web/shell.html`, `window.uitersOpening`) is the first half of it: the same ground and the same logo
+  at the same place (`LOGO`, `BLOCKS` in the page; `boot_splash_test` checks them against the scene and the config),
+  drawn in blocks that get smaller with the download (16 → 1) over a thin progress bar. When the engine has started
+  the page removes that screen and sets `window.uitersOpeningDone`; the splash, already drawn underneath with the
+  logo whole, shows "Nhấn để bắt đầu" blinking under the logo (the press unlocks the browser's audio). The earlier
+  loading screen with the owner's photo breaking into pixels was removed on the owner's instruction. **Desktop:** no
+  loading page and no press; the logo steps through the blocks in the splash itself. Then the `AnimationPlayer`
+  (`intro`, or `intro_web` without the logo's blocks; both built from `data/boot/boot_splash.tres`,
+  `BootSplashConfig`) plays the voice with the slogan "Chọn UIT, chọn để dẫn đầu" shown in its three phrases, brings
+  the music in under the end of the voice, and opens the light shutter on the title screen, which the splash hosts
+  as a child so that the music it owns plays on over the title (it starts again when it ends); Bắt đầu takes the
+  music down. The voice plays on every start: there is no shorter intro and no "seen" flag. A press, `ui_accept` or
+  `ui_cancel` skips to the title. `BootSplash.intro_played` (static) lets a return in the same run skip the gate
+  and the intro (`PauseMenu.TITLE_SCENE` points at the splash). In `_ready` the splash applies the saved volumes,
+  loads the title and the shell (so Bắt đầu does not stop for a load) and opens one throwaway WebSocket connection
+  to the server. Audio sources and rights: `game/assets/audio/boot/README.md`. `JavaScriptBridge.eval` returns a
+  JavaScript boolean as an integer, so both the splash (`PAGE_DONE_JS`) and the title (`OPENING_DONE_JS`) ask the
+  page for 1 or 0. The page's one picture, `opening/logo.png`, is copied beside `index.html` by `deploy/deploy.sh`.
+- **Title screen:** the game's name is **UITERS** (`application/config/name` stays, so the
+  user data folder does not move); it shows on the Web loading screen and on the login screen. The title screen had it
+  on a wood plaque from audit Sprint 3 until the owner took the plaque off on 2026-11-25. Since 2026-11-25 (Opening Experience) the backdrop is the key art of the Sân cờ,
+  `assets/ui/title/ui_title_flag_yard_v01.png` (640x360, still; built by
+  `game/art_source/ui_title_flag_yard_v01/compose.py`) and the buttons are one
+  row at the bottom, so the flags, the letters and the sign stay in view. The gate A render
+  (`title_gate_a_v01.png`, `scripts/ui/title_backdrop_cli.gd`) is kept but no longer shown. The Web loading screen is described under "Boot splash and loading screen" above; a failed start shows a
+  Vietnamese notice with Tải lại, and a blocked Google script shows a notice in the button's place. Motion,
+  all by whole pixels, no fades: the buttons rise with a small overshoot, and
   Bắt đầu closes a two-bar ink shutter (0.3 s, 20 px steps) before the shell loads. `animate = false` shows the
-  settled screen at once (tests, the screens preview). The letters are separate `OnlineLogo` labels in `%Logo`;
-  `title_text()` joins them.
+  settled screen at once (tests, the screens preview).
 - **Login screen:** the block sky, grass, road and gate are gone. It opens over the level like every other shell
   screen, behind a `#222034` 0.7 overlay, with the logo on its own plaque.
 - **Classroom, "Vào học ngay":** `ClassSession.ready_up(peer, now_ms)` marks a seated player ready in LOBBY; when
@@ -212,8 +355,8 @@ autoload, node type or decision.
   `size_changed` signal and no `NOTIFICATION_WM_SIZE_CHANGED` to nodes when the window is resized (measured), so
   nothing can be listened to. `web/shell.html` places Google's sign-in button with the same rule. Measured: a
   1366x650 window shows the game at 1155x650 (85 % of the window, was 26 %); 1000x700 at 80 % (was 33 %); windows of
-  1280x720 and more are unchanged (2x or 3x). The title screen has **Toàn màn hình**, saved with the settings page's
-  own choice: fullscreen on a 1366x768 laptop is 2x.
+  1280x720 and more are unchanged (2x or 3x). Fullscreen is a setting in the Esc menu (the title screen's
+  **Toàn màn hình** button was removed on 2026-11-28): fullscreen on a 1366x768 laptop is 2x.
 - **Hidden campus nodes: measured and left alone.** The generated campus has 4,349 nodes in hidden Phase 02 layers
   (`ReviewLayer` 1,976, `RoadLayer` 727, `PavementLayer` 698, `GroundLayer` 650, `Details` 298). Packed as a binary
   scene without them, the campus loads in 131 ms instead of 133 ms and instantiates in 15 ms instead of 17 ms; memory
@@ -331,9 +474,20 @@ Khung sút đi theo `swing`: lấy đà → chạm → theo đà → thu chân. 
 - Khi có bàn, lưới khung bị ghi bàn phồng 1 → 2 → 3 rồi về 0. Bóng trúng xà thì xà rung 1 px trong 6 tick.
 - Khung phải là ảnh khung trái lật ngang.
 
-Màn tạm dừng (`versus_pause.tscn` của bóng rổ) chỉ dừng trận, không dừng SceneTree. Màn trận xếp lớp như `versus.tscn`: `%World` chứa `FootballPitchView` (lớp duy nhất rung), `%Hud` là `FootballHud`. `FootballPitchView` có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại; lời hô của sân phát qua signal `shouted` để HUD vẽ (`draw_words = false`).
+Màn tạm dừng (`versus_pause.tscn` của bóng rổ) chỉ dừng trận, không dừng SceneTree. Màn trận xếp lớp như `versus.tscn`: `%World` chứa `FootballPitchView` (lớp duy nhất rung), `%Hud` là `FootballHud`. `FootballPitchView` có thêm `set_look()` để cầu thủ của người chơi mặc `AvatarLook` hiện tại, và máy mặc `VersusArt.look_for("football:<tên máy>")`, đúng look mặt máy trên bảng điểm; lời hô của sân phát qua signal `shouted` để HUD vẽ (`draw_words = false`).
 
-**HUD dùng chung.** `VersusHudBase` (`scripts/minigames/shared/`) giữ lời hô (theo `VersusFeel`), banner, đếm ngược, nháy điểm, mặt cầu thủ và chip đội. `VersusHud` (bóng rổ) thêm thanh lực và thanh Siêu; `FootballHud` thêm hai ô Siêu sút sát bảng điểm gỗ và đồng hồ nháy đỏ 10 giây cuối.
+**HUD dùng chung.** `VersusHudBase` (`scripts/minigames/shared/`) giữ lời hô (theo `VersusFeel`), banner, đếm ngược, nháy điểm, mặt cầu thủ và chip đội. Mặt trên bảng điểm là `AthleteHead.small()` (`scripts/minigames/shared/athlete_head.gd`): đầu của khung idle 0 ghép trên CPU từ đúng các sheet, bảng đổi màu và headgear mà `AthleteView` dùng, cắt hộp 36×40 quanh neo `head` (đỉnh mũ tới cằm) rồi thu nửa thành 18×20. Mỗi ô 2×2 thành màu viền nếu có 2 pixel viền (giữ mắt và silhouette), không thì lấy màu nhiều nhất; kính không sống sót khi thu nửa nên đầu được thu không kèm kính rồi vẽ một cặp kính làm riêng cho cỡ này (gọng trên, cạnh tròng, điểm sáng). HUD giữ `ImageTexture` trong `_faces`. `VersusHud` (bóng rổ) thêm thanh lực và thanh Siêu; `FootballHud` thêm hai ô Siêu sút sát bảng điểm gỗ và đồng hồ nháy đỏ 10 giây cuối.
+
+**Kính và mũ của vận động viên (headgear v02, PD-080).** Tám overlay 52×42 (`assets/minigames/shared/headgear_v02/`, vẽ bằng `art_source/char_paperdoll_v03/make_paperdoll_v03.py --only headgear`) vẽ trên chính đầu vận động viên v02: neo `head` ở (28, 26) của canvas (`VersusArt.HEADGEAR_ORIGIN`). `VersusArt.headgear_entries(look)` trả `[texture, over_hair]`: kính nằm **dưới** tóc (càng kính chui vào tóc; không kiểu tóc nào che mắt), mũ nằm **trên** tóc. `VersusArt.headgear_position(entry, head, tilt)` đặt overlay theo `head_tilt` của khung (`VersusArt.tilt`): mũ dịch thêm `floor(tilt/2)` theo đỉnh đầu, kính lùi 1 px ở khung nghiêng tới lẻ (neo bị làm tròn nửa pixel tới, mắt thì không). Bốn nơi vẽ dùng chung quy tắc này: `AthleteView._draw`, `FootballAthlete` (sprite kính luôn ngay dưới lớp tóc của bộ sheet đang hiện), `BadmintonAthlete`, `AthleteHead`. `tests/headgear_fit_test.gd` kiểm mọi khung của ba môn với mọi kiểu tóc (mắt nằm trong tròng, kính không lơ lửng ngoài đầu, tóc không lộ trên hay trước mũ); `tests/tools/capture_character_review.gd` xuất bảng duyệt vào `art_source/char_paperdoll_v03/review/headgear_v02/`.
+
+**Nhân vật trên các màn quanh minigame (đồng bộ nhân vật, giai đoạn 3, Figma S1–S8).** Ba thành phần hiển thị dùng chung, chỉ vẽ, không giữ trạng thái mô phỏng:
+- `AthleteFace` (`scripts/minigames/shared/athlete_face.gd`): đầu 36×40 ở ×1 (`AthleteHead.image`, kính và mũ như trên sân), đội 1 lật quay vào giữa; không có look thì vẽ bóng người chấm (ghế trống); `star` vẽ huy hiệu ngôi sao.
+- `AthleteFigure` (`scripts/minigames/shared/athlete_figure.gd`): cả vận động viên đứng (`AthleteHead.figure`: khung idle 0, 64×96 cộng 8 hàng cho đỉnh mũ, áo Đội Đỏ) trên bóng nhỏ, chân cách đáy `feet_margin`. `AthleteHead.compose` chỉ đọc ô khung của chính nó trong sheet, nên hộp vượt ra ngoài khung để trống chứ không lấy pixel khung bên cạnh.
+- `LookPortrait` (`scripts/ui/look_portrait.gd`): paperdoll campus làm ảnh chân dung (`StudentCard.place_portrait`, ×`zoom`, nền tan viền nâu, cắt theo khung).
+
+Nơi dùng: S1 `CharacterScreen` và S2 `WardrobeStage`/`WardrobeScreen` có nút **Đi học / Thể thao** (Thể thao hiện `AthleteFigure`, ẩn nút xoay; ở S1 nút xoay nằm ở hai góc dưới khung xem trước). S3 `VersusLobby` đặt `AthleteFace` đầu mỗi hàng ghế (look theo khóa `"%d:%s"` như trận). S4 `VersusResult` (chung cho bóng rổ, bóng đá, cầu lông): tiêu đề, `%RedFace`, chip, tỉ số, chip, `%GreenFace` trên một hàng; `show_faces([red, green])` do wiring gọi với `team_looks` của màn trận (`VersusScreen`, `FootballVersusScreen`, `BadmintonVersusScreen`); summary vẫn chỉ là giá trị thường (gửi server). S5 `BadmintonVersusScreen` thêm hai `AthleteHead.small` 18×20 hai bên chữ điểm trong dải HUD (đặt lại mỗi lần `_update_hud`, không đổi rect của `%Score`). S6 `ClassroomScreen.show_podium` đặt paperdoll ×2 đứng trên từng bậc (`podium_look`: người lấy `look`, NPC lấy `look_seed` như `ClassroomCrowd`; hạng 1 giơ tay). S7 `ShootoutHud.show_player` vẽ chip 20 px (đầu `AthleteHead.small` + tên; không phải panel, không có Paperdoll vì góc nhìn thứ nhất), `ShootoutResult.show_player` đặt `LookPortrait` trước quả bóng. S8 `PianoScreen.show_player` (hàng đầu InfoPanel) và `PianoResult.show_player` (trước ô hạng chữ); không tự đeo tai nghe. `BasketballWiring` và `PianoWiring` có `player_look`/`player_name` (Callable) do `GameShell` gán, như bóng đá và cầu lông.
+
+Dữ liệu mạng thêm: `ServerMatch.lobby_state()` mỗi ghế có `"look"` (avatar_json, `""` cho ghế trống); bảng của buổi học (`ClassSession._board_for`, dùng cho `board` và `podium`) mỗi dòng `top` có `"look"` (avatar_json của người, qua `ClassSession.avatar_of` ← `ServerClassroom.avatar_of` ← `ServerLogin.avatar_of`) và `"look_seed"`. Client cũ bỏ qua khóa mới; server cũ không gửi thì sảnh dùng look theo khóa, bục dùng look mặc định. Kiểm ở `tests/character_sync_ui_test.gd`.
 
 **Thống kê.** `FootballVersusScreen` đếm cho từng ghế từ signal `contact` và `player.move`: sút, sút trúng (`goal_ahead(120)` hướng vào khung đối phương), đánh đầu, vô-lê/móc bóng, Siêu sút, cứu thua, đệm bóng. `summary()` gửi `stats` và `opponent_stats` cho `VersusResult`.
 
@@ -360,7 +514,7 @@ Luật và art: [BASKETBALL.md](BASKETBALL.md) mục R (R.10 là màn đấu). L
   - `versus_feel.tres`: bảng tư thế → khung hình, rung, hitstop, chữ nổi, đếm ngược.
   - Bản Web cần `data/minigames/basketball/*.json` trong `include_filter` của `export_presets.cfg` (đã thêm).
 - **Chiếu lên màn:** điểm `(x, z)` của trận vẽ ở `(x, floor_y − z)`. Camera đứng yên (PD-059 thay phần camera của PD-053).
-- **Look:** `GameShell` gán `VersusWiring.player_look` (look trên paperdoll của người chơi). `VersusWiring` đưa nó vào `VersusScreen.my_look` trước khi bắt đầu trận. Người khác nhận `VersusArt.look_for(ghế:tên)`, cố định. Màu đổi bằng `paperdoll_swap.gdshader`, như trên campus. Không có tra cứu `/root`.
+- **Look:** `GameShell` gán `VersusWiring.player_look` (look trên paperdoll của người chơi). `VersusWiring` đưa nó vào `VersusScreen.my_look` trước khi bắt đầu trận. Online, `ServerMatches` đưa `avatar_json` của tài khoản vào `ServerMatch.join()`; ghế giữ nó (cả khi người chơi rớt mạng rồi vào lại) và payload `started` có thêm `looks` (mỗi ghế một `avatar_json`, `""` cho ghế máy). Màn của mọi người, kể cả người xem, chọn look qua `VersusArt.look_of(json, ghế:tên)`: json khác rỗng thì dùng nó (đọc lenient: json hỏng ra look mặc định), rỗng thì `VersusArt.look_for(ghế:tên)` có seed, nên máy (và server cũ không gửi `looks`) vẫn giống nhau trên mọi client. Màu đổi bằng `paperdoll_swap.gdshader`, như trên campus. Không có tra cứu `/root`.
 - **Cảm giác chỉ ở phần nhìn:**
   - Rung, hitstop, chữ nổi và hiệu ứng không gọi vào sim và không đổi Intent.
   - Hitstop chỉ dừng việc vẽ sân; sim và mạng vẫn chạy.
@@ -705,6 +859,15 @@ Chi tiết đầy đủ ở [PIANO.md](PIANO.md). Tóm tắt những gì đã c�
   per-instance ShaderMaterial (`paperdoll_swap.gdshader`: key skin and hair ramps → the look's ramps); nearest
   filtering on the node; `update_motion`/`facing` like PlayerAnimation, `apply(look)`, `set_facing`, `sitting`,
   `uniform` (UIT polo over the look), `HEAD_TOP = 24`. The origin is the ground point; the figure spans y -24…+8.
+  Art v03d (`make_paperdoll_v03.py --only paperdoll`): a hat whose `AvatarOption.covers_hair` is set makes the doll
+  wear the hair style's `AvatarOption.capped` sheet (the hair above the hat line removed: nothing pokes through or
+  above the hat, a bun hides under it); a raised arm (columns 10–11) is never covered by hair, glasses or a hat; hair
+  keeps no side outline inside the face. The held prop stays in front facing left (the left row mirrors the right),
+  behind the body facing up. The celebrated item draws above the name tags (absolute z 110). A seated student who
+  raises a hand stands up beside the chair (the raise pose stands): `ClassroomCrowd` and `PlayerProxy` drop the
+  SIT_RAISE lift while the hand is up, and the proxy's name tag follows the lift. `StudentCard.place_portrait()`
+  frames both the card's photo and the creator's portrait: the top of the cell 2 px under the box's top, so every
+  look shows the whole head (any hat) and the shoulders.
 - **Characters:** the local `Player` (`paperdoll()`, `apply_look()`; `set_uniform` shows the polo), `RemotePlayer`
   (`avatar_json`, replicated once with the spawn), and student NPCs whose `NPCDefinition.avatar_json` is set
   (Bình, Chi: the NPC swaps its AnimatedSprite2D for a Paperdoll and raises `marker_height` to 28). Overhead labels

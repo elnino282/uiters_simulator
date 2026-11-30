@@ -1,0 +1,54 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "icon_top_shirt_v03",
+ "canvas": [
+  24,
+  24
+ ],
+ "palette": {
+  "l": "#f6f3ea",
+  "m": "#dcd6c8",
+  "s": "#b0aa9d",
+  "d": "#7e7a7c",
+  "k": "#222034"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "k"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "........................",
+    "........................",
+    "......lll......lll......",
+    ".....lllll....lllss.....",
+    "....llmmmllddllmmsss....",
+    "...llmmmmmllllmmmmsss...",
+    "...llmmmmmmmsdmmmmsss...",
+    "..llmmsmmmmmsmmmmmssss..",
+    "..llmmsmmmmmsmmmmmssss..",
+    "..llmmsmmmmmsdmmmmssss..",
+    "..llmmsmmmmmsmmmmmssss..",
+    "..llmmsmmmmmsmmmmmssss..",
+    "..llmmsmmmmmsdmmmmssss..",
+    "..llmmsmmmmmsmmmmmssss..",
+    "..llmmsmmmmmsmmmmmssss..",
+    "..llmmsmmmmmsdmmmmssss..",
+    "..ddddsmmmmmsmmmmmsdddd.",
+    "..ddddsmmmmmsmmmmmsdddd.",
+    "......llmmmmsmmmsss.....",
+    "......ddddddddddddd.....",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+   ]
+  }
+ ]
+}

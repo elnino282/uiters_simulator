@@ -122,7 +122,12 @@ temporary `wss://` address without an account.
 
    ```sh
    godot --headless --path game --export-release "Web" ../builds/web/index.html
+   mkdir -p builds/web/opening
+   cp game/assets/ui/boot/ui_logo_uit_mark_v02.png builds/web/opening/logo.png
    ```
+
+   `opening/logo.png` is the loading screen's logo (`deploy/deploy.sh` copies it too). Without it the page still
+   loads, with a plain progress bar.
 
 4. Serve it over HTTP and open it with the server in the query:
 
@@ -224,7 +229,7 @@ Checked on 2026-11-16: the owner's UIT account signed in from the owner's defaul
    vuông xanh, chú giải có "Điểm chơi". Đăng nhập lại bằng tài khoản đó: không còn thẻ nhiệm vụ và không có mũi tên.
 7. **Phím debug:** vào Ném bóng, lăn chuột và bấm P, F, −; rời sân: campus vẫn 1:1, không có lớp màu hồng.
 8. **Phóng hình (Sprint 2):** kéo cửa sổ game nhỏ hơn 1280×720: game lấp chiều cao cửa sổ thay vì co về 640×360 ở
-   giữa. Kéo to lại: về 2×, pixel đều. Ở màn tiêu đề, **Toàn màn hình** bật và tắt chế độ toàn màn hình.
+   giữa. Kéo to lại: về 2×, pixel đều. Trong Esc → Cài đặt, **Toàn màn hình** bật và tắt chế độ toàn màn hình.
 9. **Bản đồ (Sprint 2):** mở bản đồ (M) rồi đi lại: không giật; ra khỏi tòa A không khựng.
 10. **Mở đầu (Sprint 3):** màn tiêu đề ghi **UITERS** trên bảng gỗ, nền là cổng A lia chậm; bảng tên rơi xuống, phụ đề
    tự gõ, thỉnh thoảng một vệt sáng chạy qua chữ. Bấm **Bắt đầu**: hai dải tối đóng lại rồi game mở. Màn đăng nhập

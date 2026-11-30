@@ -11,12 +11,33 @@
 [ext_resource type="Resource" path="res://data/items/item_freshman_cap.tres" id="9_item_cap"]
 [ext_resource type="Resource" path="res://data/items/item_headband.tres" id="10_item_headband"]
 [ext_resource type="Resource" path="res://data/items/item_headphones.tres" id="11_item_headphones"]
+[ext_resource type="Resource" path="res://data/items/item_faculty_shirt.tres" id="g12_item_faculty_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_uit_backpack_red.tres" id="g12_item_uit_backpack_red"]
+[ext_resource type="Resource" path="res://data/items/item_uit_backpack_yellow.tres" id="g12_item_uit_backpack_yellow"]
+[ext_resource type="Resource" path="res://data/items/item_uit_helmet.tres" id="g12_item_uit_helmet"]
+[ext_resource type="Resource" path="res://data/items/item_portrait_frame.tres" id="g12_item_portrait_frame"]
+[ext_resource type="Resource" path="res://data/items/item_title_qua_mon.tres" id="g12_item_title_qua_mon"]
+[ext_resource type="Resource" path="res://data/items/item_club_shirt.tres" id="g12_item_club_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_youth_union_shirt.tres" id="g12_item_youth_union_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_raincoat.tres" id="g12_item_raincoat"]
+[ext_resource type="Resource" path="res://data/items/item_power_strip.tres" id="g12_item_power_strip"]
+[ext_resource type="Resource" path="res://data/items/item_mhx_shirt.tres" id="g12_item_mhx_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_xyt_shirt.tres" id="g12_item_xyt_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_title_sv5t.tres" id="g12_item_title_sv5t"]
+[ext_resource type="Resource" path="res://data/items/item_title_english.tres" id="g12_item_title_english"]
+[ext_resource type="Resource" path="res://data/items/item_intern_card.tres" id="g12_item_intern_card"]
+[ext_resource type="Resource" path="res://data/items/item_thesis.tres" id="g12_item_thesis"]
+[ext_resource type="Resource" path="res://data/items/item_grad_gown.tres" id="g12_item_grad_gown"]
+[ext_resource type="Resource" path="res://data/items/item_grad_cap.tres" id="g12_item_grad_cap"]
+[ext_resource type="Resource" path="res://data/items/item_diploma.tres" id="g12_item_diploma"]
+[ext_resource type="Resource" path="res://data/items/item_santa_hat.tres" id="g12_item_santa_hat"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="v03_item_catalog"]
 
 [node name="ServerMain" type="Node" node_paths=PackedStringArray("lobby")]
 script = ExtResource("1_server")
 lobby = NodePath("NetLobby")
 quests = Array[ExtResource("3_quest_script")]([ExtResource("4_quest")])
-items = Array[ExtResource("5_item_script")]([ExtResource("6_item_letter"), ExtResource("7_item_card"), ExtResource("8_item_shirt"), ExtResource("9_item_cap"), ExtResource("10_item_headband"), ExtResource("11_item_headphones")])
+item_catalog = ExtResource("v03_item_catalog")
 metadata/note = "The quest and item data must match game.tscn's Gameplay: the server replays the first quest's progress with it (G5)."
 
 [node name="NetLobby" parent="." instance=ExtResource("2_lobby")]

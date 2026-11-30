@@ -6,15 +6,15 @@
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -150.0
-offset_top = 6.0
-offset_right = -6.0
-offset_bottom = 6.0
+offset_left = -8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 8.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_type_variation = &"OnlinePanel"
+theme_type_variation = &"HudChip"
 script = ExtResource("1_clock")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:76 (04 · Trong trường, top-right HUD), half scale"
+metadata/note = "Owner, 2026-11-28: one thin line (HudChip) instead of the wood panel of Figma 57:76; the period and the explored share show under it only for a moment when they change."
 
 [node name="Rows" type="VBoxContainer" parent="."]
 layout_mode = 2
@@ -30,6 +30,7 @@ horizontal_alignment = 2
 
 [node name="Status" type="Label" parent="Rows"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Chiều · Khám phá 0%"

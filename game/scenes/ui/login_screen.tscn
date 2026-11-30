@@ -2,6 +2,20 @@
 
 [ext_resource type="Script" path="res://scripts/ui/login_screen.gd" id="1_login"]
 [ext_resource type="Script" path="res://scripts/net/google_sign_in_web.gd" id="2_sign_in"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/ui_title_flag_yard_v01.png" id="3_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/student_card.tscn" id="6_card"]
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(0.933333, 0.898039, 0.811765, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.133333, 0.12549, 0.203922, 1)
+shadow_color = Color(0.133333, 0.12549, 0.203922, 0.6)
+shadow_size = 1
+shadow_offset = Vector2(3, 3)
+anti_aliasing = false
 
 [node name="LoginScreen" type="Control"]
 layout_mode = 3
@@ -11,124 +25,111 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_login")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 56:42 (01 · Vào game), half scale; guest button and Cài đặt hidden"
+metadata/note = "Owner, 2026-11-28: the login is a UIT student card over the Sân cờ key art. It replaces Figma 56:42 (01 · Vào game); the guest button and Cài đặt stay hidden."
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_backdrop")
+metadata/note = "The title screen's key art (ui_title_flag_yard_v01), one screen exactly, so the title and the login read as one place."
 
 [node name="Overlay" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-color = Color(0.133333, 0.12549, 0.203922, 0.7)
-metadata/note = "Audit Sprint 3: the real gate A of the level behind shows through, as on the room and character screens; the sky, clouds and block gate of the Figma sketch are gone."
-
-[node name="LogoPlaque" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 170.0
-offset_top = 10.0
-offset_right = 470.0
-offset_bottom = 112.0
-mouse_filter = 2
-theme_type_variation = &"OnlineTitlePanel"
-
-[node name="LogoShadow" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 3.0
-offset_top = 23.0
-offset_right = 3.0
-offset_bottom = 71.0
-theme_type_variation = &"OnlineLogoShadow"
-text = "UITERS"
-horizontal_alignment = 1
-
-[node name="Logo" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 20.0
-offset_bottom = 68.0
-theme_type_variation = &"OnlineLogo"
-text = "UITERS"
-horizontal_alignment = 1
-
-[node name="Subtitle" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 88.0
-offset_bottom = 104.0
-theme_type_variation = &"OnlineTitle"
-text = "Đời sống sinh viên UIT · Online"
-horizontal_alignment = 1
+color = Color(0.133333, 0.12549, 0.203922, 0.5)
 
 [node name="Panel" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 202.0
-offset_top = 121.0
-offset_right = 437.0
-offset_bottom = 121.0
-theme_type_variation = &"OnlinePanel"
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_right = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("card")
+metadata/note = "The login screen holds the shared StudentCard (G12c, PROGRESSION §2.8): the real UIT card layout in the UIT brand blues, Đậu Đậu (the UIT panda mascot) in the photo, the fields empty until the player signs in."
 
 [node name="Rows" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Body" type="MarginContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Rows/Body"]
+layout_mode = 2
 theme_type_variation = &"UiVStackLoose"
 
-[node name="Greeting" type="Label" parent="Panel/Rows"]
+[node name="Card" parent="Panel/Rows/Body/Rows" instance=ExtResource("6_card")]
+unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Chào Uiter!"
-horizontal_alignment = 1
+size_flags_horizontal = 4
 
-[node name="Intro" type="Label" parent="Panel/Rows"]
+[node name="Intro" type="Label" parent="Panel/Rows/Body/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Đăng nhập bằng tài khoản trường để nhận thẻ sinh viên."
+text = "Đăng nhập để nhận thẻ sinh viên của bạn."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Google" type="Button" parent="Panel/Rows"]
+[node name="Google" type="Button" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
-text = "Đăng nhập Google UIT"
+text = "Đăng nhập bằng Google"
 
-[node name="Guest" type="Button" parent="Panel/Rows"]
+[node name="Guest" type="Button" parent="Panel/Rows/Body/Rows"]
 visible = false
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Vào với tư cách khách"
 
-[node name="DevRow" type="HBoxContainer" parent="Panel/Rows"]
+[node name="DevRow" type="HBoxContainer" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
 
-[node name="DevName" type="LineEdit" parent="Panel/Rows/DevRow"]
+[node name="DevName" type="LineEdit" parent="Panel/Rows/Body/Rows/DevRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Tên (dev)"
 max_length = 16
 
-[node name="DevLogin" type="Button" parent="Panel/Rows/DevRow"]
+[node name="DevLogin" type="Button" parent="Panel/Rows/Body/Rows/DevRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Vào (dev)"
 
-[node name="Status" type="Label" parent="Panel/Rows"]
+[node name="Status" type="Label" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Offline" type="Button" parent="Panel/Rows"]
+[node name="Offline" type="Button" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 30)
@@ -136,20 +137,11 @@ layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Xem thử trường (không lưu)"
 
-[node name="Footer" type="Label" parent="Panel/Rows"]
+[node name="Footer" type="Label" parent="Panel/Rows/Body/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Chỉ nhận email @gm.uit.edu.vn"
+text = "Dùng tài khoản sinh viên UIT"
 horizontal_alignment = 1
-
-[node name="Version" type="Label" parent="."]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 336.0
-offset_right = 52.0
-offset_bottom = 352.0
-theme_type_variation = &"OnlineOnDark"
-text = "v0.1"
 
 [node name="Settings" type="Button" parent="."]
 visible = false

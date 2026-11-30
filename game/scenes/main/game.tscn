@@ -39,8 +39,33 @@
 [ext_resource type="Resource" path="res://data/items/item_headband.tres" id="32_item_headband"]
 [ext_resource type="Resource" path="res://data/items/item_headphones.tres" id="33_item_headphones"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch/campus_touch_hud.tscn" id="36_touch_hud"]
+[ext_resource type="Resource" path="res://data/items/item_faculty_shirt.tres" id="g12_item_faculty_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_uit_backpack_red.tres" id="g12_item_uit_backpack_red"]
+[ext_resource type="Resource" path="res://data/items/item_uit_backpack_yellow.tres" id="g12_item_uit_backpack_yellow"]
+[ext_resource type="Resource" path="res://data/items/item_uit_helmet.tres" id="g12_item_uit_helmet"]
+[ext_resource type="Resource" path="res://data/items/item_portrait_frame.tres" id="g12_item_portrait_frame"]
+[ext_resource type="Resource" path="res://data/items/item_title_qua_mon.tres" id="g12_item_title_qua_mon"]
+[ext_resource type="Resource" path="res://data/items/item_club_shirt.tres" id="g12_item_club_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_youth_union_shirt.tres" id="g12_item_youth_union_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_raincoat.tres" id="g12_item_raincoat"]
+[ext_resource type="Resource" path="res://data/items/item_power_strip.tres" id="g12_item_power_strip"]
+[ext_resource type="Resource" path="res://data/items/item_mhx_shirt.tres" id="g12_item_mhx_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_xyt_shirt.tres" id="g12_item_xyt_shirt"]
+[ext_resource type="Resource" path="res://data/items/item_title_sv5t.tres" id="g12_item_title_sv5t"]
+[ext_resource type="Resource" path="res://data/items/item_title_english.tres" id="g12_item_title_english"]
+[ext_resource type="Resource" path="res://data/items/item_intern_card.tres" id="g12_item_intern_card"]
+[ext_resource type="Resource" path="res://data/items/item_thesis.tres" id="g12_item_thesis"]
+[ext_resource type="Resource" path="res://data/items/item_grad_gown.tres" id="g12_item_grad_gown"]
+[ext_resource type="Resource" path="res://data/items/item_grad_cap.tres" id="g12_item_grad_cap"]
+[ext_resource type="Resource" path="res://data/items/item_diploma.tres" id="g12_item_diploma"]
+[ext_resource type="Resource" path="res://data/items/item_santa_hat.tres" id="g12_item_santa_hat"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mini_card.tscn" id="g12_mini_card"]
+[ext_resource type="Script" path="res://scripts/ui/player_picker.gd" id="g12_picker"]
+[ext_resource type="PackedScene" path="res://scenes/ui/reward_dialog.tscn" id="g12_reward"]
+[ext_resource type="PackedScene" path="res://scenes/ui/celebration.tscn" id="g12_celebration"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="v03_item_catalog"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -62,6 +87,10 @@ game_menu = NodePath("HUD/GameMenu")
 clock_panel = NodePath("HUD/ClockPanel")
 connection_screen = NodePath("HUD/ConnectionScreen")
 ui_audio = NodePath("HUD/UiAudio")
+mini_card = NodePath("HUD/MiniCard")
+player_picker = NodePath("PlayerPicker")
+reward_dialog = NodePath("HUD/RewardDialog")
+celebration = NodePath("HUD/Celebration")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, the Tòa A interior or the Tòa C classroom; the campus stays cached while inside, PD-049)."
 
 [node name="LevelHost" type="Node" parent="."]
@@ -78,11 +107,15 @@ objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 toast = NodePath("../HUD/Toast")
 quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
-items = Array[ExtResource("7_item_script")]([ExtResource("8_item_letter"), ExtResource("9_item_card"), ExtResource("10_item_shirt"), ExtResource("27_item_cap"), ExtResource("32_item_headband"), ExtResource("33_item_headphones")])
+item_catalog = ExtResource("v03_item_catalog")
 
 [node name="Net" type="Node" parent="."]
 script = ExtResource("11_net_client")
 metadata/note = "NetClient: gets the player and room from the level facade; connects only when the title screen gives it a server URL (NetConfig)."
+
+[node name="PlayerPicker" type="Node" parent="."]
+script = ExtResource("g12_picker")
+metadata/note = "Finds the room member under the mouse or a tap (G12c); the shell gives it the members drawn in the level."
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
@@ -100,6 +133,9 @@ avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel")
 
 [node name="QuestHud" parent="HUD" instance=ExtResource("14_quest_hud")]
 
+[node name="Celebration" parent="HUD" instance=ExtResource("g12_celebration")]
+metadata/note = "Graduation (G12b, Figma 29): the banner, and confetti in the graduate's room."
+
 [node name="Toast" parent="HUD" node_paths=PackedStringArray("below") instance=ExtResource("15_toast")]
 below = NodePath("../ClockPanel")
 
@@ -108,6 +144,9 @@ visible = false
 
 [node name="EmoteBar" parent="HUD" instance=ExtResource("23_emote_bar")]
 visible = false
+
+[node name="MiniCard" parent="HUD" instance=ExtResource("g12_mini_card")]
+metadata/note = "The mini student card over another player (G12c, Figma 27): PlayerCardWiring shows it when the PlayerPicker picks a member."
 
 [node name="KeyHints" parent="HUD" instance=ExtResource("24_key_hints")]
 
@@ -132,6 +171,9 @@ grow_vertical = 2
 [node name="WardrobeScreen" parent="HUD" instance=ExtResource("31_wardrobe")]
 
 [node name="ClockPanel" parent="HUD" instance=ExtResource("35_clock")]
+
+[node name="RewardDialog" parent="HUD" instance=ExtResource("g12_reward")]
+metadata/note = "Items received at a ĐRL milestone, and a new school year (G12b, Figma 28)."
 
 [node name="GameMenu" parent="HUD" instance=ExtResource("34_menu")]
 visible = false

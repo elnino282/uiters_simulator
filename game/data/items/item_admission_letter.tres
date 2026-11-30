@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="ItemDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/item_definition.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_admission_letter_v02.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
 item_id = &"item_admission_letter"
 display_name = "Giấy báo nhập học"
 description = "Tờ giấy quyền lực nhất mùa nhập học. Đã gấp tư, mở ra, gấp lại khoảng 37 lần."
+icon = ExtResource("2_icon")

@@ -83,22 +83,33 @@ func _test_mobile_platform_and_safe_area() -> void:
 
 
 func _test_title_and_settings_platform() -> void:
+	var splash := (load("res://scenes/boot/splash.tscn") as PackedScene).instantiate() as BootSplash
+	splash.settings_path = TEST_SETTINGS
+	splash.probe_url = ""
+	splash.preload_scenes = false
+	var splash_cell := Control.new()
+	splash_cell.size = Vector2(640, 360)
+	root.add_child(splash_cell)
+	splash_cell.add_child(splash)
+	await ticks(2)
+	check_eq(splash.state, BootSplash.State.INTRO, "BootSplash starts desktop/Android intro automatically")
+	splash.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(2)
+	check_eq(splash.state, BootSplash.State.TITLE, "Android Back during BootSplash intro skips cleanly to TitleScreen")
+	splash_cell.free()
+
 	var title := await _mount_control("res://scenes/ui/title_screen.tscn") as TitleScreen
 	title.animate = false
 	title.handle_navigation = false
-	title.apply_platform(false, true)
-	check(not (title.get_node("%Fullscreen") as CanvasItem).visible, "Android TitleScreen hides Fullscreen button")
-	check((title.get_node("%Quit") as CanvasItem).visible, "Android TitleScreen keeps Quit button visible")
+	check(title.get_node_or_null("%Fullscreen") == null, "Sân cờ TitleScreen has no Fullscreen button")
+	title.apply_platform(false)
+	check((title.get_node("%Quit") as CanvasItem).visible, "Android/Desktop TitleScreen keeps Quit button visible")
 	var quits := record(title.quit_requested)
 	title.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await ticks(1)
 	check_eq(quits.size(), 1, "Android Back on TitleScreen emits quit_requested")
 
-	title.apply_platform(false, false)
-	check((title.get_node("%Fullscreen") as CanvasItem).visible, "Desktop TitleScreen restores Fullscreen button")
-	check((title.get_node("%Quit") as CanvasItem).visible, "Desktop TitleScreen keeps Quit button")
-	title.apply_platform(true, false)
-	check((title.get_node("%Fullscreen") as CanvasItem).visible, "Web TitleScreen keeps Fullscreen button")
+	title.apply_platform(true)
 	check(not (title.get_node("%Quit") as CanvasItem).visible, "Web TitleScreen hides Quit button")
 	title.get_parent().free()
 
@@ -119,6 +130,8 @@ func _test_login_screen_android() -> void:
 	check(not (login.get_node("%DevRow") as CanvasItem).visible, "Android LoginScreen hides DevRow when server has dev_login=false")
 	check((login.get_node("%Offline") as CanvasItem).visible, "Android LoginScreen shows offline fallback button")
 	check_eq((login.get_node("%Status") as Label).text, LoginScreen.ANDROID_OAUTH_PENDING, "Android LoginScreen explains OAuth is pending")
+	var panel_rect := (login.get_node("Panel") as Control).get_global_rect()
+	check(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(panel_rect), "Android StudentCard login panel fits inside 640x360 (%s)" % panel_rect)
 
 	var offline_clicks := record(login.offline_requested)
 	(login.get_node("%Offline") as Button).pressed.emit()

@@ -21,6 +21,8 @@ signal quest_event(kind: StringName, id: StringName)
 ## Short notices (optional): items received, the map becoming available or still locked.
 @export var toast: Toast
 @export var quests: Array[QuestDefinition] = []
+## Shared canonical item catalog (PD-079); falls back to `items` when unset in isolated unit tests.
+@export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
 
@@ -46,8 +48,10 @@ var _links := LevelLinks.new()
 
 
 func _ready() -> void:
-	inventory = InventorySystem.new(state, items)
+	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
+	inventory = InventorySystem.new(state, defs)
 	quest_tracker = QuestTracker.new(state, quests, inventory)
+	dialogue.line_started.connect(_on_dialogue_line_started)
 	dialogue.finished.connect(_on_dialogue_finished)
 	dialogue_box.bind(dialogue)
 	quest_hud.bind(quest_tracker)
@@ -122,11 +126,42 @@ func _on_interaction_requested(target: Interactable) -> void:
 	if not dialogue.start(lines, target.subject_id):
 		return
 	_active_target = target
+	_sync_dialogue_portrait(dialogue.current_line(), target.subject_id)
 	modes.request(ModeController.Mode.DIALOGUE)
 	target.interact(player)
 
 
+func _on_dialogue_line_started(line: DialogueLine, _index: int, _count: int) -> void:
+	_sync_dialogue_portrait(line, dialogue.subject_id())
+
+
+func _sync_dialogue_portrait(line: DialogueLine, subject: StringName) -> void:
+	if dialogue_box == null or line == null:
+		return
+	var def := _npc_definition_of(subject)
+	var tex: Texture2D = def.portrait_for(line.expression) if def != null else null
+	var rect := dialogue_box.get_node_or_null("%Portrait") as TextureRect
+	if rect != null and rect.texture != tex:
+		dialogue_box.set_portrait(tex)
+
+
+func _npc_definition_of(subject_id: StringName) -> NPCDefinition:
+	if subject_id.is_empty():
+		return null
+	if is_instance_valid(_active_target) and _active_target.get_parent() is NPC:
+		var active_npc := _active_target.get_parent() as NPC
+		if active_npc.definition != null and active_npc.definition.npc_id == subject_id:
+			return active_npc.definition
+	if npcs != null:
+		for child in npcs.get_children():
+			if child is NPC and (child as NPC).definition != null and (child as NPC).definition.npc_id == subject_id:
+				return (child as NPC).definition
+	return null
+
+
 func _on_dialogue_finished(subject_id: StringName) -> void:
+	if dialogue_box != null:
+		dialogue_box.set_portrait(null)
 	if is_instance_valid(_active_target):
 		_active_target.finish_interaction()
 	_active_target = null

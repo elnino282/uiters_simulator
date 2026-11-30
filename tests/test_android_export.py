@@ -37,7 +37,9 @@ class AndroidExportTests(unittest.TestCase):
         self.assertEqual(preset.get("script_export_mode"), "2")
         self.assertIn("addons/godot-sqlite/*", preset.get("exclude_filter", ""))
         self.assertIn("assets/ui/font/OFL.txt", preset.get("include_filter", ""))
+        self.assertIn("assets/ui/font/BE_VIETNAM_PRO_OFL.txt", preset.get("include_filter", ""))
         self.assertIn("data/campus_3d/*.json", preset.get("include_filter", ""))
+        self.assertIn("data/minigames/badminton/*.json", preset.get("include_filter", ""))
 
         self.assertEqual(options.get("permissions/internet"), "true")
         self.assertEqual(options.get("architectures/arm64-v8a"), "true")

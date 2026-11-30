@@ -2,7 +2,8 @@ class_name VersusLobby
 extends Control
 ## 14 · Phòng chờ trận (G9, Figma 62:58, half scale): the people of an online match before it starts. Left, Đội Đỏ
 ## and Đội Xanh lá: each seat with its name ("Bạn" for the player, "(chủ trận)" for the host), its Elo and Sẵn sàng or
-## Đang chờ; a free seat is "Ô trống · NPC sẽ lấp chỗ". Đổi đội, the rules line (it says whether the match counts
+## Đang chờ, after the head its athlete will wear (AthleteFace, character sync S3); a free seat is a dotted outline and
+## "Ô trống · NPC sẽ lấp chỗ". Đổi đội, the rules line (it says whether the match counts
 ## for Elo), Sẵn sàng, and Bắt đầu for the host once everyone is ready. Right, the room members who are not in the
 ## lobby, each with Mời. Esc leaves the lobby. A view only: it shows the server's lobby state and reports through
 ## signals.
@@ -34,6 +35,8 @@ const INK := Color("222034")
 const PANEL := Color("eee5cf")
 const ROW := Color("dfbf8a")
 const ROW_EDGE := Color("987051")
+## Between a seat's face and its name.
+const FACE_GAP := 6
 
 ## This client's peer id (to mark "Bạn").
 var my_peer: int = 0
@@ -68,7 +71,7 @@ func my_team() -> int:
 	return 0
 
 
-## Shows the server's lobby state: {mode, seats: [{team, npc, name, ready, peer_id, elo}], host, can_start, rated,
+## Shows the server's lobby state: {mode, seats: [{seat, team, npc, name, ready, peer_id, elo, look}], host, can_start, rated,
 ## candidates: [{peer_id, name}]}.
 func show_state(lobby: Dictionary) -> void:
 	state = lobby
@@ -122,9 +125,15 @@ func _seat_row(seat: Dictionary, host: int) -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(0, 36)
 	panel.add_theme_stylebox_override(&"panel", _box(PANEL if free else ROW, ROW_EDGE, free))
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", FACE_GAP)
+	panel.add_child(line)
+	line.add_child(_face_box(seat, free))
 	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = SIZE_EXPAND_FILL
+	rows.size_flags_vertical = SIZE_SHRINK_CENTER
 	rows.add_theme_constant_override(&"separation", -2)
-	panel.add_child(rows)
+	line.add_child(rows)
 	var name_label := Label.new()
 	name_label.theme_type_variation = &"OnlineTitle"
 	var meta := HBoxContainer.new()
@@ -149,6 +158,25 @@ func _seat_row(seat: Dictionary, host: int) -> Control:
 	chip.add_theme_stylebox_override(&"normal", _box(TEAM_COLOURS[1] if is_ready else ROW, INK, false))
 	meta.add_child(chip)
 	return panel
+
+
+## The seat's athlete head (AthleteFace, the look it will wear on the court; Green faces the middle) in a small frame;
+## a free seat shows the dotted outline instead.
+func _face_box(seat: Dictionary, free: bool) -> Control:
+	var frame := PanelContainer.new()
+	frame.name = "FaceBox"
+	var box := _box(PANEL, ROW_EDGE, free)
+	box.set_content_margin_all(1.0)
+	frame.add_theme_stylebox_override(&"panel", box)
+	frame.size_flags_vertical = SIZE_SHRINK_CENTER
+	var face := AthleteFace.new()
+	face.name = "Face"
+	frame.add_child(face)
+	var look: AvatarLook = null
+	if not free:
+		look = VersusArt.look_of(str(seat.get("look", "")), "%d:%s" % [int(seat.get("seat", 0)), str(seat.name)])
+	face.show_look(look, int(seat.team))
+	return frame
 
 
 func _person_row(peer_id: int, display_name: String) -> Control:

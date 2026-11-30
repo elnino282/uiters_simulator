@@ -65,6 +65,25 @@ CLOTH = {
     "jeans": ["#6a80a8", "#45577d", "#323f5e", "#232c45"],
     "kaki": ["#d6bd8a", "#b2966a", "#8b724e", "#634f39"],
     "card": ["#ffffff", "#f1f1ee", "#c9c9c4", "#9b9c91"],
+    # G12 (PROGRESSION §2.3, §3): milestone outfits. The Đoàn shirt follows the owner's photo (28/11); the colours of
+    # the Mùa hè xanh, Xuân yêu thương, club and faculty shirts are common ones, not checked against the real shirts.
+    "faculty": ["#5a6fb8", "#3d4f96", "#2c3a75", "#1f2a57"],
+    "club": ["#a99ad6", "#7d6bb5", "#5a4a8f", "#3d3166"],
+    "youth_union": ["#4a68d8", "#2c47b4", "#1f3593", "#152570"],  # royal blue, sampled from the owner's photo
+    "raincoat": ["#ffe98a", "#f2c53d", "#c99a24", "#8f6a1c"],
+    "mhx": ["#a3dd7f", "#5fae47", "#3f8638", "#2d5e30"],
+    "xyt": ["#f27a6e", "#d63a3a", "#a3262f", "#6e1a2a"],
+    "gown": ["#5d5e74", "#3e3e54", "#2c2b40", "#1c1a2b"],
+    "gold": ["#fbe08a", "#f0c040", "#c9942a", "#8f6420"],
+    "badge_red": ["#f07a6e", "#d8343a", "#a3222f", "#6e1a2a"],
+    "bag_navy": ["#3d4c9c", "#283884", "#1d2966", "#141c4a"],  # UIT backpack body (owner's UIT photos, 28/11)
+    "intern": ["#ffb066", "#f08a2e", "#c4641e", "#8a4416"],  # intern card band
+    "dark": ["#9b9c91", "#696a6a", "#3f3f55", "#222034"],
+}
+# UIT backpack trims: the body stays navy, the piping and zips take the trim colour. One more trim colour is one more line.
+BAG_TRIMS = {
+    "red": ["#e0525a", "#c0303c", "#8f2232", "#651a2c"],
+    "yellow": ["#fbe08a", "#f2b632", "#c48a22", "#8a5e1a"],
 }
 
 # ---------------------------------------------------------------- body: region labels
@@ -248,12 +267,42 @@ ACCESSORIES = {
                  ".....OMO........", ".....OMO........", ".....OOO........", "....OGHMO.......",
                  "....OHwMO.......", "....OHwMO.......", "....OMMDO.......", ".....OOO........"],
     },
+    # G12: the UIT helmet (owner's UIT photo, 28/11): a blue half helmet, a white band round it, a black peak in front.
+    "helmet_uit": {
+        "down": [E, ".....OOOOOO.....", "...OOGGHHHHOO...", "..OGGHHHHHHHMO..", ".OGHHHHHHHHHHMO.", ".OGHHHHHHHHHHMO.",
+                 ".OwwwwwwwwwwwwO.", ".OwwwwwwwwwwwwO.", ".OMMxxxxxxxxMDO.", "..OOOOOOOOOOOO.."],
+        "up": [E, ".....OOOOOO.....", "...OOGGHHHHOO...", "..OGGHHHHHHHMO..", ".OGHHHHHHHHHHMO.", ".OGHHHHHHHHHHMO.",
+               ".OwwwwwwwwwwwwO.", ".OwwwwwwwwwwwwO.", ".OMMMMMMMMMMMDO.", "..OOOOOOOOOOOO.."],
+        "side": [E, "....OOOOOO......", "...OGGHHHHOO....", "..OGHHHHHHHHO...", "..OHHHHHHHHHHO..", ".OGHHHHHHHHHHMO.",
+                 ".OwwwwwwwwwwwwO.", ".OwwwwwwwwwwwwO.", ".OMMMMMMMMMxxxxO", "..OOOOOOOOOOOOO."],
+    },
+    # G12: the bachelor's cap: a flat black board, the cap under it and a gold tassel.
+    "grad_cap": {
+        "down": [E, "..OOOOOOOOOOOO..", ".OGGHHHHHHHHHMO.", "..OMMMMMMwMMMO..", "...OHHHHHHHwO...", "...OMMMMMMMwO...",
+                 "....OOOOOOOwO...", "..........OwO...", "...........O...."],
+        "up": [E, "..OOOOOOOOOOOO..", ".OGGHHHHHHHHHMO.", "..OMMMMMMwMMMO..", "...OHHHHHHHwO...", "...OMMMMMMMwO...",
+               "....OOOOOOOwO...", "..........OwO...", "...........O...."],
+        "side": [E, ".OOOOOOOOOOOOOO.", "OGGHHHHHHHHHHHMO", ".OOOOOOOOOOOOOO.", "..wOHHHHHHHHO...", "..wOMMMMMMMMO...",
+                 "..OOOOOOOOOOO..."],
+    },
+    # G12 (Christmas): a red Santa hat with a white fur band and a pompom.
+    "santa_hat": {
+        "down": ["...........OO...", ".......OOOOwwO..", ".....OOGHHOOO...", "....OGHHHHHMO...", "...OGHHHHHHHMO..",
+                 "..OGHHHHHHHHHMO.", ".OwwwwwwwwwwwwO.", ".OwwwwwwwwwwwwO.", "..OOOOOOOOOOOO.."],
+        "up": ["...........OO...", ".......OOOOwwO..", ".....OOGHHOOO...", "....OGHHHHHMO...", "...OGHHHHHHHMO..",
+               "..OGHHHHHHHHHMO.", ".OwwwwwwwwwwwwO.", ".OwwwwwwwwwwwwO.", "..OOOOOOOOOOOO.."],
+        "side": ["..OO............", ".OwwOOOO........", "..OOOGHHOO......", "....OGHHHHO.....", "...OGHHHHHHMO...",
+                 "..OGHHHHHHHHHO..", "..OwwwwwwwwwwwO.", "..OwwwwwwwwwwwO.", "...OOOOOOOOOOO.."],
+    },
 }
-# Each accessory's colours: (G/H/M/D ramp, w detail ramp). Every colour is in upl_core_v1 or upl_avatar_v1.
+# Each accessory's colours: (G/H/M/D ramp, w detail ramp[, x extra ramp]). Every colour is in upl_core_v1 or upl_avatar_v1.
 ACC_RAMPS = {
     "freshman_cap": (CLOTH["uit_blue"], CLOTH["card"]),
     "headband": (["#ec8a6e", "#c46c56", "#914b4b", "#73304a"], ["#eee5cf", "#eee5cf", "#c7c7b3", "#9b9c91"]),
     "headphones": (["#9b9c91", "#696a6a", "#3f3f55", "#222034"], ["#8bbbc1", "#8bbbc1", "#558999", "#35566b"]),
+    "helmet_uit": (CLOTH["uit_blue"], CLOTH["card"], CLOTH["dark"]),
+    "grad_cap": (CLOTH["gown"], CLOTH["gold"]),
+    "santa_hat": (CLOTH["xyt"], CLOTH["card"]),
 }
 
 TOPS = {  # regions covered, colour ramp, sleeve trims and details per view: (row, col, part)
@@ -261,6 +310,29 @@ TOPS = {  # regions covered, colour ramp, sleeve trims and details per view: (ro
     "shirt": {"cover": "TAW", "ramp": "shirt"},
     "hoodie": {"cover": "TAWN", "ramp": "hoodie"},
     "uit_polo": {"cover": "TA", "ramp": "polo"},
+    # G12 milestone outfits (PROGRESSION §2.3). faculty_shirt is a common stand-in until the owner sends a photo.
+    "faculty_shirt": {"cover": "TA", "ramp": "faculty"},
+    "club_shirt": {"cover": "TA", "ramp": "club"},
+    "youth_union": {"cover": "TA", "ramp": "youth_union"},
+    "raincoat": {"cover": "TAWNU", "ramp": "raincoat"},
+    "mhx": {"cover": "TA", "ramp": "mhx"},
+    "xyt": {"cover": "TA", "ramp": "xyt"},
+    "grad_gown": {"cover": "TAWULMlm", "ramp": "gown"},  # full body: covers the bottom too
+}
+G12_TOPS = ["faculty_shirt", "club_shirt", "youth_union", "raincoat", "mhx", "xyt", "grad_gown"]
+CHEST_DOT = {"faculty_shirt": "s", "club_shirt": "s", "mhx": "s", "xyt": "y"}  # print on the wearer's left chest
+
+# G12 held items (PROGRESSION §2.3): drawn below the near hand, label rows from the hand row. G/H/M/D the item ramp,
+# w its detail. Facing up the item is hidden by the body.
+HELD = {
+    "power_strip": ["OOO", "OwO", "OxO", "OwO", "OxO", "OGO", "OOO"],
+    "thesis": ["OOOO", "OGHO", "OwwO", "OHMO", "OHMO", "OOOO"],
+    "diploma": ["OOOO", "OGHO", "OHwO", "OHMO", "OMDO", "OOOO"],
+}
+HELD_RAMPS = {
+    "power_strip": (CLOTH["card"], CLOTH["dark"], CLOTH["badge_red"]),
+    "thesis": (CLOTH["uit_blue"], CLOTH["card"]),
+    "diploma": (CLOTH["badge_red"], CLOTH["gold"]),
 }
 BOTTOMS = {"jeans": "jeans", "kaki": "kaki"}
 
@@ -370,6 +442,79 @@ def top_labels(body, view, top):
         for x in range(W):
             if body[sleeve_end][x] == "A":
                 g[sleeve_end][x] = "b"  # sleeve trim
+    if top in CHEST_DOT and view == "down":
+        put(torso_row + 2, 10, CHEST_DOT[top])
+    if top == "youth_union":  # the owner's photo: short-sleeved shirt, collar, button placket, two flap pockets
+        cols = [5, 6, 9, 10] if view == "down" else ([6, 7, 8, 9] if view == "up" else [8, 9, 10])
+        for x in cols:
+            put(torso_row, x, "2")  # collar points
+        if view == "down":
+            for y in range(torso_row + 2, torso_row + 7, 2):
+                put(y, 7, "3")  # buttons
+            put(torso_row + 2, 5, "2")  # pocket flaps
+            put(torso_row + 2, 6, "2")
+            put(torso_row + 2, 9, "2")
+            put(torso_row + 2, 10, "r")  # the Đoàn badge on the wearer's left pocket
+        elif view != "up":
+            put(torso_row + 2, 10, "2")  # the near pocket flap
+    if top == "raincoat" and view == "down":
+        for y in range(torso_row + 1, torso_row + 8, 2):
+            put(y, 8, "2")  # press studs
+    if top == "grad_gown":
+        if view == "down":
+            for y in range(torso_row, torso_row + 7):
+                put(y, 6, "b")  # the UIT-blue stole
+                put(y, 9, "b")
+        elif view == "up":
+            for x in range(5, 11):
+                put(torso_row, x, "b")
+        else:
+            for y in range(torso_row, torso_row + 6):
+                put(y, 9, "b")
+        for y in range(H):
+            for x in range(W):
+                if body[y][x] in "lm" and g[y][x] == "c":
+                    g[y][x] = "2"  # far leg in shade, like the bottoms
+    return g
+
+
+def bag_labels(body, view):
+    """G12: the UIT backpack. Facing up the bag's front panel shows on the back (piping and pocket zip in the trim
+    colour w, a white logo dot L); facing down only the two straps (n) on the shoulders; from the side it stands out
+    behind the back."""
+    g = [["."] * W for _ in range(H)]
+    neck_row = next(y for y in range(H) if "N" in body[y])
+    t = neck_row + 1
+    if view == "down":
+        for y in range(t, t + 4):
+            g[y][4] = g[y][11] = "n"
+        return g
+    rows = {
+        "up": ["......OOOO......", "...OGGHHHHMMO...", "...OwHHHHHHwO...", "...OwHwwwwHwO...", "...OwHHHHHMwO...",
+               "...OwHHLLHMwO...", "...OwHHHHMMwO...", "...OwMMMMMMwO...", "...OOOOOOOOOO..."],
+        "side": ["................", "..OOO.nn........", ".OwHO...........", ".OwHO...........", ".OwHO...........",
+                 ".OwHO...........", ".OwMO...........", ".OwMO...........", "..OOO..........."],
+    }[view]
+    for i, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != ".":
+                g[t - 1 + i][x] = ch
+    return g
+
+
+def held_labels(body, view, item):
+    g = [["."] * W for _ in range(H)]
+    if view == "up":
+        return g
+    hand = next(y for y in range(H) if "P" in body[y])
+    col = min(x for x in range(W) if body[hand][x] == "P")
+    rows = HELD[item]
+    x0 = col - 1 if view == "down" else col + 1
+    for i, r in enumerate(rows):
+        for j, ch in enumerate(r):
+            y, x = hand + 1 + i, x0 + j
+            if ch != "." and 0 <= y < H and 0 <= x < W:
+                g[y][x] = ch
     return g
 
 
@@ -411,6 +556,10 @@ def frame_layers(direction, kind):
     base_kind = {"walk0": "idle0", "walk2": "idle0", "idle1": "idle0"}.get(kind, kind)
     body = body_labels(view, base_kind)
     layers = {"body": body, "bottom": bottom_labels(body), "lanyard": lanyard_labels(body, view)}
+    layers["lanyard_intern"] = lanyard_labels(body, view)
+    layers["bag"] = bag_labels(body, view)
+    for item in HELD:
+        layers["held_" + item] = held_labels(body, view, item)
     for top in TOPS:
         layers["top_" + top] = top_labels(body, view, top)
     for style in HAIR:
@@ -456,11 +605,16 @@ def material(layer, ch):
         if ch == "k":
             return (SKIN_KEY, 2)
         return (HAIR_KEY, {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
-    if layer.startswith("acc_"):
-        ramp, detail = ACC_RAMPS[layer[4:]]
+    if layer.startswith("acc_") or layer.startswith("held_"):
+        ramps = ACC_RAMPS[layer[4:]] if layer.startswith("acc_") else HELD_RAMPS[layer[5:]]
         if ch == "w":
-            return (detail, 0)
-        return (ramp, {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
+            return (ramps[1], 0)
+        if ch == "x":
+            return (ramps[2], 2)
+        return (ramps[0], {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
+    if layer == "lanyard_intern":
+        return {"b": (CLOTH["uit_blue"], 1), "c": (CLOTH["intern"], 1), "w": (CLOTH["card"], 0),
+                "p": (CLOTH["uit_blue"], 3), "g": (CLOTH["card"], 3)}[ch]
     if layer == "lanyard":
         return {"b": (CLOTH["uit_blue"], 1), "c": (CLOTH["uit_blue"], 0), "w": (CLOTH["card"], 0),
                 "p": (CLOTH["uit_blue"], 3), "g": (CLOTH["card"], 3)}[ch]
@@ -535,7 +689,7 @@ def render(layer, labels, ramp_for):
                 outside_y, outside_x = y - dy, x - dx
                 if 0 <= ny < H and 0 <= nx < W and labels[ny][nx] not in ".O":
                     outer = not (0 <= outside_y < H and 0 <= outside_x < W) or labels[outside_y][outside_x] == "."
-                    if outer and layer != "lanyard" and labels[ny][nx] not in "EPp":
+                    if outer and not layer.startswith("lanyard") and labels[ny][nx] not in "EPp":
                         ramp, _ = ramp_for(labels[ny][nx])
                         img[y][x] = hexc(ramp[3])
                         break
@@ -543,6 +697,18 @@ def render(layer, labels, ramp_for):
 
 
 def ramp_lookup(layer, style=None):
+    if layer == "bag":
+        def bag_ramp(ch):
+            if ch in ".O":
+                return None
+            if ch == "w":
+                return (BAG_TRIMS[style], 1)
+            if ch == "L":
+                return (CLOTH["card"], 0)
+            if ch == "n":
+                return (CLOTH["bag_navy"], 2)
+            return (CLOTH["bag_navy"], {"G": 0, "H": 1, "M": 2, "D": 3}[ch])
+        return bag_ramp
     if layer == "bottom":
         ramp = CLOTH[BOTTOMS[style]]
         return lambda ch: None if ch in ".O" else (ramp, 2 if ch == "f" else None)
@@ -557,6 +723,10 @@ def ramp_lookup(layer, style=None):
                 return (CLOTH["uit_blue"], 1)
             if ch == "s":
                 return (CLOTH["hoodie_string"], 0)
+            if ch == "y":
+                return (CLOTH["gold"], 1)
+            if ch == "r":
+                return (CLOTH["badge_red"], 1)
             if ch in "0123":
                 return (ramp, int(ch))
             return (ramp, None)
@@ -573,6 +743,11 @@ for _h in HAIR:
     SHEETS["hair_" + _h] = ("hair_" + _h, None)
 for _a in ACCESSORIES:
     SHEETS["accessory_" + _a] = ("acc_" + _a, None)
+SHEETS["lanyard_intern"] = ("lanyard_intern", None)
+for _trim in BAG_TRIMS:
+    SHEETS["bag_uit_" + _trim] = ("bag", _trim)
+for _h in HELD:
+    SHEETS["held_" + _h] = ("held_" + _h, None)
 
 
 def build():
@@ -604,7 +779,11 @@ def swap(im, src, dst):
 def composite(sheets, look):
     order = ["body", "bottom_" + look["bottom"], "top_" + look["top"]]
     if look.get("lanyard"):
-        order.append("lanyard")
+        order.append("lanyard_intern" if look.get("card") == "intern" else "lanyard")
+    if look.get("bag"):
+        order.append("bag_" + look["bag"])
+    if look.get("held"):
+        order.append("held_" + look["held"])
     order.append("hair_" + look["hair"])
     if look.get("accessory"):
         order.append("accessory_" + look["accessory"])
@@ -644,13 +823,28 @@ CATALOG_NAMES = {  # (id, Vietnamese name) in creator order; ids are stable
                    ("ponytail", "Buộc đuôi ngựa"), ("long", "Dài thẳng"), ("bun", "Búi tóc")],
     "hair_colour": [("hair_black", "Đen"), ("hair_dark_brown", "Nâu đậm"), ("hair_brown", "Nâu"),
                     ("hair_blonde", "Vàng"), ("hair_grey", "Bạc"), ("hair_red", "Đỏ")],
-    "top": [("tee", "Áo thun"), ("shirt", "Sơ mi"), ("hoodie", "Hoodie"), ("uit_polo", "Polo UIT")],
+    "top": [("tee", "Áo thun"), ("shirt", "Sơ mi"), ("hoodie", "Hoodie"), ("uit_polo", "Polo UIT"),
+            ("faculty_shirt", "Áo khoa"), ("club_shirt", "Áo CLB"), ("youth_union", "Áo thanh niên Đoàn"),
+            ("raincoat", "Áo mưa"), ("mhx", "Áo Mùa hè xanh"), ("xyt", "Áo Xuân yêu thương"),
+            ("grad_gown", "Áo cử nhân")],
     "bottom": [("jeans", "Jeans"), ("kaki", "Kaki")],
+    # The wardrobe's Mũ slot (G12d, PD-076): the kind keeps its G5b ID "accessory", so saved looks read unchanged.
     "accessory": [("headphones", "Tai nghe", "Khóa · Piano hạng A"),
                   ("headband", "Băng đô", "Khóa · 20 quả bóng rổ"),
-                  ("freshman_cap", "Mũ tân SV", "Khóa · Nhận ở tòa A")],
+                  ("freshman_cap", "Mũ tân SV", "Khóa · Nhận ở tòa A"),
+                  ("helmet_uit", "Mũ bảo hiểm UIT", "Khóa · Năm 1"),
+                  ("grad_cap", "Mũ cử nhân", "Khóa · Tốt nghiệp"),
+                  ("santa_hat", "Mũ Noel", "Khóa · Sự kiện")],
+    "bag": [("uit_red", "Balo UIT viền đỏ", "Khóa · Năm 1"), ("uit_yellow", "Balo UIT viền vàng", "Khóa · Năm 1")],
+    "held": [("power_strip", "Ổ cắm điện", "Khóa · Mốc 300 ĐRL"), ("thesis", "Quyển khóa luận", "Khóa · Mốc 700 ĐRL"),
+             ("diploma", "Bằng tốt nghiệp", "Khóa · Tốt nghiệp")],
+    "card": [("student", "Thẻ SV", ""), ("intern", "Thẻ thực tập", "Khóa · Năm 4")],
 }
-LOCKED = {"uit_polo": "Nhận ở tòa A"}
+LOCKED = {"uit_polo": "Nhận ở tòa A", "faculty_shirt": "Năm 1", "club_shirt": "Năm 2", "youth_union": "Năm 2",
+          "raincoat": "Mốc 300 ĐRL", "mhx": "Năm 3", "xyt": "Năm 3", "grad_gown": "Tốt nghiệp"}
+FULL_BODY = {"grad_gown"}  # covers the bottom too (G12d)
+SHEET_OF = {"bag": lambda oid: "bag_" + oid, "held": lambda oid: "held_" + oid,
+            "card": lambda oid: "lanyard" if oid == "student" else "lanyard_" + oid}
 
 
 def write_catalog(path):
@@ -693,8 +887,12 @@ def write_catalog(path):
                 lines.append(f"texture = {tex('bottom_' + oid)}")
             elif kind == "accessory" and oid in ACCESSORIES:
                 lines.append(f"texture = {tex('accessory_' + oid)}")
-            if kind == "accessory" or oid in LOCKED:
-                lines += ["locked = true", f'unlock_hint = "{entry[2] if kind == "accessory" else LOCKED[oid]}"']
+            elif kind in SHEET_OF:
+                lines.append(f"texture = {tex(SHEET_OF[kind](oid))}")
+            if oid in FULL_BODY:
+                lines.append("full_body = true")
+            if (kind in ("accessory", "bag", "held", "card") and entry[2]) or (kind == "top" and oid in LOCKED):
+                lines += ["locked = true", f'unlock_hint = "{entry[2] if kind != "top" else LOCKED[oid]}"']
             subs.append("\n".join(lines))
             refs.append(f'SubResource("{sid}")')
         lists[kind] = refs
@@ -706,10 +904,50 @@ def write_catalog(path):
             f"skin_key = {colours(SKIN_KEY)}", f"hair_key = {colours(HAIR_KEY)}",
             f"skin_tones = {typed(lists['skin'])}", f"hair_styles = {typed(lists['hair_style'])}",
             f"hair_colours = {typed(lists['hair_colour'])}", f"tops = {typed(lists['top'])}",
-            f"bottoms = {typed(lists['bottom'])}", f"accessories = {typed(lists['accessory'])}", ""]
+            f"bottoms = {typed(lists['bottom'])}", f"accessories = {typed(lists['accessory'])}",
+            f"bags = {typed(lists['bag'])}", f"helds = {typed(lists['held'])}", f"cards = {typed(lists['card'])}", ""]
     # ext_resources must precede sub_resources; tex() calls above appended them before this join.
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out))
+
+
+def _strip(comps, path, bg, s, pad, cols=(0,)):
+    """Each look facing down, left, right, up, then sitting (and any extra columns of the down row)."""
+    n = 5 + len(cols) - 1
+    line = Image.new("RGBA", (len(comps) * (n * W + (n - 1) * pad) + (len(comps) - 1) * 8, H), bg)
+    for i, comp in enumerate(comps):
+        ox = i * (n * W + (n - 1) * pad + 8)
+        for j in range(4):
+            line.alpha_composite(comp.crop((0, j * H, W, j * H + H)), (ox + j * (W + pad), 0))
+        line.alpha_composite(comp.crop((6 * W, 0, 7 * W, H)), (ox + 4 * (W + pad), 0))
+    line.resize((line.width * s, line.height * s), Image.NEAREST).save(path)
+
+
+def g12_previews(sheets, review, bg, s, pad):
+    """G12 review images: the milestone tops, the UIT backpack in each trim, the held items and a walk GIF."""
+    base = {"skin": "skin_light", "hair": "short", "hair_colour": "hair_black", "bottom": "jeans", "lanyard": True}
+    tops = [composite(sheets, dict(base, top=t, hair=list(HAIR)[i % 6])) for i, t in enumerate(G12_TOPS)]
+    tops.append(composite(sheets, dict(base, top="uit_polo", card="intern")))
+    _strip(tops, os.path.join(review, "preview_g12_tops_x6.png"), bg, s, pad)
+    bags = []
+    for trim in BAG_TRIMS:
+        for hair, top in (("short", "uit_polo"), ("ponytail", "tee"), ("long", "hoodie")):
+            bags.append(composite(sheets, dict(base, top=top, hair=hair, bag="uit_" + trim, accessory="helmet_uit")))
+    _strip(bags, os.path.join(review, "preview_g12_bag_x6.png"), bg, s, pad)
+    helds = [composite(sheets, dict(base, top=t, held=h)) for h, t in (("power_strip", "tee"), ("thesis", "shirt"),
+                                                                       ("diploma", "grad_gown"))]
+    _strip(helds, os.path.join(review, "preview_g12_held_x6.png"), bg, s, pad)
+    walkers = [bags[0], bags[4], helds[2], composite(sheets, dict(base, top="raincoat", hair="bun", bag="uit_red",
+                                                                  held="thesis", accessory="santa_hat"))]
+    frames = []
+    for col in (2, 3, 4, 5):
+        f = Image.new("RGBA", (len(walkers) * (W + pad), 4 * (H + pad)), bg)
+        for i, comp in enumerate(walkers):
+            for j in range(4):
+                f.alpha_composite(comp.crop((col * W, j * H, col * W + W, j * H + H)), (i * (W + pad), j * (H + pad)))
+        frames.append(f.resize((f.width * s, f.height * s), Image.NEAREST).convert("P"))
+    frames[0].save(os.path.join(review, "preview_g12_walk_x6.gif"), save_all=True, append_images=frames[1:],
+                   duration=125, loop=0, disposal=2)
 
 
 def main():
@@ -762,7 +1000,8 @@ def main():
     # Each accessory over every hair style (G5b cap, G6b headband, G7 headphones): each style facing down, left,
     # right, up, then sitting.
     for acc, tag, top, lanyard in (("freshman_cap", "cap", "uit_polo", True), ("headband", "headband", "shirt", False),
-                                   ("headphones", "headphones", "tee", False)):
+                                   ("headphones", "headphones", "tee", False), ("helmet_uit", "helmet", "uit_polo", True),
+                                   ("grad_cap", "grad_cap", "grad_gown", True), ("santa_hat", "santa", "tee", False)):
         caps = []
         for i, style in enumerate(HAIR):
             colour = ["hair_black", "hair_dark_brown"][i % 2]
@@ -776,6 +1015,7 @@ def main():
             cap_line.alpha_composite(comp.crop((6 * W, 0, 7 * W, H)), (ox + 4 * (W + pad), 0))
         cap_line.resize((cap_line.width * s, cap_line.height * s), Image.NEAREST).save(
             os.path.join(review, f"preview_{tag}_x6.png"))
+    g12_previews(sheets, review, bg, s, pad)
     print(json.dumps({"ok": True, "sheets": len(sheets), "size": list(sheets["body"].size)}))
 
 

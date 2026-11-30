@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-27 (Android native APK prep without Google OAuth + Android/Web touch UI conversion A00–A42 on `feat/android-touch-ui`; prior: classroom C7 on `feat/classroom-c7`, round 3 dropped; audit Sprints 0–4 merged in PR #88; before that Sprint 4 on `feat/audit-sprint4`, on top of Sprint 3 on `feat/audit-sprint3`, Sprint 2 on `feat/audit-sprint2`, Sprint 1 on `feat/audit-sprint1` and the Sprint 0 fixes of `fix/audit-sprint0`; before that 2026-11-23: roadmap statuses synced with main; PD-067 accepted, classroom C1 and C2 merged, C3 online round 1). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
+Updated 2026-11-30 (synced `main` PR #92–#115 with Android native APK prep without Google OAuth on `feat/android-touch-ui`; prior: Character sync S1–S8, Web export check, Paperdoll v03, G12 ĐRL/progression/StudentCard/Christmas, UIT Badminton, Sân cờ & BootSplash; Android/Web touch UI conversion A00–A42). Keep this page short and current. The full status up to Chapter 1 VS7, with every test run
 and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](archive/PROJECT_STATUS_CHAPTER1.md).
 
 ## Direction (owner, 2026-11-15)
@@ -18,7 +18,93 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 
 ## Where the code stands
 
-- **Android native APK preparation without Google OAuth (2026-11-27, branch `feat/android-touch-ui`):** added `MobilePlatform` (`scripts/ui/touch/mobile_platform.gd`, static helper without autoload per `PD-009`) for `NOTIFICATION_WM_GO_BACK_REQUEST` routing across `TitleScreen` and `GameShell` (dismisses `TouchComposeBar` → exits onboarding screens → leaves NPC dialogue intact → dispatches `&"pause"`), `CampusTouchHud.apply_safe_area()` inset adjustment, Android UI adaptation (`TitleScreen` / `SettingsPage` hide `Toàn màn hình` on Android while keeping `Thoát`; `LoginScreen` shows `ANDROID_OAUTH_PENDING` + `%Offline` fallback when `--dev-login` is off and OAuth plugin is absent), `project.godot` landscape lock / `keep_screen_on.mobile` / `import_etc2_astc` / `android_hosted` URL override, and `[preset.4]` `"Android"` export preset in `game/export_presets.cfg`. Automated suites: `game/tests/android_platform_test.gd` (in `.github/workflows/validate.yml`) and `tests/test_android_export.py`. Still pending: native Android Google Sign-In plugin + Play/version checks.
+- **Android native APK preparation without Google OAuth (2026-11-27, synced with `main` 2026-11-30, branch `feat/android-touch-ui`):** added `MobilePlatform` (`scripts/ui/touch/mobile_platform.gd`, static helper without autoload per `PD-009`) for `NOTIFICATION_WM_GO_BACK_REQUEST` routing across `BootSplash` (skip intro), `TitleScreen` (quit), and `GameShell` (dismisses `TouchComposeBar` → exits onboarding screens → leaves NPC dialogue intact → dispatches `&"pause"`), `CampusTouchHud.apply_safe_area()` inset adjustment, Android UI adaptation (`SettingsPage` hides `FullscreenRow` on Android; `LoginScreen` shows `ANDROID_OAUTH_PENDING` + `%Offline` fallback inside the `StudentCard` layout when `--dev-login` is off and OAuth plugin is absent), `project.godot` landscape lock / `keep_screen_on.mobile` / `import_etc2_astc` / `android_hosted` URL override, and `[preset.4]` `"Android"` export preset in `game/export_presets.cfg` (synced with `badminton/*.json` and `BE_VIETNAM_PRO_OFL.txt`). Automated suites: `game/tests/android_platform_test.gd` (in `game/tests/suites.txt`) and `tests/test_android_export.py`. Still pending: native Android Google Sign-In plugin, `UIT Badminton` touch HUD, and Play/version checks.
+- **Character sync, phase 3: the S1–S8 screens (2026-11-29, branch `feat/character-sync-ui`, not committed):** the
+  screens around the minigames now show the player's look (Figma section 218:4224). S1 character creator and S2
+  wardrobe: Đi học / Thể thao shows the side-view athlete at x1 (`AthleteFigure`); S3 versus lobby: a 36×40 head per
+  seat (`AthleteFace`, the lobby state now carries each seat's `look`), a dotted outline for a free seat; S4 versus
+  result (basketball, football, badminton): heading and score on one row with both heads, a star on the winner; S5
+  badminton HUD: an 18×20 head on each side of the score; S6 classroom podium: each top-3 paperdoll at x2 on its step
+  (board rows carry `look` and `look_seed`), first place with a hand up; S7 shootout: a 20 px player chip on the HUD,
+  a portrait on the result; S8 piano: a portrait and name row in the info panel, a portrait on the result. New suite
+  `character_sync_ui_test` (117 checks); `football_menus_test` follows the heading into the score row;
+  `classroom_events_test` checks the podium rows' looks; `shootout_test` and `piano_test` check that the shell gives
+  the look and name. All 118 Godot checks of `suites.txt` pass on macOS with Godot 4.7.2 (192 s, the Web export check
+  included); Python checks pass. Captures of every screen were checked by eye. Not run: a phone, two real clients
+  online, a manual playtest. Not done: the Figma S3 empty-seat
+  wording ("Ghế trống · Máy chơi nếu không ai vào") was not adopted (the existing copy stays); first place raises one
+  hand (the paperdoll's raise pose), not the item-overhead pose, because that pose needs an item icon.
+
+- **CI: Web export check (2026-11-29, branch `ci/web-export-check`, not committed):** `validate.yml` now exports the
+  "Web Hosted" pack (no templates needed; the pack is byte-identical to the deployed one) and
+  `tests/export_overrides_check.gd` instances all 152 shipped scenes from the source and from the pack and compares
+  the 66,002 properties they set. It fails on the pre-#108 result scenes (the two `stat_keys`) and passes on `main`.
+  Two accepted differences: the export also drops `enabled = false` on the Player camera in Tòa A and the classroom,
+  harmless because `LevelHost` makes the room's fixed camera current.
+- **Fix: result tables of football and badminton on the Web (2026-11-29, merged in PR #108):** after PR #107 went live the football table was shifted (0/7 under "Phản lưới", "Blocks" in the last
+  row). Cause, reproduced with the deployed `index.pck` and with `--export-pack "Web Hosted"`: the Godot 4.7.2 export
+  dropped the inherited result scenes' `stat_keys` override (a PackedStringArray of 7 entries like the default, or
+  holding ""), so football and badminton read basketball's keys and showed zeros. That, not the own goals alone, was
+  the live 0/13: it read `makes` (always 0) over `shots`. `VersusResult.stat_keys`/`stat_rows` are now `Array[String]`
+  with constant defaults and the score key is `"score"`, not `""`; the exported pack then shows all three tables right.
+  `football_menus_test` checks that the result scenes hold no PackedStringArray override. Not run in CI: an export.
+- **Fix: "Phản lưới" row in the football result (2026-11-29, merged in PR #107):** found on the live site, where the
+  computer won 12-0 with "Sút trúng / sút" 0/13. Most of those goals were own goals (the computer's kick off target,
+  then off the player and into the player's net), and the table had no row for them. `FootballVersusScreen` now counts `own_goals` for the side that put the ball in its own net, and the football
+  result shows them as "Phản lưới" under "Bàn thắng" (`VersusResult.stat_rows` lets an inherited result add a row).
+  Checked in `football_versus_test` and `football_menus_test`. Also: the owner approved `char_paperdoll_v03` (with the
+  lighter face) and `ui_wardrobe_icons_v03` on 2026-11-29.
+- **Fix: white head in basketball versus (2026-11-28, branch `fix/versus-headgear-white`, merged in PR #106):** found on the
+  live site. `AthleteView` loaded the hat and glasses textures inside `_draw` (`VersusArt.draw_headgear`) and dropped
+  them on return, so they were freed before the frame rendered and drew as a white 40×36 box over the head. The view
+  now holds `VersusArt.headgear_entries(look)` from `setup()`; `side_view_test` checks it.
+- **Wardrobe redesign "Sân khấu nhân vật" (2026-11-28, branch `dev`, not committed):** the Tủ đồ page rebuilt for
+  readability: `WardrobeStage` (room, platform, doll ×4 that turns by itself, hop and sparkles when something is worn),
+  ten worn icon slots on the stage's sides instead of the "Đang mặc" text column, icon category tabs, a ×2 icon grid
+  (50 px cells, conditions in tooltips and the details instead of 6 px text), details with source, description and a
+  "Đang mặc" chip; no text under 8 px on the page. Six code-drawn icons `ui_wardrobe_icons_v03` (owner approved 2026-11-29): the
+  tee, shirt, hoodie, raincoat and bachelor's gown get their own silhouettes, and a palette for the Màu tab. Not
+  changed: the Thẻ SV page, the bag screen (still not wired), the character creator.
+- **Lighter paperdoll face (2026-11-28, `dev`, not committed):** the v03 face no longer uses the diagonal `shade4`
+  light (its two darkest skin tones covered the lower half of the face): the lightest tone, the next one on the side
+  away from the light and along the jaw, the shade tone only at the chin's corners. `make_paperdoll_v03.py` rebuilt
+  only `char_paperdoll_v03_body.png` and the six hair icons cut from the head.
+- **Character & Item Overhaul v03 (2026-11-28, branch `dev`, PD-078/079/080):** upgraded `Paperdoll` to `char_paperdoll_v03` (`24×32` padded semi-chibi cells in `12×4 = 288×128` sheets: expressive vertical eyes with lid highlight & `blink`, outer-only `#222034` outline, flat side lanyard, 6-frame arm-swinging walk at `120 px/s`, 4-dir `sit`, `raise_hand`, `item_overhead` celebration on receiving items, direction-aware `LAYER_Z`, and high-clarity `glasses_square` / `glasses_round` slot). Unlocked changing `hair_style`, `hair_colour` and `glasses` in `WardrobeScreen`; unified `game.tscn` and `server_main.tscn` on `data/items/item_catalog.tres` (`ItemCatalog`) with dedicated `24×24` 3/4 icons (`ui_g12_wardrobe_icons_v02`) on all 26 items; upgraded `npc_gate_guard` (fixing the 16×24 height mismatch), `npc_guide_an` and `npc_lecturer_bien` with role outfits and `48×48` bust-up portraits (`npc_portraits_v01`) wired into `DialogueBox`; replaced Classroom block hands with real `raise_hand` poses and bridged `glasses` + hats onto the `head` anchor of `64×96` athletes across Basketball Versus, Badminton and Head Football. Old `v02` sheets kept on disk for rollback safety.
+- **G12 ĐRL, school years, student card, wardrobe, Christmas (2026-11-28, branch `claude/drl-progression-plan-b5c80a`,
+  not committed):** built from [PROGRESSION.md](PROGRESSION.md) with PD-075/076/077 (accepted with the plan); details
+  in ARCHITECTURE.md "G12". G12a: the ĐRL ledger (schema 5) fed by minigame rounds, online matches, lessons, the daily
+  challenges, the first quest and places, the gate check-in, Thủ khoa and the return bonus, with the day caps and the
+  friend bonus; "+N ĐRL" notices. G12b: the milestone road as data, items and titles granted by the server, the year
+  badge before every name, the reward box (Figma 28) and graduation told to every room (Figma 29). G12e: seasonal
+  events as data, Christmas 15–31/12/2026 (event challenge, Santa hat, Ném bóng ×1.5, trees at Sân cờ and in the Tòa A
+  lobby), `--event-now`. G12c: the shared StudentCard (login, Thẻ SV page, mini card), MSSV from the email and Khoá,
+  the weekly check-in, the mini card on hover or tap (Figma 27). G12d: the wardrobe rebuilt on Figma 26 with the
+  Mũ/Áo/Quần/Balo/Cầm tay/Thẻ/Danh hiệu slots. Art (code-drawn, status `review`): the UIT backpack (navy, red or yellow
+  trim) and UIT helmet from UIT's promo images, seven milestone tops, three hats, three held items, the intern card,
+  wardrobe icons, year badges, Christmas props. Figma 27–29 drawn by Claude, waiting for the owner. Not deployed
+  (schema 5 migrates on the server's first start; the deploy backs up first).
+- **Production polish (2026-11-28, branch `feat/production-polish`, not committed):** after the owner's playtest of
+  the live build. Bugs: the badminton score strip was thrown to the top-left corner in exported builds (hand-written
+  HUD nodes without `layout_mode`, see BADMINTON.md); a move key whose release an IME swallowed while the chat field
+  had the keys (Vietnamese Telex) walked the player when the chat closed (`Player.release_move_keys`, also on window
+  focus loss); Google's name was shown given name first (`LoginRules.name_from_claims` puts the family name first,
+  and an account still carrying the old default is renamed at its next login). Screens: the splash slogan is upper
+  case in the pixel display font; the loading page has no "student project" line and the tab is titled UITERS; the
+  title has no Toàn màn hình button; the login is a UIT student card in the UIT blue over the Sân cờ key art, with the mascot Đậu Đậu as its photo
+  (`ui_portrait_dau_dau_v01`, generated, status `review`); the
+  room HUD is thin lines that fold (`HudChip`, UI_STYLE 28/11/2026); the building cutout is a small dithered pixel
+  window (PD-073 amended). **Not checked:** a real Telex keyboard, a real Google sign-in, a phone. The Figma frames
+  56:42, 57:76, 57:115, 57:145 and 57:184 no longer match the code.
+- **Sân cờ flagpoles v02 (2026-11-27, PR 99 `fix/playtest-fixes`):** the five identical red-flag poles are replaced
+  by `san_co_flagpole.tscn` (`SanCoFlagpole`): slender code-drawn steel poles with a gold finial, the centre one
+  taller, and waving 6-frame flags (national flag in the centre, white UIT and emblem flags beside it, outer poles
+  bare) after the owner's photos. The poles now stand behind the UIT sculpture instead of on the letters' edges. New
+  flag-cloth palette `upl_flag_v1` (STYLE_GUIDE). Checked in `tests/landscape_test.gd`; art review pending.
+  The UIT letters are redrawn too (`uit_sanco_letters_v02`, one sprite instead of ~1,100 per-pixel polygons):
+  steel-framed letters with teal glass fins (new palette `upl_glass_v1`), taller and on posts, and the front is laid
+  out like the photos (sign over the letters' posts, hedge, six bowl planters, palms between the poles). The hedge is one
+  seamless sprite (`uit_sanco_hedge_v02`) instead of five 32 px segments. The welcome sign is one sprite too
+  (`uit_sanco_welcome_sign_v02`, gold palette `upl_gold_v1`) instead of ~760 polygons; both lines are now at least 5 px tall.
 - **Android / Mobile-Web Touch UI conversion (2026-11-25, branch `feat/android-touch-ui`):** converted Figma section
   `"Android – cảm ứng (A00–A42)"` onto the Web/desktop build with desktop parity intact (`TouchSettings.is_enabled()`):
   Web portrait overlay (`#uiters-rotate`, `"Xoay ngang điện thoại"`) + `html/experimental_virtual_keyboard=true`; shared
@@ -30,6 +116,37 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   (bottom-left `Rời lớp`, 290×42 answers, 64×64 `Giơ tay`, prefix-free `Đúng`/`Sai` & `Có!`). **Deferred/skipped by rules:**
   `A01` splash image and `A03` flag yard backdrop (missing art assets, not generated per `AGENTS.md`); `A41` Round 3
   already dropped on 2026-11-24. Verified in `tests/touch_ui_conversion_test.gd` and `tests/test_web_shell.py`.
+- **Fonts, building occlusion, white splash (2026-11-25, branch `feat/font-occlusion-integration`, not merged;
+  PD-072, PD-073):** the owner's branch `fix_font_building_opacity` is merged in (no conflict): `canvas_items`
+  stretch with Be Vietnam Pro for body and UI text, and buildings that open a cutout over the player with a
+  silhouette. On top of it: the game's icon is the school's emblem alone on white, and the loading page and the
+  boot splash are white with the prompt and the slogan in the new font. Not checked by eye: the campus with the
+  cutout, and windows under 1280x720 (fractional scale) with the new stretch mode.
+
+- **Logo loading screen (2026-11-25, branch `feat/logo-loading`, not merged; PD-071 amended, details in
+  ARCHITECTURE.md "Boot splash and loading screen"):** the Web page now loads on a light screen with the UIT logo
+  resolving from blocks with the progress, and the splash continues it with "Nhấn để bắt đầu" under the logo; the
+  photo loading screen and its pixel transition are gone. The slogan voice plays on every start (the shorter intro
+  for returning players is removed: the owner took its silence for a fault). The music starts again when it ends.
+  Measured in a browser with a Web Audio hook: the voice (2.93 s) and then the music are started on a running
+  context. **Waiting on the owner:** a listen on the Web.
+
+- **Boot splash (2026-11-25, branch `feat/boot-splash`, not merged; PD-071, details in ARCHITECTURE.md "Boot
+  splash"):** the game opens on a splash: on the Web "Nhấn để bắt đầu", then the UIT logo in pixel blocks, a voice
+  reading "Chọn UIT, chọn để dẫn đầu" with the words in time, the song "Khát Vọng 20" coming in, and the unchanged
+  title with the music looping. A device that saw it gets a short version; a press, Enter or Esc skips.
+  The music is the song's first 48 s (owner's choice). **Waiting on the owner:** approval of the pixel logo
+  (status `review`; the word UIT under the mark was redrawn by hand after the owner's review), and a listen: nobody has heard the voice, the music or their levels in the game.
+
+- **Opening Experience, step 1 (2026-11-25, branch `feat/opening-title-art`, not merged; details in ARCHITECTURE.md
+  "Title screen"):** the Web page shows a loading screen with the owner's photo of the Sân cờ, the progress and a
+  "student project" line; when the engine has started the photo breaks into pixels and settles on the title screen,
+  whose backdrop is new key art of the same place (`ui_title_flag_yard_v01`, approved by the owner). The title's
+  buttons are one row at the bottom and its UITERS plaque is gone (owner, 2026-11-25). Not done: title music and a sound
+  toggle, "reduce motion" in Cài đặt, automatic Google sign-in for returning players (needs a decision), a measured
+  Web baseline. Open in [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md): whether the planters and the inlaid plaza exist
+  together.
+
 - **Classroom C6 (2026-11-24, branch `feat/classroom-c6` on top of C4, not merged; details in ARCHITECTURE.md
   "Lớp học C6"):** the made-up lecturer Thầy Biến stands in the room and says a line at the lesson's moments; a lesson
   may have one golden question (tripled, -500 when wrong) and one surprise roll call (Space within 3 s or -200); the
@@ -99,6 +216,25 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   (inherited scenes, shared `VersusHudBase`): Kiểu đấu, Độ khó, Cách chơi, the wood HUD, the pause, a result with
   statistics and draws, Học chơi (2 chapters, 8 lessons) and the basketball music and crowd. The standalone A/B/C prototype and its Web preset stay for
   the six-pair playtest. [How to play and test](HEAD_FOOTBALL_PLAYTEST.md).
+- **UIT Badminton on the campus (2026-11-27, PD-074 parts a and b Accepted):** two badminton court areas on the
+  west side (the owner named them; three display-only courts painted in each; not surveyed) with a `MinigameEntry`
+  each. E opens the shared versus menus with badminton copy, then a match and the shared result; online the round is
+  saved as `badminton_npc` (`BadmintonScoreGame`). New rules the same day: stamina (a bar under each athlete), a
+  slide on Shift (`bd_dash`) as the only save for a low shuttle out of reach (the automatic lunge is gone), and a
+  cost for swinging through the air, so blind pressing loses (measured: 50 points to 86 against the easy level,
+  where swinging once in time scores 85 to 28). New draft assets: the `slide` poses and nine synthesised badminton
+  sounds. Nobody has played the new rules by hand yet. History of the earlier rounds follows.
+- **UIT Badminton, playtest build (2026-11-25):** a standalone scene
+  (`scenes/minigames/badminton/prototype.tscn`, feature tag `badminton_playtest`), still there beside the campus
+  flow. A 1v1 against the computer at Dễ / Vừa / Khó or a practice mode; first to 7, win by 2, cap 10, with
+  lines. One swing key: the shot follows from where the shuttle is around the chest (clear, drive, jump smash, lift,
+  lunge save), holding toward the net makes it a drop, and the contact is graded (Perfect, Good, Early, Late). Stars
+  and the longest rally are kept on the device. Round of 2026-11-26 (owner's request): the net is a real one (mesh
+  below the tape, open under it: a shuttle under the net is a fault), the server stands still and a serve must reach
+  the far service line; draft art replaces the placeholders (`bd_side_v01`: court, net in two layers, racket and
+  shuttle in 16 directions; `char_athlete_bd_v01`: 38 badminton poses on the v02 rig), manifests at `review`, not
+  hand-polished and not yet reviewed by the owner. Still the basketball sounds. Balance is measured between computer
+  players only; nobody has played it by hand yet. [Design, numbers and the playtest sheet](BADMINTON.md).
 
 - **Playable today:** title screen (Bắt đầu, Thoát) → outside gate A → show the admission letter to the guard, which
   unlocks the M map → the "!" leads to the Tòa A door → E goes into a greybox lobby where An takes the letter and
@@ -179,12 +315,107 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 | G8T-4 | Hệ khắc chế: chặn úp rổ, cướp trên không, cướp hụt bị hớ, lướt đâm vào thế thủ, bắt bài giả ném, siêu úp và siêu ném trên không (PD-064, [BASKETBALL.md](BASKETBALL.md) T.11) | Done, merged (PR #75) |
 | G8T-5 | Học chơi: 3 chương, 12 bài tương tác, mỗi bài máy làm mẫu trên chính trận đấu rồi người chơi làm theo; thẻ Học chơi, hỏi một lần ở lần đầu, chương đã xong lưu trên máy (PD-065, [BASKETBALL.md](BASKETBALL.md) T.12) | Done, merged (PR #75) |
 | HF | UIT Head Football: prototype A/B/C, vô-lê và hất bóng, bóng chậm 25% và vật lí đầy đủ, AI ba mức, vào từ sân bóng đá campus; UI theo khung đối kháng bóng rổ, thống kê, Học chơi, nhạc nền; vòng 7: sút là chính, chuyển động mượt, khung thành pixel (PD-066, [HEAD_FOOTBALL_PLAYTEST.md](HEAD_FOOTBALL_PLAYTEST.md)) | Done, merged (PR #78); PD-066 still Proposed, waiting for the six-pair playtest |
+| BD | UIT Badminton: lõi 60 Hz một nút đánh (cú đánh theo vị trí cầu, bỏ nhỏ, xếp loại Perfect / Tốt / Sớm / Muộn, biên sân, chạm 7 cách 2 trần 10), máy ba mức, scene chơi thử có feel, sao và kỷ lục lưu trên máy (PD-074, [BADMINTON.md](BADMINTON.md)) | Bản thử xong, chưa commit; chờ chủ dự án chơi thử. Chưa làm: campus, khung menu đối kháng, lưu server, cảm ứng, art (PD-074 phần b) |
 | C1–C9 | Lớp học ở phòng CLC Tòa C: phòng dùng chung, phiên quiz do server chạy (2 hiệp từ 24/11: chủ dự án bỏ hiệp 3, C5), NPC bạn học, điểm và sổ điểm, màn chiếu chiếu clip ([CLASSROOM.md](CLASSROOM.md), lộ trình ở mục 14) | Thiết kế đã merge (PR #79); PD-067 Accepted 2026-11-23. **C1 đã merge** (PR #80: phòng greybox dùng chung, cửa từ campus, ghế pixel art), chờ chơi thử. **C2 đã merge** (PR #81: lõi thuần, định dạng câu hỏi, 30 câu mẫu). **C3 xong 2026-11-23** trên `feat/classroom-c3` (buổi học hiệp 1 online, NPC ngồi trên ghế, HUD màn 25/26/29), chờ chơi thử. C4–C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile / Android / iOS (PD-068, [ANDROID_UI_PLAN.md](ANDROID_UI_PLAN.md)): widget đa chạm dùng chung (`VirtualStick`, `TouchActionButton`), `TouchUi`/`TouchComposeBar`, `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud` và chuyển đổi Figma `A00–A42` (trừ `A01`/`A03` & `A41`) | **Hoàn tất Pha 1–4 + A00–A42 (2026-11-25)** (`touch_ui_conversion_test` 76, `touch_controls_test` 23, `versus_touch_test` 19, `football_touch_test` 20, `piano_touch_test` 9) |
 | G11 | Release: server container, Web export, Android | In progress: VPS staging live 2026-11-24 (Docker Compose, Caddy, exported dedicated server, backups, rollback; [DEPLOYMENT.md](DEPLOYMENT.md)). Not public yet; Android not started ([G7_G10_PROGRESS.md](G7_G10_PROGRESS.md) lists what G7–G10 left for it) |
 
 ## Test baseline
 
+- **2026-11-29, CI/CD (branch `ci/faster-pipeline`):** the Godot checks live in `game/tests/suites.txt` (117: import,
+  smoke, Web export check, 110 suites, 4 builder checks) and run through `tools/run_godot_suites.py`, locally and in
+  CI (three balanced shards). One local run of all 117 on macOS with Godot 4.7.2: all pass in 192 s; the runner fails a
+  check on a non-zero exit, a `SCRIPT ERROR`, a missing summary line or failures in it (checked with a deliberately
+  broken suite, not committed). `toast_test` no longer hits a `SCRIPT ERROR` (it skipped the item catalog) and now
+  runs all 56 checks. `deploy/build.sh` (split from `deploy.sh`) built the Web and server release on the Mac.
+  Not checked here: the new workflows on GitHub (measured in the PR), a documentation-only PR skipping the shards.
+
+- **2026-11-29, character polish (branch `fix/athlete-headgear-v02`, on top of `fix/character-sync`, not committed):**
+  athlete headgear v02 (glasses on the eyes and under the hair, hats over every hair style and following `head_tilt`;
+  new suite `headgear_fit_test` 44 checks), scoreboard heads from `AthleteHead` (18×20, size-made glasses), paperdoll
+  v03d (raised arm never covered, no hair outline by the eyes, `_capped` hair under hats, held prop in front facing
+  left, the celebrated item above the name tag, a student stands up to raise a hand, one portrait framing for the card
+  and the creator). `validate.yml` has 116 Godot commands; all exit 0 with 0 failures on macOS with Godot 4.7.2
+  (`avatar_test` 265, `student_card_test` 64, `classroom_round2_test` 50, `character_sync_test` 22); `toast_test`
+  still prints its old `SCRIPT ERROR`. Python checks pass (`unittest` 64). Review sheets:
+  `game/art_source/char_paperdoll_v03/review/headgear_v02/`. Not run: Web export, a phone, two real clients. Merged
+  to `main` (PR #112); the owner approved the new art (headgear v02, paperdoll v03d) in chat on 2026-11-29.
+- **2026-11-29, character sync (branch `fix/character-sync`, not committed):** online basketball sends each seat's
+  `avatar_json` in `started`, the football and badminton computers wear one seeded look on the field and the
+  scoreboard, and the scoreboard heads show glasses and hats. `validate.yml` has 115 Godot commands (new:
+  `character_sync_test` 22 checks); all exit 0 with 0 failures, run locally on macOS with Godot 4.7.2.
+  `toast_test` (31 checks, 0 failures) prints one `SCRIPT ERROR` from a `data/items` resource that is not an
+  `ItemDefinition`; this change does not touch either. Python: `validate_repo`, `build_uit_campus --check`,
+  `build_asset_index --check`, `unittest` (64 tests) pass. Not run: Web export (`--export-pack`), two real clients
+  online, a manual playtest.
+- **2026-11-28, G12 (branch `claude/drl-progression-plan-b5c80a`, not committed):** `validate.yml` now has 114 Godot
+  commands (five new suites: `drl`, `progression`, `seasonal`, `student_card`, and `wardrobe_screen` rewritten); all
+  exit 0 with 0 failures, run locally on macOS with Godot 4.7.2. Python: `validate_repo`, `build_uit_campus --check`,
+  `build_asset_index --check`, `unittest` (64 tests) pass. Not run: Web export, a real Google sign-in, a phone, the
+  manual playtest of PROGRESSION.md §7.1.
+- Merge of `main` into `feat/uit-badminton` (2026-11-28, macOS, Godot 4.7.2; conflicts in `validate.yml`,
+  `ANDROID_UI_PLAN.md` and the generated `ASSET_MANIFEST.json`, which was rebuilt): `validate.yml` has 110 Godot
+  commands (the badminton suites plus the touch suites from `main`). One run of all 110: all exit 0 with 0 failures
+  and no script error; `room_screen_test` again printed one "FAIL" line in the batch (130 checks, 0 failures, exit
+  0) and none when run alone. The 10 Python checks of `assets.yml` and the import pass. Not run: Web export, a real
+  server round, badminton with the touch controls (it has no touch HUD yet).
+- UIT Badminton campus, stamina and slide round (2026-11-27, macOS, Godot 4.7.2, branch `feat/uit-badminton`,
+  uncommitted): `validate.yml` has 106 Godot commands (new: `badminton_campus_test` 67). One run of all 106: 105 exit
+  0 with 0 failures; `guidance_test` failed 2 checks that counted four play spots on the campus (now five with a
+  badminton court), was corrected and passes alone (77). `room_screen_test` printed one "FAIL" line in that run while
+  reporting 130 checks, 0 failures and exit 0; run again alone it is clean (not investigated further). Badminton:
+  core 188, ai 32, balance 26, prototype 109; neighbours `scene_load_test` 377, `football_versus_test` 55,
+  `sports_ground_test` 31, `orientation_quest_test` 42. Python: all ten `assets.yml` commands pass (new:
+  `make_bd_sfx.py --check`), `unittest` 62 tests. The campus flow was run in a window and checked from screenshots
+  (painted courts, menus, slide, stamina bars, result). Not run: a person playing, Web export, a touch device, a
+  real server round (the server's rules are tested on their own).
+- UIT Badminton rules and art round (2026-11-26, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`,
+  uncommitted): all 105 Godot commands of `validate.yml` exit 0 with 0 failures and no script error, run in place
+  with nothing listening on port 9080 (`badminton_core_test` 146, `badminton_ai_test` 32, `badminton_balance_test` 20,
+  `badminton_prototype_test` 93; unchanged neighbours `scene_load_test` 365, `head_football_test` 231,
+  `ui_theme_test` 2311). After that run the athlete's run poses were re-exported (pixels and hand anchors only); the
+  import, `badminton_prototype_test` and every Python check were run again and pass. Python, with the repository's
+  `.venv` (the 2026-11-25 note below that seven checks could not run was wrong: only the system interpreters lack
+  the modules): all nine `assets.yml` commands pass, `unittest` 62 tests. The scene was run in a window with computer
+  players on both seats and its strokes checked from screenshots. Not run: a match played by a person, Web export, a
+  touch device.
+- UIT Badminton playtest build (2026-11-25, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`, uncommitted):
+  `validate.yml` has 105 Godot commands (new: `badminton_core_test` 129, `badminton_ai_test` 32,
+  `badminton_balance_test` 20, `badminton_prototype_test` 51). All 105 exit 0 with 0 failures and no script error, run
+  in place with nothing listening on port 9080; unchanged neighbours: `scene_load_test` 365, `head_football_test` 231,
+  `ui_theme_test` 2311. Python: `build_asset_index.py --check` and `check_questions.py --check` pass; the other seven
+  `assets.yml` commands were **not run** (the Python interpreters on this machine lack Pillow, numpy and mido). The
+  playtest scene was run in a window with computer players on both seats and its screens checked from screenshots
+  (setup, 3-2-1, serve, rally, Perfect smash, point, result). Not run: a match played by a person, Web export, a
+  touch device.
+- Font and occlusion integration (2026-11-25, macOS, Godot 4.7.2, branch `feat/font-occlusion-integration`): right
+  after the merge all 101 Godot commands of `validate.yml` exit 0 with 0 failures (new from the branch:
+  `building_occlusion_test`); `room_screen_test` prints one error line and still reports 0 failures. After the icon
+  and white-splash changes: `boot_splash_test` 88, `ui_theme_test`, `scene_load_test`, `pixel_scale_test` again, and
+  the Python checks. The "Web" export in a browser: white loading page and splash, slogan in the new font, title,
+  login screen with Google's button in its slot, no console error but the known "rpc node checksum" against the
+  local development server. Not run: Firefox and Safari; nobody walked the campus.
+- Logo loading screen (2026-11-25, macOS, Godot 4.7.2, branch `feat/logo-loading`): `boot_splash_test` 88 checks, 0
+  failures (rewritten for the new flow). The "Web" export in a browser from a local server: the loading screen at 20,
+  70 and 100 % on a copy of the page without the engine, then the real page: "Nhấn để bắt đầu" under the logo, click,
+  slogan, title; no console error. Other suites and checks run: see the report of this change.
+- Boot splash (2026-11-25, macOS, Godot 4.7.2, branch `feat/boot-splash`): `validate.yml` has one more command
+  (`boot_splash_test` 74 checks, 0 failures). Also run, 0 failures: import, smoke, `scene_load_test` 363,
+  `ui_theme_test` 2151, `ui_screens_test` 1055 (with the known flake while a server listens on 9080),
+  `pixel_scale_test` 20, `campus_pixel_art_test` 154, `game_shell_test` 30, `login_screen_test` 45, `game_menu_test`
+  90; Python: `validate_repo`, the two `--check`, `unittest` 60. The "Web" export in a browser: loading screen →
+  "Nhấn để bắt đầu" → click → logo → slogan → title, no console error; frames of the same run on the desktop were
+  looked at. Not run: the other suites of `validate.yml`, the short intro and the return from the game in a browser,
+  Firefox and Safari, and no one has listened to the audio.
+- Opening Experience step 1 (2026-11-25, macOS, Godot 4.7.2, branch `feat/opening-title-art`): import exits 0;
+  `ui_screens_test` 1060 checks, 0 failures (title checks rewritten for the row of buttons, the new backdrop and no
+  plaque; two new ones for the intro waiting on the page); in some runs it shows the known two "Về màn hình chính" failures with
+  "rpc node checksum failed" while a development server listens on 9080. Also run, 0 failures: `scene_load_test` 361,
+  `ui_theme_test` 2151, `login_screen_test` 45, `game_shell_test` 30; the smoke run printed no script error. Python: `validate_repo`,
+  `build_asset_index --check`, `unittest` 60 pass. The "Web" export was built and opened in a browser from a local
+  HTTP server: the title appears with no console error; the loading screen's states were looked at on a slowed copy
+  of the page (progress, block steps, key art). Not run: the other Godot suites of `validate.yml`,
+  Firefox and Safari, a slow network, the "Web Hosted" export and the deploy, Google's blocked-script notice.
 - Classroom C6 (2026-11-24, macOS, Godot 4.7.2, branch `feat/classroom-c6`): `validate.yml` has 99 Godot commands (new:
   `classroom_events_test` 131). On the copy: 98 exit 0 and `net_test` fails only its check of the 9080 setting. Python:
   the nine `assets.yml` commands pass. Played in the real shell against a separate server, with the two events forced
@@ -462,3 +693,6 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
 4. PD-066 (Head Football) is `Proposed`. PD-067 (classroom) was accepted on 2026-11-23; playtest C1
    ([CLASSROOM.md](CLASSROOM.md) §14.1) and C3 (§14.2), and check the 6 sample UIT questions
    (`data/minigames/classroom/questions/uit.json`).
+5. UIT Badminton (PD-074): play it on the campus and fill in the sheet in [BADMINTON.md](BADMINTON.md) §8 (stamina,
+   the slide and the missing automatic save are the new questions); review the draft art and sounds; survey where
+   the badminton courts really are and how many (`CAMPUS_REFERENCE.md`).

@@ -17,7 +17,7 @@ report a check as passing unless it was run.
 | GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd` (72 suites, 2026-11-17; G8R thêm `side_view_test`: chiếu lên màn, tư thế, look, HUD, cảm giác không đổi trận) | All in `validate.yml`, plus four builder freshness checks |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |
-| Web export | `game/export_presets.cfg` (`Web`, `Web Hosted` and `Linux Server` presets). Templates are installed on the dev machine. `deploy/deploy.sh` exports both hosted builds and its health check covers page, `VERSION` and the `/ws` upgrade ([DEPLOYMENT.md](DEPLOYMENT.md)). There is no CI job yet. | — | No |
+| Web export | `game/export_presets.cfg` (`Web`, `Web Hosted` and `Linux Server` presets). Templates are installed on the dev machine. `deploy/deploy.sh` exports both hosted builds and its health check covers page, `VERSION` and the `/ws` upgrade ([DEPLOYMENT.md](DEPLOYMENT.md)). CI exports the "Web Hosted" pack (no templates needed) and `export_overrides_check.gd` compares every scene instanced from the pack with the source: a property the export drops or changes fails the step. Known harmless differences are listed in its `ACCEPTED`. | `game/tests/export_overrides_check.gd` | `validate.yml` (pack only) |
 
 **Strengths:** deterministic, dependency-free, pinned Godot download in CI,
 real physics walk tests, idempotent builder checks.
@@ -26,7 +26,8 @@ real physics walk tests, idempotent builder checks.
 - Older suites (`player_day2`, `fence_row`, `campus_2d_prototype`, `gate_pixel_art_demo`,
   `campus_pixel_art`) still carry their own check boilerplate instead of `SceneTreeTest` (PD-005:
   migrate when touched).
-- Web export is verified by hand only, on one browser and machine (`PROJECT_STATUS.md`, "Web build").
+- The Web build itself (boot, browser, input) is verified by hand only, on one browser and machine (`PROJECT_STATUS.md`,
+  "Web build"); CI only checks that the exported pack keeps every scene's properties.
 - Visual checks are manual only.
 
 Closed: the shared `SceneTreeTest` base and the scene-load test exist (Phase B). The legacy suites
@@ -40,6 +41,21 @@ unaffected. Headless import also rewrites `*.import` files with LF, which shows 
 churn in `git status`; do not commit it. To reproduce CI locally, export the index with LF endings
 (`git -c core.autocrlf=false -c core.eol=lf checkout-index -a -f --prefix=<dir>/`) and run the Python
 checks there.
+
+## CI pipeline (2026-11-29)
+
+- **Required checks** (ruleset `protect-main`): `assets` (`assets.yml`, the Python checks) and `headless`
+  (`validate.yml`). Both workflows run on pull requests and on pushes to `main` only (no second run per push to a PR
+  branch); a newer push to a pull request cancels the older run.
+- **Godot checks** (`validate.yml`): `tools/run_godot_suites.py` runs `game/tests/suites.txt` in three parallel
+  shards (`godot (1/3)` … `(3/3)`), balanced by each check's measured seconds; every shard imports first. Every check
+  runs even after one fails, and each failure is an annotation on the pull request. The `headless` job passes when
+  all shards pass. A pull request that changes only documentation (`docs/`, `*.md`) skips the shards and `headless`
+  still passes (no Godot check reads those files).
+- **Release build** (`build.yml`): every push to `main` (or a manual run) builds the release with `deploy/build.sh`
+  (the 4.7.2 Web and Linux templates, cached) and keeps it as the artifact `uiters-<version>` for 14 days. It
+  deploys nothing ([DEPLOYMENT.md](DEPLOYMENT.md)).
+- The Godot editor and the export templates are cached by version (`actions/cache`).
 
 ## UI gallery
 
@@ -116,6 +132,6 @@ a separate spike branch if one of these happens:
   non-zero on failure.
 - Tests build their own fixtures (as `player_day2_test.gd` does) unless they
   test the real main scene on purpose.
-- Every new suite is added to `.github/workflows/validate.yml` in the same PR.
+- Every new suite is added to `game/tests/suites.txt` in the same PR (CI runs that list in three shards).
 - Report the exact command and its summary line in the PR. Name every suite
   that was not run.

@@ -23,6 +23,9 @@
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/carpet_runner_v01.png" id="21_carpet"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/wall_top_v01.png" id="22_wall_top"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/door_mat_v01.png" id="23_mat"]
+[ext_resource type="Script" path="res://scripts/world/seasonal_decor.gd" id="g12_decor"]
+[ext_resource type="PackedScene" path="res://scenes/props/xmas_tree.tscn" id="g12_xmas_tree"]
+[ext_resource type="PackedScene" path="res://scenes/props/xmas_lights.tscn" id="g12_xmas_lights"]
 
 [sub_resource type="RectangleShape2D" id="Wall_back"]
 size = Vector2(400, 40)
@@ -325,7 +328,19 @@ target_spawn = &"toa_a_door"
 [node name="Camera2D" type="Camera2D" parent="."]
 metadata/note = "Fixed on the lobby: the whole room fits the 640x360 view."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "play_spots")]
+[node name="XmasDecor" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("g12_decor")
+event_id = &"xmas_2026"
+metadata/note = "Christmas decor (G12e, PD-077): shown only while the server runs xmas_2026. Display only, no collision."
+
+[node name="Tree" parent="World/XmasDecor" instance=ExtResource("g12_xmas_tree")]
+position = Vector2(-150, -60)
+
+[node name="Lights" parent="World/XmasDecor" instance=ExtResource("g12_xmas_lights")]
+position = Vector2(-150, -104)
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_a"
 player = NodePath("../World/Player")
@@ -339,4 +354,5 @@ exits = [NodePath("../ExitDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/Piano")]
 play_spots = [NodePath("../World/Piano")]
+decorations = [NodePath("../World/XmasDecor")]
 metadata/note = "What the shell (game.tscn) binds to when the player goes into Tòa A."

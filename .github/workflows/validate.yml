@@ -1,225 +1,81 @@
 name: Godot validation
+# Every Godot check of game/tests/suites.txt, run by tools/run_godot_suites.py in three parallel shards.
+# The `headless` job is the required status check (ruleset protect-main): it passes when every shard passes, or when a
+# pull request changes only documentation (docs/, *.md), which no Godot check reads.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  GODOT_RELEASE: 4.7.2-stable
+  GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
 jobs:
-  headless:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      godot: ${{ steps.diff.outputs.godot }}
+    steps:
+      - name: Does the change touch anything but documentation?
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "godot=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" -q '.[].filename')"
+          echo "$files"
+          other="$(printf '%s\n' "$files" | grep -vE '^docs/|\.md$' || true)"
+          if [ -n "$other" ]; then echo "godot=true" >> "$GITHUB_OUTPUT"; else echo "godot=false" >> "$GITHUB_OUTPUT"; fi
+  godot:
+    needs: changes
+    if: needs.changes.outputs.godot == 'true'
+    name: godot (${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+      - name: Pinned Godot editor (cached)
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: .godot-bin
+          key: godot-${{ env.GODOT_RELEASE }}-linux-x86_64
       - name: Download pinned Godot editor
+        if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
-          curl -fL --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-          unzip -q godot.zip
-          chmod +x Godot_v4.7.2-stable_linux.x86_64
-      - name: Import and parse
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --editor --quit
-      - name: Smoke test
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --quit-after 60
-      - name: Scene loading
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/scene_load_test.gd
-      - name: Dialogue runner
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/dialogue_runner_test.gd
-      - name: UI theme
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/ui_theme_test.gd
-      - name: Dialogue box
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/dialogue_box_test.gd
-      - name: HUD widgets
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/hud_widgets_test.gd
-      - name: UI screens
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/ui_screens_test.gd
-      - name: Quest tracker
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/quest_tracker_test.gd
-      - name: Inventory and quest rewards
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/inventory_system_test.gd
-      - name: Mode controller
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/mode_controller_test.gd
-      - name: Guidance markers
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/guidance_test.gd
-      - name: Toast and map lock
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/toast_test.gd
-      - name: Photo mode view (out of the game flow since G0b)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/photo_view_test.gd
-      - name: Album, photo rules and journal (out of the game flow since G0b)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/album_test.gd
-      - name: Bag screen (out of the game flow since G0b)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/bag_screen_test.gd
-      - name: Network spike (server and two clients, G1)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
-      - name: Rooms (UIT, private codes, full, isolation, G2b)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/net_rooms_test.gd
-      - name: Room screen, room panel and joining from the shell (G2b)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/room_screen_test.gd
-      - name: Chat (rules, room-only delivery, limits, filter, names, G2c)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/chat_test.gd
-      - name: Chat box, bottom HUD, name tags and bubbles in the shell (G2c)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/chat_panel_test.gd
-      - name: Accounts (Google ID tokens, SQLite store, login on the server, G3)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/auth_test.gd
-      - name: Login screen and logging in from the shell (G3)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/login_screen_test.gd
-      - name: Connection screen (server unreachable or lost, retry, look around offline)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/connection_screen_test.gd
-      - name: UI sounds (cues, one per frame, watched buttons, shell events)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/ui_audio_test.gd
-      - name: Pixel scale (whole numbers from 2x up, a fraction below)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/pixel_scale_test.gd
-      - name: Avatars (catalog, look, paperdoll, student NPCs, majors, G4)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/avatar_test.gd
-      - name: Character creator and its shell flow (G4)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/character_screen_test.gd
-      - name: NPC and interaction
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/npc_interaction_test.gd
-      - name: Gate checkpoint
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gate_checkpoint_test.gd
-      - name: Game shell and level host (PD-018)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/game_shell_test.gd
-      - name: Gameplay loop (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gameplay_loop_test.gd
-      - name: Level swap (G5)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/level_swap_test.gd
-      - name: First quest (G5)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/orientation_quest_test.gd
-      - name: Server progress (G5)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/progress_test.gd
-      - name: Wardrobe (G5b)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd
-      - name: Head football prototype (mirrored contacts, scoring, variants and local flow)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/head_football_test.gd
-      - name: Head football computer player (PD-066)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_ai_test.gd
-      - name: Head football balance, shooting first (PD-066)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_balance_test.gd
-      - name: Head football on the campus (PD-066)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_versus_test.gd
-      - name: Head football screens in the versus frame (PD-066)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_menus_test.gd
-      - name: Head football Học chơi (PD-066)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_tutorial_test.gd
-      - name: Head football touch controls (PD-068 Pha 3)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/football_touch_test.gd
-      - name: Basketball core (G6a)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/basketball_core_test.gd
-      - name: Ném bóng camera (G6a)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/shot_camera_test.gd
-      - name: Ném bóng (G6a)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/shootout_test.gd
-      - name: Ném bóng scores (G6b)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/scores_test.gd
-      - name: Shared interior (PD-050, G7)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/interior_presence_test.gd
-      - name: Classroom room (PD-067, C1)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_room_test.gd
-      - name: Classroom core (rules, schedule, questions, bots, PD-067, C2)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/classroom_core_test.gd
-      - name: Classroom session (seats, lobby, NPCs, round 1, PD-067, C3)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/classroom_session_test.gd
-      - name: Classroom online (sit, lesson, HUD, get up, PD-067, C3)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_online_test.gd
-      - name: Classroom scores (saved lessons, summed week, grade book, Thủ khoa, PD-067, C7)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_scores_test.gd
-      - name: Classroom round 2 in the shell (raise a hand, answer, guess, pass, PD-067, C4)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_round2_test.gd
-      - name: Classroom events (lecturer, golden question, roll call, podium, PD-067, C6)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/classroom_events_test.gd
-      - name: Daily challenges (rules, pool, NPC match rounds, card, title, PD-070)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/daily_test.gd
-      - name: Piano core (chart, judge, rules, clock, G7)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/piano_core_test.gd
-      - name: Piano in the shell (song list, play, pause, result, calibration, G7)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/piano_test.gd
-      - name: Piano on the server (scores per song, relay to listeners, G7)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/piano_relay_test.gd
-      - name: Piano and shootout touch controls (PD-068 Pha 4)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/piano_touch_test.gd
-      - name: Versus rules, Intent, court frame, timing ring (G8)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/match_rules_test.gd
-      - name: Versus simulation (determinism, shots, steal, block, pass, G8)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/match_sim_test.gd
-      - name: Versus AI (three levels, never idle, whole matches, G8)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/basketball_ai_test.gd
-      - name: Versus menu screens (kind, difficulty, controls, pause, result, G8)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_menus_test.gd
-      - name: Versus in the shell (flow, match, pause, result, G8)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_test.gd
-      - name: Versus side-view screen (projection, poses, looks, HUD, feel never changes the match, G8R)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/side_view_test.gd
-      - name: Versus sound and big moments (cues, ball contacts, meter bell, slow motion, G8S S1, PD-060)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_audio_test.gd
-      - name: Versus Học chơi (12 lessons passed by their demos, rules, lesson screen, chapters, G8T-5, PD-065)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/tutorial_test.gd
-      - name: Versus touch controls (PD-068 Pha 2)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_touch_test.gd
-      - name: Elo and schema 4 (ratings, matches, G9)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/elo_test.gd
-      - name: Versus netcode over a simulated link (prediction, lag compensation, rejoin, G9)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/versus_netcode_test.gd
-      - name: Versus online with a real server (lobby, match, Elo, rejoin, shell, G9)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/versus_online_test.gd
-      - name: Esc menu with five tabs, clock, exploration, settings (G10; replaces the pause flow, PD-057)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/game_menu_test.gd
-      - name: Touch controls and campus touch HUD (PD-068)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/touch_controls_test.gd
-      - name: Touch UI conversion across onboarding, HUD, menus, minigames, and classroom (Figma A00-A42)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd
-      - name: Android native platform adaptation, Back routing, and safe-area helpers
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/android_platform_test.gd
-      - name: Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/friends_test.gd
-      - name: Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/friends_page_test.gd
-      - name: Readable sign (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/readable_sign_test.gd
-      - name: Gate frontage (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gate_frontage_test.gd
-      - name: Toa A forecourt (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/toa_a_forecourt_test.gd
-      - name: Toa B area (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/toa_b_area_test.gd
-      - name: Toa E area (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/toa_e_area_test.gd
-      - name: Toa C area (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/toa_c_area_test.gd
-      - name: Canopy fade (PD-027)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/canopy_fade_test.gd
-      - name: C-E link (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/c_e_link_test.gd
-      - name: Toa D area (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/toa_d_area_test.gd
-      - name: Nha an area (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/canteen_area_test.gd
-      - name: Cafe Voi area (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/cafe_voi_area_test.gd
-      - name: Campus boundary (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_boundary_test.gd
-      - name: Landscape (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/landscape_test.gd
-      - name: Sports ground overlays (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/sports_ground_test.gd
-      - name: Gate B art set (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gate_b_test.gd
-      - name: Player regression
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/player_day2_test.gd
-      - name: Fence row regression
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/fence_row_test.gd
-      - name: Campus 2D prototype (Phase 02)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_2d_prototype_test.gd
-      - name: Campus re-import is up to date
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/campus_reimport_cli.gd -- --dry-run
-      - name: Gate pixel-art demo (Phase 03)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/gate_pixel_art_demo_test.gd
-      - name: Campus debug keys
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_debug_keys_test.gd
-      - name: Gate demo is up to date
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/gate_demo_cli.gd -- --check
-      - name: Full pixel-art campus (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_pixel_art_test.gd
-      - name: Full campus scene is up to date
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/campus_pixel_cli.gd -- --check
-      - name: Ground v02 overlay (main scene)
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --fixed-fps 60 --script res://tests/campus_ground_v02_test.gd
-      - name: Ground v02 overlay is up to date
-        run: ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://scripts/campus/campus_ground_v02_cli.gd -- --check
+          curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$GODOT_BIN.zip"
+          unzip -q godot.zip -d .godot-bin
+      - name: Godot checks, shard ${{ matrix.shard }} of 3
+        run: |
+          chmod +x ".godot-bin/$GODOT_BIN"
+          python3 tools/run_godot_suites.py --godot "$PWD/.godot-bin/$GODOT_BIN" --shard ${{ matrix.shard }}/3
+  headless:
+    needs: [changes, godot]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every shard passed (or the change is documentation only)
+        run: |
+          echo "changes: ${{ needs.changes.result }} (godot=${{ needs.changes.outputs.godot }}), shards: ${{ needs.godot.result }}"
+          [ "${{ needs.changes.result }}" = success ] || exit 1
+          case "${{ needs.godot.result }}" in
+            success) ;;
+            skipped) [ "${{ needs.changes.outputs.godot }}" = false ] || exit 1 ;;
+            *) exit 1 ;;
+          esac

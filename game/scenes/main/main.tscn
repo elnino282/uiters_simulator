@@ -34,7 +34,6 @@
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_sign_post.tscn" id="75_sign_post"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_hedge.tscn" id="76_hedge"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_palm.tscn" id="77_palm"]
-[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_flagpole.tscn" id="78_flagpole"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bike_shed.tscn" id="79_bike_shed"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_motorbike_red.tscn" id="80_motorbike_red"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_motorbike_blue.tscn" id="81_motorbike_blue"]
@@ -83,6 +82,16 @@
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_2.tres" id="107_loc_court_2"]
 [ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings.tscn" id="108_court_markings"]
 [ext_resource type="PackedScene" path="res://scenes/world/football_pitch.tscn" id="109_football_pitch"]
+[ext_resource type="PackedScene" path="res://scenes/world/badminton_court_markings.tscn" id="111_badminton_courts"]
+[ext_resource type="Script" path="res://scripts/world/building_occlusion_controller.gd" id="110_occlusion"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_ground.tscn" id="111_san_co_ground"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_welcome_sign.tscn" id="112_san_co_welcome"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_uit_sculpture.tscn" id="113_san_co_uit"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_flagpole.tscn" id="114_san_co_flagpole"]
+[ext_resource type="PackedScene" path="res://scenes/world/san_co_hedge.tscn" id="115_san_co_hedge"]
+[ext_resource type="Script" path="res://scripts/world/seasonal_decor.gd" id="g12_decor"]
+[ext_resource type="PackedScene" path="res://scenes/props/xmas_tree.tscn" id="g12_xmas_tree"]
+[ext_resource type="PackedScene" path="res://scenes/props/xmas_lights.tscn" id="g12_xmas_lights"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4194,25 +4203,73 @@ position = Vector2(-440, -642)
 
 [node name="SanCo" type="Node2D" parent="World/Landscape"]
 y_sort_enabled = true
-metadata/note = "Sân cờ and the Tòa E forecourt: flagpoles, bowl planters, palms, lettered benches (panoramas 02, 41)."
+metadata/note = "Sân cờ and the Tòa E forecourt (panoramas 02, 41; owner's photos): from the back, palms and five flagpoles, the UIT letters, the welcome sign over the letters' posts, a clipped hedge, a row of six bowl planters; lettered benches at the side."
 
-[node name="Flagpole0" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
-position = Vector2(-70, -975)
+[node name="Flagpole0" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(-71, -1007)
 
-[node name="Flagpole1" parent="World/Landscape/SanCo" instance=ExtResource("78_flagpole")]
-position = Vector2(40, -975)
+[node name="Flagpole1" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(-43, -1007)
+flag = &"emblem"
+wave_phase = 0.35
+
+[node name="Flagpole2" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(-15, -1009)
+flag = &"vn"
+tall = true
+
+[node name="Flagpole3" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(13, -1007)
+flag = &"uit"
+wave_phase = 0.6
+
+[node name="Flagpole4" parent="World/Landscape/SanCo" instance=ExtResource("114_san_co_flagpole")]
+position = Vector2(41, -1007)
+
+[node name="UITSculpture" parent="World/Landscape/SanCo" instance=ExtResource("113_san_co_uit")]
+position = Vector2(-15, -980)
+
+[node name="WelcomeSign" parent="World/Landscape/SanCo" instance=ExtResource("112_san_co_welcome")]
+position = Vector2(-15, -965)
+
+[node name="Hedge" parent="World/Landscape/SanCo" instance=ExtResource("115_san_co_hedge")]
+position = Vector2(-15, -961)
 
 [node name="Planter0" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
-position = Vector2(-112, -978)
+position = Vector2(-95, -938)
 
 [node name="Planter1" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
-position = Vector2(82, -978)
+position = Vector2(-63, -938)
+
+[node name="Planter2" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(-31, -938)
+
+[node name="Planter3" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(1, -938)
+
+[node name="Planter4" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(33, -938)
+
+[node name="Planter5" parent="World/Landscape/SanCo" instance=ExtResource("74_planter_round")]
+position = Vector2(65, -938)
 
 [node name="Palm0" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
 position = Vector2(-176, -1062)
 
 [node name="Palm1" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
 position = Vector2(-176, -992)
+
+[node name="Palm2" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(-100, -1004)
+
+[node name="Palm3" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(-57, -1016)
+
+[node name="Palm4" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(27, -1016)
+
+[node name="Palm5" parent="World/Landscape/SanCo" instance=ExtResource("77_palm")]
+position = Vector2(70, -1004)
 
 [node name="Bench0" parent="World/Landscape/SanCo" instance=ExtResource("72_bench_lettered")]
 position = Vector2(-112, -1088)
@@ -4588,7 +4645,37 @@ position = Vector2(-32, -2741)
 
 [node name="CampusGroundV02" parent="." instance=ExtResource("71_ground_v02")]
 
+[node name="lawn_7c516110_0" parent="CampusGroundV02/Lawn"]
+visible = false
+
+[node name="pavement_95957e27_0_hole4" parent="CampusGroundV02/Pavement"]
+visible = false
+
+[node name="pavement_95957e27_0_hole5" parent="CampusGroundV02/Pavement"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Verges"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Verges"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Kerbs"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Kerbs"]
+visible = false
+
+[node name="road_12bdbb69_0" parent="CampusGroundV02/Roads"]
+visible = false
+
+[node name="road_12bdbb69_1" parent="CampusGroundV02/Roads"]
+visible = false
+
 [node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
+
+[node name="SanCoGround" parent="." instance=ExtResource("111_san_co_ground")]
+position = Vector2(-16, -880)
 
 [node name="FootballPitchGround" parent="." instance=ExtResource("109_football_pitch")]
 position = Vector2(118.2, -2268)
@@ -4600,6 +4687,14 @@ rotation = -0.8087828
 
 [node name="BasketballCourtMarkings2" parent="." instance=ExtResource("108_court_markings")]
 position = Vector2(324.5578, -2032.3191)
+rotation = -0.8087828
+
+[node name="BadmintonCourtMarkings1" parent="." instance=ExtResource("111_badminton_courts")]
+position = Vector2(-2080.9124, -1992.3546)
+rotation = -2.3795788
+
+[node name="BadmintonCourtMarkings2" parent="." instance=ExtResource("111_badminton_courts")]
+position = Vector2(-1996.3015, -1858.532)
 rotation = -0.8087828
 
 [node name="GateStreet" parent="." instance=ExtResource("25_street")]
@@ -4641,6 +4736,23 @@ prompt = "Sân bóng rổ"
 game_id = &"basketball"
 court_id = &"loc_basketball_court_2"
 
+[node name="BadmintonCourts" type="Node2D" parent="World"]
+metadata/note = "UIT Badminton entry points (PD-074 part b) at the centres of the two court areas the owner named as the badminton courts on 2026-11-27 (ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, CAMPUS_REFERENCE.md); provisional, not surveyed. The painted courts and nets are BadmintonCourtMarkings1/2 (display only)."
+
+[node name="Court1" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
+position = Vector2(-2081, -1992)
+subject_id = &"court_badminton_1"
+prompt = "Sân cầu lông"
+game_id = &"badminton"
+court_id = &"loc_badminton_court_1"
+
+[node name="Court2" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
+position = Vector2(-1996, -1859)
+subject_id = &"court_badminton_2"
+prompt = "Sân cầu lông"
+game_id = &"badminton"
+court_id = &"loc_badminton_court_2"
+
 [node name="FootballPitch" type="Node2D" parent="World"]
 metadata/note = "Head football entry point (PD-066) at the centre of the football pitch between Tòa C and the Tòa D plaza (FootballPitchGround, display only); provisional like the courts."
 
@@ -4662,7 +4774,19 @@ metadata/facing = Vector2(0, 1)
 position = Vector2(-210, -1884)
 metadata/facing = Vector2(0, 1)
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera", "minigame_entries", "play_spots")]
+[node name="XmasDecor" type="Node2D" parent="World/Landscape/SanCo"]
+y_sort_enabled = true
+script = ExtResource("g12_decor")
+event_id = &"xmas_2026"
+metadata/note = "Christmas decor (G12e, PD-077): shown only while the server runs xmas_2026. Display only, no collision."
+
+[node name="TreeWest" parent="World/Landscape/SanCo/XmasDecor" instance=ExtResource("g12_xmas_tree")]
+position = Vector2(-118, -975)
+
+[node name="TreeEast" parent="World/Landscape/SanCo/XmasDecor" instance=ExtResource("g12_xmas_tree")]
+position = Vector2(90, -975)
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations")]
 script = ExtResource("103_facade")
 level_id = &"level_campus"
 player = NodePath("../World/Player")
@@ -4677,9 +4801,19 @@ readable_signs = [NodePath("../World/GateA/StoneSignReader")]
 spawns = NodePath("../World/Spawns")
 exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor")]
 camera = NodePath("../Camera2D")
-minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry")]
-play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry")]
+minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
+play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1")]
+decorations = [NodePath("../World/Landscape/SanCo/XmasDecor")]
 metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost loads the campus."
+
+[node name="BuildingOcclusion" type="Node" parent="." node_paths=PackedStringArray("player", "canopies", "silhouette")]
+script = ExtResource("110_occlusion")
+player = NodePath("../World/Player")
+building_roots = Array[NodePath]([NodePath("../World/ToaB"), NodePath("../World/ToaE"), NodePath("../World/ToaC"), NodePath("../World/ToaD"), NodePath("../World/NhaAn"), NodePath("../World/CafeVoi")])
+single_sprites = Array[NodePath]([NodePath("../World/BuildingArt/building_07")])
+canopies = [NodePath("../World/LinkCE/CanopyFade"), NodePath("../World/NhaAn/CanopyFade"), NodePath("../World/CafeVoi/FadeTarp"), NodePath("../World/CafeVoi/FadeUmbrella0"), NodePath("../World/CafeVoi/FadeUmbrella1"), NodePath("../World/CafeVoi/FadeUmbrella2")]
+silhouette = NodePath("../World/Player/PlayerSilhouette")
+metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings plus player silhouette sync (PD-073)."
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]
 
@@ -4698,3 +4832,4 @@ metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost load
 [editable path="Phase02/Fences/fence_a68e9c88"]
 [editable path="Phase02/Fences/fence_fa3dbe3f"]
 [editable path="World/GateAArtSet"]
+[editable path="CampusGroundV02"]

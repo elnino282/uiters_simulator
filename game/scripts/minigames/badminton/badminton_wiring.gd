@@ -1,0 +1,151 @@
+class_name BadmintonWiring
+extends RefCounted
+## The badminton flow on the campus (PD-074 part b), a Mediator laid out like the head-football flow
+## (FootballWiring). The shell opens it when the player presses E at a badminton court's MinigameEntry; it holds
+## ModeController's MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Kiểu đấu
+## (Đấu máy 1v1; Bạn bè 1v1 "Sắp có"; Cách chơi) → độ khó → cách chơi → the match → the result (Đấu lại or Rời
+## sân). Esc goes one screen back; from Kiểu đấu it leaves. The first time Kiểu đấu opens it asks once whether to
+## read Cách chơi (kept on this device, LocalSettings section `badminton`; without settings, tests, it is not
+## asked). Matches against the computer run on this device and are not rated; `match_finished` reports each one, and
+## online the server keeps its result (bind_net). Stars and the longest rally stay on the device
+## (BadmintonScreen keeps them).
+
+signal match_finished(court_id: StringName, summary: Dictionary)
+signal closed
+
+const SCENE_DIR := "res://scenes/minigames/badminton/"
+const MODE_MENU := SCENE_DIR + "badminton_mode_menu.tscn"
+const DIFFICULTY := SCENE_DIR + "badminton_difficulty.tscn"
+const HOW_TO := SCENE_DIR + "badminton_how_to.tscn"
+const MATCH := SCENE_DIR + "badminton_versus.tscn"
+const RESULT := SCENE_DIR + "badminton_result.tscn"
+const SETTINGS_SECTION := "badminton"
+const OFFERED_KEY := "how_to_offered"
+
+var modes: ModeController
+var host: Control
+var screen: Control = null
+var court_id: StringName = &""
+var mode: StringName = &"npc_1v1"
+var difficulty: StringName = &"normal"
+## The seed of the next match (tests set it); 0 takes the clock.
+var next_seed: int = 0
+## The player's look now: () -> AvatarLook. The player's athlete wears it.
+var player_look: Callable
+## This device's settings (the shell gives them), or null.
+var settings: LocalSettings
+## Where the match screen keeps stars and records (the shell's settings file; tests use their own).
+var settings_path: String = LocalSettings.DEFAULT_PATH
+var _net: NetClient
+
+
+func _init(mode_controller: ModeController, minigame_host: Control) -> void:
+	modes = mode_controller
+	host = minigame_host
+
+
+## Online, each match against the computer is reported to the server (ServerScores, BadmintonScoreGame).
+func bind_net(net: NetClient) -> void:
+	_net = net
+
+
+func is_open() -> bool:
+	return screen != null
+
+
+func open(court: StringName) -> bool:
+	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
+		return false
+	court_id = court
+	_show_modes()
+	return true
+
+
+func close() -> void:
+	if not is_open():
+		return
+	_swap(null)
+	modes.release(ModeController.Mode.MINIGAME)
+	closed.emit()
+
+
+func _show_modes() -> void:
+	var menu := _show(MODE_MENU)
+	menu.call(&"set_online_enabled", false)
+	menu.connect(&"mode_chosen", _on_mode_chosen)
+	menu.connect(&"back_requested", close)
+	menu.connect(&"tutorial_chosen", _read_how_to)
+	menu.call(&"focus_default")
+	if settings != null and not bool(settings.value(SETTINGS_SECTION, OFFERED_KEY, false)):
+		settings.set_value(SETTINGS_SECTION, OFFERED_KEY, true)
+		menu.call(&"show_offer")
+
+
+## Cách chơi from its card: the page to read, with only the way back.
+func _read_how_to() -> void:
+	var page := _show(HOW_TO)
+	page.call(&"setup", false)
+	page.connect(&"back_requested", _show_modes)
+
+
+func _on_mode_chosen(chosen: StringName) -> void:
+	if chosen != &"npc_1v1":
+		return  # online badminton is not there yet; its card says "Sắp có"
+	mode = chosen
+	var page := _show(DIFFICULTY)
+	page.connect(&"difficulty_chosen", _on_difficulty_chosen)
+	page.connect(&"back_requested", _show_modes)
+	page.call(&"focus_default")
+
+
+func _on_difficulty_chosen(level: StringName) -> void:
+	difficulty = level
+	var page := _show(HOW_TO)
+	page.call(&"setup", true)
+	(page.get_node("%Tutorial") as Button).hide()
+	page.connect(&"start_requested", _start_match)
+	page.connect(&"back_requested", _on_mode_chosen.bind(mode))
+	page.call(&"focus_default")
+
+
+func _start_match() -> void:
+	var packed := load(MATCH) as PackedScene
+	var game := packed.instantiate() as BadmintonVersusScreen
+	game.settings_path = settings_path
+	_swap(game)
+	game.match_finished.connect(_show_result)
+	game.leave_requested.connect(close)
+	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
+	next_seed = 0
+	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
+	game.begin(difficulty, rng_seed)
+	if _net != null:
+		_net.open_round(BadmintonScoreGame.GAME, court_id, String(difficulty))
+
+
+func _show_result(summary: Dictionary) -> void:
+	match_finished.emit(court_id, summary)
+	if _net != null:
+		_net.finish_round(BadmintonScoreGame.GAME, summary)
+	var looks: Array = (screen as BadmintonVersusScreen).team_looks if screen is BadmintonVersusScreen else []
+	var result := _show(RESULT)
+	result.call(&"show_result", summary)
+	result.call(&"show_faces", looks)
+	result.connect(&"rematch_requested", _start_match)
+	result.connect(&"leave_requested", close)
+	result.call(&"focus_default")
+
+
+func _show(path: String) -> Control:
+	var next := (load(path) as PackedScene).instantiate() as Control
+	_swap(next)
+	return next
+
+
+func _swap(next: Control) -> void:
+	if screen != null:
+		host.remove_child(screen)
+		screen.queue_free()
+	screen = next
+	if next != null:
+		host.add_child(next)

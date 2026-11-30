@@ -30,6 +30,12 @@ const META := Color("987051")
 const GOOD := Color("527a49")
 const HIGHLIGHT := Color("e5ac69")
 const BRICK := Color("c46c56")
+const PAPERDOLL := preload("res://scenes/characters/paperdoll.tscn")
+const CATALOG: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
+## The podium stage: its height, the paperdolls' scale and the room above a step for one standing (its 32 px cell).
+const PODIUM_HEIGHT := 196.0
+const PODIUM_SCALE := 2.0
+const PODIUM_DOLL := 32.0 * PODIUM_SCALE
 ## An answer the player did not pick: the locked-button colours of UI_STYLE §2, opaque so it stays readable over
 ## the room.
 const UNPICKED_FACE := Color("c7c7b3")
@@ -341,7 +347,8 @@ func show_roll_call(payload: Dictionary) -> void:
 		panel.add_child(_label("Thầy không gọi tên bạn.", &"OnlineMeta"))
 
 
-## The podium (C6, screen 31): the top three on three steps, then the result follows.
+## The podium (C6, screen 31): the top three on three steps, each standing on its step as they look in the room (a
+## person's avatar_json, an NPC's look_seed; character sync S6), first place with a hand up; then the result follows.
 func show_podium(payload: Dictionary) -> void:
 	_clear()
 	_mode = &"wait"
@@ -350,7 +357,7 @@ func show_podium(payload: Dictionary) -> void:
 	panel.add_child(_label(_subject_name, &"OnlineMeta"))
 	var top: Array = payload.get("top", [])
 	var stage := Control.new()
-	stage.custom_minimum_size = Vector2(338, 130)
+	stage.custom_minimum_size = Vector2(338, PODIUM_HEIGHT)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Second on the left, first in the middle and highest, third on the right.
 	for slot: Array in [[1, 8.0, 56.0], [0, 118.0, 84.0], [2, 228.0, 36.0]]:
@@ -361,22 +368,32 @@ func show_podium(payload: Dictionary) -> void:
 		var me := bool(row.get("me", false))
 		var step := ColorRect.new()
 		step.color = HIGHLIGHT if me else (BRICK if place == 0 else META)
-		step.position = Vector2(slot[1], 130.0 - slot[2])
+		var step_top := PODIUM_HEIGHT - float(slot[2])
+		step.position = Vector2(slot[1], step_top)
 		step.size = Vector2(102, slot[2])
 		step.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stage.add_child(step)
 		var rank := _label(str(place + 1), &"OnlineHeading")
 		rank.add_theme_color_override(&"font_color", INK if me else PANEL)
-		rank.position = Vector2(slot[1] + 42, 130.0 - slot[2] + 2)
+		rank.position = Vector2(slot[1] + 42, step_top + 2)
 		stage.add_child(rank)
+		var doll := PAPERDOLL.instantiate() as Paperdoll
+		doll.name = "Podium%d" % (place + 1)
+		doll.look = podium_look(row)
+		doll.raising_hand = place == 0
+		doll.scale = Vector2.ONE * PODIUM_SCALE
+		# The cell's bottom row (the feet) on the step.
+		doll.position = Vector2(float(slot[1]) + 51.0, step_top - (Paperdoll.CELL_OFFSET.y + Paperdoll.CELL_SIZE.y) * PODIUM_SCALE)
+		stage.add_child(doll)
+		doll.set_process(false)
 		var who := _label("Bạn" if me else str(row.get("name", "")), &"OnlineTitle")
-		who.position = Vector2(slot[1], 130.0 - slot[2] - 38)
+		who.position = Vector2(slot[1], step_top - PODIUM_DOLL - 38)
 		who.size = Vector2(102, 16)
 		who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		who.clip_text = true
 		stage.add_child(who)
 		var points := _label(_points(int(row.get("score", 0))), &"UiInkLabel")
-		points.position = Vector2(slot[1], 130.0 - slot[2] - 20)
+		points.position = Vector2(slot[1], step_top - PODIUM_DOLL - 20)
 		points.size = Vector2(102, 16)
 		points.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		stage.add_child(points)
@@ -389,6 +406,16 @@ func show_podium(payload: Dictionary) -> void:
 	panel.add_child(next)
 	_start_countdown(int(payload.get("ms", 0)), func(ms: int) -> String: return "%d giây" % ceili(ms / 1000.0))
 	_leave_hint()
+
+
+## A podium row's look: a person's avatar_json ("look"; the defaults when an older server sends none), an NPC's from its
+## look_seed as ClassroomCrowd dresses it in its seat.
+static func podium_look(row: Dictionary) -> AvatarLook:
+	if bool(row.get("bot", false)):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(row.get("look_seed", 0))
+		return AvatarLook.random(CATALOG, rng)
+	return AvatarLook.from_json(str(row.get("look", "")), CATALOG)
 
 
 ## Round 2, the player's own turn: how the class guesses.
@@ -909,12 +936,11 @@ func _flat(face: Color, border: Color, margin: int = 0) -> StyleBoxFlat:
 	return style
 
 
-## The question is the biggest text that fits two rows of its panel: the title size (32) or the body size (16). The
-## bitmap font only scales by whole numbers (UI_STYLE §5), so there is nothing in between.
+## The question uses the medium high-DPI subheading (16 px Bold) when it fits two rows, else OnlineTitle (12 px Bold).
 func _question_variation(text: String) -> StringName:
-	var big := get_theme_font(&"font", &"OnlineHeading")
-	var width := big.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"font_size", &"OnlineHeading")).x
-	return &"OnlineHeading" if width <= QUESTION_WIDTH * 1.8 else &"OnlineTitle"
+	var sub := get_theme_font(&"font", &"OnlineSubheading")
+	var width := sub.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"font_size", &"OnlineSubheading")).x
+	return &"OnlineSubheading" if width <= QUESTION_WIDTH * 1.9 else &"OnlineTitle"
 
 
 ## "07": the seconds of a question's countdown.

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_xmas_tree_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Christmas pine tree, 32x40, for the Sân cờ and the Tòa A lobby during the Christmas event (G12e): four tiers of green, a gold star, red, gold and light-blue baubles, a brown trunk in a terracotta pot; the origin is the bottom centre of the pot.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 32,
+    "height": 40,
+    "frame_width": 32,
+    "frame_height": 40
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28).",
+  "rights": "Project-owned: drawn for Uiters by the project's own script.",
+  "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+  "files": [
+    {
+      "path": "game/assets/props/xmas/prop_xmas_tree_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 32,
+        "height": 40,
+        "frame_width": 32,
+        "frame_height": 40
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/props/xmas_tree.tscn"
+  ]
+}

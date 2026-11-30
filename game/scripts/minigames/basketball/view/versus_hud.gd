@@ -199,7 +199,8 @@ func _draw_bar(team: int, font: Font, font_size: int) -> void:
 	var text := _label(team)
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var x := panel.position.x + PANEL_PADDING if team == 0 else panel.end.x - PANEL_PADDING - width
-	draw_string(font, Vector2(roundf(x), panel.position.y + LABEL_BASELINE), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, HIGHLIGHT if full else PANEL)
+	var baseline := roundf(3.0 + font.get_ascent(font_size))
+	draw_string(font, Vector2(roundf(x), panel.position.y + baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, HIGHLIGHT if full else PANEL)
 
 
 func _draw_meter() -> void:

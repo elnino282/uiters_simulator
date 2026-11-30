@@ -1,0 +1,55 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "icon_top_hoodie_v03",
+ "canvas": [
+  24,
+  24
+ ],
+ "palette": {
+  "l": "#86b46f",
+  "m": "#5e8d55",
+  "s": "#426844",
+  "d": "#2d4838",
+  "t": "#eee5cf",
+  "k": "#222034"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "k"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "........................",
+    "........llllllll........",
+    ".......llmmmmmssl.......",
+    "......llmddddddssl......",
+    ".....llmddddddddsls.....",
+    "...llmmlddddddddlmsss...",
+    "..llmmmmllllllllmmmsss..",
+    "..llmmsmmmtmmtmmmmssss..",
+    "..llmmsmmmtmmtmmmmssss..",
+    "..llmmsmmmmmmmmmmmssss..",
+    "..llmmsmmmmmmmmmmmssss..",
+    "..llmmsmmmssssmmmmssss..",
+    "..llmmsmmsmmmmsmmmssss..",
+    "..llmmsmsmmmmmmsmmssss..",
+    "..llmmsmsmmmmmmsmmssss..",
+    "..llmmsmssssssssmmssss..",
+    "..ddddsmmmmmmmmmmmsdddd.",
+    "..ddddsmmmmmmmmmmmsdddd.",
+    "......ddddddddddddd.....",
+    "......ddddddddddddd.....",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+   ]
+  }
+ ]
+}

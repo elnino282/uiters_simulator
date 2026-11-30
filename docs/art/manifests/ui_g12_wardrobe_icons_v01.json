@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_g12_wardrobe_icons_v01",
+  "kind": "ui",
+  "status": "review",
+  "description": "24x24 wardrobe icons (G12d, Figma 26): one per wearable option, cut from the option's own paperdoll sheet (down or back frame), scaled by the largest whole number that fits and centred, so the icon matches what is worn; plus a ribbon rosette for titles.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 24,
+    "height": 24,
+    "frame_width": 24,
+    "frame_height": 24
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28) from the char_paperdoll_v02 sheets.",
+  "rights": "Project-owned: drawn for Uiters by the project's own script.",
+  "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
+  "files": [
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_bag_uit_red.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_bag_uit_yellow.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_bottom_jeans.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_bottom_kaki.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_card_intern.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_card_student.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_hat_freshman_cap.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_hat_grad_cap.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_hat_headband.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_hat_headphones.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_hat_helmet_uit.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_hat_santa_hat.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_held_diploma.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_held_power_strip.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_held_thesis.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_title.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_club_shirt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_faculty_shirt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_grad_gown.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_hoodie.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_mhx.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_raincoat.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_shirt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_tee.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_uit_polo.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_xyt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons/icon_top_youth_union.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/art_source/ui_g12_v01/review/preview_ui_g12_x6.png",
+      "role": "concept",
+      "dimensions": {
+        "width": 4224,
+        "height": 564,
+        "frame_width": 4224,
+        "frame_height": 564
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [
+    "char_paperdoll_v02",
+    "char_paperdoll_v02_g12_layers_v01"
+  ],
+  "integration": [
+    "game/scenes/ui/wardrobe_screen.tscn",
+    "game/data/items/item_club_shirt.tres"
+  ]
+}

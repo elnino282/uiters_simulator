@@ -36,7 +36,7 @@ const HOW_TO_ROWS := {
 	"Panel/Rows/Columns/Right/Dash": [["W", "S"], "Nhảy rồi sút: móc bóng"],
 	"Panel/Rows/Columns/Right/Super": [["Esc"], "Tạm dừng"],
 }
-const RESULT_ROWS := {"Points": "Bàn thắng", "Shots": "Sút trúng / sút", "Threes": "Đánh đầu", "Dunks": "Vô-lê · móc bóng",
+const RESULT_ROWS := {"Points": "Bàn thắng", "OwnGoals": "Phản lưới", "Shots": "Sút trúng / sút", "Threes": "Đánh đầu", "Dunks": "Vô-lê · móc bóng",
 		"Supers": "Siêu sút", "Steals": "Cứu thua", "Blocks": "Đệm bóng"}
 
 
@@ -80,11 +80,10 @@ func _click(control: Control) -> void:
 
 
 func _fits(control: Control) -> bool:
-	var variation := control.theme_type_variation
-	var bold := control is Button or variation in BOLD or variation in BIG
-	var scale := 2.0 if variation in BIG else 1.0
+	var font := control.get_theme_font(&"font")
+	var size := control.get_theme_font_size(&"font_size")
 	var room := control.size.x - control.get_theme_stylebox(&"normal").get_minimum_size().x
-	return text_width(control.get("text"), bold) * scale <= room + 0.5
+	return font.get_string_size(control.get("text"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room + 0.5
 
 
 ## Copy, inside the screen (panels in the safe margin, on whole pixels) and fitting text of a screen.
@@ -169,19 +168,31 @@ func _test_how_to() -> void:
 
 func _test_result() -> void:
 	var result := await _open("football_result", false) as VersusResult
-	var stats := {"shots": 7, "on_target": 4, "headers": 2, "volleys": 1, "supers": 1, "saves": 3, "traps": 2}
-	var theirs := {"shots": 5, "on_target": 2, "headers": 1, "volleys": 0, "supers": 0, "saves": 1, "traps": 0}
+	var stats := {"shots": 7, "on_target": 4, "headers": 2, "volleys": 1, "supers": 1, "saves": 3, "traps": 2, "own_goals": 1}
+	var theirs := {"shots": 5, "on_target": 2, "headers": 1, "volleys": 0, "supers": 0, "saves": 1, "traps": 0, "own_goals": 0}
 	result.show_result({"winner": 0, "my_team": 0, "score": [3, 1], "stats": stats, "opponent_stats": theirs,
 			"opponent": "Minh Anh", "rated": false})
 	await ticks(1)
-	var copy := {"Center/Card/Columns/Left/Heading": "Thắng!", "Center/Card/Columns/Left/ScoreRow/RedChip": "XANH",
+	var copy := {"Center/Card/Columns/Left/ScoreRow/Heading": "Thắng!", "Center/Card/Columns/Left/ScoreRow/RedChip": "XANH",
 			"Center/Card/Columns/Left/ScoreRow/GreenChip": "TRẮNG", "Center/Card/Columns/Left/Unrated": "Đấu máy không tính Elo"}
 	for row: String in RESULT_ROWS:
 		copy["Center/Card/Columns/Left/Table/TableRows/%s/Cells/Name" % row] = RESULT_ROWS[row]
 	_check_screen(result, copy, "Kết quả")
+	check(not result.stat_keys.has(""), "No empty stat key: the Web export drops an override that starts with one")
+	for path in ["res://scenes/minigames/head_football/football_result.tscn", "res://scenes/minigames/badminton/badminton_result.tscn"]:
+		var state := (load(path) as PackedScene).get_state()
+		var packed := []
+		for i in state.get_node_property_count(0):
+			if typeof(state.get_node_property_value(0, i)) == TYPE_PACKED_STRING_ARRAY:
+				packed.append(state.get_node_property_name(0, i))
+		check(packed.is_empty(), "%s keeps its lists as Array[String] (the Web export dropped PackedStringArray overrides): %s"
+				% [path.get_file(), packed])
+	var table := result.get_node("Center/Card/Columns/Left/Table/TableRows") as Control
+	check(table.get_child(1).name == &"Points" and table.get_child(2).name == &"OwnGoals",
+			"Phản lưới sits right under Bàn thắng")
 	_check_backdrop(result)
-	var mine := ["3", "4/7", "2", "1", "1", "3", "2"]
-	var other := ["1", "2/5", "1", "0", "0", "1", "0"]
+	var mine := ["3", "1", "4/7", "2", "1", "1", "3", "2"]
+	var other := ["1", "0", "2/5", "1", "0", "0", "1", "0"]
 	var rows := RESULT_ROWS.keys()
 	for i in rows.size():
 		check_eq((result.get_node("%%%sValue" % rows[i]) as Label).text, mine[i], "Bạn: %s" % RESULT_ROWS[rows[i]])

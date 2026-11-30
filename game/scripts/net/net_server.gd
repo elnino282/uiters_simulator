@@ -47,6 +47,7 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var client_id: String = ""
 ## The quest and item data the server replays progress with (the same as the client's Gameplay).
 @export var quests: Array[QuestDefinition] = []
+@export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
 @export var items: Array[ItemDefinition] = []
 
 var api: SceneMultiplayer
@@ -60,6 +61,9 @@ var matches: ServerMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
 var daily: ServerDaily
+var drl: ServerDrl
+## The line every player reads when someone graduates (G12b).
+const GRADUATION_FORMAT := "Chúc mừng %s đã tốt nghiệp UIT!"
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
@@ -70,6 +74,10 @@ var _listed: Dictionary[String, bool] = {}
 ## Server time (seconds) of each member's last accepted position.
 var _last_seen: Dictionary[int, float] = {}
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
+## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
+var event_now: StringName = &""
+## The student number dev logins get (`--dev-mssv`, G12c).
+var dev_mssv: String = ""
 ## Where each member inside an interior left the campus.
 var _campus_position: Dictionary[int, Vector2] = {}
 
@@ -80,6 +88,8 @@ func _ready() -> void:
 		dev_login = NetConfig.dev_login(args)
 		db_path = NetConfig.db_path(args)
 		client_id = NetConfig.google_client_id(args)
+		event_now = NetConfig.event_now(args)
+		dev_mssv = NetConfig.dev_mssv(args)
 		start()
 
 
@@ -101,7 +111,9 @@ func start() -> Error:
 		google_keys.name = "GoogleKeys"
 		add_child(google_keys)
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
-	progress = ServerProgress.new(lobby, accounts, login, quests, items)
+	login.dev_mssv = dev_mssv
+	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
+	progress = ServerProgress.new(lobby, accounts, login, quests, defs)
 	login.progress = progress
 	progress.look_changed.connect(_on_look_changed)
 	lobby.quest_event_reported.connect(progress.report)
@@ -117,9 +129,27 @@ func start() -> Error:
 		get_tree().physics_frame.connect(matches.tick)
 	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	classroom.scores = scores
+	classroom.avatar_of = login.avatar_of
 	daily.extra_title = classroom.champion_title
 	if not get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.connect(classroom.tick)
+	drl = ServerDrl.new(lobby, accounts, login, progress, daily, room_of)
+	scores.round_recorded.connect(drl.on_round)
+	matches.match_saved.connect(drl.on_match)
+	classroom.lesson_saved.connect(drl.on_lesson)
+	progress.progress_changed.connect(drl.on_progress)
+	daily.forced_event = event_now
+	drl.multiplier = func(game: String) -> float:
+		return SeasonRules.multiplier(daily.active_event(int(drl.clock.call())), game)
+	drl.state_sent.connect(_on_drl_sent)
+	lobby.checkin_reported.connect(func(peer_id: int) -> void:
+		# The gate is on the campus: a swipe reported from elsewhere is not counted.
+		var node := lobby.room(room_of(peer_id)).player_node(peer_id) if not room_of(peer_id).is_empty() else null
+		if node != null and node.level_id == &"":
+			drl.on_checkin(peer_id))
+	lobby.profile_requested.connect(_on_profile_requested)
+	drl.graduated.connect(_on_graduated)
+	daily.titles = _titles_of
 	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	lobby.login_requested.connect(_on_login_requested)
@@ -213,6 +243,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	login.forget(peer_id)
 	friends.presence_changed(account)
 	scores.forget(peer_id)
+	drl.forget(peer_id)
 	peer_left.emit(peer_id)
 
 
@@ -283,6 +314,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	matches.member_ready(peer_id, login.account_of(peer_id), code)
 	friends.presence_changed(login.account_of(peer_id))
 	_refresh_daily(peer_id)
+	drl.on_room_ready(peer_id)
 
 
 func _leave(peer_id: int) -> void:
@@ -344,12 +376,60 @@ func _refresh_daily(peer_id: int) -> void:
 	daily.send(peer_id)
 
 
+## A ĐRL state went to the peer (G12b): its node carries the year badge, and a title item it may just have received.
+func _on_drl_sent(peer_id: int, state: Dictionary) -> void:
+	var code := room_of(peer_id)
+	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
+	if node == null:
+		return
+	node.year = int(state.badge)
+	if not (state.items as Array).is_empty():
+		node.title = daily.title_of(peer_id)
+
+
+## A player graduated (800 ĐRL, G12b): its room sees confetti, every logged-in player reads it in the chat.
+func _on_graduated(peer_id: int) -> void:
+	var text := GRADUATION_FORMAT % _names.get(peer_id, "")
+	var code := room_of(peer_id)
+	for peer in login.logged_in_peers():
+		lobby.send_announcement(peer, text, room_of(peer) == code and not code.is_empty())
+
+
+## A member asks for another member's mini card (G12c): only for someone in the same room.
+func _on_profile_requested(peer_id: int, other_peer: int) -> void:
+	var code := room_of(peer_id)
+	if code.is_empty() or room_of(other_peer) != code or not login.is_logged_in(other_peer) or peer_id == other_peer:
+		return
+	var me := login.account_of(peer_id)
+	var other := login.account_of(other_peer)
+	var row := accounts.player(other)
+	var state := drl.state(other, int(drl.clock.call()))
+	var friendship := accounts.friendship(me, other)
+	var friend := "none"
+	if not friendship.is_empty():
+		friend = "friend" if int(friendship.status) == AccountStore.FRIEND_ACCEPTED else "pending"
+	lobby.send_profile(peer_id, JSON.stringify({"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
+			"major": str(row.get("major", "")), "mssv": state.mssv, "cohort": state.cohort, "badge": state.badge,
+			"title": daily.title_of(other_peer), "drl": state.drl, "avatar_json": str(row.get("avatar_json", "")),
+			"friend": friend}))
+
+
+## The title choice and title items of an account (G12b) for ServerDaily's title.
+func _titles_of(player_id: int) -> Dictionary:
+	var peer_id := login.peer_of(player_id)
+	if peer_id == 0:
+		return {}
+	var look := AvatarLook.from_json(login.avatar_of(peer_id), progress.catalog)
+	return {"choice": look.title, "owned": progress.owned_titles(peer_id, drl.milestones.reward_order())}
+
+
 ## The player's node in its room shows the new look to the others (replicated on change).
 func _on_look_changed(peer_id: int, avatar_json: String) -> void:
 	var code := room_of(peer_id)
 	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
 	if node != null:
 		node.avatar_json = avatar_json
+		node.title = daily.title_of(peer_id)  # the title chosen in the wardrobe (G12b)
 
 
 func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:

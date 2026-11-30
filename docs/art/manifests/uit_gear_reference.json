@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_gear_reference",
+  "kind": "character",
+  "status": "reference",
+  "description": "The owner's reference images for two Năm 1 items (G12): the UIT backpack (navy, red piping and zips, a white UIT logo on the front, black mesh side pockets; front and back), the same backpack with yellow trim, and the UIT half helmet (blue, a white band printed with the school's name, a black peak), and the Đoàn youth shirt (royal blue, short sleeves, collar, button placket, two flap pockets, the Thanh niên Việt Nam badge on the left pocket). Visual reference for the code-drawn paperdoll layers char_paperdoll_v02_g12_layers_v01; no runtime export.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 2000,
+    "height": 1463,
+    "frame_width": 2000,
+    "frame_height": 1463
+  },
+  "campus_verified": false,
+  "provenance": "Sent by the project owner in chat on 2026-11-28 as UIT's promotional images of the school backpack and helmet; WebP converted to PNG without other changes. The Đoàn youth shirt photo was sent by the owner in chat later the same day (PNG, unchanged).",
+  "rights": "UIT's promotional images; the logo and the products belong to the University of Information Technology. The Đoàn shirt photo is a product photo sent by the owner; the badge belongs to its owner. Kept only as a drawing reference, not shipped in the game. A student project.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/references/uit_gear/uit_backpack_red_reference.png",
+      "role": "reference",
+      "dimensions": {
+        "width": 2000,
+        "height": 1463,
+        "frame_width": 2000,
+        "frame_height": 1463
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/references/uit_gear/uit_backpack_yellow_reference.png",
+      "role": "reference",
+      "dimensions": {
+        "width": 487,
+        "height": 600,
+        "frame_width": 487,
+        "frame_height": 600
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/references/uit_gear/uit_helmet_reference.png",
+      "role": "reference",
+      "dimensions": {
+        "width": 1800,
+        "height": 1000,
+        "frame_width": 1800,
+        "frame_height": 1000
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/references/uit_gear/youth_union_shirt_reference.png",
+      "role": "reference",
+      "dimensions": {
+        "width": 1280,
+        "height": 1280,
+        "frame_width": 1280,
+        "frame_height": 1280
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": []
+}

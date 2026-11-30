@@ -14,43 +14,67 @@ script = ExtResource("1_paperdoll")
 [node name="Body" type="Sprite2D" parent="."]
 use_parent_material = true
 centered = false
-offset = Vector2(-8, -24)
-hframes = 7
+offset = Vector2(-12, -24)
+hframes = 12
 vframes = 4
 
 [node name="Bottom" type="Sprite2D" parent="."]
 use_parent_material = true
 centered = false
-offset = Vector2(-8, -24)
-hframes = 7
+offset = Vector2(-12, -24)
+hframes = 12
 vframes = 4
 
 [node name="Top" type="Sprite2D" parent="."]
 use_parent_material = true
 centered = false
-offset = Vector2(-8, -24)
-hframes = 7
+offset = Vector2(-12, -24)
+hframes = 12
 vframes = 4
 
 [node name="Lanyard" type="Sprite2D" parent="."]
 visible = false
 use_parent_material = true
 centered = false
-offset = Vector2(-8, -24)
-hframes = 7
+offset = Vector2(-12, -24)
+hframes = 12
+vframes = 4
+
+[node name="Bag" type="Sprite2D" parent="."]
+visible = false
+use_parent_material = true
+centered = false
+offset = Vector2(-12, -24)
+hframes = 12
+vframes = 4
+
+[node name="Held" type="Sprite2D" parent="."]
+visible = false
+use_parent_material = true
+centered = false
+offset = Vector2(-12, -24)
+hframes = 12
 vframes = 4
 
 [node name="Hair" type="Sprite2D" parent="."]
 use_parent_material = true
 centered = false
-offset = Vector2(-8, -24)
-hframes = 7
+offset = Vector2(-12, -24)
+hframes = 12
+vframes = 4
+
+[node name="Glasses" type="Sprite2D" parent="."]
+visible = false
+use_parent_material = true
+centered = false
+offset = Vector2(-12, -24)
+hframes = 12
 vframes = 4
 
 [node name="Accessory" type="Sprite2D" parent="."]
 visible = false
 use_parent_material = true
 centered = false
-offset = Vector2(-8, -24)
-hframes = 7
+offset = Vector2(-12, -24)
+hframes = 12
 vframes = 4

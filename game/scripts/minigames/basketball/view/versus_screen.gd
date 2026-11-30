@@ -8,7 +8,8 @@ extends Control
 ## (x, floor_y − z). Back to front: the court and the hoops' back halves (SideCourt BACK), the floor shadows, the
 ## athletes (AthleteView, sorted by x), the ball, the hoops' front halves with their nets (SideCourt FRONT), the
 ## effects (SideFx), then the HUD (VersusHud). The player's athlete wears the player's AvatarLook (`my_look`, given by
-## VersusWiring); everyone else gets a look of their own from their seat and name.
+## VersusWiring); online, another person wears the look the server sent for the seat (VersusArt.look_of); the
+## computer gets a look of its own from its seat and name.
 ## Feel (VersusFeel, versus_feel.tres), all view-only: the court shakes on a dunk and a block, the drawing stands still
 ## for a few frames (hitstop) on a block and a super shot's release, the net swishes after a basket, dust flies when
 ## someone lands or dashes, words pop up over the court. The simulation and the netcode never wait for any of it.
@@ -58,6 +59,8 @@ var tutorial: bool = false
 ## The Intents of the last step, one per seat.
 var last_intents: Array[Intent] = []
 var art := VersusArt.new()
+## Each team's look as the court and the scoreboard show it ([red, green]), for the result's faces.
+var team_looks: Array[AvatarLook] = [null, null]
 var feel: VersusFeel = FEEL
 ## One input source per seat: LocalInput or AIInput.
 var inputs: Array = []
@@ -163,9 +166,10 @@ func player_input() -> LocalInput:
 	return _local
 
 
-## Shows the online match of `client`; `names` are the seats' display names. The player sits on the client's seat
-## (-1: only watching).
-func start_online(client: MatchClient, match_mode: StringName, names: PackedStringArray) -> void:
+## Shows the online match of `client`; `names` are the seats' display names and `looks` their avatar_json ("" for the
+## computer). The player sits on the client's seat (-1: only watching).
+func start_online(client: MatchClient, match_mode: StringName, names: PackedStringArray,
+		looks: PackedStringArray = PackedStringArray()) -> void:
 	online = client
 	mode = match_mode
 	difficulty = &""
@@ -173,7 +177,7 @@ func start_online(client: MatchClient, match_mode: StringName, names: PackedStri
 	sim = client.sim
 	client.event.connect(_on_event)
 	inputs.clear()
-	_build(names)
+	_build(names, looks)
 	(%Hints as Control).hide()
 	audio.start_loops()
 	_refresh()
@@ -278,7 +282,7 @@ func _input(event: InputEvent) -> void:
 		pause()
 
 
-func _build(names: PackedStringArray = PackedStringArray()) -> void:
+func _build(names: PackedStringArray = PackedStringArray(), seat_looks: PackedStringArray = PackedStringArray()) -> void:
 	for child in athletes.get_children():
 		athletes.remove_child(child)
 		child.queue_free()
@@ -295,7 +299,8 @@ func _build(names: PackedStringArray = PackedStringArray()) -> void:
 		else:
 			view.display_name = NPC_NAMES[npc % NPC_NAMES.size()]
 			npc += 1
-		var look := my_look if view.is_local and my_look != null else VersusArt.look_for("%d:%s" % [athlete.seat, view.display_name])
+		var json: String = seat_looks[athlete.seat] if athlete.seat < seat_looks.size() else ""
+		var look := my_look if view.is_local and my_look != null else VersusArt.look_of(json, "%d:%s" % [athlete.seat, view.display_name])
 		athletes.add_child(view)
 		view.setup(athlete, art, feel, look)
 		view.stamina_max = sim.params.stamina_max
@@ -309,6 +314,7 @@ func _build(names: PackedStringArray = PackedStringArray()) -> void:
 	for i in views.size():
 		_last_z[i] = sim.athletes[i].z
 		_last_action[i] = sim.athletes[i].action
+	team_looks = looks
 	hud.setup(art, feel, PARAMS, looks)
 
 

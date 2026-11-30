@@ -5,6 +5,10 @@ extends RefCounted
 ## peer is a member of that room, is in the classroom level, and stands near the seat it asks for. A member who leaves
 ## the room or the classroom level gets up.
 
+## A real player's lesson was saved (G12a, the ĐRL ledger): its scores row, its rank among the whole class (NPCs
+## included) and the peers of the other real players.
+signal lesson_saved(peer_id: int, row_id: int, rank: int, classmates: Array)
+
 const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
 const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
 const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
@@ -14,6 +18,8 @@ var lobby: NetLobby
 var room_of: Callable
 var members: Callable
 var name_of: Callable
+## A peer's avatar_json (NetServer: ServerLogin.avatar_of), so the podium dresses each person in their look; unset: "".
+var avatar_of: Callable = func(_peer_id: int) -> String: return ""
 ## The server clock in milliseconds and the Unix time in seconds; tests give their own.
 var clock: Callable = Time.get_ticks_msec
 var now_unix: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -129,6 +135,7 @@ func _open(code: String) -> ClassSession:
 	if not _sessions.has(code):
 		var classroom := ClassSession.new(params, _bank, SCHEDULE, PLACES, _send.bind(code), members.bind(code), rng.randi())
 		classroom.now_unix = now_unix
+		classroom.avatar_of = avatar_of
 		classroom.on_result = _save_lesson
 		classroom.teacher_lines = TEACHER
 		_sessions[code] = classroom
@@ -146,6 +153,7 @@ func _save_lesson(peer_id: int, row: Dictionary) -> Dictionary:
 			float(row.correct) / total, {"correct": int(row.correct), "total": int(row.total), "rank": int(row.rank),
 			"count": int(row.count), "passed": int(bool(row.passed))})
 	if bool(saved.saved):
+		lesson_saved.emit(peer_id, int(saved.get("row_id", 0)), int(row.rank), row.get("peers", []))
 		saved["passed_lessons"] = game.passed_lessons(scores.accounts, scores.login.account_of(peer_id), str(row.subject))
 		saved["lessons_to_pass"] = params.lessons_to_pass
 	return saved

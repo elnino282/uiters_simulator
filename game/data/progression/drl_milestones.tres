@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="DrlMilestoneList" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/drl_milestone_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/progression/drl_milestone.gd" id="2_step"]
+
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("2_step")
+drl = 0
+label = "Năm 1 · áo khoa, balo UIT, mũ bảo hiểm, khung chân dung"
+rewards = Array[StringName]([&"item_faculty_shirt", &"item_uit_backpack_red", &"item_uit_backpack_yellow", &"item_uit_helmet", &"item_portrait_frame"])
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("2_step")
+drl = 100
+label = "Danh hiệu “Qua môn”"
+rewards = Array[StringName]([&"item_title_qua_mon"])
+
+[sub_resource type="Resource" id="m2"]
+script = ExtResource("2_step")
+drl = 200
+is_year = true
+label = "Lên Năm 2 · áo CLB, áo Đoàn"
+rewards = Array[StringName]([&"item_club_shirt", &"item_youth_union_shirt"])
+
+[sub_resource type="Resource" id="m3"]
+script = ExtResource("2_step")
+drl = 300
+label = "Áo mưa, ổ cắm điện"
+rewards = Array[StringName]([&"item_raincoat", &"item_power_strip"])
+
+[sub_resource type="Resource" id="m4"]
+script = ExtResource("2_step")
+drl = 400
+is_year = true
+label = "Lên Năm 3 · áo Mùa hè xanh, Xuân yêu thương"
+rewards = Array[StringName]([&"item_mhx_shirt", &"item_xyt_shirt"])
+
+[sub_resource type="Resource" id="m5"]
+script = ExtResource("2_step")
+drl = 500
+label = "Danh hiệu “Sinh viên 5 tốt”"
+rewards = Array[StringName]([&"item_title_sv5t"])
+
+[sub_resource type="Resource" id="m6"]
+script = ExtResource("2_step")
+drl = 550
+label = "Danh hiệu “Đạt chuẩn đầu ra ngoại ngữ”"
+rewards = Array[StringName]([&"item_title_english"])
+
+[sub_resource type="Resource" id="m7"]
+script = ExtResource("2_step")
+drl = 600
+is_year = true
+label = "Lên Năm 4 · thẻ thực tập"
+rewards = Array[StringName]([&"item_intern_card"])
+
+[sub_resource type="Resource" id="m8"]
+script = ExtResource("2_step")
+drl = 700
+label = "Quyển khóa luận"
+rewards = Array[StringName]([&"item_thesis"])
+
+[sub_resource type="Resource" id="m9"]
+script = ExtResource("2_step")
+drl = 800
+is_year = true
+label = "Tốt nghiệp · áo cử nhân, mũ, bằng"
+rewards = Array[StringName]([&"item_grad_gown", &"item_grad_cap", &"item_diploma"])
+
+[resource]
+script = ExtResource("1_list")
+milestones = Array[ExtResource("2_step")]([SubResource("m0"), SubResource("m1"), SubResource("m2"), SubResource("m3"), SubResource("m4"), SubResource("m5"), SubResource("m6"), SubResource("m7"), SubResource("m8"), SubResource("m9")])

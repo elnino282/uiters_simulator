@@ -12,11 +12,10 @@ require repainting existing art.
   frame size, ground anchor and footprint in their manifest before production.
 - Reference viewport: 640×360. Work at native resolution; preview at integer zoom.
 - Characters: NPC art defaults to 16×24 frames, roughly 8px head and 16px body/legs,
-  with the feet anchored at bottom center. **Players and student NPCs are the 16×32
-  paperdoll** (`char_paperdoll_v02`, G4, approved by the owner 2026-11-16; GDD §5):
-  layered sheets of 7 × 4 frames (idle0, idle1, walk0–3, sit × down, left, right, up),
-  feet at the bottom centre. Keep the same anchor and canvas across idle/walk
-  directions. The old 64×96 placeholder atlas stays for the NPCs that still use it.
+  with the feet anchored at bottom center. **Players and campus role NPCs use the 24×32
+  semi-chibi paperdoll** (`char_paperdoll_v03`, PD-078, owner approved 2026-11-29 with the lighter face, superseding `char_paperdoll_v02` 16×32):
+  layered sheets of 12 × 4 frames (`idle0`, `idle1`, `blink`, `walk0..5`, `sit`, `raise_hand`, `item_overhead` × `down`, `left`, `right`, `up`, `288×128 px`),
+  feet at bottom centre (`offset = Vector2(-12, -24)`). Keep the same anchor and canvas across all layers and directions.
 - Architecture is gameplay-scaled, not a surveyed model. Do not infer gate
   dimensions, lettering, logos, entrances or building functions from this guide.
 
@@ -61,15 +60,39 @@ hue-shifted ramps. Skin bases are the Figma 56:85 swatches `#f6cfa6`, `#e3a77d`,
 UIT polo (UIT brand blues), jeans, kaki and shoes. Outline `#222034`. The sheets are drawn with the
 `skin_light` and `hair_brown` ramps as keys; the game swaps them per player (`paperdoll_swap.gdshader`).
 Look: Asian students (narrow eyes, full bangs, black hair first).
-Accessory layer (G5b): the freshman cap is a UIT-blue cap (the `uit_blue` ramp) with a white logo dot, drawn over every
-hair style on its own sheet (`char_paperdoll_v02_accessory_freshman_cap.png`); a bun still shows above it, a ponytail
-and long hair behind it.
+Accessory layer (G5b; v03d 2026-11-29): the freshman cap is a UIT-blue cap (the `uit_blue` ramp) with a white logo dot,
+on its own sheet (`char_paperdoll_v03_accessory_freshman_cap.png`). A hat that covers the hair (cap, helmet, santa hat,
+graduation cap, guard cap) is worn over the hair style's `_capped` sheet: nothing shows above or through the hat (the
+bun hides under it); a ponytail and long hair still hang below and behind it. Headbands and headphones sit on the
+whole hair.
 
 **UIT brand ramp** (owner approved 2026-11-11): the three blues of the owner's UIT polo sample
 (`shirt_polo_uit_v01`). Use them only for UIT-branded items: the polo's collar and cuffs, the UIT mark, the card-desk
 cloth and banner. Buildings and other blue things keep the cool ramp.
 Exception (owner approved 2026-11-23): the CLC classroom furniture in Tòa C (C1) uses the UIT blues, because its navy
 chairs and blue desks match them; first used by `prop_class_chair_{back,front}_v01`.
+
+## Flag palette extension: upl_flag_v1
+
+Owner approved 2026-11-27 (Sân cờ flagpole rework). `game/art_source/palettes/upl_flag_v1.*` adds the colours a flag
+cloth needs and `upl_core_v1` lacks: the national flag's red `#da251d` with a fold shade `#a51c17` and a crest light
+`#ef4a36`, the star yellow `#ffdd00`, and a flag white `#f7f7f2` with its fold shade `#d4d6dc`. Use them only for flag
+cloth (`uit_flag_*_v02`); poles, finials and emblems stay in `upl_core_v1` (emblems in the UIT brand ramp).
+Thin poles (`uit_flagpole_v02`, 2 px shaft) get a selective outline: the dark edge on the shaded right side and around
+the finial and foot only, so the pole stays slender.
+
+## Glass palette extension: upl_glass_v1
+
+Owner approved 2026-11-27 (Sân cờ UIT letters). `game/art_source/palettes/upl_glass_v1.*` holds the teal-green glass
+of the UIT letter sculpture, which the cool ramp cannot match: `#0e3b3c`, `#17605d`, `#25857b` and a glint `#6cc4b4`.
+Use it only for that glass (`uit_sanco_letters_v02`); the steel frame stays in the `upl_core_v1` neutrals.
+
+## Gold palette extension: upl_gold_v1
+
+Added 2026-11-28 with the Sân cờ welcome sign rework (owner asked for a nicer sign). `game/art_source/palettes/upl_gold_v1.*`
+holds the sign's gold lettering: `#a8742c`, `#e5ac47`, `#f7d44c` and a glint `#fff1a6`. The two middle golds are the
+ones PR 99's polygon sign already used. Use it only for that lettering (`uit_sanco_welcome_sign_v02`); posts and plinth
+stay in the `upl_core_v1` neutrals.
 
 ## Godot integration
 

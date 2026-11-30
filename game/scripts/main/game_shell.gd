@@ -54,6 +54,12 @@ const EMOTES_READY := false
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
 ## Off in headless tests so Back navigation checks do not swap out the test SceneTree.
 @export var handle_navigation: bool = true
+## The mini card over another player and the picker that finds one under the pointer (G12c).
+@export var mini_card: MiniCard
+@export var player_picker: PlayerPicker
+## The box for milestone items and a new school year, and the graduation banner with its confetti (G12b).
+@export var reward_dialog: RewardDialog
+@export var celebration: Celebration
 
 var _quest_top: float = 0.0
 var _in_room: bool = false
@@ -69,6 +75,7 @@ var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
 var football: FootballWiring
+var badminton: BadmintonWiring
 var classroom: ClassroomWiring
 ## The Esc menu (G10): its tabs across the wardrobe, the map and the menu's pages, and what the pages show.
 var menu: MenuWiring
@@ -77,6 +84,16 @@ var connection: ConnectionWiring
 var menu_pages: MenuPages
 ## The day's challenges on the quest card and the title they earn (PD-070).
 var daily: DailyWiring
+## The player's điểm rèn luyện from the server, and the "+N ĐRL" notices (G12a).
+var drl: DrlWiring
+## The wardrobe sent a look to the server and waits for its answer (it saves when it closes, G12d).
+var _saving_look := false
+var player_card: PlayerCardWiring
+## Milestone rewards waiting until the player is free to see them (not in a minigame or a menu).
+var _pending_rewards: Array[Dictionary] = []
+var _just_graduated := false
+## The level the shell is bound to (its seasonal decor follows the daily state, G12e).
+var _facade: LevelFacade
 
 
 func _ready() -> void:
@@ -98,6 +115,12 @@ func _ready() -> void:
 	character_screen.profile_submitted.connect(net.save_profile)
 	net.profile_saved.connect(_on_profile_saved)
 	net.profile_refused.connect(func(reason: LoginRules.Refusal) -> void:
+		# The wardrobe saves when it closes (G12d): a refused look is told in a notice.
+		if _saving_look:
+			_saving_look = false
+			wardrobe_screen.show_refusal(LoginRules.refusal_text(reason))
+			toast.show_message(LoginRules.refusal_text(reason))
+			return
 		var screen: Variant = wardrobe_screen if wardrobe_screen.visible else character_screen
 		screen.show_refusal(LoginRules.refusal_text(reason)))
 	wardrobe_screen.open_requested.connect(_on_wardrobe_requested)
@@ -127,6 +150,8 @@ func _ready() -> void:
 	basketball.settings = LocalSettings.new(settings_path)
 	basketball.versus.notice.connect(toast.show_message)
 	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
+	basketball.player_look = basketball.versus.player_look
+	basketball.player_name = _player_name
 	basketball.versus.settings = LocalSettings.new(settings_path)
 	basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	piano = PianoWiring.new(gameplay.modes, minigame_host)
@@ -134,10 +159,17 @@ func _ready() -> void:
 	piano.bind_net(net)
 	piano.has_item = gameplay.inventory.has_item
 	piano.items_received.connect(_on_items_received)
+	piano.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
+	piano.player_name = _player_name
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
 	football.bind_net(net)
+	badminton = BadmintonWiring.new(gameplay.modes, minigame_host)
+	badminton.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
+	badminton.settings = LocalSettings.new(settings_path)
+	badminton.settings_path = settings_path
+	badminton.bind_net(net)
 	classroom = ClassroomWiring.new(gameplay.modes, minigame_host)
 	classroom.settings = LocalSettings.new(settings_path)
 	classroom.bind_net(net)
@@ -157,6 +189,35 @@ func _ready() -> void:
 	if quest_hud is QuestHud:
 		daily = DailyWiring.new(net, quest_hud as QuestHud, toast)
 		daily.changed.connect(_refresh_bottom_hud)
+		daily.changed.connect(_show_decor)
+	if mini_card != null and player_picker != null:
+		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast)
+		player_picker.candidates = func() -> Array:
+			if not _in_room or not gameplay.modes.is_exploring():
+				return []
+			return PlayerCardWiring.members_here(net, _facade.presence if _facade != null and is_instance_valid(_facade) else null)
+	drl = DrlWiring.new(net, toast)
+	drl.changed.connect(_refresh_bottom_hud)
+	drl.changed.connect(_refresh_wardrobe)
+	if daily != null:
+		daily.changed.connect(_refresh_wardrobe)
+	net.announcement.connect(func(text: String, here: bool) -> void:
+		chat_panel.add_system(text)
+		toast.show_message(text)
+		if celebration != null:
+			celebration.celebrate(text, here, _just_graduated)
+			_just_graduated = false)
+	drl.reward_received.connect(func(reward: Dictionary) -> void:
+		_just_graduated = _just_graduated or bool(reward.graduated)
+		_pending_rewards.append(reward)
+		_show_rewards())
+	if reward_dialog != null:
+		reward_dialog.closed.connect(func() -> void:
+			gameplay.modes.release(ModeController.Mode.MENU)
+			_refresh_bottom_hud())
+		reward_dialog.wardrobe_requested.connect(func() -> void:
+			gameplay.modes.release(ModeController.Mode.MENU)
+			menu.open(GameMenu.Tab.WARDROBE))
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker, level_host)
 	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
@@ -168,14 +229,18 @@ func _process(_delta: float) -> void:
 
 
 func _on_level_loaded(facade: LevelFacade) -> void:
+	_facade = facade
+	# The first swipe of the student card at the gate each day is the day's check-in (G12c); the server decides.
+	if facade.gate != null and not facade.gate.card_shown.is_connected(net.report_checkin):
+		facade.gate.card_shown.connect(net.report_checkin)
+	_show_decor()
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade)
 	classroom.bind_level(facade)
 	# M opens the map only where the level has one (not indoors).
-	for hint in [^"Row/MapKey", ^"Row/MapLabel"]:
-		(key_hints.get_node(hint) as CanvasItem).visible = facade.campus_map != null
+	(key_hints as KeyHints).set_map_available(facade.campus_map != null)
 	for door in facade.exits:
 		if not door.exit_requested.is_connected(_on_exit_requested):
 			door.exit_requested.connect(_on_exit_requested)
@@ -211,6 +276,8 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			piano.open(court_id)
 		&"football":
 			football.open(court_id)
+		&"badminton":
+			badminton.open(court_id)
 		&"classroom":
 			classroom.open(court_id)
 
@@ -268,6 +335,7 @@ func _on_exit_requested(level_id: StringName, spawn_id: StringName) -> void:
 ## The server's progress (after login and after each reported event) and the look that goes with it.
 func _on_progress_received(progress_json: String, avatar_json: String) -> void:
 	gameplay.load_progress(progress_json)
+	_refresh_wardrobe.call_deferred()
 	if not avatar_json.is_empty():
 		_avatar_json = avatar_json
 		_apply_look()
@@ -283,6 +351,9 @@ func _on_item_added(item_id: StringName) -> void:
 	if look.receive_item(item_id, gameplay.inventory, doll.catalog):
 		_avatar_json = look.to_json()
 		_apply_look()
+	var item := gameplay.inventory.definition(item_id)
+	if item != null and item.icon != null and gameplay.modes.current() != ModeController.Mode.MINIGAME:
+		doll.celebrate_item(item.icon)
 
 
 func _on_connected() -> void:
@@ -313,28 +384,51 @@ func _on_profile_saved(display_name: String, major: String, avatar_json: String)
 	_display_name = display_name
 	_major = major
 	_apply_look()
-	if wardrobe_screen.visible:
+	if _saving_look or wardrobe_screen.visible:
+		_saving_look = false
 		wardrobe_screen.close()
 		return
 	character_screen.close()
 	_open_rooms(display_name)
 
 
+## The player's display name for the minigames' player rows ("Bạn" before there is one).
+func _player_name() -> String:
+	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	return name if not name.is_empty() else "Bạn"
+
+
 ## I while exploring: the wardrobe with the player's look, card details and owned items.
 func _on_wardrobe_requested() -> void:
 	if gameplay.player == null or not gameplay.modes.is_exploring() or not gameplay.modes.request(ModeController.Mode.MENU):
 		return
+	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	wardrobe_screen.settings_path = settings_path
+	wardrobe_screen.items = gameplay.inventory.definitions()
+	wardrobe_screen.show_drl(drl.state, daily.title if daily != null else "")
+	wardrobe_screen.open(gameplay.player.paperdoll().look, name, StringName(_major), gameplay.state.has_student_card, _owned_items())
+	_refresh_bottom_hud()
+
+
+## The wardrobe's data that changes while it is closed: the ĐRL, the title, the items owned (the red dots, G12d).
+func _refresh_wardrobe() -> void:
+	wardrobe_screen.show_drl(drl.state if drl != null else {}, daily.title if daily != null else "")
+	wardrobe_screen.items = gameplay.inventory.definitions()
+	wardrobe_screen.set_owned(_owned_items())
+	game_menu.set_tab_dot(GameMenu.Tab.WARDROBE, wardrobe_screen.has_new())
+
+
+func _owned_items() -> Array[ItemDefinition]:
 	var owned: Array[ItemDefinition] = []
 	for item_id in gameplay.state.items:
 		var item := gameplay.inventory.definition(item_id)
 		if item != null:
 			owned.append(item)
-	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
-	wardrobe_screen.open(gameplay.player.paperdoll().look, name, StringName(_major), gameplay.state.has_student_card, owned)
-	_refresh_bottom_hud()
+	return owned
 
 
 func _on_wardrobe_closed() -> void:
+	game_menu.set_tab_dot(GameMenu.Tab.WARDROBE, wardrobe_screen.has_new())
 	gameplay.modes.release(ModeController.Mode.MENU)
 	_refresh_bottom_hud()
 
@@ -342,6 +436,7 @@ func _on_wardrobe_closed() -> void:
 ## Online the server checks and stores the look (profile_saved closes the wardrobe); offline it applies at once.
 func _on_wardrobe_saved(avatar_json: String) -> void:
 	if net.is_online():
+		_saving_look = true
 		net.save_profile(_display_name, StringName(_major), avatar_json)
 		return
 	_avatar_json = avatar_json
@@ -392,6 +487,7 @@ func _on_left_room() -> void:
 	_in_room = false
 	if daily != null:
 		daily.clear()
+	drl.clear()
 	chat_panel.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	_refresh_bottom_hud()
@@ -434,6 +530,10 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 ## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room.
 func _refresh_bottom_hud() -> void:
 	var free := gameplay.modes.is_exploring() or _chat_holds_menu
+	if player_picker != null and (not free or not _in_room):
+		player_picker.clear()
+	if free and not _pending_rewards.is_empty():
+		_show_rewards.call_deferred()
 	var in_match := basketball != null and basketball.versus.is_online_match()
 	var touch := TouchSettings.is_enabled(LocalSettings.new(settings_path))
 	_sync_touch_ui(touch)
@@ -445,7 +545,7 @@ func _refresh_bottom_hud() -> void:
 	var tracker := quest_hud as QuestHud
 	var card := tracker != null and tracker.visible and tracker.view == QuestHud.View.CARD
 	room_panel.visible = _room_shown and free and not card
-	_move_quest_hud(room_panel.offset_bottom + QUEST_GAP if room_panel.visible else _quest_top)
+	_move_quest_hud(room_panel.bottom() + QUEST_GAP if room_panel.visible else _quest_top)
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not _chat_holds_menu, _in_room, gameplay.campus_map != null)
@@ -487,6 +587,33 @@ func _sync_touch_ui(touch: bool) -> void:
 	if gameplay.player != null:
 		gameplay.player.overhead().set_display_name(SELF_NAME if _in_room else "")
 		gameplay.player.overhead().set_title(daily.title if _in_room and daily != null else "")
+		gameplay.player.overhead().set_year(drl.badge() if _in_room and drl != null else 0)
+
+
+## Shows the waiting milestone rewards once the player explores (G12b): the box holds the game while it is open.
+func _show_rewards() -> void:
+	if reward_dialog == null or _pending_rewards.is_empty() or reward_dialog.visible or not gameplay.modes.is_exploring():
+		return
+	if not gameplay.modes.request(ModeController.Mode.MENU):
+		return
+	for reward in _pending_rewards:
+		var items: Array[ItemDefinition] = []
+		for item_id: String in reward.items:
+			var item := gameplay.inventory.definition(StringName(item_id))
+			if item != null:
+				items.append(item)
+		reward_dialog.add_reward(items, int(reward.badge), int(reward.milestone))
+	_pending_rewards.clear()
+	if not reward_dialog.visible:
+		gameplay.modes.release(ModeController.Mode.MENU)
+
+
+## The level's seasonal decor shows while the server runs its event (G12e).
+func _show_decor() -> void:
+	if _facade == null or not is_instance_valid(_facade):
+		return
+	for decor in _facade.decorations:
+		decor.show_event(daily.event if daily != null else &"")
 
 
 ## Moves the quest card to `top`, keeping its height (it grows downward with its lines).

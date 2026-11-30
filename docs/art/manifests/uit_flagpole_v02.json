@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_flagpole_v02",
+  "kind": "prop",
+  "status": "review",
+  "description": "Sân cờ flagpole, normal height: slender 2 px steel pole (lit left, shaded right, dark edge on the shaded side only), gold ball finial, halyard cleat, round stone foot with a short contact shadow. The flag is a separate animated sprite.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 7,
+    "height": 72,
+    "frame_width": 7,
+    "frame_height": 72
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn by Claude Code (game/art_source/uit_flagpole_v02/draw_flagpole_v02.py), 2026-11-27, at the owner's request (Sân cờ flagpole rework on PR 99; the owner chose code-drawn art and the flag-cloth palette extension). No image model and no paid API. Palette upl_core_v1 only, binary alpha.",
+  "rights": "Original art made for this project at the owner's request. The national flag is a public symbol; the campus flags are simplified, not reproductions of a logo.",
+  "reviewer": "elnino282 requested the rework, 2026-11-27; visual review pending; arrangement after the owner's photos, positions unverified.",
+  "files": [
+    {
+      "path": "game/assets/campus/landscape/uit_flagpole_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 7,
+        "height": 72,
+        "frame_width": 7,
+        "frame_height": 72
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/world/san_co_flagpole.tscn"
+  ]
+}
