@@ -57,6 +57,10 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [art/PIXEL_ART_WORKFLOW.md](art/PIXEL_ART_WORKFLOW.md) | EN | Code-drawn art tooling |
 | `art/manifests/`, `art/ASSET_MANIFEST.json`, `art/asset_manifest.schema.json` | — | Art registry and its generated index |
 
+## Media
+
+`media/` holds the screenshots shown in the repository README (1280×720, captured from the game).
+
 ## History
 
 Superseded documents (the single-player Chapter 1 design, the first online plan and its step prompts, per-step progress

@@ -1,41 +1,92 @@
 <p align="center">
-  <img src="./image.png" alt="UIT pixel-art emblem" width="280">
+  <img src="./image.png" alt="UITers Simulator emblem" width="240">
 </p>
 
 <h1 align="center">UITers Simulator</h1>
 
 <p align="center">
-  An online university-life game inspired by the UIT campus.<br>
-  Godot 4.7.2 · GDScript · top-down pixel art
+  An online pixel-art university-life game set on the campus of UIT (VNU-HCM).<br>
+  Godot 4.7.2 · GDScript · Web (desktop and mobile) + dedicated server
 </p>
 
-## Overview
+<p align="center">
+  <a href="https://uiters.vinci-048.tech"><b>Play</b></a> ·
+  <a href="#demo">Demo</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="docs/README.md">Docs</a> ·
+  <a href="docs/PROJECT_STATUS.md">Status</a>
+</p>
 
-UIT students sign in with their UIT Google account, meet in rooms on a pixel-art campus built from a 3D layout of
-UIT, chat and play minigames together: basketball (shootout and 1v1 versus), head football, badminton, piano and a
-classroom quiz. It runs in desktop and mobile browsers (touch controls included) against a Godot dedicated server.
+## Demo
 
-Play it at **<https://uiters.vinci-048.tech>**. Sign-in is limited to the Google OAuth test users for now.
+<!--
+  To add the demo video:
+  - GitHub-hosted: edit this file on github.com, drag the .mp4 (max 100 MB) into the editor and keep the
+    https://github.com/user-attachments/assets/... line it inserts here, on its own line. GitHub shows a player.
+  - YouTube: [![UITers Simulator demo](docs/media/campus.png)](https://www.youtube.com/watch?v=VIDEO_ID)
+-->
 
-> **Accuracy.** Building names and the relative layout come from documented references. Scale, footprints,
-> entrances, access and boundaries are provisional. Do not use the game as a campus navigation guide.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/campus.png" alt="Players and chat at gate A"><br><sub>Meet other students on the campus and chat</sub></td>
+    <td width="50%"><img src="docs/media/basketball_versus.png" alt="1v1 basketball match"><br><sub>1v1 basketball, against the computer or a friend online</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/classroom.png" alt="Classroom quiz"><br><sub>Classroom quiz in the Tòa C room</sub></td>
+    <td><img src="docs/media/character.png" alt="Character creator"><br><sub>Character creator and student card</sub></td>
+  </tr>
+</table>
 
-Current state, roadmap and open items: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) (Vietnamese).
+## Features
 
-## Run it locally
+- **Sign in with a UIT Google account** (`@gm.uit.edu.vn`); progress lives on the server.
+- **Rooms of up to 20 players**: the shared UIT room or a private one by code, with chat, chat bubbles and friends.
+- **A pixel-art campus** built from a 3D layout of UIT, with shared interiors (Tòa A, the Tòa C classroom).
+- **Minigames**: basketball (shootout and 1v1 versus, online with Elo), head football, badminton, a 7-lane piano and a
+  classroom quiz; scores, records and leaderboards are kept on the server.
+- **Your own character**: a paperdoll creator, a wardrobe and a student card; the look follows you into every minigame.
+- **Progression**: ĐRL points, school years and seasonal events.
+- **Touch controls** for phones and tablets in the browser.
 
-| Requirement | Purpose |
+## Requirements
+
+| To | You need |
 | --- | --- |
-| Godot Standard **4.7.2** (Compatibility renderer) | Run and edit the game, run the server |
-| Python **3.11+** | Repository checks and tooling (`pip install -r tools/requirements-dev.txt`) |
+| Play | A modern browser and a `@gm.uit.edu.vn` account. While the Google OAuth app is in testing, only listed test users can sign in. |
+| Develop | Godot **4.7.2** Standard (not .NET), Python 3.11+ (`pip install -r tools/requirements-dev.txt`) |
 
-Import `game/project.godot` in the Godot Project Manager and press **F5**, or run `godot --path game`. The client
-needs a game server: [docs/NETWORK_DEV.md](docs/NETWORK_DEV.md) shows how to start one and several clients on one
-machine. Deployment to the VPS: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+## Quick start
 
-## Checks
+Run a local server with dev login (anyone can sign in with a bare name):
 
-From the repository root (CI runs the same lists):
+```sh
+godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login
+```
+
+Then open one or more game windows, press **Bắt đầu** and log in with a name:
+
+```sh
+godot --path game
+```
+
+Use the full path to the Godot binary if `godot` is not on `PATH`. A Web build against a local server, and deployment
+to the VPS, are in [docs/NETWORK_DEV.md](docs/NETWORK_DEV.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| WASD / arrow keys | Move |
+| E | Interact: talk, enter a door, start a minigame |
+| T / Enter | Chat |
+| M | Campus map |
+| I | Student card and wardrobe |
+| Tab | Quest card |
+| Esc | Menu |
+
+Each minigame lists its own keys on its **Cách chơi** page. On a touch screen the game shows on-screen controls.
+
+## Development
 
 ```sh
 python tools/validate_repo.py
@@ -45,23 +96,47 @@ python -m unittest discover -s tests -v
 python tools/run_godot_suites.py --godot <path to Godot 4.7.2>
 ```
 
-`run_godot_suites.py` runs every check in `game/tests/suites.txt`: the import, a smoke run, the Web export check, all
-GDScript suites and the builder freshness checks. See [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
-
-## Repository layout
+The last command runs every Godot check in `game/tests/suites.txt` (import, smoke run, Web export check, all GDScript
+suites, builder checks), as CI does. Read [AGENTS.md](AGENTS.md) before changing anything: it holds the workflow,
+the architecture rules, the generated files you must not edit and the testing requirements.
 
 ```text
-game/          Godot project: scenes, scripts, data, runtime assets, GDScript tests
-data/campus/   Researched campus layout data (feeds docs/campus/UIT_BLUEPRINT.png)
-deploy/        Build and VPS deployment scripts
-docs/          Design, architecture, references and playtest guides (index: docs/README.md)
-tools/         Layout, asset, validation and test-runner utilities
-tests/         Python repository and data checks
-assets/        Art review deliverables outside the runtime project
+game/      Godot project: scenes, scripts, data, assets, GDScript tests
+deploy/    Build and VPS deployment scripts
+docs/      Design, architecture, decisions and references (index: docs/README.md)
+tools/     Campus, art, validation and test-runner tools
+tests/     Python repository checks
+data/      Researched campus layout data
 ```
+
+| Doc | What it covers |
+| --- | --- |
+| [PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Current state, roadmap and open items |
+| [GDD.md](docs/GDD.md) | Game design |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the code is organised, by system |
+| [PATTERN_DECISIONS.md](docs/PATTERN_DECISIONS.md) | Decision log; only `Accepted` decisions are built |
+| [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) | Test layers and CI |
+| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Server, Web build and VPS |
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) first: the workflow, architecture rules, protected generated files and the testing
-requirements. Art follows [docs/art/STYLE_GUIDE.md](docs/art/STYLE_GUIDE.md) and
-[docs/art/ASSET_PIPELINE.md](docs/art/ASSET_PIPELINE.md). Open a pull request; never push to `main`.
+Work on a branch and open a pull request into `main`; never push to `main`. CI runs the Python checks on every pull
+request and the Godot suites on every change outside the docs.
+
+## Credits and license
+
+UITers Simulator is a student project. It is not an official product of the University of Information Technology
+(UIT), VNU-HCM, and is not endorsed by it. Building names and the relative layout come from documented references;
+scale, footprints, entrances and boundaries are provisional, so do not use the game as a campus guide.
+
+© 2026 the UITers Simulator authors. All rights reserved.
+
+Third-party components:
+
+- godot-sqlite (Piet Bronders and Jeroen De Geeter), MIT License (`game/addons/godot-sqlite/LICENSE.md`)
+- [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro), SIL Open Font License 1.1
+  (`game/assets/ui/font/BE_VIETNAM_PRO_OFL.txt`)
+- Piano pieces from the [Mutopia Project](https://www.mutopiaproject.org/): *Ode an die Freude* and *Für Elise*
+  (public domain), *Canon in D* (CC BY 3.0, Jim Paterson). Details in [docs/PIANO.md](docs/PIANO.md).
+- The Uiters Pixel font and the game art were made for this project; each image's provenance is recorded in
+  `docs/art/manifests/`.
