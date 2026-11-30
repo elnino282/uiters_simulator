@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://uiters.vinci-048.tech"><b>Play</b></a> ·
   <a href="#demo">Demo</a> ·
+  <a href="#minigames">Minigames</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Docs</a> ·
   <a href="docs/PROJECT_STATUS.md">Status</a>
@@ -29,11 +30,32 @@
 <table>
   <tr>
     <td width="50%"><img src="docs/media/campus.png" alt="Players and chat at gate A"><br><sub>Meet other students on the campus and chat</sub></td>
-    <td width="50%"><img src="docs/media/basketball_versus.png" alt="1v1 basketball match"><br><sub>1v1 basketball, against the computer or a friend online</sub></td>
+    <td width="50%"><img src="docs/media/character.png" alt="Character creator"><br><sub>Character creator and student card</sub></td>
+  </tr>
+</table>
+
+## Minigames
+
+Walk up to a court, the piano or a classroom seat and press **E**. Every minigame runs inside the shared campus, so the
+other players in the room can see you play.
+
+<!--
+  To add a minigame: save a 1280x720 screenshot as docs/media/<id>.png, then add a cell below (two per row):
+    <td width="50%"><img src="docs/media/<id>.png" alt="<Name>"><br><b><Name></b><br><sub><one line: where, mode, goal></sub></td>
+-->
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/shootout.png" alt="Basketball shootout"><br><b>Basketball · Ném bóng</b><br><sub>First-person shootout at the courts behind Tòa C: drag to throw, 60-second Arcade or Practice, weekly and all-time records.</sub></td>
+    <td width="50%"><img src="docs/media/basketball_versus.png" alt="Basketball versus"><br><b>Basketball · Đối kháng</b><br><sub>1v1 side-view match against the computer (three levels) or a friend online, ranked with Elo.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/media/classroom.png" alt="Classroom quiz"><br><sub>Classroom quiz in the Tòa C room</sub></td>
-    <td><img src="docs/media/character.png" alt="Character creator"><br><sub>Character creator and student card</sub></td>
+    <td><img src="docs/media/football.png" alt="Head football"><br><b>UIT Head Football</b><br><sub>1v1 against the computer on the pitch between Tòa C and Tòa D: 60 seconds, headers, volleys and a super kick.</sub></td>
+    <td><img src="docs/media/badminton.png" alt="Badminton"><br><b>UIT Badminton</b><br><sub>1v1 against the computer with one swing button, stamina and a sliding save; first to 7, win by 2.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/piano.png" alt="Piano"><br><b>Piano</b><br><sub>A 7-lane rhythm game at the piano in Tòa A: three pieces, three difficulties, a leaderboard per song.</sub></td>
+    <td><img src="docs/media/classroom.png" alt="Classroom quiz"><br><b>Classroom</b><br><sub>A server-run quiz in the Tòa C room: two rounds, raised hands, the lecturer's events and a grade book.</sub></td>
   </tr>
 </table>
 
@@ -42,8 +64,8 @@
 - **Sign in with a UIT Google account** (`@gm.uit.edu.vn`); progress lives on the server.
 - **Rooms of up to 20 players**: the shared UIT room or a private one by code, with chat, chat bubbles and friends.
 - **A pixel-art campus** built from a 3D layout of UIT, with shared interiors (Tòa A, the Tòa C classroom).
-- **Minigames**: basketball (shootout and 1v1 versus, online with Elo), head football, badminton, a 7-lane piano and a
-  classroom quiz; scores, records and leaderboards are kept on the server.
+- **[Minigames](#minigames)**: basketball (shootout and 1v1 versus), head football, badminton, piano and a classroom
+  quiz; scores, records and leaderboards are kept on the server.
 - **Your own character**: a paperdoll creator, a wardrobe and a student card; the look follows you into every minigame.
 - **Progression**: ĐRL points, school years and seasonal events.
 - **Touch controls** for phones and tablets in the browser.
