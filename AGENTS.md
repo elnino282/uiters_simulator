@@ -1,13 +1,13 @@
 # University Pixel Life: Agent Instructions
 
 ## Project context
-A browser-first, top-down pixel-art university-life simulation inspired by the
-UIT campus. Prioritize a playable vertical slice over breadth. Current state,
-test baseline and next tasks: `docs/PROJECT_STATUS.md`.
+An online, browser-first, top-down pixel-art university-life game inspired by the UIT campus: players sign in
+with a UIT Google account, meet in rooms, chat and play minigames. Current state, roadmap, test baseline and open
+items: `docs/PROJECT_STATUS.md`. Index of all docs: `docs/README.md`.
 
 ## Fixed stack
 - Godot 4.7.2 Standard; GDScript; Compatibility renderer. Do not upgrade Godot without approval.
-- Windows and macOS development; desktop Web export target.
+- Windows and macOS development; Web export (desktop and mobile browsers) and a Linux dedicated server.
 - 640x360 base viewport, 16x16 tile grid, nearest-neighbor texture filtering.
 - Repo root contains `game/project.godot`. Use placeholder art until licensed art is ready.
 
@@ -28,7 +28,7 @@ READ → ANALYZE → PLAN → IMPLEMENT → VERIFY → REVIEW → DOCUMENT.
 - Communicate through typed signals. Wire systems in the scene file or the composition root,
   never via `get_node("/root/...")` or group lookups.
 - Inject dependencies (`@export` references, `configure()`/`bind()`). No new autoload
-  without an accepted decision (currently deferred: PD-009).
+  without an accepted decision (PD-018 replaced the autoload plan of PD-009).
 - Data-driven content as typed `Resource`s with stable IDs (`npc_*`, `quest_*`, `loc_*`).
   Definitions are read-only at runtime.
 - Gameplay code never addresses builder-generated node paths. Use the world facade.
@@ -39,8 +39,8 @@ Apply a GoF pattern only when all of these hold: there is a concrete problem in 
 it improves maintainability or extensibility, it is simpler than the alternatives over the
 project lifetime, Godot does not already provide it, its behaviour can be verified, and
 existing code and assets stay safe. No empty interfaces, speculative frameworks or unused
-abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISIONS.md`.
-Rationale: `docs/DESIGN_RATIONALE.md`.
+abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISIONS.md`; propose new ones as
+`Proposed` entries instead of implementing them. Rationale: `docs/DESIGN_RATIONALE.md`.
 
 ## Coding conventions
 - Typed GDScript (`var x: T`, typed signals and returns). `class_name` for reusable types.
@@ -53,7 +53,8 @@ Rationale: `docs/DESIGN_RATIONALE.md`.
 
 ## Protection of existing work
 - Preserve existing working scenes, scripts, assets and uncommitted work. Do not overwrite
-  unrelated files or delete user assets. Never push to `main` (open a PR); do not deploy without approval.
+  unrelated files or delete user assets. Commit or push only when asked. Never push to `main` (open a PR); do not
+  deploy without approval (`deploy/deploy.sh` updates the public site).
 - Do not hand-edit generated files; rebuild them with their tool and do not save generated scenes
   from the editor:
   - `game/scenes/campus/{CampusPixelArt,GatePixelArtDemo,Campus2DPrototype}.tscn` (their `scripts/campus/*_cli.gd`);
@@ -85,7 +86,8 @@ Rationale: `docs/DESIGN_RATIONALE.md`.
   A concept is not an approved sprite.
 
 ## Testing requirements
-Run from the repository root (use the full Godot path if `godot` is not on PATH):
+Run from the repository root. If `godot` is not on PATH, ask for or locate the Godot 4.7.2 editor binary (on Windows
+the `_console.exe` variant, so headless output is captured); never download another version.
 - Python (CI `assets.yml`): `python tools/validate_repo.py`, `python tools/build_uit_campus.py --check`,
   `python tools/art/build_asset_index.py --check`, `python -m unittest discover -s tests -v`
 - Godot (CI `validate.yml`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
@@ -101,6 +103,20 @@ Never claim a test passed unless you ran it. Name the checks you did not run.
 - A person can follow the manual playtest instructions.
 - Docs are updated when public behaviour, architecture or a pattern decision changes.
 - Report: summary, files changed, tests performed, untested items, risks, next task.
+
+## Documentation rules
+- One fact lives in one place. `docs/README.md` lists every doc and what it is for.
+- `docs/PROJECT_STATUS.md` holds the current state only: one short paragraph per area, the roadmap (the only one in
+  the repo), the latest test baseline, known issues, risks and open items. No dated entries, no branch names.
+- `docs/ARCHITECTURE.md` describes the running system by area and is edited in place when the code changes.
+- Feature docs (`BASKETBALL.md`, `CLASSROOM.md`, …) hold the current spec. When a design changes, edit it in place;
+  do not stack "round N" or rework sections. Code cites some section numbers (`CLASSROOM.md` §2, `PROGRESSION.md` §2.x
+  and others): keep those numbers stable or update the comments in the same PR.
+- Changelogs and test-run results go in the PR description and the git log, not in docs. History is not kept in the
+  tree; cite an old document with a GitHub permalink to a commit.
+- Language follows the reader: owner-facing docs (`GDD.md`, `PROJECT_STATUS.md`, feature specs, `PLAYTEST.md`,
+  `art/UI_STYLE.md`) are in Vietnamese; engineering docs for agents (this file, `ARCHITECTURE.md`, `PATTERN_DECISIONS.md`, `DESIGN_RATIONALE.md`,
+  `TESTING_STRATEGY.md`, `NETWORK_DEV.md`, `DEPLOYMENT.md`, art and campus docs) are in English. Do not mix within a file.
 
 ## Agent skills
 Project skills live in `.claude/skills/<name>/SKILL.md`: `godot-architecture`,

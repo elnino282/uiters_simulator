@@ -1,14 +1,12 @@
 # Phong cách UI: "Sổ tay gỗ" (UI-1)
 
-> **16/11/2026 (G2f):** toàn bộ UI dùng font **Uiters Pixel** (Regular/Bold 16, Bold 32; manifest `ui_font_uiters_pixel`)
-> thay cho VT323 ([ONLINE_PLAN.md](../ONLINE_PLAN.md)). Mọi số đo dưới đây là số đo mới; số đo VT323 cũ còn trong lịch sử
-> git.
+> **Font:** chữ hiển thị dùng **Uiters Pixel** (Regular/Bold 16, Bold 32; manifest `ui_font_uiters_pixel`); chữ thân và
+> chữ UI dùng **Be Vietnam Pro** (PD-072, xem ghi chú 25/11 bên dưới).
 
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
-prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../archive/MVP_CAMPUS_TOUR.md)). Đã triển khai: font
-Uiters Pixel (từ G2f; trước đó VT323), `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại,
-prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng đã gắn vào `main.tscn`; màn tiêu đề
-chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
+prompt [E], Sổ tay, menu tạm dừng). Đã triển khai: font
+Uiters Pixel, `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại,
+prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng nằm trong HUD của shell `game.tscn`. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
@@ -30,7 +28,7 @@ chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem th�
 >   từng pixel (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống; nút "Đăng nhập bằng Google"; dòng "Dùng tài khoản sinh viên UIT".
 >   Không còn "v0.1" và "Chỉ nhận email @gm.uit.edu.vn". **Đây là ngoại lệ của mục 1** (không dùng xanh dương): xanh
 >   UIT chỉ dùng trên tấm thẻ này, đúng quy tắc "dải màu thương hiệu chỉ cho vật mang thương hiệu UIT" của STYLE_GUIDE.
->   Thay cho khung Figma 56:42 và ghi chú audit Sprint 3 về màn đăng nhập bên dưới.
+>   Thay cho khung Figma 56:42.
 > - **HUD trong phòng gọn lại** để nhường màn hình cho campus (thay số đo ở mục "HUD trong phòng"). Biến thể theme mới
 >   `HudChip`: nền giấy, viền gỗ 1 px, lề trong 6/2. Các thẻ cách mép 8 px.
 >   - Phòng: một dòng "Phòng UIT chung · 8/20" (phòng riêng thêm nút "Sao chép mã").
@@ -133,7 +131,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 ```
 0,0 ───────────────────────────────────────────────────────── 640
 │ ┌ HUD quest (8,8) 320×50 ┐  thu gọn: [Tab] Nhiệm vụ 90×35   │
-│ │ Sáng · Chương 1: …     │                                   │
+│ │ Sáng · Nhiệm vụ: …     │                                   │
 │ │ Trình giấy báo ở cổng A│            ┌─┐                    │
 │ └────────────────────────┘            │E│  ← prompt          │
 │                                       └─┘                    │
@@ -150,7 +148,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 
 - Vị trí (8, 8), rộng 320 (20 ô), cao 50 cho 2 dòng; mỗi dòng thêm 18 px. Lề trong: 8 px mọi phía (đã gồm
   khung).
-- Đã triển khai (gọn lại 11/11/2026, [UX_AUDIT.md](../UX_AUDIT.md)): **thẻ** 2 dòng, dòng 1 "<Buổi> · <tên quest>"
+- Đã triển khai (gọn lại 11/11/2026 sau audit UX): **thẻ** 2 dòng, dòng 1 "<Buổi> · <tên quest>"
   bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 50 px. "Buổi" là buổi của đồng hồ giờ thật: `ClockPanel.period_changed` → `QuestHud.set_period` (24/11/2026); đứng riêng thì `QuestHud.period` mặc định "Sáng".
 - Mô tả bước rộng tối đa 304 px (một dòng, đo bằng font); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng
   (panel cao thêm 18 px) nhưng không được viết như vậy.
@@ -379,7 +377,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
     khung mà không đẩy khung rộng ra.
   - Ô chưa chụp: tên "???", thẻ không có ảnh và ghi "Chưa chụp".
 
-### Túi đồ (VS5, 11/11/2026)
+### Túi đồ
 
 - Panel chuẩn phủ màn trong lề an toàn 8 px. Tiêu đề "Túi đồ" (bậc Tiêu đề) và nút Đóng cùng một hàng.
 - Bên trái: mỗi món là một `UiMenuButton` 240×24, chữ căn giữa (con trỏ ▸ nằm bên trái chữ).
@@ -389,14 +387,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   - nút "Mặc" 160×24 cho món mặc được, hoặc nút khoá "Đang mặc" khi đã mặc.
 - Chưa có icon món đồ.
 
-### Màn hoàn thành chương (VS5, 11/11/2026)
-
-- Panel chuẩn 464×256 ở giữa màn; không có lớp phủ, vì alpha chỉ dành cho menu tạm dừng.
-- Nội dung: tiêu đề "Chương 1 hoàn thành" (cỡ Tiêu đề), "Ảnh: x/6", "Thời gian: m:ss", câu dẫn sang Chương 2 (chữ phụ) và
-  nút "Tiếp tục khám phá" 240×24.
-- Nút chỉ nhận focus sau 0,4 s.
-
-### Chế độ chụp ảnh (PR 1.4, 11/11/2026)
+### Chế độ chụp ảnh
 
 - Bốn góc khung ngắm quanh tâm màn hình (người chơi), khung (176, 92, 288, 176). Mỗi góc là chữ L dài 16 px, nét
   2 px `#eee5cf` có viền 1 px `#222034`.
@@ -420,19 +411,17 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
 - Phóng hình (PD-069, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
   chiều cao cửa sổ, pixel khi đó không đều hẳn. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
-- Tiếp tục (VS6, 11/11/2026): khóa ("Chưa có bản lưu") khi chưa có file lưu. Có bản lưu thì mở khóa và nhận focus đầu
-  tiên. Bắt đầu khi đã có bản lưu: lần bấm đầu đổi nhãn thành "Xoá bản lưu? Bấm lại", rời nút thì huỷ.
-  Đây là `run/main_scene`; nút "Về màn hình chính" của menu tạm dừng cũng quay về đây.
+- Nút "Về màn hình chính" của menu tạm dừng quay về màn này.
 
 ### Menu tạm dừng
 
 - Lớp phủ `#222034` alpha 0.70 phủ toàn màn chơi (HUD quest cũng bị phủ).
 - Panel chuẩn ở giữa màn, tiêu đề bậc Tiêu đề `#3f3f55`, các nút theo mục 7 xếp dọc cách nhau 4 px.
-- `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Là con cuối của `HUD` trong `main.tscn`.
-- Ba nút: Tiếp tục / Về bàn phát thẻ (khóa "Qua cổng trước đã" cho tới khi qua cổng, VS7) / Về màn hình chính.
+- `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Là con của `HUD` trong shell `game.tscn`.
+- Hai nút: Tiếp tục / Về màn hình chính.
 - Dưới các nút là bảng phím bậc Nhãn, 3 dòng: "E tương tác · M bản đồ" / "Tab nhiệm vụ · Esc đóng" /
   "C chụp · J sổ tay · I túi". Panel 272×308.
-- "Về màn hình chính" lưu game rồi về màn tiêu đề ngay, không hỏi lại (VS6, 11/11/2026).
+- "Về màn hình chính" về màn tiêu đề ngay, không hỏi lại.
 
 ## 7. Bốn trạng thái nút
 
@@ -483,21 +472,9 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - Không xanh dương hay màu lạnh trong UI; không màu ngoài `upl_core_v1`.
 - Không gradient, khử răng cưa, bo góc mượt, bóng mờ, chữ nướng vào texture hay scale lẻ.
 - Không đặt UI gameplay vào scene campus sinh tự động: HUD thuộc shell `scenes/main/game.tscn` (PD-018;
-  trước khi có shell thì ở `scenes/main/main.tscn`).
+  level `scenes/main/main.tscn` chỉ chứa node riêng của campus).
 
-## Bổ sung audit Sprint 3 (24/11/2026)
-
-- **Đăng nhập:** không còn trời, cỏ, đường và cổng vẽ bằng khối. Màn mở trên cảnh game, sau lớp phủ `#222034`
-  alpha 0.70 như Chọn phòng; logo nằm trên bảng riêng ở (170, 10)–(470, 112).
-- **Lớp học, ô đáp án:** ô bị khóa (đã chọn ô khác, hoặc hết giờ) đổi sang màu đặc trong palette: nền `#c7c7b3`,
-  chữ và hình `#696a6a`, viền `#9b9c91`. Không dùng alpha. Ô đã chọn giữ màu của nó.
-- **Lớp học, chip:** "Hiệp 1 · Bấm đáp án" (không ghi "1/3" khi buổi học mới có một hiệp).
-- **Lớp học, câu hỏi:** bậc Tiêu đề (32) khi câu vừa hai dòng trong 566 px, nếu không thì bậc Chữ đậm (16). Không
-  dùng cỡ 24.
-- **Lớp học, sảnh chờ:** nút "Vào học ngay" dưới đồng hồ; sau khi bấm đổi thành "Đã sẵn sàng" và khóa, dòng dưới ghi
-  "x/y bạn sẵn sàng" khi có hơn một người thật.
-
-## Bổ sung audit Sprint 4 (24/11/2026)
+## 10. Thử thách ngày, danh hiệu, câu hướng dẫn
 
 - **Thẻ thử thách ngày** (PD-070): dùng chính thẻ nhiệm vụ (UI-4), cùng vị trí và bề rộng 320. Hàng 1 (bậc Phụ):
   "<buổi> · Thử thách hôm nay"; hàng 2: "Đã xong x/3"; ba hàng tiếp là ba thử thách, "… (2/5)" khi chưa xong và
@@ -508,7 +485,17 @@ Tính theo công thức relative luminance của WCAG 2.x.
   chat nằm trên danh hiệu. Chỉ hiện khi có nhãn tên.
 - **Câu hướng dẫn ném:** mọi màn Ném bóng dùng một câu "Kéo lên phía rổ · thả để ném".
 
-## Bổ sung Lớp học C7 (24/11/2026)
+## 11. Lớp học
+
+- **Lớp học, ô đáp án:** ô bị khóa (đã chọn ô khác, hoặc hết giờ) đổi sang màu đặc trong palette: nền `#c7c7b3`,
+  chữ và hình `#696a6a`, viền `#9b9c91`. Không dùng alpha. Ô đã chọn giữ màu của nó.
+- **Lớp học, chip:** "Hiệp 1 · Bấm đáp án" (không ghi "1/3" khi buổi học mới có một hiệp).
+- **Lớp học, câu hỏi:** bậc Tiêu đề (32) khi câu vừa hai dòng trong 566 px, nếu không thì bậc Chữ đậm (16). Không
+  dùng cỡ 24.
+- **Lớp học, sảnh chờ:** nút "Vào học ngay" dưới đồng hồ; sau khi bấm đổi thành "Đã sẵn sàng" và khóa, dòng dưới ghi
+  "x/y bạn sẵn sàng" khi có hơn một người thật.
+
+### Sổ điểm, kết quả, Thủ khoa (C7)
 
 - **Sảnh chờ, cột Sổ điểm** (bên phải màn 25): panel `OnlinePanel` tại (456, 12), rộng 176: "Sổ điểm" (bậc Chữ đậm),
   tên môn (bậc Phụ, cắt khi dài), chip "Buổi đạt x/5" nền `#e5ac69` (đủ 5 thì "Đã qua môn · x buổi đạt" nền `#527a49`,
@@ -518,7 +505,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
   "Tuần này: … điểm · hạng n"; dòng "Buổi đạt x/5".
 - **Danh hiệu Thủ khoa:** dùng nhãn giấy trên bảng tên như "Chăm chỉ"; chữ là "Thủ khoa <tên ngắn của môn>".
 
-## Bổ sung Lớp học C4 (24/11/2026)
+### Hiệp 2 (C4)
 
 - **Hiệp 2, khung câu hỏi** (màn 27, 32): cùng khung với hiệp 1; chip đầu ghi "Hiệp 2 · Giơ tay giành quyền". Bốn ô
   đáp án luôn hiện đủ màu khi đã có đáp án, nhưng chỉ bấm được ở hiệp 1 và ở lượt của chính người chơi.
@@ -534,7 +521,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Dấu giơ tay trong phòng:** bàn tay 7×14 px cạnh đầu người ngồi, viền `#222034`; nền `#e5ac69` khi đang giơ,
   `#c46c56` khi đang trả lời.
 
-## Bổ sung Lớp học C6 (24/11/2026)
+### Câu vàng, điểm danh, lời thầy, bục (C6)
 
 - **Câu vàng** (màn 30): chip tên môn ở khung câu hỏi được thay bằng chip nền `#222034`, chữ `#e5ac69`: "Câu vàng ×3 ·
   sai -500". Màn lật đáp án của câu đó có thêm chip này. Không làm tối phòng.
@@ -548,7 +535,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
   (cao 56), hạng 1 ở giữa (cao 84, nền `#c46c56`), hạng 3 bên phải (cao 36); bậc của người chơi nền `#e5ac69`; tên và
   điểm nằm trên mỗi bậc; chip "Hạng của bạn: n/m"; dòng "Kết quả sau n giây".
 
-## Chế độ cảm ứng (Android / Web di động, Figma A00–A42, 25/11/2026)
+## 12. Chế độ cảm ứng (Android / Web di động, Figma A00–A42)
 
 - **Nguyên tắc chung:** chỉ đổi kích thước/nhãn khi `TouchSettings.is_enabled()` bật; tắt cảm ứng giữ nguyên bố cục desktop.
   Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
@@ -560,3 +547,128 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` mặc định tab `Android`
   với sơ đồ mini; Piano `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở
   `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
+
+## 13. Figma
+
+File Figma `x5P1rmDvcDGn8Jp3A7Yxiz`. Kết nối Figma MCP với Claude Code: `claude mcp add --transport http figma
+https://mcp.figma.com/mcp`, rồi `/mcp` để đăng nhập. Cài font `UitersPixel-*.ttf` lên máy để Figma hiện đúng chữ.
+
+### Quy tắc dựng UI từ Figma
+- Đọc frame bằng `get_design_context` và `get_screenshot` theo node ID ở các bảng bên dưới.
+- Frame Figma 1280×720 tương ứng viewport game 640×360, nên **mọi số đo chia đôi**. Chữ 32 px trong Figma là 16 px trong game.
+- Khung gỗ dùng `NinePatchRect` với `ui_kit_wood_v1.png` (có file `.json` ghi margin), **không** dùng ảnh chụp Figma làm texture.
+- Font Uiters Pixel bản BMFont (`.fnt`), cỡ 16 hoặc bội số, filter nearest.
+- Màu lấy từ biến Figma "UI gỗ", đưa vào theme. **Không** thêm màu xanh dương.
+- Chữ tiếng Việt chép nguyên văn từ Figma.
+- Màn chưa có trong Figma: vẽ trong Figma trước, chủ dự án duyệt, rồi mới code.
+
+### Node ID các màn PC
+| Node | Màn |
+|---|---|
+| 2:15 | Thành phần (Nút/Chính 2:16, Nút/Phụ 2:18, Phím 2:20) |
+| 10:32 | Kiểu chữ |
+| 56:42 | 01 Vào game |
+| 56:85 | 02 Tạo nhân vật |
+| 15:548 | 03 Chọn phòng |
+| 57:76 | 04 Trong trường (HUD) |
+| 16:29 | 05 Minigame piano |
+| 59:49 | 06 Kết quả piano |
+| 97:118 | 20 Chọn bài piano (G7) |
+| 98:123 | 21 Hiệu chỉnh độ trễ (G7) |
+| 99:127 | 22 Tạm dừng piano (G7) |
+| 100:140 | 23 Bạn bè (G10) |
+| 101:150 | 24 Sổ tay (G10) |
+| 17:38 | 07 Minigame bóng rổ (Ném bóng) |
+| 59:146 | 08 Kết quả bóng rổ |
+| 60:54 | 09 Bản đồ (M) |
+| 60:168 | 10 Cài đặt |
+| 61:49 | 11 Chọn trò ở sân |
+| 61:150 | 12 Chọn kiểu đấu |
+| 61:292 | 13 Đấu NPC: chọn độ khó |
+| 62:58 | 14 Phòng chờ trận |
+| 62:200 | 15 Hướng dẫn điều khiển |
+| 63:75 | 16 HUD thi đấu PC |
+| 63:201 | 17 HUD thi đấu Android |
+| 64:81 | 18 Tạm dừng |
+| 64:161 | 19 Kết quả trận + Elo |
+| 109:151 | Section Đối kháng bóng rổ v2 (G8R) |
+| 109:152 | 12 Chọn kiểu đấu v2 (G8R) |
+| 109:287 | 13 Đấu NPC: chọn độ khó v2 (G8R) |
+| 109:386 | 14 Phòng chờ trận v2 (G8R) |
+| 109:522 | 15 Hướng dẫn điều khiển v2 (G8R) |
+| 109:642 | 19 Kết quả trận + Elo v2 (G8R) |
+| 112:173 | 16 HUD thi đấu PC v2 (G8R) |
+| 112:294 | 17 HUD thi đấu Android v2 (G8R) |
+| 141:138 | Section Lớp học (phác thảo, chưa duyệt): màn 25–36, node từng màn xem trong Figma |
+| 85:110 | 11 · Thẻ SV & Tủ đồ (G5b) – **cũ**, thay bằng 195:4218 và 195:4306 |
+| 195:4218 | 25 Thẻ SV (G12c; số 25 của nhóm G12, khác số màn Lớp học) |
+| 195:4306 | 26 Tủ đồ (G12d) |
+| 208:4223 | 27 Thẻ thu nhỏ (G12c) |
+| 207:4220 | 28 Nhận vật phẩm · Lên năm (G12b) |
+| 209:4224 | 29 Tốt nghiệp (G12b) |
+| 218:4224 | Section Đồng bộ nhân vật S1–S8 (ngoại hình người chơi quanh các minigame) |
+
+
+### Màn cảm ứng (A00–A42)
+
+File Figma `x5P1rmDvcDGn8Jp3A7Yxiz`, section **"Android – cảm ứng (A00–A42)"** (node `171:2740`, dưới các màn cũ),
+flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
+
+- **Khung:** điện thoại 20:9 ngang 1600×720 (thang ×2: 1 px game = 2 px Figma). Vùng game 1280×720 ở giữa; viền đen
+  160 px mỗi bên (máy 2400×1080). Có lỗ camera và thanh cử chỉ hệ thống ở giữa đáy: không đặt nút
+  ở đó.
+- **Component** (trong A00): `Touch/Nút` (Cỡ 44 | 64 × Thường | Nhấn | Sáng | Khóa, thuộc tính chữ `Nhãn`) vẽ như
+  `touch_action_button.gd`; `Touch/Cần gạt` (Nghỉ | Đang kéo) như `virtual_stick.gd`; `Android/Viền 20:9` (đặt trên
+  cùng mỗi khung, có lớp "Vùng an toàn 16 px" ẩn). Biến màu mới trong "UI gỗ": `trạng thái/khóa`, `trạng thái/khóa viền`,
+  `chữ/khóa`.
+- **Nền mỗi màn** là bản nhân bản của màn PC tương ứng; chỉ thay gợi ý phím bằng nút chạm. Không vẽ art mới; logo UIT và
+  key art Sân cờ lấy từ `game/assets/ui/`.
+
+| Màn | Node | Nội dung |
+|---|---|---|
+| A00 Thành phần cảm ứng | `171:2741` | Component nút, cần gạt, viền 20:9 |
+| A01 Màn logo · Nhấn để bắt đầu | `172:2742` | Splash trắng, chạm bất kỳ đâu |
+| A02 Xoay ngang điện thoại | `172:2756` | Lớp phủ khi máy dựng đứng (khung 720×1600) |
+| A03 Màn tiêu đề | `172:2768` | Bắt đầu, Toàn màn hình (không có Thoát trên Web) |
+| A04 Đăng nhập Google UIT | `172:2785` | Ẩn nút khách và Cài đặt; nút Google cao 44 px |
+| A05 Lỗi kết nối | `172:2833` | Thử lại, Xem thử trường (không lưu) |
+| A06 Tạo nhân vật | `172:2890` | Như màn 02; mũi tên ‹ › 32 px game, ô màu 24 px, vùng chạm mở rộng tới 44 px |
+| A07 Chọn phòng · đang nhập mã | `172:3026` | Thanh soạn ở trên + bàn phím Android |
+| A08 HUD khám phá campus | `175:2779` | Cần gạt; lưới Chat, Bản đồ, Menu, E |
+| A09 HUD gần NPC/đồ vật | `175:2931` | Nút E trạng thái Sáng |
+| A10 Hội thoại + lựa chọn | `175:3083` | Ẩn nút; lựa chọn cao 40 px game |
+| A11 Biển hiệu cận cảnh | `175:3223` | Nút Đóng thay "[E] Đóng" |
+| A12 Chat đang gõ + bàn phím | `175:3361` | Thanh soạn + nút Gửi |
+| A13–A17 Menu 5 tab | `175:3563`, `175:3670`, `175:3794`, `175:3897`, `175:4078` | Nút Đóng 44 px; A17 có hàng "Cảm ứng: Tự động / Bật / Tắt" |
+| A18 Bóng rổ · Ném bóng | `178:2902` | Nút II 44 px, gợi ý vuốt |
+| A19 Bóng rổ đối kháng · HUD | `178:3156` | ← ↓ →; Ném (64), Nhảy, Cướp, Lướt, Siêu ném; II |
+| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
+| A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
+| A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
+| A23 Piano · Chọn bài | `179:2975` | Bỏ dải phím Enter/Esc, nút Đóng |
+| A24 Piano · HUD 7 phím chạm | `179:3108` | 7 phím 40×44 px game dưới 7 làn; II |
+| A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
+| A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
+| A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |
+| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ" chạm được (thay "[Tab] Nhiệm vụ"); toast "Đã có bản đồ: chạm nút Bản đồ" |
+| A29 Piano · Kết quả | `186:3395` | Như màn 06 |
+| A30 Bóng rổ · Ném bóng · Tạm dừng | `186:3497` | Bỏ "Esc Tiếp tục"; II trạng thái Nhấn |
+| A31 Bóng rổ · Ném bóng · Kết quả | `186:3768` | Như màn 08 |
+| A32 Đối kháng · Chọn kiểu đấu | `186:3870` | "‹ Quay lại" chạm được thay Esc |
+| A33 Đối kháng · Đấu máy: độ khó | `186:3945` | Như trên |
+| A34 Đối kháng · Phòng chờ trận | `190:3315` | Như trên |
+| A35 Đối kháng · Kết quả + Elo | `190:3424` | Như màn 19 v2 |
+| A36 Head Football · Chọn chế độ | `190:3524` | Đấu máy 1v1, Online (khóa), Học chơi |
+| A37 Head Football · Đấu máy: độ khó | `190:3557` | 3 mức + luật; "Siêu sút (I)" thành "nút Siêu sút" |
+| A38 Head Football · Kết quả | `190:3588` | Tỉ số + bảng thống kê của football_result (số minh họa) |
+| A39 Lớp học · Sảnh chờ | `190:3631` | Cần gạt; E "Ngồi vào chỗ"; nút Rời lớp |
+| A40 Lớp học · Hiệp 2 | `190:3935` | Ẩn phím 1–4; Đúng/Sai trong bảng Đoán |
+| A41 Lớp học · Hiệp 3 | `190:4256` | Không dùng: hiệp 3 đã bỏ |
+| A42 Lớp học · Bục + kết quả buổi | `190:4352` | Như màn 31 |
+
+Nền Head Football (A21, A22, A36–A38) ghép từ art có sẵn đúng như `football_pitch_view.gd` vẽ: các lớp
+`bb_side_v02_bg_*`, khung thành `fb_goal_v01`, cầu thủ `athlete_fb_*` (khung kick_drive 0), phóng ×2 không làm mịn.
+Không vẽ art mới.
+
+Còn để sau: Head Football hướng dẫn từng bài (football_tutorial), lớp học các màn phụ (lật đáp án, câu hỏi vàng,
+câu hỏi xem clip, đuổi hình bắt chữ, bảng xếp hạng): bố cục giống A27/A40, không có điều khiển mới.
