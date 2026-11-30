@@ -1,6 +1,6 @@
 class_name MatchRules
 extends RefCounted
-## Rules of the side-view versus match (G8R, PD-059, BASKETBALL.md §R.4): two hoops, a 60-second clock that runs
+## Rules of the side-view versus match (G8R, PD-059, BASKETBALL.md §4.1): two hoops, a 60-second clock that runs
 ## while the ball is live; when it runs out the side ahead wins, and a tie plays an overtime of 15 seconds, again and
 ## again until someone leads. A basket is 2 points closer than three_point_distance to the rim along x and 3 from
 ## there or farther, a dunk 2; after a basket the other side gets the ball. Team 0 attacks the hoop at +x, team 1
