@@ -53,7 +53,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `data/quests/quest_orientation_day.tres`.
 - `Net` (`NetClient`) and `PlayerPicker` (finds a room member under the pointer).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel`, `EmoteBar` (hidden until emotes exist), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel`, `EmoteBar` (six preset lines sent through the chat), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).

@@ -142,8 +142,18 @@ func _test_bottom_layout() -> void:
 	hints.set_map_available(true)
 	check(not map_label.visible, "A new level does not bring the words back")
 	var slots := (cell.get_child(1) as Control).find_children("Slot*", "Panel", true, false)
-	check_eq(slots.size(), 6, "Six empty emote slots")
+	check_eq(slots.size(), 6, "Six emote slots")
 	check(slots.all(func(s: Panel) -> bool: return s.size == Vector2(22, 22)), "Each slot is 22×22 (Figma 44)")
+	var bar := cell.get_child(1) as EmoteBar
+	check_eq(slots.map(func(s: Panel) -> String: return s.tooltip_text), EmoteBar.LINES.map(func(l: Array) -> String: return l[1]),
+			"Each slot names its line")
+	check(slots.all(func(s: Panel) -> bool: return (s.get_child(0) as Label).text != ""), "and shows a mark")
+	var chosen := record(bar.line_chosen)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	(slots[1] as Panel).gui_input.emit(click)
+	check_eq(chosen, [["Đấu không?"]], "A click on a slot chooses its line")
 	var keys: Array = cell.find_children("*", "KeyCap", true, false)
 	check_eq(keys.map(func(k: KeyCap) -> String: return k.text), ["Enter", "T", "M", "Esc"], "Keys Enter, T, M and Esc")
 	for key: KeyCap in keys:
@@ -198,8 +208,7 @@ func _test_shell_flow() -> void:
 	(game.room_screen.get_node("%NameInput") as LineEdit).text = "Lan"
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.visible), "Joining shows the chat box")
-	# The emote bar stays hidden until there are emotes (GameShell.EMOTES_READY, audit 2026-11-24).
-	check(game.key_hints.visible and game.emote_bar.visible == GameShell.EMOTES_READY, "and the key hints; the emote bar only once it has emotes")
+	check(game.key_hints.visible and game.emote_bar.visible, "the key hints and the emote bar")
 	var player := game.gameplay.player
 	check_eq(player.overhead().display_name(), "Bạn", "'Bạn' shows above the player")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().contains("Lan đã vào phòng")), "The log says the player joined")
@@ -231,6 +240,13 @@ func _test_shell_flow() -> void:
 	await ticks(10)
 	check(not Input.is_action_pressed(&"move_up") and player.global_position == before, "does not walk the player when the chat closes")
 	check(not paused and not (game.get_node("HUD/PauseMenu") as Control).visible, "without opening the pause menu")
+	# The server counts real seconds between messages; --fixed-fps runs frames faster than the clock.
+	var later := Time.get_ticks_msec() + int((ChatRules.MIN_INTERVAL + 0.1) * 1000.0)
+	while Time.get_ticks_msec() < later:
+		await ticks(1)
+	game.emote_bar.choose(0)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().ends_with("Lan: Xin chào!")), "An emote slot sends its line through the chat")
+	check(player.overhead().bubble_text() == "Xin chào!" and modes.is_exploring(), "into a bubble, without opening the chat box")
 
 	modes.request(ModeController.Mode.DIALOGUE)
 	await ticks(1)
