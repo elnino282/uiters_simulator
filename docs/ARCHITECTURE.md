@@ -53,7 +53,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `data/quests/quest_orientation_day.tres`.
 - `Net` (`NetClient`) and `PlayerPicker` (finds a room member under the pointer).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel`, `EmoteBar` (hidden until emotes exist), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel`, `EmoteBar` (six preset lines sent through the chat), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
@@ -121,7 +121,9 @@ Tests: `game_shell_test`, `level_swap_test`, `gameplay_loop_test`, `interior_pre
 
 **Shape (PD-047).** One headless Godot server process runs every room over `WebSocketMultiplayerPeer` (`wss` behind
 the proxy). The server is authoritative for positions, scores, progress and matches. The client keeps the local
-`Player`; other players are replicated `RemotePlayer`s. `NetClient` is a shell node, not an autoload.
+`Player`; other players are replicated `RemotePlayer`s. `NetClient` is a shell node, not an autoload. Before any RPC
+both sides exchange `NetProtocol.VERSION` while the connection authenticates (PD-082); a client of another version is
+not let in and `ConnectionScreen` tells it to reload.
 
 **Dedicated server.** `scenes/net/server_main.tscn` (root `NetServer`, `scripts/net/net_server.gd`) is the
 `dedicated_server` main scene and the `Linux Server` export:
@@ -155,7 +157,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
-| `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame` |
+| `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
@@ -178,7 +180,8 @@ the invite list of the versus lobby.
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`) and
-`ClassroomScoreGame` (saved by the server itself, week board summed). Accepted rounds may grant items through
+`ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
+player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). Accepted rounds may grant items through
 `ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;

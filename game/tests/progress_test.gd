@@ -140,8 +140,11 @@ func _test_server() -> void:
 
 	net_a.report_quest_event(QuestTracker.TALKED_TO, &"npc_desk_staff")
 	check(await _wait_reply(received, 5), "The polo event is answered")
-	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "The quest is complete on the server")
+	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and _progress(received).step_of(QUEST_ID) == 3, "The server moves on to the piano step")
 	check(_progress(received).items.has(&"item_uit_shirt") and _progress(received).items.has(&"item_freshman_cap"), "with the polo and the cap")
+	net_a.report_quest_event(QuestTracker.VISITED, &"loc_toa_a_piano")
+	check(await _wait_reply(received, 6), "The piano visit is answered")
+	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "The quest is complete on the server")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var node: RemotePlayer = seen_by_b.call()
 		return node != null and node.paperdoll().look.get_id(&"top") == &"uit_polo"), "B sees A in the polo")

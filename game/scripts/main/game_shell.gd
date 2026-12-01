@@ -23,9 +23,6 @@ extends Node
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
 const SELF_NAME := "Bạn"
-## The emote bar has no emotes yet (GDD §2 #16: the owner designs them): it stays hidden so its empty slots do not
-## cover the campus (audit 2026-11-24). Turn it on with the first emote.
-const EMOTES_READY := false
 
 @export var level_host: LevelHost
 @export var gameplay: GameplayRoot
@@ -45,7 +42,8 @@ const EMOTES_READY := false
 @export var quest_hud: Control
 @export var toast: Toast
 @export var chat_panel: ChatPanel
-@export var emote_bar: Control
+@export var emote_bar: EmoteBar
+@export var invite_card: InviteCard
 @export var key_hints: Control
 @export var touch_hud: CampusTouchHud
 ## Where the display name is remembered (tests use their own file).
@@ -127,6 +125,7 @@ func _ready() -> void:
 	net.chat_received.connect(_on_chat_received)
 	net.system_message.connect(chat_panel.add_system)
 	chat_panel.message_submitted.connect(net.send_chat)
+	emote_bar.line_chosen.connect(net.send_chat)
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
@@ -139,6 +138,9 @@ func _ready() -> void:
 	basketball.items_received.connect(_on_items_received)
 	basketball.settings = LocalSettings.new(settings_path)
 	basketball.versus.notice.connect(toast.show_message)
+	basketball.versus.invited.connect(_on_versus_invited)
+	invite_card.accepted.connect(func(court: StringName, match_mode: StringName) -> void:
+		basketball.versus.accept_invite(court, match_mode))
 	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	basketball.player_look = basketball.versus.player_look
 	basketball.player_name = _player_name
@@ -485,6 +487,15 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 			sender.say(text)
 
 
+## An invitation into a versus lobby (PD-083): a card with Đồng ý while the player walks around; a busy player (a
+## menu, a dialogue, a minigame) gets the line as a notice, as before.
+func _on_versus_invited(text: String, court: StringName, match_mode: StringName) -> void:
+	if _in_room and gameplay.modes.is_exploring():
+		invite_card.offer(text, court, match_mode)
+	else:
+		toast.show_message(text)
+
+
 ## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room.
 func _refresh_bottom_hud() -> void:
 	var free := gameplay.modes.is_exploring() or _chat_holds_menu
@@ -497,7 +508,9 @@ func _refresh_bottom_hud() -> void:
 	_sync_touch_ui(touch)
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
-	emote_bar.visible = EMOTES_READY and _in_room and free
+	emote_bar.visible = _in_room and free
+	if not (_in_room and gameplay.modes.is_exploring()):
+		invite_card.dismiss()
 	# The top-left corner holds one big panel at a time: the open quest card, or the room with the quest chip under
 	# it. Neither shows under an overlay (a menu, the map, a minigame).
 	var tracker := quest_hud as QuestHud

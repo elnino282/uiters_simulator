@@ -14,6 +14,9 @@ Cập nhật 2026-11-30. Chỉ ghi trạng thái hiện tại; lịch sử thay 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Sau đăng nhập, màn phòng hỏi tên
 hiển thị và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người). Người cùng phòng
 thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, 1 tin/giây, lọc từ cơ bản, có bong bóng).
+Thanh emote có sáu câu có sẵn, gửi qua chat. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
+mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
+khi trao đổi; bản cũ được báo tải lại trang (PD-082).
 Esc mở menu 5 tab (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt), không dừng game. Bạn bè: tối đa 50, 10 lời mời
 chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Mất kết nối thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
@@ -25,7 +28,7 @@ tiêu đề là bắt đầu lại.
 
 **Campus và nội thất.** Campus pixel art ngoài trời (scene sinh bằng builder), shell `game.tscn` nạp level qua
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
-Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT). Nội thất Tòa A dùng chung (PD-050, có
+Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT và chỉ sang cây đàn; tới cây đàn là xong). Nội thất Tòa A dùng chung (PD-050, có
 đàn piano); phòng CLC ở Tòa C là lớp học. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 khu
 sân cầu lông phía tây. Bản đồ (M) đánh dấu chỗ chơi; HUD có giờ Việt Nam, buổi và % khám phá (9 nơi). Tòa nhà mở ô
 cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
@@ -111,8 +114,8 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất (2026-11-29, PR #115): cả 118 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2
-trong 192 s (gồm check bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
+Mốc mới nhất (2026-12-01): cả 119 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
 ## Lỗi đã biết

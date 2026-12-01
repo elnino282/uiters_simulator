@@ -453,6 +453,17 @@ func friends_of(id: int) -> Array[Dictionary]:
 		WHERE (f.user_a = ? OR f.user_b = ?) AND f.status = 1 ORDER BY p.name, p.id""", [id, id, id])
 
 
+## The friend of `id` whose best score in `game` (and `song_id`) is the lowest one above `score`: {name, score}, or
+## empty when no friend is ahead (the result screens' "N điểm để vượt").
+func friend_ahead(id: int, game: String, score: int, song_id: String = "") -> Dictionary:
+	var rows := _select("""SELECT p.name AS name, MAX(s.score) AS score FROM friendships f
+		JOIN players p ON p.id = CASE WHEN f.user_a = ? THEN f.user_b ELSE f.user_a END
+		JOIN scores s ON s.player_id = p.id AND s.game = ? AND s.song_id = ?
+		WHERE (f.user_a = ? OR f.user_b = ?) AND f.status = 1
+		GROUP BY p.id HAVING MAX(s.score) > ? ORDER BY score ASC, p.id ASC LIMIT 1""", [id, game, song_id, id, id, score])
+	return {"name": str(rows[0].name), "score": int(rows[0].score)} if not rows.is_empty() else {}
+
+
 ## Who asked `id` and waits for an answer, oldest first.
 func requests_to(id: int) -> Array[Dictionary]:
 	return _people("""SELECT p.id AS player_id, p.name AS name FROM friendships f JOIN players p ON p.id = f.user_a

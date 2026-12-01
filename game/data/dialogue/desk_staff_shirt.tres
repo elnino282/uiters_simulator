@@ -16,9 +16,14 @@ text = "Áo polo UIT của em nè. Mặc luôn cho đúng chất sinh viên."
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("1_line")
 speaker = "Huy"
-text = "À, em còn mở khóa được mũ tân sinh viên nữa. Giờ đi khám phá trường thôi!"
+text = "À, em còn mở khóa được mũ tân sinh viên nữa."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("1_line")
+speaker = "Huy"
+text = "Cây đàn bên phải sảnh đang trống kìa. Qua đó đàn thử một bài đi!"
 
 [resource]
 script = ExtResource("2_data")
 dialogue_id = &"desk_staff_shirt"
-lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])

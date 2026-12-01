@@ -169,7 +169,7 @@ func _test_loop() -> void:
 	var state := gameplay.state
 	var chi := _npc(&"npc_student_chi")
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.ACTIVE, "The quest starts with the game")
-	check_eq(gameplay.quest_tracker.quests()[0].objectives.size(), 3, "Gate, card, polo (G5)")
+	check_eq(gameplay.quest_tracker.quests()[0].objectives.size(), 4, "Gate, card, polo, piano")
 	check_eq(state.step_of(QUEST_ID), 0, "Step 0 is current")
 	check(hud.visible and hud.text.contains("Trình giấy báo ở cổng A"), "HUD shows the gate step at once")
 	var pointer := gameplay.objective_pointer

@@ -127,7 +127,8 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
 
 ## 7. Known limits
 
-- No client/server version check: a tab left open across a deploy keeps the old client until reloaded.
+- A tab left open across a deploy keeps the old client. When the deploy raised `NetProtocol.VERSION` (PD-082) that
+  tab is refused and told to reload; a deploy that changes no RPC leaves the old client running until reloaded.
 - The VPS is a laptop on home Wi-Fi: uptime depends on power and Wi-Fi (lid close is ignored, it runs on AC).
 - Backups live on the same disk. Copy them off the machine from time to time:
   `rsync -a vps:apps/uiters/backups/ ~/Backups/uiters/`.

@@ -343,8 +343,10 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
   nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất.
   Chỉ hiện khi đã vào phòng. Tin là chữ thường, không phải BBCode.
-- **Thanh emote** (x 245; **ẩn từ 24/11/2026** cho tới khi có emote, `GameShell.EMOTES_READY`): phím T và 6 ô trống 22×22 (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
-  4 px. Chưa bấm được; emote chờ chủ dự án thiết kế. Chỉ hiện khi đã vào phòng.
+- **Thanh emote** (x 245): phím T và 6 ô 22×22 (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
+  4 px. Mỗi ô có một ký hiệu chữ tạm (`o/`, `VS`, `xD`, `!!`, `..`, `\o`) và gửi một câu có sẵn qua chat khi bấm
+  hoặc chạm: "Xin chào!", "Đấu không?", "Haha", "Hay quá!", "Chờ chút", "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô
+  thì hiện câu. Icon emote chờ chủ dự án thiết kế. Chỉ hiện khi đã vào phòng.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline.
 - **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,
   rộng theo chữ, bề rộng chẵn. Figma vẽ chữ sáng trên phím; game giữ chữ mực như phím [E] để thống nhất và đủ tương

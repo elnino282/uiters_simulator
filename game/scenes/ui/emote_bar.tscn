@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="1_key"]
+[ext_resource type="Script" path="res://scripts/ui/emote_bar.gd" id="2_bar"]
 
 [node name="EmoteBar" type="PanelContainer"]
 anchors_preset = 2
@@ -13,7 +14,8 @@ offset_bottom = -8.0
 grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"OnlinePanel"
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scale; the six slots wait for the owner's emote designs"
+script = ExtResource("2_bar")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scale; the six slots carry text marks until the owner's emote designs"
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2

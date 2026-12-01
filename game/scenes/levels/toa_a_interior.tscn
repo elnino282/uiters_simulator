@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/world/location_trigger.gd" id="8_trigger"]
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_lobby.tres" id="9_loc_lobby"]
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_counter.tres" id="10_loc_counter"]
+[ext_resource type="Resource" path="res://data/locations/loc_toa_a_piano.tres" id="p1_loc_piano"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="11_exit"]
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="12_presence"]
 [ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="13_entry"]
@@ -41,6 +42,9 @@ radius = 40.0
 
 [sub_resource type="CircleShape2D" id="Area_counter"]
 radius = 16.0
+
+[sub_resource type="CircleShape2D" id="Area_piano"]
+radius = 18.0
 
 [sub_resource type="RectangleShape2D" id="Piano_footprint"]
 size = Vector2(38, 10)
@@ -311,6 +315,17 @@ location = ExtResource("10_loc_counter")
 
 [node name="Shape" type="CollisionShape2D" parent="Locations/Counter"]
 shape = SubResource("Area_counter")
+
+[node name="PianoSpot" type="Area2D" parent="Locations"]
+position = Vector2(120, -64)
+collision_layer = 0
+monitorable = false
+script = ExtResource("8_trigger")
+location = ExtResource("p1_loc_piano")
+metadata/note = "In front of the piano bench: the last step of quest_orientation_day is a visit here. Game-only placement."
+
+[node name="Shape" type="CollisionShape2D" parent="Locations/PianoSpot"]
+shape = SubResource("Area_piano")
 
 [node name="Spawns" type="Node2D" parent="."]
 
