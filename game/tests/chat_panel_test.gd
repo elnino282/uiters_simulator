@@ -19,6 +19,7 @@ func run_tests() -> void:
 	await _test_panel()
 	await _test_bottom_layout()
 	await _test_touch_layout()
+	await _test_chat_settings()
 	await _test_overhead()
 	await _test_shell_flow()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -281,6 +282,64 @@ func _test_touch_layout() -> void:
 	cell.free()
 
 
+## Chat settings and places (chat audit P1-5, P1-8): a speaker elsewhere is named with the place, the text can be
+## larger, and the settings turn bubbles and join lines off.
+func _test_chat_settings() -> void:
+	check(ChatRules.is_presence_line("Lan đã vào phòng") and ChatRules.is_presence_line("Lan đã rời phòng"), "Join and leave lines are known")
+	check(not ChatRules.is_presence_line("Gửi chậm lại: mỗi giây một tin"), "other system lines are not")
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var panel := (load(CHAT_PANEL) as PackedScene).instantiate() as ChatPanel
+	var bar := (load(EMOTE_BAR) as PackedScene).instantiate() as EmoteBar
+	var net := NetClient.new()
+	for node in [panel, bar, net]:
+		cell.add_child(node)
+	await ticks(1)
+	panel.add_message("Lan", "ai lên Tòa A không", true, "Tòa A")
+	check(panel.log_text().ends_with("Lan · Tòa A: ai lên Tòa A không"), "A speaker elsewhere is named with the place")
+	var log := panel.get_node("%Log") as RichTextLabel
+	var folded := log.custom_minimum_size.y
+	panel.set_text_large(true)
+	await ticks(1)
+	check(log.get_theme_font_size(&"normal_font_size") == ChatPanel.TEXT_LARGE and log.custom_minimum_size.y > folded, "Large text is larger, and the folded lines grow with it")
+	panel.set_text_large(false)
+	var path := "user://test_chat_settings_p18.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var local := LocalSettings.new(path)
+	var player := (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
+	cell.add_child(player)
+	await ticks(1)
+	var chat := ChatWiring.new(net, panel, bar, null, func() -> Player: return player, func() -> LevelPresence: return null)
+	chat.apply_settings(local)
+	check(not panel.is_text_large(), "By default the text is normal")
+	net.system_message.emit("Chi đã vào phòng")
+	check(panel.log_text().ends_with("Hệ thống: Chi đã vào phòng"), "and join lines show")
+	local.set_value(SettingsPage.SECTION, SettingsPage.CHAT_LARGE, true)
+	local.set_value(SettingsPage.SECTION, SettingsPage.CHAT_BUBBLES, false)
+	local.set_value(SettingsPage.SECTION, SettingsPage.CHAT_PRESENCE, false)
+	chat.apply_settings(LocalSettings.new(path))
+	check(panel.is_text_large(), "The saved setting makes the text large")
+	net.system_message.emit("Chi đã rời phòng")
+	net.system_message.emit("Gửi chậm lại: mỗi giây một tin")
+	check(not panel.log_text().contains("Chi đã rời phòng") and panel.log_text().ends_with("Gửi chậm lại: mỗi giây một tin"), "Join and leave lines can be hidden, not other system lines")
+	var menu := (load("res://scenes/ui/game_menu.tscn") as PackedScene).instantiate() as GameMenu
+	cell.add_child(menu)
+	await ticks(1)
+	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	var changed := record(page.chat_settings_changed)
+	page.open(LocalSettings.new(path), "Lan")
+	check((page.get_node("%TextLarge") as Button).button_pressed and not (page.get_node("%TextLarge") as Button).disabled, "Cài đặt shows the saved chat text size, no longer locked")
+	check(not (page.get_node("%ChatBubbles") as Button).button_pressed and not (page.get_node("%ChatPresence") as Button).button_pressed, "and the chat toggles")
+	page.restore_defaults()
+	page.save()
+	var saved := LocalSettings.new(path)
+	check(changed.size() == 1 and not bool(saved.value(SettingsPage.SECTION, SettingsPage.CHAT_LARGE, true))
+			and bool(saved.value(SettingsPage.SECTION, SettingsPage.CHAT_BUBBLES, false)), "Lưu saves the defaults back and says the chat settings changed")
+	cell.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 ## The shell against a real server: join, the bottom HUD and "Bạn", chat while standing still, Esc, dialogue.
 func _test_shell_flow() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -345,6 +404,13 @@ func _test_shell_flow() -> void:
 	game.emote_bar.choose(0)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().ends_with("Lan: Xin chào!")), "An emote slot sends its line through the chat, even right after a message")
 	check(player.overhead().bubble_text() == "Xin chào!" and modes.is_exploring(), "into a bubble, without opening the chat box")
+	# A lost connection picked up again rejoins the same room: the lines stay (P1-9); another room starts empty.
+	var lines := chat.log_text()
+	game._on_room_joined(RoomRules.PUBLIC_CODE)
+	check_eq(chat.log_text(), lines, "Joining the same room again keeps the chat")
+	game._on_room_joined("ABC234")
+	check_eq(chat.log_text(), "", "Another room starts with an empty chat")
+	game._on_room_joined(RoomRules.PUBLIC_CODE)
 	check_eq(chat.unread(), 0, "The player's own emote is not unread")
 
 	modes.request(ModeController.Mode.DIALOGUE)

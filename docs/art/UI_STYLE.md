@@ -343,8 +343,13 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
   nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất;
   khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì dòng "↓ N tin mới"
-  (`OnlineMeta`, giữa) hiện dưới log; bấm vào thì về tin cuối. Chỉ hiện khi đã vào phòng. Tin là chữ thường, không
-  phải BBCode.
+  (`OnlineMeta`, giữa) hiện dưới log; bấm vào thì về tin cuối. Người nói ở nơi khác người chơi (tòa khác, lớp học)
+  thì sau tên có nơi đó: "Lan · Tòa A: …" (tên nơi lấy từ `LevelDefinition.display_name`). Chỉ hiện khi đã vào phòng.
+  Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
+  trống.
+- **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
+  theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
+  phòng"); mặc định Thường, cả hai bật. Lưu áp dụng ngay.
 - **Khung chat thu gọn** (`HudChip`): phím Enter + "Chat"; tin của người khác đến khi khung không mở được đếm thành
   "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu
   gọn không nhận chuột.

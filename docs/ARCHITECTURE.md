@@ -66,7 +66,9 @@ per feature, each connected to the nodes it needs): `BasketballWiring`, `PianoWi
 `BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
 `DailyWiring`, `PlayerCardWiring` and `DrlWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `ChatWiring` sends
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
-gives the `BubbleArranger` the speakers drawn in the player's level.
+gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
+level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
+text size, bubbles, join lines). The shell clears the log only when the player joins a different room.
 
 **Modes (PD-033, PD-044).** `ModeController` (`scripts/gameplay/mode_controller.gd`) allows one mode at a time:
 `EXPLORE`, `DIALOGUE`, `MAP`, `PHOTO`, `MENU`, `MINIGAME`. An overlay `request()`s a mode from `EXPLORE` and

@@ -7,3 +7,4 @@
 script = ExtResource("1_level")
 level_id = &"level_toa_a"
 scene = ExtResource("2_scene")
+display_name = "Tòa A"
