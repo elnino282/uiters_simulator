@@ -133,6 +133,8 @@ func remember_name(peer_id: int, name: String) -> void:
 func forget(peer_id: int) -> void:
 	_account_of.erase(peer_id)
 	_previous_login.erase(peer_id)
+	if progress != null:
+		progress.forget(peer_id)
 
 
 ## Every logged-in peer.
@@ -145,8 +147,6 @@ func logged_in_peers() -> Array[int]:
 ## Unix time of the login before the peer's current one (0 for none or a peer not logged in).
 func previous_login(peer_id: int) -> int:
 	return _previous_login.get(peer_id, 0)
-	if progress != null:
-		progress.forget(peer_id)
 
 
 func _refuse_profile(peer_id: int, reason: LoginRules.Refusal) -> LoginRules.Refusal:
