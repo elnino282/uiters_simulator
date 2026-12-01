@@ -153,6 +153,8 @@ func _test_server() -> void:
 	net_a.disconnect_from_server()
 	(a.holder as Node).free()
 	await NetTestSupport.wait_until(self, func() -> bool: return not server.login.is_logged_in(a_id))
+	check(server.progress.state_of(a_id) == null, "The server drops the progress of a peer that left")
+	check_eq(server.progress._players.size(), 1, "and holds only B's")
 	var again: Dictionary = NetTestSupport.make_client(self, "A2")
 	var net_again := again.net as NetClient
 	var received_again := record(net_again.progress_received)
@@ -162,6 +164,7 @@ func _test_server() -> void:
 	check(await _wait_reply(received_again, 1), "and gets its progress")
 	var back := _progress(received_again)
 	check(back.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED and back.has_student_card and back.items.has(&"item_uit_shirt"), "The completed quest and its items come back")
+	check_eq(server.progress._players.size(), 2, "read from the database into a new copy: one per logged-in peer")
 	NetTestSupport.cleanup(server, [b, again])
 	await ticks(2)
 
