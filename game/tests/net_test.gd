@@ -149,7 +149,23 @@ func _test_network() -> void:
 	check(await _wait(func() -> bool: return b.net.room.player_node(id_a) == null and server_room.player_node(id_a) == null),
 		"A's node is gone on the server and on B")
 	check(b.net.room.player_node(id_b) != null and b.net.is_online(), "B stays connected")
-	_cleanup(server, [a, b])
+
+	# A player who joins away from the gate (a lost connection picked up) is placed by its first report, once.
+	var c: Dictionary = _client("ClientC")
+	var standing := NetServer.SPAWN + Vector2(300, -400)
+	c.player.position = standing
+	check(c.net.connect_to(url) == OK and await _wait(func() -> bool: return c.net.is_online()), "A third client connects")
+	var id_c: int = c.net.api.get_unique_id()
+	check(await NetTestSupport.login(self, c, "Chi"), "and logs in")
+	c.net.join("Chi", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return server_room.player_node(id_c) != null), "and joins")
+	var c_on_server := server_room.player_node(id_c)
+	check(await _wait(func() -> bool: return c_on_server.net_position.is_equal_approx(standing)),
+			"The server puts it where it stands, not at the gate (%s)" % c_on_server.net_position)
+	c.player.position = standing + Vector2(0, 2000)
+	await _wait(func() -> bool: return not c_on_server.net_position.is_equal_approx(standing))
+	check(c_on_server.net_position.distance_to(standing) < 100.0, "Its next teleport is cut like any other")
+	_cleanup(server, [a, b, c])
 
 
 func _client(branch: String) -> Dictionary:

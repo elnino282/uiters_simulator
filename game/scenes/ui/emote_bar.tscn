@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="1_key"]
 [ext_resource type="Script" path="res://scripts/ui/emote_bar.gd" id="2_bar"]
 
 [node name="EmoteBar" type="PanelContainer"]
@@ -21,13 +20,6 @@ metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scal
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"UiHStackTight"
-
-[node name="Key" type="Control" parent="Row"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("1_key")
-text = "T"
 
 [node name="Slot1" type="Panel" parent="Row"]
 custom_minimum_size = Vector2(22, 22)

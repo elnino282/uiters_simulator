@@ -92,6 +92,15 @@ func _test_screen() -> void:
 	await ticks(1)
 	check((screen.get_node("%Google") as Control).visible and screen.status_text().is_empty(), "Web with a client ID shows the Google slot")
 	check(not (screen.get_node("%Status") as Control).visible, "An empty status takes no room")
+	# The centred card grows with the status line and moves the Google slot: Google's own button follows the card.
+	var slot := screen.get_node("%Google") as Control
+	var slot_y := slot.get_global_rect().position.y
+	var card_panel := screen.get_node("Panel") as Control
+	var moves := record(card_panel.item_rect_changed)
+	screen.show_refusal(LoginRules.Refusal.ALREADY_ONLINE)
+	await ticks(3)
+	check(slot.get_global_rect().position.y < slot_y and not moves.is_empty(), "A refusal line moves the Google slot up with the card")
+	check(card_panel.item_rect_changed.is_connected(screen._place_google_button), "and Google's button is placed again when the card moves")
 	screen.close()
 	check(not screen.visible, "close() hides the screen")
 	cell.free()
