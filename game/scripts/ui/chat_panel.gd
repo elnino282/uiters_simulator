@@ -147,6 +147,9 @@ func open() -> void:
 	_open = true
 	_set_unread(0)
 	_field.grab_focus()
+	# Opened by a key (T, Enter), the field has focus but the Web build's text input (IME) only starts when the field
+	# starts editing after that key's event: edit() on the next frame starts it (a click starts it by itself).
+	_field.edit.call_deferred()
 	_refresh_touch_layout()
 	opened.emit()
 
