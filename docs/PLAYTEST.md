@@ -46,6 +46,21 @@ Thư mục dữ liệu Godot: macOS `~/Library/Application Support/Godot/app_use
 
 Báo cáo còn có bảng Ném bóng, Piano và **Lớp học** (từ C7: số buổi, số người, tỉ lệ đúng trung bình, tỉ lệ buổi đạt theo môn).
 
+Phần cuối là **Phễu người chơi**, tính từ các bảng server đã có (không ghi thêm gì). Với `--since`, phễu chỉ tính các
+tài khoản tạo từ ngày đó.
+
+| Mục | Nghĩa |
+|---|---|
+| Bảng các bước | Số tài khoản đã tạo nhân vật, xong "Trở thành Uiter", có ít nhất một lượt chơi được lưu, chơi từ 3 trò trở lên, hoạt động từ 2 ngày trở lên |
+| Thời gian tới lượt chơi đầu | Trung vị số phút từ lúc tạo tài khoản tới lúc lượt đầu tiên được lưu (tính cả thời lượng của lượt đó) |
+| Quay lại | Tài khoản có hoạt động vào hôm sau, và trong 7 ngày sau ngày tạo. Chỉ tính tài khoản mà khoảng thời gian đó đã trôi qua hết |
+| Theo trò, Theo ngày | Số lượt và số người mỗi trò; tài khoản mới, người hoạt động và số lượt mỗi ngày |
+| Người với người | Số trận online, số trận tính Elo, số trận có người bỏ, số cặp bạn bè |
+
+Một ngày được tính là **hoạt động** khi tài khoản lưu một lượt chơi, đấu một trận online hoặc nhận ĐRL trong ngày đó
+(quẹt thẻ ở cổng cũng tính). Người chỉ vào phòng đi dạo và chat thì không để lại dấu, nên không được tính. "Xong nhiệm
+vụ đầu" đọc từ sổ ĐRL, nên chỉ tính khi người chơi xong nhiệm vụ lúc đang ở trong phòng.
+
 Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 
 | Cột | Nghĩa |
