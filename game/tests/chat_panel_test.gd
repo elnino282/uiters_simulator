@@ -155,7 +155,7 @@ func _test_bottom_layout() -> void:
 	(slots[1] as Panel).gui_input.emit(click)
 	check_eq(chosen, [["Đấu không?"]], "A click on a slot chooses its line")
 	var keys: Array = cell.find_children("*", "KeyCap", true, false)
-	check_eq(keys.map(func(k: KeyCap) -> String: return k.text), ["Enter", "T", "M", "Esc"], "Keys Enter, T, M and Esc")
+	check_eq(keys.map(func(k: KeyCap) -> String: return k.text), ["Enter", "M", "Esc"], "Keys Enter, M and Esc (the emote bar has no key: T opens the chat)")
 	for key: KeyCap in keys:
 		check(key.size.y == KeyCap.HEIGHT and int(key.size.x) % 2 == 0, "Key %s is 19 px tall with an even width (%s)" % [key.text, key.size])
 		check(text_width(key.text) <= key.size.x - 2.0 * (KeyCap.PADDING + 1.0), "Key %s fits its text" % key.text)

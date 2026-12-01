@@ -163,7 +163,8 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerFriends` | the only writer of friendships (PD-058) |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
-characters), `NetMovementRules` (speed cap on submitted positions; the server has no campus collision),
+characters), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
+campus collision),
 `LoginRules`, `FriendRules`, `EloRules`, `RateLimit` (token bucket).
 
 **Login (PD-048).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google Identity

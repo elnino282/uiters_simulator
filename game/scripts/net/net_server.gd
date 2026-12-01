@@ -5,7 +5,8 @@ extends Node
 ## Listens with WebSocketMultiplayerPeer and runs every room in this one process (G2b): the shared room "UIT", always
 ## open, and private rooms with a 6-character code, freed when the last member leaves. A client joins with a display
 ## name (RoomRules); once its room node exists it gets a RemotePlayer at the campus spawn point, visible only to the
-## members of that room. The server decides every position (NetMovementRules). Chat (G2c) goes through ServerChat:
+## members of that room. The server decides every position (NetMovementRules) after the first one a member reports on
+## the campus, which places it. Chat (G2c) goes through ServerChat:
 ## checked, filtered and sent to the sender's room only, with system lines when a player joins or leaves a room.
 ## Accounts (G3): a peer must log in (ServerLogin: Google ID token, or a name with `--dev-login`) before it may join;
 ## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account.
@@ -77,6 +78,9 @@ var _names: Dictionary[int, String] = {}
 var _listed: Dictionary[String, bool] = {}
 ## Server time (seconds) of each member's last accepted position.
 var _last_seen: Dictionary[int, float] = {}
+## Members spawned at SPAWN that have not reported a campus position yet: the first report says where the player
+## stands (a player who joins again after a lost connection is not at the gate).
+var _unplaced: Dictionary[int, bool] = {}
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
 var event_now: StringName = &""
@@ -326,6 +330,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	var room := lobby.room(code)
 	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
+	_unplaced[peer_id] = true
 	for member in members(code):
 		if member == peer_id:
 			node.set_visible_to(member, true)
@@ -351,6 +356,7 @@ func _leave(peer_id: int) -> void:
 		return
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
+	_unplaced.erase(peer_id)
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	matches.peer_left(peer_id)
@@ -469,6 +475,7 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	if node.away and not shared_levels.is_shared(node.level_id):
 		return
 	var at := RemotePlayer.now()
-	var accepted := NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
+	var accepted := where if not node.away and _unplaced.erase(peer_id) \
+			else NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
 	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away else accepted
 	_last_seen[peer_id] = at
