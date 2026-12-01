@@ -263,3 +263,10 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
 2. Window 2 gets the card "… rủ bạn ra sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads "… đang tới";
    window 2's quest arrow points at the court, and "Đã tới chỗ hẹn" shows on arrival. **Bỏ qua** gives "… chưa rảnh".
 3. **Chỗ mình** points window 2 at window 1's player, following it as it walks.
+
+## 9. Private messages (PD-086)
+
+1. Two windows that are friends (section 6); window 2 creates a private room. Window 1, Bạn bè tab: pick window 2's
+   name, **Nhắn riêng**: the menu closes and the chat opens with "Nhắn riêng cho …". Type and press Enter: window 1
+   reads "→ …: …" and window 2 "… (riêng): …" in the accent colour, though they are in different rooms. Esc ends it.
+2. Close window 2 and write again: "Bạn ấy không còn trực tuyến". While a request waits, the Bạn bè tab has a dot.

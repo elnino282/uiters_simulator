@@ -9,7 +9,11 @@ extends RefCounted
 ## room can be invited to play: into the match lobby the player sits in (ServerMatches, with the court), or, without
 ## a lobby, with a plain notice; both are rate-limited. Meeting invitations (PD-085) go to any room member: the
 ## player names a place (MeetRules), the member gets a card and answers; the inviter is told "coming" or "busy". No
-## invitation crosses a block, and an answer counts only for an invitation still waiting.
+## invitation crosses a block, and an answer counts only for an invitation still waiting. A private message (P1-4)
+## goes to an online friend in any room, checked like room chat (ServerChat.screen); the sender gets its own copy.
+## Nothing is stored.
+
+const WHISPER_OFFLINE := "Bạn ấy không còn trực tuyến"
 
 const PUBLIC_ROOM := "Phòng UIT"
 const PRIVATE_ROOM := "Phòng riêng"
@@ -22,6 +26,8 @@ var matches: ServerMatches
 var room_of: Callable
 var members: Callable
 var name_of: Callable
+## Checks a private message like room chat (ServerChat.screen; NetServer sets it).
+var screen: Callable = func(_peer: int, text: String, _now: float) -> Dictionary: return {"text": text}
 ## Whether two accounts have a block between them, either way (PD-084; NetServer sets it).
 var blocked: Callable = func(_a: int, _b: int) -> bool: return false
 ## Unix seconds, and seconds for the limits (tests replace them).
@@ -55,6 +61,7 @@ func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLog
 	net.invite_requested.connect(invite)
 	net.meet_requested.connect(meet)
 	net.meet_replied.connect(meet_reply)
+	net.whisper_requested.connect(whisper)
 
 
 ## The peer's list: friends with where they are, and the requests in both directions.
@@ -187,6 +194,26 @@ func meet_reply(peer_id: int, inviter: int, accept: bool) -> void:
 	_meet_waiting.erase(peer_id)
 	if room_of.call(inviter) == room_of.call(peer_id):
 		net.send_event(inviter, "coming" if accept else "busy", str(name_of.call(peer_id)))
+
+
+## The peer sends `text` to its friend `other`.
+func whisper(peer_id: int, other: int, text: String) -> void:
+	var me := login.account_of(peer_id)
+	var row := accounts.friendship(me, other) if me != 0 else {}
+	var target := login.peer_of(other)
+	if row.is_empty() or int(row.status) != AccountStore.FRIEND_ACCEPTED or bool(blocked.call(me, other)):
+		net.send_refused(peer_id, FriendRules.Refusal.NOT_HERE if me != 0 else FriendRules.Refusal.NOT_LOGGED_IN)
+		return
+	if target == 0:
+		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, "", WHISPER_OFFLINE)
+		return
+	var checked: Dictionary = screen.call(peer_id, text, float(uptime.call()))
+	if checked.has("refusal"):
+		if not str(checked.refusal).is_empty():
+			net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, "", str(checked.refusal))
+		return
+	net.send_whisper(target, NetFriends.WHISPER_IN, str(name_of.call(peer_id)), str(checked.text))
+	net.send_whisper(peer_id, NetFriends.WHISPER_OUT, str(name_of.call(target)), str(checked.text))
 
 
 ## A peer that left has no invitation waiting.

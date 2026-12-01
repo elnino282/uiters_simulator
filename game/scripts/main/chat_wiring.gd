@@ -5,7 +5,7 @@ extends RefCounted
 ## the sender's RemotePlayer, or its proxy inside a shared interior). The BubbleArranger lays out the bubbles of
 ## everyone drawn in the player's level (chat audit A2). On touch the Chat button carries the unread count. A speaker
 ## in another place than the player is named with it (P1-5). The chat settings (P1-8) set the text size, the bubbles
-## and whether join and leave lines show.
+## and whether join and leave lines show. Private messages between friends (P1-4) go through the friends channel.
 
 var _net: NetClient
 var _panel: ChatPanel
@@ -36,7 +36,24 @@ func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: Bubb
 		arranger.source = speakers_here
 	if touch_hud != null:
 		panel.unread_changed.connect(touch_hud.set_chat_unread)
-	net.room_joined.connect(func(_code: String) -> void: _hidden.clear())
+	net.room_joined.connect(func(_code: String) -> void:
+		_hidden.clear()
+		_bind_friends())
+	panel.whisper_submitted.connect(func(account_id: int, text: String) -> void:
+		if _net.friends != null:
+			_net.friends.whisper(account_id, text))
+
+
+func _bind_friends() -> void:
+	if _net.friends != null and not _net.friends.whisper_received.is_connected(_on_whisper):
+		_net.friends.whisper_received.connect(_on_whisper)
+
+
+func _on_whisper(kind: int, display_name: String, text: String) -> void:
+	if kind == NetFriends.WHISPER_REFUSED:
+		_panel.add_system(text)
+	else:
+		_panel.add_whisper(display_name, text, kind == NetFriends.WHISPER_OUT)
 
 
 ## Applies the chat settings saved in `local` (SettingsPage keys).

@@ -4,7 +4,8 @@ extends RefCounted
 ## fast each player sends (a RateLimit bucket per player), filters blocked words and sends the result to the members
 ## of the sender's room only (the sender included). A refused message gets a system line back to its sender alone.
 ## Moderation (PD-084): a muted player is told until when; two players with a block between them never get each
-## other's messages; each room keeps its latest lines for the reports made in it.
+## other's messages; each room keeps its latest lines for the reports made in it. A private message to a friend
+## (P1-4, ServerFriends) goes through the same checks (screen), the same rate and the same filter.
 
 var lobby: NetLobby
 var words: PackedStringArray
@@ -46,6 +47,23 @@ func submit(code: String, members: Array[int], peer_id: int, display_name: Strin
 		if member == peer_id or not blocked.call(peer_id, member):
 			room.deliver_chat(member, peer_id, display_name, shown)
 	return reason
+
+
+## Checks a private message from `peer_id` like a room message (cleaning, length, mute, rate, filter): {text} to send,
+## or {refusal} to tell the sender ("" for an empty message, which is dropped).
+func screen(peer_id: int, text: String, now: float) -> Dictionary:
+	var cleaned := ChatRules.clean(text)
+	var reason := ChatRules.check(cleaned)
+	if reason == ChatRules.Refusal.EMPTY:
+		return {"refusal": ""}
+	if reason != ChatRules.Refusal.NONE:
+		return {"refusal": ChatRules.refusal_text(reason)}
+	var until: int = muted_until.call(peer_id)
+	if until > int(clock.call()):
+		return {"refusal": ModerationRules.MUTED_FORMAT % ModerationRules.clock_text(until)}
+	if not _rate.allow(peer_id, now):
+		return {"refusal": ChatRules.refusal_text(ChatRules.Refusal.TOO_FAST)}
+	return {"text": ChatRules.filter(cleaned, words)}
 
 
 ## A system line ("X đã vào phòng") to every member of room `code`.

@@ -6,6 +6,9 @@ extends RefCounted
 ## (someone asked, someone accepted, a friend invites to play) show as notices. Nothing is kept on the client:
 ## offline, or before a room is joined, the page is empty and sends nothing.
 
+## The page's Nhắn riêng (P1-4): the shell closes the menu and opens the chat to that friend.
+signal whisper_requested(account_id: int, display_name: String)
+
 const ASKED_FORMAT := "%s muốn kết bạn · mở tab Bạn bè"
 const ACCEPTED_FORMAT := "%s đã nhận lời kết bạn"
 const PLAY_FORMAT := "%s rủ bạn ra sân đấu bóng rổ"
@@ -49,6 +52,7 @@ func _init(net_client: NetClient, friends_page: FriendsPage, menu_pages: MenuPag
 	page.removed.connect(func(account_id: int) -> void:
 		if _ready_to_send():
 			_channel.remove(account_id))
+	page.whisper_requested.connect(whisper_requested.emit)
 	page.unblocked.connect(func(account_id: int) -> void:
 		if _ready_to_send():
 			_channel.unblock(account_id))
@@ -94,5 +98,8 @@ func _on_list(list: Dictionary) -> void:
 			here.append(str(row.name))
 			peers.append(int(row.get("peer", 0)))
 	pages.friends_in_room = here
+	# A red dot on the Bạn bè tab while requests wait for an answer (P1-6).
+	if pages.menu != null:
+		pages.menu.set_tab_dot(GameMenu.Tab.FRIENDS, not (list.get("incoming", []) as Array).is_empty())
 	versus.friend_peers = peers
 	page.show_list(data, _ready_to_send())

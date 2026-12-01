@@ -31,6 +31,8 @@ phòng). Chủ dự án xem báo cáo và khóa chat hoặc khóa tài khoản b
 Rủ chơi (PD-085): trên thẻ người chơi chọn "Chỗ mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học; người được rủ
 nhận thẻ mời có thanh đếm ngược 15 giây, Đồng ý thì mũi tên dẫn tới chỗ hẹn và người rủ nhận "… đang tới". Thẻ người
 chơi ghi điểm chung (Cùng ngành, Cùng khóa).
+Nhắn riêng (PD-086): ở tab Bạn bè chọn một bạn đang trực tuyến, bấm Nhắn riêng: khung chat mở, gửi cho riêng bạn ấy (ở
+phòng nào cũng được), dòng tin màu nhấn đỏ gạch. Tab Bạn bè có chấm đỏ khi có lời mời chờ, và Xóa bạn hỏi lại một lần.
 Esc mở menu 5 tab (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt), không dừng game. Bạn bè: tối đa 50, 10 lời mời
 chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập và tự vào lại phòng (4 lần thử); không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
@@ -128,7 +130,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất (2026-12-01): cả 122 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất (2026-12-01): cả 123 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
