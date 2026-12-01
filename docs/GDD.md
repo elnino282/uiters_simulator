@@ -72,7 +72,7 @@
 - Ví dụ: "Ném bóng: vào 5 quả trong một lượt", "Piano: đạt 70% chính xác ở một bài", "Bóng đá: ghi 3 bàn trong một trận với máy".
 - **Tiến độ do server tính** từ các lượt chơi đã lưu trong ngày; chỉ tính khi đang online trong một phòng.
 - **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ.
-- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Danh hiệu giữ tới hết ngày hôm sau; muốn giữ tiếp thì làm lại thử thách của ngày mới. Ai đang là "Thủ khoa <môn>" của Lớp học (đứng đầu tổng điểm tuần trước, CLASSROOM.md mục 2) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
+- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Đã có thì giữ luôn, không cần làm lại thử thách của các ngày sau (PD-081). Ai đang là "Thủ khoa <môn>" của Lớp học (đứng đầu tổng điểm tuần trước, CLASSROOM.md mục 2) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
 - Lớp học có thử thách riêng từ C7 (24/11): học trọn một buổi; đúng 5 câu trong một buổi.
 - **Chưa có:** chuỗi ngày, mục tiêu tuần, phụ kiện thưởng. Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 

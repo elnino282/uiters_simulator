@@ -69,7 +69,7 @@ func _test_titles() -> void:
 	check_eq(TitleRules.pick(TitleRules.AUTO, "Thủ khoa Mạng", true, owned), "Thủ khoa Mạng", "Thủ khoa before all")
 	check_eq(TitleRules.pick(&"item_title_qua_mon", "Thủ khoa Mạng", true, owned), "Qua môn", "A chosen title shows")
 	check_eq(TitleRules.pick(TitleRules.DILIGENT, "", true, owned), DailyRules.TITLE, "Chăm chỉ chosen while held")
-	check_eq(TitleRules.pick(TitleRules.DILIGENT, "", false, owned), "Sinh viên 5 tốt", "and AUTO once it runs out")
+	check_eq(TitleRules.pick(TitleRules.DILIGENT, "", false, owned), "Sinh viên 5 tốt", "and AUTO while it is not held")
 	check_eq(TitleRules.pick(&"item_title_english", "", false, owned), "Sinh viên 5 tốt", "A title not held falls back to AUTO")
 	check(TitleRules.is_valid_choice(TitleRules.AUTO, []) and TitleRules.is_valid_choice(TitleRules.CHAMPION, []),
 			"AUTO and the temporary titles can always be chosen")

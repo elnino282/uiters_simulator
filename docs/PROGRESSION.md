@@ -81,10 +81,10 @@ Nhịp ước tính: phiên đầu 150–200 ĐRL (nhiệm vụ + khám phá + v
 - Năm học **không khóa minigame hay tính năng xã hội nào**, chỉ mở thêm đồ.
 
 ### 2.4 Danh hiệu
-- Danh hiệu là vật phẩm sở hữu: "Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ" (ĐRL); "Chăm chỉ" (thử thách ngày, tạm); "Thủ khoa <môn>" (Lớp học, theo tuần).
+- Danh hiệu là vật phẩm sở hữu: "Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ" (ĐRL); "Chăm chỉ" (thử thách ngày: xong đủ 3 thử thách của một ngày là giữ luôn); "Thủ khoa <môn>" (Lớp học, theo tuần).
 - Người chơi **chọn 1 danh hiệu** trong Tủ đồ (slot Danh hiệu) hoặc chọn **"Tự động"** (mặc định).
 - **"Tự động"** = luật hiện tại: Thủ khoa > Chăm chỉ > danh hiệu ĐRL cao nhất (chủ dự án duyệt 28/11).
-- Danh hiệu tạm hết hạn thì tự rơi về lựa chọn kế tiếp.
+- Danh hiệu theo tuần ("Thủ khoa") hết hạn thì tự rơi về lựa chọn kế tiếp.
 
 ### 2.5 Bảng tên và thẻ thu nhỏ
 - Trên đầu: `[huy hiệu năm] Tên`, dòng dưới là danh hiệu (nếu có).

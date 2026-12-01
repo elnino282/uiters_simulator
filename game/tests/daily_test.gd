@@ -2,12 +2,12 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/daily_test.gd
 ## PD-070 (audit Sprint 4): the daily challenges. DailyRules: the Vietnam day, three challenges a day from different
 ## games (the same for a day, whoever asks), progress from the day's saved rounds (rounds, score, accuracy, a detail;
-## best round or the day's total), and a finished day. The shipped pool: IDs, games ServerScores knows, texts that fit
+## best round or the day's total). The shipped pool: IDs, games ServerScores knows, texts that fit
 ## the card. NpcMatchScoreGame: which summaries of a match against the computer are taken and what is kept.
 ## The quest card: the challenges wait behind a quest, then show with their progress, the "Thử thách" chip and a peek
 ## when one more is done. DailyWiring: the title and the notice. With a real server and two clients: the list arrives
 ## on entering the room, a match against the computer is saved and counted, a finished day puts the title on the
-## player's node for the other client, the title lasts through the next day and is gone the day after.
+## player's node for the other client, and the title is kept on later days without the challenges (PD-081).
 
 const HUD_SCENE := "res://scenes/ui/quest_hud.tscn"
 const TOAST_SCENE := "res://scenes/ui/toast.tscn"
@@ -96,11 +96,6 @@ func _test_progress() -> void:
 	var done := _challenge(&"daily_k", "keys", &"accuracy", 90)
 	var open := _challenge(&"daily_m", "hoops", &"makes", 8)
 	check(DailyRules.is_done(done, rounds) and not DailyRules.is_done(open, rounds), "Done at the target, not below it")
-	var both: Array[DailyChallenge] = [done, open]
-	var one: Array[DailyChallenge] = [done]
-	var none: Array[DailyChallenge] = []
-	check(DailyRules.all_done(one, rounds) and not DailyRules.all_done(both, rounds), "A day is finished when every challenge is")
-	check(not DailyRules.all_done(none, rounds), "A day without challenges is never finished")
 
 
 func _test_pool() -> void:
@@ -263,6 +258,7 @@ func _test_server() -> void:
 	var clock := func() -> int: return now[0]
 	server.scores.clock = clock
 	server.daily.clock = clock
+	server.drl.clock = clock
 	var a: Dictionary = NetTestSupport.make_client(self, "A")
 	var b: Dictionary = NetTestSupport.make_client(self, "B")
 	var net_a := a.net as NetClient
@@ -331,19 +327,23 @@ func _test_server() -> void:
 		return seen_by_b.call() != null and seen_by_b.call().title == DailyRules.TITLE), "The other client receives it")
 	check(seen_by_b.call().overhead().title() == DailyRules.TITLE and seen_by_b.call().overhead().display_name() == "Minh Khoa",
 			"and shows it over the name")
-	check(server.daily.finished_day(account, day) and not server.daily.finished_day(account, day - 1), "The day counts as finished")
 	check(server.daily.title_of(net_b.api.get_unique_id()).is_empty(), "The other player has no title")
 
-	# The next day: a new list, the title still held; the day after it is gone.
+	# The finished day is in the ĐRL ledger (ServerDrl, after a saved round), and the title is kept for good (PD-081).
+	check_eq(server.accounts.drl_count(account, DrlRules.DAILY_ALL, day, day), 0, "Rounds written past the server leave no ledger row")
+	server.drl.on_round(a_id, NpcMatchScoreGame.BASKETBALL, {})
+	check_eq(server.accounts.drl_count(account, DrlRules.DAILY_ALL, day, day), 1, "A saved round with the three done writes the day's row")
 	now[0] += DailyRules.DAY
 	server._refresh_daily(a_id)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return int(lists.back()[0].day) == day + 1), "The next day brings its own list")
-	check(int(lists.back()[0].done) == 0 and str(lists.back()[0].title) == DailyRules.TITLE, "with nothing done, and yesterday's title still held")
-	now[0] += DailyRules.DAY
+	check(int(lists.back()[0].done) == 0 and str(lists.back()[0].title) == DailyRules.TITLE, "with nothing done, and the title still held")
+	now[0] += 30 * DailyRules.DAY
 	server._refresh_daily(a_id)
-	check(await NetTestSupport.wait_until(self, func() -> bool: return int(lists.back()[0].day) == day + 2)
-			and str(lists.back()[0].title).is_empty(), "A day without the challenges loses the title")
-	check(await NetTestSupport.wait_until(self, func() -> bool: return seen_by_b.call().title.is_empty()), "for the other client too")
-	check(seen_by_b.call().overhead().title().is_empty(), "and the tag over the name is gone")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return int(lists.back()[0].day) == day + 31)
+			and int(lists.back()[0].done) == 0 and str(lists.back()[0].title) == DailyRules.TITLE,
+			"A month without the challenges keeps the title")
+	check_eq(room.player_node(a_id).title, DailyRules.TITLE, "on the player's node")
+	check(seen_by_b.call().title == DailyRules.TITLE and seen_by_b.call().overhead().title() == DailyRules.TITLE, "and for the other client")
+	check(server.daily.title_of(net_b.api.get_unique_id()).is_empty(), "A player who never finished a day still has none")
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
