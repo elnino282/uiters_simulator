@@ -14,7 +14,7 @@
 | # | Hạng mục | Quyết định |
 |---|---|---|
 | 1 | Chế độ chơi | **Chỉ online.** Chương 1 chơi một mình, chế độ chương, save cục bộ: **bỏ** (15/11). Nhiệm vụ duy nhất là chuỗi ngắn "Trở thành Uiter" (2a). Ngoại lệ chạy trên máy: Ném bóng và Đấu NPC (điểm vẫn gửi server) |
-| 2 | Phòng | Phòng công khai "UIT" + **phòng riêng bằng mã** cho nhóm bạn, tối đa ~20 người/phòng; mở rộng ~50 sau. Màn chọn phòng có thêm danh sách **phòng bạn bè đang mở** |
+| 2 | Phòng | Phòng công khai "UIT" + **phòng riêng bằng mã** cho nhóm bạn, tối đa ~20 người/phòng. Phòng UIT đầy thì người kế tiếp tự vào "Phòng UIT chung 2", 3… (tối đa 10 phòng chung; phòng tràn trống thì đóng); mở rộng ~50 sau. Màn chọn phòng có thêm danh sách **phòng bạn bè đang mở** |
 | 3 | Đăng nhập | **Google, chỉ `@gm.uit.edu.vn`** (server kiểm ID token + claim `hd`). **Đã làm ở G3** (16/11): màn 01, tài khoản lưu SQLite trên server; bản desktop chỉ vào được bằng `--dev-login` khi phát triển |
 | 4 | Chế độ khách | **Hoãn – chưa làm ở bản đầu** (15/11). Ý tưởng giữ lại cho sau: dành cho test / giám khảo, điểm **không** lên BXH, thẻ "Khách tham quan", vẫn làm nhiệm vụ đầu |
 | 5 | Vào game | Đăng nhập → tạo avatar (**mặc định không có đồ UIT**) → chọn phòng → xuất hiện **ngoài cổng**. **Lần đầu:** trình **giấy báo nhập học** để vào, rồi làm nhiệm vụ "Trở thành Uiter" (2a). **Từ lần sau:** nhấn E trình **thẻ SV** (`GateCheckpoint` có sẵn) → đi bộ vào |

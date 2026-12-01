@@ -1,7 +1,9 @@
 class_name RoomRules
 extends RefCounted
 ## Room rules shared by the server and the room screen (G2b, PD-047): the shared room "UIT", private rooms with a
-## 6-character code, at most 20 players, and the display name a player types before joining. Pure functions.
+## 6-character code, at most 20 players, and the display name a player types before joining. When "UIT" is full the
+## shared room continues in "UIT2", "UIT3"… (public_code): a player asks for the shared room and the server picks the
+## first one with a free place. Pure functions.
 
 enum Refusal { NONE, BAD_NAME, BAD_CODE, NO_SUCH_ROOM, FULL, NOT_LOGGED_IN }
 
@@ -10,6 +12,8 @@ const CODE_LENGTH := 6
 ## No I, O, 0 or 1: they are easy to confuse when a code is read aloud or typed.
 const CODE_ALPHABET := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const MAX_PLAYERS := 20
+## How many shared rooms there can be at once ("UIT" and its overflow rooms).
+const MAX_PUBLIC_ROOMS := 10
 const NAME_MIN := 2
 const NAME_MAX := 16
 
@@ -47,6 +51,24 @@ static func filter_code(text: String) -> String:
 		if CODE_ALPHABET.contains(c) and result.length() < CODE_LENGTH:
 			result += c
 	return result
+
+
+## The code of the shared room number `number` (from 1): "UIT", "UIT2", "UIT3"…
+static func public_code(number: int) -> String:
+	return PUBLIC_CODE if number <= 1 else PUBLIC_CODE + str(number)
+
+
+## Which shared room `code` names (1 for "UIT"); 0 for anything else. No private code can look like one: private
+## codes have six characters and never the letter I.
+static func public_number(code: String) -> int:
+	if code == PUBLIC_CODE:
+		return 1
+	var rest := code.trim_prefix(PUBLIC_CODE)
+	return int(rest) if code.begins_with(PUBLIC_CODE) and rest.is_valid_int() and int(rest) >= 2 and str(int(rest)) == rest else 0
+
+
+static func is_public(code: String) -> bool:
+	return public_number(code) > 0
 
 
 static func is_private_code(code: String) -> bool:

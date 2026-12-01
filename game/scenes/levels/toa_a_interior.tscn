@@ -44,7 +44,7 @@ radius = 40.0
 radius = 16.0
 
 [sub_resource type="CircleShape2D" id="Area_piano"]
-radius = 18.0
+radius = 40.0
 
 [sub_resource type="RectangleShape2D" id="Piano_footprint"]
 size = Vector2(38, 10)
@@ -322,7 +322,7 @@ collision_layer = 0
 monitorable = false
 script = ExtResource("8_trigger")
 location = ExtResource("p1_loc_piano")
-metadata/note = "In front of the piano bench: the last step of quest_orientation_day is a visit here. Game-only placement."
+metadata/note = "In front of the piano bench: the last step of quest_orientation_day is a visit here. 40 px wide so that a player who stops a step short of the bench, where the \"!\" already stands in front of them, is counted (hand test 2026-12-01). Game-only placement."
 
 [node name="Shape" type="CollisionShape2D" parent="Locations/PianoSpot"]
 shape = SubResource("Area_piano")

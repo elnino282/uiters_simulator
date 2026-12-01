@@ -57,7 +57,7 @@ func send_list(peer_id: int) -> void:
 		var peer := login.peer_of(int(row.player_id))
 		var code: String = room_of.call(peer) if peer != 0 else ""
 		friends.append({"id": int(row.player_id), "name": str(row.name), "online": peer != 0,
-				"room": "" if code.is_empty() else (PUBLIC_ROOM if code == RoomRules.PUBLIC_CODE else PRIVATE_ROOM),
+				"room": "" if code.is_empty() else (PUBLIC_ROOM if RoomRules.is_public(code) else PRIVATE_ROOM),
 				"here": not code.is_empty() and code == room_of.call(peer_id),
 				"peer": peer if not code.is_empty() and code == room_of.call(peer_id) else 0})
 	net.send_friends(peer_id, {"friends": friends, "incoming": _named(accounts.requests_to(me)),

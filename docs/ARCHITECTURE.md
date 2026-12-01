@@ -162,7 +162,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
 
-Pure shared rules: `RoomRules` (shared room `UIT`, private 6-character codes, 20 players, names of 2 to 16
+Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
 characters), `NetMovementRules` (speed cap on submitted positions; the server has no campus collision),
 `LoginRules`, `FriendRules`, `EloRules`, `RateLimit` (token bucket).
 
