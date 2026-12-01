@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/bubble_layout_test.gd
 ## Chat bubbles in a crowd (chat audit A1–A3): BubbleLayout lifts or folds bubbles so none covers another; an
-## OverheadLabels keeps two bubbles at most, times each by its length, dims the older one, draws a tail and folds to
+## OverheadLabels keeps two bubbles at most, times each by its length, greys the older one's text, draws a tail and folds to
 ## "…"; BubbleArranger lays out twenty speakers on one spot; SpawnSpread steps a new member off the spawn.
 
 const OVERHEAD := "res://scenes/ui/overhead_labels.tscn"
@@ -63,7 +63,8 @@ func _test_two_bubbles() -> void:
 	check_eq(overhead.older_text(), "Đấu không?", "the previous one moves up")
 	check(older.visible and older.position.y + older.size.y == bubble.position.y - OverheadLabels.GAP,
 			"above the new one, 2 px apart")
-	check(older.modulate.a < 1.0, "and dimmed")
+	check(older.get_theme_color(&"font_color").is_equal_approx(Color("987051")) and older.modulate == Color.WHITE,
+			"its text in the secondary colour, without alpha (UI_STYLE.md section 1)")
 	overhead.say("Chờ chút")
 	await ticks(1)
 	check_eq(overhead.older_text(), "Haha", "A third line drops the oldest: two bubbles at most")

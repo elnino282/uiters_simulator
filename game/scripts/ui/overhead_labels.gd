@@ -3,7 +3,8 @@ extends Node2D
 ## The name tag, the title over it and the chat bubbles above a character's head (G2c, Figma 57:76 "Tên", "Bong bóng chat"). Place it at the
 ## top of the sprite: the tag sits GAP px above that point, centred, and the bubble GAP px above the tag (or above the
 ## head when there is no tag). A bubble shows at most BUBBLE_MAX_LINES lines, with a small tail pointing at the head.
-## A new message pushes the previous one up, dimmed (two at most); each hides after its time, longer for longer lines.
+## A new message pushes the previous one up, its text in the secondary colour (two at most; no alpha, UI_STYLE.md
+## section 1); each hides after its time, longer for longer lines.
 ## BubbleArranger may lift the bubbles clear of other characters' (the tail then runs down to the head) or fold them
 ## to "…" in a crowd. Presentation only; it draws above the world (z_index) and takes no input.
 
@@ -15,10 +16,6 @@ const BUBBLE_BASE := 2.5
 const BUBBLE_PER_CHAR := 0.06
 const BUBBLE_MIN := 3.0
 const BUBBLE_MAX := 8.0
-## The last part of its time a bubble fades out.
-const FADE_SECONDS := 0.4
-## How the pushed-up previous message is dimmed.
-const OLDER_ALPHA := 0.6
 ## Shown instead of the text when the bubble is folded in a crowd.
 const COLLAPSED_TEXT := "…"
 ## The school-year badges before the name (G12b): index 1 to 4 the years, 5 graduated.
@@ -107,8 +104,6 @@ func say(text: String) -> void:
 	_text = text
 	_bubble.show()
 	_bubble_left = bubble_time(text)
-	_bubble.modulate.a = 1.0
-	_older.modulate.a = OLDER_ALPHA * _fade(_older_left)
 	set_process(true)
 	_layout()
 
@@ -177,16 +172,8 @@ func _process(delta: float) -> void:
 		_text = ""
 		set_process(false)
 		relayout = true
-	_bubble.modulate.a = _fade(_bubble_left)
-	_older.modulate.a = OLDER_ALPHA * _fade(_older_left)
 	if relayout:
 		_layout()
-	else:
-		_tail.queue_redraw()
-
-
-static func _fade(left: float) -> float:
-	return clampf(left / FADE_SECONDS, 0.0, 1.0)
 
 
 func _layout() -> void:
@@ -254,9 +241,8 @@ func _draw_tail() -> void:
 	var style := _bubble.get_theme_stylebox(&"normal") as StyleBoxFlat
 	if style == null:
 		return
-	var alpha := _bubble.modulate.a
-	var fill := Color(style.bg_color, style.bg_color.a * alpha)
-	var line := Color(style.border_color, style.border_color.a * alpha)
+	var fill := style.bg_color
+	var line := style.border_color
 	var y := _bubble.position.y + _bubble.size.y
 	# Open the bubble's bottom border where the tail joins it.
 	_tail.draw_rect(Rect2(0, y - 1, 1, 1), fill)

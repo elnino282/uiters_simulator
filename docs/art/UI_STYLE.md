@@ -356,8 +356,9 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   Người chơi của mình hiện "Bạn" khi đã vào phòng.
 - **Bong bóng chat** (`ChatBubble`): nền `#eee5cf`, viền 1 px `#222034`, lề 6/3, chữ `#3f3f55`; rộng theo chữ, tối
   đa 160 px rồi xuống dòng, tối đa 2 dòng; đáy cách nhãn tên 2 px. Một đuôi 3×2 px cùng màu lấp khe 2 px đó, chỉ xuống
-  người nói. Thời gian hiện 2,5 s + 0,06 s mỗi ký tự, trong khoảng 3–8 s, mờ dần 0,4 s cuối. Tin mới đẩy tin trước
-  lên trên (cách 2 px, mờ 60%); tối đa hai bong bóng mỗi người, tin mới hết giờ thì cả hai tắt.
+  người nói. Thời gian hiện 2,5 s + 0,06 s mỗi ký tự, trong khoảng 3–8 s, rồi tắt hẳn (không mờ dần, mục 1). Tin mới
+  đẩy tin trước lên trên (cách 2 px, chữ đổi sang màu phụ `#987051`, không dùng alpha); tối đa hai bong bóng mỗi người,
+  tin mới hết giờ thì cả hai tắt.
 - **Bong bóng trong đám đông** (`BubbleArranger`, `BubbleLayout`): bong bóng thấp nhất trên màn (người đứng trước) giữ
   chỗ; bong bóng nào đè lên bong bóng đã đặt thì được nâng lên trên nó, cách 2 px, và đuôi kéo thành vạch 1 px xuống
   đầu người nói. Nâng quá 64 px thì thu thành một bong bóng nhỏ "…" ở chỗ cũ. Tên và bong bóng vẽ trên thế giới
