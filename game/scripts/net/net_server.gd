@@ -229,6 +229,7 @@ func _open_room(code: String) -> NetRoom:
 		room.position_submitted.connect(_on_position_submitted.bind(code))
 		room.chat_submitted.connect(_on_chat_submitted.bind(code))
 		room.level_submitted.connect(_on_level_submitted.bind(code))
+		room.bench_submitted.connect(_on_bench_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
 		room.match.open_requested.connect(matches.open.bind(code))
@@ -394,6 +395,13 @@ func _on_chat_submitted(peer_id: int, text: String, code: String) -> void:
 		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now())
 
 
+## A member sat on a campus bench or got up (P2-3); only on the campus.
+func _on_bench_submitted(peer_id: int, on: bool, code: String) -> void:
+	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
+	if node != null:
+		node.on_bench = on and not node.away
+
+
 ## A member changed level. The client never chooses where it lands: it starts at the level's entry, and comes back
 ## to the campus where it left it.
 func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> void:
@@ -402,6 +410,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 		return
 	if not node.away:
 		_campus_position[peer_id] = node.net_position
+	node.on_bench = false
 	node.level_id = level_id
 	if level_id == &"":
 		node.net_position = _campus_position.get(peer_id, SPAWN)

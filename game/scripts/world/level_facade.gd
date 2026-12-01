@@ -34,6 +34,8 @@ extends Node
 @export var play_spots: Array[Interactable] = []
 ## The classroom's NPC classmates (PD-067), if this level is the classroom.
 @export var classroom_crowd: ClassroomCrowd
+## The benches' seats (chat audit P2-3), if this level has benches.
+@export var bench_seats: BenchSeats
 ## Decorations of seasonal events (G12e, PD-077), shown while the server says their event runs.
 @export var decorations: Array[SeasonalDecor] = []
 

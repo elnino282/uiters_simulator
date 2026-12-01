@@ -77,7 +77,7 @@ online, so nothing pauses the tree.
 
 **Levels.** A level is a hand-owned scene with a `LevelFacade` child (`scripts/world/level_facade.gd`) at its root.
 The facade is the only thing the shell reads: `level_id`, `player`, `detector`, `hint_sensor`, `locations`, `npcs`,
-`gate`, `campus_map`, `net_lobby`, `presence`, `readable_signs`, `spawns` (`Marker2D` children named by spawn ID),
+`gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `spawns` (`Marker2D` children named by spawn ID),
 `exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd` and `decorations`. Optional entries stay
 empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
 entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` rebinds the simulation. `LevelLinks`
@@ -201,6 +201,10 @@ spot or the inviter until the player arrives. The profile card carries `common` 
 any room) checks the text with `ServerChat.screen` and sends `WHISPER_IN` to the friend and `WHISPER_OUT` back;
 `ChatWiring` writes them in the log. The Bạn bè tab's Nhắn riêng opens `ChatPanel.start_whisper`; `FriendsWiring` puts a
 dot on the Bạn bè tab while requests wait.
+
+**Bench seats (PD-087).** The campus's `BenchSeats` (`LevelFacade.bench_seats`) gives each bench two "Ngồi" seats;
+sitting sends `NetClient.set_on_bench` → `NetRoom._submit_bench`, and `RemotePlayer.on_bench` (replicated) draws the
+member seated. `ChatWiring` doubles the bubble time between seated players within 40 px.
 
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that

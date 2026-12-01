@@ -270,3 +270,9 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    name, **Nhắn riêng**: the menu closes and the chat opens with "Nhắn riêng cho …". Type and press Enter: window 1
    reads "→ …: …" and window 2 "… (riêng): …" in the accent colour, though they are in different rooms. Esc ends it.
 2. Close window 2 and write again: "Bạn ấy không còn trực tuyến". While a request waits, the Bạn bè tab has a dot.
+
+## 10. Bench seats (PD-087)
+
+1. Two windows in the room UIT; both walk to a bench (Tòa B, C or E). Window 1 presses **E** on "Ngồi": window 2 sees
+   window 1's player sit. Window 2 sits on the other seat; their bubbles now stay twice as long.
+2. A move key gets up; going into a building gets up too.

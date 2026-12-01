@@ -95,15 +95,15 @@ func display_name() -> String:
 	return _tag.text if _tag.visible else ""
 
 
-## Shows `text` in a bubble; a bubble already showing moves up, dimmed, and the one above it goes.
-func say(text: String) -> void:
+## Shows `text` in a bubble, `scale` times its usual time; a bubble already showing moves up, the one above it goes.
+func say(text: String, scale: float = 1.0) -> void:
 	if _bubble.visible:
 		_older.text = _text
 		_older_shown = true
 		_older_left = _bubble_left
 	_text = text
 	_bubble.show()
-	_bubble_left = bubble_time(text)
+	_bubble_left = bubble_time(text) * scale
 	set_process(true)
 	_layout()
 

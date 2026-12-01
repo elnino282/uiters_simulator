@@ -5,7 +5,8 @@ extends RefCounted
 ## the sender's RemotePlayer, or its proxy inside a shared interior). The BubbleArranger lays out the bubbles of
 ## everyone drawn in the player's level (chat audit A2). On touch the Chat button carries the unread count. A speaker
 ## in another place than the player is named with it (P1-5). The chat settings (P1-8) set the text size, the bubbles
-## and whether join and leave lines show. Private messages between friends (P1-4) go through the friends channel.
+## and whether join and leave lines show. People seated together on benches (P2-3) keep their bubbles twice as long.
+## Private messages between friends (P1-4) go through the friends channel.
 
 var _net: NetClient
 var _panel: ChatPanel
@@ -19,6 +20,9 @@ var _hidden: Dictionary[int, bool] = {}
 ## The name of a level id ("" is the campus); the shell sets it from LevelHost.
 var level_name: Callable = func(_level: StringName) -> String: return ""
 var _bubbles: bool = true
+## Two seated players this close (pixels) talk at one bench: their bubbles last SEATED_SCALE times as long.
+const SEATED_RADIUS := 40.0
+const SEATED_SCALE := 2.0
 var _join_lines: bool = true
 
 
@@ -88,12 +92,22 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 	_panel.add_message(display_name, text, not _net.is_me(sender_id), place)
 	if not _bubbles:
 		return
+	var player := _player.call() as Player
 	if _net.is_me(sender_id):
-		var player := _player.call() as Player
 		if player != null:
-			player.overhead().say(text)
+			player.overhead().say(text, SEATED_SCALE if _seated_near(player, null) else 1.0)
 	elif sender != null:
-		sender.say(text)
+		sender.say(text, SEATED_SCALE if _seated_near(player, sender) else 1.0)
+
+
+## Whether the player sits on a bench with `other` (or, for null, with anyone in the room) close by.
+func _seated_near(player: Player, other: RemotePlayer) -> bool:
+	if player == null or not player.is_sitting() or _net.room == null:
+		return false
+	var others: Array = [other] if other != null else _net.room.players.get_children()
+	return others.any(func(node: Node) -> bool:
+		return node is RemotePlayer and (node as RemotePlayer).on_bench and not _net.is_me((node as RemotePlayer).peer_id) \
+				and (node as RemotePlayer).global_position.distance_to(player.global_position) <= SEATED_RADIUS)
 
 
 func _on_system(text: String) -> void:
