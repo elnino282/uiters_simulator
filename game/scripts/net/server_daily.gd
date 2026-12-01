@@ -2,9 +2,10 @@ class_name ServerDaily
 extends RefCounted
 ## The daily challenges on the server (PD-070). It keeps nothing: the day's challenges come from the day's number
 ## (DailyRules.pick), and a player's progress from the rounds ServerScores saved that day
-## (AccountStore.rounds_between). A player who finished every challenge today or yesterday holds the title
-## (DailyRules.TITLE), unless it holds a rarer one (`extra_title`: the classroom's "Thủ khoa"); NetServer puts the
-## title on the player's node, which shows it to the room.
+## (AccountStore.rounds_between). A player who finished every challenge of a day holds the title (DailyRules.TITLE)
+## for good (PD-081: today's rounds, or a `daily_all` row of the ĐRL ledger for an earlier day), unless it holds a
+## rarer one (`extra_title`: the classroom's "Thủ khoa"); NetServer puts the title on the player's node, which shows
+## it to the room.
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -41,7 +42,7 @@ func state(player_id: int, now: int) -> Dictionary:
 		done += int(finished)
 		rows.append({"id": String(challenge.challenge_id), "text": challenge.text,
 				"progress": DailyRules.progress(challenge, rounds), "target": challenge.target, "done": finished})
-	var held := (not rows.is_empty() and done == rows.size()) or finished_day(player_id, day - 1)
+	var held := (not rows.is_empty() and done == rows.size()) or accounts.drl_count(player_id, DrlRules.DAILY_ALL, 0, day) > 0
 	var champion := str(extra_title.call(player_id, now)) if extra_title.is_valid() else ""
 	var mine: Dictionary = titles.call(player_id) if titles.is_valid() else {}
 	var title := TitleRules.pick(mine.get("choice", TitleRules.AUTO), champion, held, mine.get("owned", {}))
@@ -60,11 +61,6 @@ func picked(day: int, event: SeasonalEvent) -> Array[DailyChallenge]:
 	if event != null and event.challenge != null and not list.is_empty():
 		list[list.size() - 1] = event.challenge
 	return list
-
-
-## Whether `player_id` finished every challenge of day `day`.
-func finished_day(player_id: int, day: int) -> bool:
-	return DailyRules.all_done(picked(day, active_event(DailyRules.day_start(day))), _rounds(player_id, day))
 
 
 ## The title the peer's account holds now ("" for none, or when it is not logged in).

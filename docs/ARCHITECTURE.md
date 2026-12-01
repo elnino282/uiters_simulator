@@ -365,7 +365,8 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn.
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
-  the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds and the daily title; `DailyWiring`
+  the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds, and the daily title, kept once earned, from the ĐRL
+  ledger's `daily_all` rows (PD-081); `DailyWiring`
   shows them on the quest card.
 - **Seasonal events (PD-077).** `SeasonalEventList` (`data/events/events.tres`) and `SeasonRules`; while an event runs
   its challenge replaces the day's third, it can give a limited item and multiply ĐRL. Levels list `SeasonalDecor`
