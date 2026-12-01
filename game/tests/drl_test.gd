@@ -49,7 +49,7 @@ func _test_rules() -> void:
 
 func _test_store() -> void:
 	var store := AccountStore.new()
-	check(store.open(AccountStore.MEMORY) and store.schema_version() == 5, "A new database is at schema 5")
+	check(store.open(AccountStore.MEMORY) and store.schema_version() == AccountStore.SCHEMA_VERSION, "A new database is at the current schema (5 or later)")
 	var lan := int(store.find_or_create("dev:lan", "Lan").id)
 	var day := DailyRules.day_of(MONDAY)
 	check(store.add_drl_event(lan, DrlRules.QUEST, "q", 30, day, MONDAY), "An award is written")
@@ -83,7 +83,7 @@ func _test_migration() -> void:
 	db.call(&"query", "INSERT INTO scores (player_id, game, score, created_at) VALUES (1, 'basketball_shootout', 24, 100)")
 	db.call(&"close_db")
 	var old := AccountStore.new()
-	check(old.open(V4_DB) and old.schema_version() == 5, "A schema 4 file opens at schema 5")
+	check(old.open(V4_DB) and old.schema_version() == AccountStore.SCHEMA_VERSION, "A schema 4 file opens migrated to the current schema")
 	var row := old.player(1)
 	check(str(row.name) == "Cũ" and str(row.avatar_json) == "{\"top\":\"tee\"}" and str(row.progress_json).contains("student_card"),
 			"Its account keeps its name, look and progress")

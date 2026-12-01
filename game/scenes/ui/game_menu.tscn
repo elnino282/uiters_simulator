@@ -201,6 +201,19 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 3
 
+[node name="BlockedTitle" type="Label" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Đã chặn"
+
+[node name="Blocked" type="VBoxContainer" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 3
+
 [node name="AddTitle" type="Label" parent="Friends/Columns/Right"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"

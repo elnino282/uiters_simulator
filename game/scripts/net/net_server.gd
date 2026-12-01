@@ -21,6 +21,8 @@ extends Node
 ## the saved rounds; a finished day gives a title on the player's node.
 ## Friends (G10, PD-058): ServerFriends is the only writer of friendships; a player's friends who are online get
 ## their lists again when it enters a room or its connection ends.
+## Moderation (PD-084): ServerModeration saves blocks and reports; a block keeps two players' chat, friend requests
+## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -65,6 +67,7 @@ var piano: ServerPiano
 var matches: ServerMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
+var moderation: ServerModeration
 var daily: ServerDaily
 var drl: ServerDrl
 ## The line every player reads when someone graduates (G12b).
@@ -166,6 +169,11 @@ func start() -> Error:
 	daily.titles = _titles_of
 	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	moderation = ServerModeration.new(lobby.get_node("Friends") as NetFriends, accounts, login, chat, room_of,
+			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	moderation.list_changed = friends.push
+	friends.blocked = moderation.accounts_blocked
+	matches.blocked = moderation.is_blocked
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
@@ -256,6 +264,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	_leave(peer_id)
 	login.forget(peer_id)
 	friends.presence_changed(account)
+	moderation.forget(account)
 	scores.forget(peer_id)
 	drl.forget(peer_id)
 	peer_left.emit(peer_id)
@@ -366,6 +375,7 @@ func _leave(peer_id: int) -> void:
 	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():
 		lobby.remove_room(code)
 		_listed.erase(code)
+		chat.forget_room(code)
 	else:
 		_send_count(code)
 		chat.announce(code, members(code), ChatRules.LEFT_FORMAT % _names[peer_id])

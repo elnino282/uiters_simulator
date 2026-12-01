@@ -196,7 +196,7 @@ func _ready() -> void:
 		daily.changed.connect(_refresh_bottom_hud)
 		daily.changed.connect(_show_decor)
 	if mini_card != null and player_picker != null:
-		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast)
+		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast, chat)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []

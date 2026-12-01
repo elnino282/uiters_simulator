@@ -59,6 +59,7 @@ Deploying is still `deploy/deploy.sh` from the Mac.
 | Backup the database now | `deploy/ctl.sh backup` |
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first) |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
+| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` (`unmute`, `unban`) |
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> |
 
 What `deploy.sh` does: checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → precompresses
@@ -130,5 +131,8 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
 - A tab left open across a deploy keeps the old client. When the deploy raised `NetProtocol.VERSION` (PD-082) that
   tab is refused and told to reload; a deploy that changes no RPC leaves the old client running until reloaded.
 - The VPS is a laptop on home Wi-Fi: uptime depends on power and Wi-Fi (lid close is ignored, it runs on AC).
+- `deploy/ctl.sh mod` runs the exported server binary with `--script` inside the running container; it has not been
+  tried on the VPS yet (the same script runs with the editor binary locally). A ban stops the next login and mutes the
+  player at once; there is no kick.
 - Backups live on the same disk. Copy them off the machine from time to time:
   `rsync -a vps:apps/uiters/backups/ ~/Backups/uiters/`.

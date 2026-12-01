@@ -165,6 +165,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
+| `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
 characters), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
@@ -181,6 +182,14 @@ character creator before the room screen.
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
 the invite list of the versus lobby.
 
+**Moderation (PD-084).** `NetFriends` also carries `_block` and `_report` (a room member, by peer) and `_unblock`
+(by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`
+and `ServerMatches` the check. `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
+database with `ModerationCli` (`godot --headless --script res://scripts/net/moderation_cli.gd -- --db <file> <command>`,
+or `deploy/ctl.sh mod <command>`): `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
+client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
+hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
+
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
@@ -190,9 +199,9 @@ player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano b
 `ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **5**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
-`avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`), `scores`, `ratings`, `matches`, `match_players`,
-`friendships`, `drl_events`. Multi-row writes go through `transaction()`.
+`SCHEMA_VERSION` is **6**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
+`ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`. Multi-row writes go through `transaction()`.
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
@@ -201,6 +210,7 @@ Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match cha
 
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,
+`moderation_test`,
 `elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`.
 
 ## 4. Campus
@@ -372,7 +382,7 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items. `TitleRules.pick` chooses
   the title over the name.
 - **Student card.** `StudentCard` shows name, major, MSSV and Khoá (`LoginRules.cohort`). `PlayerPicker` and
-  `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn.
+  `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn and the safety row (PD-084).
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
   the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds, and the daily title, kept once earned, from the ĐRL
