@@ -385,7 +385,7 @@ Body and UI text is Be Vietnam Pro (Medium and Bold TTF, default size 10); displ
 fonts (`uiters_pixel_{regular,bold}.fnt`). Fonts live in `assets/ui/font/` with their OFL licences. Visual rules:
 [art/UI_STYLE.md](art/UI_STYLE.md).
 
-**Screen flow.** Boot splash → `TitleScreen` → the shell. In the shell, `ConnectionScreen` (via `ConnectionWiring`),
+**Screen flow.** Boot splash → `TitleScreen` → the shell. In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 (Vietnam time from `WallClock`, display only) and `KeyHints` form the HUD.

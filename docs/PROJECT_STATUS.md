@@ -19,7 +19,7 @@ Thanh emote có sáu câu có sẵn, gửi qua chat. Bảng xếp hạng Ném b�
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).
 Esc mở menu 5 tab (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt), không dừng game. Bạn bè: tối đa 50, 10 lời mời
-chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Mất kết nối thì mở màn kết nối (Thử lại, hoặc Xem thử trường
+chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập và tự vào lại phòng (4 lần thử); không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **Tài khoản và lưu trữ.** Bản Web đăng nhập Google `@gm.uit.edu.vn` (server kiểm token); bản desktop dùng `--dev-login`

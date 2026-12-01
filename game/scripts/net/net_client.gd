@@ -90,6 +90,12 @@ var away: bool:
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## The server completed the version handshake of this connection.
 var _accepted: bool = false
+## What this session logged in with, [kind, value], and the room it joined last, [display name, code]: kept in memory
+## so that a lost connection can be picked up (ConnectionWiring). Never written to disk.
+var _last_login: Array = []
+var _last_room: Array = []
+## The display name of the last join or create request.
+var _join_name: String = ""
 var _since_send: float = 0.0
 ## Piano notes waiting for the next batch: [t_ms, midi, t_ms, midi, …].
 var _piano_notes: PackedInt32Array = PackedInt32Array()
@@ -155,14 +161,43 @@ func is_online() -> bool:
 
 ## Logs in with a Google ID token (Web).
 func login_google(token: String) -> void:
+	_last_login = [NetLobby.LOGIN_GOOGLE, token]
 	if is_online():
 		lobby.request_login(NetLobby.LOGIN_GOOGLE, token)
 
 
 ## Logs in with a bare name; only a server started with --dev-login accepts it.
 func login_dev(display_name: String) -> void:
+	_last_login = [NetLobby.LOGIN_DEV, display_name]
 	if is_online():
 		lobby.request_login(NetLobby.LOGIN_DEV, display_name)
+
+
+## Whether a lost connection can be picked up where it was: this session logged in and was in a room.
+func can_resume() -> bool:
+	return _last_login.size() == 2 and _last_room.size() == 2
+
+
+## Logs in again with what this session logged in with (kept in memory only). False without a login to repeat.
+func resume_login() -> bool:
+	if _last_login.size() != 2 or not is_online():
+		return false
+	lobby.request_login(str(_last_login[0]), str(_last_login[1]))
+	return true
+
+
+## Joins the room this session was in last: the same private code, or the shared room (the server picks which one).
+func resume_room() -> bool:
+	if _last_room.size() != 2 or not is_online():
+		return false
+	lobby.request_join(str(_last_room[0]), str(_last_room[1]))
+	return true
+
+
+## The player chose to go on without the server: nothing is picked up later.
+func forget_session() -> void:
+	_last_login = []
+	_last_room = []
 
 
 ## Saves the character creator's result to the account (G4).
@@ -232,6 +267,7 @@ func request_rooms() -> void:
 
 ## Joins the shared room (code "UIT") or a private room by its code.
 func join(display_name: String, code: String) -> void:
+	_join_name = display_name
 	if is_online():
 		lobby.request_join(display_name, code)
 
@@ -249,6 +285,7 @@ func is_me(peer_id: int) -> bool:
 
 ## Creates a private room and joins it; `listed` is "Công khai".
 func create_room(display_name: String, listed: bool) -> void:
+	_join_name = display_name
 	if is_online():
 		lobby.request_create(display_name, listed)
 
@@ -328,6 +365,7 @@ func _on_room_info(count: int, names: PackedStringArray) -> void:
 func _on_joined(code: String, joined_room: NetRoom) -> void:
 	room = joined_room
 	room_code = code
+	_last_room = [_join_name, RoomRules.PUBLIC_CODE if RoomRules.is_public(code) else code]
 	if away:
 		room.send_level(level_id)
 	if not room.chat_received.is_connected(chat_received.emit):

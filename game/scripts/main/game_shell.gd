@@ -65,6 +65,8 @@ var _chat_holds_menu: bool = false
 var _avatar_json: String = ""
 ## The account's display name and major, sent again when the wardrobe saves the look.
 var _display_name: String = ""
+## The server's last auth_info, [dev_login, client_id]: the login screen opens with it when a resume stops.
+var _auth_info: Array = []
 var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
@@ -178,6 +180,7 @@ func _ready() -> void:
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
+	connection.resume_stopped.connect(_on_resume_stopped)
 	if quest_hud is QuestHud:
 		daily = DailyWiring.new(net, quest_hud as QuestHud, toast)
 		daily.changed.connect(_refresh_bottom_hud)
@@ -321,7 +324,19 @@ func _on_connected() -> void:
 
 
 func _on_auth_info(dev_login: bool, client_id: String) -> void:
+	_auth_info = [dev_login, client_id]
+	# A lost connection being picked up logs in by itself (ConnectionWiring).
+	if connection != null and connection.is_resuming() and connection.resume_login():
+		return
 	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
+
+
+## Picking a lost connection up stopped: the player goes on from the login screen or the room screen.
+func _on_resume_stopped(at_login: bool) -> void:
+	if at_login and _auth_info.size() == 2:
+		login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
+	elif not at_login:
+		_open_rooms(_display_name)
 
 
 ## An account without a look goes to the character creator first (G4); otherwise straight to the room screen.
@@ -332,10 +347,14 @@ func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_js
 	_display_name = name
 	_major = major
 	if avatar_json.is_empty():
+		if connection != null:
+			connection.give_up()
 		character_screen.open(name, StringName(major))
 		return
 	_avatar_json = avatar_json
 	_apply_look()
+	if connection != null and connection.is_resuming() and connection.resume_room():
+		return
 	_open_rooms(name)
 
 
