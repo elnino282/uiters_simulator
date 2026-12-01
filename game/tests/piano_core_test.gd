@@ -71,6 +71,8 @@ func _test_judge() -> void:
 	check_eq(judge.press(1, 2000 - PARAMS.perfect_ms - 1), PianoJudge.Grade.GOOD, "Just outside it is Good, early too")
 	check_eq(judge.press(4, 2000), PianoJudge.Grade.NONE, "A press in an empty lane hits nothing")
 	check(judge.stray == 1 and judge.combo == 0, "and breaks the combo")
+	check_eq(judge.score, PARAMS.perfect_points + PARAMS.good_points - PARAMS.stray_points, "and takes points off")
+	check_eq(judge.accuracy(), 1.5 / (5 + PARAMS.stray_weight), "and counts against the accuracy")
 	check_eq(judge.press(2, 3040), PianoJudge.Grade.PERFECT, "Of two notes in reach the nearest is taken")
 	check(judge.grade_of(3) == PianoJudge.Grade.PERFECT and judge.grade_of(2) == PianoJudge.Grade.NONE, "(the second one here)")
 	check_eq(judge.press(2, 3041), PianoJudge.Grade.PERFECT, "The other is still open for the next press")
@@ -84,7 +86,7 @@ func _test_judge() -> void:
 	check_eq(judged.back(), [4, PianoJudge.Grade.MISS], "the miss last")
 	var summary := judge.summary()
 	check(summary.total == 5 and summary.perfect == 3 and summary.good == 1 and summary.miss == 1, "The summary counts the grades")
-	check(is_equal_approx(summary.accuracy, 3.5 / 5.0), "Accuracy: Perfect whole, Good half")
+	check(summary.stray == 3 and is_equal_approx(summary.accuracy, 3.5 / (5.0 + 3 * PARAMS.stray_weight)), "Accuracy: Perfect whole, Good half, out of the notes and the weight of the three stray presses")
 
 	var late := PianoJudge.new(_notes([[1000, 0], [1010, 0]]), PARAMS)
 	late.advance(1000 + PARAMS.good_ms + 5)
@@ -126,16 +128,35 @@ func _test_rules() -> void:
 	check(PianoRules.unlocks_headphones(PARAMS.grade_floors[1], PARAMS) and PianoRules.unlocks_headphones(1.0, PARAMS)
 			and not PianoRules.unlocks_headphones(PARAMS.grade_floors[1] - 0.01, PARAMS), "A and S unlock the headphones, B does not")
 	# 6 Perfects and 2 Goods with a longest combo of 5: no combo bonus is reached, so the score is the base points.
-	var fair := {"total": 10, "perfect": 6, "good": 2, "miss": 2, "max_combo": 5, "score": 700, "accuracy": 0.7}
+	var fair := {"total": 10, "perfect": 6, "good": 2, "miss": 2, "stray": 0, "max_combo": 5, "score": 700, "accuracy": 0.7}
 	check(PianoRules.is_possible(fair, 10, PARAMS), "A fair summary is possible")
+	# Three stray presses: 3 × stray_points off at most, and the accuracy out of 10 notes + 3 × stray_weight.
+	var strayed := fair.merged({"stray": 3, "score": 700 - 3 * PARAMS.stray_points, "accuracy": 7.0 / (10 + 3 * PARAMS.stray_weight)}, true)
+	check(PianoRules.is_possible(strayed, 10, PARAMS), "A summary with stray presses is possible")
+	check(PianoRules.is_possible(strayed.merged({"score": 700}, true), 10, PARAMS), "(a stray press before the first hit costs nothing: the score never goes below zero)")
+	# Pressing every key all the time: every note is hit, but each hit drowns in strays.
+	var notes: Array[Vector3i] = []
+	for index in 60:
+		notes.append(Vector3i(1000 + index * 500, index % 7, 60))
+	var masher := PianoJudge.new(notes, PARAMS)
+	for at in range(0, 31500, 130):
+		for lane in 7:
+			masher.press(lane, at)
+		masher.advance(at)
+	check(masher.perfect + masher.good == 60 and masher.max_combo == 1, "Mashing all seven keys hits every note, one at a time")
+	check(masher.score <= PARAMS.perfect_points and PianoRules.letter(masher.accuracy(), PARAMS) == "D", "but scores next to nothing and grades D (%d points, %.1f%%)" % [masher.score, masher.accuracy() * 100.0])
+	check(PianoRules.is_possible(masher.summary(), 60, PARAMS), "The server takes that summary")
 	var cases := {
 		"another note count": [fair, 11],
 		"counts that do not add up": [fair.merged({"miss": 3}, true), 10],
 		"a combo longer than the hits": [fair.merged({"max_combo": 9}, true), 10],
 		"hits without a combo": [fair.merged({"max_combo": 0}, true), 10],
 		"a score above what its combo allows": [fair.merged({"score": 701}, true), 10],
-		"a bonus a short combo cannot earn": [{"total": 40, "perfect": 30, "good": 0, "miss": 10, "max_combo": 9, "score": 3100, "accuracy": 0.75}, 40],
+		"a bonus a short combo cannot earn": [{"total": 40, "perfect": 30, "good": 0, "miss": 10, "stray": 0, "max_combo": 9, "score": 3100, "accuracy": 0.75}, 40],
 		"a score below the base points": [fair.merged({"score": 699}, true), 10],
+		"a score below what its stray presses cost": [strayed.merged({"score": 700 - 3 * PARAMS.stray_points - 1}, true), 10],
+		"an accuracy that leaves the stray presses out": [strayed.merged({"accuracy": 0.7}, true), 10],
+		"no stray count": [{"total": 10, "perfect": 6, "good": 2, "miss": 2, "max_combo": 5, "score": 700, "accuracy": 0.7}, 10],
 		"an accuracy that does not match": [fair.merged({"accuracy": 0.9}, true), 10],
 		"a missing field": [{"total": 10, "perfect": 6}, 10],
 		"a negative count": [fair.merged({"miss": -1, "perfect": 9}, true), 10],

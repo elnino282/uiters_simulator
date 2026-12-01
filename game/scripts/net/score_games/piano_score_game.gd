@@ -51,7 +51,7 @@ func accuracy(summary: Dictionary) -> float:
 
 func detail(summary: Dictionary) -> Dictionary:
 	return {"perfect": int(summary.perfect), "good": int(summary.good), "miss": int(summary.miss),
-			"max_combo": int(summary.max_combo)}
+			"stray": int(summary.stray), "max_combo": int(summary.max_combo)}
 
 
 func rewards(summary: Dictionary) -> Array[StringName]:

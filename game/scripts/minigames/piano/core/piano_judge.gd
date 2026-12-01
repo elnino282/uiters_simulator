@@ -3,7 +3,8 @@ extends RefCounted
 ## Judges one play of a chart (G7, PD-051). The caller gives the song time of every key press and of every frame;
 ## nothing here reads a clock. A press takes the nearest note of its lane that is still open: Perfect within
 ## `perfect_ms`, Good within `good_ms`. A note nobody hit `good_ms` after its time is a Miss. A press with no note
-## in reach breaks the combo, so holding every key down does not play the song. Pure data, no nodes.
+## in reach (a stray) breaks the combo, takes `stray_points` off the score and counts against the accuracy, so
+## pressing every key all the time does not play the song. Pure data, no nodes.
 
 ## A note was judged: PERFECT or GOOD by a press, MISS by time.
 signal judged(index: int, grade: Grade)
@@ -61,6 +62,7 @@ func press(lane: int, at_ms: int) -> Grade:
 	if best < 0:
 		stray += 1
 		combo = 0
+		score = maxi(score - params.stray_points, 0)
 		return Grade.NONE
 	var grade := Grade.PERFECT if best_error <= params.perfect_ms else Grade.GOOD
 	_grades[best] = grade
@@ -87,10 +89,10 @@ func advance(at_ms: int) -> void:
 
 
 func accuracy() -> float:
-	return PianoRules.accuracy(perfect, good, _notes.size())
+	return PianoRules.accuracy(perfect, good, _notes.size(), stray, params)
 
 
 ## The play as a dictionary for the result screen and the server.
 func summary() -> Dictionary:
-	return {"total": _notes.size(), "perfect": perfect, "good": good, "miss": miss, "max_combo": max_combo,
+	return {"total": _notes.size(), "perfect": perfect, "good": good, "miss": miss, "stray": stray, "max_combo": max_combo,
 			"score": score, "accuracy": accuracy()}
