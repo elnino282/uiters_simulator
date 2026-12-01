@@ -94,7 +94,8 @@ func _test_shell() -> void:
 	var tracker := game.gameplay.quest_tracker
 	for id: StringName in [&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"]:
 		tracker.record_event(QuestTracker.TALKED_TO, id)
+	tracker.record_event(QuestTracker.VISITED, &"loc_toa_a_piano")
 	check_eq(game.gameplay.state.status_of(&"quest_orientation_day"), GameState.QuestStatus.COMPLETED, "The quest completes")
-	check_eq(audio.played.back(), &"quest_done", "and its fanfare sounds over the items of its last step")
+	check_eq(audio.played.back(), &"quest_done", "and its fanfare sounds over the items of the same frame")
 	game.queue_free()
 	await ticks(2)

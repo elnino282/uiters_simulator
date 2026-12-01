@@ -25,7 +25,7 @@ tiêu đề là bắt đầu lại.
 
 **Campus và nội thất.** Campus pixel art ngoài trời (scene sinh bằng builder), shell `game.tscn` nạp level qua
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
-Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT). Nội thất Tòa A dùng chung (PD-050, có
+Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT và chỉ sang cây đàn; tới cây đàn là xong). Nội thất Tòa A dùng chung (PD-050, có
 đàn piano); phòng CLC ở Tòa C là lớp học. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 khu
 sân cầu lông phía tây. Bản đồ (M) đánh dấu chỗ chơi; HUD có giờ Việt Nam, buổi và % khám phá (9 nơi). Tòa nhà mở ô
 cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.

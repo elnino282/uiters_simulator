@@ -272,6 +272,7 @@ func _test_shell_online() -> void:
 	var peer := game.net.api.get_unique_id()
 	for npc: StringName in [&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"]:
 		game.gameplay._on_dialogue_finished(npc)
+	game.gameplay._on_location_entered(&"loc_toa_a_piano")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var state := server.progress.state_of(peer)
 		return state != null and state.items.has(&"item_freshman_cap") and state.items.has(&"item_uit_backpack_red")),

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_toa_a_piano"
+display_name = "Cây đàn ở sảnh tòa A"
+identity_verified = false
+placement_verified = false
+notes = "The spot in front of the piano in the Tòa A greybox lobby (G7); the last step of quest_orientation_day sends the player here. Game-only placement, like the piano itself (CAMPUS_REFERENCE.md)."
