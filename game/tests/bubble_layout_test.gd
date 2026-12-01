@@ -163,6 +163,15 @@ func _test_spawn_spread() -> void:
 	check(SpawnSpread.step_aside(body, Vector2.ZERO, 1), "The second steps aside")
 	check_eq(body.global_position, SpawnSpread.offset(2), "to the next slot when a wall blocks its own")
 	check(not SpawnSpread.step_aside(body, Vector2.ZERO, 3), "A member already off the spawn is not moved again")
+	# Someone who joined earlier still stands on slot 2: a member joining third (slot 2) takes the next free one.
+	body.global_position = Vector2.ZERO
+	var taken: Array[Vector2] = [SpawnSpread.offset(2)]
+	check(SpawnSpread.step_aside(body, Vector2.ZERO, 2, taken), "A member steps aside")
+	check_eq(body.global_position, SpawnSpread.offset(3), "past the slot another member stands on")
+	body.global_position = Vector2.ZERO
+	taken = [Vector2(3, -2)]
+	check(SpawnSpread.step_aside(body, Vector2.ZERO, 0, taken) and body.global_position != Vector2.ZERO,
+			"Even the first slot is left when someone stands on the spawn")
 	world.free()
 
 

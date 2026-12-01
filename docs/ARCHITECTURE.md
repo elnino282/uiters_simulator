@@ -261,8 +261,8 @@ catalog's key ramps. A full-body top hides the bottom; a hat that covers the hai
 The local `Player` (`scenes/player/player.tscn`) has a 13x14 collision shape, moves at 120 px/s and carries
 `Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
 `BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
-level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, slot = members
-already there, checked with `test_move`), and the server takes that first position as it is.
+level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, 0.5 s after joining: slot = members
+already there, skipping slots another member stands on and those `test_move` finds blocked), and the server takes that first position as it is.
 
 **Look data.** `AvatarCatalog` (`data/avatar/avatar_catalog.tres`, generated with the sheets by
 `art_source/char_paperdoll_v03/make_paperdoll_v03.py`) lists `AvatarOption`s by kind: `skin`, `hair_style`,

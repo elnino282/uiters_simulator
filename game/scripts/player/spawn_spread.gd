@@ -11,6 +11,8 @@ const OFFSETS: Array[Vector2] = [Vector2.ZERO, Vector2(36, 0), Vector2(-36, 0), 
 		Vector2(-36, 24), Vector2(72, 0), Vector2(-72, 0)]
 ## A player further than this from the spawn has already moved (or came back after a lost connection): left alone.
 const ON_SPAWN := 2.0
+## A slot with another member standing closer than this is taken (someone who joined earlier and stayed there).
+const TAKEN_RADIUS := 16.0
 
 
 ## The offset of slot `slot` (wraps around).
@@ -18,13 +20,16 @@ static func offset(slot: int) -> Vector2:
 	return OFFSETS[posmod(slot, OFFSETS.size())]
 
 
-## Moves `body` off `spawn` to slot `slot`, or the next slot its collision allows. Does nothing (false) if the body is
-## not on the spawn any more, or every slot is blocked.
-static func step_aside(body: CharacterBody2D, spawn: Vector2, slot: int) -> bool:
+## Moves `body` off `spawn` to slot `slot`, or the next slot that no member in `taken` (their positions) stands on and
+## the body's collision allows. Does nothing (false) if the body is not on the spawn any more, or every slot is
+## blocked.
+static func step_aside(body: CharacterBody2D, spawn: Vector2, slot: int, taken: Array[Vector2] = []) -> bool:
 	if body == null or body.global_position.distance_to(spawn) > ON_SPAWN:
 		return false
 	for tried in OFFSETS.size():
 		var move := offset(slot + tried)
+		if taken.any(func(at: Vector2) -> bool: return at.distance_to(spawn + move) < TAKEN_RADIUS):
+			continue
 		if move == Vector2.ZERO:
 			return true
 		if not body.test_move(body.global_transform, move):

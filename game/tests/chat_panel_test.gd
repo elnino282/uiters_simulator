@@ -219,7 +219,8 @@ func _test_shell_flow() -> void:
 	check(game.key_hints.visible and game.emote_bar.visible, "the key hints and the emote bar")
 	var player := game.gameplay.player
 	check_eq(player.overhead().display_name(), "Bạn", "'Bạn' shows above the player")
-	check(player.global_position.distance_to(spawn) >= 24.0, "The second member steps off the spawn (%s → %s)" % [spawn, player.global_position])
+	check(await NetTestSupport.wait_until(self, func() -> bool: return player.global_position.distance_to(spawn) >= 24.0),
+			"The second member steps off the spawn (%s → %s)" % [spawn, player.global_position])
 	check(player.global_position == player.global_position.round(), "onto whole pixels")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.chat.speakers_here().size() == 2), "The bubble arranger sees both students")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().contains("Lan đã vào phòng")), "The log says the player joined")

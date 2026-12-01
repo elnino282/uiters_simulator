@@ -23,6 +23,8 @@ extends Node
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
 const SELF_NAME := "Bạn"
+## How long after joining a new member waits for the others' positions before it steps off the spawn (SpawnSpread).
+const SPREAD_DELAY := 0.5
 
 @export var level_host: LevelHost
 @export var gameplay: GameplayRoot
@@ -466,11 +468,20 @@ func _on_room_joined(code: String) -> void:
 	_refresh_bottom_hud()
 
 
-## The count sent with the join says how many stand in the room: a new member steps off the spawn to its own slot.
+## The count sent with the join says how many stand in the room: a new member steps off the spawn to its own slot,
+## once the members already there have arrived (SPREAD_DELAY), skipping the slots they stand on.
 func _on_member_count(count: int) -> void:
-	if _spread_pending:
-		_spread_pending = false
-		SpawnSpread.step_aside(gameplay.player, _spawn, count - 1)
+	if not _spread_pending:
+		return
+	_spread_pending = false
+	get_tree().create_timer(SPREAD_DELAY).timeout.connect(func() -> void:
+		var taken: Array[Vector2] = []
+		if net.room != null:
+			for node in net.room.players.get_children():
+				var member := node as RemotePlayer
+				if member != null and not net.is_me(member.peer_id):
+					taken.append(member.net_position)
+		SpawnSpread.step_aside(gameplay.player, _spawn, count - 1, taken))
 
 
 func _on_left_room() -> void:
