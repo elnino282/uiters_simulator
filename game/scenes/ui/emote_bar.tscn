@@ -16,10 +16,13 @@ theme_type_variation = &"OnlinePanel"
 script = ExtResource("2_bar")
 metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scale; the six slots carry text marks until the owner's emote designs"
 
-[node name="Row" type="HBoxContainer" parent="."]
+[node name="Row" type="GridContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"UiHStackTight"
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 6
 
 [node name="Slot1" type="Panel" parent="Row"]
 custom_minimum_size = Vector2(22, 22)

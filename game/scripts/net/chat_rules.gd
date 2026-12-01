@@ -1,13 +1,16 @@
 class_name ChatRules
 extends RefCounted
-## Chat rules (G2c, PD-047), applied by the server: a message is cleaned (no control characters, single spaces), may
-## be at most MAX_LENGTH characters, and a player may send one message every MIN_INTERVAL seconds. Blocked words are
-## matched as whole words, ignoring case, and replaced by MASK. Pure functions; ServerChat keeps the per-player times.
+## Chat rules (G2c, PD-047), applied by the server: a message is cleaned (no control characters, single spaces) and may
+## be at most MAX_LENGTH characters; a player may send BURST messages at once and then RATE_PER_SECOND a second on
+## average (a RateLimit token bucket, PD-058; owner, 2026-12-01: an emote right after a line must not be refused).
+## Blocked words are matched as whole words, ignoring case, and replaced by MASK. Pure functions; ServerChat keeps the
+## per-player buckets.
 
 enum Refusal { NONE, EMPTY, TOO_LONG, TOO_FAST }
 
 const MAX_LENGTH := 120
-const MIN_INTERVAL := 1.0
+const RATE_PER_SECOND := 1.0
+const BURST := 3.0
 const MASK := "***"
 ## One word per line, lower case; lines starting with # are comments. The owner edits it.
 const BLOCKED_WORDS_PATH := "res://data/chat/blocked_words.txt"
@@ -37,14 +40,12 @@ static func clean(text: String) -> String:
 	return result
 
 
-## Checks a cleaned message sent `since_last` seconds after the sender's previous one (INF for the first).
-static func check(text: String, since_last: float) -> Refusal:
+## Checks a cleaned message's content (ServerChat applies the rate: TOO_FAST).
+static func check(text: String) -> Refusal:
 	if text.is_empty():
 		return Refusal.EMPTY
 	if text.length() > MAX_LENGTH:
 		return Refusal.TOO_LONG
-	if since_last < MIN_INTERVAL:
-		return Refusal.TOO_FAST
 	return Refusal.NONE
 
 

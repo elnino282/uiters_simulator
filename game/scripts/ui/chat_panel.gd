@@ -5,13 +5,17 @@ extends PanelContainer
 ## `enabled`; Enter sends and keeps it open, Enter on an empty field or Esc closes it. Only a view: it emits
 ## `message_submitted` and shows what it is given. The shell holds MENU while it is open (PD-033), so typing never
 ## moves the player, and Esc closes the field before the pause menu sees it.
-## Closed, with a keyboard, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus):
-## the key that opens it, and above it the last lines for RECENT_SECONDS after one arrives. On touch the box keeps
-## its field, which is what a finger taps to open it.
+## Closed, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus): the key that
+## opens it (a click on it opens it too) with the number of unread messages, and above it the last lines for
+## RECENT_SECONDS after one arrives. On touch it folds too, to those lines only: the touch HUD's Chat button opens it
+## and carries the unread count (owner, 2026-12-01). Open, the log scrolls with the wheel; scrolled up, new lines
+## below are counted on a "↓ N tin mới" line that scrolls back down.
 
 signal opened
 signal closed
 signal message_submitted(text: String)
+## The messages from other players that arrived while the box was not open (0 once it opens).
+signal unread_changed(count: int)
 
 ## Messages kept in the log; older ones are dropped.
 const MAX_MESSAGES := 50
@@ -21,11 +25,17 @@ const PLACEHOLDER_TOUCH := "Chạm để chat…"
 const RECENT_SECONDS := 8.0
 const LEFT := 8.0
 const OPEN_WIDTH := 220.0
-## The log's height open, and folded (two lines).
-const LOG_HEIGHT := 52.0
+## The log's height open (six lines; three on touch, where the box sits above the keyboard), and folded (two lines).
+const LOG_HEIGHT := 88.0
+const TOUCH_LOG_HEIGHT := 52.0
 const RECENT_HEIGHT := 32.0
 ## The folded log is as wide as the open one's.
 const RECENT_WIDTH := 198.0
+const HINT_TEXT := "Chat"
+const UNREAD_FORMAT := "Chat · %d"
+const NEW_BELOW_FORMAT := "↓ %d tin mới"
+## The log's scroll grabber while open: a thin bar in the secondary colour.
+const GRABBER_COLOR := Color("987051")
 
 ## The shell turns it on while the player is in a room and exploring.
 var enabled: bool = false
@@ -33,12 +43,17 @@ var _open: bool = false
 var _messages: int = 0
 var _touch_enabled: bool = false
 var _recent_left: float = 0.0
+var _unread: int = 0
+## Lines added below the view while the player reads further up.
+var _below: int = 0
 
 @onready var _log: RichTextLabel = %Log
 @onready var _field: LineEdit = %Input
 @onready var _send: Button = %Send
 @onready var _hint: Control = %Hint
 @onready var _input_row: Control = %InputRow
+@onready var _hint_label: Label = %HintLabel
+@onready var _new_below: Label = %NewBelow
 
 
 func _ready() -> void:
@@ -50,7 +65,20 @@ func _ready() -> void:
 	_field.focus_entered.connect(func() -> void:
 		if not _open:
 			open())
-	_log.get_v_scroll_bar().modulate.a = 0.0
+	_hint.gui_input.connect(_on_hint_input)
+	_new_below.gui_input.connect(_on_new_below_input)
+	var bar := _log.get_v_scroll_bar()
+	var grabber := StyleBoxFlat.new()
+	grabber.bg_color = GRABBER_COLOR
+	grabber.content_margin_left = 1.0
+	grabber.content_margin_right = 1.0
+	grabber.anti_aliasing = false
+	for state in [&"grabber", &"grabber_highlight", &"grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, grabber)
+	bar.add_theme_stylebox_override(&"scroll", StyleBoxEmpty.new())
+	bar.value_changed.connect(func(_value: float) -> void:
+		if _at_bottom():
+			_set_below(0))
 	_refresh_touch_layout()
 
 
@@ -70,9 +98,18 @@ func _process(delta: float) -> void:
 			_refresh_touch_layout()
 
 
-## Folded to its thin line: closed, and not on a touch screen.
+## Folded to its thin line: closed (on touch too).
 func is_folded() -> bool:
-	return not _open and not _touch_enabled
+	return not _open
+
+
+func unread() -> int:
+	return _unread
+
+
+## Lines added below what the open log shows (the player scrolled up).
+func new_below() -> int:
+	return _below
 
 
 ## _unhandled_input, not _unhandled_key_input: the action may come from any event (tests send InputEventAction).
@@ -108,6 +145,7 @@ func open() -> void:
 	if _open:
 		return
 	_open = true
+	_set_unread(0)
 	_field.grab_focus()
 	_refresh_touch_layout()
 	opened.emit()
@@ -118,6 +156,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	_set_below(0)
 	_field.clear()
 	_field.release_focus()
 	_recent_left = RECENT_SECONDS if _messages > 0 else 0.0
@@ -130,10 +169,17 @@ func _refresh_touch_layout() -> void:
 	_send.visible = _touch_enabled and _open
 	var folded := is_folded()
 	theme_type_variation = &"HudChip" if folded else &"OnlinePanel"
-	_hint.visible = folded
+	# On touch the Chat button opens the box, so the folded box has no key to show.
+	_hint.visible = folded and not _touch_enabled
 	_input_row.visible = not folded
 	_log.visible = not folded or _recent_left > 0.0
-	_log.custom_minimum_size = Vector2(RECENT_WIDTH, RECENT_HEIGHT) if folded else Vector2(0.0, LOG_HEIGHT)
+	_log.custom_minimum_size = Vector2(RECENT_WIDTH, RECENT_HEIGHT) if folded \
+			else Vector2(0.0, TOUCH_LOG_HEIGHT if _touch_enabled else LOG_HEIGHT)
+	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE if folded else Control.MOUSE_FILTER_STOP
+	_log.get_v_scroll_bar().modulate.a = 0.0 if folded else 1.0
+	_new_below.visible = not folded and _below > 0
+	# Nothing to show folded on touch: no empty chip either.
+	self_modulate.a = 0.0 if folded and not _hint.visible and not _log.visible else 1.0
 	if _touch_enabled and _open:
 		anchor_top = 0.0
 		anchor_bottom = 0.0
@@ -167,7 +213,10 @@ func _place_above_keyboard() -> void:
 	offset_bottom = roundf(bottom)
 
 
-func add_message(display_name: String, text: String) -> void:
+## A player's message; `unread` false for the player's own (it never counts as unread).
+func add_message(display_name: String, text: String, unread: bool = true) -> void:
+	if unread and not _open:
+		_set_unread(_unread + 1)
 	_new_line()
 	_log.push_color(get_theme_color(&"name_color", &"ChatLog"))
 	_log.add_text(display_name + ": ")
@@ -185,6 +234,8 @@ func add_system(text: String) -> void:
 func clear_log() -> void:
 	_log.clear()
 	_messages = 0
+	_set_unread(0)
+	_set_below(0)
 
 
 ## The log as plain text, one message per line (tests, previews).
@@ -193,6 +244,8 @@ func log_text() -> String:
 
 
 func _new_line() -> void:
+	if _open and _messages > 0 and not _at_bottom():
+		_set_below(_below + 1)
 	_recent_left = RECENT_SECONDS
 	if is_node_ready() and not _log.visible:
 		_refresh_touch_layout()
@@ -210,3 +263,45 @@ func _on_text_submitted(text: String) -> void:
 		return
 	message_submitted.emit(text)
 	_field.clear()
+
+
+func _at_bottom() -> bool:
+	var bar := _log.get_v_scroll_bar()
+	return bar.value >= bar.max_value - bar.page - 1.0
+
+
+## Scrolls the open log to its last line.
+func scroll_to_end() -> void:
+	var bar := _log.get_v_scroll_bar()
+	bar.value = bar.max_value
+	_set_below(0)
+
+
+func _set_unread(count: int) -> void:
+	if count == _unread:
+		return
+	_unread = count
+	if is_node_ready():
+		_hint_label.text = UNREAD_FORMAT % count if count > 0 else HINT_TEXT
+	unread_changed.emit(count)
+
+
+func _set_below(count: int) -> void:
+	_below = count
+	if is_node_ready():
+		_new_below.text = NEW_BELOW_FORMAT % count
+		_new_below.visible = _open and count > 0
+
+
+func _on_hint_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and enabled and visible:
+		_hint.accept_event()
+		open()
+
+
+func _on_new_below_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		_new_below.accept_event()
+		scroll_to_end()
