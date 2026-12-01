@@ -255,3 +255,11 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    `reports` shows the report with the room's chat; `find <name>` gives an account id; after `mute`, that player's next
    message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login. On the VPS the
    same commands run through `deploy/ctl.sh mod <command>`.
+
+## 8. Meeting invitations (PD-085)
+
+1. Two windows in the room UIT. Window 1: click window 2's player; the card says "Cùng ngành" when both chose the same
+   major. Press **Rủ chơi**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
+2. Window 2 gets the card "… rủ bạn ra sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads "… đang tới";
+   window 2's quest arrow points at the court, and "Đã tới chỗ hẹn" shows on arrival. **Bỏ qua** gives "… chưa rảnh".
+3. **Chỗ mình** points window 2 at window 1's player, following it as it walks.

@@ -5,9 +5,9 @@ extends RefCounted
 ## IDs depend on each script's whole RPC list. Raise VERSION whenever an @rpc is added, removed or changes its
 ## arguments, and set RPC_FINGERPRINT to the value net_protocol_test prints.
 
-const VERSION := 2
+const VERSION := 3
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "d0315f9ba3e8fc68"
+const RPC_FINGERPRINT := "4ef945274577efab"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 
