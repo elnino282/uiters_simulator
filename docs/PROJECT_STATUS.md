@@ -15,6 +15,9 @@ Cập nhật 2026-11-30. Chỉ ghi trạng thái hiện tại; lịch sử thay 
 hiển thị và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
 thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, 1 tin/giây, lọc từ cơ bản, có bong bóng).
+Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay vì chồng lên nhau. Mỗi người có tối đa hai bong bóng (tin
+cũ mờ, đẩy lên trên), thời gian hiện theo độ dài tin; bong bóng của những người đứng gần được nâng lên để không đè
+nhau, quá chật thì thu thành "…".
 Thanh emote có sáu câu có sẵn, gửi qua chat. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).
@@ -115,7 +118,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất (2026-12-01): cả 119 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất (2026-12-01): cả 120 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
@@ -144,10 +147,9 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 |---|---|
 | OAuth Google còn ở chế độ Testing trong khi site đã public: chỉ người có trong danh sách test đăng nhập được | Hoàn tất Branding và publish app, hoặc thêm người thử vào danh sách |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
-| Bong bóng chat của người đứng gần nhau đè lên nhau và lên thẻ tên | Chấp nhận tạm; xem lại khi phòng đông hơn |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
 | `NetServer` dài 446 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
-| `GameShell` dài 580 dòng | Tách luồng màn online sang một `*_wiring.gd` |
+| `GameShell` dài 617 dòng | Tách luồng màn online sang một `*_wiring.gd` |
 | `GameplayRoot` dài 195 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu; điểm minigame được server kiểm (PD-047) |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |
@@ -171,3 +173,5 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
     nối vào server mới; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh đàn; gắn `versus_dust_v01.png` (bụi lướt)
     và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, chặn, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
+11. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
+    tiếng Việt trong ô chat".

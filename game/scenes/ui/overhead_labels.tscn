@@ -36,3 +36,13 @@ mouse_filter = 2
 theme_type_variation = &"ChatBubble"
 max_lines_visible = 2
 text_overrun_behavior = 3
+
+[node name="Older" type="Label" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.6)
+offset_right = 12.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_type_variation = &"ChatBubble"
+max_lines_visible = 2
+text_overrun_behavior = 3

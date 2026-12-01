@@ -51,7 +51,9 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   and wires the HUD once in `_ready()` and the level in `bind_level()`. It holds no rules or state of its own. Items
   come from the shared `ItemCatalog` (`data/items/item_catalog.tres`, PD-079); the quest is
   `data/quests/quest_orientation_day.tres`.
-- `Net` (`NetClient`) and `PlayerPicker` (finds a room member under the pointer).
+- `Net` (`NetClient`), `PlayerPicker` (finds a room member under the pointer) and `BubbleArranger` (each frame,
+  lifts the chat bubbles of the characters in view clear of each other and folds the rest to "…", using the pure
+  `BubbleLayout`).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
   `Toast`, `ChatPanel`, `EmoteBar` (six preset lines sent through the chat), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
@@ -61,8 +63,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `BasketballWiring`, `PianoWiring`, `FootballWiring`,
-`BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `FriendsWiring`, `ConnectionWiring`, `DailyWiring`,
-`PlayerCardWiring` and `DrlWiring` (`scripts/main/` and `scripts/minigames/<game>/`).
+`BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `ChatWiring`, `FriendsWiring`, `ConnectionWiring`,
+`DailyWiring`, `PlayerCardWiring` and `DrlWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `ChatWiring` sends
+the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
+gives the `BubbleArranger` the speakers drawn in the player's level.
 
 **Modes (PD-033, PD-044).** `ModeController` (`scripts/gameplay/mode_controller.gd`) allows one mode at a time:
 `EXPLORE`, `DIALOGUE`, `MAP`, `PHOTO`, `MENU`, `MINIGAME`. An overlay `request()`s a mode from `EXPLORE` and
@@ -195,7 +199,7 @@ player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano b
 `MatchClient` predicts the local athlete, interpolates the rest 100 ms behind and resends recent Intents (PD-055).
 Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match chat is the room chat (PD-054).
 
-Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `chat_test`, `chat_panel_test`, `auth_test`,
+Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,
 `elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`.
 
@@ -255,8 +259,10 @@ of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; do
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
 catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
 The local `Player` (`scenes/player/player.tscn`) has a 13x14 collision shape, moves at 120 px/s and carries
-`Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, chat bubble), a pixel-snapped camera
-and the interaction areas.
+`Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
+`BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
+level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, slot = members
+already there, checked with `test_move`), and the server takes that first position as it is.
 
 **Look data.** `AvatarCatalog` (`data/avatar/avatar_catalog.tres`, generated with the sheets by
 `art_source/char_paperdoll_v03/make_paperdoll_v03.py`) lists `AvatarOption`s by kind: `skin`, `hair_style`,

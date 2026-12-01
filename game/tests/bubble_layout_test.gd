@@ -1,0 +1,173 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/bubble_layout_test.gd
+## Chat bubbles in a crowd (chat audit A1–A3): BubbleLayout lifts or folds bubbles so none covers another; an
+## OverheadLabels keeps two bubbles at most, times each by its length, dims the older one, draws a tail and folds to
+## "…"; BubbleArranger lays out twenty speakers on one spot; SpawnSpread steps a new member off the spawn.
+
+const OVERHEAD := "res://scenes/ui/overhead_labels.tscn"
+
+
+func run_tests() -> void:
+	_test_layout()
+	await _test_two_bubbles()
+	await _test_crowd()
+	await _test_spawn_spread()
+
+
+func _test_layout() -> void:
+	var apart: Array[Rect2] = [Rect2(0, 0, 40, 20), Rect2(100, 0, 40, 20)]
+	check_eq(BubbleLayout.arrange(apart, 64.0), PackedFloat32Array([0.0, 0.0]), "Bubbles apart keep their place")
+	var same: Array[Rect2] = [Rect2(0, 0, 40, 20), Rect2(10, 0, 40, 20)]
+	var lifts := BubbleLayout.arrange(same, 64.0)
+	check_eq(lifts[0], 0.0, "The first of two covering bubbles stays")
+	check_eq(lifts[1], 20.0 + BubbleLayout.GAP, "the second rises above it with a gap")
+	var front: Array[Rect2] = [Rect2(0, 0, 40, 20), Rect2(0, 10, 40, 20)]
+	lifts = BubbleLayout.arrange(front, 64.0)
+	check(lifts[1] == 0.0 and lifts[0] > 0.0, "The bubble lowest on screen (the speaker in front) keeps its place")
+	var crowd: Array[Rect2] = []
+	for i in 20:
+		crowd.append(Rect2(i, 0, 60, 22))
+	lifts = BubbleLayout.arrange(crowd, 64.0)
+	var shown: Array[Rect2] = []
+	var folded := 0
+	for i in crowd.size():
+		if lifts[i] == BubbleLayout.FOLD:
+			folded += 1
+		else:
+			check(lifts[i] <= 64.0, "No bubble rises more than the limit")
+			shown.append(Rect2(crowd[i].position - Vector2(0, lifts[i]), crowd[i].size))
+	check(folded > 0 and shown.size() >= 3, "Twenty on one spot: a few stack, the rest fold (%d folded)" % folded)
+	check(not _any_overlap(shown), "No two shown bubbles cover each other")
+	var empty: Array[Rect2] = [Rect2(), Rect2(0, 0, 40, 20)]
+	check_eq(BubbleLayout.arrange(empty, 64.0), PackedFloat32Array([0.0, 0.0]), "A speaker without a bubble is left alone")
+
+
+func _test_two_bubbles() -> void:
+	var holder := Node2D.new()
+	root.add_child(holder)
+	var overhead := (load(OVERHEAD) as PackedScene).instantiate() as OverheadLabels
+	holder.add_child(overhead)
+	await ticks(1)
+	overhead.set_display_name("Lan")
+	check_eq(overhead.bubble_time("Haha"), OverheadLabels.BUBBLE_MIN, "A short line shows for the shortest time")
+	check_eq(overhead.bubble_time("x".repeat(120)), OverheadLabels.BUBBLE_MAX, "a long one for the longest")
+	var mid := "x".repeat(50)
+	check(is_equal_approx(overhead.bubble_time(mid), OverheadLabels.BUBBLE_BASE + OverheadLabels.BUBBLE_PER_CHAR * 50),
+			"and one in between by its length")
+	overhead.say("Đấu không?")
+	overhead.say("Haha")
+	await ticks(1)
+	var bubble := overhead.get_node("Bubble") as Label
+	var older := overhead.get_node("Older") as Label
+	check_eq(overhead.bubble_text(), "Haha", "The new line is the bubble over the head")
+	check_eq(overhead.older_text(), "Đấu không?", "the previous one moves up")
+	check(older.visible and older.position.y + older.size.y == bubble.position.y - OverheadLabels.GAP,
+			"above the new one, 2 px apart")
+	check(older.modulate.a < 1.0, "and dimmed")
+	overhead.say("Chờ chút")
+	await ticks(1)
+	check_eq(overhead.older_text(), "Haha", "A third line drops the oldest: two bubbles at most")
+	var tag := overhead.get_node("Tag") as Label
+	check_eq(bubble.position.y + bubble.size.y, tag.position.y - OverheadLabels.GAP, "The new bubble still sits 2 px above the tag")
+	var before := overhead.bubble_rect()
+	overhead.set_bubble_lift(30.0)
+	await ticks(1)
+	check_eq(bubble.position.y + bubble.size.y, tag.position.y - OverheadLabels.GAP - 30.0, "A lift raises the bubbles")
+	check_eq(overhead.bubble_rect(), before, "but the arranger still sees where they stand unlifted")
+	overhead.set_collapsed(true)
+	await ticks(1)
+	check(bubble.text == OverheadLabels.COLLAPSED_TEXT and not older.visible, "Folded, the bubbles become one small \"…\"")
+	check_eq(overhead.bubble_text(), "Chờ chút", "while the line itself is kept")
+	check_eq(overhead.bubble_rect(), before, "and its place in the layout does not change (no flicker)")
+	overhead.set_collapsed(false)
+	overhead.set_bubble_lift(0.0)
+	await ticks(1)
+	check(bubble.text == "Chờ chút" and older.visible, "Unfolded, both lines come back")
+	overhead.bubble_seconds = 0.2
+	overhead.say("Bye")
+	await create_timer(0.3).timeout
+	await ticks(1)
+	check(overhead.bubble_text() == "" and overhead.older_text() == "" and not overhead.has_bubble(),
+			"When the newest bubble's time is up both hide")
+	holder.free()
+
+
+## Twenty speakers on one spot, all talking: after one layout no two shown bubbles cover each other.
+func _test_crowd() -> void:
+	var holder := Node2D.new()
+	root.add_child(holder)
+	var labels: Array = []
+	for i in 20:
+		var overhead := (load(OVERHEAD) as PackedScene).instantiate() as OverheadLabels
+		overhead.position = Vector2(200 + (i % 4) * 6, 200 + (i % 3) * 4)
+		holder.add_child(overhead)
+		labels.append(overhead)
+	await ticks(1)
+	for i in labels.size():
+		(labels[i] as OverheadLabels).set_display_name("SV %d" % i)
+		(labels[i] as OverheadLabels).say("Xin chào cả phòng %d" % i)
+	await ticks(1)
+	BubbleArranger.arrange(labels)
+	await ticks(1)
+	var shown: Array[Rect2] = []
+	var folded := 0
+	for item in labels:
+		var label := item as OverheadLabels
+		if label.is_collapsed():
+			folded += 1
+			continue
+		var bubble := label.get_node("Bubble") as Label
+		shown.append(Rect2(bubble.global_position, bubble.size))
+	check(shown.size() >= 3 and folded > 0, "A crowd shows a few bubbles and folds the rest (%d shown)" % shown.size())
+	check(not _any_overlap(shown), "No two shown bubbles cover each other in a crowd of twenty")
+	for item in labels:
+		(item as OverheadLabels).set_bubble_lift(0.0)
+	(labels[0] as OverheadLabels).bubble_seconds = 0.01
+	(labels[0] as OverheadLabels).say("x")
+	await create_timer(0.05).timeout
+	BubbleArranger.arrange(labels)
+	check(not (labels[0] as OverheadLabels).is_collapsed() and (labels[0] as OverheadLabels).bubble_lift() == 0.0,
+			"A speaker whose bubble is gone is reset")
+	holder.free()
+
+
+func _test_spawn_spread() -> void:
+	var seen: Array[Vector2] = []
+	for slot in SpawnSpread.OFFSETS.size():
+		var offset := SpawnSpread.offset(slot)
+		check(offset == offset.round(), "Slot %d is on whole pixels" % slot)
+		check(slot == 0 or offset.length() >= 24.0, "Slot %d stands clear of the spawn (%s)" % [slot, offset])
+		check(not seen.has(offset), "Slot %d is its own place" % slot)
+		seen.append(offset)
+	check_eq(SpawnSpread.offset(SpawnSpread.OFFSETS.size() + 1), SpawnSpread.offset(1), "Slots wrap around")
+	var world := Node2D.new()
+	root.add_child(world)
+	var body := CharacterBody2D.new()
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	(shape.shape as RectangleShape2D).size = Vector2(13, 14)
+	body.add_child(shape)
+	world.add_child(body)
+	# A wall on the right blocks slot 1: the body takes the next free one.
+	var wall := StaticBody2D.new()
+	var wall_shape := CollisionShape2D.new()
+	wall_shape.shape = RectangleShape2D.new()
+	(wall_shape.shape as RectangleShape2D).size = Vector2(8, 80)
+	wall.add_child(wall_shape)
+	wall.position = Vector2(22, 0)
+	world.add_child(wall)
+	await physics_frame
+	await physics_frame
+	check(SpawnSpread.step_aside(body, Vector2.ZERO, 0) and body.global_position == Vector2.ZERO, "The first member stays on the spawn")
+	check(SpawnSpread.step_aside(body, Vector2.ZERO, 1), "The second steps aside")
+	check_eq(body.global_position, SpawnSpread.offset(2), "to the next slot when a wall blocks its own")
+	check(not SpawnSpread.step_aside(body, Vector2.ZERO, 3), "A member already off the spawn is not moved again")
+	world.free()
+
+
+static func _any_overlap(rects: Array[Rect2]) -> bool:
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			if rects[i].intersects(rects[j]):
+				return true
+	return false

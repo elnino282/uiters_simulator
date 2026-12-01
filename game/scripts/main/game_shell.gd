@@ -54,6 +54,8 @@ const SELF_NAME := "Bạn"
 ## The box for milestone items and a new school year, and the graduation banner with its confetti (G12b).
 @export var reward_dialog: RewardDialog
 @export var celebration: Celebration
+## Lays out the chat bubbles of the characters in view (ChatWiring gives it the speakers).
+@export var bubble_arranger: BubbleArranger
 
 var _quest_top: float = 0.0
 var _in_room: bool = false
@@ -85,11 +87,17 @@ var drl: DrlWiring
 ## The wardrobe sent a look to the server and waits for its answer (it saves when it closes, G12d).
 var _saving_look := false
 var player_card: PlayerCardWiring
+## The chat box, the emote bar and the bubbles over the speakers (G2c).
+var chat: ChatWiring
 ## Milestone rewards waiting until the player is free to see them (not in a minigame or a menu).
 var _pending_rewards: Array[Dictionary] = []
 var _just_graduated := false
 ## The level the shell is bound to (its seasonal decor follows the daily state, G12e).
 var _facade: LevelFacade
+## Where the player starts on the online level, and whether the next member count (sent with the join) should step
+## the player aside from it (SpawnSpread).
+var _spawn: Vector2 = Vector2.INF
+var _spread_pending := false
 
 
 func _ready() -> void:
@@ -121,13 +129,12 @@ func _ready() -> void:
 	net.join_refused.connect(room_screen.show_refusal)
 	net.room_joined.connect(_on_room_joined)
 	net.member_count_changed.connect(room_panel.set_count)
+	net.member_count_changed.connect(_on_member_count)
 	room_screen.join_requested.connect(_on_join_requested)
 	room_screen.create_requested.connect(_on_create_requested)
 	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
-	net.chat_received.connect(_on_chat_received)
-	net.system_message.connect(chat_panel.add_system)
-	chat_panel.message_submitted.connect(net.send_chat)
-	emote_bar.line_chosen.connect(net.send_chat)
+	chat = ChatWiring.new(net, chat_panel, emote_bar, bubble_arranger, func() -> Player: return gameplay.player,
+			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null)
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
@@ -225,6 +232,8 @@ func _process(_delta: float) -> void:
 
 func _on_level_loaded(facade: LevelFacade) -> void:
 	_facade = facade
+	if _spawn == Vector2.INF and facade.net_lobby != null and facade.player != null:
+		_spawn = facade.player.global_position
 	# The first swipe of the student card at the gate each day is the day's check-in (G12c); the server decides.
 	if facade.gate != null and not facade.gate.card_shown.is_connected(net.report_checkin):
 		facade.gate.card_shown.connect(net.report_checkin)
@@ -452,8 +461,16 @@ func _on_room_joined(code: String) -> void:
 	room_panel.show_room(code)
 	_room_shown = true
 	_in_room = true
+	_spread_pending = true
 	chat_panel.clear_log()
 	_refresh_bottom_hud()
+
+
+## The count sent with the join says how many stand in the room: a new member steps off the spawn to its own slot.
+func _on_member_count(count: int) -> void:
+	if _spread_pending:
+		_spread_pending = false
+		SpawnSpread.step_aside(gameplay.player, _spawn, count - 1)
 
 
 func _on_left_room() -> void:
@@ -492,18 +509,6 @@ func _on_chat_closed() -> void:
 		_chat_holds_menu = false
 		gameplay.modes.release(ModeController.Mode.MENU)
 	_refresh_bottom_hud()
-
-
-## Adds the message to the log and shows it in a bubble over the sender: the local player, or the sender's node.
-func _on_chat_received(sender_id: int, display_name: String, text: String) -> void:
-	chat_panel.add_message(display_name, text)
-	if net.is_me(sender_id):
-		if gameplay.player != null:
-			gameplay.player.overhead().say(text)
-	elif net.room != null:
-		var sender := net.room.players.get_node_or_null(str(sender_id)) as RemotePlayer
-		if sender != null:
-			sender.say(text)
 
 
 ## An invitation into a versus lobby (PD-083): a card with Đồng ý while the player walks around; a busy player (a

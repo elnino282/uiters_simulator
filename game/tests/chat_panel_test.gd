@@ -205,12 +205,23 @@ func _test_shell_flow() -> void:
 	await ticks(3)
 	check(await NetTestSupport.login_shell(self, game, "Lan"), "Logging in opens the room screen (G3)")
 	check(not game.key_hints.visible, "The room screen hides the bottom HUD")
+	# Another student already stands on the spawn: the shell's player steps aside when it joins (chat audit A1).
+	var other: Dictionary = NetTestSupport.make_client(self, "ClientMai")
+	(other.net as NetClient).connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (other.net as NetClient).is_online()), "A second client connects")
+	check(await NetTestSupport.login(self, other, "Mai"), "and logs in")
+	(other.net as NetClient).join("Mai", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (other.net as NetClient).room_code == RoomRules.PUBLIC_CODE), "and joins the shared room first")
+	var spawn := game.gameplay.player.global_position
 	(game.room_screen.get_node("%NameInput") as LineEdit).text = "Lan"
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.visible), "Joining shows the chat box")
 	check(game.key_hints.visible and game.emote_bar.visible, "the key hints and the emote bar")
 	var player := game.gameplay.player
 	check_eq(player.overhead().display_name(), "Bạn", "'Bạn' shows above the player")
+	check(player.global_position.distance_to(spawn) >= 24.0, "The second member steps off the spawn (%s → %s)" % [spawn, player.global_position])
+	check(player.global_position == player.global_position.round(), "onto whole pixels")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.chat.speakers_here().size() == 2), "The bubble arranger sees both students")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().contains("Lan đã vào phòng")), "The log says the player joined")
 
 	await _press(&"chat_open")
@@ -265,6 +276,8 @@ func _test_shell_flow() -> void:
 	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()
 	await ticks(1)
 	check(game.key_hints.visible, "Out of a room only the key hints stay")
+	(other.net as NetClient).disconnect_from_server()
+	(other.holder as Node).free()
 	game.queue_free()
 	server.queue_free()
 	await ticks(2)
