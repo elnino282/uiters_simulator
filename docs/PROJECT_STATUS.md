@@ -12,7 +12,8 @@ Cập nhật 2026-11-30. Chỉ ghi trạng thái hiện tại; lịch sử thay 
 ## Trạng thái theo mảng
 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Sau đăng nhập, màn phòng hỏi tên
-hiển thị và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người). Người cùng phòng
+hiển thị và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
+đầy thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
 thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, 1 tin/giây, lọc từ cơ bản, có bong bóng).
 Thanh emote có sáu câu có sẵn, gửi qua chat. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước

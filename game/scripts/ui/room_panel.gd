@@ -26,8 +26,10 @@ func _ready() -> void:
 
 func show_room(code: String, count: int = 1) -> void:
 	room_code = code
-	var shared := code == RoomRules.PUBLIC_CODE
-	_title.text = PUBLIC_TITLE if shared else TITLE_FORMAT % code
+	var shared := RoomRules.is_public(code)
+	# An overflow room says its number: "Phòng UIT chung 2".
+	_title.text = (PUBLIC_TITLE if code == RoomRules.PUBLIC_CODE else "%s %d" % [PUBLIC_TITLE, RoomRules.public_number(code)]) if shared \
+			else TITLE_FORMAT % code
 	_copy.visible = not shared
 	set_count(count)
 	show()

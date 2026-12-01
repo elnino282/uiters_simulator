@@ -19,7 +19,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   (`players`); the name typed on the room screen is saved to it. One window per account at a time.
 - **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters,
   remembered in `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character
-  code, or **Tạo mã phòng** for a new private room. At most 20 players per room. The joined room shows top-left
+  code, or **Tạo mã phòng** for a new private room. At most 20 players per room; when the shared room is full the
+  next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. The joined room shows top-left
   ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
 - Other players appear with their own look and move smoothly (about 100 ms behind), with their name on a tag above
   the head; your own figure shows "Bạn".

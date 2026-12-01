@@ -39,6 +39,8 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var start_on_ready: bool = true
 ## Players per room (tests lower it).
 @export var max_players: int = RoomRules.MAX_PLAYERS
+## How many shared rooms ("UIT", "UIT2"…) may be open at once.
+@export var max_public_rooms: int = RoomRules.MAX_PUBLIC_ROOMS
 ## Login by bare name (development only). Read from the command line when the server starts on ready.
 @export var dev_login: bool = false
 ## The accounts database; tests keep the in-memory default.
@@ -259,11 +261,23 @@ func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
 
 
+## Who is in the shared room the peer would join now (the first one with a free place).
 func _on_rooms_requested(peer_id: int) -> void:
 	var names := PackedStringArray()
-	for member in members(RoomRules.PUBLIC_CODE):
+	var code := _public_room_for(peer_id)
+	for member in members(code if not code.is_empty() else RoomRules.PUBLIC_CODE):
 		names.append(_names[member])
 	lobby.send_room_info(peer_id, names.size(), names)
+
+
+## The first shared room ("UIT", "UIT2"…) with a place for the peer; "" when all of them are full. The room may not
+## exist yet: the caller opens it.
+func _public_room_for(peer_id: int) -> String:
+	for number in range(1, max_public_rooms + 1):
+		var code := RoomRules.public_code(number)
+		if members(code).filter(func(member: int) -> bool: return member != peer_id).size() < max_players:
+			return code
+	return ""
 
 
 func _on_join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool) -> void:
@@ -287,6 +301,12 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		if RoomRules.is_valid_name(name) and not RoomRules.is_private_code(target):
 			lobby.send_refused(peer_id, RoomRules.Refusal.BAD_CODE)
 			return
+	else:
+		# The shared room: "UIT", or the first of its overflow rooms with a free place (opened when needed).
+		var free := _public_room_for(peer_id)
+		if RoomRules.is_valid_name(name) and not free.is_empty():
+			target = free
+			_open_room(target)
 	var others := members(target).filter(func(member: int) -> bool: return member != peer_id).size()
 	var reason := RoomRules.check_join(name, lobby.room(target) != null, others, max_players)
 	if reason != RoomRules.Refusal.NONE:
