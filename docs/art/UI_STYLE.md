@@ -364,7 +364,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   đầu người nói. Nâng quá 64 px thì thu thành một bong bóng nhỏ "…" ở chỗ cũ. Tên và bong bóng vẽ trên thế giới
   (`z_index` 100), cỡ chữ mặc định của theme (10) vì camera zoom 1.
 - **Vào phòng**: mọi người bắt đầu ở cùng điểm xuất hiện; người thứ n bước sang ô n quanh đó (`SpawnSpread`: tại chỗ,
-  ±28 ngang, hàng dưới cách 24, rồi ±56), bỏ qua ô bị tường chặn, để tên và bong bóng không chồng lên nhau.
+  ±36 ngang, hàng dưới cách 24, rồi ±72), bỏ qua ô bị tường chặn, để tên và bong bóng không chồng lên nhau.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
   Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
 

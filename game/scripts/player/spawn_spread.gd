@@ -7,8 +7,8 @@ extends RefCounted
 
 ## Where the n-th member of a room stands, from the spawn: the first stays on it, the next ones to the sides, then a
 ## row below (facing the gate, the row in front stays clear). Whole pixels, far enough apart for two name tags.
-const OFFSETS: Array[Vector2] = [Vector2.ZERO, Vector2(28, 0), Vector2(-28, 0), Vector2(0, 24), Vector2(28, 24),
-		Vector2(-28, 24), Vector2(56, 0), Vector2(-56, 0)]
+const OFFSETS: Array[Vector2] = [Vector2.ZERO, Vector2(36, 0), Vector2(-36, 0), Vector2(0, 24), Vector2(36, 24),
+		Vector2(-36, 24), Vector2(72, 0), Vector2(-72, 0)]
 ## A player further than this from the spawn has already moved (or came back after a lost connection): left alone.
 const ON_SPAWN := 2.0
 
