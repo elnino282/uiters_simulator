@@ -343,6 +343,8 @@ func _test_shell(uptime: Array) -> void:
 	check(await _wait(func() -> bool: return card.visible), "An invitation shows as a card")
 	check_eq(card.text(), "Minh Khoa mời bạn đấu 1v1 ở sân bóng rổ", "naming who asks and for what")
 	check(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(card.get_global_rect()) and game.gameplay.modes.is_exploring(), "on screen, and the player keeps the controls (%s)" % card.get_global_rect())
+	check(not card.get_global_rect().intersects(Rect2(250, 100, 140, 110)) and not card.get_global_rect().intersects(game.clock_panel.get_global_rect()),
+			"clear of the player and the bubble in the middle of the screen, and of the clock")
 	(card.get_node("%Accept") as Button).pressed.emit()
 	check(await _wait(func() -> bool:
 		var seats: Array = (basketball.screen as VersusLobby).state.get("seats", []) if basketball.screen is VersusLobby else []

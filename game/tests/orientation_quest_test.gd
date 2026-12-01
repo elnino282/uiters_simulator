@@ -137,9 +137,10 @@ func _test_chain() -> void:
 	check(spot != null and gameplay.objective_pointer.target == spot, "The guidance points at the spot in front of the piano")
 	check(hud.text.contains("Tới cây đàn ở sảnh tòa A"), "HUD: Tới cây đàn ở sảnh tòa A")
 	check(not gameplay.play_spots.touring, "The tour of the play spots waits for the quest")
-	await _stand(spot.global_position)
+	await _stand(spot.global_position + Vector2(18, 30))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED),
-			"Reaching the piano completes the quest")
+			"Reaching the piano completes the quest, a step short of the bench too")
+	await _stand(spot.global_position)
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 	check(prompt.visible and prompt.text.contains(piano.prompt), "There the prompt offers the piano")
 	await ticks(2)
