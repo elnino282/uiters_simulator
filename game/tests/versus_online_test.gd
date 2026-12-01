@@ -42,7 +42,7 @@ func run_tests() -> void:
 	await _test_drop_and_return()
 	await _test_leaving_is_a_loss()
 	await _test_npc_fill_is_unrated()
-	await _test_shell()
+	await _test_shell(uptime)
 	NetTestSupport.cleanup(server, clients.values())
 	await ticks(2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -138,7 +138,21 @@ func _test_lobby(uptime: Array) -> void:
 	_match("B").invite(_peer("C"))
 	await ticks(20)
 	check(invitations["C"].size() <= 2, "and only someone in a lobby can invite")
-	uptime[0] += 60.0
+	# PD-083: an invitation lets its target open that lobby without standing at the court, for a while.
+	check(invitations["C"].size() >= 1 and refusals["C"].size() == 1, "C, away from the court, was invited")
+	_match("C").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return lobbies["C"].size() >= 1), "An invited member opens the lobby from anywhere in the room")
+	check((lobbies["C"].back()[0].seats as Array).all(func(row: Dictionary) -> bool: return not row.npc) and refusals["C"].size() == 1, "and takes the free seat")
+	_match("C").leave()
+	check(await _wait(func() -> bool: return (lobbies["A"].back()[0].seats as Array).any(func(row: Dictionary) -> bool: return row.npc)), "C leaves the lobby again")
+	_match("B").open(&"loc_basketball_court_2", &"friend_1v1")
+	await ticks(20)
+	_match("B").leave()
+	_match("C").open(&"loc_basketball_court_2", &"friend_1v1")
+	check(await _wait(func() -> bool: return refusals["C"].size() == 2) and refusals["C"][1][0] == ServerMatches.Refusal.NOT_AT_COURT, "The invitation is for that lobby only, not for another court")
+	uptime[0] += ServerMatches.GUEST_SECONDS + 1.0
+	_match("C").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return refusals["C"].size() == 3) and refusals["C"][2][0] == ServerMatches.Refusal.NOT_AT_COURT, "and it runs out")
 	_match("B").open(COURT, &"friend_1v1")
 	check(await _wait(func() -> bool: return lobbies["B"].size() >= 1 and (lobbies["B"].back()[0].seats as Array).all(func(row: Dictionary) -> bool: return not row.npc)), "B joins the same lobby")
 	check(lobbies["A"].back()[0].rated, "Two people and no free seat: the match will be rated")
@@ -161,7 +175,7 @@ func _test_match_and_elo() -> void:
 	check_eq(Array(info.names), ["Minh Khoa", "Bao Ngoc"], "and the names")
 	server.lobby.room("UIT").player_node(_peer("C")).net_position = COURT_AT
 	_match("C").open(COURT, &"friend_1v1")
-	check(await _wait(func() -> bool: return refusals["C"].size() == 2) and refusals["C"].back()[0] == ServerMatches.Refusal.BUSY, "The court is busy for a third member")
+	check(await _wait(func() -> bool: return refusals["C"].size() == 4) and refusals["C"].back()[0] == ServerMatches.Refusal.BUSY, "The court is busy for a third member")
 	_match("C").spectate(COURT, true)
 	check(await _wait(func() -> bool: return starts["C"].size() == 1) and int(starts["C"][0][0].seat) == -1, "who can watch")
 	check(await _wait(func() -> bool: return snapshots["C"].size() >= 3 and snapshots["A"].size() >= 3), "Snapshots go to the players and to the watcher")
@@ -255,7 +269,7 @@ func _test_npc_fill_is_unrated() -> void:
 	check(server.accounts.match_count() == matches + 1 and server.accounts.rating(_account("A"), GAME, 1200) == before, "The match is kept in the history; the rating is not touched")
 
 
-func _test_shell() -> void:
+func _test_shell(uptime: Array) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
@@ -318,11 +332,45 @@ func _test_shell() -> void:
 	(result.get_node("%Leave") as Button).pressed.emit()
 	await ticks(3)
 	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Rời sân gives the controls back")
-	var toast := record(game.toast.visibility_changed)
+	# PD-083: an invitation is a card with Đồng ý; the player, anywhere in the room, lands in the lobby.
+	game.gameplay.player.global_position = Vector2.ZERO
+	server.lobby.room("UIT").player_node(peer).net_position = Vector2.ZERO
 	_match("A").open(COURT, &"friend_1v1")
 	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
+	var card := game.invite_card
+	check(not card.visible, "No invitation card before an invitation")
 	_match("A").invite(peer)
-	check(await _wait(func() -> bool: return game.toast.visible and str(game.toast.get_node("%Label").get(&"text")) == "Minh Khoa mời bạn đấu 1v1 ở sân bóng rổ" if game.toast.has_node("%Label") else toast.size() > 0), "An invitation shows as a notice")
+	check(await _wait(func() -> bool: return card.visible), "An invitation shows as a card")
+	check_eq(card.text(), "Minh Khoa mời bạn đấu 1v1 ở sân bóng rổ", "naming who asks and for what")
+	check(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(card.get_global_rect()) and game.gameplay.modes.is_exploring(), "on screen, and the player keeps the controls (%s)" % card.get_global_rect())
+	(card.get_node("%Accept") as Button).pressed.emit()
+	check(await _wait(func() -> bool:
+		var seats: Array = (basketball.screen as VersusLobby).state.get("seats", []) if basketball.screen is VersusLobby else []
+		return seats.size() == 2 and seats.all(func(row: Dictionary) -> bool: return not row.npc)),
+			"Đồng ý opens the lobby with both people, away from the court")
+	check(not card.visible and game.gameplay.modes.current() == ModeController.Mode.MINIGAME, "The card is gone and the lobby holds the controls")
+	(basketball.screen as VersusLobby).back_requested.emit()
+	await ticks(3)
+	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Quay lại gives a guest the controls back (no Kiểu đấu screen away from the court)")
+	check(await _wait(func() -> bool: return (server.matches.match_at("UIT", COURT).lobby_state().seats as Array).any(func(row: Dictionary) -> bool: return row.npc)), "and frees the seat")
+	# A busy player gets the line as a notice, as before.
+	game.gameplay.modes.request(ModeController.Mode.DIALOGUE)
+	var said := record(game.toast.message_shown)
+	_match("A").invite(peer)
+	check(await _wait(func() -> bool: return said.size() >= 1) and not card.visible, "During a dialogue the invitation is a notice, not a card")
+	game.gameplay.modes.release(ModeController.Mode.DIALOGUE)
+	# The seat was taken in the meantime: the server refuses, and a guest is put back on the campus.
+	uptime[0] += 60.0  # invitations are limited per inviter
+	_match("A").invite(peer)
+	check(await _wait(func() -> bool: return card.visible), "Another invitation arrives")
+	_match("B").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return (lobbies["B"].back()[0].seats as Array).all(func(row: Dictionary) -> bool: return not row.npc)), "B takes the seat first")
+	said.clear()
+	(card.get_node("%Accept") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return said.size() >= 1 and not basketball.is_open()), "Đồng ý on a full lobby says so and opens nothing")
+	check(game.gameplay.modes.is_exploring(), "The player keeps the controls")
+	_match("B").leave()
+	basketball.close()
 	_match("A").leave()
 	game.net.disconnect_from_server()
 	game.queue_free()

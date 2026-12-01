@@ -208,7 +208,11 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
 - **Bù trễ:** cướp và chặn xét theo vị trí người chơi đã thấy, lùi tối đa 9 tick (150 ms, `lag_comp_ticks`).
 - **Phòng chờ** (`VersusLobby`, Figma 62:58): Đội Đỏ / Đội Xanh lá, Đổi đội, Sẵn sàng; người vào đầu là chủ trận và bấm
   Bắt đầu khi mọi người sẵn sàng. Ghế trống do máy chơi, trận đó **không tính Elo**. Mời người trong phòng. Phải đứng ở
-  sân mới mở được phòng chờ.
+  sân mới mở được phòng chờ, trừ người được mời.
+- **Lời mời (PD-083):** người được mời đang đi dạo thấy thẻ "… mời bạn đấu 1v1 ở sân bóng rổ" với **Đồng ý** / **Bỏ
+  qua** (tự ẩn sau 15 giây); Đồng ý là vào thẳng phòng chờ đó dù đang ở đâu trong phòng. Người đang bận (menu, hội
+  thoại, minigame) chỉ nhận dòng thông báo. Lời mời có hiệu lực 10 phút cho đúng phòng chờ đó. Khách không có màn Kiểu
+  đấu: Quay lại là rời hẳn, Đấu lại là xin vào lại phòng chờ cũ.
 - **Người xem:** sân đang có trận thì người khác chỉ vào xem; người xem nhận snapshot và không gửi gì.
 - **Rớt mạng:** ghế giữ theo tài khoản; máy chơi thay; vào lại trong 30 giây thì nhận lại ghế. Quá hạn hoặc bấm Rời trận
   là rời trận: tính thua và trận kết thúc ngay.

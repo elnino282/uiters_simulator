@@ -51,6 +51,8 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var items: Array[ItemDefinition] = []
 
 var api: SceneMultiplayer
+## The protocol version this server speaks (PD-082; tests set another one to play a newer server).
+var protocol_version: int = NetProtocol.VERSION
 var rng := RandomNumberGenerator.new()
 var chat: ServerChat
 var login: ServerLogin
@@ -103,6 +105,12 @@ func start() -> Error:
 	api = SceneMultiplayer.new()
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
+	# PD-082: both sides say their protocol version before any RPC. A peer with another version (or an old build that
+	# says nothing) is never completed, so SceneMultiplayer drops it after auth_timeout.
+	api.auth_callback = func(id: int, data: PackedByteArray) -> void:
+		if NetProtocol.matches(data, protocol_version):
+			api.complete_auth(id)
+	api.peer_authenticating.connect(func(id: int) -> void: api.send_auth(id, NetProtocol.hello(protocol_version)))
 	chat = ServerChat.new(lobby, ChatRules.load_words())
 	if not accounts.is_open() and not accounts.open(db_path):
 		push_error("NetServer: cannot open the accounts database at %s; logins will be refused" % db_path)

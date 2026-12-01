@@ -63,6 +63,8 @@ const PRIVATE_LEVEL := &"private"
 const CONNECTED_TEXT := "Đã kết nối máy chủ"
 const FAILED_TEXT := "Không kết nối được máy chủ"
 const LOST_TEXT := "Mất kết nối máy chủ"
+## The server speaks another protocol version (PD-082): this page is an old build.
+const OUTDATED_TEXT := "Game vừa có bản mới"
 
 @export var player: Node2D
 @export var lobby: NetLobby
@@ -70,6 +72,8 @@ const LOST_TEXT := "Mất kết nối máy chủ"
 @export var server_url: String = ""
 
 var api: SceneMultiplayer
+## True after a connection the server answered with another protocol version (PD-082); a new connect_to() clears it.
+var outdated: bool = false
 ## The lobby's friends channel (G10).
 var friends: NetFriends:
 	get:
@@ -84,6 +88,8 @@ var away: bool:
 	get:
 		return level_id != &""
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
+## The server completed the version handshake of this connection.
+var _accepted: bool = false
 var _since_send: float = 0.0
 ## Piano notes waiting for the next batch: [t_ms, midi, t_ms, midi, …].
 var _piano_notes: PackedInt32Array = PackedInt32Array()
@@ -121,6 +127,10 @@ func connect_to(url: String) -> Error:
 	api = SceneMultiplayer.new()
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
+	outdated = false
+	_accepted = false
+	api.auth_callback = _on_auth
+	api.peer_authenticating.connect(func(id: int) -> void: api.send_auth(id, NetProtocol.hello()))
 	api.connected_to_server.connect(_on_connected)
 	api.connection_failed.connect(_on_failed)
 	api.server_disconnected.connect(_on_lost)
@@ -137,8 +147,9 @@ func connect_to(url: String) -> Error:
 	return OK
 
 
+## True once the connection is open and both sides agreed on the protocol version (PD-082): RPCs may be sent.
 func is_online() -> bool:
-	return api != null and api.multiplayer_peer != null \
+	return api != null and _accepted and api.multiplayer_peer != null \
 		and api.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 
@@ -279,6 +290,7 @@ func _level_position() -> Vector2:
 
 
 func _on_connected() -> void:
+	_accepted = true
 	notice.emit(CONNECTED_TEXT)
 	connected.emit()
 
@@ -286,6 +298,16 @@ func _on_connected() -> void:
 func _disconnect_if_same(target_api: SceneMultiplayer) -> void:
 	if api == target_api:
 		disconnect_from_server()
+
+
+## The server's hello (PD-082): the same version completes the connection; another one marks this build as outdated
+## and the connection is dropped, which the shell hears as connect_failed.
+func _on_auth(id: int, data: PackedByteArray) -> void:
+	if NetProtocol.matches(data):
+		api.complete_auth(id)
+	else:
+		outdated = true
+		_on_failed()
 
 
 func _on_failed() -> void:

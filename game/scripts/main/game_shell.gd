@@ -43,6 +43,7 @@ const SELF_NAME := "Bạn"
 @export var toast: Toast
 @export var chat_panel: ChatPanel
 @export var emote_bar: EmoteBar
+@export var invite_card: InviteCard
 @export var key_hints: Control
 @export var touch_hud: CampusTouchHud
 ## Where the display name is remembered (tests use their own file).
@@ -137,6 +138,9 @@ func _ready() -> void:
 	basketball.items_received.connect(_on_items_received)
 	basketball.settings = LocalSettings.new(settings_path)
 	basketball.versus.notice.connect(toast.show_message)
+	basketball.versus.invited.connect(_on_versus_invited)
+	invite_card.accepted.connect(func(court: StringName, match_mode: StringName) -> void:
+		basketball.versus.accept_invite(court, match_mode))
 	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	basketball.player_look = basketball.versus.player_look
 	basketball.player_name = _player_name
@@ -483,6 +487,15 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 			sender.say(text)
 
 
+## An invitation into a versus lobby (PD-083): a card with Đồng ý while the player walks around; a busy player (a
+## menu, a dialogue, a minigame) gets the line as a notice, as before.
+func _on_versus_invited(text: String, court: StringName, match_mode: StringName) -> void:
+	if _in_room and gameplay.modes.is_exploring():
+		invite_card.offer(text, court, match_mode)
+	else:
+		toast.show_message(text)
+
+
 ## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room.
 func _refresh_bottom_hud() -> void:
 	var free := gameplay.modes.is_exploring() or _chat_holds_menu
@@ -496,6 +509,8 @@ func _refresh_bottom_hud() -> void:
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
 	emote_bar.visible = _in_room and free
+	if not (_in_room and gameplay.modes.is_exploring()):
+		invite_card.dismiss()
 	# The top-left corner holds one big panel at a time: the open quest card, or the room with the quest chip under
 	# it. Neither shows under an overlay (a menu, the map, a minigame).
 	var tracker := quest_hud as QuestHud

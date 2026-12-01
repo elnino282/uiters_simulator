@@ -18,7 +18,7 @@ func _init(client: NetClient, connection_screen: ConnectionScreen, mode_controll
 	net = client
 	screen = connection_screen
 	modes = mode_controller
-	net.connect_failed.connect(_open.bind(NetClient.FAILED_TEXT))
+	net.connect_failed.connect(_on_failed)
 	net.connection_lost.connect(_open.bind(NetClient.LOST_TEXT))
 	net.connected.connect(_on_connected)
 	screen.retry_requested.connect(_on_retry)
@@ -28,10 +28,19 @@ func _init(client: NetClient, connection_screen: ConnectionScreen, mode_controll
 func _open(title: String) -> void:
 	# Another overlay may hold the controls (a minigame, a dialogue): the screen still shows above it.
 	_holds_menu = modes.request(ModeController.Mode.MENU) or _holds_menu
-	screen.open(title)
+	screen.open(title, true, net.outdated)
 
 
+## An old build (PD-082) is told to load the page again; anything else may try again.
+func _on_failed() -> void:
+	_open(NetClient.OUTDATED_TEXT if net.outdated else NetClient.FAILED_TEXT)
+
+
+## Thử lại connects again; for an old build on the Web it loads the page again, which brings the new build.
 func _on_retry() -> void:
+	if net.outdated and OS.has_feature("web"):
+		JavaScriptBridge.eval("window.location.reload()")
+		return
 	net.connect_to(net.server_url)
 
 
