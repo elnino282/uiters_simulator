@@ -4729,7 +4729,7 @@ metadata/note = "Ném bóng entry points (G6a) at the two courts behind Tòa C, 
 position = Vector2(371, -1848)
 subject_id = &"court_basketball_1"
 prompt = "Chơi bóng rổ"
-marker_height = 54.0
+marker_height = 78.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_1"
 
@@ -4737,7 +4737,7 @@ court_id = &"loc_basketball_court_1"
 position = Vector2(227, -1990)
 subject_id = &"court_basketball_2"
 prompt = "Chơi bóng rổ"
-marker_height = 54.0
+marker_height = 78.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_2"
 
@@ -4757,7 +4757,7 @@ metadata/note = "UIT Badminton entry points (PD-074 part b) at the two court are
 position = Vector2(-2156, -2064)
 subject_id = &"court_badminton_1"
 prompt = "Chơi cầu lông"
-marker_height = 54.0
+marker_height = 78.0
 game_id = &"badminton"
 court_id = &"loc_badminton_court_1"
 
@@ -4765,7 +4765,7 @@ court_id = &"loc_badminton_court_1"
 position = Vector2(-2068, -1783)
 subject_id = &"court_badminton_2"
 prompt = "Chơi cầu lông"
-marker_height = 54.0
+marker_height = 78.0
 game_id = &"badminton"
 court_id = &"loc_badminton_court_2"
 
@@ -4785,7 +4785,7 @@ metadata/note = "Head football entry point (PD-066) at its Sign, mid way along t
 position = Vector2(30, -2175)
 subject_id = &"pitch_football"
 prompt = "Chơi bóng đá"
-marker_height = 54.0
+marker_height = 78.0
 game_id = &"football"
 court_id = &"loc_football_pitch"
 
