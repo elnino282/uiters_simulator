@@ -1,0 +1,144 @@
+class_name OnlineScreensWiring
+extends RefCounted
+## The online screens before and between rooms (G3, PD-088), created by the shell. Once the client connects the login
+## screen holds the controls (MENU), unless a saved session or a lost connection being picked up logs in by itself;
+## the room screen follows until a room is joined. Đăng xuất (room screen, Cài đặt) ends the session and goes to the
+## title screen; Đổi phòng (Cài đặt) opens the room screen over the game, with Quay lại. The shell keeps the account's
+## look and the character creator, and opens the room screen through open_rooms().
+
+var net: NetClient
+var session: SessionWiring
+var login_screen: LoginScreen
+var room_screen: RoomScreen
+var modes: ModeController
+var settings_path: String
+## Closes the Esc menu (MenuWiring, set by the shell once it exists).
+var menu: MenuWiring
+## Picks a lost connection up (set by the shell through bind_connection()).
+var connection: ConnectionWiring
+## Whether the player is in a room: () -> bool.
+var in_room: Callable
+## Updates the bottom HUD after the room screen opens or closes over the game: () -> void.
+var refresh_hud: Callable
+## Where Đăng xuất goes; tests clear it to stay in the shell.
+var logout_scene: String = PauseMenu.TITLE_SCENE
+## The account's display name: the room screen opens with it and a join or a new room sends it.
+var display_name: String = ""
+## The server's last auth_info, [dev_login, client_id]: the login screen opens with it when a resume stops.
+var _auth_info: Array = []
+## True while the room screen is open over a room the player is still in (Đổi phòng).
+var _switching_room := false
+
+
+func _init(client: NetClient, session_wiring: SessionWiring, login: LoginScreen, rooms: RoomScreen,
+		mode_controller: ModeController, local_settings_path: String) -> void:
+	net = client
+	session = session_wiring
+	login_screen = login
+	room_screen = rooms
+	modes = mode_controller
+	settings_path = local_settings_path
+	net.auth_info.connect(_on_auth_info)
+	net.login_refused.connect(_on_login_refused)
+	login_screen.dev_login_requested.connect(net.login_dev)
+	login_screen.token_received.connect(net.login_google)
+	net.room_info.connect(room_screen.set_room_info)
+	net.join_refused.connect(room_screen.show_refusal)
+	net.room_joined.connect(func(_code: String) -> void: _switching_room = false)
+	net.disconnected.connect(func() -> void: _switching_room = false)
+	room_screen.join_requested.connect(_on_join_requested)
+	room_screen.create_requested.connect(_on_create_requested)
+	room_screen.logout_requested.connect(logout)
+	room_screen.back_requested.connect(close_room_switch)
+
+
+func bind_connection(wiring: ConnectionWiring) -> void:
+	connection = wiring
+	connection.resume_stopped.connect(_on_resume_stopped)
+
+
+func open_rooms(name: String) -> void:
+	room_screen.open(name)
+	net.request_rooms()
+
+
+## Đăng xuất (Cài đặt or the room screen): the session ends on the server and on this device (PD-088), then the title
+## screen (there is no local save, PD-048). The server closes the connection; after LOGOUT_WAIT this closes it anyway.
+func logout() -> void:
+	menu.close()
+	session.forget()
+	GoogleSignInWeb.sign_out()
+	net.logout()
+	var tree := room_screen.get_tree()
+	var deadline := Time.get_ticks_msec() + int(SessionWiring.LOGOUT_WAIT * 1000.0)
+	while net.is_online() and Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+	net.disconnect_from_server()
+	if not logout_scene.is_empty():
+		tree.change_scene_to_file(logout_scene)
+
+
+## Đổi phòng in Cài đặt: the room screen over the game; the player stays in its room until it joins another one.
+func switch_room() -> void:
+	menu.close()
+	if not in_room.call() or not modes.request(ModeController.Mode.MENU):
+		return
+	_switching_room = true
+	room_screen.open(display_name, true)
+	net.request_rooms()
+	refresh_hud.call()
+
+
+## Quay lại on the room screen opened by Đổi phòng.
+func close_room_switch() -> void:
+	if not _switching_room:
+		return
+	_switching_room = false
+	room_screen.close()
+	modes.release(ModeController.Mode.MENU)
+	refresh_hud.call()
+
+
+func _on_auth_info(dev_login: bool, client_id: String) -> void:
+	_auth_info = [dev_login, client_id]
+	# A lost connection being picked up logs in by itself (ConnectionWiring); so does a saved session (PD-088).
+	if connection != null and connection.is_resuming() and connection.resume_login():
+		return
+	if session.try_saved():
+		return
+	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
+
+
+## A refused saved session is forgotten and the login screen opens; only a reason worth telling is shown there.
+func _on_login_refused(reason: LoginRules.Refusal) -> void:
+	if session.is_trying():
+		session.refused(reason)
+		if _auth_info.size() == 2:
+			login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
+		if reason != LoginRules.Refusal.SESSION_EXPIRED:
+			login_screen.show_refusal(reason)
+		return
+	login_screen.show_refusal(reason)
+
+
+## Picking a lost connection up stopped: the player goes on from the login screen or the room screen.
+func _on_resume_stopped(at_login: bool, refusal: RoomRules.Refusal) -> void:
+	if at_login and _auth_info.size() == 2:
+		login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
+	elif not at_login:
+		open_rooms(display_name)
+		# Opening clears the line: say again why the room was refused.
+		if refusal != RoomRules.Refusal.NONE:
+			room_screen.show_refusal(refusal)
+
+
+func _on_join_requested(name: String, code: String) -> void:
+	LocalSettings.new(settings_path).set_display_name(name)
+	display_name = name
+	net.join(name, code)
+
+
+func _on_create_requested(name: String, listed: bool) -> void:
+	LocalSettings.new(settings_path).set_display_name(name)
+	display_name = name
+	net.create_room(name, listed)

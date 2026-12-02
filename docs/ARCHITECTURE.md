@@ -64,7 +64,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `BasketballWiring`, `PianoWiring`, `FootballWiring`,
 `BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
-`DailyWiring`, `PlayerCardWiring`, `DrlWiring` and `SessionWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `ChatWiring` sends
+`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring` and `OnlineScreensWiring` (`scripts/main/` and
+`scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room screens (auth_info, a refused login, a
+stopped resume, join and create with the display name it keeps), Đăng xuất and Đổi phòng; the shell keeps the
+account's look and the character creator. `ChatWiring` sends
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
@@ -187,9 +190,9 @@ to that client only (`NetLobby.send_session`); the server keeps only its SHA-256
 every session login). A later login of kind `session` (`NetLobby.LOGIN_SESSION`) skips Google; an unknown or expired
 token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google login for the session, so the
 automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
-`LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), tries it on `auth_info`, and
-forgets it when it is refused. Đăng xuất (Cài đặt, room screen) sends `_logout`: the server deletes the session, takes
-the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
+`LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build); `OnlineScreensWiring` tries it
+on `auth_info`, and `SessionWiring` forgets it when it is refused. Đăng xuất (Cài đặt, room screen) sends `_logout`:
+the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
 connection; the client does not treat that as a lost connection, signs Google out on the Web
 (`GoogleSignInWeb.sign_out`) and changes to the title scene. Đổi phòng opens the `RoomScreen` over the game with
 Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
