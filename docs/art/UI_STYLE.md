@@ -608,7 +608,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
   đó. Thanh emote thành lưới 3×2 ô 44×44 với icon 2× (32×32) (vẫn ở x 245), không đè khung chat, cần gạt hay lưới nút phải.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
   cảm ứng chỉ hiện sơ đồ mini và mẹo theo tên nút (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
-  và ẩn `Đã hiểu, vào trận`); Piano
+  và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
   `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
 
 ## 13. Figma

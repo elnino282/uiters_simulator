@@ -27,6 +27,8 @@ const SUPER_RED := Color("c46c56")
 @onready var _pc_columns: Control = $Panel/Rows/Columns
 @onready var _android_columns: Control = %AndroidColumns
 @onready var _touch_soon: Control = %TouchSoon
+@onready var _panel: Control = $Panel
+@onready var _panel_bottom: float = $Panel.offset_bottom
 var _touch_enabled: bool = false
 var _can_start: bool = true
 var _mini_layout: Control
@@ -132,6 +134,20 @@ func _show_start() -> void:
 	(%Start as Button).visible = _can_start and playable
 	if not playable:
 		(%Tutorial as Button).hide()
+	# Nothing to start: no button row, and the paper ends under the tips instead of leaving half of it empty.
+	$Panel/Rows/Actions.visible = playable
+	$Panel/Rows/Spacer.visible = playable
+	if _panel == null:
+		return
+	_panel.offset_bottom = _panel_bottom
+	if not playable:
+		_shorten_panel.call_deferred()
+
+
+## After the rows are sorted: a wrapping line that was hidden has no width before, and measures one word per line.
+func _shorten_panel() -> void:
+	if _touch_enabled and not android_enabled:
+		_panel.size = Vector2(_panel.size.x, 0.0)
 
 
 ## `can_start` shows "Đã hiểu, vào trận" and Học chơi; false when the page is read during a match (only back). A
