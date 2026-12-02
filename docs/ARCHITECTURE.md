@@ -63,7 +63,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `BasketballWiring`, `PianoWiring`, `FootballWiring`,
-`BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `ChatWiring`, `FriendsWiring`, `ConnectionWiring`,
+`BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
 `DailyWiring`, `PlayerCardWiring` and `DrlWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `ChatWiring` sends
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level.
@@ -190,6 +190,11 @@ or `deploy/ctl.sh mod <command>`): `reports`, `done`, `find`, `mute`/`unmute` (h
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
 hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
+**Meeting invitations (PD-085).** The `MiniCard`'s Rủ chơi sends `NetFriends.meet(peer, spot)` (places in
+`MeetRules`); `ServerFriends.meet` checks and forwards it, `meet_reply` tells the inviter "coming" or "busy" once.
+`MeetWiring` (shell) shows the offer on `InviteCard` and, on Đồng ý, points `GuidanceWiring.set_meet_target` at the play
+spot or the inviter until the player arrives. The profile card carries `common` (same major, same cohort).
+
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
@@ -210,7 +215,7 @@ Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match cha
 
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,
-`moderation_test`,
+`moderation_test`, `meet_test`,
 `elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`.
 
 ## 4. Campus

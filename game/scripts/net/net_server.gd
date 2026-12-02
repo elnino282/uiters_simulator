@@ -265,6 +265,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	login.forget(peer_id)
 	friends.presence_changed(account)
 	moderation.forget(account)
+	friends.forget(peer_id)
 	scores.forget(peer_id)
 	drl.forget(peer_id)
 	peer_left.emit(peer_id)
@@ -449,13 +450,17 @@ func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var row := accounts.player(other)
 	var state := drl.state(other, int(drl.clock.call()))
 	var friendship := accounts.friendship(me, other)
+	var mine := accounts.player(me)
+	# What the two share (PD-085): the mini card's line that helps start a conversation.
+	var common := MeetRules.common(str(mine.get("major", "")), str(row.get("major", "")),
+			int(drl.state(me, int(drl.clock.call())).cohort), int(state.cohort))
 	var friend := "none"
 	if not friendship.is_empty():
 		friend = "friend" if int(friendship.status) == AccountStore.FRIEND_ACCEPTED else "pending"
 	lobby.send_profile(peer_id, JSON.stringify({"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
 			"major": str(row.get("major", "")), "mssv": state.mssv, "cohort": state.cohort, "badge": state.badge,
 			"title": daily.title_of(other_peer), "drl": state.drl, "avatar_json": str(row.get("avatar_json", "")),
-			"friend": friend}))
+			"friend": friend, "common": Array(common)}))
 
 
 ## The title choice and title items of an account (G12b) for ServerDaily's title.

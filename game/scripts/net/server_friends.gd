@@ -7,7 +7,9 @@ extends RefCounted
 ## to wait before asking the same player again. Every change sends the fresh list to both players if they are online. The list says where each
 ## friend is: offline, or online with its room ("UIT", or a private room without its code). A friend in the same
 ## room can be invited to play: into the match lobby the player sits in (ServerMatches, with the court), or, without
-## a lobby, with a plain notice; both are rate-limited.
+## a lobby, with a plain notice; both are rate-limited. Meeting invitations (PD-085) go to any room member: the
+## player names a place (MeetRules), the member gets a card and answers; the inviter is told "coming" or "busy". No
+## invitation crosses a block, and an answer counts only for an invitation still waiting.
 
 const PUBLIC_ROOM := "Phòng UIT"
 const PRIVATE_ROOM := "Phòng riêng"
@@ -29,6 +31,10 @@ var uptime: Callable = RemotePlayer.now
 var _limit := RateLimit.new(1.0 / 3.0, 3.0)
 ## Invitations to play without a lobby: one every five seconds per account, two at once (as ServerMatches).
 var _invites := RateLimit.new(0.2, 2.0)
+## Meeting invitations: one every five seconds per account, two at once.
+var _meets := RateLimit.new(0.2, 2.0)
+## Invited peer → [inviter peer, uptime the invitation lapses].
+var _meet_waiting: Dictionary[int, Array] = {}
 ## "<asker>|<asked>" → when the asked one declined; the asker waits, the one who declined may still ask.
 var _declined: Dictionary[String, float] = {}
 
@@ -47,6 +53,8 @@ func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLog
 	net.answered.connect(answer)
 	net.removal_requested.connect(remove)
 	net.invite_requested.connect(invite)
+	net.meet_requested.connect(meet)
+	net.meet_replied.connect(meet_reply)
 
 
 ## The peer's list: friends with where they are, and the requests in both directions.
@@ -150,6 +158,40 @@ func invite(peer_id: int, other: int) -> void:
 		net.send_event(target, "play", str(name_of.call(peer_id)))
 	else:
 		net.send_refused(peer_id, FriendRules.Refusal.TOO_FAST)
+
+
+## The peer asks the member `target` of its room to come to `spot`.
+func meet(peer_id: int, target: int, spot: String) -> void:
+	var me := login.account_of(peer_id)
+	var other := login.account_of(target)
+	var code: String = room_of.call(peer_id)
+	if me == 0 or other == 0 or target == peer_id or code.is_empty() or room_of.call(target) != code \
+			or not MeetRules.is_spot(spot):
+		net.send_refused(peer_id, FriendRules.Refusal.NOT_HERE)
+		return
+	if bool(blocked.call(me, other)):
+		net.send_refused(peer_id, FriendRules.Refusal.BLOCKED)
+		return
+	if not _meets.allow(me, float(uptime.call())):
+		net.send_refused(peer_id, FriendRules.Refusal.TOO_FAST)
+		return
+	_meet_waiting[target] = [peer_id, float(uptime.call()) + MeetRules.ANSWER_SECONDS + 5.0]
+	net.send_meet(target, peer_id, str(name_of.call(peer_id)), spot)
+
+
+## The peer answers the meeting invitation `inviter` sent it.
+func meet_reply(peer_id: int, inviter: int, accept: bool) -> void:
+	var waiting: Array = _meet_waiting.get(peer_id, [])
+	if waiting.is_empty() or int(waiting[0]) != inviter or float(uptime.call()) > float(waiting[1]):
+		return
+	_meet_waiting.erase(peer_id)
+	if room_of.call(inviter) == room_of.call(peer_id):
+		net.send_event(inviter, "coming" if accept else "busy", str(name_of.call(peer_id)))
+
+
+## A peer that left has no invitation waiting.
+func forget(peer_id: int) -> void:
+	_meet_waiting.erase(peer_id)
 
 
 ## A player came online, changed room or went offline: its friends who are online get their lists again.

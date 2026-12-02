@@ -17,12 +17,18 @@ signal invite_requested(peer_id: int, account_id: int)
 signal block_requested(peer_id: int, target: int)
 signal unblock_requested(peer_id: int, account_id: int)
 signal report_requested(peer_id: int, target: int, reason: int)
+## Meeting invitations (PD-085): a player asks a room member to come to a place (MeetRules), the member answers.
+signal meet_requested(peer_id: int, target: int, spot: String)
+signal meet_replied(peer_id: int, inviter: int, accept: bool)
+## Client side: `inviter` (a peer) asks the player to come to `spot`.
+signal meet_received(inviter: int, display_name: String, spot: String)
 ## Client side: {friends: [{id, name, online, room, here, peer}], incoming: [{id, name}], outgoing: [{id, name}],
 ## blocked: [{id, name}]}; `here` is true and `peer` the friend's peer id when it is in the player's room.
 signal friends_received(data: Dictionary)
 signal refused(reason: int)
 ## "asked" (someone sent a request), "accepted" (someone accepted one), "play" (a friend invites to play), "blocked"
-## (the player's block is saved) or "reported" (its report is saved), with that player's name.
+## (the player's block is saved), "reported" (its report is saved), "coming" or "busy" (the answer to the player's
+## meeting invitation), with that player's name.
 signal event_received(kind: String, display_name: String)
 
 
@@ -58,6 +64,16 @@ func unblock(account_id: int) -> void:
 ## Reports the room member `peer` for `reason` (ModerationRules.Reason).
 func report(peer: int, reason: int) -> void:
 	_report.rpc_id(1, peer, reason)
+
+
+## Asks the room member `peer` to come to `spot` (MeetRules.SPOTS).
+func meet(peer: int, spot: String) -> void:
+	_meet.rpc_id(1, peer, spot)
+
+
+## Answers the meeting invitation of `inviter`.
+func meet_reply(inviter: int, accept: bool) -> void:
+	_meet_reply.rpc_id(1, inviter, accept)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -108,6 +124,18 @@ func _report(peer: int, reason: int) -> void:
 		report_requested.emit(multiplayer.get_remote_sender_id(), peer, reason)
 
 
+@rpc("any_peer", "call_remote", "reliable")
+func _meet(peer: int, spot: String) -> void:
+	if multiplayer.is_server():
+		meet_requested.emit(multiplayer.get_remote_sender_id(), peer, spot)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _meet_reply(inviter: int, accept: bool) -> void:
+	if multiplayer.is_server():
+		meet_replied.emit(multiplayer.get_remote_sender_id(), inviter, accept)
+
+
 # --- server → client ---
 
 func send_friends(peer_id: int, data: Dictionary) -> void:
@@ -120,6 +148,10 @@ func send_refused(peer_id: int, reason: int) -> void:
 
 func send_event(peer_id: int, kind: String, display_name: String) -> void:
 	_event.rpc_id(peer_id, kind, display_name)
+
+
+func send_meet(peer_id: int, inviter: int, display_name: String, spot: String) -> void:
+	_meet_offer.rpc_id(peer_id, inviter, display_name, spot)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -137,3 +169,8 @@ func _refused(reason: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _event(kind: String, display_name: String) -> void:
 	event_received.emit(kind, display_name)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _meet_offer(inviter: int, display_name: String, spot: String) -> void:
+	meet_received.emit(inviter, display_name, spot)

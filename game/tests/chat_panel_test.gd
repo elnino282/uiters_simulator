@@ -66,6 +66,8 @@ func _test_panel() -> void:
 	await _press(&"chat_open")
 	check(panel.is_open() and input.has_focus() and opened.size() == 1, "T or Enter opens the field and focuses it")
 	await ticks(1)
+	check(input.is_editing(), "and starts editing it, so the Web build's text input (IME) is on after a key")
+	await ticks(1)
 	check(not panel.is_folded() and not hint.visible and log.visible and panel.theme_type_variation == &"OnlinePanel", "Open, it is the whole box")
 	check_eq(log.size.y, ChatPanel.LOG_HEIGHT, "with six lines of log")
 	check_eq(log.mouse_filter, Control.MOUSE_FILTER_STOP, "that the wheel scrolls")

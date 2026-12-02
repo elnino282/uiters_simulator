@@ -91,6 +91,8 @@ var _saving_look := false
 var player_card: PlayerCardWiring
 ## The chat box, the emote bar and the bubbles over the speakers (G2c).
 var chat: ChatWiring
+## Meeting invitations: Rủ chơi on the mini card, the invite card's answer and the pointer to the place (PD-085).
+var meet: MeetWiring
 ## Milestone rewards waiting until the player is free to see them (not in a minigame or a menu).
 var _pending_rewards: Array[Dictionary] = []
 var _just_graduated := false
@@ -197,6 +199,11 @@ func _ready() -> void:
 		daily.changed.connect(_show_decor)
 	if mini_card != null and player_picker != null:
 		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast, chat)
+		meet = MeetWiring.new(net, mini_card, invite_card, toast,
+				func() -> LevelFacade: return _facade if _facade != null and is_instance_valid(_facade) else null,
+				func() -> GuidanceWiring: return gameplay.guidance,
+				func() -> bool: return _in_room and gameplay.modes.is_exploring(),
+				func() -> Player: return gameplay.player)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
@@ -243,6 +250,8 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	_show_decor()
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
+	if meet != null:
+		meet.level_loaded(facade)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade)
 	classroom.bind_level(facade)

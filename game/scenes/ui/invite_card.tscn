@@ -48,3 +48,11 @@ size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"OnlineButton"
 text = "Bỏ qua"
+
+[node name="Countdown" type="ColorRect" parent="Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 2)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.768627, 0.423529, 0.337255, 1)

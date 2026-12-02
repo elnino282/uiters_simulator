@@ -5,12 +5,15 @@ extends PanelContainer
 ## "Kết bạn" when the two are not friends yet ("Đã là bạn", "Đã gửi lời mời" otherwise). It stands beside the player,
 ## inside the screen's safe margin. A second row keeps the player safe (PD-084): Ẩn tin hides that player's chat for
 ## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons.
+## Rủ chơi (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
+## says what the two share (the server's `common`: Cùng ngành, Cùng khóa).
 ## Only a view: the signals ask the shell to send the request, hide the chat or report.
 
 signal friend_requested(display_name: String)
 signal hide_toggled(peer_id: int, hidden: bool)
 signal block_requested(peer_id: int, display_name: String)
 signal report_requested(peer_id: int, display_name: String, reason: int)
+signal meet_requested(peer_id: int, display_name: String, spot: String)
 
 const FRIEND := "Đã là bạn"
 const PENDING := "Đã gửi lời mời"
@@ -22,6 +25,8 @@ const BLOCK := "Chặn"
 const BLOCK_CONFIRM := "Bấm lần nữa để chặn"
 const REPORT := "Báo cáo"
 const REPORT_CANCEL := "Hủy"
+const MEET := "Rủ chơi"
+const MEET_COLUMNS := 3
 const LINE_FORMAT := "%s · %d ĐRL"
 const SAFE := Rect2(8, 8, 624, 344)
 const GAP := 14.0
@@ -41,6 +46,11 @@ var _reasons: HBoxContainer
 var _hide: Button
 var _block: Button
 var _hidden: bool = false
+## The places in rows of MEET_COLUMNS, so the card keeps its width.
+var _meet_row: GridContainer
+var _common: Label
+## [[spot id, label]] the Rủ chơi row offers.
+var _spots: Array = [[MeetRules.HERE, MeetRules.label(MeetRules.HERE)]]
 var _block_armed: bool = false
 
 
@@ -69,6 +79,11 @@ func _ready() -> void:
 	info.add_child(_line)
 	_title = _label(11)
 	info.add_child(_title)
+	_common = Label.new()
+	_common.name = "Common"
+	_common.theme_type_variation = &"OnlineMeta"
+	_common.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_common)
 	var actions := HBoxContainer.new()
 	actions.name = "Actions"
 	actions.add_theme_constant_override(&"separation", 8)
@@ -81,6 +96,17 @@ func _ready() -> void:
 		friend_requested.emit(str(profile.get("name", "")))
 		_show_friend("pending"))
 	actions.add_child(_add)
+	var meet := Button.new()
+	meet.name = "Meet"
+	meet.text = MEET
+	meet.theme_type_variation = &"OnlinePrimary"
+	meet.focus_mode = Control.FOCUS_NONE
+	meet.pressed.connect(func() -> void:
+		_fill_meet_row()
+		_safety.hide()
+		_reasons.hide()
+		_meet_row.show())
+	actions.add_child(meet)
 	_state = _label(10)
 	actions.add_child(_state)
 	var hint := Label.new()
@@ -117,6 +143,13 @@ func _ready() -> void:
 	_small_button("Cancel", REPORT_CANCEL, func() -> void:
 		_reasons.hide()
 		_safety.show(), _reasons)
+	_meet_row = GridContainer.new()
+	_meet_row.name = "MeetRow"
+	_meet_row.columns = MEET_COLUMNS
+	_meet_row.add_theme_constant_override(&"h_separation", 4)
+	_meet_row.add_theme_constant_override(&"v_separation", 4)
+	_meet_row.hide()
+	rows.add_child(_meet_row)
 
 
 ## Shows another player's card beside `near` (its head on the screen): {peer, name, major, mssv, cohort, badge,
@@ -129,6 +162,10 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 	_block.text = BLOCK
 	_safety.show()
 	_reasons.hide()
+	_meet_row.hide()
+	var common: Array = data.get("common", [])
+	_common.text = " · ".join(PackedStringArray(common))
+	_common.visible = not common.is_empty()
 	_card.show_card({"name": str(data.get("name", "")), "major": MAJORS.name_of(StringName(str(data.get("major", "")))),
 			"mssv": str(data.get("mssv", "")), "cohort": int(data.get("cohort", 0))})
 	_card.show_look(AvatarLook.from_json(str(data.get("avatar_json", "")), load("res://data/avatar/avatar_catalog.tres")))
@@ -159,6 +196,34 @@ func _show_friend(state: String) -> void:
 	_add.visible = state == "none"
 	_state.visible = state != "none"
 	_state.text = FRIEND if state == "friend" else PENDING
+
+
+## The places Rủ chơi offers: [[spot id, label]], the player's own spot first (MeetWiring, from the level).
+func set_meet_spots(spots: Array) -> void:
+	_spots = spots
+
+
+func _fill_meet_row() -> void:
+	for child in _meet_row.get_children():
+		_meet_row.remove_child(child)
+		child.queue_free()
+	for entry: Array in _spots:
+		var spot := str(entry[0])
+		_small_button("Spot_" + spot, str(entry[1]), func() -> void:
+			meet_requested.emit(peer(), str(profile.get("name", "")), spot)
+			hide(), _meet_row)
+	_small_button("MeetCancel", REPORT_CANCEL, func() -> void:
+		_meet_row.hide()
+		_safety.show()
+		_fit_on_screen.call_deferred(), _meet_row)
+	_fit_on_screen.call_deferred()
+
+
+## Shrinks to what shows and stays inside the safe margin (the rows change height).
+func _fit_on_screen() -> void:
+	reset_size()
+	position = Vector2(clampf(position.x, SAFE.position.x, SAFE.end.x - size.x),
+			clampf(position.y, SAFE.position.y, SAFE.end.y - size.y)).round()
 
 
 ## A button in the safety row (or `parent`), named `node_name`.
