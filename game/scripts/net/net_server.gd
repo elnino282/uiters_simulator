@@ -96,6 +96,10 @@ var _campus_position: Dictionary[int, Vector2] = {}
 func _ready() -> void:
 	if start_on_ready:
 		var args := OS.get_cmdline_user_args()
+		# `-- --mod <command>`: the owner's moderation command (PD-084) on the database, then quit; no server starts.
+		if args.has(ModerationCli.MOD_FLAG):
+			get_tree().quit(ModerationCli.main(args))
+			return
 		dev_login = NetConfig.dev_login(args)
 		db_path = NetConfig.db_path(args)
 		client_id = NetConfig.google_client_id(args)

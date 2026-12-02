@@ -131,8 +131,9 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
 - A tab left open across a deploy keeps the old client. When the deploy raised `NetProtocol.VERSION` (PD-082) that
   tab is refused and told to reload; a deploy that changes no RPC leaves the old client running until reloaded.
 - The VPS is a laptop on home Wi-Fi: uptime depends on power and Wi-Fi (lid close is ignored, it runs on AC).
-- `deploy/ctl.sh mod` runs the exported server binary with `--script` inside the running container; it has not been
-  tried on the VPS yet (the same script runs with the editor binary locally). A ban stops the next login and mutes the
-  player at once; there is no kick.
+- `deploy/ctl.sh mod` runs the server binary inside the running container as `-- --db /data/uiters.db --mod <command>`:
+  the binary runs the command and quits before it listens. (An exported build ignores `--script`: run that way it
+  started a second server that could not listen and never quit.) A ban stops the next login and mutes the player at
+  once; there is no kick.
 - Backups live on the same disk. Copy them off the machine from time to time:
   `rsync -a vps:apps/uiters/backups/ ~/Backups/uiters/`.

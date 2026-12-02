@@ -187,8 +187,9 @@ the invite list of the versus lobby.
 **Moderation (PD-084).** `NetFriends` also carries `_block` and `_report` (a room member, by peer) and `_unblock`
 (by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`
 and `ServerMatches` the check. `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
-database with `ModerationCli` (`godot --headless --script res://scripts/net/moderation_cli.gd -- --db <file> <command>`,
-or `deploy/ctl.sh mod <command>`): `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
+database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
+hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
+`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
 hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
