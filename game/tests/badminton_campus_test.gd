@@ -30,6 +30,7 @@ func run_tests() -> void:
 	badminton.match_finished.connect(func(court: StringName, summary: Dictionary) -> void: _reports.append([court, summary]))
 	physics_frame.connect(_drive)
 	_test_entries()
+	await _test_nameplate_height()
 	await _test_keys_idle()
 	await _test_flow()
 	await _test_match()
@@ -61,6 +62,26 @@ func _entries() -> Array[MinigameEntry]:
 func _press(button: Node) -> void:
 	(button as Button).pressed.emit()
 	await ticks(2)
+
+
+## The signs are placed for a nameplate CourtSigns.NAMEPLATE_TOP high: the player's real labels, with the longest
+## title and a year badge, reach no higher (owner, 2026-12-02: the name hid the sign's tag at the E point).
+func _test_nameplate_height() -> void:
+	var labels := gameplay.player.get_node("OverheadLabels") as OverheadLabels
+	var before := [labels.display_name(), labels.title(), labels.year()]
+	labels.set_display_name("Hồ Ngọc Quỳnh Như")
+	labels.set_title("Đạt chuẩn đầu ra ngoại ngữ")  # the longest title (item_title_english)
+	labels.set_year(4)
+	await ticks(2)
+	var top := 0.0
+	for part in ["Tag", "Title", "Badge"]:
+		var control := labels.get_node(part) as Control
+		if control.visible:
+			top = minf(top, labels.position.y + control.position.y)
+	check(-top <= CourtSigns.NAMEPLATE_TOP, "A nameplate with a title reaches %.0f px up, no higher than the signs allow (%.0f)" % [-top, CourtSigns.NAMEPLATE_TOP])
+	labels.set_display_name(before[0])
+	labels.set_title(before[1])
+	labels.set_year(before[2])
 
 
 func _test_entries() -> void:
