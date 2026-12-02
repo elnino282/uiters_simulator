@@ -21,8 +21,8 @@ lịch sử chat. Cài đặt có cỡ chữ chat (Thường/Lớn) và nút t�
 Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay vì chồng lên nhau. Mỗi người có tối đa hai bong bóng (tin
 cũ chữ nhạt màu, đẩy lên trên), thời gian hiện theo độ dài tin; bong bóng của những người đứng gần được nâng lên để không đè
 nhau, quá chật thì thu thành "…".
-Thanh emote có sáu câu có sẵn (ô ghi Chào, Đấu?, Haha, Hay!, Chờ, Bye), gửi qua chat; trên cảm ứng là lưới 3×2 ô
-44 px. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
+Thanh emote có sáu câu có sẵn, mỗi ô một icon 16×16 (vẫy tay, bóng rổ, mặt cười, ngôi sao, đồng hồ cát, cửa ra), gửi
+qua chat; trên cảm ứng là lưới 3×2 ô 44 px, icon 2×. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084): bấm vào một người trong phòng để Ẩn tin (chỉ phía mình), Chặn (không còn thấy chat của nhau, không

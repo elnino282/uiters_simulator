@@ -28,7 +28,7 @@
 | 13 | HUD trên phải | Cụm đồng hồ **giờ thật VN** (thứ, ngày, giờ, buổi + icon) – ánh sáng map đổi theo buổi thật; dưới là **% khám phá trường**. Chưa có tiền tệ |
 | 14 | Menu | **Một bảng có tab** (Esc; phím M mở thẳng tab Bản đồ): **Thẻ SV & Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt**. Không có tab Xếp hạng |
 | 15 | Chân dung | Người chơi: **tự động** – cắt đầu 16×16 của sprite, phóng ×4 = 64×64; sau này vẽ tay dần. NPC: chưa làm ở bản đầu |
-| 16 | Emote | Sáu ô gửi sáu câu có sẵn qua chat ("Xin chào!", "Đấu không?", "Haha", "Hay quá!", "Chờ chút", "Tạm biệt"), hiện thành bong bóng; mỗi ô mang một chữ tạm (Chào, Đấu?, Haha, Hay!, Chờ, Bye). **Icon emote chưa chốt** – người dùng sẽ tự thiết kế sau |
+| 16 | Emote | Sáu ô gửi sáu câu có sẵn qua chat ("Xin chào!", "Đấu không?", "Haha", "Hay quá!", "Chờ chút", "Tạm biệt"), hiện thành bong bóng; mỗi ô mang một icon 16×16: bàn tay vẫy, bóng rổ có dấu hỏi, mặt cười lớn, ngôi sao, đồng hồ cát, cửa mở có mũi tên ra (vẽ bằng code, chủ dự án duyệt 02/12; [art/UI_STYLE.md](art/UI_STYLE.md) "HUD trong phòng") |
 | 17 | Kết quả minigame | Mỗi minigame có màn kết quả: điểm/hạng, thống kê, kỷ lục mới, tiến độ mở khóa phụ kiện, nút Chơi lại / Rời; bên phải là BXH của minigame đó (tab Tuần này / Mọi lúc, dòng của mình được tô sáng) |
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
@@ -176,7 +176,6 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 
 ## 8. Còn mở [MỞ]
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
-- Thiết kế emote (người dùng tự làm).
 - Ý tưởng minigame tiếp theo và địa điểm của chúng.
 - Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày và danh hiệu "Chăm chỉ" đã có từ 24/11 (mục 2d, PD-070); danh hiệu tuần và bằng khen của lớp học vẫn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).

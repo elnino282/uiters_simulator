@@ -1,0 +1,133 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "2f3dc6b701d4902509bd8f26aa8f1207908edf5c04fc10452047ab23afcb2461",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "B": "#674c3b",
+      "G": "#527a49",
+      "L": "#a4bb72",
+      "c": "#c49a6c",
+      "k": "#222034"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/emote_bye_v01.png",
+      "sha256": "fe355ea1b11c2f0fbb60073f8925bf5ff89583b3188488bd3f4a007654da2f6e",
+      "bytes": 212
+    },
+    {
+      "path": "preview-x8.png",
+      "sha256": "b3310b6bdde881d9d5c5c8a06297d7fc7d45913db34d70a502503260975c57e1",
+      "bytes": 471
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec.",
+      "Outline continuity and L-corners: the spec has no outline, so they were not measured."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "skipped",
+        "value": null,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/emote_bye_v01.pixelspec.json",
+        "sha256": "2f3dc6b701d4902509bd8f26aa8f1207908edf5c04fc10452047ab23afcb2461",
+        "bytes": 780
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/emote_bye_v01.png",
+        "sha256": "fe355ea1b11c2f0fbb60073f8925bf5ff89583b3188488bd3f4a007654da2f6e",
+        "bytes": 212
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.5.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/emote_bye_v01.png",
+        "variant": "base",
+        "frame": "emote_bye_v01",
+        "visible": 140,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 2,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          1,
+          1,
+          15,
+          15
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "emote_bye_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      16,
+      16
+    ],
+    "anchor_px": null,
+    "outline": "none",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/emote_bye_v01.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x8.png",
+      "scale": 8,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

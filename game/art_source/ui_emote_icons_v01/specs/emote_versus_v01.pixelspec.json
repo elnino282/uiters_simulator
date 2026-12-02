@@ -1,0 +1,55 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "emote_versus_v01",
+ "canvas": [
+  16,
+  16
+ ],
+ "palette": {
+  "R": "#914b4b",
+  "a": "#e5ac69",
+  "k": "#222034",
+  "r": "#c46c56"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "part0",
+   "origin": [
+    1,
+    3
+   ],
+   "rows": [
+    "....kkkk....",
+    "..kkaaRrkk..",
+    ".kaarrRrrrk.",
+    ".karrrRrrrk.",
+    "karrrrRrrrrk",
+    "krrrrrRrrrrk",
+    "kRRRRRRRRRRk",
+    "krrrrrRrrrrk",
+    ".krrrrRrrrk.",
+    ".krrrrRrrrk.",
+    "..kkrrRrkk..",
+    "....kkkk...."
+   ]
+  },
+  {
+   "name": "part1",
+   "origin": [
+    12,
+    0
+   ],
+   "rows": [
+    "kkk",
+    "..k",
+    ".kk",
+    ".k.",
+    "...",
+    ".k."
+   ]
+  }
+ ]
+}

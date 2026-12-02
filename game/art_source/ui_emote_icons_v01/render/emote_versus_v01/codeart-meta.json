@@ -1,0 +1,132 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "7d6033a1c159c0c53e7306fc12b8add942f885a7f694b33c27b09e2390bbec6a",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "R": "#914b4b",
+      "a": "#e5ac69",
+      "k": "#222034",
+      "r": "#c46c56"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/emote_versus_v01.png",
+      "sha256": "7630d2ac6109afb42005eafa255f5a13a95589f048d85b824e99b0cc74b80ffb",
+      "bytes": 238
+    },
+    {
+      "path": "preview-x8.png",
+      "sha256": "1b516555f8047f8f255b37c16dcb0da21f2aa6aca3a6300bd1ba3cdc33736e86",
+      "bytes": 516
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec.",
+      "Outline continuity and L-corners: the spec has no outline, so they were not measured."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "skipped",
+        "value": null,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/emote_versus_v01.pixelspec.json",
+        "sha256": "7d6033a1c159c0c53e7306fc12b8add942f885a7f694b33c27b09e2390bbec6a",
+        "bytes": 704
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/emote_versus_v01.png",
+        "sha256": "7630d2ac6109afb42005eafa255f5a13a95589f048d85b824e99b0cc74b80ffb",
+        "bytes": 238
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.5.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/emote_versus_v01.png",
+        "variant": "base",
+        "frame": "emote_versus_v01",
+        "visible": 120,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 4,
+        "orphans": 2,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          1,
+          0,
+          15,
+          15
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "emote_versus_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      16,
+      16
+    ],
+    "anchor_px": null,
+    "outline": "none",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/emote_versus_v01.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x8.png",
+      "scale": 8,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

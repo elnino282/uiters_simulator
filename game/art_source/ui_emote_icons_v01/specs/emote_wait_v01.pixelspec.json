@@ -1,0 +1,44 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "emote_wait_v01",
+ "canvas": [
+  16,
+  16
+ ],
+ "palette": {
+  "a": "#e5ac69",
+  "b": "#987051",
+  "g": "#c7c7b3",
+  "k": "#222034",
+  "w": "#eee5cf"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "part0",
+   "origin": [
+    2,
+    1
+   ],
+   "rows": [
+    "kkkkkkkkkkkk",
+    "kbbbbbbbbbbk",
+    "kkkkkkkkkkkk",
+    ".kwgggggggk.",
+    ".kwaaaaaagk.",
+    "..kwaaaagk..",
+    "...kwaagk...",
+    "....kaak....",
+    "...kgaagk...",
+    "..kwgaaggk..",
+    ".kwgaaaaggk.",
+    ".kwaaaaaaak.",
+    "kkkkkkkkkkkk",
+    "kbbbbbbbbbbk",
+    "kkkkkkkkkkkk"
+   ]
+  }
+ ]
+}

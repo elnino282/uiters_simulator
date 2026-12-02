@@ -355,11 +355,13 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - **Khung chat thu gọn** (`HudChip`): phím Enter + "Chat"; tin của người khác đến khi khung không mở được đếm thành
   "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu
   gọn không nhận chuột.
-- **Thanh emote** (x 245): 6 ô cao 22, rộng theo chữ (tối thiểu 22, chẵn, lề 3 mỗi bên), không có phím (T mở chat)
-  (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau 4 px. Mỗi ô ghi một chữ tạm (Chào, Đấu?, Haha, Hay!,
-  Chờ, Bye; chủ dự án chọn 01/12) và gửi một câu có sẵn qua chat khi bấm hoặc chạm: "Xin chào!", "Đấu không?", "Haha",
-  "Hay quá!", "Chờ chút", "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô thì hiện câu. Icon emote chờ chủ dự án thiết
-  kế. Chỉ hiện khi đã vào phòng.
+- **Thanh emote** (x 245): 6 ô 22×22, không có phím (T mở chat) (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`),
+  cách nhau 4 px. Mỗi ô mang một icon 16×16 ở giữa (lề 3) và gửi một câu có sẵn qua chat khi bấm hoặc chạm: bàn tay vẫy
+  "Xin chào!", bóng rổ có dấu hỏi "Đấu không?", mặt cười lớn "Haha", ngôi sao "Hay quá!", đồng hồ cát "Chờ chút", cửa
+  mở có mũi tên ra "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô thì hiện câu; bong bóng và log vẫn là chữ. Icon
+  (`ui_emote_icons_v01`, vẽ bằng code, chủ dự án duyệt 02/12): dải 96×16, viền `#222034` 1 px vẽ tay, chỉ màu
+  upl_core_v1 không thuộc nhóm cấm ở mục 2, tối đa 4 màu cộng viền, sáng từ trên-trái, alpha nhị phân, không hoạt ảnh.
+  Chỉ hiện khi đã vào phòng.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline.
 - **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,
   rộng theo chữ, bề rộng chẵn. Figma vẽ chữ sáng trên phím; game giữ chữ mực như phím [E] để thống nhất và đủ tương
@@ -586,7 +588,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây, không còn gì
   thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải là lối mở duy nhất; số tin chưa đọc là huy hiệu ở góc trên
   phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
-  đó. Thanh emote thành lưới 3×2 ô 44×44 (vẫn ở x 245), không đè khung chat, cần gạt hay lưới nút phải.
+  đó. Thanh emote thành lưới 3×2 ô 44×44 với icon 2× (32×32) (vẫn ở x 245), không đè khung chat, cần gạt hay lưới nút phải.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` mặc định tab `Android`
   với sơ đồ mini; Piano `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở
   `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.

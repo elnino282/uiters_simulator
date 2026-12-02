@@ -1,0 +1,60 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "emote_bye_v01",
+ "canvas": [
+  16,
+  16
+ ],
+ "palette": {
+  "B": "#674c3b",
+  "G": "#527a49",
+  "L": "#a4bb72",
+  "c": "#c49a6c",
+  "k": "#222034"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "part0",
+   "origin": [
+    1,
+    1
+   ],
+   "rows": [
+    "kkkkkkkk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kckkBBBk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kcckBBBk",
+    "kkkkkkkk"
+   ]
+  },
+  {
+   "name": "part1",
+   "origin": [
+    5,
+    4
+   ],
+   "rows": [
+    "......k...",
+    "......kk..",
+    "kkkkkkkLk.",
+    "kLLLLLLLLk",
+    "kGGGGGGGGk",
+    "kkkkkkkGk.",
+    "......kk..",
+    "......k..."
+   ]
+  }
+ ]
+}

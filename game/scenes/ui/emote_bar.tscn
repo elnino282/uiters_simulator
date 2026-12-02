@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/emote_bar.gd" id="2_bar"]
+[ext_resource type="Texture2D" path="res://assets/ui/emotes/ui_emote_icons_v01.png" id="3_icons"]
 
 [node name="EmoteBar" type="PanelContainer"]
 anchors_preset = 2
@@ -14,7 +15,8 @@ grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"OnlinePanel"
 script = ExtResource("2_bar")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scale; the six slots carry text marks until the owner's emote designs"
+icons = ExtResource("3_icons")
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scale; the six slots carry the ui_emote_icons_v01 icons"
 
 [node name="Row" type="GridContainer" parent="."]
 unique_name_in_owner = true
