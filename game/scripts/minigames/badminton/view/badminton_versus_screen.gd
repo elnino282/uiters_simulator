@@ -19,6 +19,8 @@ const STRIP_HEIGHT := 32.0
 
 ## The player's look (BadmintonWiring sets it before begin()), or null for the default athlete.
 var my_look: AvatarLook
+## A touch screen (the wiring sets it): Cách chơi from the pause then says the game needs a keyboard.
+var touch_enabled: bool = false
 ## Each side's look as the court and the scoreboard show it ([player, computer]), for the HUD's and the result's faces.
 var team_looks: Array[AvatarLook] = [null, null]
 var _pause_menu: Control
@@ -110,6 +112,7 @@ func _resume() -> void:
 
 func _open_how_to() -> void:
 	_pause_menu.hide()
+	_how_to.call(&"set_touch_enabled", touch_enabled)
 	_how_to.show()
 
 

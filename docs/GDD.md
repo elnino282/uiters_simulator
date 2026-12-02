@@ -146,7 +146,7 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh), tài khoản (đăng xuất); Khôi phục mặc định / Lưu.
 
 ### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
-Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC/Android) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md); node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.
+Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC hoặc Android, theo máy đang dùng) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md); node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.
 
 ### 6c. Android cảm ứng (màn A00–A42, 25/11)
 Section "Android – cảm ứng (A00–A42)" cùng file, flow prototype "Android – cảm ứng" (bắt đầu ở A01). Khung điện thoại 20:9 ngang 1600×720 (game 1280×720 ở giữa + viền đen), component `Touch/Nút`, `Touch/Cần gạt`, `Android/Viền 20:9`. Danh sách màn và node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.

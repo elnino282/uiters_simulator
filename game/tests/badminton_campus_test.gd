@@ -5,7 +5,7 @@ extends SceneTreeTest
 ## whether to read Cách chơi). Đấu máy 1v1 → a level → Đã hiểu, vào trận starts a match in which the player's bd_*
 ## keys drive seat 0. Esc opens the shared pause (Cách chơi goes to the controls and back). The last point shows the
 ## shared result with both sides' statistics and reports the match; Đấu lại plays again, Rời sân gives the campus
-## back. The server's rules for a saved round (BadmintonScoreGame) take only a finished badminton score at a court.
+## back. On a touch screen Cách chơi says badminton needs a keyboard, before and during a match. The server's rules for a saved round (BadmintonScoreGame) take only a finished badminton score at a court.
 
 const TEST_SETTINGS := "user://test_badminton_campus_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -33,6 +33,7 @@ func run_tests() -> void:
 	await _test_keys_idle()
 	await _test_flow()
 	await _test_match()
+	await _test_touch()
 	physics_frame.disconnect(_drive)
 	_test_server_rules()
 	await _test_exported_layout()
@@ -196,6 +197,43 @@ func _test_match() -> void:
 	await _press(again.get_node("VersusPause").get_node("%Leave"))
 	check(not badminton.is_open() and gameplay.modes.is_exploring(), "Rời trận gives the campus back")
 
+
+
+## Badminton has no touch controls yet (owner, 2026-12-02): on a touch screen Cách chơi shows neither the keys nor
+## another game's buttons, only that it needs a keyboard, before a match and from the pause.
+func _test_touch() -> void:
+	TouchSettings.set_mode(badminton.settings, TouchSettings.Mode.ON)
+	var menu := await _open_court()
+	check(menu != null, "Touch: E at a court opens Kiểu đấu")
+	if menu == null:
+		return
+	await _press(menu.get_node("%Tutorial"))
+	_check_keyboard_only(badminton.screen, "Touch: Cách chơi to read")
+	await tap_action(&"pause")
+	await _press((badminton.screen as Control).get_node("%Npc1v1"))
+	await _press((badminton.screen as Control).get_node("%Start"))
+	_check_keyboard_only(badminton.screen, "Touch: Cách chơi before a match")
+	await _press((badminton.screen as Control).get_node("%Start"))
+	var live := badminton.screen as BadmintonVersusScreen
+	check(live != null and live.touch_enabled, "Touch: the match knows it is on a touch screen")
+	if live != null:
+		await tap_action(&"pause")
+		await _press(live.get_node("VersusPause").get_node("%HowTo"))
+		_check_keyboard_only(live.get_node_or_null("BadmintonHowTo"), "Touch: Cách chơi from the pause")
+		await tap_action(&"pause")
+		await _press(live.get_node("VersusPause").get_node("%Leave"))
+	check(not badminton.is_open() and gameplay.modes.is_exploring(), "Touch: Rời trận gives the campus back")
+	TouchSettings.set_mode(badminton.settings, TouchSettings.Mode.OFF)
+
+
+func _check_keyboard_only(page: Node, what: String) -> void:
+	var how_to := page as VersusHowTo
+	check(how_to != null, "%s opens" % what)
+	if how_to == null:
+		return
+	var soon := how_to.get_node("%TouchSoon") as Label
+	check(soon.visible and soon.text == "Cầu lông cần bàn phím · Bản cảm ứng sắp có", "%s says it needs a keyboard" % what)
+	check(not (how_to.get_node("Panel/Rows/Columns") as Control).visible and not (how_to.get_node("%AndroidColumns") as Control).visible, "%s shows no controls" % what)
 
 ## What the server takes as a saved badminton round.
 ## An export stores every scene packed again from its nodes. Packed that way, the match scene (which inherits the

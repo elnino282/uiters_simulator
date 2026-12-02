@@ -29,7 +29,8 @@ công tắc: hiện điểm rơi của cầu, trợ lực cho chạm sớm, gi�
 | Trượt cứu cầu | Shift (`bd_dash`) |
 | Tạm dừng | Esc (`pause`) |
 
-Không thêm phím vật lý nào (PD-046): Shift đã là phím lướt của bóng rổ. Chưa có HUD cảm ứng.
+Không thêm phím vật lý nào (PD-046): Shift đã là phím lướt của bóng rổ. Chưa có HUD cảm ứng: trên màn cảm ứng, trang
+Cách chơi không hiện phím mà báo "Cầu lông cần bàn phím · Bản cảm ứng sắp có".
 
 ## 3. Luật
 
