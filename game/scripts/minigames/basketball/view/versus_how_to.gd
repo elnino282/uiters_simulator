@@ -5,7 +5,8 @@ extends Control
 ## chặn" 120:178). Before
 ## a match "Đã hiểu, vào trận" starts it; opened from the pause it only goes back. The page shows the controls of this
 ## device only: the PC keys, or on a touch screen the touch buttons (Figma A20/A22) and the tips in their words; a game
-## without touch controls (`android_enabled` false) says so instead. Esc (or Quay lại) goes back. A view only.
+## without touch controls (`android_enabled` false) says so instead and offers no way into a match it cannot be played
+## in. Esc (or Quay lại) goes back. A view only.
 
 signal start_requested
 signal back_requested
@@ -27,6 +28,7 @@ const SUPER_RED := Color("c46c56")
 @onready var _android_columns: Control = %AndroidColumns
 @onready var _touch_soon: Control = %TouchSoon
 var _touch_enabled: bool = false
+var _can_start: bool = true
 var _mini_layout: Control
 var _tip_labels: Array[Label] = []
 var _pc_tips: Array[String] = []
@@ -121,12 +123,23 @@ func _show_scheme(touch: bool) -> void:
 	var tips := touch_tips if use_android and touch_tips.size() == _tip_labels.size() else _pc_tips
 	for i in _tip_labels.size():
 		_tip_labels[i].text = tips[i]
+	_show_start()
 
 
-## `can_start` shows "Đã hiểu, vào trận" and Học chơi; false when the page is read during a match (only back).
+## Đã hiểu, vào trận and Học chơi when the page may start a match that this device can play (owner, 2026-12-02).
+func _show_start() -> void:
+	var playable := not _touch_enabled or android_enabled
+	(%Start as Button).visible = _can_start and playable
+	if not playable:
+		(%Tutorial as Button).hide()
+
+
+## `can_start` shows "Đã hiểu, vào trận" and Học chơi; false when the page is read during a match (only back). A
+## touch screen in a game without touch controls never shows them.
 func setup(can_start: bool) -> void:
-	(%Start as Button).visible = can_start
+	_can_start = can_start
 	(%Tutorial as Button).visible = can_start
+	_show_start()
 
 
 ## Keyboard focus on Đã hiểu, vào trận when it shows.

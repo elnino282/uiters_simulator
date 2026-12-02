@@ -200,7 +200,8 @@ func _test_match() -> void:
 
 
 ## Badminton has no touch controls yet (owner, 2026-12-02): on a touch screen Cách chơi shows neither the keys nor
-## another game's buttons, only that it needs a keyboard, before a match and from the pause.
+## another game's buttons, only that it needs a keyboard, before a match and from the pause, and it has no Đã hiểu, vào
+## trận: a touch screen cannot start a match it cannot play.
 func _test_touch() -> void:
 	TouchSettings.set_mode(badminton.settings, TouchSettings.Mode.ON)
 	var menu := await _open_court()
@@ -213,7 +214,18 @@ func _test_touch() -> void:
 	await _press((badminton.screen as Control).get_node("%Npc1v1"))
 	await _press((badminton.screen as Control).get_node("%Start"))
 	_check_keyboard_only(badminton.screen, "Touch: Cách chơi before a match")
-	await _press((badminton.screen as Control).get_node("%Start"))
+	var page := badminton.screen as VersusHowTo
+	check(page != null and not (page.get_node("%Start") as Control).visible and not (page.get_node("%Tutorial") as Control).visible,
+			"Touch: no Đã hiểu, vào trận into a match without touch buttons")
+	check(page != null and (page.get_node("%Back") as Control).visible, "Touch: only the way back")
+	if page != null:
+		page.set_touch_enabled(false)
+		check((page.get_node("%Start") as Control).visible, "The keyboard brings Đã hiểu, vào trận back")
+		page.set_touch_enabled(true)
+		check(not (page.get_node("%Start") as Control).visible, "and touch hides it again")
+		# The match itself still knows the touch screen (its pause page), reached here through the page's signal.
+		page.start_requested.emit()
+		await ticks(2)
 	var live := badminton.screen as BadmintonVersusScreen
 	check(live != null and live.touch_enabled, "Touch: the match knows it is on a touch screen")
 	if live != null:
