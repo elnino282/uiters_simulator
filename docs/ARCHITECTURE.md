@@ -30,7 +30,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 | `net` | client and server networking, accounts, scores, friends, progression on the server |
 | `campus` | the generated campus scenes and their offline builders |
 | `avatar`, `characters`, `player` | the paperdoll, looks, the local player |
-| `minigames/<game>` | one module per minigame (`core/`, `ai/`, `view/`, `net/`) |
+| `minigames/<game>` | one module per minigame (`core/`, `ai/`, `view/`, `net/`; head football keeps its match core at the module root) |
 | `progression`, `daily` | ĐRL, milestones, titles, seasonal events, daily challenges (pure rules) |
 | `ui`, `boot` | HUD, screens, menus, touch widgets, the boot splash |
 
@@ -124,7 +124,8 @@ shell.
 
 Tests: `game_shell_test`, `level_swap_test`, `gameplay_loop_test`, `interior_presence_test`, `mode_controller_test`,
 `quest_tracker_test`, `inventory_system_test`, `dialogue_runner_test`, `npc_interaction_test`, `gate_checkpoint_test`,
-`orientation_quest_test`, `guidance_test`, `scene_load_test`.
+`orientation_quest_test`, `guidance_test`, `scene_load_test`; the parked photo, bag and album screens: `photo_view_test`,
+`album_test`, `bag_screen_test`.
 
 ## 3. Networking and server
 
@@ -194,7 +195,7 @@ automatic reconnect works after the Google token expires. In the shell `SessionW
 on `auth_info`, and `SessionWiring` forgets it when it is refused. Đăng xuất (Cài đặt, room screen) sends `_logout`:
 the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
 connection; the client does not treat that as a lost connection, signs Google out on the Web
-(`GoogleSignInWeb.sign_out`) and changes to the title scene. Đổi phòng opens the `RoomScreen` over the game with
+(`GoogleSignInWeb.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
 Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
 
 **Friends (PD-058).** `NetFriends` carries list, request, answer, removal and invite RPCs; `ServerFriends` applies
@@ -245,7 +246,7 @@ Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match cha
 
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,
-`moderation_test`, `meet_test`,
+`moderation_test`, `meet_test`, `net_protocol_test`, `whisper_test`, `bench_seats_test`,
 `elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`.
 
 ## 4. Campus
@@ -346,7 +347,9 @@ Tests: `avatar_test`, `character_screen_test`, `wardrobe_screen_test`, `student_
 
 **Module layout (PD-045).** Each minigame is a module in `scripts/minigames/<game>/` with a headless `RefCounted`
 core stepped at a fixed 60 Hz (seeded, no physics bodies, no nodes), an `ai/` computer player with per-level
-`Resource` params, `view/` screens, and data in `data/minigames/<game>/`. Screens are in `scenes/minigames/<game>/`.
+`Resource` params, `view/` screens, and data in `data/minigames/<game>/`. Head football is the exception to the folder
+names: `football_match.gd`, `football_player.gd` and `football_params.gd` sit at the module root and `core/` holds only
+the tutorial rules. Screens are in `scenes/minigames/<game>/`.
 
 **Entry.** A level lists `MinigameEntry` nodes (`scripts/world/minigame_entry.gd`, extends `Interactable`) with
 `game_id` and `court_id`; E emits `minigame_requested(game_id, court_id)`. `GameShell._on_minigame_requested` opens
@@ -443,7 +446,10 @@ fonts (`uiters_pixel_{regular,bold}.fnt`). Fonts live in `assets/ui/font/` with 
 **Screen flow.** Boot splash → `TitleScreen` → the shell. In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
-(Vietnam time from `WallClock`, display only) and `KeyHints` form the HUD.
+and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
+time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
+changes, or while the pointer is over it or after a click. `KeyHints` shows the [M] and [Esc] caps, spells out their
+words for the first seconds and on hover, and each cap is a button that opens the map or the menu.
 
 **Esc menu (PD-057).** `GameMenu` has five tabs (`Tab`: `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`). The
 first is the `WardrobeScreen` and the second the level's own map (`CampusPixelMap`, with `MapSide`); the others are

@@ -22,6 +22,9 @@
   định; `ai/`, `input/`, `net/`, `view/`; nối vào shell qua `BasketballWiring` và `VersusWiring`. Trong trận, mode là
   `MINIGAME` (PD-044); phím là action `bb_*` chỉ chạy trong mode này (PD-046). Không có autoload.
 - Trận chạy trong `HUD/MinigameHost`, không thêm node vào scene campus.
+- **ĐRL:** mỗi lượt Ném bóng Arcade hoặc trận đã lưu lên server +2, +1 khi kỷ lục cá nhân hoặc thắng; trận online có
+  bạn (trong danh sách bạn bè) cùng chơi +20%; chung trần minigame 20 ĐRL/ngày ([PROGRESSION.md](PROGRESSION.md) §2.2).
+  Thử thách ngày: 3 của Ném bóng, 2 của đấu máy; đối kháng online chưa có thử thách. Giáng sinh: Ném bóng ×1,5 ĐRL.
 
 ## 2. Ném bóng
 - **Arcade:** 60 giây, đồng hồ chạy từ cú ném đầu. **Luyện tập:** không giờ, tự chọn 1 trong 5 vị trí (←/→).

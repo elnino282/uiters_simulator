@@ -15,6 +15,8 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 - **Hiệu chỉnh độ trễ** (Figma 98:123): gõ J theo 12 tiếng gõ nhịp; kết quả lưu trên máy (`LocalSettings`, khóa `piano/offset_ms`).
 - Hết bài → **Kết quả** (Figma 59:49): hạng chữ S/A/B/C/D, điểm, kỷ lục, BXH của đúng bài và độ khó đó.
   Đạt hạng **A** trở lên khi online thì mở khóa **Tai nghe**.
+- Online, mỗi lượt lưu được +2 ĐRL, +1 khi đạt kỷ lục cá nhân, chung trần minigame 20 ĐRL/ngày
+  ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài, đạt 70% chính xác ở một bài.
 - Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc trên đầu.
 
 ## 2. Ba bài

@@ -10,7 +10,7 @@ the binding decisions (and their status) are in [PATTERN_DECISIONS.md](PATTERN_D
 - Keep data, simulation, world and UI separate. Prefer small component scenes, typed signals,
   `Resource` data and injected dependencies.
 - Godot 4.7.2, Compatibility renderer, Web target. No plugins, network calls or new dependencies, except those PD-047
-  and PD-048 accept for the online game (2026-11-15): the game server over WebSocket, Google sign-in and `godot-sqlite`
+  and PD-048 accept for the online game: the game server over WebSocket, Google sign-in and `godot-sqlite`
   on the server.
 - Out of scope: campus geometry, the 3D-to-2D pipeline and replacing approved art. Multiplayer (PD-047) and shared
   interiors (PD-049, PD-050) are in scope.
@@ -20,7 +20,8 @@ the binding decisions (and their status) are in [PATTERN_DECISIONS.md](PATTERN_D
 ## Dependency rules
 
 1. Data → nothing. Simulation → data only. World and UI → simulation via signals or injected
-   references. `GameplayRoot` → everything. Nothing → `GameplayRoot`.
+   references. The composition roots (`GameShell` and `GameplayRoot`) and their `*_wiring.gd` helpers → everything.
+   Nothing → a composition root (PD-002, PD-089 `Proposed`).
 2. No `get_node("/root/...")`, no group lookups for system discovery, and no autoload: state that must
    outlive a level lives in the persistent `game.tscn` shell (PD-018).
 3. Gameplay code never addresses builder-generated node paths (`Phase02/*`, `Ground`,
@@ -32,8 +33,8 @@ the binding decisions (and their status) are in [PATTERN_DECISIONS.md](PATTERN_D
 
 | Pattern | Where | Why | PD |
 |---|---|---|---|
-| Observer | Typed signals everywhere (`interaction_requested`, `finished`, `quest_updated`, `state_changed`…) | UI observes simulation and never owns it; signals are easy to assert in tests. Connect only in `.tscn` files or `GameplayRoot`. No custom observer classes or event bus. | 001 |
-| Mediator | `GameplayRoot` | One wiring point; systems never look each other up. Guardrail: no rules or state of its own, split by feature past about 150 lines. | 002 |
+| Observer | Typed signals everywhere (`interaction_requested`, `finished`, `quest_updated`, `state_changed`…) | UI observes simulation and never owns it; signals are easy to assert in tests. Connect only in `.tscn` files, `GameShell`, `GameplayRoot` or their `*_wiring.gd` helpers. No custom observer classes or event bus. | 001 |
+| Mediator | `GameShell` and `GameplayRoot`, split into `*_wiring.gd` helpers | Few wiring points; systems never look each other up. Guardrail: no rules or state of its own, split by feature past about 150 lines. | 002, 089 (Proposed) |
 | Facade | `CampusLocations` (`World/Locations`) | Keeps gameplay out of generated node paths that change on rebuild. Must not grow into a world manager. | 003 |
 | Builder | Offline campus builders + `*_cli.gd` directors | Deterministic, CI-checked scene generation. Keep as is; add no gameplay builders. | 004 |
 | Template Method | `SceneTreeTest` test base | Removes duplicated test boilerplate. New tests only; migrate old ones when touched. | 005 |
@@ -45,8 +46,8 @@ Build none of these before the trigger occurs; an interface with one implementat
 
 | Pattern | Future design | Trigger | PD |
 |---|---|---|---|
-| Command | `Resource` effects (`StartQuestEffect`, `SetFlagEffect`…) with `apply(state)`, attached to dialogue endings or quest steps. **Trigger fired 2026-11-11 and answered without Command:** quest-step rewards are typed fields on `QuestObjective` (PD-032) | 2+ kinds of side effects authored in data (fired) | 007, 032 |
-| Memento | **Not used.** The local save (PD-019, PD-022) was removed with the single-player game; account data lives on the server (PD-048) | Local save/load (no longer planned) | 019, 048 |
+| Command | `Resource` effects (`StartQuestEffect`, `SetFlagEffect`…) with `apply(state)`, attached to dialogue endings or quest steps. **Trigger fired and answered without Command:** quest-step rewards are typed fields on `QuestObjective` (PD-032) | 2+ kinds of side effects authored in data (fired) | 007, 032 |
+| Memento | **Not used.** There is no local save (PD-019 and PD-022 are superseded); account data lives on the server (PD-048) | Local save/load (no longer planned) | 019, 048 |
 | Singleton | **Not adopted (PD-018).** State survives scene changes through the persistent `game.tscn` shell and `LevelHost`; no autoload | First scene change that must keep state, or save/load (fired) | 018 (was 009) |
 | GoF State | One object per NPC state with enter/exit/update | More than about 4 states or per-state logic | 006 |
 | Strategy | `NPCMovementBehavior` resources (stationary, route, schedule) | A second movement behaviour | 010 |

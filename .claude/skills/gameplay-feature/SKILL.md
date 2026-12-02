@@ -1,6 +1,6 @@
 ---
 name: gameplay-feature
-description: Implement one vertical gameplay slice in University Pixel Life (interaction, dialogue, quest, game state, HUD, save/load, input action) end to end with tests and docs. Use when the user asks to add or change player-facing behaviour. For NPC-specific work use npc-development; for structural decisions use godot-architecture first.
+description: Implement one vertical gameplay slice in University Pixel Life (interaction, dialogue, quest, game state, HUD, server-saved progress, input action) end to end with tests and docs. Use when the user asks to add or change player-facing behaviour. For NPC-specific work use npc-development; for structural decisions use godot-architecture first.
 ---
 
 # Gameplay feature slice
@@ -10,14 +10,13 @@ Ship one small, verifiable piece of player-facing behaviour that fits the propos
 architecture, without touching the campus layout or art.
 
 ## Trigger conditions
-"Add E interaction", "show dialogue", "add a quest step", "HUD for X", "save the game",
+"Add E interaction", "show dialogue", "add a quest step", "HUD for X", "reward the player",
 "new input action", or any change to the GDD core loop.
 
 ## Required context
-`AGENTS.md`; `docs/GDD.md` (P0/P1 scope); `docs/ARCHITECTURE.md` (the system's
-current design); `docs/DESIGN_RATIONALE.md` (dependency rules); `docs/PATTERN_DECISIONS.md` (only `Accepted` rows);
-`docs/PROJECT_STATUS.md`; the existing scripts in the affected domain; `scenes/main/game.tscn` (shell) and
-`scenes/main/main.tscn` (campus level).
+`AGENTS.md` (the "How to work" reading table: the feature spec, its `docs/GDD.md` section and its area in
+`docs/ARCHITECTURE.md`); `docs/PATTERN_DECISIONS.md` (only `Accepted` rows); `docs/PROJECT_STATUS.md`; the existing
+scripts in the affected domain; `scenes/main/game.tscn` (shell) and `scenes/main/main.tscn` (campus level).
 
 ## Inputs
 The feature request, acceptance criteria (write them yourself if missing and confirm them),
@@ -31,7 +30,9 @@ and the affected stable IDs.
    - Pure logic → a `RefCounted` in `game/scripts/<domain>/`.
    - World component → `game/scenes/<domain>/`.
    - UI → `game/scenes/ui/` and `game/scripts/ui/`.
-   - Wiring → `scripts/gameplay/gameplay_root.gd` only (node exports need `node_paths` in the `.tscn` header).
+   - Wiring → a `*_wiring.gd` helper created by its composition root: `GameShell` (`scripts/main/game_shell.gd`) for
+     shell, online and minigame systems, `GameplayRoot` (`scripts/gameplay/gameplay_root.gd`) for level-bound
+     guidance. Node exports need `node_paths` in the `.tscn` header.
 3. **Contracts first:** declare typed signals and public methods. Keep game rules out of
    UI and out of the composition root.
 4. **Tests next:** write the pure-logic and signal tests (godot-testing skill) before or
@@ -45,8 +46,9 @@ and the affected stable IDs.
    checklist in `docs/`, and update `docs/PROJECT_STATUS.md`.
 
 ## Verification
-- The new suites pass, and `python tools/run_godot_suites.py` (every check in `game/tests/suites.txt`) was run and reported.
-- Import/parse and smoke commands exit 0. The builder `--check` commands are still fresh.
+- The new suites pass. The other checks follow the scope rules in `AGENTS.md` ("Testing requirements"): the related
+  suites through `--only` (confirmed with `--list`), or the full `python tools/run_godot_suites.py` for a broad change.
+- The import exits 0.
 - Manual playtest steps are written. If you could not run them, say so.
 - `git diff` reviewed: no unrelated files, no `.import` churn, no generated-scene edits.
 

@@ -1,7 +1,7 @@
 # Documentation index
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) (current state, roadmap, open items) and the repository rules in
-[AGENTS.md](../AGENTS.md), which also set the documentation rules: one fact in one place, current state only, history
+[AGENTS.md](../AGENTS.md), which say which docs to read for each kind of task and set the documentation rules: one fact in one place, current state only, history
 in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are English (EN).
 
 ## Project
@@ -56,6 +56,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [art/ASSET_PIPELINE.md](art/ASSET_PIPELINE.md) | EN | Folders, manifests, statuses, validation |
 | [art/PIXEL_ART_WORKFLOW.md](art/PIXEL_ART_WORKFLOW.md) | EN | Code-drawn art tooling |
 | `art/manifests/`, `art/ASSET_MANIFEST.json`, `art/asset_manifest.schema.json` | — | Art registry and its generated index |
+| `art/ui_font_test/`, `art/online_ui/` | — | Screenshots captured from the game: the UI gallery and font tests ([TESTING_STRATEGY.md](TESTING_STRATEGY.md) "UI gallery"), and early online HUD and interior captures |
 
 ## Media
 

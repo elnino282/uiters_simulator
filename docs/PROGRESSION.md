@@ -17,7 +17,7 @@
 | 2 | Tiền tệ | **Chỉ ĐRL**. Xu, căng tin, đồ ăn uống: **để sau** |
 | 3 | Bản chất ĐRL | Chỉ tăng, không bao giờ giảm. Server tính và cộng, client chỉ hiển thị |
 | 4 | Năm học | **Mỗi năm 200 ĐRL**: Năm 2 = 200, Năm 3 = 400, Năm 4 = 600, Tốt nghiệp = 800 |
-| 5 | Nhịp | Ngày đầu lên Năm 2; ~2 tuần chơi đều thì tốt nghiệp; trần ~60 ĐRL/ngày |
+| 5 | Nhịp | Chơi đủ trần mỗi ngày: Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày (§2.2). Mục tiêu hiển thị 60 ĐRL/ngày |
 | 6 | Phần thưởng | **Chỉ trang trí** (cosmetic), không tăng sức mạnh. BXH và Elo không bị ảnh hưởng |
 | 7 | Mốc thưởng | Theo bảng §2.3, phản ánh đời sinh viên UIT thật |
 | 8 | Hiển thị năm | **Huy hiệu số trước tên** trên đầu nhân vật (số 1–4, tốt nghiệp = mũ cử nhân); di chuột/nhấn vào người khác thì hiện **thẻ SV thu nhỏ** |
@@ -36,11 +36,12 @@
 
 ### 2.1 Luật ĐRL
 - Mỗi lần cộng là một **sự kiện** ghi trên server: nguồn, mã tham chiếu, số điểm, ngày (giờ VN), thời điểm.
-- **Chống cộng trùng:** mỗi sự kiện có khóa `(player_id, source, ref)` duy nhất (ví dụ `daily:2026-11-28:c2`, `explore:tem_toa_a`).
+- **Chống cộng trùng:** mỗi sự kiện có khóa `(player_id, source, ref)` duy nhất (ví dụ nguồn `daily`, ref `<số ngày>:daily_piano_play`; nguồn `explore`, ref `loc_toa_a_lobby`). Ngày là số ngày giờ VN (`DailyRules.day_of`).
 - **Trần theo ngày** (giờ VN, đổi lúc 00:00):
   - Minigame: tối đa 20 ĐRL/ngày.
   - Lớp học: tối đa 2 buổi/ngày được cộng.
   - Thử thách ngày, điểm danh, khám phá, nhiệm vụ đầu, mốc tuần: không tính vào trần (đã tự giới hạn).
+  - Không có trần tổng theo ngày: `DrlRules.DAY_TARGET` (60) chỉ là mục tiêu hiện cho người chơi ("32 / 60 ĐRL").
 - **Chơi cùng bạn +20%** (làm tròn lên): lượt minigame/trận online có ít nhất 1 người trong danh sách bạn bè cùng chơi, hoặc cùng buổi Lớp học.
 - Chỉ cộng khi **đang online trong một phòng**, giống thử thách ngày.
 - ĐRL tổng = tổng các sự kiện. Năm học = `min(4, 1 + floor(ĐRL / 200))`, tốt nghiệp khi ĐRL ≥ 800.
@@ -50,8 +51,8 @@
 | Nguồn | ĐRL | Giới hạn |
 |---|---|---|
 | Xong nhiệm vụ "Trở thành Uiter" | +30 | Một lần |
-| Tem địa điểm (khám phá một nơi, theo `JournalSystem`) | +3 mỗi nơi | Một lần mỗi nơi |
-| Bí mật UIT (điểm ẩn) | +10 mỗi cái | Một lần mỗi cái |
+| Tem địa điểm (lần đầu tới một trong 9 nơi của `data/exploration/places.tres`) | +3 mỗi nơi (tối đa 27) | Một lần mỗi nơi |
+| Bí mật UIT (điểm ẩn) — **chưa có**: luật có nguồn `secret` nhưng chưa có điểm ẩn nào và chưa nối (§7) | +10 mỗi cái | Một lần mỗi cái |
 | Một lượt/trận minigame đã lưu lên server (Ném bóng Arcade, Piano, bóng rổ, bóng đá, cầu lông) | +2; +1 nếu đạt kỷ lục cá nhân hoặc thắng | Trần 20/ngày |
 | Mỗi thử thách ngày | +5; đủ 3 thì thêm +5 | Theo thử thách |
 | Một buổi Lớp học trọn vẹn | +5; top 3 buổi +3; "Thủ khoa" tuần +10 một lần/tuần | 2 buổi/ngày |
@@ -60,13 +61,19 @@
 | Quay lại sau ≥ 3 ngày vắng | +5 | Một lần mỗi lần quay lại |
 | Chơi cùng bạn | +20% của sự kiện đó | |
 
-Nhịp ước tính: phiên đầu 150–200 ĐRL (nhiệm vụ + khám phá + vài lượt) → lên Năm 2; sau đó ~50/ngày → tốt nghiệp sau 12–14 ngày. Các số này là tạm, chốt sau playtest (giống ngưỡng thử thách ngày).
+Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
+- **Ngày đầu tối đa 116 ĐRL**: nhiệm vụ 30 + 9 nơi 27 + minigame 20 + 3 thử thách 20 + 2 buổi học top 3 16 + điểm danh 3
+  (120 nếu cả 2 buổi học có bạn cùng học). Thủ khoa và thưởng quay lại không thể có trong ngày đầu.
+- **Các ngày sau tối đa khoảng 59 ĐRL** (63 nếu học cùng bạn), cộng +15 khi đủ 5 ngày điểm danh trong tuần.
+- Vì vậy **Năm 2 sớm nhất vào ngày 3** và **tốt nghiệp sau khoảng 12–13 ngày**; người chơi 15–20 phút/ngày sẽ chậm hơn.
+- Các số này là tạm, chốt sau playtest (giống ngưỡng thử thách ngày); có chỉnh để lên Năm 2 nhanh hơn hay không là câu
+  hỏi mở ([GDD.md](GDD.md) §8).
 
 ### 2.3 Mốc thưởng
 
 | ĐRL | Mốc | Phần thưởng |
 |---|---|---|
-| 0 | **Năm 1** | Thẻ SV + dây (màu theo khoa), polo UIT, áo khoa, mũ tân SV, balo UIT, mũ bảo hiểm, khung chân dung |
+| 0 | **Năm 1** | Áo khoa, balo UIT (đỏ và vàng), mũ bảo hiểm, khung chân dung. Thẻ SV + dây, polo UIT và mũ tân SV đến từ nhiệm vụ "Trở thành Uiter", không từ mốc này |
 | 100 | Mốc nhỏ | Danh hiệu **"Qua môn"** |
 | **200** | **Năm 2** | Áo CLB, áo thanh niên Đoàn |
 | 300 | Mốc nhỏ | Áo mưa, ổ cắm điện (cầm tay) |
@@ -98,9 +105,9 @@ Nhịp ước tính: phiên đầu 150–200 ĐRL (nhiệm vụ + khám phá + v
 - Lỡ ngày không bị phạt, không có chuỗi liên tục.
 
 ### 2.7 Sự kiện theo mùa
-- File dữ liệu `data/events/*.tres` (hoặc JSON): `id, tên, ngày bắt đầu/kết thúc (giờ VN), trang trí (danh sách prop + vị trí), thử thách sự kiện, vật phẩm giới hạn, minigame được ×1,5 ĐRL`.
+- File dữ liệu `data/events/events.tres` (`SeasonalEvent`): `event_id`, tên, ngày đầu/cuối (giờ VN), thử thách sự kiện, vật phẩm giới hạn, hệ số ĐRL và các minigame được nhân. Trang trí (cây thông, đèn) là node đặt sẵn trong scene campus và nội thất Tòa A, chỉ hiện trong thời gian sự kiện; dữ liệu sự kiện không chứa trang trí.
 - Trong thời gian sự kiện: 1 thử thách sự kiện **thay** 1 trong 3 thử thách ngày; món giới hạn nhận được thì **giữ vĩnh viễn**.
-- **Giáng sinh** (khoảng 15/12–31/12, chủ dự án chốt ngày): mũ Noel; cây thông + đèn ở Sân cờ và sảnh tòa A.
+- **Giáng sinh** (`xmas_2026`, 15/12–31/12/2026 trong `events.tres`): thử thách "vào 10 quả trong một lượt Ném bóng", mũ Noel; cây thông + đèn ở Sân cờ và sảnh tòa A; ×1,5 ĐRL chỉ cho Ném bóng và vẫn nằm trong trần minigame 20/ngày.
 - Lịch gợi ý sau: mùa thi cuối kỳ (danh hiệu "Sống sót mùa thi"), Tết (áo dài, bao lì xì), 26/3 (huy hiệu Đoàn), sinh nhật UIT (bánh kem, cần kiểm ngày), ngày hội tân SV.
 
 ### 2.8 Thẻ SV (giống thẻ thật)
@@ -154,7 +161,7 @@ Bố cục theo Figma 26 (`195:4306`):
 - Lưu bộ đồ phối sẵn: **để sau**.
 
 ### 2.10 Dữ liệu và server
-- **Schema 5** (migration từ 4, giữ dữ liệu):
+- Bước G12 thêm vào DB (schema 5; schema hiện tại xem `AccountStore.SCHEMA_VERSION`):
   - `drl_events(id, player_id, source, ref, amount, day, created_at)`, `UNIQUE(player_id, source, ref)`, index `(player_id, day)`.
   - `players.mssv TEXT DEFAULT ''`, `players.drl_total INTEGER DEFAULT 0` (cache, tính lại được từ `drl_events`).
 - Vật phẩm sở hữu và đang mặc: tiếp tục trong `progress_json` / `avatar_json` (cơ chế G5); server **tự trao** vật phẩm khi ĐRL vượt mốc (kiểm khi đăng nhập và sau mỗi lần cộng).
@@ -169,7 +176,7 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
 
 | Nhóm | Món |
 |---|---|
-| Năm 1 (đang thiếu) | Áo khoa, balo UIT, mũ bảo hiểm, khung chân dung |
+| Năm 1 | Áo khoa, balo UIT, mũ bảo hiểm, khung chân dung |
 | Áo | Áo CLB, áo thanh niên Đoàn, áo mưa, áo Mùa hè xanh, áo Xuân yêu thương, áo cử nhân (cả bộ) |
 | Mũ | Mũ cử nhân, mũ Noel |
 | Cầm tay (lớp mới) | Ổ cắm điện, quyển khóa luận, bằng tốt nghiệp |
@@ -181,9 +188,9 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
 
 ## 6. Còn mở [MỞ]
 1. **Luật danh hiệu "Tự động"**: Thủ khoa > Chăm chỉ > danh hiệu ĐRL cao nhất, người chơi có thể chọn cố định một danh hiệu — **chủ dự án duyệt 28/11**.
-2. **Ngày sự kiện Giáng sinh**: để sau (28/11).
-3. **Số liệu ĐRL** (§2.2): để sau, chốt sau playtest (28/11).
-4. **Đồ Năm 1 chưa có trong repo** (áo khoa, balo UIT, mũ bảo hiểm, khung chân dung): **chủ dự án cung cấp ảnh thật** để vẽ theo (28/11). Balo UIT (navy, viền đỏ hoặc vàng) và mũ bảo hiểm UIT: đã có ảnh quảng bá của UIT (28/11, `game/references/uit_gear/`), art vẽ bằng code chờ duyệt. Áo khoa và khung chân dung: vẽ theo mẫu chung, chờ ảnh.
+2. **Ngày sự kiện Giáng sinh**: dữ liệu đang đặt 15–31/12/2026; chủ dự án xác nhận.
+3. **Số liệu ĐRL** (§2.2): chốt sau playtest; nhịp hiện tại là Năm 2 sớm nhất ngày 3.
+4. **Đồ Năm 1** (áo khoa, balo UIT, mũ bảo hiểm, khung chân dung): **chủ dự án cung cấp ảnh thật** để vẽ theo (28/11). Balo UIT (navy, viền đỏ hoặc vàng) và mũ bảo hiểm UIT: đã có ảnh quảng bá của UIT (28/11, `game/references/uit_gear/`), art vẽ bằng code chờ duyệt. Áo khoa và khung chân dung: vẽ theo mẫu chung, chờ ảnh.
 5. **Thẻ thực tập**: tên công ty **giả lập** (chốt 28/11).
 6. **Khoá khi không có MSSV**: theo năm tạo tài khoản (chốt 28/11).
 7. Để sau: Xu + căng tin + đồ ăn uống, lưu bộ đồ phối sẵn, thử thách tuần cả phòng, giờ vàng, rủ bạn, thời tiết (áo mưa có tác dụng).

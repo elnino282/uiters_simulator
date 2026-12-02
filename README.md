@@ -112,14 +112,13 @@ Each minigame lists its own keys on its **Cách chơi** page. On a touch screen 
 
 ```sh
 python tools/validate_repo.py
-python tools/build_uit_campus.py --check
-python tools/art/build_asset_index.py --check
 python -m unittest discover -s tests -v
 python tools/run_godot_suites.py --godot <path to Godot 4.7.2>
 ```
 
-The last command runs every Godot check in `game/tests/suites.txt` (import, smoke run, Web export check, all GDScript
-suites, builder checks), as CI does. Read [AGENTS.md](AGENTS.md) before changing anything: it holds the workflow,
+The Python checks CI runs, including every generator `--check`, are listed in `.github/workflows/assets.yml`. The last
+command runs every Godot check in `game/tests/suites.txt` (import, smoke run, Web export check, all GDScript suites,
+builder checks), as CI does; `--only <text> --list` picks a few. Read [AGENTS.md](AGENTS.md) before changing anything: it holds the workflow,
 the architecture rules, the generated files you must not edit and the testing requirements.
 
 ```text

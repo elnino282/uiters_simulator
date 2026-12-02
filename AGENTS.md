@@ -11,16 +11,29 @@ items: `docs/PROJECT_STATUS.md`. Index of all docs: `docs/README.md`.
 - 640x360 base viewport, 16x16 tile grid, nearest-neighbor texture filtering.
 - Repo root contains `game/project.godot`. Use placeholder art until licensed art is ready.
 
-## Mandatory workflow (every substantial task)
-READ → ANALYZE → PLAN → IMPLEMENT → VERIFY → REVIEW → DOCUMENT.
-1. **Read before editing:** this file, `docs/PROJECT_STATUS.md`, `docs/GDD.md`,
-   `docs/ARCHITECTURE.md`, the relevant proposal/decision
-   (`docs/DESIGN_RATIONALE.md`, `docs/PATTERN_DECISIONS.md`), the issue, and
-   every file you will change.
-2. Identify affected files, acceptance criteria and regression risks before coding.
-   State a plan for architectural changes. Work on one small, verifiable feature at a time.
-3. After implementing: run the relevant checks, review `git diff`, verify the
-   acceptance criteria, report the actual results, and update the docs.
+## How to work
+1. **Read what the task needs.** Always: `docs/PROJECT_STATUS.md` and every file you will change. Then, by task:
+
+   | Task | Read |
+   |---|---|
+   | Gameplay, minigame, progression | The feature spec (`docs/BASKETBALL.md`, `PROGRESSION.md`, `CLASSROOM.md`, …), its `docs/GDD.md` section, its area in `docs/ARCHITECTURE.md` |
+   | UI, HUD, screens | `docs/art/UI_STYLE.md`, the UI area of `docs/ARCHITECTURE.md` |
+   | Art, campus | `docs/art/STYLE_GUIDE.md`, `docs/art/ASSET_PIPELINE.md`, `docs/CAMPUS_REFERENCE.md`, `docs/campus/` |
+   | Multiplayer, server, RPC, database | `docs/NETWORK_DEV.md`, the network area of `docs/ARCHITECTURE.md`, PD-082 (protocol version) |
+   | Deploy, VPS | `docs/DEPLOYMENT.md` |
+   | New system, autoload, pattern or scene structure | `docs/DESIGN_RATIONALE.md`, `docs/PATTERN_DECISIONS.md` |
+   | Documentation only | `docs/README.md` and the documentation rules below |
+
+2. **Keep the change small.** Write the acceptance criteria and how you will verify them before coding. Do the
+   smallest change that meets them, one verifiable feature at a time: no speculative features, options or
+   abstractions. Touch only what the task needs and match the existing style. Mention unrelated dead code instead of
+   deleting it; remove only what your own change left unused.
+3. **Decide or ask.** Check the repo before asking. Go ahead on small, reversible assumptions and state them in the
+   report. Ask first when a change would alter player-facing behaviour beyond the request, the architecture (a new
+   system, autoload or pattern: write a `Proposed` entry in `docs/PATTERN_DECISIONS.md`), persistent data or the
+   protocol (database schema, `NetProtocol.VERSION`, saved IDs), or anything in production (deploy, VPS, OAuth).
+4. **Finish.** Run the checks for the change's scope (below), review `git diff`, verify the acceptance criteria,
+   update the docs and report the actual results.
 
 ## Architectural principles
 - Keep rendering, simulation, data and UI separate. Simulation state never lives only in visual nodes.
@@ -88,18 +101,31 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
 ## Testing requirements
 Run from the repository root. If `godot` is not on PATH, ask for or locate the Godot 4.7.2 editor binary (on Windows
 the `_console.exe` variant, so headless output is captured); never download another version.
-- Python (CI `assets.yml`): `python tools/validate_repo.py`, `python tools/build_uit_campus.py --check`,
-  `python tools/art/build_asset_index.py --check`, `python -m unittest discover -s tests -v`
-- Godot (CI `validate.yml`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
-  `game/tests/suites.txt` in order: the import (`--editor --quit`), the smoke run (`--quit-after 60`), the Web export
-  check, every suite with its flags and the builder freshness checks. It fails a check on a non-zero exit, a
-  `SCRIPT ERROR` or a suite without its summary line. `--only <name>` runs a few; `--list` shows them.
+- **Python** (CI `assets.yml`, the authoritative list): `python tools/validate_repo.py`, the generator `--check`
+  commands listed in `.github/workflows/assets.yml`, and `python -m unittest discover -s tests -v`.
+- **Godot** (CI `validate.yml`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
+  `game/tests/suites.txt` in order: the import (`--editor --quit`), the smoke run, the Web export check, every suite
+  and the builder freshness checks. It fails a check on a non-zero exit, a `SCRIPT ERROR` or a suite without its
+  summary line. `--only <text>` keeps the import plus the checks whose label or arguments contain the text; `--list`
+  prints the selection without running it.
+
+Pick the checks by the change's scope:
+- **Markdown only:** check the content against the code, that relative links resolve, and `git diff --check`. CI
+  skips the Godot shards for a pull request that changes only `docs/` and `*.md`, but `assets.yml` still runs (it
+  validates the manifests under `docs/`): run `python tools/validate_repo.py` when `docs/art/` or `docs/campus/` changes.
+- **A game change:** the import and the related suites. Run `--only <text> --list` first and confirm it lists at least
+  one check besides "Import and parse": a filter that matches nothing runs only the import and passes. Add the Python
+  checks for touched tools or data.
+- **A broad change** (the shell, the network protocol or database schema, the shared theme, scene structure, the
+  export, `suites.txt`, or several systems at once): the full Godot run and all Python checks.
+
 New logic needs a GDScript test (see `docs/TESTING_STRATEGY.md`), added to `game/tests/suites.txt` in the same PR.
-Never claim a test passed unless you ran it. Name the checks you did not run.
+Never claim a test passed unless you ran it. Report exactly which checks ran, with their summary lines, and name the
+ones that did not.
 
 ## Definition of Done
 - Acceptance criteria are met, and existing behaviour is preserved.
-- The import/parse command exits successfully. The relevant suites were run and their results reported accurately.
+- The checks for the change's scope ran and their results are reported accurately.
 - A person can follow the manual playtest instructions.
 - Docs are updated when public behaviour, architecture or a pattern decision changes.
 - Report: summary, files changed, tests performed, untested items, risks, next task.

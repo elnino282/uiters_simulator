@@ -63,7 +63,6 @@ QA reports live in each `build/` folder (`autotile-qa.json`, `codeart-meta.json`
   in whole areas.
 - **Custom data** `ground_material` (String) on every tile.
 - **Physics layer 0** is declared but ground tiles have no collision. Blocking always comes from scene footprints.
-- The legacy `game/assets/world/campus_tileset.tres` (schematic campus) was left unchanged by this workflow; it was removed with that campus in the 2026-11-05 cleanup.
 
 ## Editing a sprite by hand in LibreSprite
 

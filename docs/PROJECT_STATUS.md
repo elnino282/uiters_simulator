@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 2026-11-30. Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô tả PR và git log.
+Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô tả PR và git log.
 
 ## Định hướng
 
@@ -102,7 +102,7 @@ Python. `build.yml` dựng bản phát hành ở mỗi lần push lên `main` (g
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` dựng trên máy Mac, tải lên, kích hoạt và tự rollback
-khi health check hỏng; mỗi deploy cập nhật site public. Bản đang chạy: `20261129T170253Z-50a2307` (PR #115, 2026-11-29).
+khi health check hỏng; mỗi deploy cập nhật site public. Bản đang chạy: xem bằng `deploy/ctl.sh status`.
 Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Lộ trình
@@ -138,7 +138,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất (2026-12-03): cả 125 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất: cả 125 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
@@ -177,8 +177,10 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 
 ## Việc chờ chủ dự án
 
-1. PD-023 (sinh NPC theo roster) vẫn `Proposed`.
-2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8.
+1. PD-023 (sinh NPC theo roster) vẫn `Proposed`. PD-089 (`Proposed`): ghi nhận `GameShell` và `GameplayRoot` cùng là
+   gốc nối hệ thống (sửa PD-002 cho khớp code); chờ duyệt.
+2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
+   thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
 3. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; kiểm 6 câu về UIT
    (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Biến.
 4. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.

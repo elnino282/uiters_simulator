@@ -12,8 +12,8 @@ each run go in the PR. Never report a check as passing unless it was run.
 | Generated data freshness | Canonical layout and asset index `--check` | `tools/build_uit_campus.py`, `tools/art/build_asset_index.py` | `assets.yml` |
 | Python unit tests | Layout, 3D data, phase 03 art | `tests/*.py` (`unittest`) | `assets.yml` |
 | Headless import/parse | `--editor --quit` | AGENTS.md command | `validate.yml` |
-| Headless smoke | `--quit-after 60` on `run/main_scene` (the title screen; `scene_load_test` loads `main.tscn`) | AGENTS.md command | `validate.yml` |
-| GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd`, listed in `game/tests/suites.txt` (111 suites) | All, through `tools/run_godot_suites.py`, plus the builder freshness checks |
+| Headless smoke | `--quit-after 60` on `run/main_scene` (the boot splash `scenes/boot/splash.tscn`; `scene_load_test` loads `main.tscn`) | AGENTS.md command | `validate.yml` |
+| GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd`, listed in `game/tests/suites.txt` (`run_godot_suites.py --list` counts them) | All, through `tools/run_godot_suites.py`, plus the builder freshness checks |
 | Generated scene freshness | Builders `--check` / `--dry-run` | `scripts/campus/*_cli.gd` | `validate.yml` |
 | Visual capture | Screenshot tools (need a window). `capture_ui_gallery.gd` renders the UI gallery (below). | `game/tests/tools/capture_*.gd` | No |
 | Web export | `game/export_presets.cfg` (`Web`, `Web Hosted` and `Linux Server` presets). Templates are installed on the dev machine. `deploy/deploy.sh` exports both hosted builds and its health check covers page, `VERSION` and the `/ws` upgrade ([DEPLOYMENT.md](DEPLOYMENT.md)). CI exports the "Web Hosted" pack (no templates needed) and `export_overrides_check.gd` compares every scene instanced from the pack with the source: a property the export drops or changes fails the step. Known harmless differences are listed in its `ACCEPTED`. | `game/tests/export_overrides_check.gd` | `validate.yml` (pack only) |
@@ -22,16 +22,12 @@ each run go in the PR. Never report a check as passing unless it was run.
 real physics walk tests, idempotent builder checks.
 
 **Gaps:**
-- Older suites (`player_day2`, `fence_row`, `campus_2d_prototype`, `gate_pixel_art_demo`,
-  `campus_pixel_art`) still carry their own check boilerplate instead of `SceneTreeTest` (PD-005:
-  migrate when touched).
+- Some suites (`player_day2`, `fence_row`, `campus_2d_prototype`, `gate_pixel_art_demo`, `campus_pixel_art`,
+  `football_ai`, `football_balance`) still `extends SceneTree` with their own check boilerplate instead of
+  `SceneTreeTest` (PD-005: migrate when touched).
 - The Web build itself (boot, browser, input, touch) is verified by hand only; CI only checks that the exported pack
   keeps every scene's properties. Real-phone checks are listed in [PLAYTEST.md](PLAYTEST.md).
 - Visual checks are manual only.
-
-Closed: the shared `SceneTreeTest` base and the scene-load test exist (Phase B). The legacy suites
-(`campus_day3`, `campus_phase01`, `uit_entrance`, `uit_fence`) were removed with the code they tested
-in the 2026-11-05 cleanup.
 
 **Windows line endings.** With `core.autocrlf=true`, text files check out as CRLF. Two byte-for-byte
 Python checks (`build_uit_campus.py --check` and `test_campus_layout`) then fail locally on
@@ -41,7 +37,7 @@ churn in `git status`; do not commit it. To reproduce CI locally, export the ind
 (`git -c core.autocrlf=false -c core.eol=lf checkout-index -a -f --prefix=<dir>/`) and run the Python
 checks there.
 
-## CI pipeline (2026-11-29)
+## CI pipeline
 
 - **Required checks** (ruleset `protect-main`): `assets` (`assets.yml`, the Python checks) and `headless`
   (`validate.yml`). Both workflows run on pull requests and on pushes to `main` only (no second run per push to a PR
@@ -50,7 +46,9 @@ checks there.
   shards (`godot (1/3)` … `(3/3)`), balanced by each check's measured seconds; every shard imports first. Every check
   runs even after one fails, and each failure is an annotation on the pull request. The `headless` job passes when
   all shards pass. A pull request that changes only documentation (`docs/`, `*.md`) skips the shards and `headless`
-  still passes (no Godot check reads those files).
+  still passes (no Godot check reads those files). `assets.yml` runs on every pull request, documentation included.
+- **`--only` filters by substring** of each check's label and arguments and always keeps the import. A filter that
+  matches nothing runs only the import and passes, so check the selection with `--only <text> --list` first.
 - **Release build** (`build.yml`): every push to `main` (or a manual run) builds the release with `deploy/build.sh`
   (the 4.7.2 Web and Linux templates, cached) and keeps it as the artifact `uiters-<version>` for 14 days. It
   deploys nothing ([DEPLOYMENT.md](DEPLOYMENT.md)).
@@ -58,15 +56,16 @@ checks there.
 
 ## UI gallery
 
-`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once on a 1920x1080 page, a 3x3 grid of 640x360 screens,
-because the real scenes keep their in-game size. It hosts three preview scenes from `scenes/tests/gallery/` plus its own
-widget samples:
+`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once on a 1920x1440 page of 640x360 screens, because the
+real scenes keep their in-game size. It hosts four preview scenes from `scenes/tests/gallery/` plus its own widget
+samples:
 
-| Row | Content |
+| Row or part | Content |
 |---|---|
 | 1 | `screens_preview.tscn`: title screen, pause menu, journal |
 | 2 | `dialogue_preview.tscn`: short line, three-line page, stacked marks (played through a real `DialogueRunner`) |
 | 3 | `hud_preview.tscn` (quest HUD, prompts, edge clamp), then four button states, an empty panel and a two-entry tab |
+| Online | `online_preview.tscn`: room screen, in-room HUD (room panels, chat, emotes, key hints), login, character and wardrobe screens, Ném bóng screens, court menu |
 
 Each preview lists its `samples` and reveals them itself; its glue script is in `tests/support/`. Everything under
 `scenes/tests/` and `tests/` is excluded from the Web preset.

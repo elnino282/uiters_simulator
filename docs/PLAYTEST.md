@@ -1,11 +1,12 @@
 # Playtest: cân bằng máy và ngưỡng thử thách
 
-Tài liệu này dùng cho buổi chơi thử mà audit ngày 24/11/2026 (mục 14) yêu cầu trước khi chỉnh độ khó của máy.
-Tới 24/11 database dev chưa có lượt chơi nào được lưu, nên **chưa có số liệu nào**; mọi chỉ số của máy vẫn như cũ.
+Tài liệu này dùng cho buổi chơi thử 5 người, làm trước khi chỉnh độ khó của máy và ngưỡng thử thách ngày. Chưa có số
+liệu nào từ người chơi mới, nên mọi chỉ số của máy vẫn như cũ.
 
 ## Mục tiêu
 
-1. Biết máy ở ba mức Dễ / Vừa / Khó của **Bóng rổ đối kháng** và **Bóng đá** thắng người mới bao nhiêu phần trăm.
+1. Biết máy ở ba mức Dễ / Vừa / Khó của **Bóng rổ đối kháng** và **Bóng đá** thắng người mới bao nhiêu phần trăm
+   (báo cáo cũng tính **Cầu lông** nếu người chơi có đấu).
 2. Biết người mới đọc câu hướng dẫn nào mà vẫn không hiểu cách chơi.
 3. Chốt ngưỡng của các thử thách ngày (GDD mục 2d): hiện là số tạm.
 
@@ -21,7 +22,7 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 - Mỗi người chơi **phải vào một phòng** (online): chơi ở chế độ "Xem thử trường" thì không có gì được lưu.
 - Nếu được, quay màn hình và ghi âm lời người chơi nói.
 
-## Trình tự cho mỗi người (khoảng 25 phút)
+## Trình tự cho mỗi người (khoảng 30 phút)
 
 | Bước | Việc | Ghi lại |
 |---|---|---|
@@ -30,7 +31,8 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 | 3 | Bóng rổ đối kháng, đấu máy: mức **Vừa** 3 trận. Thua cả 3 thì thêm **Dễ** 3 trận; thắng cả 3 thì thêm **Khó** 3 trận | Có xem "Học chơi" không; câu than phiền đầu tiên |
 | 4 | Bóng đá, đấu máy: làm như bước 3 | Như trên |
 | 5 | Piano: một bài, mức tự chọn | Có nhận ra phím nào ứng với cột nào không |
-| 6 | Hỏi: "Mai bạn có mở lại game không? Vì sao?" và "Thẻ Thử thách hôm nay có làm bạn muốn chơi thêm không?" | Nguyên văn câu trả lời |
+| 6 | Lớp học (Tòa C): một buổi, cả nhóm vào cùng lúc | Có hiểu hiệp 2 giơ tay và đoán Đúng/Sai không |
+| 7 | Hỏi: "Mai bạn có mở lại game không? Vì sao?" và "Thẻ Thử thách hôm nay có làm bạn muốn chơi thêm không?" | Nguyên văn câu trả lời |
 
 Không gợi ý trong lúc người chơi đang chơi. Người chơi bỏ giữa trận thì trận đó không được lưu: ghi tay lại.
 
@@ -72,11 +74,12 @@ Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 ## Sau buổi thử
 
 - Mức nào "máy quá mạnh" hoặc "máy quá yếu": chỉnh file tham số của mức đó
-  (`game/data/minigames/basketball/ai_{easy,normal,hard}.tres`, `game/data/minigames/head_football/ai_*.tres`), mỗi lần
+  (`game/data/minigames/basketball/ai_{easy,normal,hard}.tres`, `game/data/minigames/head_football/ai_*.tres`,
+  `game/data/minigames/badminton/ai_*.tres`), mỗi lần
   một tham số, rồi thử lại với ít nhất 3 người.
 - Thử thách ngày: thử thách nào dưới một nửa số người làm được trong 3 lượt thì hạ ngưỡng trong
   `game/data/daily/daily_challenges.tres`.
-- Dán bảng của `playtest_report.py` và các ghi chép vào một mục mới có ngày ở cuối tài liệu này.
+- Dán bảng của `playtest_report.py` và các ghi chép vào mô tả PR chỉnh số liệu (kết quả không lưu trong docs).
 
 ## Số liệu đã có trước playtest (không phải người thật)
 
