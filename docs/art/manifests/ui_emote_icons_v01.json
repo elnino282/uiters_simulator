@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_emote_icons_v01",
+  "kind": "ui",
+  "status": "approved",
+  "description": "Six 16x16 emote icons for the emote bar, in a 96x16 strip: waving hand (Xin chào!), basketball with a question mark (Đấu không?), laughing face (Haha), star (Hay quá!), hourglass (Chờ chút), open door with an arrow going out (Tạm biệt).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 96,
+    "height": 16,
+    "frame_width": 16,
+    "frame_height": 16
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model, no paid API (codeart2d requested by the owner in chat, 2026-12-02): hand-placed pixel rows in game/art_source/ui_emote_icons_v01/make_icons_v01.py write PixelSpec files (specs/), rendered by codeart2d render_pixelspec.py --strict-qc (render/, codeart-meta.json art_source code, QA pass) and packed into the strip by make_icons_v01.py --pack. Colours from upl_core_v1 only, none of the colours UI_STYLE.md §2 keeps out of the UI; hand-drawn #222034 outline; binary alpha.",
+  "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+  "reviewer": "Approved in chat by project owner (elnino282, 2026-12-02) from the review board (render/review_board.png: 1x, 2x, 4x, touch slot, 8x; silhouette sheet).",
+  "depends_on": [],
+  "integration": [
+    "game/scenes/ui/emote_bar.tscn"
+  ],
+  "files": [
+    {
+      "path": "game/assets/ui/emotes/ui_emote_icons_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 16,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "transparency": true
+    }
+  ]
+}

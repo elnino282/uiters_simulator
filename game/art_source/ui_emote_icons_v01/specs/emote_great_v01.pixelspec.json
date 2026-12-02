@@ -1,0 +1,53 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "emote_great_v01",
+ "canvas": [
+  16,
+  16
+ ],
+ "palette": {
+  "R": "#914b4b",
+  "a": "#e5ac69",
+  "c": "#c49a6c",
+  "k": "#222034",
+  "w": "#eee5cf"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "part0",
+   "origin": [
+    1,
+    2
+   ],
+   "rows": [
+    "......k......",
+    ".....kwk.....",
+    ".....kwk.....",
+    "....kwaak....",
+    "kkkkkwaakkkkk",
+    ".kwwaaaaaack.",
+    "..kwaaaaack..",
+    "...kaaaack...",
+    "..kaaaaacck..",
+    "..kaaakccck..",
+    ".kaak...kcck.",
+    ".kkkk...kkkk."
+   ]
+  },
+  {
+   "name": "part1",
+   "origin": [
+    12,
+    0
+   ],
+   "rows": [
+    ".R.",
+    "RRR",
+    ".R."
+   ]
+  }
+ ]
+}

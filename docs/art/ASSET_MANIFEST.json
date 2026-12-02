@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 101,
+    "approved": 102,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
@@ -3055,6 +3055,35 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_card_portrait_frame_v01.json"
+    },
+    {
+      "id": "ui_emote_icons_v01",
+      "category": "ui",
+      "description": "Six 16x16 emote icons for the emote bar, in a 96x16 strip: waving hand (Xin chào!), basketball with a question mark (Đấu không?), laughing face (Haha), star (Hay quá!), hourglass (Chờ chút), open door with an arrow going out (Tạm biệt).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (codeart2d requested by the owner in chat, 2026-12-02): hand-placed pixel rows in game/art_source/ui_emote_icons_v01/make_icons_v01.py write PixelSpec files (specs/), rendered by codeart2d render_pixelspec.py --strict-qc (render/, codeart-meta.json art_source code, QA pass) and packed into the strip by make_icons_v01.py --pack. Colours from upl_core_v1 only, none of the colours UI_STYLE.md §2 keeps out of the UI; hand-drawn #222034 outline; binary alpha."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/emotes/ui_emote_icons_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 16,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/emote_bar.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Approved in chat by project owner (elnino282, 2026-12-02) from the review board (render/review_board.png: 1x, 2x, 4x, touch slot, 8x; silhouette sheet).",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_emote_icons_v01.json"
     },
     {
       "id": "ui_font_be_vietnam_pro",

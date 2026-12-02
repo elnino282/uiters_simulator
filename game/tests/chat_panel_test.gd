@@ -192,14 +192,15 @@ func _test_bottom_layout() -> void:
 	check_eq(slots.size(), 6, "Six emote slots")
 	for index in slots.size():
 		var slot := slots[index] as Panel
-		var word := (slot.get_child(0) as Label).text
-		check(slot.size.y == 22.0 and slot.size.x >= 22.0 and int(slot.size.x) % 2 == 0, "Slot %s is 22 px tall, at least as wide, even (%s)" % [word, slot.size])
-		check(text_width(word) <= slot.size.x - 2.0, "and fits its word")
+		check_eq(slot.size, Vector2(22, 22), "Slot %d is 22 px square" % index)
+		var mark := slot.get_child(0) as TextureRect
+		var icon := mark.texture as AtlasTexture
+		check(icon != null and icon.region == Rect2(16 * index, 0, 16, 16), "and shows icon %d of the strip (%s)" % [index, icon.region if icon else null])
+		check_eq(mark.get_rect(), Rect2(3, 3, 16, 16), "at 1×, centred on whole pixels")
 	var bar := cell.get_child(1) as EmoteBar
-	check_eq(slots.map(func(s: Panel) -> String: return s.tooltip_text), EmoteBar.LINES.map(func(l: Array) -> String: return l[1]),
-			"Each slot names its line")
-	check_eq(slots.map(func(s: Panel) -> String: return (s.get_child(0) as Label).text), ["Chào", "Đấu?", "Haha", "Hay!", "Chờ", "Bye"],
-			"and shows a word that says it (owner, 2026-12-01)")
+	check(bar.icons != null and bar.icons.get_size() == Vector2(16 * EmoteBar.LINES.size(), 16), "The strip holds one 16 px icon per line")
+	check_eq(slots.map(func(s: Panel) -> String: return s.tooltip_text), Array(EmoteBar.LINES), "Each slot names its line")
+	check_eq(Array(EmoteBar.LINES), ["Xin chào!", "Đấu không?", "Haha", "Hay quá!", "Chờ chút", "Tạm biệt"], "the owner's six lines (2026-12-01)")
 	var chosen := record(bar.line_chosen)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -263,6 +264,8 @@ func _test_touch_layout() -> void:
 	await ticks(3)
 	var slots := bar.find_children("Slot*", "Panel", true, false)
 	check(slots.all(func(s: Panel) -> bool: return s.size.x >= 44.0 and s.size.y >= 44.0), "Emote slots are finger-sized on touch")
+	check(slots.all(func(s: Panel) -> bool: return (s.get_child(0) as TextureRect).get_rect() == Rect2(6, 6, 32, 32)),
+			"with the icons at 2×, centred")
 	check_eq((bar.get_node("%Row") as GridContainer).columns, 3, "in a 3×2 grid")
 	var rects := {"chat": chat.get_global_rect(), "emotes": bar.get_global_rect(),
 			"stick": (hud.get_node("%Stick") as Control).get_global_rect(),
