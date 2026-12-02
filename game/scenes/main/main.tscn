@@ -78,6 +78,7 @@
 [ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="103_facade"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="104_level_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="105_minigame_entry"]
+[ext_resource type="PackedScene" path="res://scenes/world/minigame_sign.tscn" id="120_minigame_sign"]
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_1.tres" id="106_loc_court_1"]
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_2.tres" id="107_loc_court_2"]
 [ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings.tscn" id="108_court_markings"]
@@ -4721,48 +4722,76 @@ target_spawn = &"front_door"
 metadata/placement = "provisional (C1, PD-067): in the west opening of the open Tòa C lobby, just north of the loc_toa_c_door trigger; which floor and room the CLC classroom is on is not verified (CAMPUS_REFERENCE.md)"
 
 [node name="BasketballCourts" type="Node2D" parent="World"]
-metadata/note = "Ném bóng entry points (G6a) at the centres of the two courts behind Tòa C (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional. The painted lines and hoop stands are BasketballCourtMarkings1/2 (display only)."
+y_sort_enabled = true
+metadata/note = "Ném bóng entry points (G6a) at the two courts behind Tòa C, each at its Sign (the notice board on the court's west corner, owner 2026-12-02) (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional. The painted lines and hoop stands are BasketballCourtMarkings1/2 (display only)."
 
 [node name="Court1" parent="World/BasketballCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(478, -1886)
+position = Vector2(371, -1848)
 subject_id = &"court_basketball_1"
-prompt = "Sân bóng rổ"
+prompt = "Chơi bóng rổ"
+marker_height = 54.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_1"
 
 [node name="Court2" parent="World/BasketballCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(324, -2032)
+position = Vector2(227, -1990)
 subject_id = &"court_basketball_2"
-prompt = "Sân bóng rổ"
+prompt = "Chơi bóng rổ"
+marker_height = 54.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_2"
 
+[node name="Sign1" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(371, -1848)
+title = "Sân bóng rổ"
+
+[node name="Sign2" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(227, -1990)
+title = "Sân bóng rổ"
+
 [node name="BadmintonCourts" type="Node2D" parent="World"]
-metadata/note = "UIT Badminton entry points (PD-074 part b) at the centres of the two court areas the owner named as the badminton courts on 2026-11-27 (ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, CAMPUS_REFERENCE.md); provisional, not surveyed. The painted courts and nets are BadmintonCourtMarkings1/2 (display only)."
+y_sort_enabled = true
+metadata/note = "UIT Badminton entry points (PD-074 part b) at the two court areas, each at its Sign on the paved end of the area (owner 2026-12-02); the areas are those the owner named as the badminton courts on 2026-11-27 (ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, CAMPUS_REFERENCE.md); provisional, not surveyed. The painted courts and nets are BadmintonCourtMarkings1/2 (display only)."
 
 [node name="Court1" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(-2081, -1992)
+position = Vector2(-2156, -2064)
 subject_id = &"court_badminton_1"
-prompt = "Sân cầu lông"
+prompt = "Chơi cầu lông"
+marker_height = 54.0
 game_id = &"badminton"
 court_id = &"loc_badminton_court_1"
 
 [node name="Court2" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(-1996, -1859)
+position = Vector2(-2068, -1783)
 subject_id = &"court_badminton_2"
-prompt = "Sân cầu lông"
+prompt = "Chơi cầu lông"
+marker_height = 54.0
 game_id = &"badminton"
 court_id = &"loc_badminton_court_2"
 
+[node name="Sign1" parent="World/BadmintonCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(-2156, -2064)
+title = "Sân cầu lông"
+
+[node name="Sign2" parent="World/BadmintonCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(-2068, -1783)
+title = "Sân cầu lông"
+
 [node name="FootballPitch" type="Node2D" parent="World"]
-metadata/note = "Head football entry point (PD-066) at the centre of the football pitch between Tòa C and the Tòa D plaza (FootballPitchGround, display only); provisional like the courts."
+y_sort_enabled = true
+metadata/note = "Head football entry point (PD-066) at its Sign, mid way along the road side of the football pitch between Tòa C and the Tòa D plaza (owner 2026-12-02) (FootballPitchGround, display only); provisional like the courts."
 
 [node name="Entry" parent="World/FootballPitch" instance=ExtResource("105_minigame_entry")]
-position = Vector2(118, -2268)
+position = Vector2(30, -2175)
 subject_id = &"pitch_football"
-prompt = "Sân bóng đá"
+prompt = "Chơi bóng đá"
+marker_height = 54.0
 game_id = &"football"
 court_id = &"loc_football_pitch"
+
+[node name="Sign" parent="World/FootballPitch" instance=ExtResource("120_minigame_sign")]
+position = Vector2(30, -2175)
+title = "Sân bóng đá"
 
 [node name="Spawns" type="Node2D" parent="World"]
 metadata/note = "Where doors put the player on the campus (LevelFacade.spawns, G5)."

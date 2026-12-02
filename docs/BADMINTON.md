@@ -7,7 +7,8 @@ nháp, chủ dự án chưa duyệt. Chưa có người chơi thử bằng tay c
 
 ## 1. Chạy
 
-- **Trên campus:** chạy game, tới một trong hai bãi sân cầu lông (phía tây campus, cạnh con đường chéo), bấm E.
+- **Trên campus:** chạy game, tới biển **Sân cầu lông** ở đầu một trong hai bãi sân (phía tây campus, cạnh con đường
+  chéo), bấm E ("Chơi cầu lông").
 
 - Trong Godot: mở `game/scenes/minigames/badminton/prototype.tscn` rồi bấm F6.
 - Dòng lệnh: `godot --path game res://scenes/minigames/badminton/prototype.tscn`.
@@ -224,7 +225,7 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 - **Vị trí:** hai bãi sân `court_or_plaza_4a61f474` (tâm (-2081, -1992)) và `court_or_plaza_1355dcb5` (tâm
   (-1996, -1859)) do chủ dự án chỉ trên ảnh chụp bản đồ ngày 27/11. Mỗi bãi vẽ 3 sân cầu lông song song
   (`scenes/world/badminton_court_markings.tscn`, chỉ để nhìn). **Vị trí và số sân chưa khảo sát thực địa.**
-- **Vào chơi:** bấm E ở giữa bãi (`World/BadmintonCourts/Court1`, `Court2`) → Kiểu đấu → độ khó → Cách chơi → trận →
+- **Vào chơi:** bấm E ở biển đầu bãi (`World/BadmintonCourts/Court1`, `Court2`, cạnh `Sign1`, `Sign2`) → Kiểu đấu → độ khó → Cách chơi → trận →
   kết quả (Đấu lại / Rời sân). Lần đầu được hỏi có xem Cách chơi không. Esc trong trận mở màn tạm dừng dùng chung.
   Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông.
 - **Mã:** `BadmintonWiring` (điều phối, như `FootballWiring`), `BadmintonVersusScreen` (màn trận, kế thừa màn chơi

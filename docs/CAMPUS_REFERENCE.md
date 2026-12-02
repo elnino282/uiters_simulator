@@ -61,7 +61,7 @@ this on a screenshot of the game map (two blue court surfaces on the lawn behind
 source shows what these courts are used for, so `placement_verified` stays false. They are drawn by the ground v02
 overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces.json`:
 
-| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Entry point (placed G6a at the centre) |
+| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Entry point (placed G6a; since 2026-12-02 at a sign on the court's west corner, a game choice) |
 |---|---|---|---|---|
 | `court_or_plaza_f087a84d` | (478, -1886) | x 390…566, y -1975…-1796 | (-3.8, 6.2) | `loc_basketball_court_1` |
 | `court_or_plaza_ea31bca0` | (324, -2032) | x 236…412, y -2122…-1943 | (-3.0, 6.2) | `loc_basketball_court_2` |
@@ -71,7 +71,7 @@ the court surfaces by Nhà phục vụ sinh viên on a screenshot of the campus 
 panoramas 26–29 show blue badminton surfaces on concrete somewhere in this group (`docs/campus/APPEARANCE_EVIDENCE.md`),
 but which surface is which, how many courts each holds and their exact place are **not surveyed**, so
 `placement_verified` stays false. The game draws three courts in each (a guess that fits the area) and puts a
-`MinigameEntry` at each centre (PD-074 part b):
+`MinigameEntry` at each (PD-074 part b), since 2026-12-02 at a sign on the paved end of the area (a game choice):
 
 | Polygon ID | Ground v02 centre (main-scene px) | Size and rotation | Bounding box used by the server | Entry point |
 |---|---|---|---|---|
