@@ -1,13 +1,23 @@
 class_name OverheadLabels
 extends Node2D
-## The name tag, the title over it and the chat bubble above a character's head (G2c, Figma 57:76 "Tên", "Bong bóng chat"). Place it at the
+## The name tag, the title over it and the chat bubbles above a character's head (G2c, Figma 57:76 "Tên", "Bong bóng chat"). Place it at the
 ## top of the sprite: the tag sits GAP px above that point, centred, and the bubble GAP px above the tag (or above the
-## head when there is no tag). A bubble shows at most BUBBLE_MAX_LINES lines and hides after `bubble_seconds`.
-## Presentation only; it draws above the world (z_index) and takes no input.
+## head when there is no tag). A bubble shows at most BUBBLE_MAX_LINES lines, with a small tail pointing at the head.
+## A new message pushes the previous one up, its text in the secondary colour (two at most; no alpha, UI_STYLE.md
+## section 1); each hides after its time, longer for longer lines.
+## BubbleArranger may lift the bubbles clear of other characters' (the tail then runs down to the head) or fold them
+## to "…" in a crowd. Presentation only; it draws above the world (z_index) and takes no input.
 
 const GAP := 2.0
 const BUBBLE_MAX_WIDTH := 160.0
 const BUBBLE_MAX_LINES := 2
+## A bubble's time: BUBBLE_BASE + BUBBLE_PER_CHAR per character, between BUBBLE_MIN and BUBBLE_MAX seconds.
+const BUBBLE_BASE := 2.5
+const BUBBLE_PER_CHAR := 0.06
+const BUBBLE_MIN := 3.0
+const BUBBLE_MAX := 8.0
+## Shown instead of the text when the bubble is folded in a crowd.
+const COLLAPSED_TEXT := "…"
 ## The school-year badges before the name (G12b): index 1 to 4 the years, 5 graduated.
 const BADGES: Array[Texture2D] = [null, preload("res://assets/ui/progression/badge_year_1.png"),
 		preload("res://assets/ui/progression/badge_year_2.png"), preload("res://assets/ui/progression/badge_year_3.png"),
@@ -15,20 +25,40 @@ const BADGES: Array[Texture2D] = [null, preload("res://assets/ui/progression/bad
 ## Between the badge and the name tag.
 const BADGE_GAP := 1.0
 
-@export var bubble_seconds: float = 4.0
+## Seconds every bubble shows; 0 times each one by its length (BUBBLE_BASE…).
+@export var bubble_seconds: float = 0.0
 
 var _bubble_left: float = 0.0
+var _older_left: float = 0.0
+## A previous message is up (the label hides while the bubbles are folded).
+var _older_shown: bool = false
 var _year: int = 0
+## The newest message (the label may show COLLAPSED_TEXT instead).
+var _text: String = ""
+var _lift: float = 0.0
+var _collapsed: bool = false
+## The stack of bubbles as it stands unlifted, local to this node: what BubbleArranger lays out.
+var _stack_rect: Rect2 = Rect2()
+## Where the tail meets the head (the bottom of the bubbles when they are not lifted).
+var _anchor_y: float = 0.0
+var _tail: Node2D
 
 @onready var _tag: Label = $Tag
 @onready var _title: Label = $Title
 @onready var _bubble: Label = $Bubble
+@onready var _older: Label = $Older
 @onready var _badge: TextureRect = $Badge
 
 
 func _ready() -> void:
 	_tag.visible = not _tag.text.is_empty()
 	_bubble.hide()
+	_older.hide()
+	# The tail draws after the bubbles so it covers the bubble's bottom border where they meet.
+	_tail = Node2D.new()
+	_tail.name = "Tail"
+	_tail.draw.connect(_draw_tail)
+	add_child(_tail)
 	set_process(false)
 	_layout()
 
@@ -65,25 +95,85 @@ func display_name() -> String:
 	return _tag.text if _tag.visible else ""
 
 
-## Shows `text` in the bubble; a new message replaces the old one and restarts the timer.
+## Shows `text` in a bubble; a bubble already showing moves up, dimmed, and the one above it goes.
 func say(text: String) -> void:
-	_bubble.text = text
+	if _bubble.visible:
+		_older.text = _text
+		_older_shown = true
+		_older_left = _bubble_left
+	_text = text
 	_bubble.show()
-	_bubble_left = bubble_seconds
+	_bubble_left = bubble_time(text)
 	set_process(true)
 	_layout()
 
 
-## The text in the bubble while it shows, else "".
+## The text of the newest bubble while it shows, else "".
 func bubble_text() -> String:
-	return _bubble.text if _bubble.visible else ""
+	return _text if _bubble.visible else ""
+
+
+## The text of the dimmed previous bubble while it shows, else "".
+func older_text() -> String:
+	return _older.text if _older_shown and _bubble.visible else ""
+
+
+## How long a bubble with `text` shows.
+func bubble_time(text: String) -> float:
+	if bubble_seconds > 0.0:
+		return bubble_seconds
+	return clampf(BUBBLE_BASE + BUBBLE_PER_CHAR * text.length(), BUBBLE_MIN, BUBBLE_MAX)
+
+
+func has_bubble() -> bool:
+	return _bubble.visible
+
+
+## The bubbles' stack in global coordinates as it stands unlifted and unfolded (empty without a bubble).
+func bubble_rect() -> Rect2:
+	if not _bubble.visible:
+		return Rect2()
+	return Rect2(global_position + _stack_rect.position, _stack_rect.size)
+
+
+## Raises the bubbles `pixels` above their place (BubbleArranger); the tail runs down to the head.
+func set_bubble_lift(pixels: float) -> void:
+	pixels = maxf(roundf(pixels), 0.0)
+	if pixels != _lift:
+		_lift = pixels
+		_layout()
+
+
+func bubble_lift() -> float:
+	return _lift
+
+
+## Folds the bubbles to a small "…" (BubbleArranger, when a crowd leaves no room); the text comes back unfolded.
+func set_collapsed(on: bool) -> void:
+	if on != _collapsed:
+		_collapsed = on
+		_layout()
+
+
+func is_collapsed() -> bool:
+	return _collapsed
 
 
 func _process(delta: float) -> void:
 	_bubble_left -= delta
+	_older_left -= delta
+	var relayout := false
+	if _older_shown and _older_left <= 0.0:
+		_older_shown = false
+		relayout = true
 	if _bubble_left <= 0.0:
 		_bubble.hide()
+		_older_shown = false
+		_text = ""
 		set_process(false)
+		relayout = true
+	if relayout:
+		_layout()
 
 
 func _layout() -> void:
@@ -110,16 +200,58 @@ func _layout() -> void:
 		# No gap: the title sits on the name like a ribbon.
 		_title.position = Vector2(-_title.size.x / 2.0, _tag.position.y - _title.size.y)
 		top = _title.position.y - GAP
+	_anchor_y = top
+	_stack_rect = Rect2()
 	if _bubble.visible:
-		var style := _bubble.get_theme_stylebox(&"normal")
-		var font_size := _bubble.get_theme_font_size(&"font_size")
-		var natural := _bubble.get_theme_font(&"font").get_string_size(_bubble.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x \
-				+ style.get_minimum_size().x
-		_bubble.autowrap_mode = TextServer.AUTOWRAP_OFF if natural <= BUBBLE_MAX_WIDTH else TextServer.AUTOWRAP_WORD_SMART
-		_bubble.custom_minimum_size.x = minf(_even(natural), BUBBLE_MAX_WIDTH)
-		_bubble.size = Vector2(_bubble.custom_minimum_size.x, 0)
-		_bubble.reset_size()
-		_bubble.position = Vector2(-_bubble.size.x / 2.0, top - _bubble.size.y)
+		# Measure with the real text so a folded bubble keeps its place in the arranger's layout.
+		var full := _fit(_bubble, _text)
+		var older_size := _fit(_older, _older.text) if _older_shown else Vector2.ZERO
+		var height := full.y + (GAP + older_size.y if _older_shown else 0.0)
+		var width := maxf(full.x, older_size.x)
+		_stack_rect = Rect2(-width / 2.0, top - height, width, height)
+		if _collapsed:
+			_fit(_bubble, COLLAPSED_TEXT)
+		_bubble.position = Vector2(-_bubble.size.x / 2.0, top - _lift - _bubble.size.y)
+	_older.visible = _bubble.visible and _older_shown and not _collapsed
+	if _older.visible:
+		_older.position = Vector2(-_older.size.x / 2.0, _bubble.position.y - GAP - _older.size.y)
+	if _tail != null:
+		_tail.queue_redraw()
+
+
+## Sizes `label` to `text`: one line up to BUBBLE_MAX_WIDTH, then wrapped. Returns its size.
+func _fit(label: Label, text: String) -> Vector2:
+	label.text = text
+	var style := label.get_theme_stylebox(&"normal")
+	var font_size := label.get_theme_font_size(&"font_size")
+	var natural := label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x \
+			+ style.get_minimum_size().x
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF if natural <= BUBBLE_MAX_WIDTH else TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = minf(_even(natural), BUBBLE_MAX_WIDTH)
+	label.size = Vector2(label.custom_minimum_size.x, 0)
+	label.reset_size()
+	return label.size
+
+
+## A 3×2 pixel tail under the newest bubble, in the bubble's colours, filling the GAP above the tag; while lifted,
+## a 1 px line runs on down to the head.
+func _draw_tail() -> void:
+	if not _bubble.visible:
+		return
+	var style := _bubble.get_theme_stylebox(&"normal") as StyleBoxFlat
+	if style == null:
+		return
+	var fill := style.bg_color
+	var line := style.border_color
+	var y := _bubble.position.y + _bubble.size.y
+	# Open the bubble's bottom border where the tail joins it.
+	_tail.draw_rect(Rect2(0, y - 1, 1, 1), fill)
+	_tail.draw_rect(Rect2(-1, y, 1, 1), line)
+	_tail.draw_rect(Rect2(0, y, 1, 1), fill)
+	_tail.draw_rect(Rect2(1, y, 1, 1), line)
+	_tail.draw_rect(Rect2(0, y + 1, 1, 1), line)
+	if y + 2.0 < _anchor_y:
+		_tail.draw_rect(Rect2(0, y + 2, 1, _anchor_y - y - 2.0), line)
 
 
 ## Centred widths stay even so the labels sit on whole pixels.

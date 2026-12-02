@@ -28,6 +28,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/net_protocol_test.gd | Protocol 
 suite | 2 | --fixed-fps 60 --script res://tests/room_screen_test.gd | Room screen, room panel and joining from the shell (G2b)
 suite | 2 | --fixed-fps 60 --script res://tests/chat_test.gd | Chat (rules, room-only delivery, limits, filter, names, G2c)
 suite | 3 | --fixed-fps 60 --script res://tests/chat_panel_test.gd | Chat box, bottom HUD, name tags and bubbles in the shell (G2c)
+suite | 2 | --fixed-fps 60 --script res://tests/bubble_layout_test.gd | Chat bubbles in a crowd (two per speaker, timing, tail, lift and fold, twenty on one spot) and the spawn spread
 suite | 1 | --fixed-fps 60 --script res://tests/auth_test.gd | Accounts (Google ID tokens, SQLite store, login on the server, G3)
 suite | 3 | --fixed-fps 60 --script res://tests/login_screen_test.gd | Login screen and logging in from the shell (G3)
 suite | 8 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (server unreachable or lost, retry, picking a lost connection up, look around offline)

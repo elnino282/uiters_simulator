@@ -117,3 +117,18 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   nút nào.
 - [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 7 làn của Piano
   (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
+
+## Kiểm tra gõ tiếng Việt trong ô chat
+
+Bản Web của Godot nhận chữ qua phím bấm, qua bộ gõ (IME: một ô ẩn nghe sự kiện `composition`) và qua sự kiện dán. Công
+cụ tự động chỉ gửi được phím bấm, nên các mục dưới đây phải thử bằng tay trên máy thật. Mở bản Web với server dev
+(cách chạy ở mục trên), vào phòng, mở ô chat và gõ câu mẫu **"Chào bạn, đi ăn trưa ở căn tin không?"**. Đạt khi câu
+hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại máy, hệ điều hành, trình duyệt và bộ gõ.
+
+- [ ] **macOS:** bộ gõ Tiếng Việt có sẵn (Telex) trên Chrome và Safari.
+- [ ] **Windows:** Unikey hoặc EVKey, kiểu Telex, bảng mã Unicode **dựng sẵn**, rồi bảng mã Unicode **tổ hợp**.
+- [ ] **Android:** Gboard (tiếng Việt) và Laban Key trên Chrome, kể cả chọn từ gợi ý trên thanh bàn phím.
+- [ ] **iPhone:** bàn phím tiếng Việt của iOS trên Safari, kể cả chọn từ gợi ý.
+- [ ] **Dán:** chép câu mẫu từ nơi khác rồi dán vào ô chat (Ctrl+V, ⌘V, hoặc giữ ngón tay rồi Dán trên điện thoại).
+- [ ] **Emoji:** gõ một emoji từ bàn phím điện thoại; ghi lại nó hiện ra thế nào (font chưa có emoji).
+- [ ] **Sau khi gõ:** đóng ô chat rồi đi bằng WASD hoặc cần gạt: nhân vật không tự đi, không kẹt hướng.

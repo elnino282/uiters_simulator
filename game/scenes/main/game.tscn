@@ -65,8 +65,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/reward_dialog.tscn" id="g12_reward"]
 [ext_resource type="PackedScene" path="res://scenes/ui/celebration.tscn" id="g12_celebration"]
 [ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="v03_item_catalog"]
+[ext_resource type="Script" path="res://scripts/ui/bubble_arranger.gd" id="chat_arranger"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "invite_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "invite_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "bubble_arranger")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -91,6 +92,7 @@ connection_screen = NodePath("HUD/ConnectionScreen")
 ui_audio = NodePath("HUD/UiAudio")
 mini_card = NodePath("HUD/MiniCard")
 player_picker = NodePath("PlayerPicker")
+bubble_arranger = NodePath("BubbleArranger")
 reward_dialog = NodePath("HUD/RewardDialog")
 celebration = NodePath("HUD/Celebration")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, the Tòa A interior or the Tòa C classroom; the campus stays cached while inside, PD-049)."
@@ -118,6 +120,10 @@ metadata/note = "NetClient: gets the player and room from the level facade; conn
 [node name="PlayerPicker" type="Node" parent="."]
 script = ExtResource("g12_picker")
 metadata/note = "Finds the room member under the mouse or a tap (G12c); the shell gives it the members drawn in the level."
+
+[node name="BubbleArranger" type="Node" parent="."]
+script = ExtResource("chat_arranger")
+metadata/note = "Keeps the chat bubbles of the characters in view from covering each other; ChatWiring gives it the speakers."
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
