@@ -136,7 +136,8 @@ func _ready() -> void:
 	room_screen.create_requested.connect(_on_create_requested)
 	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
 	chat = ChatWiring.new(net, chat_panel, emote_bar, bubble_arranger, func() -> Player: return gameplay.player,
-			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null)
+			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null,
+			touch_hud)
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
@@ -571,6 +572,7 @@ func _sync_touch_ui(touch: bool) -> void:
 	if quest_hud is QuestHud:
 		(quest_hud as QuestHud).set_touch_enabled(touch)
 	chat_panel.set_touch_enabled(touch)
+	emote_bar.set_touch_enabled(touch)
 	game_menu.set_touch_enabled(touch)
 	wardrobe_screen.set_touch_enabled(touch)
 	login_screen.set_touch_enabled(touch)

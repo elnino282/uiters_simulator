@@ -34,7 +34,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 >   - Phòng: một dòng "Phòng UIT chung · 8/20" (phòng riêng thêm nút "Sao chép mã").
 >   - Đồng hồ: một dòng "T7 28/11 · 01:26"; dòng "Đêm · Khám phá 44%" chỉ hiện 4 giây khi buổi hoặc phần trăm đổi.
 >   - Chat: khi đóng (có bàn phím) chỉ còn thẻ phím "Enter Chat"; có tin mới thì hiện 2 dòng cuối trong 8 giây rồi ẩn.
->     Mở ra vẫn là khung gỗ 220 px như cũ. Trên màn cảm ứng khung giữ ô nhập để chạm vào.
+>     Mở ra vẫn là khung gỗ 220 px như cũ. (01/12: trên màn cảm ứng khung cũng thu gọn; nút Chat mở khung.)
 >   - Phím nhanh: thẻ mỏng; chữ "Bản đồ", "Menu" hiện 10 giây đầu rồi chỉ còn hai phím M, Esc.
 >   - Không có hiệu ứng mờ dần: thẻ hiện hoặc ẩn hẳn (mục 1).
 
@@ -339,14 +339,20 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 `ui_kit_wood_v1`, margin 8, lề trong 11). Ba khung dưới màn cách đáy 8 px; khung chat và phím nhanh cách mép trái/phải
 10 px như Figma. Cả ba ẩn khi hộp thoại, bản đồ, biển đọc hay màn Chọn phòng giữ điều khiển.
 
-- **Khung chat** (dưới trái, x 10, rộng 220): 3 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 52, bước dòng 18,
+- **Khung chat** (dưới trái, x 8, rộng 220): 6 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 88, bước dòng 18,
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
-  nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất.
-  Chỉ hiện khi đã vào phòng. Tin là chữ thường, không phải BBCode.
-- **Thanh emote** (x 245): 6 ô 22×22, không có phím (T mở chat) (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
-  4 px. Mỗi ô có một ký hiệu chữ tạm (`o/`, `VS`, `xD`, `!!`, `..`, `\o`) và gửi một câu có sẵn qua chat khi bấm
-  hoặc chạm: "Xin chào!", "Đấu không?", "Haha", "Hay quá!", "Chờ chút", "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô
-  thì hiện câu. Icon emote chờ chủ dự án thiết kế. Chỉ hiện khi đã vào phòng.
+  nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất;
+  khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì dòng "↓ N tin mới"
+  (`OnlineMeta`, giữa) hiện dưới log; bấm vào thì về tin cuối. Chỉ hiện khi đã vào phòng. Tin là chữ thường, không
+  phải BBCode.
+- **Khung chat thu gọn** (`HudChip`): phím Enter + "Chat"; tin của người khác đến khi khung không mở được đếm thành
+  "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu
+  gọn không nhận chuột.
+- **Thanh emote** (x 245): 6 ô cao 22, rộng theo chữ (tối thiểu 22, chẵn, lề 3 mỗi bên), không có phím (T mở chat)
+  (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau 4 px. Mỗi ô ghi một chữ tạm (Chào, Đấu?, Haha, Hay!,
+  Chờ, Bye; chủ dự án chọn 01/12) và gửi một câu có sẵn qua chat khi bấm hoặc chạm: "Xin chào!", "Đấu không?", "Haha",
+  "Hay quá!", "Chờ chút", "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô thì hiện câu. Icon emote chờ chủ dự án thiết
+  kế. Chỉ hiện khi đã vào phòng.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline.
 - **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,
   rộng theo chữ, bề rộng chẵn. Figma vẽ chữ sáng trên phím; game giữ chữ mực như phím [E] để thống nhất và đủ tương
@@ -554,7 +560,12 @@ Tính theo công thức relative luminance của WCAG 2.x.
   đều ẩn).
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
   màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè; `ChatPanel` dời lên nửa trên (`top = 64`,
-  `bottom = 172`) kèm nút `Gửi`. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt báo chiều cao.
+  `bottom = 172`, log 3 dòng) kèm nút `Gửi`. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
+  báo chiều cao.
+- **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây, không còn gì
+  thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải là lối mở duy nhất; số tin chưa đọc là huy hiệu ở góc trên
+  phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
+  đó. Thanh emote thành lưới 3×2 ô 44×44 (vẫn ở x 245), không đè khung chat, cần gạt hay lưới nút phải.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` mặc định tab `Android`
   với sơ đồ mini; Piano `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở
   `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.

@@ -32,8 +32,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   the head; your own figure shows "Bạn".
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
-  show in the box and in a bubble over the sender for 4 s. The server refuses messages over 120 characters and more
-  than one a second (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
+  show in the box and in a bubble over the sender for 3–8 s (longer lines longer). The server refuses messages over
+  120 characters and, past three at once, more than one a second on average (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
   announces "X đã vào phòng" / "X đã rời phòng".
 - **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
   display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32

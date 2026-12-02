@@ -3,7 +3,7 @@ extends RefCounted
 ## Room chat on the client (G2c, PD-047), split from the shell: the chat box and the emote bar send through the
 ## NetClient; each message the server sends back goes to the log and to a bubble over its sender (the local player,
 ## the sender's RemotePlayer, or its proxy inside a shared interior). The BubbleArranger lays out the bubbles of
-## everyone drawn in the player's level (chat audit A2).
+## everyone drawn in the player's level (chat audit A2). On touch the Chat button carries the unread count.
 
 var _net: NetClient
 var _panel: ChatPanel
@@ -14,7 +14,7 @@ var _presence: Callable
 
 
 func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: BubbleArranger, player: Callable,
-		presence: Callable) -> void:
+		presence: Callable, touch_hud: CampusTouchHud = null) -> void:
 	_net = net
 	_panel = panel
 	_player = player
@@ -25,11 +25,13 @@ func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: Bubb
 	emote_bar.line_chosen.connect(net.send_chat)
 	if arranger != null:
 		arranger.source = speakers_here
+	if touch_hud != null:
+		panel.unread_changed.connect(touch_hud.set_chat_unread)
 
 
 ## Adds the message to the log and shows it in a bubble over the sender.
 func _on_chat_received(sender_id: int, display_name: String, text: String) -> void:
-	_panel.add_message(display_name, text)
+	_panel.add_message(display_name, text, not _net.is_me(sender_id))
 	if _net.is_me(sender_id):
 		var player := _player.call() as Player
 		if player != null:

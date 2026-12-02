@@ -14,11 +14,14 @@ Cập nhật 2026-11-30. Chỉ ghi trạng thái hiện tại; lịch sử thay 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Sau đăng nhập, màn phòng hỏi tên
 hiển thị và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
-thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, 1 tin/giây, lọc từ cơ bản, có bong bóng).
+thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, gửi liền được 3 tin rồi trung bình 1
+tin/giây, lọc từ cơ bản, có bong bóng). Khung chat mở cuộn được 50 tin; khi đóng thì đếm tin chưa đọc (trên cảm ứng số
+này nằm ở nút Chat).
 Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay vì chồng lên nhau. Mỗi người có tối đa hai bong bóng (tin
 cũ chữ nhạt màu, đẩy lên trên), thời gian hiện theo độ dài tin; bong bóng của những người đứng gần được nâng lên để không đè
 nhau, quá chật thì thu thành "…".
-Thanh emote có sáu câu có sẵn, gửi qua chat. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
+Thanh emote có sáu câu có sẵn (ô ghi Chào, Đấu?, Haha, Hay!, Chờ, Bye), gửi qua chat; trên cảm ứng là lưới 3×2 ô
+44 px. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).
 Esc mở menu 5 tab (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt), không dừng game. Bạn bè: tối đa 50, 10 lời mời

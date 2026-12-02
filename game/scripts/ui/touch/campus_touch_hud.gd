@@ -34,8 +34,16 @@ func configure(touch_enabled: bool, exploring: bool, in_room: bool, has_map: boo
 		return
 	_map_btn.visible = has_map
 	_chat_btn.visible = in_room
-	# Keep the stick above ChatPanel when in a room so it never overlaps the chat log/input.
+	# In a room the stick stays above the folded chat box's last lines (two lines over the bottom edge).
 	var bottom := -92.0 if in_room else -14.0
 	_stick.offset_bottom = bottom
 	_stick.offset_top = bottom - _stick.custom_minimum_size.y
 
+
+## The chat's unread messages on the Chat button (the folded chat box has no key to show them on touch).
+func set_chat_unread(count: int) -> void:
+	_chat_btn.badge = count
+
+
+func chat_unread() -> int:
+	return _chat_btn.badge

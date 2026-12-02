@@ -24,7 +24,7 @@ theme_type_variation = &"UiVStackTight"
 
 [node name="Log" type="RichTextLabel" parent="Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"ChatLog"
@@ -32,10 +32,20 @@ scroll_following = true
 autowrap_mode = 3
 shortcut_keys_enabled = false
 
+[node name="NewBelow" type="Label" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"OnlineMeta"
+text = "↓ 1 tin mới"
+horizontal_alignment = 1
+
 [node name="Hint" type="HBoxContainer" parent="Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
+mouse_default_cursor_shape = 2
 theme_override_constants/separation = 6
 
 [node name="Key" type="Control" parent="Rows/Hint"]
@@ -45,7 +55,8 @@ mouse_filter = 2
 script = ExtResource("2_key")
 text = "Enter"
 
-[node name="Label" type="Label" parent="Rows/Hint"]
+[node name="HintLabel" type="Label" parent="Rows/Hint"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Chat"
