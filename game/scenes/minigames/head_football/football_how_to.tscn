@@ -67,7 +67,7 @@ text = "Đứng yên đón bóng chậm để đệm ngực, đệm đùi"
 text = "Trận 60 giây · Bằng điểm là hòa · Siêu sút: I"
 
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
-text = "← / → : Chạy tiến / lùi"
+text = "Trái / Phải : Chạy tiến / lùi"
 
 [node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Nhảy + Sút : Móc bóng trên không"

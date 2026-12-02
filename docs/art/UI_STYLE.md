@@ -123,6 +123,10 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Không chữ nhỏ hơn 5 px (STYLE_GUIDE). Chữ là node `Label`, không nướng vào texture.
 - Uiters Pixel **không có** ▸ ▼ ✓, nên chúng được vẽ, không dùng ký tự và không bật system fallback: ▼ là các
   `ColorRect` trong `dialogue_box.tscn`; ▸ (4×7 px) và ✓ (12×10 px) vẽ qua `scripts/ui/ui_marks.gd`.
+- Be Vietnam Pro (chữ thân, chữ UI, tooltip) **không có** mũi tên ← → ↑ ↓; trên Web chúng hiện thành ô vuông. Trong
+  chữ thì viết bằng lời ("Trái / Phải", "phím trái", "Tới Lan:", "Xem N tin mới"); phím mũi tên trên màn hướng dẫn và
+  nút cảm ứng được vẽ bằng pixel (`KeyCap`, `TouchActionButton`). `scene_load_test` kiểm mọi chữ và tooltip đặt trong
+  scene có đủ glyph trong font vẽ nó; chữ do script đặt thì test của màn đó kiểm (ví dụ `chat_panel_test`).
 - VT323 (manifest `ui_font_vt323`, OFL 1.1) còn trong repo cùng giấy phép nhưng không scene hay theme nào dùng.
   `game/tests/tools/capture_ui_font_sizes.gd` và ảnh `vt323_sizes_*.png` chỉ còn để tham khảo.
 
@@ -347,8 +351,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   thì sau tên có nơi đó: "Lan · Tòa A: …" (tên nơi lấy từ `LevelDefinition.display_name`). Chỉ hiện khi đã vào phòng.
   Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
   trống. Tin nhắn riêng (PD-086) cùng log, chữ `#914b4b` (`ChatLog/whisper_color`, bóng của màu nhấn): "Tới Lan: …"
-  (mình gửi), "Lan (riêng): …" (nhận). Chữ trong khung chat không dùng mũi tên (← → ↑ ↓): font chữ thân Be Vietnam Pro
-  không có các ký tự này nên trên Web chúng hiện thành ô vuông. Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho
+  (mình gửi), "Lan (riêng): …" (nhận), không dùng mũi tên (mục 5). Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho
   Lan · Esc để thôi"; đóng khung là về chat phòng. Tiền tố "Tới"/"(riêng)" là dấu hiệu chính, màu chỉ phụ (không truyền
   thông tin chỉ bằng màu). Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
   (2.98:1, mục 8).

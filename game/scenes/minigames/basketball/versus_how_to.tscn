@@ -122,7 +122,7 @@ theme_type_variation = &"UiVStackTight"
 
 [node name="Move" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
 layout_mode = 2
-text = "← / → : Chạy · Chạm đúp để lướt"
+text = "Trái / Phải : Chạy · Chạm đúp để lướt"
 
 [node name="Down" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
 layout_mode = 2
