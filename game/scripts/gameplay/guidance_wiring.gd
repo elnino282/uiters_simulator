@@ -147,10 +147,13 @@ func refresh() -> void:
 			marks.append(node.global_position)
 		_map.set_objectives(marks)
 		var spots := PackedVector2Array()
+		var names := PackedStringArray()
 		if _level != null:
 			for spot in _level.play_spots:
 				spots.append(spot.global_position)
-		_map.set_play_spots(spots)
+				# The names Rủ chơi uses for the same places (PD-085), else the spot's own prompt.
+				names.append(str(MeetRules.SPOTS.get(String(spot.subject_id), [spot.prompt])[0]))
+		_map.set_play_spots(spots, names)
 		var was_locked := _map.locked
 		_map.set_locked(not _tracker.state.has_flag(&"map_unlocked"))
 		if was_locked and not _map.locked:

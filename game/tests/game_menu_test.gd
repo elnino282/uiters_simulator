@@ -120,13 +120,65 @@ func _test_map_tab() -> void:
 	_tabs(menu).current_tab = GameMenu.Tab.MAP
 	await ticks(2)
 	check(map.visible and menu.over_map and gameplay.modes.current() == ModeController.Mode.MAP, "and back to the map")
+	_check_map_tags("in the menu's frame")
+	var spot := map.play_spot_marker_position(0)
+	check(map.hover_at(spot) == 0 and not map.hovered_spot_name().is_empty(), "Pointing at a play spot names it (%s)" % map.hovered_spot_name())
+	check(map.hover_at(spot + Vector2(40, 40)) == -1 and map.hovered_spot_name().is_empty(), "and the name goes away off it")
+	var toa_a: Control = null
+	for row in menu.map_side().place_rows():
+		if ((row.get_child(0)) as Label).text == "Tòa A":
+			toa_a = row
+	check(toa_a != null, "The column lists Tòa A")
+	if toa_a != null:
+		toa_a.mouse_entered.emit()
+		check_eq(map.highlighted_label(), "Tòa A", "Pointing at a place rings its building on the map")
+		toa_a.mouse_exited.emit()
+		check_eq(map.highlighted_label(), "", "and leaving it clears the ring")
+	var canteen := menu.map_side().place_rows().any(func(row: Control) -> bool: return (row.get_child(0) as Label).text == "Canteen")
+	check(canteen, "The column calls building_03 Canteen, as the map does")
+	(menu.get_node("%Close") as Button).pressed.emit()
+	await ticks(2)
+	check(not map.visible and not menu.visible and gameplay.modes.is_exploring(), "Đóng over the map closes the map and the bar")
+	game.menu.open(GameMenu.Tab.MAP)
+	await ticks(2)
+	map.set_panel(CampusPixelMap.PANEL)
+	_check_map_tags("in the full frame")
+	map.set_panel(MenuWiring.MAP_PANEL)
 	await _tap_key(KEY_ESCAPE)
 	check(not map.visible and not menu.visible and gameplay.modes.is_exploring(), "Esc closes the map and the bar")
+	# Inside a building there is no campus map: Bản đồ says so and the open tab stays (UX audit 2026-12-02).
+	var indoors := LevelFacade.new()
+	game.menu.bind_level(indoors)
+	check(game.menu.open(GameMenu.Tab.SETTINGS), "Cài đặt opens indoors")
+	_tabs(menu).current_tab = GameMenu.Tab.MAP
+	await ticks(2)
+	check(menu.visible and menu.current_tab() == GameMenu.Tab.SETTINGS, "Bản đồ indoors keeps the menu open on its tab")
+	check(game.toast.current() == Toast.MAP_INDOORS or game.toast._queue.has(Toast.MAP_INDOORS), "and says to go outside")
+	game.menu.close()
+	game.menu.bind_level(game.level_host.facade())
+	indoors.free()
 	map.set_locked(true)
 	var shown := record(game.toast.visibility_changed)
 	check(not game.menu.open(GameMenu.Tab.MAP) and not map.visible and not menu.visible, "A locked map does not open from the bar")
 	check(not shown.is_empty() or game.toast.visible, "and the notice says so")
 	map.set_locked(false)
+
+
+## Every name tag on the open map sits inside the frame, overlaps no other one and leaves the "Bạn" tag clear.
+func _check_map_tags(where: String) -> void:
+	var rects := map.label_rects()
+	check_eq(rects.size(), map.label_count(), "Every name has a tag " + where)
+	var area := map.tag_area()
+	var outside := rects.filter(func(r: Rect2) -> bool: return not area.encloses(r))
+	check(outside.is_empty(), "All name tags stay inside the frame %s (%s)" % [where, outside])
+	var overlaps := 0
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			if rects[i].intersects(rects[j]):
+				overlaps += 1
+	check_eq(overlaps, 0, "No two name tags overlap " + where)
+	var pin := map.pin_rect()
+	check(pin.has_area() and not rects.any(func(r: Rect2) -> bool: return r.intersects(pin)), "No name tag is under the Bạn tag " + where)
 
 
 func _test_not_in_other_modes() -> void:
