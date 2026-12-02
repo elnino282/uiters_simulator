@@ -139,14 +139,28 @@ func _test_panel() -> void:
 	panel.add_message("An", "tin mới 1")
 	panel.add_message("An", "tin mới 2")
 	await ticks(1)
-	check(panel.new_below() == 2 and new_below.visible and new_below.text == "↓ 2 tin mới", "Scrolled up, new lines are counted below (%d)" % panel.new_below())
+	check(panel.new_below() == 2 and new_below.visible and new_below.text == "Xem 2 tin mới", "Scrolled up, new lines are counted below (%d)" % panel.new_below())
 	check_eq(bar.value, 0.0, "without pulling the view down")
 	new_below.gui_input.emit(press)
 	await ticks(1)
 	check(panel.new_below() == 0 and not new_below.visible, "A click on the count goes back to the newest line")
 	check(bar.value >= bar.max_value - bar.page - 1.0, "at the bottom")
+	# Every fixed text of the box has its glyphs in the font that draws it (a missing one shows as a box on Web).
+	var log_font := (log as RichTextLabel).get_theme_font(&"normal_font")
+	for text in [ChatPanel.PLACEHOLDER_PC, ChatPanel.PLACEHOLDER_TOUCH, ChatPanel.HINT_TEXT, ChatPanel.UNREAD_FORMAT,
+			ChatPanel.PLACE_FORMAT, ChatPanel.WHISPER_TAG_FORMAT, ChatPanel.WHISPER_OUT_FORMAT, ChatPanel.WHISPER_IN_FORMAT]:
+		check(_missing_glyphs(log_font, text).is_empty(), "The chat font draws '%s' (missing: %s)" % [text, _missing_glyphs(log_font, text)])
+	check(_missing_glyphs(new_below.get_theme_font(&"font"), ChatPanel.NEW_BELOW_FORMAT).is_empty(), "The new-lines count's font draws its text")
 	panel.close()
 	panel.get_parent().free()
+
+
+func _missing_glyphs(font: Font, text: String) -> String:
+	var missing := ""
+	for c in text:
+		if not font.has_char(c.unicode_at(0)):
+			missing += c
+	return missing
 
 
 func _test_bottom_layout() -> void:

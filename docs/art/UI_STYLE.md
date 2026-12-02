@@ -342,13 +342,14 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - **Khung chat** (dưới trái, x 8, rộng 220): 6 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 88, bước dòng 18,
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
   nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất;
-  khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì dòng "↓ N tin mới"
+  khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì dòng "Xem N tin mới"
   (`OnlineMeta`, giữa) hiện dưới log; bấm vào thì về tin cuối. Người nói ở nơi khác người chơi (tòa khác, lớp học)
   thì sau tên có nơi đó: "Lan · Tòa A: …" (tên nơi lấy từ `LevelDefinition.display_name`). Chỉ hiện khi đã vào phòng.
   Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
-  trống. Tin nhắn riêng (PD-086) cùng log, chữ `#914b4b` (`ChatLog/whisper_color`, bóng của màu nhấn): "→ Lan: …"
-  (mình gửi), "Lan (riêng): …" (nhận). Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho
-  Lan · Esc để thôi"; đóng khung là về chat phòng. Tiền tố "→"/"(riêng)" là dấu hiệu chính, màu chỉ phụ (không truyền
+  trống. Tin nhắn riêng (PD-086) cùng log, chữ `#914b4b` (`ChatLog/whisper_color`, bóng của màu nhấn): "Tới Lan: …"
+  (mình gửi), "Lan (riêng): …" (nhận). Chữ trong khung chat không dùng mũi tên (← → ↑ ↓): font chữ thân Be Vietnam Pro
+  không có các ký tự này nên trên Web chúng hiện thành ô vuông. Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho
+  Lan · Esc để thôi"; đóng khung là về chat phòng. Tiền tố "Tới"/"(riêng)" là dấu hiệu chính, màu chỉ phụ (không truyền
   thông tin chỉ bằng màu). Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
   (2.98:1, mục 8).
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao

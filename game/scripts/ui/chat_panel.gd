@@ -9,11 +9,11 @@ extends PanelContainer
 ## opens it (a click on it opens it too) with the number of unread messages, and above it the last lines for
 ## RECENT_SECONDS after one arrives. On touch it folds too, to those lines only: the touch HUD's Chat button opens it
 ## and carries the unread count (owner, 2026-12-01). Open, the log scrolls with the wheel; scrolled up, new lines
-## below are counted on a "↓ N tin mới" line that scrolls back down. A speaker who is in another place than the
+## below are counted on a "Xem N tin mới" line that scrolls back down. A speaker who is in another place than the
 ## player carries that place after the name ("Lan · Tòa A"). The text can be larger (chat settings).
 ## Private messages (P1-4): start_whisper() opens the box writing to one friend (a tag over the field says whom; Esc or
 ## closing ends it); private lines show in the palette's accent (UI_STYLE.md: no blue outside the student card),
-## "→ Lan: …" sent and "Lan (riêng): …" received.
+## "Tới Lan: …" sent and "Lan (riêng): …" received (words, not arrows: the body font has no arrow glyphs).
 
 signal opened
 signal closed
@@ -38,13 +38,13 @@ const RECENT_HEIGHT := 32.0
 const RECENT_WIDTH := 198.0
 const HINT_TEXT := "Chat"
 const UNREAD_FORMAT := "Chat · %d"
-const NEW_BELOW_FORMAT := "↓ %d tin mới"
+const NEW_BELOW_FORMAT := "Xem %d tin mới"
 ## The log's font size, normal and large (chat settings), and how much the folded lines grow with it.
 const TEXT_NORMAL := 10
 const TEXT_LARGE := 13
 const PLACE_FORMAT := "%s · %s"
 const WHISPER_TAG_FORMAT := "Nhắn riêng cho %s · Esc để thôi"
-const WHISPER_OUT_FORMAT := "→ %s: "
+const WHISPER_OUT_FORMAT := "Tới %s: "
 const WHISPER_IN_FORMAT := "%s (riêng): "
 ## The log's scroll grabber while open: a thin bar in the secondary colour.
 const GRABBER_COLOR := Color("987051")
