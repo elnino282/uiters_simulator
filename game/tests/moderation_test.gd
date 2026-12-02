@@ -68,7 +68,7 @@ func _test_migration() -> void:
 	store._exec("UPDATE meta SET value = '5' WHERE key = 'schema_version'")
 	store.close()
 	check(store.open(MIGRATION_DB), "The schema 5 file opens again")
-	check_eq(store.schema_version(), 6, "and is migrated to 6")
+	check_eq(store.schema_version(), AccountStore.SCHEMA_VERSION, "and is migrated to the current schema")
 	check(str(store.player(a).name) == "An" and int(store.player(a).banned_until) == 0, "keeping its accounts, with the new columns")
 	check(store.block(a, int(store.find_or_create("t:b", "Binh").id), 1) and store.add_report(a, a, 0, "UIT", "[]", 1) > 0,
 			"and the new tables")

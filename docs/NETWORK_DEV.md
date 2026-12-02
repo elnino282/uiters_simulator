@@ -16,7 +16,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
   room's place. The same screen opens when an open connection drops. A player who was logged in and in a room is then
   put back without asking: the screen says "Đang kết nối lại… (lần n/4)" while the game connects again (after 1, 2, 4
-  and 8 seconds), logs in with what the session logged in with (kept in memory only) and joins the same room (a
+  and 8 seconds), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
+  name) and joins the same room (a
   private room by its code, the shared room wherever there is a place). A private room whose last member's connection
   ended stays open for 60 s, so that member can come back to it. If the login or the room is refused, the login
   screen or the room screen takes over (the room screen says why); after the fourth failed attempt Thử lại is the
@@ -70,6 +71,13 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **How the server checks a token:** it downloads Google's public keys (`https://www.googleapis.com/oauth2/v3/certs`,
   cached for the `max-age` Google sends) and checks the RS256 signature, `iss`, `aud` (the client ID), `exp` (60 s
   skew), `hd = gm.uit.edu.vn` and a verified `@gm.uit.edu.vn` email. The server needs internet access for the keys.
+- **Sessions (PD-088):** after each login the server sends that client a random session token and keeps only its
+  SHA-256 in the `sessions` table, valid 30 days and extended at each use. The Web build saves the token in
+  `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
+  screen; a refused token is forgotten and the login screen opens without an error line. Desktop builds do not save it
+  (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
+  session on the server and on the device. Protocol version 6 (`NetProtocol.VERSION`): server and Web build go out
+  together.
 - **Dev login:** `--dev-login` lets anyone log in with a bare name (account `dev:<name>`). Never use it on a server
   other people can reach; a release export ignores it.
 
@@ -188,8 +196,8 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
 - On the campus and in interiors the local player is never corrected by the server; a step the server cuts changes
   only what the others see. Online versus matches are different: the server runs the match and the client predicts
   its own movement and reconciles with the server's snapshots (PD-055, `MatchClient`).
-- Logging out (Esc → Cài đặt → Đăng xuất) closes the connection and returns to the title screen; **Bắt đầu** connects
-  again and logs in anew.
+- Logging out (Esc → Cài đặt → Đăng xuất, pressed twice, or Đăng xuất on the room screen) ends the session, closes the
+  connection and returns to the title screen; **Bắt đầu** connects again and asks for a login.
 - Several game windows on one machine all use the same server; a test suite that presses Bắt đầu also tries
   `ws://127.0.0.1:9080`, so do not leave a development server on 9080 while running the suites.
 
@@ -278,3 +286,14 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
 1. Two windows in the room UIT; both walk to a bench (Tòa B, C or E). Window 1 presses **E** on "Ngồi": window 2 sees
    window 1's player sit. Window 2 sits on the other seat; their bubbles now stay twice as long.
 2. A move key gets up; going into a building gets up too.
+
+## 11. Remembered login, Đổi phòng and Đăng xuất (PD-088)
+
+1. Server with `--dev-login`, one desktop window, in the room UIT. **Esc → Cài đặt → Đổi phòng**: the room screen opens
+   over the game with **Quay lại**; Quay lại gives the controls back in the same room. Đổi phòng again, then
+   **Tạo mã phòng**: the player is in a new private room and the room panel shows its code.
+2. Đổi phòng, then **Vào phòng**: back in the room UIT; the private room closes at once (the server log shows it).
+3. **Esc → Cài đặt → Đăng xuất**: the button asks "Bấm lần nữa để thoát"; the second press returns to the title screen.
+   No "Mất kết nối" screen shows.
+4. Remembered login needs the Web build (section 3): log in, reload the page, press **Bắt đầu**: the room screen opens
+   without the login screen. Press **Đăng xuất** on the room screen, reload, **Bắt đầu**: the login screen opens.

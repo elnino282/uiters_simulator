@@ -32,7 +32,8 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 > - **HUD trong phòng gọn lại** để nhường màn hình cho campus (thay số đo ở mục "HUD trong phòng"). Biến thể theme mới
 >   `HudChip`: nền giấy, viền gỗ 1 px, lề trong 6/2. Các thẻ cách mép 8 px.
 >   - Phòng: một dòng "Phòng UIT chung · 8/20" (phòng riêng thêm nút "Sao chép mã").
->   - Đồng hồ: một dòng "T7 28/11 · 01:26"; dòng "Đêm · Khám phá 44%" chỉ hiện 4 giây khi buổi hoặc phần trăm đổi.
+>   - Đồng hồ: một dòng "T7 28/11 · 01:26"; dòng "Đêm · Khám phá 44%" chỉ hiện 4 giây khi buổi hoặc phần trăm đổi,
+>     hoặc khi rê chuột vào hay bấm vào đồng hồ (02/12).
 >   - Chat: khi đóng (có bàn phím) chỉ còn thẻ phím "Enter Chat"; có tin mới thì hiện 2 dòng cuối trong 8 giây rồi ẩn.
 >     Mở ra vẫn là khung gỗ 220 px như cũ. (01/12: trên màn cảm ứng khung cũng thu gọn; nút Chat mở khung.)
 >   - Phím nhanh: thẻ mỏng; chữ "Bản đồ", "Menu" hiện 10 giây đầu rồi chỉ còn hai phím M, Esc.
@@ -160,6 +161,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
   (panel cao thêm 18 px) nhưng không được viết như vậy.
 - **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (4 s) thu về **chip**
   "[Tab] Nhiệm vụ" (phím kiểu prompt [E] 24×19, chip 90×35). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
+  Bấm chuột vào thẻ hoặc chip làm giống Tab (con trỏ bàn tay, tooltip "Bấm hoặc nhấn Tab để mở/gấp").
   Không còn quest đang làm thì ẩn hẳn. Ẩn toàn bộ khi hộp thoại, biển đọc hoặc bản đồ đang mở (PD-033).
 - Hoàn thành quest: thẻ một dòng "Hoàn thành: <tên quest>", cao 32 px, rồi ẩn sau `peek_seconds`.
 - Đổi bước: dòng bước nháy nền `#e5ac69`, chữ `#222034` trong 0,25 s (đổi màu, không dùng alpha); không nháy
@@ -185,12 +187,23 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 ### Bản đồ: điểm chơi (24/11/2026)
 
 - Mỗi điểm chơi là một ô vuông 8×8 `#a4bb72` viền mực 1 px; chú giải thêm "Điểm chơi" sau "Nhiệm vụ".
+- Rê chuột (hoặc chạm) vào điểm chơi thì tên của nó hiện ngay dưới ô: nền `#222034`, viền 1 px `#a4bb72`, chữ
+  `#eee5cf` (02/12/2026).
+
+### Bản đồ: nhãn tên (02/12/2026)
+
+- Tên tòa là thẻ: nền `#eee5cf`, viền 1 px `#222034`, chữ `#222034`, đệm 4 px ngang và 1 px dọc, đặt giữa tòa.
+- Tên cổng gọn thành "Cổng A", "Cổng B", là thẻ nền `#172b32`, viền và chữ `#e5ac69`, nằm bên phải chấm cổng.
+- Mọi thẻ nằm trong vùng trong của panel, không đè ô "Bạn", điểm chơi hay thẻ khác (`CampusPixelMap.label_rects()`).
+- Rê chuột vào một nơi ở cột bên phải thì thẻ tòa trùng tên có viền `#e5ac69`. Panel hẹp hơn 460 px thì ẩn chữ gợi ý
+  đóng. Không dùng alpha.
 
 ### Toast (góc trên phải, từ 11/11/2026)
 
 - Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Khi bảng đồng hồ góc trên phải đang hiện (lúc đi lại), toast nằm ngay dưới nó, cách 4 px (`Toast.below`, y = 62; 24/11/2026), không nằm sau nó. Rộng theo nội
-  dung, chữ rộng tối đa 280 px (`Toast.MAX_TEXT_WIDTH`). Không đè thẻ nhiệm vụ ở góc trái.
-- Các tin xếp hàng, mỗi tin hiện 2,5 s. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
+  dung, chữ rộng tối đa 280 px (`Toast.MAX_TEXT_WIDTH`); tin dài hơn xuống dòng trong bề rộng đó. Không đè thẻ nhiệm vụ ở góc trái.
+- Các tin xếp hàng, mỗi tin hiện 2,5 s. Tin trùng với tin đang hiện chỉ làm nó hiện lâu thêm; trùng với tin cuối hàng
+  đợi thì bỏ qua. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
 
 ### Hộp thoại (đáy màn)
 
@@ -364,23 +377,27 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
   trống. Tin nhắn riêng (PD-086) cùng log, chữ `#914b4b` (`ChatLog/whisper_color`, bóng của màu nhấn): "Tới Lan: …"
   (mình gửi), "Lan (riêng): …" (nhận), không dùng mũi tên (mục 5). Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho
-  Lan · Esc để thôi"; đóng khung là về chat phòng. Tiền tố "Tới"/"(riêng)" là dấu hiệu chính, màu chỉ phụ (không truyền
+  Lan · bấm để về chat phòng" (xuống dòng nếu dài); bấm vào dòng đó hoặc đóng khung là về chat phòng. Tiền tố "Tới"/"(riêng)" là dấu hiệu chính, màu chỉ phụ (không truyền
   thông tin chỉ bằng màu). Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
   (2.98:1, mục 8).
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
   theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
-  phòng"); mặc định Thường, cả hai bật. Lưu áp dụng ngay.
+  phòng"); mặc định Thường, cả hai bật. Đổi là lưu và áp dụng ngay.
+- **Bộ đếm ký tự**: từ 90 ký tự, bên phải ô nhập hiện "N/120" (`OnlineMeta`); từ 110 chữ đổi sang `#914b4b`.
 - **Khung chat thu gọn** (`HudChip`): phím Enter + "Chat"; tin của người khác đến khi khung không mở được đếm thành
   "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu
   gọn không nhận chuột.
 - **Thanh emote** (x 245): 6 ô 22×22, không có phím (T mở chat) (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`),
   cách nhau 4 px. Mỗi ô mang một icon 16×16 ở giữa (lề 3) và gửi một câu có sẵn qua chat khi bấm hoặc chạm: bàn tay vẫy
   "Xin chào!", bóng rổ có dấu hỏi "Đấu không?", mặt cười lớn "Haha", ngôi sao "Hay quá!", đồng hồ cát "Chờ chút", cửa
-  mở có mũi tên ra "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô thì hiện câu; bong bóng và log vẫn là chữ. Icon
+  mở có mũi tên ra "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô thì hiện câu, viền ô đổi `#e5ac69` và con trỏ thành
+  bàn tay; bấm thì nền ô nháy `#e5ac69` 0,12 s (đổi màu, không alpha); bong bóng và log vẫn là chữ. Icon
   (`ui_emote_icons_v01`, vẽ bằng code, chủ dự án duyệt 02/12): dải 96×16, viền `#222034` 1 px vẽ tay, chỉ màu
   upl_core_v1 không thuộc nhóm cấm ở mục 2, tối đa 4 màu cộng viền, sáng từ trên-trái, alpha nhị phân, không hoạt ảnh.
   Chỉ hiện khi đã vào phòng.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline.
+  Bấm vào phím M hoặc Esc làm như nhấn phím (con trỏ bàn tay, tooltip "Bản đồ (M)", "Menu (Esc)"); rê chuột vào thẻ
+  thì chữ hiện lại.
 - **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,
   rộng theo chữ, bề rộng chẵn. Figma vẽ chữ sáng trên phím; game giữ chữ mực như phím [E] để thống nhất và đủ tương
   phản (mục 8).

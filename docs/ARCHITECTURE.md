@@ -64,7 +64,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `BasketballWiring`, `PianoWiring`, `FootballWiring`,
 `BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
-`DailyWiring`, `PlayerCardWiring` and `DrlWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `ChatWiring` sends
+`DailyWiring`, `PlayerCardWiring`, `DrlWiring` and `SessionWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `ChatWiring` sends
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
@@ -182,6 +182,18 @@ Services bridge in `web/shell.html` for an ID token; `ServerLogin` checks it wit
 to Google per login. The MSSV comes from the email (`LoginRules.mssv_from_email`). A new account goes through the
 character creator before the room screen.
 
+**Sessions and logout (PD-088).** After a Google or dev login `ServerLogin` issues a session: 32 random bytes, hex, sent
+to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions` (30 days, extended on
+every session login). A later login of kind `session` (`NetLobby.LOGIN_SESSION`) skips Google; an unknown or expired
+token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google login for the session, so the
+automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
+`LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), tries it on `auth_info`, and
+forgets it when it is refused. Đăng xuất (Cài đặt, room screen) sends `_logout`: the server deletes the session, takes
+the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
+connection; the client does not treat that as a lost connection, signs Google out on the Web
+(`GoogleSignInWeb.sign_out`) and changes to the title scene. Đổi phòng opens the `RoomScreen` over the game with
+Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
+
 **Friends (PD-058).** `NetFriends` carries list, request, answer, removal and invite RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
 the invite list of the versus lobby.
@@ -218,16 +230,17 @@ player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano b
 `ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **6**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **7**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
-`ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`. Multi-row writes go through `transaction()`.
+`ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
+expiry). Multi-row writes go through `transaction()`.
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
 `MatchClient` predicts the local athlete, interpolates the rest 100 ms behind and resends recent Intents (PD-055).
 Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match chat is the room chat (PD-054).
 
-Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
+Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,
 `moderation_test`, `meet_test`,
 `elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`.
@@ -432,7 +445,12 @@ fonts (`uiters_pixel_{regular,bold}.fnt`). Fonts live in `assets/ui/font/` with 
 **Esc menu (PD-057).** `GameMenu` has five tabs (`Tab`: `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`). The
 first is the `WardrobeScreen` and the second the level's own map (`CampusPixelMap`, with `MapSide`); the others are
 `FriendsPage`, `NotebookPage` and `SettingsPage`. `MenuWiring` opens the right screen per tab and `MenuPages` fills
-the pages. The menu holds `MENU`; nothing pauses. Settings are saved on the device only (`LocalSettings`).
+the pages (Sổ tay gets the `DrlWiring` state and the `DailyWiring` challenges). The menu holds `MENU`; nothing pauses.
+Settings are saved on the device only (`LocalSettings`), at each change. The map tab checks first whether the level has
+a map: indoors it stays on the open tab and a toast says why. `CampusPixelMap` draws its building names as tags and
+gate names beside their dots, kept inside the panel and clear of the player's pin, play spots, and each other
+(`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` outlines the matching tag
+(`place_focused`).
 
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
