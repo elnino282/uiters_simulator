@@ -169,7 +169,7 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
 | `NetServer` dài 542 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
-| `GameShell` dài 730 dòng | Tách luồng màn online (đăng xuất, Đổi phòng, màn Chọn phòng) sang một `*_wiring.gd` |
+| `GameShell` dài 634 dòng (luồng màn online đã tách sang `OnlineScreensWiring`) | Tách tiếp phần tủ đồ và ngoại hình, hoặc phần HUD dưới, sang `*_wiring.gd` trước khi thêm tính năng vào shell |
 | `GameplayRoot` dài 195 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu; điểm minigame được server kiểm (PD-047) |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |

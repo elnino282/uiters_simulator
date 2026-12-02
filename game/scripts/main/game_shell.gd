@@ -18,8 +18,8 @@ extends Node
 ## (ClassroomWiring, PD-067).
 ## Daily challenges (PD-070): in a room the server sends the day's three challenges; DailyWiring shows them on the
 ## quest card once the quests are done, and the title they earn sits over the player's own name tag.
-## Sessions (PD-088): a saved session token logs in without the login screen (SessionWiring); Đăng xuất on the room
-## screen or in Cài đặt ends it; Đổi phòng in Cài đặt opens the room screen over the game, with Quay lại.
+## Sessions (PD-088): a saved session token logs in without the login screen (SessionWiring); the login and room
+## screens, Đăng xuất and Đổi phòng are OnlineScreensWiring.
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
@@ -71,10 +71,7 @@ var _room_shown: bool = false
 var _chat_holds_menu: bool = false
 ## The account's look (AvatarLook JSON), drawn on the local player; kept for the next level.
 var _avatar_json: String = ""
-## The account's display name and major, sent again when the wardrobe saves the look.
-var _display_name: String = ""
-## The server's last auth_info, [dev_login, client_id]: the login screen opens with it when a resume stops.
-var _auth_info: Array = []
+## The account's major, sent again with the display name when the wardrobe saves the look.
 var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
@@ -92,10 +89,10 @@ var daily: DailyWiring
 var drl: DrlWiring
 ## The remembered login (PD-088).
 var session: SessionWiring
-## Where Đăng xuất goes; tests clear it to stay in the shell.
+## The login and room screens, Đăng xuất and Đổi phòng (PD-088); it holds the account's display name.
+var online: OnlineScreensWiring
+## Where Đăng xuất goes; tests clear it to stay in the shell (read once, when the shell is ready).
 var logout_scene: String = PauseMenu.TITLE_SCENE
-## True while the room screen is open over a room the player is still in (Đổi phòng).
-var _switching_room := false
 ## The wardrobe sent a look to the server and waits for its answer (it saves when it closes, G12d).
 var _saving_look := false
 var player_card: PlayerCardWiring
@@ -121,12 +118,12 @@ func _ready() -> void:
 	level_host.level_loaded.connect(_on_level_loaded)
 	_quest_top = quest_hud.offset_top
 	net.connected.connect(_on_connected)
-	net.auth_info.connect(_on_auth_info)
 	net.logged_in.connect(_on_logged_in)
 	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session)
-	net.login_refused.connect(_on_login_refused)
-	login_screen.dev_login_requested.connect(net.login_dev)
-	login_screen.token_received.connect(net.login_google)
+	online = OnlineScreensWiring.new(net, session, login_screen, room_screen, gameplay.modes, settings_path)
+	online.logout_scene = logout_scene
+	online.in_room = func() -> bool: return _in_room
+	online.refresh_hud = _refresh_bottom_hud
 	character_screen.profile_submitted.connect(net.save_profile)
 	net.profile_saved.connect(_on_profile_saved)
 	net.profile_refused.connect(func(reason: LoginRules.Refusal) -> void:
@@ -142,15 +139,9 @@ func _ready() -> void:
 	wardrobe_screen.closed.connect(_on_wardrobe_closed)
 	wardrobe_screen.look_saved.connect(_on_wardrobe_saved)
 	net.disconnected.connect(_on_left_room)
-	net.room_info.connect(room_screen.set_room_info)
-	net.join_refused.connect(room_screen.show_refusal)
 	net.room_joined.connect(_on_room_joined)
 	net.member_count_changed.connect(room_panel.set_count)
 	net.member_count_changed.connect(_on_member_count)
-	room_screen.join_requested.connect(_on_join_requested)
-	room_screen.create_requested.connect(_on_create_requested)
-	room_screen.logout_requested.connect(_on_logout_requested)
-	room_screen.back_requested.connect(_close_room_switch)
 	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
 	chat = ChatWiring.new(net, chat_panel, emote_bar, bubble_arranger, func() -> Player: return gameplay.player,
 			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null,
@@ -204,8 +195,9 @@ func _ready() -> void:
 	menu.open_wardrobe = _on_wardrobe_requested
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
 	menu.fill_page = menu_pages.fill
-	menu_pages.logout_requested.connect(_on_logout_requested)
-	menu_pages.switch_room_requested.connect(_on_switch_room_requested)
+	online.menu = menu
+	menu_pages.logout_requested.connect(online.logout)
+	menu_pages.switch_room_requested.connect(online.switch_room)
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))
 		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.WARDROBE))
@@ -220,7 +212,7 @@ func _ready() -> void:
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
-	connection.resume_stopped.connect(_on_resume_stopped)
+	online.bind_connection(connection)
 	if quest_hud is QuestHud:
 		daily = DailyWiring.new(net, quest_hud as QuestHud, toast)
 		daily.changed.connect(_refresh_bottom_hud)
@@ -336,42 +328,6 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			classroom.open(court_id)
 
 
-## Đăng xuất (Cài đặt or the room screen): the session ends on the server and on this device (PD-088), then the title
-## screen (there is no local save, PD-048). The server closes the connection; after LOGOUT_WAIT this closes it anyway.
-func _on_logout_requested() -> void:
-	menu.close()
-	session.forget()
-	GoogleSignInWeb.sign_out()
-	net.logout()
-	var deadline := Time.get_ticks_msec() + int(SessionWiring.LOGOUT_WAIT * 1000.0)
-	while net.is_online() and Time.get_ticks_msec() < deadline:
-		await get_tree().process_frame
-	net.disconnect_from_server()
-	if not logout_scene.is_empty():
-		get_tree().change_scene_to_file(logout_scene)
-
-
-## Đổi phòng in Cài đặt: the room screen over the game; the player stays in its room until it joins another one.
-func _on_switch_room_requested() -> void:
-	menu.close()
-	if not _in_room or not gameplay.modes.request(ModeController.Mode.MENU):
-		return
-	_switching_room = true
-	room_screen.open(_display_name, true)
-	net.request_rooms()
-	_refresh_bottom_hud()
-
-
-## Quay lại on the room screen opened by Đổi phòng.
-func _close_room_switch() -> void:
-	if not _switching_room:
-		return
-	_switching_room = false
-	room_screen.close()
-	gameplay.modes.release(ModeController.Mode.MENU)
-	_refresh_bottom_hud()
-
-
 ## A minigame gave items (the headband, the headphones): one toast each.
 func _on_items_received(ids: Array[StringName]) -> void:
 	for id in ids:
@@ -411,45 +367,12 @@ func _on_connected() -> void:
 	gameplay.modes.request(ModeController.Mode.MENU)
 
 
-func _on_auth_info(dev_login: bool, client_id: String) -> void:
-	_auth_info = [dev_login, client_id]
-	# A lost connection being picked up logs in by itself (ConnectionWiring); so does a saved session (PD-088).
-	if connection != null and connection.is_resuming() and connection.resume_login():
-		return
-	if session.try_saved():
-		return
-	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
-
-
-## A refused saved session is forgotten and the login screen opens; only a reason worth telling is shown there.
-func _on_login_refused(reason: LoginRules.Refusal) -> void:
-	if session.is_trying():
-		session.refused(reason)
-		if _auth_info.size() == 2:
-			login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
-		if reason != LoginRules.Refusal.SESSION_EXPIRED:
-			login_screen.show_refusal(reason)
-		return
-	login_screen.show_refusal(reason)
-
-
-## Picking a lost connection up stopped: the player goes on from the login screen or the room screen.
-func _on_resume_stopped(at_login: bool, refusal: RoomRules.Refusal) -> void:
-	if at_login and _auth_info.size() == 2:
-		login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
-	elif not at_login:
-		_open_rooms(_display_name)
-		# Opening clears the line: say again why the room was refused.
-		if refusal != RoomRules.Refusal.NONE:
-			room_screen.show_refusal(refusal)
-
-
 ## An account without a look goes to the character creator first (G4); otherwise straight to the room screen.
 ## A new account without a name falls back to the name saved on this machine.
 func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_json: String) -> void:
 	login_screen.close()
 	var name := display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name()
-	_display_name = name
+	online.display_name = name
 	_major = major
 	if avatar_json.is_empty():
 		if connection != null:
@@ -460,12 +383,12 @@ func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_js
 	_apply_look()
 	if connection != null and connection.is_resuming() and connection.resume_room():
 		return
-	_open_rooms(name)
+	online.open_rooms(name)
 
 
 func _on_profile_saved(display_name: String, major: String, avatar_json: String) -> void:
 	_avatar_json = avatar_json
-	_display_name = display_name
+	online.display_name = display_name
 	_major = major
 	_apply_look()
 	if _saving_look or wardrobe_screen.visible:
@@ -473,12 +396,12 @@ func _on_profile_saved(display_name: String, major: String, avatar_json: String)
 		wardrobe_screen.close()
 		return
 	character_screen.close()
-	_open_rooms(display_name)
+	online.open_rooms(display_name)
 
 
 ## The player's display name for the minigames' player rows ("Bạn" before there is one).
 func _player_name() -> String:
-	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	var name := online.display_name if not online.display_name.is_empty() else LocalSettings.new(settings_path).display_name()
 	return name if not name.is_empty() else "Bạn"
 
 
@@ -486,7 +409,7 @@ func _player_name() -> String:
 func _on_wardrobe_requested() -> void:
 	if gameplay.player == null or not gameplay.modes.is_exploring() or not gameplay.modes.request(ModeController.Mode.MENU):
 		return
-	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	var name := online.display_name if not online.display_name.is_empty() else LocalSettings.new(settings_path).display_name()
 	wardrobe_screen.settings_path = settings_path
 	wardrobe_screen.items = gameplay.inventory.definitions()
 	wardrobe_screen.show_drl(drl.state, daily.title if daily != null else "")
@@ -521,16 +444,11 @@ func _on_wardrobe_closed() -> void:
 func _on_wardrobe_saved(avatar_json: String) -> void:
 	if net.is_online():
 		_saving_look = true
-		net.save_profile(_display_name, StringName(_major), avatar_json)
+		net.save_profile(online.display_name, StringName(_major), avatar_json)
 		return
 	_avatar_json = avatar_json
 	_apply_look()
 	wardrobe_screen.close()
-
-
-func _open_rooms(display_name: String) -> void:
-	room_screen.open(display_name)
-	net.request_rooms()
 
 
 func _apply_look() -> void:
@@ -539,21 +457,8 @@ func _apply_look() -> void:
 		doll.apply(AvatarLook.from_json(_avatar_json, doll.catalog))
 
 
-func _on_join_requested(display_name: String, code: String) -> void:
-	LocalSettings.new(settings_path).set_display_name(display_name)
-	_display_name = display_name
-	net.join(display_name, code)
-
-
-func _on_create_requested(display_name: String, listed: bool) -> void:
-	LocalSettings.new(settings_path).set_display_name(display_name)
-	_display_name = display_name
-	net.create_room(display_name, listed)
-
-
 func _on_room_joined(code: String) -> void:
 	room_screen.close()
-	_switching_room = false
 	gameplay.modes.release(ModeController.Mode.MENU)
 	room_panel.show_room(code)
 	_room_shown = true
@@ -591,7 +496,6 @@ func _on_left_room() -> void:
 	room_panel.clear()
 	_room_shown = false
 	_in_room = false
-	_switching_room = false
 	menu_pages.in_room = false
 	if daily != null:
 		daily.clear()
@@ -689,7 +593,7 @@ func _sync_touch_ui(touch: bool) -> void:
 		football.settings = active_settings
 	if classroom != null:
 		classroom.settings = active_settings
-	menu_pages.display_name = _display_name
+	menu_pages.display_name = online.display_name
 	menu_pages.refresh_explored()
 	if gameplay.player != null:
 		gameplay.player.overhead().set_display_name(SELF_NAME if _in_room else "")
