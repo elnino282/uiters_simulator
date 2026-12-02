@@ -63,6 +63,12 @@ const MAX_SNAPSHOTS := 16
 var away: bool:
 	get:
 		return level_id != &""
+## On a campus bench (chat audit P2-3): replicated; the drawing sits facing the camera, raised onto the seat.
+@export var on_bench: bool = false:
+	set(value):
+		on_bench = value
+		if is_node_ready():
+			_apply_bench()
 ## Client side only (not replicated): this player is playing the piano now (PianoListener); its proxy sits.
 var playing_piano: bool = false
 ## Client side only (not replicated): this player sits in the classroom (ClassroomWiring, PD-067); its proxy sits.
@@ -89,12 +95,13 @@ func _ready() -> void:
 	_overhead.set_title(title)
 	_overhead.set_year(year)
 	_apply_look()
+	_apply_bench()
 	_update_visibility()
 
 
-## Shows a chat bubble above the head.
-func say(text: String) -> void:
-	_overhead.say(text)
+## Shows a chat bubble above the head, `scale` times as long (people seated together, P2-3).
+func say(text: String, scale: float = 1.0) -> void:
+	_overhead.say(text, scale)
 	said.emit(text)
 
 
@@ -104,6 +111,13 @@ func overhead() -> OverheadLabels:
 
 func paperdoll() -> Paperdoll:
 	return _sprite
+
+
+func _apply_bench() -> void:
+	_sprite.sitting = on_bench
+	_sprite.position.y = -BenchSeats.RAISE if on_bench else 0.0
+	if on_bench:
+		_sprite.set_facing(&"down")
 
 
 func _apply_look() -> void:

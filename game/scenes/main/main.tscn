@@ -92,6 +92,7 @@
 [ext_resource type="Script" path="res://scripts/world/seasonal_decor.gd" id="g12_decor"]
 [ext_resource type="PackedScene" path="res://scenes/props/xmas_tree.tscn" id="g12_xmas_tree"]
 [ext_resource type="PackedScene" path="res://scenes/props/xmas_lights.tscn" id="g12_xmas_lights"]
+[ext_resource type="Script" path="res://scripts/world/bench_seats.gd" id="p23_bench_seats"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -4786,8 +4787,9 @@ position = Vector2(-118, -975)
 [node name="TreeEast" parent="World/Landscape/SanCo/XmasDecor" instance=ExtResource("g12_xmas_tree")]
 position = Vector2(90, -975)
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations", "bench_seats")]
 script = ExtResource("103_facade")
+bench_seats = NodePath("../BenchSeats")
 level_id = &"level_campus"
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
@@ -4833,3 +4835,9 @@ metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings pl
 [editable path="Phase02/Fences/fence_fa3dbe3f"]
 [editable path="World/GateAArtSet"]
 [editable path="CampusGroundV02"]
+
+[node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
+script = ExtResource("p23_bench_seats")
+benches = [NodePath("../World/ToaB/Bench0"), NodePath("../World/ToaE/Bench0"), NodePath("../World/ToaC/Bench0"), NodePath("../World/ToaC/Bench1"), NodePath("../World/ToaC/Bench2"), NodePath("../World/ToaC/Bench3"), NodePath("../World/ToaC/Bench4"), NodePath("../World/ToaD/Bench0"), NodePath("../World/Landscape/GateA/Bench0"), NodePath("../World/Landscape/GateA/Bench1"), NodePath("../World/Landscape/ToaA/Bench0"), NodePath("../World/Landscape/ToaA/Bench1"), NodePath("../World/Landscape/ToaA/Bench2"), NodePath("../World/Landscape/SanCo/Bench0"), NodePath("../World/Landscape/SanCo/Bench1"), NodePath("../World/Landscape/North/BenchB0"), NodePath("../World/Landscape/North/BenchB1"), NodePath("../World/Landscape/North/BenchNhaAn0"), NodePath("../World/Landscape/North/BenchNhaAn1")]
+player = NodePath("../World/Player")
+metadata/note = "Two seats on each campus bench (chat audit P2-3): [E] Ngồi, a move key gets up. The shell tells the server so the room sees the player sit."

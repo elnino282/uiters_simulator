@@ -249,6 +249,12 @@ func set_away(on: bool) -> void:
 	set_level(PRIVATE_LEVEL if on else &"")
 
 
+## Tells the room the player sat on a campus bench or got up (P2-3).
+func set_on_bench(on: bool) -> void:
+	if room != null and is_online():
+		room.send_bench(on)
+
+
 ## Tells the room which level the player is in ("" is the campus). On campus the others draw the player; in a
 ## shared interior the members inside see each other; in any other level the player is hidden and sends nothing.
 func set_level(level: StringName) -> void:

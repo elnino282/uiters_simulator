@@ -263,6 +263,14 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	net.bind_level(facade)
 	if meet != null:
 		meet.level_loaded(facade)
+	if facade.bench_seats != null and not facade.bench_seats.seated_changed.is_connected(net.set_on_bench):
+		facade.bench_seats.seated_changed.connect(net.set_on_bench)
+		facade.bench_seats.occupied = func(at: Vector2) -> bool:
+			if net.room == null:
+				return false
+			return net.room.players.get_children().any(func(node: Node) -> bool:
+				return node is RemotePlayer and (node as RemotePlayer).on_bench \
+						and (node as RemotePlayer).net_position.distance_to(at) < 4.0)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade)
 	classroom.bind_level(facade)

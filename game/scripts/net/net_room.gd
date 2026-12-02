@@ -11,6 +11,8 @@ signal position_submitted(peer_id: int, where: Vector2)
 signal chat_submitted(peer_id: int, text: String)
 ## Server side: a member went into another level ("" is the campus; G5, PD-050).
 signal level_submitted(peer_id: int, level_id: StringName)
+## Server side: a member sat on a campus bench or got up (chat audit P2-3).
+signal bench_submitted(peer_id: int, on: bool)
 ## Server side: a member's piano play started or continues (`playing`) at song time `at_ms`, or stopped (G7).
 signal piano_session_submitted(peer_id: int, playing: bool, at_ms: int, song_key: String)
 ## Server side: a member sounded piano notes: [t_ms, midi, t_ms, midi, …].
@@ -48,6 +50,17 @@ func send_level(level_id: StringName) -> void:
 func _submit_level(level_id: String) -> void:
 	if multiplayer.is_server():
 		level_submitted.emit(multiplayer.get_remote_sender_id(), StringName(level_id))
+
+
+## Client side: the local player sat on a bench or got up.
+func send_bench(on: bool) -> void:
+	_submit_bench.rpc_id(1, on)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _submit_bench(on: bool) -> void:
+	if multiplayer.is_server():
+		bench_submitted.emit(multiplayer.get_remote_sender_id(), on)
 
 
 ## Server side: the replicated node of `peer_id`, or null.
