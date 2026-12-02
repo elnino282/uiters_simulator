@@ -43,7 +43,6 @@ const NEW_BELOW_FORMAT := "↓ %d tin mới"
 const TEXT_NORMAL := 10
 const TEXT_LARGE := 13
 const PLACE_FORMAT := "%s · %s"
-const WHISPER_COLOR := Color("c46c56")
 const WHISPER_TAG_FORMAT := "Nhắn riêng cho %s · Esc để thôi"
 const WHISPER_OUT_FORMAT := "→ %s: "
 const WHISPER_IN_FORMAT := "%s (riêng): "
@@ -139,7 +138,7 @@ func add_whisper(display_name: String, text: String, outgoing: bool) -> void:
 	if not outgoing and not _open:
 		_set_unread(_unread + 1)
 	_new_line()
-	_log.push_color(WHISPER_COLOR)
+	_log.push_color(get_theme_color(&"whisper_color", &"ChatLog"))
 	_log.add_text((WHISPER_OUT_FORMAT if outgoing else WHISPER_IN_FORMAT) % display_name + text)
 	_log.pop()
 

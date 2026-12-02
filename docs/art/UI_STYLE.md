@@ -346,9 +346,11 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   (`OnlineMeta`, giữa) hiện dưới log; bấm vào thì về tin cuối. Người nói ở nơi khác người chơi (tòa khác, lớp học)
   thì sau tên có nơi đó: "Lan · Tòa A: …" (tên nơi lấy từ `LevelDefinition.display_name`). Chỉ hiện khi đã vào phòng.
   Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
-  trống. Tin nhắn riêng (PD-086) cùng log, chữ màu nhấn `#c46c56`: "→ Lan: …" (mình gửi), "Lan (riêng): …" (nhận).
-  Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho Lan · Esc để thôi"; đóng khung là
-  về chat phòng. Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên).
+  trống. Tin nhắn riêng (PD-086) cùng log, chữ `#914b4b` (`ChatLog/whisper_color`, bóng của màu nhấn): "→ Lan: …"
+  (mình gửi), "Lan (riêng): …" (nhận). Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho
+  Lan · Esc để thôi"; đóng khung là về chat phòng. Tiền tố "→"/"(riêng)" là dấu hiệu chính, màu chỉ phụ (không truyền
+  thông tin chỉ bằng màu). Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
+  (2.98:1, mục 8).
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
   theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
   phòng"); mặc định Thường, cả hai bật. Lưu áp dụng ngay.
@@ -496,12 +498,13 @@ Tính theo công thức relative luminance của WCAG 2.x.
 | `#222034` | `#c49a6c` | 6.18 | ✓ (nút nhấn) |
 | `#3f3f55` | `#dfbf8a` | 5.82 | ✓ mọi cỡ (nút thường, tab) |
 | `#674c3b` | `#dfbf8a` | 4.47 | chỉ viền/hoa văn, không dùng cho chữ thân |
+| `#914b4b` | `#eee5cf` | 5.06 | ✓ chữ tin nhắn riêng |
 | `#222034` | `#c46c56` | 4.25 | ✓ ký tự trên phím [E] |
 | `#3f3f55` | `#c49a6c` | 3.99 | không dùng: chữ trên nút nhấn là `#222034` |
 | `#527a49` | `#eee5cf` | 3.95 | ✓ biểu tượng ✓; không dùng cho chữ thân |
 | `#987051` | `#eee5cf` | 3.51 | chỉ nhãn phụ ngắn; thông tin quan trọng phải có ở chữ chính |
 | `#696a6a` | `#c7c7b3` | 3.16 | ✓ nút khóa |
-| `#eee5cf` | `#c46c56` | 2.98 | **cấm**: không dùng chữ sáng trên phím [E] |
+| `#eee5cf` | `#c46c56` | 2.98 | **cấm**: không dùng chữ sáng trên phím [E]; `#c46c56` trên giấy cũng 2.98, không dùng cho chữ |
 | `#987051` | `#dfbf8a` | 2.51 | **cấm**: chữ phụ không đặt trên nền phụ / tab chưa chọn |
 
 **Thanh tiến độ:** viền 1 px `#674c3b`, rãnh `#dfbf8a`, phần đầy `#a4bb72`, hàng pixel dưới của phần đầy

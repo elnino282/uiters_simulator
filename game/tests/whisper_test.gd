@@ -6,6 +6,8 @@ extends SceneTreeTest
 ## chat box: writing to a friend, the tag over the field, the private lines and their unread count.
 
 const CHAT_PANEL := "res://scenes/ui/chat_panel.tscn"
+## The panel background (UI_STYLE §2).
+const PAPER := Color("eee5cf")
 
 var server: NetServer
 var clients: Array = []
@@ -102,7 +104,24 @@ func _test_panel() -> void:
 	panel.add_whisper("Binh", "ok", true)
 	check(panel.log_text().ends_with("Binh (riêng): rảnh nè\n→ Binh: ok"), "Private lines read who to whom")
 	check_eq(panel.unread(), 1, "A private message received counts as unread, the player's own does not")
+	# Owner, 2026-12-02: #914b4b, the accent's shadow; body text needs 4.5:1 on the paper panel (UI_STYLE §8).
+	var whisper := panel.get_theme_color(&"whisper_color", &"ChatLog")
+	check_eq(whisper.to_html(false), "914b4b", "Private lines use the theme's whisper colour")
+	check_eq(tag.get_theme_color(&"font_color").to_html(false), "914b4b", "and so does the tag")
+	check(_contrast(whisper, PAPER) >= 4.5, "The whisper colour reads as body text on the paper panel (%.2f:1)" % _contrast(whisper, PAPER))
 	cell.free()
+
+
+## WCAG contrast ratio of two opaque colours.
+static func _contrast(a: Color, b: Color) -> float:
+	var la := _luminance(a)
+	var lb := _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _luminance(c: Color) -> float:
+	var lin := c.srgb_to_linear()
+	return 0.2126 * lin.r + 0.7152 * lin.g + 0.0722 * lin.b
 
 
 func _wait(condition: Callable) -> bool:
