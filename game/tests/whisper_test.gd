@@ -102,7 +102,7 @@ func _test_panel() -> void:
 	panel.close()
 	panel.add_whisper("Binh", "rảnh nè", false)
 	panel.add_whisper("Binh", "ok", true)
-	check(panel.log_text().ends_with("Binh (riêng): rảnh nè\n→ Binh: ok"), "Private lines read who to whom")
+	check(panel.log_text().ends_with("Binh (riêng): rảnh nè\nTới Binh: ok"), "Private lines read who to whom")
 	check_eq(panel.unread(), 1, "A private message received counts as unread, the player's own does not")
 	# Owner, 2026-12-02: #914b4b, the accent's shadow; body text needs 4.5:1 on the paper panel (UI_STYLE §8).
 	var whisper := panel.get_theme_color(&"whisper_color", &"ChatLog")
