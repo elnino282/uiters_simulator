@@ -585,6 +585,7 @@ TabBar/styles/tab_focus = SubResource("tab_focus")
 TabBar/styles/tab_hovered = SubResource("tab_hovered")
 TabBar/styles/tab_selected = SubResource("tab_selected")
 TabBar/styles/tab_unselected = SubResource("tab_unselected")
+TooltipPanel/styles/panel = SubResource("chat_bubble")
 UiFrame/base_type = &"PanelContainer"
 UiFrame/styles/panel = SubResource("panel_frame")
 UiGridTight/base_type = &"GridContainer"

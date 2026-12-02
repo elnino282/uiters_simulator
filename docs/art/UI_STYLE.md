@@ -86,6 +86,8 @@ Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`), nh�
   (`OnlineButton`, `OnlinePrimary`, `OnlineToggle`, `OnlineBar`, `OnlineCodeBox`, `OnlineHeading`, `OnlineMeta`,
   `OnlineOnDark`, `OnlineTitle`) nằm trong `ui_theme.tres` từ G2f; theme riêng `ui_theme_online.tres` đã bỏ, cả game
   dùng một theme và một font.
+- Tooltip (`TooltipPanel`) dùng cùng khung với bong bóng chat: nền `#eee5cf`, viền 1 px `#222034`, lề 6/3; chữ là
+  màu `Label` `#3f3f55` (8.15:1). Không để khung tối mặc định của Godot: chữ mực của theme trên nền tối gần như không đọc được.
 
 ## 4. Lưới và padding (viewport 640×360)
 

@@ -113,6 +113,15 @@ func _test_panels() -> void:
 	_check_box(theme.get_stylebox(&"normal", &"UiSpeakerLabel"), "e5ac69", "222034", 1, "Speaker tag")
 	var outline := theme.get_stylebox(&"panel", &"UiOutline") as StyleBoxFlat
 	check(outline != null and not outline.draw_center, "Outline draws only its border")
+	# Tooltips: the paper panel with the ink line, and the text they get from the theme reads on it.
+	_check_box(theme.get_stylebox(&"panel", &"TooltipPanel"), "eee5cf", "222034", 1, "Tooltip panel")
+	var tip := Label.new()
+	tip.theme_type_variation = &"TooltipLabel"
+	root.add_child(tip)
+	var tip_color := tip.get_theme_color(&"font_color")
+	var paper := (theme.get_stylebox(&"panel", &"TooltipPanel") as StyleBoxFlat).bg_color
+	check(_contrast(tip_color, paper) >= 4.5, "Tooltip text reads on its panel (%s, %.2f:1)" % [tip_color.to_html(false), _contrast(tip_color, paper)])
+	tip.free()
 
 
 func _test_buttons() -> void:
@@ -237,3 +246,15 @@ func _check_box(box: StyleBox, bg: String, border: String, width: int, label: St
 		check_eq(flat.get_border_width(side), width, label + " border width")
 	check(not flat.anti_aliasing, label + " is not antialiased")
 	check_eq(flat.get_corner_radius(CORNER_TOP_LEFT), 0, label + " has square corners")
+
+
+## WCAG contrast ratio of two opaque colours.
+static func _contrast(a: Color, b: Color) -> float:
+	var la := _luminance(a)
+	var lb := _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _luminance(c: Color) -> float:
+	var lin := c.srgb_to_linear()
+	return 0.2126 * lin.r + 0.7152 * lin.g + 0.0722 * lin.b
