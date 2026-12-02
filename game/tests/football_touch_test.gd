@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/football_touch_test.gd
 ## PD-068 Pha 3: FootballTouchHud on FootballVersusScreen (visibility by TouchSettings, pause, tutorial DEMO/PLAY),
-## touch buttons feeding hf_p1_* actions (including short taps between ticks), super highlight, FootballHowTo AndroidTab,
+## touch buttons feeding hf_p1_* actions (including short taps between ticks), super highlight, FootballHowTo on touch (touch buttons and tips only),
 ## and FootballTutorial SkipDemo button.
 
 const VERSUS_SCENE := "res://scenes/minigames/head_football/football_versus.tscn"
@@ -66,6 +66,12 @@ func _test_versus_touch() -> void:
 	screen._refresh_touch_hud()
 	check(super_btn.accent, "SuperBtn lit when super available")
 
+	# Cách chơi from the pause shows the touch controls too (it showed the keys, 2026-12-02).
+	screen._open_how_to()
+	await ticks(1)
+	check((screen._how_to.get_node("%AndroidColumns") as Control).visible and not (screen._how_to.get_node("Panel/Rows/Columns") as Control).visible, "Football Cách chơi from the pause shows the touch controls")
+	screen._close_how_to()
+	await ticks(1)
 	screen.pause()
 	await ticks(1)
 	check(not touch_hud.visible, "FootballTouchHud hides on pause")
@@ -81,11 +87,12 @@ func _test_how_to_android() -> void:
 	root.add_child(page)
 	page.setup(true)
 	await ticks(1)
-	var android := page.get_node("%AndroidTab") as Button
-	check(not android.disabled, "FootballHowTo AndroidTab is unlocked (PD-068 Pha 3)")
-	android.pressed.emit()
+	check(not page.has_node("%AndroidTab"), "FootballHowTo has no PC/Android tabs")
+	page.set_touch_enabled(true)
 	await ticks(1)
-	check((page.get_node("%AndroidColumns") as Control).visible, "FootballHowTo AndroidTab shows football touch guide")
+	check((page.get_node("%AndroidColumns") as Control).visible and not (page.get_node("Panel/Rows/Columns") as Control).visible, "FootballHowTo on touch shows the football touch guide only")
+	check_eq((page.get_node("Panel/Rows/Tips/Tip6/Text") as Label).text, page.touch_tips[5], "FootballHowTo on touch shows the touch tips")
+	check(not (page.get_node("Panel/Rows/Tips/Tip6/Text") as Label).text.contains(": I"), "and the Siêu sút tip names the button, not I")
 	page.queue_free()
 	await ticks(1)
 

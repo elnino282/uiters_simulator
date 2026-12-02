@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/versus_touch_test.gd
 ## PD-068 Pha 2: VersusTouchHud on VersusScreen (visibility by TouchSettings, paused, spectator, tutorial DEMO/PLAY),
 ## driving LocalInput Intents (move, down, jump, throw, steal, dash, super), super highlight, pause button,
-## VersusHowTo AndroidTab, and VersusTutorial SkipDemo button.
+## and VersusTutorial SkipDemo button.
 
 const VERSUS_SCENE := "res://scenes/minigames/basketball/versus.tscn"
 const TUTORIAL_SCENE := "res://scenes/minigames/basketball/versus_tutorial.tscn"
@@ -62,6 +62,12 @@ func _test_versus_touch_hud() -> void:
 	screen._refresh_touch_hud()
 	check(super_btn.accent, "SuperBtn highlights when super energy is full")
 
+	# Cách chơi from the pause shows the touch controls too (it showed the keys, 2026-12-02).
+	screen._open_how_to()
+	await ticks(1)
+	check((screen._how_to.get_node("%AndroidColumns") as Control).visible and not (screen._how_to.get_node("Panel/Rows/Columns") as Control).visible, "Basketball Cách chơi from the pause shows the touch controls")
+	screen._close_how_to()
+	await ticks(1)
 	# Pause hides TouchHud and releases inputs; spectator (my_seat = -1) hides TouchHud.
 	screen.pause()
 	await ticks(1)

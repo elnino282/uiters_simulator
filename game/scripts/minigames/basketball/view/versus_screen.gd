@@ -563,6 +563,8 @@ func _open_how_to() -> void:
 		_pause.call(&"close")
 	if _how_to.has_method(&"setup"):
 		_how_to.call(&"setup", false)
+	if _how_to.has_method(&"set_touch_enabled"):
+		_how_to.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 	_how_to.show()
 	_refresh_touch_hud()
 	if _how_to.has_method(&"focus_default"):

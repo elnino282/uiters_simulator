@@ -71,7 +71,7 @@ const HOW_TO_TIPS := [
 ]
 const HOW_TO_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Cách chơi",
-	"%PcTab": "PC", "%AndroidTab": "Android", "%Start": "Đã hiểu, vào trận", "%Tutorial": "Học chơi",
+	"%Start": "Đã hiểu, vào trận", "%Tutorial": "Học chơi",
 }
 const PAUSE_TEXT := {
 	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%HowTo": "Cách chơi", "%Settings": "Cài đặt",
@@ -286,13 +286,7 @@ func _test_how_to() -> void:
 	_check_screen(screen, copy, "Cách chơi")
 	var starts := record(screen.start_requested)
 	var backs := record(screen.back_requested)
-	var android := screen.get_node("%AndroidTab") as Button
-	check((screen.get_node("%PcTab") as Button).button_pressed, "Cách chơi: the PC tab is lit")
-	check(not android.disabled, "Cách chơi: the Android tab is unlocked (PD-068)")
-	await _click(android)
-	check(android.button_pressed and (screen.get_node("%AndroidColumns") as Control).visible, "Cách chơi: Android tab shows touch controls")
-	await _click(screen.get_node("%PcTab"))
-	check((screen.get_node("%PcTab") as Button).button_pressed and not (screen.get_node("%AndroidColumns") as Control).visible, "Cách chơi: PC tab switches back")
+	await _check_one_scheme(screen, "Cách chơi")
 	screen.focus_default()
 	check(_focused() == screen.get_node("%Start"), "Cách chơi: focus starts on Đã hiểu, vào trận")
 	await tap_action(&"ui_accept")
@@ -317,6 +311,36 @@ func _test_how_to() -> void:
 	check_eq(backs.size(), 3, "Cách chơi from the pause: Quay lại and Esc go back")
 	await _close(screen)
 
+
+## The page shows the controls of the device in use only (owner, 2026-12-02): no PC/Android tabs; the keys and the PC
+## tips on a PC, the touch buttons and touch tips (no keyboard key named) on touch, and back to PC when touch goes off.
+func _check_one_scheme(screen: VersusHowTo, what: String) -> void:
+	var keys := screen.get_node("Panel/Rows/Columns") as Control
+	var touch := screen.get_node("%AndroidColumns") as Control
+	var tip := screen.get_node("Panel/Rows/Tips/Tip1/Text") as Label
+	var pc_tip := tip.text
+	check(not screen.has_node("Panel/Rows/Tabs") and not screen.has_node("%PcTab") and not screen.has_node("%AndroidTab"), "%s: no PC/Android tabs" % what)
+	check(keys.visible and not touch.visible and not (screen.get_node("%TouchSoon") as Control).visible, "%s on a PC: the keys only" % what)
+	screen.set_touch_enabled(true)
+	await ticks(1)
+	check(touch.visible and not keys.visible, "%s on touch: the touch buttons only" % what)
+	check_eq(screen.touch_tips.size(), 6, "%s: six touch tips" % what)
+	for index in screen.touch_tips.size():
+		var line := (screen.get_node("Panel/Rows/Tips/Tip%d/Text" % (index + 1)) as Label).text
+		check_eq(line, screen.touch_tips[index], "%s on touch: tip %d" % [what, index + 1])
+		check(_keyboard_keys(line).is_empty(), "%s on touch: tip %d names no key (%s)" % [what, index + 1, ", ".join(_keyboard_keys(line))])
+	screen.set_touch_enabled(false)
+	await ticks(1)
+	check(keys.visible and not touch.visible and tip.text == pc_tip, "%s: touch off brings the keys and the PC tips back" % what)
+
+
+## Keyboard keys a line names as words of their own.
+static func _keyboard_keys(line: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for word in line.replace("·", " ").replace(":", " ").replace("+", " ").replace("(", " ").replace(")", " ").split(" ", false):
+		if word in ["J", "S", "I", "W", "A", "D", "K", "L", "Shift", "Space", "Esc"]:
+			found.append(word)
+	return found
 
 func _test_pause() -> void:
 	var pause := await _open("versus_pause") as VersusPause
