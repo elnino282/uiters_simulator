@@ -1,7 +1,8 @@
 # UIT Head Football (bóng đá đầu to)
 
-> Minigame 1v1 nhìn ngang ở sân bóng đá campus: luật, động tác, trình diễn và cách chơi thử. Quyết định: **PD-066, vẫn
-> `Proposed`**, chờ buổi thử 6 cặp (phiếu ở cuối tài liệu). Tài liệu mô tả bản đang chạy; lịch sử các vòng chỉnh nằm trong
+> Minigame 1v1 nhìn ngang ở sân bóng đá campus: luật, động tác, trình diễn và cách chơi thử. Quyết định: **PD-066
+> `Accepted`** (chủ dự án, 02/12/2026: nhận bản đang chạy trên campus, không cần buổi thử 6 cặp). Tài liệu mô tả bản
+> đang chạy; lịch sử các vòng chỉnh nằm trong
 > git, bản cuối trước khi dọn: [HEAD_FOOTBALL_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/HEAD_FOOTBALL_PLAYTEST.md).
 
 ## Chơi trên campus: đấu máy (PD-066)
@@ -138,18 +139,6 @@ Mở [sân thử trên máy](http://127.0.0.1:8822/).
 - Bóng dưới đất: muốn đưa bóng qua người đang đứng chặn, hãy bước sát bóng rồi sút. Đứng lùi lại thì cú sút thấp và căng hơn, hợp để sút vào khung từ xa. Mũi tên dự báo cho thấy trước góc bay.
 - Cú sút căng nhanh hơn cú lốp. Chân vẽ trong lúc sút hướng về phía bóng, nên cú vô-lê nhìn ra là chân giơ cao.
 - Ở **Đón bóng bổng**, đứng lệch nửa bước để bóng rơi cạnh đầu chứ không trúng đỉnh đầu, rồi bấm sút khi mũi tên hiện ra. Cú lốp qua được đầu đối thủ đứng cách khoảng 80 px trở lên. Ở B và C, nhịp lấy đà dài ba tick, nên bấm sớm hơn A một chút. Từ khi bóng chậm lại, cú cứu sát xà ở bài **Cứu bóng sát xà** có cửa sổ thời gian rộng hơn hẳn. Thử thêm với bóng vừa nảy lên từ cỏ.
-
-## Phiếu cho buổi thử 6 cặp
-
-Dùng một trong sáu thứ tự ABC, ACB, BAC, BCA, CAB, CBA cho mỗi cặp. Đổi ghế sau mỗi trận. Cho cả hai người làm từng bài sút bóng lăn, đón bóng bổng, cứu bóng sát xà ở cả hai phía, giữ cùng thiết lập giữa các bản. Cuối lượt, cho họ tự chọn đấu lại hoặc dừng.
-
-| Cặp / bản / phía | Sút đúng ý trong 30 giây (từng người) | Đón đúng điểm rơi / số lần thử | Bàn khó giải thích | Lần mất dấu bóng | Tự chọn đấu lại |
-|---|---|---|---|---|---|
-| | | | | | |
-
-Hỏi sau mỗi pha khó hiểu: “Bạn muốn bóng đi đâu?” và “Bạn thấy bóng chạm vào đâu?”. So B với C khi Super tắt, rồi so C bật/tắt Super ở cùng tình huống. Ghi riêng người chơi có nhận ra động tác lấy đà và có đỡ được hay không.
-
-Ngưỡng thử tiếp: 9/12 người sút có chủ đích trong 30 giây, B giúp lặp lại đường bóng tốt hơn A, C giữ được khả năng theo bóng của B, và 4/6 cặp tự chọn đấu lại bản ứng viên. Chọn bản đưa vào campus sau buổi thử. AI, đối kháng qua mạng và giải đấu là các bước tiếp theo theo kết quả.
 
 ## Nguồn và phạm vi art
 

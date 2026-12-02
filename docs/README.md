@@ -28,8 +28,8 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | Doc | Lang | Contents |
 |---|---|---|
 | [BASKETBALL.md](BASKETBALL.md) | VI | Ném bóng and the 1v1 side-view versus, offline and online |
-| [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md) | VI | UIT Head Football and its six-pair playtest sheet (PD-066) |
-| [BADMINTON.md](BADMINTON.md) | VI | UIT Badminton: rules, timing, stamina, computer levels, courts, playtest sheet |
+| [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md) | VI | UIT Head Football: rules, moves and the A/B/C test scene (PD-066) |
+| [BADMINTON.md](BADMINTON.md) | VI | UIT Badminton: rules, timing, stamina, computer levels, courts |
 | [PIANO.md](PIANO.md) | VI | Piano: songs, beatmaps, difficulties, calibration, scores |
 | [CLASSROOM.md](CLASSROOM.md) | VI | Classroom quiz in the Tòa C CLC room: rounds, scoring, lecturer events, grade book |
 | [PROGRESSION.md](PROGRESSION.md) | VI | G12: ĐRL, school years, student card, wardrobe, seasonal events |

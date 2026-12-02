@@ -65,7 +65,7 @@ Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
 đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
-PD-066 vẫn `Proposed`, chờ buổi chơi thử 6 cặp (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
+PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
 7 cách 2 trần 10, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`. Scene chơi thử riêng
@@ -123,7 +123,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059) | Xong (PR #74) |
 | G8S | Âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060) | S1 xong (PR #75); S2–S4 chưa làm |
 | G8T…T-5 | Lối chơi theo thể loại, thanh lực, khắc chế, Học chơi (PD-061…065) | Xong (PR #75) |
-| HF | UIT Head Football trên campus (PD-066) | Xong (PR #78); PD-066 còn `Proposed` |
+| HF | UIT Head Football trên campus (PD-066) | Xong (PR #78); PD-066 `Accepted` |
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8, C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
@@ -173,20 +173,15 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 
 ## Việc chờ chủ dự án
 
-1. Xác nhận hai sân bóng rổ sau Tòa C và thứ tự (`court_or_plaza_f087a84d` = sân 1, `court_or_plaza_ea31bca0` = sân 2)
-   trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md).
-2. PD-023 (sinh NPC theo roster) vẫn `Proposed`.
-3. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8.
-4. PD-066 (Head Football) `Proposed`: buổi chơi thử 6 cặp theo phiếu trong [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
-5. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; kiểm 6 câu về UIT
+1. PD-023 (sinh NPC theo roster) vẫn `Proposed`.
+2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8.
+3. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; kiểm 6 câu về UIT
    (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Biến.
-6. Cầu lông (PD-074): chơi trên campus và điền phiếu ở [BADMINTON.md](BADMINTON.md) §8 (thể lực, trượt, không còn tự
-   cứu cầu); duyệt art và âm thanh nháp; khảo sát vị trí và số sân cầu lông thật.
-7. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
-8. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
-9. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
-10. Việc còn lại của G11 và sau đó: bản Android (chưa bắt đầu); bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
+4. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
+5. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
+6. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
+7. Việc còn lại của G11 và sau đó: bản Android (chưa bắt đầu); bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
-11. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
+8. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
