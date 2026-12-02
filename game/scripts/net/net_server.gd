@@ -173,6 +173,7 @@ func start() -> Error:
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	moderation.list_changed = friends.push
 	friends.blocked = moderation.accounts_blocked
+	friends.screen = chat.screen
 	matches.blocked = moderation.is_blocked
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:

@@ -11,10 +11,14 @@ extends PanelContainer
 ## and carries the unread count (owner, 2026-12-01). Open, the log scrolls with the wheel; scrolled up, new lines
 ## below are counted on a "↓ N tin mới" line that scrolls back down. A speaker who is in another place than the
 ## player carries that place after the name ("Lan · Tòa A"). The text can be larger (chat settings).
+## Private messages (P1-4): start_whisper() opens the box writing to one friend (a tag over the field says whom; Esc or
+## closing ends it); private lines show in the palette's accent (UI_STYLE.md: no blue outside the student card),
+## "→ Lan: …" sent and "Lan (riêng): …" received.
 
 signal opened
 signal closed
 signal message_submitted(text: String)
+signal whisper_submitted(account_id: int, text: String)
 ## The messages from other players that arrived while the box was not open (0 once it opens).
 signal unread_changed(count: int)
 
@@ -39,6 +43,10 @@ const NEW_BELOW_FORMAT := "↓ %d tin mới"
 const TEXT_NORMAL := 10
 const TEXT_LARGE := 13
 const PLACE_FORMAT := "%s · %s"
+const WHISPER_COLOR := Color("c46c56")
+const WHISPER_TAG_FORMAT := "Nhắn riêng cho %s · Esc để thôi"
+const WHISPER_OUT_FORMAT := "→ %s: "
+const WHISPER_IN_FORMAT := "%s (riêng): "
 ## The log's scroll grabber while open: a thin bar in the secondary colour.
 const GRABBER_COLOR := Color("987051")
 
@@ -50,6 +58,8 @@ var _touch_enabled: bool = false
 var _recent_left: float = 0.0
 var _unread: int = 0
 var _text_large: bool = false
+## The friend the field writes to (0: the room).
+var _whisper_to: int = 0
 ## Lines added below the view while the player reads further up.
 var _below: int = 0
 
@@ -60,6 +70,7 @@ var _below: int = 0
 @onready var _input_row: Control = %InputRow
 @onready var _hint_label: Label = %HintLabel
 @onready var _new_below: Label = %NewBelow
+@onready var _whisper_tag: Label = %WhisperTag
 
 
 func _ready() -> void:
@@ -107,6 +118,30 @@ func _process(delta: float) -> void:
 ## Folded to its thin line: closed (on touch too).
 func is_folded() -> bool:
 	return not _open
+
+
+## Opens the box writing to the friend `account_id` (P1-4) until it closes.
+func start_whisper(account_id: int, display_name: String) -> void:
+	_whisper_to = account_id
+	_whisper_tag.text = WHISPER_TAG_FORMAT % display_name
+	if _open:
+		_refresh_touch_layout()
+	else:
+		open()
+
+
+func whisper_target() -> int:
+	return _whisper_to
+
+
+## A private line: the player's own to `display_name` (`outgoing`), or one from `display_name`.
+func add_whisper(display_name: String, text: String, outgoing: bool) -> void:
+	if not outgoing and not _open:
+		_set_unread(_unread + 1)
+	_new_line()
+	_log.push_color(WHISPER_COLOR)
+	_log.add_text((WHISPER_OUT_FORMAT if outgoing else WHISPER_IN_FORMAT) % display_name + text)
+	_log.pop()
 
 
 ## Larger chat text (chat settings).
@@ -177,6 +212,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	_whisper_to = 0
 	_set_below(0)
 	_field.clear()
 	_field.release_focus()
@@ -200,6 +236,7 @@ func _refresh_touch_layout() -> void:
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE if folded else Control.MOUSE_FILTER_STOP
 	_log.get_v_scroll_bar().modulate.a = 0.0 if folded else 1.0
 	_new_below.visible = not folded and _below > 0
+	_whisper_tag.visible = not folded and _whisper_to != 0
 	# Nothing to show folded on touch: no empty chip either.
 	self_modulate.a = 0.0 if folded and not _hint.visible and not _log.visible else 1.0
 	if _touch_enabled and _open:
@@ -284,7 +321,10 @@ func _on_text_submitted(text: String) -> void:
 	if text.strip_edges().is_empty():
 		close()
 		return
-	message_submitted.emit(text)
+	if _whisper_to != 0:
+		whisper_submitted.emit(_whisper_to, text)
+	else:
+		message_submitted.emit(text)
 	_field.clear()
 
 

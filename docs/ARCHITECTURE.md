@@ -197,6 +197,11 @@ hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
 `MeetWiring` (shell) shows the offer on `InviteCard` and, on Đồng ý, points `GuidanceWiring.set_meet_target` at the play
 spot or the inviter until the player arrives. The profile card carries `common` (same major, same cohort).
 
+**Private messages (PD-086).** `NetFriends.whisper(account, text)` → `ServerFriends.whisper` (friends only, no block,
+any room) checks the text with `ServerChat.screen` and sends `WHISPER_IN` to the friend and `WHISPER_OUT` back;
+`ChatWiring` writes them in the log. The Bạn bè tab's Nhắn riêng opens `ChatPanel.start_whisper`; `FriendsWiring` puts a
+dot on the Bạn bè tab while requests wait.
+
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
