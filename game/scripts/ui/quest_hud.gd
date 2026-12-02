@@ -34,6 +34,8 @@ const DAILY_DONE_ROW := "%s · Xong"
 const FLASH_SECONDS := 0.25
 ## Ink text for the step row while it flashes: text on #e5ac69 is #222034 (UI_STYLE §2).
 const FLASH_LABEL := &"UiInkLabel"
+## The tracker answers a click (Tab does the same).
+const CLICK_TOOLTIP := "Bấm hoặc nhấn Tab để mở/gấp"
 
 ## The period of the day in the card's first row. In the shell the clock sets it (set_period); alone it keeps this.
 @export var period: String = "Sáng":
@@ -87,20 +89,20 @@ func _ready() -> void:
 	hide()
 	gui_input.connect(_on_hud_gui_input)
 	_chip.gui_input.connect(_on_hud_gui_input)
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	tooltip_text = CLICK_TOOLTIP
 	_show_lines()
 
 
 ## Toggles touch chip button (hiding [Tab] cap and allowing direct tap to pin/fold, Figma A28).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
-	if _chip != null:
-		_chip.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_IGNORE
 	_show_lines()
 
 
+## A tap, or a click on the desktop too (UX audit 2026-12-02), folds or opens the card.
 func _on_hud_gui_input(event: InputEvent) -> void:
-	if not _touch_enabled or view == View.HIDDEN:
+	if view == View.HIDDEN:
 		return
 	var tapped := event is InputEventScreenTouch and event.is_pressed()
 	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
@@ -280,7 +282,7 @@ func _show_lines() -> void:
 	_chip.visible = chip
 	_chip_key.visible = not _touch_enabled
 	_chip_label.text = DAILY_CHIP if _showing_daily else QUEST_CHIP
-	var tap_filter := Control.MOUSE_FILTER_STOP if _touch_enabled and view != View.HIDDEN else Control.MOUSE_FILTER_IGNORE
+	var tap_filter := Control.MOUSE_FILTER_STOP if view != View.HIDDEN else Control.MOUSE_FILTER_IGNORE
 	mouse_filter = tap_filter
 	_chip.mouse_filter = tap_filter
 	var count := _lines.size()

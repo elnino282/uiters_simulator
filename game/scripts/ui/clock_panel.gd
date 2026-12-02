@@ -4,7 +4,8 @@ extends PanelContainer
 ## the day and how much of the campus the player has explored. It refreshes once a second from `clock` (Unix
 ## seconds; tests give their own). Display only (WallClock).
 ## The date and time are one thin line that is always there. The period and the explored share take a second line
-## only for PEEK_SECONDS after either changes (owner, 2026-11-28: the HUD leaves the screen to the campus).
+## only for PEEK_SECONDS after either changes (owner, 2026-11-28: the HUD leaves the screen to the campus), or after
+## the pointer comes over the panel or clicks it (UX audit 2026-12-02).
 
 const STATUS_FORMAT := "%s · Khám phá %d%%"
 const PEEK_SECONDS := 4.0
@@ -24,7 +25,19 @@ var _peek_left: float = 0.0
 
 
 func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	mouse_entered.connect(peek)
+	gui_input.connect(func(event: InputEvent) -> void:
+		if (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) \
+				or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed):
+			peek())
 	refresh()
+
+
+## Shows the period and the explored share again for PEEK_SECONDS.
+func peek() -> void:
+	_peek_left = PEEK_SECONDS
+	_status.show()
 
 
 ## The share of the campus explored, 0 to 100.

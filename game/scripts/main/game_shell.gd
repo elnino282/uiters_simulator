@@ -206,6 +206,9 @@ func _ready() -> void:
 	menu.fill_page = menu_pages.fill
 	menu_pages.logout_requested.connect(_on_logout_requested)
 	menu_pages.switch_room_requested.connect(_on_switch_room_requested)
+	if key_hints is KeyHints:
+		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))
+		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.WARDROBE))
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
 		chat.apply_settings(LocalSettings.new(settings_path)))

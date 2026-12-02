@@ -3778,6 +3778,7 @@ position = Vector2(-4, -10)
 [node name="Checkpoint" parent="World/GateA" index="1" unique_id=800192979 instance=ExtResource("16_gate_checkpoint")]
 position = Vector2(-4, 6)
 no_card_dialogue = ExtResource("18_gate_no_card")
+marker_height = 40.0
 refused_dialogue = ExtResource("19_gate_refused")
 
 [node name="StoneSignReader" parent="World/GateA" index="2" unique_id=344467504 instance=ExtResource("21_sign")]
