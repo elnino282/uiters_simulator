@@ -219,10 +219,19 @@ func _test_touch() -> void:
 			"Touch: no Đã hiểu, vào trận into a match without touch buttons")
 	check(page != null and (page.get_node("%Back") as Control).visible, "Touch: only the way back")
 	if page != null:
+		var panel := page.get_node("Panel") as Control
+		var tips := page.get_node("Panel/Rows/Tips") as Control
+		await ticks(2)
+		var short := panel.size.y
+		check(panel.get_global_rect().end.y - tips.get_global_rect().end.y <= 16.0,
+				"Touch: the paper ends under the tips (%.0f px below them)" % (panel.get_global_rect().end.y - tips.get_global_rect().end.y))
 		page.set_touch_enabled(false)
+		await ticks(2)
 		check((page.get_node("%Start") as Control).visible, "The keyboard brings Đã hiểu, vào trận back")
+		check(panel.size.y > short + 40.0, "and the full paper (%.0f px, %.0f on touch)" % [panel.size.y, short])
 		page.set_touch_enabled(true)
-		check(not (page.get_node("%Start") as Control).visible, "and touch hides it again")
+		await ticks(2)
+		check(not (page.get_node("%Start") as Control).visible and is_equal_approx(panel.size.y, short), "and touch hides it and shortens the paper again")
 		# The match itself still knows the touch screen (its pause page), reached here through the page's signal.
 		page.start_requested.emit()
 		await ticks(2)
