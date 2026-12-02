@@ -143,6 +143,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 - Godot vẫn thoát 0 sau lỗi script trong hàm `await` (xem `TESTING_STRATEGY.md`); `run_godot_suites.py` bắt dòng
   `SCRIPT ERROR` và dòng tóm tắt, chạy Godot tay thì không.
 - Khi có server phát triển nghe ở cổng 9080, `ui_screens_test` có thể hỏng chập chờn ("rpc node checksum failed").
+- Trên site public, kết nối WebSocket có lúc bị đóng giữa chừng khi người chơi đang đi lại; server, Caddy và
+  cloudflared không ghi lý do (nghi phía Cloudflare hoặc mạng). Game tự nối lại và vào lại phòng.
 - Tòa nhà sắp xếp theo điểm chân trước nhất, nên người chơi sát tường trong hốc có thể bị tường che đỉnh đầu.
 - Campus còn vài mảng nhựa đường (ví dụ gần cổng B); vỉa hè và đường chạy quá đầu hàng rào ở mép tây và đông; một
   mảnh lối đi 12 điểm (`walkway_d88ad6ef`) không được vẽ.
@@ -162,8 +164,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 | OAuth Google còn ở chế độ Testing trong khi site đã public: chỉ người có trong danh sách test đăng nhập được | Hoàn tất Branding và publish app, hoặc thêm người thử vào danh sách |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
-| `NetServer` dài 446 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
-| `GameShell` dài 617 dòng | Tách luồng màn online sang một `*_wiring.gd` |
+| `NetServer` dài 533 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
+| `GameShell` dài 664 dòng | Tách luồng màn online sang một `*_wiring.gd` |
 | `GameplayRoot` dài 195 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu; điểm minigame được server kiểm (PD-047) |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |

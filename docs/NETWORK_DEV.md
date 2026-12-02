@@ -17,8 +17,10 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   room's place. The same screen opens when an open connection drops. A player who was logged in and in a room is then
   put back without asking: the screen says "Đang kết nối lại… (lần n/4)" while the game connects again (after 1, 2, 4
   and 8 seconds), logs in with what the session logged in with (kept in memory only) and joins the same room (a
-  private room by its code, the shared room wherever there is a place). If the login or the room is refused, the
-  login screen or the room screen takes over; after the fourth failed attempt Thử lại is the player's again.
+  private room by its code, the shared room wherever there is a place). A private room whose last member's connection
+  ended stays open for 60 s, so that member can come back to it. If the login or the room is refused, the login
+  screen or the room screen takes over (the room screen says why); after the fourth failed attempt Thử lại is the
+  player's again.
 - **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build signs in with Google;
   only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs in with a
   name, and only on a server started with `--dev-login`. The server keeps one account per Google account in SQLite

@@ -372,11 +372,14 @@ func _on_auth_info(dev_login: bool, client_id: String) -> void:
 
 
 ## Picking a lost connection up stopped: the player goes on from the login screen or the room screen.
-func _on_resume_stopped(at_login: bool) -> void:
+func _on_resume_stopped(at_login: bool, refusal: RoomRules.Refusal) -> void:
 	if at_login and _auth_info.size() == 2:
 		login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
 	elif not at_login:
 		_open_rooms(_display_name)
+		# Opening clears the line: say again why the room was refused.
+		if refusal != RoomRules.Refusal.NONE:
+			room_screen.show_refusal(refusal)
 
 
 ## An account without a look goes to the character creator first (G4); otherwise straight to the room screen.
