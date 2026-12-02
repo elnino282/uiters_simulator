@@ -3,7 +3,9 @@ extends RefCounted
 ## Room chat on the client (G2c, PD-047), split from the shell: the chat box and the emote bar send through the
 ## NetClient; each message the server sends back goes to the log and to a bubble over its sender (the local player,
 ## the sender's RemotePlayer, or its proxy inside a shared interior). The BubbleArranger lays out the bubbles of
-## everyone drawn in the player's level (chat audit A2). On touch the Chat button carries the unread count.
+## everyone drawn in the player's level (chat audit A2). On touch the Chat button carries the unread count. A speaker
+## in another place than the player is named with it (P1-5). The chat settings (P1-8) set the text size, the bubbles
+## and whether join and leave lines show.
 
 var _net: NetClient
 var _panel: ChatPanel
@@ -14,6 +16,10 @@ var _presence: Callable
 ## Peers whose chat the player hid (MiniCard's Ẩn tin, or a report; PD-084). Peer ids change with each join, so a room
 ## change clears it.
 var _hidden: Dictionary[int, bool] = {}
+## The name of a level id ("" is the campus); the shell sets it from LevelHost.
+var level_name: Callable = func(_level: StringName) -> String: return ""
+var _bubbles: bool = true
+var _join_lines: bool = true
 
 
 func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: BubbleArranger, player: Callable,
@@ -23,7 +29,7 @@ func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: Bubb
 	_player = player
 	_presence = presence
 	net.chat_received.connect(_on_chat_received)
-	net.system_message.connect(panel.add_system)
+	net.system_message.connect(_on_system)
 	panel.message_submitted.connect(net.send_chat)
 	emote_bar.line_chosen.connect(net.send_chat)
 	if arranger != null:
@@ -31,6 +37,13 @@ func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: Bubb
 	if touch_hud != null:
 		panel.unread_changed.connect(touch_hud.set_chat_unread)
 	net.room_joined.connect(func(_code: String) -> void: _hidden.clear())
+
+
+## Applies the chat settings saved in `local` (SettingsPage keys).
+func apply_settings(local: LocalSettings) -> void:
+	_panel.set_text_large(bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_LARGE, false)))
+	_bubbles = bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_BUBBLES, true))
+	_join_lines = bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_PRESENCE, true))
 
 
 ## Hides (or shows again) what the peer says, for this player only.
@@ -49,15 +62,26 @@ func is_hidden(peer_id: int) -> bool:
 func _on_chat_received(sender_id: int, display_name: String, text: String) -> void:
 	if _hidden.has(sender_id):
 		return
-	_panel.add_message(display_name, text, not _net.is_me(sender_id))
+	var sender: RemotePlayer = null
+	if not _net.is_me(sender_id) and _net.room != null:
+		sender = _net.room.players.get_node_or_null(str(sender_id)) as RemotePlayer
+	var place := ""
+	if sender != null and sender.level_id != _net.level_id:
+		place = str(level_name.call(sender.level_id))
+	_panel.add_message(display_name, text, not _net.is_me(sender_id), place)
+	if not _bubbles:
+		return
 	if _net.is_me(sender_id):
 		var player := _player.call() as Player
 		if player != null:
 			player.overhead().say(text)
-	elif _net.room != null:
-		var sender := _net.room.players.get_node_or_null(str(sender_id)) as RemotePlayer
-		if sender != null:
-			sender.say(text)
+	elif sender != null:
+		sender.say(text)
+
+
+func _on_system(text: String) -> void:
+	if _join_lines or not ChatRules.is_presence_line(text):
+		_panel.add_system(text)
 
 
 ## The OverheadLabels of everyone drawn in the player's level: the player, and each member here (its proxy inside a

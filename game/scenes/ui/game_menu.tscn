@@ -479,7 +479,7 @@ theme_type_variation = &"UiHStackTight"
 [node name="Label" type="Label" parent="Settings/Columns/Left/TextRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Cỡ chữ"
+text = "Cỡ chữ chat"
 
 [node name="TextNormal" type="Button" parent="Settings/Columns/Left/TextRow"]
 unique_name_in_owner = true
@@ -492,9 +492,33 @@ text = "Thường"
 unique_name_in_owner = true
 layout_mode = 2
 toggle_mode = true
-button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Lớn"
+
+[node name="ChatRow" type="HBoxContainer" parent="Settings/Columns/Left"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/Columns/Left/ChatRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Chat hiện"
+
+[node name="ChatBubbles" type="Button" parent="Settings/Columns/Left/ChatRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Bong bóng"
+
+[node name="ChatPresence" type="Button" parent="Settings/Columns/Left/ChatRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Vào/rời phòng"
 
 [node name="TouchRow" type="HBoxContainer" parent="Settings/Columns/Left"]
 layout_mode = 2

@@ -3,12 +3,14 @@ extends PanelContainer
 ## The menu's Cài đặt tab (G10, Figma 60:168, half scale). Âm thanh: Nhạc nền, Hiệu ứng, Đàn piano (the Music, SFX and
 ## Piano buses). Hiển thị: Toàn màn hình. Điều khiển: the keys. Minigame: the piano's latency with Hiệu chỉnh. Tài
 ## khoản: the player's name and Đăng xuất. Lưu keeps the values on this device (LocalSettings; PD-048: settings are
-## the only thing the client saves), Khôi phục mặc định puts the defaults back. "Ánh sáng theo giờ thật" and "Cỡ chữ"
-## are shown locked ("Sắp có"): the game has neither yet.
+## the only thing the client saves), Khôi phục mặc định puts the defaults back. "Ánh sáng theo giờ thật" is shown locked
+## ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường, Lớn) for the chat box, and whether chat shows bubbles over
+## heads and the "X đã vào phòng" lines; Lưu applies them at once (`chat_settings_changed`).
 
 signal calibrate_requested
 signal logout_requested
 signal touch_mode_changed
+signal chat_settings_changed
 
 const SECTION := "settings"
 const BUSES := {&"Music": "music", &"SFX": "sfx", &"Piano": "piano"}
@@ -17,6 +19,10 @@ const PERCENT_FORMAT := "%d%%"
 const OFFSET_FORMAT := "Độ trễ âm thanh: %+d ms"
 const SOON := "Sắp có"
 const SAVED := "Đã lưu"
+## LocalSettings keys of the chat settings (SECTION), and their defaults: normal text, bubbles and join lines on.
+const CHAT_LARGE := "chat_text_large"
+const CHAT_BUBBLES := "chat_bubbles"
+const CHAT_PRESENCE := "chat_presence"
 
 var settings := LocalSettings.new()
 var _touch_enabled: bool = false
@@ -29,12 +35,19 @@ var _touch_guide: VBoxContainer
 @onready var _touch_auto: Button = %TouchAuto
 @onready var _touch_on: Button = %TouchOn
 @onready var _touch_off: Button = %TouchOff
+@onready var _text_normal: Button = %TextNormal
+@onready var _text_large: Button = %TextLarge
+@onready var _chat_bubbles: Button = %ChatBubbles
+@onready var _chat_presence: Button = %ChatPresence
 
 
 func _ready() -> void:
 	var group := ButtonGroup.new()
 	_fullscreen_on.button_group = group
 	_fullscreen_off.button_group = group
+	var text_group := ButtonGroup.new()
+	_text_normal.button_group = text_group
+	_text_large.button_group = text_group
 	var touch_group := ButtonGroup.new()
 	for btn: Button in [_touch_auto, _touch_on, _touch_off]:
 		btn.button_group = touch_group
@@ -46,7 +59,7 @@ func _ready() -> void:
 	(%Defaults as Button).pressed.connect(restore_defaults)
 	(%Calibrate as Button).pressed.connect(calibrate_requested.emit)
 	(%Logout as Button).pressed.connect(logout_requested.emit)
-	for locked: Button in [%LightOn, %LightOff, %TextNormal, %TextLarge]:
+	for locked: Button in [%LightOn, %LightOff]:
 		locked.disabled = true
 		locked.tooltip_text = SOON
 	_build_touch_guide()
@@ -102,6 +115,11 @@ func open(local: LocalSettings, display_name: String) -> void:
 	_touch_auto.set_pressed_no_signal(touch_mode == TouchSettings.Mode.AUTO)
 	_touch_on.set_pressed_no_signal(touch_mode == TouchSettings.Mode.ON)
 	_touch_off.set_pressed_no_signal(touch_mode == TouchSettings.Mode.OFF)
+	var large := bool(settings.value(SECTION, CHAT_LARGE, false))
+	_text_normal.set_pressed_no_signal(not large)
+	_text_large.set_pressed_no_signal(large)
+	_chat_bubbles.set_pressed_no_signal(bool(settings.value(SECTION, CHAT_BUBBLES, true)))
+	_chat_presence.set_pressed_no_signal(bool(settings.value(SECTION, CHAT_PRESENCE, true)))
 	(%Offset as Label).text = OFFSET_FORMAT % settings.piano_offset_ms()
 	(%Account as Label).text = display_name
 	(%Status as Label).text = ""
@@ -122,7 +140,11 @@ func save() -> void:
 	elif _touch_off.button_pressed:
 		touch_mode = TouchSettings.Mode.OFF
 	TouchSettings.set_mode(settings, touch_mode)
+	settings.set_value(SECTION, CHAT_LARGE, _text_large.button_pressed)
+	settings.set_value(SECTION, CHAT_BUBBLES, _chat_bubbles.button_pressed)
+	settings.set_value(SECTION, CHAT_PRESENCE, _chat_presence.button_pressed)
 	touch_mode_changed.emit()
+	chat_settings_changed.emit()
 	(%Status as Label).text = SAVED
 
 
@@ -131,6 +153,9 @@ func restore_defaults() -> void:
 		_sliders[bus].value = DEFAULT_VOLUME
 	_fullscreen_off.button_pressed = true
 	_touch_auto.button_pressed = true
+	_text_normal.button_pressed = true
+	_chat_bubbles.button_pressed = true
+	_chat_presence.button_pressed = true
 
 
 ## Applies the saved settings when the game starts.

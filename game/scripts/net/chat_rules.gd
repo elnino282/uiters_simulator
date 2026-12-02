@@ -49,6 +49,11 @@ static func check(text: String) -> Refusal:
 	return Refusal.NONE
 
 
+## Whether a system line is a join or leave line ("X đã vào phòng"), which players may hide (chat settings).
+static func is_presence_line(text: String) -> bool:
+	return text.ends_with(JOINED_FORMAT.trim_prefix("%s")) or text.ends_with(LEFT_FORMAT.trim_prefix("%s"))
+
+
 static func refusal_text(reason: Refusal) -> String:
 	return REFUSAL_TEXT.get(reason, "")
 

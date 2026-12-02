@@ -102,6 +102,8 @@ var _facade: LevelFacade
 ## the player aside from it (SpawnSpread).
 var _spawn: Vector2 = Vector2.INF
 var _spread_pending := false
+## The room the player last joined.
+var _last_room: String = ""
 
 
 func _ready() -> void:
@@ -140,6 +142,10 @@ func _ready() -> void:
 	chat = ChatWiring.new(net, chat_panel, emote_bar, bubble_arranger, func() -> Player: return gameplay.player,
 			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null,
 			touch_hud)
+	chat.level_name = func(level: StringName) -> String:
+		var definition := level_host.find_level(&"level_campus" if level == &"" else level)
+		return definition.display_name if definition != null else ""
+	chat.apply_settings(LocalSettings.new(settings_path))
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
@@ -187,6 +193,8 @@ func _ready() -> void:
 	menu.fill_page = menu_pages.fill
 	menu_pages.logout_requested.connect(_on_logout_requested)
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
+	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
+		chat.apply_settings(LocalSettings.new(settings_path)))
 	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, basketball.versus)
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	gameplay.inventory.item_added.connect(_on_item_added)
@@ -474,7 +482,10 @@ func _on_room_joined(code: String) -> void:
 	_room_shown = true
 	_in_room = true
 	_spread_pending = true
-	chat_panel.clear_log()
+	# A lost connection picked up again rejoins the same room: its lines stay (P1-9); another room starts empty.
+	if code != _last_room:
+		chat_panel.clear_log()
+	_last_room = code
 	_refresh_bottom_hud()
 
 

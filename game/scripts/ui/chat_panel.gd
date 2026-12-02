@@ -9,7 +9,8 @@ extends PanelContainer
 ## opens it (a click on it opens it too) with the number of unread messages, and above it the last lines for
 ## RECENT_SECONDS after one arrives. On touch it folds too, to those lines only: the touch HUD's Chat button opens it
 ## and carries the unread count (owner, 2026-12-01). Open, the log scrolls with the wheel; scrolled up, new lines
-## below are counted on a "↓ N tin mới" line that scrolls back down.
+## below are counted on a "↓ N tin mới" line that scrolls back down. A speaker who is in another place than the
+## player carries that place after the name ("Lan · Tòa A"). The text can be larger (chat settings).
 
 signal opened
 signal closed
@@ -34,6 +35,10 @@ const RECENT_WIDTH := 198.0
 const HINT_TEXT := "Chat"
 const UNREAD_FORMAT := "Chat · %d"
 const NEW_BELOW_FORMAT := "↓ %d tin mới"
+## The log's font size, normal and large (chat settings), and how much the folded lines grow with it.
+const TEXT_NORMAL := 10
+const TEXT_LARGE := 13
+const PLACE_FORMAT := "%s · %s"
 ## The log's scroll grabber while open: a thin bar in the secondary colour.
 const GRABBER_COLOR := Color("987051")
 
@@ -44,6 +49,7 @@ var _messages: int = 0
 var _touch_enabled: bool = false
 var _recent_left: float = 0.0
 var _unread: int = 0
+var _text_large: bool = false
 ## Lines added below the view while the player reads further up.
 var _below: int = 0
 
@@ -101,6 +107,18 @@ func _process(delta: float) -> void:
 ## Folded to its thin line: closed (on touch too).
 func is_folded() -> bool:
 	return not _open
+
+
+## Larger chat text (chat settings).
+func set_text_large(on: bool) -> void:
+	_text_large = on
+	if is_node_ready():
+		_log.add_theme_font_size_override(&"normal_font_size", TEXT_LARGE if on else TEXT_NORMAL)
+		_refresh_touch_layout()
+
+
+func is_text_large() -> bool:
+	return _text_large
 
 
 func unread() -> int:
@@ -176,7 +194,8 @@ func _refresh_touch_layout() -> void:
 	_hint.visible = folded and not _touch_enabled
 	_input_row.visible = not folded
 	_log.visible = not folded or _recent_left > 0.0
-	_log.custom_minimum_size = Vector2(RECENT_WIDTH, RECENT_HEIGHT) if folded \
+	var grow := float(TEXT_LARGE) / TEXT_NORMAL if _text_large else 1.0
+	_log.custom_minimum_size = Vector2(RECENT_WIDTH, roundf(RECENT_HEIGHT * grow)) if folded \
 			else Vector2(0.0, TOUCH_LOG_HEIGHT if _touch_enabled else LOG_HEIGHT)
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE if folded else Control.MOUSE_FILTER_STOP
 	_log.get_v_scroll_bar().modulate.a = 0.0 if folded else 1.0
@@ -216,13 +235,14 @@ func _place_above_keyboard() -> void:
 	offset_bottom = roundf(bottom)
 
 
-## A player's message; `unread` false for the player's own (it never counts as unread).
-func add_message(display_name: String, text: String, unread: bool = true) -> void:
+## A player's message; `unread` false for the player's own (it never counts as unread); `place` names where the
+## speaker is when that is not where the player is.
+func add_message(display_name: String, text: String, unread: bool = true, place: String = "") -> void:
 	if unread and not _open:
 		_set_unread(_unread + 1)
 	_new_line()
 	_log.push_color(get_theme_color(&"name_color", &"ChatLog"))
-	_log.add_text(display_name + ": ")
+	_log.add_text((PLACE_FORMAT % [display_name, place] if not place.is_empty() else display_name) + ": ")
 	_log.pop()
 	_log.add_text(text)
 

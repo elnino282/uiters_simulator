@@ -212,8 +212,11 @@ func _test_settings() -> void:
 	check(AudioServer.is_bus_mute(piano_bus), "Zero mutes the bus")
 	(page.get_node("%Defaults") as Button).pressed.emit()
 	check(int(slider.value) == SettingsPage.DEFAULT_VOLUME and not AudioServer.is_bus_mute(piano_bus), "Khôi phục mặc định puts the default back")
-	for locked: String in ["%LightOn", "%TextLarge"]:
-		check((page.get_node(locked) as Button).disabled and (page.get_node(locked) as Button).tooltip_text == "Sắp có", "%s is shown locked" % locked)
+	check((page.get_node("%LightOn") as Button).disabled and (page.get_node("%LightOn") as Button).tooltip_text == "Sắp có", "%LightOn is shown locked")
+	check(not (page.get_node("%TextLarge") as Button).disabled, "Cỡ chữ chat is live (chat audit P1-8)")
+	var left := page.get_node("Columns/Left") as Control
+	check(left.get_combined_minimum_size().y <= left.size.y and page.get_node("%ChatPresence").is_visible_in_tree(),
+			"The chat row fits in Cài đặt without pushing the buttons out (%s of %s)" % [left.get_combined_minimum_size().y, left.size.y])
 	AudioServer.set_bus_volume_db(piano_bus, 0.0)
 	SettingsPage.apply_saved(LocalSettings.new(TEST_SETTINGS))
 	check(is_equal_approx(AudioServer.get_bus_volume_db(piano_bus), linear_to_db(0.4)), "The saved volumes are applied when the game starts")

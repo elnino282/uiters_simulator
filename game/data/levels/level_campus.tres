@@ -7,4 +7,5 @@
 script = ExtResource("1_level")
 level_id = &"level_campus"
 scene = ExtResource("2_scene")
+display_name = "Sân trường"
 keep_loaded = true
