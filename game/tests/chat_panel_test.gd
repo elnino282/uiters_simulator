@@ -68,6 +68,20 @@ func _test_panel() -> void:
 	check(panel.is_open() and input.has_focus() and opened.size() == 1, "T or Enter opens the field and focuses it")
 	await ticks(1)
 	check(input.is_editing(), "and starts editing it, so the Web build's text input (IME) is on after a key")
+	# The N/120 count (UX audit 2026-12-02): from 90 characters, in the accent from 110.
+	var counter := panel.get_node("%Counter") as Label
+	for pair: Array in [[ChatPanel.COUNT_FROM - 1, false], [ChatPanel.COUNT_FROM, true], [ChatPanel.COUNT_WARN, true]]:
+		input.text = "a".repeat(pair[0])
+		input.text_changed.emit(input.text)
+		check_eq(counter.visible, pair[1], "The count shows at %d characters: %s" % [pair[0], pair[1]])
+	check_eq(counter.text, "%d/%d" % [ChatPanel.COUNT_WARN, ChatRules.MAX_LENGTH], "as N/120")
+	check_eq(counter.get_theme_color(&"font_color"), panel.get_theme_color(&"whisper_color", &"ChatLog"), "in the accent near the end")
+	input.text = "a".repeat(ChatPanel.COUNT_FROM)
+	input.text_changed.emit(input.text)
+	check(counter.get_theme_color(&"font_color") != panel.get_theme_color(&"whisper_color", &"ChatLog"), "and in the plain colour before")
+	input.clear()
+	input.text_changed.emit(input.text)
+	check(not counter.visible, "An empty field has no count")
 	await ticks(1)
 	check(not panel.is_folded() and not hint.visible and log.visible and panel.theme_type_variation == &"OnlinePanel", "Open, it is the whole box")
 	check_eq(log.size.y, ChatPanel.LOG_HEIGHT, "with six lines of log")
@@ -221,6 +235,20 @@ func _test_bottom_layout() -> void:
 	click.pressed = true
 	(slots[1] as Panel).gui_input.emit(click)
 	check_eq(chosen, [["Đấu không?"]], "A click on a slot chooses its line")
+	# Hover and press (UX audit 2026-12-02): a #e5ac69 border under the pointer, a short #e5ac69 flash on a click.
+	var slot := slots[2] as Panel
+	var base := bar.slot_style(2) as StyleBoxFlat
+	check_eq(slot.mouse_default_cursor_shape, Control.CURSOR_POINTING_HAND, "A slot shows a pointing hand")
+	slot.mouse_entered.emit()
+	check_eq((bar.slot_style(2) as StyleBoxFlat).border_color, EmoteBar.ACCENT, "Under the pointer a slot gets the accent border")
+	check_eq((bar.slot_style(2) as StyleBoxFlat).bg_color, base.bg_color, "and keeps its fill")
+	slot.gui_input.emit(click)
+	check_eq((bar.slot_style(2) as StyleBoxFlat).bg_color, EmoteBar.ACCENT, "A click flashes it")
+	await create_timer(EmoteBar.FLASH_SECONDS + 0.05).timeout
+	check((bar.slot_style(2) as StyleBoxFlat).bg_color == base.bg_color and (bar.slot_style(2) as StyleBoxFlat).border_color == EmoteBar.ACCENT,
+			"for a moment, then shows the hover again")
+	slot.mouse_exited.emit()
+	check_eq(bar.slot_style(2), base, "Leaving gives the theme's look back")
 	var keys: Array = cell.find_children("*", "KeyCap", true, false)
 	check_eq(keys.map(func(k: KeyCap) -> String: return k.text), ["Enter", "M", "Esc"], "Keys Enter, M and Esc (the emote bar has no key: T opens the chat)")
 	for key: KeyCap in keys:

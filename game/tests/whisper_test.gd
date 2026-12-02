@@ -99,6 +99,21 @@ func _test_panel() -> void:
 	input.text = "chào cả phòng"
 	input.text_submitted.emit(input.text)
 	check(messages == [["chào cả phòng"]], "and the box writes to the room again")
+	# A click on the tag goes back to the room's chat and keeps the box open (UX audit 2026-12-02).
+	panel.start_whisper(12, "Binh")
+	await ticks(1)
+	check_eq(tag.text, ChatPanel.WHISPER_TAG_FORMAT % "Binh", "The tag says a click goes back to the room")
+	check(tag.get_line_count() <= 2 and panel.get_global_rect().end.x <= 640.0, "and wraps inside the open box (%d rows)" % tag.get_line_count())
+	check(tag.mouse_filter == Control.MOUSE_FILTER_STOP and tag.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "and takes clicks")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	tag.gui_input.emit(click)
+	await ticks(1)
+	check(panel.is_open() and panel.whisper_target() == 0 and not tag.visible, "Clicking the tag ends the private message, the box stays open")
+	input.text = "về phòng"
+	input.text_submitted.emit(input.text)
+	check_eq(messages.size(), 2, "and the next line goes to the room")
 	panel.close()
 	panel.add_whisper("Binh", "rảnh nè", false)
 	panel.add_whisper("Binh", "ok", true)

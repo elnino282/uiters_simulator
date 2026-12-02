@@ -5,7 +5,8 @@ extends PanelContainer
 ## the player's room) and Xóa bạn. Right: "Lời mời (n/10)" with Chấp nhận and Từ chối, "Đã gửi" with Hủy, and Thêm
 ## bạn: the name of a player in the room and Gửi lời mời; "Đã chặn" lists the players the player blocked, with Bỏ chặn
 ## (PD-084; the section hides while nobody is blocked). A friend's buttons also hold Nhắn riêng (P1-4, online friends),
-## and Xóa bạn asks once more. A view only: it shows the server's list and reports
+## and Xóa bạn asks once more (forgotten when another friend is picked); a locked Mời vào trận or Nhắn riêng says why
+## in its tooltip. A view only: it shows the server's list and reports
 ## through signals; the server decides everything (PD-058).
 
 signal request_submitted(display_name: String)
@@ -29,6 +30,9 @@ const CANCEL := "Hủy"
 const UNBLOCK := "Bỏ chặn"
 const WHISPER := "Nhắn riêng"
 const REMOVE_CONFIRM := "Bấm lần nữa để xóa"
+## Why Mời vào trận and Nhắn riêng are locked (their tooltips).
+const INVITE_LOCKED := "Chỉ mời được bạn đang ở cùng phòng"
+const WHISPER_LOCKED := "Chỉ nhắn được cho bạn đang trực tuyến"
 const NOBODY := "—"
 const INK := Color("222034")
 const PANEL := Color("eee5cf")
@@ -162,6 +166,7 @@ func _friend_row(row: Dictionary) -> Control:
 		head.add_theme_stylebox_override(state, _box(HIGHLIGHT, HIGHLIGHT, 0.0))
 	head.pressed.connect(func() -> void:
 		selected = 0 if open else id
+		_remove_armed = 0
 		show_list(_data, _online)
 		_focus_head(id))
 	rows.add_child(head)
@@ -210,10 +215,12 @@ func _friend_row(row: Dictionary) -> Control:
 		invite.name = "Invite"
 		invite.size_flags_horizontal = SIZE_EXPAND_FILL
 		invite.disabled = not _online or not bool(row.get("here", false))
+		invite.tooltip_text = INVITE_LOCKED if invite.disabled else ""
 		buttons.add_child(invite)
 		var whisper := _button(WHISPER, &"OnlineButton", func() -> void: whisper_requested.emit(id, str(row.name)))
 		whisper.name = "Whisper"
 		whisper.disabled = not _online or not bool(row.get("online", false))
+		whisper.tooltip_text = WHISPER_LOCKED if whisper.disabled else ""
 		buttons.add_child(whisper)
 		var remove := _button(REMOVE_CONFIRM if _remove_armed == id else REMOVE, &"OnlineButton", func() -> void:
 			if _remove_armed != id:
