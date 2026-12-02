@@ -31,7 +31,7 @@
 | 2 | Bắt đầu buổi | **Đổi 23/11:** bỏ "giờ học chính". Mọi buổi như nhau: có người ngồi vào thì **đếm ngược 60 giây**, thiếu người thì **NPC bạn học** lấp cho đủ **12** |
 | 3 | Cách trả lời | **2 hiệp/buổi** (đổi 24/11: bỏ hiệp 3 chạy thảm): (1) bấm đáp án 4 ô màu · (2) **giơ tay giành quyền** (Space; sai thì nhường người thứ 2) |
 | 4 | Nội dung câu hỏi | ~**70% IT dễ–vừa**, ~**30% đời sống UIT**; **đổi môn theo thứ** (mục 2) |
-| 5 | Phần thưởng | **Sổ điểm + điểm danh** (đủ buổi → qua môn → **bằng khen** trong hồ sơ) + **danh hiệu trên đầu** cho top tuần (vd "Thủ khoa Mạng máy tính"). Không dùng phụ kiện cho lớp học |
+| 5 | Phần thưởng | **Sổ điểm + điểm danh** (đủ buổi → qua môn → **bằng khen** trong hồ sơ; bằng khen chưa làm, mục 2) + **danh hiệu trên đầu** cho top tuần (vd "Thủ khoa Mạng") + **ĐRL**: buổi trọn vẹn +5, top 3 buổi +3, học cùng bạn +20%, tối đa 2 buổi/ngày; Thủ khoa tuần +10 ([PROGRESSION.md](PROGRESSION.md) §2.2). Không dùng phụ kiện cho lớp học |
 | 6 | Chỗ ngồi | Chỉ để ngồi, **ai vào trước chọn trước**, không ảnh hưởng điểm |
 | 7 | Vị trí | **Tòa C**, phòng nội thất đầu tiên của tòa C. Gần 2 sân bóng rổ sau tòa C, nên khu C thành điểm tụ tập |
 | 8 | Bố cục phòng | **Phòng học CLC nhà C** theo UIT Tour 360 (mục 3) |
@@ -41,7 +41,7 @@
 | 12 | Giảng viên | **Một giảng viên NPC cố định** (nhân vật hư cấu, không dùng tên hay hình giảng viên thật), đọc câu hỏi và nói thoại vui |
 | 13 | Thời gian trả lời | Hiệp 1: **10 giây** · Hiệp 2: **5 giây giành quyền + 8 giây trả lời** |
 | 14 | Điểm thưởng | **Đổi 23/11:** bỏ buổi giờ chẵn ×2 và chuông. Điểm thưởng chỉ đến từ **câu ngẫu nhiên trong buổi** (câu vàng, mục 8.1) |
-| 15 | Thử thách ngày | **Rút ngẫu nhiên chung** với các minigame khác; 3 thử thách trong ngày thuộc 3 minigame khác nhau. Mẫu: *đúng 6 câu trong một buổi* · *giành quyền giơ tay 3 lần*. Hệ thống thử thách ngày đã có từ 24/11 (GDD mục 2d, PD-070) |
+| 15 | Thử thách ngày | **Rút ngẫu nhiên chung** với các minigame khác; 3 thử thách trong ngày thuộc 3 minigame khác nhau. Thử thách đang có: *học trọn một buổi* · *đúng 5 câu trong một buổi*. Hệ thống thử thách ngày đã có từ 24/11 (GDD mục 2d, PD-070) |
 
 Chốt thêm qua hỏi–đáp ngày 22/11 (sau khi có ảnh phòng; 19–20 chốt sau phác thảo Figma; 21–23 chốt khi bàn về màn chiếu):
 | # | Hạng mục | Quyết định |
@@ -76,7 +76,7 @@ Ngân hàng câu hỏi bản đầu: **6 môn × 25 câu = 150** + **60 câu đ�
 
 Sổ điểm theo môn:
 - Mỗi buổi đúng **≥ 50%** = 1 buổi đạt của môn đó. Ở hiệp 2, một câu tính là "đúng" cho người trả lời đúng **hoặc đoán trúng** ở một lượt của câu đó (mỗi câu tính một lần); chỉ tính người trả lời thì gần như không ai đạt nổi 50%.
-- **5 buổi đạt** → **qua môn** → bằng khen môn trong hồ sơ (bằng khen chưa có: chưa có màn hồ sơ để hiện).
+- **5 buổi đạt** → **qua môn** → bằng khen môn trong hồ sơ. Hiện chỉ có phần đếm: số buổi đạt hiện thành chip trên màn lớp học (`ClassRules.subject_passed` có nhưng chưa dùng ngoài test); bằng khen, màn hồ sơ và phần thưởng khi qua môn chưa có (câu hỏi mở ở [GDD.md](GDD.md) §8).
 - Server lưu điểm của từng người thật học tới cuối buổi, theo môn của buổi đó; NPC và người đứng dậy giữa buổi không được lưu. **Tuần này** = tổng điểm các buổi trong tuần của môn (tuần bắt đầu thứ Hai 00:00 giờ Việt Nam); **Mọi lúc** = điểm cao nhất của một buổi.
 - **Danh hiệu tuần** theo môn: người đứng đầu tổng điểm **tuần trước** của môn mang "Thủ khoa <tên ngắn của môn>" trên bảng tên suốt tuần này (ví dụ "Thủ khoa Mạng"; Chủ nhật: "Thủ khoa Ôn tập"). Nhiều môn thì lấy môn đầu theo thứ tự trong tuần. Danh hiệu này ưu tiên hơn "Chăm chỉ".
 

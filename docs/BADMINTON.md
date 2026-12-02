@@ -233,7 +233,8 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   thử), nhánh `&"badminton"` trong `GameShell`.
 - **Lưu kết quả:** khi online, mỗi trận gửi lên server là `badminton_npc` (`BadmintonScoreGame`): người chơi phải
   đứng trong bãi sân, trận dài ít nhất 15 giây và tỉ số phải là tỉ số kết thúc hợp lệ (chạm 7 cách 2, hoặc chạm 10).
-  Không có bảng xếp hạng và không tính Elo. Sao và rally dài nhất vẫn lưu trên máy.
+  Không có bảng xếp hạng và không tính Elo. Mỗi trận lưu được cộng ĐRL như minigame khác (+2, +1 khi thắng, chung
+  trần 20/ngày, [PROGRESSION.md](PROGRESSION.md) §2.2). Sao và rally dài nhất vẫn lưu trên máy.
 - **Thanh điểm trên bản export (28/11/2026):** bản Web hiện nút Tạm dừng ở góc trái và mất thanh điểm. Bản export
   đóng gói lại scene từ các node; node `Control` viết tay thiếu `layout_mode` bị ghi `layout_mode = 0` thành phần ghi
   đè của scene kế thừa (`badminton_versus.tscn`), áp sau anchor và offset nên bị đẩy về góc trái trên. Các node HUD

@@ -13,7 +13,7 @@
 ## 2. Các quyết định (nháp)
 | # | Hạng mục | Quyết định |
 |---|---|---|
-| 1 | Chế độ chơi | **Chỉ online.** Chương 1 chơi một mình, chế độ chương, save cục bộ: **bỏ** (15/11). Nhiệm vụ duy nhất là chuỗi ngắn "Trở thành Uiter" (2a). Ngoại lệ chạy trên máy: Ném bóng và Đấu NPC (điểm vẫn gửi server) |
+| 1 | Chế độ chơi | **Chỉ online.** Chương 1 chơi một mình, chế độ chương, save cục bộ: **bỏ** (15/11). Nhiệm vụ duy nhất là chuỗi ngắn "Trở thành Uiter" (2a). Ngoại lệ chạy trên máy: Ném bóng và Đấu NPC (điểm vẫn gửi server). Khi không nối được server, màn kết nối có "Xem thử trường" để đi dạo campus ngoại tuyến, không lưu gì |
 | 2 | Phòng | Phòng công khai "UIT" + **phòng riêng bằng mã** cho nhóm bạn, tối đa ~20 người/phòng. Phòng UIT đầy thì người kế tiếp tự vào "Phòng UIT chung 2", 3… (tối đa 10 phòng chung; phòng tràn trống thì đóng); mở rộng ~50 sau. Màn chọn phòng có thêm danh sách **phòng bạn bè đang mở** |
 | 3 | Đăng nhập | **Google, chỉ `@gm.uit.edu.vn`** (server kiểm ID token + claim `hd`). **Đã làm ở G3** (16/11): màn 01, tài khoản lưu SQLite trên server; bản desktop chỉ vào được bằng `--dev-login` khi phát triển |
 | 4 | Chế độ khách | **Hoãn – chưa làm ở bản đầu** (15/11). Ý tưởng giữ lại cho sau: dành cho test / giám khảo, điểm **không** lên BXH, thẻ "Khách tham quan", vẫn làm nhiệm vụ đầu |
@@ -22,7 +22,7 @@
 | 7 | Chat | Gõ tay + emote; bong bóng trên đầu + khung chat; lọc từ, giới hạn độ dài/tần suất; người chơi tự ẩn tin, chặn, báo cáo; nhắn riêng cho bạn bè (PD-086); chủ dự án khóa chat/khóa tài khoản bằng lệnh trên server (PD-084) |
 | 8 | Minigame: piano | **Piano nhịp điệu 7 phím** (Đô–Si, phím `A S D F J K L`), kiểu osu. Đàn đặt **trong sảnh tầng trệt tòa A, bên phải, sát vách gỗ giữa hai cửa phòng A116 và A118** (vị trí thật, chủ dự án chỉ ngày 2026-11-17). Nhạc **cổ điển phạm vi công cộng**: Ode an die Freude, Canon in D, Für Elise ([PIANO.md](PIANO.md)); thêm bài sau |
 | 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11). Hai chế độ: **Ném bóng** – **kéo lên phía rổ rồi thả để ném** (nhấn vào bóng, kéo về phía rổ, thả; kéo càng xa lực càng mạnh; câu hướng dẫn duy nhất trên mọi màn là "Kéo lên phía rổ · thả để ném", chốt 24/11; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
-| 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: bảng trong thế giới cạnh chỗ chơi, ô kỷ lục trong màn chơi, bảng ở màn kết quả. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
+| 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: ô kỷ lục trong màn chơi, bảng ở menu minigame và màn kết quả; bảng đặt trong thế giới cạnh chỗ chơi là dự kiến, chưa làm. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
 | 12 | UI | **v2: bố cục kiểu Stardew + tông màu sổ tay gỗ cũ** (`ui-style-decisions.md`), **khung gỗ pixel nhiều lớp**, font **Uiters Pixel** (font tự làm) cho chữ hiển thị, **Be Vietnam Pro** cho chữ thân và chữ UI (PD-072; xem 6a). Tông gỗ cam kiểu Stardew và bộ Handjet/VT323 đã thử và **bỏ** |
 | 13 | HUD trên phải | Cụm đồng hồ **giờ thật VN** (thứ, ngày, giờ, buổi + icon) – ánh sáng map đổi theo buổi thật; dưới là **% khám phá trường**. Chưa có tiền tệ |
@@ -33,7 +33,7 @@
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042, nay là PD-044…048 |
-| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 2 hiệp (bấm 4 ô màu · giơ tay giành quyền; hiệp 3 chạy thảm bỏ ngày 24/11), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm; màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
+| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 2 hiệp (bấm 4 ô màu · giơ tay giành quyền; hiệp 3 chạy thảm bỏ ngày 24/11), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm. Dự kiến (bước C8, chưa làm): màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
@@ -68,13 +68,13 @@
 - BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Điều khiển cảm ứng đã có trên Web di động (PD-068); bản Android **APK** chưa làm.
 
 ### 2d. Thử thách ngày (24/11, PD-070)
-- **Mỗi ngày 3 thử thách**, giống nhau cho mọi người chơi, đổi lúc 00:00 giờ Việt Nam. Ba thử thách thuộc ba trò khác nhau, lấy từ một danh sách (hiện có 9: Ném bóng, Piano, đấu máy bóng rổ, đấu máy bóng đá).
+- **Mỗi ngày 3 thử thách**, giống nhau cho mọi người chơi, đổi lúc 00:00 giờ Việt Nam. Ba thử thách thuộc ba trò khác nhau, lấy từ một danh sách (`data/daily/daily_challenges.tres`, hiện có 11 thử thách của 5 trò: Ném bóng, Piano, đấu máy bóng rổ, đấu máy bóng đá, Lớp học). Cầu lông và đối kháng online chưa có thử thách.
 - Ví dụ: "Ném bóng: vào 5 quả trong một lượt", "Piano: đạt 70% chính xác ở một bài", "Bóng đá: ghi 3 bàn trong một trận với máy".
 - **Tiến độ do server tính** từ các lượt chơi đã lưu trong ngày; chỉ tính khi đang online trong một phòng.
 - **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ.
 - **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Đã có thì giữ luôn, không cần làm lại thử thách của các ngày sau (PD-081). Ai đang là "Thủ khoa <môn>" của Lớp học (đứng đầu tổng điểm tuần trước, CLASSROOM.md mục 2) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
 - Lớp học có thử thách riêng từ C7 (24/11): học trọn một buổi; đúng 5 câu trong một buổi.
-- **Chưa có:** chuỗi ngày, mục tiêu tuần, phụ kiện thưởng. Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
+- **ĐRL:** mỗi thử thách +5, đủ 3 thêm +5; điểm danh tuần và mũ Noel của thử thách Giáng sinh là phần thưởng theo tuần và theo mùa ([PROGRESSION.md](PROGRESSION.md)). Không có chuỗi ngày (cố ý: lỡ ngày không bị phạt). Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
 ### 2e. Cầu lông (PD-074; trên campus từ 27/11)
 - **Đấu máy 1v1**, nhìn ngang, ba mức Dễ / Vừa / Khó. Luật arcade có biên sân: chạm 7, cách 2, trần 10; ai thắng điểm thì giao cầu.
@@ -97,9 +97,8 @@
 - **Phòng:** nhiều phòng trong **1 tiến trình server**; mỗi phòng là một node con, lọc đồng bộ bằng visibility của `MultiplayerSynchronizer`.
 - **Đồng bộ:** `MultiplayerSpawner` / `MultiplayerSynchronizer` cho người chơi; minigame chỉ gửi điểm / sự kiện, server xác nhận. Riêng **trận đối kháng online** chạy `MatchSim` trên server (60 Hz, snapshot 20 Hz).
 - **Database:** **SQLite** trên server (plugin `godot-sqlite`), nằm trong Docker volume, sao lưu hằng ngày. Chỉ server được ghi. Client không giữ save tiến độ. (PD-048)
-  - `players(id, google_sub, name, major, avatar_json, created_at)`
-  - `scores(player_id, game, song_id, score, accuracy, created_at)` – cột `game` tách BXH theo từng minigame
-  - Tiến độ nhiệm vụ, vật phẩm đã nhận, **Elo đối kháng**, ĐRL và năm học cũng lưu trên server (schema hiện tại: [ARCHITECTURE.md](ARCHITECTURE.md)).
+  - Lưu tài khoản, điểm (cột `game` tách BXH theo từng minigame), tiến độ nhiệm vụ, vật phẩm, **Elo đối kháng**, bạn bè,
+    ĐRL, năm học và phiên đăng nhập. Bảng và schema hiện tại: [ARCHITECTURE.md](ARCHITECTURE.md).
   - Nâng lên Postgres khi cần.
 - **Deploy:** VPS + Docker Compose + Caddy, ra internet qua Cloudflare Tunnel tại `uiters.vinci-048.tech` ([DEPLOYMENT.md](DEPLOYMENT.md)).
 - **Kiến trúc client:** shell `game.tscn` giữ `GameplayRoot`, HUD và `LevelHost` (PD-018); campus và nội thất tòa A là level. Không thêm autoload. Hệ thống tương tác, thoại, nhiệm vụ, `ModeController` dùng lại từ code cũ. Mỗi minigame là một module riêng (scene + script + dữ liệu) để dễ thêm minigame mới.
@@ -137,7 +136,7 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 1. **Vào game:** logo "UITERS", nền cổng UIT + mây; bảng gỗ: đăng nhập Google UIT / vào với tư cách khách (**nút khách ẩn ở bản đầu** – chế độ khách hoãn); góc dưới: phiên bản, Cài đặt.
 2. **Tạo nhân vật** (đã duyệt: khá ổn): Xem trước (sprite, xoay, Ngẫu nhiên) · Tùy biến (kiểu tóc, màu tóc, màu da, áo, quần, phụ kiện khóa) · Thẻ SV (chân dung tự động, tên hiển thị, ngành, Tiếp tục). **Cần sửa:** bỏ polo UIT khỏi lựa chọn áo (nhận qua nhiệm vụ).
 3. **Chọn phòng:** 3 thẻ – Phòng UIT chung (sĩ số, ai đang ở đây) · Nhập mã 6 ký tự · Tạo phòng riêng (Riêng tư/Công khai); dưới là **phòng bạn bè đang mở** (tên phòng, ai trong đó, sĩ số, Vào). Không có BXH.
-4. **HUD:** trên trái = phòng + mã + Sao chép mã; trên phải = đồng hồ giờ thật + buổi + % khám phá; dưới trái = chat; dưới giữa = phím T + 6 ô emote (câu có sẵn); dưới phải = M Bản đồ, Esc Menu; tên trên đầu, bong bóng chat; gợi ý [E] Chơi đàn piano; bảng BXH piano đặt trong thế giới cạnh đàn.
+4. **HUD:** trên trái = phòng + mã + Sao chép mã; trên phải = đồng hồ giờ thật + buổi + % khám phá; dưới trái = chat; dưới giữa = phím T + 6 ô emote (câu có sẵn); dưới phải = M Bản đồ, Esc Menu; tên trên đầu, bong bóng chat; gợi ý [E] Chơi đàn piano. Bảng BXH piano đặt trong thế giới cạnh đàn: dự kiến (hiện BXH nằm trong menu đàn và màn kết quả).
 5. **Piano:** trái = bài, độ khó, tiến độ, độ trễ + Hiệu chỉnh; giữa = khung đàn 7 làn, vạch đỏ, làn đang bấm sáng, PERFECT, phím + tên nốt; phải = điểm, combo, Perfect/Good/Miss, người đang xem; Esc tạm dừng.
 6. **Kết quả piano:** "Hoàn thành!"; hạng chữ (A), điểm, Kỷ lục mới, độ chính xác, combo dài nhất, Perfect/Good/Miss, phụ kiện vừa mở khóa; Chơi lại / Chọn bài khác / Rời đàn; phải = BXH bài đó.
 7. **Bóng rổ:** nhìn từ sau lưng về phía rổ; bóng trong tay, vòng lực quanh bóng ("Lực 78%"), đường kéo nét đứt tới con trỏ, quỹ đạo dự đoán (nửa đầu); trái = thời gian, vào rổ, liên tiếp, điểm; phải = kỷ lục; dưới = hướng dẫn kéo-thả.
@@ -177,10 +176,14 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 ## 8. Còn mở [MỞ]
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
 - Ý tưởng minigame tiếp theo và địa điểm của chúng.
-- Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày và danh hiệu "Chăm chỉ" đã có từ 24/11 (mục 2d, PD-070); danh hiệu tuần và bằng khen của lớp học vẫn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
+- Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày, danh hiệu "Chăm chỉ" (mục 2d, PD-070) và danh hiệu "Thủ khoa <môn>" theo tuần (+10 ĐRL) đã có; bằng khen khi qua môn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).
 - Chế độ khách: hoãn; khi làm lại cần chốt thẻ + dây của khách.
 - Icon pixel cho tab menu, nút HUD.
 - Đối kháng: giới hạn thời gian dự phòng cho trận online, zoom camera cả sân, hằng số Elo.
-- G12 ([PROGRESSION.md](PROGRESSION.md) §6): số liệu ĐRL chốt sau playtest; ngày sự kiện Giáng sinh (mặc định 15–31/12/2026); ảnh thật cho áo khoa và khung chân dung; điểm "Bí mật UIT" chưa có nội dung; để sau: Xu, căng tin, lưu bộ đồ phối sẵn, thử thách tuần cả phòng, giờ vàng, rủ bạn, thời tiết.
+- Nhịp ĐRL: hiện chơi đủ trần thì Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Có tăng số để lên Năm 2 ngay ngày đầu không, và có đo nhịp này trong buổi playtest không?
+- Thử thách ngày: có thêm thử thách cho cầu lông (`badminton_npc`) và đối kháng bóng rổ online (`basketball_versus`) không? Hiện pool chỉ kéo người chơi đi chơi một mình hoặc đấu máy.
+- Lớp học "qua môn" (5 buổi đạt): cho gì (bằng khen, ĐRL, vật phẩm) và hiện ở đâu? Cần tên khác vì "Qua môn" đã là danh hiệu mốc 100 ĐRL.
+- Bí mật UIT (+10 ĐRL): có làm không; nếu có, đặt điểm ẩn nào.
+- G12 ([PROGRESSION.md](PROGRESSION.md) §6): số liệu ĐRL chốt sau playtest; ngày sự kiện Giáng sinh (mặc định 15–31/12/2026); ảnh thật cho áo khoa và khung chân dung; để sau: Xu, căng tin, lưu bộ đồ phối sẵn, thử thách tuần cả phòng, giờ vàng, rủ bạn, thời tiết.

@@ -40,13 +40,13 @@ stack "uiters" (deploy/compose.yaml)
 the result as the artifact `uiters-<version>` for 14 days, so an export problem shows up on merge, not at deploy time.
 Deploying is still `deploy/deploy.sh` from the Mac.
 
-## 2. One-time setup (done 2026-11-24)
+## 2. One-time setup
 
 - Mac: Godot 4.7.2 at `~/Downloads/Godot.app`; export templates 4.7.2 with `web_*` and `linux_*.x86_64`
   (official `Godot_v4.7.2-stable_export_templates.tpz`, SHA-512 checked). `brotli` (Homebrew) is optional.
 - `~/.ssh/config` host `vps` with key login as `quynhdev` (docker group, no sudo needed).
-- G12 (2026-11-28): the first start of a G12 server migrates the database to schema 5 in place (new `drl_events` table and
-  three `players` columns; every row is kept). The deploy's own backup runs first; keep it until the new build is checked.
+- A build with a newer `AccountStore.SCHEMA_VERSION` migrates the database in place on its first start (every row is
+  kept). The deploy's own backup runs first; keep it until the new build is checked.
 - VPS: `~/apps/uiters` is created by the first deploy; the first deploy also adds the backup line to the user crontab.
 
 ## 3. Everyday commands (from the repository root on the Mac)
@@ -82,7 +82,7 @@ read, restore the `pre-<version>` backup taken by that deploy.
 
 ## 5. Go public (Cloudflare Tunnel)
 
-**Current setup (2026-11-24).** Domain `vinci-048.tech` (registrar Namify/get.tech) uses Cloudflare nameservers
+**Current setup.** Domain `vinci-048.tech` (registrar Namify/get.tech) uses Cloudflare nameservers
 `brian.ns.cloudflare.com` / `tori.ns.cloudflare.com`; the two `google-site-verification` TXT records were
 copied into the Cloudflare zone; the dead root A record (`35.197.138.227`) and `www` were removed on request. Remotely managed tunnel `uiters-vps`
 routes `uiters.vinci-048.tech` → `http://caddy:80` (anything else → 404); DNS `uiters` is a proxied CNAME to
@@ -95,11 +95,7 @@ and `rollback.sh` purge the zone cache after a healthy switch, using `CF_ZONE_ID
 `uiters-vps-cache-purge`: Zone → Cache Purge on `vinci-048.tech` only) from `.env`. Without them the purge is skipped
 with a log line. Other zone settings: Always Use HTTPS on.
 
-The steps below are how it was done, for a rebuild.
-
-
-Done: the site is public at `https://uiters.vinci-048.tech` (approved by the owner after staging). The steps below
-rebuild it.
+The site is public at `https://uiters.vinci-048.tech`. The steps below rebuild this setup.
 
 1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → create a tunnel (connector: Docker). Copy its token.
    Public hostname: `<sub>.<domain>` → service `HTTP` `caddy:80`.
