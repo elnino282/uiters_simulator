@@ -183,9 +183,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 7. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 8. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
 9. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
-10. Việc còn lại của G11 và sau đó: bản Android (chưa bắt đầu); số phiên bản giao thức client/server để client cũ không
-    nối vào server mới; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh đàn; gắn `versus_dust_v01.png` (bụi lướt)
-    và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
+10. Việc còn lại của G11 và sau đó: bản Android (chưa bắt đầu); bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
+    đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 11. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
