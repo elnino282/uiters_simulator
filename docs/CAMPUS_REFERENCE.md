@@ -117,8 +117,8 @@ How they were matched to Tòa C:
   `_91f0c819`, `_944c36d8`) fall inside `f087a84d`.
 - These are the only two court surfaces near Tòa C. The other `court` records (`1355dcb5`, `1736d837`, `22ede3f7`,
   `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`, `2f155981`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên.
-- Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. This order is
-  a proposal; the owner can swap it before G6 creates the two entry points.
+- Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. The owner said
+  the courts need no order (2026-12-02), so this numbering is only the IDs' and stays.
 
 Map edge (2026-11-10, P3a): the campus data has no perimeter fence. `World/Boundary` in `main.tscn` is a game choice: an
 invisible blocker along the painted ground edge on the west, north and east sides, two staggered tree rows outside it,

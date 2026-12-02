@@ -244,36 +244,16 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   (hoặc cả thư mục) trước khi export, nếu không bản build vẫn mang scene cũ.
 - Chưa có: bạn bè 1v1 online, thử thách ngày, mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
 
-## 8. Phiếu chơi thử
-
-Chơi mỗi mức 3 trận, rồi ghi:
-
-1. Thắng / thua từng mức. Mức nào quá dễ, quá khó?
-2. Một trận dài bao lâu? Có muốn chơi tiếp ngay không?
-3. Đánh có "đã tay" không? Perfect có dễ nhận ra và đáng công không?
-4. "Sớm thì ra ngoài, Muộn thì rúc lưới" có hợp lí không, hay nên bật trợ lực chạm sớm làm mặc định?
-5. Giữ hướng về lưới để bỏ nhỏ: có bị bỏ nhỏ ngoài ý muốn khi đang chạy lên không?
-6. Smash có ghi được điểm không? Đỡ smash của máy có quá khó không?
-7. Có đọc được cầu khi nó bay cao khỏi màn hình không? Dấu điểm rơi nên bật mặc định không?
-8. Lưới 70 px, sân dài 512 px, tốc độ chạy: có chỗ nào thấy sai?
-9. Lưới nhìn có ra lưới cầu lông không? Có đoán được cầu qua hay mắc lưới không?
-10. Tư thế nhân vật, vợt và quả cầu: khung nào trông sai hoặc xấu?
-11. Người giao đứng yên, người nhận đứng sau vạch: có gây khó chịu không?
-12. Thể lực: có hiểu vì sao hết hơi không? Mức phạt vung hụt có nặng quá hay nhẹ quá?
-13. Trượt bằng Shift: có cứu được cầu không, 35 thể lực và 22 tick chống dậy có hợp lí?
-14. Thiếu cú cứu tự động có làm game khó quá không?
-15. Lỗi gặp phải (mô tả và cách tái hiện).
-
-## 9. Chưa có và việc tiếp theo
+## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
-- Chưa có: thử thách ngày, HUD cảm ứng, Học chơi từng bài (hiện chỉ có trang Cách chơi), online, khảo sát vị trí sân.
+- Chưa có: thử thách ngày, HUD cảm ứng, Học chơi từng bài (hiện chỉ có trang Cách chơi), online.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`. Tiếng cầu
   lông riêng chưa có.
 - Online về sau: lõi tất định theo tick, mỗi ghế một mặt nạ nút, state là field thường (`copy_state_from`); chưa có
   mã mạng nào.
 
-## 10. Kiểm chứng
+## 9. Kiểm chứng
 
 | Suite | Kiểm gì |
 |---|---|
