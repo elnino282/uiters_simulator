@@ -2,6 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --script res://tests/scene_load_test.gd
 ## Every .tscn under res://scenes loads and instantiates; the main scene keeps the inherited paths
 ## that gameplay additions depend on (PD-017); project settings the gameplay layer relies on exist.
+## Every text and tooltip a scene sets has its glyphs in the font that draws it (a missing one is a box on Web).
 
 const ROOT := "res://scenes"
 const UI_GALLERY := "res://scenes/tests/ui_gallery.tscn"
@@ -22,6 +23,7 @@ func run_tests() -> void:
 		var node := packed.instantiate()
 		check(node != null, "Instantiates: " + path)
 		if node != null:
+			_check_glyphs(node, path)
 			node.free()
 	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	for node_path in ["World", "World/Player", "HUD", "SpawnPoint", "Camera2D", "LevelFacade"]:
@@ -74,6 +76,38 @@ func _test_ui_gallery(paths: PackedStringArray) -> void:
 	check_eq((gallery.get_node("ScreenWidgets/Tabs") as TabBar).tab_count, 2, "Tab sample has two entries")
 	gallery.free()
 	_gallery_done = true
+
+
+## Labels, buttons, rich text, line edit placeholders and tooltips. The scene is not in the tree, but a Control
+## finds its theme once parented, so the fonts are the ones the game uses. Text set by scripts is not covered.
+func _check_glyphs(node: Node, path: String) -> void:
+	var control := node as Control
+	if control != null:
+		var texts: Array = [[control.tooltip_text, control.get_theme_font(&"font", &"TooltipLabel")]]
+		if control is Label:
+			var settings := (control as Label).label_settings
+			var font := settings.font if settings != null and settings.font != null else control.get_theme_font(&"font")
+			texts.append([(control as Label).text, font])
+		elif control is Button:
+			texts.append([(control as Button).text, control.get_theme_font(&"font")])
+		elif control is RichTextLabel:
+			texts.append([(control as RichTextLabel).text, control.get_theme_font(&"normal_font")])
+		elif control is LineEdit:
+			texts.append([(control as LineEdit).placeholder_text, control.get_theme_font(&"font")])
+		for pair: Array in texts:
+			var missing := _missing_glyphs(pair[1], pair[0])
+			if not missing.is_empty():
+				check(false, "%s: %s draws '%s' without %s" % [path, node.name, pair[0], missing])
+	for child in node.get_children():
+		_check_glyphs(child, path)
+
+
+func _missing_glyphs(font: Font, text: String) -> String:
+	var missing := ""
+	for c in text:
+		if c.unicode_at(0) >= 32 and not font.has_char(c.unicode_at(0)):
+			missing += c
+	return missing
 
 
 func _collect(dir_path: String, out: PackedStringArray) -> void:

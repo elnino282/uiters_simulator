@@ -111,7 +111,7 @@ offset_right = 40.0
 offset_bottom = -12.0
 grow_vertical = 0
 focus_mode = 0
-tooltip_text = "Vị trí trước (←)"
+tooltip_text = "Vị trí trước (phím trái)"
 theme_type_variation = &"OnlineButton"
 
 [node name="NextSpot" type="Button" parent="."]
@@ -130,5 +130,5 @@ offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 focus_mode = 0
-tooltip_text = "Vị trí sau (→)"
+tooltip_text = "Vị trí sau (phím phải)"
 theme_type_variation = &"OnlineButton"

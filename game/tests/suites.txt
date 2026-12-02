@@ -7,7 +7,7 @@
 import | 13 | --editor --quit | Import and parse
 check | 3 | --quit-after 60 | Smoke test
 export | 12 | export_overrides_check.gd | Web export keeps every scene's properties (export the pack, compare each scene with the source)
-suite | 4 | --script res://tests/scene_load_test.gd | Scene loading
+suite | 4 | --script res://tests/scene_load_test.gd | Scene loading (and the glyphs of every scene text in its font)
 suite | 1 | --script res://tests/dialogue_runner_test.gd | Dialogue runner
 suite | 1 | --script res://tests/ui_theme_test.gd | UI theme
 suite | 1 | --fixed-fps 60 --script res://tests/dialogue_box_test.gd | Dialogue box
