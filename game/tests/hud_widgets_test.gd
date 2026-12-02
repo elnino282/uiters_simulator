@@ -1,8 +1,9 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/hud_widgets_test.gd
 ## InteractionPrompt (placement over the target, camera follow, edge clamping, slide and bob without
-## alpha, detector focus) and QuestHud (rows, wrapping, flash on step change only, completion), the
-## preview page, and both widgets on the real main scene.
+## alpha, detector focus) and QuestHud (rows, wrapping, flash on step change only, completion, a click on the
+## desktop), KeyHints ([M] and [Esc] clickable, the words back on hover) and ClockPanel (hover or click shows the
+## status again), the preview page, and the widgets on the real main scene (the [E] over the gate check).
 
 const PROMPT_SCENE := "res://scenes/ui/interaction_prompt.tscn"
 const HUD_SCENE := "res://scenes/ui/quest_hud.tscn"
@@ -44,6 +45,9 @@ func run_tests() -> void:
 	await _test_hud_finished_progress()
 	await _test_hud_views()
 	await _test_hud_text_samples()
+	await _test_hud_click()
+	await _test_key_hints()
+	await _test_clock_peek()
 	await _test_preview()
 	layer.free()
 	world.free()
@@ -520,8 +524,99 @@ func _test_main_scene() -> void:
 	clock.clock = func() -> int: return 1794848400 + 23 * 3600
 	clock.refresh()
 	check(hud.text.begins_with("Đêm · Trở thành Uiter"), "Main: the card's period follows the clock")
+	# The gate check's [E] stands over the closed gate leaves, not on them.
+	var checkpoint := main.get_node("World/GateA/Checkpoint") as GateCheckpoint
+	var leaf := main.get_node("World/GateA/Barrier/ClosedArt/LeafLeft") as Sprite2D
+	var prompt_bottom := checkpoint.global_position.y - (checkpoint.marker_height - InteractionPrompt.MARKER_GAP)
+	check(prompt_bottom <= leaf.global_position.y + leaf.offset.y,
+			"Main: the gate check's prompt stands above the gate leaves (%s <= %s)" % [prompt_bottom, leaf.global_position.y + leaf.offset.y])
+	# The key hints' caps open what their keys open.
+	var shell := game as GameShell
+	(game.get_node("HUD/KeyHints/Row/MenuKey") as Control).gui_input.emit(_left_click())
+	await ticks(2)
+	check(shell.menu.is_open(), "Main: clicking [Esc] opens the menu")
+	shell.menu.close()
+	await ticks(2)
+	(game.get_node("HUD/KeyHints/Row/MapKey") as Control).gui_input.emit(_left_click())
+	await ticks(2)
+	var map := shell.gameplay.campus_map
+	check(map != null and (map.visible if not map.locked else shell.toast.current() == Toast.MAP_LOCKED or shell.toast._queue.has(Toast.MAP_LOCKED)),
+			"Main: clicking [M] opens the map, or says why it is still locked")
+	shell.menu.close()
 	game.queue_free()
 	await ticks(1)
+
+
+func _left_click() -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	return event
+
+
+## The tracker folds and opens on a click without touch mode too (UX audit 2026-12-02).
+func _test_hud_click() -> void:
+	var hud := _make_hud()
+	var tracker := _make_tracker(_make_quest("Tuần đầu", ["Một", "Hai"] as Array[String]))
+	hud.bind(tracker)
+	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	await ticks(2)
+	check_eq(hud.mouse_filter, Control.MOUSE_FILTER_STOP, "Click: the tracker takes clicks on the desktop")
+	check_eq(hud.mouse_default_cursor_shape, Control.CURSOR_POINTING_HAND, "Click: with a pointing hand")
+	check_eq(hud.tooltip_text, QuestHud.CLICK_TOOLTIP, "Click: and a tooltip")
+	var before := hud.view
+	hud.gui_input.emit(_left_click())
+	await ticks(1)
+	check(hud.view != before, "Click: a click changes the view (%s -> %s)" % [before, hud.view])
+	hud.gui_input.emit(_left_click())
+	await ticks(1)
+	check_eq(hud.view, before, "Click: another click changes it back")
+	hud.free()
+
+
+func _test_key_hints() -> void:
+	var hints := (load("res://scenes/ui/key_hints.tscn") as PackedScene).instantiate() as KeyHints
+	ui.add_child(hints)
+	await ticks(1)
+	var fired: Array[String] = []
+	hints.map_pressed.connect(func() -> void: fired.append("map"))
+	hints.menu_pressed.connect(func() -> void: fired.append("menu"))
+	var map_key := hints.get_node("Row/MapKey") as Control
+	var menu_key := hints.get_node("Row/MenuKey") as Control
+	check(map_key.tooltip_text == KeyHints.MAP_TOOLTIP and menu_key.tooltip_text == KeyHints.MENU_TOOLTIP, "Hints: the caps have tooltips")
+	check(map_key.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "Hints: and a pointing hand")
+	map_key.gui_input.emit(_left_click())
+	menu_key.gui_input.emit(_left_click())
+	var right := _left_click()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	map_key.gui_input.emit(right)
+	check_eq(fired, ["map", "menu"] as Array[String], "Hints: a left click on [M] and [Esc] asks for the map and the menu")
+	hints._left = 0.0
+	hints._refresh_labels()
+	check(not hints.labels_shown(), "Hints: the words fold away")
+	hints.mouse_entered.emit()
+	check(hints.labels_shown() and (hints.get_node("Row/MapLabel") as Control).visible, "Hints: hovering shows them again")
+	hints.mouse_exited.emit()
+	check(not hints.labels_shown(), "Hints: and leaving folds them")
+	hints.free()
+
+
+func _test_clock_peek() -> void:
+	var clock := (load("res://scenes/ui/clock_panel.tscn") as PackedScene).instantiate() as ClockPanel
+	ui.add_child(clock)
+	await ticks(1)
+	var status := clock.get_node("%Status") as Control
+	status.hide()
+	clock._peek_left = 0.0
+	clock.mouse_entered.emit()
+	check(status.visible, "Clock: hovering shows the period and the explored share")
+	status.hide()
+	clock._peek_left = 0.0
+	clock.gui_input.emit(_left_click())
+	check(status.visible, "Clock: so does a click")
+	check_eq(clock._peek_left, ClockPanel.PEEK_SECONDS, "Clock: for PEEK_SECONDS")
+	check_eq(clock.mouse_filter, Control.MOUSE_FILTER_PASS, "Clock: it hears the pointer without taking the clicks")
+	clock.free()
 
 
 ## One E finishes the typing and the next moves on; the box ignores presses during its input lock.

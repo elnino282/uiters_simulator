@@ -18,6 +18,8 @@ extends Node
 ## (ClassroomWiring, PD-067).
 ## Daily challenges (PD-070): in a room the server sends the day's three challenges; DailyWiring shows them on the
 ## quest card once the quests are done, and the title they earn sits over the player's own name tag.
+## Sessions (PD-088): a saved session token logs in without the login screen (SessionWiring); Đăng xuất on the room
+## screen or in Cài đặt ends it; Đổi phòng in Cài đặt opens the room screen over the game, with Quay lại.
 
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
@@ -50,6 +52,8 @@ const SPREAD_DELAY := 0.5
 @export var touch_hud: CampusTouchHud
 ## Where the display name is remembered (tests use their own file).
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
+## Whether the session token is written to `settings_path` (PD-088): on the Web build only, unless a test says so.
+@export var persist_session: bool = OS.has_feature("web")
 ## The mini card over another player and the picker that finds one under the pointer (G12c).
 @export var mini_card: MiniCard
 @export var player_picker: PlayerPicker
@@ -86,6 +90,12 @@ var menu_pages: MenuPages
 var daily: DailyWiring
 ## The player's điểm rèn luyện from the server, and the "+N ĐRL" notices (G12a).
 var drl: DrlWiring
+## The remembered login (PD-088).
+var session: SessionWiring
+## Where Đăng xuất goes; tests clear it to stay in the shell.
+var logout_scene: String = PauseMenu.TITLE_SCENE
+## True while the room screen is open over a room the player is still in (Đổi phòng).
+var _switching_room := false
 ## The wardrobe sent a look to the server and waits for its answer (it saves when it closes, G12d).
 var _saving_look := false
 var player_card: PlayerCardWiring
@@ -113,7 +123,8 @@ func _ready() -> void:
 	net.connected.connect(_on_connected)
 	net.auth_info.connect(_on_auth_info)
 	net.logged_in.connect(_on_logged_in)
-	net.login_refused.connect(login_screen.show_refusal)
+	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session)
+	net.login_refused.connect(_on_login_refused)
 	login_screen.dev_login_requested.connect(net.login_dev)
 	login_screen.token_received.connect(net.login_google)
 	character_screen.profile_submitted.connect(net.save_profile)
@@ -138,6 +149,8 @@ func _ready() -> void:
 	net.member_count_changed.connect(_on_member_count)
 	room_screen.join_requested.connect(_on_join_requested)
 	room_screen.create_requested.connect(_on_create_requested)
+	room_screen.logout_requested.connect(_on_logout_requested)
+	room_screen.back_requested.connect(_close_room_switch)
 	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
 	chat = ChatWiring.new(net, chat_panel, emote_bar, bubble_arranger, func() -> Player: return gameplay.player,
 			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null,
@@ -192,6 +205,10 @@ func _ready() -> void:
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
 	menu.fill_page = menu_pages.fill
 	menu_pages.logout_requested.connect(_on_logout_requested)
+	menu_pages.switch_room_requested.connect(_on_switch_room_requested)
+	if key_hints is KeyHints:
+		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))
+		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.WARDROBE))
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
 		chat.apply_settings(LocalSettings.new(settings_path)))
@@ -220,6 +237,8 @@ func _ready() -> void:
 				return []
 			return PlayerCardWiring.members_here(net, _facade.presence if _facade != null and is_instance_valid(_facade) else null)
 	drl = DrlWiring.new(net, toast)
+	menu_pages.drl = drl
+	menu_pages.daily = daily
 	drl.changed.connect(_refresh_bottom_hud)
 	drl.changed.connect(_refresh_wardrobe)
 	if daily != null:
@@ -317,11 +336,40 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			classroom.open(court_id)
 
 
-## Đăng xuất in Cài đặt: leave the server and go back to the title screen (there is no local save, PD-048).
+## Đăng xuất (Cài đặt or the room screen): the session ends on the server and on this device (PD-088), then the title
+## screen (there is no local save, PD-048). The server closes the connection; after LOGOUT_WAIT this closes it anyway.
 func _on_logout_requested() -> void:
 	menu.close()
+	session.forget()
+	GoogleSignInWeb.sign_out()
+	net.logout()
+	var deadline := Time.get_ticks_msec() + int(SessionWiring.LOGOUT_WAIT * 1000.0)
+	while net.is_online() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
 	net.disconnect_from_server()
-	get_tree().change_scene_to_file(PauseMenu.TITLE_SCENE)
+	if not logout_scene.is_empty():
+		get_tree().change_scene_to_file(logout_scene)
+
+
+## Đổi phòng in Cài đặt: the room screen over the game; the player stays in its room until it joins another one.
+func _on_switch_room_requested() -> void:
+	menu.close()
+	if not _in_room or not gameplay.modes.request(ModeController.Mode.MENU):
+		return
+	_switching_room = true
+	room_screen.open(_display_name, true)
+	net.request_rooms()
+	_refresh_bottom_hud()
+
+
+## Quay lại on the room screen opened by Đổi phòng.
+func _close_room_switch() -> void:
+	if not _switching_room:
+		return
+	_switching_room = false
+	room_screen.close()
+	gameplay.modes.release(ModeController.Mode.MENU)
+	_refresh_bottom_hud()
 
 
 ## A minigame gave items (the headband, the headphones): one toast each.
@@ -365,10 +413,24 @@ func _on_connected() -> void:
 
 func _on_auth_info(dev_login: bool, client_id: String) -> void:
 	_auth_info = [dev_login, client_id]
-	# A lost connection being picked up logs in by itself (ConnectionWiring).
+	# A lost connection being picked up logs in by itself (ConnectionWiring); so does a saved session (PD-088).
 	if connection != null and connection.is_resuming() and connection.resume_login():
 		return
+	if session.try_saved():
+		return
 	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
+
+
+## A refused saved session is forgotten and the login screen opens; only a reason worth telling is shown there.
+func _on_login_refused(reason: LoginRules.Refusal) -> void:
+	if session.is_trying():
+		session.refused(reason)
+		if _auth_info.size() == 2:
+			login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
+		if reason != LoginRules.Refusal.SESSION_EXPIRED:
+			login_screen.show_refusal(reason)
+		return
+	login_screen.show_refusal(reason)
 
 
 ## Picking a lost connection up stopped: the player goes on from the login screen or the room screen.
@@ -491,10 +553,12 @@ func _on_create_requested(display_name: String, listed: bool) -> void:
 
 func _on_room_joined(code: String) -> void:
 	room_screen.close()
+	_switching_room = false
 	gameplay.modes.release(ModeController.Mode.MENU)
 	room_panel.show_room(code)
 	_room_shown = true
 	_in_room = true
+	menu_pages.in_room = true
 	_spread_pending = true
 	# A lost connection picked up again rejoins the same room: its lines stay (P1-9); another room starts empty.
 	if code != _last_room:
@@ -527,6 +591,8 @@ func _on_left_room() -> void:
 	room_panel.clear()
 	_room_shown = false
 	_in_room = false
+	_switching_room = false
+	menu_pages.in_room = false
 	if daily != null:
 		daily.clear()
 	drl.clear()

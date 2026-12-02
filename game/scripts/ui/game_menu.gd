@@ -15,6 +15,8 @@ signal tab_requested(tab: Tab)
 signal open_requested
 ## A page (Bạn bè, Sổ tay, Cài đặt) was closed.
 signal closed
+## Đóng while the bar is over the map: MenuWiring closes the map.
+signal close_map_requested
 
 ## Says whether Esc may open the menu now (the shell: only while exploring).
 var can_open: Callable = func() -> bool: return false
@@ -50,14 +52,23 @@ func set_touch_enabled(on: bool) -> void:
 
 func _on_close_pressed() -> void:
 	if over_map:
-		TouchInput.set_action(&"pause", true)
-		TouchInput.set_action(&"pause", false)
+		close_map_requested.emit()
 	else:
 		close()
 
 
 func current_tab() -> Tab:
 	return _tabs.current_tab as Tab
+
+
+## Puts the bar back on the tab that is showing (a tab that could not open was picked).
+func reselect_shown() -> void:
+	if over_map:
+		_select(Tab.MAP)
+		return
+	for key: Tab in _pages:
+		if _pages[key].visible:
+			_select(key)
 
 
 ## A red dot on a tab (G12d: new items in the wardrobe), or none.

@@ -34,6 +34,13 @@ func hide_button() -> void:
 		bridge.hide()
 
 
+## Logout (PD-088): Google no longer picks this account by itself on the next sign-in. Does nothing off the Web.
+static func sign_out() -> void:
+	var bridge = JavaScriptBridge.get_interface("uitersGoogle") if OS.has_feature("web") else null
+	if bridge != null:
+		bridge.signOut()
+
+
 func _bridge() -> JavaScriptObject:
 	return JavaScriptBridge.get_interface("uitersGoogle") if OS.has_feature("web") else null
 

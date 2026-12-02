@@ -47,9 +47,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
+mouse_filter = 0
+mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.568627, 0.294118, 0.294118, 1)
 text = "Nhắn riêng cho"
-clip_text = true
+autowrap_mode = 3
 
 [node name="Hint" type="HBoxContainer" parent="Rows"]
 unique_name_in_owner = true
@@ -84,6 +86,13 @@ max_length = 120
 keep_editing_on_text_submit = true
 context_menu_enabled = false
 emoji_menu_enabled = false
+
+[node name="Counter" type="Label" parent="Rows/InputRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "90/120"
 
 [node name="Send" type="Button" parent="Rows/InputRow"]
 unique_name_in_owner = true

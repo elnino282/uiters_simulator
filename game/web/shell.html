@@ -374,6 +374,12 @@ window.uitersGoogle = (function () {
 				}
 			});
 		},
+		// Logout (PD-088): Google stops choosing this account by itself. Safe before Google's script has loaded.
+		signOut() {
+			if (window.google && google.accounts && google.accounts.id) {
+				google.accounts.id.disableAutoSelect();
+			}
+		},
 		hide() {
 			if (resizeObs) {
 				resizeObs.disconnect();

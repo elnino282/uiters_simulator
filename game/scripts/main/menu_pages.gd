@@ -3,10 +3,12 @@ extends RefCounted
 ## What the Esc menu's pages show (G10), split from the shell: when a tab opens, fill() gives its page the numbers
 ## it needs (the quest and its steps, the places visited, the minigames' bests, the saved settings). Cài đặt's
 ## buttons: Hiệu chỉnh opens the piano's calibration over the menu and saves its result on this device; Đăng xuất
-## leaves the room and goes back to the title screen. The exploration share also goes to the HUD's clock panel.
+## leaves the room and goes back to the title screen; Đổi phòng opens the room screen (PD-088). The exploration share
+## also goes to the HUD's clock panel.
 
-## Đăng xuất was pressed.
+## Đăng xuất was pressed (twice).
 signal logout_requested
+signal switch_room_requested
 
 const CALIBRATION := preload("res://scenes/minigames/piano/piano_calibration.tscn")
 
@@ -23,7 +25,12 @@ var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 var display_name: String = ""
 var elo: int = -1
 var friends_in_room := PackedStringArray()
+## True while the player is in a room online (Cài đặt then offers Đổi phòng).
+var in_room: bool = false
 var friends: FriendsWiring
+## The room's ĐRL and today's challenges for Sổ tay (the shell sets them; either may be null).
+var drl: DrlWiring
+var daily: DailyWiring
 var _calibration: PianoCalibration
 
 
@@ -37,6 +44,7 @@ func _init(root: GameplayRoot, game_menu: GameMenu, clock: ClockPanel, basketbal
 	settings_path = local_settings_path
 	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	page.logout_requested.connect(logout_requested.emit)
+	page.switch_room_requested.connect(switch_room_requested.emit)
 	page.calibrate_requested.connect(_calibrate)
 	basketball.versus.rating_received.connect(func(rating: int) -> void: elo = rating)
 	SettingsPage.apply_saved(LocalSettings.new(settings_path))
@@ -65,15 +73,17 @@ func fill(tab: GameMenu.Tab) -> void:
 					var item := gameplay.inventory.definition(item_id)
 					if item != null and item.avatar_option == option.id:
 						owned += 1
-			page.show_records(basketball.best_points, piano.best_letter(), elo, owned, catalog.accessories.size())
+			page.show_records(basketball.best_points, piano.best_letter(), elo, owned, catalog.accessories.size(),
+					drl.state if drl != null else {})
 			basketball.versus.request_rating()
 		GameMenu.Tab.SETTINGS:
 			var page := menu.page(tab) as SettingsPage
-			page.open(LocalSettings.new(settings_path), display_name)
+			page.open(LocalSettings.new(settings_path), display_name, in_room)
 			page.focus_default()
 
 
-## The first quest that is still running, with its steps; the last quest when all are done.
+## The first quest that is still running, with its steps; once all are done, today's challenges, or else the last
+## quest.
 func _fill_quest(page: NotebookPage) -> void:
 	var tracker := gameplay.quest_tracker
 	var shown: QuestDefinition = null
@@ -81,6 +91,9 @@ func _fill_quest(page: NotebookPage) -> void:
 		shown = quest
 		if tracker.current_objective(quest) != null:
 			break
+	if (shown == null or tracker.current_objective(shown) == null) and daily != null and not daily.challenges.is_empty():
+		page.show_daily(daily.challenges)
+		return
 	if shown == null:
 		page.show_quest("", [])
 		return

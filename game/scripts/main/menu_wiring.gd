@@ -4,7 +4,9 @@ extends RefCounted
 ## Thẻ SV & Tủ đồ is the WardrobeScreen, Bản đồ the level's own map (it keeps its M key and MAP mode), and Bạn bè,
 ## Sổ tay and Cài đặt are pages of GameMenu, which also shows the tab bar over the open map. open(tab) closes
 ## whatever is open and opens the screen of that tab, so the player moves between tabs as in one menu. Esc while
-## exploring opens the first tab. The pages hold the MENU mode; nothing pauses the game.
+## exploring opens the first tab. The pages hold the MENU mode; nothing pauses the game. Bản đồ that cannot open
+## (inside a building, or before the gate) says why in a toast and leaves the open tab as it is. Hovering a place in
+## the map's column rings that building on the map.
 
 ## Where the level's map is drawn while the menu's bar is over it: under the tab bar, left of the exploration column.
 const MAP_PANEL := Rect2(25, 52, 395, 300)
@@ -30,6 +32,12 @@ func _init(mode_controller: ModeController, game_menu: GameMenu, wardrobe_screen
 	menu.open_requested.connect(open.bind(GameMenu.Tab.WARDROBE))
 	menu.tab_requested.connect(open)
 	menu.closed.connect(_on_page_closed)
+	menu.close_map_requested.connect(func() -> void:
+		if _map != null and is_instance_valid(_map):
+			_map.hide())
+	menu.map_side().place_focused.connect(func(place_name: String) -> void:
+		if _map != null and is_instance_valid(_map):
+			_map.set_highlighted_label(place_name))
 	wardrobe.tab_requested.connect(func(tab: int) -> void: open(tab as GameMenu.Tab))
 
 
@@ -45,6 +53,12 @@ func bind_level(level: LevelFacade) -> void:
 
 ## Closes what is open and opens the screen of `tab`. False if that tab cannot open now.
 func open(tab: GameMenu.Tab) -> bool:
+	if tab == GameMenu.Tab.MAP and (_map == null or _map.locked):
+		# Checked before anything closes: the tab that is open stays open (UX audit 2026-12-02).
+		toast.show_message(Toast.MAP_INDOORS if _map == null else Toast.MAP_LOCKED)
+		if menu.visible:
+			menu.reselect_shown()
+		return false
 	close()
 	if not modes.is_exploring():
 		return false
@@ -53,11 +67,7 @@ func open(tab: GameMenu.Tab) -> bool:
 			open_wardrobe.call()
 			return wardrobe.visible
 		GameMenu.Tab.MAP:
-			if _map == null:
-				return false
-			if _map.locked:
-				toast.show_message(Toast.MAP_LOCKED)
-				return false
+			_map.set_highlighted_label("")
 			_map.show()
 			return _map.visible
 	if not modes.request(ModeController.Mode.MENU):

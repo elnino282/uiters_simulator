@@ -99,6 +99,7 @@ func _test_page() -> void:
 	check_eq(_buttons(open).map(func(button: Button) -> String: return button.text), ["", "Mời vào trận", "Nhắn riêng", "Xóa bạn"], "and opens its buttons")
 	check(not (open.find_child("Whisper", true, false) as Button).disabled, "An online friend can get a private message (P1-4)")
 	check(not (open.find_child("Invite", true, false) as Button).disabled, "A friend in the room can be invited")
+	check_eq((open.find_child("Invite", true, false) as Button).tooltip_text, "", "An unlocked button has no such tooltip")
 	var whispers := record(page.whisper_requested)
 	(open.find_child("Whisper", true, false) as Button).pressed.emit()
 	check_eq(whispers, [[11, "Minh Anh"]], "Nhắn riêng reports the friend")
@@ -109,10 +110,17 @@ func _test_page() -> void:
 	check_eq(confirm.text, FriendsPage.REMOVE_CONFIRM, "with Bấm lần nữa để xóa")
 	confirm.pressed.emit()
 	check_eq([invitations, removals], [[[11]], [[11]]], "The buttons report the friend")
+	(_friend_list(page).get_child(0).find_child("Remove", true, false) as Button).pressed.emit()
 	_head(page, 4).pressed.emit()
 	await ticks(2)
 	check(page.selected == 15 and _buttons(_friend_list(page)).size() == 9, "Picking another friend moves the buttons")
-	check((_friend_list(page).get_child(4).find_child("Invite", true, false) as Button).disabled, "A friend who is not in the room cannot be invited")
+	check_eq((_friend_list(page).get_child(4).find_child("Remove", true, false) as Button).text, FriendsPage.REMOVE,
+			"and forgets a Xóa bạn pressed once for the friend before")
+	var locked := _friend_list(page).get_child(4).find_child("Invite", true, false) as Button
+	check(locked.disabled, "A friend who is not in the room cannot be invited")
+	check_eq(locked.tooltip_text, FriendsPage.INVITE_LOCKED, "and the button says why")
+	check_eq((_friend_list(page).get_child(4).find_child("Whisper", true, false) as Button).tooltip_text, FriendsPage.WHISPER_LOCKED,
+			"so does Nhắn riêng for an offline friend")
 	_head(page, 4).pressed.emit()
 	await ticks(2)
 	check(page.selected == 0 and _buttons(_friend_list(page)).size() == 6, "Picking it again closes them")

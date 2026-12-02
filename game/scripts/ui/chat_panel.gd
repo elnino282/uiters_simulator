@@ -11,9 +11,11 @@ extends PanelContainer
 ## and carries the unread count (owner, 2026-12-01). Open, the log scrolls with the wheel; scrolled up, new lines
 ## below are counted on a "Xem N tin mới" line that scrolls back down. A speaker who is in another place than the
 ## player carries that place after the name ("Lan · Tòa A"). The text can be larger (chat settings).
-## Private messages (P1-4): start_whisper() opens the box writing to one friend (a tag over the field says whom; Esc or
-## closing ends it); private lines show in the palette's accent (UI_STYLE.md: no blue outside the student card),
+## Private messages (P1-4): start_whisper() opens the box writing to one friend (a tag over the field says whom; a
+## click on the tag goes back to the room's chat and keeps the box open; Esc or closing ends it too); private lines show in the palette's accent (UI_STYLE.md: no blue outside the student card),
 ## "Tới Lan: …" sent and "Lan (riêng): …" received (words, not arrows: the body font has no arrow glyphs).
+## From COUNT_FROM characters a "N/120" count shows beside the field, in the accent from COUNT_WARN (UX audit
+## 2026-12-02).
 
 signal opened
 signal closed
@@ -43,9 +45,12 @@ const NEW_BELOW_FORMAT := "Xem %d tin mới"
 const TEXT_NORMAL := 10
 const TEXT_LARGE := 13
 const PLACE_FORMAT := "%s · %s"
-const WHISPER_TAG_FORMAT := "Nhắn riêng cho %s · Esc để thôi"
+const WHISPER_TAG_FORMAT := "Nhắn riêng cho %s · bấm để về chat phòng"
 const WHISPER_OUT_FORMAT := "Tới %s: "
 const WHISPER_IN_FORMAT := "%s (riêng): "
+const COUNT_FORMAT := "%d/%d"
+const COUNT_FROM := 90
+const COUNT_WARN := 110
 ## The log's scroll grabber while open: a thin bar in the secondary colour.
 const GRABBER_COLOR := Color("987051")
 
@@ -70,11 +75,14 @@ var _below: int = 0
 @onready var _hint_label: Label = %HintLabel
 @onready var _new_below: Label = %NewBelow
 @onready var _whisper_tag: Label = %WhisperTag
+@onready var _counter: Label = %Counter
 
 
 func _ready() -> void:
 	_field.max_length = ChatRules.MAX_LENGTH
 	_field.text_submitted.connect(_on_text_submitted)
+	_field.text_changed.connect(func(_text: String) -> void: _refresh_counter())
+	_whisper_tag.gui_input.connect(_on_whisper_tag_input)
 	_send.pressed.connect(func() -> void:
 		_on_text_submitted(_field.text))
 	# A click on the field opens the chat like the key does, so the shell takes the controls.
@@ -131,6 +139,14 @@ func start_whisper(account_id: int, display_name: String) -> void:
 
 func whisper_target() -> int:
 	return _whisper_to
+
+
+## Back to the room's chat; the box stays open.
+func end_whisper() -> void:
+	_whisper_to = 0
+	_refresh_touch_layout()
+	if _open:
+		_field.grab_focus()
 
 
 ## A private line: the player's own to `display_name` (`outgoing`), or one from `display_name`.
@@ -214,6 +230,7 @@ func close() -> void:
 	_whisper_to = 0
 	_set_below(0)
 	_field.clear()
+	_refresh_counter()
 	_field.release_focus()
 	_recent_left = RECENT_SECONDS if _messages > 0 else 0.0
 	_refresh_touch_layout()
@@ -325,6 +342,7 @@ func _on_text_submitted(text: String) -> void:
 	else:
 		message_submitted.emit(text)
 	_field.clear()
+	_refresh_counter()
 
 
 func _at_bottom() -> bool:
@@ -360,6 +378,25 @@ func _on_hint_input(event: InputEvent) -> void:
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and enabled and visible:
 		_hint.accept_event()
 		open()
+
+
+func _on_whisper_tag_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	var tap := event as InputEventScreenTouch
+	if (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) or (tap != null and tap.pressed):
+		_whisper_tag.accept_event()
+		end_whisper()
+
+
+## The "N/120" count once the line is long, in the accent near the end.
+func _refresh_counter() -> void:
+	var length := _field.text.length()
+	_counter.visible = length >= COUNT_FROM
+	_counter.text = COUNT_FORMAT % [length, ChatRules.MAX_LENGTH]
+	if length >= COUNT_WARN:
+		_counter.add_theme_color_override(&"font_color", get_theme_color(&"whisper_color", &"ChatLog"))
+	else:
+		_counter.remove_theme_color_override(&"font_color")
 
 
 func _on_new_below_input(event: InputEvent) -> void:

@@ -186,6 +186,7 @@ func start() -> Error:
 	friends.screen = chat.screen
 	matches.blocked = moderation.is_blocked
 	lobby.login_requested.connect(_on_login_requested)
+	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
 		if login.save_profile(peer_id, display_name, major, avatar_json) == LoginRules.Refusal.NONE:
@@ -285,6 +286,14 @@ func _on_peer_disconnected(peer_id: int) -> void:
 
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
+
+
+## Logout (PD-088): the session is deleted and the player leaves its room as a leave, not a drop (an emptied private
+## room closes now); then the connection closes and the usual disconnect clean-up runs.
+func _on_logout_requested(peer_id: int) -> void:
+	login.logout(peer_id)
+	_leave(peer_id)
+	api.multiplayer_peer.disconnect_peer(peer_id)
 
 
 ## Who is in the shared room the peer would join now (the first one with a free place).

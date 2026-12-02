@@ -35,14 +35,20 @@ Nhắn riêng (PD-086): ở tab Bạn bè chọn một bạn đang trực tuyế
 phòng nào cũng được), dòng tin màu nhấn đỏ gạch. Tab Bạn bè có chấm đỏ khi có lời mời chờ, và Xóa bạn hỏi lại một lần.
 Ghế đá (PD-087): mỗi ghế đá trên campus có 2 chỗ, bấm E "Ngồi", di chuyển là đứng dậy; người khác thấy mình ngồi, và
 những người ngồi cạnh nhau có bong bóng chat lâu gấp đôi.
-Esc mở menu 5 tab (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt), không dừng game. Bạn bè: tối đa 50, 10 lời mời
-chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập và tự vào lại phòng (4 lần thử); không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
+Esc mở menu 5 tab (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt), không dừng game; cài đặt được lưu ngay khi đổi.
+Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ, thử thách hôm nay. Bạn bè: tối đa 50, 10 lời mời
+chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Cài đặt có Đổi phòng: mở màn Chọn phòng ngay trong game (Quay lại
+để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
+Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập (bằng phiên, nên vẫn được sau khi token Google hết
+hạn) và tự vào lại phòng (4 lần thử); không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **Tài khoản và lưu trữ.** Bản Web đăng nhập Google `@gm.uit.edu.vn` (server kiểm token); bản desktop dùng `--dev-login`
-với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 5 (`AccountStore.SCHEMA_VERSION`): ngoại
-hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL. Tên Google hiện họ trước. Không có lưu cục bộ: về màn
-tiêu đề là bắt đầu lại.
+với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 7 (`AccountStore.SCHEMA_VERSION`): ngoại
+hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập. Tên Google hiện họ trước. Bản Web nhớ
+đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): bấm Bắt đầu là vào thẳng màn Chọn phòng. Đăng xuất (ở Cài đặt, hỏi lại
+một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
+máy người chơi không lưu gì.
 
 **Campus và nội thất.** Campus pixel art ngoài trời (scene sinh bằng builder), shell `game.tscn` nạp level qua
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
@@ -132,7 +138,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất (2026-12-01): cả 124 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất (2026-12-03): cả 125 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
@@ -148,8 +154,6 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 - Tòa nhà sắp xếp theo điểm chân trước nhất, nên người chơi sát tường trong hốc có thể bị tường che đỉnh đầu.
 - Campus còn vài mảng nhựa đường (ví dụ gần cổng B); vỉa hè và đường chạy quá đầu hàng rào ở mép tây và đông; một
   mảnh lối đi 12 điểm (`walkway_d88ad6ef`) không được vẽ.
-- Lời nhắc [E] có một độ cao cho mọi mục tiêu (`InteractionPrompt.target_height`), nên trên chốt kiểm tra cổng
-  (`GateCheckpoint`) nó nằm thấp; cần độ cao riêng theo từng `Interactable`.
 - `main.tscn` ẩn ba placeholder layout sinh ra và tắt hai collision hàng rào theo tên; ID dữ liệu mới sẽ làm chúng hiện
   lại (`readable_sign_test.gd` và `gate_frontage_test.gd` kiểm việc này).
 - Phím debug của campus (`CampusDebugKeys`) vẫn là physical keycode; chuyển sang action InputMap là việc dọn dẹp tùy
@@ -164,8 +168,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 | OAuth Google còn ở chế độ Testing trong khi site đã public: chỉ người có trong danh sách test đăng nhập được | Hoàn tất Branding và publish app, hoặc thêm người thử vào danh sách |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
-| `NetServer` dài 533 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
-| `GameShell` dài 664 dòng | Tách luồng màn online sang một `*_wiring.gd` |
+| `NetServer` dài 542 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
+| `GameShell` dài 730 dòng | Tách luồng màn online (đăng xuất, Đổi phòng, màn Chọn phòng) sang một `*_wiring.gd` |
 | `GameplayRoot` dài 195 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu; điểm minigame được server kiểm (PD-047) |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |

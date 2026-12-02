@@ -31,6 +31,7 @@ suite | 3 | --fixed-fps 60 --script res://tests/chat_panel_test.gd | Chat box, b
 suite | 2 | --fixed-fps 60 --script res://tests/bubble_layout_test.gd | Chat bubbles in a crowd (two per speaker, timing, tail, lift and fold, twenty on one spot) and the spawn spread
 suite | 1 | --fixed-fps 60 --script res://tests/auth_test.gd | Accounts (Google ID tokens, SQLite store, login on the server, G3)
 suite | 3 | --fixed-fps 60 --script res://tests/login_screen_test.gd | Login screen and logging in from the shell (G3)
+suite | 4 | --fixed-fps 60 --script res://tests/session_test.gd | Remembered login, Đổi phòng and Đăng xuất in the shell (PD-088)
 suite | 8 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (server unreachable or lost, retry, picking a lost connection up, look around offline)
 suite | 2 | --fixed-fps 60 --script res://tests/ui_audio_test.gd | UI sounds (cues, one per frame, watched buttons, shell events)
 suite | 3 | --fixed-fps 60 --script res://tests/pixel_scale_test.gd | Pixel scale (whole numbers from 2x up, a fraction below)

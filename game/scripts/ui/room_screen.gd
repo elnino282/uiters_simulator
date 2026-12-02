@@ -3,9 +3,13 @@ extends Control
 ## The room screen (Figma 15:548, G2b): shown after the client connects. Three cards (the shared room UIT, a private
 ## room by its code, a new private room) and the display name. It checks the name and code with RoomRules before
 ## asking, and shows the server's refusals. Emits requests only; GameShell passes them to the NetClient.
+## Đăng xuất (top right) ends the remembered login (PD-088). Opened from inside a room (Đổi phòng), it also has Quay lại.
 
 signal join_requested(display_name: String, code: String)
 signal create_requested(display_name: String, listed: bool)
+signal logout_requested
+## Quay lại: back to the room the player is still in.
+signal back_requested
 
 const GREETING := "Xin chào, %s"
 const GREETING_EMPTY := "Xin chào!"
@@ -27,6 +31,8 @@ const NAME_COUNT := 3
 @onready var _create: Button = %Create
 @onready var _name: LineEdit = %NameInput
 @onready var _status: Label = %Status
+@onready var _back: Button = %Back
+@onready var _logout: Button = %Logout
 
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
@@ -40,6 +46,8 @@ func _ready() -> void:
 	_join_public.pressed.connect(_on_join_public)
 	_join_code.pressed.connect(_on_join_code)
 	_create.pressed.connect(_on_create)
+	_back.pressed.connect(back_requested.emit)
+	_logout.pressed.connect(logout_requested.emit)
 	_compose_bar = TouchUi.ensure_compose_bar(self)
 	_compose_bar.bind_field(_code_input, {"action_text": "Vào", "bar_top": 8.0, "on_submit": func(_text: String) -> void: _on_join_code()})
 	_compose_bar.bind_field(_name, {"action_text": "Xong", "bar_top": 8.0})
@@ -68,7 +76,9 @@ func set_touch_enabled(on: bool) -> void:
 	TouchUi.apply_min_height(_listed, on, 28.0)
 
 
-func open(display_name: String) -> void:
+## `from_room`: the player is still in a room and may go back to it (Quay lại).
+func open(display_name: String, from_room: bool = false) -> void:
+	_back.visible = from_room
 	_name.text = display_name
 	_on_name_changed(display_name)
 	_status.text = ""

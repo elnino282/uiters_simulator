@@ -17,11 +17,13 @@ extends RefCounted
 ## Schema 6 (PD-084) adds `blocks(blocker, blocked, created_at)` (one row per player who blocked another),
 ## `reports(id, reporter, target, reason, room, context_json, created_at, handled)` (the reporter's room chat at the time)
 ## and two player columns, `chat_muted_until` and `banned_until` (Unix seconds; 0 for none), set by the moderation CLI.
+## Schema 7 (PD-088) adds `sessions(token_hash, player_id, expires_at, created_at)`: the SHA-256 of each login session
+## token the server handed out (never the token itself) and when it stops being accepted.
 ## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 6
+const SCHEMA_VERSION := 7
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -131,6 +133,11 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		context_json TEXT NOT NULL,
 		created_at INTEGER NOT NULL,
 		handled INTEGER NOT NULL DEFAULT 0)""")
+	_exec("""CREATE TABLE IF NOT EXISTS sessions (
+		token_hash TEXT PRIMARY KEY,
+		player_id INTEGER NOT NULL REFERENCES players(id),
+		expires_at INTEGER NOT NULL,
+		created_at INTEGER NOT NULL)""")
 	return true
 
 
@@ -138,6 +145,7 @@ func open(path: String = DEFAULT_PATH) -> bool:
 ## Schema 2 → 3 (G6b) only adds the scores table and 3 → 4 (G9) the rating, match and friendship tables (created in
 ## open()). 4 → 5 (G12) adds the players columns mssv, drl_total and last_login; the ledger table is created in open().
 ## 5 → 6 (PD-084) adds the players columns chat_muted_until and banned_until; blocks and reports are created in open().
+## 6 → 7 (PD-088) only adds the sessions table (created in open()).
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
 	if schema_version() < 2 and not columns.has("progress_json"):
@@ -585,6 +593,32 @@ func _people(sql: String, bindings: Array) -> Array[Dictionary]:
 	for row: Dictionary in _select(sql, bindings):
 		out.append({"player_id": int(row.player_id), "name": str(row.name)})
 	return out
+
+
+## Remembers a login session (PD-088) by the SHA-256 of its token; also drops every session that has expired by `now`.
+func create_session(player_id: int, token_hash: String, expires_at: int, now: int) -> bool:
+	_exec("DELETE FROM sessions WHERE expires_at <= ?", [now])
+	return _exec("INSERT OR REPLACE INTO sessions (token_hash, player_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
+			[token_hash, player_id, expires_at, now])
+
+
+## The account of a session that is still valid at `now`; 0 if there is none.
+func session_player(token_hash: String, now: int) -> int:
+	var rows := _select("SELECT player_id FROM sessions WHERE token_hash = ? AND expires_at > ?", [token_hash, now])
+	return int(rows[0].player_id) if not rows.is_empty() else 0
+
+
+func extend_session(token_hash: String, expires_at: int) -> bool:
+	return _exec("UPDATE sessions SET expires_at = ? WHERE token_hash = ?", [expires_at, token_hash])
+
+
+func delete_session(token_hash: String) -> bool:
+	return _exec("DELETE FROM sessions WHERE token_hash = ?", [token_hash])
+
+
+func session_count() -> int:
+	var rows := _select("SELECT COUNT(*) AS n FROM sessions")
+	return int(rows[0].n) if not rows.is_empty() else 0
 
 
 ## Runs `work` (a Callable that returns true to keep its writes) inside one transaction: all of it or none.
