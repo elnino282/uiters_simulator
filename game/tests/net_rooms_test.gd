@@ -122,8 +122,9 @@ func _test_rooms() -> void:
 	check(await _wait(func() -> bool: return e_refusals.size() == 1), "The fourth player is refused")
 	check_eq(e_refusals[0][0] if not e_refusals.is_empty() else -1, RoomRules.Refusal.FULL, "with 'room full'")
 
-	# The last member leaving frees a private room; UIT stays.
+	# The last member leaving frees a private room (after its grace: here the connections end); UIT stays.
 	# One at a time: a peer that closes while the server still sends to it makes the engine log a send error.
+	server.empty_room_grace = 0.2
 	for client: Dictionary in [b, c, d]:
 		var before := server.members(code).size()
 		(client.net as NetClient).disconnect_from_server()

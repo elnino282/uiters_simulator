@@ -3,7 +3,8 @@ extends Node
 ## The headless game server (PD-047), root of scenes/net/server_main.tscn:
 ##   godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080
 ## Listens with WebSocketMultiplayerPeer and runs every room in this one process (G2b): the shared room "UIT", always
-## open, and private rooms with a 6-character code, freed when the last member leaves. A client joins with a display
+## open, and private rooms with a 6-character code, freed when the last member leaves (when its connection dropped,
+## only after empty_room_grace, so that ConnectionWiring can put it back in the room). A client joins with a display
 ## name (RoomRules); once its room node exists it gets a RemotePlayer at the campus spawn point, visible only to the
 ## members of that room. The server decides every position (NetMovementRules) after the first one a member reports on
 ## the campus, which places it. Chat (G2c) goes through ServerChat:
@@ -42,6 +43,9 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var start_on_ready: bool = true
 ## Players per room (tests lower it).
 @export var max_players: int = RoomRules.MAX_PLAYERS
+## Seconds an emptied private room stays open after its last member's connection ended: the client connects again,
+## logs in again and joins the same code within about 25 s (ConnectionWiring); a friend may come in meanwhile too.
+@export var empty_room_grace: float = 60.0
 ## How many shared rooms ("UIT", "UIT2"…) may be open at once.
 @export var max_public_rooms: int = RoomRules.MAX_PUBLIC_ROOMS
 ## Login by bare name (development only). Read from the command line when the server starts on ready.
@@ -79,6 +83,8 @@ var _room_of: Dictionary[int, String] = {}
 var _names: Dictionary[int, String] = {}
 ## Private rooms: code → listed ("Công khai"). The friends list does not use it: it never tells a private room's code.
 var _listed: Dictionary[String, bool] = {}
+## Emptied private rooms waiting out empty_room_grace: code → the timer that closes it.
+var _closing: Dictionary[String, SceneTreeTimer] = {}
 ## Server time (seconds) of each member's last accepted position.
 var _last_seen: Dictionary[int, float] = {}
 ## Members spawned at SPAWN that have not reported a campus position yet: the first report says where the player
@@ -267,7 +273,7 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	var account := login.account_of(peer_id)
-	_leave(peer_id)
+	_leave(peer_id, true)
 	login.forget(peer_id)
 	friends.presence_changed(account)
 	moderation.forget(account)
@@ -333,6 +339,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		lobby.send_refused(peer_id, reason)
 		return
 	_leave(peer_id)
+	_closing.erase(target)
 	_room_of[peer_id] = target
 	_names[peer_id] = name
 	login.remember_name(peer_id, name)
@@ -366,7 +373,8 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	drl.on_room_ready(peer_id)
 
 
-func _leave(peer_id: int) -> void:
+## `dropped`: the peer's connection ended (it did not choose another room).
+func _leave(peer_id: int, dropped: bool = false) -> void:
 	var code := room_of(peer_id)
 	if code.is_empty():
 		return
@@ -379,13 +387,28 @@ func _leave(peer_id: int) -> void:
 	classroom.peer_left(peer_id)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
-	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():
-		lobby.remove_room(code)
-		_listed.erase(code)
-		chat.forget_room(code)
+	if dropped and RoomRules.is_private_code(code) and members(code).is_empty():
+		var timer := get_tree().create_timer(empty_room_grace)
+		_closing[code] = timer
+		timer.timeout.connect(_on_grace_over.bind(code, timer))
+	elif code != RoomRules.PUBLIC_CODE and members(code).is_empty():
+		_close_room(code)
 	else:
 		_send_count(code)
 		chat.announce(code, members(code), ChatRules.LEFT_FORMAT % _names[peer_id])
+
+
+## Nobody came back to the emptied room in time (a later drop starts a timer of its own).
+func _on_grace_over(code: String, timer: SceneTreeTimer) -> void:
+	if _closing.get(code) == timer:
+		_close_room(code)
+
+
+func _close_room(code: String) -> void:
+	_closing.erase(code)
+	lobby.remove_room(code)
+	_listed.erase(code)
+	chat.forget_room(code)
 
 
 func _send_count(code: String) -> void:

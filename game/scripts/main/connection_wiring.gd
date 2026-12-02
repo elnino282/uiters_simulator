@@ -11,8 +11,8 @@ extends RefCounted
 ## The player chose to go on without a server: nothing is saved.
 signal offline_started
 ## Picking a lost connection up stopped after connecting: the shell opens the login screen (`at_login`) or the room
-## screen itself.
-signal resume_stopped(at_login: bool)
+## screen itself, with `refusal` when the server refused the room.
+signal resume_stopped(at_login: bool, refusal: RoomRules.Refusal)
 
 ## Seconds before each attempt to connect again.
 const RETRY_DELAYS: Array[float] = [1.0, 2.0, 4.0, 8.0]
@@ -132,9 +132,9 @@ func _on_login_refused(reason: LoginRules.Refusal) -> void:
 	_stop(true)
 
 
-func _on_join_refused(_reason: RoomRules.Refusal) -> void:
+func _on_join_refused(reason: RoomRules.Refusal) -> void:
 	if _resuming:
-		_stop(false)
+		_stop(false, reason)
 
 
 func _on_room_joined(_code: String) -> void:
@@ -147,13 +147,13 @@ func _on_room_joined(_code: String) -> void:
 
 ## Gives up picking the connection up after it connected: the player goes on from the login or the room screen, which
 ## holds MENU from here on.
-func _stop(at_login: bool) -> void:
+func _stop(at_login: bool, refusal: RoomRules.Refusal = RoomRules.Refusal.NONE) -> void:
 	if not _resuming:
 		return
 	_resuming = false
 	_holds_menu = false
 	screen.close()
-	resume_stopped.emit(at_login)
+	resume_stopped.emit(at_login, refusal)
 
 
 ## The shell found that the session cannot go straight back into its room (an account without a character): its

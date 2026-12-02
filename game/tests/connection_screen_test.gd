@@ -19,6 +19,7 @@ func run_tests() -> void:
 	await _test_view()
 	await _test_retry_and_lost()
 	await _test_resume()
+	await _test_resume_private()
 	await _test_offline()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -175,6 +176,39 @@ func _test_resume() -> void:
 	game.queue_free()
 	await ticks(2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(RESUME_DB))
+
+
+## The connection drops while the player is alone in a private room and the server stays up (seen on the live site
+## 2026-12-02): the server keeps the emptied room a while (NetServer.empty_room_grace), so picking the connection up
+## puts the player back in it. A room nobody came back to in time is closed; the room screen then says why.
+func _test_resume_private() -> void:
+	var server := NetTestSupport.start_server(self)
+	var game := await _start(NetTestSupport.url(server))
+	var screen := game.connection_screen
+	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
+	(game.room_screen.get_node("%Create") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.room_panel.visible and game.gameplay.modes.is_exploring()), "and makes a private room")
+	var code := game.net.room_code
+	check(RoomRules.is_private_code(code) and server.members(code).size() == 1, "and is alone in it (%s)" % code)
+	var rooms := record(game.room_screen.visibility_changed)
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return screen.visible and server.members(code).is_empty()), "The connection drops; the server stays up")
+	check(server.lobby.room(code) != null, "The server keeps the emptied private room")
+	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible), "The player is in a room again")
+	check(game.net.room_code == code and server.members(code).size() == 1, "the same private room")
+	check(rooms.is_empty(), "without the room screen")
+
+	# The grace ends before the game connects again: the room is gone and the room screen says so.
+	server.empty_room_grace = 0.5
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return game.room_screen.visible), "Too late: the room screen takes over")
+	check(server.lobby.room(code) == null, "The room was closed after its grace")
+	check_eq((game.room_screen.get_node("%Status") as Label).text, RoomRules.refusal_text(RoomRules.Refusal.NO_SUCH_ROOM),
+			"The room screen says why")
+	check(not screen.visible and not game.connection.is_resuming(), "The connection screen is gone")
+	game.queue_free()
+	server.free()
+	await ticks(2)
 
 
 func _test_offline() -> void:
