@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/badminton_campus_test.gd
 ## PD-074 part b: UIT Badminton on the campus, laid out like the head-football flow. The two court areas the owner
-## named have their painted courts and a MinigameEntry each; E there opens Kiểu đấu in the MINIGAME mode (asking once
+## named have their painted courts and a sign with a MinigameEntry each, at the edge of the area; E there opens Kiểu đấu in the MINIGAME mode (asking once
 ## whether to read Cách chơi). Đấu máy 1v1 → a level → Đã hiểu, vào trận starts a match in which the player's bd_*
 ## keys drive seat 0. Esc opens the shared pause (Cách chơi goes to the controls and back). The last point shows the
 ## shared result with both sides' statistics and reports the match; Đấu lại plays again, Rời sân gives the campus
@@ -68,14 +68,12 @@ func _test_entries() -> void:
 	var places := load("res://data/minigames/badminton/courts.tres") as CourtAreas
 	for i in entries.size():
 		var entry := entries[i]
-		check(entry.prompt == "Sân cầu lông" and entry.court_id == StringName("loc_badminton_court_%d" % (i + 1)), "Entry %d is a badminton court" % (i + 1))
+		check(entry.prompt == "Chơi cầu lông" and entry.court_id == StringName("loc_badminton_court_%d" % (i + 1)), "Entry %d is a badminton court" % (i + 1))
+		var problem := CourtSigns.problem(entry, "Sân cầu lông")
+		check(problem.is_empty(), "Entry %d stands at a Sân cầu lông sign at the edge of the area (%s)" % [i + 1, problem])
 		var painted := game.level_host.current.get_node_or_null("BadmintonCourtMarkings%d" % (i + 1)) as Node2D
-		check(painted != null and entry.global_position.distance_to(painted.global_position) < 4.0, "Entry %d stands at the centre of its painted courts" % (i + 1))
-		check(places.is_at(entry.court_id, entry.global_position), "The server knows where court %d is" % (i + 1))
-		var query := PhysicsPointQueryParameters2D.new()
-		query.position = entry.global_position + Vector2(0, 12)
-		query.collision_mask = 2
-		check(gameplay.player.get_world_2d().direct_space_state.intersect_point(query, 1).is_empty(), "Entry %d can be stood in front of" % (i + 1))
+		check(painted != null and entry.global_position.distance_to(painted.global_position) > 60.0, "Entry %d is not in the middle of the painted courts" % (i + 1))
+		check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "The server takes a player at the sign of court %d as at the court" % (i + 1))
 	var painted_courts := game.level_host.current.get_node("BadmintonCourtMarkings1") as Node2D
 	check_eq([painted_courts.get_node("Mats").get_child_count(), painted_courts.get_node("Nets").get_child_count()], [3, 12], "Three courts are painted in an area, each with its net and posts")
 	check(game.level_host.facade().play_spots.any(func(spot: Interactable) -> bool: return spot is MinigameEntry and (spot as MinigameEntry).game_id == &"badminton"),

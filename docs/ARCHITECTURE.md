@@ -333,6 +333,9 @@ core stepped at a fixed 60 Hz (seeded, no physics bodies, no nodes), an `ai/` co
 **Entry.** A level lists `MinigameEntry` nodes (`scripts/world/minigame_entry.gd`, extends `Interactable`) with
 `game_id` and `court_id`; E emits `minigame_requested(game_id, court_id)`. `GameShell._on_minigame_requested` opens
 the matching wiring: `basketball`, `football`, `badminton` (campus courts), `piano` (Tòa A), `classroom` (Tòa C seats).
+On the campus each court entry stands at a `MinigameSign` (`scenes/world/minigame_sign.tscn`, display only: the notice
+board with the court's name on a tag, set by its `title`) on the court's edge, where the server's court box plus its
+margin (`CourtAreas`) still takes the player as at the court.
 
 **Wirings.** `BasketballWiring` (with its `VersusWiring`), `FootballWiring`, `BadmintonWiring`, `PianoWiring` and
 `ClassroomWiring` are `RefCounted` mediators made by the shell with the `ModeController` and `MinigameHost`. A wiring

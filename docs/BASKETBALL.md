@@ -16,8 +16,8 @@
 - [7. Còn mở](#7-còn-mở)
 
 ## 1. Tổng quan
-- **Vị trí:** 2 sân bóng rổ phía sau Tòa C (ID sân ở [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). Đứng ở sân, bấm **E**
-  → màn "Chọn trò ở sân" (`CourtMenu`) với hai thẻ **Ném bóng** và **Đối kháng**. Thẻ Đối kháng hiện Elo của người chơi.
+- **Vị trí:** 2 sân bóng rổ phía sau Tòa C (ID sân ở [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). Mỗi sân có một biển
+  **Sân bóng rổ** ở góc phía lối đi; tới biển, bấm **E** ("Chơi bóng rổ") → màn "Chọn trò ở sân" (`CourtMenu`) với hai thẻ **Ném bóng** và **Đối kháng**. Thẻ Đối kháng hiện Elo của người chơi.
 - **Kiến trúc:** module `game/scripts/minigames/basketball/` (PD-045): lõi `core/` không có node, chạy headless, tất
   định; `ai/`, `input/`, `net/`, `view/`; nối vào shell qua `BasketballWiring` và `VersusWiring`. Trong trận, mode là
   `MINIGAME` (PD-044); phím là action `bb_*` chỉ chạy trong mode này (PD-046). Không có autoload.

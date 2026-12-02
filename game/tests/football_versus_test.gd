@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/football_versus_test.gd
-## PD-066: head football on the campus, laid out like the basketball versus flow. The football pitch has a
-## MinigameEntry; E there opens Kiểu đấu in the MINIGAME mode (asking once whether to learn first). Đấu máy 1v1 → Vừa
+## PD-066: head football on the campus, laid out like the basketball versus flow. The football pitch has a sign with
+## a MinigameEntry beside it; E there opens Kiểu đấu in the MINIGAME mode (asking once whether to learn first). Đấu máy 1v1 → Vừa
 ## → Đã hiểu, vào trận starts a match against the computer: a 3-2-1 under the wood scoreboard (clock held), then the
 ## player's hf_p1_* keys drive seat 0 while the computer moves seat 1. Esc opens the shared pause (Cách chơi goes to
 ## the controls and back) without pausing the game. A goal-bound shot plays in slow motion and the goal is shouted.
@@ -61,18 +61,17 @@ func _hold(action: StringName, pressed: bool) -> void:
 
 func _test_entry() -> void:
 	var entry := _entry()
-	check(entry != null and entry.prompt == "Sân bóng đá" and entry.court_id == &"loc_football_pitch",
+	check(entry != null and entry.prompt == "Chơi bóng đá" and entry.court_id == &"loc_football_pitch",
 			"The football pitch has its entry")
 	if entry == null:
 		return
+	var problem := CourtSigns.problem(entry, "Sân bóng đá")
+	check(problem.is_empty(), "The entry stands at a Sân bóng đá sign beside the pitch (%s)" % problem)
 	var pitch := game.level_host.current.get_node_or_null("FootballPitchGround") as Node2D
-	check(pitch != null and entry.global_position.distance_to(pitch.global_position) < 4.0,
-			"The entry stands at the centre of the drawn pitch")
-	var query := PhysicsPointQueryParameters2D.new()
-	query.position = entry.global_position + Vector2(0, 12)
-	query.collision_mask = 2
-	check(gameplay.player.get_world_2d().direct_space_state.intersect_point(query, 1).is_empty(),
-			"The entry can be stood in front of")
+	check(pitch != null and entry.global_position.distance_to(pitch.global_position) > 100.0,
+			"The entry is not in the middle of the pitch")
+	var places := load("res://data/minigames/head_football/pitch.tres") as CourtAreas
+	check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "The server takes a player at the sign as at the pitch")
 
 
 func _test_keys_idle() -> void:

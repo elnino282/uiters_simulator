@@ -7,7 +7,7 @@
 ## Chơi trên campus: đấu máy (PD-066)
 
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
-2. Đứng ở giữa sân. Khi hiện chữ **Sân bóng đá**, bấm E.
+2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
 3. Lần đầu sẽ có câu hỏi **Lần đầu chơi bóng đá?**: chọn có để vào **Học chơi**, hoặc không để chọn kiểu đấu.
 4. Màn **Kiểu đấu** giống bóng rổ: **Đấu máy 1v1**, **Bạn bè 1v1** (Sắp có) và thẻ **Học chơi**. Chọn Đấu máy 1v1, chọn **Dễ / Vừa / Khó**, xem **Cách chơi**, rồi vào trận. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, S sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận).

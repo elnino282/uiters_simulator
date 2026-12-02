@@ -224,6 +224,14 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; ẩn khi hộp thoại mở (detector phát
   `focus_changed(null)`). Ẩn khi menu mở chưa cần xử lý riêng: lớp phủ menu nằm trên.
 
+### Biển minigame (trên sân trường)
+
+- Mỗi sân minigame (2 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
+  bảng tin của trường (`uit_notice_board_v01`, không vẽ thêm art) và tên sân trên thẻ giấy `UiTagLabel` ngay trên đỉnh
+  bảng (nền `#eee5cf`, viền mực 1 px, chữ font game). Chữ là chữ của game, không nướng vào ảnh.
+- Điểm bấm E nằm ngay ở chân biển; prompt là câu hành động: "Chơi bóng rổ", "Chơi bóng đá", "Chơi cầu lông". Phím [E] và
+  icon gợi ý nổi trên thẻ tên (`marker_height` 54), không che chữ.
+
 ### Tạo nhân vật (G4, Figma 56:85)
 
 Số đo là một nửa frame Figma. Lớp phủ `#222034` alpha 0.70 như màn Chọn phòng. Tiêu đề "Tạo nhân vật" (Bold 32)
