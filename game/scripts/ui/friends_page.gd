@@ -3,13 +3,15 @@ extends PanelContainer
 ## The menu's Bạn bè tab (G10, Figma 100:140, half scale). Left: "Bạn bè (n/50)" and the friends, each with a dot and
 ## where it is (its room, Trực tuyến, Ngoại tuyến); picking one opens its buttons, Mời vào trận (only for a friend in
 ## the player's room) and Xóa bạn. Right: "Lời mời (n/10)" with Chấp nhận and Từ chối, "Đã gửi" with Hủy, and Thêm
-## bạn: the name of a player in the room and Gửi lời mời. A view only: it shows the server's list and reports
+## bạn: the name of a player in the room and Gửi lời mời; "Đã chặn" lists the players the player blocked, with Bỏ chặn
+## (PD-084; the section hides while nobody is blocked). A view only: it shows the server's list and reports
 ## through signals; the server decides everything (PD-058).
 
 signal request_submitted(display_name: String)
 signal answered(account_id: int, accept: bool)
 signal removed(account_id: int)
 signal invited(account_id: int)
+signal unblocked(account_id: int)
 
 const FRIENDS_FORMAT := "Bạn bè (%d/%d)"
 const INCOMING_FORMAT := "Lời mời (%d/%d)"
@@ -22,6 +24,7 @@ const REMOVE := "Xóa bạn"
 const ACCEPT := "Chấp nhận"
 const DECLINE := "Từ chối"
 const CANCEL := "Hủy"
+const UNBLOCK := "Bỏ chặn"
 const NOBODY := "—"
 const INK := Color("222034")
 const PANEL := Color("eee5cf")
@@ -44,6 +47,8 @@ var _compose_bar: TouchComposeBar
 @onready var _incoming_count: Label = %IncomingCount
 @onready var _incoming: VBoxContainer = %Incoming
 @onready var _outgoing: VBoxContainer = %Outgoing
+@onready var _blocked_title: Label = %BlockedTitle
+@onready var _blocked: VBoxContainer = %Blocked
 @onready var _name: LineEdit = %FriendName
 @onready var _send: Button = %SendRequest
 
@@ -101,6 +106,12 @@ func show_list(data: Dictionary, online: bool) -> void:
 		_outgoing.add_child(_request_row(str(row.name), [[CANCEL, &"OnlineButton", func() -> void: removed.emit(id)]]))
 	if (data.get("outgoing", []) as Array).is_empty():
 		_outgoing.add_child(_note(NOBODY))
+	_clear(_blocked)
+	for row: Dictionary in data.get("blocked", []):
+		var id := int(row.id)
+		_blocked.add_child(_request_row(str(row.name), [[UNBLOCK, &"OnlineButton", func() -> void: unblocked.emit(id)]]))
+	_blocked_title.visible = _blocked.get_child_count() > 0
+	_blocked.visible = _blocked_title.visible
 	_refresh_send()
 
 

@@ -20,6 +20,8 @@ var matches: ServerMatches
 var room_of: Callable
 var members: Callable
 var name_of: Callable
+## Whether two accounts have a block between them, either way (PD-084; NetServer sets it).
+var blocked: Callable = func(_a: int, _b: int) -> bool: return false
 ## Unix seconds, and seconds for the limits (tests replace them).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var uptime: Callable = RemotePlayer.now
@@ -61,7 +63,7 @@ func send_list(peer_id: int) -> void:
 				"here": not code.is_empty() and code == room_of.call(peer_id),
 				"peer": peer if not code.is_empty() and code == room_of.call(peer_id) else 0})
 	net.send_friends(peer_id, {"friends": friends, "incoming": _named(accounts.requests_to(me)),
-			"outgoing": _named(accounts.requests_from(me))})
+			"outgoing": _named(accounts.requests_from(me)), "blocked": _named(accounts.blocked_by(me))})
 
 
 ## The peer asks the member of its room called `display_name`.
@@ -72,7 +74,9 @@ func request(peer_id: int, display_name: String) -> void:
 		return
 	var target := _account_named(peer_id, display_name.strip_edges().to_lower())
 	var reason := FriendRules.Refusal.UNKNOWN_PLAYER
-	if target != 0:
+	if target != 0 and bool(blocked.call(me, target)):
+		reason = FriendRules.Refusal.BLOCKED
+	elif target != 0:
 		var row := accounts.friendship(me, target)
 		reason = FriendRules.check_request(target == me, int(row.status) if not row.is_empty() else -1,
 				accounts.friends_of(me).size(), accounts.friends_of(target).size(),
@@ -166,6 +170,11 @@ func _account_named(peer_id: int, wanted: String) -> int:
 			if member != peer_id:
 				break
 	return found
+
+
+## Sends the account its list again if it is online.
+func push(account_id: int) -> void:
+	_push(account_id)
 
 
 func _push(account_id: int) -> void:

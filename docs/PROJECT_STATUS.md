@@ -24,6 +24,9 @@ Thanh emote có sáu câu có sẵn (ô ghi Chào, Đấu?, Haha, Hay!, Chờ, B
 44 px. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).
+An toàn (PD-084): bấm vào một người trong phòng để Ẩn tin (chỉ phía mình), Chặn (không còn thấy chat của nhau, không
+gửi lời mời được; bỏ chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
+phòng). Chủ dự án xem báo cáo và khóa chat hoặc khóa tài khoản bằng `deploy/ctl.sh mod`.
 Esc mở menu 5 tab (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt), không dừng game. Bạn bè: tối đa 50, 10 lời mời
 chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập và tự vào lại phòng (4 lần thử); không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
@@ -121,7 +124,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất (2026-12-01): cả 120 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất (2026-12-01): cả 121 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
@@ -174,7 +177,7 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 9. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
 10. Việc còn lại của G11 và sau đó: bản Android (chưa bắt đầu); số phiên bản giao thức client/server để client cũ không
     nối vào server mới; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh đàn; gắn `versus_dust_v01.png` (bụi lướt)
-    và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, chặn, vào phòng của bạn, chân dung
+    và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 11. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".

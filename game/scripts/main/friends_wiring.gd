@@ -9,6 +9,9 @@ extends RefCounted
 const ASKED_FORMAT := "%s muốn kết bạn · mở tab Bạn bè"
 const ACCEPTED_FORMAT := "%s đã nhận lời kết bạn"
 const PLAY_FORMAT := "%s rủ bạn ra sân đấu bóng rổ"
+## PD-084: the server saved the player's block or report.
+const BLOCKED_FORMAT := "Đã chặn %s · bỏ chặn ở tab Bạn bè"
+const REPORTED_FORMAT := "Đã gửi báo cáo về %s. Cảm ơn bạn!"
 const SENT := "Đã gửi lời mời kết bạn"
 const INVITED := "Đã gửi lời rủ vào trận"
 
@@ -43,6 +46,9 @@ func _init(net_client: NetClient, friends_page: FriendsPage, menu_pages: MenuPag
 	page.removed.connect(func(account_id: int) -> void:
 		if _ready_to_send():
 			_channel.remove(account_id))
+	page.unblocked.connect(func(account_id: int) -> void:
+		if _ready_to_send():
+			_channel.unblock(account_id))
 	page.invited.connect(func(account_id: int) -> void:
 		if _ready_to_send():
 			_channel.invite(account_id)
@@ -69,7 +75,8 @@ func _bind() -> void:
 	_channel.friends_received.connect(_on_list)
 	_channel.refused.connect(func(reason: int) -> void: toast.show_message(FriendRules.refusal_text(reason)))
 	_channel.event_received.connect(func(kind: String, display_name: String) -> void:
-		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT, "play": PLAY_FORMAT}.get(kind, "")
+		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT, "play": PLAY_FORMAT,
+				"blocked": BLOCKED_FORMAT, "reported": REPORTED_FORMAT}.get(kind, "")
 		if not format.is_empty():
 			toast.show_message(format % display_name))
 

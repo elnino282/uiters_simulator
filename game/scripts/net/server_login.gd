@@ -90,6 +90,9 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 		account.name = name
 	if _account_of.values().has(account.id):
 		return _refuse(peer_id, LoginRules.Refusal.ALREADY_ONLINE)
+	# A ban set with the moderation CLI (PD-084).
+	if int(accounts.player(account.id).get("banned_until", 0)) > int(Time.get_unix_time_from_system()):
+		return _refuse(peer_id, LoginRules.Refusal.BANNED)
 	_account_of[peer_id] = account.id
 	_previous_login[peer_id] = accounts.touch_login(account.id, int(Time.get_unix_time_from_system()))
 	accounts.set_mssv(account.id, mssv)  # read from the email at every login (G12c)

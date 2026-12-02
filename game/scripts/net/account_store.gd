@@ -14,11 +14,14 @@ extends RefCounted
 ## per award, unique per (player_id, source, ref), `day` the Vietnam day number of DailyRules) and three player columns:
 ## `mssv` (the student number from the UIT email), `drl_total` (a cache of the ledger's sum) and `last_login` (Unix
 ## seconds of the previous login, for the return bonus).
+## Schema 6 (PD-084) adds `blocks(blocker, blocked, created_at)` (one row per player who blocked another),
+## `reports(id, reporter, target, reason, room, context_json, created_at, handled)` (the reporter's room chat at the time)
+## and two player columns, `chat_muted_until` and `banned_until` (Unix seconds; 0 for none), set by the moderation CLI.
 ## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 5
+const SCHEMA_VERSION := 6
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -53,7 +56,9 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		progress_json TEXT NOT NULL DEFAULT '',
 		mssv TEXT NOT NULL DEFAULT '',
 		drl_total INTEGER NOT NULL DEFAULT 0,
-		last_login INTEGER NOT NULL DEFAULT 0)""")
+		last_login INTEGER NOT NULL DEFAULT 0,
+		chat_muted_until INTEGER NOT NULL DEFAULT 0,
+		banned_until INTEGER NOT NULL DEFAULT 0)""")
 	_exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", [str(SCHEMA_VERSION)])
 	_migrate()
 	_exec("""CREATE TABLE IF NOT EXISTS scores (
@@ -112,12 +117,27 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		created_at INTEGER NOT NULL,
 		UNIQUE (player_id, source, ref))""")
 	_exec("CREATE INDEX IF NOT EXISTS drl_by_day ON drl_events (player_id, day)")
+	_exec("""CREATE TABLE IF NOT EXISTS blocks (
+		blocker INTEGER NOT NULL REFERENCES players(id),
+		blocked INTEGER NOT NULL REFERENCES players(id),
+		created_at INTEGER NOT NULL,
+		PRIMARY KEY (blocker, blocked))""")
+	_exec("""CREATE TABLE IF NOT EXISTS reports (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		reporter INTEGER NOT NULL REFERENCES players(id),
+		target INTEGER NOT NULL REFERENCES players(id),
+		reason INTEGER NOT NULL,
+		room TEXT NOT NULL,
+		context_json TEXT NOT NULL,
+		created_at INTEGER NOT NULL,
+		handled INTEGER NOT NULL DEFAULT 0)""")
 	return true
 
 
 ## Schema 1 (G3) → 2 (G5): adds players.progress_json; existing accounts keep their rows and start without progress.
 ## Schema 2 → 3 (G6b) only adds the scores table and 3 → 4 (G9) the rating, match and friendship tables (created in
 ## open()). 4 → 5 (G12) adds the players columns mssv, drl_total and last_login; the ledger table is created in open().
+## 5 → 6 (PD-084) adds the players columns chat_muted_until and banned_until; blocks and reports are created in open().
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
 	if schema_version() < 2 and not columns.has("progress_json"):
@@ -129,6 +149,11 @@ func _migrate() -> void:
 			_exec("ALTER TABLE players ADD COLUMN drl_total INTEGER NOT NULL DEFAULT 0")
 		if not columns.has("last_login"):
 			_exec("ALTER TABLE players ADD COLUMN last_login INTEGER NOT NULL DEFAULT 0")
+	if schema_version() < 6:
+		if not columns.has("chat_muted_until"):
+			_exec("ALTER TABLE players ADD COLUMN chat_muted_until INTEGER NOT NULL DEFAULT 0")
+		if not columns.has("banned_until"):
+			_exec("ALTER TABLE players ADD COLUMN banned_until INTEGER NOT NULL DEFAULT 0")
 	_exec("UPDATE meta SET value = ? WHERE key = 'schema_version'", [str(SCHEMA_VERSION)])
 
 
@@ -179,7 +204,7 @@ func set_name(id: int, name: String) -> void:
 ## The row of account `id` (empty if none).
 func player(id: int) -> Dictionary:
 	var rows := _select("""SELECT id, google_sub, name, major, avatar_json, created_at, progress_json, mssv, drl_total,
-		last_login FROM players WHERE id = ?""", [id])
+		last_login, chat_muted_until, banned_until FROM players WHERE id = ?""", [id])
 	return rows[0] if not rows.is_empty() else {}
 
 
@@ -474,6 +499,85 @@ func requests_to(id: int) -> Array[Dictionary]:
 func requests_from(id: int) -> Array[Dictionary]:
 	return _people("""SELECT p.id AS player_id, p.name AS name FROM friendships f JOIN players p ON p.id = f.user_b
 		WHERE f.user_a = ? AND f.status = 0 ORDER BY f.created_at, p.id""", [id])
+
+
+# --- moderation (PD-084): blocks between players, reports, chat mutes and bans ---
+
+## `blocker` blocks `blocked`; what was between them (a friendship, a request) goes. False if already blocked.
+func block(blocker: int, blocked: int, at: int) -> bool:
+	if blocker == blocked or blocks(blocker, blocked):
+		return false
+	return transaction(func() -> bool:
+		_exec("DELETE FROM friendships WHERE (user_a = ? AND user_b = ?) OR (user_a = ? AND user_b = ?)",
+				[blocker, blocked, blocked, blocker])
+		return _exec("INSERT INTO blocks (blocker, blocked, created_at) VALUES (?, ?, ?)", [blocker, blocked, at]))
+
+
+func unblock(blocker: int, blocked: int) -> bool:
+	if not blocks(blocker, blocked):
+		return false
+	return _exec("DELETE FROM blocks WHERE blocker = ? AND blocked = ?", [blocker, blocked])
+
+
+## Whether `blocker` blocked `blocked` (one direction).
+func blocks(blocker: int, blocked: int) -> bool:
+	return not _select("SELECT 1 AS x FROM blocks WHERE blocker = ? AND blocked = ?", [blocker, blocked]).is_empty()
+
+
+## The accounts `id` blocked and those that blocked `id`: what it must not hear from or reach.
+func block_ties(id: int) -> Array[int]:
+	var out: Array[int] = []
+	for row: Dictionary in _select("""SELECT blocked AS other FROM blocks WHERE blocker = ?
+			UNION SELECT blocker AS other FROM blocks WHERE blocked = ?""", [id, id]):
+		out.append(int(row.other))
+	return out
+
+
+## The accounts `id` blocked: [{player_id, name}], by name.
+func blocked_by(id: int) -> Array[Dictionary]:
+	return _people("""SELECT p.id AS player_id, p.name AS name FROM blocks b JOIN players p ON p.id = b.blocked
+		WHERE b.blocker = ? ORDER BY p.name, p.id""", [id])
+
+
+## Saves a report and returns its id (0 if it failed).
+func add_report(reporter: int, target: int, reason: int, room: String, context_json: String, at: int) -> int:
+	if not _exec("INSERT INTO reports (reporter, target, reason, room, context_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+			[reporter, target, reason, room, context_json, at]):
+		return 0
+	var rows := _select("SELECT last_insert_rowid() AS id")
+	return int(rows[0].id) if not rows.is_empty() else 0
+
+
+## Reports, oldest first, with both players' names: [{id, reporter, reporter_name, target, target_name, reason,
+## room, context_json, created_at, handled}]. Only the open ones unless `all`.
+func reports(all: bool = false) -> Array:
+	return _select("""SELECT r.id AS id, r.reporter AS reporter, a.name AS reporter_name, r.target AS target,
+		t.name AS target_name, r.reason AS reason, r.room AS room, r.context_json AS context_json,
+		r.created_at AS created_at, r.handled AS handled
+		FROM reports r JOIN players a ON a.id = r.reporter JOIN players t ON t.id = r.target
+		WHERE r.handled = 0 OR ? ORDER BY r.id""", [1 if all else 0])
+
+
+func set_report_handled(id: int) -> bool:
+	if _select("SELECT 1 AS x FROM reports WHERE id = ?", [id]).is_empty():
+		return false
+	return _exec("UPDATE reports SET handled = 1 WHERE id = ?", [id])
+
+
+## Until when (Unix seconds) the account may not chat; 0 for none.
+func set_chat_muted_until(id: int, until: int) -> bool:
+	return not player(id).is_empty() and _exec("UPDATE players SET chat_muted_until = ? WHERE id = ?", [until, id])
+
+
+## Until when (Unix seconds) the account may not log in; 0 for none.
+func set_banned_until(id: int, until: int) -> bool:
+	return not player(id).is_empty() and _exec("UPDATE players SET banned_until = ? WHERE id = ?", [until, id])
+
+
+## Accounts whose name contains `part` (case ignored): [{id, name, last_login, chat_muted_until, banned_until}].
+func find_players(part: String) -> Array:
+	return _select("""SELECT id, name, last_login, chat_muted_until, banned_until FROM players
+		WHERE lower(name) LIKE ? ORDER BY name, id LIMIT 50""", ["%" + part.to_lower() + "%"])
 
 
 func _people(sql: String, bindings: Array) -> Array[Dictionary]:

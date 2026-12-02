@@ -97,6 +97,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/touch_controls_test.gd | Touch c
 suite | 1 | --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd | Touch UI conversion across onboarding, HUD, menus, minigames, and classroom (Figma A00-A42)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
+suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI, server: block, report, mute, ban; mini card, hidden chat, Đã chặn; PD-084)
 suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_frontage_test.gd | Gate frontage (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/toa_a_forecourt_test.gd | Toa A forecourt (main scene)

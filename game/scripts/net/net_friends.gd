@@ -4,7 +4,9 @@ extends Node
 ## same on the server and on every client. Client → server: ask for the list, send a request to a room member by
 ## name, answer a request, remove a friend or a request, invite a friend into the match lobby. Server → client: the
 ## whole list (friends with where they are, requests in both directions), a refusal, and a short event (someone
-## asked, someone accepted, a friend invites to play). No rules here: ServerFriends decides, FriendsWiring shows.
+## asked, someone accepted, a friend invites to play). Moderation (PD-084) rides the same channel: block or report a
+## member of the room (by peer), lift a block (by account); the list carries the blocked players and the events confirm.
+## No rules here: ServerFriends and ServerModeration decide, FriendsWiring shows.
 
 ## Server side.
 signal list_requested(peer_id: int)
@@ -12,12 +14,15 @@ signal friend_requested(peer_id: int, display_name: String)
 signal answered(peer_id: int, account_id: int, accept: bool)
 signal removal_requested(peer_id: int, account_id: int)
 signal invite_requested(peer_id: int, account_id: int)
-## Client side: {friends: [{id, name, online, room, here, peer}], incoming: [{id, name}], outgoing: [{id, name}]};
-## `here` is true and `peer` the friend's peer id when it is in the player's room.
+signal block_requested(peer_id: int, target: int)
+signal unblock_requested(peer_id: int, account_id: int)
+signal report_requested(peer_id: int, target: int, reason: int)
+## Client side: {friends: [{id, name, online, room, here, peer}], incoming: [{id, name}], outgoing: [{id, name}],
+## blocked: [{id, name}]}; `here` is true and `peer` the friend's peer id when it is in the player's room.
 signal friends_received(data: Dictionary)
 signal refused(reason: int)
-## "asked" (someone sent a request), "accepted" (someone accepted one) or "play" (a friend invites to play), with
-## that player's name.
+## "asked" (someone sent a request), "accepted" (someone accepted one), "play" (a friend invites to play), "blocked"
+## (the player's block is saved) or "reported" (its report is saved), with that player's name.
 signal event_received(kind: String, display_name: String)
 
 
@@ -39,6 +44,20 @@ func remove(account_id: int) -> void:
 
 func invite(account_id: int) -> void:
 	_invite.rpc_id(1, account_id)
+
+
+## Blocks the room member `peer` (PD-084).
+func block(peer: int) -> void:
+	_block.rpc_id(1, peer)
+
+
+func unblock(account_id: int) -> void:
+	_unblock.rpc_id(1, account_id)
+
+
+## Reports the room member `peer` for `reason` (ModerationRules.Reason).
+func report(peer: int, reason: int) -> void:
+	_report.rpc_id(1, peer, reason)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -69,6 +88,24 @@ func _remove(account_id: int) -> void:
 func _invite(account_id: int) -> void:
 	if multiplayer.is_server():
 		invite_requested.emit(multiplayer.get_remote_sender_id(), account_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _block(peer: int) -> void:
+	if multiplayer.is_server():
+		block_requested.emit(multiplayer.get_remote_sender_id(), peer)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _unblock(account_id: int) -> void:
+	if multiplayer.is_server():
+		unblock_requested.emit(multiplayer.get_remote_sender_id(), account_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _report(peer: int, reason: int) -> void:
+	if multiplayer.is_server():
+		report_requested.emit(multiplayer.get_remote_sender_id(), peer, reason)
 
 
 # --- server → client ---

@@ -11,6 +11,9 @@ var _panel: ChatPanel
 var _player: Callable
 ## Returns the level's LevelPresence, or null outside a shared interior.
 var _presence: Callable
+## Peers whose chat the player hid (MiniCard's Ẩn tin, or a report; PD-084). Peer ids change with each join, so a room
+## change clears it.
+var _hidden: Dictionary[int, bool] = {}
 
 
 func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: BubbleArranger, player: Callable,
@@ -27,10 +30,25 @@ func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: Bubb
 		arranger.source = speakers_here
 	if touch_hud != null:
 		panel.unread_changed.connect(touch_hud.set_chat_unread)
+	net.room_joined.connect(func(_code: String) -> void: _hidden.clear())
+
+
+## Hides (or shows again) what the peer says, for this player only.
+func set_hidden(peer_id: int, hidden: bool) -> void:
+	if hidden:
+		_hidden[peer_id] = true
+	else:
+		_hidden.erase(peer_id)
+
+
+func is_hidden(peer_id: int) -> bool:
+	return _hidden.has(peer_id)
 
 
 ## Adds the message to the log and shows it in a bubble over the sender.
 func _on_chat_received(sender_id: int, display_name: String, text: String) -> void:
+	if _hidden.has(sender_id):
+		return
 	_panel.add_message(display_name, text, not _net.is_me(sender_id))
 	if _net.is_me(sender_id):
 		var player := _player.call() as Player

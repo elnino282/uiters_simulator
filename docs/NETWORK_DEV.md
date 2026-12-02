@@ -236,3 +236,22 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    "Bạn bè · đang rảnh".
 9. Decline a request, then send one back at once from the declined side: it must wait 10 minutes. Send and cancel
    4 times in a row: the fourth is blocked.
+
+## 7. Blocking, reporting and the moderation CLI (PD-084)
+
+1. Two windows in the room UIT as in section 6. Window 1: click window 2's player, press **Ẩn tin**: window 2's
+   messages no longer show in window 1 (log and bubble); **Hiện tin** brings them back.
+2. Window 1: **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
+   cannot send window 1 a friend request ("Không gửi được tới người này"). Window 1's Bạn bè tab lists window 2 under
+   "Đã chặn"; **Bỏ chặn** lifts it.
+3. Window 2 says something, then window 1 reports it (**Báo cáo**, a reason): "Đã gửi báo cáo…".
+4. With the server's database (the server may keep running):
+
+   ```sh
+   godot --headless --path game --script res://scripts/net/moderation_cli.gd -- --db <file> reports
+   godot --headless --path game --script res://scripts/net/moderation_cli.gd -- --db <file> mute <account> 1
+   ```
+
+   `reports` shows the report with the room's chat; `find <name>` gives an account id; after `mute`, that player's next
+   message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login. On the VPS the
+   same commands run through `deploy/ctl.sh mod <command>`.

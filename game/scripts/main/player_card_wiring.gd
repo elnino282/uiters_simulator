@@ -2,18 +2,23 @@ class_name PlayerCardWiring
 extends RefCounted
 ## The mini card over another player (G12c): the picker finds a member under the pointer, the server sends that
 ## member's card (NetClient.profile_received), the MiniCard shows it beside the member; "Kết bạn" sends a friend
-## request by name (the friends channel of G10). Only in a room, while exploring.
+## request by name (the friends channel of G10). Only in a room, while exploring. Safety (PD-084): Ẩn tin hides
+## the member's chat here (ChatWiring); Chặn and Báo cáo go to the server, and hide the member's chat at once too.
 
 const REQUEST_SENT := "Đã gửi lời mời kết bạn tới %s"
+const HIDDEN_FORMAT := "Đã ẩn tin nhắn của %s"
+const SHOWN_FORMAT := "Đã hiện lại tin nhắn của %s"
 
 var _net: NetClient
 var _picker: PlayerPicker
 var _card: MiniCard
 var _toast: Toast
 var _near := Vector2.ZERO
+var _chat: ChatWiring
 
 
-func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast) -> void:
+func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, chat: ChatWiring = null) -> void:
+	_chat = chat
 	_net = net
 	_picker = picker
 	_card = card
@@ -24,11 +29,27 @@ func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast) -
 	picker.released.connect(card.hide)
 	net.profile_received.connect(func(profile: Dictionary) -> void:
 		if int(profile.get("peer", 0)) == _picker.current:
-			_card.show_profile(profile, _near))
+			var shown := profile.duplicate()
+			shown["hidden"] = _chat != null and _chat.is_hidden(int(profile.get("peer", 0)))
+			_card.show_profile(shown, _near))
 	card.friend_requested.connect(func(display_name: String) -> void:
 		if net.friends != null and not display_name.is_empty():
 			net.friends.send_request(display_name)
 			toast.show_message(REQUEST_SENT % display_name))
+	card.hide_toggled.connect(func(peer_id: int, hidden: bool) -> void:
+		if _chat != null:
+			_chat.set_hidden(peer_id, hidden)
+			toast.show_message((HIDDEN_FORMAT if hidden else SHOWN_FORMAT) % str(card.profile.get("name", ""))))
+	card.block_requested.connect(func(peer_id: int, _display_name: String) -> void:
+		if net.friends != null:
+			net.friends.block(peer_id)
+		if _chat != null:
+			_chat.set_hidden(peer_id, true))
+	card.report_requested.connect(func(peer_id: int, _display_name: String, reason: int) -> void:
+		if net.friends != null:
+			net.friends.report(peer_id, reason)
+		if _chat != null:
+			_chat.set_hidden(peer_id, true))
 
 
 ## The members a pointer can pick in the level the player is in: [peer_id, world position] of each one drawn here.

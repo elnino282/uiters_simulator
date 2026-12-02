@@ -109,7 +109,7 @@ func _test_request_and_duplicates() -> void:
 	_friends("A").request_list()
 	check(await _listed("A", 1), "a logged-in player gets its list")
 	check_eq(lists["G"].size(), 0, "the guest gets none")
-	check_eq(lists["A"][-1][0], {"friends": [], "incoming": [], "outgoing": []}, "and it is empty at first")
+	check_eq(lists["A"][-1][0], {"friends": [], "incoming": [], "outgoing": [], "blocked": []}, "and it is empty at first")
 
 	_friends("A").send_request("Nobody Here")
 	check(await _refused("A", 1), "an unknown name is refused")

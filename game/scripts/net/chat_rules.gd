@@ -6,7 +6,7 @@ extends RefCounted
 ## Blocked words are matched as whole words, ignoring case, and replaced by MASK. Pure functions; ServerChat keeps the
 ## per-player buckets.
 
-enum Refusal { NONE, EMPTY, TOO_LONG, TOO_FAST }
+enum Refusal { NONE, EMPTY, TOO_LONG, TOO_FAST, MUTED }
 
 const MAX_LENGTH := 120
 const RATE_PER_SECOND := 1.0

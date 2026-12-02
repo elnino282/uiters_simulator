@@ -3,14 +3,25 @@ extends PanelContainer
 ## The mini student card over another player (G12c; Figma 27 "Thẻ thu nhỏ" 208:4223, half scale): the shared
 ## StudentCard with that player's name, major, MSSV and Khoá, then the game's line (year badge, title, ĐRL) and
 ## "Kết bạn" when the two are not friends yet ("Đã là bạn", "Đã gửi lời mời" otherwise). It stands beside the player,
-## inside the screen's safe margin. Only a view: `friend_requested` asks the shell to send the request.
+## inside the screen's safe margin. A second row keeps the player safe (PD-084): Ẩn tin hides that player's chat for
+## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons.
+## Only a view: the signals ask the shell to send the request, hide the chat or report.
 
 signal friend_requested(display_name: String)
+signal hide_toggled(peer_id: int, hidden: bool)
+signal block_requested(peer_id: int, display_name: String)
+signal report_requested(peer_id: int, display_name: String, reason: int)
 
 const FRIEND := "Đã là bạn"
 const PENDING := "Đã gửi lời mời"
 const ADD := "Kết bạn"
 const CLOSE_HINT := "Nhấn ra ngoài để đóng"
+const HIDE := "Ẩn tin"
+const UNHIDE := "Hiện tin"
+const BLOCK := "Chặn"
+const BLOCK_CONFIRM := "Bấm lần nữa để chặn"
+const REPORT := "Báo cáo"
+const REPORT_CANCEL := "Hủy"
 const LINE_FORMAT := "%s · %d ĐRL"
 const SAFE := Rect2(8, 8, 624, 344)
 const GAP := 14.0
@@ -25,6 +36,12 @@ var _line: Label
 var _title: Label
 var _add: Button
 var _state: Label
+var _safety: HBoxContainer
+var _reasons: HBoxContainer
+var _hide: Button
+var _block: Button
+var _hidden: bool = false
+var _block_armed: bool = false
 
 
 func _ready() -> void:
@@ -70,12 +87,48 @@ func _ready() -> void:
 	hint.text = CLOSE_HINT
 	hint.theme_type_variation = &"OnlineMeta"
 	actions.add_child(hint)
+	_safety = HBoxContainer.new()
+	_safety.name = "Safety"
+	_safety.add_theme_constant_override(&"separation", 4)
+	rows.add_child(_safety)
+	_hide = _small_button("Hide", HIDE, func() -> void:
+		_hidden = not _hidden
+		_hide.text = UNHIDE if _hidden else HIDE
+		hide_toggled.emit(peer(), _hidden))
+	_block = _small_button("Block", BLOCK, func() -> void:
+		if not _block_armed:
+			_block_armed = true
+			_block.text = BLOCK_CONFIRM
+			return
+		block_requested.emit(peer(), str(profile.get("name", "")))
+		hide())
+	_small_button("Report", REPORT, func() -> void:
+		_safety.hide()
+		_reasons.show())
+	_reasons = HBoxContainer.new()
+	_reasons.name = "Reasons"
+	_reasons.add_theme_constant_override(&"separation", 4)
+	_reasons.hide()
+	rows.add_child(_reasons)
+	for reason: int in ModerationRules.REASON_TEXT:
+		_small_button("Reason%d" % reason, ModerationRules.reason_text(reason), func() -> void:
+			report_requested.emit(peer(), str(profile.get("name", "")), reason)
+			hide(), _reasons)
+	_small_button("Cancel", REPORT_CANCEL, func() -> void:
+		_reasons.hide()
+		_safety.show(), _reasons)
 
 
 ## Shows another player's card beside `near` (its head on the screen): {peer, name, major, mssv, cohort, badge,
-## title, drl, avatar_json, friend ("none" | "pending" | "friend")}.
+## title, drl, avatar_json, friend ("none" | "pending" | "friend"), hidden (its chat is hidden here)}.
 func show_profile(data: Dictionary, near: Vector2) -> void:
 	profile = data
+	_hidden = bool(data.get("hidden", false))
+	_hide.text = UNHIDE if _hidden else HIDE
+	_block_armed = false
+	_block.text = BLOCK
+	_safety.show()
+	_reasons.hide()
 	_card.show_card({"name": str(data.get("name", "")), "major": MAJORS.name_of(StringName(str(data.get("major", "")))),
 			"mssv": str(data.get("mssv", "")), "cohort": int(data.get("cohort", 0))})
 	_card.show_look(AvatarLook.from_json(str(data.get("avatar_json", "")), load("res://data/avatar/avatar_catalog.tres")))
@@ -106,6 +159,18 @@ func _show_friend(state: String) -> void:
 	_add.visible = state == "none"
 	_state.visible = state != "none"
 	_state.text = FRIEND if state == "friend" else PENDING
+
+
+## A button in the safety row (or `parent`), named `node_name`.
+func _small_button(node_name: String, text: String, action: Callable, parent: Control = null) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.theme_type_variation = &"OnlineButton"
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	(parent if parent != null else _safety).add_child(button)
+	return button
 
 
 func _label(font_size: int) -> Label:
