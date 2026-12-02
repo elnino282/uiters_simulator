@@ -1,7 +1,10 @@
 class_name ModerationCli
 extends SceneTree
-## The owner's moderation commands (PD-084), run beside the server on its database:
-##   godot --headless --path game --script res://scripts/net/moderation_cli.gd -- --db <file> <command> [args]
+## The owner's moderation commands (PD-084), run beside the server on its database. The server binary runs them with
+## `--mod` (an exported build ignores `--script` and would start a second server; NetServer hands over to main()):
+##   <server binary> --headless -- --db <file> --mod <command> [args]
+##   godot --headless --path game res://scenes/net/server_main.tscn -- --db <file> --mod <command> [args]
+## The editor can also run this script directly (`--script res://scripts/net/moderation_cli.gd -- --db <file> …`).
 ## On the VPS: deploy/ctl.sh mod <command> [args]. Commands:
 ##   reports [--all]         open reports (all with --all), each with the room's chat lines at the time
 ##   done <report>           marks a report handled
@@ -12,21 +15,27 @@ extends SceneTree
 ##   unban <account>
 ## run() is pure apart from the store, so tests call it directly.
 
+## The server binary's flag that runs a command instead of the server.
+const MOD_FLAG := "--mod"
 const USAGE := """Lệnh: reports [--all] | done <báo cáo> | find <tên> | mute <tài khoản> <giờ> | unmute <tài khoản>
 	| ban <tài khoản> <ngày> | unban <tài khoản>"""
 
 
 func _initialize() -> void:
-	var args := OS.get_cmdline_user_args()
+	quit(main(OS.get_cmdline_user_args()))
+
+
+## Opens the database the user arguments name (`--db`), runs their command, prints the result and returns the exit
+## code (0 done, 1 failed, 2 usage).
+static func main(args: PackedStringArray) -> int:
 	var store := AccountStore.new()
 	if not store.open(NetConfig.db_path(args)):
 		printerr("Không mở được cơ sở dữ liệu %s" % NetConfig.db_path(args))
-		quit(1)
-		return
+		return 1
 	var result := run(store, _command(args), int(Time.get_unix_time_from_system()))
 	print(result[1])
 	store.close()
-	quit(int(result[0]))
+	return int(result[0])
 
 
 ## Runs one command on `store` at Unix time `now`: [exit code, text to print].
@@ -85,15 +94,17 @@ static func _find(store: AccountStore, part: String) -> String:
 	return "\n".join(lines)
 
 
-## The command and its arguments: the user arguments without `--db <file>`.
+## The command and its arguments: what follows `--mod` (the server's other flags come before it), else the user
+## arguments; without `--db <file>` either way.
 static func _command(args: PackedStringArray) -> PackedStringArray:
 	var out := PackedStringArray()
 	var skip := false
-	for arg in args:
+	var from := args.find(MOD_FLAG)
+	for arg in (args.slice(from + 1) if from >= 0 else args):
 		if skip:
 			skip = false
 		elif arg == "--db":
 			skip = true
-		else:
+		elif arg != MOD_FLAG:
 			out.append(arg)
 	return out

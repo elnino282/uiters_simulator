@@ -248,8 +248,8 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
 4. With the server's database (the server may keep running):
 
    ```sh
-   godot --headless --path game --script res://scripts/net/moderation_cli.gd -- --db <file> reports
-   godot --headless --path game --script res://scripts/net/moderation_cli.gd -- --db <file> mute <account> 1
+   godot --headless --path game res://scenes/net/server_main.tscn -- --db <file> --mod reports
+   godot --headless --path game res://scenes/net/server_main.tscn -- --db <file> --mod mute <account> 1
    ```
 
    `reports` shows the report with the room's chat; `find <name>` gives an account id; after `mute`, that player's next

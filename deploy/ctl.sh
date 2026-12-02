@@ -21,7 +21,8 @@ case "$cmd" in
 		ssh -t "$HOST" "source $R/common.sh && compose logs --tail 100 -f $args" ;;
 	mod)
 		# PD-084: the moderation CLI, run by the server binary beside the live server, on the same database.
-		ssh "$HOST" "source $R/common.sh && compose exec -T server /app/uiters_server.x86_64 --headless --script res://scripts/net/moderation_cli.gd -- --db /data/uiters.db $args" ;;
+		# The exported binary ignores --script, so the server's own --mod flag runs the command and quits.
+		ssh "$HOST" "source $R/common.sh && compose exec -T server /app/uiters_server.x86_64 --headless -- --db /data/uiters.db --mod $args" ;;
 	tunnel)
 		if lsof -nP -iTCP:8060 -sTCP:LISTEN >/dev/null 2>&1; then
 			echo "Port 8060 is already in use (a tunnel may already be open): try http://localhost:8060"; exit 1

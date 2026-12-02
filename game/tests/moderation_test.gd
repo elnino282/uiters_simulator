@@ -98,7 +98,33 @@ func _test_cli() -> void:
 	check(ModerationCli.run(store, PackedStringArray(["mute", str(c)]), now) == [2, ModerationCli.USAGE], "A command without its number shows the usage")
 	check(ModerationCli.run(store, PackedStringArray(), now)[0] == 2, "and so does no command")
 	check_eq(ModerationCli._command(PackedStringArray(["--db", "/data/uiters.db", "ban", "4", "1"])), PackedStringArray(["ban", "4", "1"]), "--db and its file are not part of the command")
+	check_eq(ModerationCli._command(PackedStringArray(["--db", "/data/uiters.db", "--mod", "reports"])), PackedStringArray(["reports"]), "nor is --mod")
 	store.close()
+	_test_server_binary()
+
+
+## The server binary runs a command with `-- --mod` and quits before listening (an exported build ignores --script,
+## so this is the path deploy/ctl.sh uses): run the real server scene in a child process.
+func _test_server_binary() -> void:
+	var path := ProjectSettings.globalize_path(MIGRATION_DB.replace("v5", "cli"))
+	DirAccess.remove_absolute(path)
+	var store := AccountStore.new()
+	store.open(path)
+	var a := int(store.find_or_create("t:a", "An").id)
+	var c := int(store.find_or_create("t:c", "Chi").id)
+	store.add_report(a, c, ModerationRules.Reason.SPAM, "UIT", "[]", 1_800_000_000)
+	store.close()
+	var output: Array = []
+	var started := Time.get_ticks_msec()
+	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+			"res://scenes/net/server_main.tscn", "--", "--port", "0", "--db", path, "--mod", "reports"], output, true)
+	var text := "\n".join(PackedStringArray(output))
+	check(code == 0 and text.contains("An (%d) báo cáo Chi (%d)" % [a, c]), "The server scene with --mod prints the reports and exits 0 (code %d)" % code)
+	check(not text.contains("listening on port") and Time.get_ticks_msec() - started < 20000, "without starting a server")
+	code = OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+			"res://scenes/net/server_main.tscn", "--", "--db", path, "--mod", "nonsense"], output, true)
+	check_eq(code, 2, "An unknown command exits with the usage code")
+	DirAccess.remove_absolute(path)
 
 
 func _test_server() -> void:
