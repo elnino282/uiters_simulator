@@ -204,15 +204,38 @@ func _test_settings() -> void:
 	slider.value = 40
 	check_eq(str(page.get_node("%PianoPercent").get(&"text")), "40%", "Moving a slider shows the percent")
 	check(is_equal_approx(AudioServer.get_bus_volume_db(piano_bus), linear_to_db(0.4)), "and is heard at once")
-	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), -1, "Nothing is saved before Lưu")
-	(page.get_node("%Save") as Button).pressed.emit()
-	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), 40, "Lưu keeps it on this device")
+	check(not page.has_node("%Save"), "There is no Lưu button: every change is kept at once")
+	slider.drag_ended.emit(true)
+	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), 40, "Letting go of a slider keeps it on this device")
 	check_eq(str(page.get_node("%Status").get(&"text")), "Đã lưu", "and says so")
+	(page.get_node("%TextLarge") as Button).button_pressed = true
+	check(bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.CHAT_LARGE, false)), "A toggle is kept at once")
+	(page.get_node("%TextNormal") as Button).button_pressed = true
 	slider.value = 0
 	check(AudioServer.is_bus_mute(piano_bus), "Zero mutes the bus")
 	(page.get_node("%Defaults") as Button).pressed.emit()
 	check(int(slider.value) == SettingsPage.DEFAULT_VOLUME and not AudioServer.is_bus_mute(piano_bus), "Khôi phục mặc định puts the default back")
+	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), SettingsPage.DEFAULT_VOLUME, "and keeps it")
+	slider.value = 40
+	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), SettingsPage.DEFAULT_VOLUME, "A slider moved by keys is not written at every step")
+	game.menu.close()
+	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), 40, "but is kept when the page closes")
+	check(game.menu.open(GameMenu.Tab.SETTINGS), "Cài đặt opens again")
+	check_eq(int(slider.value), 40, "with the kept volume")
 	check((page.get_node("%LightOn") as Button).disabled and (page.get_node("%LightOn") as Button).tooltip_text == "Sắp có", "%LightOn is shown locked")
+	check((page.get_node("%LightSoon") as Label).is_visible_in_tree() and (page.get_node("%LightSoon") as Label).text == "Sắp có", "and says Sắp có on screen")
+	var keys: Array[String] = []
+	for i in 5:
+		var row := page.get_node("Columns/Right/Key%d" % i)
+		var caps: Array[String] = []
+		for cap in row.get_children():
+			if cap.name.begins_with("Cap"):
+				caps.append(str(cap.get(&"text")))
+		keys.append("%s %s" % [str((row.get_node("Label") as Label).text), " ".join(caps)])
+	check_eq(keys, ["Di chuyển W A S D", "Tương tác E", "Bản đồ M", "Nhiệm vụ / Tủ đồ Tab I", "Chat T Enter"], "The keys listed are the game's keys")
+	for i in 5:
+		var row := page.get_node("Columns/Right/Key%d" % i) as Control
+		check(row.get_combined_minimum_size().x <= row.size.x + 0.5, "Key row %d fits its column" % i)
 	check(not (page.get_node("%TextLarge") as Button).disabled, "Cỡ chữ chat is live (chat audit P1-8)")
 	var left := page.get_node("Columns/Left") as Control
 	check(left.get_combined_minimum_size().y <= left.size.y and page.get_node("%ChatPresence").is_visible_in_tree(),
@@ -232,7 +255,11 @@ func _test_settings() -> void:
 	check(not calibration.visible and LocalSettings.new(TEST_SETTINGS).piano_offset_ms() == 55, "Its result is saved on this device")
 	check_eq(str(page.get_node("%Offset").get(&"text")), "Độ trễ âm thanh: +55 ms", "and shows in Cài đặt")
 	var asked := record(game.menu_pages.logout_requested)
-	check(not asked.is_empty() or (page.get_node("%Logout") as Button).text == "Đăng xuất", "Đăng xuất is there")
+	var logout := page.get_node("%Logout") as Button
+	check_eq(logout.text, "Đăng xuất", "Đăng xuất is there")
+	logout.pressed.emit()
+	check(asked.is_empty() and logout.text == SettingsPage.LOGOUT_CONFIRM, "Its first press only asks again")
+	check(not (page.get_node("%SwitchRoom") as Control).visible, "Đổi phòng is hidden outside a room")
 	game.menu.close()
 	AudioServer.set_bus_volume_db(piano_bus, 0.0)
 

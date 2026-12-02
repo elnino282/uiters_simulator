@@ -349,10 +349,10 @@ func _test_chat_settings() -> void:
 	check((page.get_node("%TextLarge") as Button).button_pressed and not (page.get_node("%TextLarge") as Button).disabled, "Cài đặt shows the saved chat text size, no longer locked")
 	check(not (page.get_node("%ChatBubbles") as Button).button_pressed and not (page.get_node("%ChatPresence") as Button).button_pressed, "and the chat toggles")
 	page.restore_defaults()
-	page.save()
 	var saved := LocalSettings.new(path)
 	check(changed.size() == 1 and not bool(saved.value(SettingsPage.SECTION, SettingsPage.CHAT_LARGE, true))
-			and bool(saved.value(SettingsPage.SECTION, SettingsPage.CHAT_BUBBLES, false)), "Lưu saves the defaults back and says the chat settings changed")
+			and bool(saved.value(SettingsPage.SECTION, SettingsPage.CHAT_BUBBLES, false)), "Khôi phục mặc định saves the defaults back and says the chat settings changed once")
+	check(not (page.get_node("%TextLarge") as Button).button_pressed, "and shows them")
 	cell.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 

@@ -32,6 +32,8 @@ signal profile_refused(reason: LoginRules.Refusal)
 ## The account's progress (GameState JSON) and look, after login and after each reported quest event (G5).
 signal progress_received(progress_json: String, avatar_json: String)
 signal login_refused(reason: LoginRules.Refusal)
+## A session token to log in with next time (PD-088); the shell's SessionWiring keeps it.
+signal session_received(token: String)
 ## Join protocol (relayed from the NetLobby).
 signal room_info(count: int, names: PackedStringArray)
 signal room_joined(code: String)
@@ -90,8 +92,11 @@ var away: bool:
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## The server completed the version handshake of this connection.
 var _accepted: bool = false
+## Logout was sent (PD-088): the server closes the connection, which is then not a lost connection.
+var _logging_out: bool = false
 ## What this session logged in with, [kind, value], and the room it joined last, [display name, code]: kept in memory
-## so that a lost connection can be picked up (ConnectionWiring). Never written to disk.
+## so that a lost connection can be picked up (ConnectionWiring). After a Google login it holds the session token
+## instead of the ID token, which expires after an hour (PD-088). SessionWiring alone may write the token to disk.
 var _last_login: Array = []
 var _last_room: Array = []
 ## The display name of the last join or create request.
@@ -135,6 +140,7 @@ func connect_to(url: String) -> Error:
 	api.multiplayer_peer = peer
 	outdated = false
 	_accepted = false
+	_logging_out = false
 	api.auth_callback = _on_auth
 	api.peer_authenticating.connect(func(id: int) -> void: api.send_auth(id, NetProtocol.hello()))
 	api.connected_to_server.connect(_on_connected)
@@ -147,7 +153,8 @@ func connect_to(url: String) -> Error:
 			[lobby.refused, _on_refused], [lobby.member_count_changed, _on_member_count],
 			[lobby.round_result_received, _on_round_result], [lobby.board_received, _on_board],
 			[lobby.daily_received, _on_daily], [lobby.drl_received, _on_drl],
-			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile]]:
+			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile],
+			[lobby.session_received, _on_session]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -171,6 +178,21 @@ func login_dev(display_name: String) -> void:
 	_last_login = [NetLobby.LOGIN_DEV, display_name]
 	if is_online():
 		lobby.request_login(NetLobby.LOGIN_DEV, display_name)
+
+
+## Logs in with a session token from an earlier login (PD-088).
+func login_session(token: String) -> void:
+	_last_login = [NetLobby.LOGIN_SESSION, token]
+	if is_online():
+		lobby.request_login(NetLobby.LOGIN_SESSION, token)
+
+
+## Logs out for good (PD-088): the server deletes the session and closes the connection. Nothing is picked up later.
+func logout() -> void:
+	if is_online():
+		_logging_out = true
+		lobby.request_logout()
+	forget_session()
 
 
 ## Whether a lost connection can be picked up where it was: this session logged in and was in a room.
@@ -361,7 +383,8 @@ func _on_failed() -> void:
 func _on_lost() -> void:
 	_disconnect_if_same.call_deferred(api)
 	disconnected.emit()
-	connection_lost.emit()
+	if not _logging_out:
+		connection_lost.emit()
 
 
 func _on_room_info(count: int, names: PackedStringArray) -> void:
@@ -396,6 +419,13 @@ func _on_daily(state_json: String) -> void:
 	var state: Variant = JSON.parse_string(state_json)
 	if state is Dictionary:
 		daily_received.emit(state)
+
+
+## A Google login is picked up later with the session token; a dev login keeps its name, which never expires.
+func _on_session(token: String) -> void:
+	if _last_login.size() == 2 and str(_last_login[0]) == NetLobby.LOGIN_GOOGLE:
+		_last_login = [NetLobby.LOGIN_SESSION, token]
+	session_received.emit(token)
 
 
 func _on_profile(profile_json: String) -> void:

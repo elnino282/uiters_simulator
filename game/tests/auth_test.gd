@@ -4,6 +4,7 @@ extends SceneTreeTest
 ## checked by GoogleIdToken; the JWKS → key conversion; AccountStore on SQLite (memory and a file that survives a
 ## reopen); NetConfig; and a real server: dev login off, joining before login, Google login creating and reloading an
 ## account, one peer per account, refused domains and expired tokens, and the joined name saved to the account.
+## Sessions (PD-088): the stored hash and its expiry, a session login after a Google one, a refused session, logout.
 
 const CLIENT_ID := "test-client.apps.googleusercontent.com"
 const KID := "test-kid"
@@ -18,7 +19,9 @@ func run_tests() -> void:
 	_test_tokens()
 	_test_rules_and_config()
 	_test_store()
+	_test_session_store()
 	await _test_server()
+	await _test_sessions()
 
 
 ## A fresh 2048-bit key; its public half goes through the JWK path (n, e) like Google's keys do.
@@ -224,6 +227,93 @@ func _test_server() -> void:
 	check(await _wait(func() -> bool: return b_in.size() == 1), "An older account logs in")
 	check_eq(b_in[0][0] if not b_in.is_empty() else "", "Trần Văn An", "and its untouched default name is put family name first")
 	check_eq(server.accounts.player(server.login.account_of(_peer_of(server, clients[1]))).get("name"), "Trần Văn An", "and stored that way")
+	NetTestSupport.cleanup(server, clients)
+
+
+func _test_session_store() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	check_eq(AccountStore.SCHEMA_VERSION, 7, "Schema 7 adds the sessions table")
+	var id: int = store.find_or_create("google:9", "Lan").id
+	var hash := "abc".sha256_text()
+	check(store.create_session(id, hash, 1000, 100), "A session is stored by its hash")
+	check_eq(store.session_player(hash, 500), id, "A valid session finds its account")
+	check_eq(store.session_player(hash, 1000), 0, "A session is not accepted once it expired")
+	check_eq(store.session_player("other".sha256_text(), 500), 0, "An unknown token finds nothing")
+	store.extend_session(hash, 5000)
+	check_eq(store.session_player(hash, 2000), id, "Extending moves the expiry on")
+	store.create_session(id, "old".sha256_text(), 150, 100)
+	store.create_session(id, "new".sha256_text(), 9000, 200)
+	check_eq(store.session_count(), 2, "Adding a session drops the expired ones")
+	store.delete_session(hash)
+	check_eq(store.session_player(hash, 2000), 0, "A deleted session is gone")
+	store.close()
+
+
+## A Google login hands out a session token; it logs in without Google (and a lost connection picks up with it), moves
+## its expiry on, survives no logout, and an unknown or expired one is refused.
+func _test_sessions() -> void:
+	var server := (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
+	server.name = "Server"
+	server.start_on_ready = false
+	server.port = 20000 + randi() % 20000
+	server.client_id = CLIENT_ID
+	var keys := GoogleKeys.new()
+	keys.fetch_enabled = false
+	keys.set_keys({KID: _public})
+	server.google_keys = keys
+	server.add_child(keys)
+	root.add_child(server)
+	server.start()
+	var clients: Array = [NetTestSupport.make_client(self, "SessionA"), NetTestSupport.make_client(self, "SessionB")]
+	var a := clients[0].net as NetClient
+	var b := clients[1].net as NetClient
+	var a_session := record(a.session_received)
+	var a_in := record(a.logged_in)
+	a.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return a.is_online()), "A connects")
+	a.login_google(_token(_claims({"sub": "s1"})))
+	check(await _wait(func() -> bool: return a_session.size() == 1), "A Google login gets a session token")
+	var token: String = a_session[0][0] if not a_session.is_empty() else ""
+	check_eq(token.length(), 64, "32 random bytes, in hex")
+	check_eq(server.accounts.session_count(), 1, "The server stores one session")
+	check_eq(server.accounts.session_player(token, int(Time.get_unix_time_from_system())), 0, "but never the token itself")
+	check_eq(a._last_login, [NetLobby.LOGIN_SESSION, token], "A lost connection would be picked up with the session, not the ID token")
+	a.disconnect_from_server()
+	check(await _wait(func() -> bool: return server.login._account_of.is_empty()), "A leaves")
+	var b_in := record(b.logged_in)
+	var b_refused := record(b.login_refused)
+	b.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return b.is_online()), "B connects (a reload of the page)")
+	b.login_session("not-a-token")
+	check(await _wait(func() -> bool: return b_refused.size() == 1), "An unknown session is refused")
+	check_eq(b_refused[0][0] if not b_refused.is_empty() else -1, LoginRules.Refusal.SESSION_EXPIRED, "as expired")
+	var b_session := record(b.session_received)
+	b.login_session(token)
+	check(await _wait(func() -> bool: return b_in.size() == 1), "The saved session logs in without Google")
+	check_eq(b_in[0][0] if not b_in.is_empty() else "", "Nguyễn Văn A", "into the same account")
+	check(b_session.is_empty(), "and keeps its token: no new one is handed out")
+	var hash := token.sha256_text()
+	var rows := server.accounts._select("SELECT expires_at FROM sessions WHERE token_hash = ?", [hash])
+	var expires: int = int(rows[0].expires_at) if not rows.is_empty() else 0
+	check(expires >= int(Time.get_unix_time_from_system()) + (ServerLogin.SESSION_DAYS - 1) * 86400, "The expiry moves 30 days on")
+	a.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return a.is_online()), "A connects again")
+	var a_refused := record(a.login_refused)
+	a.login_session(token)
+	check(await _wait(func() -> bool: return a_refused.size() == 1), "The session cannot be in the game twice")
+	check_eq(a_refused[0][0] if not a_refused.is_empty() else -1, LoginRules.Refusal.ALREADY_ONLINE, "with that reason")
+	var b_lost := record(b.connection_lost)
+	var b_gone := record(b.disconnected)
+	b.logout()
+	check(await _wait(func() -> bool: return b_gone.size() == 1), "Logout: the server closes the connection")
+	check(b_lost.is_empty(), "which is not a lost connection")
+	check_eq(server.accounts.session_count(), 0, "and the session is deleted")
+	check(not b.can_resume(), "Nothing is picked up after a logout")
+	a.login_session(token)
+	check(await _wait(func() -> bool: return a_refused.size() == 2), "A logged-out session no longer logs in")
+	check_eq(a_refused[1][0] if a_refused.size() > 1 else -1, LoginRules.Refusal.SESSION_EXPIRED, "as expired")
+	check(a_in.size() == 1, "A logged in once only")
 	NetTestSupport.cleanup(server, clients)
 
 
