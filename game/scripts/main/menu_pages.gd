@@ -28,6 +28,9 @@ var friends_in_room := PackedStringArray()
 ## True while the player is in a room online (Cài đặt then offers Đổi phòng).
 var in_room: bool = false
 var friends: FriendsWiring
+## The room's ĐRL and today's challenges for Sổ tay (the shell sets them; either may be null).
+var drl: DrlWiring
+var daily: DailyWiring
 var _calibration: PianoCalibration
 
 
@@ -70,7 +73,8 @@ func fill(tab: GameMenu.Tab) -> void:
 					var item := gameplay.inventory.definition(item_id)
 					if item != null and item.avatar_option == option.id:
 						owned += 1
-			page.show_records(basketball.best_points, piano.best_letter(), elo, owned, catalog.accessories.size())
+			page.show_records(basketball.best_points, piano.best_letter(), elo, owned, catalog.accessories.size(),
+					drl.state if drl != null else {})
 			basketball.versus.request_rating()
 		GameMenu.Tab.SETTINGS:
 			var page := menu.page(tab) as SettingsPage
@@ -78,7 +82,8 @@ func fill(tab: GameMenu.Tab) -> void:
 			page.focus_default()
 
 
-## The first quest that is still running, with its steps; the last quest when all are done.
+## The first quest that is still running, with its steps; once all are done, today's challenges, or else the last
+## quest.
 func _fill_quest(page: NotebookPage) -> void:
 	var tracker := gameplay.quest_tracker
 	var shown: QuestDefinition = null
@@ -86,6 +91,9 @@ func _fill_quest(page: NotebookPage) -> void:
 		shown = quest
 		if tracker.current_objective(quest) != null:
 			break
+	if (shown == null or tracker.current_objective(shown) == null) and daily != null and not daily.challenges.is_empty():
+		page.show_daily(daily.challenges)
+		return
 	if shown == null:
 		page.show_quest("", [])
 		return

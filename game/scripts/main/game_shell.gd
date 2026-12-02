@@ -237,6 +237,8 @@ func _ready() -> void:
 				return []
 			return PlayerCardWiring.members_here(net, _facade.presence if _facade != null and is_instance_valid(_facade) else null)
 	drl = DrlWiring.new(net, toast)
+	menu_pages.drl = drl
+	menu_pages.daily = daily
 	drl.changed.connect(_refresh_bottom_hud)
 	drl.changed.connect(_refresh_wardrobe)
 	if daily != null:

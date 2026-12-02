@@ -237,6 +237,40 @@ func _test_exploration_and_notebook() -> void:
 	var first: Label = page.get_node("%Records").get_child(0).get_child(0)
 	check_eq(first.text, "Ném bóng — kỷ lục —", "A best that does not exist yet shows a dash")
 	game.menu.close()
+	# In a room Thành tích starts with the year and the ĐRL; once the quests are done, today's challenges replace
+	# them (UX audit 2026-12-02).
+	game.drl.state = {"drl": 75, "badge": 1, "today_drl": 12, "today_cap": 60}
+	game.menu.open(GameMenu.Tab.NOTEBOOK)
+	var records := page.get_node("%Records")
+	check_eq(records.get_child_count(), 6, "In a room Thành tích has the ĐRL rows first")
+	check_eq([(records.get_child(0).get_child(0) as Label).text, (records.get_child(1).get_child(0) as Label).text],
+			["Năm 1 · 75 ĐRL", "ĐRL hôm nay +12/60"], "the year with the ĐRL, and today's")
+	await ticks(2)
+	var card := records.get_parent() as Control
+	check(card.get_global_rect().end.y <= page.get_global_rect().end.y, "and the card still fits the page (%s)" % card.get_global_rect())
+	check_eq(str(page.get_node("%QuestTitle").get(&"text")), quest.title, "While the quest runs, Nhiệm vụ keeps it")
+	game.menu.close()
+	game.drl.state = {"drl": 420, "badge": 5, "today_drl": 0, "today_cap": 60}
+	game.menu.open(GameMenu.Tab.NOTEBOOK)
+	check_eq((records.get_child(0).get_child(0) as Label).text, "Tốt nghiệp · 420 ĐRL", "A graduate says so")
+	game.menu.close()
+	game.drl.state = {}
+	page.show_daily([{"text": "Ghé Thư viện", "progress": 0, "target": 1, "done": false},
+			{"text": "Ném trúng 10 quả", "progress": 4, "target": 10, "done": false},
+			{"text": "Chào 3 người", "progress": 3, "target": 3, "done": true}])
+	var steps := page.get_node("%Steps")
+	check_eq(str(page.get_node("%QuestTitle").get(&"text")), "Thử thách hôm nay · 1/3", "Today's challenges have their title")
+	check_eq([(steps.get_child(1).get_child(1) as Label).text, (steps.get_child(2).get_child(1) as Label).text], ["4/10", "Xong"],
+			"each with its progress or Xong")
+	var statuses := gameplay.state.quest_status.duplicate()
+	for done_quest in gameplay.quest_tracker.quests():
+		gameplay.state.quest_status[done_quest.quest_id] = GameState.QuestStatus.COMPLETED
+	game.daily.challenges = [{"text": "Ghé Thư viện", "progress": 1, "target": 1, "done": true}]
+	game.menu.open(GameMenu.Tab.NOTEBOOK)
+	check_eq(str(page.get_node("%QuestTitle").get(&"text")), "Thử thách hôm nay · 1/1", "Once the quests are done, Sổ tay shows them")
+	game.menu.close()
+	game.daily.challenges = []
+	gameplay.state.quest_status = statuses
 	gameplay.state.set_flag(&"map_unlocked")
 	await _tap_key(KEY_M)
 	var side := menu.map_side()
