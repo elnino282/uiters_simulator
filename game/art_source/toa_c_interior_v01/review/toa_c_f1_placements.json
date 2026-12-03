@@ -10,7 +10,7 @@
   [
    "stair_gate_green",
    544,
-   298
+   352
   ],
   [
    "column_stone",
@@ -173,16 +173,16 @@
  "notes": [
   [
    "exit",
-   516,
-   320,
-   56,
-   32,
+   520,
+   336,
+   48,
+   16,
    "Thang A lên T2 (suy luận)"
   ],
   [
    "spawn",
    536,
-   272,
+   312,
    16,
    16,
    "spawn thang A"

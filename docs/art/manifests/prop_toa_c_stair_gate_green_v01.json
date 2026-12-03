@@ -3,13 +3,13 @@
   "asset_id": "prop_toa_c_stair_gate_green_v01",
   "kind": "prop",
   "status": "review",
-  "description": "Green mesh folding gate at the foot of stair A, pulled half way from the west newel post, with cyan newel posts ending the stair's side walls and a floor track across the open half (360 photos of cs.uitmap.site). Origin bottom centre.",
+  "description": "Stair A on T1, reduced to a marker at the lobby's south wall at the owner's request (chat 2026-12-04): the green mesh folding gate closed as one bar between two short cyan posts (the owner's photo of the stair and the 360 photos of cs.uitmap.site), a sliver of the threshold and two step nosings behind it, and a navy plate with a white up arrow, no text. Origin bottom centre.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
-    "width": 72,
+    "width": 56,
     "height": 20,
-    "frame_width": 72,
+    "frame_width": 56,
     "frame_height": 20
   },
   "campus_verified": false,
@@ -21,9 +21,9 @@
       "path": "game/assets/interiors/toa_c/prop_toa_c_stair_gate_green_v01.png",
       "role": "production",
       "dimensions": {
-        "width": 72,
+        "width": 56,
         "height": 20,
-        "frame_width": 72,
+        "frame_width": 56,
         "frame_height": 20
       },
       "transparency": true

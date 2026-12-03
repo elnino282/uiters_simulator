@@ -79,7 +79,9 @@ wing corridors, so the two agree; the other sides are **game-only**.
 | The CLC door in the T1 lobby, left of the entrance | **game-only** (owner's choice for the classroom minigame); the real CLC room is **not verified** | chat 2026-12-04 |
 | T1 corridor signs C111 → C109 → C105, a ground-floor garden with turf, a rockery pond and areca palms | **observed** (K9, K12, K14); the pond is in the west yard (owner, see above) | video |
 | Stair tower B at the east end: two-flight terrazzo stair, louvre walls, folding iron gate to the street at its foot | **observed** (K5–K8, K13) | video |
-| Stair A: one shaft for all floors at the south edge of the lobby, its foot facing the torii; on T1 a flight going up between cyan side walls with a granite threshold | **owner's choice**, real position **inferred**; the side walls and threshold are **game-only** | chat 2026-12-04 |
+| Stair A: one shaft for all floors at the south edge of the lobby, its foot facing the torii | **owner's choice**, real position **inferred** | chat 2026-12-04 |
+| Stair A on T1: a flight going up between two columns, a green mesh folding gate beside it, white benches either side | **observed** (owner's photo of the stair, 360 "Sảnh") | photo, 360 |
+| On T1 the game draws stair A only as a marker at the south wall: the green folding gate closed as one bar between two short cyan posts, a sliver of steps and a plate with an up arrow | **game-only** (owner's request, chat 2026-12-04: the full flight was too big) | chat 2026-12-04 |
 | Room numbers C103/C107/C108–C114/C113 on T1, the T2 corridors, what lies between the two wing corridors | **inferred / unknown** | not filmed |
 
 - Album titles use the 360 scene names (S29). Tòa B is photographed from `loc_toa_b_door` with the title "Tòa nhà B",

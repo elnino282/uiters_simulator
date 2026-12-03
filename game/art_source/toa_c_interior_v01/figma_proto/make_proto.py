@@ -688,27 +688,37 @@ sprite("desk_long", desk_long(), "T1 lobby: long desk with fixed benches, orange
 
 
 def stair_gate_green():
-    """Stair A (360 photo "Sảnh tòa nhà C"): green mesh folding gate at the foot of the flight, pulled half way from
-    the west newel post; the newel posts end the cyan side walls."""
-    im = new(72, 20)
-    for x in (0, 66):                       # newel posts: cyan, light cap
-        R(im, x, 2, x + 5, 19, C2)
-        R(im, x, 2, x + 2, 19, C3)
-        R(im, x, 0, x + 5, 2, N4)
-        R(im, x, 3, x + 5, 3, C1)
-    for x in range(6, 30, 4):               # the pulled part: green lattice between thin tracks
-        for y in range(5, 18):
+    """Stair A on T1, reduced to a marker at the lobby's south edge (owner, chat 2026-12-04): two short cyan posts, the
+    green mesh folding gate closed between them as one horizontal bar (owner's photo of the stair), a sliver of the
+    granite threshold and two step nosings behind it, and a small plate with an up arrow (no text)."""
+    w = 56
+    im = new(w, 20)
+    R(im, 4, 2, w - 5, 9, N3)               # behind the bar: two step nosings going up, then the threshold
+    R(im, 4, 2, w - 5, 2, N2)
+    R(im, 4, 5, w - 5, 5, N2)
+    R(im, 4, 6, w - 5, 6, N4)
+    R(im, 4, 8, w - 5, 9, DS)
+    for x in range(5, w - 5, 4):            # the closed folding gate: green lattice between two rails
+        for y in range(11, 17):
             px(im, x + (y % 4), y, V2)
             px(im, x + 3 - (y % 4), y, V3)
-    R(im, 6, 4, 33, 4, V1)
-    R(im, 6, 18, 33, 18, V1)
-    R(im, 30, 4, 33, 18, V1)                # the folded leading edge
-    R(im, 31, 5, 31, 17, V3)
-    R(im, 34, 18, 65, 18, N2)               # the floor track of the open half
+    R(im, 4, 10, w - 5, 10, V1)
+    R(im, 4, 17, w - 5, 17, V1)
+    R(im, 4, 18, w - 5, 19, N2)             # floor track
+    for x in (0, w - 4):                    # short cyan posts with a light cap
+        R(im, x, 3, x + 3, 19, C2)
+        R(im, x, 3, x + 1, 19, C3)
+        R(im, x, 2, x + 3, 3, N4)
+    cx = w // 2                             # the plate: navy, white up arrow
+    R(im, cx - 5, 0, cx + 4, 10, B1)
+    R(im, cx - 4, 1, cx + 3, 9, B2)
+    for t, half in ((2, 0), (3, 1), (4, 2)):
+        R(im, cx - 1 - half, t, cx + half, t, N4)
+    R(im, cx - 1, 5, cx, 8, N4)
     return outline(im)
 
 
-sprite("stair_gate_green", stair_gate_green(), "T1 stair A: green mesh folding gate, half drawn (360 photos)")
+sprite("stair_gate_green", stair_gate_green(), "T1 stair A marker: closed green folding gate as one bar, up-arrow plate (owner)")
 
 
 def tree_decor_orange():
@@ -1281,26 +1291,6 @@ sprite("stair_up_half", stair_flight(w=36, down=False))
 sprite("stair_a_flight", stair_flight(w=56, h=56, down=True))
 
 
-def stair_a_up(w=72, h=60):
-    """T1 stair A: a flight going up away from the lobby between two cyan side walls with dark handrails; light
-    treads with a shaded nosing, a black granite threshold at the foot (360 photo "Sảnh tòa nhà C")."""
-    im = new(w, h, N4)
-    R(im, 6, 0, w - 7, 5, DS)               # granite threshold
-    speckle(im, (6, 0, w - 7, 5), [N1], 0.3, 71)
-    for i, y in enumerate(range(6, h, 7)):  # treads, each a little further up
-        R(im, 6, y, w - 7, y + 6, N4 if i < 5 else N3)
-        speckle(im, (6, y + 1, w - 7, y + 6), [N3], 0.12, 72 + i)
-        R(im, 6, y, w - 7, y, N2)           # nosing
-        R(im, 6, y + 1, w - 7, y + 1, N3)   # its shadow
-    for x in (0, w - 6):                    # side walls, handrail on the inner edge
-        R(im, x, 0, x + 5, h - 1, C2)
-        R(im, x, 0, x + 5, 0, C3)
-        R(im, x + (5 if x == 0 else 0), 0, x + (5 if x == 0 else 0), h - 1, N1)
-        R(im, x + (4 if x == 0 else 1), 0, x + (4 if x == 0 else 1), h - 1, E2)
-    return im
-
-
-sprite("stair_a_up", stair_a_up(), "T1 stair A: a flight going up between cyan side walls, granite threshold (360 photos)")
 sprite("sunpatch_lobby", (lambda im: (poly(im, [(24, 0), (135, 0), (159, 71), (0, 71)], N4), im)[-1])(new(160, 72)),
        "daylight through the T1 lobby opening (overlay; in game the floor one step lighter)")
 
@@ -1489,11 +1479,11 @@ def build_t1(f="T1"):
         zone(f, "tile_granite_band", gx, SCOR_Y, 4, SWALL_Y - SCOR_Y)
     put(f, "sunpatch_lobby", 80, COR_Y + 3)   # daylight through the opening
     zone(f, "tile_southcap", 0, SWALL_Y, 320, 16)
-    put(f, "stair_a_up", 124, 292)           # stair A going up, opposite the torii (owner; 360 photos)
-    note(f, "exit", 132, 320, 56, 32, "Thang A lên T2 (suy luận)")
-    note(f, "spawn", 152, 272, 16, 16, "spawn thang A")
+    note(f, "exit", 136, 336, 48, 16, "Thang A lên T2 (suy luận)")
+    note(f, "spawn", 152, 312, 16, 16, "spawn thang A")
     put_bottom(f, "torii_gate", 160, 81)    # permanent torii in the entrance opening, under the flags (owner, K16)
-    put_bottom(f, "stair_gate_green", 160, 298)   # green folding gate half drawn at the foot of stair A (360 photos)
+    # stair A opposite the torii (owner), marked only by a bar at the south wall: the closed green folding gate
+    put_bottom(f, "stair_gate_green", 160, SWALL_Y)
     # a hypostyle hall (360 photos "Sảnh tòa nhà C"): two lines of three stone columns either side of the aisle
     # x 104-216, rows of long desks between the columns and the walls, the aisle and the north band kept clear
     for cx in (88, 232):

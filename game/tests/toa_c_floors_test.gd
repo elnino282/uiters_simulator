@@ -6,8 +6,8 @@ extends SceneTreeTest
 ## camera follows the player inside the drawn floor; a door's leads_to points guidance through it. The torii stands on
 ## the way out and one flag image hangs over the lobby; the lobby has six stone columns and six long desks, the aisles
 ## between the desk rows and the lanes along the columns stay walkable, nothing stands either side of the torii, a
-## green gate closes stair A, the courtyard and the fish pond yard stay closed and the palm planter by the pond leaves
-## the lobby's north-west corner open. The shell walks
+## green gate, one bar at the south wall, closes stair A with the floor either side open, the courtyard and the fish
+## pond yard stay closed and the palm planter by the pond leaves the lobby's north-west corner open. The shell walks
 ## campus -> T1 -> classroom -> T1 -> campus through the doors. On the server a member who enters the floor by
 ## another door than the entrance is placed where it stands, not slid there from the entry.
 
@@ -98,7 +98,9 @@ func _test_layout() -> void:
 	check(not _reaches(reached, Vector2(232, 216), 24.0), "and so is the fish pond yard between the wing corridors (owner)")
 	check(_free_box(space, Vector2(424, 140)) and _reaches(reached, Vector2(424, 140), STEP * 1.5), "A player passes the palm planter at the lobby's north-west corner, by the pond")
 	check(_reaches(reached, Vector2(1576, 104), STEP * 1.5) and _reaches(reached, Vector2(40, 328), STEP * 1.5), "Both corridors reach the tower B landing and the far end of the wing")
-	check(_reaches(reached, Vector2(544, 280), STEP * 1.5), "The aisle down the lobby reaches the top of stair A")
+	check(_reaches(reached, Vector2(544, 330), STEP * 1.5), "The aisle down the lobby reaches the stair A bar at the south wall")
+	for side: Vector2 in [Vector2(500, 330), Vector2(588, 330)]:
+		check(_free_box(space, side) and _reaches(reached, side, STEP * 1.5), "The lobby floor beside stair A is open at %s (the stair is only a bar, owner)" % side)
 	# The lobby (360 photos): two lines of three stone columns, rows of long desks on both sides, a green gate on stair A.
 	var props_by_kind := {}
 	for prop in floor.get_node("World/Props").get_children():
@@ -111,8 +113,8 @@ func _test_layout() -> void:
 	for lane: Vector2 in [Vector2(454, 176), Vector2(454, 220), Vector2(454, 268), Vector2(634, 176), Vector2(634, 220), Vector2(634, 268)]:
 		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the lane between the desks and the columns at %s" % lane)
 	var gate := floor.get_node("World/Props/StairGateGreen1") as Node2D
-	check(gate != null and is_equal_approx(gate.global_position.x, 544.0) and absf(gate.global_position.y - 298.0) < 1.0, "The green folding gate stands across the top of stair A")
-	check(not _reaches(reached, Vector2(544, 330), 8.0), "and stair A stays closed")
+	check(gate != null and is_equal_approx(gate.global_position.x, 544.0) and absf(gate.global_position.y - 352.0) < 1.0, "The green folding gate stands as a bar across stair A at the south wall")
+	check(not _reaches(reached, Vector2(544, 350), 4.0), "and stair A stays closed")
 	var entrance_props := floor.get_node("World/Props").get_children().filter(func(n: Node) -> bool:
 		var at := (n as Node2D).global_position
 		return n.name != &"ToriiGate1" and at.x > 384.0 and at.x < 704.0 and at.y < 136.0)
