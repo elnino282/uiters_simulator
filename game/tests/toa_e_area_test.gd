@@ -26,8 +26,7 @@ const FOOTPRINT_BOX := Rect2(Vector2(-120.91, -1426.31), Vector2(315.33, 340.96)
 const IN_FRONT := Vector2(7, -1153)
 const BESIDE_SE := Vector2(155, -1141)
 const BEHIND := Vector2(71, -1308)
-const PROP_BODIES: Array[String] = ["TopiaryLeft", "TopiaryRight", "PalmLeft", "PalmRight", "PalmFar", "Flagpole",
-		"LettersUIT"]
+const PROP_BODIES: Array[String] = ["TopiaryLeft", "TopiaryRight", "PalmLeft", "PalmRight", "PalmFar", "Flagpole"]
 
 var main: Node2D
 var art: Image
@@ -174,6 +173,8 @@ func _test_collision() -> void:
 		check_eq(prop.collision_layer, WORLD_LAYER, "%s blocks the player" % name)
 		check_eq((prop.get_node("Sprite2D") as Sprite2D).texture.resource_path, PROPS, "%s uses the props atlas" % name)
 		check(prop.get_node("Footprint") is CollisionShape2D, "%s has a footprint" % name)
+	# Playtest: the small UIT letters on the Tòa E lawn were removed; the Sân cờ keeps its own large letters.
+	check(not _toa_e().has_node("LettersUIT"), "The Tòa E lawn has no small UIT letters")
 
 
 func _test_locations() -> void:

@@ -1241,7 +1241,7 @@ def build_portraits_48() -> dict[str, Image.Image]:
 	for expr in ("default", "happy", "thinking"):
 		img = make_portrait_canvas(hx("#c7c7b3"), hx("#9b9c91"))
 		px = img.load()
-		skin, shirt, navy, gold = SKIN_TONES["skin_tan"], RAMPS["guard_shirt"], RAMPS["slacks_navy"], RAMPS["gold"]
+		skin, shirt, navy, gold = SKIN_TONES["skin_light"], RAMPS["guard_shirt"], RAMPS["slacks_navy"], RAMPS["gold"]
 		hair = [hx("#8a8f99"), hx("#4b3a4c"), hx("#2b1d2a"), hx("#140c18")]
 		mask: set[tuple[int, int]] = set()
 
