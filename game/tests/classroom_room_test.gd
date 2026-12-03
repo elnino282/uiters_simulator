@@ -2,9 +2,10 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/classroom_room_test.gd
 ## C1 (PD-067, PD-050): the CLC classroom in Tòa C. The level is listed in the shell and shared: its box is the floor
 ## and its entry the front door spawn. The room is 16x22 tiles and fits the fixed 640x360 view, with 36 seats, the
-## screen and its one whiteboard on the front wall, and two doors on the corridor wall that both lead back to the
-## campus. On the campus a door in the Tòa C lobby opening leads in; it and its spawn stand clear of walls and within
-## reach of each other. The shell goes in and out, and two room members see each other inside.
+## screen and its one whiteboard on the front wall, and two doors on the corridor wall that both lead back to the CLC
+## door of the Tòa C T1 lobby (PD-090). On the campus the door in the Tòa C lobby opening leads into that lobby and on
+## to the classroom (LevelExit.leads_to); it and its spawn stand clear of walls and within reach of each other. The
+## shell goes in and out, and two room members see each other inside.
 
 const LEVEL := &"level_toa_c_classroom"
 const INTERIOR := "res://scenes/levels/toa_c_classroom.tscn"
@@ -76,7 +77,7 @@ func _test_room_layout() -> void:
 	check(spawn != null and _free_box(space, spawn.global_position), "The front door spawn is clear of walls and desks")
 	check_eq(facade.exits.size(), 2, "Two doors")
 	for door in facade.exits:
-		check(door.target_level == &"level_campus" and door.target_spawn == &"toa_c_door" and door.prompt == "Ra ngoài", "%s leads out to the Tòa C door" % door.name)
+		check(door.target_level == &"level_toa_c_f1" and door.target_spawn == &"clc_door" and door.prompt == "Ra sảnh", "%s leads out to the CLC door of the T1 lobby" % door.name)
 		check(door.global_position.x < -100.0, "%s is on the corridor wall (left)" % door.name)
 		var stand := Vector2(-104, door.global_position.y)
 		check(_free_box(space, stand) and stand.distance_to(door.global_position) <= REACH, "%s can be reached from the floor" % door.name)
@@ -156,8 +157,9 @@ func _test_campus_door() -> void:
 		await physics_frame
 	var facade := campus.get_node("LevelFacade") as LevelFacade
 	var door := facade.exit_to(LEVEL)
-	check(door != null and door.target_level == LEVEL and door.target_spawn == &"front_door", "A campus door leads into the classroom")
-	check(door != null and door.prompt == "Vào lớp học CLC", "with its prompt")
+	check(door != null and door.target_level == &"level_toa_c_f1" and door.target_spawn == &"entrance", "The campus door leads into the Tòa C T1 lobby")
+	check(door != null and door.leads_to.has(LEVEL), "and on to the classroom, so guidance points at it")
+	check(door != null and door.prompt == "Vào Tòa C" and door.subject_id == &"door_toa_c_classroom", "with its prompt and its meeting-spot ID")
 	var spawn := facade.spawn_point(&"toa_c_door")
 	check(spawn != null, "The campus has a toa_c_door spawn")
 	if door == null or spawn == null:

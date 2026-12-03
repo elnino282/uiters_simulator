@@ -44,8 +44,43 @@ Tòa C classroom door and interior (C1, PD-067, 2026-11-23, game-only and unveri
 
 | ID | Position | Basis |
 |---|---|---|
-| `World/ToaCClassroomDoor` (`door_toa_c_classroom`), spawn `World/Spawns/toa_c_door` | door (-214, -1906), spawn (-210, -1884) facing south | In the west opening of the open Tòa C lobby, just north of the `loc_toa_c_door` trigger (-207, -1890), so the door reads as "going into Tòa C". Which floor and which room the CLC classroom is (UIT Tour 360 "Phòng học CLC nhà C") is **not verified**; the door stands for the whole way up. |
+| `World/ToaCClassroomDoor` (`door_toa_c_classroom`), spawn `World/Spawns/toa_c_door` | door (-214, -1906), spawn (-210, -1884) facing south | In the west opening of the open Tòa C lobby, just north of the `loc_toa_c_door` trigger (-207, -1890), so the door reads as "going into Tòa C". Since PD-090 it leads into the T1 lobby (`level_toa_c_f1`, below); the CLC door is there. Which floor and which room the CLC classroom really is (UIT Tour 360 "Phòng học CLC nhà C") is **not verified**. |
 | `level_toa_c_classroom` | interior px: floor `Rect2(-112, -144, 224, 304)`, front door spawn (-96, -120), doors on the left wall at y -120 and 137, 18 two-seat desks in 6 rows | Layout after the 360 scene and the owner's confirmation (two doors on the corridor wall, one whiteboard right of the screen; see the CLC classroom notes below). Room size, row count and seat count are **game-only**. Since audit Sprint 3 the floor, walls, windows, door glass, curtains and air conditioners carry code-drawn art in the greybox's colours; these finishes are a game choice, **not verified**. |
+
+Tòa C interior floors (PD-090, 2026-12-04). Source: the owner's video of Tòa C (3:23, filmed from T3 down the stairs to
+T1, the courtyard and out; keyframes K1–K14, not in the repo), the owner's lobby photos K15/K16 and the owner's
+comments on the Figma page "Tòa C – Nội thất", and the 360 panoramas of the map the owner sent, cs.uitmap.site:
+"Sảnh tòa nhà C", "Hành lang tầng 1 tòa nhà C" and "Hồ cá tòa nhà C" (viewed in the browser only; nothing copied into
+the repo). The layout is a game slice: 1 m ≈ 19 px, corridors about 75 % long. The owner kept the approved layout
+(chat 2026-12-04): the torii on the north face, the courtyard east, stair A south, the wing west. In the panoramas the
+T1 corridor and the fish pond lie on opposite sides of the real lobby, and the owner placed the pond west, between the
+wing corridors, so the two agree; the other sides are **game-only**.
+
+| Item | Status | Basis |
+|---|---|---|
+| Two classroom rows facing each other across the courtyard, even numbers on one side and odd on the other | **owner** | Figma comment 2026-12-03 |
+| Classrooms (others are rooms that are not classrooms): T1 C104, C106, C109, C111; T2 C201, C202, C205–C214, C216, C218; T3 C301, C302, C305–C316, C318 | **owner** | chat 2026-12-03 |
+| Rooms outside the filmed stretch are "trước sảnh" (in front of the lobby) | **owner**; drawn as a three-bay wing west of the lobby, order of the rooms **inferred** | chat 2026-12-03 |
+| T1 lobby under a multi-storey atrium, cream stone columns, black tile border, national-flag strings, desks along the sides | **observed** (K10, K11, K15, K16); only national flags (owner) | video, photos |
+| T1 lobby north face: an open colonnade (stone pillars, a wide opening onto cypresses, a green corrugated site fence and paving), two slim cyan columns either side of the torii, cyan walls and upper beams | **observed** (K16, video 2:48–3:10) | photo, video |
+| T1 lobby floor of big plain cream tiles (about 60 cm), a black granite band across the floor where a corridor enters the lobby | **observed** (K16, video 2:52) | photo, video |
+| Square columns clad in speckled light granite with a tall plinth and a moulding; flag strings running across the hall, sagging between pairs of columns, several near the entrance | **observed** (K16, video 2:56, 360 "Sảnh") | photo, video, 360 |
+| A hypostyle lobby: a grid of such columns, about three rows deep | **observed** (360 "Sảnh"); the game draws two lines of three, the count, the spacing and the sizes (column about 0.8 m, desk about 2.4 m at 1 m ≈ 19 px, sized for walking room) are **game-only** | 360 |
+| Rows of long desks with an orange wooden top on a steel frame and fixed benches, side by side like a canteen; white benches with backrests near the openings | **observed** (K16, video 3:06, 360 "Sảnh"); how many and their places are **game-only** | photo, video, 360 |
+| A green mesh folding gate across the stair, pulled half way; a small decorative tree with orange leaves by a column; a stainless trough sink on a cyan wall | **observed** (360 "Sảnh"); their places in the game lobby are **game-only** | 360 |
+| T1 room fronts: white walls, small dark windows set high, white louvred double doors, dark single doors, navy room plates, a blue strip at the wall foot | **observed** (360 "Hành lang tầng 1"); which room has which door is **inferred** (louvred doors drawn for classrooms) | 360 |
+| The lobby opens onto the turf and the fish pond: a long oval basin with a raised curb of grey stacked slate under a black granite top, a blue tiled lining, a rockery covered all over with ferns, shrubs and small trees, a row of terracotta and white pots on the rim; a white fluted pot with an areca palm and a wooden bench at the lobby corner | **observed** (360 "Hồ cá", owner's video 3:05–3:10); its place, the open ground left of the torii between the wing corridors, is the **owner's**; its size and the exact spot are **game-only** | 360, video, chat 2026-12-04 |
+| On T1 the turf meets the corridor and lobby floor flush, behind a black granite strip; no ledge | **observed** (owner's video 3:05–3:12) | video |
+| T1 courtyard: grass with clipped box hedges in rectangles, tall palms, fan palms, stepping stones | **observed** (360 "Hành lang tầng 1"); the bed layout is **game-only** | 360 |
+| T1 courtyard seen from the lobby desks: only greenery, a tall tree on a slim trunk with very large leaves held in tiers, a low cream planter box with a clipped hedge in front of it, areca palms; corridors with white walls and blue parapets either side | **observed** (360 "Sảnh" toward "Hành lang tầng 1", owner's screenshot); the species is **unknown**; the spots are **game-only** | 360, chat 2026-12-04 |
+| A "Phòng Mac" and a "Phòng máy tính" in Tòa C | **observed** as 360 scene names; their floor and place are **unknown**, not drawn | 360 |
+| Small orange notices on stands by the entrance; in the 360 view they stand on the lawn outside the opening, with grass, pines and the tree line beyond | **observed** (K16, 360 "Sảnh"); drawn in the view through the opening, their text is **unknown**, drawn blank | photo, 360 |
+| The red torii-style gate with two lanterns stands in the entrance opening of the T1 lobby, permanent | **owner** | photo K16, chat 2026-12-03 |
+| The CLC door in the T1 lobby, left of the entrance | **game-only** (owner's choice for the classroom minigame); the real CLC room is **not verified** | chat 2026-12-04 |
+| T1 corridor signs C111 → C109 → C105, a ground-floor garden with turf, a rockery pond and areca palms | **observed** (K9, K12, K14); the pond is in the west yard (owner, see above) | video |
+| Stair tower B at the east end: two-flight terrazzo stair, louvre walls, folding iron gate to the street at its foot | **observed** (K5–K8, K13) | video |
+| Stair A: one shaft for all floors at the south edge of the lobby, its foot facing the torii; on T1 a flight going up between cyan side walls with a granite threshold | **owner's choice**, real position **inferred**; the side walls and threshold are **game-only** | chat 2026-12-04 |
+| Room numbers C103/C107/C108–C114/C113 on T1, the T2 corridors, what lies between the two wing corridors | **inferred / unknown** | not filmed |
 
 - Album titles use the 360 scene names (S29). Tòa B is photographed from `loc_toa_b_door` with the title "Tòa nhà B",
   not from `loc_toa_b_lobby`, where the player is hidden behind the building.

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_toa_c_stair_gate_green_v01.png" id="1_tex"]
+
+[node name="StairGateGreen" type="Node2D"]
+metadata/note = "Green mesh folding gate at the foot of stair A, pulled half way from the west newel post (360 photos of cs.uitmap.site). The stair walls (StairATop, the rails) are its collision. Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_c_stair_gate_green_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-36, -20)

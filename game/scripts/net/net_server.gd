@@ -90,6 +90,10 @@ var _last_seen: Dictionary[int, float] = {}
 ## Members spawned at SPAWN that have not reported a campus position yet: the first report says where the player
 ## stands (a player who joins again after a lost connection is not at the gate).
 var _unplaced: Dictionary[int, bool] = {}
+## Members who just entered a shared level (PD-090): the first position they report there is taken as it is, inside
+## the level's box, because a level can have several doors (a floor of Tòa C: the entrance, the classroom door, the
+## stairs) and the client stands at the one it used.
+var _arriving: Dictionary[int, bool] = {}
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
 var event_now: StringName = &""
@@ -390,6 +394,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
 	_unplaced.erase(peer_id)
+	_arriving.erase(peer_id)
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	matches.peer_left(peer_id)
@@ -438,8 +443,8 @@ func _on_bench_submitted(peer_id: int, on: bool, code: String) -> void:
 		node.on_bench = on and not node.away
 
 
-## A member changed level. The client never chooses where it lands: it starts at the level's entry, and comes back
-## to the campus where it left it.
+## A member changed level. It comes back to the campus where it left it; in a shared level it starts at the level's
+## entry until its first position there says which door it came through (`_arriving`).
 func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> void:
 	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
 	if node == null or node.level_id == level_id:
@@ -448,10 +453,12 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 		_campus_position[peer_id] = node.net_position
 	node.on_bench = false
 	node.level_id = level_id
+	_arriving.erase(peer_id)
 	if level_id == &"":
 		node.net_position = _campus_position.get(peer_id, SPAWN)
 	elif shared_levels.is_shared(level_id):
 		node.net_position = shared_levels.entry(level_id)
+		_arriving[peer_id] = true
 	_last_seen[peer_id] = RemotePlayer.now()
 	piano.member_arrived(peer_id)
 	classroom.level_changed(peer_id, level_id)
@@ -536,7 +543,8 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	if node.away and not shared_levels.is_shared(node.level_id):
 		return
 	var at := RemotePlayer.now()
-	var accepted := where if not node.away and _unplaced.erase(peer_id) \
+	var placed := _arriving.erase(peer_id) if node.away else _unplaced.erase(peer_id)
+	var accepted := where if placed \
 			else NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
 	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away else accepted
 	_last_seen[peer_id] = at

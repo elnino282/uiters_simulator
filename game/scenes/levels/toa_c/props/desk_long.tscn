@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_toa_c_desk_long_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(48, 10)
+
+[node name="DeskLong" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "Long desk, about 2.4 m, with an orange wooden top on a steel frame and a bench fixed on each side (360 photos of cs.uitmap.site): three rows along each side of the T1 lobby, a lane left along each column line. Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_c_desk_long_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-24, -24)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("Footprint")

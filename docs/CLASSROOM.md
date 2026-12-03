@@ -287,7 +287,7 @@ Mục tiêu: màn chiếu không chỉ hiện chữ, mà "chiếu video" để l
 **Cách làm:**
 - Mỗi "clip" là một hoạt hình pixel do code vẽ.
 - Clip được vẽ trong một `SubViewport`. `ViewportTexture` của nó hiện cùng lúc ở 2 nơi:
-  - **màn chiếu trong phòng**, khoảng 6×1,5 ô. Người vào sau, đứng xem ở cửa, cũng thấy (hành lang Tòa C chưa phải là level, nên người ở ngoài phòng không nhìn vào được);
+  - **màn chiếu trong phòng**, khoảng 6×1,5 ô. Người vào sau, đứng xem ở cửa, cũng thấy (từ sảnh và hành lang Tòa C chưa nhìn vào phòng được);
   - **khung HUD "màn chiếu"**, phóng to bằng nearest-neighbor để đọc được.
 - Clip được sinh **xác định từ (loại clip, seed, tham số)**:
   - server chỉ gửi seed, nên mọi máy chiếu cùng một clip;
@@ -375,7 +375,7 @@ Thiết kế kỹ thuật ở **PD-067** (chủ dự án duyệt 23/11) và [ARC
   - Chưa làm (C8).
 
 ## 12. Còn mở [MỞ]
-- Vị trí cửa, tầng và số chỗ thật của phòng CLC (mục 3.1).
+- Vị trí cửa, tầng và số chỗ thật của phòng CLC (mục 3.1). Trong game, lớp học vào từ cửa CLC ở sảnh tầng 1 Tòa C (PD-090); chỗ này là lựa chọn của game, chưa xác minh.
 - Bằng khen khi qua môn và nơi hiện nó (hồ sơ): chưa quyết. (Thử thách ngày của lớp học, "Lớp học: học trọn một buổi" và "Lớp học: đúng 5 câu trong một buổi", và danh hiệu "Thủ khoa" đã có từ C7.)
 - Minigame gõ code C++ ở phòng máy: chưa có trong GDD.
 - Phòng: xác minh số hàng, số chỗ thật và kiểu cửa sau (mục 3.1).
@@ -391,7 +391,7 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| C1 | Phòng Tòa C greybox (16×22 ô, 2 cửa) là level dùng chung, cửa đi vào từ campus, nhiều người thấy nhau trong phòng | Đã merge (`classroom_room_test`) |
+| C1 | Phòng Tòa C greybox (16×22 ô, 2 cửa) là level dùng chung, cửa đi vào từ sảnh tầng 1 Tòa C (PD-090), nhiều người thấy nhau trong phòng | Đã merge (`classroom_room_test`) |
 | C2 | Lõi thuần (`ClassRules`, `QuestionBank`, `ClassSchedule`, `ClassBot`), định dạng file câu hỏi, câu mẫu | Đã merge (`classroom_core_test`, `check_questions.py`) |
 | C3 | `ClassSession` trên server và hiệp 1 online, NPC lấp cho đủ 12 | Đã merge (`classroom_session_test`, `classroom_online_test`) |
 | C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán | Đã merge (`classroom_round2_test`) |
@@ -402,8 +402,9 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 | C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chưa làm (hiện 66 câu; 6 câu UIT chờ chủ dự án xác nhận) |
 
 **Chơi thử C1–C7** (server dev và hai client theo [NETWORK_DEV.md](NETWORK_DEV.md), vào phòng UIT):
-1. Tới sảnh mở của Tòa C (lối vào phía tây, cạnh hai sân bóng rổ), bấm E "Vào lớp học CLC". Trong lớp: camera cố định,
-   bàn chặn, ghế đi xuyên được, nhân vật luôn vẽ trước ghế. Client thứ hai cũng vào: hai người thấy nhau. Ở cửa, E "Ra ngoài".
+1. Tới sảnh mở của Tòa C (lối vào phía tây, cạnh hai sân bóng rổ), bấm E "Vào Tòa C": vào sảnh tầng 1. Tới cửa CLC bên
+   trái cổng torii, bấm E "Vào lớp học CLC". Trong lớp: camera cố định, bàn chặn, ghế đi xuyên được, nhân vật luôn vẽ trước
+   ghế. Client thứ hai cũng vào: hai người thấy nhau. Ở cửa, E "Ra sảnh" về trước cửa CLC.
 2. Tới gần thầy Biến bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, đồng hồ 1:00, số
    người và cột **Sổ điểm**. Ghế có người thì báo "Chỗ này có người ngồi rồi". Esc để đứng dậy.
 3. **Vào học ngay** (hoặc đợi 60 giây): 11 NPC ngồi vào. Hiệp 1: đọc 3 giây, rồi phím 1–4 hoặc chuột; lật đáp án có % mỗi ô,

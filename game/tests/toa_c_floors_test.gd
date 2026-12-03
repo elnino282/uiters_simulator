@@ -1,0 +1,239 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/toa_c_floors_test.gd
+## PD-090: the floors of Tòa C as levels. Tầng 1 is listed in the shell and shared (its box is the walkable floor, its
+## entry the entrance spawn). Its doors lead to levels and spawns that exist; every spawn stands clear of walls and
+## props, out of reach of the doors; a player-sized walk from the entrance reaches every spawn and every door; the
+## camera follows the player inside the drawn floor; a door's leads_to points guidance through it. The torii stands on
+## the way out and one flag image hangs over the lobby; the lobby has six stone columns and six long desks, the aisles
+## between the desk rows and the lanes along the columns stay walkable, nothing stands either side of the torii, a
+## green gate closes stair A, the courtyard and the fish pond yard stay closed and the palm planter by the pond leaves
+## the lobby's north-west corner open. The shell walks
+## campus -> T1 -> classroom -> T1 -> campus through the doors. On the server a member who enters the floor by
+## another door than the entrance is placed where it stands, not slid there from the entry.
+
+const LEVEL := &"level_toa_c_f1"
+const FLOOR := "res://scenes/levels/toa_c/toa_c_f1.tscn"
+const GAME_SCENE := "res://scenes/main/game.tscn"
+const WALLS := 2
+## The player's collision box (scenes/player/player.tscn) and the sum of the interaction reaches (player 18, door 14).
+const PLAYER_BOX := Vector2(13, 14)
+const REACH := 32.0
+## The floor art (toa_c_f1_ground_v01) and its walkable band between the north wall and the south wall top.
+const DRAWN := Rect2(0, 0, 1632, 368)
+const WALK := Rect2(6, 80, 1620, 272)
+const STEP := 4.0
+
+
+func run_tests() -> void:
+	_test_data()
+	await _test_layout()
+	await _test_shell_journey()
+	await _test_server_placement()
+
+
+func _test_data() -> void:
+	var level: LevelDefinition = load("res://data/levels/level_toa_c_f1.tres")
+	check(level.level_id == LEVEL and level.display_name == "Tòa C tầng 1" and not level.keep_loaded, "Tầng 1 is a level")
+	var shared: SharedLevels = load("res://data/net/shared_levels.tres")
+	check(shared.is_shared(LEVEL), "and a shared one")
+	check_eq(shared.bounds[LEVEL], WALK, "Its box is the walkable floor")
+	var floor := (load(FLOOR) as PackedScene).instantiate()
+	check_eq(shared.entry(LEVEL), (floor.get_node("Spawns/entrance") as Marker2D).position, "Its entry is the entrance spawn")
+	var ground := floor.get_node("Ground") as Sprite2D
+	check_eq(Rect2(ground.position, ground.texture.get_size()), DRAWN, "The ground art covers the floor")
+	floor.free()
+
+
+func _free_box(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
+	var box := RectangleShape2D.new()
+	box.size = PLAYER_BOX
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = box
+	query.transform = Transform2D(0.0, at)
+	query.collision_mask = WALLS
+	return space.intersect_shape(query, 1).is_empty()
+
+
+func _test_layout() -> void:
+	var floor := (load(FLOOR) as PackedScene).instantiate() as Node2D
+	root.add_child(floor)
+	for i in 3:
+		await physics_frame
+	var facade := floor.get_node("LevelFacade") as LevelFacade
+	check_eq(facade.level_id, LEVEL, "The facade names the level")
+	check(facade.presence != null and facade.presence.get_parent() == floor.get_node("World"), "Members are drawn in the Y-sorted World")
+	var shell := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	var host := shell.get_node("LevelHost") as LevelHost
+	check(host.find_level(LEVEL) != null, "The shell lists the level")
+
+	var space := floor.get_world_2d().direct_space_state
+	var spawns := facade.spawns.get_children()
+	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["entrance", "clc_door"], "Two spawns: the entrance and the CLC door")
+	for marker: Marker2D in spawns:
+		check(WALK.has_point(marker.global_position) and _free_box(space, marker.global_position), "Spawn %s is on the floor, clear of walls and props" % marker.name)
+		for door in facade.exits:
+			check(marker.global_position.distance_to(door.global_position) > REACH, "Spawn %s is out of reach of %s" % [marker.name, door.name])
+	for door in facade.exits:
+		var target := host.find_level(door.target_level)
+		check(target != null, "%s leads to a listed level" % door.name)
+		if target != null:
+			var other := target.scene.instantiate()
+			var facade_other := other.get_node("LevelFacade") as LevelFacade
+			check(facade_other.spawn_point(door.target_spawn) != null, "%s lands on a spawn that exists (%s)" % [door.name, door.target_spawn])
+			other.free()
+	var out := facade.exit_to(&"level_campus")
+	check(out != null and out.name == "ExitCampus" and out.prompt == "Ra ngoài", "The way out is under the torii")
+	var clc := facade.exit_to(&"level_toa_c_classroom")
+	check(clc != null and clc.name == "ClcDoor" and clc.target_spawn == &"front_door", "The CLC door leads into the classroom")
+	check(clc != null and clc.subject_id == &"door_toa_c_classroom" and facade.play_spots.has(clc), "and is the floor's play spot, the meeting spot Lớp học")
+	check_eq(facade.exit_to(&"level_nowhere"), out, "An unknown level falls back to the way out")
+
+	# A player-sized walk from the entrance: every spawn and every door is reached.
+	var reached := _walk(space, facade.spawn_point(&"entrance").global_position)
+	for marker: Marker2D in spawns:
+		check(_reaches(reached, marker.global_position, STEP * 1.5), "The walk reaches spawn %s" % marker.name)
+	for door in facade.exits:
+		check(_reaches(reached, door.global_position, REACH - 4.0), "The walk comes within reach of %s" % door.name)
+	check(not _reaches(reached, Vector2(1000, 216), 24.0), "The courtyard garden is closed")
+	check(not _reaches(reached, Vector2(232, 216), 24.0), "and so is the fish pond yard between the wing corridors (owner)")
+	check(_free_box(space, Vector2(424, 140)) and _reaches(reached, Vector2(424, 140), STEP * 1.5), "A player passes the palm planter at the lobby's north-west corner, by the pond")
+	check(_reaches(reached, Vector2(1576, 104), STEP * 1.5) and _reaches(reached, Vector2(40, 328), STEP * 1.5), "Both corridors reach the tower B landing and the far end of the wing")
+	check(_reaches(reached, Vector2(544, 280), STEP * 1.5), "The aisle down the lobby reaches the top of stair A")
+	# The lobby (360 photos): two lines of three stone columns, rows of long desks on both sides, a green gate on stair A.
+	var props_by_kind := {}
+	for prop in floor.get_node("World/Props").get_children():
+		var kind := String(prop.name).rstrip("0123456789")
+		props_by_kind[kind] = props_by_kind.get(kind, 0) + 1
+	check_eq(props_by_kind.get("ColumnStone", 0), 6, "The lobby has six stone columns")
+	check_eq(props_by_kind.get("DeskLong", 0), 6, "and six long desks, three rows a side")
+	for aisle: Vector2 in [Vector2(420, 199), Vector2(420, 247), Vector2(668, 199), Vector2(668, 247)]:
+		check(_free_box(space, aisle) and _reaches(reached, aisle, STEP * 1.5), "A player walks the aisle between the desk rows at %s" % aisle)
+	for lane: Vector2 in [Vector2(454, 176), Vector2(454, 220), Vector2(454, 268), Vector2(634, 176), Vector2(634, 220), Vector2(634, 268)]:
+		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the lane between the desks and the columns at %s" % lane)
+	var gate := floor.get_node("World/Props/StairGateGreen1") as Node2D
+	check(gate != null and is_equal_approx(gate.global_position.x, 544.0) and absf(gate.global_position.y - 298.0) < 1.0, "The green folding gate stands across the top of stair A")
+	check(not _reaches(reached, Vector2(544, 330), 8.0), "and stair A stays closed")
+	var entrance_props := floor.get_node("World/Props").get_children().filter(func(n: Node) -> bool:
+		var at := (n as Node2D).global_position
+		return n.name != &"ToriiGate1" and at.x > 384.0 and at.x < 704.0 and at.y < 136.0)
+	check_eq(entrance_props.map(func(n: Node) -> String: return String(n.name)), [], "Nothing stands either side of the torii: the entrance stays open")
+
+	# The torii stands over the way out; the flag strings are one image above everyone.
+	var torii := floor.get_node("World/Props/ToriiGate1") as Node2D
+	check(torii != null and is_equal_approx(torii.global_position.x, out.global_position.x) and torii.global_position.y <= WALK.position.y + 1.0, "The torii stands on the way out, in the wall line")
+	var overhead := floor.get_node("Overhead") as Node2D
+	var flags := overhead.get_children()
+	check(flags.size() == 1 and flags[0] is Sprite2D and (flags[0] as Sprite2D).texture.resource_path.ends_with("toa_c_f1_flags_v01.png"), "One flag image hangs over the lobby")
+	check(overhead.z_index > 0, "above everyone")
+
+	# The camera follows the player inside the drawn floor.
+	var camera := facade.camera
+	check(camera != null and camera.get_parent() == facade.player, "The camera is the player's")
+	check(camera != null and Rect2(camera.limit_left, camera.limit_top, camera.limit_right - camera.limit_left, camera.limit_bottom - camera.limit_top) == DRAWN, "and stops at the edges of the art")
+	var props := floor.get_node("World/Props")
+	check(props.get_child_count() > 0 and (floor.get_node("World") as Node2D).y_sort_enabled and (props as Node2D).y_sort_enabled, "The props are Y-sorted with the players")
+	floor.queue_free()
+	shell.free()
+	await ticks(1)
+
+
+## Grid points (STEP apart) a player box reaches from `start` without touching a wall or a prop.
+func _walk(space: PhysicsDirectSpaceState2D, start: Vector2) -> Dictionary[Vector2i, bool]:
+	var seen: Dictionary[Vector2i, bool] = {}
+	var origin := WALK.position
+	var first := Vector2i(((start - origin) / STEP).round())
+	var todo: Array[Vector2i] = [first]
+	seen[first] = true
+	var cols := int(WALK.size.x / STEP)
+	var rows := int(WALK.size.y / STEP)
+	while not todo.is_empty():
+		var cell: Vector2i = todo.pop_back()
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + d
+			if next.x < 0 or next.y < 0 or next.x > cols or next.y > rows or seen.has(next):
+				continue
+			if _free_box(space, origin + Vector2(next) * STEP):
+				seen[next] = true
+				todo.append(next)
+	return seen
+
+
+func _reaches(reached: Dictionary[Vector2i, bool], at: Vector2, within: float) -> bool:
+	for cell: Vector2i in reached:
+		if (WALK.position + Vector2(cell) * STEP).distance_to(at) <= within:
+			return true
+	return false
+
+
+## Through the doors, as a player presses E on them.
+func _test_shell_journey() -> void:
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	var host := game.level_host
+	var campus := host.facade()
+	var door := campus.exit_to(&"level_toa_c_classroom")
+	check(door != null and door.name == "ToaCClassroomDoor", "On the campus, guidance to the classroom points at the Tòa C door")
+	door.interact(campus.player)
+	await ticks(3)
+	var floor := host.facade()
+	check(floor != null and floor.level_id == LEVEL, "The Tòa C door enters the T1 lobby")
+	check(floor != null and floor.player.global_position == floor.spawn_point(&"entrance").global_position, "at the entrance")
+	check(floor != null and floor.camera.is_current(), "with the floor's camera")
+	check_eq(game.net.level_id, LEVEL, "The client reports the floor")
+	floor.exit_to(&"level_toa_c_classroom").interact(floor.player)
+	await ticks(3)
+	var room := host.facade()
+	check(room != null and room.level_id == &"level_toa_c_classroom", "The CLC door enters the classroom")
+	room.exits[0].interact(room.player)
+	await ticks(3)
+	floor = host.facade()
+	check(floor != null and floor.level_id == LEVEL, "The classroom door leads back to the lobby")
+	check(floor != null and floor.player.global_position == floor.spawn_point(&"clc_door").global_position, "in front of the CLC door")
+	floor.exit_to(&"level_campus").interact(floor.player)
+	await ticks(3)
+	campus = host.facade()
+	check(campus != null and campus.level_id == &"level_campus", "and the torii leads out to the campus")
+	check(campus != null and campus.player.global_position == campus.spawn_point(&"toa_c_door").global_position, "at the Tòa C door")
+	game.queue_free()
+	await ticks(1)
+
+
+func _near(a: Vector2, b: Vector2, slack: float = 2.0) -> bool:
+	return a.distance_to(b) <= slack
+
+
+func _test_server_placement() -> void:
+	var server := NetTestSupport.start_server(self)
+	var a: Dictionary = NetTestSupport.make_client(self, "A")
+	var net_a := a.net as NetClient
+	net_a.connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net_a.is_online()), "A client connects")
+	check(await NetTestSupport.login(self, a, "Minh Khoa"), "and logs in")
+	net_a.join("Minh Khoa", RoomRules.PUBLIC_CODE)
+	var a_id := net_a.api.get_unique_id()
+	var node_of := func() -> RemotePlayer:
+		var room := server.lobby.room(RoomRules.PUBLIC_CODE)
+		return room.player_node(a_id) if room != null else null
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net_a.room != null and node_of.call() != null), "and joins the room")
+	var on_server: RemotePlayer = node_of.call()
+	var campus_spot := NetServer.SPAWN + Vector2(12, 0)
+	(a.player as Node2D).position = campus_spot
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _near(on_server.net_position, campus_spot)), "The server follows A on the campus")
+
+	var shared: SharedLevels = load("res://data/net/shared_levels.tres")
+	var entry := shared.entry(LEVEL)
+	var clc_spot := Vector2(424, 112)  # the clc_door spawn: A comes out of the classroom
+	(a.player as Node2D).position = clc_spot
+	net_a.set_level(LEVEL)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.level_id == LEVEL), "The server knows A is on T1")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not _near(on_server.net_position, entry)), "and takes A's first position there")
+	check(_near(on_server.net_position, clc_spot), "where A stands, by the CLC door: not slid there from the entrance")
+	var far := clc_spot + Vector2(300, 0)
+	(a.player as Node2D).position = far
+	await ticks(6)
+	check(not _near(on_server.net_position, far), "Later positions are speed-checked again")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _near(on_server.net_position, far)), "and followed at walking speed")
+	NetTestSupport.cleanup(server, [a])
+	await ticks(2)

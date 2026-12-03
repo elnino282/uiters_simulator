@@ -90,12 +90,15 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 |---|---|---|
 | `level_campus` | `scenes/main/main.tscn` | inherits the generated `CampusPixelArt.tscn`; `keep_loaded` |
 | `level_toa_a` | `scenes/levels/toa_a_interior.tscn` | shared interior with the piano |
-| `level_toa_c_classroom` | `scenes/levels/toa_c_classroom.tscn` | shared interior with 36 seats (the classroom) |
+| `level_toa_c_classroom` | `scenes/levels/toa_c_classroom.tscn` | shared interior with 36 seats (the classroom); its doors lead to the T1 lobby |
+| `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the CLC door, both corridors, the foot of stair B; the camera follows the player |
 
 `LevelDefinition` resources (`data/levels/*.tres`, `scripts/data/level_definition.gd`) list them on `LevelHost.levels`.
 
 **Doors.** `LevelExit` (`scripts/world/level_exit.gd`, extends `Interactable`) names `target_level` and
 `target_spawn` by ID and emits `exit_requested(level_id, spawn_id)`; the shell calls `LevelHost.enter()` deferred.
+`leads_to` lists the levels behind its target (the campus Tòa C door: the classroom, PD-090), and
+`LevelFacade.exit_to()` uses it before falling back to the level's first door, so guidance points through it.
 `enter()` places the player on the spawn (optional `facing` metadata), makes the level's camera current and reports
 the facade.
 
@@ -107,7 +110,9 @@ room and its RPC paths survive. Other levels are freed when left.
 each other, with each level's walkable box and entry point. Inside one, the client keeps sending positions in the
 level's coordinates and `RemotePlayer.level_id` says where each member is (`""` is the campus). The interior's
 `LevelPresence` (`scripts/net/level_presence.gd`) keeps one `PlayerProxy` (`scenes/net/player_proxy.tscn`) per other
-member in that level; the replicated `RemotePlayer`s stay under the parked campus `NetLobby`.
+member in that level; the replicated `RemotePlayer`s stay under the parked campus `NetLobby`. A level can have several
+doors (the Tòa C floors, PD-090): the server starts a member at the entry, takes its first position in the level as
+it is (inside the box) and speed-checks the ones after (`NetServer._arriving`).
 
 **Gameplay layer.** `GameState` (`scripts/state/game_state.gd`) holds all mutable gameplay state as plain data; the
 server keeps its progress part (`to_progress_json`, PD-048) and there is no local save. `QuestTracker` advances quests

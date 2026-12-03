@@ -1,0 +1,1677 @@
+"""Tòa C interior prototype v01 (Figma Gate 1): code-drawn pixel sprites and floor layouts for the Figma review page
+"Tòa C – Nội thất". Concept art only: nothing here is wired into the game. After the owner approves the Figma page,
+the runtime kit is redrawn from this source (plan step 1).
+
+Code-drawn pixel art (no image model). Colours come from game/art_source/palettes/upl_core_v1.json, plus the
+approved national-flag cloth colours (STYLE_GUIDE.md) for the bunting. Light from the upper left, 1 px #222034
+outline on props, binary alpha, 16 px grid, 3/4 top-down (walls and props stand upright, floors in plan).
+
+Reference: the owner's video ~/Pictures/chi_tiet_toa_c.MOV (keyframes K1-K14) and the owner's Figma comments (two
+classroom rows facing each other over the courtyard, even numbers on one side and odd on the other; the lobby atrium
+photo with the flag strings and the red torii-style gate; the torii is permanent and stands in the T1 lobby under
+the flags; the flags are national flags only; the owner's list of classrooms per floor, CLASSROOMS below: a number not
+on the list is a room that is not a classroom). What is observed, inferred or unknown is listed in the Figma page and
+in the plan; sizes are game choices (1 m ~ 19 px, corridor length ~75 %).
+
+    python make_proto.py <out_dir>
+
+Writes <out_dir>/sprites/*.png (each component at 1x), <out_dir>/layout.json (floors: size, floor zones, placed
+components) and <out_dir>/preview/*.png (each floor composed at 1x and 2x) for a self-check before Figma.
+"""
+import json
+import math
+import os
+import random
+import sys
+
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+
+
+def hexc(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+with open(os.path.join(HERE, "..", "..", "palettes", "upl_core_v1.json"), encoding="utf-8") as _f:
+    _pal = json.load(_f)["colors"]
+P = {c["name"]: hexc(c["hex"]) for c in _pal}
+HEX = [c["hex"].lower() for c in _pal]
+
+# Short names (upl_core_v1 by hex).
+OUT, DS = hexc("#222034"), hexc("#3f3f55")
+N1, N2, N3, N4 = hexc("#696a6a"), hexc("#9b9c91"), hexc("#c7c7b3"), hexc("#eee5cf")
+V1, V2, V3, V4 = hexc("#365b3d"), hexc("#527a49"), hexc("#71936b"), hexc("#a4bb72")
+E1, E2, E3, E4 = hexc("#674c3b"), hexc("#987051"), hexc("#c49a6c"), hexc("#dfbf8a")
+C1, C2, C3 = hexc("#35566b"), hexc("#558999"), hexc("#8bbbc1")
+W1, W2, W3 = hexc("#914b4b"), hexc("#c46c56"), hexc("#e5ac69")
+B1, B2, B3 = hexc("#0f2c96"), hexc("#0954d3"), hexc("#7fa0e6")
+FLAG_R, FLAG_RS, FLAG_Y = hexc("#da251d"), hexc("#a51c17"), hexc("#ffdd00")
+CLEAR = (0, 0, 0, 0)
+
+SPRITES = {}
+
+
+def new(w, h, fill=CLEAR):
+    return Image.new("RGBA", (w, h), fill)
+
+
+def R(im, x0, y0, x1, y1, c):
+    """Inclusive rectangle."""
+    if x1 < x0 or y1 < y0:
+        return
+    ImageDraw.Draw(im).rectangle([x0, y0, x1, y1], fill=c)
+
+
+def px(im, x, y, c):
+    if 0 <= x < im.width and 0 <= y < im.height:
+        im.putpixel((x, y), c)
+
+
+def ellipse(im, x0, y0, x1, y1, c):
+    ImageDraw.Draw(im).ellipse([x0, y0, x1, y1], fill=c)
+
+
+def poly(im, pts, c):
+    ImageDraw.Draw(im).polygon(pts, fill=c)
+
+
+def outline(im, c=OUT):
+    """1 px outline around opaque pixels (outside)."""
+    src = im.copy()
+    w, h = im.size
+    a = src.load()
+    for y in range(h):
+        for x in range(w):
+            if a[x, y][3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and a[nx, ny][3] == 255 and a[nx, ny] != c:
+                        im.putpixel((x, y), c)
+                        break
+    return im
+
+
+def speckle(im, box, colors, density, seed):
+    rnd = random.Random(seed)
+    x0, y0, x1, y1 = box
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if rnd.random() < density:
+                px(im, x, y, rnd.choice(colors))
+
+
+def sprite(name, im, note=""):
+    SPRITES[name] = (im, note)
+    return im
+
+
+# ---------------------------------------------------------------- tiny pixel font (3x5) for room signs
+FONT = {
+    "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"],
+    "2": ["111", "001", "111", "100", "111"], "3": ["111", "001", "011", "001", "111"],
+    "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "111", "001", "111"],
+    "6": ["111", "100", "111", "101", "111"], "7": ["111", "001", "010", "010", "010"],
+    "8": ["111", "101", "111", "101", "111"], "9": ["111", "101", "111", "001", "111"],
+    "C": ["111", "100", "100", "100", "111"], "L": ["100", "100", "100", "100", "111"],
+}
+
+
+def text(im, x, y, s, c):
+    for ch in s:
+        g = FONT[ch]
+        for gy, row in enumerate(g):
+            for gx, bit in enumerate(row):
+                if bit == "1":
+                    px(im, x + gx, y + gy, c)
+        x += 4
+
+
+# ================================================================= floor tiles (repeat both ways)
+def tile_grid(base, grout, accent, size=16, seed=1, gloss=None):
+    im = new(32, 32, base)
+    speckle(im, (0, 0, 31, 31), [accent], 0.025, seed)
+    for k in range(0, 32, size):
+        R(im, k, 0, k, 31, grout)
+        R(im, 0, k, 31, k, grout)
+    if gloss:  # a short sheen on each tile, upper left
+        for tx in range(0, 32, size):
+            for ty in range(0, 32, size):
+                R(im, tx + 2, ty + 2, tx + 5, ty + 2, gloss)
+                px(im, tx + 2, ty + 3, gloss)
+    return im
+
+
+sprite("tile_grey60", tile_grid(N3, N2, N4, seed=3, gloss=N4), "T3 hall: grey-beige 60 cm tiles (K1)")
+sprite("tile_white", tile_grid(N4, N3, N3, seed=5), "T2/T3 gallery: white tiles (K4)")
+
+
+def tile_big(base, grout):
+    """One big floor tile (60 cm ~ 32 px): plain face, 1 px grout on its top and left edge."""
+    im = new(32, 32, base)
+    R(im, 0, 0, 31, 0, grout)
+    R(im, 0, 0, 0, 31, grout)
+    return im
+
+
+sprite("tile_cream", tile_big(N4, N3), "T1 lobby and corridors: big 60 cm cream tiles, thin grout (K16, k_0172)")
+
+
+def tile_cube():
+    """Tumbling-blocks tile (K2): light top, brown left, terracotta right; period 16 x 24."""
+    big = new(64, 72, E4)
+    for row in range(-1, 7):
+        for col in range(-1, 5):
+            ox = col * 16 + (8 if row % 2 else 0)
+            oy = row * 12
+            top = [(ox + 8, oy), (ox + 16, oy + 4), (ox + 8, oy + 8), (ox, oy + 4)]
+            left = [(ox, oy + 4), (ox + 8, oy + 8), (ox + 8, oy + 16), (ox, oy + 12)]
+            right = [(ox + 8, oy + 8), (ox + 16, oy + 4), (ox + 16, oy + 12), (ox + 8, oy + 16)]
+            poly(big, top, E4)
+            poly(big, left, E2)
+            poly(big, right, W2)
+    return big.crop((16, 24, 32, 48))
+
+
+sprite("tile_cube", tile_cube(), "T3 loggia: tumbling-blocks tiles (K2, K3)")
+
+
+def tile_terrazzo():
+    im = new(16, 16, N3)
+    speckle(im, (0, 0, 15, 15), [N2, N4], 0.12, 11)
+    return im
+
+
+sprite("tile_terrazzo", tile_terrazzo(), "stairs and landings: terrazzo (K6)")
+
+
+def tile_turf():
+    im = new(16, 16, V3)
+    speckle(im, (0, 0, 15, 15), [V2, V4], 0.18, 13)
+    return im
+
+
+sprite("tile_turf", tile_turf(), "T1 courtyard: artificial turf (K12)")
+
+
+def tile_grass():
+    im = new(16, 16, V2)
+    speckle(im, (0, 0, 15, 15), [V1, V3], 0.25, 17)
+    return im
+
+
+sprite("tile_grass", tile_grass(), "courtyard ground seen from above")
+
+
+def flat(c, w=16, h=16, edge=None):
+    im = new(w, h, c)
+    if edge:
+        R(im, 0, 0, w - 1, 0, edge)
+    return im
+
+
+sprite("tile_wallshade", flat(N3, 16, 3), "ambient shade along the wall foot")
+
+
+def tile_granite_band():
+    """Black granite band across the floor where a corridor meets the T1 lobby (k_0172), 4 px wide."""
+    im = new(4, 16, DS)
+    speckle(im, (0, 0, 3, 15), [N1, OUT], 0.15, 29)
+    return im
+
+
+sprite("tile_granite_band", tile_granite_band(), "T1: black granite band at the corridor mouths (k_0172)")
+
+
+def tile_grass_shadow():
+    im = new(16, 16, V1)
+    speckle(im, (0, 0, 15, 15), [V2], 0.15, 19)
+    return im
+
+
+sprite("tile_grass_shadow", tile_grass_shadow(), "the building's shadow on the courtyard")
+
+
+def tile_path():
+    im = new(16, 16, N3)
+    speckle(im, (0, 0, 15, 15), [N2, N4], 0.1, 23)
+    R(im, 0, 0, 15, 0, N2)
+    return im
+
+
+sprite("tile_path", tile_path(), "courtyard paving")
+
+
+def tree_shadow(r=26):
+    im = new(2 * r + 8, r + 10)
+    ellipse(im, 0, 0, 2 * r + 7, r + 9, V1)
+    return im
+
+
+sprite("tree_shadow_a", tree_shadow(26))
+sprite("tree_shadow_b", tree_shadow(18))
+
+
+def tile_void():
+    im = new(16, 16, DS)
+    R(im, 0, 15, 15, 15, OUT)
+    return im
+
+
+sprite("tile_void", tile_void(), "beyond the north wall (roofs/ceiling void)")
+
+
+# ================================================================= walls (cap 8 + face 56 = 64 tall)
+WALL_H = 64
+
+
+def wall_base(w, face=N4, shade=N3, cap=N3):
+    im = new(w, WALL_H, face)
+    R(im, 0, 0, w - 1, 1, N4)          # cap top light
+    R(im, 0, 2, w - 1, 7, cap)         # cap
+    R(im, 0, 7, w - 1, 7, N2)          # cap edge
+    R(im, 0, 8, w - 1, 11, shade)      # soffit/beam shadow under the ceiling
+    R(im, 0, 60, w - 1, 61, N3)        # skirting
+    R(im, 0, 62, w - 1, 63, N2)
+    return im
+
+
+def clerestory(im, x0, x1, y=11):
+    """High window band (K1, K4): dark glass in white frames, a sheen."""
+    R(im, x0, y, x1, y + 8, N3)
+    for sx in range(x0 + 1, x1, 16):
+        R(im, sx, y + 1, min(sx + 13, x1 - 1), y + 7, C1)
+        R(im, sx + 1, y + 2, sx + 3, y + 2, C3)
+        px(im, sx + 1, y + 3, C2)
+        R(im, sx, y + 7, min(sx + 13, x1 - 1), y + 7, DS)
+
+
+def door_glass(im, x, y_bottom=59):
+    """Aluminium double glass door 32 x 40 (K4)."""
+    y0 = y_bottom - 37
+    R(im, x, y0, x + 31, y_bottom, N2)
+    R(im, x + 1, y0 + 1, x + 30, y_bottom, N3)
+    for dx in (2, 17):
+        R(im, x + dx, y0 + 2, x + dx + 12, y_bottom - 1, C1)
+        R(im, x + dx + 1, y0 + 3, x + dx + 3, y0 + 3, C3)
+        R(im, x + dx + 1, y0 + 4, x + dx + 1, y0 + 9, C2)
+        R(im, x + dx, y0 + 20, x + dx + 12, y0 + 20, N3)   # mid rail
+    R(im, x + 15, y0 + 1, x + 16, y_bottom, N2)
+    R(im, x + 13, y0 + 22, x + 14, y0 + 23, N1)          # handles
+    R(im, x + 17, y0 + 22, x + 18, y0 + 23, N1)
+    R(im, x - 1, y0 - 1, x + 32, y0 - 1, OUT)
+    R(im, x - 1, y0 - 1, x - 1, y_bottom, OUT)
+    R(im, x + 32, y0 - 1, x + 32, y_bottom, OUT)
+
+
+def room_sign(im, x, y, label, classroom=True):
+    """Navy plate for a classroom (K4); grey plate for any other room (a game convention, so classrooms read)."""
+    w = 4 * len(label) + 3
+    R(im, x, y, x + w - 1, y + 8, OUT)
+    R(im, x + 1, y + 1, x + w - 2, y + 7, B1 if classroom else N1)
+    text(im, x + 2, y + 2, label, N4)
+    return w
+
+
+def pinboard(im, x, y):
+    R(im, x, y, x + 13, y + 17, OUT)
+    R(im, x + 1, y + 1, x + 12, y + 16, N4)
+    R(im, x + 2, y + 2, x + 11, y + 15, C1)
+    R(im, x + 3, y + 4, x + 6, y + 7, N4)
+    R(im, x + 8, y + 9, x + 10, y + 12, W3)
+    px(im, x + 4, y + 4, W2)   # pin: flag cloth colours are for flags only
+
+
+def bay(label, classroom=True):
+    """One room bay, 128 wide: wall, clerestory, door, sign, pilasters (K4). A classroom also gets the navy notice
+    board beside its door; another room gets a grey plate and no board (a game convention)."""
+    im = wall_base(128)
+    clerestory(im, 2, 125)
+    door_glass(im, 24)
+    room_sign(im, 58, 11, label, classroom)   # the plate sits right of the door head, in the high-window band (K4)
+    if classroom:
+        pinboard(im, 66, 30)
+    R(im, 0, 8, 1, 61, N3)      # pilasters at the bay joints
+    R(im, 126, 8, 127, 61, N3)
+    R(im, 104, 38, 105, 41, N2)   # light switch
+    return im
+
+
+def wall_plain(w=128, door=False):
+    im = wall_base(w)
+    clerestory(im, 2, w - 3)
+    if door:
+        door_glass(im, w // 2 - 16)
+    return im
+
+
+def bay_t1(label=None, classroom=True, w=128):
+    """A T1 room bay (360 photos "Hành lang tầng 1 tòa nhà C"): white wall, small dark windows set high, a white
+    louvred double door for a classroom or a dark single door for another room, the navy room plate, a blue base
+    strip. label None: a plain stretch of wall with windows only."""
+    im = wall_base(w)
+    R(im, 0, 56, w - 1, 59, C2)                       # blue base strip
+    R(im, 0, 60, w - 1, 61, C1)
+    for wx in ((60, 84, 104) if label else (12, 40, 68, 96)):
+        R(im, wx, 14, wx + 15, 21, N2)                # small high window: frame, dark glass, a sheen
+        R(im, wx + 1, 15, wx + 14, 20, DS)
+        R(im, wx + 2, 16, wx + 4, 16, C1)
+    if label and classroom:
+        x0, y0 = 22, 22                               # white louvred double door
+        R(im, x0 - 1, y0 - 1, x0 + 28, 59, N2)
+        R(im, x0, y0, x0 + 27, 59, N4)
+        R(im, x0 + 13, y0, x0 + 14, 59, N3)
+        for dx in (2, 16):
+            R(im, x0 + dx, y0 + 2, x0 + dx + 9, y0 + 9, C1)    # small glass panel
+            R(im, x0 + dx + 1, y0 + 3, x0 + dx + 2, y0 + 3, C3)
+            for ly in range(y0 + 12, 58, 2):                   # louvres
+                R(im, x0 + dx, ly, x0 + dx + 9, ly, N3)
+        R(im, x0 + 11, y0 + 18, x0 + 12, y0 + 19, N1)
+        R(im, x0 + 15, y0 + 18, x0 + 16, y0 + 19, N1)
+    elif label:
+        x0, y0 = 28, 22                               # dark single door
+        R(im, x0 - 1, y0 - 1, x0 + 16, 59, N2)
+        R(im, x0, y0, x0 + 15, 59, DS)
+        R(im, x0 + 2, y0 + 2, x0 + 13, y0 + 12, OUT)
+        R(im, x0 + 12, y0 + 18, x0 + 13, y0 + 19, N3)
+    if label:
+        room_sign(im, 54, 28, label, classroom)
+    R(im, 0, 8, 1, 59, N3)                            # pilasters at the bay joints
+    R(im, w - 2, 8, w - 1, 59, N3)
+    return im
+
+
+def wall_cyan_portholes(w=192):
+    """Loggia back wall (K2, K5): sky-blue wall with round windows."""
+    im = wall_base(w, face=C3, shade=C2, cap=N3)
+    R(im, 0, 60, w - 1, 61, C2)
+    R(im, 0, 62, w - 1, 63, C1)
+    for cx in range(24, w, 48):
+        ellipse(im, cx - 9, 22, cx + 9, 40, N4)
+        ellipse(im, cx - 7, 24, cx + 7, 38, C1)
+        R(im, cx - 4, 26, cx - 2, 26, C3)
+        px(im, cx - 5, 27, C3)
+    for vx in range(48, w, 48):   # V-columns
+        R(im, vx - 1, 8, vx + 1, 61, C2)
+    return im
+
+
+def wall_breeze(w=32):
+    """Red breeze-block screen (K5)."""
+    im = wall_base(w, face=W2, shade=W1, cap=N3)
+    for y in range(12, 58, 6):
+        for x in range(1, w - 1, 6):
+            R(im, x + 1, y + 1, x + 3, y + 3, DS)
+            px(im, x + 1, y + 1, W1)
+    return im
+
+
+def wall_louvre(w=32):
+    """Stair tower concrete louvres (K6)."""
+    im = wall_base(w)
+    for y in range(12, 58, 5):
+        R(im, 2, y, w - 3, y + 1, DS)
+        R(im, 2, y + 2, w - 3, y + 2, N3)
+    R(im, 0, 8, 1, 61, N3)
+    R(im, w - 2, 8, w - 1, 61, N3)
+    return im
+
+
+def stone_face(im, x0, x1, y0, y1, seed):
+    """Cream stone cladding: lit left half, shaded right half, a few faint veins (K16, k_0176)."""
+    mid = (x0 + x1) // 2
+    R(im, x0, y0, mid, y1, N4)
+    R(im, mid + 1, y0, x1, y1, N3)
+    rnd = random.Random(seed)
+    for _ in range((y1 - y0) // 9):
+        x, y = rnd.randint(x0 + 1, x1 - 3), rnd.randint(y0 + 2, y1 - 4)
+        for i in range(3):
+            px(im, x + i, y + i, N3 if x + i <= mid else N2)
+
+
+def wall_lobby_front(w=320):
+    """T1 lobby north face (K16, k_0176, k_0186): an open colonnade. Cyan walls either side (the CLC door on the west
+    one, where the game puts it); two cream stone pillars frame a wide opening onto daylight, cypresses, the green
+    site fence and the paving outside; two slim cyan columns stand in the opening either side of the torii, which is
+    a separate prop inside the lobby (owner)."""
+    im = wall_base(w, face=C3, shade=C2, cap=N3)
+    R(im, 0, 60, w - 1, 61, C2)
+    R(im, 0, 62, w - 1, 63, C1)
+    door_glass(im, 24)                                # CLC door: position not verified (CAMPUS_REFERENCE.md)
+    room_sign(im, 58, 11, "CLC")
+    pinboard(im, 60, 30)
+    # the opening between the big stone pillars, x 98-221 (360 photo "Sảnh tòa nhà C"): open daylight, a lawn with a
+    # few pines and the tree line beyond, two small orange signs on the grass
+    ox0, ox1 = 98, 221
+    R(im, ox0, 12, ox1, 63, N4)                       # daylight
+    rnd = random.Random(37)
+    for tx in range(ox0 - 4, ox1 + 6, 7):             # the tree line far away
+        r = 4 + rnd.randint(0, 3)
+        ellipse(im, tx - r, 30 - r, tx + r, 34, V2)
+        ellipse(im, tx - r + 1, 30 - r, tx + 1, 31, V3)
+    R(im, ox0, 34, ox1, 51, V3)                       # lawn
+    speckle(im, (ox0, 34, ox1, 51), [V4, V2], 0.12, 38)
+    R(im, ox0, 34, ox1, 34, V2)
+    for tx in (103, 114, 205, 216):                   # pines on the lawn, either side of the torii
+        top = 16 + rnd.randint(0, 6)
+        poly(im, [(tx, top), (tx + 5, 47), (tx - 5, 47)], V1)
+        poly(im, [(tx, top + 2), (tx + 1, 40), (tx - 4, 45)], V2)
+        R(im, tx, 48, tx, 50, E1)
+    for sx in (124, 199):                             # small orange signs on the grass (no text: unknown)
+        R(im, sx, 41, sx + 4, 44, W3)
+        R(im, sx, 44, sx + 4, 44, W2)
+        R(im, sx + 2, 45, sx + 2, 49, N1)
+    R(im, ox0, 52, ox1, 63, N3)                       # the paving just outside
+    for py in (56, 60):
+        R(im, ox0, py, ox1, py, N2)
+    R(im, ox0, 8, ox1, 12, C3)                        # lintel beam
+    R(im, ox0, 12, ox1, 12, C2)
+    R(im, ox0, 13, ox1, 13, N3)                       # its shadow on the light
+    for cx0 in (106, 209):                            # slim stone columns
+        R(im, cx0, 13, cx0 + 2, 63, N4)
+        R(im, cx0 + 3, 13, cx0 + 4, 63, N3)
+        R(im, cx0, 55, cx0 + 4, 63, N2)
+    for cx0 in (120, 194):                            # slim cyan columns at the torii
+        R(im, cx0, 13, cx0 + 2, 63, C3)
+        R(im, cx0 + 3, 13, cx0 + 5, 63, C2)
+        R(im, cx0, 59, cx0 + 5, 63, C1)
+    for sx0 in (78, 222):                             # big stone pillars on the lobby's column lines
+        stone_face(im, sx0 + 1, sx0 + 18, 8, 51, sx0)
+        speckle(im, (sx0 + 1, 8, sx0 + 18, 51), [N3], 0.06, sx0 + 1)
+        R(im, sx0, 8, sx0, 63, N2)
+        R(im, sx0 + 19, 8, sx0 + 19, 63, N2)
+        R(im, sx0 + 1, 52, sx0 + 18, 52, N4)
+        R(im, sx0 + 1, 53, sx0 + 9, 63, N3)
+        R(im, sx0 + 10, 53, sx0 + 18, 63, N2)
+    # east cyan wall: a stainless steel trough sink on legs (360 photo "Sảnh tòa nhà C")
+    R(im, 258, 30, 297, 31, N2)                       # splash rail and taps
+    for tx in (266, 278, 290):
+        R(im, tx, 32, tx, 35, N1)
+        px(im, tx + 1, 35, N1)
+    R(im, 256, 36, 299, 43, N3)                       # trough
+    R(im, 256, 36, 299, 36, N4)
+    R(im, 258, 38, 297, 40, N2)
+    R(im, 256, 43, 299, 44, N1)
+    for lx in (258, 296):                             # legs
+        R(im, lx, 45, lx + 1, 59, N2)
+    R(im, 258, 52, 297, 52, N2)                       # bottom rail
+    return im
+
+
+def south_bay(label=None, w=128, classroom=True):
+    """A room wall on the south side of a corridor: the camera sees only its top. Door slot and room plate drawn on
+    the wall top so the room reads from above (a game convention)."""
+    im = new(w, 16, N3)
+    speckle(im, (0, 0, w - 1, 15), [N2, N4], 0.05, w + (len(label) if label else 0))
+    R(im, 0, 0, w - 1, 1, N4)
+    R(im, 0, 14, w - 1, 15, N2)
+    if label:
+        R(im, 24, 2, 55, 13, N2)
+        R(im, 26, 6, 53, 9, C1)
+        R(im, 26, 6, 53, 6, C3)
+        R(im, 39, 5, 40, 10, N2)
+        room_sign(im, 62, 4, label, classroom)
+    R(im, 0, 0, 0, 15, N2)
+    return im
+
+
+# The slice shows the rows between the lobby and stair tower B, as filmed: north row (even numbers, façade seen):
+# C304-C314 observed (K4); south row (odd numbers, wall top seen): C105/C109/C111 observed (K9, K14), C103 from the
+# owner; the other numbers follow the pattern (inferred). Classrooms: the owner's list (chat 2026-12-03); any other
+# number is a room that is not a classroom. The classrooms not on the filmed stretch are in a wing in front of the
+# lobby (owner, chat 2026-12-03): WING_NORTH / WING_SOUTH, listed west to east (order inferred, X01/X02 next to the
+# lobby); None = a wall with no known room.
+CLASSROOMS = {"T1": {104, 106, 109, 111},
+              "T2": {201, 202, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 216, 218},
+              "T3": {301, 302, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 318}}
+NORTH = {"T3": [f"C{n}" for n in range(304, 315, 2)], "T2": [f"C{n}" for n in range(204, 215, 2)],
+         "T1": [f"C{n}" for n in range(104, 115, 2)]}
+SOUTH = {"T3": [f"C{n}" for n in range(303, 314, 2)], "T2": [f"C{n}" for n in range(203, 214, 2)],
+         "T1": [f"C{n}" for n in range(103, 114, 2)]}
+WING_NORTH = {"T3": ["C318", "C316", "C302"], "T2": ["C218", "C216", "C202"], "T1": [None, None, None]}
+WING_SOUTH = {"T3": [None, "C315", "C301"], "T2": [None, None, "C201"], "T1": [None, None, "C101"]}
+
+
+def is_class(lab):
+    return lab[1:].isdigit() and int(lab[1:]) in CLASSROOMS["T" + lab[1]]
+
+
+for f in ("T3", "T2", "T1"):
+    for lab in NORTH[f]:
+        drawn = bay_t1(lab, is_class(lab)) if f == "T1" else bay(lab, is_class(lab))
+        sprite(f"wall_bay_{lab}", drawn, "classroom" if is_class(lab) else "not a classroom")
+    for lab in SOUTH[f]:
+        sprite(f"wall_south_{lab}", south_bay(lab, classroom=is_class(lab)),
+               "south row, classroom" if is_class(lab) else "south row, not a classroom")
+    for lab in WING_NORTH[f]:
+        if lab:
+            sprite(f"wall_bay_{lab}", bay(lab, is_class(lab)), "wing in front of the lobby, classroom")
+    for lab in WING_SOUTH[f]:
+        if lab:
+            sprite(f"wall_south_{lab}", south_bay(lab, classroom=is_class(lab)),
+                   "wing, south row, " + ("classroom" if is_class(lab) else "not a classroom (owner: C101)"))
+sprite("wall_plain", wall_plain(128))
+sprite("wall_plain_t1", bay_t1(None), "T1 wall without a door: high windows, blue base strip (360 photos)")
+sprite("wall_plain_door", wall_plain(128, door=True))
+sprite("wall_cyan_portholes", wall_cyan_portholes(192))
+sprite("wall_breeze", wall_breeze(32))
+sprite("wall_louvre", wall_louvre(32))
+sprite("wall_lobby_front", wall_lobby_front(), "T1 lobby north face: open colonnade, cyan walls, CLC door (K16, k_0176)")
+
+
+# ================================================================= props (origin = bottom centre in layout)
+def column(face_l, face_r, cap, h=72, w=16):
+    im = new(w, h)
+    R(im, 1, 4, w // 2, h - 3, face_l)
+    R(im, w // 2 + 1, 4, w - 2, h - 3, face_r)
+    R(im, 1, 1, w - 2, 4, cap)
+    R(im, 1, h - 4, w - 2, h - 2, face_r)
+    return outline(im)
+
+
+sprite("column_cyan", column(C3, C2, N4), "cyan square column (K1, K2)")
+
+
+def column_stone():
+    """T1 lobby: square column clad in speckled light granite (K16, 360 photos), about 0.8 m wide: a capital, the
+    shaft, a tall plinth with a moulding."""
+    im = new(16, 72)
+    R(im, 1, 1, 14, 3, N4)                  # capital
+    R(im, 1, 4, 14, 4, N3)
+    stone_face(im, 2, 13, 5, 54, 5)         # shaft
+    speckle(im, (2, 5, 7, 54), [N3], 0.07, 41)
+    speckle(im, (8, 5, 13, 54), [N2, N4], 0.06, 43)
+    R(im, 1, 55, 14, 55, N4)                # plinth ledge
+    R(im, 1, 56, 7, 70, N3)
+    R(im, 8, 56, 14, 70, N2)
+    speckle(im, (1, 57, 14, 70), [N1, N4], 0.06, 47)
+    R(im, 1, 56, 14, 56, N2)
+    R(im, 1, 59, 14, 59, N4)                # the plinth's moulding
+    R(im, 1, 60, 14, 60, N2)
+    return outline(im)
+
+
+sprite("column_stone", column_stone(), "T1 lobby: stone-clad column with a plinth (K16, k_0176)")
+
+
+def parapet(w=128, cap=N2, face=N4):
+    """Gallery parapet seen from the corridor side: granite cap, then the face over the courtyard (K4)."""
+    im = new(w, 20, face)
+    R(im, 0, 0, w - 1, 5, cap)
+    speckle(im, (0, 0, w - 1, 5), [N1, N3], 0.2, w)
+    R(im, 0, 6, w - 1, 6, N3)
+    R(im, 0, 7, w - 1, 17, face)
+    R(im, 0, 16, w - 1, 17, N3)
+    for sx in range(0, w, 7):            # damp stains under the cap
+        px(im, sx, 8, N3)
+    R(im, 0, 18, w - 1, 19, DS)          # shadow line on the plate below
+    return im
+
+
+sprite("parapet", parapet(), "gallery parapet: grey cap, white face")
+
+
+def planter():
+    """White bowl pot with a leafy plant (K4)."""
+    im = new(16, 26)
+    R(im, 3, 17, 12, 24, N4)
+    R(im, 9, 17, 12, 24, N3)
+    R(im, 2, 16, 13, 17, N4)
+    for (cx, cy, r, c) in ((8, 9, 7, V2), (5, 7, 4, V3), (11, 10, 4, V1), (7, 4, 3, V4), (9, 12, 3, V3)):
+        ellipse(im, cx - r, cy - r, cx + r, cy + r, c)
+    px(im, 5, 5, V4)
+    return outline(im)
+
+
+sprite("planter", planter())
+
+
+def bench_blue(w=36):
+    im = new(w, 14)
+    R(im, 1, 1, w - 2, 5, B2)
+    R(im, 1, 1, w - 2, 1, B3)
+    R(im, 1, 6, w - 2, 7, B1)
+    for lx in (3, w - 6):
+        R(im, lx, 8, lx + 2, 12, W3)
+    return outline(im)
+
+
+sprite("bench_blue", bench_blue(), "blue bench, yellow legs (K1, K4)")
+
+
+def study_set():
+    """Loggia study table: blue top, yellow A-legs, two benches (K2)."""
+    im = new(52, 34)
+    R(im, 4, 9, 47, 17, B2)
+    R(im, 4, 9, 47, 10, B3)
+    R(im, 4, 17, 47, 19, B1)
+    for lx in (8, 40):
+        poly(im, [(lx, 20), (lx + 4, 20), (lx + 6, 27), (lx - 2, 27)], W3)
+        R(im, lx, 23, lx + 4, 24, B1)
+    R(im, 2, 2, 49, 5, B2)          # back bench
+    R(im, 2, 2, 49, 2, B3)
+    R(im, 2, 28, 49, 31, B2)        # front bench
+    R(im, 2, 28, 49, 28, B3)
+    for lx in (4, 46):
+        R(im, lx, 6, lx + 1, 8, W3)
+        R(im, lx, 32, lx + 1, 33, W3)
+    return outline(im)
+
+
+sprite("study_set", study_set())
+
+
+def desk_long():
+    """T1 lobby (360 photo "Sảnh tòa nhà C"): long canteen-style desk, about 2.4 m: orange wooden top, a bench fixed
+    on each side, light steel frame. The lobby has rows of them side by side."""
+    im = new(48, 24)
+    R(im, 3, 1, 44, 3, E3)                  # far bench
+    R(im, 3, 3, 44, 3, E2)
+    for fx in (5, 42):                      # steel frame
+        R(im, fx, 4, fx, 5, N3)
+    R(im, 1, 6, 46, 13, E3)                 # table top, lit far edge, shaded near edge, a plank joint
+    R(im, 1, 6, 46, 6, E4)
+    R(im, 23, 7, 23, 13, E2)
+    R(im, 1, 14, 46, 15, E2)
+    for fx in (4, 42):
+        R(im, fx, 16, fx + 1, 17, N2)
+    R(im, 3, 18, 44, 20, E3)                # near bench
+    R(im, 3, 18, 44, 18, E4)
+    R(im, 3, 21, 44, 21, E2)
+    for fx in (5, 41):
+        R(im, fx, 22, fx + 1, 23, N2)
+    return outline(im)
+
+
+sprite("desk_long", desk_long(), "T1 lobby: long desk with fixed benches, orange top, steel frame (360 photos)")
+
+
+def stair_gate_green():
+    """Stair A (360 photo "Sảnh tòa nhà C"): green mesh folding gate at the foot of the flight, pulled half way from
+    the west newel post; the newel posts end the cyan side walls."""
+    im = new(72, 20)
+    for x in (0, 66):                       # newel posts: cyan, light cap
+        R(im, x, 2, x + 5, 19, C2)
+        R(im, x, 2, x + 2, 19, C3)
+        R(im, x, 0, x + 5, 2, N4)
+        R(im, x, 3, x + 5, 3, C1)
+    for x in range(6, 30, 4):               # the pulled part: green lattice between thin tracks
+        for y in range(5, 18):
+            px(im, x + (y % 4), y, V2)
+            px(im, x + 3 - (y % 4), y, V3)
+    R(im, 6, 4, 33, 4, V1)
+    R(im, 6, 18, 33, 18, V1)
+    R(im, 30, 4, 33, 18, V1)                # the folded leading edge
+    R(im, 31, 5, 31, 17, V3)
+    R(im, 34, 18, 65, 18, N2)               # the floor track of the open half
+    return outline(im)
+
+
+sprite("stair_gate_green", stair_gate_green(), "T1 stair A: green mesh folding gate, half drawn (360 photos)")
+
+
+def tree_decor_orange():
+    """T1 lobby (360 photos): small decorative tree with orange leaves in a white pot, next to a column."""
+    im = new(24, 40)
+    R(im, 6, 30, 17, 38, N4)                # pot
+    R(im, 13, 30, 17, 38, N3)
+    R(im, 5, 29, 18, 30, N4)
+    R(im, 11, 18, 12, 29, E2)               # trunk
+    for (cx, cy, r, c) in ((12, 13, 9, E3), (8, 10, 5, W2), (16, 12, 5, W2), (11, 6, 5, W3), (14, 16, 4, W3),
+                           (7, 15, 4, W3), (12, 10, 3, E4)):
+        ellipse(im, cx - r, cy - r, cx + r, cy + r, c)
+    return outline(im)
+
+
+sprite("tree_decor_orange", tree_decor_orange(), "T1 lobby: decorative tree with orange leaves (360 photos)")
+
+
+def planter_palm():
+    """White pot with an areca palm at the lobby edge by the fish pond (360 photo "Hồ cá tòa nhà C")."""
+    im = new(28, 46)
+    R(im, 7, 34, 20, 44, N4)                # pot
+    R(im, 15, 34, 20, 44, N3)
+    R(im, 6, 33, 21, 34, N4)
+    for sx in (12, 14, 16):                 # stems
+        R(im, sx, 16, sx, 33, E2 if sx == 14 else V1)
+    for (ox, ang) in ((13, -160), (14, -125), (14, -95), (15, -60), (15, -20), (13, -140), (15, -40)):
+        a = math.radians(ang)
+        for t in range(0, 13):
+            x = ox + t * math.cos(a)
+            y = 16 + t * math.sin(a) + (t * t) / 20
+            px(im, int(x), int(y), V2)
+            px(im, int(x), int(y) + 1, V3 if t < 8 else V1)
+    return outline(im, V1)
+
+
+sprite("planter_palm", planter_palm(), "T1 lobby edge: white pot with an areca palm (360 photos)")
+
+
+def bench_white(w=36):
+    """T1 lobby: white bench with a backrest (K16, k_0186)."""
+    im = new(w, 16)
+    R(im, 1, 1, w - 2, 4, N4)               # backrest
+    R(im, 1, 4, w - 2, 4, N3)
+    for x in (3, w - 5):
+        R(im, x, 5, x + 1, 7, N2)
+    R(im, 1, 8, w - 2, 10, N4)              # seat
+    R(im, 1, 11, w - 2, 11, N3)
+    for x in (3, w - 5):
+        R(im, x, 12, x + 1, 14, N2)
+    return outline(im)
+
+
+sprite("bench_white", bench_white(), "T1 lobby: white bench with a backrest (K16)")
+
+
+def stair_flight(w=64, h=112, down=True):
+    """A straight flight in plan: terrazzo treads, riser shadows, wooden handrail on steel balusters (K6)."""
+    im = new(w, h, N3)
+    speckle(im, (0, 0, w - 1, h - 1), [N2, N4], 0.15, h)
+    step = 8
+    for i, y in enumerate(range(0, h, step)):
+        shade = N2 if down else N4
+        R(im, 0, y + step - 2, w - 1, y + step - 1, shade if down else N2)
+        if down:   # going down: lower steps darker
+            if i > h // step // 2:
+                speckle(im, (0, y, w - 1, y + step - 3), [N2], 0.25, i)
+    R(im, w - 5, 0, w - 1, h - 1, N1)        # handrail side wall
+    for y in range(2, h, 6):
+        R(im, w - 6, y, w - 6, y + 3, N4)    # balusters
+    R(im, w - 4, 0, w - 2, h - 1, E2)        # wooden rail
+    R(im, w - 4, 0, w - 4, h - 1, E3)
+    return im
+
+
+sprite("stair_down", stair_flight(down=True), "flight going down")
+sprite("stair_up", stair_flight(down=False), "flight going up")
+
+
+def folding_gate(open_=False):
+    w = 10 if open_ else 32
+    im = new(w, 42)
+    R(im, 0, 0, w - 1, 1, N1)
+    R(im, 0, 40, w - 1, 41, N1)
+    if open_:
+        for x in range(0, w, 2):
+            R(im, x, 2, x, 39, N1 if x % 4 else N2)
+    else:
+        for x in range(0, w, 4):
+            for y in range(2, 40):
+                if (y // 4 + x // 4) % 2 == 0:
+                    px(im, x + (y % 4), y, N1)
+                    px(im, x + 3 - (y % 4), y, N2)
+    return outline(im)
+
+
+sprite("gate_folding_closed", folding_gate(False), "folding steel gate (K8, K13)")
+sprite("gate_folding_open", folding_gate(True))
+
+
+def poster():
+    im = new(14, 20, W3)
+    R(im, 1, 1, 12, 5, E1)
+    R(im, 2, 7, 11, 12, N4)
+    R(im, 2, 14, 7, 15, E1)
+    R(im, 2, 17, 10, 17, E1)
+    return outline(im)
+
+
+sprite("poster", poster(), "landing poster (K6)")
+
+
+def bunting(w=128):
+    """Flag string (owner's photo, K11): small rectangular national flags (owner: national flags only), in the approved
+    flag-cloth colours."""
+    im = new(w, 9)
+    sag = lambda x: 1 + int(2 * math.sin(math.pi * x / (w - 1)))
+    for x in range(w):
+        px(im, x, sag(x), N1)
+    for x in range(2, w - 8, 10):
+        y = sag(x + 3)
+        R(im, x, y + 1, x + 6, y + 5, FLAG_R)
+        R(im, x + 6, y + 1, x + 6, y + 5, FLAG_RS)
+        px(im, x + 3, y + 2, FLAG_Y)                  # five-point star reduced to 6 px
+        R(im, x + 2, y + 3, x + 4, y + 3, FLAG_Y)
+        px(im, x + 2, y + 4, FLAG_Y); px(im, x + 4, y + 4, FLAG_Y)
+    return im
+
+
+sprite("bunting", bunting(), "flag string: national flags only (owner)")
+
+
+def torii_gate():
+    """Red torii-style gate (owner's photo K16): red posts on grey bases, a top beam under a dark cap with upturned
+    ends, a lower beam, two round red lanterns. Permanent, in the T1 lobby entrance under the flags (owner)."""
+    im = new(60, 64)
+    R(im, 3, 3, 56, 5, DS)                  # dark cap, ends turned up
+    R(im, 3, 3, 56, 3, N1)
+    R(im, 0, 1, 3, 3, DS)
+    R(im, 56, 1, 59, 3, DS)
+    px(im, 0, 0, DS)
+    px(im, 59, 0, DS)
+    R(im, 4, 6, 55, 9, W2)                  # top beam
+    R(im, 4, 6, 55, 6, W3)
+    R(im, 4, 9, 55, 9, W1)
+    R(im, 28, 10, 31, 17, W2)               # centre strut
+    R(im, 31, 10, 31, 17, W1)
+    for x0 in (12, 43):                     # posts on stone bases
+        R(im, x0, 10, x0 + 4, 57, W2)
+        R(im, x0, 10, x0, 57, W3)
+        R(im, x0 + 4, 10, x0 + 4, 57, W1)
+        R(im, x0 - 2, 56, x0 + 6, 62, N3)
+        R(im, x0 - 2, 56, x0 + 6, 56, N4)
+        R(im, x0 + 3, 57, x0 + 6, 62, N2)
+    R(im, 6, 18, 53, 21, W2)                # lower beam, through the posts
+    R(im, 6, 18, 53, 18, W3)
+    R(im, 6, 21, 53, 21, W1)
+    for cx in (23, 36):                     # round lanterns
+        R(im, cx, 22, cx, 24, OUT)
+        R(im, cx - 2, 25, cx + 2, 25, DS)
+        ellipse(im, cx - 3, 26, cx + 3, 33, W2)
+        R(im, cx - 2, 27, cx - 2, 30, W3)
+        R(im, cx + 2, 28, cx + 2, 32, W1)
+        R(im, cx - 2, 34, cx + 2, 34, DS)
+        px(im, cx, 35, W3)
+    return outline(im)
+
+
+sprite("torii_gate", torii_gate(), "red torii-style gate: permanent, T1 lobby entrance under the flags (owner, K16)")
+
+
+def lobby_flags(w=320, h=250):
+    """Flag strings over the T1 lobby (K16, 360 photo "Sảnh tòa nhà C"): strings run across the hall, each sagging
+    between the capitals of a pair of columns, with national flags (owner: national flags only) every 11 px. Drawn above everyone."""
+    im = new(w, h)
+    strings = [((88, 74), (232, 74), 6), ((88, 74), (232, 74), 16),               # two at the first columns
+               ((88, 146), (232, 146), 10), ((88, 218), (232, 218), 10)]          # across the hall
+    flags = []
+    for (x0, y0), (x1, y1), sag in strings:
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 + 2 * sag
+        n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 2
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            pts.append((round((1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1),
+                        round((1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1)))
+        run = 0.0
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            px(im, bx, by, N1)
+            run += math.hypot(bx - ax, by - ay)
+            if run >= 11 and math.hypot(bx - x1, by - y1) > 6:
+                flags.append((bx, by))
+                run = 0.0
+    for fx, fy in flags:                     # 7 x 5 flag, shaded edge, a small yellow star
+        R(im, fx - 3, fy + 1, fx + 3, fy + 5, FLAG_R)
+        R(im, fx + 3, fy + 1, fx + 3, fy + 5, FLAG_RS)
+        px(im, fx, fy + 2, FLAG_Y)           # star: a point, the arms, two legs
+        R(im, fx - 1, fy + 3, fx + 1, fy + 3, FLAG_Y)
+        px(im, fx - 1, fy + 4, FLAG_Y)
+        px(im, fx + 1, fy + 4, FLAG_Y)
+    return im
+
+
+sprite("lobby_flags", lobby_flags(), "T1 lobby flag strings, sagging between the columns: national flags only (owner)")
+
+
+def atrium_rail(w=144):
+    """Atrium gallery edge (owner's photo): black steel railing on a cyan slab edge."""
+    im = new(w, 14)
+    R(im, 0, 0, w - 1, 1, OUT)
+    for x in range(0, w, 3):
+        R(im, x, 2, x, 9, DS)
+    R(im, 0, 10, w - 1, 10, OUT)
+    R(im, 0, 11, w - 1, 11, C3)
+    R(im, 0, 12, w - 1, 13, C2)
+    return im
+
+
+sprite("atrium_rail", atrium_rail(), "atrium edge: black railing on a cyan slab (comment photo)")
+
+
+def atrium_view(depth, w=144, h=148):
+    """Looking down the lobby atrium: depth 1 = from T2 onto the T1 lobby; depth 2 = from T3, the T2 gallery ring
+    first, the lobby deeper and darker."""
+    if depth == 1:
+        im = new(w, h, N3)
+        for k in range(0, max(w, h), 12):
+            R(im, k, 0, k, h - 1, N2)
+            R(im, 0, k, w - 1, k, N2)
+        poly(im, [(30, 0), (90, 0), (60, h), (0, h)], N4)          # skylight sun on the lobby floor
+        for (cx, cy) in ((10, 10), (w - 18, 10), (10, h - 18), (w - 18, h - 18)):
+            R(im, cx, cy, cx + 7, cy + 7, N4); R(im, cx + 4, cy, cx + 7, cy + 7, N3)
+            R(im, cx - 1, cy - 1, cx + 8, cy - 1, N2)
+        speckle(im, (0, 0, w - 1, h - 1), [N2], 0.01, 41)
+    else:
+        im = new(w, h, N2)
+        R(im, 0, 0, w - 1, h - 1, N2)
+        r = 16
+        for k in range(r, max(w, h), 10):
+            R(im, k, r, k, h - r - 1, N1)
+            R(im, r, k, w - r - 1, k, N1)
+        poly(im, [(40, r), (90, r), (70, h - r), (20, h - r)], N3)
+        R(im, 0, 0, w - 1, r - 1, N3)                             # T2 gallery ring floor
+        R(im, 0, h - r, w - 1, h - 1, N3)
+        R(im, 0, 0, r - 1, h - 1, N3)
+        R(im, w - r, 0, w - 1, h - 1, N3)
+        R(im, r - 3, r - 3, w - r + 2, r - 3, C2)                  # its slab edge and railing
+        R(im, r - 3, h - r + 2, w - r + 2, h - r + 2, C2)
+        R(im, r - 3, r - 3, r - 3, h - r + 2, C2)
+        R(im, w - r + 2, r - 3, w - r + 2, h - r + 2, C2)
+        R(im, r - 2, r - 2, w - r + 1, r - 2, OUT)
+        R(im, r - 2, r - 2, r - 2, h - r + 1, OUT)
+        for (cx, cy) in ((r - 6, r - 6), (w - r, r - 6), (r - 6, h - r), (w - r, h - r)):
+            R(im, cx, cy, cx + 5, cy + 5, C2)
+        for yy in (44, 74, 104):                                    # T2 flag strings, two floors down
+            for x in range(r, w - r):
+                px(im, x, yy + int(2 * math.sin(math.pi * (x - r) / (w - 2 * r))), N1)
+            for i, x in enumerate(range(r + 2, w - r - 4, 6)):
+                y = yy + 1 + int(2 * math.sin(math.pi * (x - r) / (w - 2 * r)))
+                R(im, x, y, x + 3, y + 2, FLAG_R)
+                px(im, x + 1, y + 1, FLAG_Y)
+    return im
+
+
+sprite("atrium_view_t2", atrium_view(1), "atrium from T2: the T1 lobby one floor down")
+sprite("atrium_view_t3", atrium_view(2), "atrium from T3: T2 gallery ring and flag strings, lobby two floors down")
+
+
+def pond_rockery():
+    """T1 courtyard (owner's video 3:05-3:10): the fish pond, a long oval basin with a raised curb of grey stacked
+    slate under a black granite top, blue tiled lining, and a rockery covered all over with ferns, shrubs and small
+    trees; a row of terracotta and white pots along the rim."""
+    W_, H_ = 160, 104
+    im = new(W_, H_)
+    top, bot = 54, 88                         # the rim ellipse in plan
+    ellipse(im, 0, top + 6, W_ - 1, bot + 12, N2)         # the curb's front face, seen below the rim
+    rnd = random.Random(81)
+    for y in range(top + 20, bot + 12, 3):                # stacked slate courses
+        for x in range(0, W_, 1):
+            if im.getpixel((x, y))[3] and rnd.random() < 0.8:
+                px(im, x, y, N1)
+    for _ in range(120):
+        x, y = rnd.randint(0, W_ - 1), rnd.randint(top + 16, bot + 11)
+        if im.getpixel((x, y))[3]:
+            px(im, x, y, N3)
+    ellipse(im, 0, top, W_ - 1, bot, DS)                  # black granite top
+    ellipse(im, 3, top + 2, W_ - 4, bot - 3, C1)          # blue tiled lining
+    ellipse(im, 6, top + 4, W_ - 7, bot - 5, C2)          # water
+    for (x, y) in ((20, 74), (128, 70), (110, 80), (36, 66)):
+        R(im, x, y, x + 6, y, C3)
+    # the rockery: a mound in the basin, left of centre, hidden under plants
+    for (cx, cy, rx, ry, c) in ((64, 62, 42, 16, N1), (60, 48, 30, 22, DS), (70, 34, 18, 22, N1)):
+        ellipse(im, cx - rx, cy - ry, cx + rx, cy + ry, c)
+    for _ in range(70):                                   # dense greenery, darker low, lighter on top
+        cy = rnd.uniform(10, 64)
+        half = 16 + (cy - 10) * 0.55                      # the mound widens toward the water
+        cx = 66 + rnd.uniform(-half, half)
+        r = rnd.randint(4, 9)
+        c = V1 if cy > 52 else (V2 if rnd.random() < 0.6 else V3)
+        ellipse(im, cx - r, cy - r, cx + r, cy + r * 0.8, c)
+    for _ in range(26):                                   # light leaf tips
+        cy = rnd.uniform(10, 50)
+        cx = 66 + rnd.uniform(-(12 + (cy - 10) * 0.5), 12 + (cy - 10) * 0.5)
+        ellipse(im, cx - 2, cy - 2, cx + 2, cy + 1, V4 if rnd.random() < 0.5 else V3)
+    for (fx, fy) in ((36, 60), (96, 58), (90, 46), (42, 44)):    # fern fronds hanging over the water
+        for t in range(10):
+            px(im, fx + (t if fx > 60 else -t), fy + t // 3, V3)
+            px(im, fx + (t if fx > 60 else -t), fy + t // 3 + 1, V2)
+    for (tx, ty, r) in ((60, 6, 9), (78, 12, 7)):        # small trees crowning the top
+        ellipse(im, tx - r, ty - r + 2, tx + r, ty + r, V1)
+        ellipse(im, tx - r + 2, ty - r + 2, tx + r - 3, ty + r - 3, V2)
+        ellipse(im, tx - 3, ty - r + 3, tx + 1, ty - r + 6, V3)
+    R(im, 98, 52, 99, 66, C3)                             # a trickle into the pond
+    # pots along the front rim
+    for k, x in enumerate(range(18, 146, 11)):
+        y = bot - 2 + (0 if 30 < x < 130 else -3)
+        pot = N4 if k % 3 == 2 else W2
+        R(im, x, y - 4, x + 4, y, pot)
+        R(im, x + 3, y - 4, x + 4, y, N3 if pot == N4 else W1)
+        ellipse(im, x - 1, y - 9, x + 5, y - 4, V2 if k % 2 else V3)
+        px(im, x + 2, y - 9, V4)
+    return outline(im)
+
+
+sprite("pond_rockery", pond_rockery(), "T1 courtyard: fish pond with a planted rockery, slate curb, pots (owner's video 3:05)")
+
+
+def tile_granite_h():
+    """T1: black granite strip flush with the floor between the corridor and the turf (owner's video 3:05-3:12)."""
+    im = new(16, 6, DS)
+    speckle(im, (0, 0, 15, 5), [N1, OUT], 0.25, 91)
+    R(im, 0, 0, 15, 0, N1)
+    return im
+
+
+sprite("tile_granite_h", tile_granite_h(), "T1: flush black granite strip at the turf edge, along x (owner's video)")
+sprite("tile_granite_v", tile_granite_h().rotate(90, expand=True), "T1: flush black granite strip at the turf edge, along y")
+
+
+def tree_top(r=26, seed=1):
+    """A courtyard tree seen from two floors up: canopy, light upper left."""
+    im = new(2 * r + 8, 2 * r + 8)
+    rnd = random.Random(seed)
+    cx = cy = r + 3
+    ellipse(im, cx - r + 4, cy - r + 6, cx + r + 4, cy + r + 4, V1)          # shadow side
+    ellipse(im, cx - r, cy - r, cx + r, cy + r, V2)
+    for _ in range(9):
+        a = rnd.uniform(0, 2 * math.pi)
+        d = rnd.uniform(0, r * 0.6)
+        rr = rnd.randint(r // 4, r // 2)
+        x, y = cx + d * math.cos(a), cy + d * math.sin(a)
+        ellipse(im, x - rr, y - rr, x + rr, y + rr, V2 if rnd.random() < 0.5 else V3)
+    for _ in range(6):
+        x, y = cx - rnd.uniform(4, r * 0.6), cy - rnd.uniform(4, r * 0.6)
+        rr = rnd.randint(3, r // 3)
+        ellipse(im, x - rr, y - rr, x + rr, y + rr, V4)
+    return outline(im, V1)
+
+
+sprite("tree_top_a", tree_top(26, 3))
+sprite("tree_top_b", tree_top(18, 7))
+
+
+def palm(h=70):
+    """Areca palm (cây cau) at ground level, 3/4 view (K9)."""
+    im = new(44, h)
+    cx = 22
+    R(im, cx - 1, 14, cx + 1, h - 2, E2)
+    for y in range(16, h - 2, 5):
+        R(im, cx - 1, y, cx + 1, y, E1)
+    for ang in (-150, -115, -70, -35, -95, -10, -170):
+        a = math.radians(ang)
+        for t in range(0, 20):
+            x = cx + t * math.cos(a)
+            y = 14 + t * math.sin(a) + (t * t) / 40
+            px(im, int(x), int(y), V2)
+            px(im, int(x), int(y) + 1, V3 if t < 12 else V1)
+    R(im, cx - 2, 12, cx + 2, 15, V4)
+    return outline(im, V1)
+
+
+sprite("palm", palm())
+
+
+def tile_hedge():
+    """T1 courtyard (360 photos "Hành lang tầng 1"): clipped box hedge, run along x: lit flat top, shaded front."""
+    im = new(16, 8, V3)
+    speckle(im, (0, 1, 15, 4), [V4, V2], 0.3, 61)
+    R(im, 0, 0, 15, 0, V4)
+    R(im, 0, 5, 15, 6, V1)
+    R(im, 0, 7, 15, 7, DS)
+    return im
+
+
+def tile_hedge_v():
+    """The same hedge run along y: lit top, shaded east side."""
+    im = new(8, 16, V3)
+    speckle(im, (1, 0, 5, 15), [V4, V2], 0.3, 63)
+    R(im, 0, 0, 0, 15, V4)
+    R(im, 6, 0, 6, 15, V1)
+    R(im, 7, 0, 7, 15, DS)
+    return im
+
+
+sprite("tile_hedge", tile_hedge(), "T1 courtyard: clipped box hedge in rectangles (360 photos)")
+sprite("tile_hedge_v", tile_hedge_v(), "T1 courtyard: clipped box hedge, the runs along y")
+
+
+def fan_palm():
+    """T1 courtyard (360 photos): fan palm, leaves spread like a fan on a short trunk."""
+    im = new(40, 44)
+    cx, cy = 20, 26
+    R(im, cx - 1, cy, cx + 1, 42, E2)
+    for y in range(cy + 2, 42, 4):
+        R(im, cx - 1, y, cx + 1, y, E1)
+    for ang in range(-175, -4, 17):
+        a = math.radians(ang)
+        for t in range(3, 19):
+            x, y = cx + t * math.cos(a), cy + t * math.sin(a) * 0.9
+            w = 1 + t // 7
+            R(im, int(x) - w // 2, int(y), int(x) + w // 2, int(y), V2)
+            px(im, int(x), int(y) - 1, V3)
+    R(im, cx - 2, cy - 2, cx + 2, cy + 1, V1)
+    return outline(im, V1)
+
+
+sprite("fan_palm", fan_palm(), "T1 courtyard: fan palm (360 photos)")
+
+
+def stepping_stone():
+    im = new(14, 8)
+    ellipse(im, 0, 0, 13, 7, N2)
+    ellipse(im, 1, 0, 12, 5, N3)
+    R(im, 4, 1, 7, 1, N4)
+    return im
+
+
+sprite("stepping_stone", stepping_stone(), "T1 courtyard: stepping stone (360 photos)")
+
+
+def shrub():
+    im = new(24, 14)
+    ellipse(im, 1, 2, 22, 13, V1)
+    ellipse(im, 2, 1, 18, 10, V2)
+    ellipse(im, 4, 2, 10, 6, V4)
+    return outline(im, V1)
+
+
+sprite("shrub", shrub())
+
+
+def tree_broadleaf():
+    """T1 east courtyard (360 photo "Sảnh tòa nhà C" toward "Hành lang tầng 1"): a tall tree on a slim trunk, its
+    branches held out in tiers, each tier a spray of very large leaves; a bright cluster on top. Species not known."""
+    W_, H_ = 72, 112
+    im = new(W_, H_)
+    cx = 36
+    R(im, cx - 1, 20, cx + 1, H_ - 2, E2)                 # slim trunk
+    R(im, cx + 1, 20, cx + 1, H_ - 2, E1)
+    rnd = random.Random(97)
+
+    def leaf(x, y, lx, lit):
+        ellipse(im, x - lx, y - 2, x + lx, y + 3, V1)
+        ellipse(im, x - lx, y - 3, x + lx, y + 2, V2)
+        ellipse(im, x - lx + 1, y - 3, x + lx - 1, y, V3 if lit else V2)
+        if lit:
+            px(im, x - lx + 2, y - 3, V4)
+
+    for ty, reach, lit in ((70, 22, False), (54, 30, False), (38, 26, True)):    # low, wide, upper tier
+        for side in (-1, 1):
+            for t in range(4, reach):                     # the branch, rising a little toward the tip
+                px(im, cx + side * t, ty - t // 8, E1)
+            for k in range(3):                            # a spray of big leaves along it
+                d = reach * (0.45 + 0.27 * k) + rnd.uniform(-2, 2)
+                leaf(int(cx + side * d), int(ty - d / 8 - 2 + rnd.uniform(-2, 1)), rnd.randint(6, 8), lit or k == 2)
+    for (x, y) in ((cx - 9, 22), (cx + 9, 21), (cx - 4, 14), (cx + 5, 13), (cx, 7)):   # the bright top cluster
+        ellipse(im, x - 7, y - 3, x + 7, y + 4, V1)
+        ellipse(im, x - 7, y - 4, x + 7, y + 3, V3)
+        ellipse(im, x - 5, y - 4, x + 3, y - 1, V4)
+    return outline(im, V1)
+
+
+sprite("tree_broadleaf", tree_broadleaf(), "T1 east courtyard: tall tree with very large leaves (360 photo, species unknown)")
+
+
+def planter_box_hedge(w=96):
+    """T1 east courtyard (same 360 photo): a low cream concrete planter box planted with a clipped hedge."""
+    im = new(w, 22)
+    R(im, 0, 10, w - 1, 21, N3)                           # the box's front face
+    R(im, 0, 10, w - 1, 10, N4)                           # lit lip
+    R(im, 0, 20, w - 1, 21, N2)                           # foot in shade
+    R(im, w - 2, 10, w - 1, 21, N2)
+    R(im, 2, 2, w - 3, 9, V3)                             # clipped hedge on top
+    speckle(im, (3, 3, w - 4, 7), [V4, V2], 0.3, 99)
+    R(im, 2, 2, w - 3, 2, V4)
+    R(im, 2, 8, w - 3, 9, V1)
+    return outline(im)
+
+
+sprite("planter_box_hedge", planter_box_hedge(), "T1 east courtyard: low concrete planter box with a clipped hedge (360 photo)")
+
+
+def sun_stripe(w=180, h=150):
+    """Sun through the loggia columns (K3): one light shape, drawn over the floor at reduced opacity in Figma."""
+    im = new(w, h)
+    for k in range(0, w + h, 34):
+        poly(im, [(k, 0), (k + 14, 0), (k + 14 - h // 2, h), (k - h // 2, h)], N4)
+    return im
+
+
+sprite("sun_stripe", sun_stripe(), "overlay: shown at 40 % in Figma; in game a lighter tile variant")
+
+
+def stair_rail(w=48):
+    """Stair A opening guard rail seen from the hall (K1)."""
+    im = new(w, 14)
+    R(im, 0, 0, w - 1, 2, E2)
+    R(im, 0, 0, w - 1, 0, E3)
+    for x in range(1, w, 4):
+        R(im, x, 3, x, 12, N3)
+    R(im, 0, 12, w - 1, 13, N1)
+    return outline(im)
+
+
+sprite("stair_rail", stair_rail())
+
+
+# ---------------------------------------------------------------- sample characters (scale)
+def character(top, hair, row):
+    d = os.path.join(REPO, "game", "assets", "characters", "char_paperdoll_v03", "char_paperdoll_v03_")
+    im = new(24, 32)
+    for layer in ("body", "bottom_jeans", top, hair):
+        L = Image.open(d + layer + ".png").convert("RGBA").crop((0, row * 32, 24, row * 32 + 32))
+        im.alpha_composite(L)
+    return im
+
+
+sprite("student_front", character("top_shirt", "hair_short", 1), "player scale reference (paperdoll v03)")
+sprite("student_back", character("top_shirt", "hair_short", 0))
+try:
+    sprite("student_polo", character("top_polo_uit", "hair_ponytail", 1))
+except FileNotFoundError:
+    sprite("student_polo", character("top_hoodie", "hair_ponytail", 1))
+
+
+# ================================================================= floors
+# A slice across the courtyard building (owner, Figma comment): the even row (north, façade seen) and the odd row
+# (south, wall top seen) face each other over the courtyard; the lobby block with the atrium closes the west end,
+# stair tower B the east end. Rows (y): roof void, north wall, north corridor, parapet, courtyard, parapet,
+# south corridor, south wall top.
+H = 368
+WALL_Y, COR_Y, PAR_Y, PLATE_Y = 16, 80, 128, 148
+SPAR_Y, SCOR_Y, SWALL_Y = 284, 304, 352
+ROW_X, NB = 320, 6
+TOWER_X = ROW_X + 128 * NB          # 1088
+W = TOWER_X + 160                   # 1248
+VOID = (88, 120, 144, 148)          # atrium opening, centred on the entrance axis x 160 (owner's photo K16)
+ZONES = {}   # floor -> [tile, x, y, w, h] (drawn first, in order)
+PLACED = {}  # floor -> [sprite, x, y] top-left (drawn in order)
+NOTES = {}   # floor -> [kind, x, y, w, h, label]: exit, spawn, block, infer, zone
+OVERLAY = {"sun_stripe": 0.4, "sunpatch_lobby": 0.45}   # light shapes: drawn at this opacity
+
+sprite("tile_cap", flat(N3, 6, 16, edge=N4), "vertical wall/parapet top")
+sprite("tile_cap_h", flat(N3, 16, 6, edge=N4), "horizontal wall top")
+sprite("tile_southcap", south_bay(None, 16), "south wall top without a door")
+sprite("tile_rail_v", (lambda im: (R(im, 0, 0, 1, 15, OUT), R(im, 2, 0, 3, 15, C2), im)[-1])(new(4, 16)),
+       "atrium side railing")
+sprite("stair_down_half", stair_flight(w=36, down=True))
+sprite("stair_up_half", stair_flight(w=36, down=False))
+sprite("stair_a_flight", stair_flight(w=56, h=56, down=True))
+
+
+def stair_a_up(w=72, h=60):
+    """T1 stair A: a flight going up away from the lobby between two cyan side walls with dark handrails; light
+    treads with a shaded nosing, a black granite threshold at the foot (360 photo "Sảnh tòa nhà C")."""
+    im = new(w, h, N4)
+    R(im, 6, 0, w - 7, 5, DS)               # granite threshold
+    speckle(im, (6, 0, w - 7, 5), [N1], 0.3, 71)
+    for i, y in enumerate(range(6, h, 7)):  # treads, each a little further up
+        R(im, 6, y, w - 7, y + 6, N4 if i < 5 else N3)
+        speckle(im, (6, y + 1, w - 7, y + 6), [N3], 0.12, 72 + i)
+        R(im, 6, y, w - 7, y, N2)           # nosing
+        R(im, 6, y + 1, w - 7, y + 1, N3)   # its shadow
+    for x in (0, w - 6):                    # side walls, handrail on the inner edge
+        R(im, x, 0, x + 5, h - 1, C2)
+        R(im, x, 0, x + 5, 0, C3)
+        R(im, x + (5 if x == 0 else 0), 0, x + (5 if x == 0 else 0), h - 1, N1)
+        R(im, x + (4 if x == 0 else 1), 0, x + (4 if x == 0 else 1), h - 1, E2)
+    return im
+
+
+sprite("stair_a_up", stair_a_up(), "T1 stair A: a flight going up between cyan side walls, granite threshold (360 photos)")
+sprite("sunpatch_lobby", (lambda im: (poly(im, [(24, 0), (135, 0), (159, 71), (0, 71)], N4), im)[-1])(new(160, 72)),
+       "daylight through the T1 lobby opening (overlay; in game the floor one step lighter)")
+
+
+def zone(f, tile, x, y, w, h):
+    ZONES.setdefault(f, []).append([tile, x, y, w, h])
+
+
+def put(f, name, x, y):
+    PLACED.setdefault(f, []).append([name, x, y])
+
+
+def put_bottom(f, name, cx, by):
+    """Place by bottom-centre (the game's pivot)."""
+    im = SPRITES[name][0]
+    put(f, name, cx - im.width // 2, by - im.height)
+
+
+def note(f, kind, x, y, w, h, label):
+    NOTES.setdefault(f, []).append([kind, x, y, w, h, label])
+
+
+def rows(f, floor_tile, ledge):
+    """Both classroom rows and their corridors. Returns nothing; the courtyard is drawn between the two calls."""
+    for i, lab in enumerate(NORTH[f]):
+        put(f, f"wall_bay_{lab}", ROW_X + 128 * i, WALL_Y)
+    zone(f, floor_tile, ROW_X, COR_Y, 128 * NB, PAR_Y - COR_Y)
+    zone(f, "tile_wallshade", ROW_X, COR_Y, 128 * NB, 3)
+    zone(f, floor_tile, ROW_X, SCOR_Y, 128 * NB, SWALL_Y - SCOR_Y)
+    zone(f, "tile_wallshade", ROW_X, SWALL_Y - 3, 128 * NB, 3)
+    for i, lab in enumerate(SOUTH[f]):
+        put(f, f"wall_south_{lab}", ROW_X + 128 * i, SWALL_Y)
+
+
+def parapets(f, ledge):
+    for i in range(NB):
+        put(f, ledge, ROW_X + 128 * i, PAR_Y)
+    zone(f, "tile_cap", ROW_X - 6, PAR_Y, 6, SPAR_Y + 20 - PAR_Y)
+    zone(f, "tile_cap", TOWER_X - 6, PAR_Y, 6, SPAR_Y + 20 - PAR_Y)
+
+
+def south_parapets(f, ledge):
+    for i in range(NB):
+        put(f, ledge, ROW_X + 128 * i, SPAR_Y)
+
+
+# Corridor benches per floor (bay index, side): the owner removed the T1 south bench by tower B and every T2
+# corridor bench in Figma (2026-12-04).
+CORRIDOR_BENCHES = {"T3": [(1, "n"), (2, "s"), (4, "n"), (5, "s")], "T2": [], "T1": [(1, "n"), (2, "s"), (4, "n")]}
+
+
+def corridor_props(f):
+    for i in range(NB):
+        x = ROW_X + 128 * i
+        if i % 2 == 1:
+            put_bottom(f, "planter", x + 114, PAR_Y + 2)
+            put_bottom(f, "planter", x + 14, SCOR_Y + 22)
+    for i, side in CORRIDOR_BENCHES[f]:
+        x = ROW_X + 128 * i
+        if side == "n":
+            put_bottom(f, "bench_blue", x + 64, PAR_Y + 2)
+        else:
+            put_bottom(f, "bench_blue", x + 100, SWALL_Y - 1)
+
+
+def courtyard_from_above(f, trees):
+    """The courtyard one or two floors down, seen over the parapets: building shade, paths, tree crowns."""
+    zone(f, "tile_grass", ROW_X, PLATE_Y, 128 * NB, SPAR_Y - PLATE_Y)
+    zone(f, "tile_grass_shadow", ROW_X, PLATE_Y, 128 * NB, 20)
+    zone(f, "tile_path", ROW_X, PLATE_Y + 64, 128 * NB, 10)
+    for x in (ROW_X + 60, ROW_X + 316, ROW_X + 572):
+        zone(f, "tile_path", x, PLATE_Y + 20, 10, SPAR_Y - PLATE_Y - 20)
+    for name, x, y in trees:
+        sh = "tree_shadow_a" if name == "tree_top_a" else "tree_shadow_b"
+        put(f, sh, x + 8, y + SPRITES[name][0].height // 2 + 2)
+        put(f, name, x, y)
+
+
+def stair_tower(f, kind):
+    """Tower B (K5-K8): breeze-block end of the corridor, louvre walls, a passage linking both corridors and the
+    stairwell."""
+    x0 = TOWER_X
+    put(f, "wall_breeze", x0, WALL_Y)
+    for k in range(4):
+        put(f, "wall_louvre", x0 + 32 + 32 * k, WALL_Y)
+    zone(f, "tile_terrazzo", x0, COR_Y, 160, SWALL_Y - COR_Y)
+    zone(f, "tile_wallshade", x0, COR_Y, 160, 3)
+    zone(f, "tile_void", x0 + 48, PAR_Y, 112, SCOR_Y - PAR_Y)
+    zone(f, "tile_cap", x0 + 48, PAR_Y, 6, SCOR_Y - PAR_Y)
+    zone(f, "tile_cap", x0 + 154, PAR_Y, 6, SCOR_Y - PAR_Y)
+    zone(f, "tile_cap_h", x0 + 48, SCOR_Y - 6, 112, 6)
+    zone(f, "tile_southcap", x0, SWALL_Y, 160, 16)
+    if kind == "down":
+        put(f, "stair_down", x0 + 72, PAR_Y)
+        note(f, "exit", x0 + 72, PAR_Y + 88, 64, 24, "Xuống tầng 2")
+    elif kind == "up":
+        put(f, "stair_up", x0 + 72, PAR_Y)
+        note(f, "exit", x0 + 72, PAR_Y + 88, 64, 24, "Lên tầng 2")
+    else:
+        put(f, "stair_down_half", x0 + 60, PAR_Y)
+        put(f, "stair_up_half", x0 + 108, PAR_Y)
+        note(f, "exit", x0 + 60, PAR_Y + 88, 36, 24, "Xuống T1")
+        note(f, "exit", x0 + 108, PAR_Y + 88, 36, 24, "Lên T3")
+    put(f, "poster", x0 + 140, WALL_Y + 26)
+    note(f, "spawn", x0 + 96, COR_Y + 14, 16, 16, "spawn thang B")
+
+
+def atrium(f, depth):
+    vx, vy, vw, vh = VOID
+    put(f, "atrium_rail", vx, vy - 14)
+    put(f, f"atrium_view_t{depth + 1}", vx, vy)
+    zone(f, "tile_rail_v", vx - 2, vy - 14, 4, vh + 14)
+    zone(f, "tile_rail_v", vx + vw - 2, vy - 14, 4, vh + 14)
+    if depth == 1:   # T2: flag strings hang across the atrium from the galleries (comment photo)
+        for yy in (vy + 20, vy + 62, vy + 104):
+            put(f, "bunting", vx + 8, yy)
+    put(f, "atrium_rail", vx, vy + vh - 14)
+    for cx, by in ((vx - 4, vy + 4), (vx + vw + 4, vy + 4), (vx - 4, vy + vh + 4), (vx + vw + 4, vy + vh + 4)):
+        put_bottom(f, "column_cyan", cx, by)
+
+
+def hall_stair_a(f, label):
+    """Stair A: one shaft for all three floors at the south edge of the lobby, on the entrance axis (owner, chat
+    2026-12-04). The exit is the lower half of the flight, so the spawn above it stays clear."""
+    zone(f, "tile_void", 130, 292, 60, 60)
+    put(f, "stair_a_flight", 132, 296)
+    zone(f, "tile_rail_v", 128, 292, 4, 60)
+    zone(f, "tile_rail_v", 188, 292, 4, 60)
+    note(f, "exit", 132, 320, 56, 32, label)
+    note(f, "spawn", 152, 272, 16, 16, "spawn thang A")
+
+
+def build_upper(f, top):
+    zone(f, "tile_void", 0, 0, W, WALL_Y)
+    # lobby block: gallery around the atrium (K1-K3, comment photo)
+    if top:
+        put(f, "wall_cyan_portholes", 0, WALL_Y)
+        zone(f, "tile_cube", 0, COR_Y, 192, SWALL_Y - COR_Y)
+        zone(f, "tile_grey60", 192, COR_Y, 128, SWALL_Y - COR_Y)
+        put(f, "sun_stripe", 0, 196)
+    else:
+        put(f, "wall_plain", 0, WALL_Y)
+        put(f, "wall_plain", 64, WALL_Y)
+        zone(f, "tile_grey60", 0, COR_Y, 320, SWALL_Y - COR_Y)
+    put(f, "wall_plain_door" if top else "wall_plain", 192, WALL_Y)   # T2: plain wall (owner, Figma 2026-12-04)
+    zone(f, "tile_wallshade", 0, COR_Y, 320, 3)
+    zone(f, "tile_southcap", 0, SWALL_Y, 320, 16)
+    put_bottom(f, "bench_blue", 40, 104)
+    hall_stair_a(f, "Thang A (suy luận)")
+    atrium(f, 2 if top else 1)
+    put_bottom(f, "study_set", 50, 330)    # study sets either side of stair A
+    put_bottom(f, "study_set", 270, 330)
+    put_bottom(f, "planter", 10, 346)
+    put_bottom(f, "bench_blue", 290, 104)
+    if top:
+        note(f, "zone", 0, COR_Y, 192, SWALL_Y - COR_Y, "Hành lang quanh giếng trời (K2, K3, ảnh comment)")
+    else:
+        note(f, "infer", 0, COR_Y, 320, SWALL_Y - COR_Y, "Sảnh T2 quanh giếng trời: theo ảnh comment, bố cục suy luận")
+    # rows and courtyard
+    rows(f, "tile_white", "parapet")
+    trees = ([("tree_top_a", 336, 168), ("tree_top_b", 430, 160), ("tree_top_a", 600, 176), ("tree_top_b", 760, 168),
+              ("tree_top_a", 900, 160), ("tree_top_b", 1010, 190)] if top else
+             [("tree_top_b", 350, 172), ("tree_top_a", 480, 160), ("tree_top_a", 680, 168), ("tree_top_b", 820, 190),
+              ("tree_top_a", 960, 170)])
+    courtyard_from_above(f, trees)
+    parapets(f, "parapet")
+    south_parapets(f, "parapet")
+    corridor_props(f)
+    stair_tower(f, "down" if top else "both")
+    if f == "T2":
+        note(f, "infer", ROW_X, WALL_Y, 128 * NB, 64, "Dãy chẵn C204–C214: vị trí suy luận")
+    note(f, "infer", ROW_X, SWALL_Y, 128 * NB, 16, f"Dãy lẻ {SOUTH[f][0]}–{SOUTH[f][-1]}: vị trí suy luận")
+
+
+
+def build_t1(f="T1"):
+    zone(f, "tile_void", 0, 0, W, WALL_Y)
+    # lobby C (K10, K11, K13, K15, K16, k_0172-k_0186): a hall on the entrance axis under the atrium. The north face
+    # is an open colonnade with the torii in the opening; stone columns under the atrium corners; desks and benches
+    # along both sides, the aisle clear; big cream tiles, black granite bands where the corridors come in.
+    put(f, "wall_lobby_front", 0, WALL_Y)
+    zone(f, "tile_cream", 0, COR_Y, 320, SWALL_Y - COR_Y)
+    zone(f, "tile_wallshade", 0, COR_Y, 320, 3)
+    for gx in (0, 316):
+        zone(f, "tile_granite_band", gx, COR_Y + 3, 4, PAR_Y - COR_Y - 3)
+        zone(f, "tile_granite_band", gx, SCOR_Y, 4, SWALL_Y - SCOR_Y)
+    put(f, "sunpatch_lobby", 80, COR_Y + 3)   # daylight through the opening
+    zone(f, "tile_southcap", 0, SWALL_Y, 320, 16)
+    put(f, "stair_a_up", 124, 292)           # stair A going up, opposite the torii (owner; 360 photos)
+    note(f, "exit", 132, 320, 56, 32, "Thang A lên T2 (suy luận)")
+    note(f, "spawn", 152, 272, 16, 16, "spawn thang A")
+    put_bottom(f, "torii_gate", 160, 81)    # permanent torii in the entrance opening, under the flags (owner, K16)
+    put_bottom(f, "stair_gate_green", 160, 298)   # green folding gate half drawn at the foot of stair A (360 photos)
+    # a hypostyle hall (360 photos "Sảnh tòa nhà C"): two lines of three stone columns either side of the aisle
+    # x 104-216, rows of long desks between the columns and the walls, the aisle and the north band kept clear
+    for cx in (88, 232):
+        for by in (144, 216, 288):
+            put_bottom(f, "column_stone", cx, by)
+    for by in (180, 228, 276):               # three rows a side, wide aisles, a lane along each column line
+        put_bottom(f, "desk_long", 36, by)
+        put_bottom(f, "desk_long", 284, by)
+    put_bottom(f, "tree_decor_orange", 304, 344)   # in the south-east corner, out of the walking lines
+    put_bottom(f, "planter_palm", 18, 140)    # at the lobby's west edge, by the fish pond (360 photos "Hồ cá")
+    put_bottom(f, "bench_white", 56, 340)
+    put_bottom(f, "bench_white", 264, 340)
+    note(f, "zone", 0, COR_Y, 320, SWALL_Y - COR_Y, "Sảnh C, dưới giếng trời (K10, K11, ảnh 360 Sảnh tòa nhà C)")
+    note(f, "spawn", 152, 96, 16, 16, "spawn từ campus")
+    note(f, "exit", 136, COR_Y - 8, 48, 10, "Ra campus")
+    note(f, "exit", 24, COR_Y - 8, 32, 10, "Vào lớp CLC")
+    note(f, "infer", 0, WALL_Y, 128, 64, "Cửa CLC: chưa xác minh")
+    # rows; courtyard at ground level (360 photos "Sảnh tòa nhà C", "Hành lang tầng 1"): only greenery. By the lobby a
+    # tall broad-leaved tree behind a low hedge planter box, palms; then clipped hedge beds, fan palms, stepping stones
+    rows(f, "tile_cream", "ledge_granite")
+    # the grass meets the corridors flush, behind a black granite strip (owner's video 3:05-3:12): no ledge on T1
+    yard0, yard1 = PAR_Y + 6, SCOR_Y - 6
+    zone(f, "tile_grass", ROW_X, yard0, 128 * NB, yard1 - yard0)
+    zone(f, "tile_granite_h", ROW_X - 6, PAR_Y, 128 * NB + 12, 6)
+    zone(f, "tile_granite_h", ROW_X - 6, yard1, 128 * NB + 12, 6)
+    zone(f, "tile_granite_v", ROW_X - 6, yard0, 6, yard1 - yard0)
+    zone(f, "tile_granite_v", TOWER_X - 6, yard0, 6, yard1 - yard0)
+    beds = [(ROW_X + 236, 216), (ROW_X + 476, 216)]        # hedge beds: x, width
+    for bx, bw in beds:
+        zone(f, "tile_hedge_v", bx, 166, 8, 104)
+        zone(f, "tile_hedge_v", bx + bw - 8, 166, 8, 104)
+        zone(f, "tile_hedge", bx + 8, 166, bw - 16, 8)
+        zone(f, "tile_hedge", bx, 262, bw, 8)
+    put_bottom(f, "palm", ROW_X + 36, 204)                  # a palm behind the tree
+    put_bottom(f, "tree_broadleaf", ROW_X + 100, 266)       # the tall broad-leaved tree seen from the lobby desks
+    put_bottom(f, "planter_box_hedge", ROW_X + 100, 280)    # the low hedge planter box in front of it
+    put_bottom(f, "palm", ROW_X + 190, 196)
+    for sx in (ROW_X + 218, ROW_X + 716):                  # stepping-stone paths across the grass
+        for k, sy in enumerate(range(yard0 + 8, yard1 - 10, 14)):
+            put(f, "stepping_stone", sx + (3 if k % 2 else -3), sy)
+    for bx, bw in beds:
+        put_bottom(f, "palm", bx + 50, 236)
+        put_bottom(f, "fan_palm", bx + bw // 2, 226)
+        put_bottom(f, "palm", bx + bw - 50, 252)
+        for k in range(4):                                  # low clipped shrubs inside the bed
+            put_bottom(f, "shrub", bx + 30 + k * (bw - 60) // 3, 200 if k % 2 else 256)
+    put_bottom(f, "palm", ROW_X + 744, 240)
+    corridor_props(f)
+    stair_tower(f, "up")
+    put(f, "gate_folding_open", TOWER_X + 50, SCOR_Y + 4)
+    put(f, "gate_folding_closed", TOWER_X + 124, SCOR_Y + 4)
+    note(f, "block", TOWER_X + 124, SCOR_Y + 4, 32, 42, "Cửa xếp ra đường (khóa)")
+    note(f, "infer", ROW_X, WALL_Y, 128 * NB, 64, "Dãy chẵn: C104, C106 là phòng học (chủ dự án); C108–C114 suy luận")
+    note(f, "infer", ROW_X, SWALL_Y, 128 * NB, 16, "Dãy lẻ: C103 (chủ dự án), C105/C109/C111 (video); C107, C113 suy luận")
+    put(f, "lobby_flags", 0, 0)             # flag strings last: they hang overhead (K16)
+
+
+WIDTH = {}
+build_upper("T3", top=True)
+build_upper("T2", top=False)
+build_t1("T1")
+
+
+# players for scale
+put_bottom("T3", "student_front", 744, 122)
+put_bottom("T3", "student_back", 520, 342)
+put_bottom("T3", "student_polo", 306, 290)
+put_bottom("T2", "student_front", 1184, 122)
+put_bottom("T1", "student_front", 176, 196)
+put_bottom("T1", "student_polo", 700, 342)
+
+# The wing in front of the lobby (owner): three bays per row west of the lobby block. Everything built so far moves
+# east by WING; the wing is drawn at x 0..WING. Between its two corridors: not known, drawn as a closed void.
+WING = 384
+for f in ("T3", "T2", "T1"):
+    for item in ZONES[f]:
+        item[1] += WING
+    for item in PLACED[f]:
+        item[1] += WING
+    for item in NOTES.get(f, []):
+        item[1] += WING
+
+
+def build_wing(f, floor_tile, ledge):
+    zone(f, "tile_void", 0, 0, WING, WALL_Y)
+    zone(f, floor_tile, 0, COR_Y, WING, PAR_Y - COR_Y)
+    zone(f, "tile_wallshade", 0, COR_Y, WING, 3)
+    zone(f, floor_tile, 0, SCOR_Y, WING, SWALL_Y - SCOR_Y)
+    zone(f, "tile_wallshade", 0, SWALL_Y - 3, WING, 3)
+    if f == "T1":
+        # T1 (owner): the fish pond and rockery lie between the wing corridors, left of the torii, on turf behind
+        # flush black granite strips like the east courtyard (360 photos "Hồ cá", owner's video 3:05-3:12)
+        yard0, yard1 = PAR_Y + 6, SCOR_Y - 6
+        zone(f, "tile_turf", 6, yard0, WING - 12, yard1 - yard0)
+        zone(f, "tile_granite_h", 6, PAR_Y, WING - 6, 6)
+        zone(f, "tile_granite_h", 6, yard1, WING - 6, 6)
+        zone(f, "tile_granite_v", WING - 6, yard0, 6, yard1 - yard0)
+        put_bottom(f, "pond_rockery", 232, 282)
+        put_bottom(f, "palm", 84, 214)
+        put_bottom(f, "palm", 56, 262)
+    else:
+        zone(f, "tile_void", 0, PAR_Y, WING, SCOR_Y - PAR_Y)
+        zone(f, "tile_cap_h", 0, PAR_Y, WING, 6)
+        zone(f, "tile_cap_h", 0, SCOR_Y - 6, WING, 6)
+    zone(f, "tile_cap", 0, COR_Y, 6, SWALL_Y - COR_Y)
+    for i, lab in enumerate(WING_NORTH[f]):
+        put(f, f"wall_bay_{lab}" if lab else ("wall_plain_t1" if f == "T1" else "wall_plain"), 128 * i, WALL_Y)
+    for i, lab in enumerate(WING_SOUTH[f]):
+        if lab:
+            put(f, f"wall_south_{lab}", 128 * i, SWALL_Y)
+        else:
+            zone(f, "tile_southcap", 128 * i, SWALL_Y, 128, 16)
+    put_bottom(f, "planter", 120, PAR_Y + 2)
+    put_bottom(f, "bench_blue", 200, PAR_Y + 2)
+    put_bottom(f, "planter", 250, SCOR_Y + 22)
+    rooms = [lab for lab in WING_NORTH[f] + WING_SOUTH[f] if lab]
+    if f == "T1":
+        note(f, "infer", 0, WALL_Y, WING, 64, "Cánh trước sảnh T1: chưa có dữ liệu")
+        note(f, "infer", 0, SWALL_Y, WING, 16, "C101: không phải phòng học (chủ dự án); vị trí suy luận")
+        note(f, "zone", 0, PAR_Y, WING, SCOR_Y - PAR_Y, "Hồ cá và hòn non bộ (chủ dự án; 360 Hồ cá, video 3:05)")
+    else:
+        note(f, "infer", 0, WALL_Y, WING, 64,
+             "Cánh trước sảnh (chủ dự án): " + ", ".join(sorted(rooms)) + "; thứ tự suy luận")
+        note(f, "infer", 0, PAR_Y, WING, SCOR_Y - PAR_Y, "Giữa hai hành lang cánh: chưa rõ")
+
+
+build_wing("T3", "tile_white", "parapet")
+build_wing("T2", "tile_white", "parapet")
+build_wing("T1", "tile_cream", "ledge_granite")
+WIDTH = {"T3": W + WING, "T2": W + WING, "T1": W + WING}
+
+
+def compose(f):
+    im = new(WIDTH[f], H, DS)
+    for tile, x, y, w, h in ZONES[f]:
+        t = SPRITES[tile][0]
+        for ty in range(y, y + h, t.height):
+            for tx in range(x, x + w, t.width):
+                crop = t.crop((0, 0, min(t.width, x + w - tx), min(t.height, y + h - ty)))
+                if tile in OVERLAY:
+                    crop.putalpha(crop.getchannel("A").point(lambda v, k=OVERLAY[tile]: int(v * k)))
+                    im.alpha_composite(crop, (tx, ty))
+                else:
+                    im.paste(crop, (tx, ty))
+    for name, x, y in PLACED[f]:
+        s = SPRITES[name][0]
+        if name in OVERLAY:
+            layer = new(im.width, im.height)
+            layer.alpha_composite(s, (x, y))
+            a = layer.getchannel("A").point(lambda v, k=OVERLAY[name]: int(v * k))
+            layer.putalpha(a)
+            im.alpha_composite(layer)
+        else:
+            im.alpha_composite(s, (x, y))
+    return im
+
+
+def main(out):
+    os.makedirs(os.path.join(out, "sprites"), exist_ok=True)
+    os.makedirs(os.path.join(out, "preview"), exist_ok=True)
+    meta = {}
+    for name, (im, n) in SPRITES.items():
+        im.save(os.path.join(out, "sprites", name + ".png"))
+        meta[name] = {"w": im.width, "h": im.height, "note": n}
+    layout = {"height": H, "rows": {"void": [0, WALL_Y], "north_wall": [WALL_Y, COR_Y], "north_corridor": [COR_Y, PAR_Y],
+                                    "parapet": [PAR_Y, PLATE_Y], "courtyard": [PLATE_Y, SPAR_Y],
+                                    "south_parapet": [SPAR_Y, SCOR_Y], "south_corridor": [SCOR_Y, SWALL_Y],
+                                    "south_wall_top": [SWALL_Y, H]},
+              "sprites": meta, "floors": {}}
+    for f in ("T3", "T2", "T1"):
+        layout["floors"][f] = {"width": WIDTH[f], "zones": ZONES[f], "placed": PLACED[f], "notes": NOTES.get(f, [])}
+        im = compose(f)
+        im.save(os.path.join(out, "preview", f"{f}_1x.png"))
+        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(os.path.join(out, "preview", f"{f}_2x.png"))
+    with open(os.path.join(out, "layout.json"), "w", encoding="utf-8") as fh:
+        json.dump(layout, fh, ensure_ascii=False, indent=1)
+    print("sprites", len(SPRITES), "widths", WIDTH)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_c_gate_folding_open_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Folding iron gate, folded against the wall at the foot of stair tower B (K8). Origin bottom centre.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 10,
+    "height": 42,
+    "frame_width": 10,
+    "frame_height": 42
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_c/prop_toa_c_gate_folding_open_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 10,
+        "height": 42,
+        "frame_width": 10,
+        "frame_height": 42
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_c/props/gate_folding_open.tscn"
+  ]
+}

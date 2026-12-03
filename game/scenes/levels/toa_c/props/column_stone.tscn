@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_toa_c_column_stone_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(16, 8)
+
+[node name="ColumnStone" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "Square column clad in speckled light granite, about 0.8 m wide, with a tall plinth and a moulding (K16, 360 photos of cs.uitmap.site): the T1 lobby has two lines of three either side of the aisle. Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_c_column_stone_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-8, -72)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("Footprint")

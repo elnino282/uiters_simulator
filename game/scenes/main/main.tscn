@@ -4697,10 +4697,11 @@ metadata/placement = "provisional (G5): the middle of the Tòa A facade where th
 [node name="ToaCClassroomDoor" parent="World" instance=ExtResource("104_level_exit")]
 position = Vector2(-214, -1906)
 subject_id = &"door_toa_c_classroom"
-prompt = "Vào lớp học CLC"
-target_level = &"level_toa_c_classroom"
-target_spawn = &"front_door"
-metadata/placement = "provisional (C1, PD-067): in the west opening of the open Tòa C lobby, just north of the loc_toa_c_door trigger; which floor and room the CLC classroom is on is not verified (CAMPUS_REFERENCE.md)"
+prompt = "Vào Tòa C"
+target_level = &"level_toa_c_f1"
+target_spawn = &"entrance"
+leads_to = Array[StringName]([&"level_toa_c_classroom"])
+metadata/placement = "provisional (C1, PD-067): in the west opening of the open Tòa C lobby, just north of the loc_toa_c_door trigger. Leads into the Tòa C T1 lobby (PD-090), where the CLC door opens the classroom; the node keeps its name and subject_id (MeetRules). Which floor and room the CLC classroom is on is not verified (CAMPUS_REFERENCE.md)"
 
 [node name="BasketballCourts" type="Node2D" parent="World"]
 y_sort_enabled = true

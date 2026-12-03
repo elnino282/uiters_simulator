@@ -8,6 +8,9 @@ signal exit_requested(level_id: StringName, spawn_id: StringName)
 
 @export var target_level: StringName
 @export var target_spawn: StringName
+## Levels reached through `target_level` (PD-090): the campus door of Tòa C leads to its floors and the classroom.
+## LevelFacade.exit_to() uses it to point at this door from afar.
+@export var leads_to: Array[StringName] = []
 
 
 func interact(actor: Node2D) -> void:
