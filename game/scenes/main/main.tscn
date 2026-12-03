@@ -131,9 +131,6 @@ radius = 8.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_toa_e_trunk"]
 radius = 2.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_toa_e_letters"]
-size = Vector2(38, 6)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_stop_west"]
 size = Vector2(132, 6)
 
@@ -893,23 +890,6 @@ region_rect = Rect2(322, 0, 13, 62)
 [node name="Footprint" type="CollisionShape2D" parent="World/ToaE/Flagpole"]
 position = Vector2(0, -1)
 shape = SubResource("CircleShape2D_toa_e_trunk")
-
-[node name="LettersUIT" type="StaticBody2D" parent="World/ToaE"]
-position = Vector2(-185, -1182)
-collision_layer = 2
-collision_mask = 0
-metadata/asset_id = "uit_building_e_props_v02:letters_uit"
-
-[node name="Sprite2D" type="Sprite2D" parent="World/ToaE/LettersUIT"]
-texture = ExtResource("47_toa_e_props")
-centered = false
-offset = Vector2(-20, -27)
-region_enabled = true
-region_rect = Rect2(371, 0, 40, 28)
-
-[node name="Footprint" type="CollisionShape2D" parent="World/ToaE/LettersUIT"]
-position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_toa_e_letters")
 
 [node name="StreetLamp0" parent="World/ToaE" instance=ExtResource("33_lamp")]
 position = Vector2(-107, -1177)
