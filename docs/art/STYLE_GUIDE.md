@@ -1,8 +1,6 @@
 # Pixel-art style guide
 
-Status: proposed production baseline, 2026-11-04. Existing Day 2/3 placeholders
-remain unchanged. It supersedes the initial style notes (in Git history); it does not retroactively
-require repainting existing art.
+Status: production baseline. It does not retroactively require repainting existing art.
 
 ## View and scale
 
@@ -96,13 +94,11 @@ stay in the `upl_core_v1` neutrals.
 
 ## Godot integration
 
-Keep Compatibility rendering, project texture filter Nearest, integer viewport
-scaling and existing pixel camera behavior. Import PNGs at native size with
-mipmaps disabled and lossless compression; verify node overrides do not enable
-linear filtering. Keep collision and ground footprint in scene/data resources,
-separate from painted pixels. Test Y sorting/occlusion around large props.
+Keep the render settings listed under "Pixel-perfect render settings" below and the existing pixel camera behavior.
+Keep collision and ground footprint in scene/data resources, separate from painted pixels. Test Y sorting/occlusion
+around large props.
 
-## Phase 03 production rules (2026-11-05)
+## Phase 03 production rules
 
 Status: **provisional**. These rules were exercised in `scenes/campus/GatePixelArtDemo.tscn` with the first
 code-drawn draft kit. Values marked *measured* come from that demo; everything else needs confirmation with
@@ -130,8 +126,8 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
   - Existing gate leaf: 48 px. Guard booth: 80 px. Tree drafts: 48 px. Street lamp draft: 64 px.
   - 16×24 stays readable next to all of them and matches the existing player atlas.
   - 16×32 reads as clearly taller but would require redrawing every player frame.
-  - Recommendation then: keep **16×24**. **Superseded for players by G4** (2026-11-16): the GDD's 16×32
-    paperdoll was drawn and approved; NPC art still defaults to 16×24.
+  - Recommendation then: keep **16×24**. **Superseded for characters:** players and the drawn NPCs use the 24×32
+    paperdoll `char_paperdoll_v03` (PD-078…080).
 - **Building ↔ character ratio:**
   - The layout scale is about 8.5–12.8 px per metre horizontally (unverified 20–30 m per unit), so a 24 px
     character is ≈ 2–2.8 m. Characters are ~1.5× larger than the ground plan, intentionally, for readability.
@@ -172,7 +168,7 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
 
 ### Pixel-perfect render settings (verified by `tests/gate_pixel_art_demo_test.gd`)
 
-- Compatibility renderer, 640×360 base viewport, stretch `viewport` with integer scaling.
+- Compatibility renderer, 640×360 base viewport, stretch mode `canvas_items` with scale mode `integer` (`game/project.godot`).
 - `default_texture_filter = Nearest` and `snap_2d_transforms_to_pixel = true`.
 - PNG import: lossless (`compress/mode=0`), no mipmaps.
 - Whole-pixel node positions; no linear or mipmapped filter overrides on any node.

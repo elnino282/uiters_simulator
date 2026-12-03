@@ -7,7 +7,8 @@ nháp, chủ dự án chưa duyệt. Chưa có người chơi thử bằng tay c
 
 ## 1. Chạy
 
-- **Trên campus:** chạy game, tới một trong hai bãi sân cầu lông (phía tây campus, cạnh con đường chéo), bấm E.
+- **Trên campus:** chạy game, tới biển **Sân cầu lông** ở đầu một trong hai bãi sân (phía tây campus, cạnh con đường
+  chéo), bấm E ("Chơi cầu lông").
 
 - Trong Godot: mở `game/scenes/minigames/badminton/prototype.tscn` rồi bấm F6.
 - Dòng lệnh: `godot --path game res://scenes/minigames/badminton/prototype.tscn`.
@@ -29,7 +30,9 @@ công tắc: hiện điểm rơi của cầu, trợ lực cho chạm sớm, gi�
 | Trượt cứu cầu | Shift (`bd_dash`) |
 | Tạm dừng | Esc (`pause`) |
 
-Không thêm phím vật lý nào (PD-046): Shift đã là phím lướt của bóng rổ. Chưa có HUD cảm ứng.
+Không thêm phím vật lý nào (PD-046): Shift đã là phím lướt của bóng rổ. Chưa có HUD cảm ứng: trên màn cảm ứng, trang
+Cách chơi không hiện phím mà báo "Cầu lông cần bàn phím · Bản cảm ứng sắp có", và không có nút "Đã hiểu, vào trận":
+người chơi chỉ quay lại được, không vào được trận không có nút để điều khiển.
 
 ## 3. Luật
 
@@ -223,14 +226,15 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 - **Vị trí:** hai bãi sân `court_or_plaza_4a61f474` (tâm (-2081, -1992)) và `court_or_plaza_1355dcb5` (tâm
   (-1996, -1859)) do chủ dự án chỉ trên ảnh chụp bản đồ ngày 27/11. Mỗi bãi vẽ 3 sân cầu lông song song
   (`scenes/world/badminton_court_markings.tscn`, chỉ để nhìn). **Vị trí và số sân chưa khảo sát thực địa.**
-- **Vào chơi:** bấm E ở giữa bãi (`World/BadmintonCourts/Court1`, `Court2`) → Kiểu đấu → độ khó → Cách chơi → trận →
+- **Vào chơi:** bấm E ở biển đầu bãi (`World/BadmintonCourts/Court1`, `Court2`, cạnh `Sign1`, `Sign2`) → Kiểu đấu → độ khó → Cách chơi → trận →
   kết quả (Đấu lại / Rời sân). Lần đầu được hỏi có xem Cách chơi không. Esc trong trận mở màn tạm dừng dùng chung.
   Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông.
 - **Mã:** `BadmintonWiring` (điều phối, như `FootballWiring`), `BadmintonVersusScreen` (màn trận, kế thừa màn chơi
   thử), nhánh `&"badminton"` trong `GameShell`.
 - **Lưu kết quả:** khi online, mỗi trận gửi lên server là `badminton_npc` (`BadmintonScoreGame`): người chơi phải
   đứng trong bãi sân, trận dài ít nhất 15 giây và tỉ số phải là tỉ số kết thúc hợp lệ (chạm 7 cách 2, hoặc chạm 10).
-  Không có bảng xếp hạng và không tính Elo. Sao và rally dài nhất vẫn lưu trên máy.
+  Không có bảng xếp hạng và không tính Elo. Mỗi trận lưu được cộng ĐRL như minigame khác (+2, +1 khi thắng, chung
+  trần 20/ngày, [PROGRESSION.md](PROGRESSION.md) §2.2). Sao và rally dài nhất vẫn lưu trên máy.
 - **Thanh điểm trên bản export (28/11/2026):** bản Web hiện nút Tạm dừng ở góc trái và mất thanh điểm. Bản export
   đóng gói lại scene từ các node; node `Control` viết tay thiếu `layout_mode` bị ghi `layout_mode = 0` thành phần ghi
   đè của scene kế thừa (`badminton_versus.tscn`), áp sau anchor và offset nên bị đẩy về góc trái trên. Các node HUD
@@ -241,36 +245,16 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   (hoặc cả thư mục) trước khi export, nếu không bản build vẫn mang scene cũ.
 - Chưa có: bạn bè 1v1 online, thử thách ngày, mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
 
-## 8. Phiếu chơi thử
-
-Chơi mỗi mức 3 trận, rồi ghi:
-
-1. Thắng / thua từng mức. Mức nào quá dễ, quá khó?
-2. Một trận dài bao lâu? Có muốn chơi tiếp ngay không?
-3. Đánh có "đã tay" không? Perfect có dễ nhận ra và đáng công không?
-4. "Sớm thì ra ngoài, Muộn thì rúc lưới" có hợp lí không, hay nên bật trợ lực chạm sớm làm mặc định?
-5. Giữ hướng về lưới để bỏ nhỏ: có bị bỏ nhỏ ngoài ý muốn khi đang chạy lên không?
-6. Smash có ghi được điểm không? Đỡ smash của máy có quá khó không?
-7. Có đọc được cầu khi nó bay cao khỏi màn hình không? Dấu điểm rơi nên bật mặc định không?
-8. Lưới 70 px, sân dài 512 px, tốc độ chạy: có chỗ nào thấy sai?
-9. Lưới nhìn có ra lưới cầu lông không? Có đoán được cầu qua hay mắc lưới không?
-10. Tư thế nhân vật, vợt và quả cầu: khung nào trông sai hoặc xấu?
-11. Người giao đứng yên, người nhận đứng sau vạch: có gây khó chịu không?
-12. Thể lực: có hiểu vì sao hết hơi không? Mức phạt vung hụt có nặng quá hay nhẹ quá?
-13. Trượt bằng Shift: có cứu được cầu không, 35 thể lực và 22 tick chống dậy có hợp lí?
-14. Thiếu cú cứu tự động có làm game khó quá không?
-15. Lỗi gặp phải (mô tả và cách tái hiện).
-
-## 9. Chưa có và việc tiếp theo
+## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
-- Chưa có: thử thách ngày, HUD cảm ứng, Học chơi từng bài (hiện chỉ có trang Cách chơi), online, khảo sát vị trí sân.
+- Chưa có: thử thách ngày, HUD cảm ứng, Học chơi từng bài (hiện chỉ có trang Cách chơi), online.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`. Tiếng cầu
   lông riêng chưa có.
 - Online về sau: lõi tất định theo tick, mỗi ghế một mặt nạ nút, state là field thường (`copy_state_from`); chưa có
   mã mạng nào.
 
-## 10. Kiểm chứng
+## 9. Kiểm chứng
 
 | Suite | Kiểm gì |
 |---|---|

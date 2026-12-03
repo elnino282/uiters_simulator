@@ -1,11 +1,11 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/badminton_campus_test.gd
 ## PD-074 part b: UIT Badminton on the campus, laid out like the head-football flow. The two court areas the owner
-## named have their painted courts and a MinigameEntry each; E there opens Kiểu đấu in the MINIGAME mode (asking once
+## named have their painted courts and a sign with a MinigameEntry each, at the edge of the area; E there opens Kiểu đấu in the MINIGAME mode (asking once
 ## whether to read Cách chơi). Đấu máy 1v1 → a level → Đã hiểu, vào trận starts a match in which the player's bd_*
 ## keys drive seat 0. Esc opens the shared pause (Cách chơi goes to the controls and back). The last point shows the
 ## shared result with both sides' statistics and reports the match; Đấu lại plays again, Rời sân gives the campus
-## back. The server's rules for a saved round (BadmintonScoreGame) take only a finished badminton score at a court.
+## back. On a touch screen Cách chơi says badminton needs a keyboard, before and during a match. The server's rules for a saved round (BadmintonScoreGame) take only a finished badminton score at a court.
 
 const TEST_SETTINGS := "user://test_badminton_campus_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -30,9 +30,11 @@ func run_tests() -> void:
 	badminton.match_finished.connect(func(court: StringName, summary: Dictionary) -> void: _reports.append([court, summary]))
 	physics_frame.connect(_drive)
 	_test_entries()
+	await _test_nameplate_height()
 	await _test_keys_idle()
 	await _test_flow()
 	await _test_match()
+	await _test_touch()
 	physics_frame.disconnect(_drive)
 	_test_server_rules()
 	await _test_exported_layout()
@@ -62,20 +64,38 @@ func _press(button: Node) -> void:
 	await ticks(2)
 
 
+## The signs are placed for a nameplate CourtSigns.NAMEPLATE_TOP high: the player's real labels, with the longest
+## title and a year badge, reach no higher (owner, 2026-12-02: the name hid the sign's tag at the E point).
+func _test_nameplate_height() -> void:
+	var labels := gameplay.player.get_node("OverheadLabels") as OverheadLabels
+	var before := [labels.display_name(), labels.title(), labels.year()]
+	labels.set_display_name("Hồ Ngọc Quỳnh Như")
+	labels.set_title("Đạt chuẩn đầu ra ngoại ngữ")  # the longest title (item_title_english)
+	labels.set_year(4)
+	await ticks(2)
+	var top := 0.0
+	for part in ["Tag", "Title", "Badge"]:
+		var control := labels.get_node(part) as Control
+		if control.visible:
+			top = minf(top, labels.position.y + control.position.y)
+	check(-top <= CourtSigns.NAMEPLATE_TOP, "A nameplate with a title reaches %.0f px up, no higher than the signs allow (%.0f)" % [-top, CourtSigns.NAMEPLATE_TOP])
+	labels.set_display_name(before[0])
+	labels.set_title(before[1])
+	labels.set_year(before[2])
+
+
 func _test_entries() -> void:
 	var entries := _entries()
 	check_eq(entries.size(), 2, "Both badminton court areas have an entry")
 	var places := load("res://data/minigames/badminton/courts.tres") as CourtAreas
 	for i in entries.size():
 		var entry := entries[i]
-		check(entry.prompt == "Sân cầu lông" and entry.court_id == StringName("loc_badminton_court_%d" % (i + 1)), "Entry %d is a badminton court" % (i + 1))
+		check(entry.prompt == "Chơi cầu lông" and entry.court_id == StringName("loc_badminton_court_%d" % (i + 1)), "Entry %d is a badminton court" % (i + 1))
+		var problem := CourtSigns.problem(entry, "Sân cầu lông")
+		check(problem.is_empty(), "Entry %d stands at a Sân cầu lông sign at the edge of the area (%s)" % [i + 1, problem])
 		var painted := game.level_host.current.get_node_or_null("BadmintonCourtMarkings%d" % (i + 1)) as Node2D
-		check(painted != null and entry.global_position.distance_to(painted.global_position) < 4.0, "Entry %d stands at the centre of its painted courts" % (i + 1))
-		check(places.is_at(entry.court_id, entry.global_position), "The server knows where court %d is" % (i + 1))
-		var query := PhysicsPointQueryParameters2D.new()
-		query.position = entry.global_position + Vector2(0, 12)
-		query.collision_mask = 2
-		check(gameplay.player.get_world_2d().direct_space_state.intersect_point(query, 1).is_empty(), "Entry %d can be stood in front of" % (i + 1))
+		check(painted != null and entry.global_position.distance_to(painted.global_position) > 60.0, "Entry %d is not in the middle of the painted courts" % (i + 1))
+		check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "The server takes a player at the sign of court %d as at the court" % (i + 1))
 	var painted_courts := game.level_host.current.get_node("BadmintonCourtMarkings1") as Node2D
 	check_eq([painted_courts.get_node("Mats").get_child_count(), painted_courts.get_node("Nets").get_child_count()], [3, 12], "Three courts are painted in an area, each with its net and posts")
 	check(game.level_host.facade().play_spots.any(func(spot: Interactable) -> bool: return spot is MinigameEntry and (spot as MinigameEntry).game_id == &"badminton"),
@@ -196,6 +216,64 @@ func _test_match() -> void:
 	await _press(again.get_node("VersusPause").get_node("%Leave"))
 	check(not badminton.is_open() and gameplay.modes.is_exploring(), "Rời trận gives the campus back")
 
+
+
+## Badminton has no touch controls yet (owner, 2026-12-02): on a touch screen Cách chơi shows neither the keys nor
+## another game's buttons, only that it needs a keyboard, before a match and from the pause, and it has no Đã hiểu, vào
+## trận: a touch screen cannot start a match it cannot play.
+func _test_touch() -> void:
+	TouchSettings.set_mode(badminton.settings, TouchSettings.Mode.ON)
+	var menu := await _open_court()
+	check(menu != null, "Touch: E at a court opens Kiểu đấu")
+	if menu == null:
+		return
+	await _press(menu.get_node("%Tutorial"))
+	_check_keyboard_only(badminton.screen, "Touch: Cách chơi to read")
+	await tap_action(&"pause")
+	await _press((badminton.screen as Control).get_node("%Npc1v1"))
+	await _press((badminton.screen as Control).get_node("%Start"))
+	_check_keyboard_only(badminton.screen, "Touch: Cách chơi before a match")
+	var page := badminton.screen as VersusHowTo
+	check(page != null and not (page.get_node("%Start") as Control).visible and not (page.get_node("%Tutorial") as Control).visible,
+			"Touch: no Đã hiểu, vào trận into a match without touch buttons")
+	check(page != null and (page.get_node("%Back") as Control).visible, "Touch: only the way back")
+	if page != null:
+		var panel := page.get_node("Panel") as Control
+		var tips := page.get_node("Panel/Rows/Tips") as Control
+		await ticks(2)
+		var short := panel.size.y
+		check(panel.get_global_rect().end.y - tips.get_global_rect().end.y <= 16.0,
+				"Touch: the paper ends under the tips (%.0f px below them)" % (panel.get_global_rect().end.y - tips.get_global_rect().end.y))
+		page.set_touch_enabled(false)
+		await ticks(2)
+		check((page.get_node("%Start") as Control).visible, "The keyboard brings Đã hiểu, vào trận back")
+		check(panel.size.y > short + 40.0, "and the full paper (%.0f px, %.0f on touch)" % [panel.size.y, short])
+		page.set_touch_enabled(true)
+		await ticks(2)
+		check(not (page.get_node("%Start") as Control).visible and is_equal_approx(panel.size.y, short), "and touch hides it and shortens the paper again")
+		# The match itself still knows the touch screen (its pause page), reached here through the page's signal.
+		page.start_requested.emit()
+		await ticks(2)
+	var live := badminton.screen as BadmintonVersusScreen
+	check(live != null and live.touch_enabled, "Touch: the match knows it is on a touch screen")
+	if live != null:
+		await tap_action(&"pause")
+		await _press(live.get_node("VersusPause").get_node("%HowTo"))
+		_check_keyboard_only(live.get_node_or_null("BadmintonHowTo"), "Touch: Cách chơi from the pause")
+		await tap_action(&"pause")
+		await _press(live.get_node("VersusPause").get_node("%Leave"))
+	check(not badminton.is_open() and gameplay.modes.is_exploring(), "Touch: Rời trận gives the campus back")
+	TouchSettings.set_mode(badminton.settings, TouchSettings.Mode.OFF)
+
+
+func _check_keyboard_only(page: Node, what: String) -> void:
+	var how_to := page as VersusHowTo
+	check(how_to != null, "%s opens" % what)
+	if how_to == null:
+		return
+	var soon := how_to.get_node("%TouchSoon") as Label
+	check(soon.visible and soon.text == "Cầu lông cần bàn phím · Bản cảm ứng sắp có", "%s says it needs a keyboard" % what)
+	check(not (how_to.get_node("Panel/Rows/Columns") as Control).visible and not (how_to.get_node("%AndroidColumns") as Control).visible, "%s shows no controls" % what)
 
 ## What the server takes as a saved badminton round.
 ## An export stores every scene packed again from its nodes. Packed that way, the match scene (which inherits the

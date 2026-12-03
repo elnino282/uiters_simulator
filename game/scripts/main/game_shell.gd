@@ -18,6 +18,8 @@ extends Node
 ## (ClassroomWiring, PD-067).
 ## Daily challenges (PD-070): in a room the server sends the day's three challenges; DailyWiring shows them on the
 ## quest card once the quests are done, and the title they earn sits over the player's own name tag.
+## Sessions (PD-088): a saved session token logs in without the login screen (SessionWiring); the login and room
+## screens, Đăng xuất and Đổi phòng are OnlineScreensWiring.
 
 signal back_to_title_requested
 
@@ -25,9 +27,8 @@ signal back_to_title_requested
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
 const SELF_NAME := "Bạn"
-## The emote bar has no emotes yet (GDD §2 #16: the owner designs them): it stays hidden so its empty slots do not
-## cover the campus (audit 2026-11-24). Turn it on with the first emote.
-const EMOTES_READY := false
+## How long after joining a new member waits for the others' positions before it steps off the spawn (SpawnSpread).
+const SPREAD_DELAY := 0.5
 
 @export var level_host: LevelHost
 @export var gameplay: GameplayRoot
@@ -47,19 +48,24 @@ const EMOTES_READY := false
 @export var quest_hud: Control
 @export var toast: Toast
 @export var chat_panel: ChatPanel
-@export var emote_bar: Control
+@export var emote_bar: EmoteBar
+@export var invite_card: InviteCard
 @export var key_hints: Control
 @export var touch_hud: CampusTouchHud
 ## Where the display name is remembered (tests use their own file).
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
 ## Off in headless tests so Back navigation checks do not swap out the test SceneTree.
 @export var handle_navigation: bool = true
+## Whether the session token is written to `settings_path` (PD-088): on the Web build only, unless a test says so.
+@export var persist_session: bool = OS.has_feature("web")
 ## The mini card over another player and the picker that finds one under the pointer (G12c).
 @export var mini_card: MiniCard
 @export var player_picker: PlayerPicker
 ## The box for milestone items and a new school year, and the graduation banner with its confetti (G12b).
 @export var reward_dialog: RewardDialog
 @export var celebration: Celebration
+## Lays out the chat bubbles of the characters in view (ChatWiring gives it the speakers).
+@export var bubble_arranger: BubbleArranger
 
 var _quest_top: float = 0.0
 var _in_room: bool = false
@@ -69,8 +75,7 @@ var _room_shown: bool = false
 var _chat_holds_menu: bool = false
 ## The account's look (AvatarLook JSON), drawn on the local player; kept for the next level.
 var _avatar_json: String = ""
-## The account's display name and major, sent again when the wardrobe saves the look.
-var _display_name: String = ""
+## The account's major, sent again with the display name when the wardrobe saves the look.
 var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
@@ -86,14 +91,30 @@ var menu_pages: MenuPages
 var daily: DailyWiring
 ## The player's điểm rèn luyện from the server, and the "+N ĐRL" notices (G12a).
 var drl: DrlWiring
+## The remembered login (PD-088).
+var session: SessionWiring
+## The login and room screens, Đăng xuất and Đổi phòng (PD-088); it holds the account's display name.
+var online: OnlineScreensWiring
+## Where Đăng xuất goes; tests clear it to stay in the shell (read once, when the shell is ready).
+var logout_scene: String = PauseMenu.TITLE_SCENE
 ## The wardrobe sent a look to the server and waits for its answer (it saves when it closes, G12d).
 var _saving_look := false
 var player_card: PlayerCardWiring
+## The chat box, the emote bar and the bubbles over the speakers (G2c).
+var chat: ChatWiring
+## Meeting invitations: Rủ chơi on the mini card, the invite card's answer and the pointer to the place (PD-085).
+var meet: MeetWiring
 ## Milestone rewards waiting until the player is free to see them (not in a minigame or a menu).
 var _pending_rewards: Array[Dictionary] = []
 var _just_graduated := false
 ## The level the shell is bound to (its seasonal decor follows the daily state, G12e).
 var _facade: LevelFacade
+## Where the player starts on the online level, and whether the next member count (sent with the join) should step
+## the player aside from it (SpawnSpread).
+var _spawn: Vector2 = Vector2.INF
+var _spread_pending := false
+## The room the player last joined.
+var _last_room: String = ""
 
 
 func _ready() -> void:
@@ -106,11 +127,12 @@ func _ready() -> void:
 	level_host.level_loaded.connect(_on_level_loaded)
 	_quest_top = quest_hud.offset_top
 	net.connected.connect(_on_connected)
-	net.auth_info.connect(_on_auth_info)
 	net.logged_in.connect(_on_logged_in)
-	net.login_refused.connect(login_screen.show_refusal)
-	login_screen.dev_login_requested.connect(net.login_dev)
-	login_screen.token_received.connect(net.login_google)
+	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session)
+	online = OnlineScreensWiring.new(net, session, login_screen, room_screen, gameplay.modes, settings_path)
+	online.logout_scene = logout_scene
+	online.in_room = func() -> bool: return _in_room
+	online.refresh_hud = _refresh_bottom_hud
 	login_screen.offline_requested.connect(_on_login_offline_requested)
 	character_screen.profile_submitted.connect(net.save_profile)
 	net.profile_saved.connect(_on_profile_saved)
@@ -127,16 +149,17 @@ func _ready() -> void:
 	wardrobe_screen.closed.connect(_on_wardrobe_closed)
 	wardrobe_screen.look_saved.connect(_on_wardrobe_saved)
 	net.disconnected.connect(_on_left_room)
-	net.room_info.connect(room_screen.set_room_info)
-	net.join_refused.connect(room_screen.show_refusal)
 	net.room_joined.connect(_on_room_joined)
 	net.member_count_changed.connect(room_panel.set_count)
-	room_screen.join_requested.connect(_on_join_requested)
-	room_screen.create_requested.connect(_on_create_requested)
+	net.member_count_changed.connect(_on_member_count)
 	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
-	net.chat_received.connect(_on_chat_received)
-	net.system_message.connect(chat_panel.add_system)
-	chat_panel.message_submitted.connect(net.send_chat)
+	chat = ChatWiring.new(net, chat_panel, emote_bar, bubble_arranger, func() -> Player: return gameplay.player,
+			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null,
+			touch_hud)
+	chat.level_name = func(level: StringName) -> String:
+		var definition := level_host.find_level(&"level_campus" if level == &"" else level)
+		return definition.display_name if definition != null else ""
+	chat.apply_settings(LocalSettings.new(settings_path))
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
 	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
@@ -149,6 +172,9 @@ func _ready() -> void:
 	basketball.items_received.connect(_on_items_received)
 	basketball.settings = LocalSettings.new(settings_path)
 	basketball.versus.notice.connect(toast.show_message)
+	basketball.versus.invited.connect(_on_versus_invited)
+	invite_card.accepted.connect(func(court: StringName, match_mode: StringName) -> void:
+		basketball.versus.accept_invite(court, match_mode))
 	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	basketball.player_look = basketball.versus.player_look
 	basketball.player_name = _player_name
@@ -179,24 +205,42 @@ func _ready() -> void:
 	menu.open_wardrobe = _on_wardrobe_requested
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
 	menu.fill_page = menu_pages.fill
-	menu_pages.logout_requested.connect(_on_logout_requested)
+	online.menu = menu
+	menu_pages.logout_requested.connect(online.logout)
+	menu_pages.switch_room_requested.connect(online.switch_room)
+	if key_hints is KeyHints:
+		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))
+		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.WARDROBE))
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
+	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
+		chat.apply_settings(LocalSettings.new(settings_path)))
 	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, basketball.versus)
+	menu_pages.friends.whisper_requested.connect(func(account_id: int, display_name: String) -> void:
+		menu.close()
+		chat_panel.start_whisper.call_deferred(account_id, display_name))
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
+	online.bind_connection(connection)
 	if quest_hud is QuestHud:
 		daily = DailyWiring.new(net, quest_hud as QuestHud, toast)
 		daily.changed.connect(_refresh_bottom_hud)
 		daily.changed.connect(_show_decor)
 	if mini_card != null and player_picker != null:
-		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast)
+		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast, chat)
+		meet = MeetWiring.new(net, mini_card, invite_card, toast,
+				func() -> LevelFacade: return _facade if _facade != null and is_instance_valid(_facade) else null,
+				func() -> GuidanceWiring: return gameplay.guidance,
+				func() -> bool: return _in_room and gameplay.modes.is_exploring(),
+				func() -> Player: return gameplay.player)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
 			return PlayerCardWiring.members_here(net, _facade.presence if _facade != null and is_instance_valid(_facade) else null)
 	drl = DrlWiring.new(net, toast)
+	menu_pages.drl = drl
+	menu_pages.daily = daily
 	drl.changed.connect(_refresh_bottom_hud)
 	drl.changed.connect(_refresh_wardrobe)
 	if daily != null:
@@ -230,12 +274,24 @@ func _process(_delta: float) -> void:
 
 func _on_level_loaded(facade: LevelFacade) -> void:
 	_facade = facade
+	if _spawn == Vector2.INF and facade.net_lobby != null and facade.player != null:
+		_spawn = facade.player.global_position
 	# The first swipe of the student card at the gate each day is the day's check-in (G12c); the server decides.
 	if facade.gate != null and not facade.gate.card_shown.is_connected(net.report_checkin):
 		facade.gate.card_shown.connect(net.report_checkin)
 	_show_decor()
 	gameplay.bind_level(facade)
 	net.bind_level(facade)
+	if meet != null:
+		meet.level_loaded(facade)
+	if facade.bench_seats != null and not facade.bench_seats.seated_changed.is_connected(net.set_on_bench):
+		facade.bench_seats.seated_changed.connect(net.set_on_bench)
+		facade.bench_seats.occupied = func(at: Vector2) -> bool:
+			if net.room == null:
+				return false
+			return net.room.players.get_children().any(func(node: Node) -> bool:
+				return node is RemotePlayer and (node as RemotePlayer).on_bench \
+						and (node as RemotePlayer).net_position.distance_to(at) < 4.0)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade)
 	classroom.bind_level(facade)
@@ -282,12 +338,6 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			classroom.open(court_id)
 
 
-## Đăng xuất in Cài đặt: leave the server and go back to the title screen (there is no local save, PD-048).
-func _on_logout_requested() -> void:
-	menu.close()
-	_return_to_title()
-
-
 func _return_to_title() -> void:
 	net.disconnect_from_server()
 	back_to_title_requested.emit()
@@ -300,13 +350,20 @@ func _notification(what: int) -> void:
 		handle_back_request()
 
 
-## Handles Android system Back: closes open TouchComposeBar, leaves onboarding screens, or emits `pause`.
+## Handles Android system Back: closes open TouchComposeBar, closes Đổi phòng, leaves onboarding screens,
+## preserves active NPC dialogue, or emits `pause` for menus, overlays, and minigames.
 func handle_back_request() -> bool:
 	var friends := game_menu.page(GameMenu.Tab.FRIENDS)
 	if MobilePlatform.dismiss_open_compose_bar([login_screen, character_screen, room_screen, friends]):
 		return true
+	if online != null and online.is_switching_room():
+		online.close_room_switch()
+		return true
 	if connection_screen.visible or login_screen.visible or character_screen.visible or room_screen.visible:
 		_return_to_title()
+		return true
+	if mini_card != null and mini_card.visible:
+		mini_card.hide()
 		return true
 	if gameplay.dialogue_box != null and gameplay.dialogue_box.visible:
 		return false
@@ -360,28 +417,28 @@ func _on_connected() -> void:
 	gameplay.modes.request(ModeController.Mode.MENU)
 
 
-func _on_auth_info(dev_login: bool, client_id: String) -> void:
-	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
-
-
 ## An account without a look goes to the character creator first (G4); otherwise straight to the room screen.
 ## A new account without a name falls back to the name saved on this machine.
 func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_json: String) -> void:
 	login_screen.close()
 	var name := display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name()
-	_display_name = name
+	online.display_name = name
 	_major = major
 	if avatar_json.is_empty():
+		if connection != null:
+			connection.give_up()
 		character_screen.open(name, StringName(major))
 		return
 	_avatar_json = avatar_json
 	_apply_look()
-	_open_rooms(name)
+	if connection != null and connection.is_resuming() and connection.resume_room():
+		return
+	online.open_rooms(name)
 
 
 func _on_profile_saved(display_name: String, major: String, avatar_json: String) -> void:
 	_avatar_json = avatar_json
-	_display_name = display_name
+	online.display_name = display_name
 	_major = major
 	_apply_look()
 	if _saving_look or wardrobe_screen.visible:
@@ -389,12 +446,12 @@ func _on_profile_saved(display_name: String, major: String, avatar_json: String)
 		wardrobe_screen.close()
 		return
 	character_screen.close()
-	_open_rooms(display_name)
+	online.open_rooms(display_name)
 
 
 ## The player's display name for the minigames' player rows ("Bạn" before there is one).
 func _player_name() -> String:
-	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	var name := online.display_name if not online.display_name.is_empty() else LocalSettings.new(settings_path).display_name()
 	return name if not name.is_empty() else "Bạn"
 
 
@@ -402,7 +459,7 @@ func _player_name() -> String:
 func _on_wardrobe_requested() -> void:
 	if gameplay.player == null or not gameplay.modes.is_exploring() or not gameplay.modes.request(ModeController.Mode.MENU):
 		return
-	var name := _display_name if not _display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	var name := online.display_name if not online.display_name.is_empty() else LocalSettings.new(settings_path).display_name()
 	wardrobe_screen.settings_path = settings_path
 	wardrobe_screen.items = gameplay.inventory.definitions()
 	wardrobe_screen.show_drl(drl.state, daily.title if daily != null else "")
@@ -437,16 +494,11 @@ func _on_wardrobe_closed() -> void:
 func _on_wardrobe_saved(avatar_json: String) -> void:
 	if net.is_online():
 		_saving_look = true
-		net.save_profile(_display_name, StringName(_major), avatar_json)
+		net.save_profile(online.display_name, StringName(_major), avatar_json)
 		return
 	_avatar_json = avatar_json
 	_apply_look()
 	wardrobe_screen.close()
-
-
-func _open_rooms(display_name: String) -> void:
-	room_screen.open(display_name)
-	net.request_rooms()
 
 
 func _apply_look() -> void:
@@ -455,26 +507,35 @@ func _apply_look() -> void:
 		doll.apply(AvatarLook.from_json(_avatar_json, doll.catalog))
 
 
-func _on_join_requested(display_name: String, code: String) -> void:
-	LocalSettings.new(settings_path).set_display_name(display_name)
-	_display_name = display_name
-	net.join(display_name, code)
-
-
-func _on_create_requested(display_name: String, listed: bool) -> void:
-	LocalSettings.new(settings_path).set_display_name(display_name)
-	_display_name = display_name
-	net.create_room(display_name, listed)
-
-
 func _on_room_joined(code: String) -> void:
 	room_screen.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	room_panel.show_room(code)
 	_room_shown = true
 	_in_room = true
-	chat_panel.clear_log()
+	menu_pages.in_room = true
+	_spread_pending = true
+	# A lost connection picked up again rejoins the same room: its lines stay (P1-9); another room starts empty.
+	if code != _last_room:
+		chat_panel.clear_log()
+	_last_room = code
 	_refresh_bottom_hud()
+
+
+## The count sent with the join says how many stand in the room: a new member steps off the spawn to its own slot,
+## once the members already there have arrived (SPREAD_DELAY), skipping the slots they stand on.
+func _on_member_count(count: int) -> void:
+	if not _spread_pending:
+		return
+	_spread_pending = false
+	get_tree().create_timer(SPREAD_DELAY).timeout.connect(func() -> void:
+		var taken: Array[Vector2] = []
+		if net.room != null:
+			for node in net.room.players.get_children():
+				var member := node as RemotePlayer
+				if member != null and not net.is_me(member.peer_id):
+					taken.append(member.net_position)
+		SpawnSpread.step_aside(gameplay.player, _spawn, count - 1, taken))
 
 
 func _on_left_room() -> void:
@@ -485,6 +546,7 @@ func _on_left_room() -> void:
 	room_panel.clear()
 	_room_shown = false
 	_in_room = false
+	menu_pages.in_room = false
 	if daily != null:
 		daily.clear()
 	drl.clear()
@@ -515,16 +577,13 @@ func _on_chat_closed() -> void:
 	_refresh_bottom_hud()
 
 
-## Adds the message to the log and shows it in a bubble over the sender: the local player, or the sender's node.
-func _on_chat_received(sender_id: int, display_name: String, text: String) -> void:
-	chat_panel.add_message(display_name, text)
-	if net.is_me(sender_id):
-		if gameplay.player != null:
-			gameplay.player.overhead().say(text)
-	elif net.room != null:
-		var sender := net.room.players.get_node_or_null(str(sender_id)) as RemotePlayer
-		if sender != null:
-			sender.say(text)
+## An invitation into a versus lobby (PD-083): a card with Đồng ý while the player walks around; a busy player (a
+## menu, a dialogue, a minigame) gets the line as a notice, as before.
+func _on_versus_invited(text: String, court: StringName, match_mode: StringName) -> void:
+	if _in_room and gameplay.modes.is_exploring():
+		invite_card.offer(text, court, match_mode)
+	else:
+		toast.show_message(text)
 
 
 ## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room.
@@ -539,7 +598,9 @@ func _refresh_bottom_hud() -> void:
 	_sync_touch_ui(touch)
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
-	emote_bar.visible = EMOTES_READY and _in_room and free
+	emote_bar.visible = _in_room and free
+	if not (_in_room and gameplay.modes.is_exploring()):
+		invite_card.dismiss()
 	# The top-left corner holds one big panel at a time: the open quest card, or the room with the quest chip under
 	# it. Neither shows under an overlay (a menu, the map, a minigame).
 	var tracker := quest_hud as QuestHud
@@ -566,6 +627,7 @@ func _sync_touch_ui(touch: bool) -> void:
 	if quest_hud is QuestHud:
 		(quest_hud as QuestHud).set_touch_enabled(touch)
 	chat_panel.set_touch_enabled(touch)
+	emote_bar.set_touch_enabled(touch)
 	game_menu.set_touch_enabled(touch)
 	wardrobe_screen.set_touch_enabled(touch)
 	login_screen.set_touch_enabled(touch)
@@ -582,7 +644,7 @@ func _sync_touch_ui(touch: bool) -> void:
 		football.settings = active_settings
 	if classroom != null:
 		classroom.settings = active_settings
-	menu_pages.display_name = _display_name
+	menu_pages.display_name = online.display_name
 	menu_pages.refresh_explored()
 	if gameplay.player != null:
 		gameplay.player.overhead().set_display_name(SELF_NAME if _in_room else "")

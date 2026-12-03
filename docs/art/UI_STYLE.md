@@ -1,14 +1,12 @@
 # Phong cách UI: "Sổ tay gỗ" (UI-1)
 
-> **16/11/2026 (G2f):** toàn bộ UI dùng font **Uiters Pixel** (Regular/Bold 16, Bold 32; manifest `ui_font_uiters_pixel`)
-> thay cho VT323 ([ONLINE_PLAN.md](../ONLINE_PLAN.md)). Mọi số đo dưới đây là số đo mới; số đo VT323 cũ còn trong lịch sử
-> git.
+> **Font:** chữ hiển thị dùng **Uiters Pixel** (Regular/Bold 16, Bold 32; manifest `ui_font_uiters_pixel`); chữ thân và
+> chữ UI dùng **Be Vietnam Pro** (PD-072, xem ghi chú 25/11 bên dưới).
 
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
-prompt [E], Sổ tay, menu tạm dừng – xem [MVP_CAMPUS_TOUR.md](../archive/MVP_CAMPUS_TOUR.md)). Đã triển khai: font
-Uiters Pixel (từ G2f; trước đó VT323), `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại,
-prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng đã gắn vào `main.tscn`; màn tiêu đề
-chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
+prompt [E], Sổ tay, menu tạm dừng). Đã triển khai: font
+Uiters Pixel, `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại,
+prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng nằm trong HUD của shell `game.tscn`. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
@@ -30,13 +28,14 @@ chỉ vào được từ menu tạm dừng; chưa có texture UI. Trang xem th�
 >   từng pixel (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống; nút "Đăng nhập bằng Google"; dòng "Dùng tài khoản sinh viên UIT".
 >   Không còn "v0.1" và "Chỉ nhận email @gm.uit.edu.vn". **Đây là ngoại lệ của mục 1** (không dùng xanh dương): xanh
 >   UIT chỉ dùng trên tấm thẻ này, đúng quy tắc "dải màu thương hiệu chỉ cho vật mang thương hiệu UIT" của STYLE_GUIDE.
->   Thay cho khung Figma 56:42 và ghi chú audit Sprint 3 về màn đăng nhập bên dưới.
+>   Thay cho khung Figma 56:42.
 > - **HUD trong phòng gọn lại** để nhường màn hình cho campus (thay số đo ở mục "HUD trong phòng"). Biến thể theme mới
 >   `HudChip`: nền giấy, viền gỗ 1 px, lề trong 6/2. Các thẻ cách mép 8 px.
 >   - Phòng: một dòng "Phòng UIT chung · 8/20" (phòng riêng thêm nút "Sao chép mã").
->   - Đồng hồ: một dòng "T7 28/11 · 01:26"; dòng "Đêm · Khám phá 44%" chỉ hiện 4 giây khi buổi hoặc phần trăm đổi.
+>   - Đồng hồ: một dòng "T7 28/11 · 01:26"; dòng "Đêm · Khám phá 44%" chỉ hiện 4 giây khi buổi hoặc phần trăm đổi,
+>     hoặc khi rê chuột vào hay bấm vào đồng hồ (02/12).
 >   - Chat: khi đóng (có bàn phím) chỉ còn thẻ phím "Enter Chat"; có tin mới thì hiện 2 dòng cuối trong 8 giây rồi ẩn.
->     Mở ra vẫn là khung gỗ 220 px như cũ. Trên màn cảm ứng khung giữ ô nhập để chạm vào.
+>     Mở ra vẫn là khung gỗ 220 px như cũ. (01/12: trên màn cảm ứng khung cũng thu gọn; nút Chat mở khung.)
 >   - Phím nhanh: thẻ mỏng; chữ "Bản đồ", "Menu" hiện 10 giây đầu rồi chỉ còn hai phím M, Esc.
 >   - Không có hiệu ứng mờ dần: thẻ hiện hoặc ẩn hẳn (mục 1).
 
@@ -88,6 +87,8 @@ Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`), nh�
   (`OnlineButton`, `OnlinePrimary`, `OnlineToggle`, `OnlineBar`, `OnlineCodeBox`, `OnlineHeading`, `OnlineMeta`,
   `OnlineOnDark`, `OnlineTitle`) nằm trong `ui_theme.tres` từ G2f; theme riêng `ui_theme_online.tres` đã bỏ, cả game
   dùng một theme và một font.
+- Tooltip (`TooltipPanel`) dùng cùng khung với bong bóng chat: nền `#eee5cf`, viền 1 px `#222034`, lề 6/3; chữ là
+  màu `Label` `#3f3f55` (8.15:1). Không để khung tối mặc định của Godot: chữ mực của theme trên nền tối gần như không đọc được.
 
 ## 4. Lưới và padding (viewport 640×360)
 
@@ -125,6 +126,10 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Không chữ nhỏ hơn 5 px (STYLE_GUIDE). Chữ là node `Label`, không nướng vào texture.
 - Uiters Pixel **không có** ▸ ▼ ✓, nên chúng được vẽ, không dùng ký tự và không bật system fallback: ▼ là các
   `ColorRect` trong `dialogue_box.tscn`; ▸ (4×7 px) và ✓ (12×10 px) vẽ qua `scripts/ui/ui_marks.gd`.
+- Be Vietnam Pro (chữ thân, chữ UI, tooltip) **không có** mũi tên ← → ↑ ↓; trên Web chúng hiện thành ô vuông. Trong
+  chữ thì viết bằng lời ("Trái / Phải", "phím trái", "Tới Lan:", "Xem N tin mới"); phím mũi tên trên màn hướng dẫn và
+  nút cảm ứng được vẽ bằng pixel (`KeyCap`, `TouchActionButton`). `scene_load_test` kiểm mọi chữ và tooltip đặt trong
+  scene có đủ glyph trong font vẽ nó; chữ do script đặt thì test của màn đó kiểm (ví dụ `chat_panel_test`).
 - VT323 (manifest `ui_font_vt323`, OFL 1.1) còn trong repo cùng giấy phép nhưng không scene hay theme nào dùng.
   `game/tests/tools/capture_ui_font_sizes.gd` và ảnh `vt323_sizes_*.png` chỉ còn để tham khảo.
 
@@ -133,7 +138,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 ```
 0,0 ───────────────────────────────────────────────────────── 640
 │ ┌ HUD quest (8,8) 320×50 ┐  thu gọn: [Tab] Nhiệm vụ 90×35   │
-│ │ Sáng · Chương 1: …     │                                   │
+│ │ Sáng · Nhiệm vụ: …     │                                   │
 │ │ Trình giấy báo ở cổng A│            ┌─┐                    │
 │ └────────────────────────┘            │E│  ← prompt          │
 │                                       └─┘                    │
@@ -150,12 +155,13 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 
 - Vị trí (8, 8), rộng 320 (20 ô), cao 50 cho 2 dòng; mỗi dòng thêm 18 px. Lề trong: 8 px mọi phía (đã gồm
   khung).
-- Đã triển khai (gọn lại 11/11/2026, [UX_AUDIT.md](../UX_AUDIT.md)): **thẻ** 2 dòng, dòng 1 "<Buổi> · <tên quest>"
+- Đã triển khai (gọn lại 11/11/2026 sau audit UX): **thẻ** 2 dòng, dòng 1 "<Buổi> · <tên quest>"
   bậc Nhãn `#987051`, dòng 2 bước hiện tại; cao 50 px. "Buổi" là buổi của đồng hồ giờ thật: `ClockPanel.period_changed` → `QuestHud.set_period` (24/11/2026); đứng riêng thì `QuestHud.period` mặc định "Sáng".
 - Mô tả bước rộng tối đa 304 px (một dòng, đo bằng font); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng
   (panel cao thêm 18 px) nhưng không được viết như vậy.
 - **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (4 s) thu về **chip**
   "[Tab] Nhiệm vụ" (phím kiểu prompt [E] 24×19, chip 90×35). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
+  Bấm chuột vào thẻ hoặc chip làm giống Tab (con trỏ bàn tay, tooltip "Bấm hoặc nhấn Tab để mở/gấp").
   Không còn quest đang làm thì ẩn hẳn. Ẩn toàn bộ khi hộp thoại, biển đọc hoặc bản đồ đang mở (PD-033).
 - Hoàn thành quest: thẻ một dòng "Hoàn thành: <tên quest>", cao 32 px, rồi ẩn sau `peek_seconds`.
 - Đổi bước: dòng bước nháy nền `#e5ac69`, chữ `#222034` trong 0,25 s (đổi màu, không dùng alpha); không nháy
@@ -181,12 +187,23 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 ### Bản đồ: điểm chơi (24/11/2026)
 
 - Mỗi điểm chơi là một ô vuông 8×8 `#a4bb72` viền mực 1 px; chú giải thêm "Điểm chơi" sau "Nhiệm vụ".
+- Rê chuột (hoặc chạm) vào điểm chơi thì tên của nó hiện ngay dưới ô: nền `#222034`, viền 1 px `#a4bb72`, chữ
+  `#eee5cf` (02/12/2026).
+
+### Bản đồ: nhãn tên (02/12/2026)
+
+- Tên tòa là thẻ: nền `#eee5cf`, viền 1 px `#222034`, chữ `#222034`, đệm 4 px ngang và 1 px dọc, đặt giữa tòa.
+- Tên cổng gọn thành "Cổng A", "Cổng B", là thẻ nền `#172b32`, viền và chữ `#e5ac69`, nằm bên phải chấm cổng.
+- Mọi thẻ nằm trong vùng trong của panel, không đè ô "Bạn", điểm chơi hay thẻ khác (`CampusPixelMap.label_rects()`).
+- Rê chuột vào một nơi ở cột bên phải thì thẻ tòa trùng tên có viền `#e5ac69`. Panel hẹp hơn 460 px thì ẩn chữ gợi ý
+  đóng. Không dùng alpha.
 
 ### Toast (góc trên phải, từ 11/11/2026)
 
 - Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Khi bảng đồng hồ góc trên phải đang hiện (lúc đi lại), toast nằm ngay dưới nó, cách 4 px (`Toast.below`, y = 62; 24/11/2026), không nằm sau nó. Rộng theo nội
-  dung, chữ rộng tối đa 280 px (`Toast.MAX_TEXT_WIDTH`). Không đè thẻ nhiệm vụ ở góc trái.
-- Các tin xếp hàng, mỗi tin hiện 2,5 s. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
+  dung, chữ rộng tối đa 280 px (`Toast.MAX_TEXT_WIDTH`); tin dài hơn xuống dòng trong bề rộng đó. Không đè thẻ nhiệm vụ ở góc trái.
+- Các tin xếp hàng, mỗi tin hiện 2,5 s. Tin trùng với tin đang hiện chỉ làm nó hiện lâu thêm; trùng với tin cuối hàng
+  đợi thì bỏ qua. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
 
 ### Hộp thoại (đáy màn)
 
@@ -221,6 +238,16 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
   trên màn, lên trên với khung ở nửa dưới).
 - Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; ẩn khi hộp thoại mở (detector phát
   `focus_changed(null)`). Ẩn khi menu mở chưa cần xử lý riêng: lớp phủ menu nằm trên.
+
+### Biển minigame (trên sân trường)
+
+- Mỗi sân minigame (2 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
+  bảng tin của trường (`uit_notice_board_v01`, không vẽ thêm art) và tên sân trên thẻ giấy `UiTagLabel` nổi trên bảng
+  (nền `#eee5cf`, viền mực 1 px, chữ font game). Chữ là chữ của game, không nướng vào ảnh.
+- Chân thẻ cao 58 px trên chân biển: người chơi đứng sát biển, kể cả tên và danh hiệu (cao 63 px trên chân), không che
+  chữ trên thẻ.
+- Điểm bấm E nằm ngay ở chân biển; prompt là câu hành động: "Chơi bóng rổ", "Chơi bóng đá", "Chơi cầu lông". Phím [E] và
+  icon gợi ý nổi trên thẻ tên (`marker_height` 78), không che chữ.
 
 ### Tạo nhân vật (G4, Figma 56:85)
 
@@ -341,22 +368,68 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 `ui_kit_wood_v1`, margin 8, lề trong 11). Ba khung dưới màn cách đáy 8 px; khung chat và phím nhanh cách mép trái/phải
 10 px như Figma. Cả ba ẩn khi hộp thoại, bản đồ, biển đọc hay màn Chọn phòng giữ điều khiển.
 
-- **Khung chat** (dưới trái, x 10, rộng 220): 3 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 52, bước dòng 18,
+- **Khung chat** (dưới trái, x 8, rộng 220): 6 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 88, bước dòng 18,
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
-  nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất.
-  Chỉ hiện khi đã vào phòng. Tin là chữ thường, không phải BBCode.
-- **Thanh emote** (x 245; **ẩn từ 24/11/2026** cho tới khi có emote, `GameShell.EMOTES_READY`): phím T và 6 ô trống 22×22 (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`), cách nhau
-  4 px. Chưa bấm được; emote chờ chủ dự án thiết kế. Chỉ hiện khi đã vào phòng.
+  nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất;
+  khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì dòng "Xem N tin mới"
+  (`OnlineMeta`, giữa) hiện dưới log; bấm vào thì về tin cuối. Người nói ở nơi khác người chơi (tòa khác, lớp học)
+  thì sau tên có nơi đó: "Lan · Tòa A: …" (tên nơi lấy từ `LevelDefinition.display_name`). Chỉ hiện khi đã vào phòng.
+  Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
+  trống. Tin nhắn riêng (PD-086) cùng log, chữ `#914b4b` (`ChatLog/whisper_color`, bóng của màu nhấn): "Tới Lan: …"
+  (mình gửi), "Lan (riêng): …" (nhận), không dùng mũi tên (mục 5). Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho
+  Lan · bấm để về chat phòng" (xuống dòng nếu dài); bấm vào dòng đó hoặc đóng khung là về chat phòng. Tiền tố "Tới"/"(riêng)" là dấu hiệu chính, màu chỉ phụ (không truyền
+  thông tin chỉ bằng màu). Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
+  (2.98:1, mục 8).
+- **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
+  theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
+  phòng"); mặc định Thường, cả hai bật. Đổi là lưu và áp dụng ngay.
+- **Bộ đếm ký tự**: từ 90 ký tự, bên phải ô nhập hiện "N/120" (`OnlineMeta`); từ 110 chữ đổi sang `#914b4b`.
+- **Khung chat thu gọn** (`HudChip`): phím Enter + "Chat"; tin của người khác đến khi khung không mở được đếm thành
+  "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu
+  gọn không nhận chuột.
+- **Thanh emote** (x 245): 6 ô 22×22, không có phím (T mở chat) (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`),
+  cách nhau 4 px. Mỗi ô mang một icon 16×16 ở giữa (lề 3) và gửi một câu có sẵn qua chat khi bấm hoặc chạm: bàn tay vẫy
+  "Xin chào!", bóng rổ có dấu hỏi "Đấu không?", mặt cười lớn "Haha", ngôi sao "Hay quá!", đồng hồ cát "Chờ chút", cửa
+  mở có mũi tên ra "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô thì hiện câu, viền ô đổi `#e5ac69` và con trỏ thành
+  bàn tay; bấm thì nền ô nháy `#e5ac69` 0,12 s (đổi màu, không alpha); bong bóng và log vẫn là chữ. Icon
+  (`ui_emote_icons_v01`, vẽ bằng code, chủ dự án duyệt 02/12): dải 96×16, viền `#222034` 1 px vẽ tay, chỉ màu
+  upl_core_v1 không thuộc nhóm cấm ở mục 2, tối đa 4 màu cộng viền, sáng từ trên-trái, alpha nhị phân, không hoạt ảnh.
+  Chỉ hiện khi đã vào phòng.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline.
+  Bấm vào phím M hoặc Esc làm như nhấn phím (con trỏ bàn tay, tooltip "Bản đồ (M)", "Menu (Esc)"); rê chuột vào thẻ
+  thì chữ hiện lại.
 - **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,
   rộng theo chữ, bề rộng chẵn. Figma vẽ chữ sáng trên phím; game giữ chữ mực như phím [E] để thống nhất và đủ tương
   phản (mục 8).
 - **Tên trên đầu** (`OverheadLabels`, biến thể `NameTag`): nền `#222034`, chữ `#eee5cf`, lề 4/1, cao 18, căn giữa,
   đáy cách đỉnh sprite 2 px. Figma để nền mờ 85%; game để nền đặc vì alpha chỉ dành cho lớp phủ menu tạm dừng (mục 1).
   Người chơi của mình hiện "Bạn" khi đã vào phòng.
-- **Bong bóng chat** (`ChatBubble`): nền `#eee5cf`, viền 1 px `#222034`, lề 5/2 trong viền, chữ `#3f3f55`; rộng theo
-  chữ, tối đa 160 px rồi xuống dòng, tối đa 2 dòng; đáy cách nhãn tên 2 px; tự tắt sau 4 s. Tên và bong bóng vẽ trên
-  thế giới (`z_index` 100), cỡ chữ 16 như HUD vì camera zoom 1.
+- **Bong bóng chat** (`ChatBubble`): nền `#eee5cf`, viền 1 px `#222034`, lề 6/3, chữ `#3f3f55`; rộng theo chữ, tối
+  đa 160 px rồi xuống dòng, tối đa 2 dòng; đáy cách nhãn tên 2 px. Một đuôi 3×2 px cùng màu lấp khe 2 px đó, chỉ xuống
+  người nói. Thời gian hiện 2,5 s + 0,06 s mỗi ký tự, trong khoảng 3–8 s, rồi tắt hẳn (không mờ dần, mục 1). Tin mới
+  đẩy tin trước lên trên (cách 2 px, chữ đổi sang màu phụ `#987051`, không dùng alpha); tối đa hai bong bóng mỗi người,
+  tin mới hết giờ thì cả hai tắt.
+- **Bong bóng trong đám đông** (`BubbleArranger`, `BubbleLayout`): bong bóng thấp nhất trên màn (người đứng trước) giữ
+  chỗ; bong bóng nào đè lên bong bóng đã đặt thì được nâng lên trên nó, cách 2 px, và đuôi kéo thành vạch 1 px xuống
+  đầu người nói. Nâng quá 64 px thì thu thành một bong bóng nhỏ "…" ở chỗ cũ. Tên và bong bóng vẽ trên thế giới
+  (`z_index` 100), cỡ chữ mặc định của theme (10) vì camera zoom 1.
+- **Vào phòng**: mọi người bắt đầu ở cùng điểm xuất hiện; người thứ n bước sang ô n quanh đó (`SpawnSpread`: tại chỗ,
+  ±36 ngang, hàng dưới cách 24, rồi ±72), bỏ qua ô bị tường chặn và ô đang có người đứng (đợi 0,5 s sau khi vào
+  để biết chỗ của người đã ở đó), để tên và bong bóng không chồng lên nhau.
+- **An toàn trên thẻ người chơi** (`MiniCard`, PD-084): dưới hàng Kết bạn là một hàng nút `OnlineButton` cách nhau
+  4 px: "Ẩn tin" (thành "Hiện tin" khi đã ẩn), "Chặn" (bấm lần đầu đổi thành "Bấm lần nữa để chặn") và "Báo cáo" (thay
+  hàng bằng ba lý do "Quấy rối", "Thô tục", "Spam" và "Hủy"). Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
+  toast. Hàng nút của một bạn trong tab Bạn bè: "Mời vào trận", "Nhắn riêng" (xám khi bạn ngoại tuyến), "Xóa bạn" (bấm
+  lần đầu đổi thành "Bấm lần nữa để xóa"). Tab "Bạn bè" có chấm như tab Tủ đồ khi có lời mời chờ trả lời. Tab Bạn bè có mục "Đã chặn" (tiêu đề `OnlineTitle`, mỗi dòng tên + "Bỏ chặn") dưới "Đã gửi", ẩn khi trống.
+- **Ghế đá** (PD-087): mỗi ghế có 2 chỗ ngồi (cách tâm ghế ±6 px), lời nhắc [E] "Ngồi", không có icon gợi ý. Ngồi thì
+  nhân vật dùng khung `sit` quay mặt xuống, nâng 4 px lên mặt ghế; đứng dậy ra trước ghế 10 px. Hai người ngồi trong
+  vòng 40 px thì bong bóng chat hiện gấp đôi thời gian.
+- **Rủ chơi trên thẻ người chơi** (PD-085): nút "Rủ chơi" (`OnlinePrimary`) cạnh "Kết bạn" mở một hàng nút
+  `OnlineButton` (lưới 3 cột) các chỗ hẹn của màn ("Chỗ mình", "Bóng rổ", "Bóng đá", "Cầu lông", "Piano", "Lớp học") và "Hủy"; chọn
+  chỗ thì thẻ đóng. Dưới dòng năm học là dòng điểm chung (`OnlineMeta`, căn giữa, "Cùng ngành · Cùng khóa 2024"),
+  ẩn khi không có gì chung.
+- **Thẻ mời** (`InviteCard`, PD-083/085): dưới hai nút là thanh đếm ngược cao 2 px màu `#c46c56`, ngắn dần theo 15 giây
+  còn lại. Lời rủ gặp ghi "Lan rủ bạn ra sân bóng rổ"; Đồng ý thì mũi tên nhiệm vụ chỉ tới chỗ hẹn tới khi đến nơi.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
   Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
 
@@ -379,7 +452,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
     khung mà không đẩy khung rộng ra.
   - Ô chưa chụp: tên "???", thẻ không có ảnh và ghi "Chưa chụp".
 
-### Túi đồ (VS5, 11/11/2026)
+### Túi đồ
 
 - Panel chuẩn phủ màn trong lề an toàn 8 px. Tiêu đề "Túi đồ" (bậc Tiêu đề) và nút Đóng cùng một hàng.
 - Bên trái: mỗi món là một `UiMenuButton` 240×24, chữ căn giữa (con trỏ ▸ nằm bên trái chữ).
@@ -389,14 +462,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   - nút "Mặc" 160×24 cho món mặc được, hoặc nút khoá "Đang mặc" khi đã mặc.
 - Chưa có icon món đồ.
 
-### Màn hoàn thành chương (VS5, 11/11/2026)
-
-- Panel chuẩn 464×256 ở giữa màn; không có lớp phủ, vì alpha chỉ dành cho menu tạm dừng.
-- Nội dung: tiêu đề "Chương 1 hoàn thành" (cỡ Tiêu đề), "Ảnh: x/6", "Thời gian: m:ss", câu dẫn sang Chương 2 (chữ phụ) và
-  nút "Tiếp tục khám phá" 240×24.
-- Nút chỉ nhận focus sau 0,4 s.
-
-### Chế độ chụp ảnh (PR 1.4, 11/11/2026)
+### Chế độ chụp ảnh
 
 - Bốn góc khung ngắm quanh tâm màn hình (người chơi), khung (176, 92, 288, 176). Mỗi góc là chữ L dài 16 px, nét
   2 px `#eee5cf` có viền 1 px `#222034`.
@@ -420,19 +486,17 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
 - Phóng hình (PD-069, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
   chiều cao cửa sổ, pixel khi đó không đều hẳn. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
-- Tiếp tục (VS6, 11/11/2026): khóa ("Chưa có bản lưu") khi chưa có file lưu. Có bản lưu thì mở khóa và nhận focus đầu
-  tiên. Bắt đầu khi đã có bản lưu: lần bấm đầu đổi nhãn thành "Xoá bản lưu? Bấm lại", rời nút thì huỷ.
-  Đây là `run/main_scene`; nút "Về màn hình chính" của menu tạm dừng cũng quay về đây.
+- Nút "Về màn hình chính" của menu tạm dừng quay về màn này.
 
 ### Menu tạm dừng
 
 - Lớp phủ `#222034` alpha 0.70 phủ toàn màn chơi (HUD quest cũng bị phủ).
 - Panel chuẩn ở giữa màn, tiêu đề bậc Tiêu đề `#3f3f55`, các nút theo mục 7 xếp dọc cách nhau 4 px.
-- `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Là con cuối của `HUD` trong `main.tscn`.
-- Ba nút: Tiếp tục / Về bàn phát thẻ (khóa "Qua cổng trước đã" cho tới khi qua cổng, VS7) / Về màn hình chính.
+- `scenes/ui/pause_menu.tscn`, action `pause` (Esc), `get_tree().paused`. Là con của `HUD` trong shell `game.tscn`.
+- Hai nút: Tiếp tục / Về màn hình chính.
 - Dưới các nút là bảng phím bậc Nhãn, 3 dòng: "E tương tác · M bản đồ" / "Tab nhiệm vụ · Esc đóng" /
   "C chụp · J sổ tay · I túi". Panel 272×308.
-- "Về màn hình chính" lưu game rồi về màn tiêu đề ngay, không hỏi lại (VS6, 11/11/2026).
+- "Về màn hình chính" về màn tiêu đề ngay, không hỏi lại.
 
 ## 7. Bốn trạng thái nút
 
@@ -467,12 +531,13 @@ Tính theo công thức relative luminance của WCAG 2.x.
 | `#222034` | `#c49a6c` | 6.18 | ✓ (nút nhấn) |
 | `#3f3f55` | `#dfbf8a` | 5.82 | ✓ mọi cỡ (nút thường, tab) |
 | `#674c3b` | `#dfbf8a` | 4.47 | chỉ viền/hoa văn, không dùng cho chữ thân |
+| `#914b4b` | `#eee5cf` | 5.06 | ✓ chữ tin nhắn riêng |
 | `#222034` | `#c46c56` | 4.25 | ✓ ký tự trên phím [E] |
 | `#3f3f55` | `#c49a6c` | 3.99 | không dùng: chữ trên nút nhấn là `#222034` |
 | `#527a49` | `#eee5cf` | 3.95 | ✓ biểu tượng ✓; không dùng cho chữ thân |
 | `#987051` | `#eee5cf` | 3.51 | chỉ nhãn phụ ngắn; thông tin quan trọng phải có ở chữ chính |
 | `#696a6a` | `#c7c7b3` | 3.16 | ✓ nút khóa |
-| `#eee5cf` | `#c46c56` | 2.98 | **cấm**: không dùng chữ sáng trên phím [E] |
+| `#eee5cf` | `#c46c56` | 2.98 | **cấm**: không dùng chữ sáng trên phím [E]; `#c46c56` trên giấy cũng 2.98, không dùng cho chữ |
 | `#987051` | `#dfbf8a` | 2.51 | **cấm**: chữ phụ không đặt trên nền phụ / tab chưa chọn |
 
 **Thanh tiến độ:** viền 1 px `#674c3b`, rãnh `#dfbf8a`, phần đầy `#a4bb72`, hàng pixel dưới của phần đầy
@@ -483,21 +548,9 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - Không xanh dương hay màu lạnh trong UI; không màu ngoài `upl_core_v1`.
 - Không gradient, khử răng cưa, bo góc mượt, bóng mờ, chữ nướng vào texture hay scale lẻ.
 - Không đặt UI gameplay vào scene campus sinh tự động: HUD thuộc shell `scenes/main/game.tscn` (PD-018;
-  trước khi có shell thì ở `scenes/main/main.tscn`).
+  level `scenes/main/main.tscn` chỉ chứa node riêng của campus).
 
-## Bổ sung audit Sprint 3 (24/11/2026)
-
-- **Đăng nhập:** không còn trời, cỏ, đường và cổng vẽ bằng khối. Màn mở trên cảnh game, sau lớp phủ `#222034`
-  alpha 0.70 như Chọn phòng; logo nằm trên bảng riêng ở (170, 10)–(470, 112).
-- **Lớp học, ô đáp án:** ô bị khóa (đã chọn ô khác, hoặc hết giờ) đổi sang màu đặc trong palette: nền `#c7c7b3`,
-  chữ và hình `#696a6a`, viền `#9b9c91`. Không dùng alpha. Ô đã chọn giữ màu của nó.
-- **Lớp học, chip:** "Hiệp 1 · Bấm đáp án" (không ghi "1/3" khi buổi học mới có một hiệp).
-- **Lớp học, câu hỏi:** bậc Tiêu đề (32) khi câu vừa hai dòng trong 566 px, nếu không thì bậc Chữ đậm (16). Không
-  dùng cỡ 24.
-- **Lớp học, sảnh chờ:** nút "Vào học ngay" dưới đồng hồ; sau khi bấm đổi thành "Đã sẵn sàng" và khóa, dòng dưới ghi
-  "x/y bạn sẵn sàng" khi có hơn một người thật.
-
-## Bổ sung audit Sprint 4 (24/11/2026)
+## 10. Thử thách ngày, danh hiệu, câu hướng dẫn
 
 - **Thẻ thử thách ngày** (PD-070): dùng chính thẻ nhiệm vụ (UI-4), cùng vị trí và bề rộng 320. Hàng 1 (bậc Phụ):
   "<buổi> · Thử thách hôm nay"; hàng 2: "Đã xong x/3"; ba hàng tiếp là ba thử thách, "… (2/5)" khi chưa xong và
@@ -508,7 +561,17 @@ Tính theo công thức relative luminance của WCAG 2.x.
   chat nằm trên danh hiệu. Chỉ hiện khi có nhãn tên.
 - **Câu hướng dẫn ném:** mọi màn Ném bóng dùng một câu "Kéo lên phía rổ · thả để ném".
 
-## Bổ sung Lớp học C7 (24/11/2026)
+## 11. Lớp học
+
+- **Lớp học, ô đáp án:** ô bị khóa (đã chọn ô khác, hoặc hết giờ) đổi sang màu đặc trong palette: nền `#c7c7b3`,
+  chữ và hình `#696a6a`, viền `#9b9c91`. Không dùng alpha. Ô đã chọn giữ màu của nó.
+- **Lớp học, chip:** "Hiệp 1 · Bấm đáp án" (không ghi "1/3" khi buổi học mới có một hiệp).
+- **Lớp học, câu hỏi:** bậc Tiêu đề (32) khi câu vừa hai dòng trong 566 px, nếu không thì bậc Chữ đậm (16). Không
+  dùng cỡ 24.
+- **Lớp học, sảnh chờ:** nút "Vào học ngay" dưới đồng hồ; sau khi bấm đổi thành "Đã sẵn sàng" và khóa, dòng dưới ghi
+  "x/y bạn sẵn sàng" khi có hơn một người thật.
+
+### Sổ điểm, kết quả, Thủ khoa (C7)
 
 - **Sảnh chờ, cột Sổ điểm** (bên phải màn 25): panel `OnlinePanel` tại (456, 12), rộng 176: "Sổ điểm" (bậc Chữ đậm),
   tên môn (bậc Phụ, cắt khi dài), chip "Buổi đạt x/5" nền `#e5ac69` (đủ 5 thì "Đã qua môn · x buổi đạt" nền `#527a49`,
@@ -518,7 +581,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
   "Tuần này: … điểm · hạng n"; dòng "Buổi đạt x/5".
 - **Danh hiệu Thủ khoa:** dùng nhãn giấy trên bảng tên như "Chăm chỉ"; chữ là "Thủ khoa <tên ngắn của môn>".
 
-## Bổ sung Lớp học C4 (24/11/2026)
+### Hiệp 2 (C4)
 
 - **Hiệp 2, khung câu hỏi** (màn 27, 32): cùng khung với hiệp 1; chip đầu ghi "Hiệp 2 · Giơ tay giành quyền". Bốn ô
   đáp án luôn hiện đủ màu khi đã có đáp án, nhưng chỉ bấm được ở hiệp 1 và ở lượt của chính người chơi.
@@ -534,7 +597,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Dấu giơ tay trong phòng:** bàn tay 7×14 px cạnh đầu người ngồi, viền `#222034`; nền `#e5ac69` khi đang giơ,
   `#c46c56` khi đang trả lời.
 
-## Bổ sung Lớp học C6 (24/11/2026)
+### Câu vàng, điểm danh, lời thầy, bục (C6)
 
 - **Câu vàng** (màn 30): chip tên môn ở khung câu hỏi được thay bằng chip nền `#222034`, chữ `#e5ac69`: "Câu vàng ×3 ·
   sai -500". Màn lật đáp án của câu đó có thêm chip này. Không làm tối phòng.
@@ -548,7 +611,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
   (cao 56), hạng 1 ở giữa (cao 84, nền `#c46c56`), hạng 3 bên phải (cao 36); bậc của người chơi nền `#e5ac69`; tên và
   điểm nằm trên mỗi bậc; chip "Hạng của bạn: n/m"; dòng "Kết quả sau n giây".
 
-## Chế độ cảm ứng (Android / Web di động, Figma A00–A42, 25/11/2026)
+## 12. Chế độ cảm ứng (Android / Web di động, Figma A00–A42)
 
 - **Nguyên tắc chung:** chỉ đổi kích thước/nhãn khi `TouchSettings.is_enabled()` bật; tắt cảm ứng giữ nguyên bố cục desktop.
   Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
@@ -556,7 +619,138 @@ Tính theo công thức relative luminance của WCAG 2.x.
   đều ẩn).
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
   màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè; `ChatPanel` dời lên nửa trên (`top = 64`,
-  `bottom = 172`) kèm nút `Gửi`. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt báo chiều cao.
-- **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` mặc định tab `Android`
-  với sơ đồ mini; Piano `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở
-  `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
+  `bottom = 172`, log 3 dòng) kèm nút `Gửi`. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
+  báo chiều cao.
+- **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây, không còn gì
+  thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải là lối mở duy nhất; số tin chưa đọc là huy hiệu ở góc trên
+  phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
+  đó. Thanh emote thành lưới 3×2 ô 44×44 với icon 2× (32×32) (vẫn ở x 245), không đè khung chat, cần gạt hay lưới nút phải.
+- **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
+  cảm ứng chỉ hiện sơ đồ mini và mẹo theo tên nút (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
+  và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
+  `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
+
+## 13. Figma
+
+File Figma `x5P1rmDvcDGn8Jp3A7Yxiz`. Kết nối Figma MCP với Claude Code: `claude mcp add --transport http figma
+https://mcp.figma.com/mcp`, rồi `/mcp` để đăng nhập. Cài font `UitersPixel-*.ttf` lên máy để Figma hiện đúng chữ.
+
+### Quy tắc dựng UI từ Figma
+- Đọc frame bằng `get_design_context` và `get_screenshot` theo node ID ở các bảng bên dưới.
+- Frame Figma 1280×720 tương ứng viewport game 640×360, nên **mọi số đo chia đôi**. Chữ 32 px trong Figma là 16 px trong game.
+- Khung gỗ dùng `NinePatchRect` với `ui_kit_wood_v1.png` (có file `.json` ghi margin), **không** dùng ảnh chụp Figma làm texture.
+- Font Uiters Pixel bản BMFont (`.fnt`), cỡ 16 hoặc bội số, filter nearest.
+- Màu lấy từ biến Figma "UI gỗ", đưa vào theme. **Không** thêm màu xanh dương.
+- Chữ tiếng Việt chép nguyên văn từ Figma.
+- Màn chưa có trong Figma: vẽ trong Figma trước, chủ dự án duyệt, rồi mới code.
+
+### Node ID các màn PC
+| Node | Màn |
+|---|---|
+| 2:15 | Thành phần (Nút/Chính 2:16, Nút/Phụ 2:18, Phím 2:20) |
+| 10:32 | Kiểu chữ |
+| 56:42 | 01 Vào game |
+| 56:85 | 02 Tạo nhân vật |
+| 15:548 | 03 Chọn phòng |
+| 57:76 | 04 Trong trường (HUD) |
+| 16:29 | 05 Minigame piano |
+| 59:49 | 06 Kết quả piano |
+| 97:118 | 20 Chọn bài piano (G7) |
+| 98:123 | 21 Hiệu chỉnh độ trễ (G7) |
+| 99:127 | 22 Tạm dừng piano (G7) |
+| 100:140 | 23 Bạn bè (G10) |
+| 101:150 | 24 Sổ tay (G10) |
+| 17:38 | 07 Minigame bóng rổ (Ném bóng) |
+| 59:146 | 08 Kết quả bóng rổ |
+| 60:54 | 09 Bản đồ (M) |
+| 60:168 | 10 Cài đặt |
+| 61:49 | 11 Chọn trò ở sân |
+| 61:150 | 12 Chọn kiểu đấu |
+| 61:292 | 13 Đấu NPC: chọn độ khó |
+| 62:58 | 14 Phòng chờ trận |
+| 62:200 | 15 Hướng dẫn điều khiển |
+| 63:75 | 16 HUD thi đấu PC |
+| 63:201 | 17 HUD thi đấu Android |
+| 64:81 | 18 Tạm dừng |
+| 64:161 | 19 Kết quả trận + Elo |
+| 109:151 | Section Đối kháng bóng rổ v2 (G8R) |
+| 109:152 | 12 Chọn kiểu đấu v2 (G8R) |
+| 109:287 | 13 Đấu NPC: chọn độ khó v2 (G8R) |
+| 109:386 | 14 Phòng chờ trận v2 (G8R) |
+| 109:522 | 15 Hướng dẫn điều khiển v2 (G8R) |
+| 109:642 | 19 Kết quả trận + Elo v2 (G8R) |
+| 112:173 | 16 HUD thi đấu PC v2 (G8R) |
+| 112:294 | 17 HUD thi đấu Android v2 (G8R) |
+| 141:138 | Section Lớp học (phác thảo, chưa duyệt): màn 25–36, node từng màn xem trong Figma |
+| 85:110 | 11 · Thẻ SV & Tủ đồ (G5b) – **cũ**, thay bằng 195:4218 và 195:4306 |
+| 195:4218 | 25 Thẻ SV (G12c; số 25 của nhóm G12, khác số màn Lớp học) |
+| 195:4306 | 26 Tủ đồ (G12d) |
+| 208:4223 | 27 Thẻ thu nhỏ (G12c) |
+| 207:4220 | 28 Nhận vật phẩm · Lên năm (G12b) |
+| 209:4224 | 29 Tốt nghiệp (G12b) |
+| 218:4224 | Section Đồng bộ nhân vật S1–S8 (ngoại hình người chơi quanh các minigame) |
+
+
+### Màn cảm ứng (A00–A42)
+
+File Figma `x5P1rmDvcDGn8Jp3A7Yxiz`, section **"Android – cảm ứng (A00–A42)"** (node `171:2740`, dưới các màn cũ),
+flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
+
+- **Khung:** điện thoại 20:9 ngang 1600×720 (thang ×2: 1 px game = 2 px Figma). Vùng game 1280×720 ở giữa; viền đen
+  160 px mỗi bên (máy 2400×1080). Có lỗ camera và thanh cử chỉ hệ thống ở giữa đáy: không đặt nút
+  ở đó.
+- **Component** (trong A00): `Touch/Nút` (Cỡ 44 | 64 × Thường | Nhấn | Sáng | Khóa, thuộc tính chữ `Nhãn`) vẽ như
+  `touch_action_button.gd`; `Touch/Cần gạt` (Nghỉ | Đang kéo) như `virtual_stick.gd`; `Android/Viền 20:9` (đặt trên
+  cùng mỗi khung, có lớp "Vùng an toàn 16 px" ẩn). Biến màu mới trong "UI gỗ": `trạng thái/khóa`, `trạng thái/khóa viền`,
+  `chữ/khóa`.
+- **Nền mỗi màn** là bản nhân bản của màn PC tương ứng; chỉ thay gợi ý phím bằng nút chạm. Không vẽ art mới; logo UIT và
+  key art Sân cờ lấy từ `game/assets/ui/`.
+
+| Màn | Node | Nội dung |
+|---|---|---|
+| A00 Thành phần cảm ứng | `171:2741` | Component nút, cần gạt, viền 20:9 |
+| A01 Màn logo · Nhấn để bắt đầu | `172:2742` | Splash trắng, chạm bất kỳ đâu |
+| A02 Xoay ngang điện thoại | `172:2756` | Lớp phủ khi máy dựng đứng (khung 720×1600) |
+| A03 Màn tiêu đề | `172:2768` | Bắt đầu, Toàn màn hình (không có Thoát trên Web) |
+| A04 Đăng nhập Google UIT | `172:2785` | Ẩn nút khách và Cài đặt; nút Google cao 44 px |
+| A05 Lỗi kết nối | `172:2833` | Thử lại, Xem thử trường (không lưu) |
+| A06 Tạo nhân vật | `172:2890` | Như màn 02; mũi tên ‹ › 32 px game, ô màu 24 px, vùng chạm mở rộng tới 44 px |
+| A07 Chọn phòng · đang nhập mã | `172:3026` | Thanh soạn ở trên + bàn phím Android |
+| A08 HUD khám phá campus | `175:2779` | Cần gạt; lưới Chat, Bản đồ, Menu, E |
+| A09 HUD gần NPC/đồ vật | `175:2931` | Nút E trạng thái Sáng |
+| A10 Hội thoại + lựa chọn | `175:3083` | Ẩn nút; lựa chọn cao 40 px game |
+| A11 Biển hiệu cận cảnh | `175:3223` | Nút Đóng thay "[E] Đóng" |
+| A12 Chat đang gõ + bàn phím | `175:3361` | Thanh soạn + nút Gửi |
+| A13–A17 Menu 5 tab | `175:3563`, `175:3670`, `175:3794`, `175:3897`, `175:4078` | Nút Đóng 44 px; A17 có hàng "Cảm ứng: Tự động / Bật / Tắt" |
+| A18 Bóng rổ · Ném bóng | `178:2902` | Nút II 44 px, gợi ý vuốt |
+| A19 Bóng rổ đối kháng · HUD | `178:3156` | ← ↓ →; Ném (64), Nhảy, Cướp, Lướt, Siêu ném; II |
+| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
+| A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
+| A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
+| A23 Piano · Chọn bài | `179:2975` | Bỏ dải phím Enter/Esc, nút Đóng |
+| A24 Piano · HUD 7 phím chạm | `179:3108` | 7 phím 40×44 px game dưới 7 làn; II |
+| A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
+| A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
+| A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |
+| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ" chạm được (thay "[Tab] Nhiệm vụ"); toast "Đã có bản đồ: chạm nút Bản đồ" |
+| A29 Piano · Kết quả | `186:3395` | Như màn 06 |
+| A30 Bóng rổ · Ném bóng · Tạm dừng | `186:3497` | Bỏ "Esc Tiếp tục"; II trạng thái Nhấn |
+| A31 Bóng rổ · Ném bóng · Kết quả | `186:3768` | Như màn 08 |
+| A32 Đối kháng · Chọn kiểu đấu | `186:3870` | "‹ Quay lại" chạm được thay Esc |
+| A33 Đối kháng · Đấu máy: độ khó | `186:3945` | Như trên |
+| A34 Đối kháng · Phòng chờ trận | `190:3315` | Như trên |
+| A35 Đối kháng · Kết quả + Elo | `190:3424` | Như màn 19 v2 |
+| A36 Head Football · Chọn chế độ | `190:3524` | Đấu máy 1v1, Online (khóa), Học chơi |
+| A37 Head Football · Đấu máy: độ khó | `190:3557` | 3 mức + luật; "Siêu sút (I)" thành "nút Siêu sút" |
+| A38 Head Football · Kết quả | `190:3588` | Tỉ số + bảng thống kê của football_result (số minh họa) |
+| A39 Lớp học · Sảnh chờ | `190:3631` | Cần gạt; E "Ngồi vào chỗ"; nút Rời lớp |
+| A40 Lớp học · Hiệp 2 | `190:3935` | Ẩn phím 1–4; Đúng/Sai trong bảng Đoán |
+| A41 Lớp học · Hiệp 3 | `190:4256` | Không dùng: hiệp 3 đã bỏ |
+| A42 Lớp học · Bục + kết quả buổi | `190:4352` | Như màn 31 |
+
+Nền Head Football (A21, A22, A36–A38) ghép từ art có sẵn đúng như `football_pitch_view.gd` vẽ: các lớp
+`bb_side_v02_bg_*`, khung thành `fb_goal_v01`, cầu thủ `athlete_fb_*` (khung kick_drive 0), phóng ×2 không làm mịn.
+Không vẽ art mới.
+
+Còn để sau: Head Football hướng dẫn từng bài (football_tutorial), lớp học các màn phụ (lật đáp án, câu hỏi vàng,
+câu hỏi xem clip, đuổi hình bắt chữ, bảng xếp hạng): bố cục giống A27/A40, không có điều khiển mới.

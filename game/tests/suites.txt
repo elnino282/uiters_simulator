@@ -7,9 +7,9 @@
 import | 13 | --editor --quit | Import and parse
 check | 3 | --quit-after 60 | Smoke test
 export | 12 | export_overrides_check.gd | Web export keeps every scene's properties (export the pack, compare each scene with the source)
-suite | 4 | --script res://tests/scene_load_test.gd | Scene loading
+suite | 4 | --script res://tests/scene_load_test.gd | Scene loading (and the glyphs of every scene text in its font)
 suite | 1 | --script res://tests/dialogue_runner_test.gd | Dialogue runner
-suite | 1 | --script res://tests/ui_theme_test.gd | UI theme
+suite | 1 | --script res://tests/ui_theme_test.gd | UI theme (and the tooltip panel)
 suite | 1 | --fixed-fps 60 --script res://tests/dialogue_box_test.gd | Dialogue box
 suite | 2 | --fixed-fps 60 --script res://tests/hud_widgets_test.gd | HUD widgets
 suite | 3 | --fixed-fps 60 --script res://tests/ui_screens_test.gd | UI screens
@@ -24,12 +24,15 @@ suite | 1 | --script res://tests/album_test.gd | Album, photo rules and journal 
 suite | 1 | --fixed-fps 60 --script res://tests/bag_screen_test.gd | Bag screen (out of the game flow since G0b)
 suite | 2 | --fixed-fps 60 --script res://tests/net_test.gd | Network spike (server and two clients, G1)
 suite | 1 | --fixed-fps 60 --script res://tests/net_rooms_test.gd | Rooms (UIT, private codes, full, isolation, G2b)
+suite | 2 | --fixed-fps 60 --script res://tests/net_protocol_test.gd | Protocol version (hello, RPC fingerprint, old build refused and told to reload, PD-082)
 suite | 2 | --fixed-fps 60 --script res://tests/room_screen_test.gd | Room screen, room panel and joining from the shell (G2b)
 suite | 2 | --fixed-fps 60 --script res://tests/chat_test.gd | Chat (rules, room-only delivery, limits, filter, names, G2c)
 suite | 3 | --fixed-fps 60 --script res://tests/chat_panel_test.gd | Chat box, bottom HUD, name tags and bubbles in the shell (G2c)
+suite | 2 | --fixed-fps 60 --script res://tests/bubble_layout_test.gd | Chat bubbles in a crowd (two per speaker, timing, tail, lift and fold, twenty on one spot) and the spawn spread
 suite | 1 | --fixed-fps 60 --script res://tests/auth_test.gd | Accounts (Google ID tokens, SQLite store, login on the server, G3)
 suite | 3 | --fixed-fps 60 --script res://tests/login_screen_test.gd | Login screen and logging in from the shell (G3)
-suite | 4 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (server unreachable or lost, retry, look around offline)
+suite | 4 | --fixed-fps 60 --script res://tests/session_test.gd | Remembered login, Đổi phòng and Đăng xuất in the shell (PD-088)
+suite | 8 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (server unreachable or lost, retry, picking a lost connection up, look around offline)
 suite | 2 | --fixed-fps 60 --script res://tests/ui_audio_test.gd | UI sounds (cues, one per frame, watched buttons, shell events)
 suite | 3 | --fixed-fps 60 --script res://tests/pixel_scale_test.gd | Pixel scale (whole numbers from 2x up, a fraction below)
 suite | 1 | --fixed-fps 60 --script res://tests/avatar_test.gd | Avatars (catalog, look, paperdoll, student NPCs, majors, G4)
@@ -96,6 +99,10 @@ suite | 1 | --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd | To
 suite | 2 | --fixed-fps 60 --script res://tests/android_platform_test.gd | Android native platform adaptation, Back routing, and safe-area helpers
 suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
+suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI, server: block, report, mute, ban; mini card, hidden chat, Đã chặn; PD-084)
+suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: invite, answer once, refusals, common; mini card Rủ chơi, invite countdown, pointer; PD-085)
+suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends (any room, own copy, filter, stranger, block, offline, too long; chat box; P1-4)
+suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (two per bench, sit and get up, held seat, campus benches, replicated, off on a level change, longer bubble; P2-3)
 suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_frontage_test.gd | Gate frontage (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/toa_a_forecourt_test.gd | Toa A forecourt (main scene)

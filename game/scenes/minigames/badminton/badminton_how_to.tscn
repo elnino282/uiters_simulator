@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_court_view.gd" id="2_court"]
 
 [node name="BadmintonHowTo" instance=ExtResource("1_base")]
+android_enabled = false
 metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), badminton copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -54,3 +55,6 @@ text = "Đối thủ vừa trượt: đánh sang khoảng trống · Chạm 7, c
 
 [node name="Tutorial" parent="Panel/Rows/Actions"]
 visible = false
+
+[node name="TouchSoon" parent="Panel/Rows"]
+text = "Cầu lông cần bàn phím · Bản cảm ứng sắp có"

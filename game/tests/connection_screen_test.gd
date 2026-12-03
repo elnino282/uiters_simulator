@@ -11,11 +11,15 @@ const TEST_SETTINGS := "user://test_connection_settings.cfg"
 ## Nothing listens here: the connection is refused at once.
 const DEAD_URL := "ws://127.0.0.1:9"
 const SAFE := Rect2(8, 8, 624, 344)
+## The accounts of the servers that take over from each other in _test_resume.
+const RESUME_DB := "user://test_connection_resume.db"
 
 
 func run_tests() -> void:
 	await _test_view()
 	await _test_retry_and_lost()
+	await _test_resume()
+	await _test_resume_private()
 	await _test_offline()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -93,6 +97,115 @@ func _test_retry_and_lost() -> void:
 	await ticks(2)
 	check(not screen.visible and modes.is_exploring(), "Xem thử trường gives the controls back")
 	check((game.room_panel.get_node("%RoomTitle") as Label).text == RoomPanel.OFFLINE_TITLE, "The room's place says Ngoại tuyến")
+	game.queue_free()
+	server.free()
+	await ticks(2)
+
+
+## A server on `port` that keeps its accounts in a file, so that a second one can take over from it.
+func _server(port: int, dev_login: bool = true) -> NetServer:
+	var server := (load("res://scenes/net/server_main.tscn") as PackedScene).instantiate() as NetServer
+	server.start_on_ready = false
+	server.port = port
+	server.dev_login = dev_login
+	server.db_path = RESUME_DB
+	root.add_child(server)
+	server.start()
+	return server
+
+
+## A lost connection is picked up without asking: connect again, log in again, join the same room again.
+func _test_resume() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(RESUME_DB))
+	var port := 20000 + randi() % 20000
+	var server := _server(port)
+	var game := await _start("ws://127.0.0.1:%d" % port)
+	var screen := game.connection_screen
+	var modes := game.gameplay.modes
+	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return modes.is_exploring() and game.room_panel.visible), "and joins the shared room")
+	check(game.net.can_resume(), "The session can be picked up from here")
+	var logins := record(game.login_screen.visibility_changed)
+	var rooms := record(game.room_screen.visibility_changed)
+	server.stop()
+	server.free()
+	check(await _wait(func() -> bool: return screen.visible), "A lost connection opens the screen")
+	check(screen.title_text() == NetClient.LOST_TEXT and screen.status_text() == ConnectionScreen.RECONNECTING % [1, ConnectionWiring.RETRY_DELAYS.size()],
+			"It says the game is connecting again (%s)" % screen.status_text())
+	check((screen.get_node("%Retry") as Button).disabled and not (screen.get_node("%Offline") as Button).disabled, "Thử lại waits; Xem thử trường stays open")
+	check(game.connection.is_resuming() and modes.current() == ModeController.Mode.MENU, "The player stands still meanwhile")
+	server = _server(port)
+	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible), "The server is back: the player is in the room again")
+	check(modes.is_exploring() and game.gameplay.player.controls_enabled and not game.connection.is_resuming(), "with the controls")
+	check(logins.is_empty() and rooms.is_empty(), "without the login screen or the room screen")
+	check_eq(server.members(RoomRules.PUBLIC_CODE).size(), 1, "The server has the player in the shared room")
+	check_eq(str(server.accounts.player(server.login.account_of(game.net.api.get_unique_id())).name), "Minh Khoa", "as the same account")
+
+	# The session cannot log in again (here: a server without dev login): the login screen takes over.
+	server.stop()
+	server.free()
+	check(await _wait(func() -> bool: return screen.visible and game.connection.is_resuming()), "Lost again: picking it up starts again")
+	server = _server(port, false)
+	check(await _wait(func() -> bool: return game.login_screen.visible), "A login the server refuses ends at the login screen")
+	check(not screen.visible and not game.connection.is_resuming() and modes.current() == ModeController.Mode.MENU, "which holds the controls; the connection screen is gone")
+
+	# Nobody answers: after the last attempt the screen offers Thử lại again.
+	server.stop()
+	server.free()
+	game.queue_free()
+	await ticks(2)
+	server = _server(port)
+	game = await _start("ws://127.0.0.1:%d" % port)
+	screen = game.connection_screen
+	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "A new session logs in")
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.room_panel.visible), "and joins")
+	server.stop()
+	server.free()
+	check(await _wait(func() -> bool: return screen.visible and game.connection.is_resuming()), "The server goes away for good")
+	var waited := 0
+	while game.connection.is_resuming() and waited < 6000:
+		await ticks(10)
+		waited += 10
+	check(not game.connection.is_resuming() and screen.visible and screen.title_text() == NetClient.FAILED_TEXT, "After the last attempt the screen says the server cannot be reached")
+	check(not (screen.get_node("%Retry") as Button).disabled, "and Thử lại is the player's again")
+	(screen.get_node("%Offline") as Button).pressed.emit()
+	await ticks(2)
+	check(not game.net.can_resume() and game.gameplay.modes.is_exploring(), "Xem thử trường forgets the session")
+	game.queue_free()
+	await ticks(2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(RESUME_DB))
+
+
+## The connection drops while the player is alone in a private room and the server stays up (seen on the live site
+## 2026-12-02): the server keeps the emptied room a while (NetServer.empty_room_grace), so picking the connection up
+## puts the player back in it. A room nobody came back to in time is closed; the room screen then says why.
+func _test_resume_private() -> void:
+	var server := NetTestSupport.start_server(self)
+	var game := await _start(NetTestSupport.url(server))
+	var screen := game.connection_screen
+	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
+	(game.room_screen.get_node("%Create") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.room_panel.visible and game.gameplay.modes.is_exploring()), "and makes a private room")
+	var code := game.net.room_code
+	check(RoomRules.is_private_code(code) and server.members(code).size() == 1, "and is alone in it (%s)" % code)
+	var rooms := record(game.room_screen.visibility_changed)
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return screen.visible and server.members(code).is_empty()), "The connection drops; the server stays up")
+	check(server.lobby.room(code) != null, "The server keeps the emptied private room")
+	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible), "The player is in a room again")
+	check(game.net.room_code == code and server.members(code).size() == 1, "the same private room")
+	check(rooms.is_empty(), "without the room screen")
+
+	# The grace ends before the game connects again: the room is gone and the room screen says so.
+	server.empty_room_grace = 0.5
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return game.room_screen.visible), "Too late: the room screen takes over")
+	check(server.lobby.room(code) == null, "The room was closed after its grace")
+	check_eq((game.room_screen.get_node("%Status") as Label).text, RoomRules.refusal_text(RoomRules.Refusal.NO_SUCH_ROOM),
+			"The room screen says why")
+	check(not screen.visible and not game.connection.is_resuming(), "The connection screen is gone")
 	game.queue_free()
 	server.free()
 	await ticks(2)

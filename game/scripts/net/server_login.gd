@@ -6,6 +6,11 @@ extends RefCounted
 ## display name, major and look; the server checks them (RoomRules, MajorList, AvatarLook strict) and stores them.
 ## Progress (G5): after logged_in, ServerProgress loads and sends the account's progress; the look check allows the
 ## clothes the player owns, and the lanyard follows the student card.
+## Sessions (PD-088): a Google or dev login gets a random session token, of which only the SHA-256 is stored; a later
+## login with that token (LOGIN_SESSION) skips Google and moves the expiry SESSION_DAYS on. Logout deletes it.
+
+## How long a session token is accepted after its last use.
+const SESSION_DAYS := 30
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -22,6 +27,8 @@ var _account_of: Dictionary[int, int] = {}
 var dev_mssv: String = ""
 ## peer → Unix time of the account's login before this one (0: none), for the ĐRL return bonus (G12a).
 var _previous_login: Dictionary[int, int] = {}
+## peer → the SHA-256 of the session token it holds (PD-088).
+var _session_of: Dictionary[int, String] = {}
 
 
 func _init(login_lobby: NetLobby, store: AccountStore, google_keys: GoogleKeys, allow_dev: bool, oauth_client_id: String) -> void:
@@ -56,6 +63,18 @@ func peer_of(account_id: int) -> int:
 func login(peer_id: int, kind: String, value: String, is_connected: Callable) -> LoginRules.Refusal:
 	if is_logged_in(peer_id):
 		return LoginRules.Refusal.NONE
+	var now := int(Time.get_unix_time_from_system())
+	if kind == NetLobby.LOGIN_SESSION:
+		if not accounts.is_open():
+			return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
+		var session_hash := value.sha256_text()
+		var id := accounts.session_player(session_hash, now)
+		if id == 0:
+			return _refuse(peer_id, LoginRules.Refusal.SESSION_EXPIRED)
+		var row := accounts.player(id)
+		var stored := {"id": id, "name": str(row.get("name", "")), "major": str(row.get("major", "")),
+				"avatar_json": str(row.get("avatar_json", "")), "is_new": false}
+		return _admit(peer_id, stored, "", session_hash, now)
 	var sub := ""
 	var name := ""
 	# Google's own order of the name, the default before 2026-11-28.
@@ -88,15 +107,41 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 	if not account.is_new and not name.is_empty() and account.name == old_default and account.name != name:
 		accounts.set_name(account.id, name)
 		account.name = name
+	return _admit(peer_id, account, mssv, "", now)
+
+
+## The checks every kind of login shares, then logged_in. `mssv` is "" for a session login (it keeps the stored one);
+## `session_hash` is the session the peer logged in with, or "" to hand out a new one.
+func _admit(peer_id: int, account: Dictionary, mssv: String, session_hash: String, now: int) -> LoginRules.Refusal:
 	if _account_of.values().has(account.id):
 		return _refuse(peer_id, LoginRules.Refusal.ALREADY_ONLINE)
+	# A ban set with the moderation CLI (PD-084).
+	if int(accounts.player(account.id).get("banned_until", 0)) > now:
+		return _refuse(peer_id, LoginRules.Refusal.BANNED)
 	_account_of[peer_id] = account.id
-	_previous_login[peer_id] = accounts.touch_login(account.id, int(Time.get_unix_time_from_system()))
-	accounts.set_mssv(account.id, mssv)  # read from the email at every login (G12c)
+	_previous_login[peer_id] = accounts.touch_login(account.id, now)
+	if session_hash.is_empty():
+		accounts.set_mssv(account.id, mssv)  # read from the email at every login (G12c)
 	lobby.send_logged_in(peer_id, account.name, account.major, account.is_new, account.avatar_json)
+	var expires := now + SESSION_DAYS * 86400
+	if session_hash.is_empty():
+		var token := Crypto.new().generate_random_bytes(32).hex_encode()
+		session_hash = token.sha256_text()
+		accounts.create_session(account.id, session_hash, expires, now)
+		lobby.send_session(peer_id, token)
+	else:
+		accounts.extend_session(session_hash, expires)
+	_session_of[peer_id] = session_hash
 	if progress != null:
 		progress.load_player(peer_id)
 	return LoginRules.Refusal.NONE
+
+
+## The peer logs out for good: its session token is no longer accepted.
+func logout(peer_id: int) -> void:
+	if _session_of.has(peer_id):
+		accounts.delete_session(_session_of[peer_id])
+		_session_of.erase(peer_id)
 
 
 ## The character creator's result. The lanyard is never taken from the client: it follows the student card.
@@ -133,6 +178,9 @@ func remember_name(peer_id: int, name: String) -> void:
 func forget(peer_id: int) -> void:
 	_account_of.erase(peer_id)
 	_previous_login.erase(peer_id)
+	_session_of.erase(peer_id)
+	if progress != null:
+		progress.forget(peer_id)
 
 
 ## Every logged-in peer.
@@ -145,8 +193,6 @@ func logged_in_peers() -> Array[int]:
 ## Unix time of the login before the peer's current one (0 for none or a peer not logged in).
 func previous_login(peer_id: int) -> int:
 	return _previous_login.get(peer_id, 0)
-	if progress != null:
-		progress.forget(peer_id)
 
 
 func _refuse_profile(peer_id: int, reason: LoginRules.Refusal) -> LoginRules.Refusal:

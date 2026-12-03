@@ -96,15 +96,31 @@ func _test_page() -> void:
 	await ticks(2)
 	check_eq(page.selected, 11, "Picking a friend selects it")
 	var open := _friend_list(page).get_child(0)
-	check_eq(_buttons(open).map(func(button: Button) -> String: return button.text), ["", "Mời vào trận", "Xóa bạn"], "and opens its buttons")
+	check_eq(_buttons(open).map(func(button: Button) -> String: return button.text), ["", "Mời vào trận", "Nhắn riêng", "Xóa bạn"], "and opens its buttons")
+	check(not (open.find_child("Whisper", true, false) as Button).disabled, "An online friend can get a private message (P1-4)")
 	check(not (open.find_child("Invite", true, false) as Button).disabled, "A friend in the room can be invited")
+	check_eq((open.find_child("Invite", true, false) as Button).tooltip_text, "", "An unlocked button has no such tooltip")
+	var whispers := record(page.whisper_requested)
+	(open.find_child("Whisper", true, false) as Button).pressed.emit()
+	check_eq(whispers, [[11, "Minh Anh"]], "Nhắn riêng reports the friend")
 	(open.find_child("Invite", true, false) as Button).pressed.emit()
 	(open.find_child("Remove", true, false) as Button).pressed.emit()
+	check(removals.is_empty(), "Xóa bạn asks once more (P1-6)")
+	var confirm := _friend_list(page).get_child(0).find_child("Remove", true, false) as Button
+	check_eq(confirm.text, FriendsPage.REMOVE_CONFIRM, "with Bấm lần nữa để xóa")
+	confirm.pressed.emit()
 	check_eq([invitations, removals], [[[11]], [[11]]], "The buttons report the friend")
+	(_friend_list(page).get_child(0).find_child("Remove", true, false) as Button).pressed.emit()
 	_head(page, 4).pressed.emit()
 	await ticks(2)
-	check(page.selected == 15 and _buttons(_friend_list(page)).size() == 8, "Picking another friend moves the buttons")
-	check((_friend_list(page).get_child(4).find_child("Invite", true, false) as Button).disabled, "A friend who is not in the room cannot be invited")
+	check(page.selected == 15 and _buttons(_friend_list(page)).size() == 9, "Picking another friend moves the buttons")
+	check_eq((_friend_list(page).get_child(4).find_child("Remove", true, false) as Button).text, FriendsPage.REMOVE,
+			"and forgets a Xóa bạn pressed once for the friend before")
+	var locked := _friend_list(page).get_child(4).find_child("Invite", true, false) as Button
+	check(locked.disabled, "A friend who is not in the room cannot be invited")
+	check_eq(locked.tooltip_text, FriendsPage.INVITE_LOCKED, "and the button says why")
+	check_eq((_friend_list(page).get_child(4).find_child("Whisper", true, false) as Button).tooltip_text, FriendsPage.WHISPER_LOCKED,
+			"so does Nhắn riêng for an offline friend")
 	_head(page, 4).pressed.emit()
 	await ticks(2)
 	check(page.selected == 0 and _buttons(_friend_list(page)).size() == 6, "Picking it again closes them")
@@ -265,6 +281,7 @@ func _test_shell() -> void:
 	check(page.selected == other_account and (_friend_list(page).get_child(0).find_child("Invite", true, false) as Button).disabled,
 			"The picked friend stays picked, and can no longer be invited")
 	(_friend_list(page).get_child(0).find_child("Remove", true, false) as Button).pressed.emit()
+	(_friend_list(page).get_child(0).find_child("Remove", true, false) as Button).pressed.emit()
 	check(await _wait(func() -> bool: return server.accounts.friendship(me, other_account).is_empty()), "Xóa bạn removes the friendship on the server")
 	check(await _wait(func() -> bool: return _friend_list(page).get_child_count() == 0 and (page.get_node("%FriendsEmpty") as Label).visible), "and the list is empty again")
 
@@ -281,10 +298,13 @@ func _test_shell() -> void:
 	third_net.friends.send_request("Thanh Tam")
 	check(await _wait(func() -> bool: return _buttons(page.get_node("%Incoming")).size() == 2), "A request received shows under Lời mời")
 	check_eq(_text(page, "%IncomingCount"), "Lời mời (1/10)", "and is counted")
+	var tabs := game.game_menu.get_node("%Tabs") as TabBar
+	check(tabs.get_tab_icon(GameMenu.Tab.FRIENDS) != null, "The Bạn bè tab shows a dot while a request waits (P1-6)")
 	check(await _toast(game, FriendsWiring.ASKED_FORMAT % "Gia Huy"), "with a notice")
 	(_buttons(page.get_node("%Incoming"))[1] as Button).pressed.emit()
 	check(await _wait(func() -> bool: return server.accounts.friendship(me, third_account).is_empty()), "Từ chối removes it on the server")
 	check(await _wait(func() -> bool: return _buttons(page.get_node("%Incoming")).is_empty()), "and from the page")
+	check(tabs.get_tab_icon(GameMenu.Tab.FRIENDS) == null, "and the dot goes")
 	await tap_action(&"pause")
 	check(not page.is_visible_in_tree() and game.gameplay.modes.is_exploring(), "Esc closes the tab")
 

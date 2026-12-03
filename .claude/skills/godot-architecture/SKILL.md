@@ -21,7 +21,7 @@ dependency rules, deferred patterns); `docs/PATTERN_DECISIONS.md`; `docs/PROJECT
 you will touch.
 
 ## Inputs
-The problem statement, the affected systems, and the requirement source (GDD / PROJECT_STATUS sprint plan / issue).
+The problem statement, the affected systems, and the requirement source (GDD, a feature spec, the roadmap in PROJECT_STATUS, or an issue).
 
 ## Workflow
 1. **State the problem** in one or two sentences, with file:line evidence. If you cannot
@@ -36,14 +36,14 @@ The problem statement, the affected systems, and the requirement source (GDD / P
    alternative you rejected.
 5. **Respect the dependency rules** (`docs/DESIGN_RATIONALE.md`): data → nothing;
    simulation → data; world/UI → simulation via signals or injection; only the composition
-   root knows everything; no new autoload without an accepted PD-009.
+   root knows everything; no new autoload without an accepted decision (PD-018 replaced PD-009).
 6. **Record the decision**: add a new `PD-0xx` row with status `Proposed`, pattern,
    trigger/scope and rationale. Supersede old rows; never edit them.
 7. Implement only after the owner marks the row `Accepted`.
 
 ## Verification
 - Every new contract (signal, public method, Resource field) has a test, or a named reason why it cannot.
-- `godot --headless --path game --editor --quit` passes. The relevant suites pass, run and reported.
+- The import passes. The checks for the change's scope (`AGENTS.md`, "Testing requirements") pass, run and reported.
 - `git diff` contains no generated scenes, `.import` churn or unrelated files.
 
 ## Deliverables

@@ -36,3 +36,13 @@ mouse_filter = 2
 theme_type_variation = &"ChatBubble"
 max_lines_visible = 2
 text_overrun_behavior = 3
+
+[node name="Older" type="Label" parent="."]
+visible = false
+theme_override_colors/font_color = Color(0.596078, 0.439216, 0.317647, 1)
+offset_right = 12.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_type_variation = &"ChatBubble"
+max_lines_visible = 2
+text_overrun_behavior = 3

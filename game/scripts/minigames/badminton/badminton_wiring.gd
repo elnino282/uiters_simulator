@@ -112,6 +112,7 @@ func _start_match() -> void:
 	var packed := load(MATCH) as PackedScene
 	var game := packed.instantiate() as BadmintonVersusScreen
 	game.settings_path = settings_path
+	game.touch_enabled = TouchSettings.is_enabled(settings)
 	_swap(game)
 	game.match_finished.connect(_show_result)
 	game.leave_requested.connect(close)
@@ -138,6 +139,8 @@ func _show_result(summary: Dictionary) -> void:
 
 func _show(path: String) -> Control:
 	var next := (load(path) as PackedScene).instantiate() as Control
+	if next.has_method(&"set_touch_enabled"):
+		next.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 	_swap(next)
 	return next
 

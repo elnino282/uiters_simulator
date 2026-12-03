@@ -22,6 +22,7 @@ var _web: bool = false
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
 
+@onready var _panel: Control = $Panel
 @onready var _google: Button = %Google
 @onready var _card: StudentCard = %Card
 @onready var _dev_row: Control = %DevRow
@@ -43,8 +44,10 @@ func _ready() -> void:
 	_google.pressed.connect(func() -> void:
 		if not _sign_in.is_available():
 			_set_status(WEB_ONLY))
-	# Google's button follows the slot: after the panel's first layout, and when the page resizes the canvas.
+	# Google's button follows the slot: after the panel's first layout, when the centred panel grows or shrinks (the
+	# status line moves the slot without changing its rect in the panel), and when the page resizes the canvas.
 	_google.item_rect_changed.connect(_place_google_button)
+	_panel.item_rect_changed.connect(_place_google_button)
 	get_tree().root.size_changed.connect(_place_google_button)
 	_compose_bar = TouchUi.ensure_compose_bar(self)
 	_compose_bar.bind_field(_dev_name, {"action_text": "Vào", "bar_top": 8.0, "on_submit": func(_t: String) -> void: _submit_dev()})

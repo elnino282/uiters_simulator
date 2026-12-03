@@ -230,7 +230,27 @@ func _test_shell_back_navigation() -> void:
 	await ticks(2)
 	check(not game.gameplay.sign_view.visible and game.gameplay.modes.is_exploring(), "Back closes SignView")
 
-	# 7. Back does not interrupt active NPC dialogue.
+	# 7. Back closes Đổi phòng (OnlineScreensWiring.close_room_switch) instead of exiting to TitleScreen.
+	game._in_room = true
+	game.online.switch_room()
+	await ticks(1)
+	check(game.room_screen.visible and game.online.is_switching_room(), "Đổi phòng opens RoomScreen in room-switch mode")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(1)
+	check(not game.room_screen.visible and not game.online.is_switching_room(), "Back closes Đổi phòng RoomScreen")
+	check(game.gameplay.modes.is_exploring(), "Back from Đổi phòng restores EXPLORE mode")
+	check_eq(backs.size(), 1, "Back from Đổi phòng stays in shell instead of emitting back_to_title_requested")
+	game._in_room = false
+
+	# 8. Back hides an open MiniCard without opening Esc menus.
+	game.mini_card.show()
+	await ticks(1)
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(1)
+	check(not game.mini_card.visible and game.gameplay.modes.is_exploring(), "Back hides open MiniCard cleanly")
+	check(not game.wardrobe_screen.visible and not game.game_menu.visible, "Hiding MiniCard does not open Esc menu")
+
+	# 9. Back does not interrupt active NPC dialogue.
 	var data := DialogueData.new()
 	var line := DialogueLine.new()
 	line.speaker = "An"

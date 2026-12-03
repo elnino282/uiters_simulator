@@ -54,7 +54,7 @@ documented dimensions, but SVG alpha is not evaluated by the raster validator.
 
 ## Fonts
 
-The schema registers images only, so a font manifest (for example `ui_font_vt323`) has an empty `files`
+The schema registers images only, so a font manifest (for example `ui_font_be_vietnam_pro`) has an empty `files`
 array and stays at `review`; `approved` and `integrated` need a production PNG/SVG file record. Record the
 font path, SHA-256, version, author, source and licence in `provenance` and `rights`. Keep the licence text
 beside the font and add it to the Web preset's `include_filter`, because Godot does not export `.txt` files
@@ -73,7 +73,8 @@ godot --headless --path game --fixed-fps 60 --script res://tests/scene_load_test
 godot --headless --path game --fixed-fps 60 --script res://tests/campus_pixel_art_test.gd
 ```
 
-The full list of suites is in `.github/workflows/validate.yml` (see `AGENTS.md`, "Testing requirements").
+The full list of Godot checks is in `game/tests/suites.txt`, run by `tools/run_godot_suites.py` (see `AGENTS.md`,
+"Testing requirements").
 
 Use `python3` on macOS if `python` is unavailable. Run from repository root;
 the validator also accepts `--root PATH` for a checkout elsewhere. Tools are

@@ -1,6 +1,6 @@
 class_name VersusArt
 extends RefCounted
-## The art of the side-view versus match (G8R, PD-059; v02, BASKETBALL.md §R.8b), read from data so the look can
+## The art of the side-view versus match (G8R, PD-059; v02, BASKETBALL.md §4.8), read from data so the look can
 ## change without touching the rules or the views: the court set (data/minigames/basketball/side_court_v02.json:
 ## background layers, hoops, ball, shadows, FX) and the athlete sheets with their frame table and anchors
 ## (athlete_v02_frames.json), both written by the art scripts under game/art_source/bb_side_v02/. It also holds the

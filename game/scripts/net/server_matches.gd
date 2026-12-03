@@ -29,6 +29,8 @@ var params: MatchParams = preload("res://data/minigames/basketball/match.tres")
 ## Unix seconds now, and seconds for the invitation limit (tests replace them).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var uptime: Callable = RemotePlayer.now
+## Whether two peers have a block between them (PD-084): no invitation goes across one.
+var blocked: Callable = func(_a: int, _b: int) -> bool: return false
 ## "<room>|<court>" → its match.
 var _matches: Dictionary[String, ServerMatch] = {}
 var _started_at: Dictionary[String, int] = {}
@@ -36,6 +38,10 @@ var _started_at: Dictionary[String, int] = {}
 var _of_peer: Dictionary[int, String] = {}
 ## One invitation every five seconds per inviter, two at once.
 var _invites := RateLimit.new(0.2, 2.0)
+## How long an invitation lets its target open the lobby without standing at the court (PD-083).
+const GUEST_SECONDS := 600.0
+## Invited peer → [the lobby's key, the uptime the invitation ends at].
+var _guests: Dictionary[int, Array] = {}
 
 
 func _init(net_lobby: NetLobby, server_login: ServerLogin, store: AccountStore, server_scores: ServerScores,
@@ -67,7 +73,7 @@ func open(peer_id: int, court: String, mode: String, code: String) -> void:
 		refusal = Refusal.NOT_LOGGED_IN
 	elif not MODES.has(mode):
 		refusal = Refusal.UNKNOWN_MODE
-	elif node == null or not scores.games[ShootoutRules.GAME_ID].is_at(node, court):
+	elif (node == null or not scores.games[ShootoutRules.GAME_ID].is_at(node, court)) and not _is_guest(peer_id, key):
 		refusal = Refusal.NOT_AT_COURT
 	elif existing != null and existing.phase != ServerMatch.Phase.LOBBY:
 		refusal = Refusal.BUSY
@@ -135,9 +141,22 @@ func spectate(peer_id: int, court: String, on: bool, code: String) -> void:
 func invite(peer_id: int, target: int, code: String) -> void:
 	var found := match_of(peer_id)
 	if found == null or found.phase != ServerMatch.Phase.LOBBY or found.seat_of(peer_id) < 0 or room_of.call(target) != code \
-			or target == peer_id or match_of(target) != null or not _invites.allow(peer_id, float(uptime.call())):
+			or target == peer_id or match_of(target) != null or bool(blocked.call(peer_id, target)) \
+			or not _invites.allow(peer_id, float(uptime.call())):
 		return
+	_guests[target] = [_of_peer[peer_id], float(uptime.call()) + GUEST_SECONDS]
 	_send(code, target, &"invited", [str(name_of.call(peer_id)), found.court, String(found.mode)])
+
+
+## Whether the peer was invited into the lobby `key` not long ago (PD-083): it may then open that lobby from anywhere
+## in the room. Each use keeps the invitation alive (a rematch, a lobby left and joined again).
+func _is_guest(peer_id: int, key: String) -> bool:
+	var entry: Array = _guests.get(peer_id, [])
+	var now := float(uptime.call())
+	if entry.is_empty() or str(entry[0]) != key or now > float(entry[1]):
+		return false
+	entry[1] = now + GUEST_SECONDS
+	return true
 
 
 ## The peer's rating, rank and the rating leaderboard.
@@ -151,6 +170,7 @@ func peer_left(peer_id: int) -> void:
 	var found := match_of(peer_id)
 	_of_peer.erase(peer_id)
 	_invites.forget(peer_id)
+	_guests.erase(peer_id)
 	if found != null:
 		found.peer_left(peer_id)
 

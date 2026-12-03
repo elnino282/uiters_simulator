@@ -9,6 +9,13 @@ signal offline_requested
 
 const BODY := "Tiến độ, điểm và bạn bè cần máy chủ. Bạn có thể thử lại, hoặc xem thử trường mà không lưu gì."
 const WAITING := "Đang kết nối…"
+## While the game connects again by itself after a lost connection (ConnectionWiring).
+const RECONNECTING := "Đang kết nối lại… (lần %d/%d)"
+const REJOINING := "Đang vào lại phòng…"
+const RETRY := "Thử lại"
+## For a build older than the server (PD-082).
+const RELOAD := "Tải lại trang"
+const RELOAD_BODY := "Trang đang mở là bản cũ nên không vào được máy chủ. Tải lại trang để chơi tiếp."
 
 @onready var _title: Label = %Title
 @onready var _retry: Button = %Retry
@@ -36,9 +43,12 @@ func set_touch_enabled(on: bool) -> void:
 	TouchUi.apply_min_height(_offline, on)
 
 
-## Shows the screen under `title` (what went wrong); `focus` puts the keyboard on Thử lại (off in previews).
-func open(title: String, focus: bool = true) -> void:
+## Shows the screen under `title` (what went wrong); `focus` puts the keyboard on Thử lại (off in previews). With
+## `reload` the build is older than the server: the body says so and the button offers to load the page again.
+func open(title: String, focus: bool = true, reload: bool = false) -> void:
 	_title.text = title
+	(%Body as Label).text = RELOAD_BODY if reload else BODY
+	_retry.text = RELOAD if reload else RETRY
 	set_busy(false)
 	show()
 	if focus and _retry.is_inside_tree():
@@ -57,6 +67,13 @@ func set_busy(busy: bool) -> void:
 	_retry.disabled = busy
 	_offline.disabled = busy
 	_status.text = WAITING if busy else ""
+
+
+## The game is connecting again by itself: Thử lại waits, Xem thử trường stays open, the status row says `text`.
+func set_reconnecting(text: String) -> void:
+	_retry.disabled = true
+	_offline.disabled = false
+	_status.text = text
 
 
 func title_text() -> String:

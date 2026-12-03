@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
 
 [node name="FootballHowTo" instance=ExtResource("1_base")]
+touch_tips = Array[String](["Chạm bóng ở đâu, bóng bay theo hướng từ chân tới chỗ đó", "Sát bóng dưới đất rồi sút để hất bổng · Lùi lại để sút căng", "Bóng rơi cạnh đầu: Sút để vô-lê · Rơi trúng đỉnh đầu là đánh đầu", "Nhảy, chờ bóng tới ngay trên đầu rồi bấm Sút để móc bóng", "Đứng yên đón bóng chậm để đệm ngực, đệm đùi", "Trận 60 giây · Bằng điểm là hòa · Siêu sút: nút Siêu"])
 metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), football copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -67,7 +68,7 @@ text = "Đứng yên đón bóng chậm để đệm ngực, đệm đùi"
 text = "Trận 60 giây · Bằng điểm là hòa · Siêu sút: I"
 
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
-text = "← / → : Chạy tiến / lùi"
+text = "Trái / Phải : Chạy tiến / lùi"
 
 [node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Nhảy + Sút : Móc bóng trên không"

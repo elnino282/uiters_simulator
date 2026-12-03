@@ -15,6 +15,8 @@ extends Node2D
 
 ## Server side.
 signal login_requested(peer_id: int, kind: String, value: String)
+## Server side: the peer logs out for good (PD-088): forget its session and close the connection.
+signal logout_requested(peer_id: int)
 signal profile_save_requested(peer_id: int, display_name: String, major: String, avatar_json: String)
 signal rooms_requested(peer_id: int)
 signal join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool)
@@ -33,6 +35,8 @@ signal logged_in(display_name: String, major: String, is_new: bool, avatar_json:
 signal profile_saved(display_name: String, major: String, avatar_json: String)
 signal profile_refused(reason: LoginRules.Refusal)
 signal login_refused(reason: LoginRules.Refusal)
+## Client side: the session token to log in with next time (PD-088).
+signal session_received(token: String)
 signal progress_received(progress_json: String, avatar_json: String)
 signal room_info_received(count: int, names: PackedStringArray)
 signal joined(code: String, room: NetRoom)
@@ -53,6 +57,8 @@ const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")
 const PREFIX := "room_"
 const LOGIN_GOOGLE := "google"
 const LOGIN_DEV := "dev"
+## Logs in with a session token the server handed out earlier (PD-088).
+const LOGIN_SESSION := "session"
 
 
 static func room_name(code: String) -> String:
@@ -83,7 +89,8 @@ func remove_room(code: String) -> void:
 
 # --- client → server ---
 
-## `kind` is LOGIN_GOOGLE (value: the ID token) or LOGIN_DEV (value: a name; development servers only).
+## `kind` is LOGIN_GOOGLE (value: the ID token), LOGIN_DEV (value: a name; development servers only) or LOGIN_SESSION
+## (value: a session token, PD-088).
 func request_login(kind: String, value: String) -> void:
 	_login.rpc_id(1, kind, value)
 
@@ -92,6 +99,16 @@ func request_login(kind: String, value: String) -> void:
 func _login(kind: String, value: String) -> void:
 	if multiplayer.is_server():
 		login_requested.emit(multiplayer.get_remote_sender_id(), kind, value)
+
+
+func request_logout() -> void:
+	_logout.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _logout() -> void:
+	if multiplayer.is_server():
+		logout_requested.emit(multiplayer.get_remote_sender_id())
 
 
 func request_save_profile(display_name: String, major: String, avatar_json: String) -> void:
@@ -291,6 +308,15 @@ func _board(board_json: String) -> void:
 
 func send_login_refused(peer_id: int, reason: LoginRules.Refusal) -> void:
 	_login_refused.rpc_id(peer_id, reason)
+
+
+func send_session(peer_id: int, token: String) -> void:
+	_session.rpc_id(peer_id, token)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _session(token: String) -> void:
+	session_received.emit(token)
 
 
 @rpc("authority", "call_remote", "reliable")

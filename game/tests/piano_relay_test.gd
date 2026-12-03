@@ -38,7 +38,7 @@ func _test_rate_limit() -> void:
 
 func _summary(perfect: int, good: int, miss: int, combo: int, score: int) -> Dictionary:
 	var total := perfect + good + miss
-	return {"total": total, "perfect": perfect, "good": good, "miss": miss, "max_combo": combo, "score": score,
+	return {"total": total, "perfect": perfect, "good": good, "miss": miss, "stray": 0, "max_combo": combo, "score": score,
 			"accuracy": PianoRules.accuracy(perfect, good, total), "song": "song_ode_to_joy", "difficulty": "easy"}
 
 

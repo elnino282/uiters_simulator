@@ -9,7 +9,7 @@ them is a claim about the real campus:
 |---|---|---|
 | `loc_gate_a_arrival` | (-4, -150) | Just inside Gate A spawn; convenience point |
 | `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
-| `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; since PR 1.1 behind the Chapter 1 card desk (below) |
+| `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; now behind the card desk (below) |
 | `npc_student_binh` | (-466, -2262) | Beside `loc_cafe_voi`, in front of the Canteen (VS4, 2026-11-11); game choice, not a campus claim |
 | `npc_student_chi` | (-1094, -2178) | Ambient, by `loc_nha_an_door` (VS4, 2026-11-11); game choice, not a campus claim |
 
@@ -26,7 +26,7 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 `loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
 player is hidden behind the building there. No quest uses the point.
 
-Chapter 1 placements (decided 2026-11-11, PD-036; built in PR 1.1):
+Card desk placements (decided 2026-11-11):
 
 | ID | Position | Basis |
 |---|---|---|
@@ -37,7 +37,7 @@ Tòa A door and interior (G5a, 2026-11-16, game-only and unverified):
 | ID | Position | Basis |
 |---|---|---|
 | `World/ToaADoor` (`door_toa_a`), spawn `World/Spawns/toa_a_door` | door (-712, -728), spawn (-712, -706) | The middle of the Tòa A facade where the forecourt path meets the plaza, chosen because the path leads there. The art shows glass at ground level but no verified entrance. |
-| `level_toa_a`: `loc_toa_a_lobby`, `loc_toa_a_counter`, An and Huy | interior px: lobby (0, 64), counter (0, -24), An (-12, -62), Huy (12, -62) | A greybox lobby with one counter for the student card and the UIT polo (GDD §2a). The real room or counter in Tòa A that hands these out is **not found** (GDD §2a [MỞ]); the 360 scene 07 lobby (wood panels, red carpet) is not copied. Since audit Sprint 3 the floor, walls, carpet and doorway carry code-drawn art (terrazzo, plaster with a wainscot, a blue runner); these surfaces are a game choice, **not verified** against the real lobby. |
+| `level_toa_a`: `loc_toa_a_lobby`, `loc_toa_a_counter`, `loc_toa_a_piano`, An and Huy | interior px: lobby (0, 64), counter (0, -24), piano spot (120, -64), An (-12, -62), Huy (12, -62) | A greybox lobby with one counter for the student card and the UIT polo (GDD §2a). The real room or counter in Tòa A that hands these out is **not found** (GDD §2a [MỞ]); the 360 scene 07 lobby (wood panels, red carpet) is not copied. Since audit Sprint 3 the floor, walls, carpet and doorway carry code-drawn art (terrazzo, plaster with a wainscot, a blue runner); these surfaces are a game choice, **not verified** against the real lobby. |
 | `World/Piano` (`piano_toa_a`, place `loc_piano_toa_a`) in `level_toa_a` | interior px: entry (120, -80), piano against the back wall right of the lobby, between the doors drawn as A116 and A118; server box `Rect2(96, -96, 48, 24)` (`data/minigames/piano/piano_places.tres`) | **Place verified:** the piano stands on the ground floor of Tòa A in front of rooms A116–A118: cs.uitmap.site 360 scene "Phía trước phòng A116 - A118", viewed 2026-11-17, and the owner's own statement that day (wood-panelled wall, two double glass doors, a black upright piano with a green cloth between them, red carpet towards the A–E courtyard). **Game-only:** where that hall lies inside the greybox lobby, its size and the door positions. `identity_verified = true`, `placement_verified = false`. The room labels A116 and A118 come from the scene's title. |
 
 Tòa C classroom door and interior (C1, PD-067, 2026-11-23, game-only and unverified):
@@ -61,7 +61,7 @@ this on a screenshot of the game map (two blue court surfaces on the lawn behind
 source shows what these courts are used for, so `placement_verified` stays false. They are drawn by the ground v02
 overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces.json`:
 
-| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Entry point (placed G6a at the centre) |
+| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Entry point (placed G6a; since 2026-12-02 at a sign on the court's west corner, a game choice) |
 |---|---|---|---|---|
 | `court_or_plaza_f087a84d` | (478, -1886) | x 390…566, y -1975…-1796 | (-3.8, 6.2) | `loc_basketball_court_1` |
 | `court_or_plaza_ea31bca0` | (324, -2032) | x 236…412, y -2122…-1943 | (-3.0, 6.2) | `loc_basketball_court_2` |
@@ -71,7 +71,7 @@ the court surfaces by Nhà phục vụ sinh viên on a screenshot of the campus 
 panoramas 26–29 show blue badminton surfaces on concrete somewhere in this group (`docs/campus/APPEARANCE_EVIDENCE.md`),
 but which surface is which, how many courts each holds and their exact place are **not surveyed**, so
 `placement_verified` stays false. The game draws three courts in each (a guess that fits the area) and puts a
-`MinigameEntry` at each centre (PD-074 part b):
+`MinigameEntry` at each (PD-074 part b), since 2026-12-02 at a sign on the paved end of the area (a game choice):
 
 | Polygon ID | Ground v02 centre (main-scene px) | Size and rotation | Bounding box used by the server | Entry point |
 |---|---|---|---|---|
@@ -117,8 +117,8 @@ How they were matched to Tòa C:
   `_91f0c819`, `_944c36d8`) fall inside `f087a84d`.
 - These are the only two court surfaces near Tòa C. The other `court` records (`1355dcb5`, `1736d837`, `22ede3f7`,
   `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`, `2f155981`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên.
-- Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. This order is
-  a proposal; the owner can swap it before G6 creates the two entry points.
+- Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. The owner said
+  the courts need no order (2026-12-02), so this numbering is only the IDs' and stays.
 
 Map edge (2026-11-10, P3a): the campus data has no perimeter fence. `World/Boundary` in `main.tscn` is a game choice: an
 invisible blocker along the painted ground edge on the west, north and east sides, two staggered tree rows outside it,
@@ -401,7 +401,7 @@ final production visual review remain open; manifests stay at review while
 recording runtime files and integration links. The 16px runtime baseline remains
 unchanged; concepts use a 32px reference.
 
-## Historical Day 3 evidence review — 2026-11-03
+## Building identity sources (2026-11-03)
 
 **The Day 3 map is a provisional gameplay layout, not a surveyed UIT plan.** Building names A–E are verified; their placement, footprints, entrances, paths, planting and perimeter are provisional. Screen up is not geographic north. Pixels do not imply real-world distances.
 
@@ -412,20 +412,6 @@ Sources inspected:
 3. [UIT: Đăng ký lớp cảm tình Đoàn năm 2025](https://www.uit.edu.vn/bai-viet/dang-ky-lop-cam-tinh-doan-nam-2025), published 2025-03-05. The contact address explicitly names **Tòa nhà D**. Used only to confirm D exists; no office or event system is implemented.
 
 The linked 2023 English terminology PDF returned 404, and some UIT news pages exposed only article headings. Those sources are not used as verification evidence. No current, labeled campus site plan was verified.
-
-## Historical Day 3 confirmation checklist (before layout correction)
-
-| Fact | Evidence/status | Day 3 treatment |
-| --- | --- | --- |
-| Building identities A, B, C, E | Official training portal | Include verified names |
-| Building identity D | Official UIT article | Include verified name |
-| Relative placement / orientation of A–E | Not established by labeled evidence | Explicitly provisional arrangement |
-| Footprints, scale, building height / appearance | Not verified per named building | Original generic placeholders; no floor-count claims |
-| Public entrances and accessible approaches | Not verified | Game-only recessed entry aprons; no interiors |
-| Gates, paths and roads | Photos show circulation, not a verified network | Connected game-only loop and spurs |
-| Vegetation and outdoor gathering space | Broadly visible in photos | Decorative placeholder lawn / plaza, no named real POIs |
-| Campus perimeter / outside access | Not surveyed | Rectangular gameplay fence; no claim of real boundary |
-| Other major buildings / changed construction | Needs current campus review | Do not claim A–E is an exhaustive real-campus inventory |
 
 ## Stable location register
 

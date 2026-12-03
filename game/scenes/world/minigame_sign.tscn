@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_notice_board.tscn" id="1_board"]
+[ext_resource type="Script" path="res://scripts/world/minigame_sign.gd" id="2_sign"]
+
+[node name="MinigameSign" type="Node2D"]
+script = ExtResource("2_sign")
+metadata/note = "Display only: the campus notice board with the minigame's name on a paper tag above it, so a court can be found from afar (owner, 2026-12-02). Instance it at the board's foot, set `title`, and put the court's MinigameEntry at the same point. The tag floats high enough that a player standing at the board, nameplate and title included, does not cover it. Not art of its own: the name is game-font text, not baked into the board."
+
+[node name="Board" parent="." instance=ExtResource("1_board")]
+
+[node name="Tag" type="Label" parent="."]
+offset_top = -58.0
+offset_bottom = -58.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"UiTagLabel"
+horizontal_alignment = 1

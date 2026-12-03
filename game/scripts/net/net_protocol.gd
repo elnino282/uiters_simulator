@@ -1,0 +1,39 @@
+class_name NetProtocol
+extends RefCounted
+## The version of the client/server protocol (PD-082). Both sides send hello() while a connection authenticates
+## (SceneMultiplayer.auth_callback), before any RPC: a client built for another version never reaches the RPCs, whose
+## IDs depend on each script's whole RPC list. Raise VERSION whenever an @rpc is added, removed or changes its
+## arguments, and set RPC_FINGERPRINT to the value net_protocol_test prints.
+
+const VERSION := 6
+## fingerprint() of the scripts in res://scripts/net at VERSION.
+const RPC_FINGERPRINT := "de434620e5105b0e"
+const PREFIX := "upl:"
+const NET_SCRIPTS := "res://scripts/net"
+
+
+static func hello(version: int = VERSION) -> PackedByteArray:
+	return (PREFIX + str(version)).to_utf8_buffer()
+
+
+## The version a hello() carries; -1 for anything else.
+static func version_of(data: PackedByteArray) -> int:
+	var text := data.get_string_from_utf8()
+	return int(text.trim_prefix(PREFIX)) if text.begins_with(PREFIX) and text.trim_prefix(PREFIX).is_valid_int() else -1
+
+
+static func matches(data: PackedByteArray, version: int = VERSION) -> bool:
+	return version_of(data) == version
+
+
+## A hash of every @rpc declaration (annotation and function signature) of the net scripts, in file order.
+static func fingerprint() -> String:
+	var lines := PackedStringArray()
+	var files := Array(DirAccess.get_files_at(NET_SCRIPTS)).filter(func(f: String) -> bool: return f.ends_with(".gd"))
+	files.sort()
+	for file: String in files:
+		var source := FileAccess.get_file_as_string(NET_SCRIPTS.path_join(file)).split("\n")
+		for index in source.size() - 1:
+			if source[index].begins_with("@rpc"):
+				lines.append("%s %s %s" % [file, source[index].strip_edges(), source[index + 1].strip_edges()])
+	return "\n".join(lines).sha256_text().substr(0, 16)

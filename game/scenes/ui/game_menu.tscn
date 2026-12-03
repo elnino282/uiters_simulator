@@ -201,6 +201,19 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 3
 
+[node name="BlockedTitle" type="Label" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Đã chặn"
+
+[node name="Blocked" type="VBoxContainer" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 3
+
 [node name="AddTitle" type="Label" parent="Friends/Columns/Right"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
@@ -444,6 +457,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Ánh sáng theo giờ thật"
 
+[node name="LightSoon" type="Label" parent="Settings/Columns/Left/LightRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Sắp có"
+
 [node name="LightOn" type="Button" parent="Settings/Columns/Left/LightRow"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -466,7 +485,7 @@ theme_type_variation = &"UiHStackTight"
 [node name="Label" type="Label" parent="Settings/Columns/Left/TextRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Cỡ chữ"
+text = "Cỡ chữ chat"
 
 [node name="TextNormal" type="Button" parent="Settings/Columns/Left/TextRow"]
 unique_name_in_owner = true
@@ -479,9 +498,33 @@ text = "Thường"
 unique_name_in_owner = true
 layout_mode = 2
 toggle_mode = true
-button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Lớn"
+
+[node name="ChatRow" type="HBoxContainer" parent="Settings/Columns/Left"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/Columns/Left/ChatRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Chat hiện"
+
+[node name="ChatBubbles" type="Button" parent="Settings/Columns/Left/ChatRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Bong bóng"
+
+[node name="ChatPresence" type="Button" parent="Settings/Columns/Left/ChatRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Vào/rời phòng"
 
 [node name="TouchRow" type="HBoxContainer" parent="Settings/Columns/Left"]
 layout_mode = 2
@@ -529,13 +572,6 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Khôi phục mặc định"
-
-[node name="Save" type="Button" parent="Settings/Columns/Left/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 30)
-layout_mode = 2
-theme_type_variation = &"OnlinePrimary"
-text = "Lưu"
 
 [node name="Status" type="Label" parent="Settings/Columns/Left/Buttons"]
 unique_name_in_owner = true
@@ -629,14 +665,21 @@ theme_override_constants/separation = 2
 [node name="Label" type="Label" parent="Settings/Columns/Right/Key3"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Emote"
+text = "Nhiệm vụ / Tủ đồ"
 
 [node name="Cap0" type="Control" parent="Settings/Columns/Right/Key3"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
-text = "T"
+text = "Tab"
+
+[node name="Cap1" type="Control" parent="Settings/Columns/Right/Key3"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_key")
+text = "I"
 
 [node name="Key4" type="HBoxContainer" parent="Settings/Columns/Right"]
 layout_mode = 2
@@ -648,6 +691,13 @@ size_flags_horizontal = 3
 text = "Chat"
 
 [node name="Cap0" type="Control" parent="Settings/Columns/Right/Key4"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_key")
+text = "T"
+
+[node name="Cap1" type="Control" parent="Settings/Columns/Right/Key4"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -690,6 +740,13 @@ theme_type_variation = &"OnlineMeta"
 text = ""
 size_flags_horizontal = 3
 clip_text = true
+
+[node name="SwitchRoom" type="Button" parent="Settings/Columns/Right/AccountRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Đổi phòng"
 
 [node name="Logout" type="Button" parent="Settings/Columns/Right/AccountRow"]
 unique_name_in_owner = true

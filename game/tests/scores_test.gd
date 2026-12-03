@@ -22,6 +22,7 @@ const WEEK := 7 * 86400
 func run_tests() -> void:
 	_test_week()
 	_test_store()
+	await _test_rival_line()
 	await _test_server()
 	await _test_shell()
 	for path in [V2_DB, TEST_SETTINGS]:
@@ -33,6 +34,35 @@ func _test_week() -> void:
 	check_eq(ServerScores.week_start(MONDAY + WEEK - 1), MONDAY, "Sunday 23:59:59 is still that week")
 	check_eq(ServerScores.week_start(MONDAY - 1), MONDAY - WEEK, "Sunday 23:59:59 before belongs to the week before")
 	check_eq(ServerScores.week_start(MONDAY + 3 * 3600), MONDAY, "03:00 Monday in Vietnam is Sunday in UTC, but the same week")
+
+
+## The result screens say how far the friend just ahead is, inside their board panel.
+func _test_rival_line() -> void:
+	var rows: Array = []
+	for rank in 5:
+		rows.append({"rank": rank + 1, "name": "Người chơi %d" % rank, "score": 90 - rank, "mine": false})
+	var period := {"top": rows, "own": {"rank": 9, "score": 40}}
+	var board := {"week": period, "all": period, "best": 40, "rival": {"name": "Nguyễn Thị Bảo Ngọc", "score": 52}}
+	var line := BoardRival.FORMAT % [12, "Nguyễn Thị Bảo Ngọc"]
+	check_eq(BoardRival.text(board), line, "The line counts from the player's best to the friend's")
+	check_eq(BoardRival.text({"best": -1, "rival": {"name": "An", "score": 7}}), BoardRival.FORMAT % [7, "An"], "Before a first round it counts from zero")
+	for path: String in ["res://scenes/minigames/basketball/shootout_result.tscn", "res://scenes/minigames/piano/piano_result.tscn"]:
+		var view := (load(path) as PackedScene).instantiate() as Control
+		root.add_child(view)
+		await ticks(2)
+		view.call(&"show_board", board)
+		await ticks(3)
+		var status := view.find_child("Status", true, false) as Label
+		check(status.visible and status.text == line, "%s shows the line under its rows" % view.name)
+		check(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(status.get_global_rect())
+				and (status.get_parent_control().get_global_rect().grow(1.0)).encloses(status.get_global_rect()),
+				"%s keeps it inside its board (%s)" % [view.name, status.get_global_rect()])
+		board.erase("rival")
+		view.call(&"show_board", board)
+		check(not status.visible, "%s hides it when no friend is ahead" % view.name)
+		board["rival"] = {"name": "Nguyễn Thị Bảo Ngọc", "score": 52}
+		view.queue_free()
+		await ticks(1)
 
 
 func _test_store() -> void:
@@ -55,6 +85,18 @@ func _test_store() -> void:
 	check_eq(all.map(func(row: Dictionary) -> String: return row.name), ["Huy", "Lan", "An"], "All time includes last week")
 	check_eq(store.board(GAME, 0, 1).size(), 1, "The board stops at its limit")
 	check(store.rank_of(huy, GAME, 0) == 1 and store.rank_of(lan, GAME, 0) == 2 and store.rank_of(huy, GAME, MONDAY) == 0, "Ranks")
+	# The friend just ahead (the result screens' "N điểm để vượt").
+	check(store.friend_ahead(lan, GAME, 45).is_empty(), "Without friends nobody is ahead")
+	store.add_friend_request(lan, huy, MONDAY)
+	check(store.friend_ahead(lan, GAME, 45).is_empty(), "A pending request is not a friend")
+	store.accept_friend(lan, huy)
+	store.add_friend_request(an, lan, MONDAY)
+	store.accept_friend(an, lan)
+	check_eq(store.friend_ahead(lan, GAME, 45), {"name": "Huy", "score": 52}, "Huy's best is above Lan's; An's equal score is not ahead")
+	store.add_score(an, GAME, 48, 0.6, "{}", MONDAY + 40)
+	check_eq(store.friend_ahead(lan, GAME, 45), {"name": "An", "score": 48}, "The nearest friend ahead is named, in either direction of the friendship")
+	check_eq(store.friend_ahead(lan, GAME, -1), {"name": "An", "score": 48}, "Before a first round every friend with a score is ahead")
+	check(store.friend_ahead(lan, GAME, 52).is_empty() and store.friend_ahead(lan, "other_game", 99).is_empty(), "Nobody is ahead of the best; other games do not count")
 	store.close()
 
 	# A schema 2 file from G5 keeps its accounts and gains the scores table.
@@ -188,6 +230,18 @@ func _test_server() -> void:
 	board = boards.back()[0]
 	check(board.week.top.size() == 1 and board.week.top[0].name == "Bao Ngoc" and int(board.week.own.rank) == 0, "The new week has only B; A is not on it")
 	check(board.all.top.map(func(row: Dictionary) -> String: return row.name) == ["Minh Khoa", "Bao Ngoc"], "All time keeps A first")
+	check(not board.has("rival") and BoardRival.text(board) == "", "A leads its friends: the board names no rival")
+	var b_boards := record(net_b.board_received)
+	net_b.request_board(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() >= 1), "B asks for the board")
+	check(not (b_boards.back()[0] as Dictionary).has("rival"), "A is not B's friend yet: no rival")
+	server.accounts.add_friend_request(server.login.account_of(a_id), server.login.account_of(b_id), now[0])
+	server.accounts.accept_friend(server.login.account_of(a_id), server.login.account_of(b_id))
+	net_b.request_board(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() >= 2), "and again once they are friends")
+	var b_board: Dictionary = b_boards.back()[0]
+	check(str(b_board.get("rival", {}).get("name", "")) == "Minh Khoa" and int(b_board.rival.score) > int(b_board.best), "The board names A, the friend ahead of B (%s)" % [b_board.get("rival")])
+	check_eq(BoardRival.text(b_board), BoardRival.FORMAT % [int(b_board.rival.score) - int(b_board.best), "Minh Khoa"], "and the line says how many points are left")
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
 

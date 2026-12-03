@@ -391,3 +391,26 @@ size_flags_horizontal = 3
 theme_type_variation = &"OnlineMeta"
 text_overrun_behavior = 3
 
+
+[node name="TopActions" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 18.0
+offset_right = 612.0
+offset_bottom = 42.0
+alignment = 2
+
+[node name="Back" type="Button" parent="TopActions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Quay lại"
+
+[node name="Logout" type="Button" parent="TopActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Đăng xuất"

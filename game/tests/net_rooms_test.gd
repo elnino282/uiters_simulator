@@ -11,6 +11,7 @@ var clients: Array = []
 func run_tests() -> void:
 	_test_rules()
 	await _test_rooms()
+	await _test_overflow()
 
 
 func _test_rules() -> void:
@@ -37,6 +38,12 @@ func _test_rules() -> void:
 	check_eq(RoomRules.check_join("Lan", true, 19), RoomRules.Refusal.NONE, "The 20th player gets in")
 	for reason in [RoomRules.Refusal.BAD_NAME, RoomRules.Refusal.BAD_CODE, RoomRules.Refusal.NO_SUCH_ROOM, RoomRules.Refusal.FULL]:
 		check(not RoomRules.refusal_text(reason).is_empty(), "Every refusal has a message")
+	# The shared room and its overflow rooms.
+	check_eq([RoomRules.public_code(1), RoomRules.public_code(2), RoomRules.public_code(11)], ["UIT", "UIT2", "UIT11"], "Shared rooms are UIT, UIT2, UIT3…")
+	check_eq(["UIT", "UIT2", "UIT11"].map(RoomRules.public_number), [1, 2, 11], "and their numbers read back")
+	for other: String in ["", "UIT1", "UIT0", "UIT02", "UITX", "UIT2A", "uit2", "ABCDEF", "UIT234"]:
+		check(RoomRules.public_number(other) == (234 if other == "UIT234" else 0), "'%s' is %sa shared room" % [other, "" if other == "UIT234" else "not "])
+	check(not RoomRules.is_private_code("UIT234") and not RoomRules.is_private_code("UIT2"), "No private code can be a shared room's (no letter I)")
 
 
 func _test_rooms() -> void:
@@ -115,8 +122,9 @@ func _test_rooms() -> void:
 	check(await _wait(func() -> bool: return e_refusals.size() == 1), "The fourth player is refused")
 	check_eq(e_refusals[0][0] if not e_refusals.is_empty() else -1, RoomRules.Refusal.FULL, "with 'room full'")
 
-	# The last member leaving frees a private room; UIT stays.
+	# The last member leaving frees a private room (after its grace: here the connections end); UIT stays.
 	# One at a time: a peer that closes while the server still sends to it makes the engine log a send error.
+	server.empty_room_grace = 0.2
 	for client: Dictionary in [b, c, d]:
 		var before := server.members(code).size()
 		(client.net as NetClient).disconnect_from_server()
@@ -126,6 +134,66 @@ func _test_rooms() -> void:
 	check(await _wait(func() -> bool: return server.members(RoomRules.PUBLIC_CODE).is_empty()), "A leaves UIT")
 	check(server.lobby.room(RoomRules.PUBLIC_CODE) != null, "UIT stays open when empty")
 	NetTestSupport.cleanup(server, clients)
+
+
+## The shared room overflows (audit 2026-12-01, R2): with 2 places a room and 2 shared rooms, the third player lands
+## in UIT2 instead of being refused, the fifth is refused, and an empty overflow room is closed.
+func _test_overflow() -> void:
+	clients.clear()
+	server = NetTestSupport.start_server(self, 2)
+	server.max_public_rooms = 2
+	var nets: Array[NetClient] = []
+	for index in 5:
+		var client: Dictionary = NetTestSupport.make_client(self, "Over%d" % index)
+		clients.append(client)
+		nets.append(client.net as NetClient)
+		nets[index].connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return nets.all(func(net: NetClient) -> bool: return net.is_online())), "Five clients connect")
+	for index in 5:
+		check(await NetTestSupport.login(self, clients[index], "Khach " + "VWXYZ"[index]), "Client %d logs in" % index)
+	for index in 2:
+		nets[index].join("Nguoi %d" % index, RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[0].room_code == "UIT" and nets[1].room_code == "UIT"), "The first two players fill UIT")
+	check(server.lobby.room("UIT2") == null, "No overflow room while UIT has a place")
+	var info := record(nets[2].room_info)
+	nets[2].request_rooms()
+	check(await _wait(func() -> bool: return info.size() == 1) and info[0][0] == 0, "The room screen shows the shared room the player would join: an empty one")
+	nets[2].join("Nguoi 2", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[2].room_code == "UIT2"), "The third player asks for the shared room and lands in UIT2")
+	check(await _wait(func() -> bool: return nets[2].room != null and nets[2].room.players.get_child_count() == 1), "alone there: it does not see the players of UIT")
+	check_eq(server.members("UIT").size(), 2, "UIT keeps its two players")
+	var info_d := record(nets[3].room_info)
+	nets[3].request_rooms()
+	check(await _wait(func() -> bool: return info_d.size() >= 1) and info_d[-1][0] == 1 and Array(info_d[-1][1]) == ["Nguoi 2"], "The next player is shown UIT2 and who is in it")
+	nets[3].join("Nguoi 3", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[3].room_code == "UIT2" and nets[3].room.players.get_child_count() == 2), "and joins UIT2 with the third")
+	var refusals := record(nets[4].join_refused)
+	nets[4].join("Nguoi 4", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return refusals.size() == 1) and refusals[0][0] == RoomRules.Refusal.FULL, "With every shared room full the player is refused")
+	nets[4].join("Nguoi 4", "UIT2")
+	check(await _wait(func() -> bool: return refusals.size() == 2) and refusals[1][0] == RoomRules.Refusal.BAD_CODE, "An overflow room cannot be asked for by its code")
+	# The panel names the overflow room and offers no code to copy.
+	var panel := (load("res://scenes/ui/room_panel.tscn") as PackedScene).instantiate() as RoomPanel
+	root.add_child(panel)
+	panel.show_room("UIT2", 2)
+	check_eq((panel.get_node("%RoomTitle") as Label).text, RoomPanel.PUBLIC_TITLE + " 2", "The room panel says which shared room this is")
+	check(not (panel.get_node("%CopyCode") as Control).visible, "and offers no code to copy")
+	panel.show_room("UIT", 2)
+	check_eq((panel.get_node("%RoomTitle") as Label).text, RoomPanel.PUBLIC_TITLE, "UIT keeps its plain title")
+	panel.queue_free()
+	# A place frees in UIT: the next player goes there; an empty overflow room is closed.
+	nets[0].disconnect_from_server()
+	check(await _wait(func() -> bool: return server.members("UIT").size() == 1), "A player leaves UIT")
+	nets[4].join("Nguoi 4", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[4].room_code == "UIT"), "The next player fills UIT before the overflow room")
+	for index in [2, 3]:
+		var before := server.members("UIT2").size()
+		nets[index].disconnect_from_server()
+		await _wait(func() -> bool: return server.members("UIT2").size() < before)
+	check(await _wait(func() -> bool: return server.lobby.room("UIT2") == null), "The empty overflow room is closed")
+	check(server.lobby.room("UIT") != null, "UIT stays")
+	NetTestSupport.cleanup(server, clients)
+	await ticks(2)
 
 
 func _wait(condition: Callable) -> bool:

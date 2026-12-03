@@ -158,7 +158,8 @@ func _check(peer_id: int, game: String, summary: Variant) -> Refusal:
 
 
 ## Sends the peer the leaderboard of `game` (and `variant`) at `court_id`: this week and all time, its own rows, its
-## best (score and that round's accuracy), and the room members who stand near the place.
+## best (score and that round's accuracy), the friend just ahead of that best (`rival`: {name, score}, left out when
+## there is none), and the room members who stand near the place.
 func board(peer_id: int, game: String, court_id: String, variant: String = "") -> void:
 	var rules: ScoreGame = games.get(game)
 	if not login.is_logged_in(peer_id) or rules == null or not rules.has_variant(variant):
@@ -172,6 +173,9 @@ func board(peer_id: int, game: String, court_id: String, variant: String = "") -
 			"best_accuracy": accounts.best_accuracy(player_id, game, variant),
 			"watching": names.size(), "watching_names": names}
 	payload.merge(rules.board_extra(accounts, player_id, variant, week))
+	var rival := accounts.friend_ahead(player_id, game, int(payload.best), variant)
+	if not rival.is_empty():
+		payload["rival"] = rival
 	lobby.send_board(peer_id, JSON.stringify(payload))
 
 

@@ -27,6 +27,8 @@ const ACCURACY_FORMAT := "Chính xác %.1f%%"
 const WATCH_FORMAT := "Đang xem (%d)"
 const WATCH_LINE := "· %s"
 const GRADE_TEXT := {PianoJudge.Grade.PERFECT: "PERFECT", PianoJudge.Grade.GOOD: "GOOD", PianoJudge.Grade.MISS: "MISS"}
+## Shown for a press that found no note.
+const STRAY_TEXT := "TRƯỢT"
 const GRADE_COLOR := {PianoJudge.Grade.PERFECT: Color("e5ac69"), PianoJudge.Grade.GOOD: Color("eee5cf"),
 		PianoJudge.Grade.MISS: Color("c46c56")}
 ## How long a grade stays on the lanes (milliseconds of real time).
@@ -202,8 +204,11 @@ func _input(event: InputEvent) -> void:
 		if event.is_action(ACTIONS[lane]):
 			get_viewport().set_input_as_handled()
 			_lanes.set_held(lane, event.is_pressed())
-			if event.is_pressed() and not _counting_in:
-				judge.press(lane, song_ms() - offset_ms)
+			# A held key repeats (echo): only the press itself plays, or holding a key would count as stray presses.
+			if event.is_pressed() and not event.is_echo() and not _counting_in:
+				if judge.press(lane, song_ms() - offset_ms) == PianoJudge.Grade.NONE:
+					_show_popup(STRAY_TEXT, GRADE_COLOR[PianoJudge.Grade.MISS], now_usec.call())
+					_refresh_hud()
 			return
 
 
@@ -234,7 +239,7 @@ func _refresh_hud() -> void:
 	(%Score as Label).text = _spaced(judge.score)
 	(%Combo as Label).text = COMBO_FORMAT % judge.combo
 	var judged := judge.perfect + judge.good + judge.miss
-	(%Accuracy as Label).text = ACCURACY_FORMAT % (PianoRules.accuracy(judge.perfect, judge.good, judged) * 100.0)
+	(%Accuracy as Label).text = ACCURACY_FORMAT % (PianoRules.accuracy(judge.perfect, judge.good, judged, judge.stray, PARAMS) * 100.0)
 	(%PerfectValue as Label).text = str(judge.perfect)
 	(%GoodValue as Label).text = str(judge.good)
 	(%MissValue as Label).text = str(judge.miss)

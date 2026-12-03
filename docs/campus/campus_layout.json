@@ -2844,7 +2844,7 @@
       "\"University of Information Technology - UIT\" by Heli Ton, CC BY 4.0",
       "© OpenStreetMap contributors, ODbL 1.0 (for any OSM-derived geometry)"
     ],
-    "readings": "docs/campus/SOURCES.md (S03, S15) and docs/campus/LAYOUT_REVIEW.md, Calibration section",
+    "readings": "docs/campus/SOURCES.md (S03, S15) and LAYOUT_REVIEW.md, Calibration section (docs/campus/ at commit 50a2307)",
     "generator": "scratchpad script build_layout.py (not in the repo); re-creatable from the values in this file"
   }
 }

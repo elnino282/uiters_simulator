@@ -3,9 +3,11 @@ extends Node
 ## The headless game server (PD-047), root of scenes/net/server_main.tscn:
 ##   godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080
 ## Listens with WebSocketMultiplayerPeer and runs every room in this one process (G2b): the shared room "UIT", always
-## open, and private rooms with a 6-character code, freed when the last member leaves. A client joins with a display
+## open, and private rooms with a 6-character code, freed when the last member leaves (when its connection dropped,
+## only after empty_room_grace, so that ConnectionWiring can put it back in the room). A client joins with a display
 ## name (RoomRules); once its room node exists it gets a RemotePlayer at the campus spawn point, visible only to the
-## members of that room. The server decides every position (NetMovementRules). Chat (G2c) goes through ServerChat:
+## members of that room. The server decides every position (NetMovementRules) after the first one a member reports on
+## the campus, which places it. Chat (G2c) goes through ServerChat:
 ## checked, filtered and sent to the sender's room only, with system lines when a player joins or leaves a room.
 ## Accounts (G3): a peer must log in (ServerLogin: Google ID token, or a name with `--dev-login`) before it may join;
 ## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account.
@@ -20,6 +22,8 @@ extends Node
 ## the saved rounds; a finished day gives a title on the player's node.
 ## Friends (G10, PD-058): ServerFriends is the only writer of friendships; a player's friends who are online get
 ## their lists again when it enters a room or its connection ends.
+## Moderation (PD-084): ServerModeration saves blocks and reports; a block keeps two players' chat, friend requests
+## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -39,6 +43,11 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var start_on_ready: bool = true
 ## Players per room (tests lower it).
 @export var max_players: int = RoomRules.MAX_PLAYERS
+## Seconds an emptied private room stays open after its last member's connection ended: the client connects again,
+## logs in again and joins the same code within about 25 s (ConnectionWiring); a friend may come in meanwhile too.
+@export var empty_room_grace: float = 60.0
+## How many shared rooms ("UIT", "UIT2"…) may be open at once.
+@export var max_public_rooms: int = RoomRules.MAX_PUBLIC_ROOMS
 ## Login by bare name (development only). Read from the command line when the server starts on ready.
 @export var dev_login: bool = false
 ## The accounts database; tests keep the in-memory default.
@@ -51,6 +60,8 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var items: Array[ItemDefinition] = []
 
 var api: SceneMultiplayer
+## The protocol version this server speaks (PD-082; tests set another one to play a newer server).
+var protocol_version: int = NetProtocol.VERSION
 var rng := RandomNumberGenerator.new()
 var chat: ServerChat
 var login: ServerLogin
@@ -60,6 +71,7 @@ var piano: ServerPiano
 var matches: ServerMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
+var moderation: ServerModeration
 var daily: ServerDaily
 var drl: ServerDrl
 ## The line every player reads when someone graduates (G12b).
@@ -71,8 +83,13 @@ var _room_of: Dictionary[int, String] = {}
 var _names: Dictionary[int, String] = {}
 ## Private rooms: code → listed ("Công khai"). The friends list does not use it: it never tells a private room's code.
 var _listed: Dictionary[String, bool] = {}
+## Emptied private rooms waiting out empty_room_grace: code → the timer that closes it.
+var _closing: Dictionary[String, SceneTreeTimer] = {}
 ## Server time (seconds) of each member's last accepted position.
 var _last_seen: Dictionary[int, float] = {}
+## Members spawned at SPAWN that have not reported a campus position yet: the first report says where the player
+## stands (a player who joins again after a lost connection is not at the gate).
+var _unplaced: Dictionary[int, bool] = {}
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
 var event_now: StringName = &""
@@ -85,6 +102,10 @@ var _campus_position: Dictionary[int, Vector2] = {}
 func _ready() -> void:
 	if start_on_ready:
 		var args := OS.get_cmdline_user_args()
+		# `-- --mod <command>`: the owner's moderation command (PD-084) on the database, then quit; no server starts.
+		if args.has(ModerationCli.MOD_FLAG):
+			get_tree().quit(ModerationCli.main(args))
+			return
 		dev_login = NetConfig.dev_login(args)
 		db_path = NetConfig.db_path(args)
 		client_id = NetConfig.google_client_id(args)
@@ -103,6 +124,12 @@ func start() -> Error:
 	api = SceneMultiplayer.new()
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
+	# PD-082: both sides say their protocol version before any RPC. A peer with another version (or an old build that
+	# says nothing) is never completed, so SceneMultiplayer drops it after auth_timeout.
+	api.auth_callback = func(id: int, data: PackedByteArray) -> void:
+		if NetProtocol.matches(data, protocol_version):
+			api.complete_auth(id)
+	api.peer_authenticating.connect(func(id: int) -> void: api.send_auth(id, NetProtocol.hello(protocol_version)))
 	chat = ServerChat.new(lobby, ChatRules.load_words())
 	if not accounts.is_open() and not accounts.open(db_path):
 		push_error("NetServer: cannot open the accounts database at %s; logins will be refused" % db_path)
@@ -152,7 +179,14 @@ func start() -> Error:
 	daily.titles = _titles_of
 	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	moderation = ServerModeration.new(lobby.get_node("Friends") as NetFriends, accounts, login, chat, room_of,
+			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	moderation.list_changed = friends.push
+	friends.blocked = moderation.accounts_blocked
+	friends.screen = chat.screen
+	matches.blocked = moderation.is_blocked
 	lobby.login_requested.connect(_on_login_requested)
+	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
 		if login.save_profile(peer_id, display_name, major, avatar_json) == LoginRules.Refusal.NONE:
@@ -206,6 +240,7 @@ func _open_room(code: String) -> NetRoom:
 		room.position_submitted.connect(_on_position_submitted.bind(code))
 		room.chat_submitted.connect(_on_chat_submitted.bind(code))
 		room.level_submitted.connect(_on_level_submitted.bind(code))
+		room.bench_submitted.connect(_on_bench_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
 		room.match.open_requested.connect(matches.open.bind(code))
@@ -239,9 +274,11 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	var account := login.account_of(peer_id)
-	_leave(peer_id)
+	_leave(peer_id, true)
 	login.forget(peer_id)
 	friends.presence_changed(account)
+	moderation.forget(account)
+	friends.forget(peer_id)
 	scores.forget(peer_id)
 	drl.forget(peer_id)
 	peer_left.emit(peer_id)
@@ -251,11 +288,31 @@ func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
 
 
+## Logout (PD-088): the session is deleted and the player leaves its room as a leave, not a drop (an emptied private
+## room closes now); then the connection closes and the usual disconnect clean-up runs.
+func _on_logout_requested(peer_id: int) -> void:
+	login.logout(peer_id)
+	_leave(peer_id)
+	api.multiplayer_peer.disconnect_peer(peer_id)
+
+
+## Who is in the shared room the peer would join now (the first one with a free place).
 func _on_rooms_requested(peer_id: int) -> void:
 	var names := PackedStringArray()
-	for member in members(RoomRules.PUBLIC_CODE):
+	var code := _public_room_for(peer_id)
+	for member in members(code if not code.is_empty() else RoomRules.PUBLIC_CODE):
 		names.append(_names[member])
 	lobby.send_room_info(peer_id, names.size(), names)
+
+
+## The first shared room ("UIT", "UIT2"…) with a place for the peer; "" when all of them are full. The room may not
+## exist yet: the caller opens it.
+func _public_room_for(peer_id: int) -> String:
+	for number in range(1, max_public_rooms + 1):
+		var code := RoomRules.public_code(number)
+		if members(code).filter(func(member: int) -> bool: return member != peer_id).size() < max_players:
+			return code
+	return ""
 
 
 func _on_join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool) -> void:
@@ -279,12 +336,19 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		if RoomRules.is_valid_name(name) and not RoomRules.is_private_code(target):
 			lobby.send_refused(peer_id, RoomRules.Refusal.BAD_CODE)
 			return
+	else:
+		# The shared room: "UIT", or the first of its overflow rooms with a free place (opened when needed).
+		var free := _public_room_for(peer_id)
+		if RoomRules.is_valid_name(name) and not free.is_empty():
+			target = free
+			_open_room(target)
 	var others := members(target).filter(func(member: int) -> bool: return member != peer_id).size()
 	var reason := RoomRules.check_join(name, lobby.room(target) != null, others, max_players)
 	if reason != RoomRules.Refusal.NONE:
 		lobby.send_refused(peer_id, reason)
 		return
 	_leave(peer_id)
+	_closing.erase(target)
 	_room_of[peer_id] = target
 	_names[peer_id] = name
 	login.remember_name(peer_id, name)
@@ -298,6 +362,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	var room := lobby.room(code)
 	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
+	_unplaced[peer_id] = true
 	for member in members(code):
 		if member == peer_id:
 			node.set_visible_to(member, true)
@@ -317,24 +382,42 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	drl.on_room_ready(peer_id)
 
 
-func _leave(peer_id: int) -> void:
+## `dropped`: the peer's connection ended (it did not choose another room).
+func _leave(peer_id: int, dropped: bool = false) -> void:
 	var code := room_of(peer_id)
 	if code.is_empty():
 		return
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
+	_unplaced.erase(peer_id)
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	matches.peer_left(peer_id)
 	classroom.peer_left(peer_id)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
-	if code != RoomRules.PUBLIC_CODE and members(code).is_empty():
-		lobby.remove_room(code)
-		_listed.erase(code)
+	if dropped and RoomRules.is_private_code(code) and members(code).is_empty():
+		var timer := get_tree().create_timer(empty_room_grace)
+		_closing[code] = timer
+		timer.timeout.connect(_on_grace_over.bind(code, timer))
+	elif code != RoomRules.PUBLIC_CODE and members(code).is_empty():
+		_close_room(code)
 	else:
 		_send_count(code)
 		chat.announce(code, members(code), ChatRules.LEFT_FORMAT % _names[peer_id])
+
+
+## Nobody came back to the emptied room in time (a later drop starts a timer of its own).
+func _on_grace_over(code: String, timer: SceneTreeTimer) -> void:
+	if _closing.get(code) == timer:
+		_close_room(code)
+
+
+func _close_room(code: String) -> void:
+	_closing.erase(code)
+	lobby.remove_room(code)
+	_listed.erase(code)
+	chat.forget_room(code)
 
 
 func _send_count(code: String) -> void:
@@ -348,6 +431,13 @@ func _on_chat_submitted(peer_id: int, text: String, code: String) -> void:
 		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now())
 
 
+## A member sat on a campus bench or got up (P2-3); only on the campus.
+func _on_bench_submitted(peer_id: int, on: bool, code: String) -> void:
+	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
+	if node != null:
+		node.on_bench = on and not node.away
+
+
 ## A member changed level. The client never chooses where it lands: it starts at the level's entry, and comes back
 ## to the campus where it left it.
 func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> void:
@@ -356,6 +446,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 		return
 	if not node.away:
 		_campus_position[peer_id] = node.net_position
+	node.on_bench = false
 	node.level_id = level_id
 	if level_id == &"":
 		node.net_position = _campus_position.get(peer_id, SPAWN)
@@ -405,13 +496,17 @@ func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var row := accounts.player(other)
 	var state := drl.state(other, int(drl.clock.call()))
 	var friendship := accounts.friendship(me, other)
+	var mine := accounts.player(me)
+	# What the two share (PD-085): the mini card's line that helps start a conversation.
+	var common := MeetRules.common(str(mine.get("major", "")), str(row.get("major", "")),
+			int(drl.state(me, int(drl.clock.call())).cohort), int(state.cohort))
 	var friend := "none"
 	if not friendship.is_empty():
 		friend = "friend" if int(friendship.status) == AccountStore.FRIEND_ACCEPTED else "pending"
 	lobby.send_profile(peer_id, JSON.stringify({"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
 			"major": str(row.get("major", "")), "mssv": state.mssv, "cohort": state.cohort, "badge": state.badge,
 			"title": daily.title_of(other_peer), "drl": state.drl, "avatar_json": str(row.get("avatar_json", "")),
-			"friend": friend}))
+			"friend": friend, "common": Array(common)}))
 
 
 ## The title choice and title items of an account (G12b) for ServerDaily's title.
@@ -441,6 +536,7 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	if node.away and not shared_levels.is_shared(node.level_id):
 		return
 	var at := RemotePlayer.now()
-	var accepted := NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
+	var accepted := where if not node.away and _unplaced.erase(peer_id) \
+			else NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
 	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away else accepted
 	_last_seen[peer_id] = at

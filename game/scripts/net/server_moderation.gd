@@ -1,0 +1,121 @@
+class_name ServerModeration
+extends RefCounted
+## Blocks and reports on the server (PD-084), kept out of NetServer. A player blocks or reports a member of its room
+## (the peer it picked); a block is saved (AccountStore.blocks), removes any friendship or request between the two and
+## keeps them apart: no chat either way (ServerChat), no friend request (ServerFriends), no match invitation
+## (ServerMatches). The blocker lifts it from the Bạn bè tab. A report is saved with the latest lines of the room's
+## chat for the owner, who reads them and mutes or bans with the moderation CLI; the server only reads those mutes
+## and bans (ServerChat, ServerLogin). Players are told through the friends channel's events.
+
+var net: NetFriends
+var accounts: AccountStore
+var login: ServerLogin
+var chat: ServerChat
+## peer → room code; peer → display name (NetServer).
+var room_of: Callable
+var name_of: Callable
+## Called with an account whose friends list changed (ServerFriends.presence_changed's per-player push).
+var list_changed: Callable = func(_account: int) -> void: pass
+## Unix seconds, and seconds for the rate (tests replace them).
+var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+var uptime: Callable = RemotePlayer.now
+var _reports := RateLimit.new(ModerationRules.REPORT_RATE, ModerationRules.REPORT_BURST)
+## account → the accounts it has a block with (either way), loaded when first needed.
+var _ties: Dictionary[int, Array] = {}
+
+
+func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLogin, server_chat: ServerChat,
+		peer_room: Callable, peer_name: Callable) -> void:
+	net = net_friends
+	accounts = store
+	login = server_login
+	chat = server_chat
+	room_of = peer_room
+	name_of = peer_name
+	chat.blocked = is_blocked
+	chat.muted_until = muted_until
+	net.block_requested.connect(block)
+	net.unblock_requested.connect(unblock)
+	net.report_requested.connect(report)
+
+
+## Whether there is a block between the players of two peers, either way.
+func is_blocked(peer_a: int, peer_b: int) -> bool:
+	var a := login.account_of(peer_a)
+	var b := login.account_of(peer_b)
+	return a != 0 and b != 0 and _ties_of(a).has(b)
+
+
+## Whether there is a block between two accounts, either way.
+func accounts_blocked(a: int, b: int) -> bool:
+	return a != 0 and b != 0 and _ties_of(a).has(b)
+
+
+## Until when the peer's account may not chat (Unix seconds; 0 for none): a chat mute, or a ban that came while it
+## was online.
+func muted_until(peer_id: int) -> int:
+	var account := login.account_of(peer_id)
+	if account == 0:
+		return 0
+	var row := accounts.player(account)
+	return maxi(int(row.get("chat_muted_until", 0)), int(row.get("banned_until", 0)))
+
+
+## The peer blocks the member `target` of its room.
+func block(peer_id: int, target: int) -> void:
+	var me := login.account_of(peer_id)
+	var other := _member_account(peer_id, target)
+	if me == 0 or other == 0:
+		net.send_refused(peer_id, FriendRules.Refusal.NOT_HERE)
+		return
+	accounts.block(me, other, int(clock.call()))
+	_ties.erase(me)
+	_ties.erase(other)
+	net.send_event(peer_id, "blocked", str(name_of.call(target)))
+	list_changed.call(me)
+	list_changed.call(other)
+
+
+## The peer lifts the block it put on account `other`.
+func unblock(peer_id: int, other: int) -> void:
+	var me := login.account_of(peer_id)
+	if me == 0 or not accounts.unblock(me, other):
+		return
+	_ties.erase(me)
+	_ties.erase(other)
+	list_changed.call(me)
+
+
+## The peer reports the member `target` of its room for `reason` (ModerationRules.Reason); the room's latest chat
+## lines go with it.
+func report(peer_id: int, target: int, reason: int) -> void:
+	var me := login.account_of(peer_id)
+	var other := _member_account(peer_id, target)
+	if me == 0 or other == 0 or not ModerationRules.is_reason(reason):
+		net.send_refused(peer_id, FriendRules.Refusal.NOT_HERE)
+		return
+	if not _reports.allow(me, float(uptime.call())):
+		net.send_refused(peer_id, FriendRules.Refusal.TOO_FAST)
+		return
+	var code: String = room_of.call(peer_id)
+	accounts.add_report(me, other, reason, code, JSON.stringify(chat.history(code)), int(clock.call()))
+	net.send_event(peer_id, "reported", str(name_of.call(target)))
+
+
+## A player who left forgets nothing: blocks are saved. Only the cache of a gone account may go.
+func forget(account_id: int) -> void:
+	_ties.erase(account_id)
+
+
+## The account of `target` if it is another logged-in member of the peer's room, else 0.
+func _member_account(peer_id: int, target: int) -> int:
+	var code: String = room_of.call(peer_id)
+	if target == peer_id or code.is_empty() or room_of.call(target) != code:
+		return 0
+	return login.account_of(target)
+
+
+func _ties_of(account: int) -> Array:
+	if not _ties.has(account):
+		_ties[account] = accounts.block_ties(account)
+	return _ties[account]
