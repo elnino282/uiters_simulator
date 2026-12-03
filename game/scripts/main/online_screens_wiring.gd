@@ -89,6 +89,10 @@ func switch_room() -> void:
 	refresh_hud.call()
 
 
+func is_switching_room() -> bool:
+	return _switching_room
+
+
 ## Quay lại on the room screen opened by Đổi phòng.
 func close_room_switch() -> void:
 	if not _switching_room:

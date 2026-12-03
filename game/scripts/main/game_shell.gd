@@ -21,6 +21,8 @@ extends Node
 ## Sessions (PD-088): a saved session token logs in without the login screen (SessionWiring); the login and room
 ## screens, Đăng xuất and Đổi phòng are OnlineScreensWiring.
 
+signal back_to_title_requested
+
 ## Space between the room panel and the quest card.
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
@@ -52,6 +54,8 @@ const SPREAD_DELAY := 0.5
 @export var touch_hud: CampusTouchHud
 ## Where the display name is remembered (tests use their own file).
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
+## Off in headless tests so Back navigation checks do not swap out the test SceneTree.
+@export var handle_navigation: bool = true
 ## Whether the session token is written to `settings_path` (PD-088): on the Web build only, unless a test says so.
 @export var persist_session: bool = OS.has_feature("web")
 ## The mini card over another player and the picker that finds one under the pointer (G12c).
@@ -115,6 +119,11 @@ var _last_room: String = ""
 
 func _ready() -> void:
 	PixelScale.apply(get_window())
+	if get_viewport() != null:
+		get_viewport().size_changed.connect(_apply_safe_area)
+	_apply_safe_area()
+	if MobilePlatform.is_android():
+		get_tree().set_auto_accept_quit(false)
 	level_host.level_loaded.connect(_on_level_loaded)
 	_quest_top = quest_hud.offset_top
 	net.connected.connect(_on_connected)
@@ -124,6 +133,7 @@ func _ready() -> void:
 	online.logout_scene = logout_scene
 	online.in_room = func() -> bool: return _in_room
 	online.refresh_hud = _refresh_bottom_hud
+	login_screen.offline_requested.connect(_on_login_offline_requested)
 	character_screen.profile_submitted.connect(net.save_profile)
 	net.profile_saved.connect(_on_profile_saved)
 	net.profile_refused.connect(func(reason: LoginRules.Refusal) -> void:
@@ -326,6 +336,46 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 			badminton.open(court_id)
 		&"classroom":
 			classroom.open(court_id)
+
+
+func _return_to_title() -> void:
+	net.disconnect_from_server()
+	back_to_title_requested.emit()
+	if handle_navigation:
+		get_tree().change_scene_to_file(PauseMenu.TITLE_SCENE)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		handle_back_request()
+
+
+## Handles Android system Back: closes open TouchComposeBar, closes Đổi phòng, leaves onboarding screens,
+## preserves active NPC dialogue, or emits `pause` for menus, overlays, and minigames.
+func handle_back_request() -> bool:
+	var friends := game_menu.page(GameMenu.Tab.FRIENDS)
+	if MobilePlatform.dismiss_open_compose_bar([login_screen, character_screen, room_screen, friends]):
+		return true
+	if online != null and online.is_switching_room():
+		online.close_room_switch()
+		return true
+	if connection_screen.visible or login_screen.visible or character_screen.visible or room_screen.visible:
+		_return_to_title()
+		return true
+	if mini_card != null and mini_card.visible:
+		mini_card.hide()
+		return true
+	if gameplay.dialogue_box != null and gameplay.dialogue_box.visible:
+		return false
+	MobilePlatform.trigger_back()
+	return true
+
+
+func _on_login_offline_requested() -> void:
+	login_screen.close()
+	net.disconnect_from_server()
+	gameplay.modes.release(ModeController.Mode.MENU)
+	_on_offline_started()
 
 
 ## A minigame gave items (the headband, the headphones): one toast each.
@@ -560,6 +610,7 @@ func _refresh_bottom_hud() -> void:
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not _chat_holds_menu, _in_room, gameplay.campus_map != null)
+	_apply_safe_area()
 	clock_panel.visible = free
 
 
@@ -632,3 +683,13 @@ func _move_quest_hud(top: float) -> void:
 	var delta := top - quest_hud.offset_top
 	quest_hud.offset_top += delta
 	quest_hud.offset_bottom += delta
+
+
+func _apply_safe_area() -> void:
+	if touch_hud == null:
+		return
+	var vp := get_viewport()
+	var viewport_size := vp.get_visible_rect().size if vp != null else Vector2(640, 360)
+	var window := get_window()
+	var window_size := window.size if window != null else Vector2i.ZERO
+	touch_hud.apply_safe_area(MobilePlatform.safe_area_insets(viewport_size, window_size))

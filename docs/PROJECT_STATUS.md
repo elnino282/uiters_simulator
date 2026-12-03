@@ -43,6 +43,15 @@ Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đ
 hạn) và tự vào lại phòng (4 lần thử); không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 
+**App Android (APK debug, chưa Google OAuth).** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
+autoload theo PD-009): xử lý nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
+`TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, giữ hội thoại NPC đang mở, hoặc phát `&"pause"`),
+chừa lề safe-area cho `CampusTouchHud`, ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện trạng thái chờ OAuth kèm nút
+"Xem thử trường (không lưu)" trên `LoginScreen` khi tắt `--dev-login`, khóa ngang cảm biến và giữ sáng màn hình khi
+chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự
+động bằng `android_platform_test` (`suites.txt`) và `tests/test_android_export.py`. Còn chờ plugin Google Sign-In
+Android, Touch HUD cho Cầu lông và kiểm tra tay trên điện thoại thật.
+
 **Tài khoản và lưu trữ.** Bản Web đăng nhập Google `@gm.uit.edu.vn` (server kiểm token); bản desktop dùng `--dev-login`
 với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 7 (`AccountStore.SCHEMA_VERSION`): ngoại
 hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập. Tên Google hiện họ trước. Bản Web nhớ
@@ -133,7 +142,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8, C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
-| G11 | Phát hành: server container, bản Web, Android | Đang làm: Web public; Android chưa bắt đầu |
+| G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area, fallback ngoại tuyến, preset Android) đã sẵn, còn chờ Google OAuth Android |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 
 ## Mốc kiểm thử
@@ -186,7 +195,7 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 4. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 5. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
 6. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
-7. Việc còn lại của G11 và sau đó: bản Android (chưa bắt đầu); bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
+7. Việc còn lại của G11 và sau đó: Google OAuth & `persist_session` cho bản Android + Touch HUD Cầu lông + test máy thật; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 8. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ

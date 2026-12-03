@@ -107,6 +107,11 @@ func _process(_delta: float) -> void:
 	PixelScale.apply(get_window())
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		_on_quit_pressed()
+
+
 ## A browser tab cannot be closed by the game, so Web builds have no Thoát.
 func apply_platform(is_web: bool) -> void:
 	_quit.visible = not is_web
