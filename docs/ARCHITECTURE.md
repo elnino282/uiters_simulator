@@ -35,9 +35,11 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 | `ui`, `boot` | HUD, screens, menus, touch widgets, the boot splash |
 
 - **Builds** (`game/export_presets.cfg`). `Web` and `Web Hosted` (feature `hosted`: the server is the page's own host
-  at `/ws`), `Head Football Playtest` (Web, the playtest scene) and `Linux Server` (`dedicated_server=true`). Web
-  presets exclude `tests/`, `scenes/tests/` and `addons/godot-sqlite/`. `deploy/build.sh` exports `Web Hosted` and
-  `Linux Server`; the stack (`deploy/compose.yaml`, `deploy/Caddyfile`) and the manual deploy are in
+  at `/ws`), `Head Football Playtest` (Web, the playtest scene), `Linux Server` (`dedicated_server=true`), and
+  `Android` (debug APK, `arm64-v8a`, `INTERNET`, `window/handheld/orientation=4`, `keep_screen_on.mobile`,
+  `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override). Web and Android presets exclude
+  `tests/`, `scenes/tests/` and `addons/godot-sqlite/`. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
+  the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, and Android USB debug APK build are in
   [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 2. Composition root and levels
@@ -472,12 +474,17 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
 finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchComposeBar` keeps text entry
-above the virtual keyboard. HUDs: `CampusTouchHud` (shell, `EXPLORE` only), `VersusTouchHud`, `FootballTouchHud`,
-`PianoTouchHud`; the shootout and classroom screens adapt too. `GameShell._sync_touch_ui` switches the shell's views.
-`web/shell.html` asks a phone held upright to rotate.
+above the virtual keyboard; `MobilePlatform` (static, no autoload) handles Android system Back
+(`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
+`Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
+active `DialogueBox` intact, else dispatches `&"pause"`) and display-cutout insets (`CampusTouchHud.apply_safe_area()`).
+On Android without `--dev-login` or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline`
+fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell,
+`EXPLORE` only), `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`; the shootout and classroom screens adapt too.
+`GameShell._sync_touch_ui` switches the shell's views. `web/shell.html` asks a phone held upright to rotate.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,
-`game_menu_test`, `touch_controls_test`, `touch_ui_conversion_test`.
+`game_menu_test`, `touch_controls_test`, `touch_ui_conversion_test`, `android_platform_test`.
 
 ## 10. Audio, boot splash and loading
 
@@ -515,7 +522,7 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
   `headless` job is the required check and also passes on documentation-only pull requests.
 - **`.github/workflows/assets.yml`** runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
   --check`, `tools/art/build_asset_index.py --check`, `tools/midi_to_beatmap.py --check`, the `tools/audio/*.py
-  --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`).
+  --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`, including `test_android_export.py` and `test_web_shell.py`).
 - **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) on pushes
   to `main` or by hand and keeps it as an artifact; it deploys nothing.
 

@@ -35,6 +35,7 @@ game/references/.cache/
 *.swp
 *.swo
 *~
+~*.dll
 Desktop.ini
 
 # Local Python environments and tool reports
