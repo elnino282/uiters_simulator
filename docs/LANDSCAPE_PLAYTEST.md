@@ -7,6 +7,8 @@ Run the campus and verify:
    corners. The character should stop at the boundary.
 3. Check each tree's trunk stands on grass, especially beside Tòa A and the eastern pavement. Rows should be straight,
    follow the grass edges, and not bunch together at corners or with existing trees.
+   At the southwest corner of the west lawn, check that the row encloses the grass down to the lower verge and runs
+   alongside the diagonal road; try walking between trees and along both paved edges.
 4. Check that the rows follow the approved map and that the nearby roads, sidewalks and building forecourts stay open.
 5. Visit the campus locations, approach NPCs, and enter each sports court and the football pitch.
 

@@ -55,7 +55,7 @@ and the Web build notes, is archived in [archive/PROJECT_STATUS_CHAPTER1.md](arc
   (`uit_sanco_welcome_sign_v02`, gold palette `upl_gold_v1`) instead of ~760 polygons; both lines are now at least 5 px tall.
 - **Grass plot boundaries:** `main.tscn` places tree rows and segmented collision along the owner's marked boundaries
   around the north, west, south and east lawns. Roots are adjusted onto grass and row joins spaced to avoid crowding;
-  roads, walks and sports courts remain open.
+  roads, walks and sports courts remain open. The southwest corner of the west lawn follows the expanded grass edge.
   Checked by `tests/landscape_test.gd` and `tests/campus_boundary_test.gd`; visual playtest remains necessary.
   See [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md).
 - **Android / Mobile-Web Touch UI conversion (2026-11-25, branch `feat/android-touch-ui`):** converted Figma section

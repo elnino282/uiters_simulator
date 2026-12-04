@@ -155,3 +155,7 @@ func _test_campus_reachable() -> void:
 func _test_landscape_boundaries() -> void:
 	for at in [Vector2(-967, -2681), Vector2(-1567, -1156), Vector2(-1207, -331), Vector2(-377, -491), Vector2(483, -506)]:
 		check(not _near(at, 0), "Grass plot interior %s is unreachable from Gate A" % at)
+	for at in [Vector2(-2020, -250), Vector2(-1950, -275)]:
+		check(not _near(at, 0), "Expanded west lawn interior %s is unreachable from Gate A" % at)
+	for at in [Vector2(-2090, -350), Vector2(-1870, -250)]:
+		check(_near(at, 0), "Pavement beside the expanded west lawn remains reachable at %s" % at)

@@ -15,7 +15,7 @@ const BARRIER_POINTS: Array[Vector2] = [
 	Vector2(-1927, -2466),
 	Vector2(-927, -2351),
 	Vector2(-2002, -1281),
-	Vector2(-1642, -581),
+	Vector2(-1642, -573),
 	Vector2(-1142, -256),
 	Vector2(-202, -506),
 	Vector2(488, -2206),
@@ -141,6 +141,7 @@ func _test_grass_plot_barriers() -> void:
 	check(trees != null and trees.get_child_count() > 0, "Tree rows mark the grass boundaries")
 	if trees != null:
 		_test_grass_plot_tree_placement(trees)
+	_test_west_lawn_boundary(blockers)
 	for layer in ["Roads", "Verges", "Courts", "Pavement"]:
 		var overlaps := PackedStringArray()
 		for body in blockers.get_children():
@@ -166,6 +167,37 @@ func _test_grass_plot_barriers() -> void:
 	check(forecourt_overlaps.is_empty(), "Grass barriers keep off the Tòa A forecourt and path (%s)" % [forecourt_overlaps])
 	for at in OPEN_PAVED_POINTS:
 		check(not _occupied(at), "Paved area at %s stays open" % at)
+
+
+func _test_west_lawn_boundary(blockers: Node2D) -> void:
+	var edges := [
+		[Vector2(-1527, -706), Vector2(-1950, -216)],
+		[Vector2(-1950, -216), Vector2(-2052, -216)],
+		[Vector2(-2052, -216), Vector2(-2044, -510)],
+		[Vector2(-2044, -510), Vector2(-1934, -800)],
+		[Vector2(-1934, -800), Vector2(-1862, -921)],
+	]
+	var shape := RectangleShape2D.new()
+	shape.size = PLAYER_BOX
+	var gaps := PackedVector2Array()
+	for edge in edges:
+		var start: Vector2 = edge[0]
+		var end: Vector2 = edge[1]
+		var steps := ceili(start.distance_to(end) / 8.0)
+		for i in steps + 1:
+			var at := start.lerp(end, float(i) / steps)
+			var query := PhysicsShapeQueryParameters2D.new()
+			query.shape = shape
+			query.transform = Transform2D(0.0, at)
+			query.collision_mask = WORLD_LAYER
+			var blocked := false
+			for hit in main.get_world_2d().direct_space_state.intersect_shape(query, 64):
+				if blockers.is_ancestor_of(hit["collider"] as Node):
+					blocked = true
+					break
+			if not blocked:
+				gaps.append(at)
+	check(gaps.is_empty(), "The expanded west lawn boundary has no gaps (%s)" % [gaps])
 
 
 func _test_grass_plot_tree_placement(trees: Node2D) -> void:

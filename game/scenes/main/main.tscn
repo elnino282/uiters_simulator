@@ -4597,7 +4597,7 @@ position = Vector2(365, -453)
 position = Vector2(646, -428)
 
 [node name="Tree090" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(-2029, -286)
+position = Vector2(-1990, -286)
 
 [node name="Tree091" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-1411, -307)
@@ -4783,25 +4783,31 @@ step = 32
 
 [node name="WestLawn08" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-1544, -689)
-to = Vector2(-1887, -346)
+from = Vector2(-1545, -685)
+to = Vector2(-1950, -216)
 step = 32
 
 [node name="WestLawn09" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-1900, -341)
-to = Vector2(-2027, -296)
+from = Vector2(-1950, -216)
+to = Vector2(-2052, -216)
 step = 32
 
 [node name="WestLawn10" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-2026, -327)
-to = Vector2(-2012, -611)
+from = Vector2(-2051, -242)
+to = Vector2(-2044, -510)
 step = 32
 
 [node name="WestLawn11" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-2010, -615)
+from = Vector2(-2038, -525)
+to = Vector2(-1934, -800)
+step = 32
+
+[node name="WestLawn11a" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
+scene = ExtResource("28_tree_round")
+from = Vector2(-1929, -808)
 to = Vector2(-1862, -921)
 step = 32
 
@@ -5200,36 +5206,44 @@ collision_mask = 0
 polygon = PackedVector2Array(118.4932, -138.3151, -121.5068, 136.6849, -118.4932, 139.3151, 121.5068, -135.6849)
 
 [node name="WestLawn08" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1707, -526)
+position = Vector2(-1738, -461)
 collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn08"]
-polygon = PackedVector2Array(178.5858, -181.4142, -181.4142, 178.5858, -178.5858, 181.4142, 181.4142, -178.5858)
+polygon = PackedVector2Array(209.4861, -246.3069, -213.5139, 243.6931, -210.4861, 246.3069, 212.5139, -243.6931)
 
 [node name="WestLawn09" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1957, -321)
+position = Vector2(-2001, -216)
 collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn09"]
-polygon = PackedVector2Array(69.3273, -26.8835, -70.6727, 23.1165, -69.3273, 26.8835, 70.6727, -23.1165)
+polygon = PackedVector2Array(51, -2, -51, -2, -51, 2, 51, 2)
 
 [node name="WestLawn10" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-2020, -454)
+position = Vector2(-2048, -363)
 collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn10"]
-polygon = PackedVector2Array(-5.0023, 158.0951, 9.9977, -156.9049, 6.0023, -157.0951, -8.9977, 157.9049)
+polygon = PackedVector2Array(-2.0007, 147.0544, 5.9993, -146.9456, 2.0007, -147.0544, -5.9993, 146.9456)
 
 [node name="WestLawn11" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1937, -766)
+position = Vector2(-1989, -655)
 collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn11"]
-polygon = PackedVector2Array(-73.1997, 155.8711, 76.8003, -154.1289, 73.1997, -155.8711, -76.8003, 154.1289)
+polygon = PackedVector2Array(-53.13, 145.7093, 56.87, -144.2907, 53.13, -145.7093, -56.87, 144.2907)
+
+[node name="WestLawn11a" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
+position = Vector2(-1898, -860)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn11a"]
+polygon = PackedVector2Array(-34.2813, 61.0227, 37.7187, -59.9773, 34.2813, -62.0227, -37.7187, 58.9773)
 
 [node name="WestLawn12" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
 position = Vector2(-1864, -1001)
