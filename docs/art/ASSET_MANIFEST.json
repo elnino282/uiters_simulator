@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 75
+    "review": 93
   },
   "assets": [
     {
@@ -2876,6 +2876,552 @@
       "manifest": "docs/art/manifests/prop_piano_toa_a_v01.json"
     },
     {
+      "id": "prop_toa_c_bench_blue_v01",
+      "category": "prop",
+      "description": "Blue metal bench of the Tòa C corridors and lobby (K1, K4). Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_bench_blue_v01.png",
+      "expected_size": {
+        "width": 36,
+        "height": 14,
+        "frame_width": 36,
+        "frame_height": 14
+      },
+      "pivot": {
+        "x": 18.0,
+        "y": 14.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/bench_blue.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/bench_blue.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_bench_blue_v01.json"
+    },
+    {
+      "id": "prop_toa_c_bench_white_v01",
+      "category": "prop",
+      "description": "T1 lobby: white bench with a backrest (K16, k_0186). Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_bench_white_v01.png",
+      "expected_size": {
+        "width": 36,
+        "height": 16,
+        "frame_width": 36,
+        "frame_height": 16
+      },
+      "pivot": {
+        "x": 18.0,
+        "y": 16.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/bench_white.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/bench_white.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_bench_white_v01.json"
+    },
+    {
+      "id": "prop_toa_c_column_cyan_v01",
+      "category": "prop",
+      "description": "Cyan square column (K1, K2) at the four corners of the T2/T3 atrium. Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. T2 and T3 were made levels at the owner's request (chat 2026-12-04, \"hoàn thiện tầng 2, tầng 3\"): corridors 64 px wide like T1, stair A and the tower B flights marked by the green bar, the view from the wing corridors down onto the T1 fish-pond yard. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_column_cyan_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 72,
+        "frame_width": 16,
+        "frame_height": 72
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 72.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/column_cyan.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/column_cyan.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_column_cyan_v01.json"
+    },
+    {
+      "id": "prop_toa_c_column_stone_v01",
+      "category": "prop",
+      "description": "Square column clad in speckled light granite, about 0.8 m wide, with a capital and a tall plinth with a moulding (K16, 360 photos of cs.uitmap.site); the T1 lobby has two lines of three either side of the aisle. Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). Pass 3 (chat 2026-12-04, the owner sent the 360 map cs.uitmap.site): the T1 lobby, the T1 room fronts and the courtyard were redrawn after its panoramas \"Sảnh tòa nhà C\", \"Hành lang tầng 1 tòa nhà C\" and \"Hồ cá tòa nhà C\", viewed only in the browser; no panorama or screenshot was copied into the repo or traced. References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_column_stone_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 72,
+        "frame_width": 16,
+        "frame_height": 72
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 72.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/column_stone.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/column_stone.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_column_stone_v01.json"
+    },
+    {
+      "id": "prop_toa_c_desk_long_v01",
+      "category": "prop",
+      "description": "Long canteen-style desk, about 2.4 m, with an orange wooden top on a light steel frame and a bench fixed on each side; the T1 lobby has three rows on each side (360 photos of cs.uitmap.site). Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). Pass 3 (chat 2026-12-04, the owner sent the 360 map cs.uitmap.site): the T1 lobby, the T1 room fronts and the courtyard were redrawn after its panoramas \"Sảnh tòa nhà C\", \"Hành lang tầng 1 tòa nhà C\" and \"Hồ cá tòa nhà C\", viewed only in the browser; no panorama or screenshot was copied into the repo or traced. References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_desk_long_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 24,
+        "frame_width": 48,
+        "frame_height": 24
+      },
+      "pivot": {
+        "x": 24.0,
+        "y": 24.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/desk_long.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/desk_long.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_desk_long_v01.json"
+    },
+    {
+      "id": "prop_toa_c_gate_folding_closed_v01",
+      "category": "prop",
+      "description": "Folding iron gate, closed: the way to the street at the foot of stair tower B (K8, K13). Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_gate_folding_closed_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 42,
+        "frame_width": 32,
+        "frame_height": 42
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 42.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/gate_folding_closed.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/gate_folding_closed.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_gate_folding_closed_v01.json"
+    },
+    {
+      "id": "prop_toa_c_gate_folding_open_v01",
+      "category": "prop",
+      "description": "Folding iron gate, folded against the wall at the foot of stair tower B (K8). Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_gate_folding_open_v01.png",
+      "expected_size": {
+        "width": 10,
+        "height": 42,
+        "frame_width": 10,
+        "frame_height": 42
+      },
+      "pivot": {
+        "x": 5.0,
+        "y": 42.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/gate_folding_open.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/gate_folding_open.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_gate_folding_open_v01.json"
+    },
+    {
+      "id": "prop_toa_c_planter_palm_v01",
+      "category": "prop",
+      "description": "White pot with an areca palm at the north-west corner of the T1 lobby, by the fish pond yard (360 photos of cs.uitmap.site). Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). Pass 3 (chat 2026-12-04, the owner sent the 360 map cs.uitmap.site): the T1 lobby, the T1 room fronts and the courtyard were redrawn after its panoramas \"Sảnh tòa nhà C\", \"Hành lang tầng 1 tòa nhà C\" and \"Hồ cá tòa nhà C\", viewed only in the browser; no panorama or screenshot was copied into the repo or traced. References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_planter_palm_v01.png",
+      "expected_size": {
+        "width": 28,
+        "height": 46,
+        "frame_width": 28,
+        "frame_height": 46
+      },
+      "pivot": {
+        "x": 14.0,
+        "y": 46.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/planter_palm.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/planter_palm.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_planter_palm_v01.json"
+    },
+    {
+      "id": "prop_toa_c_planter_v01",
+      "category": "prop",
+      "description": "White planter with a small tree (K4). Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_planter_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 26,
+        "frame_width": 16,
+        "frame_height": 26
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 26.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/planter.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/planter.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_planter_v01.json"
+    },
+    {
+      "id": "prop_toa_c_stair_gate_green_down_v01",
+      "category": "prop",
+      "description": "Stair marker going down (owner, chat 2026-12-04): the green mesh folding gate closed as one bar between two short cyan posts like the up marker, the steps behind it falling away into shade, and a navy plate with a white down arrow, no text. At stair A on T2 and T3 and at the head of the tower B flights going down. Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. T2 and T3 were made levels at the owner's request (chat 2026-12-04, \"hoàn thiện tầng 2, tầng 3\"): corridors 64 px wide like T1, stair A and the tower B flights marked by the green bar, the view from the wing corridors down onto the T1 fish-pond yard. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_stair_gate_green_down_v01.png",
+      "expected_size": {
+        "width": 56,
+        "height": 20,
+        "frame_width": 56,
+        "frame_height": 20
+      },
+      "pivot": {
+        "x": 28.0,
+        "y": 20.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/stair_gate_green_down.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/stair_gate_green_down.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_stair_gate_green_down_v01.json"
+    },
+    {
+      "id": "prop_toa_c_stair_gate_green_v01",
+      "category": "prop",
+      "description": "Stair marker going up, at stair A on T1 and T2 and at the foot of the tower B flights going up on T1 and T2; the door in front of it leads up. Stair A on T1 is reduced to a marker at the lobby's south wall at the owner's request (chat 2026-12-04): the green mesh folding gate closed as one bar between two short cyan posts (the owner's photo of the stair and the 360 photos of cs.uitmap.site), a sliver of the threshold and two step nosings behind it, and a navy plate with a white up arrow, no text. Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). Pass 3 (chat 2026-12-04, the owner sent the 360 map cs.uitmap.site): the T1 lobby, the T1 room fronts and the courtyard were redrawn after its panoramas \"Sảnh tòa nhà C\", \"Hành lang tầng 1 tòa nhà C\" and \"Hồ cá tòa nhà C\", viewed only in the browser; no panorama or screenshot was copied into the repo or traced. References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_stair_gate_green_v01.png",
+      "expected_size": {
+        "width": 56,
+        "height": 20,
+        "frame_width": 56,
+        "frame_height": 20
+      },
+      "pivot": {
+        "x": 28.0,
+        "y": 20.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/stair_gate_green.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/stair_gate_green.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_stair_gate_green_v01.json"
+    },
+    {
+      "id": "prop_toa_c_study_set_v01",
+      "category": "prop",
+      "description": "Study table with a blue top on yellow A-legs and a bench on each side (K2), either side of stair A on T2 and T3. Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. T2 and T3 were made levels at the owner's request (chat 2026-12-04, \"hoàn thiện tầng 2, tầng 3\"): corridors 64 px wide like T1, stair A and the tower B flights marked by the green bar, the view from the wing corridors down onto the T1 fish-pond yard. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_study_set_v01.png",
+      "expected_size": {
+        "width": 52,
+        "height": 34,
+        "frame_width": 52,
+        "frame_height": 34
+      },
+      "pivot": {
+        "x": 26.0,
+        "y": 34.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/study_set.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/study_set.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_study_set_v01.json"
+    },
+    {
+      "id": "prop_toa_c_torii_gate_v01",
+      "category": "prop",
+      "description": "Red torii-style gate (owner's photo K16): red posts on grey stone bases, a top beam under a dark cap with upturned ends, a lower beam, two round red lanterns. Permanent, in the entrance opening of the T1 lobby under the flags. Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_torii_gate_v01.png",
+      "expected_size": {
+        "width": 60,
+        "height": 64,
+        "frame_width": 60,
+        "frame_height": 64
+      },
+      "pivot": {
+        "x": 30.0,
+        "y": 64.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/torii_gate.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/torii_gate.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_torii_gate_v01.json"
+    },
+    {
+      "id": "prop_toa_c_tree_decor_orange_v01",
+      "category": "prop",
+      "description": "Small decorative tree with orange leaves in a white pot, in the south-east corner of the T1 lobby (360 photos of cs.uitmap.site: by a lobby column). No flag colours. Origin bottom centre.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). Pass 3 (chat 2026-12-04, the owner sent the 360 map cs.uitmap.site): the T1 lobby, the T1 room fronts and the courtyard were redrawn after its panoramas \"Sảnh tòa nhà C\", \"Hành lang tầng 1 tòa nhà C\" and \"Hồ cá tòa nhà C\", viewed only in the browser; no panorama or screenshot was copied into the repo or traced. References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/prop_toa_c_tree_decor_orange_v01.png",
+      "expected_size": {
+        "width": 24,
+        "height": 40,
+        "frame_width": 24,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 12.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_c/props/tree_decor_orange.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/props/tree_decor_orange.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_c_tree_decor_orange_v01.json"
+    },
+    {
       "id": "prop_xmas_lights_v01",
       "category": "prop",
       "description": "A 48x8 string of Christmas lights (red, gold, blue, green bulbs on a sagging ink wire) to hang near the Christmas tree (G12e).",
@@ -2979,6 +3525,122 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/shirt_polo_uit_v01.json"
+    },
+    {
+      "id": "toa_c_f1_flags_v01",
+      "category": "prop",
+      "description": "The flag strings over the T1 lobby (K16, 360 photo \"Sảnh tòa nhà C\"): Vietnamese national flags (7 x 5 px, red with a yellow star; national flags only, owner 2026-12-03) every 11 px on strings that run across the hall, each sagging between the capitals of a pair of columns, two layered at the first columns; none runs to the torii. One image over the lobby (origin top-left at the lobby corner), drawn above the players.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). Pass 3 (chat 2026-12-04, the owner sent the 360 map cs.uitmap.site): the T1 lobby, the T1 room fronts and the courtyard were redrawn after its panoramas \"Sảnh tòa nhà C\", \"Hành lang tầng 1 tòa nhà C\" and \"Hồ cá tòa nhà C\", viewed only in the browser; no panorama or screenshot was copied into the repo or traced. References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/toa_c_f1_flags_v01.png",
+      "expected_size": {
+        "width": 320,
+        "height": 250,
+        "frame_width": 320,
+        "frame_height": 250
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/toa_c_f1.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/toa_c_f1_flags_v01.json"
+    },
+    {
+      "id": "toa_c_f1_ground_v01",
+      "category": "architecture",
+      "description": "Tòa C, tầng 1: the whole floor at 1x (1632x368, origin top-left) with everything the player never walks in front of: the lobby floor of big cream tiles with the daylight in front of the opening and black granite bands at the corridor mouths, the lobby's north face (an open colonnade: cyan walls with the CLC door and a stainless trough sink, two big stone pillars on the column lines, slim stone and cyan columns, the opening onto a lawn with pines, small orange signs and the tree line), rooms C102-C110 (C102, C104 and C110 wider) with white walls, small high windows, white louvred doors for classrooms and dark doors for other rooms, the south wall tops C101, a WC, C103-C113 and a store room (Kho), the corridors (64 px wide on T1, for walking room), the ground-floor courtyard behind flush black granite strips (only greenery: by the lobby a tall broad-leaved tree behind a low hedge planter box and areca palms, then grass with clipped hedge beds, fan palms, stepping stones), the fish pond yard between the wing corridors west of the lobby (turf behind the same granite strips; a long oval basin with a slate curb, a planted rockery and pots on the rim; areca palms), tower B: a WC door in its north wall, one terrazzo floor and the flight up along the east wall behind a low dark wall (stair A and the tower B flight end at the green marker bar, a prop; the doors in front of it lead up to T2). Layout and room numbers as the Figma page marks them: what is observed, inferred or unknown is in docs/CAMPUS_REFERENCE.md.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. The T1 lobby was redrawn at the owner's request to match the real lobby more closely (chat 2026-12-04, \"hoàn thiện thêm tầng 1\"). Pass 3 (chat 2026-12-04, the owner sent the 360 map cs.uitmap.site): the T1 lobby, the T1 room fronts and the courtyard were redrawn after its panoramas \"Sảnh tòa nhà C\", \"Hành lang tầng 1 tòa nhà C\" and \"Hồ cá tòa nhà C\", viewed only in the browser; no panorama or screenshot was copied into the repo or traced. The fish pond and the flush turf edge follow the owner's video of Tòa C at 3:05-3:12 (owner's request, chat 2026-12-04). The owner then placed the pond on the open ground left of the torii, between the wing corridors, and had the courtyard by the lobby drawn after the 360 view from the lobby desks toward \"Hành lang tầng 1\": only greenery (chat 2026-12-04, the owner's screenshots). The room order follows the myuit map (myuit.vercel.app, its Tòa C room grid) at the owner's choice (chat 2026-12-04), with WC and Kho doors. References: the owner's video of Tòa C (keyframes K1-K16 and the lobby frames at 2:48-3:10, not in the repo), the owner's lobby photo K16 and the owner's Figma comments; no reference image was traced. Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/toa_c_f1_ground_v01.png",
+      "expected_size": {
+        "width": 1632,
+        "height": 368,
+        "frame_width": 1632,
+        "frame_height": 368
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/toa_c_f1.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/toa_c_f1_ground_v01.json"
+    },
+    {
+      "id": "toa_c_f2_ground_v01",
+      "category": "architecture",
+      "description": "Tòa C, tầng 2: the whole floor at 1x (1632x368, origin top-left) with everything the player never walks in front of: the lobby gallery of grey 60 cm tiles around the atrium, symmetric about the entrance axis, black granite bands at the corridor mouths, the wall of C206 behind it with two glass doors (black railings, the T1 lobby one floor down with three national-flag strings hung across), the two classroom corridors (64 px wide, for walking room) with white tiles, planters and benches against the gallery parapets, rooms C202-C218 and C201-C213 with white walls and glass doors, a WC door in the wing, the courtyard seen over the parapets (grass in the building's shade, paths, tree crowns), the T1 fish-pond yard seen over the parapets between the wing corridors (turf, the pond and its rockery, tree crowns), tower B: one terrazzo floor with breeze-block and louvre walls, a WC door and a store room (Kho) door, the flight down beside the flight up along the east wall, each behind a low dark wall. Layout and room numbers as the Figma page marks them: what is observed, inferred or unknown is in docs/CAMPUS_REFERENCE.md. The atrium flag strings are national flags only (owner), drawn in the approved flag-cloth colours, which make_toa_c_kit.py allows inside the flag sprites only. Stair A and the flights end at the green marker bars (props).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. T2 and T3 were made levels at the owner's request (chat 2026-12-04, \"hoàn thiện tầng 2, tầng 3\"): corridors 64 px wide like T1, stair A and the tower B flights marked by the green bar, the view from the wing corridors down onto the T1 fish-pond yard. The room order follows the myuit map (myuit.vercel.app, its Tòa C room grid) at the owner's choice (chat 2026-12-04), with WC and Kho doors; the T2/T3 lobby was made symmetric about the entrance axis at the owner's request (chat 2026-12-04, \"cân đối đều hơn\"). Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/toa_c_f2_ground_v01.png",
+      "expected_size": {
+        "width": 1632,
+        "height": 368,
+        "frame_width": 1632,
+        "frame_height": 368
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/toa_c_f2.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/toa_c_f2_ground_v01.json"
+    },
+    {
+      "id": "toa_c_f3_ground_v01",
+      "category": "architecture",
+      "description": "Tòa C, tầng 3, the top floor: the whole floor at 1x (1632x368, origin top-left) with everything the player never walks in front of: the gallery of tumbling-blocks tiles around the atrium, symmetric about the entrance axis, black granite bands at the corridor mouths, the cyan porthole wall of C306 behind it with two glass doors (the T2 gallery and its national-flag strings below, the T1 lobby two floors down), the two classroom corridors (64 px wide, for walking room) with white tiles, planters and benches against the gallery parapets, rooms C302-C318 and C301-C315 with white walls and glass doors, a WC door in the wing, the courtyard seen over the parapets (grass in the building's shade, paths, tree crowns), the T1 fish-pond yard seen over the parapets between the wing corridors (turf, the pond and its rockery, tree crowns), tower B: one terrazzo floor with breeze-block and louvre walls, a WC door and a store room (Kho) door, the flight down along the east wall behind a low dark wall. Layout and room numbers as the Figma page marks them: what is observed, inferred or unknown is in docs/CAMPUS_REFERENCE.md. The atrium flag strings are national flags only (owner), drawn in the approved flag-cloth colours, which make_toa_c_kit.py allows inside the flag sprites only. Stair A and the flight end at the green marker bars (props).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. T2 and T3 were made levels at the owner's request (chat 2026-12-04, \"hoàn thiện tầng 2, tầng 3\"): corridors 64 px wide like T1, stair A and the tower B flights marked by the green bar, the view from the wing corridors down onto the T1 fish-pond yard. The room order follows the myuit map (myuit.vercel.app, its Tòa C room grid) at the owner's choice (chat 2026-12-04), with WC and Kho doors; the T2/T3 lobby was made symmetric about the entrance axis at the owner's request (chat 2026-12-04, \"cân đối đều hơn\"). Review sheets: game/art_source/toa_c_interior_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_c/toa_c_f3_ground_v01.png",
+      "expected_size": {
+        "width": 1632,
+        "height": 368,
+        "frame_width": 1632,
+        "frame_height": 368
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_c/toa_c_f3.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/toa_c_f3_ground_v01.json"
     },
     {
       "id": "ui_album_places_v01",

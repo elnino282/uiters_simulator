@@ -1,0 +1,305 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
+[ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
+[ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="5_presence"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/toa_c_f1_ground_v01.png" id="6_ground"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/toa_c_f1_flags_v01.png" id="7_flags"]
+[ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="8_camera"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/bench_blue.tscn" id="p0_bench_blue"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/bench_white.tscn" id="p1_bench_white"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/column_stone.tscn" id="p2_column_stone"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/desk_long.tscn" id="p3_desk_long"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/gate_folding_closed.tscn" id="p4_gate_folding_closed"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/gate_folding_open.tscn" id="p5_gate_folding_open"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/planter.tscn" id="p6_planter"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/planter_palm.tscn" id="p7_planter_palm"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/stair_gate_green.tscn" id="p8_stair_gate_green"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/torii_gate.tscn" id="p9_torii_gate"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_c/props/tree_decor_orange.tscn" id="p10_tree_decor_orange"]
+
+[sub_resource type="RectangleShape2D" id="Wall_North"]
+size = Vector2(1632, 80)
+
+[sub_resource type="RectangleShape2D" id="Wall_South"]
+size = Vector2(1632, 16)
+
+[sub_resource type="RectangleShape2D" id="Wall_West"]
+size = Vector2(22, 368)
+
+[sub_resource type="RectangleShape2D" id="Wall_East"]
+size = Vector2(22, 368)
+
+[sub_resource type="RectangleShape2D" id="Wall_WingMiddle"]
+size = Vector2(384, 144)
+
+[sub_resource type="RectangleShape2D" id="Wall_Courtyard"]
+size = Vector2(774, 144)
+
+[sub_resource type="RectangleShape2D" id="Wall_StairB"]
+size = Vector2(62, 110)
+
+[sub_resource type="RectangleShape2D" id="Wall_StairABar"]
+size = Vector2(56, 8)
+
+[node name="ToaCF1" type="Node2D"]
+metadata/note = "Tòa C, tầng 1 (PD-090): the lobby C under the atrium with the torii and the flag strings, the CLC door, the two classroom corridors around the ground-floor courtyard, the fish pond between the wing corridors, stair A at the lobby's south wall and the foot of stair tower B. Hand-owned level; layout and art from the owner-approved Figma page \"Tòa C – Nội thất\" (game/art_source/toa_c_interior_v01: make_toa_c_kit.py draws the ground and the props, all in review). Origin at the floor's top-left, 1 px = 1 game px. What is observed, inferred or unknown: docs/CAMPUS_REFERENCE.md (Tòa C interior)."
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 1952.0
+offset_bottom = 548.0
+mouse_filter = 2
+color = Color(0.247059, 0.247059, 0.333333, 1)
+
+[node name="Ground" type="Sprite2D" parent="."]
+texture = ExtResource("6_ground")
+centered = false
+metadata/note = "Floors, wall faces and tops, ledges, the courtyard and its trees, the stair flights: everything the player never passes in front of (toa_c_f1_ground_v01)."
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "The walkable floor is the two corridors (y 80-144 and 288-352), the lobby (x 384-704) and the tower B floor; the wing middle and the courtyard are closed. StairABar (stair A's marker at the south wall) and StairB (the tower B flight along the east wall) are walls: the doors in front of their markers take the player up."
+
+[node name="North" type="CollisionShape2D" parent="Walls"]
+position = Vector2(816, 40)
+shape = SubResource("Wall_North")
+
+[node name="South" type="CollisionShape2D" parent="Walls"]
+position = Vector2(816, 360)
+shape = SubResource("Wall_South")
+
+[node name="West" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-5, 184)
+shape = SubResource("Wall_West")
+
+[node name="East" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1637, 184)
+shape = SubResource("Wall_East")
+
+[node name="WingMiddle" type="CollisionShape2D" parent="Walls"]
+position = Vector2(192, 216)
+shape = SubResource("Wall_WingMiddle")
+
+[node name="Courtyard" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1085, 216)
+shape = SubResource("Wall_Courtyard")
+
+[node name="StairB" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1595, 207)
+shape = SubResource("Wall_StairB")
+
+[node name="StairABar" type="CollisionShape2D" parent="Walls"]
+position = Vector2(544, 348)
+shape = SubResource("Wall_StairABar")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="ToriiGate1" parent="World/Props" instance=ExtResource("p9_torii_gate")]
+position = Vector2(544, 81)
+
+[node name="StairGateGreen1" parent="World/Props" instance=ExtResource("p8_stair_gate_green")]
+position = Vector2(544, 352)
+
+[node name="ColumnStone1" parent="World/Props" instance=ExtResource("p2_column_stone")]
+position = Vector2(472, 144)
+
+[node name="ColumnStone2" parent="World/Props" instance=ExtResource("p2_column_stone")]
+position = Vector2(472, 216)
+
+[node name="ColumnStone3" parent="World/Props" instance=ExtResource("p2_column_stone")]
+position = Vector2(472, 288)
+
+[node name="ColumnStone4" parent="World/Props" instance=ExtResource("p2_column_stone")]
+position = Vector2(616, 144)
+
+[node name="ColumnStone5" parent="World/Props" instance=ExtResource("p2_column_stone")]
+position = Vector2(616, 216)
+
+[node name="ColumnStone6" parent="World/Props" instance=ExtResource("p2_column_stone")]
+position = Vector2(616, 288)
+
+[node name="DeskLong1" parent="World/Props" instance=ExtResource("p3_desk_long")]
+position = Vector2(420, 180)
+
+[node name="DeskLong2" parent="World/Props" instance=ExtResource("p3_desk_long")]
+position = Vector2(668, 180)
+
+[node name="DeskLong3" parent="World/Props" instance=ExtResource("p3_desk_long")]
+position = Vector2(420, 228)
+
+[node name="DeskLong4" parent="World/Props" instance=ExtResource("p3_desk_long")]
+position = Vector2(668, 228)
+
+[node name="DeskLong5" parent="World/Props" instance=ExtResource("p3_desk_long")]
+position = Vector2(420, 276)
+
+[node name="DeskLong6" parent="World/Props" instance=ExtResource("p3_desk_long")]
+position = Vector2(668, 276)
+
+[node name="TreeDecorOrange1" parent="World/Props" instance=ExtResource("p10_tree_decor_orange")]
+position = Vector2(688, 344)
+
+[node name="PlanterPalm1" parent="World/Props" instance=ExtResource("p7_planter_palm")]
+position = Vector2(402, 140)
+
+[node name="BenchWhite1" parent="World/Props" instance=ExtResource("p1_bench_white")]
+position = Vector2(440, 340)
+
+[node name="BenchWhite2" parent="World/Props" instance=ExtResource("p1_bench_white")]
+position = Vector2(648, 340)
+
+[node name="Planter1" parent="World/Props" instance=ExtResource("p6_planter")]
+position = Vector2(946, 146)
+
+[node name="Planter2" parent="World/Props" instance=ExtResource("p6_planter")]
+position = Vector2(846, 298)
+
+[node name="Planter3" parent="World/Props" instance=ExtResource("p6_planter")]
+position = Vector2(1202, 146)
+
+[node name="Planter4" parent="World/Props" instance=ExtResource("p6_planter")]
+position = Vector2(1102, 298)
+
+[node name="Planter5" parent="World/Props" instance=ExtResource("p6_planter")]
+position = Vector2(1458, 146)
+
+[node name="Planter6" parent="World/Props" instance=ExtResource("p6_planter")]
+position = Vector2(1358, 298)
+
+[node name="BenchBlue1" parent="World/Props" instance=ExtResource("p0_bench_blue")]
+position = Vector2(896, 146)
+
+[node name="BenchBlue2" parent="World/Props" instance=ExtResource("p0_bench_blue")]
+position = Vector2(1060, 351)
+
+[node name="BenchBlue3" parent="World/Props" instance=ExtResource("p0_bench_blue")]
+position = Vector2(1280, 146)
+
+[node name="StairGateGreen2" parent="World/Props" instance=ExtResource("p8_stair_gate_green")]
+position = Vector2(1598, 264)
+
+[node name="GateFoldingOpen1" parent="World/Props" instance=ExtResource("p5_gate_folding_open")]
+position = Vector2(1591, 350)
+
+[node name="GateFoldingClosed1" parent="World/Props" instance=ExtResource("p4_gate_folding_closed")]
+position = Vector2(1612, 350)
+
+[node name="Planter7" parent="World/Props" instance=ExtResource("p6_planter")]
+position = Vector2(120, 146)
+
+[node name="BenchBlue4" parent="World/Props" instance=ExtResource("p0_bench_blue")]
+position = Vector2(200, 146)
+
+[node name="Planter8" parent="World/Props" instance=ExtResource("p6_planter")]
+position = Vector2(250, 298)
+
+[node name="NPCs" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector2(544, 112)
+start_facing = Vector2(0, 1)
+
+[node name="FloorCamera" type="Camera2D" parent="World/Player"]
+process_physics_priority = 100
+process_callback = 0
+script = ExtResource("8_camera")
+limit_left = 0
+limit_top = 0
+limit_right = 1632
+limit_bottom = 368
+metadata/note = "Follows the player inside the floor (PD-090): the floor is wider than the view. A node of this scene, not an override of the player's own Camera2D: the Web export drops such overrides (export_overrides_check). LevelHost makes it current."
+
+[node name="Presence" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("5_presence")
+metadata/note = "Room members on this floor (PD-050): proxies of the campus RemotePlayers whose level_id is level_toa_c_f1."
+
+[node name="Overhead" type="Node2D" parent="."]
+z_index = 10
+metadata/note = "The national-flag strings across the lobby (owner: national flags only, K16), drawn above everyone."
+
+[node name="LobbyFlags" type="Sprite2D" parent="Overhead"]
+position = Vector2(384, 0)
+texture = ExtResource("7_flags")
+centered = false
+metadata/note = "Strings sag between the column capitals and converge on the torii (toa_c_f1_flags_v01)."
+
+[node name="Locations" type="Node2D" parent="."]
+script = ExtResource("3_locations")
+metadata/note = "No location triggers yet."
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="entrance" type="Marker2D" parent="Spawns"]
+position = Vector2(544, 112)
+metadata/facing = Vector2(0, 1)
+
+[node name="clc_door" type="Marker2D" parent="Spawns"]
+position = Vector2(424, 112)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_a" type="Marker2D" parent="Spawns"]
+position = Vector2(544, 304)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_b" type="Marker2D" parent="Spawns"]
+position = Vector2(1598, 300)
+metadata/facing = Vector2(0, 1)
+
+[node name="ExitCampus" parent="." instance=ExtResource("4_exit")]
+position = Vector2(544, 77)
+subject_id = &"door_toa_c_exit"
+prompt = "Ra ngoài"
+target_level = &"level_campus"
+target_spawn = &"toa_c_door"
+metadata/note = "Under the torii, in the entrance opening (K16)."
+
+[node name="ClcDoor" parent="." instance=ExtResource("4_exit")]
+position = Vector2(424, 77)
+subject_id = &"door_toa_c_classroom"
+prompt = "Vào lớp học CLC"
+target_level = &"level_toa_c_classroom"
+target_spawn = &"front_door"
+metadata/note = "The CLC classroom door in the lobby (owner, chat 2026-12-04); its real place is unverified (CAMPUS_REFERENCE.md). Same subject_id as the campus door: the meeting spot \"Lớp học\" (MeetRules) on this floor."
+
+[node name="StairA" parent="." instance=ExtResource("4_exit")]
+position = Vector2(544, 342)
+subject_id = &"stair_toa_c_a"
+prompt = "Lên tầng 2"
+target_level = &"level_toa_c_f2"
+target_spawn = &"stair_a"
+leads_to = Array[StringName]([&"level_toa_c_f3"])
+metadata/note = "Stair A at the lobby's south wall, opposite the torii (owner): one shaft for all floors, marked by the green bar."
+
+[node name="StairB" parent="." instance=ExtResource("4_exit")]
+position = Vector2(1598, 262)
+subject_id = &"stair_toa_c_b"
+prompt = "Lên tầng 2"
+target_level = &"level_toa_c_f2"
+target_spawn = &"stair_b"
+metadata/note = "The foot of the tower B flight along the east wall (K5-K8), marked by the green bar."
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "play_spots")]
+script = ExtResource("1_facade")
+level_id = &"level_toa_c_f1"
+player = NodePath("../World/Player")
+detector = NodePath("../World/Player/InteractionDetector")
+hint_sensor = NodePath("../World/Player/InteractionHintSensor")
+locations = NodePath("../Locations")
+npcs = NodePath("../World/NPCs")
+presence = NodePath("../World/Presence")
+spawns = NodePath("../Spawns")
+exits = [NodePath("../ExitCampus"), NodePath("../ClcDoor"), NodePath("../StairA"), NodePath("../StairB")]
+camera = NodePath("../World/Player/FloorCamera")
+play_spots = [NodePath("../ClcDoor")]
+metadata/note = "What the shell (game.tscn) binds to when the player is on Tòa C tầng 1. exits[0] is the way out."

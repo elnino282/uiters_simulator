@@ -66,9 +66,13 @@ func set_inspection_enabled(on: bool) -> void:
 		camera.set_process_unhandled_input(on)
 
 
-## The door that leads to `target_level`, else the first door (an interior's way out), or null.
+## The door that leads to `target_level`, directly or through the levels behind it (LevelExit.leads_to), else the
+## first door (an interior's way out), or null.
 func exit_to(target_level: StringName) -> LevelExit:
 	for door in exits:
 		if door.target_level == target_level:
+			return door
+	for door in exits:
+		if door.leads_to.has(target_level):
 			return door
 	return exits[0] if not exits.is_empty() else null
