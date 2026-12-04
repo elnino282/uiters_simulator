@@ -4700,7 +4700,7 @@ subject_id = &"door_toa_c_classroom"
 prompt = "Vào Tòa C"
 target_level = &"level_toa_c_f1"
 target_spawn = &"entrance"
-leads_to = Array[StringName]([&"level_toa_c_classroom"])
+leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
 metadata/placement = "provisional (C1, PD-067): in the west opening of the open Tòa C lobby, just north of the loc_toa_c_door trigger. Leads into the Tòa C T1 lobby (PD-090), where the CLC door opens the classroom; the node keeps its name and subject_id (MeetRules). Which floor and room the CLC classroom is on is not verified (CAMPUS_REFERENCE.md)"
 
 [node name="BasketballCourts" type="Node2D" parent="World"]

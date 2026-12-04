@@ -7,7 +7,7 @@ out the floors; this script reuses it and writes what Godot needs:
   (floor tiles, wall faces and tops, ledges, the courtyard and its trees, stair flights). A level shows it as one
   Sprite2D under its Y-sorted props.
 - prop_toa_c_<name>_v01.png: the upright props the player can pass in front of and behind (columns, desks, benches,
-  planters, the notice stand, the torii, folding gates). Levels place them bottom-centre with their own footprint.
+  planters, the torii, folding gates, the stair markers, the study sets of T2/T3). Levels place them bottom-centre with their own footprint.
 - toa_c_f1_flags_v01.png: the T1 lobby flag strings (national flags only), drawn above everyone.
 
 The prototype's light overlay (sunpatch_lobby) is half-transparent in Figma; here each pixel under it is lifted one
@@ -31,11 +31,12 @@ import make_proto as proto  # noqa: E402  (builds every sprite and floor layout 
 REPO = proto.REPO
 OUT_DIR = os.path.join(REPO, "game", "assets", "interiors", "toa_c")
 REVIEW_DIR = os.path.join(HERE, "review")
-# Floors with a level in the game (plan Gate 2: T1 first).
-FLOORS = {"T1": "f1"}
+# Floors with a level in the game (PD-090).
+FLOORS = {"T1": "f1", "T2": "f2", "T3": "f3"}
 # Upright props: the level places these, Y-sorted, with a footprint.
 YSORT = ["torii_gate", "column_stone", "desk_long", "bench_white", "bench_blue", "planter", "planter_palm",
-         "tree_decor_orange", "stair_gate_green", "gate_folding_open", "gate_folding_closed"]
+         "tree_decor_orange", "stair_gate_green", "gate_folding_open", "gate_folding_closed", "stair_gate_green_down",
+         "column_cyan", "study_set"]
 # Drawn above every character: prototype sprite -> runtime file.
 OVERHEAD = {"lobby_flags": "toa_c_f1_flags_v01.png"}
 # Scale figures of the prototype: not part of the game.
@@ -48,6 +49,9 @@ for ramp in ((proto.OUT, proto.DS, proto.N1, proto.N2, proto.N3, proto.N4),
     for a, b in zip(ramp, ramp[1:]):
         LIGHTER[a] = b
 FLAG = {proto.FLAG_R, proto.FLAG_RS, proto.FLAG_Y}
+# Ground sprites that show flag strings (the T2 atrium strings, the strings one or two floors down): flag cloth colours
+# are allowed inside their boxes only.
+FLAG_GROUND = {"bunting", "atrium_view_t2", "atrium_view_t3"}
 PALETTE = set(proto.P.values())
 
 
@@ -96,6 +100,12 @@ def placements(floor):
             "notes": proto.NOTES.get(floor, [])}
 
 
+def flag_boxes(floor):
+    """The boxes of the flag sprites drawn into a floor's ground."""
+    return [(x, y, x + proto.SPRITES[n][0].width, y + proto.SPRITES[n][0].height)
+            for n, x, y in proto.PLACED[floor] if n in FLAG_GROUND]
+
+
 def outputs():
     """File name -> image, for every runtime file."""
     files = {}
@@ -108,13 +118,21 @@ def outputs():
     return files
 
 
-def validate(name, im):
-    allowed = PALETTE | (FLAG if name in OVERHEAD.values() else set())
-    for (r, g, b, a) in set(im.convert("RGBA").get_flattened_data()):
+def validate(name, im, boxes=()):
+    """upl_core_v1 and binary alpha; flag cloth colours only in the overhead strings or inside `boxes`."""
+    allowed = PALETTE | (FLAG if name in OVERHEAD.values() or boxes else set())
+    data = im.convert("RGBA").get_flattened_data()
+    for (r, g, b, a) in set(data):
         if a not in (0, 255):
             raise SystemExit(f"{name}: half-transparent pixel")
         if a == 255 and (r, g, b, 255) not in allowed:
             raise SystemExit(f"{name}: colour #{r:02x}{g:02x}{b:02x} is not in upl_core_v1")
+    if boxes:
+        for i, c in enumerate(data):
+            if c in FLAG:
+                x, y = i % im.width, i // im.width
+                if not any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes):
+                    raise SystemExit(f"{name}: flag colour outside a flag string at ({x}, {y})")
 
 
 def png_bytes(im):
@@ -127,8 +145,9 @@ def main(argv):
     check = "--check" in argv
     files = outputs()
     stale = []
+    boxes = {f"toa_c_{short}_ground_v01.png": flag_boxes(floor) for floor, short in FLOORS.items()}
     for name, im in files.items():
-        validate(name, im)
+        validate(name, im, boxes.get(name, ()))
         path = os.path.join(OUT_DIR, name)
         if check:
             if not os.path.exists(path):

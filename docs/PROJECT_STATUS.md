@@ -54,7 +54,7 @@ máy người chơi không lưu gì.
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
 Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT và chỉ sang cây đàn; tới cây đàn là xong). Nội thất Tòa A dùng chung (PD-050, có
 đàn piano). Cửa Tòa C dẫn vào sảnh tầng 1 (PD-090): hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, cửa xếp xanh ở
-thang A (vẽ theo ảnh 360 cs.uitmap.site), hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, chân thang B; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 chưa làm nên hai cầu thang đang chặn. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 khu
+thang A (vẽ theo ảnh 360 cs.uitmap.site), hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, chân thang B; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh) và thang B (cuối hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 khu
 sân cầu lông phía tây; mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
 giờ Việt Nam, buổi và % khám phá (9 nơi). Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
 
@@ -132,7 +132,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G8T…T-5 | Lối chơi theo thể loại, thanh lực, khắc chế, Học chơi (PD-061…065) | Xong (PR #75) |
 | HF | UIT Head Football trên campus (PD-066) | Xong (PR #78); PD-066 `Accepted` |
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
-| TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1 xong, chờ chủ dự án chơi thử và duyệt; T2, T3 chưa làm |
+| TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A và thang B; chờ chủ dự án chơi thử và duyệt |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8, C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Đang làm: Web public; Android chưa bắt đầu |
@@ -140,7 +140,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất: cả 125 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất: cả 127 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
@@ -183,8 +183,9 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
    gốc nối hệ thống (sửa PD-002 cho khớp code); chờ duyệt.
 2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
    thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
-3. Tòa C tầng 1 (PD-090): chơi thử, duyệt art vẽ bằng code (trạng thái `review`), rồi cho làm tầng 2, 3. Server cần
-   deploy lại thì người chơi trên tầng 1 mới thấy nhau đúng chỗ.
+3. Tòa C ba tầng (PD-090): chơi thử, duyệt art vẽ bằng code (trạng thái `review`); số phòng lấy theo myuit (bản đồ
+   bên thứ ba), chưa đối chiếu tại trường. Server cần deploy lại thì người
+   chơi trên các tầng mới thấy nhau đúng chỗ.
 4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; kiểm 6 câu về UIT
    (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Biến.
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.

@@ -45,7 +45,7 @@ size = Vector2(62, 110)
 size = Vector2(56, 8)
 
 [node name="ToaCF1" type="Node2D"]
-metadata/note = "Tòa C, tầng 1 (PD-090): the lobby C under the atrium with the torii and the flag strings, the CLC door, the two classroom corridors around the ground-floor courtyard, the fish pond between the wing corridors and the foot of stair tower B. Hand-owned level; layout and art from the owner-approved Figma page \"Tòa C – Nội thất\" (game/art_source/toa_c_interior_v01: make_toa_c_kit.py draws the ground and the props, all in review). Origin at the floor's top-left, 1 px = 1 game px. What is observed, inferred or unknown: docs/CAMPUS_REFERENCE.md (Tòa C interior). The stairs up are closed until the T2 level exists."
+metadata/note = "Tòa C, tầng 1 (PD-090): the lobby C under the atrium with the torii and the flag strings, the CLC door, the two classroom corridors around the ground-floor courtyard, the fish pond between the wing corridors, stair A at the lobby's south wall and the foot of stair tower B. Hand-owned level; layout and art from the owner-approved Figma page \"Tòa C – Nội thất\" (game/art_source/toa_c_interior_v01: make_toa_c_kit.py draws the ground and the props, all in review). Origin at the floor's top-left, 1 px = 1 game px. What is observed, inferred or unknown: docs/CAMPUS_REFERENCE.md (Tòa C interior)."
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -320.0
@@ -63,7 +63,7 @@ metadata/note = "Floors, wall faces and tops, ledges, the courtyard and its tree
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 2
 collision_mask = 0
-metadata/note = "The walkable floor is the two corridors (y 80-144 and 288-352), the lobby (x 384-704) and the tower B floor; the wing middle and the courtyard are closed. StairABar and StairB (the tower B flight along the east wall) close the stairs up until the T2 level exists."
+metadata/note = "The walkable floor is the two corridors (y 80-144 and 288-352), the lobby (x 384-704) and the tower B floor; the wing middle and the courtyard are closed. StairABar (stair A's marker at the south wall) and StairB (the tower B flight along the east wall) are walls: the doors in front of their markers take the player up."
 
 [node name="North" type="CollisionShape2D" parent="Walls"]
 position = Vector2(816, 40)
@@ -248,6 +248,14 @@ metadata/facing = Vector2(0, 1)
 position = Vector2(424, 112)
 metadata/facing = Vector2(0, 1)
 
+[node name="stair_a" type="Marker2D" parent="Spawns"]
+position = Vector2(544, 304)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_b" type="Marker2D" parent="Spawns"]
+position = Vector2(1598, 300)
+metadata/facing = Vector2(0, 1)
+
 [node name="ExitCampus" parent="." instance=ExtResource("4_exit")]
 position = Vector2(544, 77)
 subject_id = &"door_toa_c_exit"
@@ -264,6 +272,23 @@ target_level = &"level_toa_c_classroom"
 target_spawn = &"front_door"
 metadata/note = "The CLC classroom door in the lobby (owner, chat 2026-12-04); its real place is unverified (CAMPUS_REFERENCE.md). Same subject_id as the campus door: the meeting spot \"Lớp học\" (MeetRules) on this floor."
 
+[node name="StairA" parent="." instance=ExtResource("4_exit")]
+position = Vector2(544, 342)
+subject_id = &"stair_toa_c_a"
+prompt = "Lên tầng 2"
+target_level = &"level_toa_c_f2"
+target_spawn = &"stair_a"
+leads_to = Array[StringName]([&"level_toa_c_f3"])
+metadata/note = "Stair A at the lobby's south wall, opposite the torii (owner): one shaft for all floors, marked by the green bar."
+
+[node name="StairB" parent="." instance=ExtResource("4_exit")]
+position = Vector2(1598, 262)
+subject_id = &"stair_toa_c_b"
+prompt = "Lên tầng 2"
+target_level = &"level_toa_c_f2"
+target_spawn = &"stair_b"
+metadata/note = "The foot of the tower B flight along the east wall (K5-K8), marked by the green bar."
+
 [node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "play_spots")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_c_f1"
@@ -274,7 +299,7 @@ locations = NodePath("../Locations")
 npcs = NodePath("../World/NPCs")
 presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
-exits = [NodePath("../ExitCampus"), NodePath("../ClcDoor")]
+exits = [NodePath("../ExitCampus"), NodePath("../ClcDoor"), NodePath("../StairA"), NodePath("../StairB")]
 camera = NodePath("../World/Player/FloorCamera")
 play_spots = [NodePath("../ClcDoor")]
 metadata/note = "What the shell (game.tscn) binds to when the player is on Tòa C tầng 1. exits[0] is the way out."

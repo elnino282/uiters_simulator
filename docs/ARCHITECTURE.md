@@ -91,7 +91,9 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 | `level_campus` | `scenes/main/main.tscn` | inherits the generated `CampusPixelArt.tscn`; `keep_loaded` |
 | `level_toa_a` | `scenes/levels/toa_a_interior.tscn` | shared interior with the piano |
 | `level_toa_c_classroom` | `scenes/levels/toa_c_classroom.tscn` | shared interior with 36 seats (the classroom); its doors lead to the T1 lobby |
-| `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the CLC door, both corridors, the foot of stair B; the camera follows the player |
+| `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the CLC door, both corridors, stair A and stair B up to T2; the camera follows the player |
+| `level_toa_c_f2` | `scenes/levels/toa_c/toa_c_f2.tscn` | Tòa C tầng 2 (PD-090): shared; the gallery around the atrium, both corridors, stair A and stair B down to T1 and up to T3; entry at stair A |
+| `level_toa_c_f3` | `scenes/levels/toa_c/toa_c_f3.tscn` | Tòa C tầng 3 (PD-090): shared; the loggia and gallery around the atrium, both corridors, stair A and stair B down to T2; entry at stair A |
 
 `LevelDefinition` resources (`data/levels/*.tres`, `scripts/data/level_definition.gd`) list them on `LevelHost.levels`.
 

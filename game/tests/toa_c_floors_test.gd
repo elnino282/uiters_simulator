@@ -5,10 +5,11 @@ extends SceneTreeTest
 ## props, out of reach of the doors; a player-sized walk from the entrance reaches every spawn and every door; the
 ## camera follows the player inside the drawn floor; a door's leads_to points guidance through it. The torii stands on
 ## the way out and one flag image hangs over the lobby; the lobby has six stone columns and six long desks, the aisles
-## between the desk rows and the lanes along the columns stay walkable, nothing stands either side of the torii, a
-## green gate, one bar at the south wall, closes stair A with the floor either side open, the courtyard and the fish
-## pond yard stay closed and the palm planter by the pond leaves the lobby's north-west corner open; the wider
-## corridors stay clear past their planters and benches and stair B is closed at its foot. The shell walks
+## between the desk rows and the lanes along the columns stay walkable, nothing stands either side of the torii, stair
+## A is a green bar at the south wall with the floor either side open and its door up to T2 in front, the courtyard and
+## the fish pond yard stay closed and the palm planter by the pond leaves the lobby's north-west corner open; the wider
+## corridors stay clear past their planters and benches and the tower B flight is a wall with its door up at its foot
+## (the upper floors: toa_c_upper_floors_test.gd). The shell walks
 ## campus -> T1 -> classroom -> T1 -> campus through the doors. On the server a member who enters the floor by
 ## another door than the entrance is placed where it stands, not slid there from the entry.
 
@@ -69,7 +70,7 @@ func _test_layout() -> void:
 
 	var space := floor.get_world_2d().direct_space_state
 	var spawns := facade.spawns.get_children()
-	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["entrance", "clc_door"], "Two spawns: the entrance and the CLC door")
+	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["entrance", "clc_door", "stair_a", "stair_b"], "Four spawns: the entrance, the CLC door and the foot of each stair")
 	for marker: Marker2D in spawns:
 		check(WALK.has_point(marker.global_position) and _free_box(space, marker.global_position), "Spawn %s is on the floor, clear of walls and props" % marker.name)
 		for door in facade.exits:
@@ -88,6 +89,11 @@ func _test_layout() -> void:
 	check(clc != null and clc.name == "ClcDoor" and clc.target_spawn == &"front_door", "The CLC door leads into the classroom")
 	check(clc != null and clc.subject_id == &"door_toa_c_classroom" and facade.play_spots.has(clc), "and is the floor's play spot, the meeting spot Lớp học")
 	check_eq(facade.exit_to(&"level_nowhere"), out, "An unknown level falls back to the way out")
+	var up := facade.exit_to(&"level_toa_c_f2")
+	check(up != null and up.name == "StairA" and up.prompt == "Lên tầng 2" and up.target_spawn == &"stair_a", "Stair A leads up to T2, onto its stair A")
+	check_eq(facade.exit_to(&"level_toa_c_f3"), up, "and guidance to T3 goes through it")
+	var up_b := floor.get_node("StairB") as LevelExit
+	check(up_b != null and up_b.target_level == &"level_toa_c_f2" and up_b.target_spawn == &"stair_b", "Stair B leads up to T2, onto its stair B")
 
 	# A player-sized walk from the entrance: every spawn and every door is reached.
 	var reached := _walk(space, facade.spawn_point(&"entrance").global_position)
@@ -104,7 +110,7 @@ func _test_layout() -> void:
 		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the corridor past the planters and benches at %s" % lane)
 	# Tower B: one terrazzo floor, the flight up along the east wall closed at its foot by the green bar.
 	check(_reaches(reached, Vector2(1598, 276), STEP * 1.5) and _reaches(reached, Vector2(1520, 200), STEP * 1.5), "The tower B floor is open in front of the flight and beside it")
-	check(not _reaches(reached, Vector2(1598, 240), 4.0), "and stair B stays closed")
+	check(not _reaches(reached, Vector2(1598, 240), 4.0), "and its flight is a wall: the door at its foot takes the player up")
 	check(_reaches(reached, Vector2(544, 330), STEP * 1.5), "The aisle down the lobby reaches the stair A bar at the south wall")
 	for side: Vector2 in [Vector2(500, 330), Vector2(588, 330)]:
 		check(_free_box(space, side) and _reaches(reached, side, STEP * 1.5), "The lobby floor beside stair A is open at %s (the stair is only a bar, owner)" % side)
@@ -121,7 +127,7 @@ func _test_layout() -> void:
 		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the lane between the desks and the columns at %s" % lane)
 	var gate := floor.get_node("World/Props/StairGateGreen1") as Node2D
 	check(gate != null and is_equal_approx(gate.global_position.x, 544.0) and absf(gate.global_position.y - 352.0) < 1.0, "The green folding gate stands as a bar across stair A at the south wall")
-	check(not _reaches(reached, Vector2(544, 350), 4.0), "and stair A stays closed")
+	check(not _reaches(reached, Vector2(544, 350), 4.0), "and the bar is a wall: the door in front of it takes the player up")
 	var entrance_props := floor.get_node("World/Props").get_children().filter(func(n: Node) -> bool:
 		var at := (n as Node2D).global_position
 		return n.name != &"ToriiGate1" and at.x > 384.0 and at.x < 704.0 and at.y < 136.0)

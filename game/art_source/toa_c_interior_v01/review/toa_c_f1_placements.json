@@ -182,12 +182,12 @@
    336,
    48,
    16,
-   "Thang A lên T2 (suy luận)"
+   "Thang A lên tầng 2"
   ],
   [
    "spawn",
    536,
-   312,
+   296,
    16,
    16,
    "spawn thang A"
@@ -233,17 +233,25 @@
    "Cửa CLC: chưa xác minh"
   ],
   [
+   "infer",
+   1472,
+   16,
+   160,
+   64,
+   "WC, Kho cuối dãy: theo myuit (chỉ có cửa)"
+  ],
+  [
    "exit",
    1574,
    248,
    48,
    16,
-   "Lên tầng 2"
+   "Thang B lên tầng 2"
   ],
   [
    "spawn",
-   1568,
-   94,
+   1590,
+   292,
    16,
    16,
    "spawn thang B"
@@ -262,7 +270,7 @@
    16,
    768,
    64,
-   "Dãy chẵn: C104, C106 là phòng học (chủ dự án); C108–C114 suy luận"
+   "Dãy chẵn C104–C110: theo myuit"
   ],
   [
    "infer",
@@ -270,7 +278,7 @@
    352,
    768,
    16,
-   "Dãy lẻ: C103 (chủ dự án), C105/C109/C111 (video); C107, C113 suy luận"
+   "Dãy lẻ C103–C113: theo myuit (C105/C109/C111 có trong video)"
   ],
   [
    "infer",
@@ -278,15 +286,7 @@
    16,
    384,
    64,
-   "Cánh trước sảnh T1: chưa có dữ liệu"
-  ],
-  [
-   "infer",
-   0,
-   352,
-   384,
-   16,
-   "C101: không phải phòng học (chủ dự án); vị trí suy luận"
+   "Cánh trước sảnh: C101, C102, WC (theo myuit)"
   ],
   [
    "zone",

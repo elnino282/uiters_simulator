@@ -51,8 +51,9 @@ Tòa C interior floors (PD-090, 2026-12-04). Source: the owner's video of Tòa C
 T1, the courtyard and out; keyframes K1–K14, not in the repo), the owner's lobby photos K15/K16 and the owner's
 comments on the Figma page "Tòa C – Nội thất", and the 360 panoramas of the map the owner sent, cs.uitmap.site:
 "Sảnh tòa nhà C", "Hành lang tầng 1 tòa nhà C" and "Hồ cá tòa nhà C" (viewed in the browser only; nothing copied into
-the repo). The layout is a game slice: 1 m ≈ 19 px, corridors about 75 % long; on T1 the corridors are drawn 64 px
-wide (about 3.4 m) for walking room at the owner's request (chat 2026-12-04), which is **game-only**. The owner kept
+the repo), and the room grid of the third-party campus map myuit.vercel.app (its Tòa C floor plans, read in the browser
+2026-12-04; not official, not copied into the repo). The layout is a game slice: 1 m ≈ 19 px, corridors about 75 % long; on every floor the corridors are drawn
+64 px wide (about 3.4 m) for walking room at the owner's request (chat 2026-12-04), which is **game-only**. The owner kept
 the approved layout (chat 2026-12-04): the torii on the north face, the courtyard east, stair A south, the wing west.
 In the panoramas the T1 corridor and the fish pond lie on opposite sides of the real lobby, and the owner placed the
 pond west, between the wing corridors, so the two agree; the other sides are **game-only**.
@@ -61,7 +62,10 @@ pond west, between the wing corridors, so the two agree; the other sides are **g
 |---|---|---|
 | Two classroom rows facing each other across the courtyard, even numbers on one side and odd on the other | **owner** | Figma comment 2026-12-03 |
 | Classrooms (others are rooms that are not classrooms): T1 C104, C106, C109, C111; T2 C201, C202, C205–C214, C216, C218; T3 C301, C302, C305–C316, C318 | **owner** | chat 2026-12-03 |
-| Rooms outside the filmed stretch are "trước sảnh" (in front of the lobby) | **owner**; drawn as a three-bay wing west of the lobby, order of the rooms **inferred** | chat 2026-12-03 |
+| Rooms outside the filmed stretch are "trước sảnh" (in front of the lobby) | **owner**; drawn as a three-bay wing west of the lobby | chat 2026-12-03 |
+| Room order on every floor, from the myuit grid: by stair A C?01 (odd side) and C?02, C?04 (even side) with a WC beyond C?01; on the other side of the lobby the long rows C?03–C?13 (C315 on T3) and C?06–C?18 (T1: C104–C110); at the far end a WC and a store room "Kho"; on T1 C104, C110 and C102 span about two bays | **myuit** (third-party map, not verified), followed at the **owner's** choice; matched to the game frame by what stands next to stair A, not by compass; widths are **game-only**; WC and Kho are drawn as doors only | myuit.vercel.app, chat 2026-12-04 |
+| On T2 and T3 the room over the lobby (C206, C306) is the wall behind the atrium, with two glass doors | myuit puts C?06 over the lobby column; the doors and the wall are **game-only** (T3 keeps the cyan porthole wall, K2, K5) | myuit.vercel.app, chat 2026-12-04 |
+| On T2 and T3 the lobby around the atrium is symmetric about the entrance axis: one floor tile across it (T3 tumbling blocks, T2 grey), black granite bands at the corridor mouths as on T1, benches, study sets and planters in mirrored pairs | **game-only** (owner's request, chat 2026-12-04) | chat 2026-12-04 |
 | T1 lobby under a multi-storey atrium, cream stone columns, black tile border, national-flag strings, desks along the sides | **observed** (K10, K11, K15, K16); only national flags (owner) | video, photos |
 | T1 lobby north face: an open colonnade (stone pillars, a wide opening onto cypresses, a green corrugated site fence and paving), two slim cyan columns either side of the torii, cyan walls and upper beams | **observed** (K16, video 2:48–3:10) | photo, video |
 | T1 lobby floor of big plain cream tiles (about 60 cm), a black granite band across the floor where a corridor enters the lobby | **observed** (K16, video 2:52) | photo, video |
@@ -84,7 +88,9 @@ pond west, between the wing corridors, so the two agree; the other sides are **g
 | Stair A: one shaft for all floors at the south edge of the lobby, its foot facing the torii | **owner's choice**, real position **inferred** | chat 2026-12-04 |
 | Stair A on T1: a flight going up between two columns, a green mesh folding gate beside it, white benches either side | **observed** (owner's photo of the stair, 360 "Sảnh") | photo, 360 |
 | On T1 the game draws stair A only as a marker at the south wall: the green folding gate closed as one bar between two short cyan posts, a sliver of steps and a plate with an up arrow | **game-only** (owner's request, chat 2026-12-04: the full flight was too big) | chat 2026-12-04 |
-| Room numbers C103/C107/C108–C114/C113 on T1, the T2 corridors, what lies between the two wing corridors | **inferred / unknown** | not filmed |
+| On T2 and T3 the wing corridors look down over parapets onto the T1 fish-pond yard, like the east courtyard | place follows the **owner's** pond; the view is **game-only** | chat 2026-12-04 |
+| On T2 and T3 stair A is marked like T1 by the green bar at the lobby's south wall (T2: a down bar and an up bar side by side; T3: a down bar), and tower B is one terrazzo floor with its flights along the east wall (T2: the flight down beside the flight up, as in the real two-flight stair; T3: one flight down) | stair A's markers are **game-only** (owner's request, chat 2026-12-04); the two-flight stair is **observed** (K5–K8), its drawn layout **game-only** | video, chat 2026-12-04 |
+| Which room has which door, and the rooms' real widths | **unknown**; myuit gives only the order on its grid | not filmed |
 
 - Album titles use the 360 scene names (S29). Tòa B is photographed from `loc_toa_b_door` with the title "Tòa nhà B",
   not from `loc_toa_b_lobby`, where the player is hidden behind the building.
