@@ -7,12 +7,16 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 
 - Đàn nằm **trong sảnh tòa A, bên phải, sát vách gỗ giữa cửa A116 và A118** (vị trí thật; xem [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)).
 - Đứng trước đàn bấm **E** → màn **Chọn bài** (Figma 97:118): ↑ ↓ chọn bài, ← → chọn độ khó, Enter chơi, Esc rời đàn.
-- Màn **chơi** (Figma 16:29): nốt rơi xuống 7 làn, bấm **A S D F J K L** khi nốt chạm vạch đỏ.
-  Perfect ±45 ms, Good ±100 ms, quá hạn là Miss. Bấm vào làn không có nốt thì mất combo.
+- Màn **chơi** (Figma 16:29): nốt rơi xuống 7 làn, bấm **A S D F J K L** khi nốt chạm vạch đỏ. Trên màn cảm ứng thì
+  chạm thẳng vào 7 làn (`PianoTouchHud`, PD-068; bấm được hợp âm nhiều ngón), nút Tạm dừng thay dòng gợi ý Esc.
+  Perfect ±45 ms, Good ±100 ms, quá hạn là Miss. Bấm vào làn không có nốt ("bấm trượt") thì hiện
+  "TRƯỢT", mất combo, bị trừ 20 điểm và tính vào độ chính xác; giữ phím không tính là bấm lại.
 - **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp.
 - **Hiệu chỉnh độ trễ** (Figma 98:123): gõ J theo 12 tiếng gõ nhịp; kết quả lưu trên máy (`LocalSettings`, khóa `piano/offset_ms`).
 - Hết bài → **Kết quả** (Figma 59:49): hạng chữ S/A/B/C/D, điểm, kỷ lục, BXH của đúng bài và độ khó đó.
   Đạt hạng **A** trở lên khi online thì mở khóa **Tai nghe**.
+- Online, mỗi lượt lưu được +2 ĐRL, +1 khi đạt kỷ lục cá nhân, chung trần minigame 20 ĐRL/ngày
+  ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài, đạt 70% chính xác ở một bài.
 - Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc trên đầu.
 
 ## 2. Ba bài
@@ -51,7 +55,7 @@ game/art_source/piano_midi/*.mid + songs.json
 |---|---|
 | Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces` |
 | Tham số | `game/data/minigames/piano/piano.tres` (cửa sổ chấm, điểm, combo, ngưỡng hạng, tốc độ rơi, hiệu chỉnh), `piano_places.tres` |
-| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices` |
+| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoTouchHud`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices` |
 | Nối | `piano_wiring.gd` (`PianoWiring`, do `GameShell` tạo, giữ mode MINIGAME từ lúc mở tới lúc rời đàn), `piano_listener.gd` |
 | Phím | action `pn_lane_0…6` trong `project.godot`; chỉ `PianoScreen`/`PianoCalibration` đọc, và chỉ khi đang mở |
 | Âm thanh | `game/default_bus_layout.tres` (bus Music, SFX, Piano) |
@@ -60,7 +64,7 @@ game/art_source/piano_midi/*.mid + songs.json
 **Đồng hồ bài.** `PianoClock` không cộng dồn `delta`: nó là đồng hồ đơn điệu neo lúc bắt đầu, được kéo về vị trí phát của một track
 im lặng (đồng hồ audio). Kết quả đo trên Web ở PD-051. Độ trễ hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
 
-**Điểm.** Perfect 100, Good 50; cứ 10 combo cộng 10 % (tối đa +100 %). Độ chính xác = (Perfect + Good/2) / tổng. Hạng: S ≥ 95 %, A ≥ 85 %, B ≥ 70 %, C ≥ 50 %.
+**Điểm.** Perfect 100, Good 50; cứ 10 combo cộng 10 % (tối đa +100 %). Mỗi lần bấm trượt trừ 20 điểm (không xuống dưới 0). Độ chính xác = (Perfect + Good/2) / (tổng nốt + 0,5 × số lần bấm trượt), nên bấm bừa cả bảy phím cho hạng D và gần 0 điểm. Hạng: S ≥ 95 %, A ≥ 85 %, B ≥ 70 %, C ≥ 50 %.
 
 **Server.** Mở lượt chỉ khi người chơi đứng ở đàn trong `level_toa_a` và bài + độ khó tồn tại. Nhận kết quả chỉ khi lượt mở đủ lâu
 (độ dài bài − 2 giây) và các con số khớp nhau (`PianoRules.is_possible`: tổng nốt, combo, điểm trong khoảng cho phép). Lưu vào
@@ -74,7 +78,7 @@ có giới hạn tần suất. Người vào sau nhận phiên đang chạy kèm
 
 ## 5. Test
 
-- `piano_core_test` (91 kiểm tra): đọc 3 beatmap, từ chối beatmap hỏng, chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
+- `piano_core_test`: đọc 3 beatmap, từ chối beatmap hỏng, chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
 - `piano_test` (109): luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, hết bài, kết quả, hiệu chỉnh và lưu.
 - `piano_relay_test` (61): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau, rời phòng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
@@ -82,17 +86,17 @@ có giới hạn tần suất. Người vào sau nhận phiên đang chạy kèm
 
 ## 6. Chơi thử bằng tay
 
-1. Server: `godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login`
-2. Hai cửa sổ: `godot --path game`, đăng nhập hai tên khác nhau, cùng vào phòng UIT.
-3. Cả hai đi vào tòa A (cửa giữa mặt trước). Hai người phải **thấy nhau** trong sảnh.
-4. Người 1 tới đàn ở góc phải, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm "Hiệu chỉnh độ trễ".
-5. Người 2 đứng trong sảnh: nghe tiếng đàn, thấy người 1 ngồi và có nốt nhạc trên đầu.
-6. Hết bài: màn kết quả có hạng và BXH; đạt A thì có thông báo nhận Tai nghe, vào Tủ đồ (I) đội thử.
-7. Bản Web: xuất theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 3, mở trang, bấm vào game trước (trình duyệt chặn âm thanh tới khi có thao tác).
+1. Chạy server dev và hai cửa sổ game theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 1–2; đăng nhập hai tên khác nhau, cùng
+   vào phòng UIT.
+2. Cả hai đi vào tòa A (cửa giữa mặt trước). Hai người phải **thấy nhau** trong sảnh.
+3. Người 1 tới đàn ở góc phải, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm "Hiệu chỉnh độ trễ".
+4. Người 2 đứng trong sảnh: nghe tiếng đàn, thấy người 1 ngồi và có nốt nhạc trên đầu.
+5. Hết bài: màn kết quả có hạng và BXH; đạt A thì có thông báo nhận Tai nghe, vào Tủ đồ (I) đội thử.
+6. Bản Web: xuất theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 3, mở trang, bấm vào game trước (trình duyệt chặn âm thanh tới khi có thao tác).
 
 ## 7. Chưa làm / cần chủ dự án
 
 - **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
 - Glyph "ü" cho font.
 - Bảng BXH đặt trong thế giới cạnh đàn (GDD) chưa có; BXH hiện ở màn chọn bài và màn kết quả.
-- Bản cảm ứng (7 làn chạm) thuộc G11.
+- Bản cảm ứng (`PianoTouchHud`) chưa thử trên điện thoại thật: xem [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra trên điện thoại thật".

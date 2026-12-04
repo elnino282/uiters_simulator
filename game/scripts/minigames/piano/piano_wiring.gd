@@ -36,6 +36,9 @@ var use_audio_clock: bool = true
 var _charts: Array[PianoChart] = []
 var _net: NetClient
 var listener: PianoListener
+## The player's look now and their name: () -> AvatarLook, () -> String (the shell gives them; unset: no picture).
+var player_look: Callable
+var player_name: Callable = func() -> String: return "Bạn"
 ## The board key of the play on screen (play or result).
 var _key: String = ""
 var _best_letter: String = ""
@@ -129,6 +132,8 @@ func _start(song_id: StringName, difficulty: StringName) -> void:
 		game.session_changed.connect(_net.send_piano_session.bind(_key))
 		_net.open_round(PianoRules.GAME_ID, place_id, _key)
 		_net.request_board(PianoRules.GAME_ID, place_id, _key)
+	if player_look.is_valid():
+		game.show_player(player_look.call(), str(player_name.call()))
 	game.start(chart, difficulty, settings.piano_offset_ms())
 
 
@@ -145,6 +150,8 @@ func _show_result(summary: Dictionary) -> void:
 	_swap(result)
 	result.show_summary(chart.title, PianoScreen.DIFFICULTY_NAMES[difficulty], summary, new_record,
 			has_item.call(PianoRules.HEADPHONES_ITEM), is_online())
+	if player_look.is_valid():
+		result.show_player(player_look.call())
 	result.focus_default()
 	result.replay_requested.connect(_start.bind(chart.song_id, difficulty))
 	result.songs_requested.connect(_show_menu)

@@ -2,13 +2,19 @@ class_name SettingsPage
 extends PanelContainer
 ## The menu's Cài đặt tab (G10, Figma 60:168, half scale). Âm thanh: Nhạc nền, Hiệu ứng, Đàn piano (the Music, SFX and
 ## Piano buses). Hiển thị: Toàn màn hình. Điều khiển: the keys. Minigame: the piano's latency with Hiệu chỉnh. Tài
-## khoản: the player's name and Đăng xuất. Lưu keeps the values on this device (LocalSettings; PD-048: settings are
-## the only thing the client saves), Khôi phục mặc định puts the defaults back. "Ánh sáng theo giờ thật" and "Cỡ chữ"
-## are shown locked ("Sắp có"): the game has neither yet.
+## khoản: the player's name, Đổi phòng (online only) and Đăng xuất, which asks once more (PD-088). Every change is
+## kept on this device at once (LocalSettings; PD-048: settings are the only thing the client saves) and applied at
+## once; a volume slider is kept when it is let go and when the page closes. Khôi phục mặc định puts the defaults back
+## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
+## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
+## (`chat_settings_changed`).
 
 signal calibrate_requested
 signal logout_requested
+## Đổi phòng: the room screen over the game, to join another room (PD-088).
+signal switch_room_requested
 signal touch_mode_changed
+signal chat_settings_changed
 
 const SECTION := "settings"
 const BUSES := {&"Music": "music", &"SFX": "sfx", &"Piano": "piano"}
@@ -17,9 +23,19 @@ const PERCENT_FORMAT := "%d%%"
 const OFFSET_FORMAT := "Độ trễ âm thanh: %+d ms"
 const SOON := "Sắp có"
 const SAVED := "Đã lưu"
+const LOGOUT := "Đăng xuất"
+const LOGOUT_CONFIRM := "Bấm lần nữa để thoát"
+## LocalSettings keys of the chat settings (SECTION), and their defaults: normal text, bubbles and join lines on.
+const CHAT_LARGE := "chat_text_large"
+const CHAT_BUBBLES := "chat_bubbles"
+const CHAT_PRESENCE := "chat_presence"
 
 var settings := LocalSettings.new()
 var _touch_enabled: bool = false
+## True once open() read a settings file: before that nothing is written.
+var _opened: bool = false
+## Đăng xuất was pressed once and waits for the second press.
+var _logout_armed: bool = false
 var _touch_guide: VBoxContainer
 
 @onready var _sliders: Dictionary[StringName, HSlider] = {&"Music": %MusicSlider, &"SFX": %SfxSlider, &"Piano": %PianoSlider}
@@ -29,12 +45,21 @@ var _touch_guide: VBoxContainer
 @onready var _touch_auto: Button = %TouchAuto
 @onready var _touch_on: Button = %TouchOn
 @onready var _touch_off: Button = %TouchOff
+@onready var _text_normal: Button = %TextNormal
+@onready var _text_large: Button = %TextLarge
+@onready var _chat_bubbles: Button = %ChatBubbles
+@onready var _chat_presence: Button = %ChatPresence
+@onready var _logout: Button = %Logout
+@onready var _switch_room: Button = %SwitchRoom
 
 
 func _ready() -> void:
 	var group := ButtonGroup.new()
 	_fullscreen_on.button_group = group
 	_fullscreen_off.button_group = group
+	var text_group := ButtonGroup.new()
+	_text_normal.button_group = text_group
+	_text_large.button_group = text_group
 	var touch_group := ButtonGroup.new()
 	for btn: Button in [_touch_auto, _touch_on, _touch_off]:
 		btn.button_group = touch_group
@@ -42,14 +67,34 @@ func _ready() -> void:
 		_sliders[bus].value_changed.connect(func(percent: float) -> void:
 			_percents[bus].text = PERCENT_FORMAT % int(percent)
 			apply_volume(bus, int(percent)))
-	(%Save as Button).pressed.connect(save)
+		_sliders[bus].drag_ended.connect(func(changed: bool) -> void:
+			if changed:
+				save())
+	for toggle: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _text_normal,
+			_text_large, _chat_bubbles, _chat_presence]:
+		toggle.toggled.connect(func(on: bool) -> void:
+			# A button group toggles two buttons: save once, for the one turned on (or a lone toggle).
+			if on or toggle.button_group == null:
+				save())
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree() and _opened:
+			_save_volumes())
 	(%Defaults as Button).pressed.connect(restore_defaults)
 	(%Calibrate as Button).pressed.connect(calibrate_requested.emit)
-	(%Logout as Button).pressed.connect(logout_requested.emit)
-	for locked: Button in [%LightOn, %LightOff, %TextNormal, %TextLarge]:
+	_logout.pressed.connect(_on_logout_pressed)
+	_switch_room.pressed.connect(switch_room_requested.emit)
+	for locked: Button in [%LightOn, %LightOff]:
 		locked.disabled = true
 		locked.tooltip_text = SOON
 	_build_touch_guide()
+	apply_platform(MobilePlatform.is_android())
+
+
+## Hides the Desktop/Web fullscreen toggle row on Android where the app is natively immersive fullscreen.
+func apply_platform(is_android: bool) -> void:
+	var row := get_node_or_null("Columns/Left/FullscreenRow") as Control
+	if row != null:
+		row.visible = not is_android
 
 
 ## Swaps the PC key legend for the touch controls summary when touch is enabled (Figma A17).
@@ -89,9 +134,14 @@ func _build_touch_guide() -> void:
 	right.move_child(_touch_guide, keys_title.get_index() + 1)
 
 
-## Reads the saved settings into the controls; `display_name` is the account's name.
-func open(local: LocalSettings, display_name: String) -> void:
+## Reads the saved settings into the controls; `display_name` is the account's name. `online`: in a room, so Đổi
+## phòng shows.
+func open(local: LocalSettings, display_name: String, online: bool = false) -> void:
 	settings = local
+	_opened = true
+	_logout_armed = false
+	_logout.text = LOGOUT
+	_switch_room.visible = online
 	for bus: StringName in _sliders:
 		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUME))
 		_percents[bus].text = PERCENT_FORMAT % int(_sliders[bus].value)
@@ -102,18 +152,23 @@ func open(local: LocalSettings, display_name: String) -> void:
 	_touch_auto.set_pressed_no_signal(touch_mode == TouchSettings.Mode.AUTO)
 	_touch_on.set_pressed_no_signal(touch_mode == TouchSettings.Mode.ON)
 	_touch_off.set_pressed_no_signal(touch_mode == TouchSettings.Mode.OFF)
+	var large := bool(settings.value(SECTION, CHAT_LARGE, false))
+	_text_normal.set_pressed_no_signal(not large)
+	_text_large.set_pressed_no_signal(large)
+	_chat_bubbles.set_pressed_no_signal(bool(settings.value(SECTION, CHAT_BUBBLES, true)))
+	_chat_presence.set_pressed_no_signal(bool(settings.value(SECTION, CHAT_PRESENCE, true)))
 	(%Offset as Label).text = OFFSET_FORMAT % settings.piano_offset_ms()
 	(%Account as Label).text = display_name
 	(%Status as Label).text = ""
 
 
 func focus_default() -> void:
-	(%Save as Button).grab_focus()
+	_sliders[&"Music"].grab_focus()
 
 
+## Keeps every value and applies it (called on each change).
 func save() -> void:
-	for bus: StringName in _sliders:
-		settings.set_value(SECTION, BUSES[bus], int(_sliders[bus].value))
+	_save_volumes()
 	settings.set_value(SECTION, "fullscreen", _fullscreen_on.button_pressed)
 	apply_fullscreen(_fullscreen_on.button_pressed)
 	var touch_mode := TouchSettings.Mode.AUTO
@@ -122,15 +177,40 @@ func save() -> void:
 	elif _touch_off.button_pressed:
 		touch_mode = TouchSettings.Mode.OFF
 	TouchSettings.set_mode(settings, touch_mode)
+	settings.set_value(SECTION, CHAT_LARGE, _text_large.button_pressed)
+	settings.set_value(SECTION, CHAT_BUBBLES, _chat_bubbles.button_pressed)
+	settings.set_value(SECTION, CHAT_PRESENCE, _chat_presence.button_pressed)
 	touch_mode_changed.emit()
+	chat_settings_changed.emit()
 	(%Status as Label).text = SAVED
 
 
 func restore_defaults() -> void:
 	for bus: StringName in _sliders:
 		_sliders[bus].value = DEFAULT_VOLUME
-	_fullscreen_off.button_pressed = true
-	_touch_auto.button_pressed = true
+	# Without signals a button group does not let go of the other button: set each one.
+	for pair: Array in [[_fullscreen_off, true], [_fullscreen_on, false], [_touch_auto, true], [_touch_on, false],
+			[_touch_off, false], [_text_normal, true], [_text_large, false]]:
+		(pair[0] as Button).set_pressed_no_signal(pair[1])
+	_chat_bubbles.set_pressed_no_signal(true)
+	_chat_presence.set_pressed_no_signal(true)
+	save()
+
+
+func _save_volumes() -> void:
+	for bus: StringName in _sliders:
+		settings.set_value(SECTION, BUSES[bus], int(_sliders[bus].value))
+
+
+## The first press only asks again (as Xóa bạn and Chặn do); the second logs out.
+func _on_logout_pressed() -> void:
+	if not _logout_armed:
+		_logout_armed = true
+		_logout.text = LOGOUT_CONFIRM
+		return
+	_logout_armed = false
+	_logout.text = LOGOUT
+	logout_requested.emit()
 
 
 ## Applies the saved settings when the game starts.
@@ -149,5 +229,5 @@ static func apply_volume(bus: StringName, percent: int) -> void:
 
 
 static func apply_fullscreen(on: bool) -> void:
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not MobilePlatform.is_android():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)

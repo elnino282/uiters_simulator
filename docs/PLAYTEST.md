@@ -1,11 +1,12 @@
 # Playtest: cân bằng máy và ngưỡng thử thách
 
-Tài liệu này dùng cho buổi chơi thử mà audit ngày 24/11/2026 (mục 14) yêu cầu trước khi chỉnh độ khó của máy.
-Tới 24/11 database dev chưa có lượt chơi nào được lưu, nên **chưa có số liệu nào**; mọi chỉ số của máy vẫn như cũ.
+Tài liệu này dùng cho buổi chơi thử 5 người, làm trước khi chỉnh độ khó của máy và ngưỡng thử thách ngày. Chưa có số
+liệu nào từ người chơi mới, nên mọi chỉ số của máy vẫn như cũ.
 
 ## Mục tiêu
 
-1. Biết máy ở ba mức Dễ / Vừa / Khó của **Bóng rổ đối kháng** và **Bóng đá** thắng người mới bao nhiêu phần trăm.
+1. Biết máy ở ba mức Dễ / Vừa / Khó của **Bóng rổ đối kháng** và **Bóng đá** thắng người mới bao nhiêu phần trăm
+   (báo cáo cũng tính **Cầu lông** nếu người chơi có đấu).
 2. Biết người mới đọc câu hướng dẫn nào mà vẫn không hiểu cách chơi.
 3. Chốt ngưỡng của các thử thách ngày (GDD mục 2d): hiện là số tạm.
 
@@ -21,7 +22,7 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 - Mỗi người chơi **phải vào một phòng** (online): chơi ở chế độ "Xem thử trường" thì không có gì được lưu.
 - Nếu được, quay màn hình và ghi âm lời người chơi nói.
 
-## Trình tự cho mỗi người (khoảng 25 phút)
+## Trình tự cho mỗi người (khoảng 30 phút)
 
 | Bước | Việc | Ghi lại |
 |---|---|---|
@@ -30,7 +31,8 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 | 3 | Bóng rổ đối kháng, đấu máy: mức **Vừa** 3 trận. Thua cả 3 thì thêm **Dễ** 3 trận; thắng cả 3 thì thêm **Khó** 3 trận | Có xem "Học chơi" không; câu than phiền đầu tiên |
 | 4 | Bóng đá, đấu máy: làm như bước 3 | Như trên |
 | 5 | Piano: một bài, mức tự chọn | Có nhận ra phím nào ứng với cột nào không |
-| 6 | Hỏi: "Mai bạn có mở lại game không? Vì sao?" và "Thẻ Thử thách hôm nay có làm bạn muốn chơi thêm không?" | Nguyên văn câu trả lời |
+| 6 | Lớp học (Tòa C): một buổi, cả nhóm vào cùng lúc | Có hiểu hiệp 2 giơ tay và đoán Đúng/Sai không |
+| 7 | Hỏi: "Mai bạn có mở lại game không? Vì sao?" và "Thẻ Thử thách hôm nay có làm bạn muốn chơi thêm không?" | Nguyên văn câu trả lời |
 
 Không gợi ý trong lúc người chơi đang chơi. Người chơi bỏ giữa trận thì trận đó không được lưu: ghi tay lại.
 
@@ -46,6 +48,21 @@ Thư mục dữ liệu Godot: macOS `~/Library/Application Support/Godot/app_use
 
 Báo cáo còn có bảng Ném bóng, Piano và **Lớp học** (từ C7: số buổi, số người, tỉ lệ đúng trung bình, tỉ lệ buổi đạt theo môn).
 
+Phần cuối là **Phễu người chơi**, tính từ các bảng server đã có (không ghi thêm gì). Với `--since`, phễu chỉ tính các
+tài khoản tạo từ ngày đó.
+
+| Mục | Nghĩa |
+|---|---|
+| Bảng các bước | Số tài khoản đã tạo nhân vật, xong "Trở thành Uiter", có ít nhất một lượt chơi được lưu, chơi từ 3 trò trở lên, hoạt động từ 2 ngày trở lên |
+| Thời gian tới lượt chơi đầu | Trung vị số phút từ lúc tạo tài khoản tới lúc lượt đầu tiên được lưu (tính cả thời lượng của lượt đó) |
+| Quay lại | Tài khoản có hoạt động vào hôm sau, và trong 7 ngày sau ngày tạo. Chỉ tính tài khoản mà khoảng thời gian đó đã trôi qua hết |
+| Theo trò, Theo ngày | Số lượt và số người mỗi trò; tài khoản mới, người hoạt động và số lượt mỗi ngày |
+| Người với người | Số trận online, số trận tính Elo, số trận có người bỏ, số cặp bạn bè |
+
+Một ngày được tính là **hoạt động** khi tài khoản lưu một lượt chơi, đấu một trận online hoặc nhận ĐRL trong ngày đó
+(quẹt thẻ ở cổng cũng tính). Người chỉ vào phòng đi dạo và chat thì không để lại dấu, nên không được tính. "Xong nhiệm
+vụ đầu" đọc từ sổ ĐRL, nên chỉ tính khi người chơi xong nhiệm vụ lúc đang ở trong phòng.
+
 Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 
 | Cột | Nghĩa |
@@ -57,11 +74,12 @@ Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 ## Sau buổi thử
 
 - Mức nào "máy quá mạnh" hoặc "máy quá yếu": chỉnh file tham số của mức đó
-  (`game/data/minigames/basketball/ai_{easy,normal,hard}.tres`, `game/data/minigames/head_football/ai_*.tres`), mỗi lần
+  (`game/data/minigames/basketball/ai_{easy,normal,hard}.tres`, `game/data/minigames/head_football/ai_*.tres`,
+  `game/data/minigames/badminton/ai_*.tres`), mỗi lần
   một tham số, rồi thử lại với ít nhất 3 người.
 - Thử thách ngày: thử thách nào dưới một nửa số người làm được trong 3 lượt thì hạ ngưỡng trong
   `game/data/daily/daily_challenges.tres`.
-- Dán bảng của `playtest_report.py` và các ghi chép vào một mục mới có ngày ở cuối tài liệu này.
+- Dán bảng của `playtest_report.py` và các ghi chép vào mô tả PR chỉnh số liệu (kết quả không lưu trong docs).
 
 ## Số liệu đã có trước playtest (không phải người thật)
 
@@ -72,3 +90,48 @@ Từ audit 24/11, người chơi điều khiển bằng script đơn giản, ch�
 - Ném bóng: 19 quả được tính, 0 quả vào, với các cú vuốt thẳng lên.
 
 Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
+
+## Kiểm tra trên điện thoại thật
+
+Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục dưới đây **chưa ai thử trên điện thoại thật**. Chuyển từ
+[ANDROID_UI_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/ANDROID_UI_PLAYTEST.md)
+(bản đó có thêm cách thử bằng chuột trên PC).
+
+**Cách chạy:** xuất bản Web (preset "Web", ví dụ vào `builds/web/`), rồi phục vụ thư mục đó cho điện thoại:
+- **Cùng Wi-Fi:** `python -m http.server 8060 --directory builds/web` trên máy tính, rồi trên điện thoại mở
+  `http://<IP máy tính>:8060/` (offline) hoặc `http://<IP máy tính>:8060/?server=ws://<IP máy tính>:9080` (server dev).
+  Địa chỉ `http://` trong LAN không có HTTPS nên trình duyệt chặn Google Sign-In: chạy server với `--dev-login`.
+- **Như thật (HTTPS/WSS, đăng nhập Google):** mở tunnel cho server và cho bản Web theo [NETWORK_DEV.md](NETWORK_DEV.md)
+  mục 3, rồi mở `https://<tunnel web>/?server=wss://<tunnel server>`.
+
+Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Safari iPhone).
+
+- [ ] **Tự bật trên điện thoại:** để Cảm ứng là `Tự động` (hoặc chạm màn hình lần đầu) thì cần gạt và các nút tự hiện; trên
+  PC không chạm thì vẫn ẩn.
+- [ ] **Đa chạm:** vừa giữ kéo cần gạt vừa bấm **E** hoặc **Menu** cùng lúc: không nhảy, không kẹt hướng.
+- [ ] **Tương tác và hội thoại:** tới gần NPC, cửa, biển hiệu thì nút **E** nổi bật, bấm mở được thoại, vào Tòa A, mở biển
+  hiệu. Chạm vào khung thoại để hiện hết chữ, qua trang, qua câu; chạm chọn đáp án được. Đang xem biển hiệu, chạm màn hình
+  để đóng.
+- [ ] **Bản đồ và Menu:** nút **M** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 5 tab (Thẻ SV & Tủ đồ, Bản
+  đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
+- [ ] **Bàn phím ảo:** chạm vào ô nhập tên, mã phòng, ô Chat thì bàn phím điện thoại bật lên
+  (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
+- [ ] **Màn hình:** xoay ngang, thanh địa chỉ trình duyệt và hai dải đen trên màn hình dài (20:9) không che hay làm khó bấm
+  nút nào.
+- [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 7 làn của Piano
+  (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
+
+## Kiểm tra gõ tiếng Việt trong ô chat
+
+Bản Web của Godot nhận chữ qua phím bấm, qua bộ gõ (IME: một ô ẩn nghe sự kiện `composition`) và qua sự kiện dán. Công
+cụ tự động chỉ gửi được phím bấm, nên các mục dưới đây phải thử bằng tay trên máy thật. Mở bản Web với server dev
+(cách chạy ở mục trên), vào phòng, mở ô chat và gõ câu mẫu **"Chào bạn, đi ăn trưa ở căn tin không?"**. Đạt khi câu
+hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại máy, hệ điều hành, trình duyệt và bộ gõ.
+
+- [ ] **macOS:** bộ gõ Tiếng Việt có sẵn (Telex) trên Chrome và Safari.
+- [ ] **Windows:** Unikey hoặc EVKey, kiểu Telex, bảng mã Unicode **dựng sẵn**, rồi bảng mã Unicode **tổ hợp**.
+- [ ] **Android:** Gboard (tiếng Việt) và Laban Key trên Chrome, kể cả chọn từ gợi ý trên thanh bàn phím.
+- [ ] **iPhone:** bàn phím tiếng Việt của iOS trên Safari, kể cả chọn từ gợi ý.
+- [ ] **Dán:** chép câu mẫu từ nơi khác rồi dán vào ô chat (Ctrl+V, ⌘V, hoặc giữ ngón tay rồi Dán trên điện thoại).
+- [ ] **Emoji:** gõ một emoji từ bàn phím điện thoại; ghi lại nó hiện ra thế nào (font chưa có emoji).
+- [ ] **Sau khi gõ:** đóng ô chat rồi đi bằng WASD hoặc cần gạt: nhân vật không tự đi, không kẹt hướng.

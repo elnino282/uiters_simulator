@@ -743,16 +743,16 @@ metadata/facing = Vector2(1, 0)
 [node name="FrontExit" parent="." instance=ExtResource("4_exit")]
 position = Vector2(-106, -120)
 subject_id = &"door_toa_c_classroom_front"
-prompt = "Ra ngoài"
-target_level = &"level_campus"
-target_spawn = &"toa_c_door"
+prompt = "Ra sảnh"
+target_level = &"level_toa_c_f1"
+target_spawn = &"clc_door"
 
 [node name="BackExit" parent="." instance=ExtResource("4_exit")]
 position = Vector2(-106, 137)
 subject_id = &"door_toa_c_classroom_back"
-prompt = "Ra ngoài"
-target_level = &"level_campus"
-target_spawn = &"toa_c_door"
+prompt = "Ra sảnh"
+target_level = &"level_toa_c_f1"
+target_spawn = &"clc_door"
 
 [node name="Seats" type="Node2D" parent="."]
 metadata/note = "The 36 seats you sit on with E (PD-067, C3): MinigameEntry areas on the floor in front of each chair (ClassroomPlaces.seats + stand_offset); seat_00 is the front left, row by row."

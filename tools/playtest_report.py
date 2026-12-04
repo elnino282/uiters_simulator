@@ -10,6 +10,11 @@ the classroom's lessons (`classroom`, the subject in `song_id`, saved by the ser
 
 The win-rate bands are a proposal for the owner, not a rule of the game: a level reads as balanced when real players
 win it about that often. A row is marked as too thin until it has `--min-players` players and three matches each.
+
+The funnel (the last section) reads the other tables as they are, with no telemetry: `players` (accounts and when they
+were created), `drl_events` (the first quest and the days a player earned anything), `matches` and `match_players`
+(online matches) and `friendships`. A day counts as active when the account saved a round, played an online match or
+earned ĐRL on it (the gate check-in included). It is left out for a database without the `players` table.
 Docs: docs/PLAYTEST.md.
 """
 from __future__ import annotations
@@ -20,15 +25,23 @@ import json
 import sqlite3
 import statistics
 import sys
+import time
 from pathlib import Path
 
 NPC_GAMES = {"versus_npc": "Bóng rổ đối kháng", "football_npc": "Bóng đá", "badminton_npc": "Cầu lông"}
+GAMES = {"basketball_shootout": "Ném bóng", "piano": "Piano", **NPC_GAMES, "classroom": "Lớp học"}
+ONLINE_MATCH = "Bóng rổ online"
 LEVELS = {"easy": "Dễ", "normal": "Vừa", "hard": "Khó"}
 # Proposed share of matches a real player should win at each level (low, high).
 WIN_BANDS = {"easy": (0.60, 0.85), "normal": (0.40, 0.60), "hard": (0.15, 0.40)}
 MATCHES_EACH = 3
 # Vietnam time, as the server's weeks and days.
 TIME_ZONE = datetime.timezone(datetime.timedelta(hours=7))
+DAY = 86400
+# The funnel's thresholds: a first session that tried this many games, and the days after the first that count as a return.
+GAMES_TRIED = 3
+RETURN_WINDOW = 7
+QUEST_SOURCE = "quest"
 
 
 def load_rounds(db_path: str, since: int = 0) -> list[dict]:
@@ -109,7 +122,131 @@ def classroom_rows(rounds: list[dict]) -> list[dict]:
     return rows
 
 
-def render(rounds: list[dict], min_players: int = 5) -> str:
+def day_of(at: int) -> int:
+    """The Vietnam day number of Unix time `at` (as DailyRules.day_of on the server)."""
+    return (at + int(TIME_ZONE.utcoffset(None).total_seconds())) // DAY
+
+
+def day_text(day: int) -> str:
+    return (datetime.date(1970, 1, 1) + datetime.timedelta(days=day)).isoformat()
+
+
+def load_accounts(db_path: str, since: int = 0) -> dict | None:
+    """What the tables beside `scores` hold about the accounts created from Unix time `since`: None for a database
+    without `players`; a table an older schema lacks reads as empty."""
+    uri = Path(db_path).resolve().as_uri() + "?mode=ro"
+    with sqlite3.connect(uri, uri=True) as connection:
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if "players" not in tables:
+            return None
+
+        def rows(table: str, sql: str) -> list[tuple]:
+            return connection.execute(sql).fetchall() if table in tables else []
+
+        players = {}
+        for player_id, avatar_json, created_at in rows("players", "SELECT id, avatar_json, created_at FROM players"):
+            # Godot writes the creation time as a UTC datetime string.
+            created = int(datetime.datetime.fromisoformat(created_at).replace(tzinfo=datetime.timezone.utc).timestamp())
+            if created >= since:
+                players[player_id] = {"created": created, "avatar": bool(avatar_json)}
+        earned = [row for row in rows("drl_events", "SELECT player_id, source, day FROM drl_events") if row[0] in players]
+        seats = rows("match_players", 'SELECT match_id, player_id, "left" FROM match_players')
+        matches = []
+        for match_id, rated, ended_at in rows("matches", "SELECT id, rated, ended_at FROM matches ORDER BY id"):
+            seated = [seat for seat in seats if seat[0] == match_id and seat[1] in players]
+            if seated:
+                matches.append({"players": [seat[1] for seat in seated], "rated": bool(rated), "at": ended_at,
+                                "left": any(seat[2] for seat in seated)})
+        pairs = [pair for pair in rows("friendships", "SELECT user_a, user_b FROM friendships WHERE status = 1")
+                 if pair[0] in players and pair[1] in players]
+    return {"players": players, "quest": {row[0] for row in earned if row[1] == QUEST_SOURCE},
+            "earned_days": [(row[0], row[2]) for row in earned], "matches": matches, "friends": pairs}
+
+
+def funnel(rounds: list[dict], accounts: dict, now: int) -> dict:
+    """How far the accounts got, how soon they first played, whether they came back, and what was played each day.
+    A return needs its whole window to be over at `now`, so an account made today is not counted as lost."""
+    players: dict = accounts["players"]
+    plays = [(r["player"], r["game"], r["at"]) for r in rounds if r["player"] in players]
+    plays += [(player, ONLINE_MATCH, match["at"]) for match in accounts["matches"] for player in match["players"]]
+    games: dict[int, set] = {player: set() for player in players}
+    first: dict[int, int] = {}
+    days: dict[int, set] = {player: set() for player in players}
+    for player, game, at in plays:
+        games[player].add(game)
+        first[player] = min(first.get(player, at), at)
+        days[player].add(day_of(at))
+    for player, day in accounts["earned_days"]:
+        days[player].add(day)
+    today = day_of(now)
+    next_day = [player for player, info in players.items() if today > day_of(info["created"]) + 1]
+    week = [player for player, info in players.items() if today > day_of(info["created"]) + RETURN_WINDOW]
+
+    def back(player: int, last: int) -> bool:
+        start = day_of(players[player]["created"])
+        return any(start < day <= start + last for day in days[player])
+
+    by_game = {}
+    for player, game, _at in plays:
+        row = by_game.setdefault(game, {"plays": 0, "players": set()})
+        row["plays"] += 1
+        row["players"].add(player)
+    by_day: dict[int, dict] = {}
+    for info in players.values():
+        by_day.setdefault(day_of(info["created"]), {"new": 0, "active": set(), "plays": 0})["new"] += 1
+    for player, active in days.items():
+        for day in active:
+            by_day.setdefault(day, {"new": 0, "active": set(), "plays": 0})["active"].add(player)
+    for _player, _game, at in plays:
+        by_day[day_of(at)]["plays"] += 1
+    return {
+        "accounts": len(players),
+        "steps": [("Tạo tài khoản", len(players)),
+                  ("Tạo nhân vật", sum(1 for info in players.values() if info["avatar"])),
+                  ("Xong nhiệm vụ đầu", len(accounts["quest"])),
+                  ("Có ít nhất một lượt chơi được lưu", len(first)),
+                  (f"Chơi từ {GAMES_TRIED} trò trở lên", sum(1 for tried in games.values() if len(tried) >= GAMES_TRIED)),
+                  ("Hoạt động từ 2 ngày trở lên", sum(1 for active in days.values() if len(active) >= 2))],
+        "first_play_minutes": statistics.median((first[p] - players[p]["created"]) / 60 for p in first) if first else None,
+        "returns": [("Hôm sau", len(next_day), sum(1 for p in next_day if back(p, 1))),
+                    (f"Trong {RETURN_WINDOW} ngày sau ngày đầu", len(week), sum(1 for p in week if back(p, RETURN_WINDOW)))],
+        "by_game": [(game, row["plays"], len(row["players"])) for game, row in by_game.items()],
+        "by_day": [(day, row["new"], len(row["active"]), row["plays"]) for day, row in sorted(by_day.items())],
+        "matches": len(accounts["matches"]), "rated": sum(1 for match in accounts["matches"] if match["rated"]),
+        "left": sum(1 for match in accounts["matches"] if match["left"]),
+        "friend_pairs": len(accounts["friends"]), "with_friends": len({p for pair in accounts["friends"] for p in pair}),
+    }
+
+
+def render_funnel(data: dict) -> list[str]:
+    total = data["accounts"]
+    lines = ["", "## Phễu người chơi", ""]
+    if total == 0:
+        return lines + ["Chưa có tài khoản nào."]
+    lines += ["| Bước | Tài khoản | Tỉ lệ |", "|---|---|---|"]
+    lines += [f"| {name} | {count} | {count / total:.0%} |" for name, count in data["steps"]]
+    if data["first_play_minutes"] is not None:
+        lines += ["", f"Từ lúc tạo tài khoản tới khi lượt chơi đầu được lưu: trung vị {data['first_play_minutes']:.1f} phút "
+                      "(tính tới lúc lượt đó kết thúc)."]
+    lines += ["", "### Quay lại", "", "| | Tài khoản đã đủ thời gian | Có quay lại | Tỉ lệ |", "|---|---|---|---|"]
+    for name, eligible, returned in data["returns"]:
+        share = f"{returned / eligible:.0%}" if eligible else "chưa đủ dữ liệu"
+        lines.append(f"| {name} | {eligible} | {returned} | {share} |")
+    lines += ["", "### Theo trò", ""]
+    if data["by_game"]:
+        lines += ["| Trò | Lượt | Người chơi |", "|---|---|---|"]
+        lines += [f"| {GAMES.get(game, game)} | {plays} | {players} |" for game, plays, players in data["by_game"]]
+    else:
+        lines.append("Chưa có lượt nào được lưu.")
+    lines += ["", "### Theo ngày", "", "| Ngày | Tài khoản mới | Người hoạt động | Lượt chơi |", "|---|---|---|---|"]
+    lines += [f"| {day_text(day)} | {new} | {active} | {plays} |" for day, new, active, plays in data["by_day"]]
+    lines += ["", "### Người với người", "",
+              f"{data['matches']} trận online ({data['rated']} trận tính Elo, {data['left']} trận có người bỏ giữa chừng). "
+              f"{data['friend_pairs']} cặp bạn bè, {data['with_friends']} tài khoản có ít nhất một người bạn."]
+    return lines
+
+
+def render(rounds: list[dict], min_players: int = 5, funnel_data: dict | None = None) -> str:
     players = {r["player"] for r in rounds}
     lines = ["# Báo cáo playtest", "",
              f"{len(rounds)} lượt chơi đã lưu của {len(players)} người chơi."]
@@ -151,6 +288,8 @@ def render(rounds: list[dict], min_players: int = 5) -> str:
                   f"{row['score']:.0f} |" for row in classroom]
     else:
         lines.append("Chưa có buổi nào được lưu.")
+    if funnel_data is not None:
+        lines += render_funnel(funnel_data)
     return "\n".join(lines) + "\n"
 
 
@@ -167,7 +306,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.since:
         day = datetime.datetime.strptime(args.since, "%Y-%m-%d").replace(tzinfo=TIME_ZONE)
         since = int(day.timestamp())
-    sys.stdout.write(render(load_rounds(args.db, since), args.min_players))
+    rounds = load_rounds(args.db, since)
+    accounts = load_accounts(args.db, since)
+    sys.stdout.write(render(rounds, args.min_players, funnel(rounds, accounts, int(time.time())) if accounts else None))
     return 0
 
 

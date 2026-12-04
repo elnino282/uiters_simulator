@@ -300,7 +300,7 @@ func _test_scale_report() -> void:
 	]
 	for r in rows:
 		print("SCALE %-28s %s px" % [r[0], r[1]])
-	_check(frame_size == Vector2(16, 32), "Player frames are 16x32 (the G4 paperdoll, GDD §5)")
+	_check(frame_size == Vector2(Paperdoll.CELL_SIZE), "Player frames are 24x32 (paperdoll v03, PD-078)")
 
 
 func _test_rebuild_is_stable(result: CampusLayoutImporter.Result, config: CampusConversionConfig) -> void:

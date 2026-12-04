@@ -1,0 +1,54 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "icon_top_raincoat_v03",
+ "canvas": [
+  24,
+  24
+ ],
+ "palette": {
+  "l": "#ffe98a",
+  "m": "#f2c53d",
+  "s": "#c99a24",
+  "d": "#8f6a1c",
+  "k": "#222034"
+ },
+ "outline": {
+  "mode": "solid",
+  "color": "k"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "........................",
+    "........llllllll........",
+    ".......llmmmmmssl.......",
+    "......llmddddddssl......",
+    "......llddddddddsl......",
+    ".....llmddddddddsls.....",
+    "....llmllllllllllsss....",
+    "...llmmmmmmmsmmmmmsss...",
+    "..llmmmmmmmmsdmmmmmsss..",
+    "..llmmmmmmmmsmmmmmmsss..",
+    ".llmmmmmmmmmsmmmmmmmsss.",
+    ".llmmmmmmmmmsdmmmmmmsss.",
+    ".llmmmmmmmmmsmmmmmmmsss.",
+    ".llmmmmmmmmmsmmmmmmmsss.",
+    ".llmmmmmmmmmsdmmmmmmsss.",
+    ".llmmmmmmmmmsmmmmmmmsss.",
+    ".llmmmmmmmmmsmmmmmmmsss.",
+    ".llmmmmmmmmmsdmmmmmmsss.",
+    ".llmmmmmmmmmsmmmmmmmsss.",
+    ".llmmmmmmmmmsmmmmmmmsss.",
+    ".llmmmmmmmmmsmmmmmmmsss.",
+    ".dddddddddddddddddddddd.",
+    "........................",
+    "........................"
+   ]
+  }
+ ]
+}

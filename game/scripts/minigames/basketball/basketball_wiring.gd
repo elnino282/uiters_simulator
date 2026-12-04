@@ -35,6 +35,9 @@ var has_item: Callable = func(_item_id: StringName) -> bool: return false
 var best_points: int = -1
 var settings: LocalSettings
 var versus: VersusWiring
+## The player's look now and their name: () -> AvatarLook, () -> String (the shell gives them; unset: no picture).
+var player_look: Callable
+var player_name: Callable = func() -> String: return "Bạn"
 var _net: NetClient
 
 
@@ -117,6 +120,8 @@ func _start_shootout(practice: bool = false) -> void:
 	game.arcade_requested.connect(_start_shootout.bind(false))
 	game.leave_requested.connect(close)
 	game.start(best_points, practice)
+	if player_look.is_valid():
+		game.show_player(player_look.call(), str(player_name.call()))
 	if not practice and is_online():
 		_net.open_round(ShootoutRules.GAME_ID, court_id)
 
@@ -131,6 +136,8 @@ func _show_result(summary: Dictionary) -> void:
 	_swap(result)
 	result.show_summary(summary, new_record, has_item.call(ShootoutRules.HEADBAND_ITEM))
 	result.show_online(is_online())
+	if player_look.is_valid():
+		result.show_player(player_look.call())
 	result.focus_default()
 	result.replay_requested.connect(_start_shootout.bind(false))
 	result.leave_requested.connect(close)

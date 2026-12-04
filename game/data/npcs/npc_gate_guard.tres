@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="NPCDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="NPCDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
 [ext_resource type="Resource" path="res://data/dialogue/gate_no_card.tres" id="2_dialogue"]
-
-[ext_resource type="SpriteFrames" path="res://assets/npc/npc_gate_guard_v01_frames.tres" id="3_frames"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_gate_guard_default_v01.png" id="p_default"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_gate_guard_happy_v01.png" id="p_happy"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_gate_guard_thinking_v01.png" id="p_thinking"]
 
 [resource]
 script = ExtResource("1_npc")
@@ -11,6 +12,7 @@ npc_id = &"npc_gate_guard"
 display_name = "Bảo vệ"
 role = "Bảo vệ ở cổng A (nhân vật hư cấu). Người chơi nói chuyện qua GateCheckpoint (subject npc_gate_guard); đứng cạnh chốt cổng A, chỉ để hiển thị (NPC.interactive = false)."
 dialogue = ExtResource("2_dialogue")
-sprite_frames = ExtResource("3_frames")
 tint = Color(1, 1, 1, 1)
+avatar_json = "{\"skin\":\"skin_light\",\"hair_style\":\"short\",\"hair_colour\":\"hair_black\",\"top\":\"guard_uniform\",\"bottom\":\"slacks_navy\",\"accessory\":\"guard_cap\"}"
 facing = Vector2(0, 1)
+portraits = Dictionary[StringName, Texture2D]({&"default": ExtResource("p_default"), &"happy": ExtResource("p_happy"), &"thinking": ExtResource("p_thinking")})

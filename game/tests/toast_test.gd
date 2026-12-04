@@ -12,6 +12,7 @@ func run_tests() -> void:
 	root.add_child(ui)
 	await _test_toast()
 	await _test_below()
+	await _test_repeat_and_wrap()
 	_test_copy()
 	await _test_map_lock()
 	ui.free()
@@ -54,6 +55,38 @@ func _test_toast() -> void:
 	await create_timer(0.3).timeout
 	await ticks(1)
 	check(not toast.visible and toast.current() == "", "Hidden when the queue is empty")
+	toast.free()
+
+
+## The same notice again only keeps it longer; a long one wraps and stays in the right half (UX audit 2026-12-02).
+func _test_repeat_and_wrap() -> void:
+	var toast := (load("res://scenes/ui/toast.tscn") as PackedScene).instantiate() as Toast
+	ui.add_child(toast)
+	toast.seconds = 0.3
+	await ticks(1)
+	toast.show_message(Toast.MAP_LOCKED)
+	await create_timer(0.2).timeout
+	toast.show_message(Toast.MAP_LOCKED)
+	check_eq(toast.pending(), 0, "The notice that shows is not queued again")
+	await create_timer(0.2).timeout
+	check_eq(toast.current(), Toast.MAP_LOCKED, "but shows longer")
+	toast.show_message(Toast.MAP_INDOORS)
+	toast.show_message(Toast.MAP_INDOORS)
+	check_eq(toast.pending(), 1, "The last waiting notice is not queued twice")
+	toast.free()
+	toast = (load("res://scenes/ui/toast.tscn") as PackedScene).instantiate() as Toast
+	ui.add_child(toast)
+	await ticks(1)
+	var long_text := "Không vào được phòng này vì phòng đã đủ người, hãy thử một phòng khác hoặc tạo phòng riêng"
+	check(text_width(long_text) > Toast.MAX_TEXT_WIDTH, "The sample is wider than one row")
+	toast.show_message(long_text)
+	await ticks(2)
+	check_eq(toast.current(), long_text, "The long notice shows")
+	var label := toast.get_node("%Message") as Label
+	check_eq(label.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART, "and wraps")
+	check(label.get_line_count() > 1, "onto more rows (%d)" % label.get_line_count())
+	var rect := toast.get_global_rect()
+	check(Rect2(8, 8, 624, 344).encloses(rect) and rect.position.x >= 336.0, "inside the right half (%s)" % rect)
 	toast.free()
 
 
@@ -104,8 +137,9 @@ func _test_copy() -> void:
 	for text in [Toast.MAP_UNLOCKED, Toast.MAP_LOCKED, Toast.PLAY_SPOTS]:
 		check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "Notice fits one row: " + text)
 	for file in DirAccess.get_files_at("res://data/items"):
-		if file.ends_with(".tres"):
-			var item := load("res://data/items/" + file) as ItemDefinition
+		# The folder also holds the item catalog (an ItemCatalog), which has no notice of its own.
+		var item := load("res://data/items/" + file) as ItemDefinition if file.ends_with(".tres") else null
+		if item != null:
 			var text := Toast.ITEM_FORMAT % item.display_name
 			check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "Item notice fits one row: " + text)
 

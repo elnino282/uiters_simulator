@@ -13,7 +13,7 @@ Add NPCs with stable IDs, data-driven definitions and tested behaviour, followin
 "Add an NPC", "make X talk", "NPC walks/idles/turns", "schedule", "roster", "relationship".
 
 ## Required context
-`AGENTS.md`; `docs/GDD.md` ("NPC design"); the gameplay layer in `docs/ARCHITECTURE.md` and
+`AGENTS.md`; `docs/GDD.md` (§2a, the first quest and its NPCs); the gameplay layer in `docs/ARCHITECTURE.md` and
 `docs/DESIGN_RATIONALE.md`; PD-006, PD-010 and PD-011 in `docs/PATTERN_DECISIONS.md`;
 the existing `scripts/player/player_animation.gd` (reused for NPC presentation); and
 `docs/CAMPUS_REFERENCE.md` (placement claims).

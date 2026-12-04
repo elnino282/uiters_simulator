@@ -152,6 +152,14 @@ func _input(event: InputEvent) -> void:
 		skip()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		if state == State.INTRO:
+			skip()
+		elif state != State.TITLE:
+			get_tree().quit()
+
+
 ## Starts the intro: with the logo's blocks on a desktop build, from the voice on the Web.
 func begin_intro() -> void:
 	if state == State.INTRO or state == State.TITLE:

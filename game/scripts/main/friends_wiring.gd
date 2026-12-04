@@ -6,9 +6,18 @@ extends RefCounted
 ## (someone asked, someone accepted, a friend invites to play) show as notices. Nothing is kept on the client:
 ## offline, or before a room is joined, the page is empty and sends nothing.
 
+## The page's Nhắn riêng (P1-4): the shell closes the menu and opens the chat to that friend.
+signal whisper_requested(account_id: int, display_name: String)
+
 const ASKED_FORMAT := "%s muốn kết bạn · mở tab Bạn bè"
 const ACCEPTED_FORMAT := "%s đã nhận lời kết bạn"
 const PLAY_FORMAT := "%s rủ bạn ra sân đấu bóng rổ"
+## PD-084: the server saved the player's block or report.
+const BLOCKED_FORMAT := "Đã chặn %s · bỏ chặn ở tab Bạn bè"
+const REPORTED_FORMAT := "Đã gửi báo cáo về %s. Cảm ơn bạn!"
+## PD-085: the answer to the player's meeting invitation.
+const COMING_FORMAT := "%s đang tới chỗ hẹn"
+const BUSY_FORMAT := "%s chưa rảnh lúc này"
 const SENT := "Đã gửi lời mời kết bạn"
 const INVITED := "Đã gửi lời rủ vào trận"
 
@@ -43,6 +52,10 @@ func _init(net_client: NetClient, friends_page: FriendsPage, menu_pages: MenuPag
 	page.removed.connect(func(account_id: int) -> void:
 		if _ready_to_send():
 			_channel.remove(account_id))
+	page.whisper_requested.connect(whisper_requested.emit)
+	page.unblocked.connect(func(account_id: int) -> void:
+		if _ready_to_send():
+			_channel.unblock(account_id))
 	page.invited.connect(func(account_id: int) -> void:
 		if _ready_to_send():
 			_channel.invite(account_id)
@@ -69,7 +82,9 @@ func _bind() -> void:
 	_channel.friends_received.connect(_on_list)
 	_channel.refused.connect(func(reason: int) -> void: toast.show_message(FriendRules.refusal_text(reason)))
 	_channel.event_received.connect(func(kind: String, display_name: String) -> void:
-		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT, "play": PLAY_FORMAT}.get(kind, "")
+		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT, "play": PLAY_FORMAT,
+				"blocked": BLOCKED_FORMAT, "reported": REPORTED_FORMAT, "coming": COMING_FORMAT,
+				"busy": BUSY_FORMAT}.get(kind, "")
 		if not format.is_empty():
 			toast.show_message(format % display_name))
 
@@ -83,5 +98,8 @@ func _on_list(list: Dictionary) -> void:
 			here.append(str(row.name))
 			peers.append(int(row.get("peer", 0)))
 	pages.friends_in_room = here
+	# A red dot on the Bạn bè tab while requests wait for an answer (P1-6).
+	if pages.menu != null:
+		pages.menu.set_tab_dot(GameMenu.Tab.FRIENDS, not (list.get("incoming", []) as Array).is_empty())
 	versus.friend_peers = peers
 	page.show_list(data, _ready_to_send())

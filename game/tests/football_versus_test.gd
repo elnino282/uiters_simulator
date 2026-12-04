@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/football_versus_test.gd
-## PD-066: head football on the campus, laid out like the basketball versus flow. The football pitch has a
-## MinigameEntry; E there opens Kiểu đấu in the MINIGAME mode (asking once whether to learn first). Đấu máy 1v1 → Vừa
+## PD-066: head football on the campus, laid out like the basketball versus flow. The football pitch has a sign with
+## a MinigameEntry beside it; E there opens Kiểu đấu in the MINIGAME mode (asking once whether to learn first). Đấu máy 1v1 → Vừa
 ## → Đã hiểu, vào trận starts a match against the computer: a 3-2-1 under the wood scoreboard (clock held), then the
 ## player's hf_p1_* keys drive seat 0 while the computer moves seat 1. Esc opens the shared pause (Cách chơi goes to
 ## the controls and back) without pausing the game. A goal-bound shot plays in slow motion and the goal is shouted.
@@ -61,18 +61,17 @@ func _hold(action: StringName, pressed: bool) -> void:
 
 func _test_entry() -> void:
 	var entry := _entry()
-	check(entry != null and entry.prompt == "Sân bóng đá" and entry.court_id == &"loc_football_pitch",
+	check(entry != null and entry.prompt == "Chơi bóng đá" and entry.court_id == &"loc_football_pitch",
 			"The football pitch has its entry")
 	if entry == null:
 		return
+	var problem := CourtSigns.problem(entry, "Sân bóng đá")
+	check(problem.is_empty(), "The entry stands at a Sân bóng đá sign beside the pitch (%s)" % problem)
 	var pitch := game.level_host.current.get_node_or_null("FootballPitchGround") as Node2D
-	check(pitch != null and entry.global_position.distance_to(pitch.global_position) < 4.0,
-			"The entry stands at the centre of the drawn pitch")
-	var query := PhysicsPointQueryParameters2D.new()
-	query.position = entry.global_position + Vector2(0, 12)
-	query.collision_mask = 2
-	check(gameplay.player.get_world_2d().direct_space_state.intersect_point(query, 1).is_empty(),
-			"The entry can be stood in front of")
+	check(pitch != null and entry.global_position.distance_to(pitch.global_position) > 100.0,
+			"The entry is not in the middle of the pitch")
+	var places := load("res://data/minigames/head_football/pitch.tres") as CourtAreas
+	check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "The server takes a player at the sign as at the pitch")
 
 
 func _test_keys_idle() -> void:
@@ -168,6 +167,19 @@ func _test_match() -> void:
 	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "A kick that scores counts as on target")
 	screen._on_contact(&"goal", 1)
 	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "It counts once")
+	# A ball the player puts into their own goal scores for the computer and counts as the player's own goal.
+	var mine_before := int(screen.stats[0].own_goals)
+	var own := [sim.own_goal, sim.scorer]
+	sim.own_goal = true
+	sim.scorer = 1
+	sim.last_touch = 0
+	screen._on_contact(&"goal", 1)
+	check_eq(int(screen.stats[0].own_goals), mine_before + 1, "An own goal counts for the side that put it in")
+	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "and is not the computer's shot on target")
+	check_eq(screen.goal_line(), "Bạn phản lưới!", "The banner names the player's own goal")
+	sim.own_goal = own[0]
+	sim.scorer = own[1]
+	screen.stats[0].own_goals = mine_before
 	screen.stats[1] = kept
 	sim.last_touch = touch[0]
 	sim.touch_style = touch[1]
@@ -356,7 +368,8 @@ func _test_result() -> void:
 	var stats: Dictionary = summary.stats
 	check(stats.keys().size() == FootballVersusScreen.STAT_KEYS.size() and (result.get_node("%PointsValue") as Label).text == "2"
 			and (result.get_node("%ShotsValue") as Label).text == "%d/%d" % [int(stats.on_target), int(stats.shots)]
-			and (result.get_node("%StealsValue") as Label).text == str(int(stats.saves)),
+			and (result.get_node("%StealsValue") as Label).text == str(int(stats.saves))
+			and (result.get_node("%OwnGoalsValue") as Label).text == str(int(stats.own_goals)),
 			"The table shows the football statistics (%s)" % stats)
 	await _press(result.get_node("%Rematch"))
 	var again := football.screen as FootballVersusScreen

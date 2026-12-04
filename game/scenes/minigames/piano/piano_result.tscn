@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_result.gd" id="1_result"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_board.tscn" id="2_board"]
+[ext_resource type="Script" path="res://scripts/ui/look_portrait.gd" id="3_portrait"]
 
 [node name="PianoResult" type="Control"]
 layout_mode = 3
@@ -50,6 +51,15 @@ theme_override_constants/separation = 0
 [node name="Head" type="HBoxContainer" parent="Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
+
+[node name="Portrait" type="Control" parent="Card/Rows/Head"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_portrait")
 
 [node name="LetterBox" type="Control" parent="Card/Rows/Head"]
 unique_name_in_owner = true

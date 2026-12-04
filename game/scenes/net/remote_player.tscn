@@ -26,6 +26,9 @@ properties/5/replication_mode = 2
 properties/6/path = NodePath(".:year")
 properties/6/spawn = true
 properties/6/replication_mode = 2
+properties/7/path = NodePath(".:on_bench")
+properties/7/spawn = true
+properties/7/replication_mode = 2
 
 [node name="RemotePlayer" type="Node2D"]
 script = ExtResource("1_remote")

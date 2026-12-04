@@ -1,47 +1,58 @@
-# Network development (G1)
+# Network development
 
 How to run the game server and several clients on one machine, and how to reach a local server from a Web build
 through a Cloudflare quick tunnel. Design: PD-047 in [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md); code:
-[ARCHITECTURE.md](ARCHITECTURE.md), "Network spike". Commands run from the repository root; use the full path of the
+[ARCHITECTURE.md](ARCHITECTURE.md). Commands run from the repository root; use the full path of the
 Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Contents/MacOS/Godot`).
 
-## What it does (G1, rooms since G2b, chat since G2c)
+## What it does
 
-- A headless Godot server (`game/scenes/net/server_main.tscn`) accepts WebSocket clients, spawns one placeholder
-  figure per player at the gate A spawn point, and decides every position: a step longer than walking speed allows is
-  cut.
+- A headless Godot server (`game/scenes/net/server_main.tscn`) accepts WebSocket clients, spawns one figure per
+  player at the gate A spawn point, and decides every position: a step longer than walking speed allows is cut. The
+  first position a player reports on the campus is taken as it is, so a player who joins again after a lost connection
+  appears where it stands.
 - A client connects only when the game is started from the title screen (**Bắt đầu**). Running `main.tscn` directly
   and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
   **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
-  room's place. The same screen opens when an open connection drops (since 2026-11-24).
-- Once connected, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters, remembered in
-  `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character code, or
-  **Tạo mã phòng** for a new private room. At most 20 players per room. The joined room shows top-left
+  room's place. The same screen opens when an open connection drops. A player who was logged in and in a room is then
+  put back without asking: the screen says "Đang kết nối lại… (lần n/4)" while the game connects again (after 1, 2, 4
+  and 8 seconds), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
+  name) and joins the same room (a
+  private room by its code, the shared room wherever there is a place). A private room whose last member's connection
+  ended stays open for 60 s, so that member can come back to it. If the login or the room is refused, the login
+  screen or the room screen takes over (the room screen says why); after the fourth failed attempt Thử lại is the
+  player's again.
+- **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build signs in with Google;
+  only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs in with a
+  name, and only on a server started with `--dev-login`. The server keeps one account per Google account in SQLite
+  (`players`); the name typed on the room screen is saved to it. One window per account at a time.
+- **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters,
+  remembered in `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character
+  code, or **Tạo mã phòng** for a new private room. At most 20 players per room; when the shared room is full the
+  next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. The joined room shows top-left
   ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
-- Other players appear as the player placeholder sprite and move smoothly (about 100 ms behind), with their name on a
-  tag above the head; your own figure shows "Bạn".
+- Other players appear with their own look and move smoothly (about 100 ms behind), with their name on a tag above
+  the head; your own figure shows "Bạn".
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
-  show in the box and in a bubble over the sender for 4 s. The server refuses messages over 120 characters and more
-  than one a second (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
+  show in the box and in a bubble over the sender for 3–8 s (longer lines longer). The server refuses messages over
+  120 characters and, past three at once, more than one a second on average (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
   announces "X đã vào phòng" / "X đã rời phòng".
-
-- **Character** (G4): the first login of an account opens the character creator (Figma 56:85: hair, colours, skin,
-  top, bottom, display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Every
-  player sees the others' looks.
-- **First quest and progress** (G5a): the server keeps each account's quest step and items (`players.progress_json`,
-  schema 2; an older `uiters.db` is migrated in place when the server opens it). The client sends each quest event that
-  moved its quest on; the server replays it on its own copy and answers with its progress, so a client that went
-  wrong is put right. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the
-  look and the others see them at once. Inside Tòa A a player is hidden from the room and sends no position. Logging in
-  again restores the step and the items; the player always starts at the gate spawn.
-- **Wardrobe** (G5b): **I** opens "Thẻ SV & Tủ đồ". **Lưu** sends the look with the G4 profile message; the server
-  allows only owned clothes and accessories (the UIT polo, the freshman cap), keeps the lanyard with the card, and
-  shows the new look to the room at once.
-- **Login** (G3): after **Bắt đầu** the login screen (Figma 56:42) opens before the room screen. The Web build signs in
-  with Google; only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs
-  in with a name, and only on a server started with `--dev-login`. The server keeps one account per Google account in
-  SQLite (`players`); the name typed on the room screen is saved to it. One window per account at a time.
+- **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
+  display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32
+  paperdolls (`char_paperdoll_v03`, PD-078). Every player sees the others' looks.
+- **First quest and progress** (G5a): the server keeps each account's quest step and items (`players.progress_json`;
+  an older `uiters.db` is migrated in place when the server opens it). The client sends each quest event that moved its
+  quest on; the server replays it on its own copy and answers with its progress, so a client that went wrong is put
+  right. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the look and the
+  others see them at once. Logging in again restores the step and the items; the player always starts at the gate
+  spawn.
+- **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (the Tòa A interior and the Tòa C
+  classroom) are shared: players of the same room inside them see each other, and the server keeps their positions
+  inside the level's bounds. Any other interior is private: the player is hidden from the room and sends no position.
+- **Wardrobe** (G5b, G12): **I** opens "Thẻ SV & Tủ đồ" (also the first tab of the **Esc** menu). **Lưu** sends the look
+  with the profile message; the server allows only items the account owns, keeps the lanyard with the card, and shows
+  the new look to the room at once.
 
 ## Accounts and Google sign-in (G3)
 
@@ -60,6 +71,13 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **How the server checks a token:** it downloads Google's public keys (`https://www.googleapis.com/oauth2/v3/certs`,
   cached for the `max-age` Google sends) and checks the RS256 signature, `iss`, `aud` (the client ID), `exp` (60 s
   skew), `hd = gm.uit.edu.vn` and a verified `@gm.uit.edu.vn` email. The server needs internet access for the keys.
+- **Sessions (PD-088):** after each login the server sends that client a random session token and keeps only its
+  SHA-256 in the `sessions` table, valid 30 days and extended at each use. The Web build saves the token in
+  `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
+  screen; a refused token is forgotten and the login screen opens without an error line. Desktop builds do not save it
+  (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
+  session on the server and on the device. Protocol version 6 (`NetProtocol.VERSION`): server and Web build go out
+  together.
 - **Dev login:** `--dev-login` lets anyone log in with a bare name (account `dev:<name>`). Never use it on a server
   other people can reach; a release export ignores it.
 
@@ -141,9 +159,8 @@ temporary `wss://` address without an account.
 5. Open a second tab (or a desktop client with `-- --server wss://random-words.trycloudflare.com`) and check that the
    two players see each other.
 
-Checked on 2026-11-16 (macOS, `cloudflared` 2026.11.0): a Web tab and a desktop window joined through the tunnel and saw
-each other. A quick tunnel is for testing only: its address changes every time and it has no uptime guarantee. Hosting is G11:
-the "Web Hosted" export finds its server on its own page (`wss://<host>/ws`) and runs on the VPS, see
+A quick tunnel is for testing only: its address changes every time and it has no uptime guarantee. The hosted build
+(G11) is the "Web Hosted" export, which finds its server on its own page (`wss://<host>/ws`) and runs on the VPS; see
 [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Automated check
@@ -157,7 +174,7 @@ godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 
 `net_rooms_test.gd` covers the rooms (G2b); `chat_test.gd` covers chat between three clients (room-only delivery, the
 length and rate limits, the word filter, names, join and leave lines); `chat_panel_test.gd` covers the chat box in the
-shell against a real server. `progress_test.gd` covers the first quest's progress (G5a): the schema 2 migration,
+shell against a real server. `progress_test.gd` covers the first quest's progress (G5a): the schema migration,
 replayed events, the lanyard and polo seen by another client, `away`, and logging in again.
 
 ## 4. Google sign-in on the Web build
@@ -167,87 +184,116 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    in a normal browser (Chrome, Safari, Edge). Use `localhost`, not `127.0.0.1`: only the registered origin works.
    The built-in browser of the Claude desktop app blocks Google's sign-in popup.
 3. Press **Bắt đầu**, then Google's **Đăng nhập bằng Google** button in the panel, and pick a test-user UIT account.
-   The room screen opens with the Google name filled in (empty if it is longer than 16 characters).
+   The room screen opens with the Google name filled in (empty if it is longer than 16 characters). The server stores
+   one `google:` account in SQLite.
 
-Checked on 2026-11-16: the owner's UIT account signed in from the owner's default browser, the room screen opened, and the server stored one
-`google:` account in SQLite.
+## Known limits
 
-## Known limits (G1)
-
-- The server checks speed only, not walls: it has no campus collision.
-- The server trusts that a reported quest event happened (it only checks that it is the current step): it has no
-  world to check a conversation or a visit against.
-- Interiors are private: players inside Tòa A do not see each other (G5a).
-- The local player is never corrected by the server (prediction and reconciliation come with online matches, G9).
-- Leaving for the title screen closes the connection; Bắt đầu connects again as a new player.
+- The server checks speed only, not walls: it has no campus collision. In a shared interior it also keeps the
+  position inside the level's bounds.
+- The server trusts that a reported quest event happened (it only checks that it moves the quest on): it has no world
+  to check a conversation or a visit against. Minigame round summaries are also the client's word (PD-070).
+- On the campus and in interiors the local player is never corrected by the server; a step the server cuts changes
+  only what the others see. Online versus matches are different: the server runs the match and the client predicts
+  its own movement and reconciles with the server's snapshots (PD-055, `MatchClient`).
+- Logging out (Esc → Cài đặt → Đăng xuất, pressed twice, or Đăng xuất on the room screen) ends the session, closes the
+  connection and returns to the title screen; **Bắt đầu** connects again and asks for a login.
 - Several game windows on one machine all use the same server; a test suite that presses Bắt đầu also tries
   `ws://127.0.0.1:9080`, so do not leave a development server on 9080 while running the suites.
 
-## 5. Thử đối kháng online trên một máy (G9; nhìn ngang 1v1 từ G8R)
+## 5. Online versus on one machine (G9; side-view 1v1 since G8R)
 
 1. Server: `godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login`
-2. Hai cửa sổ client: `godot --path game`. Mỗi cửa sổ đăng nhập một tên khác nhau, cùng vào phòng UIT.
-   Muốn thử đường truyền chậm thì thêm `-- --net-lag-ms 200` (100 ms mỗi chiều) cho một hoặc cả hai cửa sổ; thử 100 đến 200.
-3. Cả hai đi tới sân bóng rổ sau tòa C, bấm E → Chơi Đối kháng → Bạn bè 1v1. Người vào trước là chủ trận.
-4. Cả hai bấm Sẵn sàng, chủ trận bấm Bắt đầu. Trận 60 giây; hòa thì hiệp phụ 15 giây.
-5. Phím: A/D chạy, W (↑, Space, L) nhảy, J giữ rồi thả để ném (chạm nhanh là giả ném), K cướp, Shift lướt, I siêu ném, Esc tạm dừng (trận vẫn chạy).
-6. Cần kiểm tra:
-   - **Nhảy chặn:** một người ném, người kia nhảy sát; cả hai cửa sổ thấy "CHẶN!", bóng bật ra, màn rung nhẹ.
-   - **Cướp:** đứng trước người đang dẫn bóng rồi bấm K; hụt thì người cướp khựng lại.
-   - **Siêu ném:** khi ô Siêu ném đầy và ghi "SIÊU NÉM sẵn sàng · I", bấm I; bóng có vệt lửa và vào rổ.
-   - **Chip "Online · N ms"** ở góc phải trên. Bật `--net-lag-ms 200` thì số tăng, động tác của mình vẫn nhạy.
-   - **Gõ chat** (T hoặc Enter) trong trận.
-7. Hết trận: màn kết quả hiện Elo trước/sau (hai người mới: +16 / −16) và BXH Elo. Mở lại menu sân: thẻ Đối kháng hiện Elo mới.
-8. Rớt mạng: đóng một cửa sổ giữa trận; NPC chơi thay. Mở lại trong 30 giây, đăng nhập cùng tên, vào phòng UIT: được đưa lại vào trận.
-   Quá 30 giây: người đó thua, Elo đổi.
-9. Người thứ ba đứng ở sân chọn Bạn bè 1v1 khi sân đang có trận: nhận thông báo và vào xem.
+2. Two client windows: `godot --path game`. Each window logs in with a different name and joins the room UIT.
+   To try a slow connection, add `-- --net-lag-ms 200` (100 ms each way) to one or both windows; try 100 to 200.
+3. Both walk to the basketball court behind Tòa C and press E → Chơi Đối kháng → Bạn bè 1v1. The first to join hosts
+   the match.
+4. Both press Sẵn sàng and the host presses Bắt đầu. A match lasts 60 seconds; a tie plays a 15-second overtime,
+   repeated until one side leads (`match_seconds`, `overtime_seconds` in `MatchParams`).
+5. Keys: A/D run, W (↑, Space, L) jump, hold J and release to shoot (a quick tap is a pump fake), K steal, Shift dash,
+   I super shot, Esc pause (the match keeps running).
+6. Check:
+   - **Jump block:** one player shoots and the other jumps close by; both windows show "CHẶN!", the ball bounces off
+     and the screen shakes slightly.
+   - **Steal:** stand in front of the ball handler and press K; a miss leaves the stealer off balance for a moment.
+   - **Super shot:** when the Siêu ném box is full and reads "SIÊU NÉM sẵn sàng · I", press I; the ball leaves a fire
+     trail and goes in.
+   - **The "Online · N ms" chip** at the top right. With `--net-lag-ms 200` the number goes up and your own moves still
+     respond at once.
+   - **Chat** (T or Enter) during the match.
+7. End of the match: the result screen shows Elo before and after (two new players: +16 / −16) and the Elo
+   leaderboard. Open the court menu again: the Đối kháng card shows the new Elo.
+8. Dropping out: close one window during a match; an NPC plays in its place. Reopen it within 30 seconds, log in with
+   the same name and join the room UIT: the player is put back into the match. After 30 seconds that player loses and
+   the Elo changes.
+9. A third player at the court who picks Bạn bè 1v1 while a match is on gets a notice and watches.
 
-## 6. Thử menu và bạn bè trên một máy (G10)
+## 6. Menu and friends on one machine (G10)
 
-1. Server và hai cửa sổ như mục 5 (tên ví dụ: Minh Khoa và Bao Ngoc), cùng vào phòng UIT.
-2. Cửa sổ 1: **Esc** mở menu ở tab Thẻ SV & Tủ đồ; bấm các tab; **M** mở thẳng Bản đồ; góc trên phải có giờ Việt Nam, buổi và % khám phá.
-3. Cửa sổ 1, tab **Bạn bè**: gõ `Bao Ngoc` vào ô Thêm bạn, bấm Gửi lời mời. Tên hiện dưới "Đã gửi"; cửa sổ 2 nhận thông báo.
-4. Cửa sổ 2, tab Bạn bè: tên hiện dưới "Lời mời (1/10)". Bấm Chấp nhận: cả hai thấy nhau trong "Bạn bè (1/50)" với chấm xanh và "Phòng UIT".
-5. Thử trùng: gửi lại lời mời cho người đã là bạn, hoặc gửi chéo khi đang có lời mời chờ: thông báo từ chối, không có dòng mới.
-6. Chọn bạn trong danh sách: **Mời vào trận** (bạn nhận thông báo rủ ra sân) và **Xóa bạn**.
-7. Đóng cửa sổ 2: ở cửa sổ 1 bạn chuyển sang chấm xám "Ngoại tuyến". Mở lại, đăng nhập cùng tên, tạo phòng riêng: hiện "Phòng riêng" (không có mã).
-8. Phòng chờ trận (mục 5 bước 3): bạn bè cùng phòng đứng đầu danh sách mời, ghi "Bạn bè · đang rảnh".
-9. Từ chối một lời mời rồi gửi lại ngay từ phía người bị từ chối: phải chờ 10 phút. Gửi và hủy liên tục 4 lần: lần thứ tư bị chặn.
+1. Server and two windows as in section 5 (example names: Minh Khoa and Bao Ngoc), both in the room UIT.
+2. Window 1: **Esc** opens the menu on the Thẻ SV & Tủ đồ tab; click through the tabs; **M** opens the Bản đồ tab
+   directly; the top right shows Vietnam time, the period of the day and the exploration %.
+3. Window 1, **Bạn bè** tab: type `Bao Ngoc` in the Thêm bạn field and press Gửi lời mời. The name shows under
+   "Đã gửi"; window 2 gets a notice.
+4. Window 2, Bạn bè tab: the name shows under "Lời mời (1/10)". Press Chấp nhận: both see each other under
+   "Bạn bè (1/50)" with a green dot and "Phòng UIT".
+5. Duplicates: send a request again to someone who is already a friend, or send one back while a request is pending:
+   a refusal notice and no new line.
+6. Pick a friend in the list: **Mời vào trận** (the friend gets a notice inviting them to the court) and **Xóa bạn**.
+7. Close window 2: in window 1 the friend turns to a grey dot "Ngoại tuyến". Reopen it, log in with the same name and
+   create a private room: it shows "Phòng riêng" (no code).
+8. Match lobby (section 5, step 3): friends in the same room come first in the invite list, marked
+   "Bạn bè · đang rảnh".
+9. Decline a request, then send one back at once from the declined side: it must wait 10 minutes. Send and cancel
+   4 times in a row: the fourth is blocked.
 
-## 7. Thử các sửa đổi audit Sprint 0 và 1 (24/11/2026)
+## 7. Blocking, reporting and the moderation CLI (PD-084)
 
-1. **Không có server:** tắt server rồi chạy `godot --path game`, bấm Bắt đầu. Bảng "Không kết nối được máy chủ" hiện
-   với hai nút. Bấm **Thử lại** khi server vẫn tắt: bảng ở lại. Bật server (mục 1), bấm **Thử lại**: màn đăng nhập mở.
-2. **Xem thử:** lặp lại bước 1 nhưng bấm **Xem thử trường (không lưu)**: đi lại được, góc trên trái ghi "Ngoại tuyến ·
-   Không lưu tiến độ" (sau khi thẻ nhiệm vụ thu về chip).
-3. **Rớt mạng:** đang ở trong phòng, tắt server (Ctrl+C): bảng "Mất kết nối máy chủ" hiện, nhân vật đứng yên.
-4. **HUD:** vào phòng. Thẻ nhiệm vụ mở ở góc trên trái khoảng 4 giây, rồi thu thành chip nằm dưới bảng phòng. Không
-   có thanh emote. Mở menu (Esc) hoặc bản đồ (M): bảng phòng ẩn.
-5. **Toast:** qua cổng A: "Đã có bản đồ: nhấn M" hiện ngay dưới bảng đồng hồ, có tiếng chuông nhỏ.
-6. **Điểm chơi:** làm xong "Trở thành Uiter" trong tòa A: có tiếng nhạc ngắn, dấu "!" hiện trên đàn piano và toast
-   "Bản đồ (M) có các điểm chơi". Ra ngoài: mũi tên mép màn chỉ tới điểm chơi gần nhất chưa ghé. Mở bản đồ: bốn ô
-   vuông xanh, chú giải có "Điểm chơi". Đăng nhập lại bằng tài khoản đó: không còn thẻ nhiệm vụ và không có mũi tên.
-7. **Phím debug:** vào Ném bóng, lăn chuột và bấm P, F, −; rời sân: campus vẫn 1:1, không có lớp màu hồng.
-8. **Phóng hình (Sprint 2):** kéo cửa sổ game nhỏ hơn 1280×720: game lấp chiều cao cửa sổ thay vì co về 640×360 ở
-   giữa. Kéo to lại: về 2×, pixel đều. Trong Esc → Cài đặt, **Toàn màn hình** bật và tắt chế độ toàn màn hình.
-9. **Bản đồ (Sprint 2):** mở bản đồ (M) rồi đi lại: không giật; ra khỏi tòa A không khựng.
-10. **Mở đầu (Sprint 3):** màn tiêu đề ghi **UITERS** trên bảng gỗ, nền là cổng A lia chậm; bảng tên rơi xuống, phụ đề
-   tự gõ, thỉnh thoảng một vệt sáng chạy qua chữ. Bấm **Bắt đầu**: hai dải tối đóng lại rồi game mở. Màn đăng nhập
-   hiện trên cảnh game, không còn cổng vẽ bằng khối.
-11. **Tòa A (Sprint 3):** vào tòa A: sàn đá mài, tường có chân tường, thảm xanh từ cửa tới quầy; An và Huy cao bằng
-   nhân vật của bạn (16×32), mặc áo UIT.
-12. **Lớp học (Sprint 3):** vào lớp CLC: sàn gạch bóng có ron, tường trước có chân tường, cửa sổ có khung và vệt
-   sáng, rèm có nếp. Ngồi vào ghế, bấm **Vào học ngay**: câu 1 hiện ngay. Chọn một đáp án: ba ô còn
-   lại chuyển xám đặc, không trong suốt. Hai người cùng ngồi: phải cả hai bấm, dòng dưới nút ghi "1/2 bạn sẵn sàng".
-13. **Thử thách ngày (Sprint 4):** làm xong "Trở thành Uiter": sau dòng "Hoàn thành", góc trên trái có chip **Thử thách**;
-   bấm Tab: thẻ "Thử thách hôm nay", "Đã xong 0/3" và ba dòng có tiến độ. Chơi một trò có trong danh sách (ví dụ đấu
-   máy bóng đá một trận): về campus thẻ tự mở, dòng đó ghi "· Xong". Xong cả ba: toast "Xong thử thách hôm nay · danh
-   hiệu Chăm chỉ" và nhãn **Chăm chỉ** hiện trên bảng tên; người chơi khác trong phòng cũng thấy.
-14. **Trận đấu máy (Sprint 4):** đấu máy bóng rổ hoặc bóng đá khi đang online, rồi chạy
-   `python tools/playtest_report.py --db <đường dẫn uiters.db>`: trận vừa chơi có trong bảng "Đấu với máy".
-15. **Lớp học C7:** các bước chơi thử ở [CLASSROOM.md](CLASSROOM.md) mục 14.3: Sổ điểm ở sảnh chờ, "Đã lưu" và bảng xếp
-   hạng ở màn kết quả, tổng tuần cộng dồn.
-16. **Lớp học C4:** các bước chơi thử hiệp 2 ở [CLASSROOM.md](CLASSROOM.md) mục 14.4.
-17. **Lớp học C6:** các bước chơi thử thầy Biến, câu vàng, điểm danh và bục ở [CLASSROOM.md](CLASSROOM.md) mục 14.5.
-18. **Âm thanh:** bấm và di chuyển giữa các nút có tiếng; Ném bóng có tiếng ném, chạm vành, vào lưới. Thanh "Hiệu ứng"
-   trong Cài đặt chỉnh được âm lượng các tiếng này.
+1. Two windows in the room UIT as in section 6. Window 1: click window 2's player, press **Ẩn tin**: window 2's
+   messages no longer show in window 1 (log and bubble); **Hiện tin** brings them back.
+2. Window 1: **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
+   cannot send window 1 a friend request ("Không gửi được tới người này"). Window 1's Bạn bè tab lists window 2 under
+   "Đã chặn"; **Bỏ chặn** lifts it.
+3. Window 2 says something, then window 1 reports it (**Báo cáo**, a reason): "Đã gửi báo cáo…".
+4. With the server's database (the server may keep running):
+
+   ```sh
+   godot --headless --path game res://scenes/net/server_main.tscn -- --db <file> --mod reports
+   godot --headless --path game res://scenes/net/server_main.tscn -- --db <file> --mod mute <account> 1
+   ```
+
+   `reports` shows the report with the room's chat; `find <name>` gives an account id; after `mute`, that player's next
+   message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login. On the VPS the
+   same commands run through `deploy/ctl.sh mod <command>`.
+
+## 8. Meeting invitations (PD-085)
+
+1. Two windows in the room UIT. Window 1: click window 2's player; the card says "Cùng ngành" when both chose the same
+   major. Press **Rủ chơi**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
+2. Window 2 gets the card "… rủ bạn ra sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads "… đang tới";
+   window 2's quest arrow points at the court, and "Đã tới chỗ hẹn" shows on arrival. **Bỏ qua** gives "… chưa rảnh".
+3. **Chỗ mình** points window 2 at window 1's player, following it as it walks.
+
+## 9. Private messages (PD-086)
+
+1. Two windows that are friends (section 6); window 2 creates a private room. Window 1, Bạn bè tab: pick window 2's
+   name, **Nhắn riêng**: the menu closes and the chat opens with "Nhắn riêng cho …". Type and press Enter: window 1
+   reads "→ …: …" and window 2 "… (riêng): …" in the accent colour, though they are in different rooms. Esc ends it.
+2. Close window 2 and write again: "Bạn ấy không còn trực tuyến". While a request waits, the Bạn bè tab has a dot.
+
+## 10. Bench seats (PD-087)
+
+1. Two windows in the room UIT; both walk to a bench (Tòa B, C or E). Window 1 presses **E** on "Ngồi": window 2 sees
+   window 1's player sit. Window 2 sits on the other seat; their bubbles now stay twice as long.
+2. A move key gets up; going into a building gets up too.
+
+## 11. Remembered login, Đổi phòng and Đăng xuất (PD-088)
+
+1. Server with `--dev-login`, one desktop window, in the room UIT. **Esc → Cài đặt → Đổi phòng**: the room screen opens
+   over the game with **Quay lại**; Quay lại gives the controls back in the same room. Đổi phòng again, then
+   **Tạo mã phòng**: the player is in a new private room and the room panel shows its code.
+2. Đổi phòng, then **Vào phòng**: back in the room UIT; the private room closes at once (the server log shows it).
+3. **Esc → Cài đặt → Đăng xuất**: the button asks "Bấm lần nữa để thoát"; the second press returns to the title screen.
+   No "Mất kết nối" screen shows.
+4. Remembered login needs the Web build (section 3): log in, reload the page, press **Bắt đầu**: the room screen opens
+   without the login screen. Press **Đăng xuất** on the room screen, reload, **Bắt đầu**: the login screen opens.

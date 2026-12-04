@@ -112,6 +112,7 @@ func _start_match() -> void:
 	var packed := load(MATCH) as PackedScene
 	var game := packed.instantiate() as BadmintonVersusScreen
 	game.settings_path = settings_path
+	game.touch_enabled = TouchSettings.is_enabled(settings)
 	_swap(game)
 	game.match_finished.connect(_show_result)
 	game.leave_requested.connect(close)
@@ -127,8 +128,10 @@ func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
 	if _net != null:
 		_net.finish_round(BadmintonScoreGame.GAME, summary)
+	var looks: Array = (screen as BadmintonVersusScreen).team_looks if screen is BadmintonVersusScreen else []
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
+	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
 	result.call(&"focus_default")
@@ -136,6 +139,8 @@ func _show_result(summary: Dictionary) -> void:
 
 func _show(path: String) -> Control:
 	var next := (load(path) as PackedScene).instantiate() as Control
+	if next.has_method(&"set_touch_enabled"):
+		next.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 	_swap(next)
 	return next
 

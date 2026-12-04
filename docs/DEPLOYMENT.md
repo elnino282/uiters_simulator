@@ -32,13 +32,21 @@ stack "uiters" (deploy/compose.yaml)
 - **Limits:** server 1.5 CPU / 768 MB, caddy 0.5 / 128 MB, cloudflared 0.5 / 128 MB. Measured idle: server ≈ 49 MB,
   caddy ≈ 10 MB. `restart: unless-stopped`; health checks on both. Logs use the daemon default (`local`, 10 MB × 3).
 
-## 2. One-time setup (done 2026-11-24)
+### Build from CI
+
+`deploy/build.sh <stage_dir> <version>` is the build half of `deploy.sh`: the "Web Hosted" export (precompressed), the
+"Linux Server" export and `VERSION`. `deploy.sh` calls it before uploading. The **Release build** workflow
+(`.github/workflows/build.yml`) runs the same script on every push to `main` (or by hand from the Actions tab) and keeps
+the result as the artifact `uiters-<version>` for 14 days, so an export problem shows up on merge, not at deploy time.
+Deploying is still `deploy/deploy.sh` from the Mac.
+
+## 2. One-time setup
 
 - Mac: Godot 4.7.2 at `~/Downloads/Godot.app`; export templates 4.7.2 with `web_*` and `linux_*.x86_64`
   (official `Godot_v4.7.2-stable_export_templates.tpz`, SHA-512 checked). `brotli` (Homebrew) is optional.
 - `~/.ssh/config` host `vps` with key login as `quynhdev` (docker group, no sudo needed).
-- G12 (2026-11-28): the first start of a G12 server migrates the database to schema 5 in place (new `drl_events` table and
-  three `players` columns; every row is kept). The deploy's own backup runs first; keep it until the new build is checked.
+- A build with a newer `AccountStore.SCHEMA_VERSION` migrates the database in place on its first start (every row is
+  kept). The deploy's own backup runs first; keep it until the new build is checked.
 - VPS: `~/apps/uiters` is created by the first deploy; the first deploy also adds the backup line to the user crontab.
 
 ## 3. Everyday commands (from the repository root on the Mac)
@@ -51,6 +59,7 @@ stack "uiters" (deploy/compose.yaml)
 | Backup the database now | `deploy/ctl.sh backup` |
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first) |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
+| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` (`unmute`, `unban`) |
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> |
 
 What `deploy.sh` does: checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → precompresses
@@ -73,7 +82,7 @@ read, restore the `pre-<version>` backup taken by that deploy.
 
 ## 5. Go public (Cloudflare Tunnel)
 
-**Current setup (2026-11-24).** Domain `vinci-048.tech` (registrar Namify/get.tech) uses Cloudflare nameservers
+**Current setup.** Domain `vinci-048.tech` (registrar Namify/get.tech) uses Cloudflare nameservers
 `brian.ns.cloudflare.com` / `tori.ns.cloudflare.com`; the two `google-site-verification` TXT records were
 copied into the Cloudflare zone; the dead root A record (`35.197.138.227`) and `www` were removed on request. Remotely managed tunnel `uiters-vps`
 routes `uiters.vinci-048.tech` → `http://caddy:80` (anything else → 404); DNS `uiters` is a proxied CNAME to
@@ -86,10 +95,7 @@ and `rollback.sh` purge the zone cache after a healthy switch, using `CF_ZONE_ID
 `uiters-vps-cache-purge`: Zone → Cache Purge on `vinci-048.tech` only) from `.env`. Without them the purge is skipped
 with a log line. Other zone settings: Always Use HTTPS on.
 
-The steps below are how it was done, for a rebuild.
-
-
-Needs: a domain on Cloudflare and the project owner's approval after staging.
+The site is public at `https://uiters.vinci-048.tech`. The steps below rebuild this setup.
 
 1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → create a tunnel (connector: Docker). Copy its token.
    Public hostname: `<sub>.<domain>` → service `HTTP` `caddy:80`.
@@ -103,7 +109,7 @@ Needs: a domain on Cloudflare and the project owner's approval after staging.
 
 To go private again: remove `COMPOSE_PROFILES=public` from `.env` and re-activate (step 2).
 
-## 6. Checks done on staging (2026-11-24)
+## 6. Checks done
 
 - Containers healthy; `index.wasm` served as `application/wasm` with `Content-Encoding: br` (39.5 MB → 6.9 MB;
   gzip 10.1 MB for clients without brotli); a repeat request answers 304.
@@ -113,12 +119,35 @@ To go private again: remove `COMPOSE_PROFILES=public` from `.env` and re-activat
 - Backup is a consistent SQLite copy (`PRAGMA integrity_check` = ok); restore round-trip worked.
 - Cockpit, Portainer (local and tailnet), SSH and Tailscale answered after every deploy; port 8080 is closed on the LAN.
 
-Not checked yet: Google sign-in, rooms and chat between two tabs (needs a UIT test account), frame rate on a visible
-browser window, public access through the tunnel.
+Public access through the tunnel works (`/VERSION` answers on the public hostname). Not checked yet: Google sign-in,
+rooms and chat between two tabs on the public site (needs a UIT test account), frame rate on a visible browser window.
 
 ## 7. Known limits
 
-- No client/server version check: a tab left open across a deploy keeps the old client until reloaded.
+- A tab left open across a deploy keeps the old client. When the deploy raised `NetProtocol.VERSION` (PD-082) that
+  tab is refused and told to reload; a deploy that changes no RPC leaves the old client running until reloaded.
 - The VPS is a laptop on home Wi-Fi: uptime depends on power and Wi-Fi (lid close is ignored, it runs on AC).
+- `deploy/ctl.sh mod` runs the server binary inside the running container as `-- --db /data/uiters.db --mod <command>`:
+  the binary runs the command and quits before it listens. (An exported build ignores `--script`: run that way it
+  started a second server that could not listen and never quit.) A ban stops the next login and mutes the player at
+  once; there is no kick.
 - Backups live on the same disk. Copy them off the machine from time to time:
   `rsync -a vps:apps/uiters/backups/ ~/Backups/uiters/`.
+
+## 8. Android debug APK (USB testing, without Google OAuth)
+
+- **Export preset (`game/export_presets.cfg`, `[preset.4]` `"Android"`):** `arm64-v8a`, `INTERNET` permission, immersive
+  landscape (`window/handheld/orientation=4`, `keep_screen_on.mobile=true`, `import_etc2_astc=true`), excluding `tests/*`,
+  `scenes/tests/*`, and `addons/godot-sqlite/*`. Signing keys and passwords are never stored in `export_presets.cfg`;
+  debug builds use the local Godot Editor debug keystore (`debug.keystore`).
+- **Server URL:** debug builds default to `ws://127.0.0.1:9080` for local `--dev-login` server testing over USB. Adding
+  the custom feature `android_hosted` selects `uiters/network/server_url.android_hosted="wss://uiters.vinci-048.tech/ws"`
+  automatically via `ProjectSettings.get_setting_with_override()`. Without `--dev-login` (until native Google OAuth is
+  integrated), `LoginScreen` offers `"Xem thử trường (không lưu)"` offline exploration.
+- **Local build & USB install (Windows):**
+  ```powershell
+  adb reverse tcp:9080 tcp:9080
+  godot --headless --path game --editor --quit
+  godot --headless --path game --export-debug "Android" ../builds/android/uiters_debug.apk
+  adb install -r builds/android/uiters_debug.apk
+  ```

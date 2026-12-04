@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_toa_c_stair_gate_green_down_v01.png" id="1_tex"]
+
+[node name="StairGateGreenDown" type="Node2D"]
+metadata/note = "Stair marker going down (owner, chat 2026-12-04): the same green bar, the steps behind it falling away and a plate with a down arrow, at stair A and at the head of the tower B flights on T2 and T3. The floor's wall under it is its collision; the LevelExit in front of it takes the player down. Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_c_stair_gate_green_down_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-28, -20)

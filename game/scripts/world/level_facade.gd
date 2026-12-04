@@ -34,6 +34,8 @@ extends Node
 @export var play_spots: Array[Interactable] = []
 ## The classroom's NPC classmates (PD-067), if this level is the classroom.
 @export var classroom_crowd: ClassroomCrowd
+## The benches' seats (chat audit P2-3), if this level has benches.
+@export var bench_seats: BenchSeats
 ## Decorations of seasonal events (G12e, PD-077), shown while the server says their event runs.
 @export var decorations: Array[SeasonalDecor] = []
 
@@ -64,9 +66,13 @@ func set_inspection_enabled(on: bool) -> void:
 		camera.set_process_unhandled_input(on)
 
 
-## The door that leads to `target_level`, else the first door (an interior's way out), or null.
+## The door that leads to `target_level`, directly or through the levels behind it (LevelExit.leads_to), else the
+## first door (an interior's way out), or null.
 func exit_to(target_level: StringName) -> LevelExit:
 	for door in exits:
 		if door.target_level == target_level:
+			return door
+	for door in exits:
+		if door.leads_to.has(target_level):
 			return door
 	return exits[0] if not exits.is_empty() else null

@@ -40,9 +40,10 @@ func run_tests() -> void:
 func _test_data() -> void:
 	var quest := gameplay.quest_tracker.quests()[0]
 	check_eq(quest.objectives.map(func(o: QuestObjective) -> StringName: return o.target_id),
-			[&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"], "Gate, An, Huy")
+			[&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff", &"loc_toa_a_piano"], "Gate, An, Huy, the piano")
+	check_eq(quest.objectives[3].kind, QuestObjective.Kind.VISIT, "The last step is a visit: nothing to play, nothing to fail")
 	check_eq(quest.objectives.map(func(o: QuestObjective) -> StringName: return o.level()),
-			[&"level_campus", &"level_toa_a", &"level_toa_a"], "The card and polo steps are inside Tòa A")
+			[&"level_campus", &"level_toa_a", &"level_toa_a", &"level_toa_a"], "The card, polo and piano steps are inside Tòa A")
 	check_eq(quest.objectives[1].give_items, [GameState.STUDENT_CARD] as Array[StringName], "An gives the student card")
 	check_eq(quest.objectives[1].take_items, [GameState.ADMISSION_LETTER] as Array[StringName], "and keeps the letter")
 	check_eq(quest.objectives[2].give_items, [&"item_uit_shirt", &"item_freshman_cap"] as Array[StringName], "Huy gives the polo and the cap")
@@ -128,12 +129,23 @@ func _test_chain() -> void:
 	check(prompt.visible and prompt.text.contains("Huy"), "The prompt names Huy")
 	await _talk_through()
 	check(state.items.has(&"item_uit_shirt") and state.items.has(&"item_freshman_cap"), "Huy gives the polo and the cap")
-	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "The quest is complete")
 	check(doll.look.get_id(&"top") == &"uit_polo" and doll.look.lanyard, "The polo is worn at once, over the lanyard's card")
+	# The last step walks the player to the first thing to play: the piano in this lobby.
+	var piano := inside.minigame_entries[0]
+	var spot := inside.locations.get_location_anchor(&"loc_toa_a_piano")
+	check(state.status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and state.step_of(QUEST_ID) == 3, "After Huy the piano step is current")
+	check(spot != null and gameplay.objective_pointer.target == spot, "The guidance points at the spot in front of the piano")
+	check(hud.text.contains("Tới cây đàn ở sảnh tòa A"), "HUD: Tới cây đàn ở sảnh tòa A")
+	check(not gameplay.play_spots.touring, "The tour of the play spots waits for the quest")
+	await _stand(spot.global_position + Vector2(18, 30))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED),
+			"Reaching the piano completes the quest, a step short of the bench too")
+	await _stand(spot.global_position)
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
+	check(prompt.visible and prompt.text.contains(piano.prompt), "There the prompt offers the piano")
 	await ticks(2)
-	# With the quest done the tour of the play spots starts (audit 2026-11-24): the piano is in this lobby.
-	check(gameplay.play_spots.touring and gameplay.objective_pointer.target == inside.minigame_entries[0], "With the quest done the guidance points at the piano")
+	# With the quest done the tour of the play spots starts (audit 2026-11-24); the piano, where the player stands, is seen.
+	check(gameplay.play_spots.touring and gameplay.play_spots.is_seen(piano), "With the quest done the tour starts and counts the piano as seen")
 	var notices := PackedStringArray()
 	for i in 60:
 		if toast.visible and not notices.has(toast.current()):
@@ -143,6 +155,7 @@ func _test_chain() -> void:
 			break
 	check(notices.has(Toast.ITEM_FORMAT % "Mũ tân sinh viên"), "A notice names the freshman cap (%s)" % [notices])
 	check(notices.has(Toast.PLAY_SPOTS), "A notice says the map marks the play spots (%s)" % [notices])
+	await _stand(huy.global_position + Vector2(0, 30))
 	await _talk_through()
 	check(state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "Talking to Huy again changes nothing")
 

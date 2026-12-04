@@ -6,10 +6,11 @@ extends SceneTreeTest
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const OVERLAYS: Array[String] = ["FootballPitchGround", "BasketballCourtMarkings1", "BasketballCourtMarkings2"]
-## Overlay -> [minigame entry at the court centre, generated court node that gives the court's rotation].
+## Overlay -> [the court's ground v02 centre (CAMPUS_REFERENCE.md; the entry stands at the court's sign since
+## 2026-12-02), generated court node that gives the court's rotation].
 const COURTS := {
-	"BasketballCourtMarkings1": ["World/BasketballCourts/Court1", "Phase02/GroundLayer/court_or_plaza_f087a84d"],
-	"BasketballCourtMarkings2": ["World/BasketballCourts/Court2", "Phase02/GroundLayer/court_or_plaza_ea31bca0"],
+	"BasketballCourtMarkings1": [Vector2(478, -1886), "Phase02/GroundLayer/court_or_plaza_f087a84d"],
+	"BasketballCourtMarkings2": [Vector2(324, -2032), "Phase02/GroundLayer/court_or_plaza_ea31bca0"],
 }
 const COURT_IDS: Array[String] = ["court_or_plaza_f087a84d", "court_or_plaza_ea31bca0"]
 const EDGE_CLEARANCE := 16.0
@@ -43,12 +44,11 @@ func _test_overlays() -> void:
 func _test_court_markings() -> void:
 	for overlay_name: String in COURTS:
 		var overlay := main.get_node_or_null(overlay_name) as Node2D
-		var entry := main.get_node_or_null(COURTS[overlay_name][0]) as Node2D
 		var court := main.get_node_or_null(COURTS[overlay_name][1]) as Node2D
-		if overlay == null or entry == null or court == null:
-			check(false, "%s, its court entry and its court exist" % overlay_name)
+		if overlay == null or court == null:
+			check(false, "%s and its court exist" % overlay_name)
 			continue
-		check(overlay.global_position.distance_to(entry.global_position) <= 1.0, "%s is centred on its court" % overlay_name)
+		check(overlay.global_position.distance_to(COURTS[overlay_name][0]) <= 1.0, "%s is centred on its court" % overlay_name)
 		check(is_equal_approx(overlay.global_rotation, court.global_rotation), "%s is turned like its court" % overlay_name)
 		check(overlay.get_node("Hoops").get_child_count() == 2, "%s has a hoop stand at each end" % overlay_name)
 		var band := overlay.get_node("Surface/Band") as Polygon2D

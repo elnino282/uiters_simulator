@@ -1,0 +1,575 @@
+{
+  "schema_version": 1,
+  "asset_id": "char_paperdoll_v03",
+  "kind": "character",
+  "status": "approved",
+  "description": "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 288,
+    "height": 128,
+    "frame_width": 24,
+    "frame_height": 32
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/.",
+  "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+  "reviewer": "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) approved in chat by project owner (elnino282, 2026-11-29).",
+  "files": [
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_freshman_cap.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_grad_cap.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_guard_cap.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_headband.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_headphones.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_helmet_uit.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_santa_hat.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_bag_uit_red.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_bag_uit_yellow.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_body.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_jeans.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_kaki.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_skirt_navy.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_slacks_navy.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_round.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_square.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_bun.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_bun_capped.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_curly.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_curly_capped.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver_capped.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_long.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_long_capped.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_ponytail.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_ponytail_capped.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_short.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_short_capped.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_side_part.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_side_part_capped.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_diploma.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_lecture_notes.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_power_strip.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_thesis.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_uit_folder.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_lanyard.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_lanyard_intern.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_club_shirt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_faculty_shirt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_grad_gown.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_guard_uniform.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_hoodie.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_lecturer_vest.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_mhx.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_raincoat.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_shirt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_tee.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_uit_polo.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_xyt.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_youth_union.png",
+      "role": "production",
+      "dimensions": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/data/avatar/avatar_catalog.tres"
+  ]
+}

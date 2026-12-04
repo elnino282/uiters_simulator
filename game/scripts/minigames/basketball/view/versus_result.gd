@@ -3,6 +3,7 @@ extends Control
 ## 19 · Kết quả trận + Elo (G8; v2 G8R, Figma 109:642, half scale). Left: "Thắng!" or "Thua!", the score between the
 ## two teams' chips, the statistics of the player and of the opponent side by side (Điểm, Ném vào / ném, Ném 3 điểm,
 ## Úp rổ, Siêu ném, Cướp, Chặn), Đấu lại and Rời sân.
+## Each chip has its side's athlete head beside it (AthleteFace, show_faces; character sync S4), the winner's with a star.
 ## Right, for a rated match (G9): the Elo change, the player's rank and the top five of the Elo leaderboard with the
 ## player's own row lit (below the five when outside them). A match against the computer is not rated: the right side
 ## is hidden and one line says so. Esc leaves. A view only: VersusWiring listens to its signals.
@@ -23,7 +24,7 @@ const MORE := "···"
 const YOU := "Bạn"
 const OPPONENT := "Đối thủ"
 ## The statistics: the row's node prefix and how its value reads from a stats dictionary.
-const STAT_ROWS := [&"Points", &"Shots", &"Threes", &"Dunks", &"Supers", &"Steals", &"Blocks"]
+const STAT_ROWS: Array[String] = ["Points", "Shots", "Threes", "Dunks", "Supers", "Steals", "Blocks"]
 const GOOD := Color("527a49")
 ## Elo gained and lost, on the ink box.
 const ELO_UP := Color("a4bb72")
@@ -41,15 +42,26 @@ const ARROW: PackedStringArray = [
 ## Top of the arrow inside its 16 px line, so it sits at the digits' middle.
 const ARROW_TOP := 5
 
-## How each STAT_ROWS row reads from a stats dictionary: "" is the side's score, "a/b" reads "a/b", any other key its
-## count. Another minigame's result (head football, PD-066) sets its own keys and row names in its inherited scene.
-@export var stat_keys: PackedStringArray = ["", "makes/shots", "threes", "dunks", "supers", "steals", "blocks"]
+## The `stat_keys` entry for the side's score.
+const SCORE_KEY := "score"
+## Basketball's keys, the default of `stat_keys`. Both lists are typed Arrays with constant defaults, and no key is "":
+## the Godot 4.7.2 Web export dropped the football and badminton results' PackedStringArray overrides (a 7-entry list
+## like the default, or one holding ""), so their tables fell back to basketball's keys and showed zeros.
+const STAT_KEYS: Array[String] = [SCORE_KEY, "makes/shots", "threes", "dunks", "supers", "steals", "blocks"]
+
+## How each `stat_rows` row reads from a stats dictionary: SCORE_KEY is the side's score, "a/b" reads "a/b", any other
+## key its count. Another minigame's result (head football, PD-066) sets its own keys and row names in its inherited scene.
+@export var stat_keys: Array[String] = STAT_KEYS
+## The table's rows (node prefixes, one per `stat_keys` entry). An inherited scene that adds a row lists it here.
+@export var stat_rows: Array[String] = STAT_ROWS
 
 var _elo_colour := ELO_UP
 var _row_padding := StyleBoxEmpty.new()
 
 
 func _ready() -> void:
+	(%RedFace as Control).hide()
+	(%GreenFace as Control).hide()
 	(%Rematch as Button).pressed.connect(rematch_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
 	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
@@ -77,6 +89,8 @@ func show_result(summary: Dictionary) -> void:
 	var score: Array = summary.score
 	var me := maxi(my_team, 0)
 	var heading := %Heading as Label
+	for team in 2:
+		(get_node("%RedFace" if team == 0 else "%GreenFace") as AthleteFace).star = int(summary.winner) == team
 	if int(summary.winner) == my_team:
 		heading.text = WON
 		heading.add_theme_color_override(&"font_color", GOOD)
@@ -87,9 +101,9 @@ func show_result(summary: Dictionary) -> void:
 	(%Opponent as Label).text = str(summary.get("opponent", OPPONENT))
 	var mine := _stat_values(summary.get("stats", {}), int(score[me]))
 	var theirs := _stat_values(summary.get("opponent_stats", {}), int(score[1 - me]))
-	for i in STAT_ROWS.size():
-		(get_node("%%%sValue" % STAT_ROWS[i]) as Label).text = mine[i]
-		(get_node("%%%sTheirs" % STAT_ROWS[i]) as Label).text = theirs[i]
+	for i in stat_rows.size():
+		(get_node("%%%sValue" % stat_rows[i]) as Label).text = mine[i]
+		(get_node("%%%sTheirs" % stat_rows[i]) as Label).text = theirs[i]
 	var rated := bool(summary.get("rated", false))
 	(%EloColumn as Control).visible = rated
 	(%Unrated as Label).visible = not rated
@@ -98,6 +112,16 @@ func show_result(summary: Dictionary) -> void:
 	(%EloAfter as Label).hide()
 	(%EloRank as Label).hide()
 	_clear_rows()
+
+
+## The two sides' looks [red, green] as the match showed them: their heads beside the chips. Until then (or for a
+## side with no look) the head is hidden.
+func show_faces(looks: Array) -> void:
+	for team in 2:
+		var face := get_node("%RedFace" if team == 0 else "%GreenFace") as AthleteFace
+		var look: AvatarLook = looks[team] if team < looks.size() and looks[team] is AvatarLook else null
+		face.show_look(look, team)
+		face.visible = look != null
 
 
 ## The server's answer for a rated match (G9): the player's Elo before and after, and the Elo leaderboard
@@ -130,11 +154,11 @@ func show_elo(before: int, after: int, board: Dictionary) -> void:
 		rows.add_child(_row(own_rank, YOU, int(own.score), true))
 
 
-## One column of the statistics, in STAT_ROWS order.
+## One column of the statistics, in `stat_rows` order.
 func _stat_values(stats: Dictionary, points: int) -> PackedStringArray:
 	var values := PackedStringArray()
 	for key in stat_keys:
-		if key.is_empty():
+		if key == SCORE_KEY:
 			values.append(str(points))
 		elif "/" in key:
 			var pair := key.split("/")

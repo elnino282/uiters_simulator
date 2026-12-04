@@ -75,7 +75,8 @@ func overhead() -> OverheadLabels:
 
 func _physics_process(_delta: float) -> void:
     var direction: Vector2 = Vector2.ZERO
-    if controls_enabled:
+    # Seated (a bench, a desk) the body stays put: BenchSeats gets the player up first.
+    if controls_enabled and not is_sitting():
         direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     velocity = direction * move_speed
     move_and_slide()

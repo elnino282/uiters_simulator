@@ -4,7 +4,7 @@ Date 2026-11-10. Branch `audit/campus-phase2` (main at `9afcf24`, with the Cante
 docs). Scene audited: `game/scenes/main/main.tscn`. **No scene, sprite, tileset or gameplay file was
 changed.** This report proposes fixes; none is implemented. Phase 3 needs approval per PR.
 
-Inputs: [LAYOUT_REVIEW](../docs/campus/LAYOUT_REVIEW.md), [CONFLICTS](../docs/campus/CONFLICTS.md),
+Inputs: [LAYOUT_REVIEW](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/campus/LAYOUT_REVIEW.md), [CONFLICTS](../docs/campus/CONFLICTS.md),
 [APPEARANCE_EVIDENCE](../docs/campus/APPEARANCE_EVIDENCE.md), owner decisions of 2026-11-10 (campus as of
 August 2026; keep 11 px/m; per-building, evidence-gated moves; Tòa E stays; B/E size not for the slice).
 

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Builds one release into a folder: the "Web Hosted" export (precompressed) and the "Linux Server" export.
+#   deploy/build.sh <stage_dir> <version>
+# deploy/deploy.sh calls it on the Mac before uploading; .github/workflows/build.yml calls it on every push to main and
+# keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed).
+# Writes <stage>/web (index.html/.wasm/.pck/.js, their .gz and, with brotli installed, .br; opening/logo.png;
+# VERSION), <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
+set -euo pipefail
+
+stage="${1:?usage: deploy/build.sh <stage_dir> <version>}"
+ver="${2:?usage: deploy/build.sh <stage_dir> <version>}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+GODOT="${GODOT:?set GODOT to the Godot 4.7.2 editor}"
+
+cd "$ROOT"
+mkdir -p "$stage/web" "$stage/server"
+
+echo "== export Web Hosted"
+"$GODOT" --headless --path game --export-release "Web Hosted" "$stage/web/index.html" >"$stage/export-web.log" 2>&1 \
+	|| { tail -20 "$stage/export-web.log"; exit 1; }
+echo "== export Linux Server"
+"$GODOT" --headless --path game --export-release "Linux Server" "$stage/server/uiters_server.x86_64" >"$stage/export-server.log" 2>&1 \
+	|| { tail -20 "$stage/export-server.log"; exit 1; }
+for f in index.html index.wasm index.pck index.js; do [[ -s "$stage/web/$f" ]] || { echo "missing web/$f" >&2; exit 1; }; done
+[[ -s "$stage/server/uiters_server.pck" ]] || { echo "missing server pck" >&2; exit 1; }
+rm -f "$stage"/export-*.log
+# The loading screen of web/shell.html shows the boot splash's own logo.
+mkdir -p "$stage/web/opening"
+cp game/assets/ui/boot/ui_logo_uit_mark_v02.png "$stage/web/opening/logo.png"
+
+echo "== precompress (brotli + gzip)"
+for f in "$stage"/web/*.{wasm,pck,js,html}; do
+	gzip -9 -k -n "$f"
+	if command -v brotli >/dev/null; then brotli -q 11 -k "$f"; fi
+done
+echo "$ver" > "$stage/web/VERSION"
+echo "$ver" > "$stage/VERSION"
+du -sh "$stage/web" "$stage/server"

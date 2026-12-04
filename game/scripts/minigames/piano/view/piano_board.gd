@@ -60,7 +60,7 @@ func _show_rows() -> void:
 		return
 	var period: Dictionary = _board.get(tab(), {})
 	var top: Array = period.get("top", [])
-	show_status(EMPTY if top.is_empty() else "")
+	show_status(EMPTY if top.is_empty() else BoardRival.text(_board))
 	for entry: Dictionary in top:
 		rows.add_child(_row(int(entry.rank), str(entry.name), int(entry.score), bool(entry.get("mine", false))))
 	var own: Dictionary = period.get("own", {})

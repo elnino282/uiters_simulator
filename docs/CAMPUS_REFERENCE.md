@@ -9,7 +9,7 @@ them is a claim about the real campus:
 |---|---|---|
 | `loc_gate_a_arrival` | (-4, -150) | Just inside Gate A spawn; convenience point |
 | `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
-| `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; since PR 1.1 behind the Chapter 1 card desk (below) |
+| `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; now behind the card desk (below) |
 | `npc_student_binh` | (-466, -2262) | Beside `loc_cafe_voi`, in front of the Canteen (VS4, 2026-11-11); game choice, not a campus claim |
 | `npc_student_chi` | (-1094, -2178) | Ambient, by `loc_nha_an_door` (VS4, 2026-11-11); game choice, not a campus claim |
 
@@ -26,7 +26,7 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 `loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
 player is hidden behind the building there. No quest uses the point.
 
-Chapter 1 placements (decided 2026-11-11, PD-036; built in PR 1.1):
+Card desk placements (decided 2026-11-11):
 
 | ID | Position | Basis |
 |---|---|---|
@@ -37,15 +37,60 @@ Tòa A door and interior (G5a, 2026-11-16, game-only and unverified):
 | ID | Position | Basis |
 |---|---|---|
 | `World/ToaADoor` (`door_toa_a`), spawn `World/Spawns/toa_a_door` | door (-712, -728), spawn (-712, -706) | The middle of the Tòa A facade where the forecourt path meets the plaza, chosen because the path leads there. The art shows glass at ground level but no verified entrance. |
-| `level_toa_a`: `loc_toa_a_lobby`, `loc_toa_a_counter`, An and Huy | interior px: lobby (0, 64), counter (0, -24), An (-12, -62), Huy (12, -62) | A greybox lobby with one counter for the student card and the UIT polo (GDD §2a). The real room or counter in Tòa A that hands these out is **not found** (GDD §2a [MỞ]); the 360 scene 07 lobby (wood panels, red carpet) is not copied. Since audit Sprint 3 the floor, walls, carpet and doorway carry code-drawn art (terrazzo, plaster with a wainscot, a blue runner); these surfaces are a game choice, **not verified** against the real lobby. |
+| `level_toa_a`: `loc_toa_a_lobby`, `loc_toa_a_counter`, `loc_toa_a_piano`, An and Huy | interior px: lobby (0, 64), counter (0, -24), piano spot (120, -64), An (-12, -62), Huy (12, -62) | A greybox lobby with one counter for the student card and the UIT polo (GDD §2a). The real room or counter in Tòa A that hands these out is **not found** (GDD §2a [MỞ]); the 360 scene 07 lobby (wood panels, red carpet) is not copied. Since audit Sprint 3 the floor, walls, carpet and doorway carry code-drawn art (terrazzo, plaster with a wainscot, a blue runner); these surfaces are a game choice, **not verified** against the real lobby. |
 | `World/Piano` (`piano_toa_a`, place `loc_piano_toa_a`) in `level_toa_a` | interior px: entry (120, -80), piano against the back wall right of the lobby, between the doors drawn as A116 and A118; server box `Rect2(96, -96, 48, 24)` (`data/minigames/piano/piano_places.tres`) | **Place verified:** the piano stands on the ground floor of Tòa A in front of rooms A116–A118: cs.uitmap.site 360 scene "Phía trước phòng A116 - A118", viewed 2026-11-17, and the owner's own statement that day (wood-panelled wall, two double glass doors, a black upright piano with a green cloth between them, red carpet towards the A–E courtyard). **Game-only:** where that hall lies inside the greybox lobby, its size and the door positions. `identity_verified = true`, `placement_verified = false`. The room labels A116 and A118 come from the scene's title. |
 
 Tòa C classroom door and interior (C1, PD-067, 2026-11-23, game-only and unverified):
 
 | ID | Position | Basis |
 |---|---|---|
-| `World/ToaCClassroomDoor` (`door_toa_c_classroom`), spawn `World/Spawns/toa_c_door` | door (-214, -1906), spawn (-210, -1884) facing south | In the west opening of the open Tòa C lobby, just north of the `loc_toa_c_door` trigger (-207, -1890), so the door reads as "going into Tòa C". Which floor and which room the CLC classroom is (UIT Tour 360 "Phòng học CLC nhà C") is **not verified**; the door stands for the whole way up. |
+| `World/ToaCClassroomDoor` (`door_toa_c_classroom`), spawn `World/Spawns/toa_c_door` | door (-214, -1906), spawn (-210, -1884) facing south | In the west opening of the open Tòa C lobby, just north of the `loc_toa_c_door` trigger (-207, -1890), so the door reads as "going into Tòa C". Since PD-090 it leads into the T1 lobby (`level_toa_c_f1`, below); the CLC door is there. Which floor and which room the CLC classroom really is (UIT Tour 360 "Phòng học CLC nhà C") is **not verified**. |
 | `level_toa_c_classroom` | interior px: floor `Rect2(-112, -144, 224, 304)`, front door spawn (-96, -120), doors on the left wall at y -120 and 137, 18 two-seat desks in 6 rows | Layout after the 360 scene and the owner's confirmation (two doors on the corridor wall, one whiteboard right of the screen; see the CLC classroom notes below). Room size, row count and seat count are **game-only**. Since audit Sprint 3 the floor, walls, windows, door glass, curtains and air conditioners carry code-drawn art in the greybox's colours; these finishes are a game choice, **not verified**. |
+
+Tòa C interior floors (PD-090, 2026-12-04). Source: the owner's video of Tòa C (3:23, filmed from T3 down the stairs to
+T1, the courtyard and out; keyframes K1–K14, not in the repo), the owner's lobby photos K15/K16 and the owner's
+comments on the Figma page "Tòa C – Nội thất", and the 360 panoramas of the map the owner sent, cs.uitmap.site:
+"Sảnh tòa nhà C", "Hành lang tầng 1 tòa nhà C" and "Hồ cá tòa nhà C" (viewed in the browser only; nothing copied into
+the repo), and the room grid of the third-party campus map myuit.vercel.app (its Tòa C floor plans, read in the browser
+2026-12-04; not official, not copied into the repo). The layout is a game slice: 1 m ≈ 19 px, corridors about 75 % long; on every floor the corridors are drawn
+64 px wide (about 3.4 m) for walking room at the owner's request (chat 2026-12-04), which is **game-only**. The owner kept
+the approved layout (chat 2026-12-04): the torii on the north face, the courtyard east, stair A south, the wing west.
+In the panoramas the T1 corridor and the fish pond lie on opposite sides of the real lobby, and the owner placed the
+pond west, between the wing corridors, so the two agree; the other sides are **game-only**.
+
+| Item | Status | Basis |
+|---|---|---|
+| Two classroom rows facing each other across the courtyard, even numbers on one side and odd on the other | **owner** | Figma comment 2026-12-03 |
+| Classrooms (others are rooms that are not classrooms): T1 C104, C106, C109, C111; T2 C201, C202, C205–C214, C216, C218; T3 C301, C302, C305–C316, C318 | **owner** | chat 2026-12-03 |
+| Rooms outside the filmed stretch are "trước sảnh" (in front of the lobby) | **owner**; drawn as a three-bay wing west of the lobby | chat 2026-12-03 |
+| Room order on every floor, from the myuit grid: by stair A C?01 (odd side) and C?02, C?04 (even side) with a WC beyond C?01; on the other side of the lobby the long rows C?03–C?13 (C315 on T3) and C?06–C?18 (T1: C104–C110); at the far end a WC and a store room "Kho"; on T1 C104, C110 and C102 span about two bays | **myuit** (third-party map, not verified), followed at the **owner's** choice; matched to the game frame by what stands next to stair A, not by compass; widths are **game-only**; WC and Kho are drawn as doors only | myuit.vercel.app, chat 2026-12-04 |
+| On T2 and T3 the room over the lobby (C206, C306) is the wall behind the atrium, with two glass doors | myuit puts C?06 over the lobby column; the doors and the wall are **game-only** (T3 keeps the cyan porthole wall, K2, K5) | myuit.vercel.app, chat 2026-12-04 |
+| On T2 and T3 the lobby around the atrium is symmetric about the entrance axis: one floor tile across it (T3 tumbling blocks, T2 grey), black granite bands at the corridor mouths as on T1, benches, study sets and planters in mirrored pairs | **game-only** (owner's request, chat 2026-12-04) | chat 2026-12-04 |
+| T1 lobby under a multi-storey atrium, cream stone columns, black tile border, national-flag strings, desks along the sides | **observed** (K10, K11, K15, K16); only national flags (owner) | video, photos |
+| T1 lobby north face: an open colonnade (stone pillars, a wide opening onto cypresses, a green corrugated site fence and paving), two slim cyan columns either side of the torii, cyan walls and upper beams | **observed** (K16, video 2:48–3:10) | photo, video |
+| T1 lobby floor of big plain cream tiles (about 60 cm), a black granite band across the floor where a corridor enters the lobby | **observed** (K16, video 2:52) | photo, video |
+| Square columns clad in speckled light granite with a tall plinth and a moulding; flag strings running across the hall, sagging between pairs of columns, several near the entrance | **observed** (K16, video 2:56, 360 "Sảnh") | photo, video, 360 |
+| A hypostyle lobby: a grid of such columns, about three rows deep | **observed** (360 "Sảnh"); the game draws two lines of three, the count, the spacing and the sizes (column about 0.8 m, desk about 2.4 m at 1 m ≈ 19 px, sized for walking room) are **game-only** | 360 |
+| Rows of long desks with an orange wooden top on a steel frame and fixed benches, side by side like a canteen; white benches with backrests near the openings | **observed** (K16, video 3:06, 360 "Sảnh"); how many and their places are **game-only** | photo, video, 360 |
+| A green mesh folding gate across the stair, pulled half way; a small decorative tree with orange leaves by a column; a stainless trough sink on a cyan wall | **observed** (360 "Sảnh"); their places in the game lobby are **game-only** | 360 |
+| T1 room fronts: white walls, small dark windows set high, white louvred double doors, dark single doors, navy room plates, a blue strip at the wall foot | **observed** (360 "Hành lang tầng 1"); which room has which door is **inferred** (louvred doors drawn for classrooms) | 360 |
+| The lobby opens onto the turf and the fish pond: a long oval basin with a raised curb of grey stacked slate under a black granite top, a blue tiled lining, a rockery covered all over with ferns, shrubs and small trees, a row of terracotta and white pots on the rim; a white fluted pot with an areca palm and a wooden bench at the lobby corner | **observed** (360 "Hồ cá", owner's video 3:05–3:10); its place, the open ground left of the torii between the wing corridors, is the **owner's**; its size and the exact spot are **game-only** | 360, video, chat 2026-12-04 |
+| On T1 the turf meets the corridor and lobby floor flush, behind a black granite strip; no ledge | **observed** (owner's video 3:05–3:12) | video |
+| T1 courtyard: grass with clipped box hedges in rectangles, tall palms, fan palms, stepping stones | **observed** (360 "Hành lang tầng 1"); the bed layout is **game-only** | 360 |
+| T1 courtyard seen from the lobby desks: only greenery, a tall tree on a slim trunk with very large leaves held in tiers, a low cream planter box with a clipped hedge in front of it, areca palms; corridors with white walls and blue parapets either side | **observed** (360 "Sảnh" toward "Hành lang tầng 1", owner's screenshot); the species is **unknown**; the spots are **game-only** | 360, chat 2026-12-04 |
+| A "Phòng Mac" and a "Phòng máy tính" in Tòa C | **observed** as 360 scene names; their floor and place are **unknown**, not drawn | 360 |
+| Small orange notices on stands by the entrance; in the 360 view they stand on the lawn outside the opening, with grass, pines and the tree line beyond | **observed** (K16, 360 "Sảnh"); drawn in the view through the opening, their text is **unknown**, drawn blank | photo, 360 |
+| The red torii-style gate with two lanterns stands in the entrance opening of the T1 lobby, permanent | **owner** | photo K16, chat 2026-12-03 |
+| The CLC door in the T1 lobby, left of the entrance | **game-only** (owner's choice for the classroom minigame); the real CLC room is **not verified** | chat 2026-12-04 |
+| T1 corridor signs C111 → C109 → C105, a ground-floor garden with turf, a rockery pond and areca palms | **observed** (K9, K12, K14); the pond is in the west yard (owner, see above) | video |
+| Stair tower B at the east end: two-flight terrazzo stair, louvre walls, folding iron gate to the street at its foot | **observed** (K5–K8, K13) | video |
+| On T1 tower B is drawn as one terrazzo floor with a single flight up along the east wall, closed at its foot by the same green bar as stair A; the street gate in its south wall | **game-only** (owner's request, chat 2026-12-04); the real flights' layout is **observed** only in part | video, chat 2026-12-04 |
+| Stair A: one shaft for all floors at the south edge of the lobby, its foot facing the torii | **owner's choice**, real position **inferred** | chat 2026-12-04 |
+| Stair A on T1: a flight going up between two columns, a green mesh folding gate beside it, white benches either side | **observed** (owner's photo of the stair, 360 "Sảnh") | photo, 360 |
+| On T1 the game draws stair A only as a marker at the south wall: the green folding gate closed as one bar between two short cyan posts, a sliver of steps and a plate with an up arrow | **game-only** (owner's request, chat 2026-12-04: the full flight was too big) | chat 2026-12-04 |
+| On T2 and T3 the wing corridors look down over parapets onto the T1 fish-pond yard, like the east courtyard | place follows the **owner's** pond; the view is **game-only** | chat 2026-12-04 |
+| On T2 and T3 stair A is marked like T1 by the green bar at the lobby's south wall (T2: a down bar and an up bar side by side; T3: a down bar), and tower B is one terrazzo floor with its flights along the east wall (T2: the flight down beside the flight up, as in the real two-flight stair; T3: one flight down) | stair A's markers are **game-only** (owner's request, chat 2026-12-04); the two-flight stair is **observed** (K5–K8), its drawn layout **game-only** | video, chat 2026-12-04 |
+| Which room has which door, and the rooms' real widths | **unknown**; myuit gives only the order on its grid | not filmed |
 
 - Album titles use the 360 scene names (S29). Tòa B is photographed from `loc_toa_b_door` with the title "Tòa nhà B",
   not from `loc_toa_b_lobby`, where the player is hidden behind the building.
@@ -61,7 +106,7 @@ this on a screenshot of the game map (two blue court surfaces on the lawn behind
 source shows what these courts are used for, so `placement_verified` stays false. They are drawn by the ground v02
 overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces.json`:
 
-| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Entry point (placed G6a at the centre) |
+| Polygon ID | Ground v02 centre (main-scene px) | Bounding box (px) | Layout centre (x, z) | Entry point (placed G6a; since 2026-12-02 at a sign on the court's west corner, a game choice) |
 |---|---|---|---|---|
 | `court_or_plaza_f087a84d` | (478, -1886) | x 390…566, y -1975…-1796 | (-3.8, 6.2) | `loc_basketball_court_1` |
 | `court_or_plaza_ea31bca0` | (324, -2032) | x 236…412, y -2122…-1943 | (-3.0, 6.2) | `loc_basketball_court_2` |
@@ -71,7 +116,7 @@ the court surfaces by Nhà phục vụ sinh viên on a screenshot of the campus 
 panoramas 26–29 show blue badminton surfaces on concrete somewhere in this group (`docs/campus/APPEARANCE_EVIDENCE.md`),
 but which surface is which, how many courts each holds and their exact place are **not surveyed**, so
 `placement_verified` stays false. The game draws three courts in each (a guess that fits the area) and puts a
-`MinigameEntry` at each centre (PD-074 part b):
+`MinigameEntry` at each (PD-074 part b), since 2026-12-02 at a sign on the paved end of the area (a game choice):
 
 | Polygon ID | Ground v02 centre (main-scene px) | Size and rotation | Bounding box used by the server | Entry point |
 |---|---|---|---|---|
@@ -117,8 +162,8 @@ How they were matched to Tòa C:
   `_91f0c819`, `_944c36d8`) fall inside `f087a84d`.
 - These are the only two court surfaces near Tòa C. The other `court` records (`1355dcb5`, `1736d837`, `22ede3f7`,
   `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`, `2f155981`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên.
-- Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. This order is
-  a proposal; the owner can swap it before G6 creates the two entry points.
+- Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. The owner said
+  the courts need no order (2026-12-02), so this numbering is only the IDs' and stays.
 
 Map edge (2026-11-10, P3a): the campus data has no perimeter fence. `World/Boundary` in `main.tscn` is a game choice: an
 invisible blocker along the painted ground edge on the west, north and east sides, two staggered tree rows outside it,
@@ -401,7 +446,7 @@ final production visual review remain open; manifests stay at review while
 recording runtime files and integration links. The 16px runtime baseline remains
 unchanged; concepts use a 32px reference.
 
-## Historical Day 3 evidence review — 2026-11-03
+## Building identity sources (2026-11-03)
 
 **The Day 3 map is a provisional gameplay layout, not a surveyed UIT plan.** Building names A–E are verified; their placement, footprints, entrances, paths, planting and perimeter are provisional. Screen up is not geographic north. Pixels do not imply real-world distances.
 
@@ -412,20 +457,6 @@ Sources inspected:
 3. [UIT: Đăng ký lớp cảm tình Đoàn năm 2025](https://www.uit.edu.vn/bai-viet/dang-ky-lop-cam-tinh-doan-nam-2025), published 2025-03-05. The contact address explicitly names **Tòa nhà D**. Used only to confirm D exists; no office or event system is implemented.
 
 The linked 2023 English terminology PDF returned 404, and some UIT news pages exposed only article headings. Those sources are not used as verification evidence. No current, labeled campus site plan was verified.
-
-## Historical Day 3 confirmation checklist (before layout correction)
-
-| Fact | Evidence/status | Day 3 treatment |
-| --- | --- | --- |
-| Building identities A, B, C, E | Official training portal | Include verified names |
-| Building identity D | Official UIT article | Include verified name |
-| Relative placement / orientation of A–E | Not established by labeled evidence | Explicitly provisional arrangement |
-| Footprints, scale, building height / appearance | Not verified per named building | Original generic placeholders; no floor-count claims |
-| Public entrances and accessible approaches | Not verified | Game-only recessed entry aprons; no interiors |
-| Gates, paths and roads | Photos show circulation, not a verified network | Connected game-only loop and spurs |
-| Vegetation and outdoor gathering space | Broadly visible in photos | Decorative placeholder lawn / plaza, no named real POIs |
-| Campus perimeter / outside access | Not surveyed | Rectangular gameplay fence; no claim of real boundary |
-| Other major buildings / changed construction | Needs current campus review | Do not claim A–E is an exhaustive real-campus inventory |
 
 ## Stable location register
 

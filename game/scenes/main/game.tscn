@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="21_room_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="22_chat"]
 [ext_resource type="PackedScene" path="res://scenes/ui/emote_bar.tscn" id="23_emote_bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/invite_card.tscn" id="p2_invite_card"]
 [ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="24_key_hints"]
 [ext_resource type="PackedScene" path="res://scenes/ui/login_screen.tscn" id="25_login"]
 [ext_resource type="PackedScene" path="res://scenes/ui/character_screen.tscn" id="26_character"]
@@ -35,6 +36,9 @@
 [ext_resource type="Resource" path="res://data/levels/level_campus.tres" id="29_level_campus"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_a.tres" id="30_level_toa_a"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_c_classroom.tres" id="31_level_toa_c_classroom"]
+[ext_resource type="Resource" path="res://data/levels/level_toa_c_f1.tres" id="p3_level_toa_c_f1"]
+[ext_resource type="Resource" path="res://data/levels/level_toa_c_f2.tres" id="p4_level_toa_c_f2"]
+[ext_resource type="Resource" path="res://data/levels/level_toa_c_f3.tres" id="p5_level_toa_c_f3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/wardrobe_screen.tscn" id="31_wardrobe"]
 [ext_resource type="Resource" path="res://data/items/item_headband.tres" id="32_item_headband"]
 [ext_resource type="Resource" path="res://data/items/item_headphones.tres" id="33_item_headphones"]
@@ -63,8 +67,10 @@
 [ext_resource type="Script" path="res://scripts/ui/player_picker.gd" id="g12_picker"]
 [ext_resource type="PackedScene" path="res://scenes/ui/reward_dialog.tscn" id="g12_reward"]
 [ext_resource type="PackedScene" path="res://scenes/ui/celebration.tscn" id="g12_celebration"]
+[ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="v03_item_catalog"]
+[ext_resource type="Script" path="res://scripts/ui/bubble_arranger.gd" id="chat_arranger"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "invite_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "bubble_arranger")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -76,6 +82,7 @@ quest_hud = NodePath("HUD/QuestHud")
 toast = NodePath("HUD/Toast")
 chat_panel = NodePath("HUD/ChatPanel")
 emote_bar = NodePath("HUD/EmoteBar")
+invite_card = NodePath("HUD/InviteCard")
 key_hints = NodePath("HUD/KeyHints")
 touch_hud = NodePath("HUD/CampusTouchHud")
 login_screen = NodePath("HUD/LoginScreen")
@@ -88,13 +95,14 @@ connection_screen = NodePath("HUD/ConnectionScreen")
 ui_audio = NodePath("HUD/UiAudio")
 mini_card = NodePath("HUD/MiniCard")
 player_picker = NodePath("PlayerPicker")
+bubble_arranger = NodePath("BubbleArranger")
 reward_dialog = NodePath("HUD/RewardDialog")
 celebration = NodePath("HUD/Celebration")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, the Tòa A interior or the Tòa C classroom; the campus stays cached while inside, PD-049)."
 
 [node name="LevelHost" type="Node" parent="."]
 script = ExtResource("2_level_host")
-levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a"), ExtResource("31_level_toa_c_classroom")])
+levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a"), ExtResource("31_level_toa_c_classroom"), ExtResource("p3_level_toa_c_f1"), ExtResource("p4_level_toa_c_f2"), ExtResource("p5_level_toa_c_f3")])
 
 [node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast")]
 script = ExtResource("4_gameplay")
@@ -106,7 +114,7 @@ objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 toast = NodePath("../HUD/Toast")
 quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
-items = Array[ExtResource("7_item_script")]([ExtResource("8_item_letter"), ExtResource("9_item_card"), ExtResource("10_item_shirt"), ExtResource("27_item_cap"), ExtResource("32_item_headband"), ExtResource("33_item_headphones"), ExtResource("g12_item_faculty_shirt"), ExtResource("g12_item_uit_backpack_red"), ExtResource("g12_item_uit_backpack_yellow"), ExtResource("g12_item_uit_helmet"), ExtResource("g12_item_portrait_frame"), ExtResource("g12_item_title_qua_mon"), ExtResource("g12_item_club_shirt"), ExtResource("g12_item_youth_union_shirt"), ExtResource("g12_item_raincoat"), ExtResource("g12_item_power_strip"), ExtResource("g12_item_mhx_shirt"), ExtResource("g12_item_xyt_shirt"), ExtResource("g12_item_title_sv5t"), ExtResource("g12_item_title_english"), ExtResource("g12_item_intern_card"), ExtResource("g12_item_thesis"), ExtResource("g12_item_grad_gown"), ExtResource("g12_item_grad_cap"), ExtResource("g12_item_diploma"), ExtResource("g12_item_santa_hat")])
+item_catalog = ExtResource("v03_item_catalog")
 
 [node name="Net" type="Node" parent="."]
 script = ExtResource("11_net_client")
@@ -115,6 +123,10 @@ metadata/note = "NetClient: gets the player and room from the level facade; conn
 [node name="PlayerPicker" type="Node" parent="."]
 script = ExtResource("g12_picker")
 metadata/note = "Finds the room member under the mouse or a tap (G12c); the shell gives it the members drawn in the level."
+
+[node name="BubbleArranger" type="Node" parent="."]
+script = ExtResource("chat_arranger")
+metadata/note = "Keeps the chat bubbles of the characters in view from covering each other; ChatWiring gives it the speakers."
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
@@ -143,6 +155,10 @@ visible = false
 
 [node name="EmoteBar" parent="HUD" instance=ExtResource("23_emote_bar")]
 visible = false
+
+[node name="InviteCard" parent="HUD" instance=ExtResource("p2_invite_card")]
+visible = false
+metadata/note = "An invitation into a versus lobby with Đồng ý and Bỏ qua (PD-083)."
 
 [node name="MiniCard" parent="HUD" instance=ExtResource("g12_mini_card")]
 metadata/note = "The mini student card over another player (G12c, Figma 27): PlayerCardWiring shows it when the PlayerPicker picks a member."

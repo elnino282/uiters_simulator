@@ -9,7 +9,7 @@ extends RefCounted
 const TIME_ZONE := 7 * 3600
 const DAY := 86400
 const PER_DAY := 3
-## Shown over the head of a player who finished every challenge today or yesterday.
+## Shown over the head of a player who once finished every challenge of a day (PD-081).
 const TITLE := "Chăm chỉ"
 
 
@@ -62,11 +62,6 @@ static func progress(challenge: DailyChallenge, rounds: Array[Dictionary]) -> in
 
 static func is_done(challenge: DailyChallenge, rounds: Array[Dictionary]) -> bool:
 	return progress(challenge, rounds) >= challenge.target
-
-
-## Whether `rounds` finish every challenge of `picked` (a day without challenges is never finished).
-static func all_done(picked: Array[DailyChallenge], rounds: Array[Dictionary]) -> bool:
-	return not picked.is_empty() and picked.all(func(challenge: DailyChallenge) -> bool: return is_done(challenge, rounds))
 
 
 static func _worth(metric: StringName, round: Dictionary) -> int:

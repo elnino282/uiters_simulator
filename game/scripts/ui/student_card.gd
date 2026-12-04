@@ -30,6 +30,9 @@ const RIGHT_EDGE := 232.0
 const PHOTO_CENTRE := 36.0
 const COHORT_FORMAT := "Khoá %d"
 const PORTRAIT_SCALE := 3.0
+## A portrait's top edge: the top of the paperdoll's cell (where the tallest hat or a bun reaches) sits this far below the
+## photo's top, so every look shows the whole head, then the shoulders under the chin.
+const PORTRAIT_TOP := 2.0
 const BOLD := preload("res://assets/ui/font/be_vietnam_pro_bold.ttf")
 const LOGO := preload("res://assets/ui/boot/ui_logo_uit_mark_v02.png")
 const FRAME := preload("res://assets/ui/progression/ui_portrait_frame.png")
@@ -68,6 +71,12 @@ func show_card(data: Dictionary) -> void:
 		_align_right(_labels[part])
 	_align_right(_labels[&"mssv"], PHOTO_CENTRE, 0.5)
 	queue_redraw()
+
+
+## Frames a paperdoll portrait in a `box`-sized photo at `zoom` (the card's photo and the character creator's
+## portrait): centred, the top of its cell PORTRAIT_TOP below the box's top.
+static func place_portrait(doll: Node2D, box: Vector2, zoom: float) -> void:
+	doll.position = Vector2(roundf(box.x / 2.0), PORTRAIT_TOP - Paperdoll.CELL_OFFSET.y * zoom)
 
 
 ## The photo: a player's look (head and shoulders, cut from the paperdoll), or a picture (Đậu Đậu on the login card).
@@ -160,7 +169,7 @@ func _build() -> void:
 	_photo.add_child(_photo_texture)
 	_doll = PAPERDOLL.instantiate() as Paperdoll
 	_doll.scale = Vector2.ONE * PORTRAIT_SCALE
-	_doll.position = Vector2(roundf(_photo.size.x / 2.0), roundf(_photo.size.y / 2.0 + CharacterScreen.HEAD_CENTRE * PORTRAIT_SCALE) + 6)
+	place_portrait(_doll, _photo.size, PORTRAIT_SCALE)
 	_photo.add_child(_doll)
 	_doll.set_process(false)
 	var frame := TextureRect.new()

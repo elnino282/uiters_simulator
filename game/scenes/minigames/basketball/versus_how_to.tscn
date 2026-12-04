@@ -12,6 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
+touch_tips = Array[String](["Giữ Ném rồi thả trong vùng xanh để ném · Càng xa vùng xanh càng hẹp", "Không bóng: bấm Cướp · Nhảy rồi bấm Cướp để cướp trên không", "Nhảy rồi giữ Ném để ném trên không · Sát rổ bấm Ném để úp rổ", "Thủ: cầm bóng thì giả ném, phòng thủ thì đứng chắn", "Đầy thanh: Siêu · Nhảy + Siêu = siêu ném trên không", "Trận 60 giây · Hòa thì hiệp phụ 15 giây"])
 metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:522 (15 · Hướng dẫn điều khiển v2), half scale"
 
 [node name="CourtBack" type="Node2D" parent="."]
@@ -88,27 +89,6 @@ theme_type_variation = &"OnlinePanel"
 layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
-[node name="Tabs" type="HBoxContainer" parent="Panel/Rows"]
-layout_mode = 2
-theme_type_variation = &"UiHStackTight"
-
-[node name="PcTab" type="Button" parent="Panel/Rows/Tabs"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-button_pressed = true
-theme_type_variation = &"OnlineToggle"
-text = "PC"
-
-[node name="AndroidTab" type="Button" parent="Panel/Rows/Tabs"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-theme_type_variation = &"OnlineToggle"
-text = "Android"
-
 [node name="AndroidColumns" type="HBoxContainer" parent="Panel/Rows"]
 unique_name_in_owner = true
 visible = false
@@ -122,7 +102,7 @@ theme_type_variation = &"UiVStackTight"
 
 [node name="Move" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
 layout_mode = 2
-text = "← / → : Chạy · Chạm đúp để lướt"
+text = "Trái / Phải : Chạy · Chạm đúp để lướt"
 
 [node name="Down" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
 layout_mode = 2
@@ -148,6 +128,13 @@ text = "Cướp : Cướp bóng · Lướt : Tăng tốc né"
 [node name="Super" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
 layout_mode = 2
 text = "Siêu : Kích hoạt Siêu ném khi sáng màu"
+
+[node name="TouchSoon" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Trò này cần bàn phím · Bản cảm ứng sắp có"
+autowrap_mode = 3
 
 [node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
 layout_mode = 2

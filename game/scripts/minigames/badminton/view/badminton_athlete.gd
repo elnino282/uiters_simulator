@@ -27,6 +27,7 @@ const TIRED_TICKS := 20
 
 var art: BadmintonArt
 var sheets: Array[Sprite2D] = []
+var headgear: Array[Dictionary] = []
 var racket := Sprite2D.new()
 var stance: StringName
 var frame: int
@@ -60,6 +61,11 @@ func setup(assets: BadmintonArt, seat: int, look: AvatarLook) -> void:
 		remove_child(old)
 		old.queue_free()
 	sheets.clear()
+	for entry in headgear:
+		var node := entry.sprite as Sprite2D
+		remove_child(node)
+		node.queue_free()
+	headgear.clear()
 	var textures := art.athlete_layers(seat, look.get_id(&"hair_style"), seat == 1)
 	for i in textures.size():
 		var layer := Sprite2D.new()
@@ -78,6 +84,15 @@ func setup(assets: BadmintonArt, seat: int, look: AvatarLook) -> void:
 			layer.material.set_shader_parameter(&"skin_to", to)
 		sheets.append(layer)
 		add_child(layer)
+	for entry: Array in VersusArt.headgear_entries(look):
+		var hg := Sprite2D.new()
+		hg.texture = entry[0] as Texture2D
+		hg.centered = false
+		add_child(hg)
+		# The glasses' arm tucks under the hair (the last sheet); a hat goes over it.
+		if not bool(entry[1]):
+			move_child(hg, sheets[sheets.size() - 1].get_index())
+		headgear.append({"sprite": hg, "entry": entry})
 	racket.texture = art.part_texture("racket")
 	racket.region_enabled = true
 	racket.centered = false
@@ -135,6 +150,10 @@ func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, 
 	var region := art.frame_region(stance, frame)
 	for sprite in sheets:
 		sprite.region_rect = region
+	var head_pt := art.anchor(stance, "head", frame)
+	var tilt := art.tilt(stance, frame)
+	for gear in headgear:
+		(gear.sprite as Sprite2D).position = VersusArt.headgear_position(gear.entry, head_pt, tilt)
 	var hand := art.anchor(stance, "hand", frame)
 	racket_frame = art.racket(stance, frame)
 	if _since_hit >= 0 and _since_hit < CONTACT_TICKS and p.move != &"serve":

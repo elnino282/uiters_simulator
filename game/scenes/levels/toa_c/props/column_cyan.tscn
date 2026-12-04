@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_toa_c_column_cyan_v01.png" id="1_tex"]
+
+[node name="ColumnCyan" type="Node2D"]
+metadata/note = "Cyan square column at a corner of the T2/T3 atrium (K1, K2). The floor's Atrium wall is its collision. Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_c_column_cyan_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-8, -72)

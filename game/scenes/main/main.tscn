@@ -78,6 +78,7 @@
 [ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="103_facade"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="104_level_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="105_minigame_entry"]
+[ext_resource type="PackedScene" path="res://scenes/world/minigame_sign.tscn" id="120_minigame_sign"]
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_1.tres" id="106_loc_court_1"]
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_2.tres" id="107_loc_court_2"]
 [ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings.tscn" id="108_court_markings"]
@@ -92,6 +93,7 @@
 [ext_resource type="Script" path="res://scripts/world/seasonal_decor.gd" id="g12_decor"]
 [ext_resource type="PackedScene" path="res://scenes/props/xmas_tree.tscn" id="g12_xmas_tree"]
 [ext_resource type="PackedScene" path="res://scenes/props/xmas_lights.tscn" id="g12_xmas_lights"]
+[ext_resource type="Script" path="res://scripts/world/bench_seats.gd" id="p23_bench_seats"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_arrival"]
 radius = 40.0
@@ -128,9 +130,6 @@ radius = 8.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_toa_e_trunk"]
 radius = 2.0
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_toa_e_letters"]
-size = Vector2(38, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_stop_west"]
 size = Vector2(132, 6)
@@ -891,23 +890,6 @@ region_rect = Rect2(322, 0, 13, 62)
 [node name="Footprint" type="CollisionShape2D" parent="World/ToaE/Flagpole"]
 position = Vector2(0, -1)
 shape = SubResource("CircleShape2D_toa_e_trunk")
-
-[node name="LettersUIT" type="StaticBody2D" parent="World/ToaE"]
-position = Vector2(-185, -1182)
-collision_layer = 2
-collision_mask = 0
-metadata/asset_id = "uit_building_e_props_v02:letters_uit"
-
-[node name="Sprite2D" type="Sprite2D" parent="World/ToaE/LettersUIT"]
-texture = ExtResource("47_toa_e_props")
-centered = false
-offset = Vector2(-20, -27)
-region_enabled = true
-region_rect = Rect2(371, 0, 40, 28)
-
-[node name="Footprint" type="CollisionShape2D" parent="World/ToaE/LettersUIT"]
-position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_toa_e_letters")
 
 [node name="StreetLamp0" parent="World/ToaE" instance=ExtResource("33_lamp")]
 position = Vector2(-107, -1177)
@@ -3776,6 +3758,7 @@ position = Vector2(-4, -10)
 [node name="Checkpoint" parent="World/GateA" index="1" unique_id=800192979 instance=ExtResource("16_gate_checkpoint")]
 position = Vector2(-4, 6)
 no_card_dialogue = ExtResource("18_gate_no_card")
+marker_height = 40.0
 refused_dialogue = ExtResource("19_gate_refused")
 
 [node name="StoneSignReader" parent="World/GateA" index="2" unique_id=344467504 instance=ExtResource("21_sign")]
@@ -5591,54 +5574,83 @@ metadata/placement = "provisional (G5): the middle of the Tòa A facade where th
 [node name="ToaCClassroomDoor" parent="World" instance=ExtResource("104_level_exit")]
 position = Vector2(-214, -1906)
 subject_id = &"door_toa_c_classroom"
-prompt = "Vào lớp học CLC"
-target_level = &"level_toa_c_classroom"
-target_spawn = &"front_door"
-metadata/placement = "provisional (C1, PD-067): in the west opening of the open Tòa C lobby, just north of the loc_toa_c_door trigger; which floor and room the CLC classroom is on is not verified (CAMPUS_REFERENCE.md)"
+prompt = "Vào Tòa C"
+target_level = &"level_toa_c_f1"
+target_spawn = &"entrance"
+leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
+metadata/placement = "provisional (C1, PD-067): in the west opening of the open Tòa C lobby, just north of the loc_toa_c_door trigger. Leads into the Tòa C T1 lobby (PD-090), where the CLC door opens the classroom; the node keeps its name and subject_id (MeetRules). Which floor and room the CLC classroom is on is not verified (CAMPUS_REFERENCE.md)"
 
 [node name="BasketballCourts" type="Node2D" parent="World"]
-metadata/note = "Ném bóng entry points (G6a) at the centres of the two courts behind Tòa C (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional. The painted lines and hoop stands are BasketballCourtMarkings1/2 (display only)."
+y_sort_enabled = true
+metadata/note = "Ném bóng entry points (G6a) at the two courts behind Tòa C, each at its Sign (the notice board on the court's west corner, owner 2026-12-02) (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional. The painted lines and hoop stands are BasketballCourtMarkings1/2 (display only)."
 
 [node name="Court1" parent="World/BasketballCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(478, -1886)
+position = Vector2(371, -1848)
 subject_id = &"court_basketball_1"
-prompt = "Sân bóng rổ"
+prompt = "Chơi bóng rổ"
+marker_height = 78.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_1"
 
 [node name="Court2" parent="World/BasketballCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(324, -2032)
+position = Vector2(227, -1990)
 subject_id = &"court_basketball_2"
-prompt = "Sân bóng rổ"
+prompt = "Chơi bóng rổ"
+marker_height = 78.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_2"
 
+[node name="Sign1" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(371, -1848)
+title = "Sân bóng rổ"
+
+[node name="Sign2" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(227, -1990)
+title = "Sân bóng rổ"
+
 [node name="BadmintonCourts" type="Node2D" parent="World"]
-metadata/note = "UIT Badminton entry points (PD-074 part b) at the centres of the two court areas the owner named as the badminton courts on 2026-11-27 (ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, CAMPUS_REFERENCE.md); provisional, not surveyed. The painted courts and nets are BadmintonCourtMarkings1/2 (display only)."
+y_sort_enabled = true
+metadata/note = "UIT Badminton entry points (PD-074 part b) at the two court areas, each at its Sign on the paved end of the area (owner 2026-12-02); the areas are those the owner named as the badminton courts on 2026-11-27 (ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, CAMPUS_REFERENCE.md); provisional, not surveyed. The painted courts and nets are BadmintonCourtMarkings1/2 (display only)."
 
 [node name="Court1" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(-2081, -1992)
+position = Vector2(-2156, -2064)
 subject_id = &"court_badminton_1"
-prompt = "Sân cầu lông"
+prompt = "Chơi cầu lông"
+marker_height = 78.0
 game_id = &"badminton"
 court_id = &"loc_badminton_court_1"
 
 [node name="Court2" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(-1996, -1859)
+position = Vector2(-2068, -1783)
 subject_id = &"court_badminton_2"
-prompt = "Sân cầu lông"
+prompt = "Chơi cầu lông"
+marker_height = 78.0
 game_id = &"badminton"
 court_id = &"loc_badminton_court_2"
 
+[node name="Sign1" parent="World/BadmintonCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(-2156, -2064)
+title = "Sân cầu lông"
+
+[node name="Sign2" parent="World/BadmintonCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(-2068, -1783)
+title = "Sân cầu lông"
+
 [node name="FootballPitch" type="Node2D" parent="World"]
-metadata/note = "Head football entry point (PD-066) at the centre of the football pitch between Tòa C and the Tòa D plaza (FootballPitchGround, display only); provisional like the courts."
+y_sort_enabled = true
+metadata/note = "Head football entry point (PD-066) at its Sign, mid way along the road side of the football pitch between Tòa C and the Tòa D plaza (owner 2026-12-02) (FootballPitchGround, display only); provisional like the courts."
 
 [node name="Entry" parent="World/FootballPitch" instance=ExtResource("105_minigame_entry")]
-position = Vector2(118, -2268)
+position = Vector2(30, -2175)
 subject_id = &"pitch_football"
-prompt = "Sân bóng đá"
+prompt = "Chơi bóng đá"
+marker_height = 78.0
 game_id = &"football"
 court_id = &"loc_football_pitch"
+
+[node name="Sign" parent="World/FootballPitch" instance=ExtResource("120_minigame_sign")]
+position = Vector2(30, -2175)
+title = "Sân bóng đá"
 
 [node name="Spawns" type="Node2D" parent="World"]
 metadata/note = "Where doors put the player on the campus (LevelFacade.spawns, G5)."
@@ -5663,8 +5675,9 @@ position = Vector2(-118, -975)
 [node name="TreeEast" parent="World/Landscape/SanCo/XmasDecor" instance=ExtResource("g12_xmas_tree")]
 position = Vector2(90, -975)
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations", "bench_seats")]
 script = ExtResource("103_facade")
+bench_seats = NodePath("../BenchSeats")
 level_id = &"level_campus"
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
@@ -5710,3 +5723,9 @@ metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings pl
 [editable path="Phase02/Fences/fence_fa3dbe3f"]
 [editable path="World/GateAArtSet"]
 [editable path="CampusGroundV02"]
+
+[node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
+script = ExtResource("p23_bench_seats")
+benches = [NodePath("../World/ToaB/Bench0"), NodePath("../World/ToaE/Bench0"), NodePath("../World/ToaC/Bench0"), NodePath("../World/ToaC/Bench1"), NodePath("../World/ToaC/Bench2"), NodePath("../World/ToaC/Bench3"), NodePath("../World/ToaC/Bench4"), NodePath("../World/ToaD/Bench0"), NodePath("../World/Landscape/GateA/Bench0"), NodePath("../World/Landscape/GateA/Bench1"), NodePath("../World/Landscape/ToaA/Bench0"), NodePath("../World/Landscape/ToaA/Bench1"), NodePath("../World/Landscape/ToaA/Bench2"), NodePath("../World/Landscape/SanCo/Bench0"), NodePath("../World/Landscape/SanCo/Bench1"), NodePath("../World/Landscape/North/BenchB0"), NodePath("../World/Landscape/North/BenchB1"), NodePath("../World/Landscape/North/BenchNhaAn0"), NodePath("../World/Landscape/North/BenchNhaAn1")]
+player = NodePath("../World/Player")
+metadata/note = "Two seats on each campus bench (chat audit P2-3): [E] Ngồi, a move key gets up. The shell tells the server so the room sees the player sit."

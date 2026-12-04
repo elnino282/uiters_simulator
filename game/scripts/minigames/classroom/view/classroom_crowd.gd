@@ -62,10 +62,14 @@ func teacher_say(text: String) -> void:
 		teacher_talk.say(text)
 
 
-## Round 2: marks the NPCs whose hand is up, and the one answering in another colour.
+## Round 2: raises the real Paperdoll right arm of NPCs whose hand is up, and highlights the one answering.
 func show_hands(up: Dictionary, answering: int) -> void:
 	_hands = up
 	_answering = answering
+	for seat: int in _dolls:
+		# The raise pose is a standing one: the student stands up beside the chair instead of floating above it.
+		_dolls[seat].raising_hand = _hands.has(seat)
+		_dolls[seat].position.y = 0.0 if _hands.has(seat) else -ClassroomPlaces.SIT_RAISE
 	if _marks == null:
 		_marks = Node2D.new()
 		_marks.name = "HandMarks"
@@ -83,15 +87,14 @@ func hand_count() -> int:
 func _draw_marks() -> void:
 	for seat: int in _hands:
 		if _dolls.has(seat):
-			draw_hand(_marks, places.seats[seat] + HAND_AT, seat == _answering)
+			draw_hand(_marks, places.seats[seat] + HAND_AT + Vector2(0, ClassroomPlaces.SIT_RAISE), seat == _answering)
 
 
-## A raised hand in a few blocks: an arm and an open palm with an ink edge. Drawn on `canvas` with its top-left at
-## `at` (the Paperdoll has no raised-arm frame, so the hand is a mark beside the head).
+## Small golden/coral badge beside a raised arm so the teacher and back rows spot who is answering immediately.
 static func draw_hand(canvas: CanvasItem, at: Vector2, answering: bool) -> void:
-	var fill := HAND_ANSWERING if answering else HAND_UP
-	for block: Array in [[Rect2(0, 0, 7, 8), INK], [Rect2(2, 8, 4, 6), INK], [Rect2(1, 1, 5, 6), fill], [Rect2(3, 7, 2, 6), fill],
-			[Rect2(2, 1, 1, 3), INK], [Rect2(4, 1, 1, 3), INK]]:
+	if not answering:
+		return
+	for block: Array in [[Rect2(1, 2, 5, 5), INK], [Rect2(2, 3, 3, 3), HAND_ANSWERING]]:
 		canvas.draw_rect(Rect2(at + (block[0] as Rect2).position, (block[0] as Rect2).size), block[1])
 
 

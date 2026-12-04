@@ -21,8 +21,10 @@ signal back_requested
 signal leave_requested
 ## A match ended (the screen's summary).
 signal match_finished(court_id: StringName, summary: Dictionary)
-## A short line for the player (a refusal, an invitation).
+## A short line for the player (a refusal).
 signal notice(text: String)
+## A room member in a lobby asks the player to come and play (PD-083): `text` says who and what.
+signal invited(text: String, court: StringName, match_mode: StringName)
 ## An online match started or ended (the shell shows the room chat during one).
 signal online_changed
 ## The player's versus rating arrived (the court menu shows it).
@@ -72,6 +74,8 @@ var _match: NetMatch
 var _client: MatchClient
 ## The screen on show (set by _show).
 var _screen: Control
+## The player came by invitation and does not stand at the court (PD-083).
+var _guest: bool = false
 
 
 func _init(swap_screen: Callable) -> void:
@@ -106,11 +110,26 @@ func closed() -> void:
 		_match.leave()
 	_end_online()
 	_screen = null
+	_guest = false
+
+
+## Takes an invitation (PD-083): opens the basketball flow from wherever the player stands and asks the server for
+## the lobby the player was invited to. False when the flow cannot open now (the player is busy, or offline).
+func accept_invite(court: StringName, match_mode: StringName) -> bool:
+	if not is_online() or not ensure_open.is_valid() or not ensure_open.call(court):
+		return false
+	court_id = court
+	mode = match_mode
+	_guest = true
+	_lobby_screen()  # a screen at once: the flow holds the controls from here, and Quay lại leaves it
+	_match.open(court, match_mode)
+	return true
 
 
 ## Opens the first screen: the kind of match.
 func open(court: StringName) -> void:
 	court_id = court
+	_guest = false
 	var menu := _show(MODE_MENU)
 	menu.call(&"set_online_enabled", is_online())
 	menu.connect(&"mode_chosen", _on_mode_chosen)
@@ -202,8 +221,10 @@ func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
 	if _net != null:
 		_net.finish_round(NpcMatchScoreGame.BASKETBALL, summary)
+	var looks: Array = (_screen as VersusScreen).team_looks if _screen is VersusScreen else []
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
+	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", leave_requested.emit)
 	result.call(&"focus_default")
@@ -234,14 +255,21 @@ func _on_room_joined(_code: String) -> void:
 			_client.on_event(tick, kind, a, b))
 	_match.ended.connect(_on_ended)
 	_match.refused.connect(_on_refused)
-	_match.invited.connect(func(from_name: String, _court: String, match_mode: String) -> void:
-		notice.emit(INVITED_FORMAT % [from_name, MODE_NAMES.get(match_mode, match_mode)]))
+	_match.invited.connect(func(from_name: String, court: String, match_mode: String) -> void:
+		invited.emit(INVITED_FORMAT % [from_name, MODE_NAMES.get(match_mode, match_mode)], StringName(court), StringName(match_mode)))
 	_match.rating_received.connect(func(rating: Dictionary) -> void: rating_received.emit(int(rating.get("rating", -1))))
 
 
 func _on_lobby(state: Dictionary) -> void:
 	if _client != null:
 		return
+	var lobby := _lobby_screen()
+	lobby.friend_peers = friend_peers
+	lobby.show_state(state)
+
+
+## The lobby screen, shown and connected if it is not on show yet.
+func _lobby_screen() -> VersusLobby:
 	var lobby := _screen as VersusLobby
 	if lobby == null or not is_instance_valid(lobby):
 		lobby = _show(LOBBY) as VersusLobby
@@ -252,10 +280,13 @@ func _on_lobby(state: Dictionary) -> void:
 		lobby.invite_requested.connect(_match.invite)
 		lobby.back_requested.connect(func() -> void:
 			_match.leave()
-			open(court_id))
+			# A guest is not at the court: there is no Kiểu đấu screen to go back to.
+			if _guest:
+				leave_requested.emit()
+			else:
+				open(court_id))
 		lobby.focus_default()
-	lobby.friend_peers = friend_peers
-	lobby.show_state(state)
+	return lobby
 
 
 ## The server started the match (or put the player back into it, or lets it watch).
@@ -278,8 +309,11 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 	for seat_name: Variant in info.get("names", []):
 		names.append(str(seat_name))
 	screen.settings = settings
+	var looks := PackedStringArray()
+	for seat_look: Variant in info.get("looks", []):
+		looks.append(str(seat_look))
 	screen.my_look = _player_look()
-	screen.start_online(_client, mode, names)
+	screen.start_online(_client, mode, names, looks)
 	online_changed.emit()
 
 
@@ -288,6 +322,7 @@ func _on_ended(result: Dictionary) -> void:
 	var stats: Dictionary = screen.stats.duplicate() if screen != null else {}
 	var opponent_stats: Dictionary = screen.opponent_stats.duplicate() if screen != null else {}
 	var opponent := screen.opponent_name() if screen != null else ""
+	var looks: Array = screen.team_looks if screen != null else []
 	_end_online()
 	if _screen == null or not is_instance_valid(_screen):
 		return
@@ -297,15 +332,21 @@ func _on_ended(result: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
 	var view := _show(RESULT)
 	view.call(&"show_result", summary)
+	view.call(&"show_faces", looks)
 	if bool(result.rated) and result.has("elo_after"):
 		view.call(&"show_elo", int(result.elo_before), int(result.elo_after), result.get("board", {}))
-	view.connect(&"rematch_requested", open.bind(court_id))
+	# A guest asks for the same lobby again; at the court a rematch starts from Kiểu đấu.
+	view.connect(&"rematch_requested", (func() -> void: _match.open(court_id, mode)) if _guest else open.bind(court_id))
 	view.connect(&"leave_requested", leave_requested.emit)
 	view.call(&"focus_default")
 
 
 func _on_refused(reason: int) -> void:
 	notice.emit(REFUSED.get(reason, REFUSED[ServerMatches.Refusal.UNKNOWN_MODE]))
+	if _guest:
+		# The lobby is gone, full or already playing: a guest has no screen at the court to fall back to.
+		leave_requested.emit()
+		return
 	if reason == ServerMatches.Refusal.BUSY and is_online():
 		_match.spectate(court_id, true)
 

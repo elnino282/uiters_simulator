@@ -4,6 +4,10 @@ extends Control
 ## frame as the world (gate_demo_conversion.tres), so it matches the pixel-art campus. UI only: no physics.
 ## Frame, title and legend follow docs/art/UI_STYLE.md; the "you are here" pin and the objective marker are drawn
 ## last so nothing covers them (2026-11-11 feedback). Orientation and scale are unverified: see CAMPUS_REFERENCE.md.
+## Names (UX audit 2026-12-02): each building's name sits on a paper tag with an ink border, each gate's short name on
+## a dark tag with a pin-coloured border; tags stay inside the frame, step aside from one another and from the "Bạn"
+## tag. Hovering (or touching) a play spot names it; set_highlighted_label() rings one building's tag (the menu's
+## place list). The close hint hides in a narrow frame (the menu has its own Esc Đóng).
 
 const PANEL := Rect2(16, 16, 608, 328)
 ## Where the map's frame is drawn; the shell's menu moves it under its tab bar (G10, set_panel).
@@ -11,6 +15,11 @@ var panel := PANEL
 const TITLE := "Bản đồ khuôn viên UIT"
 const CLOSE_HINT := "M / Esc: đóng"
 const PLAY_SPOT_LEGEND := "Điểm chơi"
+## Below this frame width (the Esc menu's Bản đồ tab) the close hint is left out.
+const CLOSE_HINT_MIN_WIDTH := 460.0
+## Inner padding of a name tag, and how near (screen pixels) the pointer must be to a play spot to name it.
+const TAG_PAD := Vector2(4, 1)
+const SPOT_HOVER_RADIUS := 7.0
 const HEADER_HEIGHT := 30.0
 const FOOTER_HEIGHT := 24.0
 ## Uiters Pixel, the project font, at its 16 px cell (G2f): title, legend, place names and the pin tag.
@@ -52,8 +61,12 @@ var _origin := Vector2.ZERO
 var layout_loads: int = 0
 ## Quest targets in world space: one for most steps, several while any of a few landmarks will do.
 var _objectives := PackedVector2Array()
-## Where there is something to play, in world space (LevelFacade.play_spots).
+## Where there is something to play, in world space (LevelFacade.play_spots), and what each one is called.
 var _play_spots := PackedVector2Array()
+var _play_spot_names := PackedStringArray()
+## The play spot under the pointer (-1: none), and the building whose tag is ringed ("": none).
+var _hover_spot: int = -1
+var _highlighted: String = ""
 ## What the last draw showed of the moving parts, so the map redraws only when one of them changes.
 var _drawn_pin := Vector2.INF
 var _drawn_blink: bool = false
@@ -149,10 +162,41 @@ func label_count() -> int:
 	return _labels.size() + _gates.size()
 
 
-## Marks every given play spot (world positions) with a small square; an empty list hides them.
-func set_play_spots(world_positions: PackedVector2Array) -> void:
+## Marks every given play spot (world positions) with a small square; an empty list hides them. `names` (one per
+## spot) are shown when the pointer is over a spot.
+func set_play_spots(world_positions: PackedVector2Array, names: PackedStringArray = PackedStringArray()) -> void:
 	_play_spots = world_positions
+	_play_spot_names = names
+	_hover_spot = -1
 	queue_redraw()
+
+
+## Rings the tag of the building called `label` (a name from the menu's place list); "" or an unknown name rings none.
+func set_highlighted_label(label: String) -> void:
+	_highlighted = label
+	queue_redraw()
+
+
+func highlighted_label() -> String:
+	return _highlighted if _labels.any(func(l: Array) -> bool: return l[0] == _highlighted) else ""
+
+
+## Names the play spot near `local` (this control's space), if any; returns its index or -1.
+func hover_at(local: Vector2) -> int:
+	var found := -1
+	for i in _play_spots.size():
+		if play_spot_marker_position(i).distance_to(local) <= SPOT_HOVER_RADIUS:
+			found = i
+			break
+	if found != _hover_spot:
+		_hover_spot = found
+		queue_redraw()
+	return found
+
+
+## The name shown for the hovered play spot ("" when none is hovered or it has no name).
+func hovered_spot_name() -> String:
+	return _play_spot_names[_hover_spot] if _hover_spot >= 0 and _hover_spot < _play_spot_names.size() else ""
 
 
 func play_spot_count() -> int:
@@ -186,6 +230,30 @@ func _to_map(p: Vector2) -> Vector2:
 	return _origin + (p - area.position) * _scale
 
 
+## Where each name tag is drawn: the buildings' then the gates', in this control's space (tests).
+func label_rects() -> Array[Rect2]:
+	var font := get_theme_default_font()
+	var font_size := get_theme_default_font_size()
+	var out: Array[Rect2] = []
+	for placed: Array in _placed_tags(font, font_size):
+		out.append(placed[1])
+	return out
+
+
+## The frame's inside, where tags must stay: below the title, above the legend.
+func tag_area() -> Rect2:
+	var inner := panel.grow(-6)
+	inner.position.y += HEADER_HEIGHT - 6.0
+	inner.size.y -= HEADER_HEIGHT + FOOTER_HEIGHT - 12.0
+	return inner
+
+
+## The tag above the "Bạn" pin and its ring, which name tags keep clear of.
+func pin_rect() -> Rect2:
+	var p := player_marker_position()
+	return Rect2(p + Vector2(-13, -27), Vector2(26, 35)) if p != Vector2.INF else Rect2()
+
+
 func set_locked(on: bool) -> void:
 	locked = on
 	if locked:
@@ -207,6 +275,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"pause") and visible:
 		hide()
 		get_viewport().set_input_as_handled()
+
+
+## The pointer over a play spot names it. The map ignores the mouse (mouse_filter) so it never takes clicks from the
+## menu beside it; it only looks at where the pointer is.
+func _input(event: InputEvent) -> void:
+	if not visible or _play_spots.is_empty():
+		return
+	if event is InputEventMouseMotion or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed):
+		hover_at(make_input_local(event).get(&"position"))
 
 
 ## The drawing is kept between frames; only the blinking pin and the walking player change it.
@@ -233,12 +310,10 @@ func _draw() -> void:
 		draw_set_transform(_origin - area.position * _scale, 0.0, Vector2(_scale, _scale))
 		draw_mesh(_mesh, null)
 		draw_set_transform(Vector2.ZERO)
-	for l in _labels:
-		draw_string(ui_font, _to_map(l[1]) + Vector2(-40, 4), l[0], HORIZONTAL_ALIGNMENT_CENTER, 80, ui_size, INK)
 	for g in _gates:
-		var at := _to_map(g[1])
-		draw_circle(at, 3.0, PIN)
-		draw_string(ui_font, at + Vector2(5, -4), g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, ui_size, PIN)
+		draw_circle(_to_map(g[1]), 3.0, PIN)
+	for placed: Array in _placed_tags(ui_font, ui_size):
+		_draw_tag(placed, ui_font, ui_size)
 	_draw_legend(ui_font, ui_size)
 	for i in _play_spots.size():
 		_draw_play_spot(play_spot_marker_position(i))
@@ -246,6 +321,83 @@ func _draw() -> void:
 		_draw_objective(objective_marker_position(i))
 	if player != null:
 		_draw_pin(player_marker_position(), ui_font, ui_size)
+	if not hovered_spot_name().is_empty():
+		_draw_spot_name(play_spot_marker_position(_hover_spot), hovered_spot_name(), ui_font, ui_size)
+
+
+## Every name tag, placed: [text, rect, is_gate]. A building's tag is centred on the building, a gate's sits right of
+## its dot; each is kept inside tag_area(), and steps aside (down, then up, then left) from the tags placed before it,
+## the play-spot squares and the "Bạn" tag.
+func _placed_tags(font: Font, font_size: int) -> Array:
+	var area_rect := tag_area()
+	var taken: Array[Rect2] = []
+	var pin := pin_rect()
+	if pin.has_area():
+		taken.append(pin)
+	for i in _play_spots.size():
+		taken.append(Rect2(play_spot_marker_position(i) - Vector2(5, 5), Vector2(10, 10)))
+	var out: Array = []
+	var height := font.get_height(font_size) + TAG_PAD.y * 2.0
+	for l in _labels:
+		var size := Vector2(font.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + TAG_PAD.x * 2.0, height)
+		var rect := Rect2((_to_map(l[1]) - size * 0.5).round(), size)
+		rect = _clear_of(_clamped(rect, area_rect), taken, area_rect)
+		taken.append(rect)
+		out.append([l[0], rect, false])
+	for g in _gates:
+		var text := gate_label(g[0])
+		var size := Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + TAG_PAD.x * 2.0, height)
+		var at := _to_map(g[1])
+		var rect := Rect2((at + Vector2(6, -size.y * 0.5)).round(), size)
+		rect = _clear_of(_clamped(rect, area_rect), taken, area_rect)
+		taken.append(rect)
+		out.append([text, rect, true])
+	return out
+
+
+## The short name of a gate on the map: "CỔNG A - HÀN THUYÊN" → "Cổng A".
+static func gate_label(export_name: String) -> String:
+	return export_name.get_slice(" - ", 0).strip_edges().to_lower().capitalize()
+
+
+func _clamped(rect: Rect2, bounds: Rect2) -> Rect2:
+	rect.position.x = clampf(rect.position.x, bounds.position.x, maxf(bounds.position.x, bounds.end.x - rect.size.x))
+	rect.position.y = clampf(rect.position.y, bounds.position.y, maxf(bounds.position.y, bounds.end.y - rect.size.y))
+	return rect
+
+
+## `rect` moved to the first nearby place that overlaps none of `taken` (it stays put when none is free).
+func _clear_of(rect: Rect2, taken: Array[Rect2], bounds: Rect2) -> Rect2:
+	var step := rect.size.y + 1.0
+	for offset: Vector2 in [Vector2.ZERO, Vector2(0, step), Vector2(0, -step), Vector2(0, step * 2.0),
+			Vector2(-rect.size.x - 4.0, 0), Vector2(0, -step * 2.0)]:
+		var moved := _clamped(Rect2(rect.position + offset, rect.size), bounds)
+		if not taken.any(func(other: Rect2) -> bool: return other.intersects(moved)):
+			return moved
+	return rect
+
+
+func _draw_tag(placed: Array, font: Font, font_size: int) -> void:
+	var rect: Rect2 = placed[1]
+	var gate: bool = placed[2]
+	if not gate and placed[0] == _highlighted:
+		draw_rect(rect.grow(2), PIN)
+	draw_rect(rect, PIN if gate else INK)
+	draw_rect(rect.grow(-1), MAP_GROUND if gate else PAPER)
+	var baseline := rect.position.y + TAG_PAD.y + font.get_ascent(font_size)
+	draw_string(font, Vector2(rect.position.x, baseline), placed[0], HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size,
+			PIN if gate else INK)
+
+
+## The hovered play spot's name: paper text on ink, with the play-spot green border, above the square.
+func _draw_spot_name(at: Vector2, text: String, font: Font, font_size: int) -> void:
+	var size := Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + TAG_PAD.x * 2.0,
+			font.get_height(font_size) + TAG_PAD.y * 2.0)
+	var rect := _clamped(Rect2((at + Vector2(-size.x * 0.5, -size.y - 8.0)).round(), size), tag_area())
+	draw_rect(rect, PLAY_SPOT)
+	draw_rect(rect.grow(-1), INK)
+	draw_string(font, Vector2(rect.position.x, rect.position.y + TAG_PAD.y + font.get_ascent(font_size)), text,
+			HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, PAPER)
 
 
 func _draw_legend(font: Font, font_size: int) -> void:
@@ -259,7 +411,7 @@ func _draw_legend(font: Font, font_size: int) -> void:
 	next += 10.0 + font.get_string_size("Nhiệm vụ", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 16.0
 	_draw_play_spot(Vector2(next, y - 5))
 	draw_string(font, Vector2(next + 10, y), PLAY_SPOT_LEGEND, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PAPER)
-	if not touch_enabled:
+	if not touch_enabled and panel.size.x >= CLOSE_HINT_MIN_WIDTH:
 		var hint_width := font.get_string_size(CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		draw_string(font, Vector2(panel.end.x - 14.0 - hint_width, y), CLOSE_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PAPER)
 

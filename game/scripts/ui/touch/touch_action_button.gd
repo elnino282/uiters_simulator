@@ -11,6 +11,10 @@ const FACE := Color("dfbf8a")
 const PRESSED := Color("c49a6c")
 const ACCENT := Color("c46c56")
 const ACCENT_SHADOW := Color("914b4b")
+const PAPER := Color("eee5cf")
+## The count in the corner: up to this number, then "9+".
+const BADGE_MAX := 9
+const BADGE_HEIGHT := 12.0
 
 @export var action: StringName = &""
 @export var label_text: String = "E":
@@ -20,6 +24,11 @@ const ACCENT_SHADOW := Color("914b4b")
 @export var accent: bool = false:
 	set(value):
 		accent = value
+		queue_redraw()
+## A count in the top-right corner (the Chat button's unread messages); 0 shows none.
+@export var badge: int = 0:
+	set(value):
+		badge = maxi(value, 0)
 		queue_redraw()
 
 var _finger: int = -1
@@ -99,6 +108,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, w, h), INK)
 	draw_rect(Rect2(1, 1, w - 2, h - 2), border)
 	draw_rect(Rect2(3, 3, w - 6, h - 6), bg)
+	_draw_badge(w)
 	if label_text == "←" or label_text == "→":
 		var left := label_text == "←"
 		var aw := KeyCap.ARROW[0].length()
@@ -118,3 +128,17 @@ func _draw() -> void:
 	var y := floorf((h + 10.0) * 0.5)
 	draw_string(font, Vector2(x, y), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 
+
+func _draw_badge(w: float) -> void:
+	if badge <= 0:
+		return
+	var text := str(badge) if badge <= BADGE_MAX else "%d+" % BADGE_MAX
+	var font := get_theme_default_font()
+	var font_size := get_theme_default_font_size()
+	var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var bw := maxf(BADGE_HEIGHT, ceilf(text_w) + 4.0)
+	var box := Rect2(w - bw, 0, bw, BADGE_HEIGHT)
+	draw_rect(box, INK)
+	draw_rect(box.grow(-1.0), ACCENT)
+	draw_string(font, Vector2(box.position.x + floorf((bw - text_w) * 0.5), BADGE_HEIGHT - 2.0), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PAPER)

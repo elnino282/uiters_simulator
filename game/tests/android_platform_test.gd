@@ -1,0 +1,268 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/android_platform_test.gd
+## Verifies Android native platform adaptations, system Back navigation routing,
+## LoginScreen Android OAuth placeholder + offline fallback, safe-area inset math,
+## and project configuration without breaking Desktop or Web behavior.
+
+const TEST_SETTINGS := "user://test_android_platform_settings.cfg"
+
+
+func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	TouchSettings.reset_session_touch()
+	await _test_mobile_platform_and_safe_area()
+	await _test_title_and_settings_platform()
+	await _test_login_screen_android()
+	await _test_shell_back_navigation()
+	TouchSettings.reset_session_touch()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _mount_control(path: String) -> Control:
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var scene := (load(path) as PackedScene).instantiate() as Control
+	cell.add_child(scene)
+	await ticks(2)
+	return scene
+
+
+func _tap_gui(pos: Vector2) -> void:
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = pos
+	down.global_position = pos
+	root.push_input(down, true)
+	await ticks(1)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = pos
+	up.global_position = pos
+	root.push_input(up, true)
+	await ticks(1)
+
+
+func _test_mobile_platform_and_safe_area() -> void:
+	check(not MobilePlatform.is_android(), "Desktop/headless host is not reported as Android")
+	var insets := MobilePlatform.safe_area_insets(Vector2(640, 360), Vector2i(1280, 720))
+	check_eq(insets, {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}, "Headless safe area insets stay zero")
+
+	var hud := await _mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
+	hud.apply_safe_area({"left": 14.0, "top": 4.0, "right": 10.0, "bottom": 2.0})
+	check_eq(hud.offset_left, 14.0, "CampusTouchHud shifts left offset by safe area")
+	check_eq(hud.offset_top, 4.0, "CampusTouchHud shifts top offset by safe area")
+	check_eq(hud.offset_right, -10.0, "CampusTouchHud shifts right offset inward by safe area")
+	check_eq(hud.offset_bottom, -2.0, "CampusTouchHud shifts bottom offset inward by safe area")
+	hud.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	check_eq(hud.offset_left, 0.0, "CampusTouchHud restores zero offsets when safe area is empty")
+	hud.get_parent().free()
+
+	check_eq(
+		ProjectSettings.get_setting("display/window/handheld/orientation"),
+		DisplayServer.SCREEN_SENSOR_LANDSCAPE,
+		"Project locks handheld orientation to sensor landscape"
+	)
+	check_eq(
+		ProjectSettings.get_setting("display/window/energy_saving/keep_screen_on.mobile"),
+		true,
+		"Project keeps mobile screen awake during gameplay"
+	)
+	check_eq(
+		ProjectSettings.get_setting("uiters/network/server_url.android_hosted"),
+		"wss://uiters.vinci-048.tech/ws",
+		"Hosted Android server URL override configured"
+	)
+	check_eq(
+		NetConfig.pick_url(PackedStringArray(["--server=wss://lan.test/ws"]), "", NetConfig.DEFAULT_URL),
+		"wss://lan.test/ws",
+		"NetConfig picks --server CLI arg"
+	)
+
+
+func _test_title_and_settings_platform() -> void:
+	var splash := (load("res://scenes/boot/splash.tscn") as PackedScene).instantiate() as BootSplash
+	splash.settings_path = TEST_SETTINGS
+	splash.probe_url = ""
+	splash.preload_scenes = false
+	var splash_cell := Control.new()
+	splash_cell.size = Vector2(640, 360)
+	root.add_child(splash_cell)
+	splash_cell.add_child(splash)
+	await ticks(2)
+	check_eq(splash.state, BootSplash.State.INTRO, "BootSplash starts desktop/Android intro automatically")
+	splash.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(2)
+	check_eq(splash.state, BootSplash.State.TITLE, "Android Back during BootSplash intro skips cleanly to TitleScreen")
+	splash_cell.free()
+
+	var title := await _mount_control("res://scenes/ui/title_screen.tscn") as TitleScreen
+	title.animate = false
+	title.handle_navigation = false
+	check(title.get_node_or_null("%Fullscreen") == null, "Sân cờ TitleScreen has no Fullscreen button")
+	title.apply_platform(false)
+	check((title.get_node("%Quit") as CanvasItem).visible, "Android/Desktop TitleScreen keeps Quit button visible")
+	var quits := record(title.quit_requested)
+	title.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(1)
+	check_eq(quits.size(), 1, "Android Back on TitleScreen emits quit_requested")
+
+	title.apply_platform(true)
+	check(not (title.get_node("%Quit") as CanvasItem).visible, "Web TitleScreen hides Quit button")
+	title.get_parent().free()
+
+	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
+	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	settings.apply_platform(true)
+	check(not (settings.get_node("Columns/Left/FullscreenRow") as CanvasItem).visible, "Android SettingsPage hides FullscreenRow")
+	settings.apply_platform(false)
+	check((settings.get_node("Columns/Left/FullscreenRow") as CanvasItem).visible, "Desktop SettingsPage keeps FullscreenRow")
+	menu.get_parent().free()
+
+
+func _test_login_screen_android() -> void:
+	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
+	login.open(false, "client-id", "", false, true)
+	await ticks(1)
+	check(not (login.get_node("%Google") as CanvasItem).visible, "Android LoginScreen hides Web Google button without plugin")
+	check(not (login.get_node("%DevRow") as CanvasItem).visible, "Android LoginScreen hides DevRow when server has dev_login=false")
+	check((login.get_node("%Offline") as CanvasItem).visible, "Android LoginScreen shows offline fallback button")
+	check_eq((login.get_node("%Status") as Label).text, LoginScreen.ANDROID_OAUTH_PENDING, "Android LoginScreen explains OAuth is pending")
+	var panel_rect := (login.get_node("Panel") as Control).get_global_rect()
+	check(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(panel_rect), "Android StudentCard login panel fits inside 640x360 (%s)" % panel_rect)
+
+	var offline_clicks := record(login.offline_requested)
+	(login.get_node("%Offline") as Button).pressed.emit()
+	await ticks(1)
+	check_eq(offline_clicks.size(), 1, "Tapping Offline on Android LoginScreen emits offline_requested")
+
+	login.open(true, "client-id", "Lan", false, true)
+	check((login.get_node("%DevRow") as CanvasItem).visible, "Android LoginScreen keeps DevRow when server enables dev_login")
+	check(not (login.get_node("%Offline") as CanvasItem).visible, "Android LoginScreen hides Offline when DevRow is available")
+	check_eq((login.get_node("%Status") as Label).text, "", "Android + dev_login leaves status clean for dev login")
+
+	login.open(false, "client-id", "", false, false)
+	check(not (login.get_node("%Offline") as CanvasItem).visible, "Desktop LoginScreen keeps Offline button hidden")
+	check_eq((login.get_node("%Status") as Label).text, LoginScreen.WEB_ONLY, "Desktop LoginScreen preserves WEB_ONLY message")
+
+	login.open(false, "client-id", "", true, false)
+	check((login.get_node("%Google") as CanvasItem).visible, "Web LoginScreen shows Google button")
+	check(not (login.get_node("%Offline") as CanvasItem).visible, "Web LoginScreen hides Android offline fallback")
+	login.get_parent().free()
+
+
+func _test_shell_back_navigation() -> void:
+	TouchSettings.set_mode(LocalSettings.new(TEST_SETTINGS), TouchSettings.Mode.ON)
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.handle_navigation = false
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+
+	check_eq(game.touch_hud.offset_left, 0.0, "GameShell keeps CampusTouchHud offset at zero on headless")
+
+	# 1. Back dismisses an active TouchComposeBar before exiting onboarding screens.
+	game.login_screen.open(true, "client-id", "", false, true)
+	game.gameplay.modes.request(ModeController.Mode.MENU)
+	await ticks(1)
+	var dev_name := game.login_screen.get_node("%DevName") as LineEdit
+	var bar := game.login_screen.get_node("TouchComposeBar") as TouchComposeBar
+	bar.open_for(dev_name)
+	await ticks(1)
+	check(bar.visible, "Opening compose bar on DevName shows TouchComposeBar in shell")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(1)
+	check(not bar.visible, "First Back dismisses active TouchComposeBar")
+	check(game.login_screen.visible, "Dismissing TouchComposeBar keeps LoginScreen open")
+
+	# 2. Second Back while on onboarding screen returns to TitleScreen.
+	var backs := record(game.back_to_title_requested)
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(1)
+	check_eq(backs.size(), 1, "Back on LoginScreen requests return to TitleScreen")
+
+	# 3. Android offline fallback enters campus exploration cleanly.
+	game.login_screen.open(false, "client-id", "", false, true)
+	await ticks(1)
+	(game.login_screen.get_node("%Offline") as Button).pressed.emit()
+	await ticks(2)
+	check(not game.login_screen.visible, "Offline button closes LoginScreen")
+	check(game.gameplay.modes.is_exploring(), "Offline fallback unlocks EXPLORE mode")
+	(game.quest_hud as QuestHud).view = QuestHud.View.CHIP
+	await ticks(1)
+	check(game.room_panel.visible, "Offline fallback shows offline RoomPanel status when quest card is folded")
+
+	# 4. Back while freely exploring opens WardrobeScreen (Tab 0 of Esc menu), Back again closes it, and Back closes GameMenu page.
+	check(not game.wardrobe_screen.visible and not game.game_menu.visible, "Esc menus start closed while exploring")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(2)
+	check(game.wardrobe_screen.visible, "Back while freely exploring opens Esc menu (Wardrobe tab)")
+	check(not game.gameplay.modes.is_exploring(), "Open WardrobeScreen holds MENU mode")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(2)
+	check(not game.wardrobe_screen.visible and game.gameplay.modes.is_exploring(), "Second Back closes WardrobeScreen back to EXPLORE")
+
+	game.menu.open(GameMenu.Tab.SETTINGS)
+	await ticks(1)
+	check(game.game_menu.visible, "GameMenu opens on Settings tab")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(2)
+	check(not game.game_menu.visible and game.gameplay.modes.is_exploring(), "Back closes GameMenu page back to EXPLORE")
+
+	# 5. Back closes CampusPixelMap when open.
+	var map := game.level_host.facade().campus_map
+	map.locked = false
+	await tap_action(&"toggle_map")
+	check(map.visible, "Map opens via toggle_map action")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(2)
+	check(not map.visible and game.gameplay.modes.is_exploring(), "Back closes CampusPixelMap")
+
+	# 6. Back closes SignView when open.
+	var tex := ImageTexture.create_from_image(Image.create(32, 16, false, Image.FORMAT_RGBA8))
+	game.gameplay.sign_view.show_sign(tex)
+	await ticks(1)
+	check(game.gameplay.sign_view.visible, "SignView opens")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(2)
+	check(not game.gameplay.sign_view.visible and game.gameplay.modes.is_exploring(), "Back closes SignView")
+
+	# 7. Back closes Đổi phòng (OnlineScreensWiring.close_room_switch) instead of exiting to TitleScreen.
+	game._in_room = true
+	game.online.switch_room()
+	await ticks(1)
+	check(game.room_screen.visible and game.online.is_switching_room(), "Đổi phòng opens RoomScreen in room-switch mode")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(1)
+	check(not game.room_screen.visible and not game.online.is_switching_room(), "Back closes Đổi phòng RoomScreen")
+	check(game.gameplay.modes.is_exploring(), "Back from Đổi phòng restores EXPLORE mode")
+	check_eq(backs.size(), 1, "Back from Đổi phòng stays in shell instead of emitting back_to_title_requested")
+	game._in_room = false
+
+	# 8. Back hides an open MiniCard without opening Esc menus.
+	game.mini_card.show()
+	await ticks(1)
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await ticks(1)
+	check(not game.mini_card.visible and game.gameplay.modes.is_exploring(), "Back hides open MiniCard cleanly")
+	check(not game.wardrobe_screen.visible and not game.game_menu.visible, "Hiding MiniCard does not open Esc menu")
+
+	# 9. Back does not interrupt active NPC dialogue.
+	var data := DialogueData.new()
+	var line := DialogueLine.new()
+	line.speaker = "An"
+	line.text = "Xin chào"
+	data.lines.append(line)
+	game.gameplay.dialogue.start(data, &"npc_test")
+	game.gameplay.modes.request(ModeController.Mode.DIALOGUE)
+	await ticks(2)
+	check(game.gameplay.dialogue_box.visible, "DialogueBox opens for dialogue check")
+	check(not game.handle_back_request(), "Back is ignored while DialogueBox is visible")
+	await ticks(1)
+	check(game.gameplay.dialogue_box.visible and not game.game_menu.visible and not game.wardrobe_screen.visible, "Dialogue remains active without opening menu")
+
+	game.queue_free()
+	await ticks(1)

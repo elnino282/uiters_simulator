@@ -1,0 +1,134 @@
+# Every Godot check of CI, in order: tools/run_godot_suites.py runs them (CI: one shard each per job; locally: all).
+# kind | seconds | arguments after `godot --headless --path game` | label
+#   import: the project import (runs first in every shard)   check: passes on exit 0 with no SCRIPT ERROR
+#   suite: a SceneTreeTest, which must also print "<SUITE>: N checks, M failures"   export: the Web export check
+# seconds: the measured run time on CI (balances the shards); a new suite may say 2.
+
+import | 13 | --editor --quit | Import and parse
+check | 3 | --quit-after 60 | Smoke test
+export | 12 | export_overrides_check.gd | Web export keeps every scene's properties (export the pack, compare each scene with the source)
+suite | 4 | --script res://tests/scene_load_test.gd | Scene loading (and the glyphs of every scene text in its font)
+suite | 1 | --script res://tests/dialogue_runner_test.gd | Dialogue runner
+suite | 1 | --script res://tests/ui_theme_test.gd | UI theme (and the tooltip panel)
+suite | 1 | --fixed-fps 60 --script res://tests/dialogue_box_test.gd | Dialogue box
+suite | 2 | --fixed-fps 60 --script res://tests/hud_widgets_test.gd | HUD widgets
+suite | 3 | --fixed-fps 60 --script res://tests/ui_screens_test.gd | UI screens
+suite | 2 | --fixed-fps 60 --script res://tests/boot_splash_test.gd | Boot splash (config, full and short intro, Web press gate, skip, hosted title and music, PD-071)
+suite | 1 | --script res://tests/quest_tracker_test.gd | Quest tracker
+suite | 2 | --script res://tests/inventory_system_test.gd | Inventory and quest rewards
+suite | 1 | --script res://tests/mode_controller_test.gd | Mode controller
+suite | 2 | --fixed-fps 60 --script res://tests/guidance_test.gd | Guidance markers
+suite | 3 | --fixed-fps 60 --script res://tests/toast_test.gd | Toast and map lock
+suite | 1 | --fixed-fps 60 --script res://tests/photo_view_test.gd | Photo mode view (out of the game flow since G0b)
+suite | 1 | --script res://tests/album_test.gd | Album, photo rules and journal (out of the game flow since G0b)
+suite | 1 | --fixed-fps 60 --script res://tests/bag_screen_test.gd | Bag screen (out of the game flow since G0b)
+suite | 2 | --fixed-fps 60 --script res://tests/net_test.gd | Network spike (server and two clients, G1)
+suite | 1 | --fixed-fps 60 --script res://tests/net_rooms_test.gd | Rooms (UIT, private codes, full, isolation, G2b)
+suite | 2 | --fixed-fps 60 --script res://tests/net_protocol_test.gd | Protocol version (hello, RPC fingerprint, old build refused and told to reload, PD-082)
+suite | 2 | --fixed-fps 60 --script res://tests/room_screen_test.gd | Room screen, room panel and joining from the shell (G2b)
+suite | 2 | --fixed-fps 60 --script res://tests/chat_test.gd | Chat (rules, room-only delivery, limits, filter, names, G2c)
+suite | 3 | --fixed-fps 60 --script res://tests/chat_panel_test.gd | Chat box, bottom HUD, name tags and bubbles in the shell (G2c)
+suite | 2 | --fixed-fps 60 --script res://tests/bubble_layout_test.gd | Chat bubbles in a crowd (two per speaker, timing, tail, lift and fold, twenty on one spot) and the spawn spread
+suite | 1 | --fixed-fps 60 --script res://tests/auth_test.gd | Accounts (Google ID tokens, SQLite store, login on the server, G3)
+suite | 3 | --fixed-fps 60 --script res://tests/login_screen_test.gd | Login screen and logging in from the shell (G3)
+suite | 4 | --fixed-fps 60 --script res://tests/session_test.gd | Remembered login, Đổi phòng and Đăng xuất in the shell (PD-088)
+suite | 8 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (server unreachable or lost, retry, picking a lost connection up, look around offline)
+suite | 2 | --fixed-fps 60 --script res://tests/ui_audio_test.gd | UI sounds (cues, one per frame, watched buttons, shell events)
+suite | 3 | --fixed-fps 60 --script res://tests/pixel_scale_test.gd | Pixel scale (whole numbers from 2x up, a fraction below)
+suite | 1 | --fixed-fps 60 --script res://tests/avatar_test.gd | Avatars (catalog, look, paperdoll, student NPCs, majors, G4)
+suite | 3 | --fixed-fps 60 --script res://tests/character_screen_test.gd | Character creator and its shell flow (G4)
+suite | 1 | --fixed-fps 60 --script res://tests/npc_interaction_test.gd | NPC and interaction
+suite | 1 | --fixed-fps 60 --script res://tests/gate_checkpoint_test.gd | Gate checkpoint
+suite | 3 | --fixed-fps 60 --script res://tests/game_shell_test.gd | Game shell and level host (PD-018)
+suite | 2 | --fixed-fps 60 --script res://tests/gameplay_loop_test.gd | Gameplay loop (main scene)
+suite | 3 | --fixed-fps 60 --script res://tests/level_swap_test.gd | Level swap (G5)
+suite | 2 | --fixed-fps 60 --script res://tests/orientation_quest_test.gd | First quest (G5)
+suite | 4 | --fixed-fps 60 --script res://tests/progress_test.gd | Server progress (G5)
+suite | 4 | --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd | Thẻ SV & Tủ đồ (G5b; StudentCard page, slots, grid, save on close, G12c/G12d)
+suite | 7 | --fixed-fps 60 --script res://tests/head_football_test.gd | Head football prototype (mirrored contacts, scoring, variants and local flow)
+suite | 26 | --fixed-fps 60 --script res://tests/football_ai_test.gd | Head football computer player (PD-066)
+suite | 18 | --fixed-fps 60 --script res://tests/football_balance_test.gd | Head football balance, shooting first (PD-066)
+suite | 3 | --fixed-fps 60 --script res://tests/football_versus_test.gd | Head football on the campus (PD-066)
+suite | 1 | --fixed-fps 60 --script res://tests/football_menus_test.gd | Head football screens in the versus frame (PD-066)
+suite | 2 | --fixed-fps 60 --script res://tests/football_tutorial_test.gd | Head football Học chơi (PD-066)
+suite | 1 | --fixed-fps 60 --script res://tests/football_touch_test.gd | Head football touch controls (PD-068 Pha 3)
+suite | 1 | --script res://tests/badminton_core_test.gd | Badminton core (flight, net, lines, swing window, grades, shots, assists, scoring, mirror; PD-074)
+suite | 4 | --script res://tests/badminton_ai_test.gd | Badminton computer player (PD-074)
+suite | 7 | --script res://tests/badminton_balance_test.gd | Badminton balance, computer against computer (PD-074)
+suite | 3 | --fixed-fps 60 --script res://tests/badminton_prototype_test.gd | Badminton playtest scene (keys, flow, records, feel; PD-074)
+suite | 3 | --fixed-fps 60 --script res://tests/badminton_campus_test.gd | Badminton on campus (courts, entry, menus, match, result, server score; PD-074)
+suite | 1 | --script res://tests/basketball_core_test.gd | Basketball core (G6a)
+suite | 1 | --script res://tests/shot_camera_test.gd | Ném bóng camera (G6a)
+suite | 3 | --fixed-fps 60 --script res://tests/shootout_test.gd | Ném bóng (G6a)
+suite | 3 | --fixed-fps 60 --script res://tests/scores_test.gd | Ném bóng scores (G6b)
+suite | 2 | --fixed-fps 60 --script res://tests/interior_presence_test.gd | Shared interior (PD-050, G7)
+suite | 4 | --fixed-fps 60 --script res://tests/classroom_room_test.gd | Classroom room (PD-067, C1)
+suite | 3 | --fixed-fps 60 --script res://tests/toa_c_floors_test.gd | Tòa C floors (T1 lobby, doors, stairs up, walk, camera, journey through the shell, server placement, PD-090)
+suite | 3 | --fixed-fps 60 --script res://tests/toa_c_upper_floors_test.gd | Tòa C upper floors (T2, T3: stairs, walk, markers, camera, climb through the shell, server placement, PD-090)
+suite | 1 | --script res://tests/classroom_core_test.gd | Classroom core (rules, schedule, questions, bots, PD-067, C2)
+suite | 1 | --script res://tests/classroom_session_test.gd | Classroom session (seats, lobby, NPCs, round 1, PD-067, C3)
+suite | 13 | --fixed-fps 60 --script res://tests/classroom_online_test.gd | Classroom online (sit, lesson, HUD, get up, PD-067, C3)
+suite | 6 | --fixed-fps 60 --script res://tests/classroom_scores_test.gd | Classroom scores (saved lessons, summed week, grade book, Thủ khoa, PD-067, C7)
+suite | 17 | --fixed-fps 60 --script res://tests/classroom_round2_test.gd | Classroom round 2 in the shell (raise a hand, answer, guess, pass, PD-067, C4)
+suite | 1 | --fixed-fps 60 --script res://tests/classroom_events_test.gd | Classroom events (lecturer, golden question, roll call, podium, PD-067, C6)
+suite | 2 | --fixed-fps 60 --script res://tests/daily_test.gd | Daily challenges (rules, pool, NPC match rounds, card, title, PD-070)
+suite | 1 | --fixed-fps 60 --script res://tests/drl_test.gd | ĐRL ledger (rules, schema 5, sources, caps, friend bonus, G12a, PD-075)
+suite | 1 | --fixed-fps 60 --script res://tests/progression_test.gd | ĐRL road (milestones, titles, year badge, graduation, G12b, PD-076)
+suite | 2 | --fixed-fps 60 --script res://tests/seasonal_test.gd | Seasonal events (dates, event challenge, limited item, ×1.5, decor, G12e, PD-077)
+suite | 2 | --fixed-fps 60 --script res://tests/student_card_test.gd | Student card (MSSV, Khoá, StudentCard, check-in, mini card, picker, G12c)
+suite | 1 | --script res://tests/piano_core_test.gd | Piano core (chart, judge, rules, clock, G7)
+suite | 2 | --fixed-fps 60 --script res://tests/piano_test.gd | Piano in the shell (song list, play, pause, result, calibration, G7)
+suite | 2 | --fixed-fps 60 --script res://tests/piano_relay_test.gd | Piano on the server (scores per song, relay to listeners, G7)
+suite | 1 | --fixed-fps 60 --script res://tests/piano_touch_test.gd | Piano and shootout touch controls (PD-068 Pha 4)
+suite | 1 | --script res://tests/match_rules_test.gd | Versus rules, Intent, court frame, timing ring (G8)
+suite | 2 | --script res://tests/match_sim_test.gd | Versus simulation (determinism, shots, steal, block, pass, G8)
+suite | 2 | --script res://tests/basketball_ai_test.gd | Versus AI (three levels, never idle, whole matches, G8)
+suite | 1 | --fixed-fps 60 --script res://tests/versus_menus_test.gd | Versus menu screens (kind, difficulty, controls, pause, result, G8)
+suite | 3 | --fixed-fps 60 --script res://tests/versus_test.gd | Versus in the shell (flow, match, pause, result, G8)
+suite | 1 | --fixed-fps 60 --script res://tests/side_view_test.gd | Versus side-view screen (projection, poses, looks, HUD, feel never changes the match, G8R)
+suite | 1 | --fixed-fps 60 --script res://tests/versus_audio_test.gd | Versus sound and big moments (cues, ball contacts, meter bell, slow motion, G8S S1, PD-060)
+suite | 2 | --fixed-fps 60 --script res://tests/tutorial_test.gd | Versus Học chơi (12 lessons passed by their demos, rules, lesson screen, chapters, G8T-5, PD-065)
+suite | 1 | --fixed-fps 60 --script res://tests/versus_touch_test.gd | Versus touch controls (PD-068 Pha 2)
+suite | 1 | --script res://tests/elo_test.gd | Elo and schema 4 (ratings, matches, G9)
+suite | 1 | --script res://tests/versus_netcode_test.gd | Versus netcode over a simulated link (prediction, lag compensation, rejoin, G9)
+suite | 3 | --fixed-fps 60 --script res://tests/versus_online_test.gd | Versus online with a real server (lobby, match, Elo, rejoin, shell, G9)
+suite | 1 | --fixed-fps 60 --script res://tests/character_sync_test.gd | Character look in every versus match (online seat looks, computer looks, scoreboard headgear)
+suite | 1 | --fixed-fps 60 --script res://tests/character_sync_ui_test.gd | Character sync screens (lobby faces, result faces, badminton strip, podium, shootout, piano, Thể thao previews; S1–S8)
+suite | 1 | --script res://tests/headgear_fit_test.gd | Headgear v02 fits the athlete in every frame of the three games (lenses on the eyes, hats over the hair)
+suite | 3 | --fixed-fps 60 --script res://tests/game_menu_test.gd | Esc menu with five tabs, clock, exploration, settings (G10; replaces the pause flow, PD-057)
+suite | 2 | --fixed-fps 60 --script res://tests/touch_controls_test.gd | Touch controls and campus touch HUD (PD-068)
+suite | 1 | --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd | Touch UI conversion across onboarding, HUD, menus, minigames, and classroom (Figma A00-A42)
+suite | 2 | --fixed-fps 60 --script res://tests/android_platform_test.gd | Android native platform adaptation, Back routing, and safe-area helpers
+suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
+suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
+suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI, server: block, report, mute, ban; mini card, hidden chat, Đã chặn; PD-084)
+suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: invite, answer once, refusals, common; mini card Rủ chơi, invite countdown, pointer; PD-085)
+suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends (any room, own copy, filter, stranger, block, offline, too long; chat box; P1-4)
+suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (two per bench, sit and get up, held seat, campus benches, replicated, off on a level change, longer bubble; P2-3)
+suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)
+suite | 2 | --fixed-fps 60 --script res://tests/gate_frontage_test.gd | Gate frontage (main scene)
+suite | 1 | --fixed-fps 60 --script res://tests/toa_a_forecourt_test.gd | Toa A forecourt (main scene)
+suite | 2 | --fixed-fps 60 --script res://tests/toa_b_area_test.gd | Toa B area (main scene)
+suite | 1 | --fixed-fps 60 --script res://tests/toa_e_area_test.gd | Toa E area (main scene)
+suite | 2 | --fixed-fps 60 --script res://tests/toa_c_area_test.gd | Toa C area (main scene)
+suite | 1 | --fixed-fps 60 --script res://tests/canopy_fade_test.gd | Canopy fade (PD-027)
+suite | 1 | --fixed-fps 60 --script res://tests/building_occlusion_test.gd | Building occlusion and player silhouette (PD-073)
+suite | 2 | --fixed-fps 60 --script res://tests/c_e_link_test.gd | C-E link (main scene)
+suite | 2 | --fixed-fps 60 --script res://tests/toa_d_area_test.gd | Toa D area (main scene)
+suite | 1 | --fixed-fps 60 --script res://tests/canteen_area_test.gd | Nha an area (main scene)
+suite | 3 | --fixed-fps 60 --script res://tests/cafe_voi_area_test.gd | Cafe Voi area (main scene)
+suite | 1 | --fixed-fps 60 --script res://tests/campus_boundary_test.gd | Campus boundary (main scene)
+suite | 2 | --fixed-fps 60 --script res://tests/landscape_test.gd | Landscape (main scene)
+suite | 1 | --fixed-fps 60 --script res://tests/sports_ground_test.gd | Sports ground overlays (main scene)
+suite | 2 | --fixed-fps 60 --script res://tests/gate_b_test.gd | Gate B art set (main scene)
+suite | 1 | --fixed-fps 60 --script res://tests/player_day2_test.gd | Player regression
+suite | 1 | --fixed-fps 60 --script res://tests/fence_row_test.gd | Fence row regression
+suite | 7 | --fixed-fps 60 --script res://tests/campus_2d_prototype_test.gd | Campus 2D prototype (Phase 02)
+check | 1 | --script res://scripts/campus/campus_reimport_cli.gd -- --dry-run | Campus re-import is up to date
+suite | 2 | --fixed-fps 60 --script res://tests/gate_pixel_art_demo_test.gd | Gate pixel-art demo (Phase 03)
+suite | 1 | --fixed-fps 60 --script res://tests/campus_debug_keys_test.gd | Campus debug keys
+check | 1 | --script res://scripts/campus/gate_demo_cli.gd -- --check | Gate demo is up to date
+suite | 3 | --fixed-fps 60 --script res://tests/campus_pixel_art_test.gd | Full pixel-art campus (main scene)
+check | 2 | --script res://scripts/campus/campus_pixel_cli.gd -- --check | Full campus scene is up to date
+suite | 2 | --fixed-fps 60 --script res://tests/campus_ground_v02_test.gd | Ground v02 overlay (main scene)
+check | 1 | --script res://scripts/campus/campus_ground_v02_cli.gd -- --check | Ground v02 overlay is up to date

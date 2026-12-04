@@ -12,6 +12,8 @@ const DONE_FORMAT := "Xong thử thách hôm nay · danh hiệu %s"
 var title: String = ""
 ## The seasonal event the server runs today ("" for none, G12e): the level shows its decor.
 var event: StringName = &""
+## Today's challenges as the server sent them ({text, progress, target, done}); empty outside a room.
+var challenges: Array = []
 var _card: QuestHud
 var _toast: Toast
 ## How many challenges were done at the last list; -1 before the first list of a room.
@@ -28,6 +30,7 @@ func _init(net: NetClient, card: QuestHud, toast: Toast) -> void:
 func clear() -> void:
 	title = ""
 	event = &""
+	challenges = []
 	_done = -1
 	_card.show_daily([])
 	changed.emit()
@@ -38,7 +41,8 @@ func _on_received(state: Dictionary) -> void:
 	var total := int(state.get("total", 0))
 	title = str(state.get("title", ""))
 	event = StringName(str(state.get("event", "")))
-	_card.show_daily(state.get("challenges", []))
+	challenges = state.get("challenges", [])
+	_card.show_daily(challenges)
 	if _done >= 0 and _done < total and done == total and total > 0:
 		_toast.show_message(DONE_FORMAT % title)
 	_done = done

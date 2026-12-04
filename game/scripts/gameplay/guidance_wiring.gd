@@ -7,6 +7,7 @@ extends RefCounted
 ## changes (a lambda would also keep this object alive from the tracker). A step in another level (G5) points at the
 ## bound level's door that leads there. With no step left, a quest that completed in this session starts the tour of the
 ## level's play spots (PlaySpots): the same "!" and arrow point at the nearest one the player has not stood at.
+## A meeting the player accepted (PD-085) takes the pointer over until it is cleared: set_meet_target.
 
 ## The map just became available (the flag was set by a quest reward).
 signal map_unlocked
@@ -28,6 +29,8 @@ var _detector: InteractionDetector
 var _level: LevelFacade
 ## Which play spots the player has seen; kept by GameplayRoot across levels (null: no tour).
 var _spots: PlaySpots
+## Where an accepted meeting is (a play spot, or the inviter's node), ahead of the quest.
+var _meet: Node2D = null
 
 
 func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointer: ObjectivePointer,
@@ -85,6 +88,8 @@ func _on_focus_changed(target: Interactable) -> void:
 ## The node the current objective points at: the door towards its level when that is another level, else its marker
 ## location, else the VISIT/PHOTOGRAPH location, else the TALK_TO NPC.
 func target_node() -> Node2D:
+	if is_instance_valid(_meet) and _meet.is_inside_tree():
+		return _meet
 	var objective := _tracker.active_objective()
 	if objective == null:
 		return _next_play_spot()
@@ -114,6 +119,16 @@ func _next_play_spot() -> Node2D:
 	return _spots.next(_level.play_spots, _player.global_position if _player != null else Vector2.ZERO)
 
 
+## Points the guidance at a meeting place (null gives it back to the quest).
+func set_meet_target(node: Node2D) -> void:
+	_meet = node
+	refresh()
+
+
+func meet_target() -> Node2D:
+	return _meet if is_instance_valid(_meet) else null
+
+
 func refresh() -> void:
 	var node := target_node()
 	if _pointer != null:
@@ -132,10 +147,13 @@ func refresh() -> void:
 			marks.append(node.global_position)
 		_map.set_objectives(marks)
 		var spots := PackedVector2Array()
+		var names := PackedStringArray()
 		if _level != null:
 			for spot in _level.play_spots:
 				spots.append(spot.global_position)
-		_map.set_play_spots(spots)
+				# The names Rủ chơi uses for the same places (PD-085), else the spot's own prompt.
+				names.append(str(MeetRules.SPOTS.get(String(spot.subject_id), [spot.prompt])[0]))
+		_map.set_play_spots(spots, names)
 		var was_locked := _map.locked
 		_map.set_locked(not _tracker.state.has_flag(&"map_unlocked"))
 		if was_locked and not _map.locked:

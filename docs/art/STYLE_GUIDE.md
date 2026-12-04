@@ -1,8 +1,6 @@
 # Pixel-art style guide
 
-Status: proposed production baseline, 2026-11-04. Existing Day 2/3 placeholders
-remain unchanged. It supersedes the initial style notes (in Git history); it does not retroactively
-require repainting existing art.
+Status: production baseline. It does not retroactively require repainting existing art.
 
 ## View and scale
 
@@ -12,11 +10,10 @@ require repainting existing art.
   frame size, ground anchor and footprint in their manifest before production.
 - Reference viewport: 640×360. Work at native resolution; preview at integer zoom.
 - Characters: NPC art defaults to 16×24 frames, roughly 8px head and 16px body/legs,
-  with the feet anchored at bottom center. **Players and student NPCs are the 16×32
-  paperdoll** (`char_paperdoll_v02`, G4, approved by the owner 2026-11-16; GDD §5):
-  layered sheets of 7 × 4 frames (idle0, idle1, walk0–3, sit × down, left, right, up),
-  feet at the bottom centre. Keep the same anchor and canvas across idle/walk
-  directions. The old 64×96 placeholder atlas stays for the NPCs that still use it.
+  with the feet anchored at bottom center. **Players and campus role NPCs use the 24×32
+  semi-chibi paperdoll** (`char_paperdoll_v03`, PD-078, owner approved 2026-11-29 with the lighter face, superseding `char_paperdoll_v02` 16×32):
+  layered sheets of 12 × 4 frames (`idle0`, `idle1`, `blink`, `walk0..5`, `sit`, `raise_hand`, `item_overhead` × `down`, `left`, `right`, `up`, `288×128 px`),
+  feet at bottom centre (`offset = Vector2(-12, -24)`). Keep the same anchor and canvas across all layers and directions.
 - Architecture is gameplay-scaled, not a surveyed model. Do not infer gate
   dimensions, lettering, logos, entrances or building functions from this guide.
 
@@ -61,9 +58,11 @@ hue-shifted ramps. Skin bases are the Figma 56:85 swatches `#f6cfa6`, `#e3a77d`,
 UIT polo (UIT brand blues), jeans, kaki and shoes. Outline `#222034`. The sheets are drawn with the
 `skin_light` and `hair_brown` ramps as keys; the game swaps them per player (`paperdoll_swap.gdshader`).
 Look: Asian students (narrow eyes, full bangs, black hair first).
-Accessory layer (G5b): the freshman cap is a UIT-blue cap (the `uit_blue` ramp) with a white logo dot, drawn over every
-hair style on its own sheet (`char_paperdoll_v02_accessory_freshman_cap.png`); a bun still shows above it, a ponytail
-and long hair behind it.
+Accessory layer (G5b; v03d 2026-11-29): the freshman cap is a UIT-blue cap (the `uit_blue` ramp) with a white logo dot,
+on its own sheet (`char_paperdoll_v03_accessory_freshman_cap.png`). A hat that covers the hair (cap, helmet, santa hat,
+graduation cap, guard cap) is worn over the hair style's `_capped` sheet: nothing shows above or through the hat (the
+bun hides under it); a ponytail and long hair still hang below and behind it. Headbands and headphones sit on the
+whole hair.
 
 **UIT brand ramp** (owner approved 2026-11-11): the three blues of the owner's UIT polo sample
 (`shirt_polo_uit_v01`). Use them only for UIT-branded items: the polo's collar and cuffs, the UIT mark, the card-desk
@@ -95,13 +94,11 @@ stay in the `upl_core_v1` neutrals.
 
 ## Godot integration
 
-Keep Compatibility rendering, project texture filter Nearest, integer viewport
-scaling and existing pixel camera behavior. Import PNGs at native size with
-mipmaps disabled and lossless compression; verify node overrides do not enable
-linear filtering. Keep collision and ground footprint in scene/data resources,
-separate from painted pixels. Test Y sorting/occlusion around large props.
+Keep the render settings listed under "Pixel-perfect render settings" below and the existing pixel camera behavior.
+Keep collision and ground footprint in scene/data resources, separate from painted pixels. Test Y sorting/occlusion
+around large props.
 
-## Phase 03 production rules (2026-11-05)
+## Phase 03 production rules
 
 Status: **provisional**. These rules were exercised in `scenes/campus/GatePixelArtDemo.tscn` with the first
 code-drawn draft kit. Values marked *measured* come from that demo; everything else needs confirmation with
@@ -129,8 +126,8 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
   - Existing gate leaf: 48 px. Guard booth: 80 px. Tree drafts: 48 px. Street lamp draft: 64 px.
   - 16×24 stays readable next to all of them and matches the existing player atlas.
   - 16×32 reads as clearly taller but would require redrawing every player frame.
-  - Recommendation then: keep **16×24**. **Superseded for players by G4** (2026-11-16): the GDD's 16×32
-    paperdoll was drawn and approved; NPC art still defaults to 16×24.
+  - Recommendation then: keep **16×24**. **Superseded for characters:** players and the drawn NPCs use the 24×32
+    paperdoll `char_paperdoll_v03` (PD-078…080).
 - **Building ↔ character ratio:**
   - The layout scale is about 8.5–12.8 px per metre horizontally (unverified 20–30 m per unit), so a 24 px
     character is ≈ 2–2.8 m. Characters are ~1.5× larger than the ground plan, intentionally, for readability.
@@ -171,7 +168,7 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
 
 ### Pixel-perfect render settings (verified by `tests/gate_pixel_art_demo_test.gd`)
 
-- Compatibility renderer, 640×360 base viewport, stretch `viewport` with integer scaling.
+- Compatibility renderer, 640×360 base viewport, stretch mode `canvas_items` with scale mode `integer` (`game/project.godot`).
 - `default_texture_filter = Nearest` and `snap_2d_transforms_to_pixel = true`.
 - PNG import: lossless (`compress/mode=0`), no mipmaps.
 - Whole-pixel node positions; no linear or mipmapped filter overrides on any node.

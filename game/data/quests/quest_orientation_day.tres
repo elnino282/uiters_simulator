@@ -29,10 +29,17 @@ dialogue = ExtResource("4_huy_shirt")
 level_id = &"level_toa_a"
 give_items = Array[StringName]([&"item_uit_shirt", &"item_freshman_cap"])
 
+[sub_resource type="Resource" id="Objective_piano"]
+script = ExtResource("1_objective")
+kind = 1
+target_id = &"loc_toa_a_piano"
+description = "Tới cây đàn ở sảnh tòa A"
+level_id = &"level_toa_a"
+
 [resource]
 script = ExtResource("2_quest")
 quest_id = &"quest_orientation_day"
 title = "Trở thành Uiter"
 giver_id = &"npc_gate_guard"
 auto_start = true
-objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_card"), SubResource("Objective_shirt")])
+objectives = Array[ExtResource("1_objective")]([SubResource("Objective_gate"), SubResource("Objective_card"), SubResource("Objective_shirt"), SubResource("Objective_piano")])

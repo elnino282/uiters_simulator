@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/shootout_test.gd
-## G6a: Ném bóng in the shell. The two court entries behind Tòa C (inside their ground polygons, reachable), E opens
+## G6a: Ném bóng in the shell. The two court entries behind Tòa C (each at a sign on the court's edge), E opens
 ## the court menu (Figma 61:49) holding MINIGAME so M, I and Tab do nothing, Đối kháng is open since G8 (its flow is
 ## in versus_test), Esc goes back.
 ## Arcade (Figma 17:38), first person like Basketball FRVR: no player sprite, the code-drawn backdrop on whole pixels,
@@ -97,16 +97,15 @@ func _test_entries() -> void:
 	var facade := game.level_host.facade()
 	var courts := facade.minigame_entries.filter(func(entry: MinigameEntry) -> bool: return entry.game_id == &"basketball")
 	check_eq(courts.size(), 2, "The campus has two basketball entries")
-	var space := facade.player.get_world_2d().direct_space_state
+	var places := load("res://data/minigames/basketball/courts.tres") as CourtAreas
 	for entry: MinigameEntry in courts:
 		check(COURTS.has(entry.court_id), "%s opens basketball at a court" % entry.name)
-		check((COURTS[entry.court_id] as Rect2).has_point(entry.global_position), "%s stands inside its court polygon" % entry.name)
-		check_eq(entry.prompt, "Sân bóng rổ", "%s prompt" % entry.name)
+		check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "%s: the server takes a player at its sign as at the court" % entry.name)
+		check(not (COURTS[entry.court_id] as Rect2).grow(-40.0).has_point(entry.global_position), "%s is at the court's edge, not in the middle" % entry.name)
+		var problem := CourtSigns.problem(entry, "Sân bóng rổ")
+		check(problem.is_empty(), "%s stands at a Sân bóng rổ sign (%s)" % [entry.name, problem])
+		check_eq(entry.prompt, "Chơi bóng rổ", "%s prompt" % entry.name)
 		check(facade.locations.get_location_ids().has(entry.court_id), "%s has its location trigger" % entry.court_id)
-		var query := PhysicsPointQueryParameters2D.new()
-		query.position = entry.global_position + Vector2(0, 12)
-		query.collision_mask = 2
-		check(space.intersect_point(query, 1).is_empty(), "%s can be stood in front of" % entry.name)
 
 
 func _tap_key(keycode: Key) -> void:
@@ -133,7 +132,7 @@ func _test_menu() -> void:
 	var entry := game.level_host.facade().minigame_entries[0]
 	gameplay.player.global_position = entry.global_position + Vector2(0, 12)
 	await ticks(6)
-	check(prompt.visible and prompt.text.contains("Sân bóng rổ"), "At a court the prompt offers Sân bóng rổ")
+	check(prompt.visible and prompt.text.contains("Chơi bóng rổ"), "At a court's sign the prompt offers Chơi bóng rổ")
 	var menu := await _open_menu()
 	check(menu != null and menu.visible, "E opens the court menu")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "holding MINIGAME")
@@ -212,6 +211,7 @@ func _test_round() -> void:
 	var fx := screen.get_node("%ShotFx") as ShotFx
 	var hint := screen.get_node("%AimHint") as AimHint
 	check(screen != null and screen.rules.running and not screen.practice, "Arcade · 60 giây starts a round")
+	check(hud.get_node("%PlayerChip").visible and (hud.get_node("%PlayerName") as Label).text == game._player_name(), "The HUD's player chip shows the player's name (character sync S7a)")
 	_check_screen(hud, HUD_TEXT, "HUD")
 	var panels := screen.find_children("*", "PanelContainer", true, false).filter(func(p: Node) -> bool: return (p as Control).is_visible_in_tree())
 	check(panels.is_empty(), "No panels cover the court (minimal HUD)")
@@ -306,6 +306,7 @@ func _test_round() -> void:
 	screen.rules.time_left = 0.2
 	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "At zero the result shows")
 	var result := basketball.screen as ShootoutResult
+	check((result.get_node("%Portrait") as LookPortrait).visible and (result.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(gameplay_look()), "The result shows the player's portrait (character sync S7b)")
 	_check_screen(result, RESULT_TEXT, "Result")
 	check_eq((result.get_node("%MakesValue") as Label).text, "%d / 2 quả" % makes, "Vào rổ")
 	check_eq((result.get_node("%PointsLabel") as Label).text, "%d điểm" % points, "Points")
@@ -385,3 +386,7 @@ func _test_practice() -> void:
 	(arcade.get_node("%Pause/%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(not basketball.is_open() and gameplay.modes.is_exploring(), "Rời sân in the pause leaves the court")
+
+
+func gameplay_look() -> AvatarLook:
+	return game.gameplay.player.paperdoll().look

@@ -17,9 +17,10 @@ static func hit_points(grade: PianoJudge.Grade, combo: int, params: PianoParams)
 	return base * (100 + steps * params.combo_bonus_percent) / 100
 
 
-## Perfect counts whole, Good half.
-static func accuracy(perfect: int, good: int, total: int) -> float:
-	return (perfect + good * 0.5) / total if total > 0 else 0.0
+## Perfect counts whole, Good half, out of the notes plus `stray_weight` of a note for every stray press.
+static func accuracy(perfect: int, good: int, total: int, stray: int = 0, params: PianoParams = null) -> float:
+	var out_of := total + (stray * params.stray_weight if params != null else 0.0)
+	return (perfect + good * 0.5) / out_of if out_of > 0.0 else 0.0
 
 
 static func letter(value: float, params: PianoParams) -> String:
@@ -42,10 +43,10 @@ static func best_score(perfect: int, good: int, params: PianoParams) -> int:
 
 
 ## Whether a summary (from a client) could come from a real play of a chart with `total` notes: the counts add up,
-## the combo fits the hits, and the score lies between no combo bonus and the most its longest combo allows. It cannot prove the
-## song was played, only that the numbers fit.
+## the combo fits the hits, and the score lies between no combo bonus (less what its stray presses cost) and the most
+## its longest combo allows. It cannot prove the song was played, only that the numbers fit.
 static func is_possible(summary: Dictionary, total: int, params: PianoParams) -> bool:
-	for key: String in ["total", "perfect", "good", "miss", "max_combo", "score"]:
+	for key: String in ["total", "perfect", "good", "miss", "stray", "max_combo", "score"]:
 		if not summary.has(key) or typeof(summary[key]) not in [TYPE_INT, TYPE_FLOAT] \
 				or float(summary[key]) != floorf(float(summary[key])) or float(summary[key]) < 0.0:
 			return false
@@ -55,11 +56,11 @@ static func is_possible(summary: Dictionary, total: int, params: PianoParams) ->
 	var combo := int(summary.max_combo)
 	return int(summary.total) == total and hits + int(summary.miss) == total \
 			and combo <= hits and combo >= mini(hits, 1) \
-			and int(summary.score) >= perfect * params.perfect_points + good * params.good_points \
+			and int(summary.score) >= maxi(perfect * params.perfect_points + good * params.good_points - int(summary.stray) * params.stray_points, 0) \
 			and int(summary.score) <= best_score(perfect, good, params) \
 			and int(summary.score) <= perfect * hit_points(PianoJudge.Grade.PERFECT, combo, params) \
 					+ good * hit_points(PianoJudge.Grade.GOOD, combo, params) \
-			and absf(float(summary.get("accuracy", -1.0)) - accuracy(perfect, good, total)) < 0.01
+			and absf(float(summary.get("accuracy", -1.0)) - accuracy(perfect, good, total, int(summary.stray), params)) < 0.01
 
 
 ## The latency offset of a calibration run: the median of how late each tap was against its click (milliseconds),

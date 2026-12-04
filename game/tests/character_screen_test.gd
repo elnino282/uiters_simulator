@@ -66,7 +66,7 @@ func _test_screen() -> void:
 	var preview := screen.get_node("%Preview") as Paperdoll
 	var stage := (screen.get_node("%PreviewStage") as Control).get_global_rect()
 	check(stage.has_point(preview.global_position) and preview.scale == Vector2(4, 4), "The preview stands in its box at 4x")
-	check(stage.encloses(Rect2(preview.global_position + Vector2(-32, -96), Vector2(64, 128))), "and the whole 64x128 figure fits")
+	check(stage.encloses(Rect2(preview.global_position + Vector2(-48, -96), Vector2(96, 128))), "and the whole 96x128 (24x32 at 4x) figure fits")
 	var portrait := screen.get_node("%Portrait") as Paperdoll
 	check((screen.get_node("%PortraitStage") as Control).get_global_rect().has_point(portrait.global_position - Vector2(0, 16 * 3)), "The portrait frames the head")
 

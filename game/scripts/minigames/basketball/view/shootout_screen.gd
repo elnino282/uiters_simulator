@@ -89,6 +89,11 @@ func _ready() -> void:
 
 ## Starts an Arcade round (or Luyện tập when `practice_mode`); `best_points` is the best Arcade score so far (below
 ## 0: none).
+## The player's chip on the HUD (ShootoutHud.show_player).
+func show_player(look: AvatarLook, display_name: String) -> void:
+	_hud.show_player(look, display_name)
+
+
 func start(best_points: int, practice_mode: bool = false) -> void:
 	practice = practice_mode
 	rules.start(practice)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_result.gd" id="1_view"]
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
+[ext_resource type="Script" path="res://scripts/minigames/shared/athlete_face.gd" id="3_face"]
 
 [sub_resource type="StyleBoxFlat" id="team_red"]
 content_margin_left = 5.0
@@ -94,18 +95,28 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
-[node name="Heading" type="Label" parent="Center/Card/Columns/Left"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"OnlineHeading"
-text = "Thắng!"
-
 [node name="ScoreRow" type="HBoxContainer" parent="Center/Card/Columns/Left"]
 layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
+[node name="Heading" type="Label" parent="Center/Card/Columns/Left/ScoreRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"OnlineHeading"
+text = "Thắng!"
+
+[node name="RedFace" type="Control" parent="Center/Card/Columns/Left/ScoreRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 40)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("3_face")
+
 [node name="RedChip" type="Label" parent="Center/Card/Columns/Left/ScoreRow"]
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"OnlineOnDark"
 theme_override_styles/normal = SubResource("team_red")
 text = "ĐỎ"
@@ -113,14 +124,23 @@ text = "ĐỎ"
 [node name="Score" type="Label" parent="Center/Card/Columns/Left/ScoreRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"OnlineTitle"
 text = "0 – 0"
 
 [node name="GreenChip" type="Label" parent="Center/Card/Columns/Left/ScoreRow"]
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"OnlineOnDark"
 theme_override_styles/normal = SubResource("team_green")
 text = "XANH LÁ"
+
+[node name="GreenFace" type="Control" parent="Center/Card/Columns/Left/ScoreRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 40)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("3_face")
 
 [node name="Table" type="PanelContainer" parent="Center/Card/Columns/Left"]
 layout_mode = 2

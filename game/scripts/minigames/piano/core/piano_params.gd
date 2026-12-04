@@ -15,6 +15,10 @@ extends Resource
 @export var combo_step: int = 10
 @export var combo_bonus_percent: int = 10
 @export var combo_cap: int = 10
+## A press that finds no note takes this many points off (never below zero) and weighs this much of a note in the
+## accuracy, so pressing every key all the time scores nothing and grades D.
+@export var stray_points: int = 20
+@export var stray_weight: float = 0.5
 
 @export_group("Grades")
 ## Lowest accuracy (0..1) of each letter, best first: S, A, B, C. Below the last one is D.
