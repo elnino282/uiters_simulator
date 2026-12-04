@@ -33,25 +33,16 @@ size = Vector2(22, 368)
 size = Vector2(22, 368)
 
 [sub_resource type="RectangleShape2D" id="Wall_WingMiddle"]
-size = Vector2(384, 176)
+size = Vector2(384, 144)
 
 [sub_resource type="RectangleShape2D" id="Wall_Courtyard"]
-size = Vector2(774, 176)
+size = Vector2(774, 144)
 
-[sub_resource type="RectangleShape2D" id="Wall_TowerWellWest"]
-size = Vector2(24, 176)
-
-[sub_resource type="RectangleShape2D" id="Wall_TowerWellEast"]
-size = Vector2(18, 176)
-
-[sub_resource type="RectangleShape2D" id="Wall_TowerStairFoot"]
-size = Vector2(64, 64)
+[sub_resource type="RectangleShape2D" id="Wall_StairB"]
+size = Vector2(62, 110)
 
 [sub_resource type="RectangleShape2D" id="Wall_StairABar"]
 size = Vector2(56, 8)
-
-[sub_resource type="RectangleShape2D" id="Wall_StairBTop"]
-size = Vector2(64, 6)
 
 [node name="ToaCF1" type="Node2D"]
 metadata/note = "Tòa C, tầng 1 (PD-090): the lobby C under the atrium with the torii and the flag strings, the CLC door, the two classroom corridors around the ground-floor courtyard, the fish pond between the wing corridors and the foot of stair tower B. Hand-owned level; layout and art from the owner-approved Figma page \"Tòa C – Nội thất\" (game/art_source/toa_c_interior_v01: make_toa_c_kit.py draws the ground and the props, all in review). Origin at the floor's top-left, 1 px = 1 game px. What is observed, inferred or unknown: docs/CAMPUS_REFERENCE.md (Tòa C interior). The stairs up are closed until the T2 level exists."
@@ -72,7 +63,7 @@ metadata/note = "Floors, wall faces and tops, ledges, the courtyard and its tree
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 2
 collision_mask = 0
-metadata/note = "The walkable floor is the two corridors (y 80-128 and 304-352), the lobby (x 384-704) and the tower B landing; the wing middle, the courtyard and the stairwells are closed. StairABar and StairBTop close the stairs up until the T2 level exists."
+metadata/note = "The walkable floor is the two corridors (y 80-144 and 288-352), the lobby (x 384-704) and the tower B floor; the wing middle and the courtyard are closed. StairABar and StairB (the tower B flight along the east wall) close the stairs up until the T2 level exists."
 
 [node name="North" type="CollisionShape2D" parent="Walls"]
 position = Vector2(816, 40)
@@ -98,25 +89,13 @@ shape = SubResource("Wall_WingMiddle")
 position = Vector2(1085, 216)
 shape = SubResource("Wall_Courtyard")
 
-[node name="TowerWellWest" type="CollisionShape2D" parent="Walls"]
-position = Vector2(1532, 216)
-shape = SubResource("Wall_TowerWellWest")
-
-[node name="TowerWellEast" type="CollisionShape2D" parent="Walls"]
-position = Vector2(1617, 216)
-shape = SubResource("Wall_TowerWellEast")
-
-[node name="TowerStairFoot" type="CollisionShape2D" parent="Walls"]
-position = Vector2(1576, 272)
-shape = SubResource("Wall_TowerStairFoot")
+[node name="StairB" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1595, 207)
+shape = SubResource("Wall_StairB")
 
 [node name="StairABar" type="CollisionShape2D" parent="Walls"]
 position = Vector2(544, 348)
 shape = SubResource("Wall_StairABar")
-
-[node name="StairBTop" type="CollisionShape2D" parent="Walls"]
-position = Vector2(1576, 131)
-shape = SubResource("Wall_StairBTop")
 
 [node name="World" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -179,46 +158,49 @@ position = Vector2(440, 340)
 position = Vector2(648, 340)
 
 [node name="Planter1" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(946, 130)
+position = Vector2(946, 146)
 
 [node name="Planter2" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(846, 326)
+position = Vector2(846, 298)
 
 [node name="Planter3" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(1202, 130)
+position = Vector2(1202, 146)
 
 [node name="Planter4" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(1102, 326)
+position = Vector2(1102, 298)
 
 [node name="Planter5" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(1458, 130)
+position = Vector2(1458, 146)
 
 [node name="Planter6" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(1358, 326)
+position = Vector2(1358, 298)
 
 [node name="BenchBlue1" parent="World/Props" instance=ExtResource("p0_bench_blue")]
-position = Vector2(896, 130)
+position = Vector2(896, 146)
 
 [node name="BenchBlue2" parent="World/Props" instance=ExtResource("p0_bench_blue")]
 position = Vector2(1060, 351)
 
 [node name="BenchBlue3" parent="World/Props" instance=ExtResource("p0_bench_blue")]
-position = Vector2(1280, 130)
+position = Vector2(1280, 146)
+
+[node name="StairGateGreen2" parent="World/Props" instance=ExtResource("p8_stair_gate_green")]
+position = Vector2(1598, 264)
 
 [node name="GateFoldingOpen1" parent="World/Props" instance=ExtResource("p5_gate_folding_open")]
-position = Vector2(1527, 350)
+position = Vector2(1591, 350)
 
 [node name="GateFoldingClosed1" parent="World/Props" instance=ExtResource("p4_gate_folding_closed")]
 position = Vector2(1612, 350)
 
 [node name="Planter7" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(120, 130)
+position = Vector2(120, 146)
 
 [node name="BenchBlue4" parent="World/Props" instance=ExtResource("p0_bench_blue")]
-position = Vector2(200, 130)
+position = Vector2(200, 146)
 
 [node name="Planter8" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(250, 326)
+position = Vector2(250, 298)
 
 [node name="NPCs" type="Node2D" parent="World"]
 y_sort_enabled = true

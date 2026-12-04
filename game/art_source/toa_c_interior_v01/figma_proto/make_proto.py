@@ -796,6 +796,15 @@ def stair_flight(w=64, h=112, down=True):
 
 sprite("stair_down", stair_flight(down=True), "flight going down")
 sprite("stair_up", stair_flight(down=False), "flight going up")
+def stair_b_up():
+    """T1 tower B: a flight going up along the east wall, its top in the shadow of the floor above."""
+    im = stair_flight(w=56, h=104, down=False)
+    R(im, 0, 0, 50, 7, DS)
+    R(im, 0, 8, 50, 8, N1)
+    return im
+
+
+sprite("stair_b_up", stair_b_up(), "T1 tower B: flight going up along the east wall")
 
 
 def folding_gate(open_=False):
@@ -1272,6 +1281,7 @@ except FileNotFoundError:
 H = 368
 WALL_Y, COR_Y, PAR_Y, PLATE_Y = 16, 80, 128, 148
 SPAR_Y, SCOR_Y, SWALL_Y = 284, 304, 352
+WIDEN = 16   # T1 only (owner, chat 2026-12-04): each corridor 16 px wider for walking room, the courtyard narrower
 ROW_X, NB = 320, 6
 TOWER_X = ROW_X + 128 * NB          # 1088
 W = TOWER_X + 160                   # 1248
@@ -1342,16 +1352,17 @@ def south_parapets(f, ledge):
 CORRIDOR_BENCHES = {"T3": [(1, "n"), (2, "s"), (4, "n"), (5, "s")], "T2": [], "T1": [(1, "n"), (2, "s"), (4, "n")]}
 
 
-def corridor_props(f):
+def corridor_props(f, n_edge=PAR_Y + 2, s_edge=SCOR_Y + 22):
+    """Planters and benches; n_edge and s_edge are the ground lines of the props on the courtyard side."""
     for i in range(NB):
         x = ROW_X + 128 * i
         if i % 2 == 1:
-            put_bottom(f, "planter", x + 114, PAR_Y + 2)
-            put_bottom(f, "planter", x + 14, SCOR_Y + 22)
+            put_bottom(f, "planter", x + 114, n_edge)
+            put_bottom(f, "planter", x + 14, s_edge)
     for i, side in CORRIDOR_BENCHES[f]:
         x = ROW_X + 128 * i
         if side == "n":
-            put_bottom(f, "bench_blue", x + 64, PAR_Y + 2)
+            put_bottom(f, "bench_blue", x + 64, n_edge)
         else:
             put_bottom(f, "bench_blue", x + 100, SWALL_Y - 1)
 
@@ -1396,6 +1407,28 @@ def stair_tower(f, kind):
         note(f, "exit", x0 + 108, PAR_Y + 88, 36, 24, "Lên T3")
     put(f, "poster", x0 + 140, WALL_Y + 26)
     note(f, "spawn", x0 + 96, COR_Y + 14, 16, 16, "spawn thang B")
+
+
+def stair_tower_t1(f):
+    """Tower B on T1 (K5-K8): breeze-block end of the corridors, louvre walls, one terrazzo floor linking both
+    corridors; the flight up runs along the east wall, closed at its foot by the same green bar as stair A (owner)."""
+    x0 = TOWER_X
+    put(f, "wall_breeze", x0, WALL_Y)
+    for k in range(4):
+        put(f, "wall_louvre", x0 + 32 + 32 * k, WALL_Y)
+    zone(f, "tile_terrazzo", x0, COR_Y, 160, SWALL_Y - COR_Y)
+    zone(f, "tile_wallshade", x0, COR_Y, 160, 3)
+    zone(f, "tile_southcap", x0, SWALL_Y, 160, 16)
+    top = PAR_Y + WIDEN + 8                  # the flight: y 152-256, x 1570-1626, a low wall on its open side
+    put(f, "stair_b_up", x0 + 98, top)
+    zone(f, "tile_granite_v", x0 + 92, top, 6, 104)        # low dark wall on its open side
+    put_bottom(f, "stair_gate_green", x0 + 126, top + 112)
+    note(f, "exit", x0 + 102, top + 96, 48, 16, "Lên tầng 2")
+    put(f, "poster", x0 + 140, WALL_Y + 26)
+    note(f, "spawn", x0 + 96, COR_Y + 14, 16, 16, "spawn thang B")
+    put(f, "gate_folding_open", x0 + 114, SCOR_Y + 4)      # the street gate in the south wall: a folded leaf and
+    put(f, "gate_folding_closed", x0 + 124, SCOR_Y + 4)    # the closed, locked part (K8, K13)
+    note(f, "block", x0 + 114, SCOR_Y + 4, 42, 42, "Cửa xếp ra đường (khóa)")
 
 
 def atrium(f, depth):
@@ -1475,8 +1508,8 @@ def build_t1(f="T1"):
     zone(f, "tile_cream", 0, COR_Y, 320, SWALL_Y - COR_Y)
     zone(f, "tile_wallshade", 0, COR_Y, 320, 3)
     for gx in (0, 316):
-        zone(f, "tile_granite_band", gx, COR_Y + 3, 4, PAR_Y - COR_Y - 3)
-        zone(f, "tile_granite_band", gx, SCOR_Y, 4, SWALL_Y - SCOR_Y)
+        zone(f, "tile_granite_band", gx, COR_Y + 3, 4, PAR_Y + WIDEN - COR_Y - 3)
+        zone(f, "tile_granite_band", gx, SCOR_Y - WIDEN, 4, SWALL_Y - SCOR_Y + WIDEN)
     put(f, "sunpatch_lobby", 80, COR_Y + 3)   # daylight through the opening
     zone(f, "tile_southcap", 0, SWALL_Y, 320, 16)
     note(f, "exit", 136, 336, 48, 16, "Thang A lên T2 (suy luận)")
@@ -1504,10 +1537,12 @@ def build_t1(f="T1"):
     # rows; courtyard at ground level (360 photos "Sảnh tòa nhà C", "Hành lang tầng 1"): only greenery. By the lobby a
     # tall broad-leaved tree behind a low hedge planter box, palms; then clipped hedge beds, fan palms, stepping stones
     rows(f, "tile_cream", "ledge_granite")
+    zone(f, "tile_cream", ROW_X, PAR_Y, 128 * NB, WIDEN)          # the wider T1 corridors
+    zone(f, "tile_cream", ROW_X, SCOR_Y - WIDEN, 128 * NB, WIDEN)
     # the grass meets the corridors flush, behind a black granite strip (owner's video 3:05-3:12): no ledge on T1
-    yard0, yard1 = PAR_Y + 6, SCOR_Y - 6
+    yard0, yard1 = PAR_Y + WIDEN + 6, SCOR_Y - WIDEN - 6
     zone(f, "tile_grass", ROW_X, yard0, 128 * NB, yard1 - yard0)
-    zone(f, "tile_granite_h", ROW_X - 6, PAR_Y, 128 * NB + 12, 6)
+    zone(f, "tile_granite_h", ROW_X - 6, PAR_Y + WIDEN, 128 * NB + 12, 6)
     zone(f, "tile_granite_h", ROW_X - 6, yard1, 128 * NB + 12, 6)
     zone(f, "tile_granite_v", ROW_X - 6, yard0, 6, yard1 - yard0)
     zone(f, "tile_granite_v", TOWER_X - 6, yard0, 6, yard1 - yard0)
@@ -1517,10 +1552,10 @@ def build_t1(f="T1"):
         zone(f, "tile_hedge_v", bx + bw - 8, 166, 8, 104)
         zone(f, "tile_hedge", bx + 8, 166, bw - 16, 8)
         zone(f, "tile_hedge", bx, 262, bw, 8)
-    put_bottom(f, "palm", ROW_X + 36, 204)                  # a palm behind the tree
+    put_bottom(f, "palm", ROW_X + 36, 226)                  # a palm behind the tree
     put_bottom(f, "tree_broadleaf", ROW_X + 100, 266)       # the tall broad-leaved tree seen from the lobby desks
     put_bottom(f, "planter_box_hedge", ROW_X + 100, 280)    # the low hedge planter box in front of it
-    put_bottom(f, "palm", ROW_X + 190, 196)
+    put_bottom(f, "palm", ROW_X + 190, 226)
     for sx in (ROW_X + 218, ROW_X + 716):                  # stepping-stone paths across the grass
         for k, sy in enumerate(range(yard0 + 8, yard1 - 10, 14)):
             put(f, "stepping_stone", sx + (3 if k % 2 else -3), sy)
@@ -1531,11 +1566,8 @@ def build_t1(f="T1"):
         for k in range(4):                                  # low clipped shrubs inside the bed
             put_bottom(f, "shrub", bx + 30 + k * (bw - 60) // 3, 200 if k % 2 else 256)
     put_bottom(f, "palm", ROW_X + 744, 240)
-    corridor_props(f)
-    stair_tower(f, "up")
-    put(f, "gate_folding_open", TOWER_X + 50, SCOR_Y + 4)
-    put(f, "gate_folding_closed", TOWER_X + 124, SCOR_Y + 4)
-    note(f, "block", TOWER_X + 124, SCOR_Y + 4, 32, 42, "Cửa xếp ra đường (khóa)")
+    corridor_props(f, PAR_Y + WIDEN + 2, SCOR_Y - WIDEN + 10)   # against the courtyard edge, the lanes clear
+    stair_tower_t1(f)
     note(f, "infer", ROW_X, WALL_Y, 128 * NB, 64, "Dãy chẵn: C104, C106 là phòng học (chủ dự án); C108–C114 suy luận")
     note(f, "infer", ROW_X, SWALL_Y, 128 * NB, 16, "Dãy lẻ: C103 (chủ dự án), C105/C109/C111 (video); C107, C113 suy luận")
     put(f, "lobby_flags", 0, 0)             # flag strings last: they hang overhead (K16)
@@ -1576,14 +1608,16 @@ def build_wing(f, floor_tile, ledge):
     if f == "T1":
         # T1 (owner): the fish pond and rockery lie between the wing corridors, left of the torii, on turf behind
         # flush black granite strips like the east courtyard (360 photos "Hồ cá", owner's video 3:05-3:12)
-        yard0, yard1 = PAR_Y + 6, SCOR_Y - 6
+        zone(f, "tile_cream", 0, PAR_Y, WING, WIDEN)              # the wider T1 corridors
+        zone(f, "tile_cream", 0, SCOR_Y - WIDEN, WING, WIDEN)
+        yard0, yard1 = PAR_Y + WIDEN + 6, SCOR_Y - WIDEN - 6
         zone(f, "tile_turf", 6, yard0, WING - 12, yard1 - yard0)
-        zone(f, "tile_granite_h", 6, PAR_Y, WING - 6, 6)
+        zone(f, "tile_granite_h", 6, PAR_Y + WIDEN, WING - 6, 6)
         zone(f, "tile_granite_h", 6, yard1, WING - 6, 6)
         zone(f, "tile_granite_v", WING - 6, yard0, 6, yard1 - yard0)
-        put_bottom(f, "pond_rockery", 232, 282)
-        put_bottom(f, "palm", 84, 214)
-        put_bottom(f, "palm", 56, 262)
+        put_bottom(f, "pond_rockery", 232, 276)
+        put_bottom(f, "palm", 84, 226)
+        put_bottom(f, "palm", 56, 266)
     else:
         zone(f, "tile_void", 0, PAR_Y, WING, SCOR_Y - PAR_Y)
         zone(f, "tile_cap_h", 0, PAR_Y, WING, 6)
@@ -1596,14 +1630,15 @@ def build_wing(f, floor_tile, ledge):
             put(f, f"wall_south_{lab}", 128 * i, SWALL_Y)
         else:
             zone(f, "tile_southcap", 128 * i, SWALL_Y, 128, 16)
-    put_bottom(f, "planter", 120, PAR_Y + 2)
-    put_bottom(f, "bench_blue", 200, PAR_Y + 2)
-    put_bottom(f, "planter", 250, SCOR_Y + 22)
+    n_edge, s_edge = (PAR_Y + WIDEN + 2, SCOR_Y - WIDEN + 10) if f == "T1" else (PAR_Y + 2, SCOR_Y + 22)
+    put_bottom(f, "planter", 120, n_edge)
+    put_bottom(f, "bench_blue", 200, n_edge)
+    put_bottom(f, "planter", 250, s_edge)
     rooms = [lab for lab in WING_NORTH[f] + WING_SOUTH[f] if lab]
     if f == "T1":
         note(f, "infer", 0, WALL_Y, WING, 64, "Cánh trước sảnh T1: chưa có dữ liệu")
         note(f, "infer", 0, SWALL_Y, WING, 16, "C101: không phải phòng học (chủ dự án); vị trí suy luận")
-        note(f, "zone", 0, PAR_Y, WING, SCOR_Y - PAR_Y, "Hồ cá và hòn non bộ (chủ dự án; 360 Hồ cá, video 3:05)")
+        note(f, "zone", 0, PAR_Y + WIDEN, WING, SCOR_Y - PAR_Y - 2 * WIDEN, "Hồ cá và hòn non bộ (chủ dự án; 360 Hồ cá, video 3:05)")
     else:
         note(f, "infer", 0, WALL_Y, WING, 64,
              "Cánh trước sảnh (chủ dự án): " + ", ".join(sorted(rooms)) + "; thứ tự suy luận")

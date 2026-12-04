@@ -51,10 +51,11 @@ Tòa C interior floors (PD-090, 2026-12-04). Source: the owner's video of Tòa C
 T1, the courtyard and out; keyframes K1–K14, not in the repo), the owner's lobby photos K15/K16 and the owner's
 comments on the Figma page "Tòa C – Nội thất", and the 360 panoramas of the map the owner sent, cs.uitmap.site:
 "Sảnh tòa nhà C", "Hành lang tầng 1 tòa nhà C" and "Hồ cá tòa nhà C" (viewed in the browser only; nothing copied into
-the repo). The layout is a game slice: 1 m ≈ 19 px, corridors about 75 % long. The owner kept the approved layout
-(chat 2026-12-04): the torii on the north face, the courtyard east, stair A south, the wing west. In the panoramas the
-T1 corridor and the fish pond lie on opposite sides of the real lobby, and the owner placed the pond west, between the
-wing corridors, so the two agree; the other sides are **game-only**.
+the repo). The layout is a game slice: 1 m ≈ 19 px, corridors about 75 % long; on T1 the corridors are drawn 64 px
+wide (about 3.4 m) for walking room at the owner's request (chat 2026-12-04), which is **game-only**. The owner kept
+the approved layout (chat 2026-12-04): the torii on the north face, the courtyard east, stair A south, the wing west.
+In the panoramas the T1 corridor and the fish pond lie on opposite sides of the real lobby, and the owner placed the
+pond west, between the wing corridors, so the two agree; the other sides are **game-only**.
 
 | Item | Status | Basis |
 |---|---|---|
@@ -79,6 +80,7 @@ wing corridors, so the two agree; the other sides are **game-only**.
 | The CLC door in the T1 lobby, left of the entrance | **game-only** (owner's choice for the classroom minigame); the real CLC room is **not verified** | chat 2026-12-04 |
 | T1 corridor signs C111 → C109 → C105, a ground-floor garden with turf, a rockery pond and areca palms | **observed** (K9, K12, K14); the pond is in the west yard (owner, see above) | video |
 | Stair tower B at the east end: two-flight terrazzo stair, louvre walls, folding iron gate to the street at its foot | **observed** (K5–K8, K13) | video |
+| On T1 tower B is drawn as one terrazzo floor with a single flight up along the east wall, closed at its foot by the same green bar as stair A; the street gate in its south wall | **game-only** (owner's request, chat 2026-12-04); the real flights' layout is **observed** only in part | video, chat 2026-12-04 |
 | Stair A: one shaft for all floors at the south edge of the lobby, its foot facing the torii | **owner's choice**, real position **inferred** | chat 2026-12-04 |
 | Stair A on T1: a flight going up between two columns, a green mesh folding gate beside it, white benches either side | **observed** (owner's photo of the stair, 360 "Sảnh") | photo, 360 |
 | On T1 the game draws stair A only as a marker at the south wall: the green folding gate closed as one bar between two short cyan posts, a sliver of steps and a plate with an up arrow | **game-only** (owner's request, chat 2026-12-04: the full flight was too big) | chat 2026-12-04 |
