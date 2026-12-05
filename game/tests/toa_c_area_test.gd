@@ -2,9 +2,11 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_c_area_test.gd
 ## The Tòa C area on the real main scene (PD-026): the generated draft is hidden; the v02 art is a base layer under the
 ## player plus Y-sorted upper sprites (16 px strips along the long axis, rows on the west end of the west block); the
-## building keeps the Phase 01 footprint collision; the lobby entrance is free, reachable and registered; and players in
-## front of the north face, at the entrance, beside the west end and behind the building sort on the right side of the
-## pixels that actually cover them.
+## building keeps the Phase 01 footprint collision; the lobby entrance is free, reachable and registered; the two other
+## ways into Tòa C (owner, chat 2026-12-05: opposite the café at the east end, from the football pitch side behind the
+## lobby) stand on free ground with their spawns in reach and are walked to from the main door; and players in front of
+## the north face, at the entrance, beside the west end and behind the building sort on the right side of the pixels
+## that actually cover them.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const ART := "res://assets/campus/buildings/uit_building_c_v02.png"
@@ -45,6 +47,7 @@ func run_tests() -> void:
 	_test_collision()
 	_test_locations()
 	_test_paths_are_clear()
+	_test_side_doors()
 	_test_imports()
 	check(true, "Ran to the end")
 	current_scene.queue_free()
@@ -191,6 +194,79 @@ func _test_paths_are_clear() -> void:
 	# Known limit (PD-026 keeps the generated collision): the Phase 01 footprint has a thin wall spike where the north
 	# wing meets the lobby (u ~1427, about 60 px out of the face), so the walkway along the wing does not lead straight
 	# to the opening; players come in from the forecourt side, as checked above.
+
+
+## The café door at the east stair tower and the back door behind the lobby (owner, chat 2026-12-05).
+func _test_side_doors() -> void:
+	var space := main.get_world_2d().direct_space_state
+	var facade := main.get_node("LevelFacade") as LevelFacade
+	var east_tower := Vector2(-335.6, -2170.0)   # building_c_geometry_v01 stair_towers[2], the café end
+	var cafe := Vector2(-492, -2278)               # CafeVoiDoor, the Canteen's location trigger
+	var back_opening := Vector2(-87.9, -2079.9)    # uit_building_c_landmarks_v01 south_exit
+	var reached := _flood(space, facade.spawn_point(&"toa_c_door").global_position, Rect2(-720, -2520, 1000, 660))
+	for way: Array in [["ToaCCafeDoor", &"street_c", &"toa_c_cafe_door", east_tower, "the café door at the east tower"],
+			["ToaCBackDoor", &"torii", &"toa_c_back_door", back_opening, "the back door behind the lobby"]]:
+		var door := main.get_node("World/" + way[0]) as LevelExit
+		check(door != null and facade.exits.has(door), "%s is a campus door" % way[4])
+		if door == null:
+			continue
+		check(door.target_level == &"level_toa_c_f1" and door.target_spawn == way[1] and door.prompt == "Vào Tòa C", "%s leads into T1 at %s" % [way[4], way[1]])
+		check(door.leads_to.has(&"level_toa_c_f2") and door.leads_to.has(&"level_toa_c_f3"), "and on to the upper floors")
+		check(door.global_position.distance_to(way[3]) <= 48.0, "%s stands by its opening" % way[4])
+		var point := PhysicsPointQueryParameters2D.new()
+		point.position = door.global_position
+		point.collision_mask = WORLD_LAYER
+		check(space.intersect_point(point, 1).is_empty(), "%s is on free ground, not in a wall" % way[4])
+		var spawn := facade.spawn_point(way[2])
+		check(spawn != null, "The campus has a %s spawn" % way[2])
+		if spawn == null:
+			continue
+		var box := RectangleShape2D.new()
+		box.size = PLAYER_BOX
+		var query := PhysicsShapeQueryParameters2D.new()
+		query.shape = box
+		query.transform = Transform2D(0.0, spawn.global_position)
+		query.collision_mask = WORLD_LAYER
+		check(space.intersect_shape(query, 1).is_empty(), "The %s spawn is clear of walls" % way[2])
+		check(spawn.global_position.distance_to(door.global_position) <= 32.0, "and within reach of its door")
+		check(_near_cell(reached, spawn.global_position, 12.0), "A player walks there from the main Tòa C door")
+	var cafe_door := main.get_node("World/ToaCCafeDoor") as Node2D
+	check(cafe_door != null and cafe_door.global_position.distance_to(cafe) < east_tower.distance_to(cafe), "The café door faces the café: nearer to it than the tower is")
+	check_eq(facade.exit_to(&"level_toa_c_f1"), main.get_node("World/ToaCClassroomDoor"), "Guidance into Tòa C still points at the main door")
+
+
+const FLOOD_STEP := 8.0
+
+
+## Grid points (FLOOD_STEP apart, inside `window`) a player box reaches from `start` without touching the world.
+func _flood(space: PhysicsDirectSpaceState2D, start: Vector2, window: Rect2) -> Dictionary[Vector2, bool]:
+	var box := RectangleShape2D.new()
+	box.size = PLAYER_BOX
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = box
+	query.collision_mask = WORLD_LAYER
+	var seen: Dictionary[Vector2, bool] = {}
+	var first := window.position + ((start - window.position) / FLOOD_STEP).round() * FLOOD_STEP
+	var todo: Array[Vector2] = [first]
+	seen[first] = true
+	while not todo.is_empty():
+		var cell: Vector2 = todo.pop_back()
+		for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var next := cell + d * FLOOD_STEP
+			if seen.has(next) or not window.has_point(next):
+				continue
+			query.transform = Transform2D(0.0, next)
+			if space.intersect_shape(query, 1).is_empty():
+				seen[next] = true
+				todo.append(next)
+	return seen
+
+
+func _near_cell(reached: Dictionary[Vector2, bool], at: Vector2, within: float) -> bool:
+	for cell: Vector2 in reached:
+		if cell.distance_to(at) <= within:
+			return true
+	return false
 
 
 func _walk(points: Array[Vector2], label: String) -> void:

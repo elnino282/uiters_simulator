@@ -4,11 +4,12 @@ extends SceneTreeTest
 ## entry the stair A spawn); its stairs lead to levels and spawns that exist and pair up with the stair they land on;
 ## every spawn stands clear of walls and props, out of reach of the doors; a player-sized walk from stair A reaches every
 ## spawn and every door, both 64 px corridors past their planters and benches, both ends of the wing and the tower B
-## floor, while the courtyard, the view over the fish-pond yard, the atrium and the tower B flights stay closed; the
-## stair markers and the atrium columns stand where they should, the lobby's furniture in mirrored pairs; the camera
-## follows the player inside the drawn floor.
-## The shell climbs campus -> T1 -> T2 -> T3 by stair A and comes back down by stair B, and guidance from a floor
-## points down stair A. On the server a member who arrives on T2 by stair B is placed where it stands.
+## floor, while the courtyard, the view over the fish-pond yard, the atrium and the flights of towers B and C stay
+## closed; the stair markers and the atrium columns stand where they should, the lobby's furniture in mirrored pairs;
+## the camera follows the player inside the drawn floor.
+## The shell climbs campus -> T1 -> T2 -> T3 by stair A and comes back down by stair B, climbs again by stair C from
+## the café door (owner, chat 2026-12-05) and comes back down by it, and guidance from a floor points down stair A. On
+## the server a member who arrives on T2 by stair B is placed where it stands.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const WALLS := 2
@@ -21,19 +22,19 @@ const WALK := Rect2(6, 80, 1620, 272)
 const STEP := 4.0
 ## The lobby's west and east edges (x); the entrance axis runs down its middle.
 const LOBBY := Vector2(384, 704)
-## Per floor: name, its stair doors in order (exits[0] first), the marker props by kind, the tower B flights.
+## Per floor: name, its stair doors in order (exits[0] first), the marker props by kind, the flights of towers B and C.
 const FLOORS := {
 	&"level_toa_c_f2": {
 		"name": "Tòa C tầng 2",
-		"doors": ["StairADown", "StairAUp", "StairBDown", "StairBUp"],
-		"markers": {"StairGateGreenDown": 2, "StairGateGreen": 2},
-		"flights": [Vector2(1542, 200), Vector2(1598, 200)],
+		"doors": ["StairADown", "StairAUp", "StairBDown", "StairBUp", "StairCDown", "StairCUp"],
+		"markers": {"StairGateGreenDown": 3, "StairGateGreen": 3},
+		"flights": [Vector2(1542, 200), Vector2(1598, 200), Vector2(34, 200), Vector2(94, 200)],
 	},
 	&"level_toa_c_f3": {
 		"name": "Tòa C tầng 3",
-		"doors": ["StairADown", "StairBDown"],
-		"markers": {"StairGateGreenDown": 2},
-		"flights": [Vector2(1598, 200)],
+		"doors": ["StairADown", "StairBDown", "StairCDown"],
+		"markers": {"StairGateGreenDown": 3},
+		"flights": [Vector2(1598, 200), Vector2(34, 200)],
 	},
 }
 
@@ -88,7 +89,7 @@ func _test_layout(level: StringName) -> void:
 
 	var space := floor.get_world_2d().direct_space_state
 	var spawns := facade.spawns.get_children()
-	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["stair_a", "stair_b"], "Two spawns: the head of each stair")
+	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["stair_a", "stair_b", "stair_c"], "Three spawns: the head of each stair")
 	for marker: Marker2D in spawns:
 		check(WALK.has_point(marker.global_position) and _free_box(space, marker.global_position), "Spawn %s is on the floor, clear of walls and props" % marker.name)
 		for door in facade.exits:
@@ -125,7 +126,7 @@ func _test_layout(level: StringName) -> void:
 	check(not _reaches(reached, Vector2(232, 216), 24.0), "and so is the view down onto the fish-pond yard (owner)")
 	check(not _reaches(reached, Vector2(544, 194), 24.0), "and the atrium")
 	for flight: Vector2 in spec.flights:
-		check(not _reaches(reached, flight, 4.0), "The tower B flight at %s is a wall: the door at its marker takes the player" % flight)
+		check(not _reaches(reached, flight, 4.0), "The tower flight at %s is a wall: the door at its marker takes the player" % flight)
 
 	# The markers: green bars at stair A and at the tower B flights; the cyan columns at the atrium corners.
 	var props_by_kind := {}
@@ -234,7 +235,21 @@ func _test_shell_journey() -> void:
 		floor.exit_to(&"level_campus").interact(floor.player)
 		await ticks(3)
 	campus = game.level_host.facade()
-	check(campus != null and campus.level_id == &"level_campus", "and the torii leads out to the campus")
+	check(campus != null and campus.level_id == &"level_campus", "and the main entrance leads out to the campus")
+	# Stair C from the café door (owner): up to T3 and back down to T1.
+	var cafe: LevelExit = null
+	if campus != null:
+		for d in campus.exits:
+			if d.name == "ToaCCafeDoor":
+				cafe = d
+	check(cafe != null, "The campus has the café door of Tòa C")
+	if cafe != null:
+		cafe.interact(campus.player)
+		await ticks(3)
+		await _take(game, "StairC", &"level_toa_c_f2", &"stair_c", "Stair C climbs from the tower C street door to T2")
+		await _take(game, "StairCUp", &"level_toa_c_f3", &"stair_c", "and on to T3")
+		await _take(game, "StairCDown", &"level_toa_c_f2", &"stair_c", "Stair C goes down to T2")
+		await _take(game, "StairCDown", &"level_toa_c_f1", &"stair_c", "and on to T1")
 	game.queue_free()
 	await ticks(1)
 

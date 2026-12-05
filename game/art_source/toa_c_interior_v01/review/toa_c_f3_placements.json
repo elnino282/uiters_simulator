@@ -113,8 +113,13 @@
    264
   ],
   [
+   "stair_gate_green_down",
+   34,
+   264
+  ],
+  [
    "planter",
-   120,
+   152,
    146
   ],
   [
@@ -203,18 +208,34 @@
    "Dãy lẻ C303–C315: theo myuit"
   ],
   [
-   "infer",
-   0,
+   "exit",
+   10,
+   248,
+   48,
    16,
-   384,
+   "Thang C xuống tầng 2"
+  ],
+  [
+   "spawn",
+   26,
+   292,
+   16,
+   16,
+   "spawn thang C"
+  ],
+  [
+   "infer",
+   128,
+   16,
+   256,
    64,
    "Cánh trước sảnh: C301, C302, C304, WC (theo myuit)"
   ],
   [
    "zone",
-   0,
+   128,
    144,
-   384,
+   256,
    144,
    "Nhìn xuống hồ cá và hòn non bộ (chủ dự án)"
   ]

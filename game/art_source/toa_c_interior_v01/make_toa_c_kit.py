@@ -7,7 +7,7 @@ out the floors; this script reuses it and writes what Godot needs:
   (floor tiles, wall faces and tops, ledges, the courtyard and its trees, stair flights). A level shows it as one
   Sprite2D under its Y-sorted props.
 - prop_toa_c_<name>_v01.png: the upright props the player can pass in front of and behind (columns, desks, benches,
-  planters, the torii, folding gates, the stair markers, the study sets of T2/T3). Levels place them bottom-centre with their own footprint.
+  planters, the torii, the stair markers, the study sets of T2/T3). Levels place them bottom-centre with their own footprint.
 - toa_c_f1_flags_v01.png: the T1 lobby flag strings (national flags only), drawn above everyone.
 
 The prototype's light overlay (sunpatch_lobby) is half-transparent in Figma; here each pixel under it is lifted one
@@ -35,7 +35,7 @@ REVIEW_DIR = os.path.join(HERE, "review")
 FLOORS = {"T1": "f1", "T2": "f2", "T3": "f3"}
 # Upright props: the level places these, Y-sorted, with a footprint.
 YSORT = ["torii_gate", "column_stone", "desk_long", "bench_white", "bench_blue", "planter", "planter_palm",
-         "tree_decor_orange", "stair_gate_green", "gate_folding_open", "gate_folding_closed", "stair_gate_green_down",
+         "tree_decor_orange", "stair_gate_green", "stair_gate_green_down",
          "column_cyan", "study_set"]
 # Drawn above every character: prototype sprite -> runtime file.
 OVERHEAD = {"lobby_flags": "toa_c_f1_flags_v01.png"}

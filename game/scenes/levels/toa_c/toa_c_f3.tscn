@@ -26,13 +26,16 @@ size = Vector2(22, 368)
 size = Vector2(22, 368)
 
 [sub_resource type="RectangleShape2D" id="Wall_WingMiddle"]
-size = Vector2(384, 144)
+size = Vector2(256, 144)
 
 [sub_resource type="RectangleShape2D" id="Wall_Courtyard"]
 size = Vector2(774, 144)
 
 [sub_resource type="RectangleShape2D" id="Wall_Atrium"]
 size = Vector2(168, 166)
+
+[sub_resource type="RectangleShape2D" id="Wall_StairC"]
+size = Vector2(62, 110)
 
 [sub_resource type="RectangleShape2D" id="Wall_StairB"]
 size = Vector2(62, 110)
@@ -41,7 +44,7 @@ size = Vector2(62, 110)
 size = Vector2(56, 8)
 
 [node name="ToaCF3" type="Node2D"]
-metadata/note = "Tòa C, tầng 3, the top floor (PD-090): the loggia with the tumbling-blocks tiles and the gallery around the atrium (the T2 gallery and the T1 lobby below), the two classroom corridors, stair A at the lobby's south wall and tower B, both going down to T2. Hand-owned level; layout and art from the owner-approved Figma page \"Tòa C – Nội thất\" (game/art_source/toa_c_interior_v01: make_toa_c_kit.py draws the ground and the props, all in review). Origin at the floor's top-left, 1 px = 1 game px. What is observed, inferred or unknown: docs/CAMPUS_REFERENCE.md (Tòa C interior)."
+metadata/note = "Tòa C, tầng 3, the top floor (PD-090): the loggia with the tumbling-blocks tiles and the gallery around the atrium (the T2 gallery and the T1 lobby below), the two classroom corridors, stair A at the lobby's south wall, tower B at the east end and tower C at the west end, all going down to T2. Hand-owned level; layout and art from the owner-approved Figma page \"Tòa C – Nội thất\" (game/art_source/toa_c_interior_v01: make_toa_c_kit.py draws the ground and the props, all in review). Origin at the floor's top-left, 1 px = 1 game px. What is observed, inferred or unknown: docs/CAMPUS_REFERENCE.md (Tòa C interior)."
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -320.0
@@ -59,7 +62,7 @@ metadata/note = "Floors, wall faces and tops, ledges, the courtyard and its tree
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 2
 collision_mask = 0
-metadata/note = "The walkable floor is the two gallery corridors (y 80-144 and 288-352), the loggia and the gallery around the atrium (x 384-704) and the tower B floor; the wing middle (over the fish-pond yard), the courtyard and the atrium are open to the floors below, closed. StairABar and StairB (the tower B flight along the east wall) are walls: the doors in front of their markers take the player down."
+metadata/note = "The walkable floor is the two gallery corridors (y 80-144 and 288-352), the loggia and the gallery around the atrium (x 384-704) and the floors of towers B and C; the wing middle (over the fish-pond yard), the courtyard and the atrium are open to the floors below, closed. StairABar, StairB (the tower B flight along the east wall) and StairC (the tower C flight along the west wall) are walls: the doors in front of their markers take the player down."
 
 [node name="North" type="CollisionShape2D" parent="Walls"]
 position = Vector2(816, 40)
@@ -78,7 +81,7 @@ position = Vector2(1637, 184)
 shape = SubResource("Wall_East")
 
 [node name="WingMiddle" type="CollisionShape2D" parent="Walls"]
-position = Vector2(192, 216)
+position = Vector2(256, 216)
 shape = SubResource("Wall_WingMiddle")
 
 [node name="Courtyard" type="CollisionShape2D" parent="Walls"]
@@ -92,6 +95,10 @@ shape = SubResource("Wall_Atrium")
 [node name="StairB" type="CollisionShape2D" parent="Walls"]
 position = Vector2(1595, 207)
 shape = SubResource("Wall_StairB")
+
+[node name="StairC" type="CollisionShape2D" parent="Walls"]
+position = Vector2(37, 207)
+shape = SubResource("Wall_StairC")
 
 [node name="StairABar" type="CollisionShape2D" parent="Walls"]
 position = Vector2(544, 348)
@@ -169,8 +176,11 @@ position = Vector2(1348, 351)
 [node name="StairGateGreenDown2" parent="World/Props" instance=ExtResource("p3_stair_gate_green_down")]
 position = Vector2(1598, 264)
 
+[node name="StairGateGreenDown3" parent="World/Props" instance=ExtResource("p3_stair_gate_green_down")]
+position = Vector2(34, 264)
+
 [node name="Planter9" parent="World/Props" instance=ExtResource("p2_planter")]
-position = Vector2(120, 146)
+position = Vector2(152, 146)
 
 [node name="BenchBlue7" parent="World/Props" instance=ExtResource("p0_bench_blue")]
 position = Vector2(200, 146)
@@ -214,6 +224,10 @@ metadata/facing = Vector2(0, 1)
 position = Vector2(1598, 300)
 metadata/facing = Vector2(0, 1)
 
+[node name="stair_c" type="Marker2D" parent="Spawns"]
+position = Vector2(34, 300)
+metadata/facing = Vector2(0, 1)
+
 [node name="StairADown" parent="." instance=ExtResource("4_exit")]
 position = Vector2(544, 342)
 subject_id = &"stair_toa_c_a"
@@ -231,6 +245,14 @@ target_level = &"level_toa_c_f2"
 target_spawn = &"stair_b"
 metadata/note = "The tower B flight going down to T2 (K5-K8)."
 
+[node name="StairCDown" parent="." instance=ExtResource("4_exit")]
+position = Vector2(34, 262)
+subject_id = &"stair_toa_c_c"
+prompt = "Xuống tầng 2"
+target_level = &"level_toa_c_f2"
+target_spawn = &"stair_c"
+metadata/note = "The tower C flight going down to T2, along the west wall (owner, chat 2026-12-05)."
+
 [node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_c_f3"
@@ -241,6 +263,6 @@ locations = NodePath("../Locations")
 npcs = NodePath("../World/NPCs")
 presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
-exits = [NodePath("../StairADown"), NodePath("../StairBDown")]
+exits = [NodePath("../StairADown"), NodePath("../StairBDown"), NodePath("../StairCDown")]
 camera = NodePath("../World/Player/FloorCamera")
 metadata/note = "What the shell (game.tscn) binds to when the player is on Tòa C tầng 3. exits[0] is the way out."
