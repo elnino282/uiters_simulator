@@ -22,7 +22,9 @@ const STAND_SHADE := Color("9b9c91")
 const BOARD_EDGE := Color("3f3f55")
 const INK := Color("222034")
 const RIM := Color("c46c56")
+const RIM_LOCKED := Color("e5ac69")
 const RIM_SHAKE_SECONDS := 0.2
+const BOARD_FLASH_SECONDS := 0.18
 const NET_SECONDS := 0.4
 const NET_STRONG_SECONDS := 0.6
 ## Court lines are cut into pieces this long, so they bend with the perspective and clip at the eye.
@@ -39,12 +41,18 @@ enum Part { GROUND, HOOP }
 
 var params: ShootoutParams
 var camera: ShotCamera
+var aim_locked: bool = false:
+	set(value):
+		if aim_locked != value:
+			aim_locked = value
+			queue_redraw()
 var _backdrop: Texture2D
 ## The walk's leaf shade (x, y, radius), hairline cracks (court polylines) and dry leaves (court points).
 var _shade: Array[Vector3] = []
 var _cracks: Array = []
 var _leaves: Array[Vector3] = []
 var _rim_left: float = 0.0
+var _board_flash_left: float = 0.0
 var _net_left: float = 0.0
 var _net_total: float = NET_SECONDS
 
@@ -57,6 +65,12 @@ func _ready() -> void:
 
 func rim_hit() -> void:
 	_rim_left = RIM_SHAKE_SECONDS
+	queue_redraw()
+
+
+func board_hit() -> void:
+	_board_flash_left = BOARD_FLASH_SECONDS
+	queue_redraw()
 
 
 ## The net swings after a make; `strong` (Hoàn hảo) swings longer.
@@ -66,8 +80,9 @@ func swish(strong: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if _rim_left > 0.0 or _net_left > 0.0:
+	if _rim_left > 0.0 or _board_flash_left > 0.0 or _net_left > 0.0:
 		_rim_left = maxf(_rim_left - delta, 0.0)
+		_board_flash_left = maxf(_board_flash_left - delta, 0.0)
 		_net_left = maxf(_net_left - delta, 0.0)
 		queue_redraw()
 
@@ -146,7 +161,10 @@ func _draw() -> void:
 		_draw_stand()
 		_draw_board()
 		_draw_net(self)
-		_line(self, _shake_all(_arc(Vector2.ZERO, params.rim_radius, 0.0, TAU, params.rim_z, 24)), RIM)
+		var rim_ring := _shake_all(_arc(Vector2.ZERO, params.rim_radius, 0.0, TAU, params.rim_z, 24))
+		if aim_locked:
+			_line(self, rim_ring, RIM_LOCKED, 3.0)
+		_line(self, rim_ring, RIM)
 		return
 	var p := params
 	draw_rect(Rect2(0, p.horizon_y, size.x, size.y - p.horizon_y), GROUND)
@@ -251,7 +269,7 @@ func _draw_board() -> void:
 	_line(self, board, BOARD_EDGE)
 	var square: Array[Vector3] = [Vector3(-12, p.board_y, p.rim_z + 22.0), Vector3(12, p.board_y, p.rim_z + 22.0),
 			Vector3(12, p.board_y, p.rim_z + 4.0), Vector3(-12, p.board_y, p.rim_z + 4.0), Vector3(-12, p.board_y, p.rim_z + 22.0)]
-	_line(self, square, INK)
+	_line(self, square, RIM_LOCKED if _board_flash_left > 0.0 else INK, 2.5 if _board_flash_left > 0.0 else 2.0)
 	_line(self, [Vector3(0, p.board_y, p.rim_z), Vector3(0, -p.rim_radius, p.rim_z)], RIM)
 
 

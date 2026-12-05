@@ -24,6 +24,8 @@ var time_left: float = 0.0
 var running: bool = false
 ## The Arcade clock runs from the first throw.
 var clock_started: bool = false
+## True when the Arcade clock hit zero while a ball was already in flight (buzzer-beater).
+var buzzer_pending: bool = false
 var spot_index: int = 0
 var attempts: int = 0
 var makes: int = 0
@@ -62,6 +64,7 @@ func reset() -> void:
 	time_left = params.duration
 	running = false
 	clock_started = false
+	buzzer_pending = false
 	spot_index = 0
 	attempts = 0
 	makes = 0
@@ -80,19 +83,29 @@ func start(practice_mode: bool = false) -> void:
 	running = true
 
 
-## Runs the Arcade clock once it started; at zero the round ends (a ball still in the air does not count).
-func tick(delta: float) -> void:
+## Runs the Arcade clock once it started; at zero a ball already in flight may finish as a buzzer-beater, else the
+## round ends at once.
+func tick(delta: float, ball_in_flight: bool = false) -> void:
 	if not running or practice or not clock_started:
+		return
+	if buzzer_pending:
+		if not ball_in_flight:
+			buzzer_pending = false
+			running = false
+			finished.emit()
 		return
 	time_left = maxf(time_left - delta, 0.0)
 	if time_left <= 0.0:
-		running = false
-		finished.emit()
+		if ball_in_flight:
+			buzzer_pending = true
+		else:
+			running = false
+			finished.emit()
 
 
 ## A ball left the hands (the first one starts the clock).
 func record_attempt() -> void:
-	if running:
+	if running and not buzzer_pending:
 		attempts += 1
 		clock_started = true
 
@@ -103,10 +116,10 @@ func choose_spot(index: int) -> void:
 		spot_index = posmod(index, params.spots.size())
 
 
-## The shot from the current spot ended with `shot`. Returns {gained, extra (grade bonus), bonus (streak), streak};
-## in Arcade the player then moves to the next spot.
+## The shot from the current spot ended with `shot`. Returns {gained, extra (grade bonus), bonus (streak), streak,
+## buzzer}; in Arcade the player moves to the next spot after a make (a miss stays so the player can adjust).
 func record_result(shot: Grade) -> Dictionary:
-	var result := {"gained": 0, "extra": 0, "bonus": 0, "streak": 0}
+	var result := {"gained": 0, "extra": 0, "bonus": 0, "streak": 0, "buzzer": false}
 	if not running:
 		return result
 	if is_make(shot):
@@ -127,11 +140,17 @@ func record_result(shot: Grade) -> Dictionary:
 		result.extra = extra
 		result.bonus = bonus
 		points += int(result.gained)
+		if buzzer_pending:
+			result.buzzer = true
 	else:
 		streak = 0
 	result.streak = streak
-	if not practice:
+	if not practice and is_make(shot):
 		spot_index = (spot_index + 1) % params.spots.size()
+	if buzzer_pending:
+		buzzer_pending = false
+		running = false
+		finished.emit()
 	return result
 
 

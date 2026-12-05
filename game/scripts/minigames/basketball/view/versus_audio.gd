@@ -33,8 +33,8 @@ func setup(sound_set: VersusSounds, rng_seed: int) -> void:
 	_music.volume_db = sounds.music_db
 
 
-## Plays cue `cue` `extra_db` louder (false when there is no such cue).
-func play(cue: StringName, extra_db: float = 0.0) -> bool:
+## Plays cue `cue` `extra_db` louder with optional `pitch_mult` scaling (false when there is no such cue).
+func play(cue: StringName, extra_db: float = 0.0, pitch_mult: float = 1.0) -> bool:
 	var stream: AudioStream = sounds.cues.get(cue)
 	if stream == null:
 		return false
@@ -42,7 +42,7 @@ func play(cue: StringName, extra_db: float = 0.0) -> bool:
 	_next = (_next + 1) % _players.size()
 	player.stream = stream
 	player.volume_db = float(sounds.cue_db.get(cue, 0.0)) + extra_db
-	player.pitch_scale = 1.0 + _rng.randf_range(-sounds.pitch_jitter, sounds.pitch_jitter)
+	player.pitch_scale = (1.0 + _rng.randf_range(-sounds.pitch_jitter, sounds.pitch_jitter)) * pitch_mult
 	player.play()
 	played.append(cue)
 	if played.size() > HISTORY:

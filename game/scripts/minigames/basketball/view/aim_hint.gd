@@ -13,6 +13,7 @@ const SKIN := Color("eee5cf")
 const SIDE := Vector2(30, -6)
 
 var anchor := Vector2.ZERO
+var pull_vector := Vector2(0, -PULL)
 var _time: float = 0.0
 
 
@@ -22,9 +23,10 @@ func _ready() -> void:
 	hide()
 
 
-## Starts the hint at the ball's screen point.
-func show_at(ball_at: Vector2) -> void:
+## Starts the hint at the ball's screen point, pulling along `swipe_hint` (default: straight up).
+func show_at(ball_at: Vector2, swipe_hint: Vector2 = Vector2(0, -PULL)) -> void:
 	anchor = ball_at.round()
+	pull_vector = swipe_hint.round() if not swipe_hint.is_zero_approx() else Vector2(0, -PULL)
 	_time = 0.0
 	show()
 	queue_redraw()
@@ -41,21 +43,24 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## The hand's fingertip now: still for a moment beside the ball, then up by PULL, then a pause.
+## The hand's fingertip now: still for a moment beside the ball, then along `pull_vector`, then a pause.
 func fingertip() -> Vector2:
 	var t := _time / CYCLE
 	var pull := clampf((t - 0.15) / 0.55, 0.0, 1.0)
-	return anchor + SIDE - Vector2(0, roundf(PULL * pull))
+	return anchor + SIDE + (pull_vector * pull).round()
 
 
 func _draw() -> void:
 	if _time / CYCLE > 0.85:
 		return
+	var start := anchor + SIDE + Vector2(0, 8)
 	var tip := fingertip()
-	var y := anchor.y + SIDE.y + 8.0
-	while y > tip.y + 10.0:
-		draw_rect(Rect2(Vector2(tip.x, y), Vector2(2, 2)), INK)
-		y -= 5.0
+	var span := tip - start
+	var steps := int(span.length() / 5.0)
+	for i in range(1, maxi(steps, 1)):
+		var dot := (start + span * (float(i) / float(steps))).round()
+		if dot.distance_to(tip) > 10.0:
+			draw_rect(Rect2(dot, Vector2(2, 2)), INK)
 	_hand(tip, INK, 1.0)
 	_hand(tip, SKIN, 0.0)
 

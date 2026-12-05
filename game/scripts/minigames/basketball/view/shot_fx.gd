@@ -20,6 +20,9 @@ const WORD_COLOURS := {
 }
 const POINTS_COLOUR := Color("a4bb72")
 const STREAK_COLOUR := Color("e5ac69")
+const HOT_COLOUR := Color("c46c56")
+const BUZZER_WORD := "Sát giờ!"
+const HOT_WORD := "Đang nóng!"
 const CONFETTI := [Color("c46c56"), Color("e5ac69"), Color("eee5cf"), Color("527a49")]
 const LIFE := 0.8
 const RISE := 16.0
@@ -31,6 +34,7 @@ var shake := Vector2.ZERO
 var _popups: Array[Dictionary] = []
 var _bits: Array[Dictionary] = []
 var _shake_left: float = 0.0
+var _shake_amp: int = 2
 var _rng := RandomNumberGenerator.new()
 
 
@@ -43,17 +47,29 @@ func _ready() -> void:
 ## `show_points` is off in Luyện tập.
 func play(grade: ShootoutRules.Grade, result: Dictionary, at: Vector2, show_points: bool) -> void:
 	var y := at.y + 30.0
+	var buzzer := bool(result.get("buzzer", false))
+	var streak := int(result.get("streak", 0))
+	if buzzer:
+		_pop(BUZZER_WORD, STREAK_COLOUR, Vector2(at.x, y), true)
+		y += 28.0
 	if WORDS.has(grade):
-		var big := grade == ShootoutRules.Grade.PERFECT
+		var big := not buzzer and grade == ShootoutRules.Grade.PERFECT
 		_pop(WORDS[grade], WORD_COLOURS[grade], Vector2(at.x, y), big)
 		y += 30.0 if big else 18.0
 	if show_points and int(result.get("gained", 0)) > 0:
 		_pop("+%d" % int(result.gained), POINTS_COLOUR, Vector2(at.x, y), false)
-	if int(result.get("streak", 0)) >= 2:
-		_pop("x%d" % int(result.streak), STREAK_COLOUR, Vector2(at.x + 44.0, y), false)
-	if grade == ShootoutRules.Grade.PERFECT:
-		_burst(at)
+	if streak >= 2:
+		_pop("x%d" % streak, STREAK_COLOUR, Vector2(at.x + 44.0, y), false)
+	if streak == 3 or streak == 5 or streak == 10:
+		_pop(HOT_WORD, HOT_COLOUR, Vector2(at.x, y + 16.0), false)
+	if buzzer or grade == ShootoutRules.Grade.PERFECT:
+		_burst(at, 14)
+		_shake_amp = 2
 		_shake_left = SHAKE_SECONDS
+	elif grade == ShootoutRules.Grade.SWISH:
+		_burst(at, 6)
+		_shake_amp = 1
+		_shake_left = SHAKE_SECONDS * 0.65
 
 
 ## The texts on screen now (oldest first).
@@ -68,6 +84,7 @@ func clear() -> void:
 	_popups.clear()
 	_bits.clear()
 	_shake_left = 0.0
+	_shake_amp = 2
 	shake = Vector2.ZERO
 	queue_redraw()
 
@@ -84,8 +101,8 @@ func _pop(text: String, colour: Color, centre: Vector2, big: bool) -> void:
 	_popups.append({"text": text, "colour": colour, "start": start, "big": big, "age": 0.0, "rise": 0.0, "shown": true})
 
 
-func _burst(at: Vector2) -> void:
-	for i in 14:
+func _burst(at: Vector2, count: int = 14) -> void:
+	for i in count:
 		var angle := _rng.randf_range(-PI * 0.9, -PI * 0.1)
 		var speed := _rng.randf_range(50.0, 110.0)
 		_bits.append({"pos": at, "vel": Vector2(cos(angle), sin(angle)) * speed, "age": 0.0,
@@ -108,7 +125,7 @@ func _process(delta: float) -> void:
 		if float(bit.age) >= LIFE:
 			_bits.erase(bit)
 	_shake_left = maxf(_shake_left - delta, 0.0)
-	shake = Vector2((2 if int(_shake_left * 60.0) % 2 == 0 else -2), 0) if _shake_left > 0.0 else Vector2.ZERO
+	shake = Vector2((_shake_amp if int(_shake_left * 60.0) % 2 == 0 else -_shake_amp), 0) if _shake_left > 0.0 else Vector2.ZERO
 	queue_redraw()
 
 

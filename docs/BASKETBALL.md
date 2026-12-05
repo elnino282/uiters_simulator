@@ -27,15 +27,22 @@
   Thử thách ngày: 3 của Ném bóng, 2 của đấu máy; đối kháng online chưa có thử thách. Giáng sinh: Ném bóng ×1,5 ĐRL.
 
 ## 2. Ném bóng
-- **Arcade:** 60 giây, đồng hồ chạy từ cú ném đầu. **Luyện tập:** không giờ, tự chọn 1 trong 5 vị trí (←/→).
-- **Góc nhìn ngôi thứ nhất** kiểu Basketball FRVR (không thấy nhân vật): bóng ở giữa đáy màn hình, nhấn rồi vuốt về
-  phía rổ và thả (độ dài là lực, góc lệch là hướng; có vòng lực và vài chấm quỹ đạo). Chuột phải hoặc Esc để hủy.
-  Camera lướt sang vị trí kế sau mỗi cú. Sân vẽ bằng code theo ảnh sân sau Tòa C.
+- **Arcade:** 60 giây, đồng hồ chạy từ cú ném đầu; bóng đã rời tay trước mốc `0:00` vẫn bay hết quỹ đạo và được tính là
+  cú ném **Sát giờ!**. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→).
+- **6 vị trí đối xứng:** bắt đầu ở chính giữa 2 điểm → hai cánh 2 điểm → đỉnh 3 điểm → hai góc 3 điểm. Trong Arcade,
+  camera chỉ lướt sang vị trí kế sau mỗi cú **vào rổ** (ném trượt giữ nguyên chỗ để chỉnh tay ngay).
+- **Góc nhìn ngôi thứ nhất** kiểu Basketball FRVR (không thấy nhân vật): bóng ở giữa đáy màn hình, nhấn rồi vuốt lên
+  phía rổ và thả (độ dài là lực, góc lệch là hướng). Vòng lực quanh bóng có vạch **vùng lực chuẩn** và đổi màu khi
+  trúng tầm (kèm tiếng `ding` nhẹ, vành rổ sáng nhẹ và đường chấm quỹ đạo 62% chặng bay trong Arcade / 100% trong Luyện
+  tập) hoặc cảnh báo cam đỏ khi kéo quá mạnh. Chuột phải hoặc Esc để hủy. Sân vẽ bằng code theo ảnh sân sau Tòa C.
+- **Cảm giác ném & âm thanh:** `BallSim` tự tích phân bước cố định (không `RigidBody2D`), `ShotSolver` giải cú ném với
+  hỗ trợ ngắm mượt quanh rổ, vòng cung bổng, vành cuốn bóng rơi nhẹ khi chạm mép trong và ô vuông bảng rổ hỗ trợ pha
+  **Đập bảng!** (các tham số hỗ trợ chỉ bật trong `shootout.tres`; Đối kháng dùng `versus_ball.tres` với hỗ trợ = 0).
+  Tiếng lưới/chuông tăng dần cao độ theo chuỗi ghi điểm; từ chuỗi 3 bóng vào trạng thái **Đang nóng!** (vệt lửa, pháo
+  giấy, tiếng reo).
 - **Tính điểm** (`ShootoutRules`): vào rổ được 2, hoặc 3 khi ở ngoài vạch; cộng thưởng xếp loại **Hoàn hảo** +2 (không
   chạm vành hay bảng, lọt trong 35 % bán kính vành quanh tâm) hoặc **Bóng sạch** +1 (không chạm vành hay bảng);
   **Đập bảng** và **Chạm vành** không có thưởng. Chuỗi: từ quả vào thứ 2 liên tiếp cộng thêm (chuỗi − 1). Trượt thì mất chuỗi.
-- **Vật lý:** `BallSim` tự tích phân bước cố định (không `RigidBody2D`), `ShotSolver` giải cú ném. Đối kháng dùng lại
-  cả hai với bộ tham số riêng `versus_ball.tres`.
 - **Điểm trên server** (G6b): online, một lượt Arcade được mở trên server khi đứng ở sân, bản tóm tắt được kiểm rồi lưu
   (`basketball_shootout`). Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
   **Tuần này / Mọi lúc**. 20 quả vào trong một lượt mở khóa **băng đô**. Offline không lưu gì.

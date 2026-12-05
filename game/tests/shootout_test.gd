@@ -280,6 +280,13 @@ func _test_round() -> void:
 	else:
 		check(false, "The second solver shot should score too (%s)" % [grades])
 	await _ready_for_ball(screen)
+	check(_at_spot(screen, 2), "Two makes move to spot 2")
+	# A weak/off miss stays on the same spot in Arcade so the player can adjust immediately.
+	var miss_grades := record(screen.shot_resolved)
+	await _drag(screen, Vector2(0, 30), Vector2(400, 150))
+	await _wait_for(func() -> bool: return not miss_grades.is_empty())
+	await _ready_for_ball(screen)
+	check(_at_spot(screen, 2), "A miss stays on spot 2 instead of shifting the camera")
 
 	var pause_menu := game.get_node("HUD/PauseMenu") as PauseMenu
 	var pause := screen.get_node("%Pause") as ShootoutPause
@@ -290,7 +297,7 @@ func _test_round() -> void:
 	await ticks(30)
 	check_eq(screen.rules.time_left, frozen, "The clock stops while paused")
 	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), Vector2(100, 300))
-	check_eq(screen.rules.attempts, 2, "No throw while paused")
+	check_eq(screen.rules.attempts, 3, "No throw while paused")
 	await _tap_key(KEY_ESCAPE)
 	check(not screen.paused and not pause.visible, "Esc resumes")
 	hud.pause_button().pressed.emit()
@@ -308,7 +315,7 @@ func _test_round() -> void:
 	var result := basketball.screen as ShootoutResult
 	check((result.get_node("%Portrait") as LookPortrait).visible and (result.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(gameplay_look()), "The result shows the player's portrait (character sync S7b)")
 	_check_screen(result, RESULT_TEXT, "Result")
-	check_eq((result.get_node("%MakesValue") as Label).text, "%d / 2 quả" % makes, "Vào rổ")
+	check_eq((result.get_node("%MakesValue") as Label).text, "%d / 3 quả" % makes, "Vào rổ")
 	check_eq((result.get_node("%PointsLabel") as Label).text, "%d điểm" % points, "Points")
 	check((result.get_node("%NewRecord") as Control).visible, "The first round with a make is a new record")
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Mở khóa Băng đô · %d/20 quả" % makes, "Băng đô progress")
@@ -367,11 +374,11 @@ func _test_practice() -> void:
 	await _tap_key(KEY_LEFT)
 	await _ready_for_ball(screen)
 	await _tap_key(KEY_LEFT)
-	check(await _ready_for_ball(screen) and _at_spot(screen, 3), "‹ and ← go back, round the five spots")
+	check(await _ready_for_ball(screen) and _at_spot(screen, posmod(-2, screen.params.spots.size())), "‹ and ← go back, round all spots")
 	var grades := await _shoot_at_rim(screen, Vector2(200, 120))
 	check(grades.size() == 1, "A shot in Luyện tập resolves")
 	await _ready_for_ball(screen)
-	check(_at_spot(screen, 3), "and the ball comes back to the chosen spot")
+	check(_at_spot(screen, posmod(-2, screen.params.spots.size())), "and the ball comes back to the chosen spot")
 	check_eq((hud.get_node("%Score") as OutlineLabel).text, "%d/1" % screen.rules.makes, "The tally counts")
 	await ticks(60)
 	check(screen.rules.running and screen.rules.time_left == screen.params.duration, "Luyện tập never ends")

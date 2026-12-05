@@ -19,12 +19,26 @@ static func power_of(swipe: Vector2, params: ShootoutParams) -> float:
 
 
 ## Where on the rim's plane a throw from `from` lands: towards the hoop turned by `side_angle` (radians; positive
-## turns from the hoop towards +x when facing it from the free-throw line), as far as the power says.
+## turns from the hoop towards +x when facing it from the free-throw line), as far as the power says, with optional
+## smooth aim assist toward the rim centre when enabled in `params`.
 static func target_of(from: Vector3, power: float, side_angle: float, params: ShootoutParams) -> Vector3:
 	var to_hoop := Vector2(-from.x, -from.y)
 	var direction := (to_hoop.normalized() if not to_hoop.is_zero_approx() else Vector2.UP).rotated(side_angle)
 	var flat := Vector2(from.x, from.y) + direction * lerpf(params.min_range, params.max_range, clampf(power, 0.0, 1.0))
+	var err := flat.length()
+	if params.aim_assist_radius > 0.0 and params.aim_assist_strength > 0.0 and err > 0.0 and err < params.aim_assist_radius:
+		var closeness := 1.0 - err / params.aim_assist_radius
+		var pull := params.aim_assist_strength * smoothstep(0.0, 1.0, closeness)
+		flat *= 1.0 - pull
 	return Vector3(flat.x, flat.y, params.rim_z)
+
+
+## True when the throw's target on the rim plane lies comfortably inside the hoop (reliably scores).
+static func is_in_sweet_spot(from: Vector3, power: float, side_angle: float, params: ShootoutParams) -> bool:
+	if power < params.min_power:
+		return false
+	var target := target_of(from, power, side_angle, params)
+	return Vector2(target.x, target.y).length() <= params.rim_radius * 0.75
 
 
 ## The launch velocity of a throw from `from` with `power` (0 to 1) and `side_angle` off the hoop.

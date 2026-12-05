@@ -12,11 +12,17 @@ extends Control
 signal shot_released
 signal shot_resolved(grade: ShootoutRules.Grade, result: Dictionary)
 signal rim_hit
+signal board_hit
 ## The Arcade round ended (never in Luyện tập).
 signal round_finished(summary: Dictionary)
 signal replay_requested
 signal arcade_requested
 signal leave_requested
+
+## Brief hold after a buzzer-beater resolves so the player sees the ball splash and "Sát giờ!" before the result screen.
+const BUZZER_HOLD_SECONDS := 0.55
+## Final tail of the camera glide during which a press snaps to the spot and starts aiming at once.
+const EARLY_AIM_TAIL := 0.06
 
 @export var params: ShootoutParams = preload("res://data/minigames/basketball/shootout.tres")
 ## The court's sounds (the versus match's set, PD-060): the release, the rim, the board, the net. No
@@ -42,6 +48,9 @@ var _next_in: float = -1.0
 var _move_from := Vector3.ZERO
 var _move_to := Vector3.ZERO
 var _move_left: float = 0.0
+var _was_in_sweet_spot: bool = false
+var _buzzer_resolving: bool = false
+var _buzzer_finish_in: float = -1.0
 
 @onready var _stage: Control = %Stage
 @onready var _court: CourtView = %CourtView
@@ -60,6 +69,7 @@ func _ready() -> void:
 	audio.setup(sounds, 7)
 	shot_released.connect(audio.play.bind(&"dash"))
 	rim_hit.connect(audio.play.bind(&"rim"))
+	board_hit.connect(audio.play.bind(&"board"))
 	shot_resolved.connect(_on_shot_sound)
 	ball = BallSim.new(params)
 	camera = ShotCamera.new(params)
@@ -105,8 +115,12 @@ func start(best_points: int, practice_mode: bool = false) -> void:
 	_fx.clear()
 	_next_in = -1.0
 	_move_left = 0.0
+	_was_in_sweet_spot = false
+	_buzzer_resolving = false
+	_buzzer_finish_in = -1.0
+	_hoop.aim_locked = false
 	_hold(params.spot_point(rules.spot_index))
-	_hint.show_at(ball_screen())
+	_hint.show_at(ball_screen(), camera.swipe_for_rim(ball.position))
 	_hud.show_state(rules)
 	_sync_aim()
 	_refresh_touch_ui()
@@ -126,9 +140,16 @@ func can_throw() -> bool:
 	return aiming and ShotSolver.power_of(swipe, params) >= params.min_power
 
 
-## A held ball that is not gliding to its spot can be thrown.
+## A held ball that has settled at its spot can be thrown.
 func ready_to_aim() -> bool:
-	return ball.phase == BallSim.Phase.HELD and _move_left <= 0.0 and _next_in < 0.0
+	return not rules.buzzer_pending and _buzzer_finish_in < 0.0 and ball.phase == BallSim.Phase.HELD \
+			and _move_left <= 0.0 and _next_in < 0.0
+
+
+## True when a live press may start aiming (including the final tail of a camera glide, which snaps to the spot).
+func _can_press_aim() -> bool:
+	return not rules.buzzer_pending and _buzzer_finish_in < 0.0 and ball.phase == BallSim.Phase.HELD \
+			and _move_left <= EARLY_AIM_TAIL and _next_in < 0.0
 
 
 func pause() -> void:
@@ -188,16 +209,30 @@ func _step_spot(direction: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if paused or not rules.running:
+	if paused:
 		return
-	rules.tick(delta)
+	if _buzzer_finish_in >= 0.0:
+		_buzzer_finish_in -= delta
+		ball.advance(delta)
+		_stage.position = _fx.shake
+		_ball_view.tick(delta)
+		if _buzzer_finish_in < 0.0:
+			_emit_round_finished()
+		return
+	if not rules.running:
+		return
+	rules.tick(delta, ball.phase == BallSim.Phase.FLYING)
 	if not rules.running:
 		return
 	if _move_left > 0.0:
 		_move_left = maxf(_move_left - delta, 0.0)
 		_hold(_move_from.lerp(_move_to, smoothstep(0.0, 1.0, 1.0 - _move_left / params.camera_move_seconds)))
 	var on_rim := ball.touched_rim
+	var on_board := ball.touched_board
 	ball.advance(delta)
+	if ball.touched_board and not on_board:
+		_hoop.board_hit()
+		board_hit.emit()
 	if ball.touched_rim and not on_rim:
 		_hoop.rim_hit()
 		rim_hit.emit()
@@ -218,37 +253,49 @@ func _process(delta: float) -> void:
 
 func _resolve() -> void:
 	_counted = true
+	var was_buzzer := rules.buzzer_pending
 	var grade := ShootoutRules.grade(ball, params)
+	_buzzer_resolving = was_buzzer
 	var result := rules.record_result(grade)
+	_buzzer_resolving = false
 	_fx.play(grade, result, hoop_screen(), not practice)
 	if ShootoutRules.is_make(grade):
-		_hoop.swish(grade == ShootoutRules.Grade.PERFECT)
+		_hoop.swish(grade == ShootoutRules.Grade.PERFECT or bool(result.get("buzzer", false)))
 		if not practice:
 			_hud.flash_points()
-	_next_in = params.next_ball_delay
+	if was_buzzer:
+		audio.play(&"buzzer")
+		_buzzer_finish_in = BUZZER_HOLD_SECONDS
+	else:
+		_next_in = params.next_ball_delay
 	shot_resolved.emit(grade, result)
 
 
-## The net for a make (two bell notes for a perfect one), the board first for a bank shot; a miss has the rim's own sound.
-func _on_shot_sound(grade: ShootoutRules.Grade, _result: Dictionary) -> void:
+## The net for a make (rising pitch with streak; two bell notes for a perfect one), plus cheer on hot milestones.
+func _on_shot_sound(grade: ShootoutRules.Grade, result: Dictionary) -> void:
+	var streak := int(result.get("streak", 0))
+	var pitch := clampf(1.0 + 0.055 * float(maxi(streak - 1, 0)), 1.0, 1.45)
 	match grade:
 		ShootoutRules.Grade.PERFECT:
-			audio.play(&"perfect")
-		ShootoutRules.Grade.BANK:
-			audio.play(&"board")
-			audio.play(&"swish")
-		ShootoutRules.Grade.SWISH, ShootoutRules.Grade.RIM_IN:
-			audio.play(&"swish")
+			audio.play(&"perfect", 0.0, pitch)
+		ShootoutRules.Grade.BANK, ShootoutRules.Grade.SWISH, ShootoutRules.Grade.RIM_IN:
+			audio.play(&"swish", 0.0, pitch)
+	if bool(result.get("buzzer", false)) or streak == 3 or streak == 5 or streak == 10:
+		audio.play(&"cheer", -4.0)
 
 
 func _gui_input(event: InputEvent) -> void:
 	if paused or not rules.running:
 		return
 	var button := event as InputEventMouseButton
-	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT and ready_to_aim():
+	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _can_press_aim():
+		if _move_left > 0.0:
+			_move_left = 0.0
+			_hold(_move_to)
 		aiming = true
 		_press_at = button.position
 		swipe = Vector2.ZERO
+		_was_in_sweet_spot = false
 		_hint.dismiss()
 		accept_event()
 	elif button != null and not button.pressed and button.button_index == MOUSE_BUTTON_LEFT and aiming:
@@ -306,10 +353,24 @@ func _on_finished() -> void:
 	_sync_aim()
 	_hint.dismiss()
 	_hud.show_state(rules)
+	if _buzzer_resolving:
+		return
+	_emit_round_finished()
+
+
+func _emit_round_finished() -> void:
 	round_finished.emit(rules.summary())
 
 
 func _sync_aim() -> void:
+	var in_sweet := false
+	if aiming and ShotSolver.power_of(swipe, params) >= params.min_power:
+		var aim := camera.swipe_to_aim(ball.position, swipe)
+		in_sweet = ShotSolver.is_in_sweet_spot(ball.position, aim.x, aim.y, params)
+	if in_sweet and not _was_in_sweet_spot:
+		audio.play(&"ding", -4.0)
+	_was_in_sweet_spot = in_sweet
+	_hoop.aim_locked = in_sweet
 	_ball_view.aiming = aiming
 	_ball_view.swipe = swipe
 	_ball_view.queue_redraw()
