@@ -4,7 +4,8 @@ extends SceneTree
 ##   godot --path game --script res://tests/tools/capture_parking_tour.gd -- --out <absolute dir>
 ## Writes one 640x360 frame (zoom 1) per moment of the video, named after the video still it compares with
 ## (game/references/uit_parking_video_v01/), with the player standing there; physics runs a few frames first so the
-## roofs over the player fade as in play. The HUD is hidden.
+## roofs over the player fade as in play. The HUD is hidden. The game_* stops have no video still: they show the aisles
+## of the character-scale layout (owner, 2026-12-05) that the video does not walk.
 
 const SCENE_PATH := "res://scenes/main/main.tscn"
 const FRAME := Vector2i(640, 360)
@@ -18,15 +19,20 @@ const STOPS := {
 	"v1_t0044s": Vector2(-2120, -1680),
 	"v1_t0050s": Vector2(-2150, -1590),
 	"v1_t0056s": Vector2(-2150, -1500),
-	"v1_t0075s": Vector2(-2056, -1330),
+	"v1_t0075s": Vector2(-2082, -1390),
 	"v1_t0104s": Vector2(-2145, -1130),
 	"v1_t0110s": Vector2(-2140, -1000),
 	"v1_t0130s": Vector2(-2135, -760),
 	"v1_t0150s": Vector2(-2112, -400),
 	"v1_t0156s": Vector2(-2108, -262),
-	"v1_t0165s": Vector2(-2045, -30),
+	"v1_t0165s": Vector2(-2060, -30),
 	"v1_t0172s": Vector2(-1969, 40),
-	"v1_t0178s": Vector2(-1720, -10),
+	"v1_t0178s": Vector2(-1720, 24),
+	"game_l1_aisle": Vector2(-2026, -1330),
+	"game_l3_aisle": Vector2(-2045, -700),
+	"game_hall_cross_aisle": Vector2(-2000, 36),
+	"game_strip_verge": Vector2(-1634, 60),
+	"game_strip_east": Vector2(-1010, 24),
 }
 
 

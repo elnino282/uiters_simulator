@@ -3,7 +3,7 @@
   "asset_id": "uit_parking_props_v01",
   "kind": "prop",
   "status": "review",
-  "description": "Atlas of parking props: guard desk, white cabinet, standing fan, fire extinguisher, warning triangle, plastic chair, blue and white umbrella, white pipe barrier, red and white rails, guard cabin (video 1, 0:03-0:15 and 2:24-2:39).",
+  "description": "Atlas of parking props: guard desk, white cabinet, standing fan, fire extinguisher, warning triangle, plastic chair, blue and white umbrella, white pipe barrier, red and white rails, guard cabin (video 1, 0:03-0:15 and 2:24-2:39), parking fee machine (owner's photo, 2026-12-05).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -37,6 +37,7 @@
     "game/scenes/campus/parking/parking_desk.tscn",
     "game/scenes/campus/parking/parking_extinguisher.tscn",
     "game/scenes/campus/parking/parking_fan.tscn",
+    "game/scenes/campus/parking/parking_kiosk.tscn",
     "game/scenes/campus/parking/parking_pipe_barrier.tscn",
     "game/scenes/campus/parking/parking_rail_ew.tscn",
     "game/scenes/campus/parking/parking_rail_ns.tscn",

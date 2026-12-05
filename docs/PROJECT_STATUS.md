@@ -63,8 +63,8 @@ máy người chơi không lưu gì.
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
 Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT và chỉ sang cây đàn; tới cây đàn là xong). Nội thất Tòa A dùng chung (PD-050, có
 đàn piano). Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính hoặc torii. Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
-tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 khu
-sân cầu lông phía tây; mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
+tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 sân
+cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
 giờ Việt Nam, buổi và % khám phá (10 nơi). Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
 
 Các bãi cỏ phía bắc, tây, nam và đông có hàng cây và va chạm ngăn người chơi đi vào; mép tây nam đã mở rộng theo
@@ -74,8 +74,11 @@ ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường,
 **Nhà xe.** Khu gửi xe máy dựng theo video đi bộ của chủ dự án (3/12): từ ngã ba cạnh Tòa B đi về tây qua trạm 1
 (mái tôn vắt qua đường, bàn gác, rào, biển cam "KHU VỰC KHÔNG ĐẬU XE" đọc được bằng E), gờ giảm tốc, cua đổ dốc có
 lan can đỏ-trắng, trạm 2, rồi làn phía tây dưới lưới che đen với mái tôn kèo vàng, các hàng xe, bờ ta-luy và tường
-trắng cao, chốt bảo vệ có dù, tới nhà xe lớn có cây xuyên mái và dãy mái dọc đường nam (thay 11 mái che nháp cũ).
+trắng cao, chốt bảo vệ có dù, tới nhà xe lớn có cây xuyên mái và dãy mái liền dọc đường nam trên nền bê tông thẳng, xe đứng trong ô vạch vàng.
+Phía giáp đường có rào đỏ-trắng, hai lối vào có máy tính tiền gửi xe (đầu bắc nhà xe lớn, đầu đông dãy mái).
 Mái mờ khi người chơi đứng dưới, xe và cột có va chạm, lối đi giữa các hàng xe. "Nhà xe" là điểm khám phá thứ 10.
+Xe và mái theo tỉ lệ nhân vật (người chơi 29 px ≈ 1,7 m): xe dài 32 px, 5 kiểu xe số và tay ga phổ biến theo ảnh
+chủ dự án gửi (không logo), mỗi kiểu 3 màu và 4 góc nhìn; mép mái 48 px, lưới 60 px; khoảng 236 xe.
 Art vẽ bằng code, trạng thái `review`, chờ chủ dự án duyệt; cách xếp xe, số mái và bố cục nhà xe lớn là lựa chọn game
 ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Motorbike parking). Kiểm tra bằng `parking_area_test`.
 

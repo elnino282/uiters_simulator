@@ -9,7 +9,7 @@ const WORLD_LAYER := 2
 const PLAYER_BOX := Vector2(13, 14)
 const AREAS: Array[String] = ["GateA", "ToaA", "SanCo", "ToaC", "North", "Parking", "Lawns"]
 ## The motorbike parking's parts (docs/CAMPUS_REFERENCE.md, Motorbike parking).
-const PARKING_PARTS: Array[String] = ["Marks", "Gate1", "Gate2", "Lane", "Hall", "HallBikes", "SouthStrip"]
+const PARKING_PARTS: Array[String] = ["Marks", "Gate1", "Gate2", "Lane", "Hall", "HallBikes", "SouthStrip", "RoadSide"]
 ## Parking props that stand on the lane's asphalt by design, as in the owner's video: the movable barriers on its west
 ## edge and the bikes parked along the tall west wall.
 const ON_ROAD_BY_DESIGN: Array[String] = ["Parking/Gate2/Rail", "Parking/Lane/L2/Rail", "Parking/Lane/L4/BikesW"]
@@ -77,12 +77,17 @@ func _test_props() -> void:
 		# Slivers hidden by main.tscn (under the Sân cờ plaza) are not drawn, so they are not roads to keep off.
 		if (node as Polygon2D).visible:
 			roads.append((node as Polygon2D).polygon)
-	# Parking surfaces painted over the road (the checkpoint patches) are not road to keep off.
+	# Parking surfaces painted over the road (the checkpoint patches, the strip) are not road to keep off.
 	var paved: Array[PackedVector2Array] = []
 	for node in main.get_node("CampusGroundV02/Courts").get_children():
 		var court := node as Polygon2D
 		if court.visible and court.texture != null and court.texture.resource_path.contains("parking"):
 			paved.append(court.polygon)
+	# So are the parking pads of the hand-owned overlay (the strip pad, the hall's apron; it sits at the origin).
+	for node in main.get_node("ParkingGround").find_children("*", "Polygon2D", true, false):
+		var pad := node as Polygon2D
+		if pad.texture != null and pad.texture.resource_path.contains("parking"):
+			paved.append(pad.polygon)
 	var fractional := PackedStringArray()
 	var on_road := PackedStringArray()
 	var wrong_layer := PackedStringArray()

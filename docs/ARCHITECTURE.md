@@ -288,11 +288,16 @@ lawn boundary follows the expanded southwest grass edge. The hand-owned level su
 `landscape_test` and `campus_boundary_test` check their placement and accessibility.
 
 `World/Landscape/Parking` (y-sorted) is the motorbike parking: `Marks` (z -2 ground decals: lane dashes, arrows, bay
-lines), `Gate1`, `Gate2`, `Lane` (`L1`…`L4` and the shade net `Net`, z 1, no fade), `Hall`, `HallBikes` and
-`SouthStrip`. Its prop scenes are in `scenes/campus/parking/`: sheds are a `StaticBody2D` with 3×3 post footprints and
-a `CanopyFade/Roof` at z 1 (every parking `CanopyFade` is listed in `BuildingOcclusion.canopies`); parked bikes come
-in blocks of four sprites over one thin body, so the hall stays within a node and body budget. The bend of the west
-road is the display-only overlay `scenes/world/parking_ground.tscn` (z -48, before the badminton markings), and
+lines), `Gate1`, `Gate2`, `Lane` (`L1`…`L4` and the shade net `Net`, z 1, no fade), `Hall`, `HallBikes`, `SouthStrip`
+and `RoadSide` (barrier lines and the two fee machines). Its prop scenes are in `scenes/campus/parking/`: sheds are a
+`StaticBody2D` with 3×3 post footprints and a `CanopyFade/Roof` at z 1 (every parking `CanopyFade` is listed in
+`BuildingOcclusion.canopies`); the strip's long roof is five segments of one repeating sheet
+(`parking_strip_roof.tscn`, with `parking_strip_roof_west.tscn` and `_east.tscn` carrying the end outline), each
+fading on its own. Parked bikes are plain `Sprite2D`s in `main.tscn` (regions of the
+`uit_parking_bikes_v02` atlas), one `StaticBody2D` per row or run carrying all its sprites and a footprint per run of
+bays, and a barrier line is one body with a repeated sprite, so the parking stays within a node and body budget. The bend of the west road,
+the strip's straight pad and the hall's apron are the display-only overlay `scenes/world/parking_ground.tscn` (z -48,
+before the badminton markings), and
 `World/Boundary/WestBank` draws the bank, railing and wall outside the west blocker with no bodies.
 `parking_area_test` checks the structure, the fades, reachability and the budgets.
 

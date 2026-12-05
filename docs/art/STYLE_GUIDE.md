@@ -142,6 +142,11 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
     Tall buildings such as Tòa E (12 floors) will need a reduced facade (stacked repeating floors, capped by
     camera framing).
   - To be decided with the first building sprite.
+- **Vehicles and walk-under structures use character scale**, not the plan scale: the 24×32 paperdoll body is
+  29 px ≈ 1.7 m, so about 17 px/m. A parked motorbike (1.9 m) is 32 px long beside the player, and any eave the player
+  walks under is at least 1.5× the player's height (the parking roofs: eave 48 px, the shade net 60 px), with posts as
+  tall as the eave they carry. Their footprints still sit on the plan; `parking_area_test` checks the ratios
+  (owner, 2026-12-05).
 
 ### Outline, light and shadow
 

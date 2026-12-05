@@ -3,7 +3,7 @@
 [node name="BadmintonCourtMarkings" type="Node2D"]
 z_index = -48
 texture_filter = 1
-metadata/note = "Display only, above Ground (PD-031): three badminton courts side by side in the frame of one campus court area (instance at the area's centre with its rotation; the areas are ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, which the owner named as the badminton courts on 2026-11-27). Each court is 30 x 64 px with its boundary, short service lines, centre lines and the net with its two posts. How many courts there are and where exactly is not surveyed (CAMPUS_REFERENCE.md). No collision."
+metadata/note = "Display only, above Ground (PD-031): one badminton court in the frame of one campus court area (instance at the area's centre with its rotation; the areas are ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, which the owner named as the badminton courts on 2026-11-27; one court each, owner 2026-12-05). The court is 124 x 56 px along the area's long axis, a regulation 13.40 x 6.10 m doubles court at about 9.25 px/m: doubles and singles side lines, back lines, short service lines 1.98 m from the net, the doubles long service lines 0.76 m inside the back lines, centre lines, and the net with its two posts outside the side lines. Not surveyed (CAMPUS_REFERENCE.md). No collision."
 
 [node name="Mats" type="Node2D" parent="."]
 
@@ -11,146 +11,70 @@ metadata/note = "Display only, above Ground (PD-031): three badminton courts sid
 
 [node name="Nets" type="Node2D" parent="."]
 
-[node name="Mat1" type="Polygon2D" parent="Mats"]
+[node name="Mat" type="Polygon2D" parent="Mats"]
 color = Color(0.333333, 0.537255, 0.6, 1)
-polygon = PackedVector2Array(-61.0, -34.0, -27.0, -34.0, -27.0, 34.0, -61.0, 34.0)
+polygon = PackedVector2Array(-66.0, -32.0, 66.0, -32.0, 66.0, 32.0, -66.0, 32.0)
 
-[node name="Boundary1" type="Line2D" parent="Lines"]
-points = PackedVector2Array(-59.0, -32.0, -29.0, -32.0, -29.0, 32.0, -59.0, 32.0)
+[node name="Boundary" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-62.0, -28.0, 62.0, -28.0, 62.0, 28.0, -62.0, 28.0)
 closed = true
 width = 1
 default_color = Color(0.968627, 0.968627, 0.929412, 1)
 
-[node name="ServiceNorth1" type="Line2D" parent="Lines"]
-points = PackedVector2Array(-59.0, -9.5, -29.0, -9.5)
+[node name="SinglesNorth" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-62.0, -24.0, 62.0, -24.0)
 width = 1
 default_color = Color(0.968627, 0.968627, 0.929412, 1)
 
-[node name="ServiceSouth1" type="Line2D" parent="Lines"]
-points = PackedVector2Array(-59.0, 9.5, -29.0, 9.5)
+[node name="SinglesSouth" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-62.0, 24.0, 62.0, 24.0)
 width = 1
 default_color = Color(0.968627, 0.968627, 0.929412, 1)
 
-[node name="CentreNorth1" type="Line2D" parent="Lines"]
-points = PackedVector2Array(-44.0, -32.0, -44.0, -9.5)
+[node name="ShortServiceWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-18.0, -28.0, -18.0, 28.0)
 width = 1
 default_color = Color(0.968627, 0.968627, 0.929412, 1)
 
-[node name="CentreSouth1" type="Line2D" parent="Lines"]
-points = PackedVector2Array(-44.0, 9.5, -44.0, 32.0)
+[node name="ShortServiceEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(18.0, -28.0, 18.0, 28.0)
 width = 1
 default_color = Color(0.968627, 0.968627, 0.929412, 1)
 
-[node name="Net1" type="Line2D" parent="Nets"]
-points = PackedVector2Array(-61.0, 0, -27.0, 0)
+[node name="LongServiceWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-55.0, -28.0, -55.0, 28.0)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="LongServiceEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(55.0, -28.0, 55.0, 28.0)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="CentreWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-62.0, 0.0, -18.0, 0.0)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="CentreEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(18.0, 0.0, 62.0, 0.0)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Net" type="Line2D" parent="Nets"]
+points = PackedVector2Array(0.0, -30.0, 0.0, 30.0)
 width = 2
 default_color = Color(0.133333, 0.12549, 0.203922, 1)
 
-[node name="Tape1" type="Line2D" parent="Nets"]
-points = PackedVector2Array(-60.0, -0.5, -28.0, -0.5)
+[node name="Tape" type="Line2D" parent="Nets"]
+points = PackedVector2Array(-0.5, -29.0, -0.5, 29.0)
 width = 1
 default_color = Color(0.968627, 0.968627, 0.929412, 1)
 
-[node name="PostWest1" type="Polygon2D" parent="Nets"]
+[node name="PostNorth" type="Polygon2D" parent="Nets"]
 color = Color(0.780392, 0.780392, 0.701961, 1)
-polygon = PackedVector2Array(-63.0, -1.5, -61.0, -1.5, -61.0, 1.5, -63.0, 1.5)
+polygon = PackedVector2Array(-1.5, -32.0, 1.5, -32.0, 1.5, -30.0, -1.5, -30.0)
 
-[node name="PostEast1" type="Polygon2D" parent="Nets"]
+[node name="PostSouth" type="Polygon2D" parent="Nets"]
 color = Color(0.780392, 0.780392, 0.701961, 1)
-polygon = PackedVector2Array(-27.0, -1.5, -25.0, -1.5, -25.0, 1.5, -27.0, 1.5)
-
-[node name="Mat2" type="Polygon2D" parent="Mats"]
-color = Color(0.333333, 0.537255, 0.6, 1)
-polygon = PackedVector2Array(-17.0, -34.0, 17.0, -34.0, 17.0, 34.0, -17.0, 34.0)
-
-[node name="Boundary2" type="Line2D" parent="Lines"]
-points = PackedVector2Array(-15.0, -32.0, 15.0, -32.0, 15.0, 32.0, -15.0, 32.0)
-closed = true
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="ServiceNorth2" type="Line2D" parent="Lines"]
-points = PackedVector2Array(-15.0, -9.5, 15.0, -9.5)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="ServiceSouth2" type="Line2D" parent="Lines"]
-points = PackedVector2Array(-15.0, 9.5, 15.0, 9.5)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="CentreNorth2" type="Line2D" parent="Lines"]
-points = PackedVector2Array(0.0, -32.0, 0.0, -9.5)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="CentreSouth2" type="Line2D" parent="Lines"]
-points = PackedVector2Array(0.0, 9.5, 0.0, 32.0)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="Net2" type="Line2D" parent="Nets"]
-points = PackedVector2Array(-17.0, 0, 17.0, 0)
-width = 2
-default_color = Color(0.133333, 0.12549, 0.203922, 1)
-
-[node name="Tape2" type="Line2D" parent="Nets"]
-points = PackedVector2Array(-16.0, -0.5, 16.0, -0.5)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="PostWest2" type="Polygon2D" parent="Nets"]
-color = Color(0.780392, 0.780392, 0.701961, 1)
-polygon = PackedVector2Array(-19.0, -1.5, -17.0, -1.5, -17.0, 1.5, -19.0, 1.5)
-
-[node name="PostEast2" type="Polygon2D" parent="Nets"]
-color = Color(0.780392, 0.780392, 0.701961, 1)
-polygon = PackedVector2Array(17.0, -1.5, 19.0, -1.5, 19.0, 1.5, 17.0, 1.5)
-
-[node name="Mat3" type="Polygon2D" parent="Mats"]
-color = Color(0.333333, 0.537255, 0.6, 1)
-polygon = PackedVector2Array(27.0, -34.0, 61.0, -34.0, 61.0, 34.0, 27.0, 34.0)
-
-[node name="Boundary3" type="Line2D" parent="Lines"]
-points = PackedVector2Array(29.0, -32.0, 59.0, -32.0, 59.0, 32.0, 29.0, 32.0)
-closed = true
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="ServiceNorth3" type="Line2D" parent="Lines"]
-points = PackedVector2Array(29.0, -9.5, 59.0, -9.5)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="ServiceSouth3" type="Line2D" parent="Lines"]
-points = PackedVector2Array(29.0, 9.5, 59.0, 9.5)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="CentreNorth3" type="Line2D" parent="Lines"]
-points = PackedVector2Array(44.0, -32.0, 44.0, -9.5)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="CentreSouth3" type="Line2D" parent="Lines"]
-points = PackedVector2Array(44.0, 9.5, 44.0, 32.0)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="Net3" type="Line2D" parent="Nets"]
-points = PackedVector2Array(27.0, 0, 61.0, 0)
-width = 2
-default_color = Color(0.133333, 0.12549, 0.203922, 1)
-
-[node name="Tape3" type="Line2D" parent="Nets"]
-points = PackedVector2Array(28.0, -0.5, 60.0, -0.5)
-width = 1
-default_color = Color(0.968627, 0.968627, 0.929412, 1)
-
-[node name="PostWest3" type="Polygon2D" parent="Nets"]
-color = Color(0.780392, 0.780392, 0.701961, 1)
-polygon = PackedVector2Array(25.0, -1.5, 27.0, -1.5, 27.0, 1.5, 25.0, 1.5)
-
-[node name="PostEast3" type="Polygon2D" parent="Nets"]
-color = Color(0.780392, 0.780392, 0.701961, 1)
-polygon = PackedVector2Array(61.0, -1.5, 63.0, -1.5, 63.0, 1.5, 61.0, 1.5)
+polygon = PackedVector2Array(-1.5, 30.0, 1.5, 30.0, 1.5, 32.0, -1.5, 32.0)

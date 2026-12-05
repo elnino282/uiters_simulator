@@ -34,6 +34,9 @@
     "game/scenes/campus/parking/parking_booth_shed.tscn",
     "game/scenes/campus/parking/parking_gate_shed.tscn",
     "game/scenes/campus/parking/parking_hall.tscn",
-    "game/scenes/campus/parking/parking_strip_shed.tscn"
+    "game/scenes/campus/parking/parking_strip_roof.tscn",
+    "game/scenes/campus/parking/parking_strip_roof_east.tscn",
+    "game/scenes/campus/parking/parking_strip_roof_west.tscn",
+    "game/scenes/main/main.tscn"
   ]
 }

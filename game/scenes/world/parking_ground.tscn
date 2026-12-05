@@ -37,3 +37,27 @@ polygon = PackedVector2Array(-2149, -1695, -2107.5, -1664, -2109, -1662, -2151, 
 texture_repeat = 2
 texture = ExtResource("parking")
 polygon = PackedVector2Array(-2119, -1575, -2016, -1575, -2016, -1110, -2110.5, -1110)
+
+[node name="StripAsphaltNorth" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("asphalt")
+polygon = PackedVector2Array(-1948, -52, -984, -52, -984, -42, -1948, -42)
+metadata/note = "Covers the ragged north edge of the model's parking strip court_or_plaza_3f2de18b_1 (y -24 at its west end, -49 at its east end) with road, so the strip pad below has one straight edge (owner, 2026-12-05)."
+
+[node name="StripAsphaltSouth" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("asphalt")
+polygon = PackedVector2Array(-1948, 75, -984, 75, -984, 77, -1948, 98)
+metadata/note = "The same for the ragged south edge, from the pad down to the road's south edge (y 98.8 at x -1940, 77.5 at x -1000); the kerb and verge stay."
+
+[node name="StripPad" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("parking")
+polygon = PackedVector2Array(-1948, -42, -966, -42, -966, 75, -1948, 75)
+metadata/note = "Straight concrete pad of the south strip, centred on its long roof (World/Landscape/Parking/SouthStrip) and kept inside the road's slanted south kerb (owner, 2026-12-05: 'cân đối chỗ đất xi măng')."
+
+[node name="HallApron" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("parking")
+polygon = PackedVector2Array(-2090, -92, -1946, -92, -1946, -42, -1954, -42, -1954, -72, -2090, -72)
+metadata/note = "Straight concrete apron along the north end and the north-east corner of the parking hall (court_or_plaza_3f2de18b_0, ragged at y -73...-80 and x -1947...-1955), where the road-side barrier and the north entrance with its fee machine stand."

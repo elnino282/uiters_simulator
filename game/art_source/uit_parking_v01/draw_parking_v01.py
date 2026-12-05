@@ -8,8 +8,10 @@ a straight vertical shift; only south faces show), 1 px #222034 outline on props
 (STYLE_GUIDE). After the owner's parking video (2026-12-03, stills in game/references/uit_parking_video_v01); nothing
 traced. Draft art pending the owner's review.
 
-Sizes (game px, about 10 px per metre like the existing bike shed and motorbikes):
-- eave heights: gate shed 32, booth 28, lane and strip sheds 28, hall 32, shade net 40;
+Sizes: plans follow the layout (about 10-12.5 px per metre); what people stand next to or walk under follows the
+character scale (the player is ~29 px = 1.7 m, ~17 px/m; STYLE_GUIDE, Building and character ratio):
+- motorbikes 32 px long (owner's reference photos, 2026-12-05);
+- eave heights: every roof people walk under 48 (about 1.65 x the player), shade net 60;
 - roofs are drawn as their plan shifted up by the eave height; the scenes place them so.
 """
 import json
@@ -58,7 +60,8 @@ def px(a: np.ndarray, x: int, y: int, c: str) -> None:
         a[y, x] = P[c]
 
 
-def line(a: np.ndarray, x0: int, y0: int, x1: int, y1: int, c: str) -> None:
+def line(a: np.ndarray, x0: float, y0: float, x1: float, y1: float, c: str) -> None:
+    x0, y0, x1, y1 = round(x0), round(y0), round(x1), round(y1)
     n = max(abs(x1 - x0), abs(y1 - y0), 1)
     for i in range(n + 1):
         px(a, round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), c)
@@ -128,8 +131,8 @@ def corrugated(a: np.ndarray, x0: int, y0: int, x1: int, y1: int, base: str, rib
 
 def gate_roof() -> np.ndarray:
     """Checkpoint 1 shed (0:03-0:15): grey corrugated gable over the west road and its north footpath; ridge runs
-    along the road (E-W). Plan 72 x 96 px, eave 32, ridge 8 higher. Teal eave beam and the coloured bunting under the
-    south eave. Sprite top = plan north edge - 32 - 0 (north eave)."""
+    along the road (E-W). Plan 72 x 96 px, eave 48, ridge 8 higher. Teal eave beam and the coloured bunting under the
+    south eave. Sprite top = plan north edge - 48 - 0 (north eave)."""
     w, d, r = 72, 96, 8
     a = canvas(w + 2, d + 8)
     ridge = d // 2 - r
@@ -157,7 +160,7 @@ def gate_roof() -> np.ndarray:
 
 
 def booth_roof() -> np.ndarray:
-    """Checkpoint 2 shed (0:45-0:53): flat sheet roof with a deep white fascia and a floodlight. Plan 56 x 44, eave 28."""
+    """Checkpoint 2 shed (0:45-0:53): flat sheet roof with a deep white fascia and a floodlight. Plan 56 x 44, eave 48."""
     w, d, f = 56, 44, 7
     a = canvas(w + 2, d + f + 2)
     corrugated(a, 1, 1, w, d, "n2", "n1", True, 4, "n3")
@@ -206,24 +209,34 @@ def lane_roof_end() -> np.ndarray:
     return a
 
 
+STRIP_DEPTH = 110                                                         # plan depth of the south strip roof
+
+
 def strip_roof() -> np.ndarray:
-    """South strip shed, 192 x 48 plan, eave 28: mono-pitch sloping south to the viewer (shaded), ribs north-south,
-    teal eave beam. One sprite per shed."""
-    w, d = 192, 48
-    a = canvas(w + 2, d + 6)
-    corrugated(a, 1, 1, w, d, "n2", "n1", True, 4, "n3")
-    rect(a, 1, 1, w, 2, "n4")                                             # high north edge
-    rect(a, 1, d - 1, w, d, "n1")
-    a = outline(a)
-    rect(a, 0, d + 1, w + 1, d + 3, "ink"); rect(a, 1, d + 2, w, d + 2, "cool2")
-    # yellow trusses showing under the eave every 32 px
+    """South strip shed roof, a 64 px module repeated east-west (Sprite2D region + repeat) so the strip reads as one
+    long roof: plan 110 deep, eave 48, mono-pitch sloping south to the viewer (shaded), ribs north-south, teal eave
+    beam and a yellow truss under the eave every 32 px. No side outline: `strip_roof_end` closes both ends."""
+    w, d = 64, STRIP_DEPTH
+    a = canvas(w, d + 6)
+    corrugated(a, 0, 1, w - 1, d, "n2", "n1", True, 4, "n3")
+    rect(a, 0, 1, w - 1, 2, "n4")                                         # high north edge
+    rect(a, 0, d - 1, w - 1, d, "n1")
+    rect(a, 0, 0, w - 1, 0, "ink")
+    rect(a, 0, d + 1, w - 1, d + 3, "ink"); rect(a, 0, d + 2, w - 1, d + 2, "cool2")
     for x in range(8, w, 32):
         line(a, x, d + 3, x + 6, d + 5, "paint_mid")
     return a
 
 
+def strip_roof_end() -> np.ndarray:
+    """Outline column closing the west and the east end of the strip roof, as tall as the sheet and its eave beam."""
+    a = canvas(1, STRIP_DEPTH + 4)
+    rect(a, 0, 0, 0, STRIP_DEPTH + 3, "ink")
+    return a
+
+
 def hall_roof() -> tuple[np.ndarray, dict]:
-    """The big hall (2:39-3:00): gable over 138 x 183 px, ridge north-south, eave 32, ridge 10 higher; west slope lit,
+    """The big hall (2:39-3:00): gable over 138 x 183 px, ridge north-south, eave 48, ridge 10 higher; west slope lit,
     east slope shaded, ribs east-west down the slopes; an open south gable showing the steel truss; a hole where a tree
     grows through (game choice for its place)."""
     w, d, r = 138, 183, 10
@@ -294,43 +307,331 @@ def shade() -> np.ndarray:
 
 
 def tree_trunk() -> np.ndarray:
-    """Trunk of the tree growing through the hall roof, 8 x 46 with its outline (the roof hides where it meets the
-    crown, which is drawn on the roof); ground line = last row, light from the left."""
-    h = 44
+    """Trunk of the tree growing through the hall roof, 8 x 62 with its outline (up to the 48 px eave and the roof
+    above it, which hides where it meets the crown drawn on the roof); ground line = last row, light from the left."""
+    h = 60
     a = canvas(6, h)
-    rect(a, 1, 0, 4, h - 1, "earth1"); rect(a, 1, 0, 1, h - 1, "earth2"); px(a, 2, 9, "earth2"); px(a, 3, 23, "earth2")
+    rect(a, 1, 0, 4, h - 1, "earth1"); rect(a, 1, 0, 1, h - 1, "earth2")
+    px(a, 2, 12, "earth2"); px(a, 3, 31, "earth2"); px(a, 2, 44, "earth2")
     rect(a, 0, h - 2, 5, h - 1, "earth1"); px(a, 0, h - 2, "earth2")
     return outline(pad(a))
 
 
 # ---------------------------------------------------------------------------------------------------------- bikes
 
-BIKE_SRC = ROOT / "game/assets/campus/toa_b/uit_motorbike_v01.png"
-BIKE_COLOURS = [  # (body, shade) after the colours parked in the video: black, white, red, grey, blue, dark red
-    ("ink2", "ink"), ("n4", "n3"), ("warm2", "warm1"), ("n2", "n1"), ("cool2", "cool1"), ("warm1", "ink2"),
-]
+# Character-scale motorbikes after the owner's five reference photos (chat 2026-12-05; manufacturers' studio shots,
+# not of UIT): the player is ~29 px tall = 1.7 m, so ~17 px/m, and every reference bike is ~1.9 x 0.7 x 1.1 m:
+# 32 px long, 12 px across the handlebar, mirrors ~20 px up, wheels 10 px (underbones) or 9 px (scooters). Generic
+# shapes of the five kinds, no logos or names. 3/4 projection of STYLE_GUIDE: row = ground - north - height, the
+# plan is not foreshortened, so a bike whose length runs north-south is a tall 14 x 46 sprite.
+# colourways: body, body shade, body light, accent, accent shade
+WAYS = {
+    "black": ("ink2", "ink", "n1", "n3", "n2"),
+    "white": ("n4", "n3", "n4", "warm2", "warm1"),
+    "red": ("warm2", "warm1", "warm3", "n3", "n2"),
+    "grey": ("n2", "n1", "n3", "ink2", "ink"),
+    "blue": ("cool2", "cool1", "cool3", "n4", "n3"),
+    "darkred": ("warm1", "ink2", "warm2", "n3", "n2"),
+}
+# model -> (kind, colourways: photo colour first)
+MODELS = {
+    "a": ("underbone_spoke", ("black", "red", "blue")),
+    "b": ("underbone_cast", ("black", "darkred", "grey")),
+    "c": ("underbone_sport", ("white", "blue", "grey")),
+    "d": ("scooter_step", ("darkred", "white", "grey")),
+    "e": ("scooter_sport", ("black", "grey", "red")),
+}
+# accent per model and colourway (c: the red panel; b: the silver stripe)
+ACCENT = {("c", "white"): ("warm2", "warm1"), ("c", "blue"): ("n4", "n3"), ("c", "grey"): ("warm2", "warm1")}
+
+
+def poly(a: np.ndarray, pts, c: str) -> None:
+    """Fill the pixels whose centres lie inside the polygon (even-odd)."""
+    h, w = a.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    xs, ys = xx + 0.5, yy + 0.5
+    inside = np.zeros((h, w), bool)
+    n = len(pts)
+    for i in range(n):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % n]
+        if y0 == y1:
+            continue
+        cond = (ys >= min(y0, y1)) & (ys < max(y0, y1))
+        xint = x0 + (ys - y0) * (x1 - x0) / (y1 - y0)
+        inside ^= cond & (xs < xint)
+    a[inside] = P[c]
+
+
+def disc(a: np.ndarray, cx: float, cy: float, r: float, c: str, ring: float = 0.0) -> None:
+    h, w = a.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.hypot(xx + 0.5 - cx, yy + 0.5 - cy)
+    m = d <= r if ring == 0 else (d <= r) & (d > r - ring)
+    a[m] = P[c]
+
+
+def wheel(a: np.ndarray, cx: float, cy: float, r: float, style: str, disc_brake: bool = False) -> None:
+    h, w = a.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.hypot(xx + 0.5 - cx, yy + 0.5 - cy)
+    ang = np.arctan2(yy + 0.5 - cy, xx + 0.5 - cx)
+    a[d <= r] = P["ink"]                                   # tyre
+    a[d <= r - 1.2] = P["ink2"]
+    if style == "spoke":
+        a[(d <= r - 1.2) & (d > r - 2.0)] = P["n3"]        # chrome rim
+        spokes = (d <= r - 2.0) & (np.abs(np.sin(4 * ang)) < 0.35)
+        a[spokes] = P["n2"]
+        a[d <= 1.3] = P["n3"]                              # hub
+    else:
+        rim, spoke = ("ink2", "n1") if style == "cast_dark" else ("n1", "n2")
+        a[d <= r - 1.2] = P[rim]
+        a[(np.cos(5 * ang) > 0.6) & (d <= r - 1.6) & (d > 1.2)] = P[spoke]
+        a[d <= 1.2] = P["n2"]
+        if disc_brake:
+            a[(d <= 2.4) & (d > 1.6)] = P["n3"]
+
+
+def side_view(model: str, way: str, facing: str) -> np.ndarray:
+    """Side view, inner 32 x 26 (ground = row 25), nose east. Heights at 17 px/m: seat 13 px, handlebar 17-18,
+    mirrors 20; plan widths show as a vertical spread (far parts higher): seat top band 4 px, handlebar 12 px.
+    'w' mirrors the shape and swaps the side details (east shows the right side with the exhaust; west the left side
+    with the chain or belt case and the side stand)."""
+    kind, _ = MODELS[model]
+    B, b, H, K, k = WAYS[way]
+    if (model, way) in ACCENT:
+        K, k = ACCENT[(model, way)]
+    a = canvas(32, 26)
+    scooter = kind.startswith("scooter")
+    r = 4.7 if scooter else 5.2
+    cy = 25.6 - r
+    rx, fx = 6.0, 26.0
+    style = {"underbone_spoke": "spoke", "underbone_cast": "cast", "underbone_sport": "cast_dark",
+             "scooter_step": "cast_dark", "scooter_sport": "cast_dark"}[kind]
+    # handlebar first: the far half rises behind the head (12 px bar seen from the south), far mirror on top
+    line(a, 23, 3, 23, 9, "ink2"); px(a, 23, 3, "ink")
+    line(a, 22, 1, 22, 3, "n1"); rect(a, 21, 0, 22, 0, "ink2")
+    wheel(a, rx, cy, r, style)
+    wheel(a, fx, cy, r, style, disc_brake=kind != "underbone_spoke")
+    # rear shock absorber and swing arm
+    line(a, 9, 15, 7, 19, "n2")
+    line(a, int(rx), int(cy), 14, int(cy) - 1, "ink2")
+    seat_top = 11
+    if not scooter:
+        # engine under the low frame
+        poly(a, [(11, 17.5), (17, 17), (18.5, 19), (17.5, 21.5), (12, 21.5), (10.5, 20)], "n2")
+        disc(a, 14, 19.6, 1.5, "n3"); px(a, 13, 19, "n4")
+        line(a, 17, 18, 19, 20, "n1")                                         # cylinder fins
+        # rear body under the seat, tail and rear fender
+        poly(a, [(1, 14), (4, 13), (16, 13), (17.5, 15.5), (16, 18), (8, 18), (5, 17), (2, 16.5)], B)
+        poly(a, [(5, 17), (8, 18), (17, 18), (18, 17), (6, 16)], b)
+        line(a, 3, 15, 13, 15, H)
+        # low frame between seat and leg shield, leg shield up to the headstock
+        poly(a, [(17, 16), (21, 17), (22, 19.5), (17.5, 19.5), (16, 18)], B)
+        poly(a, [(20, 19.5), (20, 13), (21.5, 9.5), (24.5, 7.5), (26.5, 9), (25.5, 13.5), (24, 18), (22.5, 19.5)], B)
+        poly(a, [(20, 19.5), (20, 14), (21.2, 15), (21.5, 19.5)], b)
+        line(a, 20.5, 12, 22, 9.5, H)
+        # front fork and fender
+        line(a, 25, 10, 26, 19, "n3")
+        poly(a, [(21.5, 16.2), (23.5, 14.6), (28.5, 14.6), (31, 16.5), (30, 17.2), (26.5, 15.8), (23, 17.2)], B)
+        line(a, 24, 15, 28, 15, H)
+        if kind == "underbone_spoke":
+            # headlight in the handlebar cowl
+            poly(a, [(21.5, 6.5), (26.5, 5.5), (28.5, 7), (27.5, 9.5), (22, 9.5)], B)
+            line(a, 22.5, 7, 25.5, 6.2, H)
+            rect(a, 27, 6, 28, 8, "n4"); px(a, 28, 6, "cool3")
+        else:
+            poly(a, [(22, 6.5), (26, 6), (27, 7.5), (26, 9), (22.5, 9)], B)
+            line(a, 22.5, 7, 25.5, 6.5, H)
+            # headlight in the leg shield's nose
+            poly(a, [(25.2, 10), (27.5, 9.5), (27.3, 12), (25.2, 12.5)], "n4")
+            px(a, 26, 10, "cool3"); px(a, 27, 12, "warm3")
+        if kind == "underbone_cast":
+            line(a, 2, 14, 17, 15, K); line(a, 20.5, 15, 23, 10.5, K)           # chrome stripe
+        if kind == "underbone_sport":
+            poly(a, [(17, 14), (19.5, 14.5), (21, 17.5), (17.5, 16.5)], K)      # red panel under the seat front
+            line(a, 18, 15, 20, 17, k)
+        line(a, 1, 12, 6, 12, "n3" if kind == "underbone_cast" else "ink2")    # grab rail
+    else:
+        step = kind == "scooter_step"
+        # big rear body down to the floorboard
+        poly(a, [(0.5, 13.5), (4, 12.5), (19, 13), (20.5, 15.5), (19, 19.5), (7, 19.5), (3, 17.5), (1, 15.5)], B)
+        poly(a, [(3, 17.5), (7, 19.5), (19, 19.5), (19.5, 18.5), (6, 17.5)], b)
+        line(a, 2, 14, 15, 14, H)
+        # floorboard (Vision: long and flat; Air Blade: shorter, raised tunnel line)
+        poly(a, [(15, 19.5), (22, 19.5), (22, 21), (15, 21)], "ink2")
+        line(a, 15, 19, 21, 19, "n1" if step else b)
+        if step:
+            poly(a, [(20.5, 21), (20.5, 12), (22, 8), (25, 6.5), (27, 9), (26.5, 14), (25, 18.5), (23, 21)], B)
+            poly(a, [(20.5, 21), (20.5, 13), (21.6, 13.5), (21.6, 21)], b)
+            line(a, 21, 11, 22.5, 8, H)
+            poly(a, [(26, 9.5), (27.3, 10), (27, 12.5), (25.8, 12)], "n4"); px(a, 26, 10, "cool3")
+            line(a, 24.5, 13, 25.8, 19.5, "n2")
+        else:
+            poly(a, [(20, 21), (20.5, 11.5), (22, 7), (26, 6), (28.5, 9.5), (27.5, 14), (25.5, 19), (23, 21)], B)
+            poly(a, [(20, 21), (20.5, 12.5), (21.8, 13), (21.4, 21)], b)
+            line(a, 21, 10, 22, 7, H)
+            line(a, 22.5, 16, 26.5, 12, b)                                     # sharp crease
+            line(a, 25.5, 10, 28, 11, "n4"); px(a, 28, 11, "cool3")             # slim V lamp
+            line(a, 24.5, 14, 25.8, 19.5, "ink2")
+        poly(a, [(22, 17), (24, 15.6), (28, 15.6), (30.5, 17.4), (29.5, 18), (26.5, 17), (23.5, 18)], B)
+        # handlebar head
+        poly(a, [(21.5, 6), (26, 5.5), (27.5, 7), (26, 8.5), (22, 8.5)], B)
+        line(a, 22.5, 6.5, 25, 6, H)
+        if step:
+            rect(a, 26, 6, 27, 7, "n4"); px(a, 27, 6, "cool3")
+        line(a, 1, 12, 6, 12, "ink2")                                           # rack
+        seat_top = 10
+    # seat: top band (plan width) and its south face, ink seam under it
+    s1 = 18.5 if scooter else 16.5                                              # seat front
+    poly(a, [(4.5, seat_top + 1.5), (6.5, seat_top), (s1 - 1.5, seat_top), (s1, seat_top + 1.5), (s1 - 0.5, seat_top + 3),
+             (5, seat_top + 3)], "ink2")
+    line(a, 7, seat_top, s1 - 3, seat_top, "n1")
+    line(a, 5, seat_top + 3, s1 - 1, seat_top + 3, "ink")
+    # tail light
+    rect(a, 0, 13 if not scooter else 13, 1, 14 if not scooter else 14, "warm2"); px(a, 0, 13, "warm3")
+    if facing == "e":
+        if scooter:
+            poly(a, [(2, 19.5), (11, 19.5), (12, 21.5), (2.5, 22)], "n3")       # muffler with its guard
+            line(a, 3, 21, 11, 21, "n2"); line(a, 4, 19, 10, 19, "ink2")
+        else:
+            poly(a, [(2, 20.5), (11, 20.5), (16, 21.5), (11, 22.5), (2.5, 22.5)], "n3")
+            line(a, 3, 22, 11, 22, "n2")
+        return a
+    m = np.fliplr(a)
+    if scooter:
+        poly(m, [(16, 18.5), (27, 19), (28, 21.5), (16.5, 22)], "n2" if kind == "scooter_step" else "ink2")
+        line(m, 17, 19, 26, 19, "n3" if kind == "scooter_step" else "n1")
+    else:
+        poly(m, [(17, 19.5), (26.5, 19.5), (27, 21), (17, 21)], "ink2")          # chain case
+        line(m, 17, 19.5, 26, 19.5, "n1")
+    line(m, 15, 22, 13, 25, "n1")                                               # side stand
+    return m
+
+
+def _colours(model, way):
+    B, b, H, K, k = WAYS[way]
+    if (model, way) in ACCENT:
+        K, k = ACCENT[(model, way)]
+    return B, b, H, K, k
+
+
+def _bar(a, y, B, H, lamp):
+    """Handlebar (12 px, grips ink), its head cowl and the mirrors above it."""
+    rect(a, 1, y - 4, 1, y - 2, "n1"); rect(a, 10, y - 4, 10, y - 2, "n1")
+    rect(a, 0, y - 6, 1, y - 5, "ink2"); rect(a, 10, y - 6, 11, y - 5, "ink2")
+    rect(a, 0, y, 11, y + 1, "ink2"); px(a, 0, y, "ink"); px(a, 11, y, "ink"); px(a, 0, y + 1, "ink"); px(a, 11, y + 1, "ink")
+    rect(a, 3, y - 2, 8, y + 2, B); rect(a, 4, y - 2, 7, y - 2, H)
+    if lamp:
+        rect(a, 4, y - 1, 7, y + 1, "n4"); px(a, 4, y - 1, "cool3")
+
+
+def rear_view(model: str, way: str) -> np.ndarray:
+    """Seen from the south, nose north: inner 12 x 44, ground row 43 = rear tyre contact. A part sits at row
+    43 - north - height (17 px/m), so the length stacks up the sprite: tyre and plate at the bottom, tail light, grab
+    rail, the seat's top, the low frame (underbones) or the floorboard (scooters), the back of the leg shield, the
+    handlebar with the dash and the mirrors on top. Widths: bar 12, shield 8-10, seat 6, tail 6, plate 4."""
+    kind, _ = MODELS[model]
+    B, b, H, K, k = _colours(model, way)
+    scooter = kind.startswith("scooter")
+    a = canvas(12, 44)
+    _bar(a, 6, B, H, False)
+    px(a, 5, 5, "n3"); px(a, 6, 5, "cool3")                                         # dash
+    # back of the leg shield
+    s0, s1 = (1, 10) if scooter else (2, 9)
+    rect(a, s0, 9, s1, 13, B); rect(a, s0 + 1, 10, s1 - 1, 13, b if not scooter else "ink2")
+    px(a, s1 - 1, 10, "n3")                                                         # key
+    if scooter:
+        rect(a, 2, 14, 9, 17, "ink2"); rect(a, 2, 14, 9, 14, "n1")                 # floorboard
+    else:
+        rect(a, 5, 14, 6, 17, B); px(a, 5, 14, H)                                  # low frame: ground shows beside it
+        px(a, 2, 16, "ink"); px(a, 9, 16, "ink")                                   # foot pegs
+    # seat top, the body flanks beside it
+    f0, f1 = (1, 10) if scooter else (2, 9)
+    rect(a, f0, 20 if not scooter else 18, f1, 30, B)
+    rect(a, f0, 20 if not scooter else 18, f0, 30, H); rect(a, f1, 20 if not scooter else 18, f1, 30, b)
+    rect(a, 3, 17, 8, 29, "ink2"); rect(a, 3, 18, 3, 29, "n1"); rect(a, 4, 17, 7, 17, "n1")
+    if model == "b":
+        rect(a, f1, 22, f1, 29, K)
+    if model == "c":
+        rect(a, f0, 20, f0, 23, K); rect(a, f1, 20, f1, 23, K)
+    # grab rail, tail cowl and light
+    rect(a, 2, 29, 9, 30, "n3" if model == "b" else "ink2")
+    rect(a, 3, 31, 8, 32, B); rect(a, 3, 31, 8, 31, H)
+    rect(a, 3, 33, 8, 34, "warm2"); px(a, 4, 33, "warm3")
+    px(a, 2, 33, "warm3"); px(a, 9, 33, "warm3")
+    # plate, mud flap, tyre
+    rect(a, 3, 35, 8, 38, "ink"); rect(a, 4, 36, 7, 37, "n4")
+    rect(a, 5, 39, 6, 43, "ink2"); rect(a, 4, 39, 7, 40, "ink")
+    return a
+
+
+def front_view(model: str, way: str) -> np.ndarray:
+    """Seen from the south, nose south: inner 12 x 44, ground row 43 = front tyre contact, the tail at the top.
+    Headlight in the handlebar cowl (a, d) or in the leg shield (b, c, e)."""
+    kind, _ = MODELS[model]
+    B, b, H, K, k = _colours(model, way)
+    scooter = kind.startswith("scooter")
+    a = canvas(12, 44)
+    # tail (north end) and grab rail
+    rect(a, 4, 3, 7, 3, "warm1")
+    rect(a, 3, 4, 8, 7, B); rect(a, 3, 4, 8, 4, H)
+    rect(a, 2, 6, 9, 7, "n3" if model == "b" else "ink2")
+    # seat top with the flanks
+    f0, f1 = (1, 10) if scooter else (2, 9)
+    rect(a, f0, 10, f1, 18, B); rect(a, f0, 10, f0, 18, H); rect(a, f1, 10, f1, 18, b)
+    rect(a, 3, 8, 8, 18, "ink2"); rect(a, 3, 9, 3, 18, "n1"); rect(a, 4, 8, 7, 8, "n1")
+    if model == "c":
+        rect(a, f0, 15, f0, 18, K); rect(a, f1, 15, f1, 18, K)
+    # handlebar, cowl, mirrors
+    _bar(a, 21, B, H, kind in ("underbone_spoke", "scooter_step"))
+    px(a, 1, 23, "n3"); px(a, 10, 23, "n3")                                       # brake levers
+    # leg shield face
+    s0, s1 = (1, 10) if scooter else (3, 8)
+    rect(a, s0, 24, s1, 32, B); rect(a, s0, 24, s0, 32, H); rect(a, s1, 24, s1, 32, b)
+    if not scooter:
+        px(a, 2, 25, B); px(a, 9, 25, B)                                           # shield shoulders
+    if kind == "scooter_sport":
+        line(a, 2, 26, 5, 28, "n4"); line(a, 9, 26, 6, 28, "n4"); px(a, 5, 28, "cool3")
+        rect(a, 4, 30, 7, 31, "ink2")
+    elif kind in ("underbone_cast", "underbone_sport"):
+        rect(a, 4, 25, 7, 27, "n4"); px(a, 4, 25, "cool3")
+    elif kind == "scooter_step":
+        rect(a, 4, 27, 7, 28, "ink2"); px(a, 5, 27, "n3")
+    elif kind == "underbone_spoke":
+        rect(a, 5, 27, 6, 29, b)
+    px(a, s0, 25, "warm3"); px(a, s1, 25, "warm3")
+    if model == "b":
+        line(a, 4, 30, 7, 30, K)
+    # fork, fender, tyre
+    fork = "n3" if kind == "underbone_spoke" else "ink2"
+    rect(a, 3, 33, 3, 39, fork); rect(a, 8, 33, 8, 39, fork)
+    rect(a, 5, 36, 6, 43, "ink2"); rect(a, 4, 40, 4, 43, "ink"); rect(a, 7, 40, 7, 43, "ink")
+    rect(a, 4, 33, 7, 35, B); rect(a, 4, 33, 7, 33, H)
+    return a
+
+
 
 
 def bikes() -> tuple[np.ndarray, dict]:
-    """Atlas of parked motorbikes recoloured from the Tòa B sheet: row 0 side views 20 x 14 (bikes square to a
-    north-south lane), row 1 front views 12 x 14 (bikes square to an east-west row)."""
-    src = up.from_rgba(Image.open(BIKE_SRC))
-    side, front = src[:, 0:20], src[:, 43:55]
-    n = len(BIKE_COLOURS)
-    a = canvas(20 * n, 28)  # front views are 12 wide, left-aligned in their 20 px cell
+    """Atlas of parked motorbikes, 510 x 102, colourway c = 3 * model + colour (photo colour first):
+    row 0 side_e (nose east, right side, 34 x 28), row 1 side_w (nose west, left side), row 2 rear (nose north,
+    14 x 46) at x 14c and front (nose south) at x 210 + 14c. Ground point: side views (17, 27) = mid-length on the
+    tyre line; rear/front views (7, 45) = the south tyre's contact."""
+    a = canvas(510, 102)
     regions = {}
-    for i, (body, sh) in enumerate(BIKE_COLOURS):
-        s = side.copy()
-        s[side == up.P["warm2"]] = P[body]
-        s[side == up.P["warm1"]] = P[sh]
-        a[0:14, i * 20:i * 20 + 20] = s
-        f = front.copy()
-        f[front == up.P["n4"]] = P[body]
-        if body == "n4":
-            f[front == up.P["n2"]] = P["n2"]
-        a[14:28, i * 20:i * 20 + 12] = f
-        regions[f"side_{i}"] = [i * 20, 0, 20, 14]
-        regions[f"front_{i}"] = [i * 20, 14, 12, 14]
+    c = 0
+    for model, (kind, ways) in MODELS.items():
+        for i, way in enumerate(ways):
+            key = f"{model}{i}"
+            for row, facing in ((0, "e"), (1, "w")):
+                t = outline(pad(side_view(model, way, facing)))
+                a[row * 28:row * 28 + 28, c * 34:c * 34 + 34] = t
+                regions[f"side_{facing}_{key}"] = [c * 34, row * 28, 34, 28]
+            for x0, view, draw in ((14 * c, "rear", rear_view), (210 + 14 * c, "front", front_view)):
+                a[56:102, x0:x0 + 14] = outline(pad(draw(model, way)))
+                regions[f"{view}_{key}"] = [x0, 56, 14, 46]
+            c += 1
     return a, regions
 
 
@@ -426,6 +727,29 @@ SIGN = [  # orange "KHU VỰC KHÔNG ĐẬU XE" board on a red pole (0:03); text
     "......aRa.......",
     "......ara.......",
     ".....aaaaa......",
+]
+KIOSK = [  # parking fee machine (owner's photo, 2026-12-05): grey steel cabinet, monitor, keyboard, drawers, doors
+    "..aaaaaaaa..",
+    "..adccdcda..",
+    "..acdcccda..",
+    "..adccdcda..",
+    "..aaaaaaaa..",
+    "....a22a....",
+    "aaaaaaaaaaaa",
+    "awwwwwwwwwwa",
+    "aw3ssssss33a",
+    "aaaaaaaaaaaa",
+    "aw333333333a",
+    "aw3333s3333a",
+    "a2222222222a",
+    "aw3333s3333a",
+    "a2222222222a",
+    "aw333a33333a",
+    "aw333a33333a",
+    "aw3s3a3s333a",
+    "aw333a33333a",
+    "a2222a22222a",
+    "aaaaaaaaaaaa",
 ]
 CHAIR = [  # blue plastic stool (guard post 2:36)
     "aaaaaaa",
@@ -536,6 +860,7 @@ def props() -> tuple[np.ndarray, dict]:
         "desk": rows(DESK), "cabinet": rows(CABINET), "fan": rows(FAN), "extinguisher": rows(EXTINGUISHER),
         "triangle": rows(TRIANGLE), "chair": rows(CHAIR), "umbrella": umbrella(), "pipe_barrier": pipe_barrier(),
         "rail_ew": rail_ew(), "rail_ns": rail_ns(), "cabin": cabin(),
+        "kiosk": rows(KIOSK),                                    # last, so the regions above never move
     }
     return pack(items)
 
@@ -646,17 +971,20 @@ def marks() -> tuple[np.ndarray, dict]:
 
 
 def bay_row() -> np.ndarray:
-    """Yellow painted bays for one front-view bike each, 12 x 26 module repeating east-west (hall floor, 2:52)."""
-    a = canvas(12, 26)
-    rect(a, 0, 0, 0, 25, "paint_mid"); rect(a, 0, 25, 11, 25, "paint_mid"); rect(a, 0, 0, 11, 0, "paint_deep")
+    """Yellow painted bays for one bike parked north-south each (character scale: 0.8 x 2 m), 14 x 34 module
+    repeating east-west (hall floor, 2:52): a line on the west side, the head line in shaded paint on the north and
+    the line along the aisle on the south. The bike's tyre contact stands at module (7, 30)."""
+    a = canvas(14, 34)
+    rect(a, 0, 0, 0, 33, "paint_mid"); rect(a, 0, 33, 13, 33, "paint_mid"); rect(a, 0, 0, 13, 0, "paint_deep")
     return a
 
 
 def bay_row_ns() -> np.ndarray:
-    """Yellow bay lines for side-view bikes along a north-south row: 24 x 8 module (the bikes' 8 px pitch) repeating
-    north-south."""
-    a = canvas(24, 8)
-    rect(a, 0, 0, 23, 0, "paint_mid"); rect(a, 23, 0, 23, 7, "paint_deep")
+    """Yellow bays for a double column of side-view bikes parked nose to nose, 68 x 12 module (the bikes' 12 px
+    pitch, 0.7 m) repeating north-south: a line between neighbours and the nose line down the middle. The bikes'
+    ground points stand at module (17, 9) and (51, 9)."""
+    a = canvas(68, 12)
+    rect(a, 0, 0, 67, 0, "paint_mid"); rect(a, 34, 0, 34, 11, "paint_deep")
     return a
 
 
@@ -723,19 +1051,20 @@ SPRITES = {
     "uit_parking_lane_roof_top_v01": lane_roof_top,
     "uit_parking_lane_roof_end_v01": lane_roof_end,
     "uit_parking_strip_roof_v01": strip_roof,
-    "uit_parking_post_h28_v01": lambda: post(28),
-    "uit_parking_post_h32_v01": lambda: post(32),
-    "uit_parking_post_h40_v01": lambda: post(40),
+    "uit_parking_strip_roof_end_v01": strip_roof_end,
+    "uit_parking_rail_run_v01": rail_ew,
+    "uit_parking_post_h48_v01": lambda: post(48),
+    "uit_parking_post_h60_v01": lambda: post(60),
     "uit_parking_net_v01": net,
     "uit_parking_net_beam_v01": net_beam,
     "uit_parking_shade_v01": shade,
-    "uit_parking_tree_trunk_v01": tree_trunk,
+    "uit_parking_tree_trunk_v02": tree_trunk,
     "uit_parking_sign_v01": sign,
     "uit_parking_sign_closeup_v01": sign_closeup,
     "uit_parking_speed_bump_v01": speed_bump,
     "uit_parking_drain_v01": drain,
-    "uit_parking_bay_row_v01": bay_row,
-    "uit_parking_bay_row_ns_v01": bay_row_ns,
+    "uit_parking_bay_row_v02": bay_row,
+    "uit_parking_bay_row_ns_v02": bay_row_ns,
     "uit_parking_bank_slope_v01": bank_slope,
     "uit_parking_wall_top_v01": wall_top,
     "uit_parking_wall_end_v01": wall_end,
@@ -743,7 +1072,7 @@ SPRITES = {
     "uit_parking_rail_line_v01": rail_line,
 }
 ATLASES = {
-    "uit_parking_bikes_v01": bikes,
+    "uit_parking_bikes_v02": bikes,
     "uit_parking_props_v01": props,
     "uit_parking_marks_v01": marks,
 }
@@ -779,8 +1108,39 @@ def main() -> None:
         sheet.alpha_composite(im, (sx, sy))
     sheet.save(HERE / "parking_v01_review_1x.png")
     sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(HERE / "parking_v01_review_4x.png")
+    scale_sheet()
     for name, m in meta.items():
         print(name, m["size"])
+
+
+def scale_sheet() -> None:
+    """Scale review: the player (paperdoll v03 body, jeans, hoodie, short hair; ~29 px = 1.7 m) beside every bike
+    view of each model and the 48 / 60 px posts, all standing on one ground line."""
+    doll_dir = ROOT / "game/assets/characters/char_paperdoll_v03"
+    doll = Image.new("RGBA", (24, 32))
+    for layer in ("body", "bottom_jeans", "top_hoodie", "hair_short"):
+        doll.alpha_composite(Image.open(doll_dir / f"char_paperdoll_v03_{layer}.png").convert("RGBA").crop((0, 0, 24, 32)))
+    items = []
+    for model, (kind, ways) in MODELS.items():
+        items.append((doll, 1))
+        for i, way in enumerate(ways):
+            if i == 0:
+                items += [(to_rgba(outline(pad(side_view(model, way, f)))), 1) for f in ("e", "w")]
+            items += [(to_rgba(outline(pad(rear_view(model, way)))), 0), (to_rgba(outline(pad(front_view(model, way)))), 0)]
+    items += [(doll, 1), (to_rgba(post(48)), 0), (to_rgba(post(60)), 0)]
+    ground = 64
+    x, y, rows_h = 4, 0, ground + 6
+    places = []
+    for im, below in items:
+        if x + im.width + 4 > 640:
+            x, y = 4, y + rows_h
+        places.append((im, x, y + ground - im.height + below))
+        x += im.width + 4
+    sheet = Image.new("RGBA", (640, y + rows_h), RGB[P["n3"]] + (255,))
+    for im, sx, sy in places:
+        sheet.alpha_composite(im, (sx, sy))
+    sheet.save(HERE / "parking_v01_scale_1x.png")
+    sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(HERE / "parking_v01_scale_4x.png")
 
 
 if __name__ == "__main__":

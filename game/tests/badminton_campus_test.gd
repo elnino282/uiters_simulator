@@ -97,7 +97,7 @@ func _test_entries() -> void:
 		check(painted != null and entry.global_position.distance_to(painted.global_position) > 60.0, "Entry %d is not in the middle of the painted courts" % (i + 1))
 		check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "The server takes a player at the sign of court %d as at the court" % (i + 1))
 	var painted_courts := game.level_host.current.get_node("BadmintonCourtMarkings1") as Node2D
-	check_eq([painted_courts.get_node("Mats").get_child_count(), painted_courts.get_node("Nets").get_child_count()], [3, 12], "Three courts are painted in an area, each with its net and posts")
+	check_eq([painted_courts.get_node("Mats").get_child_count(), painted_courts.get_node("Nets").get_child_count()], [1, 4], "One court is painted in each area, with its net and two posts")
 	check(game.level_host.facade().play_spots.any(func(spot: Interactable) -> bool: return spot is MinigameEntry and (spot as MinigameEntry).game_id == &"badminton"),
 			"A badminton court is one of the campus's play spots")
 
