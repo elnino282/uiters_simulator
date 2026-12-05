@@ -169,7 +169,8 @@ How they were matched to Tòa C:
   "court rectangle with markings in the model". The model's three `court_marking` records (`court_marking_3ca4a2c7`,
   `_91f0c819`, `_944c36d8`) fall inside `f087a84d`.
 - These are the only two court surfaces near Tòa C. The other `court` records (`1355dcb5`, `1736d837`, `22ede3f7`,
-  `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`, `2f155981`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên.
+  `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên. The former court
+  record `2f155981`, by the west lane, is parking since 2026-12-05 (below).
 - Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. The owner said
   the courts need no order (2026-12-02), so this numbering is only the IDs' and stays.
 
@@ -181,13 +182,41 @@ not represented.
 Outdoor landscaping (2026-11-10, P3c, `World/Landscape` in `main.tscn`): the kinds of props follow the 2026 panoramas of
 cs.uitmap.site (`docs/campus/APPEARANCE_EVIDENCE.md`): white lettered concrete benches, dolphin bins, bowl planters,
 flagpoles and palms at Sân cờ, hedges, shade trees, motorbike sheds. **Every position, count and spacing is a game
-choice.** In particular: the parking sheds stand on the strip the 3D model shows beside the entrance road; the trees
+choice.** In particular: the parking follows the owner's walk video (below); the trees
 on the open lawns were laid out by a jittered grid (`game/art_source/uit_landscape_v01/scatter_lawn_trees.py`); the
 direction signs carry no text; the ATM kiosk at Gate A, the Sân cờ letters and sculpture, the court fences and the
 stone tables at Tòa C seen in the panoramas are not drawn. Two Gate A dressing trees were moved off the road.
 
 The apron, the curved planters, the parked motorbikes and the trees, lamps, bench, bin and notice board around Tòa B are
 game choices. Their species, count and positions are not surveyed.
+
+Motorbike parking (2026-12-05, `World/Landscape/Parking`, `World/Boundary/WestBank`, `scenes/world/parking_ground.tscn`).
+Source: the owner's walk video of 2026-12-03 (`campus/SOURCES.md` S31; stills in `game/references/uit_parking_video_v01/`;
+what it shows: `campus/APPEARANCE_EVIDENCE.md`, Motorbike parking). The walk starts at the junction by Tòa B, goes west
+along the north road, turns down the west corner and south along the lane inside the west edge to the big hall by the
+south road. The owner confirmed this route on the map and allowed the changes below (chat 2026-12-05). Scale along the
+lane: about 120 m of video ↔ 1500 px, 12.5 px/m.
+
+| Video | Game | Position (main-scene px) | Basis |
+|---|---|---|---|
+| 0:00 | start, the junction by Tòa B | (-1237, -1818) | the owner's marked spot |
+| 0:03–0:15 | `Parking/Gate1`: checkpoint 1 over the west road and its north footpath, desk, cabinet, fan, barriers, the readable no-parking sign `Gate1/Sign` | shed (-1512, -1740) on the 3D model's parking patch `3e061c18` | **observed** look and order; position **inferred** from the patch; prop spacing **game** |
+| 0:15 | speed bump | (-1606, -1810) | **observed**; distance **inferred** from timing |
+| 0:28–0:45 | the bend: `ParkingGround` repaints the old square corner as a continuous bend (display only), with a stop line, `WestBank/BendRail` on its outside | centre line through about (-1990, -1735), (-2130, -1690), (-2151, -1580) | bend and railing **observed**; curve shape **game** (the 3D road data and its blocker are unchanged) |
+| 0:45–0:53 | `Parking/Gate2`: checkpoint 2 with a cabin and barriers | (-2098, -1552) on patch `15730009` | **observed**; position **inferred** from the patch |
+| 0:54–1:42 | `Lane/L1`: lane shed with two rows of bikes and an aisle under it, on the strip east of the lane | x -2110…-2049, y -1540…-1120 | **observed** shed and bikes; rows, counts and aisle width **game** |
+| — | `Marks/LotBays*`: bay lines on the lot east of L1, the former court `2f155981` (parking in `ground_v02_surfaces.json` since 2026-12-05) | x -1969…-1895, y -1592…-1370 | the model draws bays there; the lot is not in the video, so it has no bikes |
+| 0:54–2:21 | `Lane/Net`: the shade net over the lane on teal posts | y -1596…-500 | **observed**; post spacing **game** |
+| 1:15–2:39 | `WestBank`: bank, then the tall white wall with vent slots, outside the west blocker; the boundary trees there were removed | y -1612…-130 | **observed**; the shrubs and the concrete retaining wall are not drawn |
+| 1:44–2:21 | `Lane/L2` (portable barriers, drain), `Lane/L3` (open-air bike rows) | y -1100…-474 | **observed**; layout **game** |
+| 2:24–2:39 | `Lane/L4`: bikes along the wall, guard umbrella, desk, chair, extinguisher | umbrella (-2064, -262) | **observed**; positions **game** |
+| 2:39–3:00, v2 | `Parking/Hall`, `HallBikes`: the big hall with yellow bay lines, arrows and the tree through its roof; `Parking/SouthStrip`: four sheds along the south road replacing the old 11-shed draft | hall (-2016, 102) on `3f2de18b_0`; strip y 40, x -1846…-1126 | hall **observed**; aisles, bay layout, tree spot and the strip **game** (the strip is not in the video) |
+| — | `World/Locations/NhaXe` (`loc_nha_xe`, exploration place 10), r 40 | (-2045, -20), the hall's west aisle | identity **verified** (OSM way 493448423, "Nhà gửi xe" in the 360 tour); placement **game** |
+
+Not drawn, for lack of evidence or room: a shed on the east side of L4 (2:24–2:39; the east margin there stays open),
+the yellow boundary wall with barbed wire seen far ahead at 0:15–0:45, the bank's shrubs and retaining wall, the
+yard's retaining wall in video 2, bikes on the `2f155981` lot. Unknown: the real
+lane width, the hall's size and post grid, the number of bays and the walls behind the white wall.
 
 ## Fence sprite reference review — 2026-11-04
 

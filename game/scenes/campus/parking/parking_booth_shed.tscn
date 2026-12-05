@@ -1,0 +1,106 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_booth_roof_v01.png" id="1_roof"]
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_post_h28_v01.png" id="2_post"]
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_shade_v01.png" id="3_shade"]
+[ext_resource type="Script" path="res://scripts/world/canopy_fade.gd" id="fade"]
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_props_v01.png" id="4_props"]
+
+[sub_resource type="RectangleShape2D" id="Footprint_cabin"]
+size = Vector2(18, 14)
+
+[sub_resource type="RectangleShape2D" id="Footprint_post"]
+size = Vector2(3, 3)
+
+[sub_resource type="RectangleShape2D" id="Shape_under_roof"]
+size = Vector2(56, 72)
+
+[node name="ParkingBoothShed" type="StaticBody2D"]
+texture_filter = 1
+y_sort_enabled = true
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_parking_booth_roof_v01"
+metadata/art_status = "draft"
+metadata/note = "Checkpoint 2 shed at the head of the lane, plan 56 x 44, eave 28, white fascia, a guard cabin under it. Origin = ground line of the south edge, centre. Roof z 1, faded while the player stands under it or behind it (PD-027); its cast shade is the dithered Shade sprite under everything. After the owner's parking video (docs/CAMPUS_REFERENCE.md, Motorbike parking)."
+
+[node name="Shade" type="Sprite2D" parent="."]
+texture_repeat = 2
+z_index = -1
+position = Vector2(-21, -39)
+texture = ExtResource("3_shade")
+centered = false
+offset = Vector2(0, 0)
+region_enabled = true
+region_rect = Rect2(0, 0, 56, 44)
+
+[node name="Post0" type="Sprite2D" parent="."]
+position = Vector2(-26, -42)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -28)
+
+[node name="PostFoot0" type="CollisionShape2D" parent="."]
+position = Vector2(-26, -43)
+shape = SubResource("Footprint_post")
+
+[node name="Post1" type="Sprite2D" parent="."]
+position = Vector2(26, -42)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -28)
+
+[node name="PostFoot1" type="CollisionShape2D" parent="."]
+position = Vector2(26, -43)
+shape = SubResource("Footprint_post")
+
+[node name="Post2" type="Sprite2D" parent="."]
+position = Vector2(-26, 0)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -28)
+
+[node name="PostFoot2" type="CollisionShape2D" parent="."]
+position = Vector2(-26, -1)
+shape = SubResource("Footprint_post")
+
+[node name="Post3" type="Sprite2D" parent="."]
+position = Vector2(26, 0)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -28)
+
+[node name="PostFoot3" type="CollisionShape2D" parent="."]
+position = Vector2(26, -1)
+shape = SubResource("Footprint_post")
+
+[node name="Cabin" type="Sprite2D" parent="."]
+position = Vector2(14, -6)
+texture = ExtResource("4_props")
+centered = false
+offset = Vector2(-10, -37)
+region_enabled = true
+region_rect = Rect2(0, 35, 20, 38)
+
+[node name="CabinFoot" type="CollisionShape2D" parent="."]
+position = Vector2(14, -13)
+shape = SubResource("Footprint_cabin")
+
+[node name="CanopyFade" type="Area2D" parent="." node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("fade")
+roof = NodePath("Roof")
+faded_alpha = 0.35
+duration = 0.2
+
+[node name="Roof" type="Sprite2D" parent="CanopyFade"]
+z_index = 1
+texture = ExtResource("1_roof")
+centered = false
+offset = Vector2(-29, -73)
+
+[node name="Shape" type="CollisionShape2D" parent="CanopyFade"]
+position = Vector2(0, -36.0)
+shape = SubResource("Shape_under_roof")

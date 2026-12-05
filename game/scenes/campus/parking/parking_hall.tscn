@@ -1,0 +1,274 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_hall_roof_v01.png" id="1_roof"]
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_post_h32_v01.png" id="2_post"]
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_shade_v01.png" id="3_shade"]
+[ext_resource type="Script" path="res://scripts/world/canopy_fade.gd" id="fade"]
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_tree_trunk_v01.png" id="4_trunk"]
+[ext_resource type="Texture2D" path="res://assets/campus/gate_demo/uit_tree_round_v01.png" id="5_crown"]
+
+[sub_resource type="RectangleShape2D" id="Footprint_post"]
+size = Vector2(3, 3)
+
+[sub_resource type="RectangleShape2D" id="Footprint_trunk"]
+size = Vector2(4, 3)
+
+[sub_resource type="RectangleShape2D" id="Shape_under_roof"]
+size = Vector2(138, 226)
+
+[node name="ParkingHall" type="StaticBody2D"]
+texture_filter = 1
+y_sort_enabled = true
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_parking_hall_roof_v01"
+metadata/art_status = "draft"
+metadata/note = "The big parking hall, plan 138 x 183, gable roof (eave 32, ridge 10 higher) on a 4 x 5 grid of teal posts (the inner two columns stand in the middle bike columns, leaving the aisles clear); a tree grows through a hole in the roof: its trunk stands under the roof, its crown is drawn on the roof. Origin = ground line of the south edge, centre. Roof z 1, faded while the player stands under it or behind it (PD-027); its cast shade is the dithered Shade sprite under everything. After the owner's parking video (docs/CAMPUS_REFERENCE.md, Motorbike parking)."
+
+[node name="Shade" type="Sprite2D" parent="."]
+texture_repeat = 2
+z_index = -1
+position = Vector2(-61, -177)
+texture = ExtResource("3_shade")
+centered = false
+offset = Vector2(0, 0)
+region_enabled = true
+region_rect = Rect2(0, 0, 138, 183)
+
+[node name="Post0" type="Sprite2D" parent="."]
+position = Vector2(-66, -181)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot0" type="CollisionShape2D" parent="."]
+position = Vector2(-66, -182)
+shape = SubResource("Footprint_post")
+
+[node name="Post1" type="Sprite2D" parent="."]
+position = Vector2(-10, -181)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot1" type="CollisionShape2D" parent="."]
+position = Vector2(-10, -182)
+shape = SubResource("Footprint_post")
+
+[node name="Post2" type="Sprite2D" parent="."]
+position = Vector2(10, -181)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot2" type="CollisionShape2D" parent="."]
+position = Vector2(10, -182)
+shape = SubResource("Footprint_post")
+
+[node name="Post3" type="Sprite2D" parent="."]
+position = Vector2(66, -181)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot3" type="CollisionShape2D" parent="."]
+position = Vector2(66, -182)
+shape = SubResource("Footprint_post")
+
+[node name="Post4" type="Sprite2D" parent="."]
+position = Vector2(-66, -138)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot4" type="CollisionShape2D" parent="."]
+position = Vector2(-66, -139)
+shape = SubResource("Footprint_post")
+
+[node name="Post5" type="Sprite2D" parent="."]
+position = Vector2(-10, -138)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot5" type="CollisionShape2D" parent="."]
+position = Vector2(-10, -139)
+shape = SubResource("Footprint_post")
+
+[node name="Post6" type="Sprite2D" parent="."]
+position = Vector2(10, -138)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot6" type="CollisionShape2D" parent="."]
+position = Vector2(10, -139)
+shape = SubResource("Footprint_post")
+
+[node name="Post7" type="Sprite2D" parent="."]
+position = Vector2(66, -138)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot7" type="CollisionShape2D" parent="."]
+position = Vector2(66, -139)
+shape = SubResource("Footprint_post")
+
+[node name="Post8" type="Sprite2D" parent="."]
+position = Vector2(-66, -92)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot8" type="CollisionShape2D" parent="."]
+position = Vector2(-66, -93)
+shape = SubResource("Footprint_post")
+
+[node name="Post9" type="Sprite2D" parent="."]
+position = Vector2(-10, -92)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot9" type="CollisionShape2D" parent="."]
+position = Vector2(-10, -93)
+shape = SubResource("Footprint_post")
+
+[node name="Post10" type="Sprite2D" parent="."]
+position = Vector2(10, -92)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot10" type="CollisionShape2D" parent="."]
+position = Vector2(10, -93)
+shape = SubResource("Footprint_post")
+
+[node name="Post11" type="Sprite2D" parent="."]
+position = Vector2(66, -92)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot11" type="CollisionShape2D" parent="."]
+position = Vector2(66, -93)
+shape = SubResource("Footprint_post")
+
+[node name="Post12" type="Sprite2D" parent="."]
+position = Vector2(-66, -46)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot12" type="CollisionShape2D" parent="."]
+position = Vector2(-66, -47)
+shape = SubResource("Footprint_post")
+
+[node name="Post13" type="Sprite2D" parent="."]
+position = Vector2(-10, -46)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot13" type="CollisionShape2D" parent="."]
+position = Vector2(-10, -47)
+shape = SubResource("Footprint_post")
+
+[node name="Post14" type="Sprite2D" parent="."]
+position = Vector2(10, -46)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot14" type="CollisionShape2D" parent="."]
+position = Vector2(10, -47)
+shape = SubResource("Footprint_post")
+
+[node name="Post15" type="Sprite2D" parent="."]
+position = Vector2(66, -46)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot15" type="CollisionShape2D" parent="."]
+position = Vector2(66, -47)
+shape = SubResource("Footprint_post")
+
+[node name="Post16" type="Sprite2D" parent="."]
+position = Vector2(-66, 0)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot16" type="CollisionShape2D" parent="."]
+position = Vector2(-66, -1)
+shape = SubResource("Footprint_post")
+
+[node name="Post17" type="Sprite2D" parent="."]
+position = Vector2(-10, 0)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot17" type="CollisionShape2D" parent="."]
+position = Vector2(-10, -1)
+shape = SubResource("Footprint_post")
+
+[node name="Post18" type="Sprite2D" parent="."]
+position = Vector2(10, 0)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot18" type="CollisionShape2D" parent="."]
+position = Vector2(10, -1)
+shape = SubResource("Footprint_post")
+
+[node name="Post19" type="Sprite2D" parent="."]
+position = Vector2(66, 0)
+texture = ExtResource("2_post")
+centered = false
+offset = Vector2(-2, -32)
+
+[node name="PostFoot19" type="CollisionShape2D" parent="."]
+position = Vector2(66, -1)
+shape = SubResource("Footprint_post")
+
+[node name="TreeTrunk" type="Sprite2D" parent="."]
+position = Vector2(-29, -64)
+texture = ExtResource("4_trunk")
+centered = false
+offset = Vector2(-4, -45)
+
+[node name="TrunkFoot" type="CollisionShape2D" parent="."]
+position = Vector2(-29, -65)
+shape = SubResource("Footprint_trunk")
+
+[node name="CanopyFade" type="Area2D" parent="." node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("fade")
+roof = NodePath("Roof")
+faded_alpha = 0.35
+duration = 0.2
+
+[node name="Roof" type="Node2D" parent="CanopyFade"]
+z_index = 1
+
+[node name="Sheet" type="Sprite2D" parent="CanopyFade/Roof"]
+texture = ExtResource("1_roof")
+centered = false
+offset = Vector2(-70, -226)
+
+[node name="Crown" type="Sprite2D" parent="CanopyFade/Roof"]
+texture = ExtResource("5_crown")
+centered = false
+offset = Vector2(-45, -133)
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="Shape" type="CollisionShape2D" parent="CanopyFade"]
+position = Vector2(0, -113)
+shape = SubResource("Shape_under_roof")

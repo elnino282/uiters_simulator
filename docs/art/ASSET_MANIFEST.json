@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 91
+    "review": 119
   },
   "assets": [
     {
@@ -6631,6 +6631,905 @@
       "manifest": "docs/art/manifests/uit_palm_v01.json"
     },
     {
+      "id": "uit_parking_bank_slope_v01",
+      "category": "prop",
+      "description": "Grass-block bank slope on the west side of the lane, 24x16 module repeating north-south (video 1, 0:28-1:50).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_bank_slope_v01.png",
+      "expected_size": {
+        "width": 24,
+        "height": 16,
+        "frame_width": 24,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_bank_slope_v01.json"
+    },
+    {
+      "id": "uit_parking_bay_row_ns_v01",
+      "category": "prop",
+      "description": "Yellow bay lines for side-view bikes along a north-south row, 24x8 module (the bikes' 8 px pitch) repeating north-south (video 2).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_bay_row_ns_v01.png",
+      "expected_size": {
+        "width": 24,
+        "height": 8,
+        "frame_width": 24,
+        "frame_height": 8
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_bay_row_ns_v01.json"
+    },
+    {
+      "id": "uit_parking_bay_row_v01",
+      "category": "prop",
+      "description": "Yellow painted bays for front-view bikes, 12x26 module (one bay) repeating east-west (video 2).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_bay_row_v01.png",
+      "expected_size": {
+        "width": 12,
+        "height": 26,
+        "frame_width": 12,
+        "frame_height": 26
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_bay_row_v01.json"
+    },
+    {
+      "id": "uit_parking_bikes_v01",
+      "category": "prop",
+      "description": "Atlas of parked motorbikes recoloured from the Toa B motorbike in six colours seen in the video (black, white, red, grey, blue, dark red): side views 20x14 and front views 12x14.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_bikes_v01.png",
+      "expected_size": {
+        "width": 120,
+        "height": 28,
+        "frame_width": 120,
+        "frame_height": 28
+      },
+      "pivot": {
+        "x": -6.0,
+        "y": 12.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_bikes_front_d.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_bikes_front_a.tscn",
+        "game/scenes/campus/parking/parking_bikes_front_b.tscn",
+        "game/scenes/campus/parking/parking_bikes_front_c.tscn",
+        "game/scenes/campus/parking/parking_bikes_front_d.tscn",
+        "game/scenes/campus/parking/parking_bikes_side_a.tscn",
+        "game/scenes/campus/parking/parking_bikes_side_b.tscn",
+        "game/scenes/campus/parking/parking_bikes_side_c.tscn",
+        "game/scenes/campus/parking/parking_bikes_side_d.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_bikes_v01.json"
+    },
+    {
+      "id": "uit_parking_booth_roof_v01",
+      "category": "prop",
+      "description": "Gate 2 booth roof, plan 56x44: flat roof with a white fascia and a floodlight (video 1, 0:45-0:53).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_booth_roof_v01.png",
+      "expected_size": {
+        "width": 58,
+        "height": 53,
+        "frame_width": 58,
+        "frame_height": 53
+      },
+      "pivot": {
+        "x": 29.0,
+        "y": 73.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_booth_shed.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_booth_shed.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_booth_roof_v01.json"
+    },
+    {
+      "id": "uit_parking_centre_dash_v01",
+      "category": "prop",
+      "description": "White centre dash of the lane, 2x20 module (10 px dash, 10 px gap) repeating along it (video 1, 0:54-2:21).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_centre_dash_v01.png",
+      "expected_size": {
+        "width": 2,
+        "height": 20,
+        "frame_width": 2,
+        "frame_height": 20
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_centre_dash_v01.json"
+    },
+    {
+      "id": "uit_parking_drain_v01",
+      "category": "prop",
+      "description": "Drain cover, 14x6 (video 1, 1:44-1:53).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_drain_v01.png",
+      "expected_size": {
+        "width": 14,
+        "height": 6,
+        "frame_width": 14,
+        "frame_height": 6
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_drain_v01.json"
+    },
+    {
+      "id": "uit_parking_gate_roof_v01",
+      "category": "prop",
+      "description": "Gate 1 shed roof, plan 72x96 across the west road and its pavement: double-pitch corrugated sheet on a teal steel frame, a sheet sloping off its east side, bunting along the eaves (video 1, 0:03-0:15).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_gate_roof_v01.png",
+      "expected_size": {
+        "width": 74,
+        "height": 104,
+        "frame_width": 74,
+        "frame_height": 104
+      },
+      "pivot": {
+        "x": 37.0,
+        "y": 129.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_gate_shed.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_gate_shed.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_gate_roof_v01.json"
+    },
+    {
+      "id": "uit_parking_hall_roof_v01",
+      "category": "prop",
+      "description": "Roof of the big parking hall, plan 138x183: wide corrugated sheet on trusses with an open south gable and a hole for the tree that grows through it (video 1, 2:39-3:00; video 2).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_hall_roof_v01.png",
+      "expected_size": {
+        "width": 140,
+        "height": 196,
+        "frame_width": 140,
+        "frame_height": 196
+      },
+      "pivot": {
+        "x": 70.0,
+        "y": 226.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_hall.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_hall.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_hall_roof_v01.json"
+    },
+    {
+      "id": "uit_parking_lane_roof_end_v01",
+      "category": "prop",
+      "description": "South end of the lane roof with its paint-yellow truss, 64x10.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_lane_roof_end_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 10,
+        "frame_width": 64,
+        "frame_height": 10
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_lane_roof_end_v01.json"
+    },
+    {
+      "id": "uit_parking_lane_roof_top_v01",
+      "category": "prop",
+      "description": "North end cap of the lane roof, 64x2.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_lane_roof_top_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 2,
+        "frame_width": 64,
+        "frame_height": 2
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_lane_roof_top_v01.json"
+    },
+    {
+      "id": "uit_parking_lane_roof_v01",
+      "category": "prop",
+      "description": "Single-pitch corrugated roof over the parked bikes beside the lane, 64x16 module repeating north-south (video 1, 0:54-1:42).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_lane_roof_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 16,
+        "frame_width": 64,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_lane_roof_v01.json"
+    },
+    {
+      "id": "uit_parking_marks_v01",
+      "category": "prop",
+      "description": "Atlas of paint marks on the ground: white centre dash, white and yellow arrows (video 1, 0:54-2:21; video 2).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_marks_v01.png",
+      "expected_size": {
+        "width": 160,
+        "height": 11,
+        "frame_width": 160,
+        "frame_height": 11
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_marks_v01.json"
+    },
+    {
+      "id": "uit_parking_net_beam_v01",
+      "category": "prop",
+      "description": "Side beam of the shade-net frame, 3x16 module repeating north-south.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_net_beam_v01.png",
+      "expected_size": {
+        "width": 3,
+        "height": 16,
+        "frame_width": 3,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_net_beam_v01.json"
+    },
+    {
+      "id": "uit_parking_net_v01",
+      "category": "prop",
+      "description": "Black shade net over the lane seen from above, 32x96 module repeating both ways: an even 25 % dither, see-through, with a steel cross-beam at the posts (video 1, 0:54-2:21).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_net_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 96,
+        "frame_width": 32,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_net_v01.json"
+    },
+    {
+      "id": "uit_parking_post_h28_v01",
+      "category": "prop",
+      "description": "Teal steel post 28 px tall with a base plate, for the low sheds.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_post_h28_v01.png",
+      "expected_size": {
+        "width": 5,
+        "height": 29,
+        "frame_width": 5,
+        "frame_height": 29
+      },
+      "pivot": {
+        "x": 2.0,
+        "y": 28.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_post_h28.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_booth_shed.tscn",
+        "game/scenes/campus/parking/parking_post_h28.tscn",
+        "game/scenes/campus/parking/parking_strip_shed.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_post_h28_v01.json"
+    },
+    {
+      "id": "uit_parking_post_h32_v01",
+      "category": "prop",
+      "description": "Teal steel post 32 px tall with a base plate.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_post_h32_v01.png",
+      "expected_size": {
+        "width": 5,
+        "height": 33,
+        "frame_width": 5,
+        "frame_height": 33
+      },
+      "pivot": {
+        "x": 2.0,
+        "y": 32.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_post_h32.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_gate_shed.tscn",
+        "game/scenes/campus/parking/parking_hall.tscn",
+        "game/scenes/campus/parking/parking_post_h32.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_post_h32_v01.json"
+    },
+    {
+      "id": "uit_parking_post_h40_v01",
+      "category": "prop",
+      "description": "Teal steel post 40 px tall with a base plate, for the hall and the net frame.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_post_h40_v01.png",
+      "expected_size": {
+        "width": 5,
+        "height": 41,
+        "frame_width": 5,
+        "frame_height": 41
+      },
+      "pivot": {
+        "x": 2.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_net_post.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_net_post.tscn",
+        "game/scenes/campus/parking/parking_post_h40.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_post_h40_v01.json"
+    },
+    {
+      "id": "uit_parking_props_v01",
+      "category": "prop",
+      "description": "Atlas of parking props: guard desk, white cabinet, standing fan, fire extinguisher, warning triangle, plastic chair, blue and white umbrella, white pipe barrier, red and white rails, guard cabin (video 1, 0:03-0:15 and 2:24-2:39).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_props_v01.png",
+      "expected_size": {
+        "width": 160,
+        "height": 73,
+        "frame_width": 160,
+        "frame_height": 73
+      },
+      "pivot": {
+        "x": 7.0,
+        "y": 7.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_desk.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_booth_shed.tscn",
+        "game/scenes/campus/parking/parking_cabinet.tscn",
+        "game/scenes/campus/parking/parking_chair.tscn",
+        "game/scenes/campus/parking/parking_desk.tscn",
+        "game/scenes/campus/parking/parking_extinguisher.tscn",
+        "game/scenes/campus/parking/parking_fan.tscn",
+        "game/scenes/campus/parking/parking_pipe_barrier.tscn",
+        "game/scenes/campus/parking/parking_rail_ew.tscn",
+        "game/scenes/campus/parking/parking_rail_ns.tscn",
+        "game/scenes/campus/parking/parking_triangle.tscn",
+        "game/scenes/campus/parking/parking_umbrella.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_props_v01.json"
+    },
+    {
+      "id": "uit_parking_rail_line_v01",
+      "category": "prop",
+      "description": "Red and white pipe railing seen from above, 8x2 module repeating along a line: the railing on the bank of the bend (video 1, 0:28-0:45).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_rail_line_v01.png",
+      "expected_size": {
+        "width": 8,
+        "height": 2,
+        "frame_width": 8,
+        "frame_height": 2
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_rail_line_v01.json"
+    },
+    {
+      "id": "uit_parking_shade_v01",
+      "category": "prop",
+      "description": "Cast shade of a roof on the ground, 4x4 module of a 25 % ink dither repeating both ways; owned by the roof's prop scene.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_shade_v01.png",
+      "expected_size": {
+        "width": 4,
+        "height": 4,
+        "frame_width": 4,
+        "frame_height": 4
+      },
+      "pivot": {
+        "x": 28.0,
+        "y": 90.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_gate_shed.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_booth_shed.tscn",
+        "game/scenes/campus/parking/parking_gate_shed.tscn",
+        "game/scenes/campus/parking/parking_hall.tscn",
+        "game/scenes/campus/parking/parking_strip_shed.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_shade_v01.json"
+    },
+    {
+      "id": "uit_parking_sign_closeup_v01",
+      "category": "prop",
+      "description": "Close-up of the orange sign, 205x110, reading 'KHU VỰC / KHÔNG ĐẬU XE' as in video 1 at 0:10; shown by the readable sign.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_sign_closeup_v01.png",
+      "expected_size": {
+        "width": 205,
+        "height": 110,
+        "frame_width": 205,
+        "frame_height": 110
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_sign_closeup_v01.json"
+    },
+    {
+      "id": "uit_parking_sign_v01",
+      "category": "prop",
+      "description": "Orange 'no parking' sign on a red post, 16x21, without legible text (video 1, 0:10).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_sign_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 21,
+        "frame_width": 16,
+        "frame_height": 21
+      },
+      "pivot": {
+        "x": 7.0,
+        "y": 20.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_sign_v01.json"
+    },
+    {
+      "id": "uit_parking_speed_bump_v01",
+      "category": "prop",
+      "description": "Yellow and black speed bump across the road, 12x56 (video 1, 0:15).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_speed_bump_v01.png",
+      "expected_size": {
+        "width": 12,
+        "height": 56,
+        "frame_width": 12,
+        "frame_height": 56
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_speed_bump_v01.json"
+    },
+    {
+      "id": "uit_parking_strip_roof_v01",
+      "category": "prop",
+      "description": "Roof of a shed on the south strip, plan 192x48: corrugated sheet on teal posts (video 1, 2:39-3:00).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_strip_roof_v01.png",
+      "expected_size": {
+        "width": 194,
+        "height": 54,
+        "frame_width": 194,
+        "frame_height": 54
+      },
+      "pivot": {
+        "x": 97.0,
+        "y": 77.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_strip_shed.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_strip_shed.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_strip_roof_v01.json"
+    },
+    {
+      "id": "uit_parking_tree_trunk_v01",
+      "category": "prop",
+      "description": "Trunk of the tree growing through the hall roof, 8x46; the crown is drawn on the roof (video 2).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_tree_trunk_v01.png",
+      "expected_size": {
+        "width": 8,
+        "height": 46,
+        "frame_width": 8,
+        "frame_height": 46
+      },
+      "pivot": {
+        "x": 33.0,
+        "y": 109.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/campus/parking/parking_hall.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/campus/parking/parking_hall.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_tree_trunk_v01.json"
+    },
+    {
       "id": "uit_parking_v02",
       "category": "terrain",
       "description": "Repeating cast concrete with expansion joints for parking areas (ground v02).",
@@ -6664,6 +7563,64 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_v02.json"
+    },
+    {
+      "id": "uit_parking_wall_end_v01",
+      "category": "prop",
+      "description": "South end face of the tall white west wall with its vent holes, 8x61.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_wall_end_v01.png",
+      "expected_size": {
+        "width": 8,
+        "height": 61,
+        "frame_width": 8,
+        "frame_height": 61
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_wall_end_v01.json"
+    },
+    {
+      "id": "uit_parking_wall_top_v01",
+      "category": "prop",
+      "description": "Top band of the tall white west wall, 8x16 module repeating north-south (video 1, 1:50-2:39).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/campus/parking/uit_parking_wall_top_v01.png",
+      "expected_size": {
+        "width": 8,
+        "height": 16,
+        "frame_width": 8,
+        "frame_height": 16
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/main/main.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/uit_parking_wall_top_v01.json"
     },
     {
       "id": "uit_paver_grass_v01",

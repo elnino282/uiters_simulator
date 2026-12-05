@@ -287,6 +287,15 @@ grass-plot boundaries. Tree roots and barriers avoid paved surfaces and courts, 
 lawn boundary follows the expanded southwest grass edge. The hand-owned level supplies these, not a generated scene.
 `landscape_test` and `campus_boundary_test` check their placement and accessibility.
 
+`World/Landscape/Parking` (y-sorted) is the motorbike parking: `Marks` (z -2 ground decals: lane dashes, arrows, bay
+lines), `Gate1`, `Gate2`, `Lane` (`L1`…`L4` and the shade net `Net`, z 1, no fade), `Hall`, `HallBikes` and
+`SouthStrip`. Its prop scenes are in `scenes/campus/parking/`: sheds are a `StaticBody2D` with 3×3 post footprints and
+a `CanopyFade/Roof` at z 1 (every parking `CanopyFade` is listed in `BuildingOcclusion.canopies`); parked bikes come
+in blocks of four sprites over one thin body, so the hall stays within a node and body budget. The bend of the west
+road is the display-only overlay `scenes/world/parking_ground.tscn` (z -48, before the badminton markings), and
+`World/Boundary/WestBank` draws the bank, railing and wall outside the west blocker with no bodies.
+`parking_area_test` checks the structure, the fades, reachability and the budgets.
+
 **World facade (PD-003).** `CampusLocations` (`World/Locations`) gives gameplay stable `loc_*` IDs instead of builder
 node paths. Its children are `LocationTrigger` areas, each with a `CampusLocation` resource (`data/locations/*.tres`)
 holding identity evidence, album data and whether the placement is verified ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)).

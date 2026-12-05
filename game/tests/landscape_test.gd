@@ -8,6 +8,11 @@ const MAIN_SCENE := "res://scenes/main/main.tscn"
 const WORLD_LAYER := 2
 const PLAYER_BOX := Vector2(13, 14)
 const AREAS: Array[String] = ["GateA", "ToaA", "SanCo", "ToaC", "North", "Parking", "Lawns"]
+## The motorbike parking's parts (docs/CAMPUS_REFERENCE.md, Motorbike parking).
+const PARKING_PARTS: Array[String] = ["Marks", "Gate1", "Gate2", "Lane", "Hall", "HallBikes", "SouthStrip"]
+## Parking props that stand on the lane's asphalt by design, as in the owner's video: the movable barriers on its west
+## edge and the bikes parked along the tall west wall.
+const ON_ROAD_BY_DESIGN: Array[String] = ["Parking/Gate2/Rail", "Parking/Lane/L2/Rail", "Parking/Lane/L4/BikesW"]
 ## The paved verge east of the entrance road, from the gate to the Tòa E forecourt.
 const FOOTPATH_FROM := Vector2(72, -40)
 const FOOTPATH_TO := Vector2(72, -700)
@@ -55,7 +60,10 @@ func _test_areas() -> void:
 		check((area as Node2D).y_sort_enabled, "%s is Y-sorted" % area.name)
 	check_eq(names, AREAS, "Landscape areas")
 	check(landscape.get_node("Lawns").get_child_count() >= 80, "Trees stand on the open lawns (%d)" % landscape.get_node("Lawns").get_child_count())
-	check_eq(landscape.get_node("Parking/Sheds").get_child_count(), 11, "Eleven motorbike sheds on the parking strip")
+	var parts: Array[String] = []
+	for part in landscape.get_node("Parking").get_children():
+		parts.append(String(part.name))
+	check_eq(parts, PARKING_PARTS, "Motorbike parking parts")
 	check(not (main.get_node("Phase02/Details") as CanvasItem).visible, "The Phase 02 furniture marks are hidden")
 
 
@@ -69,6 +77,12 @@ func _test_props() -> void:
 		# Slivers hidden by main.tscn (under the Sân cờ plaza) are not drawn, so they are not roads to keep off.
 		if (node as Polygon2D).visible:
 			roads.append((node as Polygon2D).polygon)
+	# Parking surfaces painted over the road (the checkpoint patches) are not road to keep off.
+	var paved: Array[PackedVector2Array] = []
+	for node in main.get_node("CampusGroundV02/Courts").get_children():
+		var court := node as Polygon2D
+		if court.visible and court.texture != null and court.texture.resource_path.contains("parking"):
+			paved.append(court.polygon)
 	var fractional := PackedStringArray()
 	var on_road := PackedStringArray()
 	var wrong_layer := PackedStringArray()
@@ -79,17 +93,28 @@ func _test_props() -> void:
 			fractional.append(str(b.get_path()))
 		if b.collision_layer != WORLD_LAYER or b.collision_mask != 0:
 			wrong_layer.append(str(b.get_path()))
-		# The parking strip lies on the road apron by design.
-		if str(b.get_path()).contains("/Parking/"):
+		if _on_road_by_design(str(b.get_path())) or _inside_any(p, paved):
 			continue
-		for ring in roads:
-			if Geometry2D.is_point_in_polygon(p, ring):
-				on_road.append("%s %s" % [b.name, p])
-				break
+		if _inside_any(p, roads):
+			on_road.append("%s %s" % [b.name, p])
 	check(_bodies().size() > 150, "Landscape props are in the scene (%d bodies)" % _bodies().size())
 	check(fractional.is_empty(), "Every prop sits on whole pixels (%s)" % [fractional])
 	check(wrong_layer.is_empty(), "Every prop footprint is on the world layer only (%s)" % [wrong_layer])
 	check(on_road.is_empty(), "No prop stands on a road (%s)" % [on_road])
+
+
+func _inside_any(p: Vector2, rings: Array[PackedVector2Array]) -> bool:
+	for ring in rings:
+		if Geometry2D.is_point_in_polygon(p, ring):
+			return true
+	return false
+
+
+func _on_road_by_design(path: String) -> bool:
+	for part in ON_ROAD_BY_DESIGN:
+		if path.contains("/Landscape/" + part):
+			return true
+	return false
 
 
 func _occupied(at: Vector2) -> bool:

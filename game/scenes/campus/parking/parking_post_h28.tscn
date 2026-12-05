@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_post_h28_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint_post"]
+size = Vector2(3, 3)
+
+[node name="ParkingPost" type="StaticBody2D"]
+texture_filter = 1
+collision_layer = 2
+collision_mask = 0
+metadata/asset_id = "uit_parking_post_h28_v01"
+metadata/art_status = "draft"
+metadata/note = "Teal steel post 28 px tall. Origin = ground point of the post."
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-2, -28)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -1)
+shape = SubResource("Footprint_post")

@@ -1,0 +1,342 @@
+{
+ "uit_parking_gate_roof_v01": {
+  "size": [
+   74,
+   104
+  ]
+ },
+ "uit_parking_booth_roof_v01": {
+  "size": [
+   58,
+   53
+  ]
+ },
+ "uit_parking_lane_roof_v01": {
+  "size": [
+   64,
+   16
+  ]
+ },
+ "uit_parking_lane_roof_top_v01": {
+  "size": [
+   64,
+   2
+  ]
+ },
+ "uit_parking_lane_roof_end_v01": {
+  "size": [
+   64,
+   10
+  ]
+ },
+ "uit_parking_strip_roof_v01": {
+  "size": [
+   194,
+   54
+  ]
+ },
+ "uit_parking_post_h28_v01": {
+  "size": [
+   5,
+   29
+  ]
+ },
+ "uit_parking_post_h32_v01": {
+  "size": [
+   5,
+   33
+  ]
+ },
+ "uit_parking_post_h40_v01": {
+  "size": [
+   5,
+   41
+  ]
+ },
+ "uit_parking_net_v01": {
+  "size": [
+   32,
+   96
+  ]
+ },
+ "uit_parking_net_beam_v01": {
+  "size": [
+   3,
+   16
+  ]
+ },
+ "uit_parking_shade_v01": {
+  "size": [
+   4,
+   4
+  ]
+ },
+ "uit_parking_tree_trunk_v01": {
+  "size": [
+   8,
+   46
+  ]
+ },
+ "uit_parking_sign_v01": {
+  "size": [
+   16,
+   21
+  ]
+ },
+ "uit_parking_sign_closeup_v01": {
+  "size": [
+   205,
+   110
+  ]
+ },
+ "uit_parking_speed_bump_v01": {
+  "size": [
+   12,
+   56
+  ]
+ },
+ "uit_parking_drain_v01": {
+  "size": [
+   14,
+   6
+  ]
+ },
+ "uit_parking_bay_row_v01": {
+  "size": [
+   12,
+   26
+  ]
+ },
+ "uit_parking_bay_row_ns_v01": {
+  "size": [
+   24,
+   8
+  ]
+ },
+ "uit_parking_bank_slope_v01": {
+  "size": [
+   24,
+   16
+  ]
+ },
+ "uit_parking_wall_top_v01": {
+  "size": [
+   8,
+   16
+  ]
+ },
+ "uit_parking_wall_end_v01": {
+  "size": [
+   8,
+   61
+  ]
+ },
+ "uit_parking_centre_dash_v01": {
+  "size": [
+   2,
+   20
+  ]
+ },
+ "uit_parking_rail_line_v01": {
+  "size": [
+   8,
+   2
+  ]
+ },
+ "uit_parking_hall_roof_v01": {
+  "size": [
+   140,
+   196
+  ],
+  "hole": [
+   41,
+   124
+  ]
+ },
+ "uit_parking_bikes_v01": {
+  "size": [
+   120,
+   28
+  ],
+  "regions": {
+   "side_0": [
+    0,
+    0,
+    20,
+    14
+   ],
+   "front_0": [
+    0,
+    14,
+    12,
+    14
+   ],
+   "side_1": [
+    20,
+    0,
+    20,
+    14
+   ],
+   "front_1": [
+    20,
+    14,
+    12,
+    14
+   ],
+   "side_2": [
+    40,
+    0,
+    20,
+    14
+   ],
+   "front_2": [
+    40,
+    14,
+    12,
+    14
+   ],
+   "side_3": [
+    60,
+    0,
+    20,
+    14
+   ],
+   "front_3": [
+    60,
+    14,
+    12,
+    14
+   ],
+   "side_4": [
+    80,
+    0,
+    20,
+    14
+   ],
+   "front_4": [
+    80,
+    14,
+    12,
+    14
+   ],
+   "side_5": [
+    100,
+    0,
+    20,
+    14
+   ],
+   "front_5": [
+    100,
+    14,
+    12,
+    14
+   ]
+  }
+ },
+ "uit_parking_props_v01": {
+  "size": [
+   160,
+   73
+  ],
+  "regions": {
+   "desk": [
+    0,
+    0,
+    14,
+    8
+   ],
+   "cabinet": [
+    15,
+    0,
+    10,
+    12
+   ],
+   "fan": [
+    26,
+    0,
+    7,
+    14
+   ],
+   "extinguisher": [
+    34,
+    0,
+    6,
+    10
+   ],
+   "triangle": [
+    41,
+    0,
+    9,
+    14
+   ],
+   "chair": [
+    51,
+    0,
+    7,
+    8
+   ],
+   "umbrella": [
+    59,
+    0,
+    30,
+    30
+   ],
+   "pipe_barrier": [
+    90,
+    0,
+    34,
+    12
+   ],
+   "rail_ew": [
+    125,
+    0,
+    26,
+    12
+   ],
+   "rail_ns": [
+    152,
+    0,
+    6,
+    34
+   ],
+   "cabin": [
+    0,
+    35,
+    20,
+    38
+   ]
+  }
+ },
+ "uit_parking_marks_v01": {
+  "size": [
+   160,
+   11
+  ],
+  "regions": {
+   "dash_ns": [
+    0,
+    0,
+    2,
+    10
+   ],
+   "arrow_s_white": [
+    3,
+    0,
+    8,
+    11
+   ],
+   "arrow_s_yellow": [
+    12,
+    0,
+    8,
+    11
+   ],
+   "arrow_n_yellow": [
+    21,
+    0,
+    8,
+    11
+   ]
+  }
+ }
+}
