@@ -47,10 +47,14 @@ func scale_at(point: Vector3) -> float:
 
 
 ## The power and the angle off the hoop of a swipe of `swipe` screen pixels (up the screen towards the hoop) by a
-## ball held at `ball`: a swipe straight at the hoop on screen throws straight at it.
+## ball held at `ball`: a swipe straight at the hoop on screen throws straight at it, and so does one within
+## `straight_snap_degrees` of it (past that band the angle counts from its edge).
 func swipe_to_aim(ball: Vector3, swipe: Vector2) -> Vector2:
 	var to_hoop := project(Vector3(0, 0, params.rim_z)) - project(ball)
-	var side := to_hoop.angle_to(swipe) * params.swipe_side_gain if not swipe.is_zero_approx() else 0.0
+	var side := 0.0
+	if not swipe.is_zero_approx():
+		var raw := to_hoop.angle_to(swipe)
+		side = signf(raw) * maxf(absf(raw) - deg_to_rad(params.straight_snap_degrees), 0.0) * params.swipe_side_gain
 	return Vector2(ShotSolver.power_of(swipe, params), side)
 
 

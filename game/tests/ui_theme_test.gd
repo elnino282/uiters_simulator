@@ -24,7 +24,7 @@ const EXTRA_CHARS := "üÜ₫…"
 const PIXEL_ARROW_CHARS := "←→↑↓"
 const BODY_SIZE := 10
 const SUBHEADING_SIZE := 16
-const TITLE_SIZE := 32
+const TITLE_SIZE := 22
 const DIALOGUE_HEIGHT := 50.0
 
 var theme: Theme
@@ -68,19 +68,25 @@ func _test_font_import() -> void:
 	var button_base := (button_font as FontVariation).base_font if button_font is FontVariation else button_font
 	check(body_base.resource_path.ends_with("be_vietnam_pro_medium.ttf"), "Body uses Be Vietnam Pro Medium")
 	check(button_base.resource_path.ends_with("be_vietnam_pro_bold.ttf"), "Buttons use Be Vietnam Pro Bold")
-	check(theme.get_font(&"font", &"UiTitleLabel").resource_path.ends_with("uiters_pixel_bold.fnt"), "Display titles use Uiters Pixel v2 Bold")
+	# Titles moved to Be Vietnam Pro Bold for readable diacritics (owner, 2026-12-05, PD-072 amended); the logo stays pixel.
+	for title_type: StringName in [&"UiTitleLabel", &"OnlineHeading", &"MinigameHudBig", &"MinigamePopupBig"]:
+		var title_font := theme.get_font(&"font", title_type)
+		var title_base := (title_font as FontVariation).base_font if title_font is FontVariation else title_font
+		check(title_base.resource_path.ends_with("be_vietnam_pro_bold.ttf"), "%s uses Be Vietnam Pro Bold" % title_type)
 	check(theme.get_font(&"font", &"OnlineLogo").resource_path.ends_with("uiters_pixel_bold.fnt"), "Logo uses Uiters Pixel v2 Bold")
 
 
 func _test_font_and_scale() -> void:
 	var font := theme.default_font
-	var display_font := theme.get_font(&"font", &"UiTitleLabel")
+	var display_font := theme.get_font(&"font", &"OnlineLogo")
+	var title_font := theme.get_font(&"font", &"UiTitleLabel")
 	check(font != null, "Theme has a default font")
 	if font == null:
 		return
 	for c in VIETNAMESE + EXTRA_CHARS:
 		check(font.has_char(c.unicode_at(0)), "Body font has " + c)
 		check(display_font.has_char(c.unicode_at(0)), "Display font has " + c)
+		check(title_font.has_char(c.unicode_at(0)), "Title font has " + c)
 	for c in PIXEL_ARROW_CHARS:
 		check(display_font.has_char(c.unicode_at(0)), "Display font has arrow " + c)
 	for file in DirAccess.get_files_at(DIALOGUE_DIR):
@@ -90,7 +96,7 @@ func _test_font_and_scale() -> void:
 				check(font.has_char(c.unicode_at(0)), "Font has '%s' from %s" % [c, file])
 	check_eq(theme.default_font_size, BODY_SIZE, "Body size is 10 px logical (high-DPI in canvas_items)")
 	check_eq(theme.get_font_size(&"font_size", &"OnlineSubheading"), SUBHEADING_SIZE, "Subheading size is 16 px logical")
-	check_eq(theme.get_font_size(&"font_size", &"UiTitleLabel"), TITLE_SIZE, "Title size is the pixel font's 2x size")
+	check_eq(theme.get_font_size(&"font_size", &"UiTitleLabel"), TITLE_SIZE, "Title size is 22 px logical")
 	check_eq(theme.get_constant(&"line_spacing", &"Label"), 2, "Body line pitch is 18 px")
 	check_eq(theme.get_color(&"font_color", &"Label").to_html(false), "3f3f55", "Body text color")
 	check_eq(theme.get_color(&"font_color", &"UiMetaLabel").to_html(false), "987051", "Secondary text color")

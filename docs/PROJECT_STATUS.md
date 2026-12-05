@@ -77,7 +77,8 @@ dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
 lông, bục lớp học, Ném bóng, piano) hiện look của người chơi.
 
-**Bóng rổ.** Ném bóng ở 2 sân sau Tòa C: Arcade 60 giây và Luyện tập, góc nhìn thứ nhất, vuốt để ném; online điểm được
+**Bóng rổ.** Ném bóng ở 2 sân sau Tòa C: Arcade 60 giây và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
+tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); online điểm được
 server kiểm và lưu, có kỷ lục và bảng xếp hạng (Tuần này / Mọi lúc), băng đô khi ghi 20 quả. Đối kháng nhìn ngang 1v1
 (PD-059, PD-061…065): đấu máy 3 mức (lưu `versus_npc`) và đấu online do server chạy, có Elo và người xem; Học chơi 3
 chương, 12 bài. Âm thanh (S1) xong; S2–S4 (kiểu cầu thủ, Đang nóng, vật phẩm, cân bằng) chưa làm.

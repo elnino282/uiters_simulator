@@ -4,4 +4,23 @@
 
 [resource]
 script = ExtResource("1_params")
-metadata/note = "Ném bóng tuning (G6a, PD-045): court units are pixels; see ShootoutParams. Tune after playtests."
+rim_radius = 16.5
+rim_restitution = 0.3
+rim_funnel_strength = 0.38
+board_restitution = 0.48
+board_bank_assist = 0.58
+max_drag = 150.0
+min_range = 75.0
+max_range = 235.0
+arc_height = 66.0
+swipe_side_gain = 0.36
+straight_snap_degrees = 8.0
+release_smooth_seconds = 0.08
+aim_assist_radius = 28.0
+aim_assist_strength = 0.55
+sweet_spot_tolerance = 0.085
+preview_fraction = 0.62
+next_ball_delay = 0.2
+spots = PackedVector2Array(0, 144, -52, 148, 52, 148, 0, 180, -96, 146, 96, 146)
+camera_move_seconds = 0.22
+metadata/note = "Ném bóng tuning (G6a, PD-045): court units are pixels; see ShootoutParams. Explicit overrides keep versus_ball.tres untouched."

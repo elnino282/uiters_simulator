@@ -47,7 +47,8 @@ func run_tests() -> void:
 		check_eq(ball_sim.phase, BallSim.Phase.SCORED, "Spot %d: and it goes in" % i)
 		var tilted := camera.swipe_to_aim(ball, swipe.rotated(0.2))
 		check(tilted.y > 0.0, "Spot %d: a swipe turned right throws to the right" % i)
-	check(hoop_x[0] > 320.0 + 40.0 and hoop_x[4] < 320.0 - 40.0 and absf(hoop_x[2] - 320.0) < 0.5, "The hoop moves aside from spot to spot (%s)" % [hoop_x])
+	check(absf(hoop_x[0] - 320.0) < 0.5 and absf(hoop_x[3] - 320.0) < 0.5 \
+			and hoop_x[4] > 320.0 + 40.0 and hoop_x[5] < 320.0 - 40.0, "The hoop centres on spots 0/3 and moves aside on the corners (%s)" % [hoop_x])
 	camera.look_from(PARAMS.spot_point(2))
 	check(not camera.is_visible(PARAMS.spot_point(2) + Vector3(0, PARAMS.camera_back + 5.0, 0)), "A point behind the eye is not visible")
 	var first := camera.project(Vector3(30, -60, 10))

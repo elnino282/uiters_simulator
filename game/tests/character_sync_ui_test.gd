@@ -221,7 +221,7 @@ func _test_shootout() -> void:
 	var name_label := chip.find_child("PlayerName", true, false) as Label
 	check(chip.get_global_rect().encloses(name_label.get_global_rect()), "S7a: the name fits the chip")
 	check(chip.get_global_rect().position.x <= 16.0 and chip.get_global_rect().end.y <= 120.0, "S7a: top left, under the score")
-	check(screen.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return (n as Control).is_visible_in_tree()).is_empty(), "S7a: still no panels on the court")
+	check(screen.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return (n as Control).is_visible_in_tree() and (n as Control).theme_type_variation != &"HudPlate").is_empty(), "S7a: still no panels on the court but the HUD's ink plates")
 	check(screen.find_children("*", "Paperdoll", true, false).is_empty(), "S7a: and no paperdoll (first person)")
 	screen.queue_free()
 	var result := (load(SHOOTOUT_RESULT) as PackedScene).instantiate() as ShootoutResult

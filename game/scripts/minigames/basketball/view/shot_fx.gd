@@ -1,10 +1,14 @@
 class_name ShotFx
 extends Control
 ## Feedback after a shot in Ném bóng (G6): the grade's word ("Hoàn hảo!", "Bóng sạch!", "Đập bảng!", "Chạm vành"),
-## "+N" for the points and "xN" for a streak rise under the hoop, in bold pixel text with a 1 px ink outline
-## (OutlineLabel.draw_outlined); a Hoàn hảo also bursts pixel confetti and shakes the court
-## 2 px. Everything moves by whole pixels and never scales, so the pixel grid holds. `shake` is read by the screen
-## every frame.
+## "+N" for the points and "xN" for a streak rise under the hoop, in outlined Be Vietnam Pro Bold
+## (OutlineLabel.draw_outlined); a Hoàn hảo also bursts pixel confetti and shakes the court 2 px. After a miss a
+## coaching word says what to fix ("Mạnh quá", "Lệch trái"...: ShootoutRules.coach_word()). With a score point to fly
+## to, "+N" rises and then flies into the score, and `points_landed` fires when it gets there. Everything moves by
+## whole pixels and never scales, so the pixel grid holds. `shake` is read by the screen every frame.
+
+## A make's "+N" reached the score.
+signal points_landed
 
 const WORDS := {
 	ShootoutRules.Grade.PERFECT: "Hoàn hảo!",
@@ -20,6 +24,13 @@ const WORD_COLOURS := {
 }
 const POINTS_COLOUR := Color("a4bb72")
 const STREAK_COLOUR := Color("e5ac69")
+const HOT_COLOUR := Color("c46c56")
+const BUZZER_WORD := "Sát giờ!"
+const HOT_WORD := "Đang nóng!"
+const COACH_COLOUR := Color("eee5cf")
+## Share of a popup's life spent rising before a "+N" flies to the score, and when it arrives.
+const FLY_FROM := 0.3
+const FLY_TO := 0.7
 const CONFETTI := [Color("c46c56"), Color("e5ac69"), Color("eee5cf"), Color("527a49")]
 const LIFE := 0.8
 const RISE := 16.0
@@ -31,6 +42,7 @@ var shake := Vector2.ZERO
 var _popups: Array[Dictionary] = []
 var _bits: Array[Dictionary] = []
 var _shake_left: float = 0.0
+var _shake_amp: int = 2
 var _rng := RandomNumberGenerator.new()
 
 
@@ -40,20 +52,36 @@ func _ready() -> void:
 
 
 ## Shows the feedback of a resolved shot under the hoop's screen point `at`. `result` is ShootoutRules.record_result();
-## `show_points` is off in Luyện tập.
-func play(grade: ShootoutRules.Grade, result: Dictionary, at: Vector2, show_points: bool) -> void:
+## `show_points` is off in Luyện tập. `coach` is the word for a miss ("" for none); `points_to` is where "+N" flies
+## (this node's coordinates; Vector2.INF: it stays under the hoop).
+func play(grade: ShootoutRules.Grade, result: Dictionary, at: Vector2, show_points: bool, coach: String = "",
+		points_to: Vector2 = Vector2.INF) -> void:
 	var y := at.y + 30.0
+	var buzzer := bool(result.get("buzzer", false))
+	var streak := int(result.get("streak", 0))
+	if buzzer:
+		_pop(BUZZER_WORD, STREAK_COLOUR, Vector2(at.x, y), true)
+		y += 28.0
 	if WORDS.has(grade):
-		var big := grade == ShootoutRules.Grade.PERFECT
+		var big := not buzzer and grade == ShootoutRules.Grade.PERFECT
 		_pop(WORDS[grade], WORD_COLOURS[grade], Vector2(at.x, y), big)
-		y += 30.0 if big else 18.0
+		y += 34.0 if big else 22.0
+	if not coach.is_empty() and not ShootoutRules.is_make(grade):
+		_pop(coach, COACH_COLOUR, Vector2(at.x, y), grade == ShootoutRules.Grade.MISS)
 	if show_points and int(result.get("gained", 0)) > 0:
-		_pop("+%d" % int(result.gained), POINTS_COLOUR, Vector2(at.x, y), false)
-	if int(result.get("streak", 0)) >= 2:
-		_pop("x%d" % int(result.streak), STREAK_COLOUR, Vector2(at.x + 44.0, y), false)
-	if grade == ShootoutRules.Grade.PERFECT:
-		_burst(at)
+		_pop("+%d" % int(result.gained), POINTS_COLOUR, Vector2(at.x, y), false, points_to)
+	if streak >= 2:
+		_pop("x%d" % streak, STREAK_COLOUR, Vector2(at.x + 48.0, y), false)
+	if streak == 3 or streak == 5 or streak == 10:
+		_pop(HOT_WORD, HOT_COLOUR, Vector2(at.x, y + 22.0), false)
+	if buzzer or grade == ShootoutRules.Grade.PERFECT:
+		_burst(at, 14)
+		_shake_amp = 2
 		_shake_left = SHAKE_SECONDS
+	elif grade == ShootoutRules.Grade.SWISH:
+		_burst(at, 6)
+		_shake_amp = 1
+		_shake_left = SHAKE_SECONDS * 0.65
 
 
 ## The texts on screen now (oldest first).
@@ -68,6 +96,7 @@ func clear() -> void:
 	_popups.clear()
 	_bits.clear()
 	_shake_left = 0.0
+	_shake_amp = 2
 	shake = Vector2.ZERO
 	queue_redraw()
 
@@ -76,16 +105,20 @@ func _font_size(big: bool) -> int:
 	return get_theme_font_size(&"font_size", &"MinigamePopupBig" if big else &"MinigamePopup")
 
 
-func _pop(text: String, colour: Color, centre: Vector2, big: bool) -> void:
+func _pop(text: String, colour: Color, centre: Vector2, big: bool, fly_to: Vector2 = Vector2.INF) -> void:
 	var font := get_theme_font(&"font", &"MinigamePopup")
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size(big)).x
-	var start := Vector2(roundf(centre.x - width / 2.0), roundf(centre.y))
-	start.x = clampf(start.x, 9.0, size.x - 9.0 - width)
-	_popups.append({"text": text, "colour": colour, "start": start, "big": big, "age": 0.0, "rise": 0.0, "shown": true})
+	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size(big))
+	var start := Vector2(roundf(centre.x - text_size.x / 2.0), roundf(centre.y))
+	start.x = clampf(start.x, 9.0, size.x - 9.0 - text_size.x)
+	var popup := {"text": text, "colour": colour, "start": start, "big": big, "age": 0.0, "rise": 0.0, "shown": true,
+			"at": start}
+	if fly_to.is_finite():
+		popup["fly_to"] = (fly_to - text_size / 2.0).round()
+	_popups.append(popup)
 
 
-func _burst(at: Vector2) -> void:
-	for i in 14:
+func _burst(at: Vector2, count: int = 14) -> void:
+	for i in count:
 		var angle := _rng.randf_range(-PI * 0.9, -PI * 0.1)
 		var speed := _rng.randf_range(50.0, 110.0)
 		_bits.append({"pos": at, "vel": Vector2(cos(angle), sin(angle)) * speed, "age": 0.0,
@@ -101,6 +134,16 @@ func _process(delta: float) -> void:
 			continue
 		popup.rise = roundf(RISE * minf(t * 2.0, 1.0))
 		popup.shown = t < 0.75 or int(t * 20.0) % 2 == 0
+		var risen: Vector2 = popup.start - Vector2(0, popup.rise)
+		popup.at = risen
+		if popup.has("fly_to"):
+			popup.shown = true
+			var fly := smoothstep(FLY_FROM, FLY_TO, t)
+			popup.at = risen.lerp(popup.fly_to, fly).round()
+			if t >= FLY_TO:
+				_popups.erase(popup)
+				points_landed.emit()
+				continue
 	for bit in _bits.duplicate():
 		bit.age += delta
 		bit.vel.y += GRAVITY * delta
@@ -108,7 +151,7 @@ func _process(delta: float) -> void:
 		if float(bit.age) >= LIFE:
 			_bits.erase(bit)
 	_shake_left = maxf(_shake_left - delta, 0.0)
-	shake = Vector2((2 if int(_shake_left * 60.0) % 2 == 0 else -2), 0) if _shake_left > 0.0 else Vector2.ZERO
+	shake = Vector2((_shake_amp if int(_shake_left * 60.0) % 2 == 0 else -_shake_amp), 0) if _shake_left > 0.0 else Vector2.ZERO
 	queue_redraw()
 
 
@@ -120,5 +163,5 @@ func _draw() -> void:
 		if not popup.shown:
 			continue
 		var font_size := _font_size(popup.big)
-		var base: Vector2 = popup.start - Vector2(0, popup.rise) + Vector2(0, font.get_ascent(font_size))
+		var base: Vector2 = popup.at + Vector2(0, font.get_ascent(font_size))
 		OutlineLabel.draw_outlined(self, font, base, popup.text, font_size, popup.colour)

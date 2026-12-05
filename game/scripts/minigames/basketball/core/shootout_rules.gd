@@ -15,6 +15,12 @@ const GAME_ID := "basketball_shootout"
 ## The item one Arcade round of HEADBAND_MAKES makes unlocks (granted by the server, G6b).
 const HEADBAND_ITEM: StringName = &"item_headband"
 const HEADBAND_MAKES := 20
+## The coaching word after a miss (coach_word()).
+const COACH_NEAR := "Suýt vào!"
+const COACH_LONG := "Mạnh quá"
+const COACH_SHORT := "Nhẹ quá"
+const COACH_LEFT := "Lệch trái"
+const COACH_RIGHT := "Lệch phải"
 ## The most throws one 60-second round can hold (a throw, its flight and the next ball take more than a second).
 const MAX_ATTEMPTS := 60
 
@@ -24,6 +30,8 @@ var time_left: float = 0.0
 var running: bool = false
 ## The Arcade clock runs from the first throw.
 var clock_started: bool = false
+## True when the Arcade clock hit zero while a ball was already in flight (buzzer-beater).
+var buzzer_pending: bool = false
 var spot_index: int = 0
 var attempts: int = 0
 var makes: int = 0
@@ -58,10 +66,21 @@ static func is_make(shot: Grade) -> bool:
 	return shot <= Grade.RIM_IN
 
 
+## What to fix after a miss, from where the throw was aimed on the rim's plane (ShotSolver.aim_error): "Suýt vào!"
+## when it was aimed inside the rim and bounced out, else the bigger error, too long or short, or to the left or right.
+static func coach_word(error: Vector2, shootout_params: ShootoutParams) -> String:
+	if error.length() <= shootout_params.rim_radius:
+		return COACH_NEAR
+	if absf(error.y) >= absf(error.x):
+		return COACH_LONG if error.y > 0.0 else COACH_SHORT
+	return COACH_RIGHT if error.x > 0.0 else COACH_LEFT
+
+
 func reset() -> void:
 	time_left = params.duration
 	running = false
 	clock_started = false
+	buzzer_pending = false
 	spot_index = 0
 	attempts = 0
 	makes = 0
@@ -80,19 +99,29 @@ func start(practice_mode: bool = false) -> void:
 	running = true
 
 
-## Runs the Arcade clock once it started; at zero the round ends (a ball still in the air does not count).
-func tick(delta: float) -> void:
+## Runs the Arcade clock once it started; at zero a ball already in flight may finish as a buzzer-beater, else the
+## round ends at once.
+func tick(delta: float, ball_in_flight: bool = false) -> void:
 	if not running or practice or not clock_started:
+		return
+	if buzzer_pending:
+		if not ball_in_flight:
+			buzzer_pending = false
+			running = false
+			finished.emit()
 		return
 	time_left = maxf(time_left - delta, 0.0)
 	if time_left <= 0.0:
-		running = false
-		finished.emit()
+		if ball_in_flight:
+			buzzer_pending = true
+		else:
+			running = false
+			finished.emit()
 
 
 ## A ball left the hands (the first one starts the clock).
 func record_attempt() -> void:
-	if running:
+	if running and not buzzer_pending:
 		attempts += 1
 		clock_started = true
 
@@ -103,10 +132,10 @@ func choose_spot(index: int) -> void:
 		spot_index = posmod(index, params.spots.size())
 
 
-## The shot from the current spot ended with `shot`. Returns {gained, extra (grade bonus), bonus (streak), streak};
-## in Arcade the player then moves to the next spot.
+## The shot from the current spot ended with `shot`. Returns {gained, extra (grade bonus), bonus (streak), streak,
+## buzzer}; in Arcade the player moves to the next spot after a make (a miss stays so the player can adjust).
 func record_result(shot: Grade) -> Dictionary:
-	var result := {"gained": 0, "extra": 0, "bonus": 0, "streak": 0}
+	var result := {"gained": 0, "extra": 0, "bonus": 0, "streak": 0, "buzzer": false}
 	if not running:
 		return result
 	if is_make(shot):
@@ -127,11 +156,17 @@ func record_result(shot: Grade) -> Dictionary:
 		result.extra = extra
 		result.bonus = bonus
 		points += int(result.gained)
+		if buzzer_pending:
+			result.buzzer = true
 	else:
 		streak = 0
 	result.streak = streak
-	if not practice:
+	if not practice and is_make(shot):
 		spot_index = (spot_index + 1) % params.spots.size()
+	if buzzer_pending:
+		buzzer_pending = false
+		running = false
+		finished.emit()
 	return result
 
 
@@ -152,6 +187,11 @@ static func is_possible(summary: Dictionary, shootout_params: ShootoutParams) ->
 			and int(summary.bonus_points) >= 0 and int(summary.bonus_points) <= makes * (makes - 1) / 2 \
 			and int(summary.points) >= makes * 2 and int(summary.points) <= most \
 			and absf(float(summary.get("accuracy", 0.0)) - (float(makes) / attempts if attempts > 0 else 0.0)) < 0.01
+
+
+## The landing ring shows while aiming: always in Luyện tập, and for the warm-up throws of an Arcade round.
+func shows_landing_marker() -> bool:
+	return practice or attempts < params.warmup_marker_shots
 
 
 ## The streak bonus the next make would add now.

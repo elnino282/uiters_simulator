@@ -91,6 +91,13 @@ func _collide_board(before: Vector3) -> void:
 			and position.z >= params.board_z_min and position.z <= params.board_z_max:
 		position.y = face
 		velocity.y = -velocity.y * params.board_restitution
+		if params.board_bank_assist > 0.0 and absf(position.x) <= 18.0 \
+				and position.z >= params.rim_z + 2.0 and position.z <= params.rim_z + 32.0:
+			var apex := maxf(position.z + 4.0, params.rim_z + 8.0)
+			var up := sqrt(2.0 * params.gravity * maxf(apex - position.z, 0.0))
+			var flight := up / params.gravity + sqrt(2.0 * maxf(apex - params.rim_z, 0.0) / params.gravity)
+			var ideal := Vector3(-position.x / flight, -position.y / flight, up)
+			velocity = velocity.lerp(ideal, params.board_bank_assist)
 		touched_board = true
 		contacts |= CONTACT_BOARD
 
@@ -107,10 +114,21 @@ func _collide_rim() -> void:
 		return
 	var normal := offset / distance
 	var into := velocity.dot(normal)
+	var falling := velocity.z < 0.0
 	if into < 0.0:
 		velocity -= normal * into * (1.0 + params.rim_restitution)
 		contacts |= CONTACT_RIM
 	position += normal * (params.ball_radius - distance)
+	if params.rim_funnel_strength > 0.0 and falling and flat.length() < params.rim_radius + params.ball_radius * 0.25:
+		var inward := -flat.normalized()
+		var horiz := Vector2(velocity.x, velocity.y)
+		var outward := horiz.dot(-inward)
+		if outward > 0.0:
+			horiz += inward * outward * (0.65 * params.rim_funnel_strength)
+		horiz += inward * (28.0 * params.rim_funnel_strength)
+		velocity.x = horiz.x
+		velocity.y = horiz.y
+		velocity.z = minf(velocity.z, 45.0 * (1.0 - params.rim_funnel_strength * 0.5))
 	touched_rim = true
 
 
