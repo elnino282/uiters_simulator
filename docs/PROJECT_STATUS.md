@@ -67,6 +67,10 @@ thang A (vẽ theo ảnh 360 cs.uitmap.site), hai hành lang quanh sân trong tr
 sân cầu lông phía tây; mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
 giờ Việt Nam, buổi và % khám phá (9 nơi). Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
 
+Các bãi cỏ phía bắc, tây, nam và đông có hàng cây và va chạm ngăn người chơi đi vào; mép tây nam đã mở rộng theo
+ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường, lối đi và sân thể thao. Kiểm tra bằng `landscape_test`,
+`campus_boundary_test`; vẫn cần chơi thử trực quan theo [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md).
+
 **Nhân vật.** Paperdoll `char_paperdoll_v03` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
 nâng vật phẩm; chủ dự án đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
 dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Biến đã vẽ lại,

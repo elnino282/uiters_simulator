@@ -282,6 +282,11 @@ boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court mar
 `Spawns`; `LevelFacade`; and `BuildingOcclusion`. The campus map (`CampusPixelMap`, `HUD/CampusMap`) and the
 inspection `Camera2D` come from the generated scene. No gameplay HUD lives in the level: it is in the shell.
 
+`World/Landscape/Lawns` also holds `PropRow` tree rows and segmented `StaticBody2D` barriers along the marked
+grass-plot boundaries. Tree roots and barriers avoid paved surfaces and courts, with spacing at row joins; the west
+lawn boundary follows the expanded southwest grass edge. The hand-owned level supplies these, not a generated scene.
+`landscape_test` and `campus_boundary_test` check their placement and accessibility.
+
 **World facade (PD-003).** `CampusLocations` (`World/Locations`) gives gameplay stable `loc_*` IDs instead of builder
 node paths. Its children are `LocationTrigger` areas, each with a `CampusLocation` resource (`data/locations/*.tres`)
 holding identity evidence, album data and whether the placement is verified ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)).
