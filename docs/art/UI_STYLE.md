@@ -1,7 +1,7 @@
 # Phong cách UI: "Sổ tay gỗ" (UI-1)
 
-> **Font:** chữ hiển thị dùng **Uiters Pixel** (Regular/Bold 16, Bold 32; manifest `ui_font_uiters_pixel`); chữ thân và
-> chữ UI dùng **Be Vietnam Pro** (PD-072, xem ghi chú 25/11 bên dưới).
+> **Font:** chữ thân, chữ UI và mọi tiêu đề dùng **Be Vietnam Pro** (PD-072, xem ghi chú 25/11 bên dưới); chỉ logo
+> (`OnlineLogo`) và vài chữ pixel vẽ bằng code còn dùng **Uiters Pixel** (manifest `ui_font_uiters_pixel`).
 
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
 prompt [E], Sổ tay, menu tạm dừng). Đã triển khai: font
@@ -11,9 +11,13 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
 > **25/11/2026 (PD-072):** chữ thân và chữ UI đổi sang **Be Vietnam Pro** (Medium, Bold; TTF, vẽ nét ở độ phân giải cửa
-> sổ nhờ chế độ co giãn `canvas_items`), cỡ mặc định 10 px logic, `OnlineSubheading` 16 px. Chữ hiển thị
-> (`UiTitleLabel`, `OnlineLogo`, `OnlineHeading`) vẫn là Uiters Pixel v2. Các số đo chữ ở mục 5 bên dưới viết cho
-> Uiters Pixel 16 px và chỉ còn đúng cho chữ hiển thị; số đo mới nằm trong `ui_theme.tres` và `ui_theme_test`.
+> sổ nhờ chế độ co giãn `canvas_items`), cỡ mặc định 10 px logic, `OnlineSubheading` 16 px. Từ 05/12/2026 (chủ dự
+> án) tiêu đề cũng là Be Vietnam Pro Bold vì dấu tiếng Việt của font pixel khó đọc: `UiTitleLabel`, `OnlineHeading` và
+> `MinigamePopupBig` 22 px, `MinigameHudBig` 24 px, cùng biến thể `font_heading` (đệm trên/dưới 2 px để dòng cao chẵn,
+> khung căn giữa không lệch nửa pixel). Chữ nổi trên sân minigame (`OutlineLabel`) có viền mực 2 px mỗi phía; điểm và
+> đồng hồ Ném bóng nằm trên tấm `HudPlate` (nền `#222034`, viền 1 px `#674c3b`). Chỉ `OnlineLogo` còn là Uiters Pixel
+> v2. Các số đo chữ ở mục 5 bên dưới viết cho Uiters Pixel 16 px và chỉ còn đúng cho logo; số đo mới nằm trong
+> `ui_theme.tres` và `ui_theme_test`.
 > **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
 > `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
 

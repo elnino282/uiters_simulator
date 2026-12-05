@@ -388,7 +388,10 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 ## 7. Minigames
 
 - **Basketball** ([BASKETBALL.md](BASKETBALL.md)). Ném bóng (shootout): `ShootoutRules`, `BallSim`, `ShotSolver`,
-  `ShotCamera`, an Arcade round and Luyện tập from the court menu. Đối kháng (versus, PD-059…065): a 1v1 side view on
+  `ShotCamera`, an Arcade round and Luyện tập from the court menu. The aim's forgiveness (straight snap, release
+  smoothing, the landing ring's warm-up) is pure logic in `ShotCamera`, `ShotSolver` and `ShootoutRules` tuned in
+  `shootout.tres`, and so is the coaching word after a miss (`ShotSolver.aim_error`, `ShootoutRules.coach_word`);
+  `BallView`, `ShotFx` and `ShootoutHud` only draw it. Đối kháng (versus, PD-059…065): a 1v1 side view on
   `MatchSim` driven by `Intent`s from `LocalInput`, `AIInput`/`BasketballAI` or the network; Học chơi lessons are
   `TutorialLesson` data in `tutorial_course.tres`; `VersusFeel`, `VersusAudio` and `VersusSounds` add feel and sound
   without changing the match. Offline against the computer, or online through the court lobby (section 3).
@@ -448,8 +451,8 @@ Tests: `drl_test`, `progression_test`, `seasonal_test`, `student_card_test`, `da
 
 **Theme and fonts (PD-072).** One project theme, `assets/ui/ui_theme.tres` (`gui/theme/custom`), with type
 variations (`Online*`, `Minigame*`, `NameTag`, `ChatBubble`, `HudChip`, …) and the wood kit `ui_kit_wood_v1.png`.
-Body and UI text is Be Vietnam Pro (Medium and Bold TTF, default size 10); display text uses the Uiters Pixel bitmap
-fonts (`uiters_pixel_{regular,bold}.fnt`). Fonts live in `assets/ui/font/` with their OFL licences. Visual rules:
+Body, UI and title text is Be Vietnam Pro (Medium and Bold TTF, default size 10; titles use the `font_heading`
+variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`uiters_pixel_{regular,bold}.fnt`). Fonts live in `assets/ui/font/` with their OFL licences. Visual rules:
 [art/UI_STYLE.md](art/UI_STYLE.md).
 
 **Screen flow.** Boot splash → `TitleScreen` → the shell. In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),

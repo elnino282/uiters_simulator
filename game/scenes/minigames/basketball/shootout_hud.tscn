@@ -17,13 +17,25 @@ metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 17:38 (07 · Ném bóng, HUD tối gi�
 [node name="ScoreBox" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 12.0
-offset_top = 6.0
+offset_top = 8.0
 offset_right = 160.0
 offset_bottom = 90.0
 mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="ScorePlate" type="PanelContainer" parent="ScoreBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"HudPlate"
+
+[node name="Rows" type="VBoxContainer" parent="ScoreBox/ScorePlate"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Score" type="Control" parent="ScoreBox"]
+[node name="Score" type="Control" parent="ScoreBox/ScorePlate/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
@@ -32,13 +44,14 @@ script = ExtResource("2_outline")
 text = "0"
 font_type = &"MinigameHudBig"
 
-[node name="Caption" type="Control" parent="ScoreBox"]
+[node name="Caption" type="Control" parent="ScoreBox/ScorePlate/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
 script = ExtResource("2_outline")
 text = "Kỷ lục —"
+font_type = &"MinigameHudCaption"
 
 [node name="Combo" type="PanelContainer" parent="ScoreBox"]
 unique_name_in_owner = true
@@ -51,6 +64,7 @@ theme_type_variation = &"ScoreChip"
 [node name="ComboLabel" type="Label" parent="ScoreBox/Combo"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"OnlineTitle"
 text = "x2"
 
 [node name="PlayerChip" type="Control" parent="ScoreBox"]
@@ -66,17 +80,23 @@ layout_mode = 0
 theme_type_variation = &"OnlineMeta"
 text = "Bạn"
 
-[node name="Clock" type="Control" parent="."]
+[node name="ClockPlate" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -60.0
-offset_top = 6.0
-offset_right = 60.0
-offset_bottom = 46.0
+offset_left = -30.0
+offset_top = 8.0
+offset_right = 30.0
+offset_bottom = 40.0
 grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPlate"
+
+[node name="Clock" type="Control" parent="ClockPlate"]
+unique_name_in_owner = true
+layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2_outline")
 text = "1:00"

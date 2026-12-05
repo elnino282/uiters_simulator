@@ -15,6 +15,12 @@ const GAME_ID := "basketball_shootout"
 ## The item one Arcade round of HEADBAND_MAKES makes unlocks (granted by the server, G6b).
 const HEADBAND_ITEM: StringName = &"item_headband"
 const HEADBAND_MAKES := 20
+## The coaching word after a miss (coach_word()).
+const COACH_NEAR := "Suýt vào!"
+const COACH_LONG := "Mạnh quá"
+const COACH_SHORT := "Nhẹ quá"
+const COACH_LEFT := "Lệch trái"
+const COACH_RIGHT := "Lệch phải"
 ## The most throws one 60-second round can hold (a throw, its flight and the next ball take more than a second).
 const MAX_ATTEMPTS := 60
 
@@ -58,6 +64,16 @@ static func grade(ball: BallSim, shootout_params: ShootoutParams) -> Grade:
 
 static func is_make(shot: Grade) -> bool:
 	return shot <= Grade.RIM_IN
+
+
+## What to fix after a miss, from where the throw was aimed on the rim's plane (ShotSolver.aim_error): "Suýt vào!"
+## when it was aimed inside the rim and bounced out, else the bigger error, too long or short, or to the left or right.
+static func coach_word(error: Vector2, shootout_params: ShootoutParams) -> String:
+	if error.length() <= shootout_params.rim_radius:
+		return COACH_NEAR
+	if absf(error.y) >= absf(error.x):
+		return COACH_LONG if error.y > 0.0 else COACH_SHORT
+	return COACH_RIGHT if error.x > 0.0 else COACH_LEFT
 
 
 func reset() -> void:
@@ -171,6 +187,11 @@ static func is_possible(summary: Dictionary, shootout_params: ShootoutParams) ->
 			and int(summary.bonus_points) >= 0 and int(summary.bonus_points) <= makes * (makes - 1) / 2 \
 			and int(summary.points) >= makes * 2 and int(summary.points) <= most \
 			and absf(float(summary.get("accuracy", 0.0)) - (float(makes) / attempts if attempts > 0 else 0.0)) < 0.01
+
+
+## The landing ring shows while aiming: always in Luyện tập, and for the warm-up throws of an Arcade round.
+func shows_landing_marker() -> bool:
+	return practice or attempts < params.warmup_marker_shots
 
 
 ## The streak bonus the next make would add now.

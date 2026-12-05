@@ -3,8 +3,10 @@ extends Control
 ## The minimal HUD of Ném bóng (G6): the score top left with the record under it and a combo chip while a streak
 ## runs; the clock top centre (Arcade only; red and blinking in the last 10 seconds); the pause button top right.
 ## Luyện tập shows makes over attempts instead of the score, no clock, and two arrows at the bottom corners that
-## change the spot. No panels: the text sits on the court with an ink outline (OutlineLabel). Under the score, a small
-## chip with the player's athlete head and name (show_player; character sync S7a), drawn here, not a panel.
+## change the spot. The score (with its caption) and the clock sit on solid ink plates (theme HudPlate) in outlined
+## Be Vietnam Pro Bold (OutlineLabel), so they read over the busy trees and building. The score plate hops 2 px when a
+## make's "+N" lands on it (flash_points). Under the score, a small chip with the player's athlete head and name
+## (show_player; character sync S7a), drawn here, not a panel.
 
 signal pause_pressed
 ## Luyện tập: the previous (-1) or next (+1) spot.
@@ -21,6 +23,9 @@ const TEXT := Color("eee5cf")
 const WARN := Color("e5ac69")
 const FLASH := Color("a4bb72")
 const FLASH_SECONDS := 0.25
+## How far (whole pixels) and how long the score plate hops when points land.
+const BUMP_PIXELS := 2.0
+const BUMP_SECONDS := 0.12
 const CHIP_FILL := Color("eee5cf")
 ## The player chip: its height (the head's), the head's left edge and the name's, the room after the name.
 const CHIP_HEIGHT := 20.0
@@ -30,6 +35,10 @@ const CHIP_PAD := 5.0
 
 var practice: bool = false
 var _flash_left: float = 0.0
+## Points of a make still flying to the score: the score shows them when they land (flash_points).
+var _pending: int = 0
+var _bump_left: float = 0.0
+var _score_box_top: float = 0.0
 var _blink: float = 0.0
 var _warn: bool = false
 var _touch_enabled: bool = false
@@ -38,6 +47,7 @@ var _chip_face: Texture2D
 
 
 func _ready() -> void:
+	_score_box_top = ($ScoreBox as Control).position.y
 	var pause := %PauseButton as Button
 	pause.pressed.connect(pause_pressed.emit)
 	pause.draw.connect(func() -> void:
@@ -108,14 +118,15 @@ func set_pause_highlighted(on: bool) -> void:
 ## Arcade with the best score so far (`best_points` below 0: none yet), or Luyện tập.
 func setup(practice_mode: bool, best_points: int) -> void:
 	practice = practice_mode
-	(%Clock as Control).visible = not practice
+	_pending = 0
+	(%ClockPlate as Control).visible = not practice
 	(%PrevSpot as Control).visible = practice
 	(%NextSpot as Control).visible = practice
 	(%Caption as OutlineLabel).text = PRACTICE_CAPTION if practice else (RECORD_FORMAT % best_points if best_points >= 0 else NO_RECORD)
 
 
 func show_state(rules: ShootoutRules) -> void:
-	(%Score as OutlineLabel).text = MAKES_FORMAT % [rules.makes, rules.attempts] if practice else str(rules.points)
+	(%Score as OutlineLabel).text = MAKES_FORMAT % [rules.makes, rules.attempts] if practice else str(rules.points - _pending)
 	(%Combo as Control).visible = rules.streak >= 2
 	(%ComboLabel as Label).text = COMBO_FORMAT % rules.streak
 	var seconds := int(ceilf(rules.time_left))
@@ -123,9 +134,21 @@ func show_state(rules: ShootoutRules) -> void:
 	_warn = not practice and rules.clock_started and rules.running and seconds <= LAST_SECONDS
 
 
-## The score flashes green after a make.
+## A make's `points` are flying to the score: it shows them when they land.
+func hold_points(points: int) -> void:
+	_pending += points
+
+
+## The points landed: the score shows them, flashes green and its plate hops.
 func flash_points() -> void:
+	_pending = 0
 	_flash_left = FLASH_SECONDS
+	_bump_left = BUMP_SECONDS
+
+
+## The score's centre in global (canvas) coordinates: where a make's "+N" flies to.
+func score_anchor() -> Vector2:
+	return (%Score as Control).get_global_rect().get_center()
 
 
 func pause_button() -> Button:
@@ -134,6 +157,8 @@ func pause_button() -> Button:
 
 func _process(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
+	_bump_left = maxf(_bump_left - delta, 0.0)
+	($ScoreBox as Control).position.y = _score_box_top - (BUMP_PIXELS if _bump_left > 0.0 else 0.0)
 	(%Score as OutlineLabel).colour = FLASH if _flash_left > 0.0 else TEXT
 	_blink = _blink + delta if _warn else 0.0
 	(%Clock as OutlineLabel).colour = WARN if _warn and int(_blink * 4.0) % 2 == 0 else TEXT

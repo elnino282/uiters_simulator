@@ -82,7 +82,7 @@ func _check_screen(screen: Control, copy: Dictionary, label: String) -> void:
 		var panel := node as Control
 		if panel.is_visible_in_tree():
 			var rect := panel.get_global_rect()
-			check(SAFE.encloses(rect) and rect.position == rect.position.round(), "%s: %s stays in the safe margin on whole pixels" % [label, node.name])
+			check(SAFE.encloses(rect) and rect.position == rect.position.round(), "%s: %s stays in the safe margin on whole pixels (%s)" % [label, node.name, rect])
 	for node in screen.find_children("*", "Control", true, false):
 		if node is OutlineLabel and (node as Control).is_visible_in_tree():
 			var outlined := node as OutlineLabel
@@ -214,9 +214,14 @@ func _test_round() -> void:
 	check(hud.get_node("%PlayerChip").visible and (hud.get_node("%PlayerName") as Label).text == game._player_name(), "The HUD's player chip shows the player's name (character sync S7a)")
 	_check_screen(hud, HUD_TEXT, "HUD")
 	var panels := screen.find_children("*", "PanelContainer", true, false).filter(func(p: Node) -> bool: return (p as Control).is_visible_in_tree())
-	check(panels.is_empty(), "No panels cover the court (minimal HUD)")
+	check(panels.all(func(p: Node) -> bool: return (p as Control).theme_type_variation == &"HudPlate"),
+			"Only the HUD's ink plates sit on the court (%s)" % [panels])
+	check((hud.get_node("%ScorePlate") as Control).is_visible_in_tree() and (hud.get_node("%ClockPlate") as Control).is_visible_in_tree(),
+			"The score and the clock sit on ink plates so they read over the trees")
+	var ball_view := screen.get_node("%BallView") as BallView
+	check(ball_view.show_target, "The first Arcade throws show the landing ring")
 	var score := (hud.get_node("ScoreBox") as Control).get_global_rect()
-	var clock := (hud.get_node("%Clock") as Control).get_global_rect()
+	var clock := (hud.get_node("%ClockPlate") as Control).get_global_rect()
 	var pause_button := hud.pause_button().get_global_rect()
 	check(score.position.x <= 16 and score.position.y <= 8, "The score sits top left (%s)" % score)
 	check(absf(clock.get_center().x - 320.0) <= 1.0 and clock.position.y <= 8.0, "The clock sits top centre (%s)" % clock)
@@ -260,6 +265,7 @@ func _test_round() -> void:
 	await _press(Vector2(500, 260), MOUSE_BUTTON_LEFT, false)
 	check_eq(screen.rules.attempts, 0, "and nothing is thrown")
 
+	var landed := record(fx.points_landed)
 	var grades := await _shoot_at_rim(screen)
 	check(screen.rules.attempts == 1 and screen.rules.clock_started, "A pull aimed at the rim from anywhere shoots, and the clock starts")
 	check(grades.size() == 1 and ShootoutRules.is_make(grades[0][0]), "and it scores (%s)" % [grades])
@@ -270,7 +276,11 @@ func _test_round() -> void:
 	check(fx.texts().has("+%d" % gained), "+%d rises from the hoop (%s)" % [gained, fx.texts()])
 	if not grades.is_empty() and ShotFx.WORDS.has(grades[0][0]):
 		check(fx.texts().has(ShotFx.WORDS[grades[0][0]]), "with the grade's word (%s)" % [fx.texts()])
-	check_eq((hud.get_node("%Score") as OutlineLabel).text, str(screen.rules.points), "The score shows the points")
+	check_eq((hud.get_node("%Score") as OutlineLabel).text, str(screen.rules.points - gained), "The score waits for the +%d" % gained)
+	check(await _wait_for(func() -> bool: return not landed.is_empty(), 90) and not fx.texts().has("+%d" % gained),
+			"which flies into the score")
+	await ticks(1)
+	check_eq((hud.get_node("%Score") as OutlineLabel).text, str(screen.rules.points), "and then the score shows the points")
 	check(await _ready_for_ball(screen), "The next ball comes")
 	check(_at_spot(screen, 1), "at the next spot: the camera glided, the ball is at the bottom centre again")
 	grades = await _shoot_at_rim(screen)
@@ -285,8 +295,11 @@ func _test_round() -> void:
 	var miss_grades := record(screen.shot_resolved)
 	await _drag(screen, Vector2(0, 30), Vector2(400, 150))
 	await _wait_for(func() -> bool: return not miss_grades.is_empty())
+	check(fx.texts().has(ShootoutRules.COACH_SHORT), "A weak miss says what to fix (%s)" % [fx.texts()])
+	check(is_equal_approx(ball_view.last_power, 30.0 / screen.params.max_drag), "and the ring keeps a tick at its power")
 	await _ready_for_ball(screen)
 	check(_at_spot(screen, 2), "A miss stays on spot 2 instead of shifting the camera")
+	check(not ball_view.show_target, "After %d warm-up throws Arcade hides the landing ring" % screen.params.warmup_marker_shots)
 
 	var pause_menu := game.get_node("HUD/PauseMenu") as PauseMenu
 	var pause := screen.get_node("%Pause") as ShootoutPause
@@ -358,7 +371,8 @@ func _test_practice() -> void:
 	var screen := basketball.screen as ShootoutScreen
 	var hud := screen.get_node("%Hud") as ShootoutHud
 	check(screen != null and screen.practice and screen.rules.running, "Luyện tập starts")
-	check(not (hud.get_node("%Clock") as Control).visible, "with no clock")
+	check(not (hud.get_node("%Clock") as Control).is_visible_in_tree(), "with no clock")
+	check((screen.get_node("%BallView") as BallView).show_target, "Luyện tập shows the landing ring")
 	check_eq((hud.get_node("%Caption") as OutlineLabel).text, "Luyện tập · vào rổ", "Luyện tập caption")
 	check_eq((hud.get_node("%Score") as OutlineLabel).text, "0/0", "makes over attempts")
 	var next := hud.get_node("%NextSpot") as Button

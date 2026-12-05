@@ -1,11 +1,13 @@
 class_name OutlineLabel
 extends Control
-## Text with a 1 px ink outline for labels drawn straight over the court and its trees (G6): the bitmap Uiters Pixel
-## font has no outline, so the text is drawn four times offset in ink and once in its colour. The font comes from the
-## theme type `font_type` (MinigameHudLabel 16, MinigameHudBig 32, MinigamePopup...). Whole pixels only.
+## Text with an ink outline for labels drawn straight over the court and its trees (G6): the theme's Be Vietnam Pro
+## Bold, outlined OUTLINE_SIZE wide (OUTLINE_SIZE / 2 px on each side, drawn at the window's resolution) and then
+## filled in its colour. The font comes from the theme type `font_type` (MinigameHudLabel, MinigameHudBig,
+## MinigamePopup...).
 
 const INK := Color("222034")
-const OUTLINE: Array[Vector2] = [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]
+## Width of the ink outline in logical pixels (half of it on each side of a stroke).
+const OUTLINE_SIZE := 4
 
 @export var text: String = "":
 	set(value):
@@ -31,22 +33,23 @@ func _ready() -> void:
 func _get_minimum_size() -> Vector2:
 	var font := get_theme_font(&"font", font_type)
 	var font_size := get_theme_font_size(&"font_size", font_type)
-	return (font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size) + Vector2(2, 2)).ceil()
+	var pad := float(OUTLINE_SIZE)
+	return (font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size) + Vector2(pad, pad)).ceil()
 
 
 func _draw() -> void:
 	var font := get_theme_font(&"font", font_type)
 	var font_size := get_theme_font_size(&"font_size", font_type)
-	var x := 1.0
+	var inset := OUTLINE_SIZE / 2.0
+	var x := inset
 	if centred:
 		x = roundf((size.x - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) / 2.0)
-	draw_outlined(self, font, Vector2(x, 1.0 + font.get_ascent(font_size)), text, font_size, colour)
+	draw_outlined(self, font, Vector2(x, inset + font.get_ascent(font_size)), text, font_size, colour)
 
 
 ## Draws `text` with its baseline at `base` on `canvas`, outlined in ink.
 static func draw_outlined(canvas: CanvasItem, font: Font, base: Vector2, line: String, font_size: int, fill: Color) -> void:
-	for offset in OUTLINE:
-		canvas.draw_string(font, base + offset, line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+	canvas.draw_string_outline(font, base, line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, OUTLINE_SIZE, INK)
 	canvas.draw_string(font, base, line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, fill)
 
 

@@ -2,9 +2,10 @@ class_name BallView
 extends Control
 ## The ball of Ném bóng (G6, drawn in code) seen through the ShotCamera: big at the bottom of the screen, smaller as it
 ## flies away, with its shadow on the ground. While aiming: the swipe line from the ball, the power ring (it turns
-## green near full power) and dots along the first `preview_fraction` of the flight, getting smaller. In flight the
-## ball spins and leaves a short trail, orange while the streak is hot. The court's front rim and net are drawn over
-## the ball when it drops through.
+## green in the sweet spot), a faint tick at the last throw's power, dots along the first `preview_fraction` of the
+## flight, getting smaller, and (when `show_target`) a landing ring where the throw meets the rim's height, green when
+## it goes in. In flight the ball spins and leaves a short trail; while the streak is hot it also burns with flickering
+## pixel flames. The court's front rim and net are drawn over the ball when it drops through.
 
 const INK := Color("222034")
 const LINE := Color("eee5cf")
@@ -22,6 +23,7 @@ const TRAIL_HOT := Color("e5ac69")
 const TRAIL_EMBER := Color("c46c56")
 const TRAIL_LENGTH := 5
 const TRAIL_LENGTH_HOT := 7
+const FLAMES := 5
 
 var params: ShootoutParams
 var camera: ShotCamera
@@ -33,6 +35,11 @@ var swipe := Vector2.ZERO
 var preview_fraction: float = 0.25
 ## The streak is hot (3 or more): the trail glows.
 var hot: bool = false
+## The landing ring shows while aiming (ShootoutRules.shows_landing_marker()).
+var show_target: bool = false
+## The power (0 to 1) of the last throw from this spot, shown as a faint tick on the ring (below 0: none).
+var last_power: float = -1.0
+var _time: float = 0.0
 var _trail: Array[Vector3] = []
 var _spin: float = 0.0
 
@@ -52,6 +59,7 @@ func ball_radius() -> float:
 
 ## Called every frame by the screen: spins the ball and records the trail while it flies.
 func tick(delta: float) -> void:
+	_time += delta
 	if ball.phase == BallSim.Phase.HELD:
 		_trail.clear()
 		_spin = 0.0
@@ -87,6 +95,8 @@ func _draw() -> void:
 			var spot := camera.project(_trail[i]).round()
 			var trail_colour := (TRAIL_HOT if i % 2 == 1 else TRAIL_EMBER) if hot else TRAIL
 			draw_rect(Rect2(spot - Vector2(size, size) / 2.0, Vector2(size, size)).abs(), trail_colour)
+	if hot:
+		_draw_flames(ball_at, radius)
 	if hot and ball.phase == BallSim.Phase.HELD:
 		draw_arc(ball_at, radius + 2.0, 0.0, TAU, 32, TRAIL_HOT, 1.0)
 	draw_circle(ball_at, radius, INK)
@@ -110,6 +120,8 @@ func _draw_aim(at: Vector2, radius: float) -> void:
 		var velocity := ShotSolver.aim(ball.position, aim.x, aim.y, params)
 		var dots := ShotSolver.predict(ball.position, velocity,
 				ShotSolver.flight_time(ball.position, velocity, params) * preview_fraction, params, 3)
+		if show_target:
+			_draw_landing(ShotSolver.target_of(ball.position, aim.x, aim.y, params), in_sweet)
 		var dot_core := (TRAIL_HOT if hot else RING_FULL) if in_sweet else LINE
 		for i in dots.size():
 			if not camera.is_visible(dots[i]):
@@ -140,3 +152,38 @@ func _draw_aim(at: Vector2, radius: float) -> void:
 		var angle := -PI / 2.0 + TAU * edge
 		var dir := Vector2(cos(angle), sin(angle))
 		draw_line((at + dir * (ring - 2.0)).round(), (at + dir * (ring + 2.0)).round(), INK, 1.0)
+	if last_power >= 0.0:
+		var last_dir := Vector2.from_angle(-PI / 2.0 + TAU * last_power)
+		draw_line((at + last_dir * (ring - 4.0)).round(), (at + last_dir * (ring + 4.0)).round(), INK, 3.0)
+		draw_line((at + last_dir * (ring - 3.0)).round(), (at + last_dir * (ring + 3.0)).round(), LINE, 1.0)
+
+
+## The landing ring: a flat ellipse a little wider than the ball on the rim's plane at `target`, inked, green when it
+## goes in, with a dot at its centre.
+func _draw_landing(target: Vector3, inside: bool) -> void:
+	if not camera.is_visible(target):
+		return
+	var centre := camera.project(target).round()
+	var r := maxf(roundf(params.ball_radius * 1.5 * camera.scale_at(target)), 5.0)
+	var colour := RING_FULL if inside else LINE
+	draw_set_transform(centre, 0.0, Vector2(1.0, 0.4))
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, INK, 4.0)
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, colour, 2.0)
+	draw_set_transform(Vector2.ZERO)
+	draw_rect(Rect2(centre - Vector2(2, 2), Vector2(4, 4)), INK)
+	draw_rect(Rect2(centre - Vector2(1, 1), Vector2(2, 2)), colour)
+
+
+## Pixel flames licking up the top of a hot ball (behind it), flickering with time: ember tongues with hot cores.
+func _draw_flames(at: Vector2, radius: float) -> void:
+	for i in FLAMES:
+		var angle := -PI / 2.0 + (float(i) - (FLAMES - 1) / 2.0) * 0.42
+		var flicker := 0.5 + 0.5 * sin(_time * 18.0 + float(i) * 2.1)
+		var reach := radius * (0.8 + 0.45 * flicker) * (1.0 - absf(float(i) - (FLAMES - 1) / 2.0) * 0.15)
+		var out := Vector2.from_angle(angle)
+		var base := at + out * (radius * 0.8)
+		var tip := (base + (out + Vector2(0, -0.8)).normalized() * reach).round()
+		var side := out.orthogonal() * maxf(radius * 0.22, 2.0)
+		draw_colored_polygon(PackedVector2Array([(base - side).round(), tip, (base + side).round()]), TRAIL_EMBER)
+		draw_colored_polygon(PackedVector2Array([(base - side * 0.5).round(), base.lerp(tip, 0.6).round(),
+				(base + side * 0.5).round()]), TRAIL_HOT)

@@ -35,6 +35,17 @@
   phía rổ và thả (độ dài là lực, góc lệch là hướng). Vòng lực quanh bóng có vạch **vùng lực chuẩn** và đổi màu khi
   trúng tầm (kèm tiếng `ding` nhẹ, vành rổ sáng nhẹ và đường chấm quỹ đạo 62% chặng bay trong Arcade / 100% trong Luyện
   tập) hoặc cảnh báo cam đỏ khi kéo quá mạnh. Chuột phải hoặc Esc để hủy. Sân vẽ bằng code theo ảnh sân sau Tòa C.
+- **Vuốt dễ:** vuốt lệch hướng rổ dưới 8° vẫn ném thẳng (quá 8° thì góc tính từ mép vùng này, không bị giật). Giữ yên
+  ngón tay rồi thả thì cú ném lấy vị trí 0,08 s trước khi nhấc tay, bỏ cú giật lúc nhấc; vuốt nhanh (đi hơn 12 px trong
+  0,08 s cuối) thì lấy đúng chỗ thả.
+- **Vòng đích:** trong lúc kéo, một vòng nhỏ ở độ cao vành chỉ chỗ bóng sẽ rơi tới, xanh khi vào rổ. Luyện tập luôn có;
+  Arcade chỉ 3 cú ném khởi động đầu lượt.
+- **Chỉ dẫn sau cú trượt:** chữ dưới rổ nói cần sửa gì theo chỗ đã nhắm: **Mạnh quá**, **Nhẹ quá**, **Lệch trái**,
+  **Lệch phải** (theo trục lệch nhiều hơn), hoặc **Suýt vào!** khi đã nhắm trong vành mà bóng bật ra. Vòng lực giữ một
+  vạch ở mức lực cú vừa ném (tới khi đổi vị trí) để chỉnh tương đối.
+- **Hiệu ứng vào rổ:** bóng chậm lại 0,15 s khi lọt lưới (đồng hồ vẫn chạy), "+N" bay vào ô điểm và ô điểm nảy lên;
+  điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng). Chuỗi từ 3 thì bóng bốc
+  lửa. HUD: điểm và đồng hồ nằm trên tấm nền mực, chữ Be Vietnam Pro Bold có viền.
 - **Cảm giác ném & âm thanh:** `BallSim` tự tích phân bước cố định (không `RigidBody2D`), `ShotSolver` giải cú ném với
   hỗ trợ ngắm mượt quanh rổ, vòng cung bổng, vành cuốn bóng rơi nhẹ khi chạm mép trong và ô vuông bảng rổ hỗ trợ pha
   **Đập bảng!** (các tham số hỗ trợ chỉ bật trong `shootout.tres`; Đối kháng dùng `versus_ball.tres` với hỗ trợ = 0).

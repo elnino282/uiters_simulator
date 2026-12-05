@@ -4,7 +4,9 @@ extends SceneTreeTest
 ## bounces a ball off, a bank shot off the backboard goes in, the floor ends a shot, the same shot always ends the
 ## same), ShotSolver (power and angle to a throw onto the rim from every spot, prediction matching the flight), the shot grades (Hoàn hảo,
 ## Bóng sạch, Đập bảng, lăn vành, chạm vành, trượt), ShootoutRules (2 and 3 points, grade and streak bonuses, the
-## Arcade clock from the first throw, the spots) and Luyện tập (no clock, the player picks the spot).
+## Arcade clock from the first throw, the spots) and Luyện tập (no clock, the player picks the spot). The friendly
+## aim: a near-straight swipe snaps straight, a steady release drops the lift jitter, a miss gets a coaching word,
+## and the landing ring shows in Luyện tập and the Arcade warm-up.
 
 const PARAMS := preload("res://data/minigames/basketball/shootout.tres")
 const VERSUS_PARAMS := preload("res://data/minigames/basketball/versus_ball.tres")
@@ -14,6 +16,8 @@ func run_tests() -> void:
 	_test_ball()
 	_test_solver()
 	_test_assists()
+	_test_friendly_aim()
+	_test_coach()
 	_test_grades()
 	_test_rules()
 	_test_buzzer()
@@ -124,6 +128,68 @@ func _test_assists() -> void:
 	var bank_point := Vector3(-6.0, PARAMS.board_y + PARAMS.ball_radius, PARAMS.rim_z + 18.0)
 	var bank := _fly(wing, ShotSolver.velocity_for(wing, bank_point, PARAMS.rim_z + PARAMS.arc_height, PARAMS.gravity))
 	check(bank.touched_board and bank.phase == BallSim.Phase.SCORED, "Wing shot off the backboard target square drops in")
+
+
+func _test_friendly_aim() -> void:
+	check(VERSUS_PARAMS.straight_snap_degrees == 0.0 and VERSUS_PARAMS.release_smooth_seconds == 0.0,
+			"versus_ball.tres keeps the snap and the release smoothing off")
+	check(PARAMS.straight_snap_degrees > 0.0 and PARAMS.release_smooth_seconds > 0.0, "Ném bóng turns both on")
+	var camera := ShotCamera.new(PARAMS)
+	var spot := PARAMS.spot_point(0)
+	camera.look_from(spot)
+	var straight := camera.swipe_for_rim(spot)
+	var snap := deg_to_rad(PARAMS.straight_snap_degrees)
+	check_eq(camera.swipe_to_aim(spot, straight.rotated(snap * 0.8)).y, 0.0, "A swipe inside the snap band throws straight")
+	check_eq(camera.swipe_to_aim(spot, straight.rotated(-snap * 0.8)).y, 0.0, "on both sides")
+	var just_past := camera.swipe_to_aim(spot, straight.rotated(snap + 0.01)).y
+	check(just_past > 0.0 and just_past < 0.01, "Past the band the angle starts from its edge, with no jump (%f)" % just_past)
+	var right := camera.swipe_to_aim(spot, straight.rotated(snap + 0.3)).y
+	var target := ShotSolver.target_of(spot, ShotSolver.power_for_rim(spot, PARAMS), right, PARAMS)
+	check(camera.project(target).x > camera.project(Vector3(0, 0, PARAMS.rim_z)).x,
+			"A swipe turned clockwise lands right of the hoop on screen")
+	check(ShotSolver.aim_error(spot, target).x > 0.0, "and aim_error() calls it right")
+	# Release smoothing: a steady hold ignores the lift jitter; a flick counts where it was released.
+	var held := PackedVector3Array([Vector3(0, -80, 0.0), Vector3(0, -100, 0.5), Vector3(0, -100, 0.55),
+			Vector3(1, -101, 0.6), Vector3(7, -94, 0.62)])
+	check_eq(ShotSolver.settled_swipe(held, 0.62, 0.08, 12.0), Vector2(0, -100), "A steady hold drops the lift jitter")
+	var flick := PackedVector3Array([Vector3(0, -10, 0.0), Vector3(0, -60, 0.03), Vector3(0, -130, 0.06)])
+	check_eq(ShotSolver.settled_swipe(flick, 0.06, 0.08, 12.0), Vector2(0, -130), "A flick counts where it was released")
+	check_eq(ShotSolver.settled_swipe(held, 0.62, 0.0, 12.0), Vector2(7, -94), "No window: the release point counts")
+	check_eq(ShotSolver.settled_swipe(PackedVector3Array(), 0.0, 0.08, 12.0), Vector2.ZERO, "No samples: no swipe")
+
+
+func _test_coach() -> void:
+	var spot := PARAMS.spot_point(3)
+	var forward := -Vector2(spot.x, spot.y).normalized()
+	var right := Vector2(-forward.y, forward.x)
+	var far := PARAMS.rim_radius * 2.0
+	var cases := [
+		[Vector2.ZERO, ShootoutRules.COACH_NEAR, "aimed at the rim's centre"],
+		[forward * far, ShootoutRules.COACH_LONG, "past the rim"],
+		[-forward * far, ShootoutRules.COACH_SHORT, "short of the rim"],
+		[right * far, ShootoutRules.COACH_RIGHT, "right of the rim"],
+		[-right * far, ShootoutRules.COACH_LEFT, "left of the rim"],
+		[forward * far + right * far * 0.5, ShootoutRules.COACH_LONG, "long and a little right: the bigger error"],
+	]
+	for case: Array in cases:
+		var at: Vector2 = case[0]
+		var error := ShotSolver.aim_error(spot, Vector3(at.x, at.y, PARAMS.rim_z))
+		check_eq(ShootoutRules.coach_word(error, PARAMS), case[1], "Coach after a throw %s" % case[2])
+	var weak := ShotSolver.target_of(spot, 0.1, 0.0, PARAMS)
+	check_eq(ShootoutRules.coach_word(ShotSolver.aim_error(spot, weak), PARAMS), ShootoutRules.COACH_SHORT,
+			"A weak throw from a real spot is short")
+	# The landing ring: always in Luyện tập, only the warm-up throws of an Arcade round.
+	var rules := ShootoutRules.new(PARAMS)
+	rules.start()
+	for i in PARAMS.warmup_marker_shots:
+		check(rules.shows_landing_marker(), "Arcade warm-up throw %d shows the landing ring" % (i + 1))
+		rules.record_attempt()
+		rules.record_result(ShootoutRules.Grade.MISS)
+	check(not rules.shows_landing_marker(), "After the warm-up Arcade hides it")
+	rules.start(true)
+	for i in PARAMS.warmup_marker_shots + 2:
+		rules.record_attempt()
+	check(rules.shows_landing_marker(), "Luyện tập always shows it")
 
 
 func _graded(phase: BallSim.Phase, rim: bool, board: bool, offset: float) -> ShootoutRules.Grade:

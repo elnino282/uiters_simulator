@@ -43,11 +43,22 @@ extends Resource
 ## Smooth aim-assist radius (court units around rim centre) and max pull strength (0 disables aim assist).
 @export var aim_assist_radius: float = 0.0
 @export_range(0.0, 1.0) var aim_assist_strength: float = 0.0
+## A swipe within this many degrees of the hoop (on screen) throws straight at it; past it the angle counts from the
+## edge of this band, so the aim never jumps (0 turns it off, as in the versus match).
+@export_range(0.0, 30.0) var straight_snap_degrees: float = 0.0
+## On release a held, steady swipe counts as it was this long before the finger lifted, so the jitter of lifting a
+## finger does not move the shot; a swipe that travelled more than release_still_pixels in that time is a flick and
+## counts as released (0 seconds turns it off).
+@export_range(0.0, 0.25) var release_smooth_seconds: float = 0.0
+@export var release_still_pixels: float = 12.0
 ## Half-width of the sweet-spot band shown on the power ring (share of 0..1 power).
 @export_range(0.01, 0.25) var sweet_spot_tolerance: float = 0.08
 ## Share of the flight (to the rim's height) the aim dots show: part of it in Arcade, all of it in Luyện tập.
 @export_range(0.0, 1.0) var preview_fraction: float = 0.25
 @export_range(0.0, 1.0) var practice_preview_fraction: float = 1.0
+## The landing ring (where the throw meets the rim's height) shows while aiming in Luyện tập, and in Arcade for this
+## many warm-up throws of each round.
+@export var warmup_marker_shots: int = 3
 
 @export_group("Grades")
 ## A clean make (no rim, no backboard) through this share of the rim's radius around its centre is Hoàn hảo.

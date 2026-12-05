@@ -41,6 +41,35 @@ static func is_in_sweet_spot(from: Vector3, power: float, side_angle: float, par
 	return Vector2(target.x, target.y).length() <= params.rim_radius * 0.75
 
 
+## Where `target` (on the rim's plane) lies from the rim's centre as the shooter at `from` sees it: x across (positive:
+## to the right when facing the hoop), y along the throw (positive: past the rim, too long; negative: short).
+static func aim_error(from: Vector3, target: Vector3) -> Vector2:
+	var forward := Vector2(-from.x, -from.y)
+	forward = forward.normalized() if not forward.is_zero_approx() else Vector2.UP
+	var right := Vector2(-forward.y, forward.x)
+	var off := Vector2(target.x, target.y)
+	return Vector2(off.dot(right), off.dot(forward))
+
+
+## The swipe a release counts as. `samples` are (swipe.x, swipe.y, seconds) oldest first, the last one at the
+## release; `now` is the release time. A swipe that stayed within `still_pixels` of the release point for the last
+## `window` seconds was held steady: it counts as it was `window` before release, which drops the jitter of lifting
+## the finger. Otherwise (a flick, or no window) the release point counts.
+static func settled_swipe(samples: PackedVector3Array, now: float, window: float, still_pixels: float) -> Vector2:
+	if samples.is_empty():
+		return Vector2.ZERO
+	var last := Vector2(samples[-1].x, samples[-1].y)
+	var settled := last
+	for i in range(samples.size() - 1, -1, -1):
+		if now - samples[i].z > window:
+			break
+		var at := Vector2(samples[i].x, samples[i].y)
+		if at.distance_to(last) > still_pixels:
+			return last
+		settled = at
+	return settled
+
+
 ## The launch velocity of a throw from `from` with `power` (0 to 1) and `side_angle` off the hoop.
 static func aim(from: Vector3, power: float, side_angle: float, params: ShootoutParams) -> Vector3:
 	var apex := maxf(from.z, params.rim_z) + params.arc_height
