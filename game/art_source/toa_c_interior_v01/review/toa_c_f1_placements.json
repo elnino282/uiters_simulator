@@ -9,8 +9,8 @@
   ],
   [
    "stair_gate_green",
-   544,
-   352
+   448,
+   316
   ],
   [
    "column_stone",
@@ -84,11 +84,6 @@
   ],
   [
    "bench_white",
-   440,
-   340
-  ],
-  [
-   "bench_white",
    648,
    340
   ],
@@ -143,18 +138,13 @@
    264
   ],
   [
-   "gate_folding_open",
-   1591,
-   350
-  ],
-  [
-   "gate_folding_closed",
-   1612,
-   350
+   "stair_gate_green",
+   34,
+   264
   ],
   [
    "planter",
-   120,
+   152,
    146
   ],
   [
@@ -182,12 +172,28 @@
    336,
    48,
    16,
-   "Thang A lên tầng 2"
+   "Ra campus (cửa chính)"
   ],
   [
    "spawn",
    536,
-   296,
+   292,
+   16,
+   16,
+   "spawn cửa chính"
+  ],
+  [
+   "exit",
+   424,
+   290,
+   48,
+   16,
+   "Thang A lên tầng 2"
+  ],
+  [
+   "spawn",
+   492,
+   292,
    16,
    16,
    "spawn thang A"
@@ -206,7 +212,7 @@
    96,
    16,
    16,
-   "spawn từ campus"
+   "spawn từ cổng torii (phía sân bóng)"
   ],
   [
    "exit",
@@ -214,7 +220,7 @@
    72,
    48,
    10,
-   "Ra campus"
+   "Ra cổng torii (phía sân bóng)"
   ],
   [
    "exit",
@@ -258,10 +264,10 @@
   ],
   [
    "block",
-   1586,
-   308,
-   42,
-   42,
+   1576,
+   344,
+   48,
+   24,
    "Cửa xếp ra đường (khóa)"
   ],
   [
@@ -281,18 +287,50 @@
    "Dãy lẻ C103–C113: theo myuit (C105/C109/C111 có trong video)"
   ],
   [
-   "infer",
-   0,
+   "exit",
+   10,
+   248,
+   48,
    16,
-   384,
+   "Thang C lên tầng 2"
+  ],
+  [
+   "spawn",
+   26,
+   292,
+   16,
+   16,
+   "spawn thang C"
+  ],
+  [
+   "exit",
+   72,
+   336,
+   48,
+   16,
+   "Ra campus (phía quán cafe)"
+  ],
+  [
+   "spawn",
+   88,
+   292,
+   16,
+   16,
+   "spawn cửa thang C"
+  ],
+  [
+   "infer",
+   128,
+   16,
+   256,
    64,
    "Cánh trước sảnh: C101, C102, WC (theo myuit)"
   ],
   [
    "zone",
-   0,
+   128,
    144,
-   384,
+   256,
    144,
    "Hồ cá và hòn non bộ (chủ dự án; 360 Hồ cá, video 3:05)"
   ]

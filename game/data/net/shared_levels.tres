@@ -14,7 +14,7 @@ bounds = Dictionary[StringName, Rect2]({
 entries = Dictionary[StringName, Vector2]({
 &"level_toa_a": Vector2(0, 72),
 &"level_toa_c_classroom": Vector2(-96, -120),
-&"level_toa_c_f1": Vector2(544, 112),
+&"level_toa_c_f1": Vector2(544, 300),
 &"level_toa_c_f2": Vector2(544, 304),
 &"level_toa_c_f3": Vector2(544, 304)
 })

@@ -117,6 +117,10 @@ FONT = {
     "C": ["111", "100", "100", "100", "111"], "L": ["100", "100", "100", "100", "111"],
     "W": ["101", "101", "111", "111", "101"], "K": ["101", "101", "110", "101", "101"],
     "h": ["100", "100", "111", "101", "101"], "o": ["000", "000", "111", "101", "111"],
+    "T": ["111", "010", "010", "010", "010"], "H": ["101", "101", "111", "101", "101"],
+    "A": ["010", "101", "111", "101", "101"], "N": ["110", "101", "101", "101", "101"],
+    "G": ["111", "100", "101", "101", "111"], "B": ["110", "101", "110", "101", "110"],
+    " ": ["000", "000", "000", "000", "000"],
 }
 
 
@@ -568,9 +572,10 @@ NORTH = {"T3": [(f"C{n}", 128) for n in range(308, 319, 2)], "T2": [(f"C{n}", 12
 SOUTH = {"T3": [(f"C{n}", 112) for n in range(303, 314, 2)] + [("C315", 96)],
          "T2": [(f"C{n}", 128) for n in range(203, 214, 2)], "T1": [(f"C{n}", 128) for n in range(103, 114, 2)]}
 LOBBY_NORTH = {"T3": "C306", "T2": "C206"}
-WING_NORTH = {"T3": [(None, 128), ("C302", 128), ("C304", 128)], "T2": [(None, 128), ("C202", 128), ("C204", 128)],
-              "T1": [(None, 128), ("C102", 256)]}      # west to east
-WING_SOUTH = {f: [(None, 128), ("WC", 128), (f"C{f[1]}01", 128)] for f in ("T3", "T2", "T1")}
+# The wing's rows start east of stair tower C (x 0-128, the two bays without a room; owner, chat 2026-12-05).
+WING_NORTH = {"T3": [("C302", 128), ("C304", 128)], "T2": [("C202", 128), ("C204", 128)],
+              "T1": [("C102", 256)]}      # west to east
+WING_SOUTH = {f: [("WC", 128), (f"C{f[1]}01", 128)] for f in ("T3", "T2", "T1")}
 
 
 def is_class(lab):
@@ -822,79 +827,149 @@ def bench_white(w=36):
 sprite("bench_white", bench_white(), "T1 lobby: white bench with a backrest (K16)")
 
 
-def stair_flight(w=64, h=112, down=True):
-    """A straight flight in plan: terrazzo treads, riser shadows, wooden handrail on steel balusters (K6)."""
-    im = new(w, h, N3)
-    speckle(im, (0, 0, w - 1, h - 1), [N2, N4], 0.15, h)
+def stair_flight(w=56, h=104, down=True):
+    """A straight flight in plan, drawn clean (owner, chat 2026-12-05): even terrazzo treads with a nosing line and a
+    riser shade every 8 px, a steel stringer and a wooden handrail on both sides (K6). Going up the treads stay light;
+    going down the far third steps one tone darker each band, into the floor below."""
+    im = new(w, h, N4)
     step = 8
-    for i, y in enumerate(range(0, h, step)):
-        shade = N2 if down else N4
-        R(im, 0, y + step - 2, w - 1, y + step - 1, shade if down else N2)
-        if down:   # going down: lower steps darker
-            if i > h // step // 2:
-                speckle(im, (0, y, w - 1, y + step - 3), [N2], 0.25, i)
-    R(im, w - 5, 0, w - 1, h - 1, N1)        # handrail side wall
-    for y in range(2, h, 6):
-        R(im, w - 6, y, w - 6, y + 3, N4)    # balusters
-    R(im, w - 4, 0, w - 2, h - 1, E2)        # wooden rail
-    R(im, w - 4, 0, w - 4, h - 1, E3)
+    n = h // step
+    for i in range(n):
+        y = i * step
+        tone = N4
+        if down and i >= n - n // 3:
+            tone = N3 if i < n - 2 else N2
+        R(im, 0, y, w - 1, y + step - 3, tone)
+        R(im, 0, y + step - 2, w - 1, y + step - 2, N2)     # nosing shadow
+        R(im, 0, y + step - 1, w - 1, y + step - 1, N3)     # riser
+    for x0 in (0, w - 5):                                    # stringer, balusters, wooden rail, both sides
+        R(im, x0, 0, x0 + 4, h - 1, N3)
+        R(im, x0, 0, x0, h - 1, N2)
+        R(im, x0 + 4, 0, x0 + 4, h - 1, N2)
+        for y in range(2, h, 6):
+            R(im, x0 + 1, y, x0 + 1, y + 2, N1)
+        R(im, x0 + 2, 0, x0 + 3, h - 1, E2)
+        R(im, x0 + 2, 0, x0 + 2, h - 1, E3)
     return im
 
 
 def stair_b_up(w=56):
-    """Tower B: a flight going up along the east wall, its top in the shadow of the floor above."""
+    """A flight going up along a tower wall; its head a plain landing band in the shade of the floor above."""
     im = stair_flight(w=w, h=104, down=False)
-    R(im, 0, 0, w - 6, 7, DS)
-    R(im, 0, 8, w - 6, 8, N1)
+    R(im, 5, 0, w - 6, 5, N3)
+    R(im, 5, 6, w - 6, 6, N2)
     return im
 
 
 def stair_b_down(w=56):
-    """Tower B on T2/T3: a flight going down along the east wall from its foot at the marker; the far steps sink into
-    the shade of the floor below."""
+    """A flight going down along a tower wall from its foot at the marker; the far steps sink a tone into the floor
+    below, ending in a soft shade band (no black block)."""
     im = stair_flight(w=w, h=104, down=True).transpose(Image.FLIP_TOP_BOTTOM)
-    R(im, 0, 0, w - 6, 11, DS)
-    R(im, 0, 12, w - 6, 12, N1)
+    R(im, 5, 0, w - 6, 7, N2)
+    R(im, 5, 8, w - 6, 8, N1)
     return im
 
 
-sprite("stair_b_up", stair_b_up(), "tower B: flight going up along the east wall")
-sprite("stair_b_down", stair_b_down(), "tower B: flight going down along the east wall")
+def stair_a_t1(w=56, h=40):
+    """Stair A on T1 (owner, chat 2026-12-05: the stair must be seen from the entrance): a short flight beside the
+    main entrance rising south into the shaft, its head a landing band at the south wall; compact, since the full
+    flight was too big (chat 2026-12-04). The green marker bar stands at its foot."""
+    im = stair_flight(w=w, h=h, down=False).transpose(Image.FLIP_TOP_BOTTOM)
+    R(im, 5, h - 6, w - 6, h - 1, N3)
+    R(im, 5, h - 7, w - 6, h - 7, N2)
+    return im
+
+
+sprite("stair_b_up", stair_b_up(), "stair tower: flight going up along the end wall")
+sprite("stair_b_down", stair_b_down(), "stair tower: flight going down along the end wall")
 sprite("stair_b_up_narrow", stair_b_up(52), "tower B on T2: the flight up beside the flight down")
 sprite("stair_b_down_narrow", stair_b_down(52), "tower B on T2: the flight down beside the flight up")
+sprite("stair_a_t1", stair_a_t1(), "T1 stair A: a short flight beside the main entrance (owner)")
 
 
-def folding_gate(open_=False):
-    w = 10 if open_ else 32
-    im = new(w, 42)
-    R(im, 0, 0, w - 1, 1, N1)
-    R(im, 0, 40, w - 1, 41, N1)
+def tile_stair_rail_v():
+    """The low plinth on the open side of a tower flight, under its handrail (replaces a dark low wall)."""
+    im = new(6, 16, N3)
+    R(im, 0, 0, 0, 15, N2)
+    R(im, 1, 0, 1, 15, N4)
+    return im
+
+
+sprite("tile_stair_rail_v", tile_stair_rail_v(), "stair tower: low plinth beside a flight")
+
+
+def stair_plate(label):
+    """Navy plate naming a stair, with a small up-and-down arrow, on the wall above the flight (a game convention)."""
+    w = 4 * len(label) + 3 + 8
+    im = new(w, 9)
+    R(im, 0, 0, w - 1, 8, OUT)
+    R(im, 1, 1, w - 2, 7, B1)
+    text(im, 2, 2, label, N4)
+    ax = w - 6                                       # arrow: up head, stem, down head
+    px(im, ax + 1, 1, N4)
+    R(im, ax, 2, ax + 2, 2, N4)
+    R(im, ax + 1, 3, ax + 1, 5, N4)
+    R(im, ax, 6, ax + 2, 6, N4)
+    px(im, ax + 1, 7, N4)
+    return im
+
+
+for _lab in ("A", "B", "C"):
+    sprite(f"plate_thang_{_lab.lower()}", stair_plate(f"THANG {_lab}"), f"plate of stair {_lab}")
+
+
+def door_mat(w=48, h=12):
+    """A dark mat just inside a way out, a light chevron pointing out (south): the door reads from across the hall."""
+    im = new(w, h, DS)
+    R(im, 0, 0, w - 1, 0, OUT)
+    R(im, 0, h - 1, w - 1, h - 1, OUT)
+    R(im, 0, 0, 0, h - 1, OUT)
+    R(im, w - 1, 0, w - 1, h - 1, OUT)
+    R(im, 2, 2, w - 3, h - 3, N1)
+    R(im, 3, 3, w - 4, h - 4, DS)
+    cx = w // 2
+    for k, y in enumerate(range(4, 8)):
+        R(im, cx - 4 + k, y, cx - 3 + k, y, N4)
+        R(im, cx + 2 - k, y, cx + 3 - k, y, N4)
+    return im
+
+
+sprite("entrance_mat", door_mat(), "mat inside a way out, chevron pointing out")
+
+
+def south_opening(w, open_=True):
+    """A doorway through the south wall, seen on the wall top: cyan jambs, a granite threshold and the paving
+    outside; open_=False shows a closed, locked steel folding gate across it (tower B, K8, K13)."""
+    im = new(w, 16, N3)
+    R(im, 0, 0, w - 1, 1, N2)                         # threshold
     if open_:
-        for x in range(0, w, 2):
-            R(im, x, 2, x, 39, N1 if x % 4 else N2)
+        R(im, 0, 2, w - 1, 15, N3)                    # paving outside, joints
+        for y in (6, 11):
+            R(im, 0, y, w - 1, y, N2)
+        for x in range(8, w, 16):
+            R(im, x, 2, x, 15, N2)
+        R(im, 0, 2, w - 1, 3, N1)                     # the shade under the lintel
     else:
-        for x in range(0, w, 4):
-            for y in range(2, 40):
+        R(im, 0, 2, w - 1, 15, DS)
+        for x in range(4, w - 4, 4):                  # closed lattice
+            for y in range(3, 14):
                 if (y // 4 + x // 4) % 2 == 0:
-                    px(im, x + (y % 4), y, N1)
-                    px(im, x + 3 - (y % 4), y, N2)
-    return outline(im)
+                    px(im, x + (y % 4), y, N2)
+                    px(im, x + 3 - (y % 4), y, N1)
+        R(im, 4, 3, w - 5, 3, N2)
+        R(im, 4, 13, w - 5, 13, N2)
+        cx = w // 2                                   # padlock
+        R(im, cx - 2, 7, cx + 1, 10, W3)
+        R(im, cx - 1, 5, cx, 6, N2)
+    for x0 in (0, w - 4):                             # cyan jambs
+        R(im, x0, 0, x0 + 3, 15, C2)
+        R(im, x0, 0, x0 + 1, 15, C3)
+    return im
 
 
-sprite("gate_folding_closed", folding_gate(False), "folding steel gate (K8, K13)")
-sprite("gate_folding_open", folding_gate(True))
-
-
-def poster():
-    im = new(14, 20, W3)
-    R(im, 1, 1, 12, 5, E1)
-    R(im, 2, 7, 11, 12, N4)
-    R(im, 2, 14, 7, 15, E1)
-    R(im, 2, 17, 10, 17, E1)
-    return outline(im)
-
-
-sprite("poster", poster(), "landing poster (K6)")
+sprite("south_entrance", south_opening(64), "T1 lobby: the main entrance in the south wall (owner, chat 2026-12-05)")
+sprite("south_street_door", south_opening(48), "tower C on T1: the door to the street, open (owner)")
+sprite("south_street_gate_locked", south_opening(48, open_=False), "tower B on T1: the street gate, closed and locked (K8, K13)")
 
 
 def bunting(w=128):
@@ -1443,16 +1518,28 @@ def courtyard_from_above(f, trees):
 
 def tower_walls(f, x0):
     """Tower B's walls and floor (K5-K8): the breeze-block end of the corridors, a WC door then louvres on the north
-    side, a store room door "Kho" on the south wall top (myuit: a WC and a Kho at this end, doors only)."""
+    side, a store room door "Kho" on the south wall top (myuit: a WC and a Kho at this end, doors only). The terrazzo
+    floor is framed by black granite bands where the corridors come in, as at the lobby (owner, chat 2026-12-05:
+    clean)."""
     put(f, "wall_breeze", x0, WALL_Y)
     put(f, "wall_wc_t1" if f == "T1" else "wall_wc", x0 + 32, WALL_Y)
     for k in range(2):
         put(f, "wall_louvre", x0 + 96 + 32 * k, WALL_Y)
     zone(f, "tile_terrazzo", x0, COR_Y, 160, SWALL_Y - COR_Y)
     zone(f, "tile_wallshade", x0, COR_Y, 160, 3)
+    tower_bands(f, x0)
     put(f, "wall_south_Kho_96", x0, SWALL_Y)
     zone(f, "tile_southcap", x0 + 96, SWALL_Y, 64, 16)
+    put(f, "plate_thang_b", x0 + 106, WALL_Y + 26)
     note(f, "infer", x0, WALL_Y, 160, 64, "WC, Kho cuối dãy: theo myuit (chỉ có cửa)")
+
+
+def tower_bands(f, gx):
+    """Black granite bands across both corridor mouths of a stair tower, at x gx (4 px)."""
+    top = PAR_Y + WIDEN if f == "T1" else UP_PAR_Y
+    bottom = SCOR_Y - WIDEN if f == "T1" else UP_SPAR_Y + 20
+    zone(f, "tile_granite_band", gx, COR_Y + 3, 4, top - COR_Y - 3)
+    zone(f, "tile_granite_band", gx, bottom, 4, SWALL_Y - bottom)
 
 
 def stair_tower_upper(f, kinds):
@@ -1462,34 +1549,32 @@ def stair_tower_upper(f, kinds):
     (K5-K8). kinds lists (sprite, marker, exit label) from west to east."""
     x0 = TOWER_X
     tower_walls(f, x0)
-    top = PAR_Y + WIDEN + 8                  # the flights: y 152-256, ending at x 1626 like T1
+    top = PAR_Y + WIDEN + 8
     right = x0 + 154
     for k, (name, marker, label) in enumerate(reversed(kinds)):
         w = SPRITES[name][0].width
         fx = right - w - k * (w + 4)
         put(f, name, fx, top)
-        zone(f, "tile_granite_v", fx - 6, top, 6, 104)          # low dark wall on its west side
+        zone(f, "tile_stair_rail_v", fx - 6, top, 6, 104)       # low rail on its west side
         put_bottom(f, marker, fx + w // 2 - 2 if len(kinds) > 1 else x0 + 126, top + 112)
         note(f, "exit", fx + 2, top + 96, w - 6, 16, label)
-    put(f, "poster", x0 + 140, WALL_Y + 26)
     note(f, "spawn", x0 + (126 if len(kinds) == 1 else 98) - 8, top + 140, 16, 16, "spawn thang B")
 
 
 def stair_tower_t1(f):
     """Tower B on T1 (K5-K8): breeze-block end of the corridors, louvre walls, one terrazzo floor linking both
-    corridors; the flight up runs along the east wall, closed at its foot by the same green bar as stair A (owner)."""
+    corridors; the flight up runs along the east wall, closed at its foot by the same green bar as stair A (owner).
+    The street gate in its south wall is drawn into the wall top, closed and locked."""
     x0 = TOWER_X
     tower_walls(f, x0)
-    top = PAR_Y + WIDEN + 8                  # the flight: y 152-256, x 1570-1626, a low wall on its open side
+    top = PAR_Y + WIDEN + 8                  # the flight: y 152-256, x 1570-1626, a low rail on its open side
     put(f, "stair_b_up", x0 + 98, top)
-    zone(f, "tile_granite_v", x0 + 92, top, 6, 104)        # low dark wall on its open side
+    zone(f, "tile_stair_rail_v", x0 + 92, top, 6, 104)
     put_bottom(f, "stair_gate_green", x0 + 126, top + 112)
     note(f, "exit", x0 + 102, top + 96, 48, 16, "Thang B lên tầng 2")
-    put(f, "poster", x0 + 140, WALL_Y + 26)
     note(f, "spawn", x0 + 118, top + 140, 16, 16, "spawn thang B")
-    put(f, "gate_folding_open", x0 + 114, SCOR_Y + 4)      # the street gate in the south wall: a folded leaf and
-    put(f, "gate_folding_closed", x0 + 124, SCOR_Y + 4)    # the closed, locked part (K8, K13)
-    note(f, "block", x0 + 114, SCOR_Y + 4, 42, 42, "Cửa xếp ra đường (khóa)")
+    put(f, "south_street_gate_locked", x0 + 104, SWALL_Y)
+    note(f, "block", x0 + 104, SWALL_Y - 8, 48, 24, "Cửa xếp ra đường (khóa)")
 
 
 def atrium(f, depth):
@@ -1577,11 +1662,21 @@ def build_t1(f="T1"):
         zone(f, "tile_granite_band", gx, SCOR_Y - WIDEN, 4, SWALL_Y - SCOR_Y + WIDEN)
     put(f, "sunpatch_lobby", 80, COR_Y + 3)   # daylight through the opening
     zone(f, "tile_southcap", 0, SWALL_Y, 320, 16)
-    note(f, "exit", 136, 336, 48, 16, "Thang A lên tầng 2")
-    note(f, "spawn", 152, 296, 16, 16, "spawn thang A")
-    put_bottom(f, "torii_gate", 160, 81)    # permanent torii in the entrance opening, under the flags (owner, K16)
-    # stair A opposite the torii (owner), marked only by a bar at the south wall: the closed green folding gate
-    put_bottom(f, "stair_gate_green", 160, SWALL_Y)
+    # the main entrance in the south wall on the torii's axis (owner, chat 2026-12-05): the player comes in from the
+    # road side beside the white stair tower and faces the torii, which stands at the back of the hall, towards the
+    # football pitch; a mat with a chevron marks the way out
+    put(f, "south_entrance", 128, SWALL_Y)
+    put(f, "entrance_mat", 136, SWALL_Y - 13)
+    note(f, "exit", 136, 336, 48, 16, "Ra campus (cửa chính)")
+    note(f, "spawn", 152, 292, 16, 16, "spawn cửa chính")
+    put_bottom(f, "torii_gate", 160, 81)    # permanent torii in the back opening, under the flags (owner, K16)
+    # stair A beside the entrance, on its left (the white tower east of the real entrance; owner): a short flight
+    # rising south into the shaft, the green bar at its foot, its plate on the wall top
+    put_bottom(f, "stair_a_t1", 64, SWALL_Y)
+    put_bottom(f, "stair_gate_green", 64, 316)
+    put(f, "plate_thang_a", 44, SWALL_Y + 4)
+    note(f, "exit", 40, 290, 48, 16, "Thang A lên tầng 2")
+    note(f, "spawn", 108, 292, 16, 16, "spawn thang A")
     # a hypostyle hall (360 photos "Sảnh tòa nhà C"): two lines of three stone columns either side of the aisle
     # x 104-216, rows of long desks between the columns and the walls, the aisle and the north band kept clear
     for cx in (88, 232):
@@ -1592,11 +1687,10 @@ def build_t1(f="T1"):
         put_bottom(f, "desk_long", 284, by)
     put_bottom(f, "tree_decor_orange", 304, 344)   # in the south-east corner, out of the walking lines
     put_bottom(f, "planter_palm", 18, 140)    # at the lobby's west edge, by the fish pond (360 photos "Hồ cá")
-    put_bottom(f, "bench_white", 56, 340)
     put_bottom(f, "bench_white", 264, 340)
     note(f, "zone", 0, COR_Y, 320, SWALL_Y - COR_Y, "Sảnh C, dưới giếng trời (K10, K11, ảnh 360 Sảnh tòa nhà C)")
-    note(f, "spawn", 152, 96, 16, 16, "spawn từ campus")
-    note(f, "exit", 136, COR_Y - 8, 48, 10, "Ra campus")
+    note(f, "spawn", 152, 96, 16, 16, "spawn từ cổng torii (phía sân bóng)")
+    note(f, "exit", 136, COR_Y - 8, 48, 10, "Ra cổng torii (phía sân bóng)")
     note(f, "exit", 24, COR_Y - 8, 32, 10, "Vào lớp CLC")
     note(f, "infer", 0, WALL_Y, 128, 64, "Cửa CLC: chưa xác minh")
     # rows; courtyard at ground level (360 photos "Sảnh tòa nhà C", "Hành lang tầng 1"): only greenery. By the lobby a
@@ -1664,47 +1758,95 @@ for f in ("T3", "T2", "T1"):
         item[1] += WING
 
 
+TOWER_C = 128   # stair tower C at the west end of the wing (owner, chat 2026-12-05), in the two bays without a room
+
+
+def stair_tower_c(f, kinds):
+    """Stair tower C at the west end (owner, chat 2026-12-05: a stair at the left end like tower B; the café end of
+    Tòa C on the campus). Drawn like tower B: louvre walls, a breeze-block screen where the corridors end, one terrazzo
+    floor framed by granite bands, the flights along the west wall with a low rail on their open side and the green
+    bar at their foot, the plate above. On T1 the flight up and the open door to the street in the south wall, towards
+    the café; on T2 the flight up (outer) beside the flight down; on T3 one flight down. kinds lists (sprite, marker,
+    exit label) from the west wall inward."""
+    for k in range(3):
+        put(f, "wall_louvre", 32 * k, WALL_Y)
+    put(f, "wall_breeze", 96, WALL_Y)
+    zone(f, "tile_terrazzo", 0, COR_Y, TOWER_C, SWALL_Y - COR_Y)
+    zone(f, "tile_wallshade", 0, COR_Y, TOWER_C, 3)
+    tower_bands(f, TOWER_C - 4)
+    zone(f, "tile_southcap", 0, SWALL_Y, TOWER_C, 16)
+    put(f, "plate_thang_c", 14, WALL_Y + 26)
+    top = PAR_Y + WIDEN + 8                  # the flights: y 152-256, like tower B
+    fx = 6
+    for name, marker, label in kinds:
+        w = SPRITES[name][0].width
+        put(f, name, fx, top)
+        zone(f, "tile_stair_rail_v", fx + w, top, 4 if len(kinds) > 1 and fx == 6 else 6, 104)   # its open side
+        put_bottom(f, marker, fx + w // 2, top + 112)
+        note(f, "exit", fx + (w - 48) // 2, top + 96, 48, 16, label)
+        fx += w + 4
+    if len(kinds) == 1:
+        note(f, "spawn", 26, top + 140, 16, 16, "spawn thang C")
+    else:
+        note(f, "spawn", 56, top + 140, 16, 16, "spawn thang C")
+    if f == "T1":
+        put(f, "south_street_door", 72, SWALL_Y)
+        put(f, "entrance_mat", 72, SWALL_Y - 13)
+        note(f, "exit", 72, 336, 48, 16, "Ra campus (phía quán cafe)")
+        note(f, "spawn", 88, 292, 16, 16, "spawn cửa thang C")
+
+
 def build_wing(f, floor_tile, ledge):
     zone(f, "tile_void", 0, 0, WING, WALL_Y)
     zone(f, floor_tile, 0, COR_Y, WING, PAR_Y - COR_Y)
     zone(f, "tile_wallshade", 0, COR_Y, WING, 3)
     zone(f, floor_tile, 0, SCOR_Y, WING, SWALL_Y - SCOR_Y)
     zone(f, "tile_wallshade", 0, SWALL_Y - 3, WING, 3)
+    c = TOWER_C
     if f == "T1":
         # T1 (owner): the fish pond and rockery lie between the wing corridors, left of the torii, on turf behind
         # flush black granite strips like the east courtyard (360 photos "Hồ cá", owner's video 3:05-3:12)
         zone(f, "tile_cream", 0, PAR_Y, WING, WIDEN)              # the wider T1 corridors
         zone(f, "tile_cream", 0, SCOR_Y - WIDEN, WING, WIDEN)
         yard0, yard1 = PAR_Y + WIDEN + 6, SCOR_Y - WIDEN - 6
-        zone(f, "tile_turf", 6, yard0, WING - 12, yard1 - yard0)
-        zone(f, "tile_granite_h", 6, PAR_Y + WIDEN, WING - 6, 6)
-        zone(f, "tile_granite_h", 6, yard1, WING - 6, 6)
+        zone(f, "tile_turf", c + 6, yard0, WING - c - 12, yard1 - yard0)
+        zone(f, "tile_granite_h", c, PAR_Y + WIDEN, WING - c, 6)
+        zone(f, "tile_granite_h", c, yard1, WING - c, 6)
+        zone(f, "tile_granite_v", c, yard0, 6, yard1 - yard0)
         zone(f, "tile_granite_v", WING - 6, yard0, 6, yard1 - yard0)
         put_bottom(f, "pond_rockery", 232, 276)
-        put_bottom(f, "palm", 84, 226)
-        put_bottom(f, "palm", 56, 266)
+        put_bottom(f, "palm", 340, 226)
+        put_bottom(f, "palm", 356, 268)
     else:
         # T2/T3 (owner, chat 2026-12-04): over the gallery parapets the T1 fish-pond yard below, seen from above like
         # the east courtyard: turf in the building's shade, the pond and rockery, palm and tree crowns
         zone(f, floor_tile, 0, PAR_Y, WING, WIDEN)               # the wider corridors
         zone(f, floor_tile, 0, SCOR_Y - WIDEN, WING, WIDEN)
-        zone(f, "tile_turf", 0, UP_PLATE_Y, WING, UP_SPAR_Y - UP_PLATE_Y)
-        zone(f, "tile_grass_shadow", 0, UP_PLATE_Y, WING, 20)
+        zone(f, "tile_turf", c, UP_PLATE_Y, WING - c, UP_SPAR_Y - UP_PLATE_Y)
+        zone(f, "tile_grass_shadow", c, UP_PLATE_Y, WING - c, 20)
         put_bottom(f, "pond_rockery", 232, UP_SPAR_Y)
-        for name, x, y in (("tree_top_b", 40, 176), ("tree_top_a", 300, 168), ("tree_top_b", 76, 214)):
+        for name, x, y in (("tree_top_b", 132, 176), ("tree_top_a", 300, 168), ("tree_top_b", 324, 214)):
             sh = "tree_shadow_a" if name == "tree_top_a" else "tree_shadow_b"
             put(f, sh, x + 8, y + SPRITES[name][0].height // 2 + 2)
             put(f, name, x, y)
-        for i in range(3):
+        for i in range(1, 3):
             put(f, ledge, 128 * i, UP_PAR_Y)
             put(f, ledge, 128 * i, UP_SPAR_Y)
+        zone(f, "tile_cap", c, UP_PAR_Y, 6, UP_SPAR_Y + 20 - UP_PAR_Y)
         zone(f, "tile_cap", WING - 6, UP_PAR_Y, 6, UP_SPAR_Y + 20 - UP_PAR_Y)
+    if f == "T1":
+        stair_tower_c(f, [("stair_b_up", "stair_gate_green", "Thang C lên tầng 2")])
+    elif f == "T2":
+        stair_tower_c(f, [("stair_b_up", "stair_gate_green", "Thang C lên tầng 3"),
+                          ("stair_b_down", "stair_gate_green_down", "Thang C xuống tầng 1")])
+    else:
+        stair_tower_c(f, [("stair_b_down", "stair_gate_green_down", "Thang C xuống tầng 2")])
     zone(f, "tile_cap", 0, COR_Y, 6, SWALL_Y - COR_Y)
-    x = 0
+    x = c
     for lab, w in WING_NORTH[f]:
         put(f, f"wall_bay_{lab}" if lab else ("wall_plain_t1" if f == "T1" else "wall_plain"), x, WALL_Y)
         x += w
-    x = 0
+    x = c
     for lab, w in WING_SOUTH[f]:
         if lab:
             put(f, f"wall_south_{lab}", x, SWALL_Y)
@@ -1712,15 +1854,15 @@ def build_wing(f, floor_tile, ledge):
             zone(f, "tile_southcap", x, SWALL_Y, w, 16)
         x += w
     n_edge, s_edge = PAR_Y + WIDEN + 2, SCOR_Y - WIDEN + 10
-    put_bottom(f, "planter", 120, n_edge)
+    put_bottom(f, "planter", 152, n_edge)
     put_bottom(f, "bench_blue", 200, n_edge)
     put_bottom(f, "planter", 250, s_edge)
     rooms = [lab for lab, _ in WING_NORTH[f] + WING_SOUTH[f] if lab]
-    note(f, "infer", 0, WALL_Y, WING, 64, "Cánh trước sảnh: " + ", ".join(sorted(rooms)) + " (theo myuit)")
+    note(f, "infer", c, WALL_Y, WING - c, 64, "Cánh trước sảnh: " + ", ".join(sorted(rooms)) + " (theo myuit)")
     if f == "T1":
-        note(f, "zone", 0, PAR_Y + WIDEN, WING, SCOR_Y - PAR_Y - 2 * WIDEN, "Hồ cá và hòn non bộ (chủ dự án; 360 Hồ cá, video 3:05)")
+        note(f, "zone", c, PAR_Y + WIDEN, WING - c, SCOR_Y - PAR_Y - 2 * WIDEN, "Hồ cá và hòn non bộ (chủ dự án; 360 Hồ cá, video 3:05)")
     else:
-        note(f, "zone", 0, UP_PAR_Y, WING, UP_SPAR_Y + 20 - UP_PAR_Y, "Nhìn xuống hồ cá và hòn non bộ (chủ dự án)")
+        note(f, "zone", c, UP_PAR_Y, WING - c, UP_SPAR_Y + 20 - UP_PAR_Y, "Nhìn xuống hồ cá và hòn non bộ (chủ dự án)")
 
 
 build_wing("T3", "tile_white", "parapet")

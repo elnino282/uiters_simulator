@@ -4703,6 +4703,24 @@ target_spawn = &"entrance"
 leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
 metadata/placement = "provisional (C1, PD-067): in the west opening of the open Tòa C lobby, just north of the loc_toa_c_door trigger. Leads into the Tòa C T1 lobby (PD-090), where the CLC door opens the classroom; the node keeps its name and subject_id (MeetRules). Which floor and room the CLC classroom is on is not verified (CAMPUS_REFERENCE.md)"
 
+[node name="ToaCCafeDoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(-366, -2191)
+subject_id = &"door_toa_c_cafe"
+prompt = "Vào Tòa C"
+target_level = &"level_toa_c_f1"
+target_spawn = &"street_c"
+leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
+metadata/placement = "owner (chat 2026-12-05): Tòa C has a way in opposite the café, at its east end; the door stands at the foot of the east stair tower (building_c_geometry_v01 stair_towers[2]) towards the Canteen (CafeVoi). Leads to the street door of stair tower C at the west end of the T1 floor. The exact spot is game-only (the nearest walkable point outside the footprint collision)."
+
+[node name="ToaCBackDoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(-66, -2103)
+subject_id = &"door_toa_c_back"
+prompt = "Vào Tòa C"
+target_level = &"level_toa_c_f1"
+target_spawn = &"torii"
+leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
+metadata/placement = "owner (chat 2026-12-05): the torii at the back of the Tòa C lobby can be entered from the football pitch side; the door stands outside the lobby's south face at the south_exit landmark (uit_building_c_landmarks_v01, hidden from the camera; PD-073 cuts the building open over the player). Leads under the torii on T1. The exact spot is game-only (the nearest walkable point outside the footprint collision)."
+
 [node name="BasketballCourts" type="Node2D" parent="World"]
 y_sort_enabled = true
 metadata/note = "Ném bóng entry points (G6a) at the two courts behind Tòa C, each at its Sign (the notice board on the court's west corner, owner 2026-12-02) (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional. The painted lines and hoop stands are BasketballCourtMarkings1/2 (display only)."
@@ -4786,6 +4804,14 @@ metadata/facing = Vector2(0, 1)
 position = Vector2(-210, -1884)
 metadata/facing = Vector2(0, 1)
 
+[node name="toa_c_cafe_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-380, -2201)
+metadata/facing = Vector2(-1, 0)
+
+[node name="toa_c_back_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-58, -2112)
+metadata/facing = Vector2(0, -1)
+
 [node name="XmasDecor" type="Node2D" parent="World/Landscape/SanCo"]
 y_sort_enabled = true
 script = ExtResource("g12_decor")
@@ -4812,7 +4838,7 @@ campus_map = NodePath("../HUD/CampusMap")
 net_lobby = NodePath("../World/NetLobby")
 readable_signs = [NodePath("../World/GateA/StoneSignReader")]
 spawns = NodePath("../World/Spawns")
-exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor")]
+exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
 play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1")]

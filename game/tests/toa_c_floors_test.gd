@@ -3,15 +3,19 @@ extends SceneTreeTest
 ## PD-090: the floors of Tòa C as levels. Tầng 1 is listed in the shell and shared (its box is the walkable floor, its
 ## entry the entrance spawn). Its doors lead to levels and spawns that exist; every spawn stands clear of walls and
 ## props, out of reach of the doors; a player-sized walk from the entrance reaches every spawn and every door; the
-## camera follows the player inside the drawn floor; a door's leads_to points guidance through it. The torii stands on
-## the way out and one flag image hangs over the lobby; the lobby has six stone columns and six long desks, the aisles
-## between the desk rows and the lanes along the columns stay walkable, nothing stands either side of the torii, stair
-## A is a green bar at the south wall with the floor either side open and its door up to T2 in front, the courtyard and
-## the fish pond yard stay closed and the palm planter by the pond leaves the lobby's north-west corner open; the wider
-## corridors stay clear past their planters and benches and the tower B flight is a wall with its door up at its foot
-## (the upper floors: toa_c_upper_floors_test.gd). The shell walks
-## campus -> T1 -> classroom -> T1 -> campus through the doors. On the server a member who enters the floor by
-## another door than the entrance is placed where it stands, not slid there from the entry.
+## camera follows the player inside the drawn floor; a door's leads_to points guidance through it. Three ways out
+## (owner, chat 2026-12-05): the main entrance in the lobby's south wall on the torii's axis is the way out and leads
+## back to the campus door the player came in by, the torii at the back of the hall leads out towards the football
+## pitch, the street door of stair tower C at the west end leads out towards the café; a player who comes in by the
+## main entrance or the street door faces into the building, one who comes in under the torii faces the hall. One flag
+## image hangs over the lobby; the lobby has six stone columns and six long desks, the aisles between the desk rows and
+## the lanes along the columns stay walkable, nothing stands either side of the torii or in front of the main entrance,
+## stair A is a short flight beside the entrance (a wall) with its door up to T2 at its green bar, the courtyard and the
+## fish pond yard stay closed and the palm planter by the pond leaves the lobby's north-west corner open; the wider
+## corridors stay clear past their planters and benches and the tower B and tower C flights are walls with their doors
+## up at their foot (the upper floors: toa_c_upper_floors_test.gd). The shell walks campus -> T1 -> classroom -> T1 ->
+## campus through the doors, and in and out by the café door and the back door. On the server a member who enters the
+## floor by another door than the entrance is placed where it stands, not slid there from the entry.
 
 const LEVEL := &"level_toa_c_f1"
 const FLOOR := "res://scenes/levels/toa_c/toa_c_f1.tscn"
@@ -70,7 +74,7 @@ func _test_layout() -> void:
 
 	var space := floor.get_world_2d().direct_space_state
 	var spawns := facade.spawns.get_children()
-	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["entrance", "clc_door", "stair_a", "stair_b"], "Four spawns: the entrance, the CLC door and the foot of each stair")
+	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["entrance", "torii", "clc_door", "stair_a", "stair_b", "stair_c", "street_c"], "Seven spawns: the main entrance, the torii, the CLC door, the foot of each stair and the tower C street door")
 	for marker: Marker2D in spawns:
 		check(WALK.has_point(marker.global_position) and _free_box(space, marker.global_position), "Spawn %s is on the floor, clear of walls and props" % marker.name)
 		for door in facade.exits:
@@ -84,7 +88,19 @@ func _test_layout() -> void:
 			check(facade_other.spawn_point(door.target_spawn) != null, "%s lands on a spawn that exists (%s)" % [door.name, door.target_spawn])
 			other.free()
 	var out := facade.exit_to(&"level_campus")
-	check(out != null and out.name == "ExitCampus" and out.prompt == "Ra ngoài", "The way out is under the torii")
+	check(out != null and out == facade.exits[0] and out.name == "ExitCampus" and out.prompt == "Ra ngoài", "The way out is the main entrance")
+	check(out != null and out.target_spawn == &"toa_c_door", "back to the campus door the player came in by")
+	var entrance := facade.spawn_point(&"entrance")
+	check(out != null and out.global_position.y > 330.0 and entrance.global_position.y > 280.0, "The main entrance and its spawn are at the lobby's south wall (owner)")
+	check_eq(entrance.get_meta(&"facing", Vector2.ZERO), Vector2(0, -1), "A player who comes in faces the torii at the back of the hall")
+	check(facade.player.global_position == entrance.global_position and facade.player.start_facing == Vector2(0, -1), "and the floor's own player starts there, facing it")
+	var back := floor.get_node("ExitTorii") as LevelExit
+	check(back != null and back.target_level == &"level_campus" and back.target_spawn == &"toa_c_back_door" and back.prompt == "Ra ngoài", "The torii leads out towards the football pitch")
+	check_eq(facade.spawn_point(&"torii").get_meta(&"facing", Vector2.ZERO), Vector2(0, 1), "and a player who comes in under it faces the hall")
+	var street := floor.get_node("ExitStreetC") as LevelExit
+	check(street != null and street.target_level == &"level_campus" and street.target_spawn == &"toa_c_cafe_door" and street.prompt == "Ra ngoài", "The tower C street door leads out towards the café")
+	check(street != null and street.global_position.x < 128.0 and street.global_position.y > 330.0, "in the south wall of tower C at the west end")
+	check_eq(facade.spawn_point(&"street_c").get_meta(&"facing", Vector2.ZERO), Vector2(0, -1), "and a player who comes in by it faces into the tower")
 	var clc := facade.exit_to(&"level_toa_c_classroom")
 	check(clc != null and clc.name == "ClcDoor" and clc.target_spawn == &"front_door", "The CLC door leads into the classroom")
 	check(clc != null and clc.subject_id == &"door_toa_c_classroom" and facade.play_spots.has(clc), "and is the floor's play spot, the meeting spot Lớp học")
@@ -94,6 +110,8 @@ func _test_layout() -> void:
 	check_eq(facade.exit_to(&"level_toa_c_f3"), up, "and guidance to T3 goes through it")
 	var up_b := floor.get_node("StairB") as LevelExit
 	check(up_b != null and up_b.target_level == &"level_toa_c_f2" and up_b.target_spawn == &"stair_b", "Stair B leads up to T2, onto its stair B")
+	var up_c := floor.get_node("StairC") as LevelExit
+	check(up_c != null and up_c.target_level == &"level_toa_c_f2" and up_c.target_spawn == &"stair_c" and up_c.prompt == "Lên tầng 2", "Stair C leads up to T2, onto its stair C")
 
 	# A player-sized walk from the entrance: every spawn and every door is reached.
 	var reached := _walk(space, facade.spawn_point(&"entrance").global_position)
@@ -105,15 +123,20 @@ func _test_layout() -> void:
 	check(not _reaches(reached, Vector2(232, 216), 24.0), "and so is the fish pond yard between the wing corridors (owner)")
 	check(_free_box(space, Vector2(424, 140)) and _reaches(reached, Vector2(424, 140), STEP * 1.5), "A player passes the palm planter at the lobby's north-west corner, by the pond")
 	check(_reaches(reached, Vector2(1576, 104), STEP * 1.5) and _reaches(reached, Vector2(40, 328), STEP * 1.5), "Both corridors reach the tower B landing and the far end of the wing")
+	# Tower C (owner): like tower B at the west end, its floor linking both corridors beside the flight.
+	check(_reaches(reached, Vector2(96, 200), STEP * 1.5) and _reaches(reached, Vector2(40, 104), STEP * 1.5), "The tower C floor is open beside its flight and at its landing")
+	check(not _reaches(reached, Vector2(34, 220), 4.0), "and its flight is a wall: the door at its foot takes the player up")
 	# Wider T1 corridors (owner): 64 px each, the planters and benches against the courtyard edge, the lanes clear.
 	for lane: Vector2 in [Vector2(946, 112), Vector2(1262, 104), Vector2(846, 320), Vector2(250, 320), Vector2(120, 112)]:
 		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the corridor past the planters and benches at %s" % lane)
 	# Tower B: one terrazzo floor, the flight up along the east wall closed at its foot by the green bar.
 	check(_reaches(reached, Vector2(1598, 276), STEP * 1.5) and _reaches(reached, Vector2(1520, 200), STEP * 1.5), "The tower B floor is open in front of the flight and beside it")
 	check(not _reaches(reached, Vector2(1598, 240), 4.0), "and its flight is a wall: the door at its foot takes the player up")
-	check(_reaches(reached, Vector2(544, 330), STEP * 1.5), "The aisle down the lobby reaches the stair A bar at the south wall")
-	for side: Vector2 in [Vector2(500, 330), Vector2(588, 330)]:
-		check(_free_box(space, side) and _reaches(reached, side, STEP * 1.5), "The lobby floor beside stair A is open at %s (the stair is only a bar, owner)" % side)
+	check(_reaches(reached, Vector2(544, 336), STEP * 1.5), "The aisle down the lobby reaches the main entrance at the south wall")
+	for side: Vector2 in [Vector2(500, 336), Vector2(588, 336)]:
+		check(_free_box(space, side) and _reaches(reached, side, STEP * 1.5), "The lobby floor beside the main entrance is open at %s" % side)
+	check(not _reaches(reached, Vector2(448, 336), 4.0), "Stair A's short flight beside the entrance is a wall: the door at its bar takes the player up")
+	check(_reaches(reached, Vector2(448, 296), STEP * 1.5), "and the floor in front of its bar is open")
 	# The lobby (360 photos): two lines of three stone columns, rows of long desks on both sides, a green gate on stair A.
 	var props_by_kind := {}
 	for prop in floor.get_node("World/Props").get_children():
@@ -126,16 +149,20 @@ func _test_layout() -> void:
 	for lane: Vector2 in [Vector2(454, 176), Vector2(454, 220), Vector2(454, 268), Vector2(634, 176), Vector2(634, 220), Vector2(634, 268)]:
 		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the lane between the desks and the columns at %s" % lane)
 	var gate := floor.get_node("World/Props/StairGateGreen1") as Node2D
-	check(gate != null and is_equal_approx(gate.global_position.x, 544.0) and absf(gate.global_position.y - 352.0) < 1.0, "The green folding gate stands as a bar across stair A at the south wall")
-	check(not _reaches(reached, Vector2(544, 350), 4.0), "and the bar is a wall: the door in front of it takes the player up")
+	check(gate != null and gate.global_position.distance_to(up.global_position) < 20.0 and gate.global_position.x < out.global_position.x - 64.0, "The green bar of stair A stands at its door, left of the main entrance (owner)")
+	var in_front := floor.get_node("World/Props").get_children().filter(func(n: Node) -> bool:
+		var at := (n as Node2D).global_position
+		return absf(at.x - out.global_position.x) < 48.0 and at.y > 280.0)
+	check_eq(in_front.map(func(n: Node) -> String: return String(n.name)), [], "Nothing stands in front of the main entrance")
 	var entrance_props := floor.get_node("World/Props").get_children().filter(func(n: Node) -> bool:
 		var at := (n as Node2D).global_position
 		return n.name != &"ToriiGate1" and at.x > 384.0 and at.x < 704.0 and at.y < 136.0)
 	check_eq(entrance_props.map(func(n: Node) -> String: return String(n.name)), [], "Nothing stands either side of the torii: the entrance stays open")
 
-	# The torii stands over the way out; the flag strings are one image above everyone.
+	# The torii stands over the back way out, on the axis of the main entrance; the flag strings are one image above everyone.
 	var torii := floor.get_node("World/Props/ToriiGate1") as Node2D
-	check(torii != null and is_equal_approx(torii.global_position.x, out.global_position.x) and torii.global_position.y <= WALK.position.y + 1.0, "The torii stands on the way out, in the wall line")
+	check(torii != null and back != null and is_equal_approx(torii.global_position.x, back.global_position.x) and torii.global_position.y <= WALK.position.y + 1.0, "The torii stands on the back way out, in the wall line")
+	check(torii != null and is_equal_approx(torii.global_position.x, out.global_position.x), "facing the main entrance across the hall")
 	var overhead := floor.get_node("Overhead") as Node2D
 	var flags := overhead.get_children()
 	check(flags.size() == 1 and flags[0] is Sprite2D and (flags[0] as Sprite2D).texture.resource_path.ends_with("toa_c_f1_flags_v01.png"), "One flag image hangs over the lobby")
@@ -209,8 +236,27 @@ func _test_shell_journey() -> void:
 	floor.exit_to(&"level_campus").interact(floor.player)
 	await ticks(3)
 	campus = host.facade()
-	check(campus != null and campus.level_id == &"level_campus", "and the torii leads out to the campus")
+	check(campus != null and campus.level_id == &"level_campus", "and the main entrance leads out to the campus")
 	check(campus != null and campus.player.global_position == campus.spawn_point(&"toa_c_door").global_position, "at the Tòa C door")
+	# The other two ways (owner): opposite the café into tower C, from the football pitch side under the torii.
+	for way: Array in [["ToaCCafeDoor", &"street_c", "ExitStreetC", &"toa_c_cafe_door", "the café door"],
+			["ToaCBackDoor", &"torii", "ExitTorii", &"toa_c_back_door", "the back door"]]:
+		campus = host.facade()
+		var outside: LevelExit = null
+		for d in campus.exits:
+			if d.name == way[0]:
+				outside = d
+		check(outside != null, "The campus has %s of Tòa C" % way[4])
+		if outside == null:
+			continue
+		outside.interact(campus.player)
+		await ticks(3)
+		floor = host.facade()
+		check(floor != null and floor.level_id == LEVEL and floor.player.global_position == floor.spawn_point(way[1]).global_position, "%s enters T1 at %s" % [way[4], way[1]])
+		(floor.get_parent().get_node(way[2]) as LevelExit).interact(floor.player)
+		await ticks(3)
+		campus = host.facade()
+		check(campus != null and campus.level_id == &"level_campus" and campus.player.global_position == campus.spawn_point(way[3]).global_position, "and %s leads back out to it" % way[2])
 	game.queue_free()
 	await ticks(1)
 
