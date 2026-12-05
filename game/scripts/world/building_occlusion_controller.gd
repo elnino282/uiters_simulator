@@ -4,8 +4,8 @@ extends Node
 ## the wall around the player by growing; nothing is blurred or half transparent (owner, 2026-11-28).
 ## Assigns one shared ShaderMaterial per building to its Upper*/Porch sprites (and single-sprite buildings such as
 ## Tòa A's building_07) at runtime without modifying generated CampusPixelArt.tscn or breaking PD-024..030 Y-sorting.
-## A building fades only when an opaque pixel of a sprite with pivot_y > player_feet_y actually covers the player's
-## 16x32 body, preventing false positives in front of buildings or inside concave courtyards (Tòa A, Tòa B, Tòa C).
+## The player window opens when an opaque pixel in front covers the player. A configured courtyard also opens a
+## fixed window in its own building while the player stands within its reveal polygons.
 
 signal occluded_changed(occluded: bool)
 
@@ -21,12 +21,20 @@ const BODY_SAMPLES: Array[Vector2] = [
 ]
 const BODY_RECT_OFFSET := Vector2(-8.0, -24.0)
 const BODY_RECT_SIZE := Vector2(16.0, 26.0)
+const COURTYARD_INNER_RATIO := 0.94
 
 @export var player: Node2D
 @export var building_roots: Array[NodePath] = []
 @export var single_sprites: Array[NodePath] = []
 @export var canopies: Array[CanopyFade] = []
 @export var silhouette: PlayerSilhouette
+@export var courtyard_building: Node2D
+@export var courtyard_center: Node2D
+@export var courtyard_reveal_polygons: Array[Polygon2D] = []
+@export_range(0.0, 320.0, 1.0) var courtyard_radius: float = 0.0
+@export var courtyard_window_offset: Vector2 = Vector2.ZERO
+@export var courtyard_radii_scale: Vector2 = Vector2.ONE
+@export var courtyard_east_taper: float = 0.0
 @export var fade_in_duration: float = 0.16
 @export var fade_out_duration: float = 0.22
 @export var body_center_offset: Vector2 = Vector2(0.0, -14.0)
@@ -85,15 +93,12 @@ func _step(delta: float, snap: bool) -> void:
 	for entry in _buildings:
 		var covered := _is_building_covering(entry, feet, body_rect)
 		entry["occluded"] = covered
-		if covered:
+		var courtyard_reveals_body := false
+		if entry["has_courtyard"] and courtyard_center != null:
+			courtyard_reveals_body = _step_courtyard(entry, feet, body_rect, delta, snap)
+		if covered and not courtyard_reveals_body:
 			any_building = true
-		var target := 1.0 if covered else 0.0
-		var linear: float = entry["linear"]
-		if snap:
-			linear = target
-		else:
-			var duration := fade_in_duration if covered else fade_out_duration
-			linear = move_toward(linear, target, delta / maxf(duration, 0.001))
+		var linear := _fade_progress(entry["linear"], covered and not courtyard_reveals_body, delta, snap)
 		entry["linear"] = linear
 		var eased := linear * linear * (3.0 - 2.0 * linear)
 		var prev_eased: float = entry["eased"]
@@ -111,6 +116,40 @@ func _step(delta: float, snap: bool) -> void:
 		occluded_changed.emit(_occluded)
 
 
+func _step_courtyard(entry: Dictionary, feet: Vector2, body_rect: Rect2, delta: float, snap: bool) -> bool:
+	if courtyard_radius <= 0.0:
+		return false
+	var center := courtyard_center.global_position
+	var on_reveal_polygon := false
+	if feet.distance_squared_to(center) <= courtyard_radius * courtyard_radius:
+		for polygon in courtyard_reveal_polygons:
+			if polygon != null and Geometry2D.is_point_in_polygon(polygon.to_local(feet), polygon.polygon):
+				on_reveal_polygon = true
+				break
+	var previous: float = entry["courtyard_linear"]
+	var linear := _fade_progress(previous, on_reveal_polygon, delta, snap)
+	entry["courtyard_linear"] = linear
+	if linear == 0.0 and previous == 0.0:
+		return false
+	var radius := courtyard_radius * smoothstep(0.0, 1.0, linear)
+	var mat := entry["material"] as ShaderMaterial
+	mat.set_shader_parameter(&"courtyard_center_world", center)
+	mat.set_shader_parameter(&"courtyard_open_radius", radius)
+	var scale := Vector2(maxf(courtyard_radii_scale.x, 0.01), maxf(courtyard_radii_scale.y, 0.01))
+	var clear_radii := scale * (radius * COURTYARD_INNER_RATIO)
+	var far_corner := (body_rect.get_center() - (center + courtyard_window_offset)).abs() + body_rect.size * 0.5
+	var norm := far_corner / clear_radii
+	return norm.length_squared() < 1.0
+
+
+func _fade_progress(current: float, opening: bool, delta: float, snap: bool) -> float:
+	var target := 1.0 if opening else 0.0
+	if snap:
+		return target
+	var duration := fade_in_duration if opening else fade_out_duration
+	return move_toward(current, target, delta / maxf(duration, 0.001))
+
+
 func _setup_buildings() -> void:
 	_buildings.clear()
 	for path in building_roots:
@@ -122,7 +161,7 @@ func _setup_buildings() -> void:
 			if child is Sprite2D and _is_upper_sprite(String(child.name)):
 				sprites.append(child as Sprite2D)
 		if not sprites.is_empty():
-			_register_building(String(root_node.name), sprites)
+			_register_building(String(root_node.name), sprites, root_node == courtyard_building)
 	for path in single_sprites:
 		var sprite := get_node_or_null(path) as Sprite2D
 		if sprite != null:
@@ -151,12 +190,18 @@ func _on_canopy_faded_changed(faded: bool) -> void:
 			occluded_changed.emit(_occluded)
 
 
-func _register_building(label: String, sprites: Array[Sprite2D]) -> void:
+func _register_building(label: String, sprites: Array[Sprite2D], has_courtyard: bool = false) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter(&"fade_strength", 0.0)
 	mat.set_shader_parameter(&"outer_radii", outer_radii)
 	mat.set_shader_parameter(&"inner_ratio", inner_ratio)
+	mat.set_shader_parameter(&"courtyard_open_radius", 0.0)
+	if has_courtyard:
+		mat.set_shader_parameter(&"courtyard_inner_ratio", COURTYARD_INNER_RATIO)
+		mat.set_shader_parameter(&"courtyard_window_offset", courtyard_window_offset)
+		mat.set_shader_parameter(&"courtyard_radii_scale", courtyard_radii_scale)
+		mat.set_shader_parameter(&"courtyard_east_taper", courtyard_east_taper)
 	var items: Array[Dictionary] = []
 	var bounds := Rect2()
 	var has_bounds := false
@@ -181,6 +226,8 @@ func _register_building(label: String, sprites: Array[Sprite2D]) -> void:
 		"linear": 0.0,
 		"eased": 0.0,
 		"occluded": false,
+		"has_courtyard": has_courtyard,
+		"courtyard_linear": 0.0,
 	})
 
 

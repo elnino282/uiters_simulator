@@ -55,6 +55,19 @@ func _test_nodes() -> void:
 	check(terrace.z_index < apron_c.z_index and terrace.z_index < apron_e.z_index,
 			"The terrace decal draws under the C and E aprons")
 	check(terrace.find_children("*", "CollisionObject2D").is_empty(), "The terrace itself has no collision")
+	var terrace_ext := link.get_node_or_null("TerraceNorthwestExt") as Polygon2D
+	check(terrace_ext != null and terrace_ext.z_index == terrace.z_index,
+			"TerraceNorthwestExt matches Terrace layer order")
+	if terrace_ext != null:
+		check_eq(terrace_ext.texture.resource_path, TERRACE_TEX, "TerraceNorthwestExt uses Terrace texture")
+		check(terrace_ext.find_children("*", "CollisionObject2D").is_empty(),
+				"TerraceNorthwestExt is display only")
+	var terrace_trim := link.get_node_or_null("TerraceNorthwestTrimPaving") as Polygon2D
+	check(terrace_trim != null and terrace_trim.z_index == terrace.z_index,
+			"TerraceNorthwestTrimPaving matches Terrace layer order")
+	var terrace_border := link.get_node_or_null("TerraceNorthwestBorder") as Line2D
+	check(terrace_border != null and terrace_border.z_index == terrace.z_index,
+			"TerraceNorthwestBorder matches Terrace layer order")
 	var fade := link.get_node("CanopyFade") as CanopyFade
 	var roof := fade.get_node("Roof") as Sprite2D
 	check_eq(fade.roof, roof, "CanopyFade fades the roof sprite")

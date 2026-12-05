@@ -1,8 +1,11 @@
 class_name InteractionPrompt
 extends Control
-## Floats the [E] key and the action label above the focused Interactable and follows the camera.
-## Shows only what show_target() is told (InteractionDetector focus); null hides it.
+## Floats the [E] (or custom key) badge and action label above the focused Interactable and follows the camera.
+## Shows only what show_target() is told (InteractionDetector focus); null hides it. Clicks/taps emit prompt_clicked.
 
+signal prompt_clicked
+
+const DEFAULT_KEY := "E"
 const KEY_PREFIX := "[E] "
 ## Screen safe margin (UI_STYLE §4).
 const SAFE_MARGIN := 8.0
@@ -20,15 +23,20 @@ const AVOID_GAP := 4.0
 ## HUD panels the prompt must not sit on (the room, the quest card, the clock, the chat). Wired in the scene.
 @export var avoid: Array[Control] = []
 const MARKER_GAP := 4.0
-## "[E] <action>"; the prefix is optional when writing. Lets previews show a sample without a target.
+## "[<key>] <action>"; the prefix is optional when writing. Lets previews show a sample without a target.
 @export var text: String:
 	get:
-		return KEY_PREFIX + _action
+		return "[%s] %s" % [_key_glyph, _action]
 	set(value):
-		_action = value.trim_prefix(KEY_PREFIX)
+		var prefix := "[%s] " % _key_glyph
+		if value.begins_with(prefix):
+			_action = value.trim_prefix(prefix)
+		else:
+			_action = value.trim_prefix(KEY_PREFIX)
 		_refresh_label()
 
 var touch_enabled: bool = false
+var _key_glyph: String = DEFAULT_KEY
 var _action: String = ""
 var _target: Interactable = null
 var _leaving: bool = false
@@ -37,12 +45,25 @@ var _lift: int = 0
 var _tween: Tween = null
 
 @onready var _key: Control = %Key
+@onready var _glyph: Label = %Glyph
 @onready var _tag: Label = %Tag
 
 
 func _ready() -> void:
 	hide()
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_refresh_label()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not visible or _leaving:
+		return
+	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
+			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var touch := event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed
+	if click or touch:
+		accept_event()
+		prompt_clicked.emit()
 
 
 func _process(_delta: float) -> void:
@@ -57,9 +78,11 @@ func show_target(target: Interactable, animate: bool = true) -> void:
 	var entering := not visible or _leaving
 	_target = target
 	_leaving = false
+	_key_glyph = target.display_key()
 	text = target.prompt
 	if entering:
 		_enter(animate)
+	_update_clickable(true)
 	_place()
 
 
@@ -85,6 +108,7 @@ func _leave(animate: bool) -> void:
 	if not visible or _leaving:
 		return
 	_stop_tween()
+	_update_clickable(false)
 	if not animate:
 		_on_left()
 		return
@@ -98,6 +122,7 @@ func _on_left() -> void:
 	hide()
 	_leaving = false
 	_target = null
+	_update_clickable(false)
 	_lift = 0
 
 
@@ -147,9 +172,15 @@ func set_touch_enabled(on: bool) -> void:
 	_refresh_label()
 
 
+func _update_clickable(active: bool) -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
+
+
 func _refresh_label() -> void:
 	if not is_node_ready():
 		return
+	if _glyph != null:
+		_glyph.text = _key_glyph
 	_key.visible = not touch_enabled
 	_tag.position.x = 0.0 if touch_enabled else 16.0
 	_tag.text = _action

@@ -1,0 +1,339 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
+[ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/confirm_level_exit.tscn" id="5_confirm_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/inspectable_spot.tscn" id="6_inspect"]
+[ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="7_presence"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_b/toa_b_g_ground_v01.png" id="8_ground"]
+[ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="9_camera"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="10_npc"]
+[ext_resource type="Resource" path="res://data/npcs/npc_toa_b_guard.tres" id="11_guard_def"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_b_up_f1.tres" id="12_up_dialogue"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_b_wc_f.tres" id="13_wc_f"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_b_wc_m.tres" id="14_wc_m"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_b_pccc.tres" id="15_pccc"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_b_cctv.tres" id="16_cctv"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/elevator_unit.tscn" id="p0_elevator"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/fire_pccc_set.tscn" id="p1_pccc"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/stair_gate_up.tscn" id="p2_stair"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/cctv_desk.tscn" id="p3_cctv"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/car_blue.tscn" id="p4_car_blue"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/car_cream.tscn" id="p5_car_cream"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/column_b.tscn" id="p6_column"]
+
+[sub_resource type="RectangleShape2D" id="Wall_North"]
+size = Vector2(1536, 80)
+
+[sub_resource type="RectangleShape2D" id="Wall_South"]
+size = Vector2(1536, 16)
+
+[sub_resource type="RectangleShape2D" id="Wall_West"]
+size = Vector2(16, 320)
+
+[sub_resource type="RectangleShape2D" id="Wall_East"]
+size = Vector2(16, 320)
+
+[node name="ToaBG" type="Node2D"]
+metadata/note = "Tòa B, tầng G (PD-091, reversed horizontal order): left -> right = stair 4, female WC 2, elevator 3 (+ PCCC/extinguisher), guard CCTV post + stair 3, elevator 2 (+ PCCC/extinguisher), stair 2, male WC, elevator 1 (+ PCCC/extinguisher), stair 1, female WC 1; vertically parked cars on Floor G; ONLY two campus exits, with front arrival landing at the RIGHT door (x=1208) and left door opposite Elevator 3 (x=496)."
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 1856.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.247059, 0.247059, 0.333333, 1)
+
+[node name="Ground" type="Sprite2D" parent="."]
+texture = ExtResource("8_ground")
+centered = false
+metadata/note = "Floor G reversed terrazzo hall, parking concrete zone, north utility alcoves and two south campus exits (toa_b_g_ground_v01)."
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="North" type="CollisionShape2D" parent="Walls"]
+position = Vector2(768, 40)
+shape = SubResource("Wall_North")
+
+[node name="South" type="CollisionShape2D" parent="Walls"]
+position = Vector2(768, 312)
+shape = SubResource("Wall_South")
+
+[node name="West" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8, 160)
+shape = SubResource("Wall_West")
+
+[node name="East" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1528, 160)
+shape = SubResource("Wall_East")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="StairGateUp4" parent="World/Props" instance=ExtResource("p2_stair")]
+position = Vector2(192, 84)
+
+[node name="ElevatorProp3" parent="World/Props" instance=ExtResource("p0_elevator")]
+position = Vector2(496, 86)
+
+[node name="FirePccc3" parent="World/Props" instance=ExtResource("p1_pccc")]
+position = Vector2(542, 88)
+
+[node name="CctvDesk" parent="World/Props" instance=ExtResource("p3_cctv")]
+position = Vector2(626, 114)
+
+[node name="StairGateUp3" parent="World/Props" instance=ExtResource("p2_stair")]
+position = Vector2(696, 84)
+
+[node name="ElevatorProp2" parent="World/Props" instance=ExtResource("p0_elevator")]
+position = Vector2(824, 86)
+
+[node name="FirePccc2" parent="World/Props" instance=ExtResource("p1_pccc")]
+position = Vector2(870, 88)
+
+[node name="StairGateUp2" parent="World/Props" instance=ExtResource("p2_stair")]
+position = Vector2(960, 84)
+
+[node name="ElevatorProp1" parent="World/Props" instance=ExtResource("p0_elevator")]
+position = Vector2(1208, 86)
+
+[node name="FirePccc1" parent="World/Props" instance=ExtResource("p1_pccc")]
+position = Vector2(1254, 88)
+
+[node name="StairGateUp1" parent="World/Props" instance=ExtResource("p2_stair")]
+position = Vector2(1344, 84)
+
+[node name="Car1" parent="World/Props" instance=ExtResource("p5_car_cream")]
+position = Vector2(824, 290)
+
+[node name="Car2" parent="World/Props" instance=ExtResource("p4_car_blue")]
+position = Vector2(1388, 290)
+
+[node name="Car3" parent="World/Props" instance=ExtResource("p4_car_blue")]
+position = Vector2(320, 290)
+
+[node name="ColumnB1" parent="World/Props" instance=ExtResource("p6_column")]
+position = Vector2(264, 176)
+
+[node name="ColumnB2" parent="World/Props" instance=ExtResource("p6_column")]
+position = Vector2(416, 176)
+
+[node name="ColumnB3" parent="World/Props" instance=ExtResource("p6_column")]
+position = Vector2(760, 176)
+
+[node name="ColumnB4" parent="World/Props" instance=ExtResource("p6_column")]
+position = Vector2(1024, 176)
+
+[node name="ColumnB5" parent="World/Props" instance=ExtResource("p6_column")]
+position = Vector2(1280, 176)
+
+[node name="NPCs" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="GuardCctv" parent="World/NPCs" instance=ExtResource("10_npc")]
+position = Vector2(580, 114)
+definition = ExtResource("11_guard_def")
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector2(1208, 254)
+start_facing = Vector2(0, -1)
+
+[node name="FloorCamera" type="Camera2D" parent="World/Player"]
+process_physics_priority = 100
+process_callback = 0
+script = ExtResource("9_camera")
+limit_left = 0
+limit_top = 0
+limit_right = 1536
+limit_bottom = 320
+metadata/note = "Follows the player inside the Tòa B Floor G bounds (PD-090/PD-091)."
+
+[node name="Presence" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("7_presence")
+metadata/note = "Room members on Tòa B tầng G (PD-050)."
+
+[node name="Locations" type="Node2D" parent="."]
+script = ExtResource("3_locations")
+metadata/note = "No tracked campus discovery triggers inside Tòa B Floor G."
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="entrance" type="Marker2D" parent="Spawns"]
+position = Vector2(1208, 254)
+metadata/facing = Vector2(0, -1)
+
+[node name="exit_elevator_3" type="Marker2D" parent="Spawns"]
+position = Vector2(496, 254)
+metadata/facing = Vector2(0, -1)
+
+[node name="stair_4" type="Marker2D" parent="Spawns"]
+position = Vector2(192, 134)
+metadata/facing = Vector2(0, 1)
+
+[node name="elevator_3" type="Marker2D" parent="Spawns"]
+position = Vector2(496, 138)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_3" type="Marker2D" parent="Spawns"]
+position = Vector2(696, 134)
+metadata/facing = Vector2(0, 1)
+
+[node name="elevator_2" type="Marker2D" parent="Spawns"]
+position = Vector2(824, 138)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_2" type="Marker2D" parent="Spawns"]
+position = Vector2(960, 134)
+metadata/facing = Vector2(0, 1)
+
+[node name="elevator_1" type="Marker2D" parent="Spawns"]
+position = Vector2(1208, 138)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_1" type="Marker2D" parent="Spawns"]
+position = Vector2(1344, 134)
+metadata/facing = Vector2(0, 1)
+
+[node name="WcFemale2" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(352, 84)
+subject_id = &"wc_toa_b_f2"
+prompt = "Xem WC Nữ"
+dialogue = ExtResource("13_wc_f")
+marker_height = 24.0
+
+[node name="Pccc3" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(542, 92)
+subject_id = &"pccc_toa_b_3"
+prompt = "Xem PCCC & bình chữa cháy"
+dialogue = ExtResource("15_pccc")
+marker_height = 38.0
+
+[node name="CctvMonitor" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(626, 118)
+subject_id = &"cctv_toa_b_g"
+prompt = "Xem camera giám sát"
+dialogue = ExtResource("16_cctv")
+marker_height = 34.0
+
+[node name="Pccc2" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(870, 92)
+subject_id = &"pccc_toa_b_2"
+prompt = "Xem PCCC & bình chữa cháy"
+dialogue = ExtResource("15_pccc")
+marker_height = 38.0
+
+[node name="WcMale" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(1080, 84)
+subject_id = &"wc_toa_b_m"
+prompt = "Xem WC Nam"
+dialogue = ExtResource("14_wc_m")
+marker_height = 24.0
+
+[node name="Pccc1" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(1254, 92)
+subject_id = &"pccc_toa_b_1"
+prompt = "Xem PCCC & bình chữa cháy"
+dialogue = ExtResource("15_pccc")
+marker_height = 38.0
+
+[node name="WcFemale1" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(1464, 84)
+subject_id = &"wc_toa_b_f1"
+prompt = "Xem WC Nữ"
+dialogue = ExtResource("13_wc_f")
+marker_height = 24.0
+
+[node name="ExitCampusFront" parent="." instance=ExtResource("4_exit")]
+position = Vector2(1208, 296)
+subject_id = &"door_toa_b_exit_front"
+prompt = "Ra ngoài"
+target_level = &"level_campus"
+target_spawn = &"toa_b_door"
+transition = true
+
+[node name="ExitCampusBack" parent="." instance=ExtResource("4_exit")]
+position = Vector2(496, 296)
+subject_id = &"door_toa_b_exit_back"
+prompt = "Ra ngoài"
+target_level = &"level_campus"
+target_spawn = &"toa_b_west_door"
+transition = true
+
+[node name="Stair4Up" parent="." instance=ExtResource("5_confirm_exit")]
+position = Vector2(192, 92)
+subject_id = &"stair_toa_b_4"
+prompt = "Lên lầu 1"
+dialogue = ExtResource("12_up_dialogue")
+target_level = &"level_toa_b_f1"
+target_spawn = &"stair_4"
+
+[node name="Elevator3Up" parent="." instance=ExtResource("5_confirm_exit")]
+position = Vector2(496, 96)
+subject_id = &"elevator_toa_b_3"
+prompt = "Lên lầu 1 (Thang máy 3)"
+dialogue = ExtResource("12_up_dialogue")
+target_level = &"level_toa_b_f1"
+target_spawn = &"elevator_3"
+
+[node name="Stair3Up" parent="." instance=ExtResource("5_confirm_exit")]
+position = Vector2(696, 92)
+subject_id = &"stair_toa_b_3"
+prompt = "Lên lầu 1"
+dialogue = ExtResource("12_up_dialogue")
+target_level = &"level_toa_b_f1"
+target_spawn = &"stair_3"
+
+[node name="Elevator2Up" parent="." instance=ExtResource("5_confirm_exit")]
+position = Vector2(824, 96)
+subject_id = &"elevator_toa_b_2"
+prompt = "Lên lầu 1 (Thang máy 2)"
+dialogue = ExtResource("12_up_dialogue")
+target_level = &"level_toa_b_f1"
+target_spawn = &"elevator_2"
+
+[node name="Stair2Up" parent="." instance=ExtResource("5_confirm_exit")]
+position = Vector2(960, 92)
+subject_id = &"stair_toa_b_2"
+prompt = "Lên lầu 1"
+dialogue = ExtResource("12_up_dialogue")
+target_level = &"level_toa_b_f1"
+target_spawn = &"stair_2"
+
+[node name="Elevator1Up" parent="." instance=ExtResource("5_confirm_exit")]
+position = Vector2(1208, 96)
+subject_id = &"elevator_toa_b_1"
+prompt = "Lên lầu 1 (Thang máy 1)"
+dialogue = ExtResource("12_up_dialogue")
+target_level = &"level_toa_b_f1"
+target_spawn = &"elevator_1"
+
+[node name="Stair1Up" parent="." instance=ExtResource("5_confirm_exit")]
+position = Vector2(1344, 92)
+subject_id = &"stair_toa_b_1"
+prompt = "Lên lầu 1"
+dialogue = ExtResource("12_up_dialogue")
+target_level = &"level_toa_b_f1"
+target_spawn = &"stair_1"
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+script = ExtResource("1_facade")
+level_id = &"level_toa_b_g"
+player = NodePath("../World/Player")
+detector = NodePath("../World/Player/InteractionDetector")
+hint_sensor = NodePath("../World/Player/InteractionHintSensor")
+locations = NodePath("../Locations")
+npcs = NodePath("../World/NPCs")
+presence = NodePath("../World/Presence")
+spawns = NodePath("../Spawns")
+exits = [NodePath("../ExitCampusFront"), NodePath("../ExitCampusBack"), NodePath("../Stair4Up"), NodePath("../Elevator3Up"), NodePath("../Stair3Up"), NodePath("../Elevator2Up"), NodePath("../Stair2Up"), NodePath("../Elevator1Up"), NodePath("../Stair1Up")]
+camera = NodePath("../World/Player/FloorCamera")
+metadata/note = "Shell facade for Tòa B tầng G (PD-091, reversed order): exits[0] is the RIGHT entry doorway (x=1208, opposite Elevator 1); ExitCampusBack is the LEFT doorway opposite Elevator 3 (x=496 -> toa_b_west_door)."

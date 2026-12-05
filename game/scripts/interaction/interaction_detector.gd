@@ -29,7 +29,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"interact") and request_interaction():
+	if focus == null or not enabled:
+		return
+	var action := focus.interact_action if not focus.interact_action.is_empty() else &"interact"
+	if event.is_action_pressed(action) and request_interaction():
 		get_viewport().set_input_as_handled()
 
 

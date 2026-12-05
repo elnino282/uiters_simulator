@@ -11,6 +11,8 @@ signal exit_requested(level_id: StringName, spawn_id: StringName)
 ## Levels reached through `target_level` (PD-090): the campus door of Tòa C leads to its floors and the classroom.
 ## LevelFacade.exit_to() uses it to point at this door from afar.
 @export var leads_to: Array[StringName] = []
+## Plays the shell's stepped shutter curtain across this transition when true (PD-091).
+@export var transition: bool = false
 
 
 func interact(actor: Node2D) -> void:

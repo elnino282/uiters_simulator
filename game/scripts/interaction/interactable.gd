@@ -22,6 +22,14 @@ enum Hint { TALK, LOOK }
 @export var show_hint: bool = true
 ## Height above the origin where hints and guidance markers sit (the top of the sprite).
 @export var marker_height: float = 16.0
+## InputMap action that triggers this target (default `interact` = E; `interact_alt` = O for Tòa B, PD-091).
+@export var interact_action: StringName = &"interact"
+## Badge letter shown on the prompt; empty uses "E".
+@export var key_label: String = ""
+
+
+func display_key() -> String:
+	return key_label if not key_label.is_empty() else "E"
 
 
 func _ready() -> void:

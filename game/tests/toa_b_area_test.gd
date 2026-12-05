@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_b_area_test.gd
 ## The Tòa B area on the real main scene (PD-024): the generated draft is hidden, the v02 art is a base layer under
 ## the player plus one Y-sorted upper sprite per block at that block's ground pivot, the building keeps the Phase 01
-## footprint collision, and the convex door and the plaza lobby are reachable and registered as locations.
+## footprint collision, and the convex door, stage court and plaza lobby are reachable.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const ART := "res://assets/campus/buildings/uit_building_b_v03.png"
@@ -35,6 +35,7 @@ func run_tests() -> void:
 	_test_collision()
 	_test_locations()
 	_test_paths_are_clear()
+	_test_stage_court()
 	_test_imports()
 	check(true, "Ran to the end")
 	current_scene.queue_free()
@@ -70,12 +71,14 @@ func _test_layers() -> void:
 		check_eq(sprite.texture.resource_path, PROPS, "%s uses the props atlas" % decal)
 	var whole := PackedStringArray()
 	for node in set.find_children("*", "CanvasItem", true, false):
+		if node is CollisionShape2D:
+			continue
 		var item := node as Node2D
 		if item != null and item.global_position != item.global_position.round():
 			whole.append(String(item.get_path()))
 		if node is Sprite2D and (node as Sprite2D).offset != (node as Sprite2D).offset.round():
 			whole.append(String(node.get_path()) + " offset")
-	check_eq(whole, PackedStringArray(), "Every Tòa B node sits on whole pixels")
+	check_eq(whole, PackedStringArray(), "The Tòa B drawing anchors sit on whole pixels")
 
 
 func _test_collision() -> void:
@@ -116,10 +119,128 @@ func _test_paths_are_clear() -> void:
 	var lobby := locations.get_location_anchor(&"loc_toa_b_lobby").global_position
 	# from the open grass south of the door, straight up to it
 	_walk([door + Vector2(0, 90), door], "convex door")
-	# around the open (north-east) side of the ring into the plaza, then to the lobby
+	# around the landscaped court on the open north-east side, then to the lobby
 	var outside := CENTER + Vector2.from_angle(deg_to_rad(285.0)) * (R_OUT + 70.0)
-	var inside := CENTER + Vector2.from_angle(deg_to_rad(285.0)) * 90.0
-	_walk([outside, inside, lobby], "plaza lobby")
+	_walk([outside, Vector2(-682, -2005), Vector2(-740, -1940), Vector2(-740, -1910),
+			Vector2(-704, -1844), Vector2(-712, -1786), Vector2(-771, -1748), Vector2(-847, -1706), lobby], "plaza lobby")
+
+
+func _test_stage_court() -> void:
+	var court := main.get_node("World/ToaB/StageCourt") as Node2D
+	var center := court.global_position
+	check_eq(center, CENTER.round(), "The court and stairs share the building arc center at pixel precision")
+	var stage := court.get_node("Ground/StageDeck") as Polygon2D
+	check_eq(stage.global_position - center, Vector2(-5, -3), "The stage follows the model floor instead of the building arc center")
+	var planted_rim := court.get_node("StageRim") as Node2D
+	var planted_bed := court.get_node("Ground/PlantingBed") as Polygon2D
+	check_eq(planted_bed.global_position - stage.global_position, Vector2(0, -4),
+			"The planting is slightly farther towards the open end of the yard")
+	check_eq(planted_rim.global_position, planted_bed.global_position,
+			"The planted rim collision follows the planted bed")
+	check_eq(planted_rim.global_rotation, planted_bed.global_rotation,
+			"The rim collision turns with the hedge toward the east side of the stage")
+	var stage_walk := court.get_node("Ground/StageWalk") as Polygon2D
+	check_eq(stage_walk.global_position, stage.global_position, "The circular paving follows the stage center")
+	check(absf(stage_walk.polygon[0].length() - 126.0) < 0.5, "The paved court reaches the model's 126 px stair foot")
+	for angle: float in [0.0, 90.0, 180.0, 270.0]:
+		var direction := Vector2.from_angle(deg_to_rad(angle))
+		check(Geometry2D.is_point_in_polygon(direction * 123.0, stage_walk.polygon),
+				"The circular paving is continuous around the stage")
+	var side_path: Array[Vector2] = [center + Vector2(200, 289), center + Vector2(161, 224),
+			center + Vector2(81, 77), center + Vector2(30, 65), stage.global_position]
+	_walk(side_path, "sidewalk along the east wall to the stage")
+	var landing_art := court.get_node("Ground/BuildingLanding") as Polygon2D
+	var south_lip := landing_art.polygon[landing_art.polygon.size() >> 2]
+	check(absf((south_lip - Vector2(-5, -3)).length() - 194.0) <= 0.2,
+			"The middle of the landing follows the model stair arc")
+	var circuit: Array[Vector2] = []
+	for i in range(25):
+		circuit.append(stage.global_position + Vector2.from_angle(TAU * float(i % 24) / 24.0) * 82.0)
+	_walk(circuit, "ring walkway")
+	_walk([center + Vector2(96, -174), center + Vector2(38, -112), center + Vector2(38, -80),
+			center + Vector2(78, -24), center + Vector2(78, 16), center + Vector2(72, 42)],
+			"ring walkway from the north-east approach")
+	_walk([center + Vector2(-138, 54), center + Vector2(-107, 64), center + Vector2(-61, 34)],
+			"ring walkway from the west side of the court")
+	_walk([stage.global_position + Vector2(0, 90), stage.global_position], "stage from its curved steps")
+	var box := RectangleShape2D.new()
+	box.size = PLAYER_BOX
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = box
+	query.collision_mask = WORLD_LAYER
+	query.transform = Transform2D(0.0, stage.global_position + Vector2(0, -90))
+	query.motion = Vector2(0, 90)
+	var space := main.get_world_2d().direct_space_state
+	check(space.cast_motion(query)[0] < 1.0, "The planted rim blocks cutting across the back of the stage")
+	var east_rim := Vector2.from_angle(deg_to_rad(25.0)) * 90.0
+	query.transform = Transform2D(0.0, stage.global_position + east_rim)
+	query.motion = -east_rim
+	check(space.cast_motion(query)[0] < 1.0, "The planted rim wraps around the east edge of the stage")
+
+	var facade := main.get_node("LevelFacade") as LevelFacade
+	var stair_foot := center + Vector2(0, 107)
+	var landing := center + Vector2(-6, 181)
+	_test_building_treads(court)
+	check(Geometry2D.is_point_in_polygon(Vector2(-184, -55), landing_art.polygon),
+			"The wide western stairs join the first-floor landing")
+	_walk([stair_foot, landing], "front stairs from the circular walk to the first floor")
+	_walk([center + Vector2(5, 81), center + Vector2(4, 99), center + Vector2(18, 115),
+			center + Vector2(22, 174)], "flared east side of the staircase")
+	_walk([center + Vector2(-85, -60), center + Vector2(-120, -72), center + Vector2(-146, -82)],
+			"extended west side of the staircase")
+	var lobby := facade.locations.get_location_anchor(&"loc_toa_b_lobby").global_position
+	_walk([landing, center + Vector2(-104, 134), lobby], "first-floor landing through the west platform to the lobby")
+	query.transform = Transform2D(0.0, landing)
+	query.motion = Vector2(0, 40)
+	check(space.cast_motion(query)[0] < 1.0, "The building wall still blocks walking beyond the landing")
+
+	var ground_overlay := court.get_node_or_null("GroundOverlay") as Node2D
+	check(ground_overlay != null and ground_overlay.z_index == -48,
+			"StageCourt/GroundOverlay sits at z -48 above CampusGroundV02")
+	if ground_overlay != null:
+		check(ground_overlay.find_children("*", "CollisionObject2D", true, false).is_empty(),
+				"GroundOverlay is display only")
+		for patch in ["EseWalkwayPaving", "NorthLawnExt", "EastLawnExt"]:
+			check(ground_overlay.get_node_or_null(patch) is Polygon2D,
+					"GroundOverlay includes %s" % patch)
+
+	_walk([center + Vector2(104, -180), center + Vector2(36, -110), center + Vector2(36, -92)],
+			"NE walkway entrance is clear between the bench arcs")
+
+	var court_seats := facade.bench_seats.seats().filter(
+			func(seat: Interactable) -> bool: return court.is_ancestor_of(seat))
+	check_eq(court_seats.size(), 18, "The nine curved-row benches each have two seats")
+	for seat: Interactable in court_seats:
+		var stand_at := seat.global_position + BenchSeats.STAND_OFFSET
+		query.transform = Transform2D(0.0, stand_at)
+		query.motion = Vector2.ZERO
+		var hits := space.intersect_shape(query, 1)
+		var obstacle := "" if hits.is_empty() else str((hits[0].collider as Node).get_path())
+		check(hits.is_empty(), "Getting up from %s leaves room for the player (%s)" % [seat.get_path(), obstacle])
+
+
+func _test_building_treads(court: Node2D) -> void:
+	var base := court.get_node("Ground/BuildingStairBase") as Polygon2D
+	var station_count := base.polygon.size() >> 1
+	var tread_count := 8
+	var arc_center := (court.get_node("Ground/StageWalk") as Polygon2D).position
+	var inner_radius := base.polygon[-1].distance_to(arc_center)
+	var outer_radius := base.polygon[0].distance_to(arc_center)
+	for step in range(tread_count):
+		var strip := court.get_node("Ground/BuildingTread%d" % (step + 1)) as Polygon2D
+		check_eq(strip.polygon.size(), base.polygon.size(), "Every tread spans the full stair fan")
+		for station: int in [0, 1, station_count >> 2, station_count >> 1, (station_count * 3) >> 2,
+				station_count - 2, station_count - 1]:
+			var foot := base.polygon[base.polygon.size() - 1 - station]
+			var top := base.polygon[station]
+			var inner := strip.polygon[strip.polygon.size() - 1 - station]
+			var expected_radius := lerpf(inner_radius, outer_radius, float(step) / tread_count) + 0.95
+			check(absf(inner.distance_to(arc_center) - expected_radius) < 0.2,
+					"Tread %d has an aligned, evenly spaced nosing at station %d" % [step + 1, station])
+			if station > 0 and station < station_count - 1:
+				var middle := foot.lerp(top, (float(step) + 0.5) / tread_count)
+				check(Geometry2D.is_point_in_polygon(middle, strip.polygon),
+						"Tread %d continues through station %d" % [step + 1, station])
 
 
 func _walk(points: Array[Vector2], label: String) -> void:
@@ -129,6 +250,9 @@ func _walk(points: Array[Vector2], label: String) -> void:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = box
 	query.collision_mask = WORLD_LAYER
+	for point in points:
+		query.transform = Transform2D(0.0, point)
+		check(space.intersect_shape(query, 1).is_empty(), "A player can stand at %s on the %s route" % [point.round(), label])
 	for index in points.size() - 1:
 		query.transform = Transform2D(0.0, points[index])
 		query.motion = points[index + 1] - points[index]

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_b_fire_pccc_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Tòa B wall PCCC fire alarm box and emergency fire extinguisher prop, bottom-centre anchor.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 24,
+    "height": 38,
+    "frame_width": 24,
+    "frame_height": 38
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after owner approval of toa_b_interior_plan.md (2026-12-06); no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_b/prop_toa_b_fire_pccc_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 38,
+        "frame_width": 24,
+        "frame_height": 38
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_b/props/fire_pccc_set.tscn"
+  ]
+}

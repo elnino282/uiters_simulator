@@ -6,6 +6,8 @@
 script = ExtResource("1_shared")
 bounds = Dictionary[StringName, Rect2]({
 &"level_toa_a": Rect2(-192, -96, 384, 208),
+&"level_toa_b_f1": Rect2(16, 80, 1504, 224),
+&"level_toa_b_g": Rect2(16, 80, 1504, 224),
 &"level_toa_c_classroom": Rect2(-112, -144, 224, 304),
 &"level_toa_c_f1": Rect2(6, 80, 1620, 272),
 &"level_toa_c_f2": Rect2(6, 80, 1620, 272),
@@ -13,9 +15,11 @@ bounds = Dictionary[StringName, Rect2]({
 })
 entries = Dictionary[StringName, Vector2]({
 &"level_toa_a": Vector2(0, 72),
+&"level_toa_b_f1": Vector2(1208, 138),
+&"level_toa_b_g": Vector2(1208, 254),
 &"level_toa_c_classroom": Vector2(-96, -120),
 &"level_toa_c_f1": Vector2(544, 300),
 &"level_toa_c_f2": Vector2(544, 304),
 &"level_toa_c_f3": Vector2(544, 304)
 })
-metadata/note = "level_toa_a: the Floor rect and the `entrance` spawn of scenes/levels/toa_a_interior.tscn (game-only greybox, CAMPUS_REFERENCE.md). level_toa_c_classroom (C1, PD-067): the Floor rect and the `front_door` spawn of scenes/levels/toa_c_classroom.tscn (game-only greybox). level_toa_c_f1 (PD-090): the walkable box between the walls of scenes/levels/toa_c/toa_c_f1.tscn and its `entrance` spawn; level_toa_c_f2 and level_toa_c_f3: the same box on toa_c_f2.tscn and toa_c_f3.tscn and their `stair_a` spawn. A player arriving by another door is placed by its first position (NetServer)."
+metadata/note = "level_toa_a: the Floor rect and the `entrance` spawn of scenes/levels/toa_a_interior.tscn (game-only greybox, CAMPUS_REFERENCE.md). level_toa_c_classroom (C1, PD-067): the Floor rect and the `front_door` spawn of scenes/levels/toa_c_classroom.tscn (game-only greybox). level_toa_c_f1 (PD-090): the walkable box between the walls of scenes/levels/toa_c/toa_c_f1.tscn and its `entrance` spawn; level_toa_c_f2 and level_toa_c_f3: the same box on toa_c_f2.tscn and toa_c_f3.tscn and their `stair_a` spawn. level_toa_b_g and level_toa_b_f1 (PD-091): the walkable box of scenes/levels/toa_b/toa_b_g.tscn and toa_b_f1.tscn. A player arriving by another door is placed by its first position (NetServer)."
