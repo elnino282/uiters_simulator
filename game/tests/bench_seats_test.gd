@@ -6,6 +6,7 @@ extends SceneTreeTest
 ## bubble can last longer for people seated together.
 
 const PLAYER := "res://scenes/player/player.tscn"
+const BENCH := "res://scenes/campus/gate_demo/props/uit_bench.tscn"
 const OVERHEAD := "res://scenes/ui/overhead_labels.tscn"
 const CAMPUS := "res://scenes/main/main.tscn"
 
@@ -20,7 +21,7 @@ func run_tests() -> void:
 func _test_seats() -> void:
 	var world := Node2D.new()
 	root.add_child(world)
-	var bench := Node2D.new()
+	var bench := (load(BENCH) as PackedScene).instantiate() as StaticBody2D
 	bench.position = Vector2(100, 100)
 	world.add_child(bench)
 	var player := (load(PLAYER) as PackedScene).instantiate() as Player
@@ -39,6 +40,9 @@ func _test_seats() -> void:
 	check(not seats.sit(made[0]) and not player.is_sitting(), "A seat someone holds is left alone")
 	made[1].interact(player)
 	check(player.is_sitting() and seats.is_seated() and player.global_position == made[1].global_position, "[E] on a free seat sits the player on it")
+	# A physics tick can run before the deferred collision disable takes effect.
+	player._physics_process(1.0 / 60.0)
+	check_eq(player.global_position, made[1].global_position, "A seated player stays on the bench during that tick")
 	check(player.paperdoll().position.y == -BenchSeats.RAISE, "raised onto the bench")
 	check_eq(changes, [[true]], "and tells the room")
 	check(not seats.sit(made[0]), "A seated player does not sit again")

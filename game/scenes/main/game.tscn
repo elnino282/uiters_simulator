@@ -39,6 +39,8 @@
 [ext_resource type="Resource" path="res://data/levels/level_toa_c_f1.tres" id="p3_level_toa_c_f1"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_c_f2.tres" id="p4_level_toa_c_f2"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_c_f3.tres" id="p5_level_toa_c_f3"]
+[ext_resource type="Resource" path="res://data/levels/level_toa_b_g.tres" id="p91_level_toa_b_g"]
+[ext_resource type="Resource" path="res://data/levels/level_toa_b_f1.tres" id="p91_level_toa_b_f1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/wardrobe_screen.tscn" id="31_wardrobe"]
 [ext_resource type="Resource" path="res://data/items/item_headband.tres" id="32_item_headband"]
 [ext_resource type="Resource" path="res://data/items/item_headphones.tres" id="33_item_headphones"]
@@ -69,8 +71,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/celebration.tscn" id="g12_celebration"]
 [ext_resource type="Resource" path="res://data/items/item_catalog.tres" id="v03_item_catalog"]
 [ext_resource type="Script" path="res://scripts/ui/bubble_arranger.gd" id="chat_arranger"]
+[ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="p91_transition"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "invite_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "bubble_arranger")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "invite_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -98,11 +101,12 @@ player_picker = NodePath("PlayerPicker")
 bubble_arranger = NodePath("BubbleArranger")
 reward_dialog = NodePath("HUD/RewardDialog")
 celebration = NodePath("HUD/Celebration")
+scene_transition = NodePath("HUD/SceneTransition")
 metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Net and the gameplay HUD outlive levels; LevelHost holds the active level (the campus, main.tscn, the Tòa A interior or the Tòa C classroom; the campus stays cached while inside, PD-049)."
 
 [node name="LevelHost" type="Node" parent="."]
 script = ExtResource("2_level_host")
-levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a"), ExtResource("31_level_toa_c_classroom"), ExtResource("p3_level_toa_c_f1"), ExtResource("p4_level_toa_c_f2"), ExtResource("p5_level_toa_c_f3")])
+levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a"), ExtResource("31_level_toa_c_classroom"), ExtResource("p3_level_toa_c_f1"), ExtResource("p4_level_toa_c_f2"), ExtResource("p5_level_toa_c_f3"), ExtResource("p91_level_toa_b_g"), ExtResource("p91_level_toa_b_f1")])
 
 [node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast")]
 script = ExtResource("4_gameplay")
@@ -202,6 +206,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 metadata/note = "Minigame screens (G6, BasketballWiring): above the room HUD and wardrobe, below the pause menu."
+
+[node name="SceneTransition" parent="HUD" instance=ExtResource("p91_transition")]
+metadata/note = "Opaque stepped pixel shutter curtain on doors that request a transition (PD-091)."
 
 [node name="ConnectionScreen" parent="HUD" instance=ExtResource("36_connection")]
 metadata/note = "Server unreachable or connection lost (audit 2026-11-24): above the minigames, so it shows whatever was open."

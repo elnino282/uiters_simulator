@@ -96,12 +96,16 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 | `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the main entrance (`entrance`, `exits[0]`) and the torii (`torii`), both back to the campus, the CLC door, both corridors, stairs A, B and C up to T2, tower C's street door (`street_c`) to the campus; the camera follows the player |
 | `level_toa_c_f2` | `scenes/levels/toa_c/toa_c_f2.tscn` | Tòa C tầng 2 (PD-090): shared; the gallery around the atrium, both corridors, stairs A, B and C down to T1 and up to T3; entry at stair A |
 | `level_toa_c_f3` | `scenes/levels/toa_c/toa_c_f3.tscn` | Tòa C tầng 3 (PD-090): shared; the loggia and gallery around the atrium, both corridors, stairs A, B and C down to T2; entry at stair A |
+| `level_toa_b_g` | `scenes/levels/toa_b/toa_b_g.tscn` | Tòa B tầng G (PD-091): shared; vertically parked cars, stairs, elevators, WCs, fire alarm cabinets and the CCTV guard `npc_toa_b_guard` along the north wall (order: `CAMPUS_REFERENCE.md`, Tòa B interior floors), only two campus exits (`ExitCampusFront` right at `ToaBFrontDoor`, `ExitCampusBack` left at `ToaBBackDoor` west gate); camera follows player |
+| `level_toa_b_f1` | `scenes/levels/toa_b/toa_b_f1.tscn` | Tòa B tầng 1 (PD-091): shared; not open yet, an empty floor with a notice and return exits to the same Floor G stair or elevator and direct `[O]` south doorway `ExitStageCourt` out to the Campus mini stage plaza (`toa_b_courtyard_door`) |
 
 `LevelDefinition` resources (`data/levels/*.tres`, `scripts/data/level_definition.gd`) list them on `LevelHost.levels`.
 
 **Doors.** `LevelExit` (`scripts/world/level_exit.gd`, extends `Interactable`) names `target_level` and
-`target_spawn` by ID and emits `exit_requested(level_id, spawn_id)`; the shell calls `LevelHost.enter()` deferred.
-`leads_to` lists the levels behind its target (the campus Tòa C doors: the classroom and the floors, PD-090), and
+`target_spawn` by ID and emits `exit_requested(level_id, spawn_id)`; the shell calls `LevelHost.enter()` deferred
+or through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in `game.tscn`) when `transition = true` (PD-091). `ConfirmLevelExit` (`scripts/world/confirm_level_exit.gd`) confirms via `DialogueRunner` choices before emitting `exit_requested`.
+`Interactable` supports custom `interact_action` (`interact_alt` = O at Tòa B gates and Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges.
+`leads_to` lists the levels behind its target (the campus Tòa C and Tòa B doors), and
 `LevelFacade.exit_to()` uses it before falling back to the level's first door, so guidance points through it.
 `enter()` places the player on the spawn (optional `facing` metadata), makes the level's camera current and reports
 the facade.
@@ -277,8 +281,7 @@ from `tools/build_uit_campus.py`. The layout workflow is in `docs/campus/LAYOUT_
 **Campus level.** `scenes/main/main.tscn` inherits `CampusPixelArt.tscn` (root script `campus_pixel_art.gd`) and adds
 only hand-owned level content: the building art sets `ToaB`, `ToaE`, `ToaC`, `LinkCE`, `ToaD`, `NhaAn`, `CafeVoi`,
 `GateFrontage`, `GateBArtSet`, `ToaAForecourt`, `Boundary` and `Landscape`; ground overlays (`CampusGroundV02`,
-boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors
-`ToaADoor` and `ToaCClassroomDoor`; `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
+boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors `ToaADoor`, `ToaCClassroomDoor`, `ToaCCafeDoor`, `ToaCBackDoor`, `ToaBFrontDoor` and `ToaBBackDoor` (both `O`/click, PD-091); `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
 `Spawns`; `LevelFacade`; and `BuildingOcclusion`. The campus map (`CampusPixelMap`, `HUD/CampusMap`) and the
 inspection `Camera2D` come from the generated scene. No gameplay HUD lives in the level: it is in the shell.
 
@@ -306,12 +309,21 @@ node paths. Its children are `LocationTrigger` areas, each with a `CampusLocatio
 holding identity evidence, album data and whether the placement is verified ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)).
 Everything else the shell needs goes through `LevelFacade`.
 
+**Tòa B stage court.** The hand-owned `scenes/world/toa_b_stage_court.tscn` is instanced under `World/ToaB` at the
+center of the building arc. A display-only `GroundOverlay` (`z_index = -48`) above `CampusGroundV02` shapes the
+surrounding north and east lawns, bench terrace aprons and the paved east-south-east plaza/walkway to `LinkCE`
+without altering generated ground geometry (PD-031). A circular court follows the offset stage using the model footprint and joins the
+existing east sidewalk. Eight continuous treads fan from the circular paving out to the building arc, with even spacing
+along each cross-section. The stage's planted rim
+wraps around its north and east sides and uses a separate collision footprint.
+The nine benches flank the north-east walkway mouth along the circular paving edge (`r ~ 113 px`) and use the campus `BenchSeats` wiring (PD-087).
+
 **Y-sort and occlusion.** `World` is Y-sorted; the player, NPCs, trees, props and building uppers sort against each
 other. Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030). Walk-under
 roofs sit at `z_index = 1` and fade through `CanopyFade` (PD-027). `BuildingOcclusionController`
-(`scripts/world/building_occlusion_controller.gd`) opens a dithered pixel window in a building's upper sprites only
-when they actually cover the player, and `PlayerSilhouette` draws a rim over occluders (PD-073). Fences are
-the `fence_row.tscn` / `FenceRun` scenes and their segment and pillar scenes under `scenes/world/entrance/`.
+(`scripts/world/building_occlusion_controller.gd`) opens a dithered pixel window in building uppers that cover the
+player, and `PlayerSilhouette` draws a rim over occluders (PD-073). Tòa B uses the same local per-player dithered window (`outer_radii`) whenever an opaque upper block covers the player, keeping the surrounding roof opaque instead of opening the whole courtyard. Fences use `fence_row.tscn`, `FenceRun` and their
+segment and pillar scenes under `scenes/world/entrance/`.
 
 **Inspection keys.** The three campus scene scripts share `CampusDebugKeys` (`scripts/campus/campus_debug_keys.gd`,
 static): inspection-camera setup, O (reference overlay), [ / ] (opacity), N (missing fence lines), L (gate labels).

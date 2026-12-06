@@ -22,8 +22,14 @@ func release_all() -> void:
 	_chat_btn.release_all()
 
 
-func set_has_focus(has_focus: bool) -> void:
+func set_has_focus(has_focus: bool, action: StringName = &"interact", key_text: String = "E") -> void:
 	_interact.accent = has_focus
+	if not has_focus:
+		_interact.action = &"interact"
+		_interact.label_text = "E"
+	else:
+		_interact.action = action if not action.is_empty() else &"interact"
+		_interact.label_text = key_text if not key_text.is_empty() else "E"
 
 
 func apply_safe_area(insets: Dictionary) -> void:

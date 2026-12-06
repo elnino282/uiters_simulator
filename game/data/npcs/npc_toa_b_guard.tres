@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NPCDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_definition.gd" id="1_npc"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_b_guard.tres" id="2_dialogue"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_gate_guard_default_v01.png" id="p_default"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_gate_guard_happy_v01.png" id="p_happy"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_gate_guard_thinking_v01.png" id="p_thinking"]
+
+[resource]
+script = ExtResource("1_npc")
+npc_id = &"npc_toa_b_guard"
+display_name = "Bảo vệ Tòa B"
+role = "Bảo vệ trực camera giám sát tầng G Tòa B (nhân vật hư cấu, PD-091)."
+dialogue = ExtResource("2_dialogue")
+tint = Color(1, 1, 1, 1)
+avatar_json = "{\"skin\":\"skin_light\",\"hair_style\":\"short\",\"hair_colour\":\"hair_black\",\"top\":\"guard_uniform\",\"bottom\":\"slacks_navy\",\"accessory\":\"guard_cap\"}"
+facing = Vector2(0, 1)
+portraits = Dictionary[StringName, Texture2D]({&"default": ExtResource("p_default"), &"happy": ExtResource("p_happy"), &"thinking": ExtResource("p_thinking")})

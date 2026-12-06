@@ -71,6 +71,14 @@ Các bãi cỏ phía bắc, tây, nam và đông có hàng cây và va chạm ng
 ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường, lối đi và sân thể thao. Kiểm tra bằng `landscape_test`,
 `campus_boundary_test`; vẫn cần chơi thử trực quan theo [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md).
 
+**Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
+9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G
+(cửa chính mặt đường, cửa phụ vỉa hè phía tây) qua màn chuyển cảnh, lên tầng có hỏi xác nhận (PD-091). Tầng G có cầu
+thang, thang máy, WC, tủ báo cháy, bảo vệ trực camera và chỗ đậu xe hơi (thứ tự trong
+[CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa B interior floors); tầng 1 tạm chưa mở, chỉ là lối ra sân khấu mini. Art vẽ bằng
+code, trạng thái `review`; bố trí nội thất là lựa chọn game, chưa đối chiếu tại trường
+([cách chơi thử](PLAYTEST.md#chơi-thử-sân-khấu-tòa-b)).
+
 **Nhà xe.** Khu gửi xe máy dựng theo video đi bộ của chủ dự án (3/12): từ ngã ba cạnh Tòa B đi về tây qua trạm 1
 (mái tôn vắt qua đường, bàn gác, rào, biển cam "KHU VỰC KHÔNG ĐẬU XE" đọc được bằng E), gờ giảm tốc, cua đổ dốc có
 lan can đỏ-trắng, trạm 2, rồi làn phía tây dưới lưới che đen với mái tôn kèo vàng, các hàng xe, bờ ta-luy và tường
@@ -161,6 +169,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, chờ chủ dự án chơi thử và duyệt art |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); chờ chủ dự án chơi thử và duyệt |
+| TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G, tầng 1 chưa mở | Đã dựng, chờ chủ dự án chơi thử và duyệt art; tầng 1 chờ dữ liệu khảo sát |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8, C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area, fallback ngoại tuyến, preset Android) đã sẵn, còn chờ Google OAuth Android |
@@ -168,7 +177,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất: cả 129 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất: cả 130 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
@@ -199,8 +208,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
 | `NetServer` dài 550 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
-| `GameShell` dài 634 dòng (luồng màn online đã tách sang `OnlineScreensWiring`) | Tách tiếp phần tủ đồ và ngoại hình, hoặc phần HUD dưới, sang `*_wiring.gd` trước khi thêm tính năng vào shell |
-| `GameplayRoot` dài 195 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
+| `GameShell` dài 720 dòng (luồng màn online đã tách sang `OnlineScreensWiring`) | Tách tiếp phần tủ đồ và ngoại hình, hoặc phần HUD dưới, sang `*_wiring.gd` trước khi thêm tính năng vào shell |
+| `GameplayRoot` dài 214 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu; điểm minigame được server kiểm (PD-047) |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |
 | Vị trí đặt trên bản đồ bị hiểu là thông tin thật về campus | Cờ provisional trong dữ liệu và `CAMPUS_REFERENCE.md` |
@@ -214,6 +223,9 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 3. Tòa C ba tầng (PD-090): chơi thử, duyệt art vẽ bằng code (trạng thái `review`); số phòng lấy theo myuit (bản đồ
    bên thứ ba), chưa đối chiếu tại trường. Server cần deploy lại thì người
    chơi trên các tầng mới thấy nhau đúng chỗ.
+   Tòa B (PD-091): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Chơi thử nội thất Tòa B", duyệt art vẽ bằng code
+   (trạng thái `review`); tầng 1 chờ dữ liệu khảo sát. Deploy cần server và client mới cùng lúc: server chỉ nhận vị trí
+   ở các level có trong `shared_levels.tres`, nên server cũ bỏ qua người chơi trên tầng G và tầng 1.
 4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; kiểm 6 câu về UIT
    (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Biến.
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.

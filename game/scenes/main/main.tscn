@@ -43,6 +43,7 @@
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_b_v03.png" id="40_toa_b"]
 [ext_resource type="Texture2D" path="res://assets/campus/toa_b/uit_building_b_props_v02.png" id="41_toa_b_props"]
 [ext_resource type="Texture2D" path="res://assets/campus/toa_b/uit_motorbike_v01.png" id="42_motorbike"]
+[ext_resource type="PackedScene" path="res://scenes/world/toa_b_stage_court.tscn" id="toab_stage_court"]
 [ext_resource type="PackedScene" path="res://scenes/campus/gate_demo/props/uit_bin.tscn" id="43_bin_small"]
 [ext_resource type="Resource" path="res://data/locations/loc_toa_b_door.tres" id="44_loc_toa_b_door"]
 [ext_resource type="Resource" path="res://data/locations/loc_toa_b_lobby.tres" id="45_loc_toa_b_lobby"]
@@ -55,6 +56,7 @@
 [ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_roof_v01.png" id="52_link_roof"]
 [ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_props_v01.png" id="53_link_props"]
 [ext_resource type="Texture2D" path="res://assets/campus/c_e_link/c_e_link_terrace_v01.png" id="54_link_terrace"]
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_paver_v02.png" id="54_paver_trim"]
 [ext_resource type="Script" path="res://scripts/world/canopy_fade.gd" id="55_canopy_fade"]
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_building_d_v02.png" id="56_toa_d"]
 [ext_resource type="Texture2D" path="res://assets/campus/toa_d/uit_building_d_props_v02.png" id="57_toa_d_props"]
@@ -374,9 +376,12 @@ metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBA
 [node name="ToaB" type="Node2D" parent="World"]
 texture_filter = 1
 y_sort_enabled = true
-metadata/decision = "PD-024: base under the player (z -1), one Y-sorted upper sprite per block"
+metadata/decision = "PD-024: base under the player (z -2, below the stage court ground and the steps at z -1), one Y-sorted upper sprite per block"
 metadata/placement = "provisional: Tòa B v02 code-drawn art; door on the convex side, planters, apron, bikes and props are game choices, see docs/CAMPUS_REFERENCE.md"
 metadata/source = "game/art_source/uit_building_b_v01/export_draft/uit_building_b_v02.atlas.json, uit_building_b_props_v02.atlas.json, uit_building_b_surroundings_v02.json"
+
+[node name="StageCourt" parent="World/ToaB" instance=ExtResource("toab_stage_court")]
+position = Vector2(-778, -1831)
 
 [node name="Apron" type="Sprite2D" parent="World/ToaB"]
 z_index = -2
@@ -388,7 +393,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 620, 541)
 
 [node name="Base" type="Sprite2D" parent="World/ToaB"]
-z_index = -1
+z_index = -2
 position = Vector2(-871, -1450)
 texture = ExtResource("40_toa_b")
 centered = false
@@ -577,6 +582,9 @@ position = Vector2(-1013, -1496)
 
 [node name="StreetLamp1" parent="World/ToaB" instance=ExtResource("33_lamp")]
 position = Vector2(-1140, -1639)
+
+[node name="StreetLamp2" parent="World/ToaB" instance=ExtResource("33_lamp")]
+position = Vector2(-1038, -2152)
 
 [node name="Bin0" parent="World/ToaB" instance=ExtResource("43_bin_small")]
 position = Vector2(-815, -1435)
@@ -1705,6 +1713,31 @@ z_index = -4
 position = Vector2(-621, -1948)
 texture = ExtResource("54_link_terrace")
 centered = false
+
+[node name="TerraceNorthwestExt" type="Polygon2D" parent="World/LinkCE"]
+z_index = -4
+position = Vector2(-621, -1948)
+texture = ExtResource("54_link_terrace")
+texture_offset = Vector2(145, 22)
+polygon = PackedVector2Array(132, 249.5, -29.3, 269.7, -31.8, 270.2, -34.1, 271.2, -36.2, 272.6, -38, 274.4, -39.4, 276.5, -40.4, 278.8, -41, 281.3, -41.1, 283.8, -40.7, 286.3, -39.9, 288.7, -38.6, 290.9, -36.9, 292.8, 85, 409.2, 102, 405, 82, 376, 78, 345, 96, 305, 120, 266)
+
+[node name="TerraceNorthwestTrimPaving" type="Polygon2D" parent="World/LinkCE"]
+z_index = -4
+texture_repeat = 2
+position = Vector2(-621, -1948)
+texture = ExtResource("54_paver_trim")
+texture_offset = Vector2(935, 1714)
+polygon = PackedVector2Array(106, 252.7, 106, 236, 135, 236, 132, 249.5)
+
+[node name="TerraceNorthwestBorder" type="Line2D" parent="World/LinkCE"]
+z_index = -4
+position = Vector2(-621, -1948)
+points = PackedVector2Array(132, 249.5, -29.3, 269.7, -31.8, 270.2, -34.1, 271.2, -36.2, 272.6, -38, 274.4, -39.4, 276.5, -40.4, 278.8, -41, 281.3, -41.1, 283.8, -40.7, 286.3, -39.9, 288.7, -38.6, 290.9, -36.9, 292.8, 85, 409.2)
+width = 1.0
+default_color = Color(0.411765, 0.415686, 0.415686, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
 
 [node name="Bed0" type="StaticBody2D" parent="World/LinkCE"]
 position = Vector2(-399, -1402)
@@ -8513,6 +8546,30 @@ target_spawn = &"torii"
 leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
 metadata/placement = "owner (chat 2026-12-05): the torii at the back of the Tòa C lobby can be entered from the football pitch side; the door stands outside the lobby's south face at the south_exit landmark (uit_building_c_landmarks_v01, hidden from the camera; PD-073 cuts the building open over the player). Leads under the torii on T1. The exact spot is game-only (the nearest walkable point outside the footprint collision)."
 
+[node name="ToaBFrontDoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(-849, -1444)
+subject_id = &"door_toa_b_front"
+prompt = "Vào Tòa B"
+interact_action = &"interact_alt"
+key_label = "O"
+target_level = &"level_toa_b_g"
+target_spawn = &"entrance"
+leads_to = Array[StringName]([&"level_toa_b_f1"])
+transition = true
+metadata/placement = "owner (chat 2026-12-06, PD-091): at the convex double glass entrance of Tòa B (World/ToaB/Steps), opens Tòa B Floor G with key O or click on prompt + stepped curtain transition."
+
+[node name="ToaBBackDoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(-1159, -1824)
+subject_id = &"door_toa_b_west"
+prompt = "Vào Tòa B"
+interact_action = &"interact_alt"
+key_label = "O"
+target_level = &"level_toa_b_g"
+target_spawn = &"exit_elevator_3"
+leads_to = Array[StringName]([&"level_toa_b_f1"])
+transition = true
+metadata/placement = "owner (chat 2026-12-06, PD-091): west facade gate of Tòa B opposite the asphalt T-junction, opens Tòa B Floor G at the left doorway (exit_elevator_3) with key O or click on prompt + stepped curtain transition."
+
 [node name="BasketballCourts" type="Node2D" parent="World"]
 y_sort_enabled = true
 metadata/note = "Ném bóng entry points (G6a) at the two courts behind Tòa C, each at its Sign (the notice board on the court's west corner, owner 2026-12-02) (ground v02 court_or_plaza_f087a84d and court_or_plaza_ea31bca0, CAMPUS_REFERENCE.md); provisional. The painted lines and hoop stands are BasketballCourtMarkings1/2 (display only)."
@@ -8604,6 +8661,18 @@ metadata/facing = Vector2(-1, 0)
 position = Vector2(-58, -2112)
 metadata/facing = Vector2(0, -1)
 
+[node name="toa_b_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-849, -1410)
+metadata/facing = Vector2(0, 1)
+
+[node name="toa_b_courtyard_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-928, -1886)
+metadata/facing = Vector2(1, 0)
+
+[node name="toa_b_west_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-1170, -1824)
+metadata/facing = Vector2(-1, 0)
+
 [node name="XmasDecor" type="Node2D" parent="World/Landscape/SanCo"]
 y_sort_enabled = true
 script = ExtResource("g12_decor")
@@ -8630,7 +8699,7 @@ campus_map = NodePath("../HUD/CampusMap")
 net_lobby = NodePath("../World/NetLobby")
 readable_signs = [NodePath("../World/GateA/StoneSignReader"), NodePath("../World/Landscape/Parking/Gate1/Sign/Reader")]
 spawns = NodePath("../World/Spawns")
-exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor")]
+exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
 play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1")]
@@ -8644,7 +8713,7 @@ building_roots = Array[NodePath]([NodePath("../World/ToaB"), NodePath("../World/
 single_sprites = Array[NodePath]([NodePath("../World/BuildingArt/building_07")])
 canopies = [NodePath("../World/LinkCE/CanopyFade"), NodePath("../World/NhaAn/CanopyFade"), NodePath("../World/CafeVoi/FadeTarp"), NodePath("../World/CafeVoi/FadeUmbrella0"), NodePath("../World/CafeVoi/FadeUmbrella1"), NodePath("../World/CafeVoi/FadeUmbrella2"), NodePath("../World/Landscape/Parking/Gate1/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Gate2/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Lane/L1/CanopyFade"), NodePath("../World/Landscape/Parking/Hall/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof0/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof1/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof2/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof3/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof4/CanopyFade")]
 silhouette = NodePath("../World/Player/PlayerSilhouette")
-metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings plus player silhouette sync (PD-073)."
+metadata/note = "Y-sort-aware character cutouts for campus buildings (PD-073)."
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]
 
@@ -8667,6 +8736,6 @@ metadata/note = "Y-sort-aware smooth radial cutout for all 7 campus buildings pl
 
 [node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
 script = ExtResource("p23_bench_seats")
-benches = [NodePath("../World/ToaB/Bench0"), NodePath("../World/ToaE/Bench0"), NodePath("../World/ToaC/Bench0"), NodePath("../World/ToaC/Bench1"), NodePath("../World/ToaC/Bench2"), NodePath("../World/ToaC/Bench3"), NodePath("../World/ToaC/Bench4"), NodePath("../World/ToaD/Bench0"), NodePath("../World/Landscape/GateA/Bench0"), NodePath("../World/Landscape/GateA/Bench1"), NodePath("../World/Landscape/ToaA/Bench0"), NodePath("../World/Landscape/ToaA/Bench1"), NodePath("../World/Landscape/ToaA/Bench2"), NodePath("../World/Landscape/SanCo/Bench0"), NodePath("../World/Landscape/SanCo/Bench1"), NodePath("../World/Landscape/North/BenchB0"), NodePath("../World/Landscape/North/BenchB1"), NodePath("../World/Landscape/North/BenchNhaAn0"), NodePath("../World/Landscape/North/BenchNhaAn1")]
+benches = [NodePath("../World/ToaB/Bench0"), NodePath("../World/ToaE/Bench0"), NodePath("../World/ToaC/Bench0"), NodePath("../World/ToaC/Bench1"), NodePath("../World/ToaC/Bench2"), NodePath("../World/ToaC/Bench3"), NodePath("../World/ToaC/Bench4"), NodePath("../World/ToaD/Bench0"), NodePath("../World/Landscape/GateA/Bench0"), NodePath("../World/Landscape/GateA/Bench1"), NodePath("../World/Landscape/ToaA/Bench0"), NodePath("../World/Landscape/ToaA/Bench1"), NodePath("../World/Landscape/ToaA/Bench2"), NodePath("../World/Landscape/SanCo/Bench0"), NodePath("../World/Landscape/SanCo/Bench1"), NodePath("../World/Landscape/North/BenchB0"), NodePath("../World/Landscape/North/BenchB1"), NodePath("../World/Landscape/North/BenchNhaAn0"), NodePath("../World/Landscape/North/BenchNhaAn1"), NodePath("../World/ToaB/StageCourt/Bench0"), NodePath("../World/ToaB/StageCourt/Bench1"), NodePath("../World/ToaB/StageCourt/Bench2"), NodePath("../World/ToaB/StageCourt/Bench3"), NodePath("../World/ToaB/StageCourt/Bench4"), NodePath("../World/ToaB/StageCourt/Bench5"), NodePath("../World/ToaB/StageCourt/Bench6"), NodePath("../World/ToaB/StageCourt/Bench7"), NodePath("../World/ToaB/StageCourt/Bench8")]
 player = NodePath("../World/Player")
 metadata/note = "Two seats on each campus bench (chat audit P2-3): [E] Ngồi, a move key gets up. The shell tells the server so the room sees the player sit."

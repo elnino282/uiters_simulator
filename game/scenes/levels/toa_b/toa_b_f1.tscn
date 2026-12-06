@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
+[ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/inspectable_spot.tscn" id="5_inspect"]
+[ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="6_presence"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_b/toa_b_f1_ground_v01.png" id="7_ground"]
+[ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="8_camera"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_b_f1_notice.tres" id="9_notice"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/elevator_unit.tscn" id="p0_elevator"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/stair_gate_down.tscn" id="p1_stair_down"]
+
+[sub_resource type="RectangleShape2D" id="Wall_North"]
+size = Vector2(1536, 80)
+
+[sub_resource type="RectangleShape2D" id="Wall_South"]
+size = Vector2(1536, 16)
+
+[sub_resource type="RectangleShape2D" id="Wall_West"]
+size = Vector2(16, 320)
+
+[sub_resource type="RectangleShape2D" id="Wall_East"]
+size = Vector2(16, 320)
+
+[node name="ToaBF1" type="Node2D"]
+metadata/note = "Tòa B, tầng 1 (PD-091, aligned to reversed Floor G shafts): bare floor pending survey data with downward exits back to Tầng G, survey status notice, and direct [O] ExitStageCourt out to the campus mini stage."
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 1856.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.247059, 0.247059, 0.333333, 1)
+
+[node name="Ground" type="Sprite2D" parent="."]
+texture = ExtResource("7_ground")
+centered = false
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="North" type="CollisionShape2D" parent="Walls"]
+position = Vector2(768, 40)
+shape = SubResource("Wall_North")
+
+[node name="South" type="CollisionShape2D" parent="Walls"]
+position = Vector2(768, 312)
+shape = SubResource("Wall_South")
+
+[node name="West" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8, 160)
+shape = SubResource("Wall_West")
+
+[node name="East" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1528, 160)
+shape = SubResource("Wall_East")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="StairGateDown4" parent="World/Props" instance=ExtResource("p1_stair_down")]
+position = Vector2(192, 84)
+
+[node name="ElevatorProp3" parent="World/Props" instance=ExtResource("p0_elevator")]
+position = Vector2(496, 86)
+
+[node name="StairGateDown3" parent="World/Props" instance=ExtResource("p1_stair_down")]
+position = Vector2(696, 84)
+
+[node name="ElevatorProp2" parent="World/Props" instance=ExtResource("p0_elevator")]
+position = Vector2(824, 86)
+
+[node name="StairGateDown2" parent="World/Props" instance=ExtResource("p1_stair_down")]
+position = Vector2(960, 84)
+
+[node name="ElevatorProp1" parent="World/Props" instance=ExtResource("p0_elevator")]
+position = Vector2(1208, 86)
+
+[node name="StairGateDown1" parent="World/Props" instance=ExtResource("p1_stair_down")]
+position = Vector2(1344, 84)
+
+[node name="NPCs" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector2(1208, 138)
+start_facing = Vector2(0, 1)
+
+[node name="FloorCamera" type="Camera2D" parent="World/Player"]
+process_physics_priority = 100
+process_callback = 0
+script = ExtResource("8_camera")
+limit_left = 0
+limit_top = 0
+limit_right = 1536
+limit_bottom = 320
+
+[node name="Presence" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("6_presence")
+
+[node name="Locations" type="Node2D" parent="."]
+script = ExtResource("3_locations")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="stair_4" type="Marker2D" parent="Spawns"]
+position = Vector2(192, 134)
+metadata/facing = Vector2(0, 1)
+
+[node name="elevator_3" type="Marker2D" parent="Spawns"]
+position = Vector2(496, 138)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_3" type="Marker2D" parent="Spawns"]
+position = Vector2(696, 134)
+metadata/facing = Vector2(0, 1)
+
+[node name="elevator_2" type="Marker2D" parent="Spawns"]
+position = Vector2(824, 138)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_2" type="Marker2D" parent="Spawns"]
+position = Vector2(960, 134)
+metadata/facing = Vector2(0, 1)
+
+[node name="elevator_1" type="Marker2D" parent="Spawns"]
+position = Vector2(1208, 138)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_1" type="Marker2D" parent="Spawns"]
+position = Vector2(1344, 134)
+metadata/facing = Vector2(0, 1)
+
+[node name="SurveyNotice" parent="." instance=ExtResource("5_inspect")]
+position = Vector2(1084, 86)
+subject_id = &"notice_toa_b_f1"
+prompt = "Xem thông báo tầng 1"
+dialogue = ExtResource("9_notice")
+marker_height = 24.0
+
+[node name="Stair4Down" parent="." instance=ExtResource("4_exit")]
+position = Vector2(192, 92)
+subject_id = &"stair_toa_b_f1_4_down"
+prompt = "Xuống tầng G"
+target_level = &"level_toa_b_g"
+target_spawn = &"stair_4"
+transition = true
+
+[node name="Elevator3Down" parent="." instance=ExtResource("4_exit")]
+position = Vector2(496, 96)
+subject_id = &"elevator_toa_b_f1_3_down"
+prompt = "Xuống tầng G (Thang máy 3)"
+target_level = &"level_toa_b_g"
+target_spawn = &"elevator_3"
+transition = true
+
+[node name="Stair3Down" parent="." instance=ExtResource("4_exit")]
+position = Vector2(696, 92)
+subject_id = &"stair_toa_b_f1_3_down"
+prompt = "Xuống tầng G"
+target_level = &"level_toa_b_g"
+target_spawn = &"stair_3"
+transition = true
+
+[node name="Elevator2Down" parent="." instance=ExtResource("4_exit")]
+position = Vector2(824, 96)
+subject_id = &"elevator_toa_b_f1_2_down"
+prompt = "Xuống tầng G (Thang máy 2)"
+target_level = &"level_toa_b_g"
+target_spawn = &"elevator_2"
+transition = true
+
+[node name="Stair2Down" parent="." instance=ExtResource("4_exit")]
+position = Vector2(960, 92)
+subject_id = &"stair_toa_b_f1_2_down"
+prompt = "Xuống tầng G"
+target_level = &"level_toa_b_g"
+target_spawn = &"stair_2"
+transition = true
+
+[node name="Elevator1Down" parent="." instance=ExtResource("4_exit")]
+position = Vector2(1208, 96)
+subject_id = &"elevator_toa_b_f1_1_down"
+prompt = "Xuống tầng G (Thang máy 1)"
+target_level = &"level_toa_b_g"
+target_spawn = &"elevator_1"
+transition = true
+
+[node name="Stair1Down" parent="." instance=ExtResource("4_exit")]
+position = Vector2(1344, 92)
+subject_id = &"stair_toa_b_f1_1_down"
+prompt = "Xuống tầng G"
+target_level = &"level_toa_b_g"
+target_spawn = &"stair_1"
+transition = true
+
+[node name="ExitStageCourt" parent="." instance=ExtResource("4_exit")]
+position = Vector2(892, 296)
+subject_id = &"door_toa_b_f1_stage"
+prompt = "Ra sân khấu mini"
+interact_action = &"interact_alt"
+key_label = "O"
+target_level = &"level_campus"
+target_spawn = &"toa_b_courtyard_door"
+transition = true
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+script = ExtResource("1_facade")
+level_id = &"level_toa_b_f1"
+player = NodePath("../World/Player")
+detector = NodePath("../World/Player/InteractionDetector")
+hint_sensor = NodePath("../World/Player/InteractionHintSensor")
+locations = NodePath("../Locations")
+npcs = NodePath("../World/NPCs")
+presence = NodePath("../World/Presence")
+spawns = NodePath("../Spawns")
+exits = [NodePath("../Elevator1Down"), NodePath("../Stair1Down"), NodePath("../Stair2Down"), NodePath("../Elevator2Down"), NodePath("../Stair3Down"), NodePath("../Elevator3Down"), NodePath("../Stair4Down"), NodePath("../ExitStageCourt")]
+camera = NodePath("../World/Player/FloorCamera")

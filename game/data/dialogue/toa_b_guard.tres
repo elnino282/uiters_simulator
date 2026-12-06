@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Chào em! Chú đang trực chốt camera giám sát tầng G của Tòa B."
+expression = &"default"
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Tầng này có chỗ đậu xe hơi và 3 thang máy; cạnh mỗi thang có tủ báo cháy và bình chữa cháy."
+expression = &"thinking"
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Em có thể lên tầng 1 bằng thang máy hoặc cầu thang bộ. Muốn ra ngoài thì đi ô cửa bên phải ra mặt đường, hoặc ô cửa bên trái (đối diện thang máy 3) ra vỉa hè phía tây nhé."
+expression = &"happy"
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"toa_b_guard"
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])

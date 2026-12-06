@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "toa_b_g_ground_v01",
+  "kind": "building",
+  "status": "review",
+  "description": "Tòa B Floor G walkable floor and walls (1536x320, ordered utilities, parking stalls, 2 exits only).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1536,
+    "height": 320,
+    "frame_width": 1536,
+    "frame_height": 320
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_b/toa_b_g_ground_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 1536,
+        "height": 320,
+        "frame_width": 1536,
+        "frame_height": 320
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_b/toa_b_g.tscn"
+  ]
+}

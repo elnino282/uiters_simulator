@@ -91,6 +91,25 @@ Từ audit 24/11, người chơi điều khiển bằng script đơn giản, ch�
 
 Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 
+## Chơi thử sân khấu Tòa B
+
+Vào campus, mở bản đồ bằng **M** để tìm Tòa B. Theo lối lát đá dọc hông đông tòa nhà để vào thẳng vòng đi bộ
+quanh sân khấu. Khi đi vào vùng bị khối Tòa B che, mái nhà chỉ mở một ô sáng viền dither nhỏ quanh nhân vật giống các tòa nhà khác.
+
+- Từ lối vào, đi qua hàng ghế tới vòng lát xám quanh sân khấu. Lên xuống sân khấu qua bậc cong phía nam, cạnh đầu hàng cây.
+- Từ vòng đi bộ, thử lên dải bậc cong ở giữa. Nhìn các đường bậc chạy liền từ đầu này sang đầu kia. Từ chiếu nghỉ tầng 1, đi dọc phía tây tới sảnh.
+- Đến gần một ghế đá ở hàng bán nguyệt, bấm **E** để ngồi, rồi bấm phím di chuyển để đứng dậy.
+
+## Chơi thử nội thất Tòa B (Tầng G và Tầng 1)
+
+- Từ cổng A đi lên cửa kính lồi phía đường của Tòa B (cạnh đèn đường và bảng thông báo): khi bước tới sẽ thấy nút **[O] Vào Tòa B**.
+- Bấm phím **O** hoặc **click trực tiếp vào nút `[O] Vào Tòa B`** (lớp phủ debug `O` trên bản phát triển không bị bật nhầm): màn chập chuyển cảnh chạy và đưa nhân vật đứng ngay bên **ô cửa bên phải** của **Tầng G** (đối diện Thang máy 1).
+- Kiểm tra khu vực **xe hơi đậu theo chiều dọc** ở phần nền dưới (không đi xuyên được đầu xe), rồi đi từ trái sang phải dọc tường bắc, so thứ tự cầu thang, WC, thang máy, tủ báo cháy và bảo vệ với danh sách trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) (mục Tòa B interior floors).
+- Nói chuyện với **Bảo vệ Tòa B** hoặc bấm **E** tại tủ báo cháy, WC, trạm camera CCTV để xem thoại mô tả.
+- Bấm **E** tại một **thang máy** hoặc **cầu thang lên tầng 1**: chọn **Ở lại tầng G** thì không chuyển map; thử lại và chọn **Lên tầng 1** để xem chuyển cảnh sang **Tầng 1** (tầng chưa mở, chỉ có bảng thông báo; không còn chữ tạm trên sàn).
+- Trên **Tầng 1**, đi xuống lối dẫn mép dưới (`SAN KHAU`) rồi bấm **O** hoặc click **`[O] Ra sân khấu mini`**: nhân vật chuyển cảnh thoát thẳng ra khu sân trong cạnh **sân khấu mini**.
+- Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 cổng vào/ra**: đi ra **ô cửa bên trái** (đối diện Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **O** hoặc click **`[O] Vào Tòa B`** ngay tại đó để vào lại đúng **ô cửa bên trái** Tầng G; đi ra **ô cửa bên phải** để quay lại cửa kính mặt đường.
+
 ## Kiểm tra trên điện thoại thật
 
 Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục dưới đây **chưa ai thử trên điện thoại thật**. Chuyển từ

@@ -41,6 +41,7 @@ func run_tests() -> void:
 	await _test_no_false_positives()
 	await _test_behind_toa_e_and_exit()
 	await _test_other_buildings_behind()
+	await _test_toa_b_stage_court()
 	await _test_canopy_sync()
 	current_scene.queue_free()
 	await ticks(1)
@@ -129,6 +130,35 @@ func _test_other_buildings_behind() -> void:
 	check(controller.building_fade(toa_a_index) > 0.9, "Tòa A fades when player stands behind it")
 	check(controller.building_fade(toa_b_index) < 0.05, "ToaB fades back out after leaving")
 
+	player.global_position = SPAWN
+	await ticks(FADE_TICKS)
+
+
+## The stage court in front of Tòa B stays clear; behind its blocks only the player's own window opens (PD-073).
+func _test_toa_b_stage_court() -> void:
+	var toa_b_index := _building_index("ToaB")
+	var court := main.get_node("World/ToaB/StageCourt") as Node2D
+	var other := _building_index("building_07")
+	var open_court := court.global_position + Vector2(-20, -120)
+	player.global_position = open_court
+	await ticks(FADE_TICKS)
+	check(not controller.building_occluded(toa_b_index), "Exposed NE court walk does not trigger building occlusion")
+	check(not silhouette.visible, "Player on the exposed NE court stays unoccluded")
+
+	for covered_pos: Vector2 in [court.global_position + Vector2(0, 92), court.global_position + Vector2(-90, 155)]:
+		player.global_position = covered_pos
+		await ticks(FADE_TICKS)
+		check(controller.building_occluded(toa_b_index),
+				"Standing behind Tòa B at %s triggers the small player occlusion window" % covered_pos)
+		check(controller.building_fade(toa_b_index) > 0.9,
+				"Tòa B opens the window around the player at %s" % covered_pos)
+		check(silhouette.visible, "PlayerSilhouette shows inside the small occlusion window at %s" % covered_pos)
+		check(controller.building_fade(other) < 0.05, "Other buildings stay opaque at %s" % covered_pos)
+
+	player.global_position = open_court
+	await ticks(FADE_TICKS)
+	check(is_equal_approx(controller.building_fade(toa_b_index), 0.0), "Leaving Tòa B restores opaque building")
+	check(not silhouette.visible, "Leaving Tòa B clears PlayerSilhouette")
 	player.global_position = SPAWN
 	await ticks(FADE_TICKS)
 

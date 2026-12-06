@@ -37,6 +37,7 @@ func run_tests() -> void:
 	await _test_prompt_slide()
 	await _test_prompt_bob()
 	await _test_prompt_target_changes()
+	await _test_prompt_click()
 	await _test_prompt_detector_focus()
 	await _test_hud_rows()
 	await _test_hud_flash()
@@ -288,6 +289,30 @@ func _test_prompt_target_changes() -> void:
 	prompt.free()
 	first.free()
 	blank.free()
+
+
+## A click or a tap on the prompt interacts once (PD-091); the mouse click a tap also emulates is ignored.
+func _test_prompt_click() -> void:
+	var prompt := _make_prompt()
+	var target := _make_target(Vector2(200, 200), "Một")
+	var clicks: Array[int] = [0]
+	prompt.prompt_clicked.connect(func() -> void: clicks[0] += 1)
+	prompt.show_target(target)
+	await ticks(SLIDE_TICKS)
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	prompt._gui_input(tap)
+	var emulated := _left_click()
+	emulated.device = InputEvent.DEVICE_ID_EMULATION
+	prompt._gui_input(emulated)
+	check_eq(clicks[0], 1, "A tap on the prompt interacts once, not again for its emulated click")
+	prompt._gui_input(_left_click())
+	check_eq(clicks[0], 2, "A mouse click on the prompt interacts")
+	prompt.show_target(null)
+	prompt._gui_input(_left_click())
+	check_eq(clicks[0], 2, "A leaving prompt ignores clicks")
+	prompt.free()
+	target.free()
 
 
 func _test_prompt_detector_focus() -> void:

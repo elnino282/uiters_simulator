@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_b_stair_down_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Tòa B Floor 1 descending stair gate rail with TG marker plate, bottom-centre anchor.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 48,
+    "height": 20,
+    "frame_width": 48,
+    "frame_height": 20
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_b/prop_toa_b_stair_down_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 20,
+        "frame_width": 48,
+        "frame_height": 20
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_b/props/stair_gate_down.tscn"
+  ]
+}

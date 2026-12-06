@@ -43,6 +43,7 @@ var campus_map: CampusPixelMap
 var npcs: Node2D
 var _level: LevelFacade
 var _active_target: Interactable = null
+var _transition_locked: bool = false
 ## The connections to the bound level, undone by the next bind_level().
 var _links := LevelLinks.new()
 
@@ -52,6 +53,7 @@ func _ready() -> void:
 	inventory = InventorySystem.new(state, defs)
 	quest_tracker = QuestTracker.new(state, quests, inventory)
 	dialogue.line_started.connect(_on_dialogue_line_started)
+	dialogue.choice_made.connect(_on_dialogue_choice_made)
 	dialogue.finished.connect(_on_dialogue_finished)
 	dialogue_box.bind(dialogue)
 	quest_hud.bind(quest_tracker)
@@ -76,6 +78,7 @@ func bind_level(level: LevelFacade) -> void:
 	npcs = level.npcs
 	_links.link(detector.focus_changed, prompt.show_target)
 	_links.link(detector.interaction_requested, _on_interaction_requested)
+	_links.link(prompt.prompt_clicked, _on_prompt_clicked)
 	_links.link(locations.location_entered, _on_location_entered)
 	guidance = GuidanceWiring.new(quest_tracker, locations, npcs, objective_pointer, interact_hints, campus_map, detector, player, level, play_spots)
 	if interact_hints != null:
@@ -179,10 +182,26 @@ func _record(kind: StringName, id: StringName, report: bool = false) -> void:
 		quest_event.emit(kind, id)
 
 
-## Only EXPLORE gives the player the controls; an open overlay keeps its keys so its key and Esc close it.
+func _on_prompt_clicked() -> void:
+	if detector != null:
+		detector.request_interaction()
+
+
+func _on_dialogue_choice_made(index: int, _choice: DialogueChoice) -> void:
+	if is_instance_valid(_active_target):
+		_active_target.on_dialogue_choice(index)
+
+
+func set_transition_locked(locked: bool) -> void:
+	_transition_locked = locked
+	_on_mode_changed(modes.current())
+
+
+## Only EXPLORE (and not during a level transition) gives the player the controls; an open overlay keeps its keys so
+## its key and Esc close it.
 func _on_mode_changed(mode: ModeController.Mode) -> void:
-	var exploring := mode == ModeController.Mode.EXPLORE
-	quest_hud.set_suppressed(not exploring)
+	var exploring := mode == ModeController.Mode.EXPLORE and not _transition_locked
+	quest_hud.set_suppressed(mode != ModeController.Mode.EXPLORE)
 	if player == null:
 		return
 	player.set_controls_enabled(exploring)

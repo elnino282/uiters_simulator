@@ -20,11 +20,43 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 
 | ID | Position (main-scene px) | Basis |
 |---|---|---|
-| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. |
+| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. `World/ToaBFrontDoor` (`door_toa_b_front`, key `O` / clickable prompt) sits at the steps `(-849, -1444)` with spawn `(-849, -1410)` facing south. |
 | `loc_toa_b_lobby` | (-917, -1723), r 32 | On the plaza side, at the foot of the steps between blocks 3 and 4. The tour view "Sảnh nhà B" shows entrances between blocks there; which gap is the main lobby is unverified. |
+| `World/ToaBBackDoor` (`door_toa_b_west`, key `O` / clickable prompt), spawn `World/Spawns/toa_b_west_door` | door (-1159, -1824), spawn (-1170, -1824) facing west | West facade sidewalk opposite the asphalt T-junction (`building_06` Apron, owner chat 2026-12-06); bidirectional with Floor G's left doorway (`exit_elevator_3` / `ExitCampusBack`, `PD-091`, game-only). |
+| `World/Spawns/toa_b_courtyard_door` | spawn (-928, -1886) facing east | Courtyard apron beside the mini stage (`StageCourt`) near the painted gap between blocks 5 and 6; destination of Floor 1's clickable `[O] Ra sân khấu mini` exit (`PD-091`, game-only). |
 
 `loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
-player is hidden behind the building there. No quest uses the point.
+player is hidden behind the building there and only the PD-073 window shows them. No quest uses the point.
+
+Tòa B interior floors (PD-091, 2026-12-06), **game-only** and unverified: no survey of Floor G or Floor 1 exists, and
+the guard and the CCTV desk are fictional. The owner approved the plan and its reversed order in chat (2026-12-06).
+
+- **Floor G (`toa_b_g.tscn`, `level_toa_b_g`):** one horizontal strip, 1536 × 320 px, the camera follows the player.
+  The campus front door `ToaBFrontDoor` leads to the right doorway (`entrance`, x 1208, opposite elevator 1), the
+  west door `ToaBBackDoor` to the left doorway (`exit_elevator_3`, x 496, opposite elevator 3); these two are the
+  only ways back to the campus (`ExitCampusFront` → `toa_b_door`, `ExitCampusBack` → `toa_b_west_door`). Cars stand
+  lengthwise (north–south) on the lower lane. The north wall, left to right: stair 4 → female WC 2 → elevator 3 → guard
+  `npc_toa_b_guard` at the CCTV desk → stair 3 → elevator 2 → stair 2 → male WC → elevator 1 → stair 1 → female
+  WC 1; a fire alarm cabinet and an extinguisher stand beside each elevator. This order is the one place it is
+  written down; the scene, the tests and the other docs point here.
+- **Floor 1 (`toa_b_f1.tscn`, `level_toa_b_f1`):** not open yet. Every Floor G elevator and stair asks before going
+  up (`ConfirmLevelExit`) and lands in an empty hall with a notice; its exits lead back to the same Floor G stair or
+  elevator, and its south doorway (`ExitStageCourt`, x 892) leads out to `toa_b_courtyard_door` beside the stage.
+  Its rooms wait for survey data.
+
+Around the stage the game also draws, as **game choices** with no survey: the lawn and paving overlays
+`StageCourt/GroundOverlay` (`NorthLawnExt`, `EastLawnExt`, `EseWalkwayPaving`; display only, z -48), the north-west
+extension of the C–E link terrace (`World/LinkCE/TerraceNorthwestExt`, `…TrimPaving`, `…Border`) and the street lamp
+`World/ToaB/StreetLamp2` at (-1038, -2152). The nine stage benches stand straight (unrotated) along the ring walk;
+their number and spacing are game choices too.
+
+The owner's overhead render matches the local Phase 01 model export (S09). In the game frame, the stage pavement
+`pavement_fbee54ea` lies about 5 px west and 3 px north of the building arc center from
+`building_b_geometry_v01.json`. Its outer radius is about 66 px. The inner edge of the stair footprint
+in `pavement_95957e27` sits about 126 px from the stage center, and `lawn_91892267` runs along the stage's
+north and east edges. The game rounds these outlines and uses the lobby photos for tread detail. The dark
+side flights and planter junctions follow the owner views, with openings adjusted to the live collision footprint.
+These positions describe the model and the game, with no surveyed dimensions.
 
 Card desk placements (decided 2026-11-11):
 

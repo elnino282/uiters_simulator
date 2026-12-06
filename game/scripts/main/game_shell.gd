@@ -64,6 +64,7 @@ const SPREAD_DELAY := 0.5
 ## The box for milestone items and a new school year, and the graduation banner with its confetti (G12b).
 @export var reward_dialog: RewardDialog
 @export var celebration: Celebration
+@export var scene_transition: SceneTransition
 ## Lays out the chat bubbles of the characters in view (ChatWiring gives it the speakers).
 @export var bubble_arranger: BubbleArranger
 
@@ -319,7 +320,10 @@ func _input(event: InputEvent) -> void:
 
 func _on_detector_focus_changed(target: Interactable) -> void:
 	if touch_hud != null:
-		touch_hud.set_has_focus(target != null)
+		if target != null:
+			touch_hud.set_has_focus(true, target.interact_action, target.display_key())
+		else:
+			touch_hud.set_has_focus(false)
 
 
 func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
@@ -384,9 +388,30 @@ func _on_items_received(ids: Array[StringName]) -> void:
 		toast.show_message(Toast.ITEM_FORMAT % gameplay.inventory.definition(id).display_name)
 
 
-## Swapping levels inside the door's own signal would free the interior under it: wait for the end of the frame.
+## Swapping levels inside the door's own signal would free the interior under it: wait for the end of the frame,
+## or run the stepped curtain transition for doors that ask for one (PD-091).
 func _on_exit_requested(level_id: StringName, spawn_id: StringName) -> void:
+	if scene_transition != null and scene_transition.is_playing():
+		return
+	if _wants_transition(level_id, spawn_id):
+		gameplay.set_transition_locked(true)
+		var started := scene_transition.play(
+			func() -> void: level_host.enter(level_id, spawn_id),
+			func() -> void: gameplay.set_transition_locked(false)
+		)
+		if started:
+			return
+		gameplay.set_transition_locked(false)
 	level_host.enter.call_deferred(level_id, spawn_id)
+
+
+func _wants_transition(level_id: StringName, spawn_id: StringName) -> bool:
+	if scene_transition == null or _facade == null or not is_instance_valid(_facade):
+		return false
+	for door in _facade.exits:
+		if door.target_level == level_id and door.target_spawn == spawn_id and door.transition:
+			return true
+	return false
 
 
 ## The server's progress (after login and after each reported event) and the look that goes with it.

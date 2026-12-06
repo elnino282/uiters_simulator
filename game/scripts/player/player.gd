@@ -74,9 +74,13 @@ func overhead() -> OverheadLabels:
 
 
 func _physics_process(_delta: float) -> void:
+    # Collision recovery can push a seated body before the deferred shape change is applied.
+    if is_sitting():
+        velocity = Vector2.ZERO
+        motion_updated.emit(Vector2.ZERO, Vector2.ZERO)
+        return
     var direction: Vector2 = Vector2.ZERO
-    # Seated (a bench, a desk) the body stays put: BenchSeats gets the player up first.
-    if controls_enabled and not is_sitting():
+    if controls_enabled:
         direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     velocity = direction * move_speed
     move_and_slide()
