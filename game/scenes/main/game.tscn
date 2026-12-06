@@ -35,6 +35,7 @@
 [ext_resource type="Script" path="res://scripts/data/level_definition.gd" id="28_level_script"]
 [ext_resource type="Resource" path="res://data/levels/level_campus.tres" id="29_level_campus"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_a.tres" id="30_level_toa_a"]
+[ext_resource type="Resource" path="res://data/levels/level_toa_a_f2.tres" id="p93_level_toa_a_f2"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_c_classroom.tres" id="31_level_toa_c_classroom"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_c_f1.tres" id="p3_level_toa_c_f1"]
 [ext_resource type="Resource" path="res://data/levels/level_toa_c_f2.tres" id="p4_level_toa_c_f2"]
@@ -106,7 +107,7 @@ metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Ne
 
 [node name="LevelHost" type="Node" parent="."]
 script = ExtResource("2_level_host")
-levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a"), ExtResource("31_level_toa_c_classroom"), ExtResource("p3_level_toa_c_f1"), ExtResource("p4_level_toa_c_f2"), ExtResource("p5_level_toa_c_f3"), ExtResource("p91_level_toa_b_g"), ExtResource("p91_level_toa_b_f1")])
+levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a"), ExtResource("p93_level_toa_a_f2"), ExtResource("31_level_toa_c_classroom"), ExtResource("p3_level_toa_c_f1"), ExtResource("p4_level_toa_c_f2"), ExtResource("p5_level_toa_c_f3"), ExtResource("p91_level_toa_b_g"), ExtResource("p91_level_toa_b_f1")])
 
 [node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast")]
 script = ExtResource("4_gameplay")

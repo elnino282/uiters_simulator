@@ -118,7 +118,8 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
 - Từ quảng trường đi vào cửa Tòa A (**Vào tòa A**): nhân vật đứng trên bậc đá xám nẹp vàng đen, nhìn lên sảnh piano.
   Thanh % khám phá tính "Tòa A" ngay lúc vào.
 - Rẽ phải: hiên có cột xanh, rồi hành lang có phòng **A.113**, **A.111** (cửa xếp gỗ), **thang 1** có tủ chữa cháy,
-  rồi **A.109**. Bấm **E** ở biển phòng, thang và tủ chữa cháy để đọc thoại; thang báo tầng trên chưa mở.
+  rồi **A.109**. Bấm **E** ở biển phòng và tủ chữa cháy để đọc thoại; thang 1 và thang 3 hỏi có lên tầng 2 không, thang 2
+  báo tầng trên chưa mở.
 - Đi lên hành lang khoa học (tường gỗ, poster), sang hành lang sau (chữ UIT, WC, khung lục giác, thang 2), qua sảnh vườn,
   xuống lối cạnh tủ thư tới cây đàn ở góc hộp gỗ A118/A116.
 - Đi về phía tây: hành lang tây có phòng 123 và thang 3, sảnh kính màu có bàn dài, góc WC, sảnh chính có quầy lễ tân.
@@ -127,6 +128,27 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
 - Ra bằng **cửa sảnh chính** (mép dưới, dưới quầy lễ tân): ra campus ở sân lát đá phía sau Tòa A. Bấm **Vào tòa A**
   ở đó để vào lại sảnh chính. Ra bằng **bậc đá** để về quảng trường.
 - Hai người cùng phòng: một người vào bằng cửa sau, người kia thấy đúng chỗ ở sảnh chính (cần server mới).
+
+## Chơi thử Tòa A tầng 2
+
+So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ video đi bộ tầng 2 của chủ dự án) và bảng trong
+[CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 2.
+
+- Ở tầng 1, tới **thang 3** (hành lang tây) hoặc **thang 1** (hành lang đông), bấm **E**: hộp thoại hỏi có lên tầng 2
+  không. Chọn **Ở lại tầng 1** thì không đi; chọn **Lên tầng 2** thì màn chuyển cảnh chạy và nhân vật đứng ở đầu đúng
+  cầu thang đó trên tầng 2. Thang 2 vẫn báo tầng trên chưa mở.
+- Từ thang 3: nhìn thấy vách kính màu, cửa WC (bấm **E** đọc biển), ban công có lan can đen và chậu cây ở mép dưới.
+- Sảnh trò chơi: 4 bàn bida dọc cửa sổ, 3 bàn bi lắc và xe đạp tập trước tường panel cam xanh. Bấm **E** ở từng bàn:
+  báo minigame bida, bi lắc đang làm. Không đi xuyên bàn.
+- Thang đỏ lên gác lửng: không leo được, bấm **E** ở chân thang báo gác lửng chưa mở. Đi vào dưới gác lửng: tấm gác mờ đi
+  để thấy nhân vật, đi ra thì hiện lại.
+- Đi tiếp sang sảnh học tập phía nam, tới thang 1 (tủ chữa cháy, bấm **E**), rồi vòng lên sảnh học tập phía đông, sảnh
+  cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu bóng bàn (bấm **E** ở bàn), hành lang tây, về sảnh trò
+  chơi. Không có chỗ bị kẹt; thang lên tầng 3 cạnh thang 1 và thang 3 báo chưa mở.
+- Xuống bằng thang 3 hoặc thang 1 (có hỏi lại), về đúng chân thang ở tầng 1.
+- Hai người cùng phòng (cần server mới): người ở tầng 1 và người ở tầng 2 không thấy nhau; hai người cùng ở tầng 2 thấy
+  nhau.
+- Trên điện thoại: đi vài vòng tầng 2, để ý FPS (thêm một ảnh nền lớn 1600×704).
 
 ## Kiểm tra trên điện thoại thật
 

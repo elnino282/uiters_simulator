@@ -6,6 +6,7 @@
 script = ExtResource("1_shared")
 bounds = Dictionary[StringName, Rect2]({
 &"level_toa_a": Rect2(16, 64, 1568, 640),
+&"level_toa_a_f2": Rect2(16, 64, 1568, 620),
 &"level_toa_b_f1": Rect2(16, 80, 1504, 224),
 &"level_toa_b_g": Rect2(16, 80, 1504, 224),
 &"level_toa_c_classroom": Rect2(-112, -144, 224, 304),
@@ -15,6 +16,7 @@ bounds = Dictionary[StringName, Rect2]({
 })
 entries = Dictionary[StringName, Vector2]({
 &"level_toa_a": Vector2(800, 624),
+&"level_toa_a_f2": Vector2(140, 528),
 &"level_toa_b_f1": Vector2(1208, 138),
 &"level_toa_b_g": Vector2(1208, 254),
 &"level_toa_c_classroom": Vector2(-96, -120),
@@ -22,4 +24,4 @@ entries = Dictionary[StringName, Vector2]({
 &"level_toa_c_f2": Vector2(544, 304),
 &"level_toa_c_f3": Vector2(544, 304)
 })
-metadata/note = "level_toa_a (PD-092): the walkable box of scenes/levels/toa_a/toa_a_f1.tscn (floor 1 after the owner's walk videos, CAMPUS_REFERENCE.md) and its `entrance` spawn; a player who comes in by the back door arrives at `back_door`. level_toa_c_classroom (C1, PD-067): the Floor rect and the `front_door` spawn of scenes/levels/toa_c_classroom.tscn (game-only greybox). level_toa_c_f1 (PD-090): the walkable box between the walls of scenes/levels/toa_c/toa_c_f1.tscn and its `entrance` spawn; level_toa_c_f2 and level_toa_c_f3: the same box on toa_c_f2.tscn and toa_c_f3.tscn and their `stair_a` spawn. level_toa_b_g and level_toa_b_f1 (PD-091): the walkable box of scenes/levels/toa_b/toa_b_g.tscn and toa_b_f1.tscn. A player arriving by another door is placed by its first position (NetServer)."
+metadata/note = "level_toa_a (PD-092): the walkable box of scenes/levels/toa_a/toa_a_f1.tscn (floor 1 after the owner's walk videos, CAMPUS_REFERENCE.md) and its `entrance` spawn; a player who comes in by the back door arrives at `back_door`. level_toa_a_f2 (PD-093): the walkable box of scenes/levels/toa_a/toa_a_f2.tscn, balcony included, and its `stair_3` spawn. level_toa_c_classroom (C1, PD-067): the Floor rect and the `front_door` spawn of scenes/levels/toa_c_classroom.tscn (game-only greybox). level_toa_c_f1 (PD-090): the walkable box between the walls of scenes/levels/toa_c/toa_c_f1.tscn and its `entrance` spawn; level_toa_c_f2 and level_toa_c_f3: the same box on toa_c_f2.tscn and toa_c_f3.tscn and their `stair_a` spawn. level_toa_b_g and level_toa_b_f1 (PD-091): the walkable box of scenes/levels/toa_b/toa_b_g.tscn and toa_b_f1.tscn. A player arriving by another door is placed by its first position (NetServer)."

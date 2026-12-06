@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_exercise_bike_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(12, 8)
+
+[node name="ExerciseBike" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "Exercise bike by the panel wall (v8 0:03). Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_a_exercise_bike_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-9, -28)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("Footprint")

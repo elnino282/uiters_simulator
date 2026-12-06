@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "toa_a_f2_ground_v01",
+  "kind": "building",
+  "status": "review",
+  "description": "Tòa A floor 2 ground (1600x704): cream tiles with louvre daylight along the outer walls and shaded tiles under the mezzanine and in the dark stretch, every 3/4 wall face (louvred windows, orange and blue panel wall, colour glass, WC, violet and white doors, the blue cleaning store, the glass-partition office, the white study-hall wall with the red sprinkler main, fire points), stairs 1 and 3 down with the closed flights up, the balcony and the louvred south wall over the tree tops, after the owner's walk video (game/references/uit_toa_a_f2_video_v01/).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1600,
+    "height": 704,
+    "frame_width": 1600,
+    "frame_height": 704
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/toa_a_f2.py (run by make_toa_a_kit.py) for PD-093 after the owner approved the Tòa A floor 2 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk video (stills in game/references/uit_toa_a_f2_video_v01/), no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own video.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_a/toa_a_f2_ground_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 1600,
+        "height": 704,
+        "frame_width": 1600,
+        "frame_height": 704
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_a/toa_a_f2.tscn"
+  ]
+}

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_balcony_pot_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(12, 6)
+
+[node name="BalconyPot" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "Potted plant on the balcony (v8 0:01). Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_a_balcony_pot_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-6, -20)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("Footprint")
