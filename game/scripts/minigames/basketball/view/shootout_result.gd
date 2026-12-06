@@ -5,6 +5,9 @@ extends Control
 ## the Băng đô (20 makes in one round, or "Đã mở khóa Băng đô!"), Chơi lại and Rời sân. Right, the leaderboard (G6b):
 ## Tuần này / Mọi lúc, the top five with the player's own row lit (and its rank below when outside the five), and a
 ## status line while the server saves and loads, or when the round was not saved. Offline it says scores are not saved.
+## Online, once saved: "Lượt trước 5/12" beside the makes (the player's round before, from the server's answer), and
+## one line for today's Ném bóng challenge (PD-070) after this round: "Thử thách: 4/5 quả", or "Xong thử thách" when
+## this round finished it (show_challenge, from the daily list the server sends after the round).
 ## With the player's look (show_player; character sync S7b) their portrait heads the card, the ball shrunk beside it.
 
 signal replay_requested
@@ -18,6 +21,12 @@ const STREAK_FORMAT := "%d quả"
 const BONUS_FORMAT := "+%d điểm"
 const HEADBAND_FORMAT := "Mở khóa Băng đô · %d/%d quả"
 const HEADBAND_OWNED := "Đã mở khóa Băng đô!"
+const PREVIOUS_FORMAT := "Lượt trước %d/%d"
+const CHALLENGE_FORMAT := "Thử thách: %d/%d %s"
+const CHALLENGE_DONE := "Xong thử thách"
+const CHALLENGE_DONE_FORMAT := CHALLENGE_DONE + " · %d/%d %s"
+## A challenge's unit by its metric (DailyChallenge.metric); others show the bare numbers.
+const CHALLENGE_UNITS := {&"makes": "quả", &"best_streak": "quả liên tiếp", &"rounds": "lượt"}
 const SAVING := "Đang lưu…"
 const LOADING := "Đang tải…"
 const OFFLINE := "Ngoại tuyến · điểm không lưu"
@@ -94,6 +103,44 @@ func show_saved(answer: Dictionary) -> void:
 	(%Status as Label).text = LOADING
 	if (answer.get("items", []) as Array).has(String(ShootoutRules.HEADBAND_ITEM)):
 		_show_headband(HEADBAND_MAKES, true)
+	var previous: Variant = answer.get("previous", {})
+	var before := %PreviousLabel as Label
+	before.visible = previous is Dictionary and previous.has("makes") and previous.has("attempts")
+	if before.visible:
+		before.text = PREVIOUS_FORMAT % [int(previous.makes), int(previous.attempts)]
+
+
+## Today's Ném bóng challenge after this round (challenge_line); "" hides the line.
+func show_challenge(before: Array, after: Array, challenges: Dictionary) -> void:
+	var line := challenge_line(before, after, challenges)
+	var label := %ChallengeLabel as Label
+	label.text = line
+	label.visible = not line.is_empty()
+	label.theme_type_variation = &"OnlineGoodTitle" if line.begins_with(CHALLENGE_DONE) else &"OnlineTitle"
+
+
+## The line for today's challenges `after` this round ({id, progress, target, done}, as the server sends them),
+## given the list `before` it and the Ném bóng challenges by ID (`challenges`: id → DailyChallenge): the first one
+## this round finished ("Xong thử thách · 5/5 quả"), else the first still open ("Thử thách: 4/5 quả"), else "" (none
+## is a Ném bóng challenge, or all were done before).
+static func challenge_line(before: Array, after: Array, challenges: Dictionary) -> String:
+	var done_before := {}
+	for row: Variant in before:
+		if row is Dictionary and bool(row.get("done", false)):
+			done_before[str(row.get("id", ""))] = true
+	var open_line := ""
+	for row: Variant in after:
+		if not row is Dictionary or not challenges.has(str(row.get("id", ""))):
+			continue
+		var id := str(row.id)
+		var unit: String = CHALLENGE_UNITS.get((challenges[id] as DailyChallenge).metric, "")
+		var numbers := [int(row.get("progress", 0)), int(row.get("target", 0)), unit]
+		if bool(row.get("done", false)):
+			if not done_before.has(id):
+				return (CHALLENGE_DONE_FORMAT % numbers).strip_edges()
+		elif open_line.is_empty():
+			open_line = (CHALLENGE_FORMAT % numbers).strip_edges()
+	return open_line
 
 
 ## The server's leaderboard (ServerScores.board).

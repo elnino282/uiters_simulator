@@ -124,6 +124,10 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
   xuống lối cạnh tủ thư tới cây đàn ở góc hộp gỗ A118/A116.
 - Đi về phía tây: hành lang tây có phòng 123 và thang 3, sảnh kính màu có bàn dài, góc WC, sảnh chính có quầy lễ tân.
   An và Huy đứng cạnh quầy; làm tiếp nhiệm vụ đầu (thẻ, áo polo, rồi tới cây đàn) nếu tài khoản còn nhiệm vụ.
+- Tài khoản mới, tới cây đàn là xong nhiệm vụ: An hỏi có ra sân thử ném không. Chọn **Thử 3 cú ném**: mũi tên chỉ cửa
+  bậc đá, ra campus thì chỉ biển sân bóng rổ 1 sau Tòa C (bỏ qua chỗ chơi gần hơn); đứng ở biển sân thì mũi tên chuyển
+  sang chỗ chơi gần nhất chưa ghé. Làm lại với tài khoản mới khác và chọn **Tiếp tục khám phá**: mũi tên chỉ ngay chỗ
+  chơi gần nhất. Thẻ "Hoàn thành" và thẻ "Thử thách hôm nay" vẫn hiện sau hộp thoại.
 - Thử va chạm: không đi xuyên tường, quầy, bàn, cột, đàn; ghế đàn đi qua được. Không có chỗ bị kẹt.
 - Ra bằng **cửa sảnh chính** (mép dưới, dưới quầy lễ tân): ra campus ở sân lát đá phía sau Tòa A. Bấm **Vào tòa A**
   ở đó để vào lại sảnh chính. Ra bằng **bậc đá** để về quảng trường.

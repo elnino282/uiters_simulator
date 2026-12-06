@@ -6,7 +6,8 @@ extends RefCounted
 ## Holds no game state; every view is optional. Method connections only, so release() can undo them when the level
 ## changes (a lambda would also keep this object alive from the tracker). A step in another level (G5) points at the
 ## bound level's door that leads there. With no step left, a quest that completed in this session starts the tour of the
-## level's play spots (PlaySpots): the same "!" and arrow point at the nearest one the player has not stood at.
+## level's play spots (PlaySpots): the same "!" and arrow point at the nearest one the player has not stood at, after
+## the shootout court (PlaySpots.COURT, or the door towards its level) unless the player picks the free tour.
 ## A meeting the player accepted (PD-085) takes the pointer over until it is cleared: set_meet_target.
 
 ## The map just became available (the flag was set by a quest reward).
@@ -73,6 +74,7 @@ func _on_quest_updated(_quest: QuestDefinition, _step: int) -> void:
 func _on_quest_completed(_quest: QuestDefinition) -> void:
 	if _spots != null and not _spots.touring:
 		_spots.touring = true
+		_spots.court_first = true
 		tour_started.emit()
 	refresh()
 
@@ -112,16 +114,30 @@ func target_node() -> Node2D:
 	return null
 
 
-## With no quest step left: the nearest play spot of this level the touring player has not stood at, or null.
+## With no quest step left: the shootout court first (the door towards it in another level), then the nearest play
+## spot of this level the touring player has not stood at, or null.
 func _next_play_spot() -> Node2D:
 	if _spots == null or _level == null:
 		return null
+	if _spots.court_pending():
+		if _level.level_id != PlaySpots.COURT_LEVEL:
+			return _level.exit_to(PlaySpots.COURT_LEVEL)
+		for spot in _level.play_spots:
+			if PlaySpots.id_of(spot) == PlaySpots.COURT:
+				return spot
 	return _spots.next(_level.play_spots, _player.global_position if _player != null else Vector2.ZERO)
 
 
 ## Points the guidance at a meeting place (null gives it back to the quest).
 func set_meet_target(node: Node2D) -> void:
 	_meet = node
+	refresh()
+
+
+## The player's answer after the first quest: the shootout court first (true) or the nearest spots (false).
+func set_court_first(on: bool) -> void:
+	if _spots != null:
+		_spots.court_first = on
 	refresh()
 
 

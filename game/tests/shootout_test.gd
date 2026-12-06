@@ -9,7 +9,9 @@ extends SceneTreeTest
 ## and the grade's word, two in a row show x2, the camera glides to the next spot with the ball at the bottom centre.
 ## The minigame's own pause (07b) stops the clock without pausing the game; the last 10 seconds warn; at zero the
 ## result (Figma 59:146) shows the round and "Kỷ lục mới!"; Chơi lại, Chơi lại in the pause and Rời sân. Luyện tập:
-## no clock, the arrows and ←/→ change the spot and it stays, Chơi Arcade from the pause.
+## no clock, the arrows and ←/→ change the spot and it stays, "Thử Arcade 60 giây" on the court from the first make
+## (never in Arcade), Chơi Arcade from the pause. The result's online lines ("Lượt trước", today's challenge) and the
+## challenge line's rules.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_shootout_settings.cfg"
@@ -56,6 +58,7 @@ func run_tests() -> void:
 	gameplay = game.gameplay
 	basketball = game.basketball
 	_test_entries()
+	_test_challenge_line()
 	await _test_menu()
 	await _test_round()
 	await _test_practice()
@@ -63,6 +66,22 @@ func run_tests() -> void:
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+## Today's Ném bóng challenge on the result (PD-070): the line after a round, from the lists before and after it.
+func _test_challenge_line() -> void:
+	var challenges := BasketballWiring.shootout_challenges()
+	check(challenges.has("daily_shootout_makes") and challenges.has("daily_xmas_shootout") and not challenges.has("daily_piano_play"), "The Ném bóng challenges come from the pool and the events (%s)" % [challenges.keys()])
+	var makes := func(progress: int) -> Dictionary:
+		return {"id": "daily_shootout_makes", "text": "", "progress": progress, "target": 5, "done": progress >= 5}
+	var piano := {"id": "daily_piano_play", "progress": 0, "target": 1, "done": false}
+	var streak := {"id": "daily_shootout_streak", "progress": 2, "target": 3, "done": false}
+	check_eq(ShootoutResult.challenge_line([makes.call(2), piano], [makes.call(4), piano], challenges), "Thử thách: 4/5 quả", "An open challenge shows its progress after the round")
+	check_eq(ShootoutResult.challenge_line([makes.call(2)], [makes.call(5)], challenges), "Xong thử thách · 5/5 quả", "One this round finished says so")
+	check_eq(ShootoutResult.challenge_line([makes.call(5)], [makes.call(5)], challenges), "", "One done before shows nothing")
+	check_eq(ShootoutResult.challenge_line([piano], [piano], challenges), "", "No Ném bóng challenge today: nothing")
+	check_eq(ShootoutResult.challenge_line([streak, makes.call(3)], [streak, makes.call(5)], challenges), "Xong thử thách · 5/5 quả", "A finished one comes before an open one")
+	check_eq(ShootoutResult.challenge_line([], [streak], challenges), "Thử thách: 2/3 quả liên tiếp", "The streak's unit")
 
 
 func _fits(control: Control) -> bool:
@@ -291,11 +310,13 @@ func _test_round() -> void:
 		check(false, "The second solver shot should score too (%s)" % [grades])
 	await _ready_for_ball(screen)
 	check(_at_spot(screen, 2), "Two makes move to spot 2")
+	check(not hud.arcade_button().visible, "Arcade never offers Thử Arcade 60 giây, even after makes")
 	# A weak/off miss stays on the same spot in Arcade so the player can adjust immediately.
 	var miss_grades := record(screen.shot_resolved)
 	await _drag(screen, Vector2(0, 30), Vector2(400, 150))
 	await _wait_for(func() -> bool: return not miss_grades.is_empty())
 	check(fx.texts().has(ShootoutRules.COACH_SHORT), "A weak miss says what to fix (%s)" % [fx.texts()])
+	check(screen.audio.played.has(&"ooh"), "and is heard: the crowd's ồ (%s)" % [screen.audio.played])
 	check(is_equal_approx(ball_view.last_power, 30.0 / screen.params.max_drag), "and the ring keeps a tick at its power")
 	await _ready_for_ball(screen)
 	check(_at_spot(screen, 2), "A miss stays on spot 2 instead of shifting the camera")
@@ -324,6 +345,9 @@ func _test_round() -> void:
 	var makes := screen.rules.makes
 	var points := screen.rules.points
 	screen.rules.time_left = 0.2
+	check(await _wait_for(func() -> bool: return not screen.rules.running), "The clock runs out with the ball in hand")
+	check(basketball.screen == screen and screen.audio.played.back() == &"buzzer" and fx.texts().has(ShotFx.TIME_UP_WORD),
+			"The horn sounds and Hết giờ! shows before the result (%s, %s)" % [screen.audio.played, fx.texts()])
 	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "At zero the result shows")
 	var result := basketball.screen as ShootoutResult
 	check((result.get_node("%Portrait") as LookPortrait).visible and (result.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(gameplay_look()), "The result shows the player's portrait (character sync S7b)")
@@ -334,11 +358,23 @@ func _test_round() -> void:
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Mở khóa Băng đô · %d/20 quả" % makes, "Băng đô progress")
 	check_eq((result.get_node("%HeadbandBar") as ProgressBar).value, float(makes), "and its bar")
 	check((result.get_node("%Status") as Label).text == "Ngoại tuyến · điểm không lưu" and not (result.get_node("%Tabs") as Control).visible, "Offline the leaderboard says scores are not saved")
+	check(not (result.get_node("%PreviousLabel") as Control).visible and not (result.get_node("%ChallengeLabel") as Control).visible, "Offline: no Lượt trước and no challenge line")
 	var card := (result.get_node("Card") as Control).get_global_rect()
 	var board := (result.get_node("BoardPanel") as Control).get_global_rect()
 	check(card.end.x < board.position.x and is_equal_approx(card.position.y, board.position.y), "The round sits left, the leaderboard right")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "The result still holds MINIGAME")
 	check(result.get_node("%Replay") == result.get_viewport().gui_get_focus_owner(), "Chơi lại has the keyboard (Enter/Space)")
+	# The longest online lines (as a saved round would show them) still fit the card at 640x360.
+	result.show_saved({"saved": true, "previous": {"makes": 88, "attempts": 88}})
+	var streak := {"id": "daily_shootout_streak", "progress": 3, "target": 3, "done": true}
+	result.show_challenge([], [streak], BasketballWiring.shootout_challenges())
+	(result.get_node("%MakesValue") as Label).text = "88 / 88 quả"
+	await ticks(2)
+	check_eq((result.get_node("%PreviousLabel") as Label).text, "Lượt trước 88/88", "Online the makes row shows the round before")
+	check_eq((result.get_node("%ChallengeLabel") as Label).text, "Xong thử thách · 3/3 quả liên tiếp", "and the challenge line")
+	_check_screen(result, {}, "Result online")
+	card = (result.get_node("Card") as Control).get_global_rect()
+	check(card.end.y <= board.end.y + 0.5, "The card does not grow past the leaderboard (%s)" % card)
 
 	(result.get_node("%Replay") as Button).pressed.emit()
 	await ticks(2)
@@ -389,13 +425,50 @@ func _test_practice() -> void:
 	await _ready_for_ball(screen)
 	await _tap_key(KEY_LEFT)
 	check(await _ready_for_ball(screen) and _at_spot(screen, posmod(-2, screen.params.spots.size())), "‹ and ← go back, round all spots")
+	var arcade_hint := hud.arcade_button()
+	check(not arcade_hint.visible, "Thử Arcade 60 giây waits for the first make")
 	var grades := await _shoot_at_rim(screen, Vector2(200, 120))
 	check(grades.size() == 1, "A shot in Luyện tập resolves")
+	check_eq(arcade_hint.visible, ShootoutRules.is_make(grades[0][0]) if grades.size() == 1 else false, "Thử Arcade 60 giây shows only once a shot went in")
 	await _ready_for_ball(screen)
 	check(_at_spot(screen, posmod(-2, screen.params.spots.size())), "and the ball comes back to the chosen spot")
 	check_eq((hud.get_node("%Score") as OutlineLabel).text, "%d/1" % screen.rules.makes, "The tally counts")
+	for i in 3:
+		if screen.rules.makes > 0:
+			break
+		await _shoot_at_rim(screen, Vector2(200, 120))
+		await _ready_for_ball(screen)
+	check(screen.rules.makes > 0 and arcade_hint.is_visible_in_tree(), "After the first make Luyện tập offers Thử Arcade 60 giây")
+	check_eq(arcade_hint.text, "Thử Arcade 60 giây", "Arcade hint copy")
+	check(_fits(arcade_hint), "Arcade hint text fits")
+	var hint_rect := arcade_hint.get_global_rect()
+	var pause_rect := hud.pause_button().get_global_rect()
+	check(SAFE.encloses(hint_rect) and hint_rect.position == hint_rect.position.round(), "It stays in the safe margin on whole pixels (%s)" % hint_rect)
+	check(hint_rect.position.y >= pause_rect.end.y and hint_rect.end.x == pause_rect.end.x and hint_rect.size.y == 28.0,
+			"It sits under the pause button, 28 px high on PC (%s)" % hint_rect)
+	for spot in screen.params.spots.size():
+		screen.camera.look_from(screen.params.spot_point(spot))
+		var hoop := screen.camera.project(Vector3(0, 0, screen.params.rim_z)).round()
+		var ball := screen.camera.project(screen.params.spot_point(spot)).round()
+		check(not hint_rect.intersects(Rect2(hoop - Vector2(48, 40), Vector2(96, 96))) and not hint_rect.intersects(Rect2(ball - Vector2(48, 48), Vector2(96, 96))),
+				"At spot %d it covers neither the hoop (%s) nor the ball (%s)" % [spot, hoop, ball])
+	screen.camera.look_from(screen.ball.position)
 	await ticks(60)
 	check(screen.rules.running and screen.rules.time_left == screen.params.duration, "Luyện tập never ends")
+	check(arcade_hint.visible, "and the offer stays")
+	arcade_hint.pressed.emit()
+	await ticks(2)
+	var tried := basketball.screen as ShootoutScreen
+	check(tried != screen and not tried.practice and tried.rules.running, "Thử Arcade 60 giây starts an Arcade round")
+	check(not (tried.get_node("%Hud") as ShootoutHud).arcade_button().visible, "which does not offer it")
+	await _tap_key(KEY_ESCAPE)
+	(tried.get_node("%Pause/%Leave") as Button).pressed.emit()
+	await ticks(2)
+	menu = await _open_menu()
+	(menu.get_node("%PlayPractice") as Button).pressed.emit()
+	await ticks(2)
+	screen = basketball.screen as ShootoutScreen
+	check(screen.practice and not (screen.get_node("%Hud") as ShootoutHud).arcade_button().visible, "A new Luyện tập session waits for its own first make")
 	await _tap_key(KEY_ESCAPE)
 	var pause := screen.get_node("%Pause") as ShootoutPause
 	check_eq((pause.get_node("%Replay") as Button).text, "Chơi Arcade", "The pause offers Chơi Arcade")

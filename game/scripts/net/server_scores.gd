@@ -10,8 +10,9 @@ extends RefCounted
 ## place, and notes the time. When the round ends the client sends its summary; the server takes it only for an open
 ## round of at least the round's length (minus a little), not older than MAX_ROUND_SECONDS, that the game accepts.
 ## An accepted round is saved (AccountStore.add_score), compared with the player's best, and may give an item
-## (ServerProgress.grant). The leaderboard is each player's best score this week (from Monday 00:00, Vietnam time)
-## and of all time, top BOARD_SIZE plus the player's own row, with the room members near the place ("Đang xem").
+## (ServerProgress.grant). The answer also carries the details of the player's round before it (`previous`, {} for a
+## first round): the Ném bóng result shows "Lượt trước 5/12". The leaderboard is each player's best score this week
+## (from Monday 00:00, Vietnam time) and of all time, top BOARD_SIZE plus the player's own row, with the room members near the place ("Đang xem").
 ## The summary is the client's word: the server can only check that it fits, not that it was played.
 
 ## An accepted round of the peer was saved (the daily challenges count it, PD-070).
@@ -104,6 +105,7 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	var now := int(clock.call())
 	var score := rules.score(summary)
 	var best_before := accounts.best_score(player_id, game, 0, variant)
+	var previous := accounts.last_detail(player_id, game, variant)
 	var row_id := accounts.add_score(player_id, game, score, rules.accuracy(summary), JSON.stringify(rules.detail(summary)), now, variant)
 	var items: Array[String] = []
 	for item_id in rules.rewards(summary):
@@ -111,7 +113,8 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 			items.append(String(item_id))
 	lobby.send_round_result(peer_id, JSON.stringify({"game": game, "variant": variant, "saved": true, "score": score,
 			"best": maxi(best_before, score), "new_record": score > best_before,
-			"rank_week": accounts.rank_of(player_id, game, week_start(now), variant), "items": items}))
+			"rank_week": accounts.rank_of(player_id, game, week_start(now), variant), "items": items,
+			"previous": previous}))
 	var won: bool = summary.has("winner") and summary.has("my_team") and int(summary.winner) == int(summary.my_team)
 	round_recorded.emit(peer_id, game, {"row_id": row_id, "new_record": score > best_before, "won": won})
 	round_saved.emit(peer_id)

@@ -304,6 +304,9 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade)
 	classroom.bind_level(facade)
+	# Indoors the clock names the building and floor (improvement review item 9).
+	var place := level_host.find_level(facade.level_id)
+	clock_panel.show_place(place.display_name if place != null and facade.net_lobby == null else "")
 	# M opens the map only where the level has one (not indoors).
 	(key_hints as KeyHints).set_map_available(facade.campus_map != null)
 	for door in facade.exits:

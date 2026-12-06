@@ -10,6 +10,9 @@ extends Node
 ## A gameplay event changed a quest (started or advanced it); the shell reports it to the server.
 signal quest_event(kind: StringName, id: StringName)
 
+## The subject of the court_offer conversation (no node: its choice goes to the guidance).
+const COURT_OFFER := &"court_offer"
+
 @export var dialogue_box: DialogueBox
 @export var prompt: InteractionPrompt
 @export var quest_hud: QuestHud
@@ -23,6 +26,8 @@ signal quest_event(kind: StringName, id: StringName)
 @export var quests: Array[QuestDefinition] = []
 ## Shared canonical item catalog (PD-079); falls back to `items` when unset in isolated unit tests.
 @export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
+## Asked when the first quest completes (owner review item 2): the shootout court first or the free tour.
+@export var court_offer: DialogueData = preload("res://data/dialogue/court_offer.tres")
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
 
@@ -90,6 +95,7 @@ func bind_level(level: LevelFacade) -> void:
 			toast.show_message(Toast.PLAY_SPOTS_TOUCH if touch_enabled else Toast.PLAY_SPOTS))
 		if campus_map != null:
 			_links.link(campus_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
+	guidance.tour_started.connect(_offer_court)
 	if gate != null:
 		gate.configure(state)
 	if sign_view != null:
@@ -187,7 +193,15 @@ func _on_prompt_clicked() -> void:
 		detector.request_interaction()
 
 
+## While exploring, An asks where to go; the arrow already leads to the court, so no answer keeps that.
+func _offer_court() -> void:
+	if court_offer != null and modes.is_exploring() and dialogue.start(court_offer, COURT_OFFER):
+		modes.request(ModeController.Mode.DIALOGUE)
+
+
 func _on_dialogue_choice_made(index: int, _choice: DialogueChoice) -> void:
+	if dialogue.subject_id() == COURT_OFFER:
+		guidance.set_court_first(index == 0)
 	if is_instance_valid(_active_target):
 		_active_target.on_dialogue_choice(index)
 

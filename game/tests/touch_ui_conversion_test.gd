@@ -323,10 +323,13 @@ func _test_shootout_and_versus_menus() -> void:
 	check_eq(prev_spot.size, Vector2(44, 44), "ShootoutHud PrevSpot expands to 44x44 on touch")
 	check_eq(next_spot.size, Vector2(44, 44), "ShootoutHud NextSpot expands to 44x44 on touch")
 	check(not prev_spot.tooltip_text.contains("phím"), "ShootoutHud touch PrevSpot tooltip hides PC key hint")
+	var arcade_hint := shootout.get_node("Hud/%ArcadeHint") as Button
+	check(arcade_hint.size.y == 44.0 and arcade_hint.size.x >= 44.0, "ShootoutHud Thử Arcade 60 giây is a >= 44x44 target on touch (%s)" % arcade_hint.size)
 	shootout.get_node("Hud").call(&"set_touch_enabled", false)
 	await ticks(1)
 	check_eq(prev_spot.size, Vector2(28, 28), "ShootoutHud PrevSpot restores 28x28 on PC")
 	check_eq(next_spot.size, Vector2(28, 28), "ShootoutHud NextSpot restores 28x28 on PC")
+	check_eq(arcade_hint.size.y, 28.0, "ShootoutHud Thử Arcade 60 giây restores 28 px high on PC")
 	check(prev_spot.tooltip_text.contains("phím trái"), "ShootoutHud restores PC PrevSpot tooltip")
 	shootout.get_node("Hud").call(&"set_touch_enabled", true)
 	await ticks(1)

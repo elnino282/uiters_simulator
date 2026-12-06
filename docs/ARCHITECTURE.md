@@ -132,7 +132,10 @@ layer (PD-015); the player's `InteractionDetector` focuses the nearest and emits
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule;
 `GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037), then the tour of `PlaySpots` once
-the quest is done. Photo mode, the bag and the album screens
+the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.exit_to` from another level) comes first
+while `court_first` holds, then the nearest unseen spot. On `tour_started` `GameplayRoot` plays `court_offer`
+(`data/dialogue/court_offer.tres`, subject `court_offer`) if the player is exploring; its second choice calls
+`GuidanceWiring.set_court_first(false)` for the plain tour. Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 
@@ -250,7 +253,10 @@ its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame
 difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
 player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). Accepted rounds may grant items through
-`ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`).
+`ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). The save answer also carries the details of the
+player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước"), and
+`BasketballWiring` pairs the daily list that follows a saved round with the one before it for the result's challenge
+line (`ShootoutResult.challenge_line`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
 `SCHEMA_VERSION` is **7**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
@@ -505,7 +511,9 @@ variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`ui
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
-changes, or while the pointer is over it or after a click. `KeyHints` shows the [M] and [Esc] caps, spells out their
+changes, or while the pointer is over it or after a click. Indoors a fixed line under the time names the level (its
+`LevelDefinition.display_name`, e.g. "Tòa C tầng 2"): `GameShell._on_level_loaded` passes it to
+`ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps, spells out their
 words for the first seconds and on hover, and each cap is a button that opens the map or the menu.
 
 **Esc menu (PD-057).** `GameMenu` has five tabs (`Tab`: `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`). The
@@ -535,7 +543,7 @@ or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline
 layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud`, `BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
-on touch, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views. `web/shell.html`
+(and the Luyện tập `ArcadeHint` to 44 px high) on touch, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views. `web/shell.html`
 asks a phone held upright to rotate.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,

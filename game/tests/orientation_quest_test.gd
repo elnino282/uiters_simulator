@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## G5, GDD §2a: the whole first quest "Trở thành Uiter" offline in the shell, through the interact action. After the
 ## gate check the guidance points at the Tòa A door; E on it goes inside, where the "!" is over An. An takes the
 ## admission letter and gives the student card, and the lanyard shows on the player at once; Huy gives the UIT polo,
-## worn at once, and unlocks the freshman cap; the quest completes. E on the way out returns to the campus at the
+## worn at once, and unlocks the freshman cap; the quest completes at the piano, An asks "Thử 3 cú ném" or "Tiếp tục
+## khám phá", and the first answer leads the arrow out to the shootout court (owner review item 2). E on the way out returns to the campus at the
 ## door, and the card now opens the gate with no conversation.
 
 const QUEST_ID := &"quest_orientation_day"
@@ -140,12 +141,21 @@ func _test_chain() -> void:
 	await _stand(spot.global_position + Vector2(18, 30))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED),
 			"Reaching the piano completes the quest, a step short of the bench too")
+	# Owner review item 2: An asks where to go next; the arrow already leads to the shootout court.
+	await ticks(2)
+	check(box.visible and gameplay.modes.current() == ModeController.Mode.DIALOGUE, "With the quest done An's question opens")
+	check(gameplay.play_spots.touring and gameplay.play_spots.court_pending(), "The tour starts with the shootout court first")
+	check(gameplay.objective_pointer.target == inside.exit_to(PlaySpots.COURT_LEVEL), "The arrow points at the door out towards the court")
+	await _talk_through()
+	check(not box.visible and gameplay.modes.is_exploring(), "Picking the first answer closes the dialogue")
+	check(gameplay.play_spots.court_first, "\"Thử 3 cú ném\" keeps the court first")
 	await _stand(spot.global_position)
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 	check(prompt.visible and prompt.text.contains(piano.prompt), "There the prompt offers the piano")
 	await ticks(2)
-	# With the quest done the tour of the play spots starts (audit 2026-11-24); the piano, where the player stands, is seen.
-	check(gameplay.play_spots.touring and gameplay.play_spots.is_seen(piano), "With the quest done the tour starts and counts the piano as seen")
+	# The piano, where the player stands, is seen; the arrow still leads out towards the court.
+	check(gameplay.play_spots.is_seen(piano), "The tour counts the piano as seen")
+	check(gameplay.objective_pointer.target == inside.exits[0], "Inside Tòa A the arrow points at the door out")
 	var notices := PackedStringArray()
 	for i in 60:
 		if toast.visible and not notices.has(toast.current()):
@@ -166,7 +176,8 @@ func _test_chain() -> void:
 	check(campus.player.paperdoll().look.lanyard and campus.player.paperdoll().look.get_id(&"top") == &"uit_polo", "The campus player wears the lanyard and polo too")
 	check_eq(campus.gate.outcome(), GateCheckpoint.Outcome.PASS, "The card now opens the gate")
 	var next := gameplay.objective_pointer.target as Interactable
-	check(next != null and campus.play_spots.has(next) and next != door, "On the campus the guidance moves on to a play spot not seen yet")
+	check(next is MinigameEntry and (next as MinigameEntry).court_id == PlaySpots.COURT and campus.play_spots.has(next),
+			"On the campus the guidance points at the shootout court")
 	check_eq(campus.campus_map.play_spot_count(), campus.play_spots.size(), "The map marks every play spot of the campus")
 	await _stand(next.global_position + Vector2(0, 14))
 	check(gameplay.objective_pointer.target != next and gameplay.play_spots.is_seen(next), "Standing at it is enough: the guidance moves on")
