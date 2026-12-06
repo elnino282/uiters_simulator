@@ -41,7 +41,7 @@ Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ
 chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Cài đặt có Đổi phòng: mở màn Chọn phòng ngay trong game (Quay lại
 để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
 Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập (bằng phiên, nên vẫn được sau khi token Google hết
-hạn) và tự vào lại phòng (4 lần thử); không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
+hạn) và tự vào lại phòng (4 lần thử); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **App Android (APK debug, chưa Google OAuth).** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
