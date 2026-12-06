@@ -1,13 +1,14 @@
 {
   "songs": [
     {
-      "id": "song_ode_to_joy",
+      "id": "song_ode_to_joy_v2",
       "title": "Ode an die Freude",
       "composer": "L. v. Beethoven",
       "midi": "ode.mid",
       "melody_tracks": [1],
       "backing_tracks": [2],
-      "source": "Mutopia Project 528, ode.mid (SATB setting; top voice as the melody)",
+      "hand_chart": "ode_hand.json",
+      "source": "Mutopia Project 528, ode.mid (SATB setting); the keys arranged by hand for this project (ode_hand.json)",
       "license": "Public Domain"
     },
     {

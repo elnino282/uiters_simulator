@@ -11,7 +11,7 @@ extends SceneTreeTest
 const LEVEL := &"level_toa_a"
 const PLACE := &"loc_piano_toa_a"
 const GAME := PianoRules.GAME_ID
-const KEY := "song_ode_to_joy:easy"
+const KEY := "song_ode_to_joy_v2:easy"
 const AT_PIANO := Vector2(664, 512)  # the playing spot in front of the piano in toa_a_f1.tscn
 const AWAY := Vector2(1000, 600)  # inside Tòa A, well away from the piano
 const ELSEWHERE := Vector2(760, 600)  # inside Tòa A, between the steps and the piano
@@ -41,7 +41,7 @@ func _test_rate_limit() -> void:
 func _summary(perfect: int, good: int, miss: int, combo: int, score: int) -> Dictionary:
 	var total := perfect + good + miss
 	return {"total": total, "perfect": perfect, "good": good, "miss": miss, "stray": 0, "max_combo": combo, "score": score,
-			"accuracy": PianoRules.accuracy(perfect, good, total), "song": "song_ode_to_joy", "difficulty": "easy"}
+			"accuracy": PianoRules.accuracy(perfect, good, total), "song": "song_ode_to_joy_v2", "difficulty": "easy"}
 
 
 ## Puts a client inside Tòa A at `at` (interior coordinates), as the shell does through the door.
@@ -91,7 +91,7 @@ func _test_server() -> void:
 	var notes_b := record(net_b.piano_notes_received)
 	var sessions_c := record(net_c.piano_session_received)
 	var notes_c := record(net_c.piano_notes_received)
-	var notes_total := PianoChart.load_song(&"song_ode_to_joy").note_count(&"easy")
+	var notes_total := PianoChart.load_song(&"song_ode_to_joy_v2").note_count(&"easy")
 	var best := PianoRules.best_score(notes_total, 0, PARAMS)
 
 	# --- scores ---
@@ -102,7 +102,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	check(await answered.call(2) and reason.call() == ServerScores.Refusal.NOT_AT_COURT, "and inside Tòa A away from the piano")
 	await _enter(server, clients[0], AT_PIANO)
-	net_a.open_round(GAME, PLACE, "song_ode_to_joy:expert")
+	net_a.open_round(GAME, PLACE, "song_ode_to_joy_v2:expert")
 	check(await answered.call(3) and reason.call() == ServerScores.Refusal.UNKNOWN_GAME, "An unknown difficulty is refused")
 	net_a.open_round(GAME, PLACE, "")
 	check(await answered.call(4) and reason.call() == ServerScores.Refusal.UNKNOWN_GAME, "and a play without a song")
@@ -142,7 +142,7 @@ func _test_server() -> void:
 	check(saved.saved and str(saved.variant) == KEY and int(saved.score) == int(b_summary.score) and saved.new_record and int(saved.rank_week) == 1, "and saved as a record of its song and difficulty (%s)" % saved)
 	check((saved.items as Array).is_empty(), "A B gives no headphones")
 	check_eq(server.accounts.best_score(account, GAME, 0, KEY), int(b_summary.score), "The database keeps it under the song key")
-	check(server.accounts.best_score(account, GAME, 0, "song_ode_to_joy:hard") == -1 and server.accounts.best_score(account, GAME) == -1
+	check(server.accounts.best_score(account, GAME, 0, "song_ode_to_joy_v2:hard") == -1 and server.accounts.best_score(account, GAME) == -1
 			and server.accounts.best_score(account, ShootoutRules.GAME_ID) == -1, "and not under another difficulty, no song, or Ném bóng")
 
 	# A full combo: S, the headphones.
@@ -241,7 +241,7 @@ func _test_server() -> void:
 	check_eq(listener.played, 0, "Nothing sounds before its time (the listener runs %d ms behind)" % PianoListener.DELAY_MS)
 	listener_now[0] = (100 + PianoListener.DELAY_MS + 5) * 1000
 	await ticks(3)
-	var backing := PianoChart.load_song(&"song_ode_to_joy").backing(&"easy")
+	var backing := PianoChart.load_song(&"song_ode_to_joy_v2").backing(&"easy")
 	var due := backing.filter(func(note: Vector3i) -> bool: return note.x <= 105).size()
 	check_eq(listener.played, due + 1, "At its time the relayed note sounds, with the notes the game plays by itself")
 	net_a.send_piano_session(false, 5000, KEY)

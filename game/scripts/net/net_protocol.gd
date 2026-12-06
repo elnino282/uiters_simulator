@@ -3,9 +3,10 @@ extends RefCounted
 ## The version of the client/server protocol (PD-082). Both sides send hello() while a connection authenticates
 ## (SceneMultiplayer.auth_callback), before any RPC: a client built for another version never reaches the RPCs, whose
 ## IDs depend on each script's whole RPC list. Raise VERSION whenever an @rpc is added, removed or changes its
-## arguments, and set RPC_FINGERPRINT to the value net_protocol_test prints.
+## arguments, and set RPC_FINGERPRINT to the value net_protocol_test prints. Also raised when the server stops accepting
+## something old clients still send: 7 renamed the piano's Ode chart (song_ode_to_joy_v2, docs/PIANO.md §2).
 
-const VERSION := 6
+const VERSION := 7
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
 const RPC_FINGERPRINT := "de434620e5105b0e"
 const PREFIX := "upl:"
