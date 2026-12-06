@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/piano_test.gd
 ## G7: the piano in the shell. The piano stands on Tòa A floor 1 at the wood box beside the main lobby, reachable; its keys do nothing while
-## exploring; E opens the song list (Figma 97:118) holding MINIGAME: three songs, Up/Down pick one, Left/Right the
+## exploring; E opens the song list (Figma 97:118) holding MINIGAME: the songs, Up/Down pick one, Left/Right the
 ## difficulty, Esc leaves. Enter starts the play (16:29): the song clock starts in the lead-in, a key on time is
 ## Perfect and sounds, a late one Good, a note left alone a Miss, the HUD counts; the piano's own pause (99:127) stops
 ## the song without pausing the game and counts back in; a whole song ends on the result (59:49) with the letter and
@@ -101,8 +101,9 @@ func _test_menu() -> void:
 		return
 	_texts(menu, MENU_TEXT, "Song list")
 	var rows := menu.get_node("%Songs").get_children()
-	check_eq(rows.size(), 3, "Three songs")
+	check_eq(rows.size(), PianoChart.SONG_IDS.size(), "Every song has a line")
 	check(menu.song_id() == PianoChart.SONG_IDS[0] and menu.difficulty() == &"normal", "The first song at Thường is chosen")
+	check((menu.get_node("Card") as Control).get_global_rect().end.y <= 360.0, "Every song and button fits the screen")
 	check(get_root().gui_get_focus_owner() == rows[0], "and has the keyboard")
 	check_eq(str(menu.board().get_node("%Status").get(&"text")), PianoBoard.OFFLINE, "Offline the leaderboard says scores are not saved")
 	var changes := record(menu.selection_changed)

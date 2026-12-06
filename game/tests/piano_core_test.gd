@@ -18,7 +18,7 @@ func run_tests() -> void:
 
 
 func _test_charts() -> void:
-	check_eq(PianoChart.SONG_IDS.size(), 3, "Three songs")
+	check_eq(PianoChart.SONG_IDS.size(), 4, "Four songs")
 	var durations: Array[int] = []
 	for id in PianoChart.SONG_IDS:
 		var chart := PianoChart.load_song(id)
@@ -27,7 +27,7 @@ func _test_charts() -> void:
 			continue
 		durations.append(chart.duration_ms)
 		check(not chart.title.is_empty() and not chart.composer.is_empty(), "%s has a title and a composer" % id)
-		check(not chart.source.is_empty() and chart.license in ["Public Domain", "CC BY 3.0"], "%s names its source and licence" % id)
+		check(not chart.source.is_empty() and chart.license in ["Public Domain", "CC BY 3.0", "Used with permission"], "%s names its source and licence" % id)
 		var counts: Array[int] = []
 		for difficulty in PianoChart.DIFFICULTIES:
 			var notes := chart.notes(difficulty)
@@ -56,6 +56,9 @@ func _test_charts() -> void:
 		check(widest[&"easy"] == 1 and widest[&"normal"] == 1 and widest[&"hard"] == 3, "Dễ and Thường play one key at a time, Khó chords of up to three")
 		var left := ode.notes(&"normal").filter(func(note: Vector3i) -> bool: return note.y <= 1)
 		check(left.size() >= 7 and left.all(func(note: Vector3i) -> bool: return note.z <= 50), "Thường adds left-hand bass keys (A, S) between the tune's notes")
+	var khat_vong := PianoChart.load_song(&"song_khat_vong")
+	check(khat_vong != null and khat_vong.beat_ms == 444 and khat_vong.phrases.size() == 4 and khat_vong.phrases[3].y <= khat_vong.duration_ms
+			and PianoDuet.can_share(khat_vong), "Khát Vọng 20, arranged by hand, has four phrases and can be shared")
 	var canon := PianoChart.load_song(&"song_canon_in_d")
 	check(canon != null and canon.phrases.is_empty() and canon.beat_ms == PianoChart.DEFAULT_BEAT_MS and canon.phrase_of(0) == -1, "A generated chart has no phrases")
 	check_eq(PianoChart.board_key(&"song_x", &"hard"), "song_x:hard", "One board per song and difficulty")

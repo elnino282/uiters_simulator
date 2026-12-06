@@ -1,6 +1,6 @@
 # Nguồn MIDI cho minigame piano (G7)
 
-Ba file `.mid` tải từ Mutopia Project (mutopiaproject.org) ngày 2026-11-17. `tools/midi_to_beatmap.py` đọc chúng theo
+Ba file `.mid` trong bảng tải từ Mutopia Project (mutopiaproject.org) ngày 2026-11-17; `khat_vong.mid` xem mục cuối. `tools/midi_to_beatmap.py` đọc chúng theo
 `songs.json` và sinh beatmap vào `game/data/minigames/piano/songs/`. Thư mục này nằm dưới `.gdignore`, không vào bản build.
 
 | File | Bài | Mutopia | Giấy phép | sha256 |
@@ -20,8 +20,13 @@ Thay đổi so với nguồn (ghi theo yêu cầu của CC BY):
 
 Âm thanh trong game không lấy từ các file này: tiếng đàn là mẫu tổng hợp của `tools/audio/make_piano_samples.py`.
 
-## Nhạc riêng UITers (nháp, chờ chủ dự án duyệt)
+## Khát Vọng 20 (nhạc riêng của UIT)
 
-`uiters_theme.mid` do `make_uiters_theme.py` sinh ra: giai điệu 8 ô nhịp, Đô trưởng, 90 BPM, 21 giây, soạn cho dự án này, không
-lấy từ bài nào có sẵn. Mở đầu bằng ba nốt đi lên, mỗi nốt một chữ U – I – T. Chưa có trong `songs.json`, nên chưa vào game: khi giai
-điệu được duyệt mới làm chart ba mức và thêm bài `song_uiters_theme`.
+`khat_vong.mid` do `make_khat_vong.py` sinh ra: điệp khúc bài "Khát Vọng 20", bài hát kỷ niệm 20 năm UIT (kênh UIT Channel).
+
+- **Quyền:** chủ dự án xác nhận ngày 2026-12-06 là đã được phép dùng. File mp3 không nằm trong repo, game không dùng bản thu. Chưa
+  rõ tên tác giả (file không ghi), nên trong game hiện "UIT".
+- **Cách tách nốt:** tách giọng hát khỏi bản thu bằng demucs, lấy phần giữa hai kênh, dò cao độ và lúc bật âm trên ba lần điệp khúc rồi
+  lấy trung bình; nhịp 135 BPM và hợp âm Bm – G – D – A lấy từ bè đệm. 60 trên 73 nốt của bản nháp trùng cao độ mạnh nhất của bản
+  thu; các nốt lệch chủ yếu ở chỗ ca sĩ luyến. Chưa ai nghe so lại với bản gốc.
+- **Tự soạn:** bè tay trái, các nốt thấp của hợp âm, hợp âm kết. Phím người chơi đánh chỉnh tay trong `khat_vong_hand.json`.

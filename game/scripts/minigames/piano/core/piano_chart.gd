@@ -9,9 +9,9 @@ const FORMAT := 1
 const LANES := 7
 const DIFFICULTIES: Array[StringName] = [&"easy", &"normal", &"hard"]
 const SONG_DIR := "res://data/minigames/piano/songs/"
-## The songs of the game, in menu order (short to long).
+## The songs of the game, in menu order: the classics from short to long, then UIT's own.
 ## Ode is v2 since it was arranged by hand: a new id, so its leaderboards start apart from the old chart's.
-const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise"]
+const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise", &"song_khat_vong"]
 ## The beat of a chart that does not say (milliseconds).
 const DEFAULT_BEAT_MS := 500
 

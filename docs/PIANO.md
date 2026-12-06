@@ -11,7 +11,7 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   (hoặc 5 ô chạm lớn, bấm nhiều ngón được) ra Đô Rê Mi Sol La, nên bấm gì cũng hợp tai. Không chấm, không điểm, không ĐRL,
   chỉ người ngồi đàn nghe. Esc hoặc "Về chọn bài" quay lại; thoát là hết tiếng. Dữ liệu vòng đệm:
   `data/minigames/piano/jam_loop.tres` (`PianoJamLoop`).
-- **Giữ nhịp** (nút ở màn Chọn bài, chỉ bài có câu nhạc: hiện là Ode): giai điệu mức Dễ của một câu dồn vào một làn, bấm
+- **Giữ nhịp** (nút ở màn Chọn bài, chỉ bài có câu nhạc: Ode và Khát Vọng 20): giai điệu mức Dễ của một câu dồn vào một làn, bấm
   **Space** (hay phím làn bất kỳ, hoặc một ô chạm lớn) đúng lúc nốt chạm vạch; bấm đúng thì kêu đúng nốt của bài. Đếm vào 4
   phách (bấm theo lúc đếm không tính), hết câu báo "Đúng nhịp X/Y" và số lần bấm thừa: Tập lại, Câu tiếp, Về chọn bài. Không
   điểm, không BXH, không gửi gì lên server.
@@ -42,13 +42,14 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   hoặc nút; không mở màn piano nào, không phải xếp hàng. Mỗi người vỗ một lần mỗi bài, hiện bong bóng "Vỗ tay!" trên đầu họ.
   Người đàn chỉ thấy tên người vỗ ở màn Kết quả; đàn lại thì thẻ tắt, nên không bị mất nhịp.
 
-## 2. Ba bài
+## 2. Bốn bài
 
 | Bài | Độ dài | Nguồn | Giấy phép |
 |---|---|---|---|
 | Ode an die Freude – L. v. Beethoven | 0:38 | Mutopia 528 (`ode.mid`, bản SATB) | Public Domain |
 | Canon in D – J. Pachelbel | 1:44 | Mutopia 1700 (`CanonInD.mid`, bè violin; nguồn Jim Paterson, mfiles.co.uk) | CC BY 3.0 |
 | Für Elise – L. v. Beethoven | 2:10 | Mutopia 931 (`fur_Elise_WoO59.mid`) | Public Domain |
+| Khát Vọng 20 – UIT (điệp khúc) | 0:30 | Bài hát kỷ niệm 20 năm UIT; nốt tách từ bản thu (`khat_vong.mid`) | Chủ dự án xác nhận được phép |
 
 Chi tiết, sha256 và thay đổi so với nguồn: `game/art_source/piano_midi/README.md`. Canon in D phát nhanh gấp 1,6 lần và có thêm
 bè trầm D–A–B–F♯–G–D–G–A **tự mã hóa** (file nguồn không có).
@@ -65,6 +66,16 @@ mỗi câu 4 ô nhịp (A A' B A', 600 ms một phách). Ba mức cùng một gi
 Mọi nốt người chơi đánh là nốt của `ode.mid` (hoặc 5 nốt bè trầm thêm trong `added`, nghe ở mọi mức); nốt còn lại game tự phát nên
 ba mức nghe như nhau. Mã bài mới nên **BXH mới**: điểm của chart Ode cũ (`song_ode_to_joy:*`) vẫn nằm trong database nhưng
 không hiện và server không nhận lượt mới cho mã cũ; `NetProtocol.VERSION` lên 7 để bản Web cũ được báo tải lại.
+
+**Khát Vọng 20** (`khat_vong_hand.json`, mã bài `song_khat_vong`): nhạc riêng của UIT ở Tòa A. Điệp khúc 64 phách (hai lần 32 phách gần
+như giống nhau) cộng hợp âm kết, Rê trưởng, 135 BPM (444 ms một phách), 4 câu; câu 2, 3, 4 bắt đầu từ nốt lấy đà. Giai điệu và
+hợp âm (Bm – G – D – A) do máy tách từ bản thu; bè tay trái và hợp âm kết tự soạn. Bản biến tấu Tòa B để sau.
+
+| Mức | Người chơi đánh | Kỹ năng |
+|---|---|---|
+| Dễ (30 nốt) | Giai điệu hai phách một nốt trên **S D F J K** | Bấm đúng nhịp, nhận ra bài |
+| Thường (58) | Mỗi phách một nốt: tay phải giai điệu (**D F J K L**), tay trái bass (**A S**) xen vào giữa | Hai tay luân phiên |
+| Khó (116) | Đủ giai điệu, kể cả móc đơn; hợp âm hai, ba phím ở chỗ đổi hợp âm | Chạy nhanh và hợp âm |
 
 Trong game tên bài thứ ba đang hiện là "Fur Elise": font Uiters Pixel **chưa có chữ "ü"**. Thêm glyph phải sinh lại asset font
 có sẵn nên chờ chủ dự án đồng ý.
@@ -148,8 +159,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 - **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
   Danh sách kiểm tay: [PLAYTEST.md](PLAYTEST.md), mục "Kiểm tra trên điện thoại thật", dòng Piano.
 - **Nghe ba mức Ode chỉnh tay:** cần chủ dự án nghe xem ba mức có còn nhận ra cùng một bài và đúng kỹ năng mong muốn không.
-- **Nhạc riêng UITers:** giai điệu nháp `game/art_source/piano_midi/uiters_theme.mid` chờ chủ dự án nghe và duyệt; duyệt rồi mới làm
-  chart ba mức. Bản biến tấu Tòa B để sau.
+- **Nghe Khát Vọng 20:** nốt do máy tách từ bản thu nên có thể sai vài chỗ (nhất là chỗ ca sĩ luyến); cần chủ dự án nghe và chỉ chỗ
+  sai. Sửa trong `make_khat_vong.py` và `khat_vong_hand.json` rồi chạy lại pipeline §3. Chưa rõ tên tác giả bài hát.
 - Glyph "ü" cho font.
 - Bảng BXH đặt trong thế giới cạnh đàn (GDD) chưa có; BXH hiện ở màn chọn bài và màn kết quả.
 - Bản cảm ứng (`PianoTouchHud`) chưa thử trên điện thoại thật: xem [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra trên điện thoại thật".
