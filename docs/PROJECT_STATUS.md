@@ -117,7 +117,7 @@ khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi t
 
 **Piano.** Trong Tòa A: 7 làn, 3 bài (MIDI Mutopia), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
 xếp hạng theo bài, người đứng gần nghe được tiếng. Có bàn phím chạm 7 phím. Đàn dạo: 5 phím ngũ cung trên vòng đệm, không
-tính điểm. Chi tiết: [PIANO.md](PIANO.md).
+tính điểm. Ode chỉnh tay theo 4 câu (Dễ một tay, Thường hai tay luân phiên, Khó hợp âm), BXH mới; chưa ai nghe thử ba mức. Chi tiết: [PIANO.md](PIANO.md).
 
 **Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
 (2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Biến, câu vàng, điểm danh, bục,

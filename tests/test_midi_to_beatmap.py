@@ -1,6 +1,7 @@
 """tools/midi_to_beatmap.py: the piano charts of G7 (PD-051)."""
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -48,7 +49,8 @@ class MidiToBeatmapTest(unittest.TestCase):
                 for t, lane, _ in notes:
                     at_once.setdefault(t, []).append(lane)
                 widest = max(len(lanes) for lanes in at_once.values())
-                self.assertLessEqual(widest, 2 if name == tool.DOUBLES_ON else 1, f"{song_id} {name} chords")
+                chord = 3 if "phrases" in chart else 2  # a hand chart's Khó has chords of three
+                self.assertLessEqual(widest, chord if name == tool.DOUBLES_ON else 1, f"{song_id} {name} chords")
                 self.assertTrue(all(len(set(lanes)) == len(lanes) for lanes in at_once.values()))
 
     def test_difficulties_differ_and_the_tune_stays_whole(self) -> None:
@@ -62,6 +64,35 @@ class MidiToBeatmapTest(unittest.TestCase):
                 auto = sorted([t, midi] for t, midi, _ in data["backing"])
                 sounds.add(json.dumps(sorted(played + auto)))
             self.assertEqual(len(sounds), 1, f"{song_id}: every difficulty sounds the same notes")
+
+    def test_hand_chart_has_phrases_and_only_source_notes(self) -> None:
+        song = next(song for song in self.config["songs"] if "hand_chart" in song)
+        chart = self.charts[song["id"]]
+        self.assertEqual(chart["beat_ms"], 600)
+        self.assertEqual(chart["phrases"], [[0, 9600], [9600, 19200], [19200, 28800], [28800, 38400]])
+        hand = json.loads((tool.SOURCE_DIR / song["hand_chart"]).read_text(encoding="utf-8"))
+        for name, phrases in hand["difficulties"].items():
+            self.assertEqual(len(phrases), len(hand["phrases"]), name)
+            for (start, end), notes in zip(hand["phrases"], phrases):
+                self.assertTrue(all(start <= beat < end for beat, _, _ in notes), f"{name}: a note outside its phrase")
+        self.assertFalse(any("phrases" in other for key, other in self.charts.items() if key != song["id"]))
+
+    def test_hand_chart_refuses_a_note_the_song_does_not_have(self) -> None:
+        song = next(song for song in self.config["songs"] if "hand_chart" in song)
+        hand = json.loads((tool.SOURCE_DIR / song["hand_chart"]).read_text(encoding="utf-8"))
+        hand["difficulties"]["easy"][0][0] = [0, 3, 70]
+        original = tool.SOURCE_DIR
+        with tempfile.TemporaryDirectory() as folder:
+            for path in original.iterdir():
+                if path.is_file():
+                    (Path(folder) / path.name).write_bytes(path.read_bytes())
+            (Path(folder) / song["hand_chart"]).write_text(json.dumps(hand), encoding="utf-8")
+            tool.SOURCE_DIR = Path(folder)
+            try:
+                with self.assertRaises(ValueError):
+                    tool.build_chart(song)
+            finally:
+                tool.SOURCE_DIR = original
 
     def test_tempo_changes_use_integer_time(self) -> None:
         tempos = [(0, 500_000), (480, 250_000)]

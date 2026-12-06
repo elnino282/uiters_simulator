@@ -1,15 +1,19 @@
 class_name PianoChart
 extends RefCounted
 ## One song of the piano minigame (G7, PD-051): a beatmap written by tools/midi_to_beatmap.py
-## (data/minigames/piano/songs/<song_id>.json, format 1). Times are milliseconds from the start of the music.
-## Read-only data, no nodes.
+## (data/minigames/piano/songs/<song_id>.json, format 1). Times are milliseconds from the start of the music. A
+## chart arranged by hand also has its phrases (the musical sentences Giữ nhịp and Tập câu work on) and the length
+## of its beat; the others have no phrases. Read-only data, no nodes.
 
 const FORMAT := 1
 const LANES := 7
 const DIFFICULTIES: Array[StringName] = [&"easy", &"normal", &"hard"]
 const SONG_DIR := "res://data/minigames/piano/songs/"
 ## The songs of the game, in menu order (short to long).
-const SONG_IDS: Array[StringName] = [&"song_ode_to_joy", &"song_canon_in_d", &"song_fur_elise"]
+## Ode is v2 since it was arranged by hand: a new id, so its leaderboards start apart from the old chart's.
+const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise"]
+## The beat of a chart that does not say (milliseconds).
+const DEFAULT_BEAT_MS := 500
 
 var song_id: StringName
 var title: String
@@ -18,6 +22,10 @@ var source: String
 var license: String
 var lead_in_ms: int
 var duration_ms: int
+var beat_ms: int = DEFAULT_BEAT_MS
+## The phrases, in order: (start_ms, end_ms), each starting where the one before ended or later. Empty when the chart
+## has none.
+var phrases: Array[Vector2i] = []
 ## Difficulty → what the player hits: (t_ms, lane, midi), in time order.
 var _notes: Dictionary[StringName, Array] = {}
 ## Difficulty → what the game plays by itself: (t_ms, midi, velocity), in time order.
@@ -40,8 +48,21 @@ static func parse(text: String) -> PianoChart:
 	chart.license = str(data.get("license", ""))
 	chart.lead_in_ms = int(data.get("lead_in_ms", 0))
 	chart.duration_ms = int(data.get("duration_ms", 0))
-	if chart.song_id.is_empty() or chart.duration_ms <= 0:
+	chart.beat_ms = int(data.get("beat_ms", DEFAULT_BEAT_MS))
+	if chart.song_id.is_empty() or chart.duration_ms <= 0 or chart.beat_ms <= 0:
 		return null
+	var phrases: Variant = data.get("phrases", [])
+	if not phrases is Array:
+		return null
+	var last_end := 0
+	for row: Variant in phrases:
+		if not row is Array or (row as Array).size() != 2:
+			return null
+		var phrase := Vector2i(int(row[0]), int(row[1]))
+		if phrase.x < last_end or phrase.y <= phrase.x or phrase.y > chart.duration_ms:
+			return null
+		last_end = phrase.y
+		chart.phrases.append(phrase)
 	for difficulty in DIFFICULTIES:
 		var entry: Variant = data.difficulties.get(String(difficulty))
 		if not entry is Dictionary:
@@ -83,6 +104,14 @@ func backing(difficulty: StringName) -> Array[Vector3i]:
 
 func note_count(difficulty: StringName) -> int:
 	return (_notes.get(difficulty, []) as Array).size()
+
+
+## The index of the phrase holding song time `at_ms`, or -1 (no phrases, or between two).
+func phrase_of(at_ms: int) -> int:
+	for index in phrases.size():
+		if at_ms >= phrases[index].x and at_ms < phrases[index].y:
+			return index
+	return -1
 
 
 ## The song's key on the server and in leaderboards: one board per song and difficulty.

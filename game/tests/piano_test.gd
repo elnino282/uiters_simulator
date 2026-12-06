@@ -250,7 +250,7 @@ func _test_whole_song() -> void:
 	if result == null:
 		return
 	var summary: Dictionary = finished[0][1]
-	check(summary.song == "song_ode_to_joy" and summary.difficulty == "easy" and summary.letter == "S", "The summary names the song, the difficulty and the letter")
+	check(summary.song == "song_ode_to_joy_v2" and summary.difficulty == "easy" and summary.letter == "S", "The summary names the song, the difficulty and the letter")
 	check((result.get_node("%Portrait") as Control).visible, "The result shows the player's portrait before the letter (character sync S8b)")
 	check_eq(int(summary.score), PianoRules.best_score(notes.size(), 0, PARAMS), "A full combo of Perfects is the best score")
 	check(PianoRules.is_possible(summary, notes.size(), PARAMS), "The summary is one the server would take")

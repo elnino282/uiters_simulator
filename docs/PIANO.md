@@ -35,6 +35,19 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 Chi tiết, sha256 và thay đổi so với nguồn: `game/art_source/piano_midi/README.md`. Canon in D phát nhanh gấp 1,6 lần và có thêm
 bè trầm D–A–B–F♯–G–D–G–A **tự mã hóa** (file nguồn không có).
 
+**Ode an die Freude chỉnh tay** (`game/art_source/piano_midi/ode_hand.json`, mã bài `song_ode_to_joy_v2`). Bài chia **4 câu**,
+mỗi câu 4 ô nhịp (A A' B A', 600 ms một phách). Ba mức cùng một giai điệu soprano nhưng đòi kỹ năng khác nhau:
+
+| Mức | Người chơi đánh | Kỹ năng |
+|---|---|---|
+| Dễ (57 nốt) | Giai điệu một nốt mỗi phách trên **S D F J K** (A cho nốt Rê trầm), bỏ các nốt móc đơn | Bấm đúng nhịp, nhận ra bài |
+| Thường (69) | Giai điệu đủ, kể cả móc đơn và nhịp chấm dôi, trên **D F J K L**; thêm **bè trầm tay trái** (A, S) ở chỗ giai điệu ngân | Hai tay luân phiên |
+| Khó (110) | Giai điệu như Thường, đầu mỗi ô nhịp là **hợp âm ba phím** (bass A + bè giữa S + giai điệu), phách 3 là hai phím | Hợp âm |
+
+Mọi nốt người chơi đánh là nốt của `ode.mid` (hoặc 5 nốt bè trầm thêm trong `added`, nghe ở mọi mức); nốt còn lại game tự phát nên
+ba mức nghe như nhau. Mã bài mới nên **BXH mới**: điểm của chart Ode cũ (`song_ode_to_joy:*`) vẫn nằm trong database nhưng
+không hiện và server không nhận lượt mới cho mã cũ; `NetProtocol.VERSION` lên 7 để bản Web cũ được báo tải lại.
+
 Trong game tên bài thứ ba đang hiện là "Fur Elise": font Uiters Pixel **chưa có chữ "ü"**. Thêm glyph phải sinh lại asset font
 có sẵn nên chờ chủ dự án đồng ý.
 
@@ -48,8 +61,11 @@ game/art_source/piano_midi/*.mid + songs.json
 ```
 
 - **Beatmap** (format 1, thời gian là mili giây nguyên): `notes` = `[t_ms, làn 0..6, midi]` người chơi đánh; `backing` = `[t_ms, midi, velocity]` game tự phát.
-- Giai điệu là bè cao nhất. Độ khó giữ các nốt cách nhau tối thiểu 480 ms (Dễ), 240 ms (Thường), 110 ms (Khó), ưu tiên phách mạnh;
-  nốt bị bỏ chuyển sang `backing` nên bài luôn nghe đủ. Khó thêm **hợp âm hai phím** ở đầu phách.
+- Bài sinh tự động (Canon, Für Elise): giai điệu là bè cao nhất. Độ khó giữ các nốt cách nhau tối thiểu 480 ms (Dễ), 240 ms
+  (Thường), 110 ms (Khó), ưu tiên phách mạnh; nốt bị bỏ chuyển sang `backing` nên bài luôn nghe đủ. Khó thêm **hợp âm hai phím**
+  ở đầu phách.
+- Bài chỉnh tay (`hand_chart` trong `songs.json`): file JSON liệt kê câu và từng nốt `[phách, làn, midi]` mỗi mức; công cụ từ chối
+  nốt không có trong MIDI hay `added`. Beatmap có thêm `phrases` (`[[start_ms, end_ms], …]`) và `beat_ms`.
 - Làn theo cao độ: thấp bên trái, cao bên phải.
 - **Tiếng đàn** là tổng hợp cộng (dây hơi lệch tông, tắt dần hai giai đoạn, tiếng búa ngắn), mỗi cao độ dùng trong bài một file WAV mono 22,05 kHz.
   Không có bản thu hay sample của bên thứ ba.
@@ -85,13 +101,13 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 
 ## 5. Test
 
-- `piano_core_test`: đọc 3 beatmap, từ chối beatmap hỏng, chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
+- `piano_core_test`: đọc 3 beatmap, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
 - `piano_test` (132): luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
   hiệu chỉnh và lưu, Đàn dạo (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng).
 - `piano_relay_test` (63): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
   người nghe ra khỏi level, rời phòng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
-- Python `tests/test_midi_to_beatmap.py` (7 test).
+- Python `tests/test_midi_to_beatmap.py` (9 test, gồm chart chỉnh tay).
 
 ## 6. Chơi thử bằng tay
 
@@ -107,6 +123,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 
 - **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
   Danh sách kiểm tay: [PLAYTEST.md](PLAYTEST.md), mục "Kiểm tra trên điện thoại thật", dòng Piano.
+- **Nghe ba mức Ode chỉnh tay:** cần chủ dự án nghe xem ba mức có còn nhận ra cùng một bài và đúng kỹ năng mong muốn không.
 - Glyph "ü" cho font.
 - Bảng BXH đặt trong thế giới cạnh đàn (GDD) chưa có; BXH hiện ở màn chọn bài và màn kết quả.
 - Bản cảm ứng (`PianoTouchHud`) chưa thử trên điện thoại thật: xem [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra trên điện thoại thật".

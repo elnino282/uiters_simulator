@@ -18,9 +18,17 @@ How a chart is made
   * "hard" adds chords: on a beat where the backing has a lower note at the same instant, that
     note becomes a second key three lanes away (and leaves the backing).
 
+A song with a "hand_chart" (a JSON file next to the MIDI) is arranged by hand instead: the file lists the
+phrases and, per difficulty, every note the player hits as [beat, lane, midi] (beats count quarter notes from the
+start of the MIDI, so 13.5 is an eighth note). Each such note must be a note of the MIDI or of the file's "added"
+notes (heard at every difficulty); the backing is every other note, so all difficulties sound the same. Such a chart
+also carries "beat_ms" and "phrases".
+
 Chart format 1 (times are integer milliseconds from the start of the music):
   notes   [t_ms, lane 0..6, midi]   what the player hits
   backing [t_ms, midi, velocity]    what the game plays by itself
+  phrases [[start_ms, end_ms], ...] the song's phrases, in order (hand charts only)
+  beat_ms                           the length of a beat at the start (hand charts only)
 """
 from __future__ import annotations
 
@@ -123,6 +131,43 @@ def lanes_for(pitches: list[int]) -> list[int]:
     return lanes
 
 
+def beat_tick(beat: float, ticks_per_beat: int) -> int:
+    """The tick of `beat` (quarter notes; halves and quarters of a beat are exact)."""
+    tick = beat * ticks_per_beat
+    if tick != int(tick):
+        raise ValueError(f"beat {beat} does not fall on a tick")
+    return int(tick)
+
+
+def build_hand_chart(song: dict, midi: mido.MidiFile, to_ms) -> dict:
+    """The difficulties, phrases and beat length of a song arranged by hand (see the module doc)."""
+    hand = json.loads((SOURCE_DIR / song["hand_chart"]).read_text(encoding="utf-8"))
+    tpb = midi.ticks_per_beat
+    sound: list[tuple[int, int, int]] = []
+    for index in song["melody_tracks"] + song.get("backing_tracks", []):
+        sound.extend((to_ms(tick), note, velocity) for tick, note, velocity in track_notes(midi.tracks[index]))
+    sound.extend((to_ms(beat_tick(beat, tpb)), note, velocity) for beat, note, velocity in hand.get("added", []))
+    sound.sort()
+    difficulties = {}
+    for name in DIFFICULTIES:
+        notes = []
+        rest = list(sound)
+        for phrase in hand["difficulties"][name]:
+            for beat, lane, note in phrase:
+                t = to_ms(beat_tick(beat, tpb))
+                match = next((entry for entry in rest if entry[0] == t and entry[1] == note), None)
+                if match is None:
+                    raise ValueError(f"{song['id']} {name}: beat {beat} midi {note} is not in the MIDI or 'added'")
+                if not 0 <= lane < LANES or any(other[0] == t and other[1] == lane for other in notes):
+                    raise ValueError(f"{song['id']} {name}: beat {beat} lane {lane} is out of range or taken")
+                rest.remove(match)
+                notes.append([t, lane, note])
+        notes.sort()
+        difficulties[name] = {"notes": notes, "backing": [list(entry) for entry in rest]}
+    phrases = [[to_ms(beat_tick(start, tpb)), to_ms(beat_tick(end, tpb))] for start, end in hand["phrases"]]
+    return {"beat_ms": to_ms(tpb), "phrases": phrases, "difficulties": difficulties}
+
+
 def build_chart(song: dict) -> dict:
     midi = mido.MidiFile(str(SOURCE_DIR / song["midi"]))
     tempos = tempo_map(midi)
@@ -163,6 +208,20 @@ def build_chart(song: dict) -> dict:
         backing = [note for note in backing if note[0] < end_ms]
         duration_ms = min(duration_ms, end_ms)
 
+    head = {
+        "format": FORMAT,
+        "song_id": song["id"],
+        "title": song["title"],
+        "composer": song["composer"],
+        "source": song["source"],
+        "license": song["license"],
+        "lead_in_ms": song.get("lead_in_ms", 2000),
+        "duration_ms": duration_ms,
+    }
+    if "hand_chart" in song:
+        hand = build_hand_chart(song, midi, to_ms)
+        return head | {"beat_ms": hand["beat_ms"], "phrases": hand["phrases"], "difficulties": hand["difficulties"]}
+
     difficulties = {}
     for name, min_gap in DIFFICULTIES.items():
         kept = thin(melody, min_gap)
@@ -186,23 +245,15 @@ def build_chart(song: dict) -> dict:
                 last_double = note["t"]
             notes.sort()
         difficulties[name] = {"notes": notes, "backing": [list(note) for note in rest]}
-    return {
-        "format": FORMAT,
-        "song_id": song["id"],
-        "title": song["title"],
-        "composer": song["composer"],
-        "source": song["source"],
-        "license": song["license"],
-        "lead_in_ms": song.get("lead_in_ms", 2000),
-        "duration_ms": duration_ms,
-        "difficulties": difficulties,
-    }
+    return head | {"difficulties": difficulties}
 
 
 def render(chart: dict) -> str:
     """Stable text: one line per difficulty list keeps diffs and file size small."""
-    head = {key: value for key, value in chart.items() if key != "difficulties"}
+    head = {key: value for key, value in chart.items() if key not in ("difficulties", "phrases")}
     lines = [json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ","]
+    if "phrases" in chart:
+        lines.append(' "phrases": ' + json.dumps(chart["phrases"], separators=(",", ":")) + ",")
     lines.append(' "difficulties": {')
     names = list(chart["difficulties"])
     for name in names:
