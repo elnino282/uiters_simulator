@@ -155,6 +155,7 @@ func start() -> Error:
 	daily = ServerDaily.new(lobby, accounts, login)
 	scores.round_saved.connect(_refresh_daily)
 	piano = ServerPiano.new(lobby, scores, room_of, members)
+	scores.round_recorded.connect(piano.round_recorded)
 	matches = ServerMatches.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	if not get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.connect(matches.tick)
@@ -189,6 +190,7 @@ func start() -> Error:
 	friends.blocked = moderation.accounts_blocked
 	friends.screen = chat.screen
 	matches.blocked = moderation.is_blocked
+	piano.blocked = moderation.is_blocked
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
@@ -247,6 +249,7 @@ func _open_room(code: String) -> NetRoom:
 		room.bench_submitted.connect(_on_bench_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
+		room.piano_clap_submitted.connect(piano.clap.bind(code))
 		room.match.open_requested.connect(matches.open.bind(code))
 		room.match.team_requested.connect(matches.choose_team)
 		room.match.ready_requested.connect(matches.set_ready)

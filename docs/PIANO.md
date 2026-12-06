@@ -29,7 +29,10 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   chính xác P%", Tập lại / Nghe mẫu / Chơi cả bài / Về chọn bài. Không điểm, không gửi server. Chưa có tốc độ chậm.
 - Online, mỗi lượt lưu được +2 ĐRL, +1 khi đạt kỷ lục cá nhân, chung trần minigame 20 ĐRL/ngày
   ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài, đạt 70% chính xác ở một bài.
-- Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc trên đầu.
+- Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc và chữ **Đang đàn** trên đầu.
+- **Vỗ tay** (PD-094): bài đàn xong và được lưu thì người đứng trong tòa A thấy thẻ "<tên> vừa đàn xong · Vỗ tay" 10 giây, bấm **V**
+  hoặc nút; không mở màn piano nào, không phải xếp hàng. Mỗi người vỗ một lần mỗi bài, hiện bong bóng "Vỗ tay!" trên đầu họ.
+  Người đàn chỉ thấy tên người vỗ ở màn Kết quả; đàn lại thì thẻ tắt, nên không bị mất nhịp.
 
 ## 2. Ba bài
 
@@ -85,8 +88,8 @@ game/art_source/piano_midi/*.mid + songs.json
 | Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces`, `PianoJamLoop` |
 | Tham số | `game/data/minigames/piano/piano.tres` (cửa sổ chấm, điểm, combo, ngưỡng hạng, tốc độ rơi, hiệu chỉnh), `piano_places.tres`, `jam_loop.tres` (`PianoJamLoop`, Đàn dạo) |
 | Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoTouchHud`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices`, `PianoJam` |
-| Nối | `piano_wiring.gd` (`PianoWiring`, do `GameShell` tạo, giữ mode MINIGAME từ lúc mở tới lúc rời đàn), `piano_listener.gd` |
-| Phím | action `pn_lane_0…6` trong `project.godot`; chỉ `PianoScreen`/`PianoCalibration` đọc, và chỉ khi đang mở |
+| Nối | `piano_wiring.gd` (`PianoWiring`, do `GameShell` tạo, giữ mode MINIGAME từ lúc mở tới lúc rời đàn), `piano_listener.gd`, `piano_audience.gd` (`PianoAudience`, thẻ vỗ tay `ClapCard`) |
+| Phím | action `piano_clap` (V, thẻ vỗ tay), `pn_tap` (Space, Giữ nhịp), `pn_lane_0…6` trong `project.godot`; chỉ `PianoScreen`/`PianoCalibration` đọc, và chỉ khi đang mở |
 | Âm thanh | `game/default_bus_layout.tres` (bus Music, SFX, Piano) |
 | Server | `scripts/net/score_games/` (`ScoreGame`, `ShootoutScoreGame`, `PianoScoreGame`), `server_scores.gd`, `server_piano.gd`, `rate_limit.gd` |
 
@@ -113,8 +116,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
   hiệu chỉnh và lưu, Đàn dạo (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Giữ nhịp
   (đếm vào, Space và phím làn, bấm thừa, hết câu, câu tiếp, không lưu điểm), Tập câu (đúng câu hụt nhiều nhất,
   nghe mẫu rồi tự tập, không lưu điểm).
-- `piano_relay_test` (63): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
-  người nghe ra khỏi level, rời phòng.
+- `piano_relay_test`: mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
+  người nghe ra khỏi level, rời phòng, vỗ tay (chỉ sau khi xong bài, một lần, đúng level, hết hạn, đàn lại, chặn).
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
 - Python `tests/test_midi_to_beatmap.py` (9 test, gồm chart chỉnh tay).
 

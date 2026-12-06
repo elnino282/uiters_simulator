@@ -20,6 +20,11 @@ signal piano_notes_submitted(peer_id: int, notes: PackedInt32Array)
 ## Client side: a member nearby plays the piano, or stopped.
 signal piano_session_received(peer_id: int, playing: bool, at_ms: int, song_key: String)
 signal piano_notes_received(peer_id: int, notes: PackedInt32Array)
+## Server side: a member claps for the pianist who just finished (PD-094).
+signal piano_clap_submitted(peer_id: int, pianist_id: int)
+## Client side: a member nearby finished a song, and a member claps for it.
+signal piano_finished_received(pianist_id: int)
+signal piano_clap_received(pianist_id: int, clapper_id: int)
 ## Client side: a message of the room (the player's own included), or a system line.
 signal chat_received(sender_id: int, display_name: String, text: String)
 signal system_received(text: String)
@@ -135,6 +140,10 @@ func send_piano_notes(notes: PackedInt32Array) -> void:
 	_submit_piano_notes.rpc_id(1, notes)
 
 
+func send_piano_clap(pianist_id: int) -> void:
+	_submit_piano_clap.rpc_id(1, pianist_id)
+
+
 ## Server side: one member hears about a pianist.
 func deliver_piano_session(peer_id: int, pianist_id: int, playing: bool, at_ms: int, song_key: String) -> void:
 	_piano_session.rpc_id(peer_id, pianist_id, playing, at_ms, song_key)
@@ -142,6 +151,14 @@ func deliver_piano_session(peer_id: int, pianist_id: int, playing: bool, at_ms: 
 
 func deliver_piano_notes(peer_id: int, pianist_id: int, notes: PackedInt32Array) -> void:
 	_piano_notes.rpc_id(peer_id, pianist_id, notes)
+
+
+func deliver_piano_finished(peer_id: int, pianist_id: int) -> void:
+	_piano_finished.rpc_id(peer_id, pianist_id)
+
+
+func deliver_piano_clap(peer_id: int, pianist_id: int, clapper_id: int) -> void:
+	_piano_clap.rpc_id(peer_id, pianist_id, clapper_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -164,3 +181,19 @@ func _piano_session(pianist_id: int, playing: bool, at_ms: int, song_key: String
 @rpc("authority", "call_remote", "reliable")
 func _piano_notes(pianist_id: int, notes: PackedInt32Array) -> void:
 	piano_notes_received.emit(pianist_id, notes)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _submit_piano_clap(pianist_id: int) -> void:
+	if multiplayer.is_server():
+		piano_clap_submitted.emit(multiplayer.get_remote_sender_id(), pianist_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _piano_finished(pianist_id: int) -> void:
+	piano_finished_received.emit(pianist_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _piano_clap(pianist_id: int, clapper_id: int) -> void:
+	piano_clap_received.emit(pianist_id, clapper_id)

@@ -447,7 +447,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`. The latency offset from
   `PianoCalibration` is kept in `LocalSettings`. Online, `ServerPiano` relays a play to the people nearby, who hear it
-  through `PianoListener`; their proxies sit at the piano. `PianoJam` (Đàn dạo) plays `PianoJamLoop` and five keys
+  through `PianoListener`; their proxies sit at the piano. A saved song lets them clap (`PianoAudience`, `ClapCard`, PD-094). `PianoJam` (Đàn dạo) plays `PianoJamLoop` and five keys
   locally; it opens no round and relays nothing. `PianoScreen` plays a `PianoRun`: the whole song (`FULL`, the only
   ranked and relayed kind) or one phrase to practise, which ends on `PianoPracticeEnd` (`RHYTHM` is Giữ nhịp; `DEMO` then `PHRASE` is
   Tập câu, the phrase missed most in the play just ended).
