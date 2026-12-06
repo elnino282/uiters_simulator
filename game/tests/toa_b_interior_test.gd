@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_b_interior_test.gd
 ## PD-091: Tòa B interior (Floor G and Floor 1, which is not open yet), O-key and clickable door prompt, stepped shutter
 ## curtain transition, and confirmable elevators/stairs. Validates the reversed left-to-right order along Floor G
-## (docs/CAMPUS_REFERENCE.md, Tòa B interior), parked cars, ONLY two campus exits (the front entry at the RIGHT
+## (docs/CAMPUS_REFERENCE.md, Tòa B interior floors), parked cars, ONLY two campus exits (the front entry at the RIGHT
 ## doorway x=1208 opposite Elevator 1, the back entry at the LEFT doorway x=496 opposite Elevator 3), full
 ## walkability, Floor 1's aligned return exits and its closed-floor notice, the confirmation prompt, and online
 ## shared-level server placement.

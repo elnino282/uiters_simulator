@@ -25,13 +25,30 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 | `World/ToaBBackDoor` (`door_toa_b_west`, key `O` / clickable prompt), spawn `World/Spawns/toa_b_west_door` | door (-1159, -1824), spawn (-1170, -1824) facing west | West facade sidewalk opposite the asphalt T-junction (`building_06` Apron, owner chat 2026-12-06); bidirectional with Floor G's left doorway (`exit_elevator_3` / `ExitCampusBack`, `PD-091`, game-only). |
 | `World/Spawns/toa_b_courtyard_door` | spawn (-928, -1886) facing east | Courtyard apron beside the mini stage (`StageCourt`) near the painted gap between blocks 5 and 6; destination of Floor 1's clickable `[O] Ra sân khấu mini` exit (`PD-091`, game-only). |
 
-Tòa B interior (`level_toa_b_g`, `level_toa_b_f1`, PD-091, 2026-12-06, **game-only** and unverified):
+`loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
+player is hidden behind the building there and only the PD-073 window shows them. No quest uses the point.
 
-- **Floor G (`toa_b_g.tscn`):** linearised horizontal layout (1536×320 px, camera follows player; reversed order per owner pass 2026-12-06) with arrival from `ToaBFrontDoor` placed at the right doorway (`entrance`, x=1208, opposite Elevator 1), arrival from `ToaBBackDoor` placed at the left doorway (`exit_elevator_3`, x=496, opposite Elevator 3), two campus exits only (`ExitCampusFront` right -> `toa_b_door`, `ExitCampusBack` left -> `toa_b_west_door`), vertically parked cars on the lower parking/apron lane, and the left → right north utility sequence: stair 4 → female WC 2 → elevator 3 (+ PCCC box & emergency extinguisher) → fictional guard `npc_toa_b_guard` & CCTV desk → stair 3 → elevator 2 (+ PCCC box & extinguisher) → stair 2 → male WC → elevator 1 (+ PCCC box & extinguisher) → stair 1 → female WC 1. No surveyed Floor G dimensions or real CCTV post exist in sources; layout and props are provisional game choices.
-- **Floor 1 (`toa_b_f1.tscn`):** bare placeholder hall reached after confirming at any Floor G elevator or stair; unpopulated because Floor 1 survey data has not yet been collected ("chưa có gì do chưa thu thập data"). Direct return exits mirror Floor G anchors back to Tầng G, plus a direct clickable `[O] Ra sân khấu mini` south doorway (`ExitStageCourt` at x=892) teleporting to `toa_b_courtyard_door` (`(-928, -1886)` beside `StageCourt`).
+Tòa B interior floors (PD-091, 2026-12-06), **game-only** and unverified: no survey of Floor G or Floor 1 exists, and
+the guard and the CCTV desk are fictional. The owner approved the plan and its reversed order in chat (2026-12-06).
 
-The concave side faces away from the game camera. The court cutout exposes the approach to `loc_toa_b_lobby`
-while the player is on the building stairs or landing. No quest uses the point.
+- **Floor G (`toa_b_g.tscn`, `level_toa_b_g`):** one horizontal strip, 1536 × 320 px, the camera follows the player.
+  The campus front door `ToaBFrontDoor` leads to the right doorway (`entrance`, x 1208, opposite elevator 1), the
+  west door `ToaBBackDoor` to the left doorway (`exit_elevator_3`, x 496, opposite elevator 3); these two are the
+  only ways back to the campus (`ExitCampusFront` → `toa_b_door`, `ExitCampusBack` → `toa_b_west_door`). Cars stand
+  lengthwise (north–south) on the lower lane. The north wall, left to right: stair 4 → female WC 2 → elevator 3 → guard
+  `npc_toa_b_guard` at the CCTV desk → stair 3 → elevator 2 → stair 2 → male WC → elevator 1 → stair 1 → female
+  WC 1; a fire alarm cabinet and an extinguisher stand beside each elevator. This order is the one place it is
+  written down; the scene, the tests and the other docs point here.
+- **Floor 1 (`toa_b_f1.tscn`, `level_toa_b_f1`):** not open yet. Every Floor G elevator and stair asks before going
+  up (`ConfirmLevelExit`) and lands in an empty hall with a notice; its exits lead back to the same Floor G stair or
+  elevator, and its south doorway (`ExitStageCourt`, x 892) leads out to `toa_b_courtyard_door` beside the stage.
+  Its rooms wait for survey data.
+
+Around the stage the game also draws, as **game choices** with no survey: the lawn and paving overlays
+`StageCourt/GroundOverlay` (`NorthLawnExt`, `EastLawnExt`, `EseWalkwayPaving`; display only, z -48), the north-west
+extension of the C–E link terrace (`World/LinkCE/TerraceNorthwestExt`, `…TrimPaving`, `…Border`) and the street lamp
+`World/ToaB/StreetLamp2` at (-1038, -2152). The nine stage benches stand straight (unrotated) along the ring walk;
+their number and spacing are game choices too.
 
 The owner's overhead render matches the local Phase 01 model export (S09). In the game frame, the stage pavement
 `pavement_fbee54ea` lies about 5 px west and 3 px north of the building arc center from

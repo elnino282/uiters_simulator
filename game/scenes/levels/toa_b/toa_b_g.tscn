@@ -37,7 +37,7 @@ size = Vector2(16, 320)
 size = Vector2(16, 320)
 
 [node name="ToaBG" type="Node2D"]
-metadata/note = "Tòa B, tầng G (PD-091, reversed horizontal order): left -> right = stair 4, female WC 2, elevator 3 (+ PCCC/extinguisher), guard CCTV post + stair 3, elevator 2 (+ PCCC/extinguisher), stair 2, male WC, elevator 1 (+ PCCC/extinguisher), stair 1, female WC 1; vertically parked cars on Floor G; ONLY two campus exits, with front arrival landing at the RIGHT door (x=1208) and left door opposite Elevator 3 (x=496)."
+metadata/note = "Tòa B, tầng G (PD-091): stairs, WCs, elevators with fire alarm cabinets and the CCTV guard along the north wall, in the order of docs/CAMPUS_REFERENCE.md (Tòa B interior floors); vertically parked cars; ONLY two campus exits, the front arrival at the RIGHT doorway (x=1208) and the west door at the LEFT doorway opposite elevator 3 (x=496). Game-only layout, no survey."
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -320.0

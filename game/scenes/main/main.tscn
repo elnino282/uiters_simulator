@@ -376,7 +376,7 @@ metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBA
 [node name="ToaB" type="Node2D" parent="World"]
 texture_filter = 1
 y_sort_enabled = true
-metadata/decision = "PD-024: base under the player (z -1), one Y-sorted upper sprite per block"
+metadata/decision = "PD-024: base under the player (z -2, below the stage court ground and the steps at z -1), one Y-sorted upper sprite per block"
 metadata/placement = "provisional: Tòa B v02 code-drawn art; door on the convex side, planters, apron, bikes and props are game choices, see docs/CAMPUS_REFERENCE.md"
 metadata/source = "game/art_source/uit_building_b_v01/export_draft/uit_building_b_v02.atlas.json, uit_building_b_props_v02.atlas.json, uit_building_b_surroundings_v02.json"
 
