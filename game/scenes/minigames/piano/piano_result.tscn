@@ -206,6 +206,15 @@ size_flags_horizontal = 3
 theme_type_variation = &"OnlinePrimary"
 text = "Chơi lại"
 
+[node name="Practise" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Tập câu 1"
+
 [node name="Songs" type="Button" parent="Card/Rows/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)

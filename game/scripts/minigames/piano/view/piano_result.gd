@@ -2,15 +2,18 @@ class_name PianoResult
 extends Control
 ## 06 · Kết quả piano (G7, Figma 59:49, half scale) under "Hoàn thành!". Left, the play: the letter, the song and
 ## difficulty, the score, "Kỷ lục mới!", accuracy, the longest combo, Perfect / Good / Miss, the headphones line
-## (unlocked by a play graded A), and Chơi lại, Chọn bài khác, Rời đàn. Right, the leaderboard of this song and
+## (unlocked by a play graded A), and Chơi lại, Tập câu N (the phrase missed most, when there is one), Chọn bài khác, Rời đàn. Right, the leaderboard of this song and
 ## difficulty with a status line while the server saves and loads, or when the play was not saved. With the player's look
 ## (show_player; character sync S8b) their portrait stands before the letter.
 
 signal replay_requested
+## Tập câu: practise phrase `index`, the one missed most.
+signal practise_requested(index: int)
 signal songs_requested
 signal leave_requested
 
 const SONG_FORMAT := "%s · %s"
+const PRACTISE_FORMAT := "Tập câu %d"
 const PERCENT_FORMAT := "%.1f%%"
 const UNLOCKED := "Đã mở khóa: Tai nghe (đạt hạng A)"
 const LOCKED := "Tai nghe: đạt hạng A để mở khóa"
@@ -22,11 +25,14 @@ const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 const BOX := Color("e5ac69")
 const INK := Color("222034")
 
+var _practise_phrase: int = -1
+
 @onready var _board: PianoBoard = %Board
 
 
 func _ready() -> void:
 	(%Replay as Button).pressed.connect(replay_requested.emit)
+	(%Practise as Button).pressed.connect(func() -> void: practise_requested.emit(_practise_phrase))
 	(%Songs as Button).pressed.connect(songs_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
 	var box := %LetterBox as Control
@@ -40,6 +46,13 @@ func _ready() -> void:
 func show_player(look: AvatarLook) -> void:
 	(%Portrait as LookPortrait).show_look(look)
 	(%Portrait as Control).show()
+
+
+## Offers to practise phrase `index` (-1: nothing to practise).
+func show_practise(index: int) -> void:
+	_practise_phrase = index
+	(%Practise as Button).text = PRACTISE_FORMAT % (index + 1)
+	(%Practise as Control).visible = index >= 0
 
 
 ## Keyboard focus on Chơi lại (the wiring calls it when the result opens in the game).
