@@ -53,6 +53,8 @@ var swipe := Vector2.ZERO
 var paused: bool = false
 var settings: LocalSettings
 var _press_at := Vector2.ZERO
+## Pointer id currently aiming (-1: none, -2: mouse, >= 0: touch finger index).
+var _aim_finger: int = -1
 ## Where the ball is held (court units); the camera stands behind it.
 var _at := Vector3.ZERO
 var _counted: bool = false
@@ -131,6 +133,7 @@ func start(best_points: int, practice_mode: bool = false) -> void:
 	_hud.setup(practice, best_points)
 	_ball_view.preview_fraction = params.practice_preview_fraction if practice else params.preview_fraction
 	aiming = false
+	_aim_finger = -1
 	paused = false
 	_pause.close()
 	_fx.clear()
@@ -180,6 +183,7 @@ func pause() -> void:
 		return
 	paused = true
 	aiming = false
+	_aim_finger = -1
 	_sync_aim()
 	_refresh_touch_ui()
 	_pause.open(practice)
@@ -322,35 +326,67 @@ func _on_shot_sound(grade: ShootoutRules.Grade, result: Dictionary) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if paused or not rules.running:
+	if paused or not rules.running or event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
-	var button := event as InputEventMouseButton
-	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _can_press_aim():
-		if _move_left > 0.0:
-			_move_left = 0.0
-			_hold(_move_to)
-		aiming = true
-		_press_at = button.position
-		swipe = Vector2.ZERO
-		_samples.clear()
-		_sample()
-		_was_in_sweet_spot = false
-		_hint.dismiss()
-		accept_event()
-	elif button != null and not button.pressed and button.button_index == MOUSE_BUTTON_LEFT and aiming:
-		swipe = button.position - _press_at
-		_sample()
-		swipe = ShotSolver.settled_swipe(_samples, _clock, params.release_smooth_seconds, params.release_still_pixels)
-		_throw()
-		accept_event()
-	elif button != null and button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and aiming:
-		aiming = false
-		accept_event()
-	elif event is InputEventMouseMotion and aiming:
-		swipe = (event as InputEventMouseMotion).position - _press_at
-		_sample()
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed and _aim_finger == -1 and _begin_aim(touch.position):
+			_aim_finger = touch.index
+			accept_event()
+		elif not touch.pressed and aiming and touch.index == _aim_finger:
+			_aim_finger = -1
+			_end_aim(touch.position)
+			accept_event()
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if aiming and drag.index == _aim_finger:
+			_update_aim(drag.position)
+			accept_event()
+	elif event is InputEventMouseButton:
+		var button := event as InputEventMouseButton
+		if button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _aim_finger == -1 and _begin_aim(button.position):
+			_aim_finger = -2
+			accept_event()
+		elif not button.pressed and button.button_index == MOUSE_BUTTON_LEFT and aiming and _aim_finger == -2:
+			_aim_finger = -1
+			_end_aim(button.position)
+			accept_event()
+		elif button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and aiming:
+			aiming = false
+			_aim_finger = -1
+			accept_event()
+	elif event is InputEventMouseMotion and aiming and _aim_finger == -2:
+		_update_aim((event as InputEventMouseMotion).position)
 		accept_event()
 	_sync_aim()
+
+
+func _begin_aim(pos: Vector2) -> bool:
+	if not _can_press_aim():
+		return false
+	if _move_left > 0.0:
+		_move_left = 0.0
+		_hold(_move_to)
+	aiming = true
+	_press_at = pos
+	swipe = Vector2.ZERO
+	_samples.clear()
+	_sample()
+	_was_in_sweet_spot = false
+	_hint.dismiss()
+	return true
+
+
+func _update_aim(pos: Vector2) -> void:
+	swipe = pos - _press_at
+	_sample()
+
+
+func _end_aim(pos: Vector2) -> void:
+	swipe = pos - _press_at
+	_sample()
+	swipe = ShotSolver.settled_swipe(_samples, _clock, params.release_smooth_seconds, params.release_still_pixels)
+	_throw()
 
 
 func _throw() -> void:
@@ -391,6 +427,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if aiming:
 		aiming = false
+		_aim_finger = -1
 		_sync_aim()
 	elif paused:
 		resume()
@@ -409,6 +446,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_finished() -> void:
 	aiming = false
+	_aim_finger = -1
 	_sync_aim()
 	_hint.dismiss()
 	_hud.show_state(rules)

@@ -263,6 +263,31 @@ func _test_shell_back_navigation() -> void:
 	check(not game.handle_back_request(), "Back is ignored while DialogueBox is visible")
 	await ticks(1)
 	check(game.gameplay.dialogue_box.visible and not game.game_menu.visible and not game.wardrobe_screen.visible, "Dialogue remains active without opening menu")
+	game.gameplay.dialogue.advance()
+	await ticks(1)
+
+	# 10. GameShell syncs badminton settings, hides/releases touch HUD during SceneTransition, and absorbs Back.
+	check(game.badminton.settings != null, "GameShell syncs active LocalSettings to BadmintonWiring")
+	game.touch_hud._interact._set_pressed(true)
+	await ticks(1)
+	check(game.touch_hud._interact.is_pressed() and Input.is_action_pressed(&"interact"), "Sanity: touch interact held before SceneTransition")
+	game.gameplay.set_transition_locked(true)
+	game._refresh_bottom_hud()
+	var flags := {"mid": false, "done": false}
+	game.scene_transition.play(func() -> void: flags["mid"] = true, func() -> void:
+		flags["done"] = true
+		game.gameplay.set_transition_locked(false)
+		game._refresh_bottom_hud())
+	await ticks(1)
+	check(game.scene_transition.is_playing(), "SceneTransition starts playing")
+	check(not game.touch_hud.visible and not game.touch_hud._interact.is_pressed() and not Input.is_action_pressed(&"interact"),
+			"CampusTouchHud hides and releases held buttons while transition_locked")
+	check(game.handle_back_request(), "Back during active SceneTransition is absorbed cleanly")
+	await ticks(1)
+	check(not game.wardrobe_screen.visible and not game.game_menu.visible, "Back during SceneTransition does not open pause menu")
+	await ticks(32)
+	check(not game.scene_transition.is_playing() and bool(flags["mid"]) and bool(flags["done"]), "SceneTransition finishes cleanly")
+	check(game.touch_hud.visible, "CampusTouchHud restores once transition finishes")
 
 	game.queue_free()
 	await ticks(1)

@@ -88,23 +88,54 @@ func show_player(look: AvatarLook, display_name: String) -> void:
 	chip.queue_redraw()
 
 
-## Expands the top-right pause button to 44x44 px on touch screens (Figma A18) while keeping desktop 22x22.
+## Expands the top-right pause button and practice spot arrows to 44x44 px on touch screens while keeping desktop 22x22 / 28x28.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	var pause := get_node_or_null("%PauseButton") as Button
-	if pause == null:
-		return
-	if on:
-		pause.offset_left = -52.0
-		pause.offset_top = 8.0
-		pause.offset_right = -8.0
-		pause.offset_bottom = 52.0
-	else:
-		pause.offset_left = -34.0
-		pause.offset_top = 8.0
-		pause.offset_right = -12.0
-		pause.offset_bottom = 30.0
-	pause.queue_redraw()
+	if pause != null:
+		if on:
+			pause.offset_left = -52.0
+			pause.offset_top = 8.0
+			pause.offset_right = -8.0
+			pause.offset_bottom = 52.0
+			pause.tooltip_text = "Tạm dừng"
+		else:
+			pause.offset_left = -34.0
+			pause.offset_top = 8.0
+			pause.offset_right = -12.0
+			pause.offset_bottom = 30.0
+			pause.tooltip_text = "Tạm dừng (Esc)"
+		pause.queue_redraw()
+	var prev_spot := get_node_or_null("%PrevSpot") as Button
+	if prev_spot != null:
+		if on:
+			prev_spot.offset_left = 12.0
+			prev_spot.offset_top = -56.0
+			prev_spot.offset_right = 56.0
+			prev_spot.offset_bottom = -12.0
+			prev_spot.tooltip_text = "Chạm để lùi góc ném"
+		else:
+			prev_spot.offset_left = 12.0
+			prev_spot.offset_top = -40.0
+			prev_spot.offset_right = 40.0
+			prev_spot.offset_bottom = -12.0
+			prev_spot.tooltip_text = "Vị trí trước (phím trái)"
+		prev_spot.queue_redraw()
+	var next_spot := get_node_or_null("%NextSpot") as Button
+	if next_spot != null:
+		if on:
+			next_spot.offset_left = -56.0
+			next_spot.offset_top = -56.0
+			next_spot.offset_right = -12.0
+			next_spot.offset_bottom = -12.0
+			next_spot.tooltip_text = "Chạm để tiến góc ném"
+		else:
+			next_spot.offset_left = -40.0
+			next_spot.offset_top = -40.0
+			next_spot.offset_right = -12.0
+			next_spot.offset_bottom = -12.0
+			next_spot.tooltip_text = "Vị trí sau (phím phải)"
+		next_spot.queue_redraw()
 
 
 ## Keeps the pause button highlighted while the pause card is open (Figma A30).

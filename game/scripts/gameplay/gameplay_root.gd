@@ -197,6 +197,10 @@ func set_transition_locked(locked: bool) -> void:
 	_on_mode_changed(modes.current())
 
 
+func is_transition_locked() -> bool:
+	return _transition_locked
+
+
 ## Only EXPLORE (and not during a level transition) gives the player the controls; an open overlay keeps its keys so
 ## its key and Esc close it.
 func _on_mode_changed(mode: ModeController.Mode) -> void:

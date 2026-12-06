@@ -357,6 +357,8 @@ func _notification(what: int) -> void:
 ## Handles Android system Back: closes open TouchComposeBar, closes Đổi phòng, leaves onboarding screens,
 ## preserves active NPC dialogue, or emits `pause` for menus, overlays, and minigames.
 func handle_back_request() -> bool:
+	if scene_transition != null and scene_transition.is_playing():
+		return true
 	var friends := game_menu.page(GameMenu.Tab.FRIENDS)
 	if MobilePlatform.dismiss_open_compose_bar([login_screen, character_screen, room_screen, friends]):
 		return true
@@ -395,13 +397,17 @@ func _on_exit_requested(level_id: StringName, spawn_id: StringName) -> void:
 		return
 	if _wants_transition(level_id, spawn_id):
 		gameplay.set_transition_locked(true)
+		_refresh_bottom_hud()
 		var started := scene_transition.play(
 			func() -> void: level_host.enter(level_id, spawn_id),
-			func() -> void: gameplay.set_transition_locked(false)
+			func() -> void:
+				gameplay.set_transition_locked(false)
+				_refresh_bottom_hud()
 		)
 		if started:
 			return
 		gameplay.set_transition_locked(false)
+		_refresh_bottom_hud()
 	level_host.enter.call_deferred(level_id, spawn_id)
 
 
@@ -634,7 +640,8 @@ func _refresh_bottom_hud() -> void:
 	_move_quest_hud(room_panel.bottom() + QUEST_GAP if room_panel.visible else _quest_top)
 	key_hints.visible = free and not touch
 	if touch_hud != null:
-		touch_hud.configure(touch, gameplay.modes.is_exploring() and not _chat_holds_menu, _in_room, gameplay.campus_map != null)
+		touch_hud.configure(touch, gameplay.modes.is_exploring() and not gameplay.is_transition_locked() and not _chat_holds_menu,
+				_in_room, gameplay.campus_map != null)
 	_apply_safe_area()
 	clock_panel.visible = free
 
@@ -667,6 +674,8 @@ func _sync_touch_ui(touch: bool) -> void:
 		piano.settings = active_settings
 	if football != null:
 		football.settings = active_settings
+	if badminton != null:
+		badminton.settings = active_settings
 	if classroom != null:
 		classroom.settings = active_settings
 	menu_pages.display_name = online.display_name
