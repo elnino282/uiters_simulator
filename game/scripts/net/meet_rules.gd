@@ -16,7 +16,14 @@ const SPOTS := {
 	"door_toa_a": ["Piano", "chơi piano ở Tòa A"],
 	"door_toa_c_classroom": ["Lớp học", "vào lớp học CLC"],
 }
+## Place id → the play spot that stands for that place inside its building, for a player already in there (the campus
+## door "Piano" is the piano itself in the Tòa A lobby). The Tòa C lobby's CLC door has the campus door's own id.
+const INSIDE := {
+	"door_toa_a": "piano_toa_a",
+}
 const INVITE_FORMAT := "%s rủ bạn %s"
+## The invitation and where the inviter is, when that is another level: "Lan rủ bạn tới chỗ bạn ấy · Tòa C tầng 2".
+const PLACE_FORMAT := "%s · %s"
 ## How long the invitation card waits for an answer, and how long a guided player has to arrive.
 const ANSWER_SECONDS := 15.0
 const GUIDE_SECONDS := 120.0
@@ -34,9 +41,12 @@ static func label(spot: String) -> String:
 	return str(SPOTS[spot][0]) if SPOTS.has(spot) else ""
 
 
-## "Lan rủ bạn ra sân bóng rổ".
-static func invite_text(inviter: String, spot: String) -> String:
-	return INVITE_FORMAT % [inviter, str(SPOTS[spot][1])] if SPOTS.has(spot) else ""
+## "Lan rủ bạn ra sân bóng rổ"; with `place`, "… · <place>".
+static func invite_text(inviter: String, spot: String, place: String = "") -> String:
+	if not SPOTS.has(spot):
+		return ""
+	var text := INVITE_FORMAT % [inviter, str(SPOTS[spot][1])]
+	return text if place.is_empty() else PLACE_FORMAT % [text, place]
 
 
 ## What two players share, for the mini card: the same major, the same cohort.

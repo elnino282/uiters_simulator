@@ -273,6 +273,11 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
 2. Window 2 gets the card "… rủ bạn ra sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads "… đang tới";
    window 2's quest arrow points at the court, and "Đã tới chỗ hẹn" shows on arrival. **Bỏ qua** gives "… chưa rảnh".
 3. **Chỗ mình** points window 2 at window 1's player, following it as it walks.
+4. Window 1 walks into Tòa C and up to floor 2, then asks window 2 (on the campus) to **Chỗ mình**: the card reads
+   "… rủ bạn tới chỗ bạn ấy · Tòa C tầng 2". **Đồng ý**: the arrow points at the Tòa C door, inside at the stair up,
+   and on floor 2 at window 1's player; "Đã tới chỗ hẹn" shows next to it.
+5. Window 2 walks into Tòa A; window 1 (on the campus) asks it to **Bóng rổ**: window 2's arrow points at the way out,
+   then on the campus at the court.
 
 ## 9. Private messages (PD-086)
 
