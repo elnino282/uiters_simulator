@@ -30,9 +30,10 @@ công tắc: hiện điểm rơi của cầu, trợ lực cho chạm sớm, gi�
 | Trượt cứu cầu | Shift (`bd_dash`) |
 | Tạm dừng | Esc (`pause`) |
 
-Không thêm phím vật lý nào (PD-046): Shift đã là phím lướt của bóng rổ. Chưa có HUD cảm ứng: trên màn cảm ứng, trang
-Cách chơi không hiện phím mà báo "Cầu lông cần bàn phím · Bản cảm ứng sắp có", và không có nút "Đã hiểu, vào trận":
-người chơi chỉ quay lại được, không vào được trận không có nút để điều khiển.
+Không thêm phím vật lý nào (PD-046): Shift đã là phím lướt của bóng rổ. Trên màn cảm ứng (`BadmintonTouchHud`),
+cụm trái có `←` / `→` (`bd_left`, `bd_right`), cụm phải có `Trượt` (`bd_dash`), `Nhảy` (`bd_jump`) và nút chính `Đánh`
+(`bd_swing`, giữ `Phải` + `Đánh` để bỏ nhỏ hoặc giao ngắn), cùng nút `II` (`pause`) ở góc trên phải để tránh đè nhãn cấp độ;
+trang Cách chơi tự chuyển sang sơ đồ chạm (`VersusHowTo.LayoutKind.BADMINTON`) và cho phép bấm "Đã hiểu, vào trận".
 
 ## 3. Luật
 
@@ -249,7 +250,7 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 ## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
-- Chưa có: thử thách ngày, HUD cảm ứng, Học chơi từng bài (hiện chỉ có trang Cách chơi), online.
+- Chưa có: thử thách ngày, Học chơi từng bài (hiện chỉ có trang Cách chơi), online.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`. Tiếng cầu
   lông riêng chưa có.
 - Online về sau: lõi tất định theo tick, mỗi ghế một mặt nạ nút, state là field thường (`copy_state_from`); chưa có
@@ -264,4 +265,5 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 | `badminton_balance_test` | Độ dài rally, tỉ lệ cú đánh, cách kết thúc điểm, mọi trận đều kết thúc, máy có trượt cứu cầu, bấm loạn thua đánh đúng nhịp |
 | `badminton_prototype_test` | Phím (năm action), bảng art khớp với số liệu trận, tư thế và vợt theo từng cú đánh, cú trượt, thanh thể lực, tiếng hụt và mệt, lưới rung, luồng chọn → trận → tạm dừng → kết quả → đấu lại, lưu sao, phần hình không đổi trận đấu |
 | `badminton_campus_test` | Hai điểm vào trên campus, luồng menu dùng chung, trận, tạm dừng, kết quả, báo cáo trận, luật lưu điểm của server |
+| `badminton_touch_test` | `BadmintonTouchHud` (←/→/Đánh/Nhảy/Trượt/II), điều khiển `bd_*` thật, chống kẹt nút khi pause/kết thúc, `BadmintonHowTo` chạm, safe-area và giữ nguyên bản PC |
 | `tests/test_side_view_art.py` (Python) | Sprite trên đĩa đúng với script vẽ, bảng sân và bảng khung nhân vật đúng bố cục |

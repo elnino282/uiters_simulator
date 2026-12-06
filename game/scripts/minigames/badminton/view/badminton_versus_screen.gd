@@ -19,7 +19,8 @@ const STRIP_HEIGHT := 32.0
 
 ## The player's look (BadmintonWiring sets it before begin()), or null for the default athlete.
 var my_look: AvatarLook
-## A touch screen (the wiring sets it): Cách chơi from the pause then says the game needs a keyboard.
+var settings: LocalSettings
+## A touch screen (the wiring sets it): adapts Cách chơi, HUD pause button, serve hint, and TouchHud.
 var touch_enabled: bool = false
 ## Each side's look as the court and the scoreboard show it ([player, computer]), for the HUD's and the result's faces.
 var team_looks: Array[AvatarLook] = [null, null]
@@ -27,6 +28,7 @@ var _pause_menu: Control
 ## The strip heads [player, computer] (TextureRects in %HUD, 18 x 20).
 var _faces: Array[TextureRect] = []
 var _how_to: Control
+@onready var _touch_hud: BadmintonTouchHud = %TouchHud
 
 
 func _ready() -> void:
@@ -50,6 +52,12 @@ func _ready() -> void:
 		%HUD.add_child(face)
 		_faces.append(face)
 	_how_to.connect(&"back_requested", _close_how_to)
+	_refresh_touch_hud()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_EXIT_TREE and _touch_hud != null:
+		_touch_hud.release_all()
 
 
 ## No card of its own: the court waits behind the wiring's menus until begin().
@@ -58,6 +66,7 @@ func show_setup() -> void:
 	court.set_paused(true)
 	%HUD.hide()
 	%Shade.hide()
+	_refresh_touch_hud()
 
 
 ## A match against the computer at `level_id` ("easy", "normal", "hard").
@@ -75,12 +84,35 @@ func begin(level_id: StringName, rng_seed: int) -> void:
 		_faces[team].texture = AthleteHead.small(art, team_looks[team], team)
 		_faces[team].show()
 	_place_faces()
+	_refresh_touch_hud()
 
 
 ## The strip heads beside the score text, which is centred on the strip and changes width with the score.
 func _update_hud() -> void:
 	super()
 	_place_faces()
+
+
+func _serve_hint_text() -> String:
+	if touch_enabled:
+		return "Bấm Đánh để giao cầu   ·   giữ Phải để giao ngắn"
+	return super()
+
+
+func set_touch_enabled(on: bool) -> void:
+	touch_enabled = on
+	_refresh_touch_hud()
+	if sim != null and page == Page.LIVE:
+		_update_hud()
+
+
+func _refresh_touch_hud() -> void:
+	if _touch_hud != null:
+		var active := touch_enabled and page == Page.LIVE and (_how_to == null or not _how_to.visible)
+		_touch_hud.set_active(active)
+	var pause_btn := get_node_or_null("%Pause") as Control
+	if pause_btn != null:
+		pause_btn.visible = not touch_enabled
 
 
 func _place_faces() -> void:
@@ -100,6 +132,7 @@ func _pause() -> void:
 		return
 	page = Page.PAUSED
 	court.set_paused(true)
+	_refresh_touch_hud()
 	_pause_menu.call(&"open", false)
 
 
@@ -108,20 +141,30 @@ func _resume() -> void:
 		_pause_menu.hide()
 		_how_to.hide()
 	super()
+	_refresh_touch_hud()
 
 
 func _open_how_to() -> void:
 	_pause_menu.hide()
 	_how_to.call(&"set_touch_enabled", touch_enabled)
 	_how_to.show()
+	_refresh_touch_hud()
 
 
 func _close_how_to() -> void:
 	_how_to.hide()
 	_pause_menu.call(&"open", false)
+	_refresh_touch_hud()
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		if settings != null:
+			touch_enabled = TouchSettings.is_enabled(settings)
+		else:
+			touch_enabled = true
+		_refresh_touch_hud()
 	if _how_to != null and _how_to.visible:
 		return  # the controls page takes Esc itself
 	super(event)
@@ -131,6 +174,7 @@ func _show_break(finished: bool) -> void:
 	if not finished:
 		return
 	page = Page.RESULT
+	_refresh_touch_hud()
 	court.set_paused(true)
 	stars = stars_for(sim)
 	_save_records()

@@ -1,0 +1,199 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/badminton_touch_test.gd
+## Verifies BadmintonTouchHud on BadmintonVersusScreen (visibility by touch_enabled, PauseBtn at top-right clear of
+## %Level, all 5 bd_* actions + pause driving real movement/swing/jump/dash, drop shot combo, full button release on
+## pause/result/exit, serve hint wording without PC keys, safe-area stability, and full PC parity when touch is OFF),
+## plus BadmintonHowTo layout_kind enum & Android controls page.
+
+const VERSUS_SCENE := "res://scenes/minigames/badminton/badminton_versus.tscn"
+const HOW_TO_SCENE := "res://scenes/minigames/badminton/badminton_how_to.tscn"
+const TEST_SETTINGS := "user://test_badminton_touch_settings.cfg"
+
+
+func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	TouchSettings.reset_session_touch()
+	_test_input_map_actions()
+	await _test_how_to_badminton()
+	await _test_touch_hud_and_gameplay()
+	await _test_safe_area_non_cumulative()
+	TouchSettings.reset_session_touch()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _test_input_map_actions() -> void:
+	for action: StringName in [&"bd_left", &"bd_right", &"bd_jump", &"bd_swing", &"bd_dash", &"pause"]:
+		check(InputMap.has_action(action), "InputMap defines %s" % action)
+
+
+func _test_how_to_badminton() -> void:
+	var page := (load(HOW_TO_SCENE) as PackedScene).instantiate() as VersusHowTo
+	root.add_child(page)
+	page.setup(true)
+	page.set_touch_enabled(true)
+	await ticks(2)
+	check(page.android_enabled, "BadmintonHowTo enables android_enabled")
+	check_eq(page.layout_kind, VersusHowTo.LayoutKind.BADMINTON, "BadmintonHowTo uses LayoutKind.BADMINTON enum")
+	check((page.get_node("%AndroidColumns") as Control).visible, "BadmintonHowTo shows AndroidColumns on touch")
+	check(not (page.get_node("Panel/Rows/Columns") as Control).visible, "BadmintonHowTo hides PC keys on touch")
+	check(not (page.get_node("%TouchSoon") as Control).visible, "BadmintonHowTo hides TouchSoon notice")
+	check((page.get_node("%Start") as Control).visible, "BadmintonHowTo shows Đã hiểu, vào trận on touch")
+	check(page.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null,
+			"BadmintonHowTo creates MiniLayout diagram")
+	var move_label := (page.get_node("%AndroidColumns/Left/Move") as Label).text
+	var down_label := (page.get_node("%AndroidColumns/Left/Down") as Label).text
+	check(move_label.contains("Trái / Phải") and down_label.contains("Bỏ nhỏ"),
+			"BadmintonHowTo shows touch control descriptions without arrow glyph dependency")
+	check(not (page.get_node("%AndroidColumns/Right/Super") as Control).visible,
+			"BadmintonHowTo hides unused 6th Super row")
+	page.set_touch_enabled(false)
+	await ticks(1)
+	check((page.get_node("Panel/Rows/Columns") as Control).visible and not (page.get_node("%AndroidColumns") as Control).visible,
+			"BadmintonHowTo restores PC columns when touch is OFF")
+	page.queue_free()
+	await ticks(1)
+
+
+func _touch_btn(btn: TouchActionButton, pressed: bool, index: int = 0) -> void:
+	var ev := InputEventScreenTouch.new()
+	ev.index = index
+	ev.pressed = pressed
+	ev.position = btn.get_global_rect().get_center()
+	Input.parse_input_event(ev)
+
+
+func _test_touch_hud_and_gameplay() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.OFF)
+	var screen := (load(VERSUS_SCENE) as PackedScene).instantiate() as BadmintonVersusScreen
+	screen.settings = local
+	screen.settings_path = TEST_SETTINGS
+	screen.touch_enabled = false
+	root.add_child(screen)
+	# Advance past countdown with seed 6 (6 % 2 == 0 -> seat 0 serves) to check PC vs touch serve hint.
+	screen.begin(&"normal", 6)
+	await ticks(2)
+
+	var touch_hud := screen.get_node("%TouchHud") as BadmintonTouchHud
+	var pc_pause := screen.get_node("%Pause") as Control
+	var level_label := screen.get_node("%Level") as Control
+	check(not touch_hud.visible, "BadmintonTouchHud stays hidden when touch mode is OFF (PC parity)")
+	check(pc_pause.visible, "PC Tạm dừng button stays visible when touch mode is OFF")
+
+	while screen.sim.phase == BadmintonMatch.Phase.COUNTDOWN:
+		await ticks(1)
+	screen._update_hud()
+	check((screen.get_node("%Status") as Label).text.contains("J để giao cầu"),
+			"PC mode serve hint preserves keyboard keys (J / D)")
+
+	# Switch to touch ON: TouchHud appears, PC pause hides, touch serve hint drops keyboard letters.
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	screen.set_touch_enabled(true)
+	await ticks(2)
+	check(touch_hud.visible, "BadmintonTouchHud shows when touch mode is ON")
+	check(not pc_pause.visible, "PC Tạm dừng button hides when touch mode is ON")
+	check((screen.get_node("%Status") as Label).text == "Bấm Đánh để giao cầu   ·   giữ Phải để giao ngắn",
+			"Touch mode serve hint names touch controls instead of J / D")
+
+	var pause_btn := touch_hud.get_node("%PauseBtn") as TouchActionButton
+	var left_btn := touch_hud.get_node("%LeftBtn") as TouchActionButton
+	var right_btn := touch_hud.get_node("%RightBtn") as TouchActionButton
+	var dash_btn := touch_hud.get_node("%DashBtn") as TouchActionButton
+	var jump_btn := touch_hud.get_node("%JumpBtn") as TouchActionButton
+	var swing_btn := touch_hud.get_node("%SwingBtn") as TouchActionButton
+
+	check(pause_btn.get_global_rect().position.x > 500.0, "TouchHud PauseBtn II sits in top-right corner")
+	check(pause_btn.size.x >= 44.0 and pause_btn.size.y >= 44.0, "TouchHud PauseBtn is >= 44x44")
+	check(not pause_btn.get_global_rect().intersects(level_label.get_global_rect()),
+			"TouchHud PauseBtn does not overlap top-left %Level label")
+	for btn: TouchActionButton in [left_btn, right_btn, dash_btn, jump_btn, swing_btn]:
+		check(btn.size.x >= 44.0 and btn.size.y >= 44.0, "Touch button %s is >= 44x44 (%s)" % [btn.name, btn.size])
+
+	# Verify serving with RightBtn + SwingBtn (short serve via multi-touch bd_right + bd_swing).
+	screen.sim.server = 0
+	screen.sim.phase = BadmintonMatch.Phase.SERVE
+	_touch_btn(right_btn, true, 0)
+	_touch_btn(swing_btn, true, 1)
+	await ticks(3)
+	check(right_btn.is_pressed() and Input.is_action_pressed(&"bd_right"), "RightBtn drives bd_right while held")
+	check(swing_btn.is_pressed() and Input.is_action_pressed(&"bd_swing"), "SwingBtn drives bd_swing simultaneously")
+	check(screen.sim.phase == BadmintonMatch.Phase.RALLY, "Multi-touch RightBtn + SwingBtn serves into RALLY")
+	_touch_btn(swing_btn, false, 1)
+	_touch_btn(right_btn, false, 0)
+	await ticks(1)
+
+	var p0 := screen.sim.players[0] as BadmintonPlayer
+
+	# Verify LeftBtn moves player left in simulation.
+	var x_before: float = p0.feet.x
+	_touch_btn(left_btn, true, 0)
+	await ticks(8)
+	check(p0.feet.x < x_before, "LeftBtn moves player left in BadmintonMatch")
+	_touch_btn(left_btn, false, 0)
+	await ticks(1)
+
+	# Verify JumpBtn lifts player off floor.
+	var y_before: float = p0.feet.y
+	_touch_btn(jump_btn, true, 0)
+	await ticks(3)
+	check(p0.feet.y < y_before, "JumpBtn makes player jump in BadmintonMatch")
+	_touch_btn(jump_btn, false, 0)
+	while p0.feet.y < BadmintonMatch.FLOOR:
+		await ticks(1)
+	await ticks(2)
+
+	# Verify DashBtn triggers slide when back on floor with stamina.
+	var stamina_before: float = p0.stamina
+	_touch_btn(dash_btn, true, 0)
+	await ticks(2)
+	check(p0.slide_tick > 0 or p0.stamina < stamina_before,
+			"DashBtn triggers slide in BadmintonMatch")
+	_touch_btn(dash_btn, false, 0)
+	await ticks(1)
+
+	# Anti-stuck test: hold LeftBtn + SwingBtn, tap PauseBtn -> TouchHud hides AND releases all held actions.
+	_touch_btn(left_btn, true, 0)
+	await ticks(1)
+	check(Input.is_action_pressed(&"bd_left"), "LeftBtn held right before pause")
+	_touch_btn(pause_btn, true, 1)
+	await ticks(2)
+	_touch_btn(pause_btn, false, 1)
+	await ticks(1)
+	check(screen.page == BadmintonScreen.Page.PAUSED, "Tapping II PauseBtn pauses match")
+	check(not touch_hud.visible and not left_btn.is_pressed() and not Input.is_action_pressed(&"bd_left"),
+			"Pausing hides TouchHud and releases held bd_left so player does not stick on resume")
+
+	screen._resume()
+	await ticks(2)
+	check(touch_hud.visible and not Input.is_action_pressed(&"bd_left"),
+			"Resuming brings TouchHud back with zero stuck actions")
+
+	# Anti-stuck test on match finish & exit tree.
+	_touch_btn(right_btn, true, 0)
+	await ticks(1)
+	screen._show_break(true)
+	await ticks(1)
+	check(not touch_hud.visible and not right_btn.is_pressed() and not Input.is_action_pressed(&"bd_right"),
+			"Match finish hides TouchHud and releases held actions")
+
+	screen.queue_free()
+	await ticks(1)
+
+
+func _test_safe_area_non_cumulative() -> void:
+	var hud := (load("res://scenes/minigames/badminton/badminton_touch_hud.tscn") as PackedScene).instantiate() as BadmintonTouchHud
+	root.add_child(hud)
+	await ticks(1)
+	check_eq([hud.offset_left, hud.offset_top, hud.offset_right, hud.offset_bottom], [0.0, 0.0, 0.0, 0.0],
+			"Headless safe area starts at zero on BadmintonTouchHud")
+	var insets := {"left": 18.0, "top": 6.0, "right": 12.0, "bottom": 4.0}
+	hud.apply_safe_area(insets)
+	hud.apply_safe_area(insets)
+	check_eq([hud.offset_left, hud.offset_top, hud.offset_right, hud.offset_bottom], [18.0, 6.0, -12.0, -4.0],
+			"Repeated safe-area calls do not accumulate on BadmintonTouchHud")
+	hud.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	check_eq([hud.offset_left, hud.offset_top, hud.offset_right, hud.offset_bottom], [0.0, 0.0, 0.0, 0.0],
+			"Empty safe area restores zero offsets on BadmintonTouchHud")
+	hud.queue_free()
+	await ticks(1)
+

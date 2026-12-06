@@ -13,6 +13,16 @@ extends Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
+	_apply_viewport_safe_area()
+
+
+func apply_safe_area(insets: Dictionary) -> void:
+	MobilePlatform.apply_full_rect_safe_area(self, insets)
+
+
+func _apply_viewport_safe_area() -> void:
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
 
 
 func release_all() -> void:

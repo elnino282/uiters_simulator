@@ -153,11 +153,47 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 
 	var prompt := await _mount_control("res://scenes/ui/interaction_prompt.tscn") as InteractionPrompt
 	prompt.set_touch_enabled(true)
-	prompt.text = "[E] Ngồi vào chỗ"
-	prompt.show()
+	var target := Interactable.new()
+	target.prompt = "Ngồi vào chỗ"
+	target.position = Vector2(280, 200)
+	prompt.get_parent().add_child(target)
+	prompt.show_target(target, false)
 	await ticks(1)
 	check(not (prompt.get_node("%Key") as Control).visible, "A09/A39: Touch mode hides [E] keycap above target")
 	check_eq((prompt.get_node("%Tag") as Control).position.x, 0.0, "A09/A39: Prompt tag starts at x=0")
+	check_eq(prompt.size.y, 19.0, "InteractionPrompt keeps 19 px visual bar height on touch")
+	var hit_rect := prompt.touch_hit_rect()
+	check(hit_rect.size.x >= 44.0 and hit_rect.size.y >= 44.0, "InteractionPrompt expands hit area to >= 44x44 on touch")
+	var prompt_clicks := record(prompt.prompt_clicked)
+	# Tap inside expanded top hit margin (above the 19 px visual rect) via Viewport GUI touch dispatch.
+	var margin_tap := prompt.get_global_rect().get_center() - Vector2(0.0, 18.0)
+	var p_down := InputEventScreenTouch.new()
+	p_down.index = 0
+	p_down.pressed = true
+	p_down.position = margin_tap
+	root.push_input(p_down, true)
+	var p_up := InputEventScreenTouch.new()
+	p_up.index = 0
+	p_up.pressed = false
+	p_up.position = margin_tap
+	root.push_input(p_up, true)
+	await ticks(1)
+	check_eq(prompt_clicks.size(), 1, "Tapping expanded 44x44 hit margin triggers prompt_clicked")
+	# Emulated mouse duplicate must be ignored cleanly.
+	var emu := InputEventMouseButton.new()
+	emu.button_index = MOUSE_BUTTON_LEFT
+	emu.pressed = true
+	emu.device = InputEvent.DEVICE_ID_EMULATION
+	emu.position = prompt.get_global_rect().get_center()
+	emu.global_position = emu.position
+	root.push_input(emu, true)
+	await ticks(1)
+	check_eq(prompt_clicks.size(), 1, "InteractionPrompt ignores DEVICE_ID_EMULATION click")
+	prompt.set_touch_enabled(false)
+	await ticks(1)
+	check_eq(prompt.touch_hit_rect().size.y, 19.0, "InteractionPrompt restores 19 px hit rect on desktop")
+	await _tap_gui(margin_tap)
+	check_eq(prompt_clicks.size(), 1, "Desktop prompt does not trigger outside its 19 px rect")
 	prompt.get_parent().free()
 
 	var qhud := await _mount_control("res://scenes/ui/quest_hud.tscn") as QuestHud
@@ -278,6 +314,57 @@ func _test_shootout_and_versus_menus() -> void:
 	pause_btn.pressed.emit()
 	await ticks(1)
 	check(not shootout.paused, "A30: Tapping II again resumes Shootout")
+
+	# Touch swipe aiming/throwing + multi-finger guard + emulation guard + 44x44 practice arrows.
+	shootout.start(10, true)
+	await ticks(2)
+	var prev_spot := shootout.get_node("Hud/%PrevSpot") as Button
+	var next_spot := shootout.get_node("Hud/%NextSpot") as Button
+	check_eq(prev_spot.size, Vector2(44, 44), "ShootoutHud PrevSpot expands to 44x44 on touch")
+	check_eq(next_spot.size, Vector2(44, 44), "ShootoutHud NextSpot expands to 44x44 on touch")
+	check(not prev_spot.tooltip_text.contains("phím"), "ShootoutHud touch PrevSpot tooltip hides PC key hint")
+	shootout.get_node("Hud").call(&"set_touch_enabled", false)
+	await ticks(1)
+	check_eq(prev_spot.size, Vector2(28, 28), "ShootoutHud PrevSpot restores 28x28 on PC")
+	check_eq(next_spot.size, Vector2(28, 28), "ShootoutHud NextSpot restores 28x28 on PC")
+	check(prev_spot.tooltip_text.contains("phím trái"), "ShootoutHud restores PC PrevSpot tooltip")
+	shootout.get_node("Hud").call(&"set_touch_enabled", true)
+	await ticks(1)
+	var aim_start := Vector2(320, 290)
+	var aim_end := aim_start + shootout.camera.swipe_for_rim(shootout.ball.position)
+	var down0 := InputEventScreenTouch.new()
+	down0.index = 0
+	down0.pressed = true
+	down0.position = aim_start
+	root.push_input(down0, true)
+	await ticks(1)
+	check(shootout.aiming, "Touch down starts Shootout aiming")
+	# Second finger + emulated mouse must not disturb active finger 0 aim.
+	var down1 := InputEventScreenTouch.new()
+	down1.index = 1
+	down1.pressed = true
+	down1.position = Vector2(100, 100)
+	root.push_input(down1, true)
+	var emu_shot := InputEventMouseButton.new()
+	emu_shot.button_index = MOUSE_BUTTON_LEFT
+	emu_shot.pressed = false
+	emu_shot.device = InputEvent.DEVICE_ID_EMULATION
+	emu_shot.position = aim_start
+	root.push_input(emu_shot, true)
+	var drag0 := InputEventScreenDrag.new()
+	drag0.index = 0
+	drag0.position = aim_end
+	root.push_input(drag0, true)
+	await ticks(1)
+	check(shootout.aiming and shootout.swipe.length() > 10.0, "Touch drag updates Shootout swipe for active finger 0")
+	var up0 := InputEventScreenTouch.new()
+	up0.index = 0
+	up0.pressed = false
+	up0.position = aim_end
+	root.push_input(up0, true)
+	await ticks(1)
+	check_eq(shootout.rules.attempts, 1, "Touch release throws shot in Shootout")
+
 	shootout.queue_free()
 	await ticks(1)
 
@@ -304,6 +391,12 @@ func _test_shootout_and_versus_menus() -> void:
 	check(not (how_to.get_node("Panel/Rows/Columns") as Control).visible, "A20: VersusHowTo shows no keys on touch")
 	check((how_to.get_node("%AndroidColumns") as Control).visible, "A20: AndroidColumns shows mini diagram")
 	check(how_to.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null, "A20: MiniLayout diagram exists")
+	how_to.android_enabled = false
+	how_to.setup(true)
+	how_to.set_touch_enabled(true)
+	await ticks(2)
+	check((how_to.get_node("%TouchSoon") as Control).visible and not (how_to.get_node("%Start") as Control).visible,
+			"VersusHowTo fallback hides Start and shows TouchSoon when android_enabled = false")
 	how_to.get_parent().free()
 
 	var vtouch := await _mount_control("res://scenes/minigames/basketball/versus_touch_hud.tscn") as VersusTouchHud

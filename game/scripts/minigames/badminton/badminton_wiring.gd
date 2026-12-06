@@ -112,6 +112,7 @@ func _start_match() -> void:
 	var packed := load(MATCH) as PackedScene
 	var game := packed.instantiate() as BadmintonVersusScreen
 	game.settings_path = settings_path
+	game.settings = settings
 	game.touch_enabled = TouchSettings.is_enabled(settings)
 	_swap(game)
 	game.match_finished.connect(_show_result)

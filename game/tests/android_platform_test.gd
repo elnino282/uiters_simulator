@@ -50,15 +50,70 @@ func _test_mobile_platform_and_safe_area() -> void:
 	var insets := MobilePlatform.safe_area_insets(Vector2(640, 360), Vector2i(1280, 720))
 	check_eq(insets, {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}, "Headless safe area insets stay zero")
 
+	# Landscape notch on left/right (e.g. 2400x1080 display with safe rect inset 96 px on left, 48 px on right).
+	var landscape_notch := MobilePlatform.safe_area_insets_for_rect(
+		Vector2(640, 360), Vector2i(2400, 1080), Rect2i(96, 0, 2256, 1080))
+	check_eq(landscape_notch, {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0},
+			"Landscape 20:9 letterboxes symmetrically when 16:9 game is already inset past small bezel")
+	var full_notch := MobilePlatform.safe_area_insets_for_rect(
+		Vector2(640, 360), Vector2i(1920, 1080), Rect2i(90, 30, 1770, 1020))
+	check_eq([full_notch["left"], full_notch["top"], full_notch["right"], full_notch["bottom"]],
+			[30.0, 10.0, 20.0, 10.0],
+			"16:9 notch maps cutout margins accurately to 640x360 viewport units")
+
+	# Corner hole-punch camera in landscape (top-left cutout 60x30 in 1920x1080).
+	var hole_punch := MobilePlatform.safe_area_insets_for_rect(
+		Vector2(640, 360), Vector2i(1920, 1080), Rect2i(60, 30, 1860, 1050))
+	check_eq([hole_punch["left"], hole_punch["top"], hole_punch["right"], hole_punch["bottom"]],
+			[20.0, 10.0, 0.0, 0.0],
+			"Corner hole-punch cutout maps only top-left inset")
+
+	# Portrait orientation (1080x2400) where game fills full width (1080) with top/bottom letterbox, horizontal cutout inset.
+	var portrait := MobilePlatform.safe_area_insets_for_rect(
+		Vector2(640, 360), Vector2i(1080, 2400), Rect2i(54, 120, 972, 2160))
+	check(portrait["left"] > 30.0 and portrait["right"] > 30.0 and portrait["top"] == 0.0 and portrait["bottom"] == 0.0,
+			"Portrait mode maps horizontal cutouts cleanly without false vertical insets inside letterbox")
+
 	var hud := await _mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
 	hud.apply_safe_area({"left": 14.0, "top": 4.0, "right": 10.0, "bottom": 2.0})
-	check_eq(hud.offset_left, 14.0, "CampusTouchHud shifts left offset by safe area")
+	hud.apply_safe_area({"left": 14.0, "top": 4.0, "right": 10.0, "bottom": 2.0})
+	check_eq(hud.offset_left, 14.0, "CampusTouchHud shifts left offset by safe area without accumulating")
 	check_eq(hud.offset_top, 4.0, "CampusTouchHud shifts top offset by safe area")
 	check_eq(hud.offset_right, -10.0, "CampusTouchHud shifts right offset inward by safe area")
 	check_eq(hud.offset_bottom, -2.0, "CampusTouchHud shifts bottom offset inward by safe area")
 	hud.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	check_eq(hud.offset_left, 0.0, "CampusTouchHud restores zero offsets when safe area is empty")
 	hud.get_parent().free()
+
+	# All minigame touch HUDs handle repeated safe-area updates non-cumulatively, keeping Piano Pad centered.
+	for path: String in [
+		"res://scenes/minigames/basketball/versus_touch_hud.tscn",
+		"res://scenes/minigames/head_football/football_touch_hud.tscn",
+		"res://scenes/minigames/badminton/badminton_touch_hud.tscn",
+		"res://scenes/minigames/basketball/shootout_hud.tscn",
+	]:
+		var mh := await _mount_control(path)
+		mh.call(&"apply_safe_area", full_notch)
+		mh.call(&"apply_safe_area", full_notch)
+		check_eq([mh.offset_left, mh.offset_top, mh.offset_right, mh.offset_bottom],
+				[30.0, 10.0, -20.0, -10.0],
+				"%s applies full-rect safe area non-cumulatively" % path.get_file())
+		mh.call(&"apply_safe_area", {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+		check_eq([mh.offset_left, mh.offset_top, mh.offset_right, mh.offset_bottom], [0.0, 0.0, 0.0, 0.0],
+				"%s restores zero offsets cleanly" % path.get_file())
+		mh.get_parent().free()
+
+	var phud := await _mount_control("res://scenes/minigames/piano/piano_touch_hud.tscn") as PianoTouchHud
+	var pad_before := (phud.get_node("%Pad") as Control).position
+	var ppause := phud.get_node("%PauseBtn") as Control
+	var ppause_base := ppause.offset_left
+	phud.apply_safe_area(full_notch)
+	phud.apply_safe_area(full_notch)
+	check_eq((phud.get_node("%Pad") as Control).position, pad_before, "PianoTouchHud keeps 7-key Pad aligned under note lanes")
+	check_eq(ppause.offset_left, ppause_base + 30.0, "PianoTouchHud shifts PauseBtn right by left cutout without accumulating")
+	phud.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	check_eq(ppause.offset_left, ppause_base, "PianoTouchHud restores PauseBtn base offset cleanly")
+	phud.get_parent().free()
 
 	check_eq(
 		ProjectSettings.get_setting("display/window/handheld/orientation"),
@@ -263,6 +318,49 @@ func _test_shell_back_navigation() -> void:
 	check(not game.handle_back_request(), "Back is ignored while DialogueBox is visible")
 	await ticks(1)
 	check(game.gameplay.dialogue_box.visible and not game.game_menu.visible and not game.wardrobe_screen.visible, "Dialogue remains active without opening menu")
+	game.gameplay.dialogue.advance()
+	await ticks(1)
+
+	# 10. GameShell syncs badminton settings, hides/releases touch HUD during SceneTransition, and absorbs Back.
+	check(game.badminton.settings != null, "GameShell syncs active LocalSettings to BadmintonWiring")
+	game.touch_hud._interact._set_pressed(true)
+	await ticks(1)
+	check(game.touch_hud._interact.is_pressed() and Input.is_action_pressed(&"interact"), "Sanity: touch interact held before SceneTransition")
+	game.gameplay.set_transition_locked(true)
+	game._refresh_bottom_hud()
+	var flags := {"mid": false, "done": false}
+	game.scene_transition.play(func() -> void: flags["mid"] = true, func() -> void:
+		flags["done"] = true
+		game.gameplay.set_transition_locked(false)
+		game._refresh_bottom_hud())
+	await ticks(1)
+	check(game.scene_transition.is_playing(), "SceneTransition starts playing")
+	check(not game.touch_hud.visible and not game.touch_hud._interact.is_pressed() and not Input.is_action_pressed(&"interact"),
+			"CampusTouchHud hides and releases held buttons while transition_locked")
+	check(game.handle_back_request(), "Back during active SceneTransition is absorbed cleanly")
+	await ticks(1)
+	check(not game.wardrobe_screen.visible and not game.game_menu.visible, "Back during SceneTransition does not open pause menu")
+	await ticks(32)
+	check(not game.scene_transition.is_playing() and bool(flags["mid"]) and bool(flags["done"]), "SceneTransition finishes cleanly")
+	check(game.touch_hud.visible, "CampusTouchHud restores once transition finishes")
+
+	# 11. Top shell chips (RoomPanel, QuestHud, ClockPanel) adapt to safe-area without accumulating across resizes.
+	var room_w := game.room_panel.size.x
+	var notch := {"left": 18.0, "top": 6.0, "right": 14.0, "bottom": 4.0}
+	game.apply_safe_area(notch)
+	game.apply_safe_area(notch)
+	await ticks(1)
+	check_eq(game.room_panel.offset_left, 26.0, "RoomPanel shifts right from 8 by safe-area left without accumulating")
+	check_eq(game.room_panel.offset_top, 14.0, "RoomPanel shifts down from 8 by safe-area top")
+	check_eq(game.room_panel.size.x, room_w, "RoomPanel preserves its width when shifted by safe-area")
+	check_eq(game.clock_panel.offset_right, -22.0, "ClockPanel shifts left from -8 by safe-area right")
+	check_eq(game.clock_panel.offset_top, 14.0, "ClockPanel shifts down by safe-area top")
+	check_eq(game.quest_hud.offset_left, 26.0, "QuestHud aligns horizontally with RoomPanel under safe-area")
+	check(game.quest_hud.offset_top >= game.room_panel.bottom(), "QuestHud stays below shifted RoomPanel")
+	game.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	await ticks(1)
+	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top],
+			[8.0, 8.0, -8.0, 8.0], "GameShell restores original chip offsets when safe area clears")
 
 	game.queue_free()
 	await ticks(1)

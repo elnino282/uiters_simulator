@@ -29,10 +29,18 @@ func _ready() -> void:
 	set_online_enabled(false)
 
 
-## Adapts Back button for touch screens ("‹ Quay lại", 44 px tall, Figma A32/A36).
+## Adapts Back button and touch-wording copy ("Phím bấm" -> "Nút bấm") on touch screens (Figma A32/A36).
 func set_touch_enabled(on: bool) -> void:
 	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+	for path: String in ["TutorialCard/Row/Text/Line1", "Offer/Center/Card/Rows/Line"]:
+		var label := get_node_or_null(path) as Label
+		if label == null:
+			continue
+		if not label.has_meta(&"_desktop_text"):
+			label.set_meta(&"_desktop_text", label.text)
+		var base := str(label.get_meta(&"_desktop_text", label.text))
+		label.text = base.replace("Phím bấm", "Nút bấm").replace("các phím", "các nút") if on else base
 
 
 func _bind_card_tap(card_name: String, button: Button) -> void:

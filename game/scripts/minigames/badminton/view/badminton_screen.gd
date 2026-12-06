@@ -186,12 +186,16 @@ func _update_hud() -> void:
 			if sim.match_point(0) or sim.match_point(1):
 				banner = "ĐIỂM QUYẾT ĐỊNH"
 			if sim.server == 0:
-				status = "%s để giao cầu   ·   giữ %s để giao ngắn" % [_key_name(&"bd_swing"), _key_name(&"bd_right")]
+				status = _serve_hint_text()
 	if status.is_empty() and sim.phase == BadmintonMatch.Phase.RALLY and sim.players[0].tired(sim.params):
 		status = "Hết hơi: đừng bấm đánh liên tục, chờ cầu tới rồi mới vung"
 	%Banner.text = banner
 	%Banner.visible = not banner.is_empty()
 	%Status.text = status
+
+
+func _serve_hint_text() -> String:
+	return "%s để giao cầu   ·   giữ %s để giao ngắn" % [_key_name(&"bd_swing"), _key_name(&"bd_right")]
 
 
 ## The shuttle is about to come down, untouched, for the point that ends the match.

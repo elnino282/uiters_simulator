@@ -13,11 +13,15 @@ signal back_requested
 ## Học chơi (G8T-5, PD-065), shown with Đã hiểu, vào trận.
 signal tutorial_requested
 
+enum LayoutKind { BASKETBALL, FOOTBALL, BADMINTON }
+
 const INK := Color("222034")
 const COURT_GREEN := Color("527a49")
 const BTN_FACE := Color("dfbf8a")
 const SUPER_RED := Color("c46c56")
 
+## Which control layout diagram MiniLayout draws on touch screens.
+@export var layout_kind: LayoutKind = LayoutKind.BASKETBALL
 ## The game has touch controls; false: a touch screen gets %TouchSoon instead of the controls.
 @export var android_enabled: bool = true
 ## The Mẹo chơi lines on a touch screen, in Tips order, naming the touch buttons; empty: the PC lines on both. A typed
@@ -94,22 +98,33 @@ func _draw_mini_layout() -> void:
 	_mini_layout.draw_rect(r.grow(-1), COURT_GREEN)
 	var font := _mini_layout.get_theme_default_font()
 	var fsize := 16
-	var is_football := name.contains("Football")
-	# Top-left II pause
-	_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
-	# Bottom-left directions
+	# Left directions
 	_mini_box(_mini_layout, Rect2(4, r.size.y - 20, 14, 14), BTN_FACE)
 	_mini_box(_mini_layout, Rect2(20, r.size.y - 20, 14, 14), BTN_FACE)
-	if not is_football:
-		_mini_box(_mini_layout, Rect2(12, r.size.y - 36, 14, 14), BTN_FACE)
-	# Bottom-right primary + action cluster
-	_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), BTN_FACE)
-	_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
-	if not is_football:
-		_mini_box(_mini_layout, Rect2(r.size.x - 22, r.size.y - 42, 14, 14), BTN_FACE)
-		_mini_box(_mini_layout, Rect2(r.size.x - 60, r.size.y - 20, 14, 14), BTN_FACE)
-	_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 40, 14, 14), SUPER_RED)
-	_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+	match layout_kind:
+		LayoutKind.BADMINTON:
+			# Top-right II pause (leaves top-left level strip clear)
+			_mini_box(_mini_layout, Rect2(r.size.x - 18, 4, 14, 14), BTN_FACE)
+			# Bottom-right row: Trượt, Nhảy, Đánh (primary)
+			_mini_box(_mini_layout, Rect2(r.size.x - 58, r.size.y - 20, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), SUPER_RED)
+			_mini_layout.draw_string(font, Vector2(r.size.x - 16, 16), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+		LayoutKind.FOOTBALL:
+			_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 40, 14, 14), SUPER_RED)
+			_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+		_:
+			_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(12, r.size.y - 36, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 22, r.size.y - 42, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 60, r.size.y - 20, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 40, 14, 14), SUPER_RED)
+			_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 
 
 static func _mini_box(canvas: Control, rect: Rect2, fill: Color) -> void:

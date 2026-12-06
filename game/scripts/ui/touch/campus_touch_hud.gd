@@ -33,10 +33,7 @@ func set_has_focus(has_focus: bool, action: StringName = &"interact", key_text: 
 
 
 func apply_safe_area(insets: Dictionary) -> void:
-	offset_left = float(insets.get("left", 0.0))
-	offset_top = float(insets.get("top", 0.0))
-	offset_right = -float(insets.get("right", 0.0))
-	offset_bottom = -float(insets.get("bottom", 0.0))
+	MobilePlatform.apply_full_rect_safe_area(self, insets)
 
 
 func configure(touch_enabled: bool, exploring: bool, in_room: bool, has_map: bool) -> void:

@@ -4,7 +4,8 @@
 [ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_court_view.gd" id="2_court"]
 
 [node name="BadmintonHowTo" instance=ExtResource("1_base")]
-android_enabled = false
+layout_kind = 2
+touch_tips = Array[String](["Cầu trên đầu: Đánh cao sâu · Nhảy + Đánh: smash · Dưới ngực: đỡ nâng", "Đối thủ đứng sâu: giữ Phải + Đánh bỏ nhỏ · Lên lưới: đánh cao sâu ra sau lưng", "Cầu cao và ngắn: smash · Đỡ smash: đứng giữa sân, chạm Perfect mới đỡ sâu", "Thanh dưới chân là thể lực: hụt, smash và trượt đều tốn; đứng yên thì hồi", "Hết hơi thì đánh yếu, không trượt được: chờ cầu tới mới bấm Đánh", "Đối thủ vừa trượt: đánh sang khoảng trống · Chạm 7, cách 2, trần 10"])
 metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), badminton copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -56,5 +57,20 @@ text = "Đối thủ vừa trượt: đánh sang khoảng trống · Chạm 7, c
 [node name="Tutorial" parent="Panel/Rows/Actions"]
 visible = false
 
-[node name="TouchSoon" parent="Panel/Rows"]
-text = "Cầu lông cần bàn phím · Bản cảm ứng sắp có"
+[node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Trái / Phải : Chạy tiến / lùi"
+
+[node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Giữ Phải + Đánh : Bỏ nhỏ sát lưới"
+
+[node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
+text = "II (góc trên phải) : Tạm dừng"
+
+[node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Đánh : Đánh · Giao cầu · Nhảy : Smash"
+
+[node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Trượt : Lao cứu cầu thấp (tốn thể lực)"
+
+[node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
+visible = false

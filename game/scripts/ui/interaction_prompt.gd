@@ -16,6 +16,8 @@ const SLIDE_SECONDS := 0.08
 const BOB_SECONDS := 0.5
 ## Clear space between the prompt and a panel it avoids.
 const AVOID_GAP := 4.0
+## Minimum touch hit target on mobile while keeping the visible bar 19 px tall (UI_STYLE §4).
+const TOUCH_HIT_MIN := Vector2(44.0, 44.0)
 
 ## Height of the target's sprite top above its origin: 16 px for the 16x24 character sprite. A taller target (a
 ## 16x32 paperdoll student, G4) raises it through its marker height (the marker floats 4 px above the head).
@@ -65,6 +67,20 @@ func _gui_input(event: InputEvent) -> void:
 	if click or touch:
 		accept_event()
 		prompt_clicked.emit()
+
+
+## Expands hit testing on touch screens to at least 44x44 px centered on the 19 px visual bar.
+func touch_hit_rect() -> Rect2:
+	var visual := Rect2(Vector2.ZERO, size)
+	if not touch_enabled:
+		return visual
+	var hit_size := Vector2(maxf(size.x, TOUCH_HIT_MIN.x), maxf(size.y, TOUCH_HIT_MIN.y))
+	var pad := (hit_size - size) * 0.5
+	return Rect2(-pad, hit_size)
+
+
+func _has_point(point: Vector2) -> bool:
+	return touch_hit_rect().has_point(point)
 
 
 func _process(_delta: float) -> void:

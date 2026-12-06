@@ -435,10 +435,11 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
   `football_tutorial_test`, `football_touch_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
-  `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen`. Against the
-  computer; results reported as `badminton_npc`, stars and the longest rally kept on the device.
+  `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen` (plus
+  `BadmintonTouchHud` on touch screens). Against the computer; results reported as `badminton_npc`, stars and the
+  longest rally kept on the device.
   Tests: `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test`, `badminton_prototype_test`,
-  `badminton_campus_test`.
+  `badminton_campus_test`, `badminton_touch_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`. The latency offset from
   `PianoCalibration` is kept in `LocalSettings`. Online, `ServerPiano` relays a play to the people nearby, who hear it
@@ -512,11 +513,17 @@ adapts desktop views (back and close buttons, 44 px targets) and restores them; 
 above the virtual keyboard; `MobilePlatform` (static, no autoload) handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
 `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
-active `DialogueBox` intact, else dispatches `&"pause"`) and display-cutout insets (`CampusTouchHud.apply_safe_area()`).
-On Android without `--dev-login` or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline`
-fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell,
-`EXPLORE` only), `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`; the shootout and classroom screens adapt too.
-`GameShell._sync_touch_ui` switches the shell's views. `web/shell.html` asks a phone held upright to rotate.
+active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
+display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
+`CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`, and minigame HUDs including
+`PianoTouchHud`'s pause button without shifting its centered note pad). `InteractionPrompt` keeps its 19 px visual
+bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile. On Android without `--dev-login`
+or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline` fallback inside the `StudentCard`
+layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
+while `transition_locked`), `VersusTouchHud`, `FootballTouchHud`, `BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
+handles direct `InputEventScreenTouch`/`Drag` and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
+on touch, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views. `web/shell.html`
+asks a phone held upright to rotate.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,
 `game_menu_test`, `touch_controls_test`, `touch_ui_conversion_test`, `android_platform_test`.
