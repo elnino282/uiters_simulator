@@ -334,7 +334,8 @@ func _show_turn(at: int, now: int) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+	# The Web build only sends the window's notification when the tab or window loses the focus.
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		for action in ACTIONS:
 			Input.action_release(action)
 		if is_duet():
