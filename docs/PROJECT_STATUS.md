@@ -177,7 +177,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất: cả 129 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất: cả 130 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
