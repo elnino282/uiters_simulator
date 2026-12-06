@@ -5,8 +5,8 @@ extends RefCounted
 ## lại, Chọn bài khác or Rời đàn. The flow holds the MINIGAME mode from the list to the exit, so the player stays at
 ## the piano. The screens live in the shell's MinigameHost; this object only switches them. The latency offset from
 ## the calibration screen is kept on this device (LocalSettings).
-## Đàn dạo (PianoJam) is free play from the song list, and Giữ nhịp a practice PianoRun ending on PianoPracticeEnd:
-## neither opens anything on the server, relays or saves (only a FULL run is a play).
+## Đàn dạo (PianoJam) is free play from the song list; Giữ nhịp and Tập câu (the phrase missed most, from the result:
+## Nghe mẫu, then the player) are practice PianoRuns ending on PianoPracticeEnd. None of them opens anything on the server, relays or saves (only a FULL run is a play).
 ## Online (bind_net): a play is opened on the server when it starts and its summary sent when it ends; the server's
 ## answer (saved, best, record, items) and the leaderboard of the song and difficulty fill the list and the result;
 ## the notes the player sounds go to the people nearby. Offline nothing is saved and the record is the session's.
@@ -160,8 +160,12 @@ func _play(run: PianoRun) -> void:
 	game.start(run, settings.piano_offset_ms())
 
 
-## The end of a practice run: Tập lại, Câu tiếp, Chơi cả bài or Về chọn bài. Nothing is sent or saved.
+## The end of a practice run: Tập lại, Nghe mẫu, Câu tiếp, Chơi cả bài or Về chọn bài. Nothing is sent or saved. After
+## Nghe mẫu (DEMO) the player's turn on the same phrase follows at once.
 func _show_practice_end(result: Dictionary, run: PianoRun) -> void:
+	if run.kind == PianoRun.Kind.DEMO:
+		_play(PianoRun.phrase_of(run.chart, run.difficulty, run.phrase))
+		return
 	var end := PRACTICE_END.instantiate() as PianoPracticeEnd
 	_swap(end)
 	var has_next := run.phrase + 1 < run.chart.phrases.size()
@@ -183,13 +187,16 @@ func _show_result(summary: Dictionary) -> void:
 		best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
 	_note_letter(str(summary.letter))
 	round_finished.emit(place_id, summary)
+	var worst := (screen as PianoScreen).worst_phrase() if screen is PianoScreen else -1
 	var result := RESULT.instantiate() as PianoResult
 	_swap(result)
 	result.show_summary(chart.title, PianoScreen.DIFFICULTY_NAMES[difficulty], summary, new_record,
 			has_item.call(PianoRules.HEADPHONES_ITEM), is_online())
 	if player_look.is_valid():
 		result.show_player(player_look.call())
+	result.show_practise(worst)
 	result.focus_default()
+	result.practise_requested.connect(func(index: int) -> void: _play(PianoRun.phrase_of(chart, difficulty, index, true)))
 	result.replay_requested.connect(_start.bind(chart.song_id, difficulty))
 	result.songs_requested.connect(_show_menu)
 	result.leave_requested.connect(close)

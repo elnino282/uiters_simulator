@@ -24,6 +24,9 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 - **Hiệu chỉnh độ trễ** (Figma 98:123): gõ J theo 12 tiếng gõ nhịp; kết quả lưu trên máy (`LocalSettings`, khóa `piano/offset_ms`).
 - Hết bài → **Kết quả** (Figma 59:49): hạng chữ S/A/B/C/D, điểm, kỷ lục, BXH của đúng bài và độ khó đó.
   Đạt hạng **A** trở lên khi online thì mở khóa **Tai nghe**.
+- **Tập câu N** ở màn Kết quả (bài có câu nhạc, chỉ hiện khi có Miss): câu hụt nhiều nhất, hòa thì câu sớm hơn. Game đàn
+  mẫu câu đó trước (Nghe mẫu), rồi tới lượt người chơi: cùng độ khó, tốc độ gốc, đếm vào 4 phách. Hết câu: "Trúng X/Y ·
+  chính xác P%", Tập lại / Nghe mẫu / Chơi cả bài / Về chọn bài. Không điểm, không gửi server. Chưa có tốc độ chậm.
 - Online, mỗi lượt lưu được +2 ĐRL, +1 khi đạt kỷ lục cá nhân, chung trần minigame 20 ĐRL/ngày
   ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài, đạt 70% chính xác ở một bài.
 - Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc trên đầu.
@@ -108,7 +111,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 - `piano_core_test`: đọc 3 beatmap, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
 - `piano_test`: luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
   hiệu chỉnh và lưu, Đàn dạo (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Giữ nhịp
-  (đếm vào, Space và phím làn, bấm thừa, hết câu, câu tiếp, không lưu điểm).
+  (đếm vào, Space và phím làn, bấm thừa, hết câu, câu tiếp, không lưu điểm), Tập câu (đúng câu hụt nhiều nhất,
+  nghe mẫu rồi tự tập, không lưu điểm).
 - `piano_relay_test` (63): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
   người nghe ra khỏi level, rời phòng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.

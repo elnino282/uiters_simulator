@@ -229,7 +229,8 @@ func _process(_delta: float) -> void:
 			_voices.play(note.y, BACKING_DB + linear_to_db(clampf(note.z / 96.0, 0.3, 1.0)))
 			_backing_cursor += 1
 		if run.kind == PianoRun.Kind.DEMO:
-			while _demo_cursor < _notes.size() and _notes[_demo_cursor].x <= at - offset_ms:
+			# With the backing, not shifted by the player's latency: it is the game that presses.
+			while _demo_cursor < _notes.size() and _notes[_demo_cursor].x <= at:
 				judge.press(_notes[_demo_cursor].y, _notes[_demo_cursor].x)
 				_demo_cursor += 1
 		judge.advance(at - offset_ms)
@@ -360,6 +361,16 @@ func phrase_misses() -> PackedInt32Array:
 		if phrase >= 0 and judge.grade_of(index) == PianoJudge.Grade.MISS:
 			misses[phrase] += 1
 	return misses
+
+
+## The phrase with the most misses (the earliest on a tie), or -1 when none was missed or the song has no phrases.
+func worst_phrase() -> int:
+	var misses := phrase_misses()
+	var worst := -1
+	for index in misses.size():
+		if misses[index] > (misses[worst] if worst >= 0 else 0):
+			worst = index
+	return worst
 
 
 ## Starts the silent track (the audio clock) at song time `from`.
