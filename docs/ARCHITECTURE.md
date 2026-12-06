@@ -497,7 +497,9 @@ variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`ui
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
-changes, or while the pointer is over it or after a click. `KeyHints` shows the [M] and [Esc] caps, spells out their
+changes, or while the pointer is over it or after a click. Indoors a fixed line under the time names the level (its
+`LevelDefinition.display_name`, e.g. "Tòa C tầng 2"): `GameShell._on_level_loaded` passes it to
+`ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps, spells out their
 words for the first seconds and on hover, and each cap is a button that opens the map or the menu.
 
 **Esc menu (PD-057).** `GameMenu` has five tabs (`Tab`: `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`). The

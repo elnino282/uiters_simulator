@@ -9,7 +9,9 @@ extends SceneTreeTest
 ## the camera follows the player inside the drawn floor.
 ## The shell climbs campus -> T1 -> T2 -> T3 by stair A and comes back down by stair B, climbs again by stair C from
 ## the café door (owner, chat 2026-12-05) and comes back down by it, and guidance from a floor points down stair A. On
-## the server a member who arrives on T2 by stair B is placed where it stands.
+## every floor the clock names it ("Tòa C tầng 2"), on the campus it does not and the clock shrinks back, and it
+## hides with the rest of the top HUD under a menu (improvement review item 9). On the server a member who arrives on
+## T2 by stair B is placed where it stands.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const WALLS := 2
@@ -210,6 +212,16 @@ func _take(game: GameShell, door_name: String, level: StringName, spawn: StringN
 	check(there != null and there.player.global_position == there.spawn_point(spawn).global_position, "at its %s" % spawn)
 	check(there != null and there.camera != null and there.camera.is_current(), "with the floor's camera")
 	check_eq(game.net.level_id, level, "The client reports %s" % level)
+	_check_place(game, (load("res://data/levels/%s.tres" % level) as LevelDefinition).display_name)
+
+
+## The clock's floor line reads `place`, or is hidden when `place` is empty.
+func _check_place(game: GameShell, place: String) -> void:
+	var line := game.clock_panel.get_node("%Place") as Label
+	if place.is_empty():
+		check(not line.visible, "The clock names no floor on the campus")
+	else:
+		check(line.visible and line.text == place, "The clock names the floor: %s (%s)" % [place, line.text])
 
 
 ## Up stair A to the top floor, back down stair B, out to the campus.
@@ -219,14 +231,23 @@ func _test_shell_journey() -> void:
 	current_scene = game
 	await ticks(3)
 	var campus := game.level_host.facade()
+	_check_place(game, "")
 	var door := campus.exit_to(&"level_toa_c_f3")
 	check(door != null and door.name == "ToaCClassroomDoor", "On the campus, guidance to T3 points at the Tòa C door")
 	door.interact(campus.player)
 	await ticks(3)
 	var t1 := game.level_host.facade()
 	check(t1 != null and t1.level_id == &"level_toa_c_f1", "The Tòa C door enters the T1 lobby")
+	_check_place(game, "Tòa C tầng 1")
 	check(t1 != null and t1.exit_to(&"level_toa_c_f3") != null and t1.exit_to(&"level_toa_c_f3").name == "StairA", "and guidance to T3 points at stair A")
 	await _take(game, "StairA", &"level_toa_c_f2", &"stair_a", "Stair A climbs to T2")
+	check(game.clock_panel.visible, "The clock shows while exploring")
+	check(game.gameplay.modes.request(ModeController.Mode.MENU), "A menu opens")
+	await ticks(1)
+	check(not game.clock_panel.visible, "and the clock with its floor line hides under it")
+	game.gameplay.modes.release(ModeController.Mode.MENU)
+	await ticks(1)
+	check(game.clock_panel.visible and (game.clock_panel.get_node("%Place") as Label).text == "Tòa C tầng 2", "and comes back with it")
 	await _take(game, "StairAUp", &"level_toa_c_f3", &"stair_a", "and on to T3")
 	await _take(game, "StairBDown", &"level_toa_c_f2", &"stair_b", "Stair B goes down to T2")
 	await _take(game, "StairBDown", &"level_toa_c_f1", &"stair_b", "and on to T1")
@@ -236,6 +257,9 @@ func _test_shell_journey() -> void:
 		await ticks(3)
 	campus = game.level_host.facade()
 	check(campus != null and campus.level_id == &"level_campus", "and the main entrance leads out to the campus")
+	_check_place(game, "")
+	await ticks(1)
+	check_eq(game.clock_panel.size.y, game.clock_panel.get_combined_minimum_size().y, "and the clock shrinks back to its lines")
 	# Stair C from the café door (owner): up to T3 and back down to T1.
 	var cafe: LevelExit = null
 	if campus != null:
