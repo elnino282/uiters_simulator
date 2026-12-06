@@ -2,7 +2,7 @@
   "schema_version": 1,
   "asset_id": "prop_toa_c_stair_gate_green_down_v01",
   "kind": "prop",
-  "status": "review",
+  "status": "integrated",
   "description": "Stair marker going down (owner, chat 2026-12-04): the green mesh folding gate closed as one bar between two short cyan posts like the up marker, the steps behind it falling away into shade, and a navy plate with a white down arrow, no text. At stair A on T2 and T3 and at the head of the tower B flights going down. Origin bottom centre.",
   "palette": "upl_core_v1",
   "tile_size": 16,
@@ -15,7 +15,7 @@
   "campus_verified": false,
   "provenance": "Code-drawn, no image model and no paid API: game/art_source/toa_c_interior_v01/make_toa_c_kit.py (Python + Pillow) cuts this image from the Tòa C interior prototype game/art_source/toa_c_interior_v01/figma_proto/make_proto.py, which the owner reviewed on the Figma page \"Tòa C – Nội thất\" (2026-12-03/04) and approved for the game (chat 2026-12-04, \"bắt đầu làm game\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. References: the owner's video of Tòa C (keyframes K1-K16, not in the repo) and the owner's Figma comments; no reference image was traced. T2 and T3 were made levels at the owner's request (chat 2026-12-04, \"hoàn thiện tầng 2, tầng 3\"): corridors 64 px wide like T1, stair A and the tower B flights marked by the green bar, the view from the wing corridors down onto the T1 fish-pond yard. Review sheets: game/art_source/toa_c_interior_v01/review/.",
   "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
-  "reviewer": "",
+  "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
   "files": [
     {
       "path": "game/assets/interiors/toa_c/prop_toa_c_stair_gate_green_down_v01.png",

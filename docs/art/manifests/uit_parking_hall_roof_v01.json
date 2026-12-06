@@ -2,7 +2,7 @@
   "schema_version": 1,
   "asset_id": "uit_parking_hall_roof_v01",
   "kind": "prop",
-  "status": "review",
+  "status": "integrated",
   "description": "Roof of the big parking hall, plan 138x183: wide corrugated sheet on trusses with an open south gable and a hole for the tree that grows through it (video 1, 2:39-3:00; video 2).",
   "palette": "upl_core_v1",
   "tile_size": 16,
@@ -15,7 +15,7 @@
   "campus_verified": false,
   "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced.",
   "rights": "Original art made for this project at the owner's request, 2026-12-05.",
-  "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+  "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
   "files": [
     {
       "path": "game/assets/campus/parking/uit_parking_hall_roof_v01.png",
