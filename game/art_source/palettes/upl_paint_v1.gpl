@@ -1,0 +1,7 @@
+GIMP Palette
+Name: upl_paint_v1
+Columns: 3
+#
+143 116  36	paint_deep
+212 174  42	paint_mid
+239 211  79	paint_light

@@ -92,6 +92,13 @@ holds the sign's gold lettering: `#a8742c`, `#e5ac47`, `#f7d44c` and a glint `#f
 ones PR 99's polygon sign already used. Use it only for that lettering (`uit_sanco_welcome_sign_v02`); posts and plinth
 stay in the `upl_core_v1` neutrals.
 
+## Paint palette extension: upl_paint_v1
+
+Added 2026-12-05 with the motorbike parking (the owner approved a paint-yellow ramp). `game/art_source/palettes/upl_paint_v1.*`
+holds the safety and road paint yellow seen in the owner's parking video: `#8f7424` (worn or shaded paint), `#d4ae2a`
+(paint) and `#efd34f` (paint in sun). Use it only for the parking art (`uit_parking_*`): painted bay lines and arrows,
+the yellow trusses of the lane sheds and the yellow-black speed bumps. Red-white barriers use `upl_core_v1` warm reds.
+
 ## Godot integration
 
 Keep the render settings listed under "Pixel-perfect render settings" below and the existing pixel camera behavior.
@@ -135,6 +142,11 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
     Tall buildings such as Tòa E (12 floors) will need a reduced facade (stacked repeating floors, capped by
     camera framing).
   - To be decided with the first building sprite.
+- **Vehicles and walk-under structures use character scale**, not the plan scale: the 24×32 paperdoll body is
+  29 px ≈ 1.7 m, so about 17 px/m. A parked motorbike (1.9 m) is 32 px long beside the player, and any eave the player
+  walks under is at least 1.5× the player's height (the parking roofs: eave 48 px, the shade net 60 px), with posts as
+  tall as the eave they carry. Their footprints still sit on the plan; `parking_area_test` checks the ratios
+  (owner, 2026-12-05).
 
 ### Outline, light and shadow
 
@@ -147,7 +159,9 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
   - a gutter as a `#222034` line on the asphalt side;
   - a dark grass fringe `#365b3d` where grass meets paving.
 - **Shadows** are not baked onto the ground under movable or separate objects. A short contact shadow is allowed
-  inside a sprite's own canvas (e.g. a trunk base).
+  inside a sprite's own canvas (e.g. a trunk base). A large fixed roof may carry its cast shade as a separate dithered
+  sprite inside its own prop scene, drawn under everything that stands below it (the parking roofs); the ground
+  textures stay unshaded.
 
 ### Texture detail limits
 

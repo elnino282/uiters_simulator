@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_parking_tree_trunk_v02",
+  "kind": "prop",
+  "status": "review",
+  "description": "Trunk of the tree growing through the hall roof, 8x62 (under the 48 px eave); the crown is drawn on the roof (video 2).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 8,
+    "height": 62,
+    "frame_width": 8,
+    "frame_height": 62
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced.",
+  "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+  "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+  "files": [
+    {
+      "path": "game/assets/campus/parking/uit_parking_tree_trunk_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 8,
+        "height": 62,
+        "frame_width": 8,
+        "frame_height": 62
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/parking/parking_hall.tscn"
+  ]
+}

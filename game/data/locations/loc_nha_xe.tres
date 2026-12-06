@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CampusLocation" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_location.gd" id="1_location"]
+
+[resource]
+script = ExtResource("1_location")
+location_id = &"loc_nha_xe"
+display_name = "Nhà xe"
+identity_verified = true
+placement_verified = false
+notes = "The motorbike parking: OpenStreetMap 'Nhà xe UIT' (way 493448423, amenity=motorcycle_parking), 'Nhà gửi xe' in the UIT 360 tour, bld_nha_xe in docs/campus/campus_layout.json. The trigger stands in the west aisle of the big hall that ends the owner's walk video (2026-12-03, docs/CAMPUS_REFERENCE.md, Motorbike parking); the hall's layout is a game choice after the video. Not surveyed."

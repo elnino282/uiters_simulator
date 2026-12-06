@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "uit_parking_gate_roof_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Gate 1 shed roof, plan 72x96 across the west road and its pavement: double-pitch corrugated sheet on a teal steel frame, a sheet sloping off its east side, bunting along the eaves (video 1, 0:03-0:15).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 74,
+    "height": 104,
+    "frame_width": 74,
+    "frame_height": 104
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced.",
+  "rights": "Original art made for this project at the owner's request, 2026-12-05.",
+  "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+  "files": [
+    {
+      "path": "game/assets/campus/parking/uit_parking_gate_roof_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 74,
+        "height": 104,
+        "frame_width": 74,
+        "frame_height": 104
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/campus/parking/parking_gate_shed.tscn"
+  ]
+}

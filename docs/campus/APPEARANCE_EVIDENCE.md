@@ -170,6 +170,29 @@ The rows above are the evidence behind `World/GateBArtSet` (2026-11-10, F-07). D
 | Seating at C | grey stone tables with cube stools; concrete picnic tables | 31, 34 | high |
 | Trees | broadleaf shade trees; palms at E, Sân cờ and behind B; conifers at C and Nhà phục vụ sinh viên | many | high |
 
+## Motorbike parking (owner's walk video, S31)
+
+Not a panorama: the owner's video of 2026-12-03 (SOURCES S31). Times are video 1 unless marked v2.
+
+| Fact | Value | Time | Conf. |
+|---|---|---|---|
+| Checkpoint 1 | double-pitch grey sheet roof on teal steel frames over the west road and its north footpath, one sheet sloping off its side; guard desk, white cabinet, standing fan, white pipe-frame barrier, red-and-white barriers, warning triangle, coloured bunting under the eave | 0:03–0:15 | high |
+| No-parking sign | orange board on a red post, "KHU VỰC KHÔNG ĐẬU XE", beside the footpath before checkpoint 1 | 0:03–0:10 | high |
+| West road | yellow-and-black speed bump after checkpoint 1; patterned pavers on the north footpath with a kerb | 0:15–0:28 | high |
+| Bend | a continuous left bend going down, a white stop line in it, a grass-block bank with a red-and-white pipe railing on the outside; a yellow boundary wall with barbed wire far ahead | 0:28–0:45 | high |
+| Checkpoint 2 | flat roof with a deep white fascia and a floodlight on teal posts, a guard cabin, red-and-white barriers, on the left going down | 0:45–0:53 | high |
+| Lane | asphalt about 5 m wide, white centre line and arrows | 0:54–2:39 | high |
+| Lane sheds | single-pitch grey sheet roofs with yellow trusses on teal posts over a raised kerbed strip on the left, bikes parked square to the lane | 0:54–1:42 | high |
+| Shade net | black net on teal steel frames over the lane, ending before 2:24 | 0:54–2:21 | high |
+| West side | bank with shrubs and a concrete retaining wall, then from about 1:50 a very tall white wall with vent slots; bikes parked along it later | 1:15–2:39 | high |
+| Guard post | blue-and-white umbrella, desk, plastic stools, fire extinguisher | 2:36 | medium |
+| Hall | wide grey sheet roof on teal tube posts and trusses, concrete floor with yellow bay lines and yellow arrows, a tree growing through the roof, many bikes in rows with aisles | 2:39–3:00, v2 | high |
+| Yard | concrete yard with red-and-white barriers and a retaining wall | v2 | medium |
+
+Drawn (2026-12-05, `World/Landscape/Parking`, `World/Boundary/WestBank`): every row above except the yellow boundary
+wall, the bank's shrubs and retaining wall, the bunting's exact colours, the yard's retaining wall and a shed on the left
+at 2:24–2:39. Counts, spacings and the hall's layout are game choices.
+
 ## Differences from the game (inputs for Phase 2)
 
 | # | Building | Panoramas | Game | Conflict |
@@ -186,4 +209,5 @@ Canteen roof and planters, Gate A gate, booth and sign.
 
 ## Not verified
 Roof tops of A, B, C, D; Tòa E storey count and spiral stair; Tòa B full height at the tower end;
-the second drum of Nhà ăn; Tòa D sign text; small lines on the Cổng A sign; the motorbike sheds.
+the second drum of Nhà ăn; Tòa D sign text; small lines on the Cổng A sign; the parking sheds on the south strip
+and the lot east of the lane (not in the owner's video).

@@ -51,7 +51,7 @@
 | Nguồn | ĐRL | Giới hạn |
 |---|---|---|
 | Xong nhiệm vụ "Trở thành Uiter" | +30 | Một lần |
-| Tem địa điểm (lần đầu tới một trong 9 nơi của `data/exploration/places.tres`) | +3 mỗi nơi (tối đa 27) | Một lần mỗi nơi |
+| Tem địa điểm (lần đầu tới một trong 10 nơi của `data/exploration/places.tres`) | +3 mỗi nơi (tối đa 30) | Một lần mỗi nơi |
 | Bí mật UIT (điểm ẩn) — **chưa có**: luật có nguồn `secret` nhưng chưa có điểm ẩn nào và chưa nối (§7) | +10 mỗi cái | Một lần mỗi cái |
 | Một lượt/trận minigame đã lưu lên server (Ném bóng Arcade, Piano, bóng rổ, bóng đá, cầu lông) | +2; +1 nếu đạt kỷ lục cá nhân hoặc thắng | Trần 20/ngày |
 | Mỗi thử thách ngày | +5; đủ 3 thì thêm +5 | Theo thử thách |
@@ -62,8 +62,8 @@
 | Chơi cùng bạn | +20% của sự kiện đó | |
 
 Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
-- **Ngày đầu tối đa 116 ĐRL**: nhiệm vụ 30 + 9 nơi 27 + minigame 20 + 3 thử thách 20 + 2 buổi học top 3 16 + điểm danh 3
-  (120 nếu cả 2 buổi học có bạn cùng học). Thủ khoa và thưởng quay lại không thể có trong ngày đầu.
+- **Ngày đầu tối đa 119 ĐRL**: nhiệm vụ 30 + 10 nơi 30 + minigame 20 + 3 thử thách 20 + 2 buổi học top 3 16 + điểm danh 3
+  (123 nếu cả 2 buổi học có bạn cùng học). Thủ khoa và thưởng quay lại không thể có trong ngày đầu.
 - **Các ngày sau tối đa khoảng 59 ĐRL** (63 nếu học cùng bạn), cộng +15 khi đủ 5 ngày điểm danh trong tuần.
 - Vì vậy **Năm 2 sớm nhất vào ngày 3** và **tốt nghiệp sau khoảng 12–13 ngày**; người chơi 15–20 phút/ngày sẽ chậm hơn.
 - Các số này là tạm, chốt sau playtest (giống ngưỡng thử thách ngày); có chỉnh để lên Năm 2 nhanh hơn hay không là câu
@@ -206,7 +206,7 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
   và vật phẩm sẽ được refactor ở một bước sau.
 - **Chơi cùng bạn (+20%)**: chỉ tính khi có người thật khác **cùng chơi**: trận đối kháng online (đối thủ hoặc đồng đội là bạn) và
   buổi Lớp học có bạn cùng học. Lượt chơi một mình (Ném bóng, Piano, đấu với máy) không có người cùng chơi nên không có thưởng này.
-- **Bí mật UIT**: game chưa có điểm ẩn nào; nguồn `secret` có trong luật nhưng chưa nối. Tem địa điểm là 9 nơi của
+- **Bí mật UIT**: game chưa có điểm ẩn nào; nguồn `secret` có trong luật nhưng chưa nối. Tem địa điểm là 10 nơi của
   `data/exploration/places.tres` (lần đầu tới, server đã ghi trong `visited`).
 - **Điểm danh** là lời của client (giống sự kiện "đã tới nơi" của nhiệm vụ): client báo lần quẹt thẻ ở cổng, server ghi
   `checkin:<ngày>` nếu đang trong phòng.

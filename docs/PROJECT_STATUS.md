@@ -63,13 +63,24 @@ máy người chơi không lưu gì.
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
 Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT và chỉ sang cây đàn; tới cây đàn là xong). Nội thất Tòa A dùng chung (PD-050, có
 đàn piano). Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính hoặc torii. Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
-tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 khu
-sân cầu lông phía tây; mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
-giờ Việt Nam, buổi và % khám phá (9 nơi). Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
+tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 sân
+cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
+giờ Việt Nam, buổi và % khám phá (10 nơi). Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
 
 Các bãi cỏ phía bắc, tây, nam và đông có hàng cây và va chạm ngăn người chơi đi vào; mép tây nam đã mở rộng theo
 ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường, lối đi và sân thể thao. Kiểm tra bằng `landscape_test`,
 `campus_boundary_test`; vẫn cần chơi thử trực quan theo [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md).
+
+**Nhà xe.** Khu gửi xe máy dựng theo video đi bộ của chủ dự án (3/12): từ ngã ba cạnh Tòa B đi về tây qua trạm 1
+(mái tôn vắt qua đường, bàn gác, rào, biển cam "KHU VỰC KHÔNG ĐẬU XE" đọc được bằng E), gờ giảm tốc, cua đổ dốc có
+lan can đỏ-trắng, trạm 2, rồi làn phía tây dưới lưới che đen với mái tôn kèo vàng, các hàng xe, bờ ta-luy và tường
+trắng cao, chốt bảo vệ có dù, tới nhà xe lớn có cây xuyên mái và dãy mái liền dọc đường nam trên nền bê tông thẳng, xe đứng trong ô vạch vàng.
+Phía giáp đường có rào đỏ-trắng, hai lối vào có máy tính tiền gửi xe (đầu bắc nhà xe lớn, đầu đông dãy mái).
+Mái mờ khi người chơi đứng dưới, xe và cột có va chạm, lối đi giữa các hàng xe. "Nhà xe" là điểm khám phá thứ 10.
+Xe và mái theo tỉ lệ nhân vật (người chơi 29 px ≈ 1,7 m): xe dài 32 px, 5 kiểu xe số và tay ga phổ biến theo ảnh
+chủ dự án gửi (không logo), mỗi kiểu 3 màu và 4 góc nhìn; mép mái 48 px, lưới 60 px; khoảng 236 xe.
+Art vẽ bằng code, trạng thái `review`, chờ chủ dự án duyệt; cách xếp xe, số mái và bố cục nhà xe lớn là lựa chọn game
+([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Motorbike parking). Kiểm tra bằng `parking_area_test`.
 
 **Nhân vật.** Paperdoll `char_paperdoll_v03` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
 nâng vật phẩm; chủ dự án đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
@@ -146,6 +157,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G8T…T-5 | Lối chơi theo thể loại, thanh lực, khắc chế, Học chơi (PD-061…065) | Xong (PR #75) |
 | HF | UIT Head Football trên campus (PD-066) | Xong (PR #78); PD-066 `Accepted` |
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
+| NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, chờ chủ dự án chơi thử và duyệt art |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); chờ chủ dự án chơi thử và duyệt |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8, C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
@@ -154,7 +166,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất: cả 127 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
+Mốc mới nhất: cả 129 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
 bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
@@ -205,6 +217,9 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
+   Nhà xe: chơi thử theo [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md) mục Motorbike parking, duyệt art vẽ bằng code (trạng thái
+   `review`), đo FPS ở nhà xe lớn trên điện thoại. Deploy cần server và client mới cùng lúc (ID `loc_nha_xe` lưu trong
+   `visited`).
 8. Việc còn lại của G11 và sau đó: Google OAuth & `persist_session` cho bản Android + Touch HUD Cầu lông + test máy thật; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
