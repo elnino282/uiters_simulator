@@ -120,6 +120,7 @@ suite | 1 | --fixed-fps 60 --script res://tests/canteen_area_test.gd | Nha an ar
 suite | 3 | --fixed-fps 60 --script res://tests/cafe_voi_area_test.gd | Cafe Voi area (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/campus_boundary_test.gd | Campus boundary (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/landscape_test.gd | Landscape (main scene)
+suite | 2 | --fixed-fps 60 --script res://tests/parking_area_test.gd | Motorbike parking (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/sports_ground_test.gd | Sports ground overlays (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_b_test.gd | Gate B art set (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/player_day2_test.gd | Player regression

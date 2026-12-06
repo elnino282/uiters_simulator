@@ -224,8 +224,9 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 ## 7c. Trên campus (27/11, PD-074 phần b)
 
 - **Vị trí:** hai bãi sân `court_or_plaza_4a61f474` (tâm (-2081, -1992)) và `court_or_plaza_1355dcb5` (tâm
-  (-1996, -1859)) do chủ dự án chỉ trên ảnh chụp bản đồ ngày 27/11. Mỗi bãi vẽ 3 sân cầu lông song song
-  (`scenes/world/badminton_court_markings.tscn`, chỉ để nhìn). **Vị trí và số sân chưa khảo sát thực địa.**
+  (-1996, -1859)) do chủ dự án chỉ trên ảnh chụp bản đồ ngày 27/11. Mỗi bãi vẽ 1 sân cầu lông đúng tỉ lệ
+  sân đôi 13,40 × 6,10 m, chạy theo chiều dài bãi (`scenes/world/badminton_court_markings.tscn`, chỉ để nhìn; chủ dự
+  án chọn 1 sân mỗi bãi ngày 5/12). **Vị trí và số sân chưa khảo sát thực địa.**
 - **Vào chơi:** bấm E ở biển đầu bãi (`World/BadmintonCourts/Court1`, `Court2`, cạnh `Sign1`, `Sign2`) → Kiểu đấu → độ khó → Cách chơi → trận →
   kết quả (Đấu lại / Rời sân). Lần đầu được hỏi có xem Cách chơi không. Esc trong trận mở màn tạm dừng dùng chung.
   Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông.

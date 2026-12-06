@@ -11,7 +11,7 @@
     "court_or_plaza_96fd0bea": {"surface": "court", "basis": "as above; carries court markings in the model"},
     "court_or_plaza_ea31bca0": {"surface": "court", "basis": "court rectangle with markings in the model; game choice for the colour"},
     "court_or_plaza_f087a84d": {"surface": "court", "basis": "court rectangle with markings in the model; game choice for the colour"},
-    "court_or_plaza_2f155981": {"surface": "court", "basis": "game choice: rectangular field with bay lines in the model"},
+    "court_or_plaza_2f155981": {"surface": "parking", "basis": "rectangle with bay lines in the model, beside the west parking lane; the owner's parking video and decision (2026-12-05)"},
     "court_or_plaza_3f2de18b": {"surface": "parking", "basis": "long strip with serrated bays beside the entrance road: the model's parking shed (Nhà xe)"},
     "court_or_plaza_2e10ddfb": {"surface": "parking", "basis": "game choice: service strip at the west edge"},
     "court_or_plaza_15730009": {"surface": "parking", "basis": "game choice: small strip at the west edge"},

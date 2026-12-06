@@ -13,6 +13,7 @@ names = Dictionary[StringName, String]({
 &"loc_toa_e_door": "Tòa E",
 &"loc_nha_an_door": "Nhà ăn",
 &"loc_cafe_voi": "Canteen",
-&"loc_basketball_court_1": "Sân bóng rổ"
+&"loc_basketball_court_1": "Sân bóng rổ",
+&"loc_nha_xe": "Nhà xe"
 })
 metadata/note = "Building identities come from CAMPUS_REFERENCE.md; the places are the existing location triggers."
