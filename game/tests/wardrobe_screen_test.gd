@@ -273,6 +273,10 @@ func _test_shell_online() -> void:
 	for npc: StringName in [&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"]:
 		game.gameplay._on_dialogue_finished(npc)
 	game.gameplay._on_location_entered(&"loc_toa_a_piano")
+	# The quest's end asks where to go next (owner review item 2): the player answers before the rest.
+	check(game.gameplay.dialogue.subject_id() == GameplayRoot.COURT_OFFER, "The completed quest asks about the court")
+	_answer_dialogue(game.gameplay.dialogue)
+	check(game.gameplay.modes.is_exploring(), "Answering gives the controls back")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var state := server.progress.state_of(peer)
 		return state != null and state.items.has(&"item_freshman_cap") and state.items.has(&"item_uit_backpack_red")),
@@ -326,3 +330,14 @@ func _test_shell_online() -> void:
 	server.stop()
 	server.queue_free()
 	await ticks(2)
+
+
+## Plays the running conversation to its end, taking the first answer of each choice.
+func _answer_dialogue(runner: DialogueRunner) -> void:
+	var guard := 0
+	while runner.is_active() and guard < 20:
+		guard += 1
+		if runner.current_choices().is_empty():
+			runner.advance()
+		else:
+			runner.choose(0)
