@@ -6,11 +6,15 @@ extends Control
 ## change the spot. The score (with its caption) and the clock sit on solid ink plates (theme HudPlate) in outlined
 ## Be Vietnam Pro Bold (OutlineLabel), so they read over the busy trees and building. The score plate hops 2 px when a
 ## make's "+N" lands on it (flash_points). Under the score, a small chip with the player's athlete head and name
-## (show_player; character sync S7a), drawn here, not a panel.
+## (show_player; character sync S7a), drawn here, not a panel. In Luyện tập, from the first make on, the button
+## "Thử Arcade 60 giây" under the pause button starts an Arcade round (arcade_pressed); keyboards use the pause's Chơi
+## Arcade.
 
 signal pause_pressed
 ## Luyện tập: the previous (-1) or next (+1) spot.
 signal spot_step(direction: int)
+## Luyện tập: "Thử Arcade 60 giây" was pressed.
+signal arcade_pressed
 
 const RECORD_FORMAT := "Kỷ lục %d điểm"
 const NO_RECORD := "Kỷ lục —"
@@ -60,6 +64,7 @@ func _ready() -> void:
 			pause.draw_rect(Rect2(Vector2(2, 2), pause.size - Vector2(4, 4)), WARN)
 		pause.draw_rect(Rect2(middle + Vector2(-5, -half_h), Vector2(3, bar_h)), INK)
 		pause.draw_rect(Rect2(middle + Vector2(2, -half_h), Vector2(3, bar_h)), INK))
+	(%ArcadeHint as Button).pressed.connect(arcade_pressed.emit)
 	var chip := %PlayerChip as Control
 	chip.draw.connect(func() -> void:
 		chip.draw_rect(Rect2(Vector2.ZERO, chip.size), INK)
@@ -90,7 +95,8 @@ func show_player(look: AvatarLook, display_name: String) -> void:
 	chip.queue_redraw()
 
 
-## Expands the top-right pause button and practice spot arrows to 44x44 px on touch screens while keeping desktop 22x22 / 28x28.
+## Expands the top-right pause button and practice spot arrows to 44x44 px on touch screens while keeping desktop 22x22 / 28x28;
+## the Luyện tập "Thử Arcade 60 giây" button under the pause button grows to 44 px high (28 on desktop).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	var pause := get_node_or_null("%PauseButton") as Button
@@ -138,6 +144,12 @@ func set_touch_enabled(on: bool) -> void:
 			next_spot.offset_bottom = -12.0
 			next_spot.tooltip_text = "Vị trí sau (phím phải)"
 		next_spot.queue_redraw()
+	var arcade := get_node_or_null("%ArcadeHint") as Button
+	if arcade != null:
+		arcade.offset_right = -8.0 if on else -12.0
+		arcade.offset_left = arcade.offset_right
+		arcade.offset_top = 60.0 if on else 38.0
+		arcade.offset_bottom = 104.0 if on else 66.0
 
 
 ## Keeps the pause button highlighted while the pause card is open (Figma A30).
@@ -155,12 +167,15 @@ func setup(practice_mode: bool, best_points: int) -> void:
 	(%ClockPlate as Control).visible = not practice
 	(%PrevSpot as Control).visible = practice
 	(%NextSpot as Control).visible = practice
+	(%ArcadeHint as Control).visible = false
 	(%Caption as OutlineLabel).text = PRACTICE_CAPTION if practice else (RECORD_FORMAT % best_points if best_points >= 0 else NO_RECORD)
 
 
 func show_state(rules: ShootoutRules) -> void:
 	(%Score as OutlineLabel).text = MAKES_FORMAT % [rules.makes, rules.attempts] if practice else str(rules.points - _pending)
 	(%Combo as Control).visible = rules.streak >= 2
+	if practice and rules.makes > 0:
+		(%ArcadeHint as Control).visible = true
 	(%ComboLabel as Label).text = COMBO_FORMAT % rules.streak
 	var seconds := int(ceilf(rules.time_left))
 	(%Clock as OutlineLabel).text = "%d:%02d" % [seconds / 60, seconds % 60]
@@ -186,6 +201,11 @@ func score_anchor() -> Vector2:
 
 func pause_button() -> Button:
 	return %PauseButton as Button
+
+
+## Luyện tập: the "Thử Arcade 60 giây" button (shown from the session's first make on).
+func arcade_button() -> Button:
+	return %ArcadeHint as Button
 
 
 func apply_safe_area(insets: Dictionary) -> void:

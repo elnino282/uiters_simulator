@@ -115,6 +115,7 @@ func _ready() -> void:
 		else:
 			pause())
 	_hud.spot_step.connect(_step_spot)
+	_hud.arcade_pressed.connect(arcade_requested.emit)
 	_fx.points_landed.connect(_hud.flash_points)
 	_pause.resume_requested.connect(resume)
 	_pause.replay_requested.connect(replay_requested.emit)
