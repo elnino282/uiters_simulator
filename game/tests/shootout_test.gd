@@ -296,6 +296,7 @@ func _test_round() -> void:
 	await _drag(screen, Vector2(0, 30), Vector2(400, 150))
 	await _wait_for(func() -> bool: return not miss_grades.is_empty())
 	check(fx.texts().has(ShootoutRules.COACH_SHORT), "A weak miss says what to fix (%s)" % [fx.texts()])
+	check(screen.audio.played.has(&"ooh"), "and is heard: the crowd's ồ (%s)" % [screen.audio.played])
 	check(is_equal_approx(ball_view.last_power, 30.0 / screen.params.max_drag), "and the ring keeps a tick at its power")
 	await _ready_for_ball(screen)
 	check(_at_spot(screen, 2), "A miss stays on spot 2 instead of shifting the camera")
@@ -324,6 +325,9 @@ func _test_round() -> void:
 	var makes := screen.rules.makes
 	var points := screen.rules.points
 	screen.rules.time_left = 0.2
+	check(await _wait_for(func() -> bool: return not screen.rules.running), "The clock runs out with the ball in hand")
+	check(basketball.screen == screen and screen.audio.played.back() == &"buzzer" and fx.texts().has(ShotFx.TIME_UP_WORD),
+			"The horn sounds and Hết giờ! shows before the result (%s, %s)" % [screen.audio.played, fx.texts()])
 	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "At zero the result shows")
 	var result := basketball.screen as ShootoutResult
 	check((result.get_node("%Portrait") as LookPortrait).visible and (result.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(gameplay_look()), "The result shows the player's portrait (character sync S7b)")
