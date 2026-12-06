@@ -41,7 +41,7 @@ func run_tests() -> void:
 	await _test_no_false_positives()
 	await _test_behind_toa_e_and_exit()
 	await _test_other_buildings_behind()
-	await _test_toa_b_courtyard()
+	await _test_toa_b_stage_court()
 	await _test_canopy_sync()
 	current_scene.queue_free()
 	await ticks(1)
@@ -116,16 +116,11 @@ func _test_behind_toa_e_and_exit() -> void:
 func _test_other_buildings_behind() -> void:
 	# Verify behind Tòa B (north of UpperB1/B2 arc) and Tòa A (north wing behind pivot -459) trigger their own building.
 	var toa_b_index := _building_index("ToaB")
-	var toa_b_upper := main.get_node("World/ToaB/UpperB1") as Sprite2D
 	var toa_b_behind := Vector2(-860, -1620)
 	player.global_position = toa_b_behind
 	await ticks(FADE_TICKS)
-	if toa_b_upper.is_visible_in_tree():
-		check(controller.building_occluded(toa_b_index), "ToaB detects occlusion behind its upper tower")
-		check(controller.building_fade(toa_b_index) > 0.9, "ToaB fades when player stands behind it")
-	else:
-		check(not controller.building_occluded(toa_b_index), "Hidden ToaB upper tower skips occlusion")
-		check(is_equal_approx(controller.building_fade(toa_b_index), 0.0), "Hidden ToaB keeps zero fade")
+	check(controller.building_occluded(toa_b_index), "ToaB detects occlusion behind its upper tower")
+	check(controller.building_fade(toa_b_index) > 0.9, "ToaB fades when player stands behind it")
 
 	var toa_a_index := _building_index("building_07")
 	var toa_a_behind := Vector2(-716, -860)
@@ -139,38 +134,28 @@ func _test_other_buildings_behind() -> void:
 	await ticks(FADE_TICKS)
 
 
-func _test_toa_b_courtyard() -> void:
+## The stage court in front of Tòa B stays clear; behind its blocks only the player's own window opens (PD-073).
+func _test_toa_b_stage_court() -> void:
 	var toa_b_index := _building_index("ToaB")
 	var court := main.get_node("World/ToaB/StageCourt") as Node2D
-	var upper := main.get_node("World/ToaB/UpperB2") as Sprite2D
-	var mat := upper.material as ShaderMaterial
-	var other := (main.get_node("World/BuildingArt/building_07") as Sprite2D).material as ShaderMaterial
-	var approach := court.global_position + Vector2(90, -197)
-	player.global_position = approach
-	await ticks(FADE_TICKS)
-	check_eq(mat.get_shader_parameter(&"courtyard_open_radius"), 0.0, "Tòa B keeps courtyard_open_radius at 0 on approach")
-
+	var other := _building_index("building_07")
 	var open_court := court.global_position + Vector2(-20, -120)
 	player.global_position = open_court
 	await ticks(FADE_TICKS)
-	check_eq(mat.get_shader_parameter(&"courtyard_open_radius"), 0.0,
-			"Open stage walkway stays normal with courtyard_open_radius at 0")
 	check(not controller.building_occluded(toa_b_index), "Exposed NE court walk does not trigger building occlusion")
 	check(not silhouette.visible, "Player on the exposed NE court stays unoccluded")
 
-	for covered_pos in [court.global_position + Vector2(0, 92), court.global_position + Vector2(-90, 155)]:
+	for covered_pos: Vector2 in [court.global_position + Vector2(0, 92), court.global_position + Vector2(-90, 155)]:
 		player.global_position = covered_pos
 		await ticks(FADE_TICKS)
-		check_eq(mat.get_shader_parameter(&"courtyard_open_radius"), 0.0,
-				"Covered Tòa B area at %s keeps full courtyard reveal closed" % covered_pos)
 		check(controller.building_occluded(toa_b_index),
-				"Standing behind Tòa B at %s triggers small player occlusion window" % covered_pos)
+				"Standing behind Tòa B at %s triggers the small player occlusion window" % covered_pos)
 		check(controller.building_fade(toa_b_index) > 0.9,
-				"Tòa B fades only the local window around the player at %s" % covered_pos)
+				"Tòa B opens the window around the player at %s" % covered_pos)
 		check(silhouette.visible, "PlayerSilhouette shows inside the small occlusion window at %s" % covered_pos)
-	check_eq(other.get_shader_parameter(&"courtyard_open_radius"), 0.0, "Other buildings are unaffected")
+		check(controller.building_fade(other) < 0.05, "Other buildings stay opaque at %s" % covered_pos)
 
-	player.global_position = approach
+	player.global_position = open_court
 	await ticks(FADE_TICKS)
 	check(is_equal_approx(controller.building_fade(toa_b_index), 0.0), "Leaving Tòa B restores opaque building")
 	check(not silhouette.visible, "Leaving Tòa B clears PlayerSilhouette")
