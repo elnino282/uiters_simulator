@@ -214,7 +214,18 @@ func _test_pause() -> void:
 	_seek(screen, at + 50)
 	await ticks(2)
 	check(not screen._counting_in, "The count-in ends where the song stopped")
-	await tap_action(&"pause")
+	var down := InputEventAction.new()
+	down.action = PianoScreen.ACTIONS[2]
+	down.pressed = true
+	Input.parse_input_event(down)
+	await ticks(1)
+	check((screen.get_node("%Lanes") as PianoLanes).held[2] == 1, "A held key lights its lane")
+	screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await ticks(1)
+	check(pause.visible and screen.is_paused(), "Losing the window's focus pauses the play")
+	check((screen.get_node("%Lanes") as PianoLanes).held[2] == 0 and not Input.is_action_pressed(PianoScreen.ACTIONS[2]),
+			"and lets go of the held key, whose release would be lost")
+	check(sessions.back()[0] == false, "and the people nearby hear that the play stopped")
 	(pause.get_node("%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(not piano.is_open() and gameplay.modes.is_exploring(), "Rời đàn in the pause leaves the piano")
