@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_practice_end.gd" id="1_end"]
+
+[node name="PianoPracticeEnd" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_end")
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.8)
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -60.0
+offset_right = 120.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Giữ nhịp · Câu 1"
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Đúng nhịp 0/0"
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Không tính điểm thi."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Again" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Tập lại"
+
+[node name="Demo" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Nghe mẫu"
+
+[node name="Next" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Câu tiếp"
+
+[node name="Full" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Chơi cả bài"
+
+[node name="Songs" type="Button" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Về chọn bài"

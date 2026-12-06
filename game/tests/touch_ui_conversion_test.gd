@@ -429,7 +429,7 @@ func _test_piano_touch_conversion() -> void:
 	pscreen.settings = local
 	pscreen.use_audio_clock = false
 	root.add_child(pscreen)
-	pscreen.start(charts[0], &"normal", 0)
+	pscreen.start(PianoRun.full(charts[0], &"normal"), 0)
 	await ticks(1)
 	check(not (pscreen.get_node("LanesPanel/Rows/Keys/Key0/Cap") as Control).visible, "A24: PianoScreen hides PC KeyCap letters on touch")
 	var ptouch := pscreen.get_node("%TouchHud") as PianoTouchHud
