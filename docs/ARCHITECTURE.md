@@ -227,8 +227,12 @@ hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
 **Meeting invitations (PD-085).** The `MiniCard`'s Rủ chơi sends `NetFriends.meet(peer, spot)` (places in
 `MeetRules`); `ServerFriends.meet` checks and forwards it, `meet_reply` tells the inviter "coming" or "busy" once.
-`MeetWiring` (shell) shows the offer on `InviteCard` and, on Đồng ý, points `GuidanceWiring.set_meet_target` at the play
-spot or the inviter until the player arrives. The profile card carries `common` (same major, same cohort).
+`MeetWiring` (shell) shows the offer on `InviteCard` (with the inviter's level when it is another one) and, on Đồng ý,
+points `GuidanceWiring.set_meet_target` at the play spot or the inviter (their `LevelPresence` stand-in on a shared
+floor) until the player arrives. `MeetWiring.place_of` works the place out from the level the player is in: in another
+level it is the door or stair towards it (`LevelFacade.exit_to`, from the inviter's replicated `level_id`, or out to the
+campus for a play spot), again every 0.5 s and on each level load. The profile card carries `common` (same major, same
+cohort).
 
 **Private messages (PD-086).** `NetFriends.whisper(account, text)` → `ServerFriends.whisper` (friends only, no block,
 any room) checks the text with `ServerChat.screen` and sends `WHISPER_IN` to the friend and `WHISPER_OUT` back;

@@ -236,6 +236,7 @@ func _ready() -> void:
 				func() -> GuidanceWiring: return gameplay.guidance,
 				func() -> bool: return _in_room and gameplay.modes.is_exploring(),
 				func() -> Player: return gameplay.player)
+		meet.level_name = chat.level_name
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
