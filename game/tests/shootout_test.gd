@@ -9,7 +9,8 @@ extends SceneTreeTest
 ## and the grade's word, two in a row show x2, the camera glides to the next spot with the ball at the bottom centre.
 ## The minigame's own pause (07b) stops the clock without pausing the game; the last 10 seconds warn; at zero the
 ## result (Figma 59:146) shows the round and "Kỷ lục mới!"; Chơi lại, Chơi lại in the pause and Rời sân. Luyện tập:
-## no clock, the arrows and ←/→ change the spot and it stays, Chơi Arcade from the pause.
+## no clock, the arrows and ←/→ change the spot and it stays, "Thử Arcade 60 giây" on the court from the first make
+## (never in Arcade), Chơi Arcade from the pause.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_shootout_settings.cfg"
@@ -291,6 +292,7 @@ func _test_round() -> void:
 		check(false, "The second solver shot should score too (%s)" % [grades])
 	await _ready_for_ball(screen)
 	check(_at_spot(screen, 2), "Two makes move to spot 2")
+	check(not hud.arcade_button().visible, "Arcade never offers Thử Arcade 60 giây, even after makes")
 	# A weak/off miss stays on the same spot in Arcade so the player can adjust immediately.
 	var miss_grades := record(screen.shot_resolved)
 	await _drag(screen, Vector2(0, 30), Vector2(400, 150))
@@ -389,13 +391,50 @@ func _test_practice() -> void:
 	await _ready_for_ball(screen)
 	await _tap_key(KEY_LEFT)
 	check(await _ready_for_ball(screen) and _at_spot(screen, posmod(-2, screen.params.spots.size())), "‹ and ← go back, round all spots")
+	var arcade_hint := hud.arcade_button()
+	check(not arcade_hint.visible, "Thử Arcade 60 giây waits for the first make")
 	var grades := await _shoot_at_rim(screen, Vector2(200, 120))
 	check(grades.size() == 1, "A shot in Luyện tập resolves")
+	check_eq(arcade_hint.visible, ShootoutRules.is_make(grades[0][0]) if grades.size() == 1 else false, "Thử Arcade 60 giây shows only once a shot went in")
 	await _ready_for_ball(screen)
 	check(_at_spot(screen, posmod(-2, screen.params.spots.size())), "and the ball comes back to the chosen spot")
 	check_eq((hud.get_node("%Score") as OutlineLabel).text, "%d/1" % screen.rules.makes, "The tally counts")
+	for i in 3:
+		if screen.rules.makes > 0:
+			break
+		await _shoot_at_rim(screen, Vector2(200, 120))
+		await _ready_for_ball(screen)
+	check(screen.rules.makes > 0 and arcade_hint.is_visible_in_tree(), "After the first make Luyện tập offers Thử Arcade 60 giây")
+	check_eq(arcade_hint.text, "Thử Arcade 60 giây", "Arcade hint copy")
+	check(_fits(arcade_hint), "Arcade hint text fits")
+	var hint_rect := arcade_hint.get_global_rect()
+	var pause_rect := hud.pause_button().get_global_rect()
+	check(SAFE.encloses(hint_rect) and hint_rect.position == hint_rect.position.round(), "It stays in the safe margin on whole pixels (%s)" % hint_rect)
+	check(hint_rect.position.y >= pause_rect.end.y and hint_rect.end.x == pause_rect.end.x and hint_rect.size.y == 28.0,
+			"It sits under the pause button, 28 px high on PC (%s)" % hint_rect)
+	for spot in screen.params.spots.size():
+		screen.camera.look_from(screen.params.spot_point(spot))
+		var hoop := screen.camera.project(Vector3(0, 0, screen.params.rim_z)).round()
+		var ball := screen.camera.project(screen.params.spot_point(spot)).round()
+		check(not hint_rect.intersects(Rect2(hoop - Vector2(48, 40), Vector2(96, 96))) and not hint_rect.intersects(Rect2(ball - Vector2(48, 48), Vector2(96, 96))),
+				"At spot %d it covers neither the hoop (%s) nor the ball (%s)" % [spot, hoop, ball])
+	screen.camera.look_from(screen.ball.position)
 	await ticks(60)
 	check(screen.rules.running and screen.rules.time_left == screen.params.duration, "Luyện tập never ends")
+	check(arcade_hint.visible, "and the offer stays")
+	arcade_hint.pressed.emit()
+	await ticks(2)
+	var tried := basketball.screen as ShootoutScreen
+	check(tried != screen and not tried.practice and tried.rules.running, "Thử Arcade 60 giây starts an Arcade round")
+	check(not (tried.get_node("%Hud") as ShootoutHud).arcade_button().visible, "which does not offer it")
+	await _tap_key(KEY_ESCAPE)
+	(tried.get_node("%Pause/%Leave") as Button).pressed.emit()
+	await ticks(2)
+	menu = await _open_menu()
+	(menu.get_node("%PlayPractice") as Button).pressed.emit()
+	await ticks(2)
+	screen = basketball.screen as ShootoutScreen
+	check(screen.practice and not (screen.get_node("%Hud") as ShootoutHud).arcade_button().visible, "A new Luyện tập session waits for its own first make")
 	await _tap_key(KEY_ESCAPE)
 	var pause := screen.get_node("%Pause") as ShootoutPause
 	check_eq((pause.get_node("%Replay") as Button).text, "Chơi Arcade", "The pause offers Chơi Arcade")

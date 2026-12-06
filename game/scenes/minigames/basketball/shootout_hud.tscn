@@ -152,3 +152,20 @@ grow_vertical = 0
 focus_mode = 0
 tooltip_text = "Vị trí sau (phím phải)"
 theme_type_variation = &"OnlineButton"
+
+[node name="ArcadeHint" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = 38.0
+offset_right = -12.0
+offset_bottom = 66.0
+grow_horizontal = 0
+focus_mode = 0
+tooltip_text = "Chơi một lượt Arcade 60 giây"
+theme_type_variation = &"OnlineButton"
+text = "Thử Arcade 60 giây"

@@ -290,7 +290,8 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
   - **HUD tối giản**, chữ sáng `#eee5cf` viền mực 1 px (`OutlineLabel`, `MinigameHudBig` Bold 32, `MinigameHudLabel` 16):
     điểm và "Kỷ lục N quả" ở (12, 6); chip `ScoreChip` "xN" khi có chuỗi; đồng hồ ở giữa trên (y 6, chỉ Arcade,
     `#e5ac69` nhấp nháy 10 giây cuối); nút tạm dừng 22×22 (`OnlineButton`) ở (606, 8). Luyện tập: "7/12" và "Luyện tập ·
-    vào rổ", không có đồng hồ, hai nút mũi tên 28×28 ở hai góc dưới.
+    vào rổ", không có đồng hồ, hai nút mũi tên 28×28 ở hai góc dưới; từ quả vào đầu tiên, nút "Thử Arcade 60 giây"
+    (`OnlineButton`, cao 28, cảm ứng 44) canh phải ngay dưới nút tạm dừng.
   - **Ngắm:** vuốt về phía rổ; đường vuốt nét đứt từ bóng, vòng lực quanh bóng (`#dfbf8a` / `#674c3b`, đủ lực thì
     `#a4bb72`), chấm quỹ đạo nhỏ dần (Arcade 25 % đường bay, Luyện tập cả đường). Quả đầu: bàn tay cạnh bóng vuốt lên và
     "Kéo lên phía rổ · thả để ném" ở đáy.
