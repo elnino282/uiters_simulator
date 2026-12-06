@@ -1,6 +1,6 @@
 """CLC classroom chairs v01 (C1, PD-067): the padded visitor chair of the Tòa C classroom, seen from behind and from the front.
 
-Code-drawn pixel art (no image model), in the manner of prop_piano_toa_a_v01/make_piano.py. Every colour is read from
+Code-drawn pixel art (no image model), in the manner of the other code-drawn prop scripts. Every colour is read from
 game/art_source/palettes/upl_core_v1.json; the script fails if a sprite holds any other colour or a half-transparent
 pixel. Light from the upper left, 3/4 top-down view, 1 px #222034 outline round the padding and the armrests; the thin
 chrome tubes have no outline, only a lit and a shaded side.

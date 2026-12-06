@@ -80,6 +80,8 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
     (`python game/art_source/toa_c_interior_v01/make_toa_c_kit.py`).
   - the Tòa B floor kit `game/assets/interiors/toa_b/{toa_b_*,prop_toa_b_*}_v01.png`
     (`python game/art_source/toa_b_interior_v01/make_toa_b_kit.py`).
+  - the Tòa A floor kit `game/assets/interiors/toa_a/{toa_a_*,prop_toa_a_*}_v01.png`
+    (`python game/art_source/toa_a_interior_v01/make_toa_a_kit.py`).
 - Never add gameplay nodes to the generated campus scene. Gameplay systems and the gameplay HUD go in
   the persistent shell `scenes/main/game.tscn`; level-specific nodes (locations, NPCs, doors) go in
   hand-owned level scenes (campus: the inherited `scenes/main/main.tscn`) (PD-018). A level exposes what the shell

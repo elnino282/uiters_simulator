@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_a_mailbox_cabinet_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Wood pigeonhole cabinet (v1 1:31-1:35), bottom-centre anchor.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 24,
+    "height": 44,
+    "frame_width": 24,
+    "frame_height": 44
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_a/prop_toa_a_mailbox_cabinet_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 44,
+        "frame_width": 24,
+        "frame_height": 44
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_a/props/mailbox_cabinet.tscn"
+  ]
+}

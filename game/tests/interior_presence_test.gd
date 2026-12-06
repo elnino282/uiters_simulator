@@ -7,7 +7,8 @@ extends SceneTreeTest
 ## interior scene carries a LevelPresence the shell binds.
 
 const LEVEL := &"level_toa_a"
-const INTERIOR := "res://scenes/levels/toa_a_interior.tscn"
+const INTERIOR := "res://scenes/levels/toa_a/toa_a_f1.tscn"
+const WALK := Rect2(16, 64, 1568, 640)  # the walkable box between the walls of toa_a_f1.tscn
 const GAME_SCENE := "res://scenes/main/game.tscn"
 
 
@@ -21,10 +22,11 @@ func _test_data() -> void:
 	var shared: SharedLevels = load("res://data/net/shared_levels.tres")
 	check(shared.is_shared(LEVEL) and not shared.is_shared(&"") and not shared.is_shared(NetClient.PRIVATE_LEVEL), "Only Tòa A is shared")
 	var interior := (load(INTERIOR) as PackedScene).instantiate()
-	var floor_rect := (interior.get_node("Floor") as ColorRect).get_rect()
-	check_eq(shared.bounds[LEVEL], floor_rect, "Its box is the interior's floor")
+	check_eq(shared.bounds[LEVEL], WALK, "Its box is the walkable floor")
+	var ground := interior.get_node("Ground") as Sprite2D
+	check(ground.get_rect().encloses(WALK), "inside the drawn floor")
 	check_eq(shared.entry(LEVEL), (interior.get_node("Spawns/entrance") as Marker2D).position, "Its entry is the entrance spawn")
-	check_eq(shared.clamp_to(LEVEL, Vector2(900, -900)), Vector2(192, -96), "Positions are kept inside the box")
+	check_eq(shared.clamp_to(LEVEL, Vector2(2000, -900)), Vector2(1584, 64), "Positions are kept inside the box")
 	var facade := interior.get_node("LevelFacade") as LevelFacade
 	check(facade.presence != null and facade.presence.get_parent() == interior.get_node("World"), "The interior draws members in its Y-sorted World")
 	interior.free()
@@ -62,13 +64,13 @@ func _test_room() -> void:
 	await ticks(2)
 	check(presence.proxy_of(a_id) == null, "Nobody is inside yet")
 
-	var entry := Vector2(0, 72)
+	var entry: Vector2 = (load("res://data/net/shared_levels.tres") as SharedLevels).entry(LEVEL)
 	(a.player as Node2D).position = entry  # where the interior's entrance spawn puts the local player
 	net_a.set_level(LEVEL)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.level_id == LEVEL), "The server knows A is in Tòa A")
 	check(on_server.away, "which still counts as away from the campus")
 	check(_near(on_server.net_position, entry), "A starts at the level's entry on the server")
-	var target := Vector2(40, 40)
+	var target := entry + Vector2(40, -40)
 	(a.player as Node2D).position = target
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _near(on_server.net_position, target)), "and walks inside the level")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
@@ -81,8 +83,8 @@ func _test_room() -> void:
 	(seen_by_b.call() as RemotePlayer).say("xin chào")
 	check_eq(proxy.overhead().bubble_text(), "xin chào", "A's chat bubble shows on the proxy")
 
-	(a.player as Node2D).position = Vector2(900, 40)
-	check(await NetTestSupport.wait_until(self, func() -> bool: return _near(on_server.net_position, Vector2(192, 40))), "The server keeps A inside the level's box")
+	(a.player as Node2D).position = Vector2(target.x, WALK.end.y + 120)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _near(on_server.net_position, Vector2(target.x, WALK.end.y))), "The server keeps A inside the level's box")
 
 	net_a.set_level(&"")
 	(a.player as Node2D).position = campus_spot

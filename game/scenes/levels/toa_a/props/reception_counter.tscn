@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_reception_counter_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(80, 14)
+
+[node name="ReceptionCounter" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "The dark-wood L-shaped reception counter of the main lobby (v2 0:00-0:10). Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_a_reception_counter_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-40, -34)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -7)
+shape = SubResource("Footprint")

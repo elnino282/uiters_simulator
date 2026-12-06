@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="LevelDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/level_definition.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_a_interior.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/toa_a_f1.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_level")

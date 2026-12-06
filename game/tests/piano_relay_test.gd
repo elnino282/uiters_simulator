@@ -12,7 +12,9 @@ const LEVEL := &"level_toa_a"
 const PLACE := &"loc_piano_toa_a"
 const GAME := PianoRules.GAME_ID
 const KEY := "song_ode_to_joy:easy"
-const AT_PIANO := Vector2(120, -70)
+const AT_PIANO := Vector2(664, 512)  # the playing spot in front of the piano in toa_a_f1.tscn
+const AWAY := Vector2(1000, 600)  # inside Tòa A, well away from the piano
+const ELSEWHERE := Vector2(760, 600)  # inside Tòa A, between the steps and the piano
 const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
 
 var now := [1_800_000_000]
@@ -47,7 +49,7 @@ func _enter(server: NetServer, client: Dictionary, at: Vector2) -> void:
 	var net := client.net as NetClient
 	var peer_id := net.api.get_unique_id()
 	var node := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer_id)
-	(client.player as Node2D).position = Vector2(0, 72)
+	(client.player as Node2D).position = (load("res://data/net/shared_levels.tres") as SharedLevels).entry(LEVEL)
 	net.set_level(LEVEL)
 	await NetTestSupport.wait_until(self, func() -> bool: return node.level_id == LEVEL)
 	(client.player as Node2D).position = at
@@ -96,7 +98,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	check(await answered.call(1) and reason.call() == ServerScores.Refusal.NOT_AT_COURT, "A play opened on the campus is refused")
 	check_eq(str(answers.back()[0].game), GAME, "Answers name their game")
-	await _enter(server, clients[0], Vector2(-100, 60))
+	await _enter(server, clients[0], AWAY)
 	net_a.open_round(GAME, PLACE, KEY)
 	check(await answered.call(2) and reason.call() == ServerScores.Refusal.NOT_AT_COURT, "and inside Tòa A away from the piano")
 	await _enter(server, clients[0], AT_PIANO)
@@ -191,14 +193,14 @@ func _test_server() -> void:
 	check(sessions_c.is_empty() and notes_c.is_empty(), "C, on the campus, hears nothing")
 
 	# A member who walks in gets the running play.
-	await _enter(server, clients[2], Vector2(-60, 40))
+	await _enter(server, clients[2], ELSEWHERE)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_c.size() == 1), "C walks in and gets the play")
 	check(sessions_c[0][0] == a_id and sessions_c[0][1] == true and int(sessions_c[0][2]) == -2000 and str(sessions_c[0][3]) == KEY, "with the song time it has reached")
 	relay_now[0] += 3.0
-	await _enter(server, clients[2], Vector2(-60, 40))
+	await _enter(server, clients[2], ELSEWHERE)
 	net_c.set_level(&"")
 	await NetTestSupport.wait_until(self, func() -> bool: return room.call().player_node(net_c.api.get_unique_id()).level_id == &"")
-	await _enter(server, clients[2], Vector2(-60, 40))
+	await _enter(server, clients[2], ELSEWHERE)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_c.size() == 2), "C goes out and comes back three seconds later")
 	check_eq(int(sessions_c[1][2]), 1000, "and the play is three seconds further on")
 

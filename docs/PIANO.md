@@ -5,7 +5,7 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 
 ## 1. Người chơi thấy gì
 
-- Đàn nằm **trong sảnh tòa A, bên phải, sát vách gỗ giữa cửa A116 và A118** (vị trí thật; xem [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)).
+- Đàn nằm **ở tầng 1 tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính**: đàn đen phủ khăn đỏ viền tua, có bình hoa và ghế đàn, dải đá granite trên sàn dẫn tới (theo video đi bộ của chủ dự án; xem [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
 - Đứng trước đàn bấm **E** → màn **Chọn bài** (Figma 97:118): ↑ ↓ chọn bài, ← → chọn độ khó, Enter chơi, Esc rời đàn.
 - Màn **chơi** (Figma 16:29): nốt rơi xuống 7 làn, bấm **A S D F J K L** khi nốt chạm vạch đỏ. Trên màn cảm ứng thì
   chạm thẳng vào 7 làn (`PianoTouchHud`, PD-068; bấm được hợp âm nhiều ngón), nút Tạm dừng thay dòng gợi ý Esc.

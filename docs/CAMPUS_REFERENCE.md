@@ -64,13 +64,44 @@ Card desk placements (decided 2026-11-11):
 |---|---|---|
 | `loc_courtyard_a_e` | (-220, -824), r 40; desk `World/CardDesk` at (-220, -840), An (-232, -862), Huy (-208, -862) (moved 2026-11-11 so the banner clears the Tòa A sprite). In the paving in front of the Tòa A facade that faces the A–E courtyard (its ground line runs about (-443, -755) → (-228, -910)), near its Tòa E end. The art has no drawn side entrance there | **Place verified:** UIT 360 scene 07 "Sân giữa tòa nhà A - E" (SOURCES S29; `campus/APPEARANCE_EVIDENCE.md`: dark granite steps with yellow-black nosings, red carpet, wood-panelled lobby). **Fictional:** the two-person student-card desk is a game enrolment event, chosen by the owner on 2026-11-11. `identity_verified = true`, `placement_verified = false`. |
 
-Tòa A door and interior (G5a, 2026-11-16, game-only and unverified):
+Tòa A doors (G5a, 2026-11-16; back door PD-092, 2026-12-06):
 
 | ID | Position | Basis |
 |---|---|---|
-| `World/ToaADoor` (`door_toa_a`), spawn `World/Spawns/toa_a_door` | door (-712, -728), spawn (-712, -706) | The middle of the Tòa A facade where the forecourt path meets the plaza, chosen because the path leads there. The art shows glass at ground level but no verified entrance. |
-| `level_toa_a`: `loc_toa_a_lobby`, `loc_toa_a_counter`, `loc_toa_a_piano`, An and Huy | interior px: lobby (0, 64), counter (0, -24), piano spot (120, -64), An (-12, -62), Huy (12, -62) | A greybox lobby with one counter for the student card and the UIT polo (GDD §2a). The real room or counter in Tòa A that hands these out is **not found** (GDD §2a [MỞ]); the 360 scene 07 lobby (wood panels, red carpet) is not copied. Since audit Sprint 3 the floor, walls, carpet and doorway carry code-drawn art (terrazzo, plaster with a wainscot, a blue runner); these surfaces are a game choice, **not verified** against the real lobby. |
-| `World/Piano` (`piano_toa_a`, place `loc_piano_toa_a`) in `level_toa_a` | interior px: entry (120, -80), piano against the back wall right of the lobby, between the doors drawn as A116 and A118; server box `Rect2(96, -96, 48, 24)` (`data/minigames/piano/piano_places.tres`) | **Place verified:** the piano stands on the ground floor of Tòa A in front of rooms A116–A118: cs.uitmap.site 360 scene "Phía trước phòng A116 - A118", viewed 2026-11-17, and the owner's own statement that day (wood-panelled wall, two double glass doors, a black upright piano with a green cloth between them, red carpet towards the A–E courtyard). **Game-only:** where that hall lies inside the greybox lobby, its size and the door positions. `identity_verified = true`, `placement_verified = false`. The room labels A116 and A118 come from the scene's title. |
+| `World/ToaADoor` (`door_toa_a`), spawn `World/Spawns/toa_a_door` | door (-712, -728), spawn (-712, -706) | The middle of the Tòa A facade where the forecourt path meets the plaza, chosen because the path leads there. The art shows glass at ground level but no verified entrance. The **owner** made it the dark granite steps of the walk videos (chat 2026-12-06), below. |
+| `World/ToaABackDoor` (`door_toa_a_back`), spawn `World/Spawns/toa_a_back_door` | door (-716, -1244), spawn (-716, -1272) facing north | The **owner** asked for a second way in at the back of Tòa A, leading to the main lobby with the reception (chat 2026-12-06). The spot, on the paved yard against the north-west edge of the Tòa A roof by the road to Tòa B, is **game-only**. |
+
+Tòa A floor 1 (PD-092, 2026-12-06). Source: the owner's two walk videos of floor 1 (v1 2:15, v2 0:31, files dated
+2026-12-02) and the owner's photos 3 and 4; the stills cited below are in `game/references/uit_toa_a_video_v01/`
+(`v1_t0021s` = video 1 at 0:21). Extra: the room grid of the third-party map myuit.vercel.app (read in the browser
+2026-12-06; not official, not copied into the repo). The level is `scenes/levels/toa_a/toa_a_f1.tscn` (`level_toa_a`),
+1600 × 704 px, the camera follows the player; corridors are 64 px wide or more for walking room, and lengths are
+compressed, as on Tòa C. The owner approved the greybox (chat 2026-12-06). In the frame the plaza is south. Every
+position is in the kit's data (`game/art_source/toa_a_interior_v01/make_toa_a_kit.py`) and its review sheet
+`review/toa_a_f1_layout_1x.png`.
+
+| Item | Status | Basis |
+|---|---|---|
+| The plaza door is the dark granite steps with yellow-black nosings and a red mat into the piano hall; turning right leads to the A.113/A.111 corridor | the steps and the turn are **observed** (v1 0:00–0:13); that the plaza door is these steps is the **owner's** choice. The real steps open onto the A–E courtyard (360 scene 07, card desk row above), not the plaza: a known mismatch, **game-only** | video, chat 2026-12-06 |
+| The east corridor: an open porch with blue columns, then A.113 and A.111 on the south side with old folding wood gates in front of the glass doors, a glass A-frame sign, stair 1 with the fire cabinet, alarm box and extinguisher beside it, then A.109 with a card reader | **observed** (v1 0:12–0:31); the order is drawn west to east, A.113 → A.111 → stair 1 → A.109; the north side of the corridor is the wood wall with the orange "20 năm UIT" poster (v1 0:17) | video |
+| A.111 is the Phòng Kế hoạch Tài chính | **observed** (its blue plate, v1 0:21–0:25) | video |
+| The science corridor (east end): cream 60 cm tiles, red-brown wood panels about 1.6 m high with A0 research posters on both sides, a jog half way, a pale blue end wall with two white doors, a dark double door and an EXIT sign | **observed** (v1 0:32–1:03); its length and the jog's place are **game-only** | video |
+| The back corridor: big 3D letters "UIT" on a dark wall, a WC door with a green mat, a wood wall with hexagon photo frames and "DẪN DẮT TƯƠNG LAI", a directory board, stair 2 | **observed** (v1 1:04–1:15); their order along the north wall is **inferred** | video |
+| The garden hall: one side open onto a garden with purple orchid pots, grass, a blackboard and three black bins, a black granite edge | **observed** (v1 1:17–1:25, v2 0:19, 0:24) | video |
+| The wood box of A116 and A118: double glass doors in white frames, blue plates, a wall tablet; the piano at its south-west corner | **observed** (v1 1:19–1:30, 2:06, v2 0:20–0:22); the box's size is **game-only** | video |
+| The piano: one black upright piano with a red fringed cover, a vase and a bench, a granite strip in the floor leading to it | **observed** (v1 2:06, v2 0:21). A cream cover shows at v1 0:08; whether that is a second piano is **unknown**. The 360 scene "Phía trước phòng A116 - A118" (cs.uitmap.site, viewed 2026-11-17) shows the piano there with a green cloth; the game follows the newer videos. The game draws one piano (`loc_piano_toa_a`, server box `Rect2(640, 484, 48, 24)` in `piano_places.tres`) | video, 360 |
+| The pigeonhole cabinet and a roll-up standee by the passage beside the wood box, between the garden hall and the main lobby | **observed** (v1 1:31–1:35, v2 0:23–0:30); the passage itself is **inferred** | video |
+| The pale blue corridor with white single doors with glass, navy name plates and round numbers | **observed** (v1 1:31–1:35, v2 0:28); its place along the garden hall is **inferred**; its rooms' numbers and names are **unknown** (plates drawn blank) | video |
+| The west corridor: wood walls with hexagon frames and an orange "20 năm UIT" banner; room 123, the Phòng Truyền thông và Tư vấn tuyển sinh; stair 3 with an alarm box | **observed** (v1 1:39–1:52); myuit lists 123 as a classroom, the game follows the video | video, myuit |
+| The colour-glass hall: a glass wall in pink, yellow, green and blue, long wood tables with benches where students eat, a big mural with the UIT logo, a yellow poster board, dark wood armchairs | **observed** (v1 1:53–2:05, photo 3) | video, photo |
+| Two white WC doors with glass and blue plates, a blue square column, a dark blue mat; an open side with a black railing and a stone bench | **observed** (photo 4, v2 0:00) | photo, video |
+| The main lobby: an L-shaped dark wood reception counter, white shelves with a TV behind it, a glass display case on a dark wall, louvred glass, blue square columns, a black granite band at the threshold, a red mat; it opens onto the road with parked cars | **observed** (v1 2:09–2:15, v2 0:00–0:18) | video |
+| Where the garden hall, the colour-glass hall and the main lobby lie relative to each other | **inferred**; the owner approved the greybox (chat 2026-12-06) | chat 2026-12-06 |
+| The main lobby's opening is the back door to the campus | **owner** (chat 2026-12-06); where it comes out on the campus is **game-only** (above) | chat 2026-12-06 |
+| An and Huy, with the student-card desk (PD-036), stand by the reception counter | **owner** (chat 2026-12-06); the desk is a game event, **game-only** | chat 2026-12-06 |
+| The three stairs are drawn closed: floors 2 and 3 are not in the game | **game-only**; the upper floors were not filmed | — |
+| Room plates carry text only for the rooms read in the video (A113, A111, A109, A116, A118, 123, WC); every other plate is blank | **owner** (chat 2026-12-06) | chat 2026-12-06 |
+| Real dimensions, which room is behind each closed block, the rooms of the science and pale blue corridors, what lies behind the glass doors of the piano hall | **unknown**; not filmed | — |
 
 Tòa C classroom door and interior (C1, PD-067, 2026-11-23, game-only and unverified):
 

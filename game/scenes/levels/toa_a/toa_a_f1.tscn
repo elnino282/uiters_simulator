@@ -1,0 +1,481 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/world/card_desk.tscn" id="3_desk"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="4_npc"]
+[ext_resource type="Resource" path="res://data/npcs/npc_guide_an.tres" id="5_an"]
+[ext_resource type="Resource" path="res://data/npcs/npc_desk_staff.tres" id="6_huy"]
+[ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="7_locations"]
+[ext_resource type="Script" path="res://scripts/world/location_trigger.gd" id="8_trigger"]
+[ext_resource type="Resource" path="res://data/locations/loc_toa_a_lobby.tres" id="9_loc_lobby"]
+[ext_resource type="Resource" path="res://data/locations/loc_toa_a_counter.tres" id="10_loc_counter"]
+[ext_resource type="Resource" path="res://data/locations/loc_toa_a_piano.tres" id="11_loc_piano"]
+[ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="12_exit"]
+[ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="13_presence"]
+[ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="14_entry"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/toa_a_f1_ground_v01.png" id="15_ground"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_piano_v01.png" id="16_piano"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_piano_bench_v01.png" id="17_bench"]
+[ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="18_camera"]
+[ext_resource type="PackedScene" path="res://scenes/world/inspectable_spot.tscn" id="19_inspect"]
+[ext_resource type="Script" path="res://scripts/world/seasonal_decor.gd" id="20_decor"]
+[ext_resource type="PackedScene" path="res://scenes/props/xmas_tree.tscn" id="21_xmas_tree"]
+[ext_resource type="PackedScene" path="res://scenes/props/xmas_lights.tscn" id="22_xmas_lights"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_upper_closed.tres" id="d0_toa_a_upper_closed"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_pccc.tres" id="d1_toa_a_pccc"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_wc.tres" id="d2_toa_a_wc"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_room_a111.tres" id="d3_toa_a_room_a111"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_room_a113.tres" id="d4_toa_a_room_a113"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_room_a109.tres" id="d5_toa_a_room_a109"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_room_a116.tres" id="d6_toa_a_room_a116"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_room_a118.tres" id="d7_toa_a_room_a118"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_room_123.tres" id="d8_toa_a_room_123"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/reception_counter.tscn" id="p0_reception_counter"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/long_table_set.tscn" id="p1_long_table_set"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/armchair.tscn" id="p2_armchair"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/column_blue.tscn" id="p3_column_blue"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/mailbox_cabinet.tscn" id="p4_mailbox_cabinet"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/standee.tscn" id="p5_standee"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/a_frame_sign.tscn" id="p6_a_frame_sign"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/orchid_pot.tscn" id="p7_orchid_pot"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/blackboard.tscn" id="p8_blackboard"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/bins_black.tscn" id="p9_bins_black"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/directory_board.tscn" id="p10_directory_board"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/poster_stand.tscn" id="p11_poster_stand"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/bench_stone.tscn" id="p12_bench_stone"]
+
+[sub_resource type="RectangleShape2D" id="Wall_North"]
+size = Vector2(1600, 64)
+
+[sub_resource type="RectangleShape2D" id="Wall_West"]
+size = Vector2(16, 640)
+
+[sub_resource type="RectangleShape2D" id="Wall_East"]
+size = Vector2(16, 640)
+
+[sub_resource type="RectangleShape2D" id="Wall_WestBlock"]
+size = Vector2(448, 320)
+
+[sub_resource type="RectangleShape2D" id="Wall_WoodBox"]
+size = Vector2(320, 320)
+
+[sub_resource type="RectangleShape2D" id="Wall_EastBlock"]
+size = Vector2(512, 320)
+
+[sub_resource type="RectangleShape2D" id="Wall_ScienceJog"]
+size = Vector2(32, 80)
+
+[sub_resource type="RectangleShape2D" id="Wall_SouthWest"]
+size = Vector2(424, 48)
+
+[sub_resource type="RectangleShape2D" id="Wall_SouthMiddle"]
+size = Vector2(200, 48)
+
+[sub_resource type="RectangleShape2D" id="Wall_SouthEast"]
+size = Vector2(704, 48)
+
+[sub_resource type="RectangleShape2D" id="Wall_Bottom"]
+size = Vector2(1600, 16)
+
+[sub_resource type="CircleShape2D" id="Area_lobby"]
+radius = 40.0
+
+[sub_resource type="CircleShape2D" id="Area_counter"]
+radius = 16.0
+
+[sub_resource type="CircleShape2D" id="Area_piano"]
+radius = 40.0
+
+[sub_resource type="RectangleShape2D" id="Piano_footprint"]
+size = Vector2(38, 10)
+
+[node name="ToaAF1" type="Node2D"]
+metadata/note = "Tòa A, tầng 1 (PD-092): the floor after the owner's two walk videos (game/references/uit_toa_a_video_v01). The plaza steps lead into the piano hall before the A116/A118 wood box; east of it the open porch, the east corridor (A113, A111, stair 1, A109) and the long science corridor; along the north the back corridor (WC, the UIT letters, stair 2) and the garden hall; west the blue corridor, the west corridor (room 123, stair 3), the colourful-glass lobby and the main lobby with the reception counter, whose front opening is the back door to the campus. Hand-owned level; ground and props from game/art_source/toa_a_interior_v01/make_toa_a_kit.py (in review), which also holds the layout numbers. Origin at the floor's top-left, 1 px = 1 game px. Observed, inferred and game-only parts: docs/CAMPUS_REFERENCE.md (Tòa A floor 1)."
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 1920.0
+offset_bottom = 884.0
+mouse_filter = 2
+color = Color(0.247059, 0.247059, 0.333333, 1)
+
+[node name="Ground" type="Sprite2D" parent="."]
+texture = ExtResource("15_ground")
+centered = false
+metadata/note = "Floors, wall faces and tops, the garden, the stairs, the steps, the south edge: everything the player never passes in front of (toa_a_f1_ground_v01)."
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "The walkable floor is the north band (y 64-159), the west corridor, the passage beside the wood box, the science corridor and the south band (y 480-655), plus the steps and the front opening. The three middle blocks (rooms, the wood box, the stair wells) and the jog in the science corridor are closed; the stairs are drawn into them and only inspected."
+
+[node name="North" type="CollisionShape2D" parent="Walls"]
+position = Vector2(800, 32)
+shape = SubResource("Wall_North")
+
+[node name="West" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8, 384)
+shape = SubResource("Wall_West")
+
+[node name="East" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1592, 384)
+shape = SubResource("Wall_East")
+
+[node name="WestBlock" type="CollisionShape2D" parent="Walls"]
+position = Vector2(336, 320)
+shape = SubResource("Wall_WestBlock")
+
+[node name="WoodBox" type="CollisionShape2D" parent="Walls"]
+position = Vector2(800, 320)
+shape = SubResource("Wall_WoodBox")
+
+[node name="EastBlock" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1216, 320)
+shape = SubResource("Wall_EastBlock")
+
+[node name="ScienceJog" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1488, 340)
+shape = SubResource("Wall_ScienceJog")
+
+[node name="SouthWest" type="CollisionShape2D" parent="Walls"]
+position = Vector2(228, 680)
+shape = SubResource("Wall_SouthWest")
+
+[node name="SouthMiddle" type="CollisionShape2D" parent="Walls"]
+position = Vector2(620, 680)
+shape = SubResource("Wall_SouthMiddle")
+
+[node name="SouthEast" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1232, 680)
+shape = SubResource("Wall_SouthEast")
+
+[node name="Bottom" type="CollisionShape2D" parent="Walls"]
+position = Vector2(800, 712)
+shape = SubResource("Wall_Bottom")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="ReceptionCounter1" parent="World/Props" instance=ExtResource("p0_reception_counter")]
+position = Vector2(440, 520)
+
+[node name="LongTableSet1" parent="World/Props" instance=ExtResource("p1_long_table_set")]
+position = Vector2(168, 548)
+
+[node name="LongTableSet2" parent="World/Props" instance=ExtResource("p1_long_table_set")]
+position = Vector2(288, 548)
+
+[node name="LongTableSet3" parent="World/Props" instance=ExtResource("p1_long_table_set")]
+position = Vector2(168, 624)
+
+[node name="LongTableSet4" parent="World/Props" instance=ExtResource("p1_long_table_set")]
+position = Vector2(288, 624)
+
+[node name="Armchair1" parent="World/Props" instance=ExtResource("p2_armchair")]
+position = Vector2(376, 640)
+
+[node name="Armchair2" parent="World/Props" instance=ExtResource("p2_armchair")]
+position = Vector2(400, 640)
+
+[node name="ColumnBlue1" parent="World/Props" instance=ExtResource("p3_column_blue")]
+position = Vector2(360, 596)
+
+[node name="ColumnBlue2" parent="World/Props" instance=ExtResource("p3_column_blue")]
+position = Vector2(976, 648)
+
+[node name="ColumnBlue3" parent="World/Props" instance=ExtResource("p3_column_blue")]
+position = Vector2(1040, 648)
+
+[node name="ColumnBlue4" parent="World/Props" instance=ExtResource("p3_column_blue")]
+position = Vector2(1096, 648)
+
+[node name="MailboxCabinet1" parent="World/Props" instance=ExtResource("p4_mailbox_cabinet")]
+position = Vector2(624, 320)
+
+[node name="Standee1" parent="World/Props" instance=ExtResource("p5_standee")]
+position = Vector2(580, 208)
+
+[node name="AFrameSign1" parent="World/Props" instance=ExtResource("p6_a_frame_sign")]
+position = Vector2(1208, 612)
+
+[node name="OrchidPot1" parent="World/Props" instance=ExtResource("p7_orchid_pot")]
+position = Vector2(384, 80)
+
+[node name="OrchidPot2" parent="World/Props" instance=ExtResource("p7_orchid_pot")]
+position = Vector2(408, 80)
+
+[node name="OrchidPot3" parent="World/Props" instance=ExtResource("p7_orchid_pot")]
+position = Vector2(432, 80)
+
+[node name="OrchidPot4" parent="World/Props" instance=ExtResource("p7_orchid_pot")]
+position = Vector2(664, 80)
+
+[node name="OrchidPot5" parent="World/Props" instance=ExtResource("p7_orchid_pot")]
+position = Vector2(688, 80)
+
+[node name="Blackboard1" parent="World/Props" instance=ExtResource("p8_blackboard")]
+position = Vector2(520, 78)
+
+[node name="BinsBlack1" parent="World/Props" instance=ExtResource("p9_bins_black")]
+position = Vector2(736, 80)
+
+[node name="DirectoryBoard1" parent="World/Props" instance=ExtResource("p10_directory_board")]
+position = Vector2(976, 76)
+
+[node name="PosterStand1" parent="World/Props" instance=ExtResource("p11_poster_stand")]
+position = Vector2(36, 224)
+
+[node name="PosterStand2" parent="World/Props" instance=ExtResource("p11_poster_stand")]
+position = Vector2(92, 336)
+
+[node name="PosterStand3" parent="World/Props" instance=ExtResource("p11_poster_stand")]
+position = Vector2(1568, 224)
+
+[node name="PosterStand4" parent="World/Props" instance=ExtResource("p11_poster_stand")]
+position = Vector2(1568, 440)
+
+[node name="BenchStone1" parent="World/Props" instance=ExtResource("p12_bench_stone")]
+position = Vector2(64, 640)
+
+[node name="Counter" parent="World" instance=ExtResource("3_desk")]
+position = Vector2(536, 556)
+metadata/note = "The chapter 1 student-card desk (PD-036) beside the reception counter of the main lobby (owner, chat 2026-12-06: An and Huy by the reception). Game-only."
+
+[node name="NPCs" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="An" parent="World/NPCs" instance=ExtResource("4_npc")]
+position = Vector2(524, 534)
+definition = ExtResource("5_an")
+
+[node name="Huy" parent="World/NPCs" instance=ExtResource("4_npc")]
+position = Vector2(548, 534)
+definition = ExtResource("6_huy")
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector2(800, 624)
+start_facing = Vector2(0, -1)
+
+[node name="FloorCamera" type="Camera2D" parent="World/Player"]
+process_physics_priority = 100
+process_callback = 0
+script = ExtResource("18_camera")
+limit_left = 0
+limit_top = 0
+limit_right = 1600
+limit_bottom = 704
+metadata/note = "Follows the player inside the floor (PD-090, PD-092): the floor is larger than the view. A node of this scene, not an override of the player's own Camera2D: the Web export drops such overrides (export_overrides_check). LevelHost makes it current."
+
+[node name="Presence" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("13_presence")
+metadata/note = "Room members on this floor (PD-050): proxies of the campus RemotePlayers whose level_id is level_toa_a."
+
+[node name="Piano" parent="World" instance=ExtResource("14_entry")]
+position = Vector2(664, 500)
+subject_id = &"piano_toa_a"
+prompt = "Chơi đàn piano"
+game_id = &"piano"
+court_id = &"loc_piano_toa_a"
+metadata/note = "The piano (G7) at the corner of the A116/A118 wood box beside the main lobby, red cover with a fringe and a vase (v1 2:06, v2 0:21)."
+
+[node name="PianoBody" type="StaticBody2D" parent="World"]
+position = Vector2(664, 494)
+collision_layer = 2
+collision_mask = 0
+metadata/note = "The upright piano's art and footprint; origin at its ground line, 14 px in front of the wood box. The MinigameEntry World/Piano stays the thing the player interacts with."
+
+[node name="Sprite" type="Sprite2D" parent="World/PianoBody"]
+texture = ExtResource("16_piano")
+centered = false
+offset = Vector2(-20, -44)
+
+[node name="Footprint" type="CollisionShape2D" parent="World/PianoBody"]
+position = Vector2(0, -5)
+shape = SubResource("Piano_footprint")
+
+[node name="PianoBench" type="Sprite2D" parent="World"]
+position = Vector2(664, 511)
+texture = ExtResource("17_bench")
+centered = false
+offset = Vector2(-10, -7)
+metadata/note = "Visual only, no collision: the player walks through it. Its ground line is y 516; it sorts 5 px above that, so a player at the playing spot is drawn in front of the seat."
+
+[node name="XmasDecor" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("20_decor")
+event_id = &"xmas_2026"
+metadata/note = "Christmas decor (G12e, PD-077): shown only while the server runs xmas_2026. Display only, no collision."
+
+[node name="Tree" parent="World/XmasDecor" instance=ExtResource("21_xmas_tree")]
+position = Vector2(930, 528)
+
+[node name="Lights" parent="World/XmasDecor" instance=ExtResource("22_xmas_lights")]
+position = Vector2(800, 444)
+
+[node name="Locations" type="Node2D" parent="."]
+script = ExtResource("7_locations")
+
+[node name="Lobby" type="Area2D" parent="Locations"]
+position = Vector2(800, 616)
+collision_layer = 0
+monitorable = false
+script = ExtResource("8_trigger")
+location = ExtResource("9_loc_lobby")
+metadata/note = "The piano hall at the top of the steps, where the player comes in from the plaza: entering it discovers the place \"Tòa A\" (exploration)."
+
+[node name="Shape" type="CollisionShape2D" parent="Locations/Lobby"]
+shape = SubResource("Area_lobby")
+
+[node name="Counter" type="Area2D" parent="Locations"]
+position = Vector2(536, 572)
+collision_layer = 0
+monitorable = false
+script = ExtResource("8_trigger")
+location = ExtResource("10_loc_counter")
+
+[node name="Shape" type="CollisionShape2D" parent="Locations/Counter"]
+shape = SubResource("Area_counter")
+
+[node name="PianoSpot" type="Area2D" parent="Locations"]
+position = Vector2(664, 516)
+collision_layer = 0
+monitorable = false
+script = ExtResource("8_trigger")
+location = ExtResource("11_loc_piano")
+metadata/note = "In front of the piano bench: the last step of quest_orientation_day is a visit here. 40 px wide so that a player who stops a step short of the bench is counted."
+
+[node name="Shape" type="CollisionShape2D" parent="Locations/PianoSpot"]
+shape = SubResource("Area_piano")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="entrance" type="Marker2D" parent="Spawns"]
+position = Vector2(800, 624)
+metadata/facing = Vector2(0, -1)
+
+[node name="back_door" type="Marker2D" parent="Spawns"]
+position = Vector2(480, 624)
+metadata/facing = Vector2(0, -1)
+
+[node name="ExitDoor" parent="." instance=ExtResource("12_exit")]
+position = Vector2(800, 672)
+subject_id = &"door_toa_a_exit"
+prompt = "Ra ngoài"
+target_level = &"level_campus"
+target_spawn = &"toa_a_door"
+metadata/note = "On the top step of the dark granite steps (v1 0:07): out to the plaza where the player came in."
+
+[node name="BackDoor" parent="." instance=ExtResource("12_exit")]
+position = Vector2(480, 672)
+subject_id = &"door_toa_a_exit_back"
+prompt = "Ra ngoài"
+target_level = &"level_campus"
+target_spawn = &"toa_a_back_door"
+metadata/note = "The main-lobby front opening (v2 0:10-0:15): out to the campus by the back door of Tòa A (owner, chat 2026-12-06)."
+
+[node name="Stair1" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(1376, 488)
+subject_id = &"stair_toa_a_1"
+prompt = "Xem cầu thang"
+dialogue = ExtResource("d0_toa_a_upper_closed")
+marker_height = 40.0
+
+[node name="Stair2" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(904, 72)
+subject_id = &"stair_toa_a_2"
+prompt = "Xem cầu thang"
+dialogue = ExtResource("d0_toa_a_upper_closed")
+marker_height = 40.0
+
+[node name="Stair3" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(140, 488)
+subject_id = &"stair_toa_a_3"
+prompt = "Xem cầu thang"
+dialogue = ExtResource("d0_toa_a_upper_closed")
+marker_height = 40.0
+
+[node name="Pccc1" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(1432, 488)
+subject_id = &"pccc_toa_a_1"
+prompt = "Xem tủ chữa cháy"
+dialogue = ExtResource("d1_toa_a_pccc")
+marker_height = 34.0
+
+[node name="WcBack" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(1424, 72)
+subject_id = &"wc_toa_a_back"
+prompt = "Xem WC"
+dialogue = ExtResource("d2_toa_a_wc")
+marker_height = 30.0
+
+[node name="WcLobby" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(376, 488)
+subject_id = &"wc_toa_a_lobby"
+prompt = "Xem WC"
+dialogue = ExtResource("d2_toa_a_wc")
+marker_height = 30.0
+
+[node name="RoomA113" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(1160, 646)
+subject_id = &"room_toa_a_a113"
+prompt = "Xem phòng A.113"
+dialogue = ExtResource("d4_toa_a_room_a113")
+marker_height = 16.0
+
+[node name="RoomA111" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(1264, 646)
+subject_id = &"room_toa_a_a111"
+prompt = "Xem phòng A.111"
+dialogue = ExtResource("d3_toa_a_room_a111")
+marker_height = 16.0
+
+[node name="RoomA109" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(1440, 646)
+subject_id = &"room_toa_a_a109"
+prompt = "Xem phòng A.109"
+dialogue = ExtResource("d5_toa_a_room_a109")
+marker_height = 16.0
+
+[node name="RoomA118" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(704, 488)
+subject_id = &"room_toa_a_a118"
+prompt = "Xem phòng A118"
+dialogue = ExtResource("d7_toa_a_room_a118")
+marker_height = 40.0
+
+[node name="RoomA116" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(880, 488)
+subject_id = &"room_toa_a_a116"
+prompt = "Xem phòng A116"
+dialogue = ExtResource("d6_toa_a_room_a116")
+marker_height = 40.0
+
+[node name="Room123" parent="." instance=ExtResource("19_inspect")]
+position = Vector2(102, 288)
+subject_id = &"room_toa_a_123"
+prompt = "Xem phòng 123"
+dialogue = ExtResource("d8_toa_a_room_123")
+marker_height = 24.0
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations")]
+script = ExtResource("1_facade")
+level_id = &"level_toa_a"
+player = NodePath("../World/Player")
+detector = NodePath("../World/Player/InteractionDetector")
+hint_sensor = NodePath("../World/Player/InteractionHintSensor")
+locations = NodePath("../Locations")
+npcs = NodePath("../World/NPCs")
+presence = NodePath("../World/Presence")
+spawns = NodePath("../Spawns")
+exits = [NodePath("../ExitDoor"), NodePath("../BackDoor")]
+camera = NodePath("../World/Player/FloorCamera")
+minigame_entries = [NodePath("../World/Piano")]
+play_spots = [NodePath("../World/Piano")]
+decorations = [NodePath("../World/XmasDecor")]
+metadata/note = "What the shell (game.tscn) binds to when the player is on Tòa A tầng 1. exits[0] is the way out to the plaza; exits[1] the back door."
