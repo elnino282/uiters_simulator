@@ -25,6 +25,9 @@ signal piano_clap_submitted(peer_id: int, pianist_id: int)
 ## Client side: a member nearby finished a song, and a member claps for it.
 signal piano_finished_received(pianist_id: int)
 signal piano_clap_received(pianist_id: int, clapper_id: int)
+## Song tấu (PD-095): a member asks (PianoDuet.Ask; server side), and the server tells (PianoDuet.Tell; client side).
+signal piano_duet_asked(peer_id: int, what: int, song_key: String)
+signal piano_duet_received(what: int, other_id: int, other_name: String, song_key: String)
 ## Client side: a message of the room (the player's own included), or a system line.
 signal chat_received(sender_id: int, display_name: String, text: String)
 signal system_received(text: String)
@@ -140,6 +143,14 @@ func send_piano_notes(notes: PackedInt32Array) -> void:
 	_submit_piano_notes.rpc_id(1, notes)
 
 
+func send_piano_duet(what: int, song_key: String) -> void:
+	_submit_piano_duet.rpc_id(1, what, song_key)
+
+
+func deliver_piano_duet(peer_id: int, what: int, other_id: int, other_name: String, song_key: String) -> void:
+	_piano_duet.rpc_id(peer_id, what, other_id, other_name, song_key)
+
+
 func send_piano_clap(pianist_id: int) -> void:
 	_submit_piano_clap.rpc_id(1, pianist_id)
 
@@ -197,3 +208,14 @@ func _piano_finished(pianist_id: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _piano_clap(pianist_id: int, clapper_id: int) -> void:
 	piano_clap_received.emit(pianist_id, clapper_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _submit_piano_duet(what: int, song_key: String) -> void:
+	if multiplayer.is_server():
+		piano_duet_asked.emit(multiplayer.get_remote_sender_id(), what, song_key)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _piano_duet(what: int, other_id: int, other_name: String, song_key: String) -> void:
+	piano_duet_received.emit(what, other_id, other_name, song_key)

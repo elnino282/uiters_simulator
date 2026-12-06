@@ -27,6 +27,8 @@ var _sessions: Dictionary[int, Dictionary] = {}
 var blocked: Callable = func(_a: int, _b: int) -> bool: return false
 ## pianist peer → {until: seconds, clapped: {peer: true}}: a song just finished.
 var _applause: Dictionary[int, Dictionary] = {}
+## Song tấu (PD-095): the guest's peer → the host's, whose session carries the notes of both to the people nearby.
+var _guests: Dictionary[int, int] = {}
 var _limit := RateLimit.new(NetRoom.PIANO_SEND_RATE * 2.0, BURST)
 
 
@@ -60,11 +62,33 @@ func session(peer_id: int, playing: bool, at_ms: int, song_key: String, code: St
 
 ## A pianist sounded notes: [t_ms, midi, …]. Dropped unless a session is playing, the batch is small and not too soon.
 func notes(peer_id: int, batch: PackedInt32Array, code: String) -> void:
-	if not is_playing(peer_id) or str(_sessions[peer_id].code) != code or batch.is_empty() or batch.size() % 2 != 0 \
+	var pianist: int = _guests.get(peer_id, peer_id)
+	if not is_playing(pianist) or str(_sessions[pianist].code) != code or batch.is_empty() or batch.size() % 2 != 0 \
 			or batch.size() > NetRoom.PIANO_BATCH_NOTES * 2 or not _limit.allow(peer_id, float(clock.call())):
 		return
-	for listener in _listeners(peer_id):
-		lobby.room(code).deliver_piano_notes(listener, peer_id, batch)
+	for listener in _listeners(pianist):
+		if listener != peer_id:
+			lobby.room(code).deliver_piano_notes(listener, pianist, batch)
+	if pianist != peer_id:
+		lobby.room(code).deliver_piano_notes(pianist, peer_id, batch)
+
+
+## A Song tấu starts (ServerPianoDuet): the people nearby hear it as the host's play, with the notes of both.
+func begin_duet(host: int, guest: int, song_key: String, at_ms: int) -> void:
+	var code := str(room_of.call(host))
+	_sessions[host] = {"code": code, "key": song_key, "at_ms": at_ms, "since": float(clock.call()), "playing": true, "guest": guest}
+	_guests[guest] = host
+	for listener in _listeners(host):
+		if listener != guest:
+			lobby.room(code).deliver_piano_session(listener, host, true, at_ms, song_key)
+
+
+## One of a Song tấu stopped: the host's ends it for the people nearby.
+func end_duet(peer_id: int) -> void:
+	_guests.erase(peer_id)
+	if _sessions.has(peer_id) and _sessions[peer_id].has("guest"):
+		_guests.erase(int(_sessions[peer_id].guest))
+		session(peer_id, false, 0, str(_sessions[peer_id].key), str(_sessions[peer_id].code))
 
 
 ## The server saved a round (ServerScores.round_recorded): a piano song finished, the people nearby may clap.

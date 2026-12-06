@@ -49,6 +49,8 @@ signal piano_notes_received(peer_id: int, notes: PackedInt32Array)
 ## A member nearby finished a song, and a member (maybe this one) claps for a pianist (maybe this one; PD-094).
 signal piano_finished_received(pianist_id: int)
 signal piano_clap_received(pianist_id: int, clapper_id: int)
+## Song tấu (PD-095): what the server tells (PianoDuet.Tell).
+signal piano_duet_received(what: int, other_id: int, other_name: String, song_key: String)
 ## This client went into another level (set_level): the plays heard in the old one are out of earshot.
 signal level_changed(level: StringName)
 ## A minigame round's answer: {saved, score, best, new_record, rank_week, items} or {saved: false, reason}.
@@ -277,6 +279,12 @@ func send_piano_clap(pianist_id: int) -> void:
 		room.send_piano_clap(pianist_id)
 
 
+## Song tấu (PD-095): asks the server (PianoDuet.Ask).
+func send_piano_duet(what: int, song_key: String = "") -> void:
+	if room != null and is_online():
+		room.send_piano_duet(what, song_key)
+
+
 ## Tells the room whether the player is inside an interior (hidden for the others, no positions sent).
 func set_away(on: bool) -> void:
 	set_level(PRIVATE_LEVEL if on else &"")
@@ -416,6 +424,7 @@ func _on_joined(code: String, joined_room: NetRoom) -> void:
 		room.piano_notes_received.connect(piano_notes_received.emit)
 		room.piano_finished_received.connect(piano_finished_received.emit)
 		room.piano_clap_received.connect(piano_clap_received.emit)
+		room.piano_duet_received.connect(piano_duet_received.emit)
 	room_joined.emit(code)
 
 
