@@ -3,14 +3,14 @@
   "asset_id": "uit_parking_props_v01",
   "kind": "prop",
   "status": "review",
-  "description": "Atlas of parking props: guard desk, white cabinet, standing fan, fire extinguisher, warning triangle, plastic chair, blue and white umbrella, white pipe barrier, red and white rails, guard cabin (video 1, 0:03-0:15 and 2:24-2:39), parking fee machine (owner's photo, 2026-12-05).",
+  "description": "Atlas of parking props: guard desk, white cabinet, standing fan, fire extinguisher, warning triangle, plastic chair, blue and white umbrella, white pipe barrier, red and white rails, guard cabin (video 1, 0:03-0:15 and 2:24-2:39), parking fee machine (owner's photo, 2026-12-05); all at their real size beside the 1.7 m player (character scale, owner 2026-12-06).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
     "width": 160,
-    "height": 73,
+    "height": 105,
     "frame_width": 160,
-    "frame_height": 73
+    "frame_height": 105
   },
   "campus_verified": false,
   "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced.",
@@ -22,9 +22,9 @@
       "role": "production",
       "dimensions": {
         "width": 160,
-        "height": 73,
+        "height": 105,
         "frame_width": 160,
-        "frame_height": 73
+        "frame_height": 105
       },
       "transparency": true
     }

@@ -12,6 +12,8 @@ Sizes: plans follow the layout (about 10-12.5 px per metre); what people stand n
 character scale (the player is ~29 px = 1.7 m, ~17 px/m; STYLE_GUIDE, Building and character ratio):
 - motorbikes 32 px long (owner's reference photos, 2026-12-05);
 - eave heights: every roof people walk under 48 (about 1.65 x the player), shade net 60;
+- props at their real size: guard desk 1.0 m high, cabinet 1.2 m, standing fan 1.25 m, umbrella 2.4 m, guard cabin
+  walls 2.35 m, sign board up to 2.1 m, fee machine 1.5 m, barriers 1 m, the tall white wall about 6 m (102 px);
 - roofs are drawn as their plan shifted up by the eave height; the scenes place them so.
 """
 import json
@@ -637,46 +639,6 @@ def bikes() -> tuple[np.ndarray, dict]:
 
 # ---------------------------------------------------------------------------------------------------------- props
 
-DESK = [  # guard desk with a white top (0:12)
-    "aaaaaaaaaaaaaa",
-    "awwwwwwwwwwwwa",
-    "a333333333333a",
-    "aaaaaaaaaaaaaa",
-    ".a2a......a2a.",
-    ".a2a......a2a.",
-    ".a1a......a1a.",
-    ".aaa......aaa.",
-]
-CABINET = [  # white cabinet (0:12)
-    "aaaaaaaaaa",
-    "awwwwwwwwa",
-    "aaaaaaaaaa",
-    "aw3ww3w3wa",
-    "aw3ww3w3wa",
-    "aw3wwaw3wa",
-    "aw3ww3w3wa",
-    "aw3ww3w3wa",
-    "aw3ww3w3wa",
-    "aw3ww3w3wa",
-    "a33333333a",
-    "aaaaaaaaaa",
-]
-FAN = [  # standing fan (0:12)
-    ".aaaaa.",
-    "a3s3s3a",
-    "as3a3sa",
-    "a3s3s3a",
-    ".aaaaa.",
-    "...a...",
-    "..a2a..",
-    "..a2a..",
-    "..a2a..",
-    "..a2a..",
-    "..a2a..",
-    ".aa2aa.",
-    "a22222a",
-    "aaaaaaa",
-]
 EXTINGUISHER = [  # red fire extinguisher (lane, guard post)
     "..aa..",
     ".a1aa.",
@@ -705,51 +667,33 @@ TRIANGLE = [  # red-bordered warning triangle on a short post (0:12)
     "...a1a...",
     "..aaaaa..",
 ]
-SIGN = [  # orange "KHU VỰC KHÔNG ĐẬU XE" board on a red pole (0:03); text only in the close-up
-    "aaaaaaaaaaaaaaaa",
-    "aooooooooooooooa",
-    "aoRRRRRRRRRRRRRa",
-    "aoRwwwRwwwwRwwRa",
-    "aoRRRRRRRRRRRRRa",
-    "aoRwwwwRwwwwwRRa",
-    "aoRRRRRRRRRRRRRa",
-    "arrrrrrrrrrrrrra",
-    "aaaaaaaaaaaaaaaa",
-    "......aRa.......",
-    "......aRa.......",
-    "......awa.......",
-    "......aRa.......",
-    "......aRa.......",
-    "......awa.......",
-    "......aRa.......",
-    "......aRa.......",
-    "......awa.......",
-    "......aRa.......",
-    "......ara.......",
-    ".....aaaaa......",
-]
-KIOSK = [  # parking fee machine (owner's photo, 2026-12-05): grey steel cabinet, monitor, keyboard, drawers, doors
-    "..aaaaaaaa..",
-    "..adccdcda..",
-    "..acdcccda..",
-    "..adccdcda..",
-    "..aaaaaaaa..",
-    "....a22a....",
-    "aaaaaaaaaaaa",
-    "awwwwwwwwwwa",
-    "aw3ssssss33a",
-    "aaaaaaaaaaaa",
-    "aw333333333a",
-    "aw3333s3333a",
-    "a2222222222a",
-    "aw3333s3333a",
-    "a2222222222a",
-    "aw333a33333a",
-    "aw333a33333a",
-    "aw3s3a3s333a",
-    "aw333a33333a",
-    "a2222a22222a",
-    "aaaaaaaaaaaa",
+KIOSK = [  # parking fee machine (owner's photo, 2026-12-05): monitor on a stem over a grey steel cabinet, 0.8 x 1.5 m
+    "..aaaaaaaaaa..",
+    "..adccdccdca..",
+    "..acdccdcdca..",
+    "..adccdccdca..",
+    "..acdcccdcca..",
+    "..aaaaaaaaaa..",
+    "......a22a....",
+    "......a22a....",
+    "aaaaaaaaaaaaaa",
+    "awwwwwwwwwwwwa",
+    "aw3ssssssss33a",
+    "aaaaaaaaaaaaaa",
+    "aw33333333333a",
+    "aw33333s33333a",
+    "a222222222222a",
+    "aw33333s33333a",
+    "a222222222222a",
+    "aw33333a33333a",
+    "aw33333a33333a",
+    "aw3s333a3s333a",
+    "aw33333a33333a",
+    "aw33333a33333a",
+    "aw33333a33333a",
+    "a222222a22222a",
+    "a111111a11111a",
+    "aaaaaaaaaaaaaa",
 ]
 CHAIR = [  # blue plastic stool (guard post 2:36)
     "aaaaaaa",
@@ -763,61 +707,117 @@ CHAIR = [  # blue plastic stool (guard post 2:36)
 ]
 
 
+def box(w: int, d: int, h: int, top: str, front: str, edge: str) -> np.ndarray:
+    """A plain box in the 3/4 projection: its plan w x d on top, its south face h high below; 1 px canvas margin."""
+    a = canvas(w + 2, d + h + 2)
+    rect(a, 1, 1, w, d, top)
+    rect(a, 1, d + 1, w, d + h, front)
+    rect(a, 1, d + 1, w, d + 1, edge)
+    return a
+
+
+def desk() -> np.ndarray:
+    """Guard desk with a white top (0:12, stand-up height): 1.2 x 0.5 m top, 1.0 m high -> 20 x 8, front 17."""
+    w, d, h = 20, 8, 17
+    a = canvas(w + 2, d + h + 2)
+    rect(a, 1, 1, w, d, "n4"); rect(a, 1, d, w, d, "n3")                 # top
+    rect(a, 1, d + 1, w, d + 3, "n3"); rect(a, 1, d + 3, w, d + 3, "n2")   # apron
+    for x in (2, w - 2):                                                   # legs
+        rect(a, x, d + 4, x + 1, d + h, "n2"); px(a, x, d + 4, "n3")
+    rect(a, 4, d + 10, w - 3, d + 10, "n1")                               # foot rail
+    return outline(a)
+
+
+def cabinet() -> np.ndarray:
+    """White two-door cabinet of checkpoint 1 (0:12): 0.8 x 0.4 m, 1.2 m high -> 14 x 7, front 20."""
+    w, d, h = 14, 7, 20
+    a = box(w, d, h, "n4", "n4", "n3")
+    rect(a, 1, d + 2, 2, d + h, "n4"); rect(a, w - 1, d + 2, w, d + h, "n3")
+    rect(a, w // 2 + 1, d + 3, w // 2 + 1, d + h - 3, "n3")              # door gap
+    px(a, w // 2, d + 10, "ink2"); px(a, w // 2 + 2, d + 10, "ink2")      # handles
+    rect(a, 1, d + h - 1, w, d + h, "n3")                                  # plinth
+    return outline(a)
+
+
+def fan() -> np.ndarray:
+    """Standing fan (0:12): 1.25 m high, a 0.5 m grille head -> 11 x 22."""
+    w, h = 11, 21
+    a = canvas(w + 2, h + 2)
+    cx, cy = w // 2 + 1, 5
+    disc(a, cx, cy, 4.6, "n3")
+    disc(a, cx, cy, 3.4, "n2")
+    for dx, dy in ((-2, -1), (2, 1), (-1, 2), (1, -2)):
+        px(a, cx + dx, cy + dy, "cool2")
+    px(a, cx, cy, "ink2")
+    rect(a, cx, cy + 5, cx, h - 1, "n2"); px(a, cx, cy + 5, "n3")         # pole
+    rect(a, cx - 4, h - 1, cx + 4, h, "n2"); rect(a, cx - 4, h, cx + 4, h, "n1")   # round base
+    return outline(a)
+
+
 def umbrella() -> np.ndarray:
-    """Blue-and-white market umbrella of the guard post (2:36): 30 px canopy on a pole; ground line = last row."""
-    w = 30
-    a = canvas(w, 30)
-    for y in range(0, 9):
-        half = 4 + y * 11 // 8
-        for x in range(w // 2 - half, w // 2 + half + 1):
-            seg = ((x - w // 2) * 6 // (half + 1)) % 2
+    """Blue-and-white market umbrella of the guard post (2:36): 2.4 m across, 2.4 m high -> 41 x 41."""
+    w, top, h = 41, 13, 40
+    a = canvas(w + 2, h + 2)
+    cx = w // 2 + 1
+    for y in range(top):
+        half = 3 + (y * (w // 2 - 3)) // (top - 2) if y < top - 1 else w // 2
+        half = min(half, w // 2)
+        for x in range(cx - half, cx + half + 1):
+            seg = ((x - cx) * 8 // (half + 1)) % 2
             c = "n4" if seg == 0 else "uit2"
-            if y >= 7:
+            if y >= top - 3:
                 c = "n3" if seg == 0 else "uit1"
-            px(a, x, y, c)
+            px(a, x, y + 1, c)
+    for x in range(cx - w // 2, cx + w // 2 + 1, 4):                     # scalloped hem
+        px(a, x, top + 1, "uit1" if ((x - cx) // 4) % 2 else "n3")
     a = outline(a)
-    rect(a, 14, 10, 15, 28, "ink"); px(a, 14, 11, "n2")
-    rect(a, 12, 28, 17, 29, "ink"); rect(a, 13, 28, 16, 28, "n1")
+    rect(a, cx - 1, top + 2, cx, h - 1, "ink"); px(a, cx - 1, top + 3, "n2")
+    rect(a, cx - 3, h - 1, cx + 2, h, "ink"); rect(a, cx - 2, h - 1, cx + 1, h - 1, "n1")
     return a
 
 
 def pipe_barrier() -> np.ndarray:
-    """White pipe-frame barrier (0:12), swung open along the road edge: 34 x 12 side view."""
-    a = canvas(34, 12)
-    for x0, x1 in ((1, 32),):
-        rect(a, x0, 1, x1, 1, "n4"); rect(a, x0, 6, x1, 6, "n4")
+    """White pipe-frame barrier (0:12), swung open along the road edge: 34 long, about 1.05 m high (18 px)."""
+    a = canvas(34, 19)
+    for y in (1, 8):
+        rect(a, 1, y, 32, y, "n4")
     for x in (1, 11, 22, 32):
-        rect(a, x, 1, x, 9, "n4")
-    for x in range(2, 32, 4):
-        px(a, x, 3, "n3")
+        rect(a, x, 1, x, 16, "n4")
+    for x in range(3, 32, 4):
+        px(a, x, 4, "n3"); px(a, x, 12, "n3")
     a = outline(a)
-    rect(a, 0, 10, 2, 11, "ink"); rect(a, 31, 10, 33, 11, "ink")
+    rect(a, 0, 17, 2, 18, "ink"); rect(a, 31, 17, 33, 18, "ink")
     return a
 
 
 def rail_ew() -> np.ndarray:
-    """Movable red-and-white barrier (rào đỏ-trắng), side view along an east-west line: 26 x 12."""
-    a = canvas(26, 12)
+    """Movable red-and-white barrier (rào đỏ-trắng, 0:12, 2:00), side view along an east-west line: 26 long,
+    about 1 m high (17 px)."""
+    a = canvas(26, 19)
     for x in range(1, 25):
         c = "warm2" if (x // 4) % 2 == 0 else "n4"
         px(a, x, 1, c); px(a, x, 2, "warm1" if c == "warm2" else "n3")
     for x in range(2, 24, 3):
-        rect(a, x, 3, x, 7, "n4" if (x // 3) % 2 else "warm2")
-    rect(a, 1, 1, 1, 9, "warm1"); rect(a, 24, 1, 24, 9, "warm1")
+        rect(a, x, 3, x, 13, "n4" if (x // 3) % 2 else "warm2")
+    rect(a, 1, 13, 24, 13, "warm1")
+    rect(a, 1, 1, 1, 16, "warm1"); rect(a, 24, 1, 24, 16, "warm1")
     a = outline(a)
-    rect(a, 0, 10, 4, 11, "ink"); rect(a, 21, 10, 25, 11, "ink")
+    rect(a, 0, 17, 4, 18, "ink"); rect(a, 21, 17, 25, 18, "ink")
     return a
 
 
 def rail_ns() -> np.ndarray:
-    """The same barrier standing along a north-south line (plan 24 px long, 8 high): top rail shows as a vertical bar."""
-    a = canvas(6, 34)
+    """The same barrier standing along a north-south line (plan 24 px long, 17 high): the top rail shows as a vertical
+    bar, the south end frame below it."""
+    a = canvas(6, 43)
     for y in range(1, 25):
         c = "warm2" if (y // 4) % 2 == 0 else "n4"
         px(a, 2, y, c); px(a, 3, y, "warm1" if c == "warm2" else "n3")
-    rect(a, 2, 25, 3, 31, "warm1")
+    rect(a, 2, 25, 3, 40, "warm1")
+    for y in range(28, 40, 4):
+        rect(a, 2, y, 3, y + 1, "n4")
     a = outline(a)
-    rect(a, 0, 32, 5, 33, "ink")
+    rect(a, 0, 41, 5, 42, "ink")
     return a
 
 
@@ -843,21 +843,25 @@ def drain() -> np.ndarray:
 
 
 def cabin() -> np.ndarray:
-    """Guard cabin under checkpoint 2's roof: plan 18 x 14, walls 22 high; white walls, a glass window and a door."""
-    w, d, h = 18, 14, 22
+    """Guard cabin under checkpoint 2's roof (0:45-0:53): plan 24 x 20 (1.4 x 1.2 m), walls 40 high (2.35 m, under
+    the 48 px eave); white walls, a glass window and a door."""
+    w, d, h = 24, 20, 40
     a = canvas(w + 2, d + h + 2)
-    rect(a, 1, 1, w, d, "n2"); rect(a, 1, 1, w, 1, "n3")                # roof top
+    rect(a, 1, 1, w, d, "n2"); rect(a, 1, 1, w, 1, "n3")                 # roof top
     rect(a, 1, d + 1, w, d + h, "n4")                                    # south wall
-    rect(a, 1, d + 1, w, d + 1, "n3")
-    rect(a, 3, d + 4, 10, d + 11, "cool1"); rect(a, 3, d + 4, 10, d + 4, "cool3"); px(a, 4, d + 5, "cool3")
-    rect(a, 12, d + 6, 16, d + h, "n3"); px(a, 13, d + 14, "ink2")
+    rect(a, 1, d + 1, w, d + 2, "n3")
+    rect(a, 3, d + 9, 12, d + 22, "cool1"); rect(a, 3, d + 9, 12, d + 9, "cool3")      # window
+    px(a, 4, d + 10, "cool3"); px(a, 5, d + 11, "cool3")
+    rect(a, 3, d + 23, 12, d + 23, "n3")                                 # sill
+    rect(a, 15, d + 10, 21, d + h, "n3"); rect(a, 15, d + 10, 21, d + 10, "n2")         # door
+    px(a, 16, d + 26, "ink2")
     rect(a, 1, d + h - 1, w, d + h, "n3")
     return outline(a)
 
 
 def props() -> tuple[np.ndarray, dict]:
     items = {
-        "desk": rows(DESK), "cabinet": rows(CABINET), "fan": rows(FAN), "extinguisher": rows(EXTINGUISHER),
+        "desk": desk(), "cabinet": cabinet(), "fan": fan(), "extinguisher": rows(EXTINGUISHER),
         "triangle": rows(TRIANGLE), "chair": rows(CHAIR), "umbrella": umbrella(), "pipe_barrier": pipe_barrier(),
         "rail_ew": rail_ew(), "rail_ns": rail_ns(), "cabin": cabin(),
         "kiosk": rows(KIOSK),                                    # last, so the regions above never move
@@ -885,7 +889,21 @@ def pack(items: dict) -> tuple[np.ndarray, dict]:
 
 
 def sign() -> np.ndarray:
-    return rows(SIGN)
+    """Orange "KHU VỰC KHÔNG ĐẬU XE" board on a red-and-white pole (0:03): board 18 x 11 (1.05 x 0.65 m) from 1.45 to
+    2.1 m; the text is only legible in the close-up."""
+    w, bh, h = 18, 11, 36
+    a = canvas(w, h + 1)
+    rect(a, 0, 0, w - 1, bh - 1, "ink"); rect(a, 1, 1, w - 2, bh - 2, "warm3")
+    rect(a, 2, 2, w - 3, bh - 3, "warm2"); rect(a, 2, bh - 3, w - 3, bh - 3, "warm1")
+    for y, spans in ((4, ((3, 5), (7, 10), (12, 14))), (6, ((3, 7), (9, 13)))):
+        for x0, x1 in spans:
+            rect(a, x0, y, x1, y, "n4")
+    cx = w // 2 - 1
+    rect(a, cx - 1, bh, cx + 1, h - 1, "ink"); rect(a, cx, bh, cx, h - 1, "warm2")
+    for y in range(bh + 3, h - 1, 6):
+        rect(a, cx, y, cx, y + 2, "n4")
+    rect(a, cx - 2, h - 1, cx + 2, h, "ink")
+    return a
 
 
 # Close-up lettering: 7 px capitals of building_kit/sign_font where they exist, the rest drawn here (K, V, X and the
@@ -1032,15 +1050,17 @@ def wall_top() -> np.ndarray:
 
 
 def wall_end() -> np.ndarray:
-    """South end face of the tall white wall: 8 x 61 (wall about 6 m high), weathered, with two vent slots."""
-    h = 60
+    """South end face of the tall white wall: 8 x 103 (about 6 m high at character scale), weathered, with vent
+    slots."""
+    h = 102
     a = canvas(8, h + 1)
     rect(a, 0, 0, 7, h, "ink"); rect(a, 1, 1, 6, h - 1, "n3"); rect(a, 1, 1, 2, h - 1, "n4")
     yy, xx = np.mgrid[0:h + 1, 0:8]
     inner = (xx >= 1) & (xx <= 6) & (yy >= 1) & (yy < h)
     a[inner & (hash01(xx, yy, 21) < 0.08)] = P["n2"]
     a[inner & (yy > h - 12) & (hash01(xx, yy, 22) < 0.25)] = P["n2"]
-    rect(a, 3, 8, 4, 10, "ink2"); rect(a, 3, 20, 4, 22, "ink2")
+    for y in (10, 26, 42):
+        rect(a, 3, y, 4, y + 2, "ink2")
     return a
 
 
@@ -1115,7 +1135,7 @@ def main() -> None:
 
 def scale_sheet() -> None:
     """Scale review: the player (paperdoll v03 body, jeans, hoodie, short hair; ~29 px = 1.7 m) beside every bike
-    view of each model and the 48 / 60 px posts, all standing on one ground line."""
+    view of each model, the 48 / 60 px posts, the props and the tall wall's end, all standing on one ground line."""
     doll_dir = ROOT / "game/assets/characters/char_paperdoll_v03"
     doll = Image.new("RGBA", (24, 32))
     for layer in ("body", "bottom_jeans", "top_hoodie", "hair_short"):
@@ -1128,7 +1148,12 @@ def scale_sheet() -> None:
                 items += [(to_rgba(outline(pad(side_view(model, way, f)))), 1) for f in ("e", "w")]
             items += [(to_rgba(outline(pad(rear_view(model, way)))), 0), (to_rgba(outline(pad(front_view(model, way)))), 0)]
     items += [(doll, 1), (to_rgba(post(48)), 0), (to_rgba(post(60)), 0)]
-    ground = 64
+    items.append((doll, 1))
+    for draw in (desk, cabinet, fan, lambda: rows(EXTINGUISHER), lambda: rows(TRIANGLE), lambda: rows(CHAIR), umbrella,
+                 pipe_barrier, rail_ew, rail_ns, cabin, lambda: rows(KIOSK), sign):
+        items.append((to_rgba(draw()), 0))
+    items += [(doll, 1), (to_rgba(wall_end()), 0)]
+    ground = 106
     x, y, rows_h = 4, 0, ground + 6
     places = []
     for im, below in items:

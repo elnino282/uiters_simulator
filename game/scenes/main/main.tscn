@@ -4171,7 +4171,8 @@ shape = SubResource("RectangleShape2D_boundary_4")
 [node name="WestBank" type="Node2D" parent="World/Boundary"]
 z_index = -1
 texture_filter = 1
-metadata/note = "West side of the bend and the lane after the owner's video: the railing on the bend, the bank (ta-luy) along L1-L2 and the tall white wall along L3-L4. Display only: the map edge blocker Edge0 stops the player; the strips follow its slanted inner face."
+metadata/wall_px = 102
+metadata/note = "West side of the bend and the lane after the owner's video: the railing on the bend, the bank (ta-luy) along L1-L2 and the tall white wall along L3-L4 (wall_px high, about 6 m at character scale). Display only: the map edge blocker Edge0 stops the player; the strips follow its slanted inner face."
 
 [node name="BendRailInk" type="Line2D" parent="World/Boundary/WestBank"]
 points = PackedVector2Array(-2065, -1760, -2079, -1756, -2093, -1752, -2107, -1745, -2119, -1738, -2131, -1729, -2142, -1719, -2152, -1707, -2160, -1695, -2168, -1682, -2173, -1669, -2178, -1654, -2181, -1640, -2182, -1625, -2182, -1620)
@@ -4196,11 +4197,11 @@ uv = PackedVector2Array(0, 0, 24, 0, 24, 852, 0, 852)
 texture_filter = 1
 texture_repeat = 2
 texture = ExtResource("p31_tex_wall_top")
-polygon = PackedVector2Array(-2173, -813, -2165, -813, -2153, -183, -2161, -183)
+polygon = PackedVector2Array(-2173, -862, -2165, -862, -2153, -232, -2161, -232)
 uv = PackedVector2Array(0, 0, 8, 0, 8, 630, 0, 630)
 
 [node name="WallEnd" type="Sprite2D" parent="World/Boundary/WestBank"]
-position = Vector2(-2161, -190)
+position = Vector2(-2161, -232)
 texture = ExtResource("p31_tex_wall_end")
 centered = false
 
@@ -5906,7 +5907,7 @@ position = Vector2(-2064, -262)
 position = Vector2(-2066, -248)
 
 [node name="Chair" parent="World/Landscape/Parking/Lane/L4" instance=ExtResource("p31_chair")]
-position = Vector2(-2078, -246)
+position = Vector2(-2081, -246)
 
 [node name="Extinguisher" parent="World/Landscape/Parking/Lane/L4" instance=ExtResource("p31_extinguisher")]
 position = Vector2(-2082, -262)
@@ -7169,11 +7170,11 @@ metadata/note = "West of the hall's north way in (its west aisle). Origin = grou
 
 [node name="Sprite2D" type="Sprite2D" parent="World/Landscape/Parking/RoadSide/HallNorthWest"]
 texture_repeat = 2
-position = Vector2(0, -11)
+position = Vector2(0, -18)
 texture = ExtResource("p31_tex_rail_run")
 centered = false
 region_enabled = true
-region_rect = Rect2(0, 0, 16, 12)
+region_rect = Rect2(0, 0, 16, 19)
 
 [node name="Footprint" type="CollisionShape2D" parent="World/Landscape/Parking/RoadSide/HallNorthWest"]
 position = Vector2(8, -1)
@@ -7189,11 +7190,11 @@ metadata/art_status = "draft"
 
 [node name="Sprite2D" type="Sprite2D" parent="World/Landscape/Parking/RoadSide/HallNorthEast"]
 texture_repeat = 2
-position = Vector2(0, -11)
+position = Vector2(0, -18)
 texture = ExtResource("p31_tex_rail_run")
 centered = false
 region_enabled = true
-region_rect = Rect2(0, 0, 64, 12)
+region_rect = Rect2(0, 0, 64, 19)
 
 [node name="Footprint" type="CollisionShape2D" parent="World/Landscape/Parking/RoadSide/HallNorthEast"]
 position = Vector2(32, -1)
@@ -7219,11 +7220,11 @@ metadata/note = "Along the strip's road side; the way in is its east end, by Kio
 
 [node name="Sprite2D" type="Sprite2D" parent="World/Landscape/Parking/RoadSide/StripNorth"]
 texture_repeat = 2
-position = Vector2(0, -11)
+position = Vector2(0, -18)
 texture = ExtResource("p31_tex_rail_run")
 centered = false
 region_enabled = true
-region_rect = Rect2(0, 0, 956, 12)
+region_rect = Rect2(0, 0, 956, 19)
 
 [node name="Footprint" type="CollisionShape2D" parent="World/Landscape/Parking/RoadSide/StripNorth"]
 position = Vector2(478, -1)

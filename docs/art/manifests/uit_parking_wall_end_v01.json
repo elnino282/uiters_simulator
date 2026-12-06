@@ -3,14 +3,14 @@
   "asset_id": "uit_parking_wall_end_v01",
   "kind": "prop",
   "status": "review",
-  "description": "South end face of the tall white west wall with its vent holes, 8x61.",
+  "description": "South end face of the tall white west wall with its vent holes, 8x103: about 6 m at character scale, above the 60 px shade net (owner, 2026-12-06).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
     "width": 8,
-    "height": 61,
+    "height": 103,
     "frame_width": 8,
-    "frame_height": 61
+    "frame_height": 103
   },
   "campus_verified": false,
   "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced.",
@@ -22,9 +22,9 @@
       "role": "production",
       "dimensions": {
         "width": 8,
-        "height": 61,
+        "height": 103,
         "frame_width": 8,
-        "frame_height": 61
+        "frame_height": 103
       },
       "transparency": false
     }

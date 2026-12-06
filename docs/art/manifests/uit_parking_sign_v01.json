@@ -3,14 +3,14 @@
   "asset_id": "uit_parking_sign_v01",
   "kind": "prop",
   "status": "review",
-  "description": "Orange 'no parking' sign on a red post, 16x21, without legible text (video 1, 0:10).",
+  "description": "Orange 'no parking' sign on a red post, 18x37: board up to 2.1 m at character scale, without legible text (video 1, 0:10).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
-    "width": 16,
-    "height": 21,
-    "frame_width": 16,
-    "frame_height": 21
+    "width": 18,
+    "height": 37,
+    "frame_width": 18,
+    "frame_height": 37
   },
   "campus_verified": false,
   "provenance": "Code-drawn with Python + numpy + Pillow by Claude Code at the owner's request (2026-12-05); no image model and no paid API. Source: game/art_source/uit_parking_v01/draw_parking_v01.py. Palette upl_core_v1 plus the owner-approved paint extension upl_paint_v1 (game/art_source/palettes/upl_paint_v1.json), binary alpha. After the owner's parking videos (stills in game/references/uit_parking_video_v01/); nothing traced.",
@@ -21,10 +21,10 @@
       "path": "game/assets/campus/parking/uit_parking_sign_v01.png",
       "role": "production",
       "dimensions": {
-        "width": 16,
-        "height": 21,
-        "frame_width": 16,
-        "frame_height": 21
+        "width": 18,
+        "height": 37,
+        "frame_width": 18,
+        "frame_height": 37
       },
       "transparency": true
     }

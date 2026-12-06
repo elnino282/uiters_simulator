@@ -11,14 +11,14 @@ collision_layer = 2
 collision_mask = 0
 metadata/asset_id = "uit_parking_props_v01"
 metadata/art_status = "draft"
-metadata/note = "Movable red and white barrier along a north-south line, 24 px long. Origin = ground point of its south end."
+metadata/note = "Movable red and white barrier along a north-south line, 24 px long, about 1 m high. Origin = ground point of its south end."
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("1_tex")
 centered = false
-offset = Vector2(-3, -33)
+offset = Vector2(-3, -42)
 region_enabled = true
-region_rect = Rect2(152, 0, 6, 34)
+region_rect = Rect2(27, 43, 6, 43)
 
 [node name="Footprint" type="CollisionShape2D" parent="."]
 position = Vector2(0, -12)
