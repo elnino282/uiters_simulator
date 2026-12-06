@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 102,
+    "approved": 173,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 137
+    "review": 66
   },
   "assets": [
     {
@@ -2698,12 +2698,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/a_frame_sign.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_a_frame_sign_v01.json"
     },
     {
@@ -2737,12 +2737,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/armchair.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_armchair_v01.json"
     },
     {
@@ -2776,12 +2776,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/bench_stone.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_bench_stone_v01.json"
     },
     {
@@ -2815,12 +2815,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/bins_black.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_bins_black_v01.json"
     },
     {
@@ -2854,12 +2854,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/blackboard.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_blackboard_v01.json"
     },
     {
@@ -2893,12 +2893,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/column_blue.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_column_blue_v01.json"
     },
     {
@@ -2932,12 +2932,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/directory_board.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_directory_board_v01.json"
     },
     {
@@ -2971,12 +2971,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/long_table_set.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_long_table_set_v01.json"
     },
     {
@@ -3010,12 +3010,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/mailbox_cabinet.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_mailbox_cabinet_v01.json"
     },
     {
@@ -3049,12 +3049,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/orchid_pot.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_orchid_pot_v01.json"
     },
     {
@@ -3088,12 +3088,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/toa_a_f1.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_piano_bench_v01.json"
     },
     {
@@ -3127,12 +3127,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/toa_a_f1.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_piano_v01.json"
     },
     {
@@ -3166,12 +3166,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/poster_stand.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_poster_stand_v01.json"
     },
     {
@@ -3205,12 +3205,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/reception_counter.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_reception_counter_v01.json"
     },
     {
@@ -3244,12 +3244,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/props/standee.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_a_standee_v01.json"
     },
     {
@@ -3283,12 +3283,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/car_blue.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_b_car_blue_v01.json"
     },
     {
@@ -3322,12 +3322,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/car_cream.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_b_car_cream_v01.json"
     },
     {
@@ -3361,12 +3361,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/cctv_desk.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_b_cctv_desk_v01.json"
     },
     {
@@ -3400,12 +3400,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/column_b.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_b_column_v01.json"
     },
     {
@@ -3439,12 +3439,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/elevator_unit.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_b_elevator_v01.json"
     },
     {
@@ -3478,12 +3478,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/fire_pccc_set.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_b_fire_pccc_v01.json"
     },
     {
@@ -3517,12 +3517,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/stair_gate_down.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_b_stair_down_v01.json"
     },
     {
@@ -3556,12 +3556,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/stair_gate_up.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_b_stair_gate_v01.json"
     },
     {
@@ -3595,12 +3595,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/bench_blue.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_bench_blue_v01.json"
     },
     {
@@ -3634,12 +3634,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/bench_white.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_bench_white_v01.json"
     },
     {
@@ -3673,12 +3673,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/column_cyan.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_column_cyan_v01.json"
     },
     {
@@ -3712,12 +3712,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/column_stone.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_column_stone_v01.json"
     },
     {
@@ -3751,12 +3751,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/desk_long.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_desk_long_v01.json"
     },
     {
@@ -3790,12 +3790,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/planter_palm.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_planter_palm_v01.json"
     },
     {
@@ -3829,12 +3829,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/planter.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_planter_v01.json"
     },
     {
@@ -3868,12 +3868,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/stair_gate_green_down.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_stair_gate_green_down_v01.json"
     },
     {
@@ -3907,12 +3907,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/stair_gate_green.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_stair_gate_green_v01.json"
     },
     {
@@ -3946,12 +3946,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/study_set.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_study_set_v01.json"
     },
     {
@@ -3985,12 +3985,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/torii_gate.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_torii_gate_v01.json"
     },
     {
@@ -4024,12 +4024,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/props/tree_decor_orange.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/prop_toa_c_tree_decor_orange_v01.json"
     },
     {
@@ -4158,12 +4158,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_a/toa_a_f1.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, after playtesting Tòa A floor 1 on a local build (PD-092); campus details as recorded in docs/CAMPUS_REFERENCE.md (Tòa A floor 1), not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/toa_a_f1_ground_v01.json"
     },
     {
@@ -4187,12 +4187,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/toa_b_f1.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/toa_b_f1_ground_v01.json"
     },
     {
@@ -4216,12 +4216,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/toa_b_g.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art drawn for this project; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/toa_b_g_ground_v01.json"
     },
     {
@@ -4245,12 +4245,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/toa_c_f1.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/toa_c_f1_flags_v01.json"
     },
     {
@@ -4274,12 +4274,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/toa_c_f1.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/toa_c_f1_ground_v01.json"
     },
     {
@@ -4303,12 +4303,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/toa_c_f2.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/toa_c_f2_ground_v01.json"
     },
     {
@@ -4332,12 +4332,12 @@
       "godot_scenes": [
         "game/scenes/levels/toa_c/toa_c_f3.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa C floors 1-3, PD-090); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/toa_c_f3_ground_v01.json"
     },
     {
@@ -7427,12 +7427,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_bank_slope_v01.json"
     },
     {
@@ -7456,12 +7456,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_bay_row_ns_v02.json"
     },
     {
@@ -7485,12 +7485,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_bay_row_v02.json"
     },
     {
@@ -7524,12 +7524,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_bikes_v02.json"
     },
     {
@@ -7563,12 +7563,12 @@
       "godot_scenes": [
         "game/scenes/campus/parking/parking_booth_shed.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_booth_roof_v01.json"
     },
     {
@@ -7592,12 +7592,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_centre_dash_v01.json"
     },
     {
@@ -7621,12 +7621,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_drain_v01.json"
     },
     {
@@ -7660,12 +7660,12 @@
       "godot_scenes": [
         "game/scenes/campus/parking/parking_gate_shed.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_gate_roof_v01.json"
     },
     {
@@ -7699,12 +7699,12 @@
       "godot_scenes": [
         "game/scenes/campus/parking/parking_hall.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_hall_roof_v01.json"
     },
     {
@@ -7728,12 +7728,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_lane_roof_end_v01.json"
     },
     {
@@ -7757,12 +7757,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_lane_roof_top_v01.json"
     },
     {
@@ -7786,12 +7786,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_lane_roof_v01.json"
     },
     {
@@ -7815,12 +7815,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_marks_v01.json"
     },
     {
@@ -7844,12 +7844,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_net_beam_v01.json"
     },
     {
@@ -7873,12 +7873,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_net_v01.json"
     },
     {
@@ -7916,12 +7916,12 @@
         "game/scenes/campus/parking/parking_post_h48.tscn",
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_post_h48_v01.json"
     },
     {
@@ -7957,12 +7957,12 @@
         "game/scenes/campus/parking/parking_post_h60.tscn",
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_post_h60_v01.json"
     },
     {
@@ -8007,12 +8007,12 @@
         "game/scenes/campus/parking/parking_triangle.tscn",
         "game/scenes/campus/parking/parking_umbrella.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_props_v01.json"
     },
     {
@@ -8036,12 +8036,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_rail_line_v01.json"
     },
     {
@@ -8065,12 +8065,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_rail_run_v01.json"
     },
     {
@@ -8110,12 +8110,12 @@
         "game/scenes/campus/parking/parking_strip_roof_west.tscn",
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_shade_v01.json"
     },
     {
@@ -8139,12 +8139,12 @@
       "godot_scenes": [
         "game/scenes/campus/parking/parking_sign.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_sign_closeup_v01.json"
     },
     {
@@ -8178,12 +8178,12 @@
       "godot_scenes": [
         "game/scenes/campus/parking/parking_sign.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_sign_v01.json"
     },
     {
@@ -8207,12 +8207,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_speed_bump_v01.json"
     },
     {
@@ -8247,12 +8247,12 @@
         "game/scenes/campus/parking/parking_strip_roof_east.tscn",
         "game/scenes/campus/parking/parking_strip_roof_west.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_strip_roof_end_v01.json"
     },
     {
@@ -8288,12 +8288,12 @@
         "game/scenes/campus/parking/parking_strip_roof_east.tscn",
         "game/scenes/campus/parking/parking_strip_roof_west.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_strip_roof_v01.json"
     },
     {
@@ -8327,12 +8327,12 @@
       "godot_scenes": [
         "game/scenes/campus/parking/parking_hall.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_tree_trunk_v02.json"
     },
     {
@@ -8391,12 +8391,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_wall_end_v01.json"
     },
     {
@@ -8420,12 +8420,12 @@
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "elnino282 asked for the parking area in code-drawn art, 2026-12-05; visual review pending; campus placement after the owner's video, not surveyed.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (motorbike parking); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
       "rights": "Original art made for this project at the owner's request, 2026-12-05.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/uit_parking_wall_top_v01.json"
     },
     {
