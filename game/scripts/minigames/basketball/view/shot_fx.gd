@@ -26,6 +26,8 @@ const POINTS_COLOUR := Color("a4bb72")
 const STREAK_COLOUR := Color("e5ac69")
 const HOT_COLOUR := Color("c46c56")
 const BUZZER_WORD := "Sát giờ!"
+## The round's clock ran out with the ball in hand.
+const TIME_UP_WORD := "Hết giờ!"
 const HOT_WORD := "Đang nóng!"
 const COACH_COLOUR := Color("eee5cf")
 ## Share of a popup's life spent rising before a "+N" flies to the score, and when it arrives.
@@ -82,6 +84,11 @@ func play(grade: ShootoutRules.Grade, result: Dictionary, at: Vector2, show_poin
 		_burst(at, 6)
 		_shake_amp = 1
 		_shake_left = SHAKE_SECONDS * 0.65
+
+
+## "Hết giờ!" big under the hoop's screen point `at`: the Arcade clock ran out.
+func time_up(at: Vector2) -> void:
+	_pop(TIME_UP_WORD, HOT_COLOUR, Vector2(at.x, at.y + 30.0), true)
 
 
 ## The texts on screen now (oldest first).

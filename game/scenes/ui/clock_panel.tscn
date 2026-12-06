@@ -28,6 +28,15 @@ theme_type_variation = &"OnlineTitle"
 text = "T2 17/11 · 14:05"
 horizontal_alignment = 2
 
+[node name="Place" type="Label" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Tòa C tầng 2"
+horizontal_alignment = 2
+metadata/note = "The building and floor while indoors (improvement review item 9, 2026-12-06): the shell passes the level's display_name; hidden on the campus."
+
 [node name="Status" type="Label" parent="Rows"]
 unique_name_in_owner = true
 visible = false

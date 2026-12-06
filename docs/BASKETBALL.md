@@ -28,10 +28,11 @@
 
 ## 2. Ném bóng
 - **Arcade:** 60 giây, đồng hồ chạy từ cú ném đầu; bóng đã rời tay trước mốc `0:00` vẫn bay hết quỹ đạo và được tính là
-  cú ném **Sát giờ!**. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi
-  tập, nút **Thử Arcade 60 giây** hiện ngay dưới nút tạm dừng (góc phải trên, không che rổ hay bóng; cao 44 px khi chơi
-  cảm ứng) và ở đó tới khi bấm hoặc rời buổi tập; bấm là vào ngay một lượt Arcade. Arcade không bao giờ hiện nút này.
-  Bàn phím và tay cầm vẫn dùng Esc → **Chơi Arcade** trong menu tạm dừng.
+  cú ném **Sát giờ!**. Hết giờ khi bóng còn trong tay thì còi kêu và chữ **Hết giờ!** hiện 0,9 giây rồi mới tới màn
+  kết quả. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi tập, nút **Thử
+  Arcade 60 giây** hiện ngay dưới nút tạm dừng (góc phải trên, không che rổ hay bóng; cao 44 px khi chơi cảm ứng) và ở
+  đó tới khi bấm hoặc rời buổi tập; bấm là vào ngay một lượt Arcade. Arcade không bao giờ hiện nút này. Bàn phím và tay
+  cầm vẫn dùng Esc → **Chơi Arcade** trong menu tạm dừng.
 - **6 vị trí đối xứng:** bắt đầu ở chính giữa 2 điểm → hai cánh 2 điểm → đỉnh 3 điểm → hai góc 3 điểm. Trong Arcade,
   camera chỉ lướt sang vị trí kế sau mỗi cú **vào rổ** (ném trượt giữ nguyên chỗ để chỉnh tay ngay).
 - **Góc nhìn ngôi thứ nhất** kiểu Basketball FRVR (không thấy nhân vật): bóng ở giữa đáy màn hình, nhấn rồi vuốt lên
@@ -44,7 +45,8 @@
 - **Vòng đích:** trong lúc kéo, một vòng nhỏ ở độ cao vành chỉ chỗ bóng sẽ rơi tới, xanh khi vào rổ. Luyện tập luôn có;
   Arcade chỉ 3 cú ném khởi động đầu lượt.
 - **Chỉ dẫn sau cú trượt:** chữ dưới rổ nói cần sửa gì theo chỗ đã nhắm: **Mạnh quá**, **Nhẹ quá**, **Lệch trái**,
-  **Lệch phải** (theo trục lệch nhiều hơn), hoặc **Suýt vào!** khi đã nhắm trong vành mà bóng bật ra. Vòng lực giữ một
+  **Lệch phải** (theo trục lệch nhiều hơn), hoặc **Suýt vào!** khi đã nhắm trong vành mà bóng bật ra, kèm tiếng "ồ" nhỏ
+  của khán giả (cả khi bóng chạm vành rồi bật ra) để không nhìn cũng biết là trượt. Vòng lực giữ một
   vạch ở mức lực cú vừa ném (tới khi đổi vị trí) để chỉnh tương đối.
 - **Hiệu ứng vào rổ:** bóng chậm lại 0,15 s khi lọt lưới (đồng hồ vẫn chạy), "+N" bay vào ô điểm và ô điểm nảy lên;
   điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng). Chuỗi từ 3 thì bóng bốc

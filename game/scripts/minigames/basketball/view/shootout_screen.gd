@@ -9,7 +9,9 @@ extends Control
 ## (ShotCamera, ShotSolver.settled_swipe). While aiming, a landing ring marks where the throw meets the rim's height (in
 ## Luyện tập, and for the first throws of an Arcade round). Release to throw; a right click, Esc or a short swipe
 ## cancels. Every shot ends with feedback (ShotFx, the rim and the net): a make slows the ball for a moment, its "+N"
-## flies into the score and a phone buzzes; a miss says what to fix, and the ring keeps a tick at that throw's power.
+## flies into the score and a phone buzzes; a miss says what to fix with a low "ồ" from the crowd, and the ring keeps a
+## tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
+## before the result, so the end of the round is seen and heard, not only a screen that changes.
 ## Esc or the pause button opens the minigame's own pause. Rules and flight come from the headless core
 ## (ShootoutRules, BallSim, ShotSolver); the signals drive the sounds (VersusAudio with the versus match's set).
 
@@ -25,6 +27,10 @@ signal leave_requested
 
 ## Brief hold after a buzzer-beater resolves so the player sees the ball splash and "Sát giờ!" before the result screen.
 const BUZZER_HOLD_SECONDS := 0.55
+## Hold when the clock runs out with the ball in hand: the horn (1 s) and "Hết giờ!" before the result screen.
+const TIME_UP_HOLD_SECONDS := 0.9
+## The crowd's "ồ" after a miss, quieter than the net of a make.
+const MISS_DB := -6.0
 ## Final tail of the camera glide during which a press snaps to the spot and starts aiming at once.
 const EARLY_AIM_TAIL := 0.06
 ## A make plays the ball at SLOW_SCALE speed for SLOW_SECONDS (real time) as it drops through; the clock runs on.
@@ -38,8 +44,8 @@ const BUZZ_PERFECT := 70
 const MAX_SAMPLES := 32
 
 @export var params: ShootoutParams = preload("res://data/minigames/basketball/shootout.tres")
-## The court's sounds (the versus match's set, PD-060): the release, the rim, the board, the net. No
-## buzzer: the result screen replaces this one the moment the round ends.
+## The court's sounds (the versus match's set, PD-060): the release, the rim, the board, the net, "ồ" for a miss and
+## the horn when the round ends.
 @export var sounds: VersusSounds = preload("res://data/minigames/basketball/versus_sounds.tres")
 
 var rules: ShootoutRules
@@ -313,7 +319,8 @@ func _resolve() -> void:
 	shot_resolved.emit(grade, result)
 
 
-## The net for a make (rising pitch with streak; two bell notes for a perfect one), plus cheer on hot milestones.
+## The net for a make (rising pitch with streak; two bell notes for a perfect one), "ồ" for a miss, plus cheer on hot
+## milestones.
 func _on_shot_sound(grade: ShootoutRules.Grade, result: Dictionary) -> void:
 	var streak := int(result.get("streak", 0))
 	var pitch := clampf(1.0 + 0.055 * float(maxi(streak - 1, 0)), 1.0, 1.45)
@@ -322,6 +329,8 @@ func _on_shot_sound(grade: ShootoutRules.Grade, result: Dictionary) -> void:
 			audio.play(&"perfect", 0.0, pitch)
 		ShootoutRules.Grade.BANK, ShootoutRules.Grade.SWISH, ShootoutRules.Grade.RIM_IN:
 			audio.play(&"swish", 0.0, pitch)
+		ShootoutRules.Grade.RIM_OUT, ShootoutRules.Grade.MISS:
+			audio.play(&"ooh", MISS_DB)
 	if bool(result.get("buzzer", false)) or streak == 3 or streak == 5 or streak == 10:
 		audio.play(&"cheer", -4.0)
 
@@ -453,7 +462,10 @@ func _on_finished() -> void:
 	_hud.show_state(rules)
 	if _buzzer_resolving:
 		return
-	_emit_round_finished()
+	# Time is up with the ball in hand: the horn and the word, then the result (_process counts the hold down).
+	audio.play(&"buzzer")
+	_fx.time_up(hoop_screen())
+	_buzzer_finish_in = TIME_UP_HOLD_SECONDS
 
 
 func _emit_round_finished() -> void:
