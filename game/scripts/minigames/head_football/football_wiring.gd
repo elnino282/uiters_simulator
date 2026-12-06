@@ -3,11 +3,12 @@ extends RefCounted
 ## The head-football flow on the campus (PD-066), a Mediator laid out like the basketball versus flow (VersusWiring).
 ## The shell opens it when the player presses E at the football pitch's MinigameEntry; it holds ModeController's
 ## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Kiểu đấu (Đấu máy 1v1;
-## Bạn bè 1v1 "Sắp có"; Học chơi) → độ khó → cách chơi → the match → the result (Đấu lại or Rời sân). Esc goes one
-## screen back; from Kiểu đấu it leaves. Học chơi opens from its card and from the controls page; the first time
-## Kiểu đấu opens it asks once whether to learn first. The question asked and the chapters finished are kept on this
-## device (LocalSettings section `football`; without settings, tests, the question is not asked and the chapters are
-## kept for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
+## Bạn bè 1v1 "Sắp có"; Học chơi) → độ khó → cách chơi → the match → the result (Đấu lại or Rời sân). Đá ngay goes
+## from Kiểu đấu straight into a match at Dễ. Esc goes one screen back; from Kiểu đấu it leaves. Học chơi opens from its
+## card and from the controls page. Thử một cú sút (one goal on an empty net, nothing reported) opens from Kiểu đấu,
+## which offers it once the first time; its goal leads into a match at Dễ. The question asked and the chapters finished
+## are kept on this device (LocalSettings section `football`; without settings, tests, the question is not asked and
+## the chapters are kept for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
 ## each one, and online the server keeps its result (bind_net).
 
 signal match_finished(court_id: StringName, summary: Dictionary)
@@ -77,6 +78,8 @@ func _show_modes() -> void:
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", open_tutorial)
+	menu.connect(&"play_now_chosen", _play_now)
+	menu.connect(&"first_shot_chosen", _start_first_shot)
 	menu.call(&"focus_default")
 	if settings != null and not bool(settings.value(SETTINGS_SECTION, OFFERED_KEY, false)):
 		settings.set_value(SETTINGS_SECTION, OFFERED_KEY, true)
@@ -91,6 +94,13 @@ func _on_mode_chosen(chosen: StringName) -> void:
 	page.connect(&"difficulty_chosen", _on_difficulty_chosen)
 	page.connect(&"back_requested", _show_modes)
 	page.call(&"focus_default")
+
+
+## Đá ngay: a match at Dễ without the screens between.
+func _play_now() -> void:
+	mode = &"npc_1v1"
+	difficulty = &"easy"
+	_start_match()
 
 
 func _on_difficulty_chosen(level: StringName) -> void:
@@ -146,14 +156,25 @@ func chapters_done() -> Array:
 
 
 func _start_tutorial(chapter: int) -> void:
-	var lessons := _show(TUTORIAL) as FootballTutorial
+	var lessons := _show_lessons()
 	lessons.chapter_completed.connect(_on_chapter_completed)
-	lessons.chapters_requested.connect(open_tutorial)
 	lessons.match_requested.connect(_on_mode_chosen.bind(&"npc_1v1"))
+	lessons.start(chapter)
+
+
+func _start_first_shot() -> void:
+	var lessons := _show_lessons()
+	lessons.match_requested.connect(_play_now)
+	lessons.start_first_shot()
+
+
+func _show_lessons() -> FootballTutorial:
+	var lessons := _show(TUTORIAL) as FootballTutorial
+	lessons.chapters_requested.connect(open_tutorial)
 	lessons.exit_requested.connect(_show_modes)
 	lessons.screen.settings = settings
 	lessons.screen.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
-	lessons.start(chapter)
+	return lessons
 
 
 func _on_chapter_completed(chapter: int) -> void:

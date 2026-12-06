@@ -12,9 +12,12 @@ const BOLD := [&"OnlineTitle", &"OnlineOnDark"]
 const MODE_TEXT := {
 	"TitleFrame/Heading": "Sân bóng đá",
 	"Npc1v1Card/Rows/Head/Title": "Đấu máy 1v1",
-	"Npc1v1Card/Rows/Line1": "Luyện với máy · 3 độ khó · không tính Elo",
+	"Npc1v1Card/Rows/Line1": "Trận 60 giây · không tính Elo",
+	"Npc1v1Card/Rows/PlayNow": "Đá ngay · máy Dễ",
+	"Npc1v1Card/Rows/Npc1v1": "Chọn độ khó",
+	"TutorialCard/Row/FirstShot": "Thử một cú sút",
 	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1",
-	"TutorialCard/Row/Text/Line1": "2 chương · 8 bài ngắn · máy làm mẫu, bạn làm theo",
+	"TutorialCard/Row/Text/Line1": "2 chương · 8 bài ngắn",
 }
 const DIFFICULTY_TEXT := {
 	"TitleFrame/Heading": "Đấu máy 1v1",
@@ -118,7 +121,7 @@ func _check_backdrop(screen: Control) -> void:
 
 
 func _test_mode_menu() -> void:
-	var menu := await _open("football_mode_menu", false) as VersusModeMenu
+	var menu := await _open("football_mode_menu", false) as FootballModeMenu
 	menu.set_online_enabled(false)
 	await ticks(1)
 	_check_screen(menu, MODE_TEXT, "Kiểu đấu")
@@ -126,12 +129,26 @@ func _test_mode_menu() -> void:
 	check((menu.get_node("%Friend1v1") as Button).disabled and (menu.get_node("%Friend1v1Soon") as Control).visible,
 			"Bạn bè 1v1 is locked as Sắp có")
 	var chosen := record(menu.mode_chosen)
+	var now := record(menu.play_now_chosen)
+	var shot := record(menu.first_shot_chosen)
+	var lessons := record(menu.tutorial_chosen)
 	menu.focus_default()
+	check(_focused() == menu.get_node("%PlayNow"), "Đá ngay has the focus")
+	await _click(menu.get_node("%PlayNow"))
+	check(now.size() == 1 and chosen.is_empty(), "Đá ngay is chosen by a click")
+	await _click(menu.get_node("Npc1v1Card/Rows/Line1"))
+	check(now.size() == 2 and chosen.is_empty(), "A tap on the card is Đá ngay too")
 	await _click(menu.get_node("%Npc1v1"))
-	check(chosen.size() == 1 and chosen[0][0] == &"npc_1v1", "Đấu máy 1v1 is chosen by a click")
+	check(chosen.size() == 1 and chosen[0][0] == &"npc_1v1" and now.size() == 2, "Chọn độ khó keeps the way through the levels")
+	await _click(menu.get_node("%FirstShot"))
+	check(shot.size() == 1 and lessons.is_empty(), "Thử một cú sút is chosen by a click, and is not Học chơi")
+	await _click(menu.get_node("%Tutorial"))
+	check(shot.size() == 1 and lessons.size() == 1, "Học chơi still opens the lessons")
 	menu.show_offer()
 	await ticks(1)
-	_check_screen(menu, {"Offer/Center/Card/Rows/Title": "Lần đầu chơi bóng đá?"}, "Câu hỏi lần đầu")
+	_check_screen(menu, {"Offer/Center/Card/Rows/Title": "Lần đầu chơi bóng đá?", "%OfferYes": "Thử một cú sút"}, "Câu hỏi lần đầu")
+	await _click(menu.get_node("%OfferYes"))
+	check(shot.size() == 2 and lessons.size() == 1, "The first-time card offers Thử một cú sút")
 	await _close(menu)
 
 

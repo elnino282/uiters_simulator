@@ -725,6 +725,30 @@ layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Hiệu chỉnh"
 
+[node name="MotionRow" type="HBoxContainer" parent="Settings/Columns/Right"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/Columns/Right/MotionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Bóng đá: giảm chuyển động"
+
+[node name="FootballReduced" type="Button" parent="Settings/Columns/Right/MotionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Bật"
+
+[node name="FootballFull" type="Button" parent="Settings/Columns/Right/MotionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Tắt"
+
 [node name="AccountTitle" type="Label" parent="Settings/Columns/Right"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"

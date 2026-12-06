@@ -2,8 +2,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_mode_menu.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/view/football_mode_menu.gd" id="3_menu"]
 
 [node name="FootballModeMenu" instance=ExtResource("1_base")]
+script = ExtResource("3_menu")
 metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), football copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -16,20 +18,51 @@ visible = false
 [node name="Heading" parent="TitleFrame"]
 text = "Sân bóng đá"
 
+[node name="Npc1v1Card" parent="."]
+offset_bottom = 206.0
+
 [node name="Title" parent="Npc1v1Card/Rows/Head"]
 text = "Đấu máy 1v1"
 
 [node name="Line1" parent="Npc1v1Card/Rows"]
-text = "Luyện với máy · 3 độ khó · không tính Elo"
+text = "Trận 60 giây · không tính Elo"
+
+[node name="PlayNow" type="Button" parent="Npc1v1Card/Rows" index="3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Đá ngay · máy Dễ"
+
+[node name="Npc1v1" parent="Npc1v1Card/Rows"]
+text = "Chọn độ khó"
+
+[node name="Friend1v1Card" parent="."]
+offset_bottom = 206.0
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
 text = "Online trong phòng · sắp có cho bóng đá"
 
+[node name="TutorialCard" parent="."]
+offset_top = 216.0
+offset_bottom = 264.0
+
 [node name="Line1" parent="TutorialCard/Row/Text"]
-text = "2 chương · 8 bài ngắn · máy làm mẫu, bạn làm theo"
+text = "2 chương · 8 bài ngắn"
+
+[node name="FirstShot" type="Button" parent="TutorialCard/Row" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Thử một cú sút"
 
 [node name="Title" parent="Offer/Center/Card/Rows"]
 text = "Lần đầu chơi bóng đá?"
 
 [node name="Line" parent="Offer/Center/Card/Rows"]
-text = "Học chơi khoảng 5 phút: máy làm mẫu từng động tác, bạn làm theo. Học lại lúc nào cũng được."
+text = "Bóng lăn tới chân, bạn sút vào khung trống. Chỉ vài giây, không tính ĐRL."
+
+[node name="OfferYes" parent="Offer/Center/Card/Rows/Buttons"]
+text = "Thử một cú sút"

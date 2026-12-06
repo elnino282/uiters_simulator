@@ -9,16 +9,20 @@
 
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
 2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
-3. Lần đầu sẽ có câu hỏi **Lần đầu chơi bóng đá?**: chọn có để vào **Học chơi**, hoặc không để chọn kiểu đấu.
-4. Màn **Kiểu đấu** giống bóng rổ: **Đấu máy 1v1**, **Bạn bè 1v1** (Sắp có) và thẻ **Học chơi**. Chọn Đấu máy 1v1, chọn **Dễ / Vừa / Khó**, xem **Cách chơi**, rồi vào trận. Esc lùi lại một màn.
-5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, S sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận).
+3. Lần đầu sẽ có câu hỏi **Lần đầu chơi bóng đá?**: **Thử một cú sút** (xem dưới), hoặc **Để sau** để chọn kiểu đấu.
+4. Màn **Kiểu đấu** giống bóng rổ: **Đấu máy 1v1**, **Bạn bè 1v1** (Sắp có) và thẻ **Học chơi**. **Đá ngay** (được chọn sẵn) vào thẳng trận mức Dễ. **Chọn độ khó** đi qua **Dễ / Vừa / Khó** và **Cách chơi** rồi vào trận. Esc lùi lại một màn.
+5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, S sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
 6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc rời sân để về campus.
 
 Khi online, mỗi trận với máy được lưu lên server là `football_npc` (không tính Elo): +2 ĐRL, +1 khi thắng, chung trần
 minigame 20 ĐRL/ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Bóng đá có 2 thử thách ngày: chơi một trận với máy, ghi 3
 bàn trong một trận.
 
-**Học chơi** (2 chương, 8 bài): Cơ bản (sút căng, hất bổng qua người, đánh đầu, đệm bóng) và Nâng cao (vô-lê, móc bóng, Siêu sút, cứu thua). Mỗi bài cho máy làm mẫu trước (Enter bỏ qua), rồi tới lượt bạn; trượt ba lần thì hiện mẹo. Esc mở pause của bài (Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát). Chương đã xong được nhớ trên máy.
+**Thử một cú sút:** bóng lăn tới chân, hậu vệ đứng sau lưng, không có máy làm mẫu. Cứ bấm S (hoặc nút **Sút**) khi thấy
+mũi tên ngắm là bóng vào; hụt thì bóng trở lại sau khoảng 1/4 giây. Ghi bàn xong có nút **Vào trận 60 giây** (mức Dễ).
+Không lưu lên server nên không có ĐRL.
+
+**Học chơi** (2 chương, 8 bài): Cơ bản (sút căng, hất bổng qua người, đánh đầu, đệm bóng) và Nâng cao (vô-lê, móc bóng, Siêu sút, cứu thua). Mỗi bài cho máy làm mẫu trước (Enter bỏ qua), rồi tới lượt bạn; trượt ba lần thì hiện mẹo. Sút hụt từ hai lần liên tiếp thì nhắc **Đợi bóng rơi** (bóng cao hơn tầm chân) hoặc **Tiến gần bóng** (trừ bài móc bóng). Esc mở pause của bài (Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát). Chương đã xong được nhớ trên máy.
 
 Âm thanh: nhạc nền và tiếng khán giả như bóng rổ, khán giả căng lên ở cuối trận khi tỉ số sát nút.
 
@@ -52,7 +56,9 @@ Chuyển động và khung thành:
 - `FootballPitchView` vẽ cầu thủ và bóng nội suy giữa hai tick (không bật `physics_interpolation` cho cả project), nên mượt
   trên màn 120/144 Hz.
 - Chạy đổi frame theo quãng đường, khớp bước chân. Nhảy hiện đúng thu người → bay lên → rơi → chạm đất.
-- Slow motion chỉ dùng cho Siêu sút hoặc bàn quyết định trong 10 giây cuối.
+- Quay chậm chỉ dùng khi bóng bay vào khung của máy: Siêu sút, hoặc cú sút quyết định trong 10 giây cuối. Lúc bạn thủ,
+  trận luôn chạy đúng tốc độ.
+- Khi bóng vừa vào tầm sút, một vòng xanh nhỏ hiện quanh bóng 12 tick; mũi tên ngắm ở lại.
 - Khung thành `fb_goal_v01` (vẽ bằng script, chờ duyệt): cột, xà, lưới hai lớp có chiều sâu, đế và bóng đổ. Bóng vào lưới
   nằm sau lưới gần; lưới phồng khi có bàn, xà rung khi bóng trúng xà.
 
@@ -85,18 +91,22 @@ Lõi trận xử lý những tình huống hai người cùng tranh một quả 
 | Chạy vào bóng trên cỏ | Bóng lăn trước chân (dắt bóng), không văng đi | Giữ phím chạy về phía bóng |
 | Một người rơi xuống đầu người kia | Người ở trên bật nhẹ lên (DẬM ĐẦU!); không ai bị đẩy ngang quá 6 px mỗi tick | Nhảy lên rồi rơi đúng đầu đối thủ |
 | Siêu sút và sút thường chạm bóng cùng lúc | Siêu sút thắng | Bản C có Siêu sút, hai người cùng sút một quả |
-| Hết giờ khi bóng đang bay vào khung | Trận chạy tiếp tới khi bóng vào lưới (SÁT GIỜ!); bóng hụt thì trận kết thúc | Sút xa ở giây cuối |
+| Hết giờ khi bóng đang bay vào khung | Trận chạy tiếp tới khi bóng vào lưới; bóng hụt thì trận kết thúc | Sút xa ở giây cuối |
 | Đánh đầu hoặc chặn cú sút đang bay vào khung mình | Lời hô CỨU THUA! và tiếng "ồ" | Bài **Cứu bóng sát xà** |
 
 Phần trình diễn có ở trận trên campus và bản C:
 - **Lời hô theo kiểu cú sút:** VÔ-LÊ!, HẤT BỔNG!, SIÊU SÚT!, ĐÁNH ĐẦU!, PHẢN LƯỚI!, CHẠM XÀ!
 - **Banner bàn thắng** ghi cả kiểu cú, ví dụ "Bạn ghi bàn bằng cú vô-lê!".
-- **Quay chậm:** khi bóng sắp vào lưới, màn hình chạy chậm một nửa trong tối đa 40 khung. Kết quả trận không đổi.
+- **Hết giờ chờ bàn thắng:** chữ của bàn ở lại 72 tick (1,2 giây), xong mới tới "Hết giờ!", còi và kết quả.
+- **Bàn sát giờ:** bàn trong giây cuối hoặc sau giờ mà gỡ hòa hay vượt lên có dòng riêng: "SÁT GIỜ · VÔ-LÊ GỠ HÒA",
+  "… VƯỢT LÊN", "… THẮNG TRẬN" (máy ghi thì hiện tên máy). Bóng rơi xuống trong lưới, lưới phồng hai nhịp, khán giả reo
+  hai lần.
+- **Quay chậm:** khi bóng sắp vào lưới máy, màn hình chạy chậm một nửa trong tối đa 40 khung. Kết quả trận không đổi.
 - **Vệt bóng:** hiện khi bóng nhanh; cú Siêu sút có vệt vàng.
 - **Tiếng:** khán giả nền (to hơn trong 10 giây cuối), beep 3-2-1, còi bắt đầu và kết thúc, tiếng reo khi có bàn.
 - **Đồng hồ:** nháy đỏ trong 10 giây cuối.
 
-**Giảm chuyển động** tắt rung, quay chậm và vệt bóng. Lời hô vẫn hiện nhưng không nảy.
+**Giảm chuyển động** (trên campus: Cài đặt → Minigame → **Bóng đá: giảm chuyển động**, mặc định tắt) tắt rung, quay chậm và vệt bóng. Lời hô vẫn hiện nhưng không nảy.
 
 ## Sân thử đối chứng hai người
 

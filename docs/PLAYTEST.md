@@ -29,7 +29,7 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 | 1 | Tự vào game, làm "Trở thành Uiter". Không giải thích gì | Chỗ nào dừng lại quá 10 giây, hỏi gì |
 | 2 | Ném bóng: 3 lượt Arcade | Lượt đầu có hiểu "Kéo lên phía rổ · thả để ném" không |
 | 3 | Bóng rổ đối kháng, đấu máy: mức **Vừa** 3 trận. Thua cả 3 thì thêm **Dễ** 3 trận; thắng cả 3 thì thêm **Khó** 3 trận | Có xem "Học chơi" không; câu than phiền đầu tiên |
-| 4 | Bóng đá, đấu máy: làm như bước 3 | Như trên |
+| 4 | Bóng đá, đấu máy: làm như bước 3 (người mới tự chọn Thử một cú sút hay Đá ngay) | Như trên. Mỗi lần hụt, ghi thuộc loại nào: **không kịp chạm bóng** hay **chạm được nhưng không hiểu vì sao bóng bổng** |
 | 5 | Piano: một bài, mức tự chọn | Có nhận ra phím nào ứng với cột nào không |
 | 6 | Lớp học (Tòa C): một buổi, cả nhóm vào cùng lúc | Có hiểu hiệp 2 giơ tay và đoán Đúng/Sai không |
 | 7 | Hỏi: "Mai bạn có mở lại game không? Vì sao?" và "Thẻ Thử thách hôm nay có làm bạn muốn chơi thêm không?" | Nguyên văn câu trả lời |
@@ -183,6 +183,9 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   nút nào.
 - [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 7 làn của Piano
   (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
+- [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím S), sút vào rồi **Vào trận 60
+  giây**. Trong trận, giữ → và Nhảy rồi chạm Sút nhiều lần thật nhanh: cú nào cũng ăn. Đang giữ nút thì chuyển sang ứng
+  dụng khác: trận tự tạm dừng, quay lại không có nút nào kẹt.
 - [ ] **Piano (Tòa A), bằng bàn phím trên Web và trên điện thoại:** chơi trọn "Ode an die Freude" mức Dễ, lần đầu chạy
   Hiệu chỉnh độ trễ.
   - Tiếng đàn và bè đệm nghe rõ, đều; nốt chạm vạch đỏ đúng lúc nghe tiếng (không lệch nhịp rõ).

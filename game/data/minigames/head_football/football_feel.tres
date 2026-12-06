@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_feel")
+banner_ticks = 72
 pose_anims = {
 &"block": {
 "anim": &"block",
