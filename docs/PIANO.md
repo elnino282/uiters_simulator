@@ -148,6 +148,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 - **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
   Danh sách kiểm tay: [PLAYTEST.md](PLAYTEST.md), mục "Kiểm tra trên điện thoại thật", dòng Piano.
 - **Nghe ba mức Ode chỉnh tay:** cần chủ dự án nghe xem ba mức có còn nhận ra cùng một bài và đúng kỹ năng mong muốn không.
+- **Nhạc riêng UITers:** giai điệu nháp `game/art_source/piano_midi/uiters_theme.mid` chờ chủ dự án nghe và duyệt; duyệt rồi mới làm
+  chart ba mức. Bản biến tấu Tòa B để sau.
 - Glyph "ü" cho font.
 - Bảng BXH đặt trong thế giới cạnh đàn (GDD) chưa có; BXH hiện ở màn chọn bài và màn kết quả.
 - Bản cảm ứng (`PianoTouchHud`) chưa thử trên điện thoại thật: xem [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra trên điện thoại thật".

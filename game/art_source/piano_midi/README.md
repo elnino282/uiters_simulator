@@ -19,3 +19,9 @@ Thay đổi so với nguồn (ghi theo yêu cầu của CC BY):
 - Không sửa file `.mid`.
 
 Âm thanh trong game không lấy từ các file này: tiếng đàn là mẫu tổng hợp của `tools/audio/make_piano_samples.py`.
+
+## Nhạc riêng UITers (nháp, chờ chủ dự án duyệt)
+
+`uiters_theme.mid` do `make_uiters_theme.py` sinh ra: giai điệu 8 ô nhịp, Đô trưởng, 90 BPM, 21 giây, soạn cho dự án này, không
+lấy từ bài nào có sẵn. Mở đầu bằng ba nốt đi lên, mỗi nốt một chữ U – I – T. Chưa có trong `songs.json`, nên chưa vào game: khi giai
+điệu được duyệt mới làm chart ba mức và thêm bài `song_uiters_theme`.
