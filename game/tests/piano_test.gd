@@ -15,7 +15,9 @@ const WALK := Rect2(16, 64, 1568, 640)  # the walkable box of scenes/levels/toa_
 const WOOD_BOX := Rect2(640, 160, 320, 320)  # the A116/A118 wood box the piano stands against
 const MENU_TEXT := {"TitleFrame/Heading": "Chọn bài", "Card/Rows/Header/Length": "Thời lượng", "Card/Rows/Header/Best": "Hạng",
 	"Card/Rows/Difficulty/Label": "Độ khó", "%Easy": "Dễ", "%Normal": "Thường", "%Hard": "Khó", "%Play": "Chơi",
-	"%Calibrate": "Hiệu chỉnh độ trễ", "%Back": "Rời đàn", "Card/Rows/Hints/EscLabel": "Rời đàn"}
+	"%Calibrate": "Hiệu chỉnh độ trễ", "%Back": "Rời đàn", "Card/Rows/Hints/EscLabel": "Rời đàn", "%Jam": "Đàn dạo"}
+const JAM_TEXT := {"TitleFrame/Heading": "Đàn dạo", "%Back": "Về chọn bài", "Card/Rows/Hints/EscLabel": "Về chọn bài",
+	"Card/Rows/Note": "Vòng đệm tự chạy. Bấm phím nào cũng hợp, không tính điểm."}
 const PAUSE_TEXT := {"Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Chơi lại",
 	"%Calibrate": "Hiệu chỉnh độ trễ", "%Leave": "Rời đàn", "Card/Rows/Note": "Bài sẽ đếm 3 nhịp trước khi chạy tiếp."}
 const RESULT_TEXT := {"TitleFrame/Heading": "Hoàn thành!", "Card/Rows/AccuracyRow/Label": "Độ chính xác",
@@ -47,6 +49,7 @@ func run_tests() -> void:
 	await _test_pause()
 	await _test_whole_song()
 	await _test_calibration()
+	await _test_jam()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -310,3 +313,54 @@ func _test_calibration() -> void:
 	check_eq(PianoRules.calibration_offset(PackedInt32Array([900, 900, 900, 900]), 2, PARAMS.max_offset_ms), PARAMS.max_offset_ms, "An offset is kept inside the limit")
 	check_eq(PianoRules.tap_error(1460, 500), -40, "A tap before its click is early")
 	await tap_action(&"pause")
+
+
+func _test_jam() -> void:
+	now = 0
+	var menu := await _open_menu()
+	if menu == null:
+		check(false, "The song list opens for Đàn dạo")
+		return
+	var bests := piano.best_scores.duplicate()
+	var rounds := record(piano.round_finished)
+	(menu.get_node("%Jam") as Button).pressed.emit()
+	await ticks(2)
+	var jam := piano.screen as PianoJam
+	check(jam != null and jam.is_running() and gameplay.modes.current() == ModeController.Mode.MINIGAME, "Đàn dạo opens from the song list and keeps the player at the piano")
+	if jam == null:
+		return
+	_texts(jam, JAM_TEXT, "Đàn dạo")
+	var keys := record(jam.key_played)
+	for index in PianoJam.ACTIONS.size():
+		await tap_action(PianoJam.ACTIONS[index])
+	check_eq(keys, [[0, 60], [1, 62], [2, 64], [3, 67], [4, 69]], "S D F J K sound the five notes of the pentatonic scale")
+	var before := gameplay.player.global_position
+	await tap_action(&"pn_lane_0")
+	await tap_action(&"pn_lane_6")
+	check(keys.size() == 5 and gameplay.player.global_position == before, "A and L sound nothing and the player stands still")
+	var loop := jam.loop
+	check(loop.keys.size() == PianoJam.ACTIONS.size() and loop.step_ms() == 30000 / loop.bpm, "The loop has five keys and eighth-note steps")
+	var expected := 0
+	for step in loop.steps:
+		expected += loop.notes_at(step).size()
+	check(expected > 0 and loop.notes_at(0).size() > 0, "The loop has notes and starts on its first step")
+	now = (loop.steps * loop.step_ms() - 1) * 1000
+	await ticks(2)
+	check_eq(jam.loop_notes_played, loop.notes_at(0).size(), "Steps the clock left far behind are skipped, not played in a burst")
+	var after_first := jam.loop_notes_played
+	now = loop.steps * loop.step_ms() * 1000
+	await ticks(2)
+	check_eq(jam.loop_notes_played, after_first + loop.notes_at(0).size(), "The loop comes round to its first step again")
+	var voices := jam.get_node("%Voices")
+	check(rounds.is_empty() and piano.best_scores == bests, "Nothing is scored or saved")
+	await tap_action(&"pause")
+	await ticks(2)
+	check(piano.screen is PianoMenu and not is_instance_valid(jam) and not is_instance_valid(voices), "Esc goes back to the song list and its sounds go with it")
+	(piano.screen.get_node("%Jam") as Button).pressed.emit()
+	await ticks(2)
+	check_eq(piano.host.get_children().filter(func(node: Node) -> bool: return node is PianoJam).size(), 1, "Coming back makes one Đàn dạo, not two layers of sound")
+	((piano.screen as PianoJam).get_node("%Back") as Button).pressed.emit()
+	await ticks(2)
+	await tap_action(&"pause")
+	await ticks(2)
+	check(not piano.is_open() and gameplay.modes.is_exploring(), "Về chọn bài, then Esc, leaves the piano")

@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_jam.gd" id="1_jam"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
+[ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_voices.gd" id="3_voices"]
+
+[node name="PianoJam" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_jam")
+
+[node name="Voices" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_voices")
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.133333, 0.12549, 0.203922, 0.8)
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 6.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Đàn dạo"
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = -122.0
+offset_right = 190.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Note" type="Label" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Vòng đệm tự chạy. Bấm phím nào cũng hợp, không tính điểm."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Pads" type="Control" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+alignment = 1
+theme_type_variation = &"UiHStackTight"
+
+[node name="Back" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Về chọn bài"
+
+[node name="Hints" type="HBoxContainer" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="EscKey" type="Control" parent="Card/Rows/Hints"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_key")
+text = "Esc"
+
+[node name="EscLabel" type="Label" parent="Card/Rows/Hints"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Về chọn bài"

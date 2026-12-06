@@ -5,6 +5,7 @@ extends RefCounted
 ## lại, Chọn bài khác or Rời đàn. The flow holds the MINIGAME mode from the list to the exit, so the player stays at
 ## the piano. The screens live in the shell's MinigameHost; this object only switches them. The latency offset from
 ## the calibration screen is kept on this device (LocalSettings).
+## Đàn dạo (PianoJam) is free play from the song list: nothing is opened on the server, relayed or saved.
 ## Online (bind_net): a play is opened on the server when it starts and its summary sent when it ends; the server's
 ## answer (saved, best, record, items) and the leaderboard of the song and difficulty fill the list and the result;
 ## the notes the player sounds go to the people nearby. Offline nothing is saved and the record is the session's.
@@ -19,6 +20,7 @@ signal closed
 const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
 const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
 const RESULT := preload("res://scenes/minigames/piano/piano_result.tscn")
+const JAM := preload("res://scenes/minigames/piano/piano_jam.tscn")
 
 var modes: ModeController
 var host: Control
@@ -107,10 +109,21 @@ func _show_menu() -> void:
 	menu.set_touch_enabled(TouchSettings.is_enabled(settings))
 	menu.selection_changed.connect(_request_board)
 	menu.play_requested.connect(_start)
+	menu.jam_requested.connect(_start_jam)
 	menu.back_requested.connect(close)
 	menu.offset_changed.connect(settings.set_piano_offset_ms)
 	menu.setup(_charts, settings.piano_offset_ms(), is_online())
 	menu.focus_default()
+
+
+## Đàn dạo: only this player hears it; nothing goes to the server.
+func _start_jam() -> void:
+	var jam := JAM.instantiate() as PianoJam
+	_swap(jam)
+	jam.now_usec = now_usec
+	jam.set_touch_enabled(TouchSettings.is_enabled(settings))
+	jam.back_requested.connect(_show_menu)
+	jam.start()
 
 
 func _start(song_id: StringName, difficulty: StringName) -> void:
