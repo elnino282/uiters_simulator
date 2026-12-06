@@ -7,7 +7,8 @@ extends RefCounted
 ## screens live in the shell's MinigameHost; this object only switches them.
 ## Scores (G6b): online (bind_net) an Arcade round is opened on the server when it starts and its summary sent when it
 ## ends; the server's answer (saved, best, record, items) and the leaderboard (this week, all time, "Đang xem") fill
-## the menu and the result. Offline nothing is saved and the record is the session's best.
+## the menu and the result. Offline nothing is saved and the record is the session's best. The daily list the server
+## sends after a saved round (PD-070) gives the result its line for today's Ném bóng challenge.
 ## Đối kháng (G8): the court menu hands over to VersusWiring, which shows its screens in the same host while this
 ## object keeps holding the mode; Quay lại there comes back to the court menu, Rời sân closes everything.
 
@@ -23,6 +24,8 @@ signal closed
 const MENU := preload("res://scenes/minigames/basketball/court_menu.tscn")
 const SHOOTOUT := preload("res://scenes/minigames/basketball/shootout.tscn")
 const RESULT := preload("res://scenes/minigames/basketball/shootout_result.tscn")
+const DAILY_POOL := preload("res://data/daily/daily_challenges.tres")
+const EVENTS := preload("res://data/events/events.tres")
 
 var modes: ModeController
 var host: Control
@@ -39,6 +42,12 @@ var versus: VersusWiring
 var player_look: Callable
 var player_name: Callable = func() -> String: return "Bạn"
 var _net: NetClient
+## The Ném bóng daily challenges, pool and seasonal events: challenge ID → DailyChallenge.
+var _challenges: Dictionary = shootout_challenges()
+## Today's challenges as the server last sent them ({id, progress, target, done}).
+var _daily: Array = []
+## The list before the round whose result waits for the next list; null when none waits.
+var _daily_before: Variant = null
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -59,7 +68,21 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
+	net.daily_received.connect(_on_daily)
 	versus.bind_net(net)
+
+
+## The daily challenges of Ném bóng (the pool's and the seasonal events'), by ID.
+static func shootout_challenges() -> Dictionary:
+	var out := {}
+	var all: Array[DailyChallenge] = DAILY_POOL.challenges.duplicate()
+	for event: SeasonalEvent in EVENTS.events:
+		if event.challenge != null:
+			all.append(event.challenge)
+	for challenge in all:
+		if challenge.game == ShootoutRules.GAME_ID:
+			out[String(challenge.challenge_id)] = challenge
+	return out
 
 
 func is_online() -> bool:
@@ -142,6 +165,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.replay_requested.connect(_start_shootout.bind(false))
 	result.leave_requested.connect(close)
 	if is_online():
+		_daily_before = _daily.duplicate(true)
 		_net.finish_round(ShootoutRules.GAME_ID, summary)
 
 
@@ -155,6 +179,8 @@ func _on_round_result(answer: Dictionary) -> void:
 		return  # another minigame's round (the piano, G7)
 	if bool(answer.get("saved", false)):
 		best_points = maxi(best_points, int(answer.get("best", -1)))
+	else:
+		_daily_before = null  # no daily list follows a refused round
 	var items: Array[StringName] = []
 	for item_id: Variant in answer.get("items", []):
 		items.append(StringName(str(item_id)))
@@ -174,6 +200,14 @@ func _on_board(board: Dictionary) -> void:
 		(screen as CourtMenu).show_board(board)
 	elif screen is ShootoutResult:
 		(screen as ShootoutResult).show_board(board)
+
+
+func _on_daily(state: Dictionary) -> void:
+	var list: Variant = state.get("challenges", [])
+	_daily = list if list is Array else []
+	if _daily_before is Array and screen is ShootoutResult:
+		(screen as ShootoutResult).show_challenge(_daily_before, _daily, _challenges)
+	_daily_before = null
 
 
 func _swap(next: Control) -> void:

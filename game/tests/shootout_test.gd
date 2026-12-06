@@ -9,7 +9,8 @@ extends SceneTreeTest
 ## and the grade's word, two in a row show x2, the camera glides to the next spot with the ball at the bottom centre.
 ## The minigame's own pause (07b) stops the clock without pausing the game; the last 10 seconds warn; at zero the
 ## result (Figma 59:146) shows the round and "Kỷ lục mới!"; Chơi lại, Chơi lại in the pause and Rời sân. Luyện tập:
-## no clock, the arrows and ←/→ change the spot and it stays, Chơi Arcade from the pause.
+## no clock, the arrows and ←/→ change the spot and it stays, Chơi Arcade from the pause. The result's online lines
+## ("Lượt trước", today's challenge) and the challenge line's rules.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_shootout_settings.cfg"
@@ -56,6 +57,7 @@ func run_tests() -> void:
 	gameplay = game.gameplay
 	basketball = game.basketball
 	_test_entries()
+	_test_challenge_line()
 	await _test_menu()
 	await _test_round()
 	await _test_practice()
@@ -63,6 +65,22 @@ func run_tests() -> void:
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+## Today's Ném bóng challenge on the result (PD-070): the line after a round, from the lists before and after it.
+func _test_challenge_line() -> void:
+	var challenges := BasketballWiring.shootout_challenges()
+	check(challenges.has("daily_shootout_makes") and challenges.has("daily_xmas_shootout") and not challenges.has("daily_piano_play"), "The Ném bóng challenges come from the pool and the events (%s)" % [challenges.keys()])
+	var makes := func(progress: int) -> Dictionary:
+		return {"id": "daily_shootout_makes", "text": "", "progress": progress, "target": 5, "done": progress >= 5}
+	var piano := {"id": "daily_piano_play", "progress": 0, "target": 1, "done": false}
+	var streak := {"id": "daily_shootout_streak", "progress": 2, "target": 3, "done": false}
+	check_eq(ShootoutResult.challenge_line([makes.call(2), piano], [makes.call(4), piano], challenges), "Thử thách: 4/5 quả", "An open challenge shows its progress after the round")
+	check_eq(ShootoutResult.challenge_line([makes.call(2)], [makes.call(5)], challenges), "Xong thử thách · 5/5 quả", "One this round finished says so")
+	check_eq(ShootoutResult.challenge_line([makes.call(5)], [makes.call(5)], challenges), "", "One done before shows nothing")
+	check_eq(ShootoutResult.challenge_line([piano], [piano], challenges), "", "No Ném bóng challenge today: nothing")
+	check_eq(ShootoutResult.challenge_line([streak, makes.call(3)], [streak, makes.call(5)], challenges), "Xong thử thách · 5/5 quả", "A finished one comes before an open one")
+	check_eq(ShootoutResult.challenge_line([], [streak], challenges), "Thử thách: 2/3 quả liên tiếp", "The streak's unit")
 
 
 func _fits(control: Control) -> bool:
@@ -334,11 +352,23 @@ func _test_round() -> void:
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Mở khóa Băng đô · %d/20 quả" % makes, "Băng đô progress")
 	check_eq((result.get_node("%HeadbandBar") as ProgressBar).value, float(makes), "and its bar")
 	check((result.get_node("%Status") as Label).text == "Ngoại tuyến · điểm không lưu" and not (result.get_node("%Tabs") as Control).visible, "Offline the leaderboard says scores are not saved")
+	check(not (result.get_node("%PreviousLabel") as Control).visible and not (result.get_node("%ChallengeLabel") as Control).visible, "Offline: no Lượt trước and no challenge line")
 	var card := (result.get_node("Card") as Control).get_global_rect()
 	var board := (result.get_node("BoardPanel") as Control).get_global_rect()
 	check(card.end.x < board.position.x and is_equal_approx(card.position.y, board.position.y), "The round sits left, the leaderboard right")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "The result still holds MINIGAME")
 	check(result.get_node("%Replay") == result.get_viewport().gui_get_focus_owner(), "Chơi lại has the keyboard (Enter/Space)")
+	# The longest online lines (as a saved round would show them) still fit the card at 640x360.
+	result.show_saved({"saved": true, "previous": {"makes": 88, "attempts": 88}})
+	var streak := {"id": "daily_shootout_streak", "progress": 3, "target": 3, "done": true}
+	result.show_challenge([], [streak], BasketballWiring.shootout_challenges())
+	(result.get_node("%MakesValue") as Label).text = "88 / 88 quả"
+	await ticks(2)
+	check_eq((result.get_node("%PreviousLabel") as Label).text, "Lượt trước 88/88", "Online the makes row shows the round before")
+	check_eq((result.get_node("%ChallengeLabel") as Label).text, "Xong thử thách · 3/3 quả liên tiếp", "and the challenge line")
+	_check_screen(result, {}, "Result online")
+	card = (result.get_node("Card") as Control).get_global_rect()
+	check(card.end.y <= board.end.y + 0.5, "The card does not grow past the leaderboard (%s)" % card)
 
 	(result.get_node("%Replay") as Button).pressed.emit()
 	await ticks(2)

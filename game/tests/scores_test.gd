@@ -6,7 +6,8 @@ extends SceneTreeTest
 ## numbers and Luyện tập are refused; an accepted round is saved with its record and rank; the leaderboard (top, own
 ## row, "Đang xem"); 20 makes give the headband once, and the headband may then be worn. The shell online: the court
 ## menu shows the record, the week's leader and the watchers; a round sent from the game is saved, the result shows the
-## leaderboard (both tabs) and the headband, with its notice.
+## leaderboard (both tabs) and the headband, with its notice; it says when the round finished today's Ném bóng challenge,
+## and the next round shows "Lượt trước" (the previous saved round, from the save answer).
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V2_DB := "user://test_scores_v2.db"
@@ -97,6 +98,12 @@ func _test_store() -> void:
 	check_eq(store.friend_ahead(lan, GAME, 45), {"name": "An", "score": 48}, "The nearest friend ahead is named, in either direction of the friendship")
 	check_eq(store.friend_ahead(lan, GAME, -1), {"name": "An", "score": 48}, "Before a first round every friend with a score is ahead")
 	check(store.friend_ahead(lan, GAME, 52).is_empty() and store.friend_ahead(lan, "other_game", 99).is_empty(), "Nobody is ahead of the best; other games do not count")
+	# The round before (the result's "Lượt trước").
+	check_eq(store.last_detail(huy, "other_game"), {}, "No round before: no details")
+	store.add_score(huy, GAME, 10, 0.5, '{"makes":5,"attempts":12}', MONDAY + 50)
+	store.add_score(huy, GAME, 8, 0.4, '{"makes":4,"attempts":10}', MONDAY + 50)
+	store.add_score(huy, GAME, 9, 0.4, '{"makes":9,"attempts":9}', MONDAY + 50, "a_song")
+	check_eq(store.last_detail(huy, GAME), {"makes": 4.0, "attempts": 10.0}, "The last round's details, the later row on a tie, its own song only")
 	store.close()
 
 	# A schema 2 file from G5 keeps its accounts and gains the scores table.
@@ -190,6 +197,7 @@ func _test_server() -> void:
 	check(await answered.call(6), "A valid round is answered")
 	var saved: Dictionary = answers.back()[0]
 	check(saved.saved and int(saved.score) == 30 and int(saved.best) == 30 and saved.new_record and int(saved.rank_week) == 1, "and saved as a new record, first this week (%s)" % saved)
+	check_eq(saved.get("previous"), {}, "A first saved round has no round before it (refused ones do not count)")
 	check((saved.items as Array).is_empty(), "12 makes give no headband")
 	net_a.request_board(GAME, COURT)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 1), "The leaderboard comes")
@@ -205,6 +213,8 @@ func _test_server() -> void:
 	net_a.finish_round(GAME, _summary(20, 30, 60))
 	check(await answered.call(7), "A round of 20 makes is answered")
 	check(answers.back()[0].items == ["item_headband"] and answers.back()[0].new_record, "and gives the headband with the new record")
+	var previous: Dictionary = answers.back()[0].get("previous", {})
+	check(int(previous.get("makes", -1)) == 12 and int(previous.get("attempts", -1)) == 20, "and carries the round before it: 12/20 (%s)" % previous)
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var state := GameState.new()
 		return not progress.is_empty() and state.apply_progress_json(progress.back()[0]) and state.items.has(&"item_headband")), "The client's progress has the headband")
@@ -251,6 +261,11 @@ func _test_shell() -> void:
 	var server := NetTestSupport.start_server(self)
 	var now := [MONDAY + 7200]
 	server.scores.clock = func() -> int: return now[0]
+	server.daily.clock = server.scores.clock
+	# Today's only challenge: 5 makes in one Ném bóng round.
+	var pool := DailyChallengeList.new()
+	pool.challenges.append(BasketballWiring.shootout_challenges()["daily_shootout_makes"])
+	server.daily.pool = pool
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
 	game.net.server_url = NetTestSupport.url(server)
@@ -280,6 +295,10 @@ func _test_shell() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return (result.get_node("%BoardRows") as Control).get_child_count() > 0), "then shows the leaderboard")
 	check(not (result.get_node("%Status") as Control).visible and (result.get_node("%NewRecord") as Control).visible, "with the new record")
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Đã mở khóa Băng đô!", "and the headband unlocked")
+	check(not (result.get_node("%PreviousLabel") as Control).visible, "A first round has no Lượt trước")
+	var challenge := result.get_node("%ChallengeLabel") as Label
+	check(await NetTestSupport.wait_until(self, func() -> bool: return challenge.visible), "The daily list after the round shows the challenge line")
+	check(challenge.text == "Xong thử thách · 5/5 quả" and challenge.theme_type_variation == &"OnlineGoodTitle", "This round finished today's challenge (%s)" % challenge.text)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.inventory.has_item(&"item_headband")), "The headband reaches the inventory")
 	check(toast.current() == "Nhận: Băng đô" or toast._queue.has("Nhận: Băng đô"), "with its notice")
 	check_eq(basketball.best_points, 64, "The record is the server's")
@@ -291,6 +310,17 @@ func _test_shell() -> void:
 	menu = basketball.screen as CourtMenu
 	check(await NetTestSupport.wait_until(self, func() -> bool: return (menu.get_node("%TopWeek") as Label).text == "Top tuần: Thanh Tam · 64 điểm"), "with the week's leader")
 	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: 64 điểm", "and the record")
+	(menu.get_node("%PlayShootout") as Button).pressed.emit()
+	await ticks(10)
+	now[0] += 62
+	basketball._show_result(_summary(3, 9, 6))
+	result = basketball.screen as ShootoutResult
+	var previous := result.get_node("%PreviousLabel") as Label
+	check(await NetTestSupport.wait_until(self, func() -> bool: return previous.visible), "The next round shows the round before")
+	check_eq(previous.text, "Lượt trước 20/28", "with its makes and attempts")
+	check_eq((result.get_node("%MakesValue") as Label).text, "3 / 9 quả", "beside this round's")
+	await ticks(20)
+	check(not (result.get_node("%ChallengeLabel") as Control).visible, "A challenge done before this round shows no line")
 	basketball.close()
 	game.net.disconnect_from_server()
 	game.queue_free()
