@@ -225,7 +225,7 @@ func _test_pause() -> void:
 	Input.parse_input_event(down)
 	await ticks(1)
 	check((screen.get_node("%Lanes") as PianoLanes).held[2] == 1, "A held key lights its lane")
-	screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)  # the only one the Web build sends
 	await ticks(1)
 	check(pause.visible and screen.is_paused(), "Losing the window's focus pauses the play")
 	check((screen.get_node("%Lanes") as PianoLanes).held[2] == 0 and not Input.is_action_pressed(PianoScreen.ACTIONS[2]),

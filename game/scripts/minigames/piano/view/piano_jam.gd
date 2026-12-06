@@ -2,19 +2,44 @@ class_name PianoJam
 extends Control
 ## Đàn dạo (docs/PIANO.md §1): free play at the piano. A short loop (PianoJamLoop: C – Am – F – G) plays by itself
 ## and the player sounds five keys of a pentatonic scale over it: S D F J K (actions pn_lane_1…5) or five large touch
-## pads (several fingers at once). Nothing is judged, scored or sent to the server, and only the player hears it. The
+## pads (several fingers at once). Nothing is judged or scored, and only the player hears it. The
 ## loop runs on a PianoClock; a step the clock left far behind (the tab slept) is skipped, not played late. Esc or Về
-## chọn bài goes back to the song list; leaving frees the screen and with it every sound. A view only: PianoWiring
-## listens to back_requested.
+## chọn bài goes back to the song list; leaving frees the screen and with it every sound.
+## Ghi records a melody (PianoLetter, PD-096): the loop starts again and up to 8 seconds of keys are kept; Nghe lại plays
+## it over the loop, Gửi sends it to a friend. Opened from the mailbox (show_letter) it plays a friend's melody, and Đáp
+## records the answer. A view only: PianoWiring listens.
 
 signal back_requested
+## Gửi: send the melody recorded (PianoLetter's notes).
+signal send_requested(notes: PackedInt32Array)
 ## The player sounded key `index` (0..4), pitch `midi`.
 signal key_played(index: int, midi: int)
+
+enum Take { NONE, RECORDING, PLAYING }
 
 const LOOP: PianoJamLoop = preload("res://data/minigames/piano/jam_loop.tres")
 const ACTIONS: Array[StringName] = [&"pn_lane_1", &"pn_lane_2", &"pn_lane_3", &"pn_lane_4", &"pn_lane_5"]
 const KEY_CAPS: PackedStringArray = ["S", "D", "F", "J", "K"]
 const NOTE_NAMES: PackedStringArray = ["Đô", "Rê", "Mi", "Sol", "La"]
+const FREE_NOTE := "Vòng đệm tự chạy. Bấm phím nào cũng hợp, không tính điểm."
+const RECORDING_FORMAT := "Đang ghi: còn %d giây"
+const PLAYING_NOTE := "Đang phát giai điệu…"
+const EMPTY_NOTE := "Chưa có nốt nào. Bấm Ghi rồi đàn vài nốt."
+const TAKE_FORMAT := "Đã ghi %d nốt. Nghe lại hoặc gửi cho một người bạn."
+const LETTER_TITLE := "Giai điệu của %s"
+const LETTER_NOTE := "Nghe lại, hoặc bấm Đáp để ghi một giai điệu gửi lại."
+const REPLY_TITLE := "Đáp %s"
+const RECORD := "Ghi"
+const REPLY := "Đáp"
+const STOP := "Dừng"
+const LISTEN := "Nghe lại"
+const SEND_REPLY := "Gửi"
+const BACK_TO_MAIL := "Về hộp thư"
+## A key the melody sounds stays lit this long, and the last note rings before the playing ends.
+const FLASH_MS := 200
+const RING_MS := 1000
+## A note the clock left further behind than this is not played late.
+const LATE_MS := 400
 ## The loop is quieter than the player's keys.
 const LOOP_DB := -9.0
 const PAD_GAP := 6.0
@@ -31,6 +56,21 @@ var now_usec: Callable = Time.get_ticks_usec
 var loop: PianoJamLoop = LOOP
 ## Loop notes sounded so far (tests).
 var loop_notes_played: int = 0
+## The melody recorded or received (PianoLetter's notes).
+var take: PackedInt32Array = []
+var take_state: Take = Take.NONE
+## The calibrated latency: a key pressed in time with what one hears is recorded in time with the loop.
+var offset_ms: int = 0
+## Whether a melody can be sent (online).
+var can_send: bool = false
+## The friend whose melody this is or who is answered ("" in free play), and whether `take` is still theirs.
+var friend_name: String = ""
+var is_letter: bool = false
+## The next note of the take to sound.
+var _take_index: int = 0
+## Song time each key the melody sounded stays lit until.
+var _lit: Array[int] = [0, 0, 0, 0, 0]
+var _seconds_left: int = 0
 var _clock := PianoClock.new()
 ## The next step of the loop to sound, counted from the start (not wrapped).
 var _step: int = 0
@@ -47,6 +87,10 @@ var _touch_enabled: bool = false
 func _ready() -> void:
 	_pads.draw.connect(_draw_pads)
 	(%Back as Button).pressed.connect(back_requested.emit)
+	(%Record as Button).pressed.connect(_on_record)
+	(%Listen as Button).pressed.connect(_on_listen)
+	(%Send as Button).pressed.connect(func() -> void: send_requested.emit(take))
+	_refresh()
 
 
 ## Starts the loop from its first step.
@@ -67,10 +111,131 @@ func set_touch_enabled(on: bool) -> void:
 	_pads.queue_redraw()
 
 
+## A melody recorded before (the player came back from choosing a friend).
+func show_take(notes: PackedInt32Array) -> void:
+	take = notes
+	_refresh()
+
+
+## Plays the melody `notes` of the friend `sender`.
+func show_letter(sender: String, notes: PackedInt32Array) -> void:
+	friend_name = sender
+	is_letter = true
+	take = notes
+	(%Back as Button).text = BACK_TO_MAIL
+	(%Hints/EscLabel as Label).text = BACK_TO_MAIL
+	(%Send as Button).text = SEND_REPLY
+	listen()
+
+
+## Records a new melody over the loop, from its first step.
+func record() -> void:
+	is_letter = false
+	take = []
+	_begin(Take.RECORDING)
+
+
+## Plays the melody over the loop, from its first step.
+func listen() -> void:
+	if not take.is_empty():
+		_take_index = 0
+		_lit.fill(0)
+		_begin(Take.PLAYING)
+
+
+## Ends the recording or the playing; the loop goes on.
+func stop_take() -> void:
+	var was_recording := take_state == Take.RECORDING
+	take_state = Take.NONE
+	_lit.fill(0)
+	_refresh()
+	if was_recording and take.is_empty():
+		show_note(EMPTY_NOTE)
+
+
+## A line over the keys: the answer to a melody sent.
+func show_note(text: String) -> void:
+	(%Note as Label).text = text
+
+
+func _begin(state: Take) -> void:
+	take_state = state
+	_seconds_left = 0
+	start()
+	_refresh()
+
+
+func _on_record() -> void:
+	if take_state == Take.RECORDING:
+		stop_take()
+	else:
+		record()
+
+
+func _on_listen() -> void:
+	if take_state == Take.PLAYING:
+		stop_take()
+	else:
+		listen()
+
+
+func _refresh() -> void:
+	var record_button := %Record as Button
+	var listen_button := %Listen as Button
+	record_button.text = STOP if take_state == Take.RECORDING else (REPLY if is_letter else RECORD)
+	listen_button.text = STOP if take_state == Take.PLAYING else LISTEN
+	listen_button.disabled = take.is_empty() or take_state == Take.RECORDING
+	(%Send as Button).visible = not is_letter
+	(%Send as Button).disabled = take.is_empty() or take_state != Take.NONE or not can_send
+	if not friend_name.is_empty():
+		(%Heading as Label).text = (LETTER_TITLE if is_letter else REPLY_TITLE) % friend_name
+	if take_state == Take.PLAYING:
+		show_note(PLAYING_NOTE)
+	elif is_letter:
+		show_note(LETTER_NOTE)
+	elif take_state == Take.NONE:
+		show_note(FREE_NOTE if take.is_empty() else TAKE_FORMAT % (take.size() / 2))
+	_pads.queue_redraw()
+
+
+## Keeps a key pressed while recording.
+func _keep(index: int) -> void:
+	var at := maxi(_clock.song_ms(now_usec.call()) - offset_ms, 0)
+	if not take.is_empty():
+		at = maxi(at, take[take.size() - 2])
+	if at > PianoLetter.MAX_MS:
+		return
+	take.append(at)
+	take.append(index)
+	if take.size() / 2 >= PianoLetter.MAX_NOTES:
+		stop_take()
+
+
+func _run_take(at: int) -> void:
+	if take_state == Take.RECORDING:
+		var left := ceili((PianoLetter.MAX_MS - at) / 1000.0)
+		if at - offset_ms >= PianoLetter.MAX_MS:
+			stop_take()
+		elif left != _seconds_left:
+			_seconds_left = left
+			show_note(RECORDING_FORMAT % maxi(left, 0))
+	elif take_state == Take.PLAYING:
+		while _take_index < take.size() and take[_take_index] <= at:
+			if at - take[_take_index] < LATE_MS:
+				_voices.play(loop.keys[take[_take_index + 1]])
+				_lit[take[_take_index + 1]] = at + FLASH_MS
+			_take_index += 2
+		_pads.queue_redraw()
+		if _take_index >= take.size() and at >= take[take.size() - 2] + RING_MS:
+			stop_take()
+
+
 ## Sounds key `index` (0..4).
 func press(index: int) -> void:
 	var midi := loop.keys[index]
 	_voices.play(midi)
+	if take_state == Take.RECORDING:
+		_keep(index)
 	key_played.emit(index, midi)
 
 
@@ -86,6 +251,7 @@ func _process(_delta: float) -> void:
 				_voices.play(note.x, LOOP_DB + linear_to_db(clampf(note.y / 96.0, 0.3, 1.0)))
 				loop_notes_played += 1
 		_step += 1
+	_run_take(at)
 	var beat := (at / (step_ms * 2)) % BEATS_PER_BAR
 	if beat != _beat:
 		_beat = beat
@@ -93,7 +259,8 @@ func _process(_delta: float) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+	# The Web build only sends the window's notification when the tab or window loses the focus.
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		_release_all()
 
 
@@ -169,6 +336,7 @@ func _pad_at(global_point: Vector2) -> int:
 func _draw_pads() -> void:
 	var font := get_theme_default_font()
 	var font_size := get_theme_default_font_size()
+	var now := _clock.song_ms(now_usec.call()) if _clock.running else 0
 	var dots_width := BEATS_PER_BAR * DOT * 2.0 - DOT
 	for beat in BEATS_PER_BAR:
 		var x := floorf((_pads.size.x - dots_width) * 0.5) + beat * DOT * 2.0
@@ -177,7 +345,7 @@ func _draw_pads() -> void:
 		var rect := _pad_rect(index)
 		_pads.draw_rect(rect, INK)
 		_pads.draw_rect(rect.grow(-1.0), WOOD)
-		_pads.draw_rect(rect.grow(-3.0), HIGHLIGHT if _held[index] > 0 else KEY_FACE)
+		_pads.draw_rect(rect.grow(-3.0), HIGHLIGHT if _held[index] > 0 or (take_state == Take.PLAYING and _lit[index] > now) else KEY_FACE)
 		var lines: PackedStringArray = [NOTE_NAMES[index]]
 		if not _touch_enabled:
 			lines.append(KEY_CAPS[index])

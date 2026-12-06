@@ -73,6 +73,7 @@ var matches: ServerMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
 var moderation: ServerModeration
+var piano_mail: ServerPianoMail
 var daily: ServerDaily
 var drl: ServerDrl
 ## The line every player reads when someone graduates (G12b).
@@ -194,6 +195,9 @@ func start() -> Error:
 	matches.blocked = moderation.is_blocked
 	piano.blocked = moderation.is_blocked
 	piano_duet.blocked = moderation.is_blocked
+	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
+			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	piano_mail.blocked = moderation.accounts_blocked
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
@@ -290,6 +294,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	friends.presence_changed(account)
 	moderation.forget(account)
 	friends.forget(peer_id)
+	piano_mail.forget(peer_id)
 	scores.forget(peer_id)
 	drl.forget(peer_id)
 	peer_left.emit(peer_id)
@@ -391,6 +396,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	friends.presence_changed(login.account_of(peer_id))
 	_refresh_daily(peer_id)
 	drl.on_room_ready(peer_id)
+	piano_mail.on_room_ready(peer_id)
 
 
 ## `dropped`: the peer's connection ended (it did not choose another room).
