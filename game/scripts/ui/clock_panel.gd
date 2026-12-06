@@ -6,6 +6,8 @@ extends PanelContainer
 ## The date and time are one thin line that is always there. The period and the explored share take a second line
 ## only for PEEK_SECONDS after either changes (owner, 2026-11-28: the HUD leaves the screen to the campus), or after
 ## the pointer comes over the panel or clicks it (UX audit 2026-12-02).
+## Indoors a line under the date names the building and floor ("Tòa C tầng 2"), so friends meet on the right floor
+## (improvement review item 9, 2026-12-06); the shell gives it the level's display name.
 
 const STATUS_FORMAT := "%s · Khám phá %d%%"
 const PEEK_SECONDS := 4.0
@@ -22,6 +24,7 @@ var _peek_left: float = 0.0
 
 @onready var _date: Label = %Date
 @onready var _status: Label = %Status
+@onready var _place: Label = %Place
 
 
 func _ready() -> void:
@@ -38,6 +41,13 @@ func _ready() -> void:
 func peek() -> void:
 	_peek_left = PEEK_SECONDS
 	_status.show()
+
+
+## The building and floor the player is in; empty hides the line (the campus).
+func show_place(place: String) -> void:
+	_place.text = place
+	_place.visible = not place.is_empty()
+	_shrink()
 
 
 ## The share of the campus explored, 0 to 100.
@@ -66,10 +76,14 @@ func _process(delta: float) -> void:
 		_peek_left -= delta
 		if _peek_left <= 0.0:
 			_status.hide()
-			# Back to one line: a panel grows with its content on its own, but does not shrink.
-			offset_left = offset_right
-			offset_bottom = offset_top
+			_shrink()
 	_since += delta
 	if _since >= 1.0:
 		_since = 0.0
 		refresh()
+
+
+## Back to its lines: a panel grows with its content on its own, but does not shrink.
+func _shrink() -> void:
+	offset_left = offset_right
+	offset_bottom = offset_top
