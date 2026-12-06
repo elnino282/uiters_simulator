@@ -26,7 +26,7 @@ func _test_piano_touch() -> void:
 	var now_us := [1_000_000]
 	screen.now_usec = func() -> int: return now_us[0]
 	root.add_child(screen)
-	screen.start(chart, &"hard", 0)
+	screen.start(PianoRun.full(chart, &"hard"), 0)
 	await ticks(1)
 
 	var touch_hud := screen.get_node("%TouchHud") as PianoTouchHud

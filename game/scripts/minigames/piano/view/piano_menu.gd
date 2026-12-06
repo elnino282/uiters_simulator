@@ -1,13 +1,16 @@
 class_name PianoMenu
 extends Control
 ## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the three songs with their length and the player's best
-## letter, the difficulty (Dễ / Thường / Khó), Đàn dạo (free play, not scored), Chơi, Hiệu chỉnh độ trễ and Rời đàn;
+## letter, the difficulty (Dễ / Thường / Khó), Đàn dạo (free play) and Giữ nhịp (the chosen song's tune, timing only;
+## only for a song with phrases), neither scored, then Chơi, Hiệu chỉnh độ trễ and Rời đàn;
 ## on the right the leaderboard of the chosen song and difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
 ## A view only: PianoWiring listens to its signals.
 
 signal play_requested(song_id: StringName, difficulty: StringName)
 ## Đàn dạo: free play over a loop.
 signal jam_requested
+## Giữ nhịp on the chosen song (it has phrases).
+signal rhythm_requested(song_id: StringName)
 ## Another song or difficulty is shown (the wiring asks the server for its leaderboard).
 signal selection_changed(song_id: StringName, difficulty: StringName)
 signal offset_changed(offset_ms: int)
@@ -44,6 +47,7 @@ func _ready() -> void:
 				_selection_changed())
 	(%Play as Button).pressed.connect(_play)
 	(%Jam as Button).pressed.connect(jam_requested.emit)
+	(%Rhythm as Button).pressed.connect(func() -> void: rhythm_requested.emit(song_id()))
 	(%Back as Button).pressed.connect(back_requested.emit)
 	var touch_close := get_node_or_null("%TouchClose") as Button
 	if touch_close != null:
@@ -186,6 +190,7 @@ func _selection_changed() -> void:
 	if charts.is_empty():
 		return
 	_board.show_song(charts[_song_index].title, difficulty_name(), online)
+	(%Rhythm as Button).disabled = charts[_song_index].phrases.is_empty()
 	_refresh_letters()
 	selection_changed.emit(song_id(), difficulty())
 

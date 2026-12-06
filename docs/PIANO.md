@@ -11,6 +11,10 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   (hoặc 5 ô chạm lớn, bấm nhiều ngón được) ra Đô Rê Mi Sol La, nên bấm gì cũng hợp tai. Không chấm, không điểm, không ĐRL,
   không gửi gì lên server; chỉ người ngồi đàn nghe. Esc hoặc "Về chọn bài" quay lại; thoát là hết tiếng. Dữ liệu vòng đệm:
   `data/minigames/piano/jam_loop.tres` (`PianoJamLoop`).
+- **Giữ nhịp** (nút ở màn Chọn bài, chỉ bài có câu nhạc: hiện là Ode): giai điệu mức Dễ của một câu dồn vào một làn, bấm
+  **Space** (hay phím làn bất kỳ, hoặc một ô chạm lớn) đúng lúc nốt chạm vạch; bấm đúng thì kêu đúng nốt của bài. Đếm vào 4
+  phách (bấm theo lúc đếm không tính), hết câu báo "Đúng nhịp X/Y" và số lần bấm thừa: Tập lại, Câu tiếp, Về chọn bài. Không
+  điểm, không BXH, không gửi gì lên server.
 - Màn **chơi** (Figma 16:29): nốt rơi xuống 7 làn, bấm **A S D F J K L** khi nốt chạm vạch đỏ. Trên màn cảm ứng thì
   chạm thẳng vào 7 làn (`PianoTouchHud`, PD-068; bấm được hợp âm nhiều ngón), nút Tạm dừng thay dòng gợi ý Esc.
   Perfect ±45 ms, Good ±100 ms, quá hạn là Miss. Bấm vào làn không có nốt ("bấm trượt") thì hiện
@@ -102,8 +106,9 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 ## 5. Test
 
 - `piano_core_test`: đọc 3 beatmap, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
-- `piano_test` (132): luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
-  hiệu chỉnh và lưu, Đàn dạo (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng).
+- `piano_test`: luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
+  hiệu chỉnh và lưu, Đàn dạo (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Giữ nhịp
+  (đếm vào, Space và phím làn, bấm thừa, hết câu, câu tiếp, không lưu điểm).
 - `piano_relay_test` (63): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
   người nghe ra khỏi level, rời phòng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.

@@ -5,7 +5,8 @@ extends RefCounted
 ## lại, Chọn bài khác or Rời đàn. The flow holds the MINIGAME mode from the list to the exit, so the player stays at
 ## the piano. The screens live in the shell's MinigameHost; this object only switches them. The latency offset from
 ## the calibration screen is kept on this device (LocalSettings).
-## Đàn dạo (PianoJam) is free play from the song list: nothing is opened on the server, relayed or saved.
+## Đàn dạo (PianoJam) is free play from the song list, and Giữ nhịp a practice PianoRun ending on PianoPracticeEnd:
+## neither opens anything on the server, relays or saves (only a FULL run is a play).
 ## Online (bind_net): a play is opened on the server when it starts and its summary sent when it ends; the server's
 ## answer (saved, best, record, items) and the leaderboard of the song and difficulty fill the list and the result;
 ## the notes the player sounds go to the people nearby. Offline nothing is saved and the record is the session's.
@@ -21,6 +22,7 @@ const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
 const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
 const RESULT := preload("res://scenes/minigames/piano/piano_result.tscn")
 const JAM := preload("res://scenes/minigames/piano/piano_jam.tscn")
+const PRACTICE_END := preload("res://scenes/minigames/piano/piano_practice_end.tscn")
 
 var modes: ModeController
 var host: Control
@@ -110,6 +112,7 @@ func _show_menu() -> void:
 	menu.selection_changed.connect(_request_board)
 	menu.play_requested.connect(_start)
 	menu.jam_requested.connect(_start_jam)
+	menu.rhythm_requested.connect(func(song_id: StringName) -> void: _play(PianoRun.rhythm(chart_of(song_id), 0)))
 	menu.back_requested.connect(close)
 	menu.offset_changed.connect(settings.set_piano_offset_ms)
 	menu.setup(_charts, settings.piano_offset_ms(), is_online())
@@ -130,24 +133,45 @@ func _start(song_id: StringName, difficulty: StringName) -> void:
 	var chart := chart_of(song_id)
 	if chart == null or not chart.has_difficulty(difficulty):
 		return
-	_key = PianoChart.board_key(song_id, difficulty)
+	_play(PianoRun.full(chart, difficulty))
+
+
+## Plays `run` on a new PianoScreen. Only a FULL run is opened on the server and heard by the people nearby.
+func _play(run: PianoRun) -> void:
 	var game := SCREEN.instantiate() as PianoScreen
 	game.settings = settings
 	_swap(game)
 	game.round_finished.connect(_show_result)
-	game.replay_requested.connect(_start.bind(song_id, difficulty))
+	game.practice_finished.connect(_show_practice_end.bind(run))
+	game.replay_requested.connect(_play.bind(run.again()))
 	game.leave_requested.connect(close)
 	game.offset_changed.connect(settings.set_piano_offset_ms)
 	game.now_usec = now_usec
 	game.use_audio_clock = use_audio_clock
-	if is_online():
-		game.note_played.connect(_net.send_piano_note)
-		game.session_changed.connect(_net.send_piano_session.bind(_key))
-		_net.open_round(PianoRules.GAME_ID, place_id, _key)
-		_net.request_board(PianoRules.GAME_ID, place_id, _key)
+	if run.is_ranked():
+		_key = PianoChart.board_key(run.chart.song_id, run.difficulty)
+		if is_online():
+			game.note_played.connect(_net.send_piano_note)
+			game.session_changed.connect(_net.send_piano_session.bind(_key))
+			_net.open_round(PianoRules.GAME_ID, place_id, _key)
+			_net.request_board(PianoRules.GAME_ID, place_id, _key)
 	if player_look.is_valid():
 		game.show_player(player_look.call(), str(player_name.call()))
-	game.start(chart, difficulty, settings.piano_offset_ms())
+	game.start(run, settings.piano_offset_ms())
+
+
+## The end of a practice run: Tập lại, Câu tiếp, Chơi cả bài or Về chọn bài. Nothing is sent or saved.
+func _show_practice_end(result: Dictionary, run: PianoRun) -> void:
+	var end := PRACTICE_END.instantiate() as PianoPracticeEnd
+	_swap(end)
+	var has_next := run.phrase + 1 < run.chart.phrases.size()
+	end.show_result(result, has_next)
+	end.focus_default()
+	end.again_requested.connect(_play.bind(run.again()))
+	end.demo_requested.connect(func() -> void: _play(PianoRun.phrase_of(run.chart, run.difficulty, run.phrase, true)))
+	end.next_requested.connect(func() -> void: _play(PianoRun.rhythm(run.chart, run.phrase + 1)))
+	end.full_requested.connect(_start.bind(run.chart.song_id, run.difficulty))
+	end.songs_requested.connect(_show_menu)
 
 
 func _show_result(summary: Dictionary) -> void:

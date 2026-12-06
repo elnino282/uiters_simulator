@@ -50,6 +50,7 @@ func run_tests() -> void:
 	await _test_whole_song()
 	await _test_calibration()
 	await _test_jam()
+	await _test_rhythm()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -364,3 +365,89 @@ func _test_jam() -> void:
 	await tap_action(&"pause")
 	await ticks(2)
 	check(not piano.is_open() and gameplay.modes.is_exploring(), "Về chọn bài, then Esc, leaves the piano")
+
+
+## Presses `action` (a lane or pn_tap) so that the judge reads `at_ms` (the calibrated offset is taken off there).
+func _tap_at(screen: PianoScreen, action: StringName, at_ms: int) -> void:
+	_seek(screen, at_ms + screen.offset_ms)
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await ticks(1)
+
+
+func _test_rhythm() -> void:
+	now = 0
+	var menu := await _open_menu()
+	if menu == null:
+		check(false, "The song list opens for Giữ nhịp")
+		return
+	check(not (menu.get_node("%Rhythm") as Button).disabled and str(menu.get_node("%Rhythm").get(&"text")) == "Giữ nhịp",
+			"Giữ nhịp is offered for Ode, whose chart has phrases")
+	await tap_action(&"ui_down")
+	check((menu.get_node("%Rhythm") as Button).disabled, "but not for a song without phrases")
+	await tap_action(&"ui_up")
+	var bests := piano.best_scores.duplicate()
+	var rounds := record(piano.round_finished)
+	(menu.get_node("%Rhythm") as Button).pressed.emit()
+	await ticks(2)
+	var screen := piano.screen as PianoScreen
+	check(screen != null and screen.run.kind == PianoRun.Kind.RHYTHM and screen.run.phrase == 0, "Giữ nhịp plays the first phrase")
+	if screen == null:
+		return
+	var ode := screen.chart
+	var easy_first := ode.notes(&"easy").filter(func(note: Vector3i) -> bool: return note.x < ode.phrases[0].y)
+	check(screen.run.notes.size() == easy_first.size() and screen.run.notes.all(func(note: Vector3i) -> bool: return note.y == PianoRun.RHYTHM_LANE),
+			"with the Dễ notes of that phrase, all in the middle lane")
+	check_eq(str(screen.get_node("%SongMeta").get(&"text")), "Giữ nhịp · Câu 1", "The info panel says what is practised")
+	check_eq(str(screen.get_node("InfoPanel/Rows/Player/Names/PlayerStatus").get(&"text")), "Đang tập", "and that the player is practising")
+	check_eq(screen.song_ms(), ode.phrases[0].x - PianoRun.COUNT_IN_BEATS * ode.beat_ms, "The clock starts four beats before the phrase")
+	await ticks(2)
+	check_eq(str(screen.get_node("%Popup").get(&"text")), "4", "and counts them in")
+	_seek(screen, ode.phrases[0].x - ode.beat_ms)
+	await ticks(2)
+	check_eq(str(screen.get_node("%Popup").get(&"text")), "1", "down to the last beat")
+	await _tap_at(screen, PianoScreen.TAP_ACTION, ode.phrases[0].x - ode.beat_ms)
+	check(screen.judge.stray == 0, "A tap along with the count-in is not a stray")
+	check_eq(str(screen.get_node("LanesPanel/Rows/Keys/Key3/Cap").get(&"text")), "Space", "The key row shows Space")
+	var notes := screen.run.notes
+	await _tap_at(screen, PianoScreen.TAP_ACTION, notes[0].x)
+	check(screen.judge.perfect == 1, "Space on the beat hits the note")
+	await _tap_at(screen, &"pn_lane_0", notes[1].x + PARAMS.perfect_ms + 10)
+	check(screen.judge.good == 1, "any lane key counts too, a little late is Good")
+	await _tap_at(screen, PianoScreen.TAP_ACTION, notes[1].x + (notes[2].x - notes[1].x) / 2)
+	check(screen.judge.stray == 1, "A press between two beats is a stray: pressing all the time does not pass")
+	_seek(screen, screen.run.to_ms + PianoScreen.PRACTICE_TAIL_MS + PARAMS.good_ms)
+	await ticks(3)
+	var end := piano.screen as PianoPracticeEnd
+	check(end != null, "The phrase ends on the practice end")
+	if end == null:
+		return
+	check_eq(str(end.get_node("%Title").get(&"text")), "Giữ nhịp · Câu 1", "naming the phrase")
+	check_eq(str(end.get_node("%Line").get(&"text")), "Đúng nhịp 2/%d · bấm thừa 1" % notes.size(), "and how many notes were on the beat")
+	check((end.get_node("%Next") as Control).visible and not (end.get_node("%Demo") as Control).visible and not (end.get_node("%Full") as Control).visible,
+			"Câu tiếp is offered, Nghe mẫu and Chơi cả bài are not")
+	check(rounds.is_empty() and piano.best_scores == bests, "Nothing is scored or saved")
+	(end.get_node("%Next") as Button).pressed.emit()
+	await ticks(2)
+	screen = piano.screen as PianoScreen
+	check(screen != null and screen.run.kind == PianoRun.Kind.RHYTHM and screen.run.phrase == 1, "Câu tiếp practises the second phrase")
+	await tap_action(&"pause")
+	(screen.get_node("%Pause/%Replay") as Button).pressed.emit()
+	await ticks(2)
+	screen = piano.screen as PianoScreen
+	check(screen != null and screen.run.phrase == 1 and screen.judge.stray == 0, "Chơi lại in the pause starts the same phrase over")
+	_seek(screen, screen.run.to_ms + PianoScreen.PRACTICE_TAIL_MS + PARAMS.good_ms)
+	await ticks(3)
+	await tap_action(&"pause")
+	await ticks(2)
+	check(piano.screen is PianoMenu, "Esc on the practice end goes back to the song list")
+	await tap_action(&"pause")
+	await ticks(2)
+	check(not piano.is_open() and gameplay.modes.is_exploring(), "and Esc again leaves the piano")
+	var full := PianoRun.full(ode, &"hard")
+	check(full.is_ranked() and full.start_ms() == -ode.lead_in_ms and full.notes == ode.notes(&"hard"), "A full run is the scored song from its lead-in")
+	var last := PianoRun.rhythm(ode, ode.phrases.size() - 1)
+	check(last.from_ms == ode.phrases[-1].x and last.to_ms == ode.duration_ms and not last.is_ranked(), "A practice run covers its phrase only")
