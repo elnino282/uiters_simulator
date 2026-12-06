@@ -1,6 +1,6 @@
 class_name PianoMenu
 extends Control
-## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the three songs with their length and the player's best
+## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the songs with their length and the player's best
 ## letter, the difficulty (Dễ / Thường / Khó), Đàn dạo (free play) and Giữ nhịp (the chosen song's tune, timing only;
 ## only for a song with phrases), Song tấu (a duet, online; Vào song tấu while someone waits), none scored, Hộp thư (melodies from friends, online), then Chơi, Hiệu chỉnh độ trễ and Rời đàn;
 ## on the right the leaderboard of the chosen song and difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
@@ -27,7 +27,8 @@ const MAIL_FORMAT := "Hộp thư (%d)"
 const NO_LETTER := "–"
 const LENGTH_FORMAT := "%d:%02d"
 const OFFSET_FORMAT := "Độ trễ %+d ms"
-const ROW_HEIGHT := 38.0
+## The least height of a song line; the lines share what the card has left.
+const ROW_HEIGHT := 28.0
 
 var charts: Array[PianoChart] = []
 var online: bool = false
@@ -239,30 +240,26 @@ func _show_offset(value: int) -> void:
 	(%OffsetLabel as Label).text = OFFSET_FORMAT % value
 
 
-## One song line: title over composer, the length, and the best letter in a box.
+## One song line: the title and the composer, the length, and the best letter in a box.
 func _song_row(chart: PianoChart) -> Button:
 	var row := Button.new()
 	row.toggle_mode = true
 	row.theme_type_variation = &"OnlineToggle"
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	row.size_flags_vertical = SIZE_EXPAND_FILL
 	var line := HBoxContainer.new()
 	line.mouse_filter = MOUSE_FILTER_IGNORE
 	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
 	row.add_child(line)
-	var names := VBoxContainer.new()
-	names.mouse_filter = MOUSE_FILTER_IGNORE
-	names.size_flags_horizontal = SIZE_EXPAND_FILL
-	names.alignment = BoxContainer.ALIGNMENT_CENTER
-	names.add_theme_constant_override(&"separation", -2)
-	line.add_child(names)
 	var title := Label.new()
 	title.text = chart.title
 	title.theme_type_variation = &"OnlineTitle"
-	names.add_child(title)
+	line.add_child(title)
 	var composer := Label.new()
 	composer.text = chart.composer
 	composer.theme_type_variation = &"OnlineMeta"
-	names.add_child(composer)
+	composer.size_flags_horizontal = SIZE_EXPAND_FILL
+	line.add_child(composer)
 	var length := Label.new()
 	length.text = LENGTH_FORMAT % [chart.duration_ms / 60000, chart.duration_ms / 1000 % 60]
 	line.add_child(length)
