@@ -90,8 +90,16 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 	if sender != null and sender.level_id != _net.level_id:
 		place = str(level_name.call(sender.level_id))
 	_panel.add_message(display_name, text, not _net.is_me(sender_id), place)
-	if not _bubbles:
+	show_bubble(sender_id, text)
+
+
+## A bubble over a room member's head (or the player's own), unless the player turned bubbles off or hid them.
+func show_bubble(sender_id: int, text: String) -> void:
+	if not _bubbles or _hidden.has(sender_id):
 		return
+	var sender: RemotePlayer = null
+	if not _net.is_me(sender_id) and _net.room != null:
+		sender = _net.room.player_node(sender_id)
 	var player := _player.call() as Player
 	if _net.is_me(sender_id):
 		if player != null:

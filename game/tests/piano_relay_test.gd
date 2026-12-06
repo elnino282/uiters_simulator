@@ -6,7 +6,8 @@ extends SceneTreeTest
 ## a play graded A gives the headphones; the board names who stands near the piano. Relay: the pianist's session and
 ## notes reach the members in the same level and nobody else, only while a round is open, in small batches at a
 ## limited rate; a member who walks in gets the running play; leaving ends it. PianoListener plays what arrives in
-## rhythm and marks the pianist. RateLimit.
+## rhythm and marks the pianist. RateLimit. The audience (PD-094): a saved song lets each listener in the level clap
+## once for a short while; the card and the bubble of the listeners' client (PianoAudience, ClapCard).
 
 const LEVEL := &"level_toa_a"
 const PLACE := &"loc_piano_toa_a"
@@ -54,6 +55,96 @@ func _enter(server: NetServer, client: Dictionary, at: Vector2) -> void:
 	await NetTestSupport.wait_until(self, func() -> bool: return node.level_id == LEVEL)
 	(client.player as Node2D).position = at
 	await NetTestSupport.wait_until(self, func() -> bool: return node.net_position.distance_to(at) < 2.0)
+
+
+## Saves one more play of A at the piano (the audience needs a finished song).
+func _finish_song(clients: Array, answers: Array) -> void:
+	var net := clients[0].net as NetClient
+	var count := answers.size()
+	var total := PianoChart.load_song(&"song_ode_to_joy_v2").note_count(&"easy")
+	net.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += 40
+	net.finish_round(GAME, _summary(total, 0, 0, total, PianoRules.best_score(total, 0, PARAMS)))
+	await NetTestSupport.wait_until(self, func() -> bool: return answers.size() > count)
+	await ticks(10)
+
+
+## A at the piano, B inside Tòa A, C on the campus.
+func _test_audience(server: NetServer, clients: Array, relay_now: Array, answers: Array) -> void:
+	var net_a := clients[0].net as NetClient
+	var net_b := clients[1].net as NetClient
+	var net_c := clients[2].net as NetClient
+	var a_id := net_a.api.get_unique_id()
+	var b_id := net_b.api.get_unique_id()
+	var finished_a := record(net_a.piano_finished_received)
+	var finished_b := record(net_b.piano_finished_received)
+	var finished_c := record(net_c.piano_finished_received)
+	var claps_a := record(net_a.piano_clap_received)
+	var claps_b := record(net_b.piano_clap_received)
+	var card := (load("res://scenes/ui/clap_card.tscn") as PackedScene).instantiate() as ClapCard
+	root.add_child(card)
+	var free := [true]
+	var bubbles: Array = []
+	var audience := PianoAudience.new(net_b, card, func() -> bool: return free[0],
+			func(peer_id: int, text: String) -> void: bubbles.append([peer_id, text]))
+	check(audience != null and not card.visible, "The clap card starts hidden")
+
+	relay_now[0] += 60.0  # the songs saved above are over
+	net_b.send_piano_clap(a_id)
+	await ticks(15)
+	check(claps_a.is_empty(), "Nobody can clap before a song is finished")
+	net_a.open_round(GAME, PLACE, KEY)
+	net_a.send_piano_session(true, 0, KEY)
+	await ticks(15)
+	net_b.send_piano_clap(a_id)
+	net_a.send_piano_session(false, 500, KEY)
+	await ticks(15)
+	check(claps_a.is_empty() and finished_b.is_empty() and not card.visible, "nor during a play, and a pause or giving up does not end a song")
+
+	await _finish_song(clients, answers)
+	check_eq(finished_b, [[a_id]], "A saved song tells the listener in the level")
+	check(finished_a.is_empty() and finished_c.is_empty(), "but not the pianist nor someone on the campus")
+	check(card.visible and str(card.get_node("%Text").get(&"text")) == "Minh Khoa vừa đàn xong", "The listener's card names the pianist")
+	check((clients[1].player as Node2D).is_inside_tree() and net_b.level_id == LEVEL, "and the listener stays where they are")
+	net_c.send_piano_clap(a_id)
+	net_a.send_piano_clap(a_id)
+	await tap_action(&"piano_clap")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return claps_a.size() >= 1 and claps_b.size() >= 1), "V claps")
+	net_b.send_piano_clap(a_id)
+	await ticks(15)
+	check(claps_a == [[a_id, b_id]] and claps_b == [[a_id, b_id]], "The pianist and the level see one clap: not one from the campus, the pianist's own or a second one")
+	check(not card.visible and bubbles == [[b_id, PianoAudience.CLAP_TEXT]], "The card goes and the clap shows over the listener")
+
+	await _finish_song(clients, answers)
+	relay_now[0] += PianoRules.CLAP_SECONDS + ServerPiano.CLAP_GRACE + 1.0
+	net_b.send_piano_clap(a_id)
+	await ticks(15)
+	check_eq(claps_a.size(), 1, "A clap too late is dropped")
+	check(card.visible, "(the next song brought the card back)")
+	card._process(PianoRules.CLAP_SECONDS + 0.1)
+	check(not card.visible, "The card goes by itself")
+
+	await _finish_song(clients, answers)
+	check(card.visible, "Another song, another card")
+	net_a.open_round(GAME, PLACE, KEY)
+	net_a.send_piano_session(true, 0, KEY)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not card.visible), "The card goes when the pianist plays again")
+	net_b.send_piano_clap(a_id)
+	await ticks(15)
+	check_eq(claps_a.size(), 1, "and a clap then does not reach the pianist")
+	net_a.send_piano_session(false, 0, KEY)
+	await ticks(10)
+
+	server.piano.blocked = func(_a: int, _b: int) -> bool: return true
+	free[0] = false
+	await _finish_song(clients, answers)
+	check(not card.visible, "No card while the listener is busy")
+	net_b.send_piano_clap(a_id)
+	await ticks(15)
+	check_eq(claps_a.size(), 1, "No clap crosses a block")
+	server.piano.blocked = server.moderation.is_blocked
+	card.free()
 
 
 func _test_server() -> void:
@@ -180,6 +271,9 @@ func _test_server() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 2), "Another song's leaderboard arrives")
 	check((boards.back()[0].week.top as Array).is_empty() and int(boards.back()[0].best) == -1, "and is empty")
 
+	await _test_audience(server, clients, relay_now, answers)
+	sessions_b.clear()
+
 	# --- the relay ---
 	net_a.open_round(GAME, PLACE, KEY)
 	net_a.send_piano_session(true, -2000, KEY)
@@ -235,6 +329,10 @@ func _test_server() -> void:
 	net_a.send_piano_session(true, 0, KEY)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return listener.is_hearing(a_id)), "The listener follows the play when it continues")
 	check(net_b.room.player_node(a_id).playing_piano, "and marks the pianist as playing")
+	var proxy := (load("res://scenes/net/player_proxy.tscn") as PackedScene).instantiate() as PlayerProxy
+	proxy.follow(net_b.room.player_node(a_id))
+	root.add_child(proxy)
+	check_eq(proxy.overhead().title(), "Đang đàn", "whose stand-in in the level says Đang đàn")
 	net_a.send_piano_note(100, 67)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return notes_b.size() > before + passed), "Once the limit has recovered a note passes again")
 	await ticks(3)
@@ -247,6 +345,9 @@ func _test_server() -> void:
 	net_a.send_piano_session(false, 5000, KEY)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not listener.is_hearing(a_id)), "The end of the play stops the listener")
 	check(not net_b.room.player_node(a_id).playing_piano, "and the pianist stands again")
+	await ticks(2)
+	check(proxy.overhead().title() != "Đang đàn", "without Đang đàn")
+	proxy.free()
 
 	# Leaving ends the play for the others.
 	net_a.send_piano_session(true, 0, KEY)

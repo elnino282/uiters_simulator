@@ -15,9 +15,12 @@ extends RefCounted
 signal round_finished(place_id: StringName, summary: Dictionary)
 ## The server gave items for a play (the headphones); the shell shows them.
 signal items_received(item_ids: Array[StringName])
+## A short line for the shell's notice: someone clapped after the result was left (PD-094).
+signal notice(text: String)
 ## The flow closed and gave the controls back.
 signal closed
 
+const CLAP_FORMAT := "%s vỗ tay cho bạn"
 const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
 const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
 const RESULT := preload("res://scenes/minigames/piano/piano_result.tscn")
@@ -46,6 +49,8 @@ var player_name: Callable = func() -> String: return "Bạn"
 ## The board key of the play on screen (play or result).
 var _key: String = ""
 var _best_letter: String = ""
+## Who clapped for the play on the result.
+var _claps: PackedStringArray = []
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -62,6 +67,7 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
+	net.piano_clap_received.connect(_on_clap)
 	listener = PianoListener.new()
 	listener.name = "PianoListener"
 	listener.bind(net)
@@ -187,6 +193,7 @@ func _show_result(summary: Dictionary) -> void:
 		best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
 	_note_letter(str(summary.letter))
 	round_finished.emit(place_id, summary)
+	_claps.clear()
 	var worst := (screen as PianoScreen).worst_phrase() if screen is PianoScreen else -1
 	var result := RESULT.instantiate() as PianoResult
 	_swap(result)
@@ -243,6 +250,21 @@ func _on_board(board: Dictionary) -> void:
 		for watcher: Variant in board.get("watching_names", []):
 			names.append(str(watcher))
 		(screen as PianoScreen).show_watching(names)
+
+
+## Someone claps for a pianist. For this one it shows on the result, or as a notice once that was left; a play that has
+## begun again is never disturbed.
+func _on_clap(pianist_id: int, clapper_id: int) -> void:
+	if not _net.is_me(pianist_id) or _net.room == null or screen is PianoScreen:
+		return
+	var node := _net.room.player_node(clapper_id)
+	if node == null:
+		return
+	if screen is PianoResult:
+		_claps.append(node.display_name)
+		(screen as PianoResult).show_claps(_claps)
+	else:
+		notice.emit(CLAP_FORMAT % node.display_name)
 
 
 func _note_letter(letter: String) -> void:

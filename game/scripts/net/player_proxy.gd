@@ -4,7 +4,8 @@ extends Node2D
 ## which is parked while the interior is active (PD-049); this local node follows it: same interpolated position
 ## (already in the interior's coordinates), look, name tag and chat bubbles. Presentation only; made and freed by
 ## LevelPresence. A member who plays the piano (RemotePlayer.playing_piano, G7) sits facing the piano with a note
-## bobbing over its head; a member seated in the classroom (RemotePlayer.seated, PD-067) sits facing the board.
+## bobbing over its head and "Đang đàn" for a title (PD-094); a member seated in the classroom (RemotePlayer.seated,
+## PD-067) sits facing the board.
 
 const INK := Color("222034")
 const NOTE := Color("e5ac69")
@@ -12,6 +13,7 @@ const NOTE := Color("e5ac69")
 const BOB_SECONDS := 0.4
 ## The name tag's height when standing (player_proxy.tscn); a seated member's tag rises with the seat lift.
 const OVERHEAD_Y := -24.0
+const PLAYING_TITLE := "Đang đàn"
 
 var source: RemotePlayer
 var _bob: float = 0.0
@@ -30,7 +32,7 @@ func follow(player: RemotePlayer) -> void:
 func _ready() -> void:
 	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
 	_overhead.set_display_name(source.display_name)
-	_overhead.set_title(source.title)
+	_overhead.set_title(_title())
 	_overhead.set_year(source.year)
 	_apply_look()
 
@@ -61,8 +63,8 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if source.avatar_json != _look_json:
 		_apply_look()
-	if source.title != _overhead.title():
-		_overhead.set_title(source.title)
+	if _title() != _overhead.title():
+		_overhead.set_title(_title())
 	if source.year != _overhead.year():
 		_overhead.set_year(source.year)
 	if source.hand != _hand:
@@ -70,6 +72,10 @@ func _process(delta: float) -> void:
 		_sprite.raising_hand = _hand > 0
 		_place_on_seat()
 		queue_redraw()
+
+
+func _title() -> String:
+	return PLAYING_TITLE if source.playing_piano else source.title
 
 
 ## A seated member sits on the chair (lifted SIT_RAISE) and stands up beside it to raise a hand (the raise pose is a
