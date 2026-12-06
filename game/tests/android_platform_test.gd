@@ -357,6 +357,24 @@ func _test_shell_back_navigation() -> void:
 	check_eq(game.clock_panel.offset_top, 14.0, "ClockPanel shifts down by safe-area top")
 	check_eq(game.quest_hud.offset_left, 26.0, "QuestHud aligns horizontally with RoomPanel under safe-area")
 	check(game.quest_hud.offset_top >= game.room_panel.bottom(), "QuestHud stays below shifted RoomPanel")
+	# The quest card sizes itself (320 px card, a chip as wide as its label): safe-area moves it, never resizes it.
+	var quest := game.quest_hud as QuestHud
+	quest.text = "Nhiệm vụ\nĐi tới Tòa A\nBước một"
+	quest.view = QuestHud.View.CARD
+	game.apply_safe_area(notch)
+	await ticks(1)
+	check_eq(quest.size.x, QuestHud.CARD_WIDTH, "QuestHud card keeps its 320 px width under safe-area")
+	quest.view = QuestHud.View.CHIP
+	await ticks(1)
+	var chip_w := quest.size.x
+	check(chip_w < QuestHud.CARD_WIDTH, "Folded QuestHud chip shrinks to its label")
+	game.apply_safe_area(notch)
+	await ticks(1)
+	check_eq(quest.size.x, chip_w, "Safe-area keeps the folded chip's own width")
+	check_eq(quest.offset_left, 26.0, "Folded QuestHud chip still shifts by safe-area left")
+	game.call(&"_refresh_bottom_hud")  # re-applies the real (headless: zero) insets
+	await ticks(1)
+	check_eq(quest.size.x, chip_w, "The bottom HUD refresh keeps the folded chip's own width")
 	game.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	await ticks(1)
 	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top],
