@@ -210,6 +210,7 @@ func _test_stage_court() -> void:
 	var court_seats := facade.bench_seats.seats().filter(
 			func(seat: Interactable) -> bool: return court.is_ancestor_of(seat))
 	check_eq(court_seats.size(), 18, "The nine curved-row benches each have two seats")
+	_test_court_benches(court, court_seats)
 	for seat: Interactable in court_seats:
 		var stand_at := seat.global_position + BenchSeats.STAND_OFFSET
 		query.transform = Transform2D(0.0, stand_at)
@@ -217,6 +218,28 @@ func _test_stage_court() -> void:
 		var hits := space.intersect_shape(query, 1)
 		var obstacle := "" if hits.is_empty() else str((hits[0].collider as Node).get_path())
 		check(hits.is_empty(), "Getting up from %s leaves room for the player (%s)" % [seat.get_path(), obstacle])
+
+
+## Top-down art is never rotated (STYLE_GUIDE): the court benches stay straight, their sprites keep
+## a gap between them and every seat sits on its own bench's footprint.
+func _test_court_benches(court: Node2D, court_seats: Array) -> void:
+	var rects: Array[Rect2] = []
+	for i in range(9):
+		var bench := court.get_node("Bench%d" % i) as Node2D
+		var sprite := bench.get_node("Sprite2D") as Sprite2D
+		check(is_zero_approx(bench.global_rotation) and is_zero_approx(sprite.rotation),
+				"Court bench %d and its sprite are not rotated" % i)
+		var rect := Rect2(sprite.global_position + sprite.offset, sprite.texture.get_size())
+		for other: Rect2 in rects:
+			check(not rect.grow(1.0).intersects(other), "Court bench %d does not touch another bench" % i)
+		rects.append(rect)
+		var footprint := bench.get_node("Footprint") as CollisionShape2D
+		var area := Rect2(footprint.global_position - (footprint.shape as RectangleShape2D).size * 0.5,
+				(footprint.shape as RectangleShape2D).size)
+		var on_bench := court_seats.filter(func(seat: Interactable) -> bool:
+				return absf(seat.global_position.x - area.get_center().x) <= area.size.x * 0.5 \
+						and absf(seat.global_position.y - area.get_center().y) <= area.size.y)
+		check_eq(on_bench.size(), 2, "Both seats of court bench %d sit on it" % i)
 
 
 func _test_building_treads(court: Node2D) -> void:
