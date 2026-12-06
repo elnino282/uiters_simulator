@@ -249,7 +249,10 @@ its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame
 difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
 player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). Accepted rounds may grant items through
-`ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`).
+`ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). The save answer also carries the details of the
+player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước"), and
+`BasketballWiring` pairs the daily list that follows a saved round with the one before it for the result's challenge
+line (`ShootoutResult.challenge_line`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
 `SCHEMA_VERSION` is **7**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.

@@ -62,6 +62,11 @@
 - **Điểm trên server** (G6b): online, một lượt Arcade được mở trên server khi đứng ở sân, bản tóm tắt được kiểm rồi lưu
   (`basketball_shootout`). Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
   **Tuần này / Mọi lúc**. 20 quả vào trong một lượt mở khóa **băng đô**. Offline không lưu gì.
+- **Tiến bộ trên màn kết quả** (chỉ online, sau khi server lưu lượt): cạnh "Vào rổ" hiện **"Lượt trước 5/12"** (số quả
+  vào / số cú ném của lượt Arcade đã lưu ngay trước đó; lượt đầu tiên không hiện). Nếu hôm nay có thử thách ngày của
+  Ném bóng (kể cả thử thách Giáng sinh), dưới thanh Băng đô có một dòng tiến độ sau lượt này, ví dụ **"Thử thách: 4/5
+  quả"**, hoặc **"Xong thử thách · 5/5 quả"** (chữ xanh) khi chính lượt này hoàn thành nó; thử thách đã xong từ trước
+  thì không hiện. Offline không có hai dòng này.
 
 ## 3. Nguồn tham khảo và giới hạn
 - Đối kháng học **lối chơi của thể loại** từ *Basketball Stars* / *Basketball Legends 2019* (MadPuffers): nhìn ngang,

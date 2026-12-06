@@ -313,6 +313,15 @@ func rounds_between(player_id: int, since: int, until: int) -> Array[Dictionary]
 	return out
 
 
+## The details of the last saved round of `player_id` in `game` (and `song_id`), parsed; {} if none (the Ném bóng
+## result compares with it).
+func last_detail(player_id: int, game: String, song_id: String = "") -> Dictionary:
+	var rows := _select("""SELECT detail_json FROM scores WHERE player_id = ? AND game = ? AND song_id = ?
+			ORDER BY created_at DESC, id DESC LIMIT 1""", [player_id, game, song_id])
+	var detail: Variant = JSON.parse_string(str(rows[0].detail_json)) if not rows.is_empty() else null
+	return detail if detail is Dictionary else {}
+
+
 ## The best score of `player_id` in `game` (and `song_id`) since Unix time `since` (-1 if none).
 func best_score(player_id: int, game: String, since: int = 0, song_id: String = "") -> int:
 	var rows := _select("SELECT MAX(score) AS best FROM scores WHERE player_id = ? AND game = ? AND song_id = ? AND created_at >= ?",
