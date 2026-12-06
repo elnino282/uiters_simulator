@@ -8517,6 +8517,7 @@ subject_id = &"door_toa_a"
 prompt = "Vào tòa A"
 target_level = &"level_toa_a"
 target_spawn = &"entrance"
+leads_to = Array[StringName]([&"level_toa_a_f2"])
 metadata/placement = "provisional (G5): the middle of the Tòa A facade where the forecourt path meets the plaza; no real entrance is verified (CAMPUS_REFERENCE.md)"
 
 [node name="ToaABackDoor" parent="World" instance=ExtResource("104_level_exit")]
@@ -8525,6 +8526,7 @@ subject_id = &"door_toa_a_back"
 prompt = "Vào tòa A"
 target_level = &"level_toa_a"
 target_spawn = &"back_door"
+leads_to = Array[StringName]([&"level_toa_a_f2"])
 metadata/placement = "owner (chat 2026-12-06, PD-092): the second way into Tòa A, at the back of the building on the paved yard by the road to Tòa B; leads to the main-lobby front opening on floor 1 (the lobby with the reception, v2 0:10-0:15). The exact spot is game-only (the paved yard against the north-west edge of the Tòa A roof)."
 
 [node name="ToaCClassroomDoor" parent="World" instance=ExtResource("104_level_exit")]

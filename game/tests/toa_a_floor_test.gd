@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_a_floor_test.gd
 ## PD-092: Tòa A floor 1 (scenes/levels/toa_a/toa_a_f1.tscn), rebuilt after the owner's walk videos
 ## (docs/CAMPUS_REFERENCE.md, Tòa A floor 1). The level data and the server box; spawns on clear floor and out of the
-## doors' reach; the plaza door first and the back door second; a walk from the steps reaches every spawn, both doors,
+## doors' reach; the plaza door first, the back door second, then stairs 3 and 1 up (floor 2: toa_a_f2_test.gd); a walk from the steps reaches every spawn, both doors,
 ## An, Huy, the piano and every readable sign, and never enters a closed room block; the order of the east corridor
 ## (A.113, A.111, stair 1, A.109) and of the wood box (A118, A116) as filmed; the follow camera's limits; the
 ## exploration place covers the entrance; the round trip campus → plaza door → floor 1 → back door → campus → back
@@ -21,7 +21,7 @@ const STEP := 8.0
 ## The closed blocks of rooms (make_toa_a_kit.py BLOCKS): a walk never gets inside them.
 const BLOCKS := {"west block": Rect2(112, 160, 448, 320), "wood box": Rect2(640, 160, 320, 320),
 		"east block": Rect2(960, 160, 512, 320)}
-const SIGNS: Array[String] = ["Stair1", "Stair2", "Stair3", "Pccc1", "WcBack", "WcLobby", "RoomA113", "RoomA111",
+const SIGNS: Array[String] = ["Stair2", "Pccc1", "WcBack", "WcLobby", "RoomA113", "RoomA111",
 		"RoomA109", "RoomA118", "RoomA116", "Room123"]
 
 
@@ -92,7 +92,8 @@ func _test_layout() -> void:
 
 	var front := level.get_node("ExitDoor") as LevelExit
 	var back := level.get_node("BackDoor") as LevelExit
-	check(facade.exits == [front, back], "exits[0] is the plaza door, exits[1] the back door")
+	check(facade.exits == [front, back, level.get_node("Stair3"), level.get_node("Stair1")],
+			"exits[0] is the plaza door, exits[1] the back door, then stairs 3 and 1 up to floor 2 (PD-093)")
 	check(front.target_level == &"level_campus" and front.target_spawn == &"toa_a_door", "The plaza door leads out to the plaza")
 	check(back.target_level == &"level_campus" and back.target_spawn == &"toa_a_back_door", "The back door leads out behind Tòa A")
 	check_eq(facade.exit_to(&"level_campus"), front, "Guidance out points at the plaza door")
@@ -108,7 +109,8 @@ func _test_layout() -> void:
 	for marker: Marker2D in facade.spawns.get_children():
 		check(_reaches(reached, marker.global_position, STEP * 2.0), "The walk reaches spawn %s" % marker.name)
 	for door in facade.exits:
-		check(_reaches(reached, door.global_position + Vector2(0, -14), STEP * 2.0), "The walk reaches %s" % door.name)
+		var side := Vector2(0, 14) if door.target_level == &"level_toa_a_f2" else Vector2(0, -14)
+		check(_reaches(reached, door.global_position + side, STEP * 2.0), "The walk reaches %s" % door.name)
 	for npc_name: String in ["An", "Huy"]:
 		var npc := level.get_node("World/NPCs/" + npc_name) as Node2D
 		check(_reaches(reached, npc.global_position + Vector2(0, 30), STEP), "The walk reaches the front of the desk at %s" % npc_name)

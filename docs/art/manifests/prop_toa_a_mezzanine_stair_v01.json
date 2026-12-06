@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_a_mezzanine_stair_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Red-and-black stair up to the mezzanine with a stainless rail (v8 0:02), bottom-centre anchor; its footprint is the whole flight.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 104,
+    "height": 80,
+    "frame_width": 104,
+    "frame_height": 80
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/toa_a_f2.py (run by make_toa_a_kit.py) for PD-093 after the owner approved the Tòa A floor 2 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk video (stills in game/references/uit_toa_a_f2_video_v01/), no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own video.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_a/prop_toa_a_mezzanine_stair_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 104,
+        "height": 80,
+        "frame_width": 104,
+        "frame_height": 80
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_a/props/mezzanine_stair.tscn"
+  ]
+}

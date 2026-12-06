@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_mezzanine_stair_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(104, 40)
+
+[node name="MezzanineStair" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "Red-and-black stair up to the mezzanine (v8 0:02); the footprint is the whole flight, the mezzanine is closed in game. Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_a_mezzanine_stair_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-52, -80)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
+shape = SubResource("Footprint")

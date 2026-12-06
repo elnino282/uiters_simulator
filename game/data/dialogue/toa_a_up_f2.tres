@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="Choice_0"]
+script = ExtResource("3_choice")
+text = "Lên tầng 2"
+reply = PackedStringArray("Đang lên tầng 2...")
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("3_choice")
+text = "Ở lại tầng 1"
+reply = PackedStringArray("Tiếp tục ở lại tầng 1.")
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "Tòa A"
+text = "Bạn có muốn lên tầng 2 của Tòa A không?"
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_0"), SubResource("Choice_1")])
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"toa_a_up_f2"
+lines = Array[ExtResource("1_line")]([SubResource("Line_0")])

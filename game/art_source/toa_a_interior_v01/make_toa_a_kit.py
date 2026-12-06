@@ -1,4 +1,4 @@
-"""Tòa A floor 1 runtime kit v01: the floor layout as data, the ground PNG and the Y-sorted props.
+"""Tòa A runtime kit v01: floor 1's layout as data, its ground PNG and Y-sorted props; floor 2 is in toa_a_f2.py.
 
 Code-drawn pixel art (Python + Pillow, no image model or paid API). Colours come strictly from
 game/art_source/palettes/upl_core_v1.json, binary alpha (0/255), light from screen upper-left, 3/4 top-down
@@ -116,6 +116,8 @@ EXITS = {
 SPAWNS = {
 	"entrance": (800, 624, (0, -1)),
 	"back_door": (480, 624, (0, -1)),
+	"stair_1": (1376, 528, (0, 1)),    # down from floor 2 (PD-093)
+	"stair_3": (100, 520, (0, 1)),     # down from floor 2, west of the long tables
 }
 LOCATIONS = {
 	"loc_toa_a_lobby": (800, 616, 40),
@@ -1172,9 +1174,12 @@ PROP_BUILDERS = {
 
 
 def outputs() -> dict[str, Image.Image]:
+	import toa_a_f2   # floor 2 (PD-093); imported here because it imports this module
+
 	files = {"toa_a_f1_ground_v01.png": build_ground()}
 	for name, builder in PROP_BUILDERS.items():
 		files[f"prop_toa_a_{name}_v01.png"] = builder()
+	files.update(toa_a_f2.outputs())
 	return files
 
 
@@ -1380,9 +1385,13 @@ def write_layout_review() -> None:
 
 
 def main(argv: list[str]) -> int:
+	import toa_a_f2   # floor 2 data and greybox (PD-093); imported here because it imports this module
+
 	self_check()
+	toa_a_f2.self_check()
 	if "--layout" in argv:
 		write_layout_review()
+		toa_a_f2.write_layout_review()
 		print("wrote the layout review to", os.path.relpath(REVIEW_DIR, REPO))
 		return 0
 	check = "--check" in argv
@@ -1409,11 +1418,13 @@ def main(argv: list[str]) -> int:
 		print(f"toa_a kit up to date ({len(files)} files)")
 		return 0
 	write_layout_review()
+	toa_a_f2.write_layout_review()
 	ground = files["toa_a_f1_ground_v01.png"]
 	comp = composite(files)
 	for stem, img in (("toa_a_f1_ground", ground), ("toa_a_f1_composite", comp)):
 		img.save(os.path.join(REVIEW_DIR, f"{stem}_1x.png"))
 		img.resize((img.width * 2, img.height * 2), Image.NEAREST).save(os.path.join(REVIEW_DIR, f"{stem}_2x.png"))
+	toa_a_f2.write_review(files)
 	print("wrote", len(files), "files to", os.path.relpath(OUT_DIR, REPO))
 	return 0
 

@@ -175,7 +175,7 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 
 ## 8. Còn mở [MỞ]
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
-- Ý tưởng minigame tiếp theo và địa điểm của chúng.
+- Ý tưởng minigame tiếp theo và địa điểm của chúng. Đã chốt chỗ: **bida, bi lắc, bóng bàn ở Tòa A tầng 2** (sảnh trò chơi và khu bóng bàn, bàn đã đặt sẵn, PD-093); luật chơi chưa làm.
 - Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày, danh hiệu "Chăm chỉ" (mục 2d, PD-070) và danh hiệu "Thủ khoa <môn>" theo tuần (+10 ĐRL) đã có; bằng khen khi qua môn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).

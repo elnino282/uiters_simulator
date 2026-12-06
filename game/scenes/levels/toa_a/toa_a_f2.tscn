@@ -1,0 +1,486 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
+[ext_resource type="PackedScene" path="res://scenes/world/confirm_level_exit.tscn" id="4_confirm_exit"]
+[ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="5_presence"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/toa_a_f2_ground_v01.png" id="6_ground"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_mezzanine_v01.png" id="7_mezzanine"]
+[ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="8_camera"]
+[ext_resource type="PackedScene" path="res://scenes/world/inspectable_spot.tscn" id="9_inspect"]
+[ext_resource type="Script" path="res://scripts/world/canopy_fade.gd" id="10_fade"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_down_f1.tres" id="d0_down"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_upper_closed.tres" id="d1_upper_closed"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_mezzanine_closed.tres" id="d2_mezzanine"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_wc.tres" id="d3_wc"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_pccc.tres" id="d4_pccc"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_billiards.tres" id="d5_toa_a_billiards"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_foosball.tres" id="d6_toa_a_foosball"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_a_pingpong.tres" id="d7_toa_a_pingpong"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/billiard_table.tscn" id="p0_billiard_table"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/foosball_table.tscn" id="p1_foosball_table"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/pingpong_table.tscn" id="p2_pingpong_table"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/exercise_bike.tscn" id="p3_exercise_bike"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/study_desk.tscn" id="p4_study_desk"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/chair_row.tscn" id="p5_chair_row"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/swivel_chair.tscn" id="p6_swivel_chair"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/metal_cabinet.tscn" id="p7_metal_cabinet"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/wood_cabinet.tscn" id="p8_wood_cabinet"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/bin_lidded.tscn" id="p9_bin_lidded"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/column_white.tscn" id="p10_column_white"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/balcony_pot.tscn" id="p11_balcony_pot"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/standee.tscn" id="p12_standee"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/mezzanine_stair.tscn" id="p13_mezzanine_stair"]
+
+[sub_resource type="RectangleShape2D" id="Wall_North"]
+size = Vector2(1600, 64)
+
+[sub_resource type="RectangleShape2D" id="Wall_West"]
+size = Vector2(16, 640)
+
+[sub_resource type="RectangleShape2D" id="Wall_East"]
+size = Vector2(16, 640)
+
+[sub_resource type="RectangleShape2D" id="Wall_HallNorthRooms"]
+size = Vector2(560, 64)
+
+[sub_resource type="RectangleShape2D" id="Wall_MiddleBlock"]
+size = Vector2(672, 320)
+
+[sub_resource type="RectangleShape2D" id="Wall_Stair3Well"]
+size = Vector2(128, 144)
+
+[sub_resource type="RectangleShape2D" id="Wall_GlassOffice"]
+size = Vector2(224, 56)
+
+[sub_resource type="RectangleShape2D" id="Wall_South"]
+size = Vector2(1384, 48)
+
+[sub_resource type="RectangleShape2D" id="Wall_BalconyWest"]
+size = Vector2(8, 48)
+
+[sub_resource type="RectangleShape2D" id="Wall_BalconyRailing"]
+size = Vector2(192, 20)
+
+[sub_resource type="RectangleShape2D" id="Under_mezzanine"]
+size = Vector2(176, 176)
+
+[node name="ToaAF2" type="Node2D"]
+metadata/note = "Tòa A, tầng 2 (PD-093): the floor after the owner's walk video (game/references/uit_toa_a_f2_video_v01). Stair 3 (south-west) and stair 1 (south-east) come up from floor 1 at the same spots. Along the south: the stair 3 landing with the balcony, the double-height game hall (billiards along the windows, foosball before the orange and blue panel wall, the red stair up to the mezzanine at its east end), then under the mezzanine to the south study hall and stair 1. The bands round the closed middle block: the east study hall, the north column hall, the dark stretch by the glass office, the bright hall with chair rows, the table-tennis corner in the north-west and the west corridor. The game tables wait for their minigames (InspectableSpots); the mezzanine and floor 3 are closed. Hand-owned level; ground, mezzanine and props from game/art_source/toa_a_interior_v01/toa_a_f2.py (in review), which also holds the layout numbers. Origin at the floor's top-left, 1 px = 1 game px. Observed, inferred and game-only parts: docs/CAMPUS_REFERENCE.md (Tòa A floor 2)."
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 1920.0
+offset_bottom = 884.0
+mouse_filter = 2
+color = Color(0.247059, 0.247059, 0.333333, 1)
+
+[node name="Ground" type="Sprite2D" parent="."]
+texture = ExtResource("6_ground")
+centered = false
+metadata/note = "Floors, wall faces and tops, the stairs, the balcony and the south edge: everything the player never passes in front of (toa_a_f2_ground_v01)."
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "The walkable floor is the north band (y 64-159), the west band and corridor, the game hall, the east band, the south band (y 480-655) and the balcony. The north rooms of the game hall, the middle block, the stair 3 well and the glass office are closed; the stairs are drawn into their faces."
+
+[node name="North" type="CollisionShape2D" parent="Walls"]
+position = Vector2(800, 32)
+shape = SubResource("Wall_North")
+
+[node name="West" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8, 384)
+shape = SubResource("Wall_West")
+
+[node name="East" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1592, 384)
+shape = SubResource("Wall_East")
+
+[node name="HallNorthRooms" type="CollisionShape2D" parent="Walls"]
+position = Vector2(504, 192)
+shape = SubResource("Wall_HallNorthRooms")
+
+[node name="MiddleBlock" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1120, 320)
+shape = SubResource("Wall_MiddleBlock")
+
+[node name="Stair3Well" type="CollisionShape2D" parent="Walls"]
+position = Vector2(160, 408)
+shape = SubResource("Wall_Stair3Well")
+
+[node name="GlassOffice" type="CollisionShape2D" parent="Walls"]
+position = Vector2(912, 92)
+shape = SubResource("Wall_GlassOffice")
+
+[node name="South" type="CollisionShape2D" parent="Walls"]
+position = Vector2(908, 680)
+shape = SubResource("Wall_South")
+
+[node name="BalconyWest" type="CollisionShape2D" parent="Walls"]
+position = Vector2(20, 680)
+shape = SubResource("Wall_BalconyWest")
+
+[node name="BalconyRailing" type="CollisionShape2D" parent="Walls"]
+position = Vector2(120, 694)
+shape = SubResource("Wall_BalconyRailing")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="BilliardTable1" parent="World/Props" instance=ExtResource("p0_billiard_table")]
+position = Vector2(272, 644)
+
+[node name="BilliardTable2" parent="World/Props" instance=ExtResource("p0_billiard_table")]
+position = Vector2(368, 644)
+
+[node name="BilliardTable3" parent="World/Props" instance=ExtResource("p0_billiard_table")]
+position = Vector2(464, 644)
+
+[node name="BilliardTable4" parent="World/Props" instance=ExtResource("p0_billiard_table")]
+position = Vector2(560, 644)
+
+[node name="FoosballTable1" parent="World/Props" instance=ExtResource("p1_foosball_table")]
+position = Vector2(560, 268)
+
+[node name="FoosballTable2" parent="World/Props" instance=ExtResource("p1_foosball_table")]
+position = Vector2(632, 268)
+
+[node name="FoosballTable3" parent="World/Props" instance=ExtResource("p1_foosball_table")]
+position = Vector2(704, 268)
+
+[node name="PingpongTable1" parent="World/Props" instance=ExtResource("p2_pingpong_table")]
+position = Vector2(80, 124)
+
+[node name="PingpongTable2" parent="World/Props" instance=ExtResource("p2_pingpong_table")]
+position = Vector2(176, 124)
+
+[node name="PingpongTable3" parent="World/Props" instance=ExtResource("p2_pingpong_table")]
+position = Vector2(80, 280)
+
+[node name="PingpongTable4" parent="World/Props" instance=ExtResource("p2_pingpong_table")]
+position = Vector2(176, 280)
+
+[node name="ExerciseBike1" parent="World/Props" instance=ExtResource("p3_exercise_bike")]
+position = Vector2(488, 252)
+
+[node name="StudyDesk1" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1000, 492)
+
+[node name="StudyDesk2" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1064, 492)
+
+[node name="StudyDesk3" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1128, 492)
+
+[node name="StudyDesk4" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(960, 644)
+
+[node name="StudyDesk5" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1056, 644)
+
+[node name="StudyDesk6" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1152, 644)
+
+[node name="StudyDesk7" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1544, 220)
+
+[node name="StudyDesk8" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1544, 288)
+
+[node name="StudyDesk9" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1544, 356)
+
+[node name="StudyDesk10" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1120, 92)
+
+[node name="StudyDesk11" parent="World/Props" instance=ExtResource("p4_study_desk")]
+position = Vector2(1184, 92)
+
+[node name="ChairRow1" parent="World/Props" instance=ExtResource("p5_chair_row")]
+position = Vector2(304, 84)
+
+[node name="ChairRow2" parent="World/Props" instance=ExtResource("p5_chair_row")]
+position = Vector2(376, 84)
+
+[node name="ChairRow3" parent="World/Props" instance=ExtResource("p5_chair_row")]
+position = Vector2(448, 84)
+
+[node name="ChairRow4" parent="World/Props" instance=ExtResource("p5_chair_row")]
+position = Vector2(520, 84)
+
+[node name="ChairRow5" parent="World/Props" instance=ExtResource("p5_chair_row")]
+position = Vector2(592, 84)
+
+[node name="ChairRow6" parent="World/Props" instance=ExtResource("p5_chair_row")]
+position = Vector2(320, 556)
+
+[node name="ChairRow7" parent="World/Props" instance=ExtResource("p5_chair_row")]
+position = Vector2(512, 556)
+
+[node name="SwivelChair1" parent="World/Props" instance=ExtResource("p6_swivel_chair")]
+position = Vector2(1500, 236)
+
+[node name="SwivelChair2" parent="World/Props" instance=ExtResource("p6_swivel_chair")]
+position = Vector2(1500, 304)
+
+[node name="MetalCabinet1" parent="World/Props" instance=ExtResource("p7_metal_cabinet")]
+position = Vector2(1196, 492)
+
+[node name="MetalCabinet2" parent="World/Props" instance=ExtResource("p7_metal_cabinet")]
+position = Vector2(1220, 492)
+
+[node name="WoodCabinet1" parent="World/Props" instance=ExtResource("p8_wood_cabinet")]
+position = Vector2(1568, 500)
+
+[node name="BinLidded1" parent="World/Props" instance=ExtResource("p9_bin_lidded")]
+position = Vector2(1462, 496)
+
+[node name="BinLidded2" parent="World/Props" instance=ExtResource("p9_bin_lidded")]
+position = Vector2(700, 84)
+
+[node name="BinLidded3" parent="World/Props" instance=ExtResource("p9_bin_lidded")]
+position = Vector2(40, 470)
+
+[node name="ColumnWhite1" parent="World/Props" instance=ExtResource("p10_column_white")]
+position = Vector2(128, 204)
+
+[node name="ColumnWhite2" parent="World/Props" instance=ExtResource("p10_column_white")]
+position = Vector2(712, 654)
+
+[node name="ColumnWhite3" parent="World/Props" instance=ExtResource("p10_column_white")]
+position = Vector2(1264, 156)
+
+[node name="ColumnWhite4" parent="World/Props" instance=ExtResource("p10_column_white")]
+position = Vector2(1360, 156)
+
+[node name="BalconyPot1" parent="World/Props" instance=ExtResource("p11_balcony_pot")]
+position = Vector2(52, 680)
+
+[node name="BalconyPot2" parent="World/Props" instance=ExtResource("p11_balcony_pot")]
+position = Vector2(116, 680)
+
+[node name="BalconyPot3" parent="World/Props" instance=ExtResource("p11_balcony_pot")]
+position = Vector2(180, 680)
+
+[node name="Standee1" parent="World/Props" instance=ExtResource("p12_standee")]
+position = Vector2(1296, 650)
+
+[node name="MezzanineStair1" parent="World/Props" instance=ExtResource("p13_mezzanine_stair")]
+position = Vector2(652, 520)
+
+[node name="NPCs" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector2(140, 528)
+start_facing = Vector2(0, 1)
+
+[node name="FloorCamera" type="Camera2D" parent="World/Player"]
+process_physics_priority = 100
+process_callback = 0
+script = ExtResource("8_camera")
+limit_left = 0
+limit_top = 0
+limit_right = 1600
+limit_bottom = 704
+metadata/note = "Follows the player inside the floor (PD-090, PD-092): the floor is larger than the view. A node of this scene, not an override of the player's own Camera2D: the Web export drops such overrides (export_overrides_check). LevelHost makes it current."
+
+[node name="Presence" type="Node2D" parent="World"]
+y_sort_enabled = true
+script = ExtResource("5_presence")
+metadata/note = "Room members on this floor (PD-050): proxies of the RemotePlayers whose level_id is level_toa_a_f2."
+
+[node name="Mezzanine" type="Area2D" parent="." node_paths=PackedStringArray("roof")]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("10_fade")
+roof = NodePath("Slab")
+metadata/note = "The mezzanine over the east end of the game hall (v8 0:02-0:17), closed in game. Its slab is drawn above the player and fades while the player walks under it (CanopyFade, PD-027); the area is the slab's footprint on the floor."
+
+[node name="Slab" type="Sprite2D" parent="Mezzanine"]
+z_index = 1
+position = Vector2(704, 440)
+texture = ExtResource("7_mezzanine")
+centered = false
+
+[node name="Shape" type="CollisionShape2D" parent="Mezzanine"]
+position = Vector2(792, 568)
+shape = SubResource("Under_mezzanine")
+
+[node name="Locations" type="Node2D" parent="."]
+script = ExtResource("3_locations")
+metadata/note = "No discoverable place on this floor: location ids are saved in visited (server), so none are added here."
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="stair_3" type="Marker2D" parent="Spawns"]
+position = Vector2(140, 528)
+metadata/facing = Vector2(0, 1)
+
+[node name="stair_1" type="Marker2D" parent="Spawns"]
+position = Vector2(1376, 528)
+metadata/facing = Vector2(0, 1)
+
+[node name="Stair3Down" parent="." instance=ExtResource("4_confirm_exit")]
+position = Vector2(140, 488)
+subject_id = &"stair_toa_a_3"
+prompt = "Xuống tầng 1"
+dialogue = ExtResource("d0_down")
+target_level = &"level_toa_a"
+target_spawn = &"stair_3"
+metadata/note = "Stair 3 down to floor 1 (v8 0:00, 2:08): the way out (exits[0])."
+
+[node name="Stair1Down" parent="." instance=ExtResource("4_confirm_exit")]
+position = Vector2(1376, 488)
+subject_id = &"stair_toa_a_1"
+prompt = "Xuống tầng 1"
+dialogue = ExtResource("d0_down")
+target_level = &"level_toa_a"
+target_spawn = &"stair_1"
+metadata/note = "Stair 1 down to floor 1, beside the fire point (v8 0:29)."
+
+[node name="Stair3Up" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(192, 488)
+subject_id = &"stair_toa_a_3_up"
+prompt = "Xem cầu thang"
+dialogue = ExtResource("d1_upper_closed")
+marker_height = 40.0
+metadata/note = "The flight up to floor 3 beside stair 3, closed (owner, chat 2026-12-06)."
+
+[node name="Stair1Up" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(1424, 488)
+subject_id = &"stair_toa_a_1_up"
+prompt = "Xem cầu thang"
+dialogue = ExtResource("d1_upper_closed")
+marker_height = 40.0
+metadata/note = "The flight up to floor 3 beside stair 1, closed."
+
+[node name="MezzanineStair" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(592, 500)
+subject_id = &"mezzanine_toa_a"
+prompt = "Xem gác lửng"
+dialogue = ExtResource("d2_mezzanine")
+marker_height = 40.0
+metadata/note = "The foot of the red stair: the mezzanine is drawn but closed (owner, chat 2026-12-06)."
+
+[node name="WcHall" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(244, 232)
+subject_id = &"wc_toa_a_f2"
+prompt = "Xem WC"
+dialogue = ExtResource("d3_wc")
+marker_height = 30.0
+metadata/note = "The WC door at the stair 3 landing (v8 0:00)."
+
+[node name="PcccSouth" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(1316, 488)
+subject_id = &"pccc_toa_a_f2_south"
+prompt = "Xem tủ chữa cháy"
+dialogue = ExtResource("d4_pccc")
+marker_height = 34.0
+metadata/note = "The fire point beside stair 1 (v8 0:28-0:30)."
+
+[node name="PcccNorth" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(1472, 72)
+subject_id = &"pccc_toa_a_f2_north"
+prompt = "Xem tủ chữa cháy"
+dialogue = ExtResource("d4_pccc")
+marker_height = 34.0
+metadata/note = "The fire point on the north wall (v8 1:08-1:19)."
+
+[node name="Billiards1" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(272, 604)
+subject_id = &"billiards_toa_a"
+prompt = "Chơi bida"
+dialogue = ExtResource("d5_toa_a_billiards")
+marker_height = 34.0
+
+[node name="Billiards2" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(368, 604)
+subject_id = &"billiards_toa_a"
+prompt = "Chơi bida"
+dialogue = ExtResource("d5_toa_a_billiards")
+marker_height = 34.0
+
+[node name="Billiards3" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(464, 604)
+subject_id = &"billiards_toa_a"
+prompt = "Chơi bida"
+dialogue = ExtResource("d5_toa_a_billiards")
+marker_height = 34.0
+
+[node name="Billiards4" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(560, 604)
+subject_id = &"billiards_toa_a"
+prompt = "Chơi bida"
+dialogue = ExtResource("d5_toa_a_billiards")
+marker_height = 34.0
+
+[node name="Foosball1" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(560, 276)
+subject_id = &"foosball_toa_a"
+prompt = "Chơi bi lắc"
+dialogue = ExtResource("d6_toa_a_foosball")
+marker_height = 26.0
+
+[node name="Foosball2" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(632, 276)
+subject_id = &"foosball_toa_a"
+prompt = "Chơi bi lắc"
+dialogue = ExtResource("d6_toa_a_foosball")
+marker_height = 26.0
+
+[node name="Foosball3" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(704, 276)
+subject_id = &"foosball_toa_a"
+prompt = "Chơi bi lắc"
+dialogue = ExtResource("d6_toa_a_foosball")
+marker_height = 26.0
+
+[node name="Pingpong1" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(80, 132)
+subject_id = &"pingpong_toa_a"
+prompt = "Chơi bóng bàn"
+dialogue = ExtResource("d7_toa_a_pingpong")
+marker_height = 30.0
+
+[node name="Pingpong2" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(176, 132)
+subject_id = &"pingpong_toa_a"
+prompt = "Chơi bóng bàn"
+dialogue = ExtResource("d7_toa_a_pingpong")
+marker_height = 30.0
+
+[node name="Pingpong3" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(80, 288)
+subject_id = &"pingpong_toa_a"
+prompt = "Chơi bóng bàn"
+dialogue = ExtResource("d7_toa_a_pingpong")
+marker_height = 30.0
+
+[node name="Pingpong4" parent="." instance=ExtResource("9_inspect")]
+position = Vector2(176, 288)
+subject_id = &"pingpong_toa_a"
+prompt = "Chơi bóng bàn"
+dialogue = ExtResource("d7_toa_a_pingpong")
+marker_height = 30.0
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+script = ExtResource("1_facade")
+level_id = &"level_toa_a_f2"
+player = NodePath("../World/Player")
+detector = NodePath("../World/Player/InteractionDetector")
+hint_sensor = NodePath("../World/Player/InteractionHintSensor")
+locations = NodePath("../Locations")
+npcs = NodePath("../World/NPCs")
+presence = NodePath("../World/Presence")
+spawns = NodePath("../Spawns")
+exits = [NodePath("../Stair3Down"), NodePath("../Stair1Down")]
+camera = NodePath("../World/Player/FloorCamera")
+metadata/note = "What the shell (game.tscn) binds to when the player is on Tòa A tầng 2. exits[0] is the way out: stair 3 down to floor 1; exits[1] stair 1 down."

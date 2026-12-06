@@ -99,9 +99,39 @@ position is in the kit's data (`game/art_source/toa_a_interior_v01/make_toa_a_ki
 | Where the garden hall, the colour-glass hall and the main lobby lie relative to each other | **inferred**; the owner approved the greybox (chat 2026-12-06) | chat 2026-12-06 |
 | The main lobby's opening is the back door to the campus | **owner** (chat 2026-12-06); where it comes out on the campus is **game-only** (above) | chat 2026-12-06 |
 | An and Huy, with the student-card desk (PD-036), stand by the reception counter | **owner** (chat 2026-12-06); the desk is a game event, **game-only** | chat 2026-12-06 |
-| The three stairs are drawn closed: floors 2 and 3 are not in the game | **game-only**; the upper floors were not filmed | — |
+| Stairs 1 and 3 lead up to floor 2 (below); stair 2 is drawn closed | **owner** (chat 2026-12-06, PD-093) | chat 2026-12-06 |
 | Room plates carry text only for the rooms read in the video (A113, A111, A109, A116, A118, 123, WC); every other plate is blank | **owner** (chat 2026-12-06) | chat 2026-12-06 |
 | Real dimensions, which room is behind each closed block, the rooms of the science and pale blue corridors, what lies behind the glass doors of the piano hall | **unknown**; not filmed | — |
+
+Tòa A floor 2 (PD-093, 2026-12-06). Source: the owner's walk video of floor 2 (`8.mp4`, 2:10, portrait, dated
+2026-12-06; not in the repo); the stills cited below are in `game/references/uit_toa_a_f2_video_v01/` (`v8_t0029s` =
+0:29). The walk starts at the top of stair 3, loops round the floor with four left turns (estimated from the frame-to-
+frame image shift, about 360°) and ends back in the game hall. The level is `scenes/levels/toa_a/toa_a_f2.tscn`
+(`level_toa_a_f2`), in floor 1's 1600 × 704 frame so that stairs 1 and 3 arrive where they leave; bands are 64 px wide or
+more and lengths are compressed, as on floor 1. The owner approved the greybox (chat 2026-12-06). Every position is in
+`game/art_source/toa_a_interior_v01/toa_a_f2.py` and its review sheet `review/toa_a_f2_layout_1x.png`.
+
+| Item | Status | Basis |
+|---|---|---|
+| Stair 3 arrives by a colour glass partition, a frosted single door and a glass WC door with a blue mat | **observed** (v8 0:00, 2:08) | video |
+| An open balcony with a black railing and potted plants, looking over trees onto the road with cars | **observed** (v8 0:01); that it lies at the stair 3 landing, south, is **inferred** | video |
+| A cleaning store behind a bright blue wall with a louvre vent: brooms, red and yellow buckets | **observed** (v8 0:01.5); drawn on the game hall's north wall, **inferred** | video |
+| A double-height game hall: white louvred windows, wall fans, tube lights, a red and black stair with a stainless rail up to a mezzanine with a black railing | **observed** (v8 0:02–0:15, 1:53–2:07) | video |
+| A wall of big orange and blue panels; only "SÁNG TẠO" and "PHỤNG SỰ" are legible | **observed** (v8 0:03–0:05); the other panels are drawn without text | video |
+| Foosball tables printed "SOCCER" and an exercise bike before the panel wall; four billiard tables with blue cloth and curved wooden aprons along the windows; a row of blue chairs | **observed** (v8 0:03–0:12): three foosball tables are drawn (three or four are seen); the count of chairs is **game-only** | video |
+| The space under the mezzanine is darker, with glass doors and tables further in | **observed** (v8 0:15–0:17); what is behind the doors is **unknown** | video |
+| The south study hall: blue desks with yellow legs, blue chairs, red sprinkler pipes and a cable tray, EXIT signs, a frosted door; stair 1 with a red fire cabinet, alarm box, two extinguishers and a bin; two grey steel cabinets and a standee | **observed** (v8 0:16–0:41) | video |
+| The east corner with a tall wood cabinet; the east study hall along the windows with white and blue desks and black swivel chairs | **observed** (v8 0:42–1:06) | video |
+| The north column hall: square white columns, glass double doors in yellow aluminium frames, blue chairs, a fire cabinet | **observed** (v8 1:08–1:19); the doors are drawn on the middle block's wall top (game convention, as floor 1) | video |
+| A dark stretch past a glass-partitioned office with computer desks | **observed** (v8 1:20–1:27) | video |
+| A bright hall with rows of blue chairs under big louvred windows, a bin | **observed** (v8 1:28–1:35) | video |
+| Four table-tennis tables among white columns | **observed** (v8 1:35–1:43); that they stand in the north-west corner is **inferred** | video |
+| The west corridor with dark doorways, a violet door and a white door with glass back into the game hall | **observed** (v8 1:44–1:52) | video |
+| Which side of the building each zone lies on, the widths of the bands, the closed middle block | **inferred**; the owner approved the greybox (chat 2026-12-06) | chat 2026-12-06 |
+| Only stairs 1 and 3 link floors 1 and 2; stair 2 is not drawn on floor 2 | **owner** (chat 2026-12-06) | chat 2026-12-06 |
+| The mezzanine is drawn but closed; the flights up to floor 3 are drawn closed | **owner** (mezzanine, chat 2026-12-06); floor 3 **game-only** | chat 2026-12-06 |
+| The billiards, foosball and table-tennis tables say their minigame is coming | **owner** (chat 2026-12-06); the minigames are future work | chat 2026-12-06 |
+| Real dimensions, the rooms of the middle block, room names and numbers, the poster texts, what is on the mezzanine | **unknown**; not legible or not filmed (plates drawn blank) | — |
 
 Tòa C classroom door and interior (C1, PD-067, 2026-11-23, game-only and unverified):
 

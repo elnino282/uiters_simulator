@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_pingpong_table_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(52, 26)
+
+[node name="PingpongTable" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "Table-tennis table with a net (v8 1:35-1:43). The future table-tennis minigame attaches to the InspectableSpot beside it in toa_a_f2.tscn. Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_a_pingpong_table_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-28, -34)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -13)
+shape = SubResource("Footprint")
