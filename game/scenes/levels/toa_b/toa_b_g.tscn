@@ -213,7 +213,7 @@ marker_height = 24.0
 [node name="Pccc3" parent="." instance=ExtResource("6_inspect")]
 position = Vector2(542, 92)
 subject_id = &"pccc_toa_b_3"
-prompt = "Xem PCCC & bình chữa cháy"
+prompt = "Xem tủ báo cháy"
 dialogue = ExtResource("15_pccc")
 marker_height = 38.0
 
@@ -227,7 +227,7 @@ marker_height = 34.0
 [node name="Pccc2" parent="." instance=ExtResource("6_inspect")]
 position = Vector2(870, 92)
 subject_id = &"pccc_toa_b_2"
-prompt = "Xem PCCC & bình chữa cháy"
+prompt = "Xem tủ báo cháy"
 dialogue = ExtResource("15_pccc")
 marker_height = 38.0
 
@@ -241,7 +241,7 @@ marker_height = 24.0
 [node name="Pccc1" parent="." instance=ExtResource("6_inspect")]
 position = Vector2(1254, 92)
 subject_id = &"pccc_toa_b_1"
-prompt = "Xem PCCC & bình chữa cháy"
+prompt = "Xem tủ báo cháy"
 dialogue = ExtResource("15_pccc")
 marker_height = 38.0
 
@@ -271,7 +271,7 @@ transition = true
 [node name="Stair4Up" parent="." instance=ExtResource("5_confirm_exit")]
 position = Vector2(192, 92)
 subject_id = &"stair_toa_b_4"
-prompt = "Lên lầu 1"
+prompt = "Lên tầng 1"
 dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_4"
@@ -279,7 +279,7 @@ target_spawn = &"stair_4"
 [node name="Elevator3Up" parent="." instance=ExtResource("5_confirm_exit")]
 position = Vector2(496, 96)
 subject_id = &"elevator_toa_b_3"
-prompt = "Lên lầu 1 (Thang máy 3)"
+prompt = "Lên tầng 1 (Thang máy 3)"
 dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_3"
@@ -287,7 +287,7 @@ target_spawn = &"elevator_3"
 [node name="Stair3Up" parent="." instance=ExtResource("5_confirm_exit")]
 position = Vector2(696, 92)
 subject_id = &"stair_toa_b_3"
-prompt = "Lên lầu 1"
+prompt = "Lên tầng 1"
 dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_3"
@@ -295,7 +295,7 @@ target_spawn = &"stair_3"
 [node name="Elevator2Up" parent="." instance=ExtResource("5_confirm_exit")]
 position = Vector2(824, 96)
 subject_id = &"elevator_toa_b_2"
-prompt = "Lên lầu 1 (Thang máy 2)"
+prompt = "Lên tầng 1 (Thang máy 2)"
 dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_2"
@@ -303,7 +303,7 @@ target_spawn = &"elevator_2"
 [node name="Stair2Up" parent="." instance=ExtResource("5_confirm_exit")]
 position = Vector2(960, 92)
 subject_id = &"stair_toa_b_2"
-prompt = "Lên lầu 1"
+prompt = "Lên tầng 1"
 dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_2"
@@ -311,7 +311,7 @@ target_spawn = &"stair_2"
 [node name="Elevator1Up" parent="." instance=ExtResource("5_confirm_exit")]
 position = Vector2(1208, 96)
 subject_id = &"elevator_toa_b_1"
-prompt = "Lên lầu 1 (Thang máy 1)"
+prompt = "Lên tầng 1 (Thang máy 1)"
 dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_1"
@@ -319,7 +319,7 @@ target_spawn = &"elevator_1"
 [node name="Stair1Up" parent="." instance=ExtResource("5_confirm_exit")]
 position = Vector2(1344, 92)
 subject_id = &"stair_toa_b_1"
-prompt = "Lên lầu 1"
+prompt = "Lên tầng 1"
 dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_1"

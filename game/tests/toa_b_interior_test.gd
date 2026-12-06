@@ -1,11 +1,11 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_b_interior_test.gd
-## PD-091: Tòa B interior (Floor G & Floor 1 placeholder), O-key & clickable door prompt, stepped shutter curtain
-## transition, and confirmable elevators/stairs. Validates reversed left-to-right order along Floor G (stair 4 ->
-## female WC 2 -> elevator 3 + PCCC/extinguisher -> guard CCTV -> stair 3 -> elevator 2 + PCCC/extinguisher ->
-## stair 2 -> male WC -> elevator 1 + PCCC/extinguisher -> stair 1 -> female WC 1), parked cars, ONLY two campus
-## exits (front entry at the LEFT doorway x=496 opposite Elevator 3, plus right doorway x=1208), full walkability,
-## aligned empty Floor 1 placeholder, confirmation prompt, and online shared-level server placement.
+## PD-091: Tòa B interior (Floor G and Floor 1, which is not open yet), O-key and clickable door prompt, stepped shutter
+## curtain transition, and confirmable elevators/stairs. Validates the reversed left-to-right order along Floor G
+## (docs/CAMPUS_REFERENCE.md, Tòa B interior), parked cars, ONLY two campus exits (the front entry at the RIGHT
+## doorway x=1208 opposite Elevator 1, the back entry at the LEFT doorway x=496 opposite Elevator 3), full
+## walkability, Floor 1's aligned return exits and its closed-floor notice, the confirmation prompt, and online
+## shared-level server placement.
 
 const LEVEL_G := &"level_toa_b_g"
 const LEVEL_F1 := &"level_toa_b_f1"
@@ -196,8 +196,8 @@ func _test_floor_1_layout() -> void:
 	await ticks(3)
 	var facade := floor_f1.get_node("LevelFacade") as LevelFacade
 	check_eq(facade.level_id, LEVEL_F1, "Floor 1 facade matches level_toa_b_f1")
-	check_eq(facade.npcs.get_child_count(), 0, "Floor 1 placeholder has no NPCs yet (awaiting data)")
-	check(floor_f1.get_node("SurveyNotice") is Interactable, "Floor 1 shows survey notice plaque")
+	check_eq(facade.npcs.get_child_count(), 0, "Floor 1 has no NPCs yet (not open to visitors)")
+	check(floor_f1.get_node("SurveyNotice") is Interactable, "Floor 1 shows its closed-floor notice")
 	check_eq(facade.exits.size(), 8, "Floor 1 provides aligned return exits for all 3 elevators + 4 stairs plus direct stage exit")
 	var space := floor_f1.get_world_2d().direct_space_state
 	var reached := _walk(space, facade.spawn_point(&"elevator_3").global_position)
@@ -302,7 +302,7 @@ func _test_shell_flow() -> void:
 	await ticks(12)
 	check(box.is_choosing() and box.choice_buttons().size() == 2,
 			"Elevator 2 offers confirm choices for Floor 1")
-	box.choice_buttons()[0].pressed.emit() # "Lên lầu 1"
+	box.choice_buttons()[0].pressed.emit() # "Lên tầng 1"
 	while box.visible:
 		await ticks(12)
 		await tap_action(&"interact")
@@ -360,7 +360,7 @@ func _test_shell_flow() -> void:
 	await ticks(12)
 	await tap_action(&"interact")
 	await ticks(12)
-	box.choice_buttons()[0].pressed.emit() # "Lên lầu 1"
+	box.choice_buttons()[0].pressed.emit() # "Lên tầng 1"
 	while box.visible:
 		await ticks(12)
 		await tap_action(&"interact")
@@ -435,12 +435,12 @@ func _test_server_placement() -> void:
 		return net_a.room != null and server.lobby.room(RoomRules.PUBLIC_CODE).player_node(a_id) != null),
 		"Player joins room")
 	var on_server := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(a_id)
-	var courtyard_entry := Vector2(496, 254)
-	(a.player as Node2D).position = courtyard_entry
+	var back_entry := Vector2(496, 254)
+	(a.player as Node2D).position = back_entry
 	net_a.set_level(LEVEL_G)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.level_id == LEVEL_G),
 			"Server tracks player in Floor G")
-	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.net_position.distance_to(courtyard_entry) <= 4.0),
+	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.net_position.distance_to(back_entry) <= 4.0),
 			"Arriving via courtyard door places member at left entry on server")
 	NetTestSupport.cleanup(server, [a])
 	await ticks(2)

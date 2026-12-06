@@ -5,8 +5,8 @@
 
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
-speaker = "Thiết bị PCCC"
-text = "Cục báo cháy PCCC và bình chữa cháy khẩn cấp đặt bên cạnh thang máy tầng G."
+speaker = "Tủ báo cháy"
+text = "Tủ báo cháy và bình chữa cháy khẩn cấp đặt cạnh mỗi thang máy tầng G."
 
 [resource]
 script = ExtResource("2_data")

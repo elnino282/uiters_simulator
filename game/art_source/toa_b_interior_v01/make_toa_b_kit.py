@@ -1,4 +1,4 @@
-"""Tòa B interior runtime kit v01 (PD-091): Floor G and Floor 1 (empty survey placeholder) + Y-sorted props.
+"""Tòa B interior runtime kit v01 (PD-091): Floor G and Floor 1 (not open yet) + Y-sorted props.
 
 Code-drawn pixel art (Python + Pillow, no image model or paid API). Colours come strictly from
 game/art_source/palettes/upl_core_v1.json, 1 px #222034 outline on upright props, binary alpha (0/255),
@@ -328,7 +328,7 @@ def build_floor_1_ground() -> Image.Image:
 	im = new_img(FLOOR_W, FLOOR_H, DS)
 	_draw_wall_shell(im, N3, N2)
 
-	# Bare unfinished concrete slab floor with subtle 32 px grid (pending survey data)
+	# Bare concrete slab floor with a subtle 32 px grid (floor not open yet; no survey data)
 	rect(im, SIDE_WALL_W, 80, FLOOR_W - SIDE_WALL_W - 1, SOUTH_WALL_Y - 1, N3)
 	for y in range(80, SOUTH_WALL_Y, 32):
 		rect(im, SIDE_WALL_W, y, FLOOR_W - SIDE_WALL_W - 1, y, N2)
@@ -336,13 +336,12 @@ def build_floor_1_ground() -> Image.Image:
 		rect(im, x, 80, x, SOUTH_WALL_Y - 1, N2)
 	rect(im, SIDE_WALL_W, 80, FLOOR_W - SIDE_WALL_W - 1, 82, N2)
 
-	# Aligned vertical shafts down to Floor G + central survey placeholder banner
+	# Aligned vertical shafts down to Floor G (the floor is not open yet: no survey data)
 	for kind, cx, label in FLOOR_G_STATIONS:
 		if kind.startswith("stair_"):
 			_draw_stair_alcove(im, cx, going_up=False)
 		elif kind.startswith("elev_"):
 			_draw_elevator_bay(im, cx, label, "1")
-	draw_plate(im, 1084, 28, "TANG 1 - CHUA CO DATA", DS, E4)
 	draw_plate(im, 80, 20, "TANG 1", C1, N4)
 
 	# Direct exit walkway down to Campus mini stage (sân khấu mini, PD-091)

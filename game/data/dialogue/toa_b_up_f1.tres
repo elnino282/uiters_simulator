@@ -6,8 +6,8 @@
 
 [sub_resource type="Resource" id="Choice_0"]
 script = ExtResource("3_choice")
-text = "Lên lầu 1"
-reply = PackedStringArray("Đang lên Lầu 1...")
+text = "Lên tầng 1"
+reply = PackedStringArray("Đang lên tầng 1...")
 
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("3_choice")
@@ -17,7 +17,7 @@ reply = PackedStringArray("Tiếp tục ở lại tầng G.")
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Tòa B"
-text = "Bạn có muốn đi lên Lầu 1 của Tòa B không?"
+text = "Bạn có muốn lên tầng 1 của Tòa B không?"
 choices = Array[ExtResource("3_choice")]([SubResource("Choice_0"), SubResource("Choice_1")])
 
 [resource]

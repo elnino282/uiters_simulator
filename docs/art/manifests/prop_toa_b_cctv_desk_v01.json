@@ -13,7 +13,7 @@
     "frame_height": 34
   },
   "campus_verified": false,
-  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after owner approval of toa_b_interior_plan.md (2026-12-06); no image model or paid API.",
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API.",
   "rights": "Original game art drawn for this project; no third-party art.",
   "reviewer": "",
   "files": [
