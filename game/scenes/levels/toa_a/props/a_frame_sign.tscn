@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_a_frame_sign_v01.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(14, 6)
+
+[node name="AFrameSign" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+metadata/note = "Glass A-frame sign in the east corridor (v1 0:17). Origin at its ground line (bottom centre); Y-sorted by it. Art: prop_toa_a_a_frame_sign_v01 (review)."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+centered = false
+offset = Vector2(-7, -22)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("Footprint")

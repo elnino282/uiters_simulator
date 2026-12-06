@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/piano_test.gd
-## G7: the piano in the shell. The piano stands inside Tòa A, right of the lobby, reachable; its keys do nothing while
+## G7: the piano in the shell. The piano stands on Tòa A floor 1 at the wood box beside the main lobby, reachable; its keys do nothing while
 ## exploring; E opens the song list (Figma 97:118) holding MINIGAME: three songs, Up/Down pick one, Left/Right the
 ## difficulty, Esc leaves. Enter starts the play (16:29): the song clock starts in the lead-in, a key on time is
 ## Perfect and sounds, a late one Good, a note left alone a Miss, the HUD counts; the piano's own pause (99:127) stops
@@ -11,7 +11,8 @@ extends SceneTreeTest
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_piano_settings.cfg"
 const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
-const FLOOR := Rect2(-192, -96, 384, 208)
+const WALK := Rect2(16, 64, 1568, 640)  # the walkable box of scenes/levels/toa_a/toa_a_f1.tscn
+const WOOD_BOX := Rect2(640, 160, 320, 320)  # the A116/A118 wood box the piano stands against
 const MENU_TEXT := {"TitleFrame/Heading": "Chọn bài", "Card/Rows/Header/Length": "Thời lượng", "Card/Rows/Header/Best": "Hạng",
 	"Card/Rows/Difficulty/Label": "Độ khó", "%Easy": "Dễ", "%Normal": "Thường", "%Hard": "Khó", "%Play": "Chơi",
 	"%Calibrate": "Hiệu chỉnh độ trễ", "%Back": "Rời đàn", "Card/Rows/Hints/EscLabel": "Rời đàn"}
@@ -64,7 +65,8 @@ func _test_entry() -> void:
 	var entry := facade.minigame_entries[0]
 	check(entry.game_id == &"piano" and entry.court_id == &"loc_piano_toa_a", "It opens the piano")
 	check_eq(entry.prompt, "Chơi đàn piano", "Its prompt")
-	check(FLOOR.has_point(entry.position) and entry.position.x > 64.0 and entry.position.y < -64.0, "The piano stands right of the lobby at the back wall")
+	check(WALK.has_point(entry.position) and entry.position.x < WOOD_BOX.position.x + 48.0 and entry.position.x > WOOD_BOX.position.x
+			and entry.position.y > WOOD_BOX.end.y and entry.position.y < WOOD_BOX.end.y + 32.0, "The piano stands at the wood box's south-west corner, beside the main lobby")
 	var places: PianoPlaces = load("res://data/minigames/piano/piano_places.tres")
 	check(places.is_at_level(&"loc_piano_toa_a", &"level_toa_a", entry.position + Vector2(0, 12)), "The server's place box holds the spot in front of it")
 	check(not places.is_at_level(&"loc_piano_toa_a", &"", entry.position), "and only inside Tòa A")

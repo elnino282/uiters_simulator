@@ -110,6 +110,24 @@ quanh sân khấu. Khi đi vào vùng bị khối Tòa B che, mái nhà chỉ m�
 - Trên **Tầng 1**, đi xuống lối dẫn mép dưới (`SAN KHAU`) rồi bấm **O** hoặc click **`[O] Ra sân khấu mini`**: nhân vật chuyển cảnh thoát thẳng ra khu sân trong cạnh **sân khấu mini**.
 - Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 cổng vào/ra**: đi ra **ô cửa bên trái** (đối diện Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **O** hoặc click **`[O] Vào Tòa B`** ngay tại đó để vào lại đúng **ô cửa bên trái** Tầng G; đi ra **ô cửa bên phải** để quay lại cửa kính mặt đường.
 
+## Chơi thử nội thất Tòa A
+
+So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ hai video đi bộ của chủ dự án) và bảng trong
+[CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1.
+
+- Từ quảng trường đi vào cửa Tòa A (**Vào tòa A**): nhân vật đứng trên bậc đá xám nẹp vàng đen, nhìn lên sảnh piano.
+  Thanh % khám phá tính "Tòa A" ngay lúc vào.
+- Rẽ phải: hiên có cột xanh, rồi hành lang có phòng **A.113**, **A.111** (cửa xếp gỗ), **thang 1** có tủ chữa cháy,
+  rồi **A.109**. Bấm **E** ở biển phòng, thang và tủ chữa cháy để đọc thoại; thang báo tầng trên chưa mở.
+- Đi lên hành lang khoa học (tường gỗ, poster), sang hành lang sau (chữ UIT, WC, khung lục giác, thang 2), qua sảnh vườn,
+  xuống lối cạnh tủ thư tới cây đàn ở góc hộp gỗ A118/A116.
+- Đi về phía tây: hành lang tây có phòng 123 và thang 3, sảnh kính màu có bàn dài, góc WC, sảnh chính có quầy lễ tân.
+  An và Huy đứng cạnh quầy; làm tiếp nhiệm vụ đầu (thẻ, áo polo, rồi tới cây đàn) nếu tài khoản còn nhiệm vụ.
+- Thử va chạm: không đi xuyên tường, quầy, bàn, cột, đàn; ghế đàn đi qua được. Không có chỗ bị kẹt.
+- Ra bằng **cửa sảnh chính** (mép dưới, dưới quầy lễ tân): ra campus ở sân lát đá phía sau Tòa A. Bấm **Vào tòa A**
+  ở đó để vào lại sảnh chính. Ra bằng **bậc đá** để về quảng trường.
+- Hai người cùng phòng: một người vào bằng cửa sau, người kia thấy đúng chỗ ở sảnh chính (cần server mới).
+
 ## Kiểm tra trên điện thoại thật
 
 Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục dưới đây **chưa ai thử trên điện thoại thật**. Chuyển từ

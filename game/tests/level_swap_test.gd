@@ -7,7 +7,7 @@ extends SceneTreeTest
 ## the Tòa A door, and no connection is doubled by binding the campus twice.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
-const INTERIOR := "res://scenes/levels/toa_a_interior.tscn"
+const INTERIOR := "res://scenes/levels/toa_a/toa_a_f1.tscn"
 
 var game: GameShell
 var gameplay: GameplayRoot

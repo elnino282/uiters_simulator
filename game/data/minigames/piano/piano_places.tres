@@ -8,6 +8,6 @@ levels = Dictionary[StringName, StringName]({
 &"loc_piano_toa_a": &"level_toa_a"
 })
 areas = Dictionary[StringName, Rect2]({
-&"loc_piano_toa_a": Rect2(96, -96, 48, 24)
+&"loc_piano_toa_a": Rect2(640, 484, 48, 24)
 })
-metadata/note = "The piano in scenes/levels/toa_a_interior.tscn (interior pixels): right of the lobby against the back wall, after the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site. Game-only placement (CAMPUS_REFERENCE.md)."
+metadata/note = "The piano in scenes/levels/toa_a/toa_a_f1.tscn (floor pixels): at the corner of the A116/A118 wood box beside the main lobby, as in the owner's walk videos (v1 2:06, v2 0:21; CAMPUS_REFERENCE.md, Tòa A floor 1)."

@@ -66,7 +66,7 @@ func _test_decor() -> void:
 	decor.show_event(&"")
 	check(not decor.visible, "and hides without it")
 	decor.queue_free()
-	for path: String in ["res://scenes/main/main.tscn", "res://scenes/levels/toa_a_interior.tscn"]:
+	for path: String in ["res://scenes/main/main.tscn", "res://scenes/levels/toa_a/toa_a_f1.tscn"]:
 		var level := (load(path) as PackedScene).instantiate()
 		var facade := level.get_node("LevelFacade") as LevelFacade
 		var trees := 0

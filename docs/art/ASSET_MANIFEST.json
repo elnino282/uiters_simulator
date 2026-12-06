@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 130
+    "review": 137
   },
   "assets": [
     {
@@ -1819,35 +1819,6 @@
       "manifest": "docs/art/manifests/canteen_v02.json"
     },
     {
-      "id": "carpet_runner_v01",
-      "category": "architecture",
-      "description": "Carpet runner of the Tòa A lobby interior (audit Sprint 3), 32x16: light UIT blue with bound edges and a woven dot; repeats downwards from the door to the counter. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
-      "source_refs": {
-        "depends_on": [],
-        "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
-      },
-      "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/carpet_runner_v01.png",
-      "expected_size": {
-        "width": 32,
-        "height": 16,
-        "frame_width": 32,
-        "frame_height": 16
-      },
-      "pivot": null,
-      "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
-      ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
-      "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/carpet_runner_v01.json"
-    },
-    {
       "id": "char_athlete_bd_v01",
       "category": "character",
       "description": "Badminton moves of the side-view v02 athlete (PD-074): the same chibi, frame, origin, layers and look swap as char_athlete_v02, in badminton poses facing right (toward the net), the racket in the near hand. 64x96 frames, origin (32, 92), one row per move, 6 columns; layout, per-frame anchors and the racket frame of each pose in game/data/minigames/badminton/athlete_bd_frames.json. Eleven 384x1056 layer sheets (body, jersey red/green and their _mirror sheets, six hair styles). Moves: idle 4 (ready stance), run 6, jump 4, serve 3 (holding the shuttle out, contact, follow-through), over 4 (wind-up, the racket coming round, contact above the head, follow-through), smash 3 (the same in the air), under 3 (wind-up, contact below the chest, follow-through), net 2 (a touch at the net), slide 3 (thrown along the floor to save a shuttle, sliding low, getting up), stun 2, celebrate 4. The racket is not in the sheets: bd_side_v01_racket is laid on the hand anchor.",
@@ -2325,76 +2296,6 @@
       "manifest": "docs/art/manifests/class_window_v01.json"
     },
     {
-      "id": "door_glass_toa_a_v01",
-      "category": "architecture",
-      "description": "Double glass door in a pale aluminium frame for the Tòa A piano corner, 36x40, in two copies that differ only in the number plate (A116, A118; 3x5 px characters on a cool blue plate): clear upper panes with slanted reflections, frosted lower panes, pull handles on the meeting stiles. Transparent round the plate so the wall shows. Ground pivot (18, 40). The labels come from the title of the 360 scene; the doors' places are game-only.",
-      "source_refs": {
-        "depends_on": [
-          "prop_piano_toa_a_v01"
-        ],
-        "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
-      },
-      "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/door_glass_a116_v01.png",
-      "expected_size": {
-        "width": 36,
-        "height": 40,
-        "frame_width": 36,
-        "frame_height": 40
-      },
-      "pivot": {
-        "x": 18.0,
-        "y": 40.0,
-        "units": "texture px",
-        "scene_scale": [
-          1.0,
-          1.0
-        ],
-        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
-        "scene": "game/scenes/levels/toa_a_interior.tscn"
-      },
-      "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
-      ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
-      "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/door_glass_toa_a_v01.json"
-    },
-    {
-      "id": "door_mat_v01",
-      "category": "architecture",
-      "description": "Doorway through the front wall of the Tòa A lobby interior (audit Sprint 3), 40x16: a dark threshold with a brown mat. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
-      "source_refs": {
-        "depends_on": [],
-        "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
-      },
-      "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/door_mat_v01.png",
-      "expected_size": {
-        "width": 40,
-        "height": 16,
-        "frame_width": 40,
-        "frame_height": 16
-      },
-      "pivot": null,
-      "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
-      ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
-      "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/door_mat_v01.json"
-    },
-    {
       "id": "fb_goal_v01_back",
       "category": "prop",
       "description": "Side-view football goal v01, back layer: the back stanchion and roof bar, the far netting (dark diamond mesh), the ground bar and the contact shadow on the grass; drawn under the athletes and the ball. Placed at (0, 165) on the 640x360 pitch; the right goal is the same sprite mirrored.",
@@ -2451,35 +2352,6 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/fb_goal_v01_front.json"
-    },
-    {
-      "id": "floor_terrazzo_v01",
-      "category": "architecture",
-      "description": "Floor of the Tòa A lobby interior (audit Sprint 3): a 32x32 terrazzo slab, two tiles wide, with a thin joint and specks; repeats both ways. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
-      "source_refs": {
-        "depends_on": [],
-        "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
-      },
-      "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/floor_terrazzo_v01.png",
-      "expected_size": {
-        "width": 32,
-        "height": 32,
-        "frame_width": 32,
-        "frame_height": 32
-      },
-      "pivot": null,
-      "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
-      ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
-      "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/floor_terrazzo_v01.json"
     },
     {
       "id": "minigame_headgear_v02",
@@ -2796,26 +2668,414 @@
       "manifest": "docs/art/manifests/prop_help_desk_v01.json"
     },
     {
-      "id": "prop_piano_bench_v01",
+      "id": "prop_toa_a_a_frame_sign_v01",
       "category": "prop",
-      "description": "The black bench in front of the Tòa A piano, 22x12: padded seat seen from above, apron and two legs. Visual only (no collision); the scene sorts it 5 px above its ground line so a player at the playing spot stands in front of the seat.",
+      "description": "Glass A-frame sign in the east corridor (v1 0:12-0:28), bottom-centre anchor.",
       "source_refs": {
-        "depends_on": [
-          "prop_piano_toa_a_v01"
-        ],
+        "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/prop_piano_bench_v01.png",
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_a_frame_sign_v01.png",
       "expected_size": {
-        "width": 22,
+        "width": 14,
+        "height": 22,
+        "frame_width": 14,
+        "frame_height": 22
+      },
+      "pivot": {
+        "x": 7.0,
+        "y": 22.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/a_frame_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/a_frame_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_a_frame_sign_v01.json"
+    },
+    {
+      "id": "prop_toa_a_armchair_v01",
+      "category": "prop",
+      "description": "Dark wood armchair (photo 3), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_armchair_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 20,
+        "frame_width": 16,
+        "frame_height": 20
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 20.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/armchair.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/armchair.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_armchair_v01.json"
+    },
+    {
+      "id": "prop_toa_a_bench_stone_v01",
+      "category": "prop",
+      "description": "White stone bench by the south-west railing (photo 4), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_bench_stone_v01.png",
+      "expected_size": {
+        "width": 36,
+        "height": 16,
+        "frame_width": 36,
+        "frame_height": 16
+      },
+      "pivot": {
+        "x": 18.0,
+        "y": 16.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/bench_stone.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/bench_stone.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_bench_stone_v01.json"
+    },
+    {
+      "id": "prop_toa_a_bins_black_v01",
+      "category": "prop",
+      "description": "Three black bins by the garden hall (v1 1:17-1:25), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_bins_black_v01.png",
+      "expected_size": {
+        "width": 40,
+        "height": 20,
+        "frame_width": 40,
+        "frame_height": 20
+      },
+      "pivot": {
+        "x": 20.0,
+        "y": 20.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/bins_black.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/bins_black.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_bins_black_v01.json"
+    },
+    {
+      "id": "prop_toa_a_blackboard_v01",
+      "category": "prop",
+      "description": "Blackboard by the garden hall (v1 1:17-1:25), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_blackboard_v01.png",
+      "expected_size": {
+        "width": 30,
+        "height": 30,
+        "frame_width": 30,
+        "frame_height": 30
+      },
+      "pivot": {
+        "x": 15.0,
+        "y": 30.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/blackboard.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/blackboard.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_blackboard_v01.json"
+    },
+    {
+      "id": "prop_toa_a_column_blue_v01",
+      "category": "prop",
+      "description": "Square blue column (photo 4, v2 0:00), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_column_blue_v01.png",
+      "expected_size": {
+        "width": 14,
+        "height": 60,
+        "frame_width": 14,
+        "frame_height": 60
+      },
+      "pivot": {
+        "x": 7.0,
+        "y": 60.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/column_blue.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/column_blue.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_column_blue_v01.json"
+    },
+    {
+      "id": "prop_toa_a_directory_board_v01",
+      "category": "prop",
+      "description": "Directory board in the back corridor (v1 1:04-1:15), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_directory_board_v01.png",
+      "expected_size": {
+        "width": 26,
+        "height": 40,
+        "frame_width": 26,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 13.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/directory_board.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/directory_board.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_directory_board_v01.json"
+    },
+    {
+      "id": "prop_toa_a_long_table_set_v01",
+      "category": "prop",
+      "description": "Long wood table with benches in the colour-glass hall (photo 3, v1 1:53-2:05), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_long_table_set_v01.png",
+      "expected_size": {
+        "width": 72,
+        "height": 40,
+        "frame_width": 72,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 36.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/long_table_set.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/long_table_set.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_long_table_set_v01.json"
+    },
+    {
+      "id": "prop_toa_a_mailbox_cabinet_v01",
+      "category": "prop",
+      "description": "Wood pigeonhole cabinet (v1 1:31-1:35), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_mailbox_cabinet_v01.png",
+      "expected_size": {
+        "width": 24,
+        "height": 44,
+        "frame_width": 24,
+        "frame_height": 44
+      },
+      "pivot": {
+        "x": 12.0,
+        "y": 44.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/mailbox_cabinet.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/mailbox_cabinet.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_mailbox_cabinet_v01.json"
+    },
+    {
+      "id": "prop_toa_a_orchid_pot_v01",
+      "category": "prop",
+      "description": "Purple orchid pot by the garden hall (v1 1:17-1:25), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_orchid_pot_v01.png",
+      "expected_size": {
+        "width": 12,
+        "height": 22,
+        "frame_width": 12,
+        "frame_height": 22
+      },
+      "pivot": {
+        "x": 6.0,
+        "y": 22.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/orchid_pot.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/orchid_pot.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_orchid_pot_v01.json"
+    },
+    {
+      "id": "prop_toa_a_piano_bench_v01",
+      "category": "prop",
+      "description": "Piano bench (v1 2:06), visual only, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_piano_bench_v01.png",
+      "expected_size": {
+        "width": 20,
         "height": 12,
-        "frame_width": 22,
+        "frame_width": 20,
         "frame_height": 12
       },
       "pivot": {
-        "x": 11.0,
+        "x": 10.0,
         "y": 7.0,
         "units": "texture px",
         "scene_scale": [
@@ -2823,57 +3083,174 @@
           1.0
         ],
         "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
-        "scene": "game/scenes/levels/toa_a_interior.tscn"
+        "scene": "game/scenes/levels/toa_a/toa_a_f1.tscn"
       },
       "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
+        "game/scenes/levels/toa_a/toa_a_f1.tscn"
       ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
       "pipeline_status": "review",
-      "manifest": "docs/art/manifests/prop_piano_bench_v01.json"
+      "manifest": "docs/art/manifests/prop_toa_a_piano_bench_v01.json"
     },
     {
-      "id": "prop_piano_toa_a_v01",
+      "id": "prop_toa_a_piano_v01",
       "category": "prop",
-      "description": "The Tòa A piano corner (G7), main piece: a black upright piano seen from the front in the 3/4 view, 40x36, with a pale green lace cloth over its lid (scalloped, white-trimmed hem), an open book of sheet music, eleven white keys with black keys in groups of 3-2-3 and three brass pedals. Ground pivot (20, 36). The other pieces of the corner have their own manifests because their sizes differ: prop_piano_bench_v01, wall_wood_panel_v01, door_glass_toa_a_v01. Placement in the lobby is game-only.",
+      "description": "Upright black piano with a red fringed cover and a vase (v1 2:06, v2 0:21), bottom-centre anchor.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/prop_piano_upright_v01.png",
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_piano_v01.png",
       "expected_size": {
         "width": 40,
-        "height": 36,
+        "height": 44,
         "frame_width": 40,
-        "frame_height": 36
+        "frame_height": 44
       },
       "pivot": {
         "x": 20.0,
-        "y": 36.0,
+        "y": 44.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
           1.0
         ],
         "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
-        "scene": "game/scenes/levels/toa_a_interior.tscn"
+        "scene": "game/scenes/levels/toa_a/toa_a_f1.tscn"
       },
       "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
+        "game/scenes/levels/toa_a/toa_a_f1.tscn"
       ],
       "art_status": "review",
       "review_status": "in_review",
       "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
       "pipeline_status": "review",
-      "manifest": "docs/art/manifests/prop_piano_toa_a_v01.json"
+      "manifest": "docs/art/manifests/prop_toa_a_piano_v01.json"
+    },
+    {
+      "id": "prop_toa_a_poster_stand_v01",
+      "category": "prop",
+      "description": "Research poster on a stand in the science and west corridors (v1 0:32-1:03), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_poster_stand_v01.png",
+      "expected_size": {
+        "width": 22,
+        "height": 40,
+        "frame_width": 22,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 11.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/poster_stand.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/poster_stand.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_poster_stand_v01.json"
+    },
+    {
+      "id": "prop_toa_a_reception_counter_v01",
+      "category": "prop",
+      "description": "L-shaped dark wood reception counter of the main lobby (v2 0:00-0:18), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_reception_counter_v01.png",
+      "expected_size": {
+        "width": 80,
+        "height": 34,
+        "frame_width": 80,
+        "frame_height": 34
+      },
+      "pivot": {
+        "x": 40.0,
+        "y": 34.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/reception_counter.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/reception_counter.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_reception_counter_v01.json"
+    },
+    {
+      "id": "prop_toa_a_standee_v01",
+      "category": "prop",
+      "description": "Roll-up standee (v1 1:31-1:35), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/prop_toa_a_standee_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 40,
+        "frame_width": 16,
+        "frame_height": 40
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 40.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_a/props/standee.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/props/standee.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_a_standee_v01.json"
     },
     {
       "id": "prop_toa_b_car_blue_v01",
@@ -3759,6 +4136,35 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/shirt_polo_uit_v01.json"
+    },
+    {
+      "id": "toa_a_f1_ground_v01",
+      "category": "architecture",
+      "description": "Tòa A floor 1 ground (1600x704): cream tiles, granite bands, red mats, every 3/4 wall face (wood with A0 posters, hexagon frames, UIT 3D letters, colour glass, mural, pale blue louvres), room doors and plates, the three stairs, the garden, the granite steps and the south edge, after the owner's walk videos (game/references/uit_toa_a_video_v01/).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_a/toa_a_f1_ground_v01.png",
+      "expected_size": {
+        "width": 1600,
+        "height": 704,
+        "frame_width": 1600,
+        "frame_height": 704
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/levels/toa_a/toa_a_f1.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/toa_a_f1_ground_v01.json"
     },
     {
       "id": "toa_b_f1_ground_v01",
@@ -8957,95 +9363,6 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/uit_tree_tall_v01.json"
-    },
-    {
-      "id": "wall_plaster_v01",
-      "category": "architecture",
-      "description": "Back wall of the Tòa A lobby interior (audit Sprint 3), 16x40: plaster, a chair rail, a wainscot and the skirting that meets the floor; repeats sideways. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
-      "source_refs": {
-        "depends_on": [],
-        "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
-      },
-      "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/wall_plaster_v01.png",
-      "expected_size": {
-        "width": 16,
-        "height": 40,
-        "frame_width": 16,
-        "frame_height": 40
-      },
-      "pivot": null,
-      "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
-      ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
-      "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/wall_plaster_v01.json"
-    },
-    {
-      "id": "wall_top_v01",
-      "category": "architecture",
-      "description": "Top of the side and front walls of the Tòa A lobby interior (audit Sprint 3), 16x16: grey blocks in two staggered courses; repeats both ways. Replaces a flat greybox rectangle of the same colour. Not a claim about the real lobby: its surfaces are not verified (CAMPUS_REFERENCE.md).",
-      "source_refs": {
-        "depends_on": [],
-        "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/interior_toa_a_lobby_v01/make_lobby.py (Python + Pillow) draws this image and its four siblings (floor_terrazzo_v01, wall_plaster_v01, carpet_runner_v01, wall_top_v01, door_mat_v01) and their review sheets (game/art_source/interior_toa_a_lobby_v01/review/*_{1x,4x}.png, lobby_preview_{1x,4x}.png) at the owner's request, 2026-11-24 (audit Sprint 3, \"Vẽ bằng code\"). Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour, a half-transparent pixel or more than four colours in an image. No reference image was used."
-      },
-      "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/wall_top_v01.png",
-      "expected_size": {
-        "width": 16,
-        "height": 16,
-        "frame_width": 16,
-        "frame_height": 16
-      },
-      "pivot": null,
-      "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
-      ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
-      "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/wall_top_v01.json"
-    },
-    {
-      "id": "wall_wood_panel_v01",
-      "category": "architecture",
-      "description": "Warm brown wood-panelled wall for the Tòa A piano corner, 16x40, tiles horizontally: a darker band under the ceiling, two 8 px panels with thin seams and a few grain strokes, and the lobby's 4 px skirting (#9b9c91) at the bottom. Opaque.",
-      "source_refs": {
-        "depends_on": [
-          "prop_piano_toa_a_v01"
-        ],
-        "reference_files": [],
-        "provenance": "Code-drawn, no image model and no paid API: game/art_source/prop_piano_toa_a_v01/make_piano.py (Python + Pillow) draws every sprite of the Tòa A piano corner and its review sheets (game/art_source/prop_piano_toa_a_v01/review/*_{1x,4x}.png, corner_preview_{1x,4x}.png) at the owner's request, 2026-11-17. Every colour is read from game/art_source/palettes/upl_core_v1.json and the script fails on any other colour or a half-transparent pixel. Reference viewed, not copied: the 360 scene \"Phía trước phòng A116 - A118\" of cs.uitmap.site, viewed 2026-11-17 and described in words in docs/CAMPUS_REFERENCE.md; nothing downloaded or traced."
-      },
-      "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_a/wall_wood_panel_v01.png",
-      "expected_size": {
-        "width": 16,
-        "height": 40,
-        "frame_width": 16,
-        "frame_height": 40
-      },
-      "pivot": null,
-      "godot_scenes": [
-        "game/scenes/levels/toa_a_interior.tscn"
-      ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "",
-      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
-      "campus_verified": false,
-      "pipeline_status": "review",
-      "manifest": "docs/art/manifests/wall_wood_panel_v01.json"
     }
   ]
 }

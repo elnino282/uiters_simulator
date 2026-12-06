@@ -13,8 +13,6 @@ extends SceneTree
 const SKIP_DIRS: PackedStringArray = ["res://.godot", "res://tests", "res://scenes/tests", "res://addons"]
 ## Differences the export makes that do not change the game ("scene|node path|property" -> why). Anything else fails.
 const ACCEPTED := {
-	"res://scenes/levels/toa_a_interior.tscn|./World/Player/Camera2D|enabled":
-			"the export drops `enabled = false`; LevelHost makes the room's fixed camera current, so it is never used",
 	"res://scenes/levels/toa_c_classroom.tscn|./World/Player/Camera2D|enabled":
 			"the export drops `enabled = false`; LevelHost makes the room's fixed camera current, so it is never used",
 }

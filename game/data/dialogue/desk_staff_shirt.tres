@@ -21,7 +21,7 @@ text = "À, em còn mở khóa được mũ tân sinh viên nữa."
 [sub_resource type="Resource" id="Line_3"]
 script = ExtResource("1_line")
 speaker = "Huy"
-text = "Cây đàn bên phải sảnh đang trống kìa. Qua đó đàn thử một bài đi!"
+text = "Cây đàn ở góc hộp gỗ ngay cạnh quầy này, đang trống kìa. Qua đó đàn thử một bài đi!"
 
 [resource]
 script = ExtResource("2_data")

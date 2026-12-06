@@ -2,7 +2,7 @@
 the curtains and the air conditioners of the greybox classroom in game/scenes/levels/toa_c_classroom.tscn, which were
 flat ColorRects.
 
-Code-drawn pixel art (no image model), in the manner of interior_toa_a_lobby_v01/make_lobby.py. Every colour is read
+Code-drawn pixel art (no image model), in the manner of the other code-drawn interior kits. Every colour is read
 from game/art_source/palettes/upl_core_v1.json; the script fails if an image holds any other colour, a
 half-transparent pixel or more than four colours. Opaque, no outline, light from the upper left, no gradients.
 

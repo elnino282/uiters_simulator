@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_a_long_table_set_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Long wood table with benches in the colour-glass hall (photo 3, v1 1:53-2:05), bottom-centre anchor.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 72,
+    "height": 40,
+    "frame_width": 72,
+    "frame_height": 40
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_a_interior_v01/make_toa_a_kit.py for PD-092 after the owner approved the Tòa A floor 1 plan and greybox (chat, 2026-12-06); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_a_video_v01/), no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_a/prop_toa_a_long_table_set_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 72,
+        "height": 40,
+        "frame_width": 72,
+        "frame_height": 40
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_a/props/long_table_set.tscn"
+  ]
+}

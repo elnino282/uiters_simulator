@@ -47,8 +47,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   right. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the look and the
   others see them at once. Logging in again restores the step and the items; the player always starts at the gate
   spawn.
-- **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (the Tòa A interior and the Tòa C
-  classroom) are shared: players of the same room inside them see each other, and the server keeps their positions
+- **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floor 1, the Tòa C
+  classroom and floors, the Tòa B floors) are shared: players of the same room inside them see each other, and the server keeps their positions
   inside the level's bounds. Any other interior is private: the player is hidden from the room and sends no position.
 - **Wardrobe** (G5b, G12): **I** opens "Thẻ SV & Tủ đồ" (also the first tab of the **Esc** menu). **Lưu** sends the look
   with the profile message; the server allows only items the account owns, keeps the lanyard with the card, and shows

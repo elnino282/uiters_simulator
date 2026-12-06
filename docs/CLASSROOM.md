@@ -113,7 +113,7 @@ Nguồn: UIT Tour 360 (tuyensinh.uit.edu.vn), cảnh "Phòng học CLC nhà C". 
 
 ### 3.2 Sơ đồ pixel đề xuất
 - **Kích thước:** phòng chữ nhật **16 ô ngang × 22 ô dọc** (16 px), kể cả tường.
-  - Phòng nằm gọn trong khung 640×360 (40×22,5 ô), với **camera cố định** như phòng Tòa A (`toa_a_interior.tscn`).
+  - Phòng nằm gọn trong khung 640×360 (40×22,5 ô), với **camera cố định**.
   - Phòng hẹp hơn bản vuông 21×21 cũ, nên hai bên còn chỗ cho các bảng HUD.
 - **Tường:**
   - tường trước ở trên, cao 2 ô (mặt tường nhìn từ trên xuống, góc 3/4), có màn chiếu và bảng trắng bên phải;

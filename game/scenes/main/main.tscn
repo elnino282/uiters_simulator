@@ -8519,6 +8519,14 @@ target_level = &"level_toa_a"
 target_spawn = &"entrance"
 metadata/placement = "provisional (G5): the middle of the Tòa A facade where the forecourt path meets the plaza; no real entrance is verified (CAMPUS_REFERENCE.md)"
 
+[node name="ToaABackDoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(-716, -1244)
+subject_id = &"door_toa_a_back"
+prompt = "Vào tòa A"
+target_level = &"level_toa_a"
+target_spawn = &"back_door"
+metadata/placement = "owner (chat 2026-12-06, PD-092): the second way into Tòa A, at the back of the building on the paved yard by the road to Tòa B; leads to the main-lobby front opening on floor 1 (the lobby with the reception, v2 0:10-0:15). The exact spot is game-only (the paved yard against the north-west edge of the Tòa A roof)."
+
 [node name="ToaCClassroomDoor" parent="World" instance=ExtResource("104_level_exit")]
 position = Vector2(-214, -1906)
 subject_id = &"door_toa_c_classroom"
@@ -8649,6 +8657,10 @@ metadata/note = "Where doors put the player on the campus (LevelFacade.spawns, G
 position = Vector2(-712, -706)
 metadata/facing = Vector2(0, 1)
 
+[node name="toa_a_back_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-716, -1272)
+metadata/facing = Vector2(0, -1)
+
 [node name="toa_c_door" type="Marker2D" parent="World/Spawns"]
 position = Vector2(-210, -1884)
 metadata/facing = Vector2(0, 1)
@@ -8699,7 +8711,7 @@ campus_map = NodePath("../HUD/CampusMap")
 net_lobby = NodePath("../World/NetLobby")
 readable_signs = [NodePath("../World/GateA/StoneSignReader"), NodePath("../World/Landscape/Parking/Gate1/Sign/Reader")]
 spawns = NodePath("../World/Spawns")
-exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor")]
+exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor"), NodePath("../World/ToaABackDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
 play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1")]
