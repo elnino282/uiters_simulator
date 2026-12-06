@@ -251,6 +251,10 @@ func _test_server() -> void:
 	# Leaving ends the play for the others.
 	net_a.send_piano_session(true, 0, KEY)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return listener.is_hearing(a_id)), "A plays again")
+	net_b.set_level(&"")
+	check(not listener.is_hearing(a_id), "A listener who walks out of the level stops hearing the play at once")
+	await _enter(server, clients[1], ELSEWHERE)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return listener.is_hearing(a_id)), "and hears it again on the way back in")
 	var count := sessions_b.size()
 	net_a.disconnect_from_server()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return sessions_b.size() > count and sessions_b.back()[1] == false), "When the pianist leaves, the listeners hear the play end")

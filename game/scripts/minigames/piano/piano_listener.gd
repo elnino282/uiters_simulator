@@ -5,6 +5,7 @@ extends Node
 ## DELAY_MS behind the pianist's song time, so notes that arrive in uneven batches still sound in rhythm: the notes
 ## the pianist hit come from the relay, the notes the game plays by itself come from this client's copy of the chart.
 ## Everything is quieter than one's own play. It also marks the pianist's RemotePlayer so its proxy sits at the piano.
+## Going into another level stops every play heard: the server sends them again on the way back in.
 
 ## How far behind the pianist a listener hears (milliseconds): covers the batching and the network.
 const DELAY_MS := 150
@@ -30,6 +31,7 @@ func bind(net: NetClient) -> void:
 	net.piano_session_received.connect(_on_session)
 	net.piano_notes_received.connect(_on_notes)
 	net.disconnected.connect(_stop_all)
+	net.level_changed.connect(func(_level: StringName) -> void: _stop_all())
 
 
 func is_hearing(peer_id: int) -> bool:

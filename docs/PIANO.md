@@ -11,7 +11,8 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   chạm thẳng vào 7 làn (`PianoTouchHud`, PD-068; bấm được hợp âm nhiều ngón), nút Tạm dừng thay dòng gợi ý Esc.
   Perfect ±45 ms, Good ±100 ms, quá hạn là Miss. Bấm vào làn không có nốt ("bấm trượt") thì hiện
   "TRƯỢT", mất combo, bị trừ 20 điểm và tính vào độ chính xác; giữ phím không tính là bấm lại.
-- **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp.
+- **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp. Chuyển tab, chuyển
+  cửa sổ hoặc đưa ứng dụng xuống nền thì bài tự tạm dừng và nhả các phím đang giữ.
 - **Hiệu chỉnh độ trễ** (Figma 98:123): gõ J theo 12 tiếng gõ nhịp; kết quả lưu trên máy (`LocalSettings`, khóa `piano/offset_ms`).
 - Hết bài → **Kết quả** (Figma 59:49): hạng chữ S/A/B/C/D, điểm, kỷ lục, BXH của đúng bài và độ khó đó.
   Đạt hạng **A** trở lên khi online thì mở khóa **Tai nghe**.
@@ -74,13 +75,16 @@ con số hợp lý, không chứng minh được người chơi thật sự đà
 **Người nghe.** Client người đàn gửi phiên (bài, thời điểm, đang chơi hay dừng) và các nốt vừa đánh trúng, gộp 10 lô mỗi giây.
 `ServerPiano` chỉ chuyển cho thành viên cùng phòng **cùng level**, chỉ khi người gửi có lượt đang mở và đứng ở đàn, tối đa 16 nốt mỗi lô,
 có giới hạn tần suất. Người vào sau nhận phiên đang chạy kèm thời điểm hiện tại. `PianoListener` phát chậm hơn người đàn 150 ms
-để giữ nhịp dù lô tới không đều; nốt game tự phát lấy từ beatmap trên máy người nghe.
+để giữ nhịp dù lô tới không đều; nốt game tự phát lấy từ beatmap trên máy người nghe. Người nghe đi sang level khác thì
+thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại phiên đang chạy.
 
 ## 5. Test
 
 - `piano_core_test`: đọc 3 beatmap, từ chối beatmap hỏng, chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
-- `piano_test` (109): luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, hết bài, kết quả, hiệu chỉnh và lưu.
-- `piano_relay_test` (61): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau, rời phòng.
+- `piano_test` (116): luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
+  hiệu chỉnh và lưu.
+- `piano_relay_test` (63): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
+  người nghe ra khỏi level, rời phòng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
 - Python `tests/test_midi_to_beatmap.py` (7 test).
 
@@ -97,6 +101,7 @@ có giới hạn tần suất. Người vào sau nhận phiên đang chạy kèm
 ## 7. Chưa làm / cần chủ dự án
 
 - **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
+  Danh sách kiểm tay: [PLAYTEST.md](PLAYTEST.md), mục "Kiểm tra trên điện thoại thật", dòng Piano.
 - Glyph "ü" cho font.
 - Bảng BXH đặt trong thế giới cạnh đàn (GDD) chưa có; BXH hiện ở màn chọn bài và màn kết quả.
 - Bản cảm ứng (`PianoTouchHud`) chưa thử trên điện thoại thật: xem [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra trên điện thoại thật".

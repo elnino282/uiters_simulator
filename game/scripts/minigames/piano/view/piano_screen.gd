@@ -4,8 +4,9 @@ extends Control
 ## A S D F J K L (actions pn_lane_0…6, PD-051) hit them on the red line. A hit sounds its note; the notes the
 ## difficulty left out play by themselves. Song time comes from PianoClock (steered by the audio clock), never from
 ## frame deltas; the saved latency offset moves both the judging and the falling notes. Esc opens the piano's own
-## pause (Tiếp tục counts back in), which also opens the calibration. The screen owns the judge and reports through
-## signals; PianoWiring listens.
+## pause (Tiếp tục counts back in), which also opens the calibration; the play pauses by itself when the window or tab
+## loses focus or the app goes to the background, and lets go of the held keys, whose release would be lost. The
+## screen owns the judge and reports through signals; PianoWiring listens.
 
 ## The song ended: PianoJudge.summary() plus song, difficulty and letter.
 signal round_finished(summary: Dictionary)
@@ -181,6 +182,14 @@ func _process(_delta: float) -> void:
 		(%Popup as Label).hide()
 	if at >= chart.duration_ms + TAIL_MS or (judge.is_done() and _backing_cursor >= _backing.size() and at >= _last_time() + TAIL_MS):
 		_finish()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		for action in ACTIONS:
+			Input.action_release(action)
+		if chart != null:
+			pause()
 
 
 func _input(event: InputEvent) -> void:

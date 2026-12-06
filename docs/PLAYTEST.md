@@ -179,6 +179,14 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   nút nào.
 - [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 7 làn của Piano
   (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
+- [ ] **Piano (Tòa A), bằng bàn phím trên Web và trên điện thoại:** chơi trọn "Ode an die Freude" mức Dễ, lần đầu chạy
+  Hiệu chỉnh độ trễ.
+  - Tiếng đàn và bè đệm nghe rõ, đều; nốt chạm vạch đỏ đúng lúc nghe tiếng (không lệch nhịp rõ).
+  - Tạm dừng rồi Tiếp tục: đếm 3 nhịp, bài chạy lại khớp. Chuyển sang tab khác hoặc ứng dụng khác giữa bài: bài tự tạm
+    dừng, quay lại không có làn nào sáng kẹt.
+  - Chơi lại (ở tạm dừng và ở kết quả) bắt đầu lại từ đầu, không chồng hai lớp tiếng.
+  - Rời đàn ở tạm dừng và ở kết quả: hết tiếng ngay. Người thứ hai đứng nghe trong sảnh rồi đi ra campus: hết tiếng
+    ngay, quay vào thì nghe lại.
 
 ## Kiểm tra gõ tiếng Việt trong ô chat
 

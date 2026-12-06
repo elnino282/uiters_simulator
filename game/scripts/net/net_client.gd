@@ -46,6 +46,8 @@ signal system_message(text: String)
 ## and the notes it sounds, [t_ms, midi, …].
 signal piano_session_received(peer_id: int, playing: bool, at_ms: int, song_key: String)
 signal piano_notes_received(peer_id: int, notes: PackedInt32Array)
+## This client went into another level (set_level): the plays heard in the old one are out of earshot.
+signal level_changed(level: StringName)
 ## A minigame round's answer: {saved, score, best, new_record, rank_week, items} or {saved: false, reason}.
 signal round_result(result: Dictionary)
 ## A leaderboard: {week: {top, own}, all: {top, own}, best, watching}.
@@ -286,6 +288,7 @@ func set_level(level: StringName) -> void:
 	_since_send = 0.0
 	if room != null and is_online():
 		room.send_level(level)
+	level_changed.emit(level)
 
 
 func request_rooms() -> void:
