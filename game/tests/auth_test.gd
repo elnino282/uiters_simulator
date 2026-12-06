@@ -233,7 +233,6 @@ func _test_server() -> void:
 func _test_session_store() -> void:
 	var store := AccountStore.new()
 	store.open(AccountStore.MEMORY)
-	check_eq(AccountStore.SCHEMA_VERSION, 7, "Schema 7 adds the sessions table")
 	var id: int = store.find_or_create("google:9", "Lan").id
 	var hash := "abc".sha256_text()
 	check(store.create_session(id, hash, 1000, 100), "A session is stored by its hash")

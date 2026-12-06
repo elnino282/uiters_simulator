@@ -2,7 +2,7 @@ class_name PianoMenu
 extends Control
 ## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the three songs with their length and the player's best
 ## letter, the difficulty (Dễ / Thường / Khó), Đàn dạo (free play) and Giữ nhịp (the chosen song's tune, timing only;
-## only for a song with phrases), Song tấu (a duet, online; Vào song tấu while someone waits), none scored, then Chơi, Hiệu chỉnh độ trễ and Rời đàn;
+## only for a song with phrases), Song tấu (a duet, online; Vào song tấu while someone waits), none scored, Hộp thư (melodies from friends, online), then Chơi, Hiệu chỉnh độ trễ and Rời đàn;
 ## on the right the leaderboard of the chosen song and difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
 ## A view only: PianoWiring listens to its signals.
 
@@ -13,6 +13,8 @@ signal jam_requested
 signal rhythm_requested(song_id: StringName)
 ## Song tấu: open a duet of the chosen song, or join the one waiting.
 signal duet_requested(song_id: StringName, difficulty: StringName)
+## Hộp thư: the melodies friends sent.
+signal mail_requested
 ## Another song or difficulty is shown (the wiring asks the server for its leaderboard).
 signal selection_changed(song_id: StringName, difficulty: StringName)
 signal offset_changed(offset_ms: int)
@@ -20,6 +22,8 @@ signal back_requested
 
 const DUET_OPEN := "Song tấu"
 const DUET_JOIN := "Vào song tấu"
+const MAIL := "Hộp thư"
+const MAIL_FORMAT := "Hộp thư (%d)"
 const NO_LETTER := "–"
 const LENGTH_FORMAT := "%d:%02d"
 const OFFSET_FORMAT := "Độ trễ %+d ms"
@@ -55,6 +59,7 @@ func _ready() -> void:
 	(%Jam as Button).pressed.connect(jam_requested.emit)
 	(%Rhythm as Button).pressed.connect(func() -> void: rhythm_requested.emit(song_id()))
 	(%Duet as Button).pressed.connect(func() -> void: duet_requested.emit(song_id(), difficulty()))
+	(%Mail as Button).pressed.connect(mail_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
 	var touch_close := get_node_or_null("%TouchClose") as Button
 	if touch_close != null:
@@ -127,6 +132,14 @@ func _on_song_row_gui_input(event: InputEvent, index: int) -> void:
 func show_duet_offer(on: bool) -> void:
 	_duet_offer = on
 	_refresh_duet()
+
+
+## `unheard` melodies wait in the mailbox.
+func show_mail(unheard: int) -> void:
+	var button := %Mail as Button
+	button.text = MAIL if unheard == 0 else MAIL_FORMAT % unheard
+	button.theme_type_variation = &"OnlineButton" if unheard == 0 else &"OnlinePrimary"
+	button.disabled = not online
 
 
 func _refresh_duet() -> void:

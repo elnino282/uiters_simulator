@@ -18,6 +18,9 @@ const REPORTED_FORMAT := "Đã gửi báo cáo về %s. Cảm ơn bạn!"
 ## PD-085: the answer to the player's meeting invitation.
 const COMING_FORMAT := "%s đang tới chỗ hẹn"
 const BUSY_FORMAT := "%s chưa rảnh lúc này"
+## PD-096: melodies wait at the piano (a name, or how many).
+const LETTER_FORMAT := "%s gửi bạn một giai điệu, tới đàn Tòa A để nghe"
+const LETTERS_FORMAT := "Bạn có %s giai điệu chưa nghe, tới đàn Tòa A để nghe"
 const SENT := "Đã gửi lời mời kết bạn"
 const INVITED := "Đã gửi lời rủ vào trận"
 
@@ -84,7 +87,7 @@ func _bind() -> void:
 	_channel.event_received.connect(func(kind: String, display_name: String) -> void:
 		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT, "play": PLAY_FORMAT,
 				"blocked": BLOCKED_FORMAT, "reported": REPORTED_FORMAT, "coming": COMING_FORMAT,
-				"busy": BUSY_FORMAT}.get(kind, "")
+				"busy": BUSY_FORMAT, "letter": LETTER_FORMAT, "letters": LETTERS_FORMAT}.get(kind, "")
 		if not format.is_empty():
 			toast.show_message(format % display_name))
 

@@ -168,6 +168,14 @@ size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Song tấu"
 
+[node name="Mail" type="Button" parent="Card/Rows/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Hộp thư"
+
 [node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
