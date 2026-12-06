@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PianoJamLoop" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/core/piano_jam_loop.gd" id="1_loop"]
+
+[resource]
+script = ExtResource("1_loop")
+bpm = 84
+steps = 32
+notes = PackedInt32Array(0, 48, 72, 2, 52, 44, 2, 55, 44, 2, 60, 44, 4, 43, 64, 6, 52, 44, 6, 55, 44, 6, 60, 44, 8, 45, 72, 10, 52, 44, 10, 57, 44, 10, 60, 44, 12, 40, 64, 14, 52, 44, 14, 57, 44, 14, 60, 44, 16, 53, 72, 18, 57, 44, 18, 60, 44, 18, 65, 44, 20, 48, 64, 22, 57, 44, 22, 60, 44, 22, 65, 44, 24, 43, 72, 26, 55, 44, 26, 59, 44, 26, 62, 44, 28, 50, 64, 30, 55, 44, 30, 59, 44, 30, 62, 44)
+keys = PackedInt32Array(60, 62, 64, 67, 69)
+metadata/note = "Đàn dạo (docs/PIANO.md): C - Am - F - G, one bar each, in eighth-note steps; bass on beats 1 and 3, a soft chord on beats 2 and 4. The keys are C major pentatonic (C D E G A), so every key fits every chord. Every pitch has a sample in assets/audio/piano/."

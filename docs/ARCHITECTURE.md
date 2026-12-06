@@ -453,7 +453,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`. The latency offset from
   `PianoCalibration` is kept in `LocalSettings`. Online, `ServerPiano` relays a play to the people nearby, who hear it
-  through `PianoListener`; their proxies sit at the piano.
+  through `PianoListener`; their proxies sit at the piano. `PianoJam` (Đàn dạo) plays `PianoJamLoop` and five keys
+  locally; it opens no round and relays nothing.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over

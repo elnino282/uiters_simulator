@@ -2,7 +2,7 @@
 """Synthesised piano samples for the piano minigame (G7, PD-051).
 
 Writes one mono 16-bit WAV per MIDI pitch that any chart in
-game/data/minigames/piano/songs/ uses, plus the calibration tick, to
+game/data/minigames/piano/songs/ or the Đàn dạo loop (jam_loop.tres) uses, plus the calibration tick, to
 game/assets/audio/piano/. No recording and no third-party sample is involved: every sound is
 computed here (additive synthesis of slightly inharmonic, detuned strings with a two-stage
 decay and a short hammer noise), so the files are the project's own work.
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import wave
 from pathlib import Path
@@ -25,6 +26,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 SONG_DIR = ROOT / "game" / "data" / "minigames" / "piano" / "songs"
+JAM_LOOP = ROOT / "game" / "data" / "minigames" / "piano" / "jam_loop.tres"
 OUT_DIR = ROOT / "game" / "assets" / "audio" / "piano"
 RATE = 22050
 PEAK = 0.80
@@ -38,7 +40,16 @@ def used_pitches() -> list[int]:
         for data in chart["difficulties"].values():
             pitches.update(note[2] for note in data["notes"])
             pitches.update(note[1] for note in data["backing"])
+    pitches.update(jam_pitches())
     return sorted(pitches)
+
+
+def jam_pitches() -> set[int]:
+    """The pitches of the Đàn dạo loop ([step, midi, velocity, ...]) and of its keys."""
+    text = JAM_LOOP.read_text(encoding="utf-8")
+    flat = [int(value) for value in re.search(r"^notes = PackedInt32Array\(([^)]*)\)", text, re.M).group(1).split(",")]
+    keys = [int(value) for value in re.search(r"^keys = PackedInt32Array\(([^)]*)\)", text, re.M).group(1).split(",")]
+    return set(flat[1::3]) | set(keys)
 
 
 def clamp(value: float, low: float, high: float) -> float:

@@ -1,11 +1,13 @@
 class_name PianoMenu
 extends Control
 ## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the three songs with their length and the player's best
-## letter, the difficulty (Dễ / Thường / Khó), Chơi, Hiệu chỉnh độ trễ and Rời đàn; on the right the leaderboard of
-## the chosen song and difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
+## letter, the difficulty (Dễ / Thường / Khó), Đàn dạo (free play, not scored), Chơi, Hiệu chỉnh độ trễ and Rời đàn;
+## on the right the leaderboard of the chosen song and difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
 ## A view only: PianoWiring listens to its signals.
 
 signal play_requested(song_id: StringName, difficulty: StringName)
+## Đàn dạo: free play over a loop.
+signal jam_requested
 ## Another song or difficulty is shown (the wiring asks the server for its leaderboard).
 signal selection_changed(song_id: StringName, difficulty: StringName)
 signal offset_changed(offset_ms: int)
@@ -41,6 +43,7 @@ func _ready() -> void:
 			if on:
 				_selection_changed())
 	(%Play as Button).pressed.connect(_play)
+	(%Jam as Button).pressed.connect(jam_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
 	var touch_close := get_node_or_null("%TouchClose") as Button
 	if touch_close != null:

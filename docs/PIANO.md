@@ -7,6 +7,10 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 
 - Đàn nằm **ở tầng 1 tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính**: đàn đen phủ khăn đỏ viền tua, có bình hoa và ghế đàn, dải đá granite trên sàn dẫn tới (theo video đi bộ của chủ dự án; xem [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
 - Đứng trước đàn bấm **E** → màn **Chọn bài** (Figma 97:118): ↑ ↓ chọn bài, ← → chọn độ khó, Enter chơi, Esc rời đàn.
+- **Đàn dạo** (nút ở màn Chọn bài): vòng đệm Đô – La thứ – Fa – Sol tự chạy (84 BPM), người chơi bấm 5 phím **S D F J K**
+  (hoặc 5 ô chạm lớn, bấm nhiều ngón được) ra Đô Rê Mi Sol La, nên bấm gì cũng hợp tai. Không chấm, không điểm, không ĐRL,
+  không gửi gì lên server; chỉ người ngồi đàn nghe. Esc hoặc "Về chọn bài" quay lại; thoát là hết tiếng. Dữ liệu vòng đệm:
+  `data/minigames/piano/jam_loop.tres` (`PianoJamLoop`).
 - Màn **chơi** (Figma 16:29): nốt rơi xuống 7 làn, bấm **A S D F J K L** khi nốt chạm vạch đỏ. Trên màn cảm ứng thì
   chạm thẳng vào 7 làn (`PianoTouchHud`, PD-068; bấm được hợp âm nhiều ngón), nút Tạm dừng thay dòng gợi ý Esc.
   Perfect ±45 ms, Good ±100 ms, quá hạn là Miss. Bấm vào làn không có nốt ("bấm trượt") thì hiện
@@ -40,6 +44,7 @@ có sẵn nên chờ chủ dự án đồng ý.
 game/art_source/piano_midi/*.mid + songs.json
   → python tools/midi_to_beatmap.py            → game/data/minigames/piano/songs/<song_id>.json
   → python tools/audio/make_piano_samples.py   → game/assets/audio/piano/piano_<midi>.wav, tick.wav
+                                                 (cao độ của mọi chart và của jam_loop.tres)
 ```
 
 - **Beatmap** (format 1, thời gian là mili giây nguyên): `notes` = `[t_ms, làn 0..6, midi]` người chơi đánh; `backing` = `[t_ms, midi, velocity]` game tự phát.
@@ -54,9 +59,9 @@ game/art_source/piano_midi/*.mid + songs.json
 
 | Phần | File |
 |---|---|
-| Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces` |
-| Tham số | `game/data/minigames/piano/piano.tres` (cửa sổ chấm, điểm, combo, ngưỡng hạng, tốc độ rơi, hiệu chỉnh), `piano_places.tres` |
-| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoTouchHud`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices` |
+| Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces`, `PianoJamLoop` |
+| Tham số | `game/data/minigames/piano/piano.tres` (cửa sổ chấm, điểm, combo, ngưỡng hạng, tốc độ rơi, hiệu chỉnh), `piano_places.tres`, `jam_loop.tres` (`PianoJamLoop`, Đàn dạo) |
+| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoTouchHud`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices`, `PianoJam` |
 | Nối | `piano_wiring.gd` (`PianoWiring`, do `GameShell` tạo, giữ mode MINIGAME từ lúc mở tới lúc rời đàn), `piano_listener.gd` |
 | Phím | action `pn_lane_0…6` trong `project.godot`; chỉ `PianoScreen`/`PianoCalibration` đọc, và chỉ khi đang mở |
 | Âm thanh | `game/default_bus_layout.tres` (bus Music, SFX, Piano) |
@@ -81,8 +86,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 ## 5. Test
 
 - `piano_core_test`: đọc 3 beatmap, từ chối beatmap hỏng, chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
-- `piano_test` (116): luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
-  hiệu chỉnh và lưu.
+- `piano_test` (132): luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
+  hiệu chỉnh và lưu, Đàn dạo (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng).
 - `piano_relay_test` (63): mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
   người nghe ra khỏi level, rời phòng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.

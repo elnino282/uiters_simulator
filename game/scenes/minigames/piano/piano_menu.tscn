@@ -140,6 +140,17 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
+[node name="Modes" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Jam" type="Button" parent="Card/Rows/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Đàn dạo"
+
 [node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
