@@ -75,7 +75,7 @@ hợp âm (Bm – G – D – A) do máy tách từ bản thu; bè tay trái và
 |---|---|---|
 | Dễ (30 nốt) | Giai điệu hai phách một nốt trên **S D F J K** | Bấm đúng nhịp, nhận ra bài |
 | Thường (58) | Mỗi phách một nốt: tay phải giai điệu (**D F J K L**), tay trái bass (**A S**) xen vào giữa | Hai tay luân phiên |
-| Khó (116) | Đủ giai điệu, kể cả móc đơn; hợp âm hai, ba phím ở chỗ đổi hợp âm | Chạy nhanh và hợp âm |
+| Khó (118) | Đủ giai điệu, kể cả móc đơn; hợp âm hai, ba phím ở chỗ đổi hợp âm | Chạy nhanh và hợp âm |
 
 Trong game tên bài thứ ba đang hiện là "Fur Elise": font Uiters Pixel **chưa có chữ "ü"**. Thêm glyph phải sinh lại asset font
 có sẵn nên chờ chủ dự án đồng ý.

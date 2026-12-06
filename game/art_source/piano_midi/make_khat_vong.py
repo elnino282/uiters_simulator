@@ -18,13 +18,14 @@ BPM = 135
 TICKS = 480
 BEATS = 69
 HALF = 32  # the chorus is the same 32 beats twice
-A3, B3, CS4, D4, E4, FS4, G4, A4 = 57, 59, 61, 62, 64, 66, 67, 69
+A3, B3, CS4, D4, E4, FS4, G4, GS4, A4 = 57, 59, 61, 62, 64, 66, 67, 68, 69
 # (beat, MIDI pitch); a note lasts until the next one.
 MELODY = [
     (0, FS4), (1, FS4), (1.5, E4), (2, FS4), (3, FS4), (3.5, E4), (4, FS4), (5, FS4), (5.5, E4), (6, FS4), (6.5, E4),
     (7, FS4), (7.5, D4), (8, E4), (9, D4), (11, D4), (13, D4),
     (14.5, A3), (15, A3), (15.5, A3), (16, FS4), (17, FS4), (17.5, E4), (18, FS4), (19, FS4), (19.5, E4), (20, FS4),
-    (21, FS4), (21.5, E4), (22, FS4), (22.5, E4), (23, FS4), (23.5, G4), (24.5, A4), (25, A4), (27, A4),
+    (21, FS4), (21.5, E4), (22, FS4), (22.5, E4), (23, FS4), (23.5, G4), (24, A4), (24.5, GS4), (25, A4),
+    (27, A4),  # the singer holds it; a piano string dies away
 ]
 LEAD_IN = (30.5, A4)  # into the second time
 END = 65
