@@ -19,7 +19,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   and 8 seconds), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
   name) and joins the same room (a
   private room by its code, the shared room wherever there is a place). A private room whose last member's connection
-  ended stays open for 60 s, so that member can come back to it. If the login or the room is refused, the login
+  ended stays open for 60 s, so that member can come back to it. A player inside a building stays on its floor where it
+  stood: the client keeps the level, sends it again on joining, and the server takes the first position reported there
+  (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
   screen or the room screen takes over (the room screen says why); after the fourth failed attempt Thử lại is the
   player's again.
 - **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build signs in with Google;

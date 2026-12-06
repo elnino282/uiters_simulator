@@ -500,7 +500,9 @@ variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`ui
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
-changes, or while the pointer is over it or after a click. `KeyHints` shows the [M] and [Esc] caps, spells out their
+changes, or while the pointer is over it or after a click. Indoors a fixed line under the time names the level (its
+`LevelDefinition.display_name`, e.g. "Tòa C tầng 2"): `GameShell._on_level_loaded` passes it to
+`ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps, spells out their
 words for the first seconds and on hover, and each cap is a button that opens the map or the menu.
 
 **Esc menu (PD-057).** `GameMenu` has five tabs (`Tab`: `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`). The
@@ -530,7 +532,7 @@ or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline
 layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud`, `BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
-on touch, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views. `web/shell.html`
+(and the Luyện tập `ArcadeHint` to 44 px high) on touch, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views. `web/shell.html`
 asks a phone held upright to rotate.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,

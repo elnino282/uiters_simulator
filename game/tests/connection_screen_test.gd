@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## Audit 2026-11-24: the ConnectionScreen (texts, Thử lại, Xem thử trường, the waiting state) and the shell flow
 ## against a closed port and a real server. An unreachable server holds the controls and offers both ways on; Thử lại
 ## reaches the login screen; a lost connection asks again; Xem thử trường lets the player walk, with "Ngoại tuyến" where
-## the room would show.
+## the room would show. A connection lost on Tòa C floor 2 is picked up on that floor, where the player stood.
 
 const SCREEN := "res://scenes/ui/connection_screen.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -13,6 +13,7 @@ const DEAD_URL := "ws://127.0.0.1:9"
 const SAFE := Rect2(8, 8, 624, 344)
 ## The accounts of the servers that take over from each other in _test_resume.
 const RESUME_DB := "user://test_connection_resume.db"
+const FLOOR_2 := &"level_toa_c_f2"
 
 
 func run_tests() -> void:
@@ -20,6 +21,7 @@ func run_tests() -> void:
 	await _test_retry_and_lost()
 	await _test_resume()
 	await _test_resume_private()
+	await _test_resume_indoors()
 	await _test_offline()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -206,6 +208,62 @@ func _test_resume_private() -> void:
 	check_eq((game.room_screen.get_node("%Status") as Label).text, RoomRules.refusal_text(RoomRules.Refusal.NO_SUCH_ROOM),
 			"The room screen says why")
 	check(not screen.visible and not game.connection.is_resuming(), "The connection screen is gone")
+	game.queue_free()
+	server.free()
+	await ticks(2)
+
+
+## The connection drops while the player is upstairs in Tòa C and the server stays up (improvement review, item 20):
+## picking it up puts the player back in the same room, still on floor 2 where they stood, and the server knows the
+## floor and the spot (the first report after a level is taken as it is, NetServer._arriving), not the floor's entry.
+func _test_resume_indoors() -> void:
+	var server := NetTestSupport.start_server(self)
+	var game := await _start(NetTestSupport.url(server))
+	var screen := game.connection_screen
+	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.room_panel.visible and game.gameplay.modes.is_exploring()), "and joins the shared room")
+	# The café door, then stair C: floor 2 at stair C, far from the floor's entry at stair A.
+	var campus := game.level_host.facade()
+	for door in campus.exits:
+		if door.name == "ToaCCafeDoor":
+			door.interact(campus.player)
+	await ticks(3)
+	var lobby := game.level_host.facade()
+	for door in lobby.exits:
+		if door.name == "StairC":
+			door.interact(lobby.player)
+	await ticks(3)
+	var floor := game.level_host.facade()
+	check(floor != null and floor.level_id == FLOOR_2 and game.net.level_id == FLOOR_2, "and climbs stair C to Tòa C floor 2")
+	if floor == null or floor.level_id != FLOOR_2:
+		game.queue_free()
+		server.free()
+		await ticks(2)
+		return
+	var spot := (floor.get_parent() as Node2D).to_local(floor.player.global_position)
+	var entry := (load("res://data/net/shared_levels.tres") as SharedLevels).entry(FLOOR_2)
+	var on_server := func() -> RemotePlayer:
+		var room := server.lobby.room(RoomRules.PUBLIC_CODE)
+		return room.player_node(game.net.api.get_unique_id()) if room != null and game.net.is_online() else null
+	var stands_there := func() -> bool:
+		var node: RemotePlayer = on_server.call()
+		return node != null and node.level_id == FLOOR_2 and node.net_position.distance_to(spot) <= 2.0
+	check(await _wait(stands_there), "The server has the player on floor 2 at stair C")
+	check(spot.distance_to(entry) > 100.0, "which is not the floor's entry (%s, %s)" % [spot, entry])
+
+	var rooms := record(game.room_screen.visibility_changed)
+	var logins := record(game.login_screen.visibility_changed)
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return screen.visible), "The connection drops on floor 2; the server stays up")
+	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible), "The player is in a room again")
+	check(game.net.room_code == RoomRules.PUBLIC_CODE and server.members(RoomRules.PUBLIC_CODE).size() == 1, "the same shared room")
+	check(rooms.is_empty() and logins.is_empty(), "without the room screen or the login screen")
+	var here := game.level_host.facade()
+	check(here != null and here.level_id == FLOOR_2 and game.net.level_id == FLOOR_2, "still on floor 2, not back on the campus")
+	check(here != null and (here.get_parent() as Node2D).to_local(here.player.global_position) == spot, "where the player stood")
+	check(game.gameplay.modes.is_exploring() and game.gameplay.player.controls_enabled, "with the controls")
+	check(await _wait(stands_there), "and the server has the player on floor 2 at that spot again, not at the entry")
 	game.queue_free()
 	server.free()
 	await ticks(2)
