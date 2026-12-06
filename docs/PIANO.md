@@ -27,6 +27,10 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 - **Tập câu N** ở màn Kết quả (bài có câu nhạc, chỉ hiện khi có Miss): câu hụt nhiều nhất, hòa thì câu sớm hơn. Game đàn
   mẫu câu đó trước (Nghe mẫu), rồi tới lượt người chơi: cùng độ khó, tốc độ gốc, đếm vào 4 phách. Hết câu: "Trúng X/Y ·
   chính xác P%", Tập lại / Nghe mẫu / Chơi cả bài / Về chọn bài. Không điểm, không gửi server. Chưa có tốc độ chậm.
+- **Song tấu** (nút ở màn Chọn bài, online, bài có câu nhạc; PD-095): một người mở và chờ, người khác trong tòa A được báo, tới
+  đàn bấm E rồi **Vào song tấu**. Người mở đàn câu 1, 3; người vào đàn câu 2, 4. Dòng trên làn báo **Lượt của bạn** hay lượt của
+  ai, đếm phách trước khi tới lượt; nốt của bạn đàn hiện mờ, tiếng của họ tới trễ 0,25 giây. Chỉ chấm câu của mình, không điểm,
+  không BXH, không ĐRL. Bài không dừng (Esc vẫn chạy). Một người rời hay rớt mạng thì đàn tự đỡ các câu của họ tới hết bài.
 - Online, mỗi lượt lưu được +2 ĐRL, +1 khi đạt kỷ lục cá nhân, chung trần minigame 20 ĐRL/ngày
   ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài, đạt 70% chính xác ở một bài.
 - Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc và chữ **Đang đàn** trên đầu.
@@ -85,13 +89,13 @@ game/art_source/piano_midi/*.mid + songs.json
 
 | Phần | File |
 |---|---|
-| Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces`, `PianoJamLoop` |
+| Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces`, `PianoJamLoop`, `PianoRun`, `PianoDuet` |
 | Tham số | `game/data/minigames/piano/piano.tres` (cửa sổ chấm, điểm, combo, ngưỡng hạng, tốc độ rơi, hiệu chỉnh), `piano_places.tres`, `jam_loop.tres` (`PianoJamLoop`, Đàn dạo) |
-| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoTouchHud`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices`, `PianoJam` |
-| Nối | `piano_wiring.gd` (`PianoWiring`, do `GameShell` tạo, giữ mode MINIGAME từ lúc mở tới lúc rời đàn), `piano_listener.gd`, `piano_audience.gd` (`PianoAudience`, thẻ vỗ tay `ClapCard`) |
+| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoTouchHud`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices`, `PianoJam`, `PianoPracticeEnd`, `PianoDuetLobby` |
+| Nối | `piano_wiring.gd` (`PianoWiring`, do `GameShell` tạo, giữ mode MINIGAME từ lúc mở tới lúc rời đàn), `piano_listener.gd`, `piano_duet_wiring.gd` (`PianoDuetWiring`, Song tấu), `piano_audience.gd` (`PianoAudience`, thẻ vỗ tay `ClapCard`) |
 | Phím | action `piano_clap` (V, thẻ vỗ tay), `pn_tap` (Space, Giữ nhịp), `pn_lane_0…6` trong `project.godot`; chỉ `PianoScreen`/`PianoCalibration` đọc, và chỉ khi đang mở |
 | Âm thanh | `game/default_bus_layout.tres` (bus Music, SFX, Piano) |
-| Server | `scripts/net/score_games/` (`ScoreGame`, `ShootoutScoreGame`, `PianoScoreGame`), `server_scores.gd`, `server_piano.gd`, `rate_limit.gd` |
+| Server | `scripts/net/score_games/` (`ScoreGame`, `ShootoutScoreGame`, `PianoScoreGame`), `server_scores.gd`, `server_piano.gd`, `server_piano_duet.gd`, `rate_limit.gd` |
 
 **Đồng hồ bài.** `PianoClock` không cộng dồn `delta`: nó là đồng hồ đơn điệu neo lúc bắt đầu, được kéo về vị trí phát của một track
 im lặng (đồng hồ audio). Kết quả đo trên Web ở PD-051. Độ trễ hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
@@ -118,6 +122,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
   nghe mẫu rồi tự tập, không lưu điểm).
 - `piano_relay_test`: mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
   người nghe ra khỏi level, rời phòng, vỗ tay (chỉ sau khi xong bài, một lần, đúng level, hết hạn, đàn lại, chặn).
+- `piano_duet_test`: Song tấu với ba client: mở, vào, từ chối, hủy, chia câu, báo lượt, nốt tới bạn đàn và người nghe, tạm dừng,
+  rời giữa chừng và rớt mạng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
 - Python `tests/test_midi_to_beatmap.py` (9 test, gồm chart chỉnh tay).
 

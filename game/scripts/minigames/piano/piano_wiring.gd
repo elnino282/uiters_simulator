@@ -7,6 +7,8 @@ extends RefCounted
 ## the calibration screen is kept on this device (LocalSettings).
 ## Đàn dạo (PianoJam) is free play from the song list; Giữ nhịp and Tập câu (the phrase missed most, from the result:
 ## Nghe mẫu, then the player) are practice PianoRuns ending on PianoPracticeEnd. None of them opens anything on the server, relays or saves (only a FULL run is a play).
+## Song tấu (PD-095, PianoDuetWiring): from the list to PianoDuetLobby, then a DUET run whose notes go to the partner and
+## the people nearby; leaving any of its screens leaves the duet.
 ## Online (bind_net): a play is opened on the server when it starts and its summary sent when it ends; the server's
 ## answer (saved, best, record, items) and the leaderboard of the song and difficulty fill the list and the result;
 ## the notes the player sounds go to the people nearby. Offline nothing is saved and the record is the session's.
@@ -25,6 +27,7 @@ const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
 const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
 const RESULT := preload("res://scenes/minigames/piano/piano_result.tscn")
 const JAM := preload("res://scenes/minigames/piano/piano_jam.tscn")
+const DUET_LOBBY := preload("res://scenes/minigames/piano/piano_duet_lobby.tscn")
 const PRACTICE_END := preload("res://scenes/minigames/piano/piano_practice_end.tscn")
 
 var modes: ModeController
@@ -43,6 +46,8 @@ var use_audio_clock: bool = true
 var _charts: Array[PianoChart] = []
 var _net: NetClient
 var listener: PianoListener
+## Null before bind_net (offline there is no Song tấu).
+var duet: PianoDuetWiring
 ## The player's look now and their name: () -> AvatarLook, () -> String (the shell gives them; unset: no picture).
 var player_look: Callable
 var player_name: Callable = func() -> String: return "Bạn"
@@ -68,6 +73,13 @@ func bind_net(net: NetClient) -> void:
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
 	net.piano_clap_received.connect(_on_clap)
+	duet = PianoDuetWiring.new(net)
+	duet.offer_changed.connect(_on_duet_offer)
+	duet.started.connect(_on_duet_started)
+	duet.refused.connect(_on_duet_refused)
+	duet.partner_left.connect(_on_partner_left)
+	duet.notice.connect(_on_duet_notice)
+	net.piano_notes_received.connect(_on_notes)
 	listener = PianoListener.new()
 	listener.name = "PianoListener"
 	listener.bind(net)
@@ -119,9 +131,11 @@ func _show_menu() -> void:
 	menu.play_requested.connect(_start)
 	menu.jam_requested.connect(_start_jam)
 	menu.rhythm_requested.connect(func(song_id: StringName) -> void: _play(PianoRun.rhythm(chart_of(song_id), 0)))
+	menu.duet_requested.connect(_ask_duet)
 	menu.back_requested.connect(close)
 	menu.offset_changed.connect(settings.set_piano_offset_ms)
 	menu.setup(_charts, settings.piano_offset_ms(), is_online())
+	menu.show_duet_offer(duet != null and duet.has_offer())
 	menu.focus_default()
 
 
@@ -154,6 +168,9 @@ func _play(run: PianoRun) -> void:
 	game.offset_changed.connect(settings.set_piano_offset_ms)
 	game.now_usec = now_usec
 	game.use_audio_clock = use_audio_clock
+	if run.kind == PianoRun.Kind.DUET:
+		game.partner_name = duet.partner_name
+		game.note_played.connect(_net.send_piano_note)
 	if run.is_ranked():
 		_key = PianoChart.board_key(run.chart.song_id, run.difficulty)
 		if is_online():
@@ -172,16 +189,72 @@ func _show_practice_end(result: Dictionary, run: PianoRun) -> void:
 	if run.kind == PianoRun.Kind.DEMO:
 		_play(PianoRun.phrase_of(run.chart, run.difficulty, run.phrase))
 		return
+	var again := _play.bind(run.again())
+	if run.kind == PianoRun.Kind.DUET:
+		result["partner"] = duet.partner_name
+		result["partner_gone"] = duet.partner_gone
+		duet.done()
+		again = _ask_duet.bind(run.chart.song_id, run.difficulty)
 	var end := PRACTICE_END.instantiate() as PianoPracticeEnd
 	_swap(end)
 	var has_next := run.phrase + 1 < run.chart.phrases.size()
 	end.show_result(result, has_next)
 	end.focus_default()
-	end.again_requested.connect(_play.bind(run.again()))
+	end.again_requested.connect(again)
 	end.demo_requested.connect(func() -> void: _play(PianoRun.phrase_of(run.chart, run.difficulty, run.phrase, true)))
 	end.next_requested.connect(func() -> void: _play(PianoRun.rhythm(run.chart, run.phrase + 1)))
 	end.full_requested.connect(_start.bind(run.chart.song_id, run.difficulty))
 	end.songs_requested.connect(_show_menu)
+
+
+## Song tấu: joins the duet someone waits with, or opens one of this song and waits.
+func _ask_duet(song_id: StringName, difficulty: StringName) -> void:
+	if not is_online():
+		return
+	var key := duet.offer_key if duet.has_offer() else PianoChart.board_key(song_id, difficulty)
+	var chart := PianoDuet.chart_of(key)
+	if chart == null:
+		return
+	var lobby := DUET_LOBBY.instantiate() as PianoDuetLobby
+	_swap(lobby)
+	lobby.show_song(chart.title, PianoScreen.DIFFICULTY_NAMES[StringName(key.get_slice(":", 1))],
+			duet.offer_name if duet.has_offer() else "")
+	lobby.cancel_requested.connect(_show_menu)
+	lobby.focus_default()
+	duet.ask(key)
+
+
+func _on_duet_offer() -> void:
+	if screen is PianoMenu:
+		(screen as PianoMenu).show_duet_offer(duet.has_offer())
+
+
+func _on_duet_started(run: PianoRun) -> void:
+	if screen is PianoDuetLobby:
+		_play(run)
+	else:
+		duet.leave()
+
+
+func _on_duet_refused() -> void:
+	if screen is PianoDuetLobby:
+		(screen as PianoDuetLobby).show_refused()
+
+
+func _on_partner_left() -> void:
+	if screen is PianoScreen and (screen as PianoScreen).is_duet():
+		(screen as PianoScreen).partner_left()
+
+
+## Someone waits for a partner: told to people who walk around, not to one who is playing.
+func _on_duet_notice(text: String) -> void:
+	if not is_open():
+		notice.emit(text)
+
+
+func _on_notes(peer_id: int, batch: PackedInt32Array) -> void:
+	if screen is PianoScreen and (screen as PianoScreen).is_duet() and peer_id == duet.partner_id:
+		(screen as PianoScreen).partner_played(batch)
 
 
 func _show_result(summary: Dictionary) -> void:
@@ -273,6 +346,8 @@ func _note_letter(letter: String) -> void:
 
 
 func _swap(next: Control) -> void:
+	if duet != null and duet.active and not (next is PianoDuetLobby or next is PianoScreen):
+		duet.leave()
 	if screen != null:
 		host.remove_child(screen)
 		screen.queue_free()

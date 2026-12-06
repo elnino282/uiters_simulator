@@ -22,6 +22,8 @@ const LINE_HEIGHT := 3.0
 const FLASH_MS := 140
 
 var notes: Array[Vector3i] = []
+## Notes of a Song tấu partner: drawn dim, until they reach the line.
+var others: Array[Vector3i] = []
 var judge: PianoJudge
 var fall_ms: int = 1600
 var song_ms: int = 0:
@@ -38,6 +40,7 @@ var _first: int = 0
 
 func reset(chart_notes: Array[Vector3i], piano_judge: PianoJudge, fall: int) -> void:
 	notes = chart_notes
+	others = []
 	judge = piano_judge
 	fall_ms = fall
 	_first = 0
@@ -69,6 +72,11 @@ func _draw() -> void:
 		if held[lane] == 1:
 			draw_rect(Rect2(1.0 + lane * LANE_STEP, LINE_Y, LANE_WIDTH, size.y - LINE_Y), Color(NOTE, 0.35))
 	draw_rect(Rect2(0, LINE_Y, size.x, LINE_HEIGHT), LINE)
+	for note in others:
+		var at := note_position(note.y, note.x)
+		if note.x >= song_ms and at.y >= -NOTE_SIZE.y:
+			draw_rect(Rect2(at, NOTE_SIZE), Color(INK, 0.5))
+			draw_rect(Rect2(at + Vector2.ONE, NOTE_SIZE - Vector2(2, 2)), Color(NOTE, 0.3))
 	if judge != null:
 		while _first < notes.size() and note_position(notes[_first].y, notes[_first].x).y > size.y:
 			_first += 1

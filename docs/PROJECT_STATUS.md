@@ -116,7 +116,8 @@ vẫn còn. Chưa có: Học chơi từng bài, đấu online người với ng�
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
 **Piano.** Trong Tòa A: 7 làn, 3 bài (MIDI Mutopia), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
-xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Có bàn phím chạm 7 phím. Đàn dạo: 5 phím ngũ cung trên vòng đệm, không
+xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Song tấu: hai người thay
+phiên từng câu của Ode, không tính điểm. Có bàn phím chạm 7 phím. Đàn dạo: 5 phím ngũ cung trên vòng đệm, không
 tính điểm. Giữ nhịp: bấm Space theo nhịp một câu của Ode, không tính điểm. Sau lượt thi có Tập câu: nghe
 mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu (Dễ một tay, Thường hai tay luân phiên, Khó hợp âm), BXH mới; chưa ai nghe thử ba mức. Chi tiết: [PIANO.md](PIANO.md).
 
