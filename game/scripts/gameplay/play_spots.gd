@@ -4,9 +4,17 @@ extends RefCounted
 ## session the player is "touring": guidance points at the nearest play spot of the level (LevelFacade.play_spots: the
 ## courts, the pitch, the piano, the doors that lead to them) the player has not stood at yet. Session memory only,
 ## and no game state: a returning player, whose quest is already done, gets the map's markers but no arrow.
+## The shootout court comes first (owner review 2026-12-06, item 2): while `court_first` holds and the player has not
+## stood at COURT, guidance points there (through the doors that lead to COURT_LEVEL) instead of the nearest spot.
+
+## The basketball shootout court the tour shows first, and the level it is in.
+const COURT := &"loc_basketball_court_1"
+const COURT_LEVEL := &"level_campus"
 
 ## Set when a quest completes while playing.
 var touring: bool = false
+## Set with `touring`; the free tour ("Tiếp tục khám phá") clears it.
+var court_first: bool = false
 var _seen: Dictionary[StringName, bool] = {}
 
 
@@ -25,6 +33,11 @@ func mark_seen(spot: Interactable) -> void:
 
 func is_seen(spot: Interactable) -> bool:
 	return _seen.has(id_of(spot))
+
+
+## True while the tour still leads to COURT before the nearest spot.
+func court_pending() -> bool:
+	return touring and court_first and not _seen.has(COURT)
 
 
 ## The spot of `spots` nearest `from` that the player has not stood at; null when not touring or all are seen.

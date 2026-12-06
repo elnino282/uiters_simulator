@@ -19,6 +19,7 @@ func run_tests() -> void:
 	_test_bitmaps()
 	_test_hud_peek_default()
 	_test_play_spots()
+	_test_court_first()
 	ui.free()
 	await _test_returning_player()
 
@@ -198,6 +199,65 @@ func _test_play_spots() -> void:
 	check(spots.next(list, Vector2.ZERO) == null, "With every spot seen the tour ends")
 	court.free()
 	door.free()
+
+
+## After the first quest the tour leads to the shootout court first (owner review 2026-12-06, item 2): from another
+## level through the door towards the campus, on the campus to the court even past a nearer spot, then the nearest
+## spots once the player stood at it. The free tour ("Tiếp tục khám phá") goes straight to the nearest spots.
+func _test_court_first() -> void:
+	var tracker := QuestTracker.new(GameState.new())
+	var spots := PlaySpots.new()
+	var inside := _facade(&"level_toa_a")
+	var piano := MinigameEntry.new()
+	piano.court_id = &"loc_toa_a_piano"
+	var out_door := LevelExit.new()
+	out_door.target_level = PlaySpots.COURT_LEVEL
+	out_door.position = Vector2(500, 0)
+	inside.add_child(piano)
+	inside.add_child(out_door)
+	inside.play_spots = [piano] as Array[Interactable]
+	inside.exits = [out_door] as Array[LevelExit]
+	var wiring := GuidanceWiring.new(tracker, null, null, null, null, null, null, null, inside, spots)
+	var tours := record(wiring.tour_started)
+	check(wiring.target_node() == null, "No arrow before the quest completes")
+	tracker.quest_completed.emit(QuestDefinition.new())
+	check(spots.touring and spots.court_first and spots.court_pending(), "Completing the quest starts the tour with the court first")
+	check_eq(tours.size(), 1, "and announces the tour once")
+	check(wiring.target_node() == out_door, "Inside, the arrow points at the door towards the court, not the nearer piano")
+	wiring.release()
+
+	var campus := _facade(PlaySpots.COURT_LEVEL)
+	var near := MinigameEntry.new()
+	near.court_id = &"loc_football_pitch"
+	near.position = Vector2(10, 0)
+	var court := MinigameEntry.new()
+	court.court_id = PlaySpots.COURT
+	court.position = Vector2(900, 0)
+	campus.add_child(near)
+	campus.add_child(court)
+	campus.play_spots = [near, court] as Array[Interactable]
+	wiring = GuidanceWiring.new(tracker, null, null, null, null, null, null, null, campus, spots)
+	check(wiring.target_node() == court, "On the campus the arrow points at the shootout court, past a nearer spot")
+	spots.mark_seen(court)
+	check(not spots.court_pending() and wiring.target_node() == near, "Once the player stood at the court the tour goes on to the nearest spot")
+	wiring.release()
+
+	var free_spots := PlaySpots.new()
+	wiring = GuidanceWiring.new(tracker, null, null, null, null, null, null, null, campus, free_spots)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	check(wiring.target_node() == court, "Before the answer the court comes first")
+	wiring.set_court_first(false)
+	check(not free_spots.court_first and wiring.target_node() == near, "The free tour points at the nearest spot")
+	wiring.release()
+	inside.free()
+	campus.free()
+
+
+func _facade(level_id: StringName) -> LevelFacade:
+	var facade := LevelFacade.new()
+	facade.level_id = level_id
+	root.add_child(facade)
+	return facade
 
 
 ## A returning player, whose quest is already done, gets the map's markers but no arrow.
