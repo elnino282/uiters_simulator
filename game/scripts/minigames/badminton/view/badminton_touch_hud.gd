@@ -15,8 +15,7 @@ extends Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if get_viewport() != null and not get_viewport().size_changed.is_connected(_apply_viewport_safe_area):
-		get_viewport().size_changed.connect(_apply_viewport_safe_area)
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
 	_apply_viewport_safe_area()
 
 
@@ -42,16 +41,9 @@ func set_active(active: bool) -> void:
 
 
 func apply_safe_area(insets: Dictionary) -> void:
-	offset_left = float(insets.get("left", 0.0))
-	offset_top = float(insets.get("top", 0.0))
-	offset_right = -float(insets.get("right", 0.0))
-	offset_bottom = -float(insets.get("bottom", 0.0))
+	MobilePlatform.apply_full_rect_safe_area(self, insets)
 
 
 func _apply_viewport_safe_area() -> void:
-	var vp := get_viewport()
-	var viewport_size := vp.get_visible_rect().size if vp != null else Vector2(640.0, 360.0)
-	var window := get_window()
-	var window_size := window.size if window != null else Vector2i.ZERO
-	apply_safe_area(MobilePlatform.safe_area_insets(viewport_size, window_size))
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
 

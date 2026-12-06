@@ -29,15 +29,18 @@ static func trigger_back() -> void:
 ## Converts `DisplayServer.get_display_safe_area()` insets into 640x360 game viewport margins.
 ## Returns {left, top, right, bottom} floats clamped >= 0; returns zeros on headless/desktop or empty rect.
 static func safe_area_insets(viewport_size: Vector2, window_size: Vector2i) -> Dictionary:
-	var zero := {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
-	if DisplayServer.get_name() == "headless" or window_size.x <= 0 or window_size.y <= 0:
-		return zero
-	var safe := DisplayServer.get_display_safe_area()
-	if safe.size.x <= 0 or safe.size.y <= 0:
-		return zero
+	if DisplayServer.get_name() == "headless":
+		return _zero_insets()
+	return safe_area_insets_for_rect(viewport_size, window_size, DisplayServer.get_display_safe_area())
+
+
+## Pure coordinate conversion for any display safe rect (`safe`) within `window_size` mapped to `viewport_size`.
+static func safe_area_insets_for_rect(viewport_size: Vector2, window_size: Vector2i, safe: Rect2i) -> Dictionary:
+	if window_size.x <= 0 or window_size.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
+		return _zero_insets()
 	var scale := minf(float(window_size.x) / maxf(viewport_size.x, 1.0), float(window_size.y) / maxf(viewport_size.y, 1.0))
 	if scale <= 0.0:
-		return zero
+		return _zero_insets()
 	var game_w := viewport_size.x * scale
 	var game_h := viewport_size.y * scale
 	var letterbox_x := (float(window_size.x) - game_w) * 0.5
@@ -48,4 +51,63 @@ static func safe_area_insets(viewport_size: Vector2, window_size: Vector2i) -> D
 		"right": maxf(0.0, ((float(window_size.x) - letterbox_x) - float(safe.end.x)) / scale),
 		"bottom": maxf(0.0, ((float(window_size.y) - letterbox_y) - float(safe.end.y)) / scale),
 	}
+
+
+static func _zero_insets() -> Dictionary:
+	return {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
+
+
+static func viewport_safe_insets(node: Node) -> Dictionary:
+	if node == null or not node.is_inside_tree():
+		return _zero_insets()
+	var vp := node.get_viewport()
+	var viewport_size := vp.get_visible_rect().size if vp != null else Vector2(640.0, 360.0)
+	var window := node.get_window()
+	var window_size := window.size if window != null else Vector2i.ZERO
+	return safe_area_insets(viewport_size, window_size)
+
+
+## Connects viewport size_changed to `handler` (no duplicates) and returns the current insets.
+static func bind_viewport_safe_area(control: Control, handler: Callable) -> void:
+	if control == null:
+		return
+	var vp := control.get_viewport()
+	if vp != null and not vp.size_changed.is_connected(handler):
+		vp.size_changed.connect(handler)
+
+
+## Insets a full-rect Control (`anchors_preset = 15`) relative to its saved original offsets so resizes never accumulate.
+static func apply_full_rect_safe_area(control: Control, insets: Dictionary) -> void:
+	if control == null:
+		return
+	var base := _base_offsets(control)
+	control.offset_left = float(base[0]) + float(insets.get("left", 0.0))
+	control.offset_top = float(base[1]) + float(insets.get("top", 0.0))
+	control.offset_right = float(base[2]) - float(insets.get("right", 0.0))
+	control.offset_bottom = float(base[3]) - float(insets.get("bottom", 0.0))
+
+
+## Translates an edge-anchored Control by `insets` without resizing it (`h_sign`: +1 left, -1 right, 0 none;
+## `v_sign`: +1 top, -1 bottom, 0 none), always computed from its original scene offsets.
+static func apply_anchored_safe_area(control: Control, insets: Dictionary, h_sign: int, v_sign: int) -> void:
+	if control == null:
+		return
+	var base := _base_offsets(control)
+	var dx := float(insets.get("left", 0.0)) if h_sign > 0 else (-float(insets.get("right", 0.0)) if h_sign < 0 else 0.0)
+	var dy := float(insets.get("top", 0.0)) if v_sign > 0 else (-float(insets.get("bottom", 0.0)) if v_sign < 0 else 0.0)
+	control.offset_left = float(base[0]) + dx
+	control.offset_right = float(base[2]) + dx
+	control.offset_top = float(base[1]) + dy
+	control.offset_bottom = float(base[3]) + dy
+
+
+static func _base_offsets(control: Control) -> Array:
+	if not control.has_meta(&"_safe_base_offsets"):
+		control.set_meta(&"_safe_base_offsets", [
+			control.offset_left,
+			control.offset_top,
+			control.offset_right,
+			control.offset_bottom,
+		])
+	return control.get_meta(&"_safe_base_offsets")
 

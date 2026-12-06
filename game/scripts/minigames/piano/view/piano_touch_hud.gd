@@ -22,6 +22,17 @@ var _held_counts: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pad.draw.connect(_draw_pad)
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
+	_apply_viewport_safe_area()
+
+
+func apply_safe_area(insets: Dictionary) -> void:
+	# Shift only the bottom-left Pause button; %Pad stays aligned under the centered falling note lanes.
+	MobilePlatform.apply_anchored_safe_area(_pause_btn, insets, 1, -1)
+
+
+func _apply_viewport_safe_area() -> void:
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
 
 
 func _notification(what: int) -> void:

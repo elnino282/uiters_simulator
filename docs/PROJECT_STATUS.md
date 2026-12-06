@@ -45,12 +45,13 @@ ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **App Android (APK debug, chưa Google OAuth).** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
 autoload theo PD-009): xử lý nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
-`TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, giữ hội thoại NPC đang mở, hoặc phát `&"pause"`),
-chừa lề safe-area cho `CampusTouchHud`, ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện trạng thái chờ OAuth kèm nút
+`TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, ẩn `MiniCard`, giữ hội thoại NPC đang mở, hấp thu Back lúc `SceneTransition` đang chạy, hoặc phát `&"pause"`),
+chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`),
+ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện trạng thái chờ OAuth kèm nút
 "Xem thử trường (không lưu)" trên `LoginScreen` khi tắt `--dev-login`, khóa ngang cảm biến và giữ sáng màn hình khi
 chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự
-động bằng `android_platform_test` (`suites.txt`) và `tests/test_android_export.py`. Còn chờ plugin Google Sign-In
-Android, Touch HUD cho Cầu lông và kiểm tra tay trên điện thoại thật.
+động bằng `android_platform_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Còn chờ plugin Google Sign-In
+Android và kiểm tra tay trên điện thoại thật.
 
 **Tài khoản và lưu trữ.** Bản Web đăng nhập Google `@gm.uit.edu.vn` (server kiểm token); bản desktop dùng `--dev-login`
 với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 7 (`AccountStore.SCHEMA_VERSION`): ngoại
@@ -109,8 +110,8 @@ Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
-7 cách 2 trần 10, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`. Scene chơi thử riêng
-vẫn còn. Chưa có: HUD cảm ứng, Học chơi từng bài, đấu online người với người, art chính thức (art hiện là bản nháp),
+7 cách 2 trần 10, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. Scene chơi thử riêng
+vẫn còn. Chưa có: Học chơi từng bài, đấu online người với người, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
 **Piano.** Trong Tòa A: 7 làn, 3 bài (MIDI Mutopia), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
@@ -128,7 +129,7 @@ Balo/Cầm tay/Thẻ/Danh hiệu. Sự kiện Giáng sinh 15–31/12/2026 (`--ev
 [PROGRESSION.md](PROGRESSION.md).
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
-`PianoTouchHud`, `TouchComposeBar` cho ô nhập, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
+`BadmintonTouchHud`, `PianoTouchHud`, `TouchComposeBar` cho ô nhập, `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ShootoutScreen`/`ShootoutHud` hỗ trợ chạm trực tiếp & nút góc ném 44×44, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
 trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Chưa thử trên điện thoại thật.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
@@ -172,7 +173,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus | Đã dựng, art đã duyệt; tầng 2, 3 chờ dữ liệu |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8, C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
-| G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area, fallback ngoại tuyến, preset Android) đã sẵn, còn chờ Google OAuth Android |
+| G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) đã sẵn, còn chờ Google OAuth Android |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 
 ## Mốc kiểm thử
@@ -228,7 +229,7 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
    Nhà xe: đo FPS ở nhà xe lớn trên điện thoại ([LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md), mục Motorbike parking).
-8. Việc còn lại của G11 và sau đó: Google OAuth & `persist_session` cho bản Android + Touch HUD Cầu lông + test máy thật; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
+8. Việc còn lại của G11 và sau đó: Google OAuth & `persist_session` cho bản Android + test máy thật; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 9. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ

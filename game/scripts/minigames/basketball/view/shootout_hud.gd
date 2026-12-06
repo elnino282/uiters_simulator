@@ -47,6 +47,8 @@ var _chip_face: Texture2D
 
 
 func _ready() -> void:
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
+	_apply_viewport_safe_area()
 	_score_box_top = ($ScoreBox as Control).position.y
 	var pause := %PauseButton as Button
 	pause.pressed.connect(pause_pressed.emit)
@@ -184,6 +186,14 @@ func score_anchor() -> Vector2:
 
 func pause_button() -> Button:
 	return %PauseButton as Button
+
+
+func apply_safe_area(insets: Dictionary) -> void:
+	MobilePlatform.apply_full_rect_safe_area(self, insets)
+
+
+func _apply_viewport_safe_area() -> void:
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
 
 
 func _process(delta: float) -> void:

@@ -69,6 +69,7 @@ const SPREAD_DELAY := 0.5
 @export var bubble_arranger: BubbleArranger
 
 var _quest_top: float = 0.0
+var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _in_room: bool = false
 ## True while the room panel has something to say: the joined room, or "Ngoại tuyến".
 var _room_shown: bool = false
@@ -120,13 +121,13 @@ var _last_room: String = ""
 
 func _ready() -> void:
 	PixelScale.apply(get_window())
+	_quest_top = quest_hud.offset_top
 	if get_viewport() != null:
 		get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	if MobilePlatform.is_android():
 		get_tree().set_auto_accept_quit(false)
 	level_host.level_loaded.connect(_on_level_loaded)
-	_quest_top = quest_hud.offset_top
 	net.connected.connect(_on_connected)
 	net.logged_in.connect(_on_logged_in)
 	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session)
@@ -637,7 +638,7 @@ func _refresh_bottom_hud() -> void:
 	var tracker := quest_hud as QuestHud
 	var card := tracker != null and tracker.visible and tracker.view == QuestHud.View.CARD
 	room_panel.visible = _room_shown and free and not card
-	_move_quest_hud(room_panel.bottom() + QUEST_GAP if room_panel.visible else _quest_top)
+	_refresh_quest_hud_position()
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not gameplay.is_transition_locked() and not _chat_holds_menu,
@@ -719,11 +720,20 @@ func _move_quest_hud(top: float) -> void:
 	quest_hud.offset_bottom += delta
 
 
+func _refresh_quest_hud_position() -> void:
+	var top_inset := float(_safe_insets.get("top", 0.0))
+	_move_quest_hud(room_panel.bottom() + QUEST_GAP if room_panel.visible else _quest_top + top_inset)
+
+
 func _apply_safe_area() -> void:
-	if touch_hud == null:
-		return
-	var vp := get_viewport()
-	var viewport_size := vp.get_visible_rect().size if vp != null else Vector2(640, 360)
-	var window := get_window()
-	var window_size := window.size if window != null else Vector2i.ZERO
-	touch_hud.apply_safe_area(MobilePlatform.safe_area_insets(viewport_size, window_size))
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
+
+
+func apply_safe_area(insets: Dictionary) -> void:
+	_safe_insets = insets
+	if touch_hud != null:
+		touch_hud.apply_safe_area(insets)
+	MobilePlatform.apply_anchored_safe_area(room_panel, insets, 1, 1)
+	MobilePlatform.apply_anchored_safe_area(clock_panel, insets, -1, 1)
+	MobilePlatform.apply_anchored_safe_area(quest_hud, insets, 1, 0)
+	_refresh_quest_hud_position()
