@@ -132,7 +132,10 @@ layer (PD-015); the player's `InteractionDetector` focuses the nearest and emits
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule;
 `GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037), then the tour of `PlaySpots` once
-the quest is done. Photo mode, the bag and the album screens
+the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.exit_to` from another level) comes first
+while `court_first` holds, then the nearest unseen spot. On `tour_started` `GameplayRoot` plays `court_offer`
+(`data/dialogue/court_offer.tres`, subject `court_offer`) if the player is exploring; its second choice calls
+`GuidanceWiring.set_court_first(false)` for the plain tour. Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 
