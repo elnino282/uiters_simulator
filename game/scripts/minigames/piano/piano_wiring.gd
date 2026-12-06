@@ -7,6 +7,10 @@ extends RefCounted
 ## the calibration screen is kept on this device (LocalSettings).
 ## Đàn dạo (PianoJam) is free play from the song list; Giữ nhịp and Tập câu (the phrase missed most, from the result:
 ## Nghe mẫu, then the player) are practice PianoRuns ending on PianoPracticeEnd. None of them opens anything on the server, relays or saves (only a FULL run is a play).
+## Song tấu (PD-095, PianoDuetWiring): from the list to PianoDuetLobby, then a DUET run whose notes go to the partner and
+## the people nearby; leaving any of its screens leaves the duet.
+## Hộp thư (PD-096, PianoMailWiring): a melody recorded in Đàn dạo goes to a friend (PianoMailbox lists them and the melodies
+## received); a received one opens in PianoJam, which records the answer.
 ## Online (bind_net): a play is opened on the server when it starts and its summary sent when it ends; the server's
 ## answer (saved, best, record, items) and the leaderboard of the song and difficulty fill the list and the result;
 ## the notes the player sounds go to the people nearby. Offline nothing is saved and the record is the session's.
@@ -15,13 +19,18 @@ extends RefCounted
 signal round_finished(place_id: StringName, summary: Dictionary)
 ## The server gave items for a play (the headphones); the shell shows them.
 signal items_received(item_ids: Array[StringName])
+## A short line for the shell's notice: someone clapped after the result was left (PD-094).
+signal notice(text: String)
 ## The flow closed and gave the controls back.
 signal closed
 
+const CLAP_FORMAT := "%s vỗ tay cho bạn"
 const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
 const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
 const RESULT := preload("res://scenes/minigames/piano/piano_result.tscn")
 const JAM := preload("res://scenes/minigames/piano/piano_jam.tscn")
+const DUET_LOBBY := preload("res://scenes/minigames/piano/piano_duet_lobby.tscn")
+const MAILBOX := preload("res://scenes/minigames/piano/piano_mailbox.tscn")
 const PRACTICE_END := preload("res://scenes/minigames/piano/piano_practice_end.tscn")
 
 var modes: ModeController
@@ -40,12 +49,18 @@ var use_audio_clock: bool = true
 var _charts: Array[PianoChart] = []
 var _net: NetClient
 var listener: PianoListener
+## Null before bind_net (offline there is no Song tấu).
+var duet: PianoDuetWiring
+## Null before bind_net (offline nothing can be sent).
+var mail: PianoMailWiring
 ## The player's look now and their name: () -> AvatarLook, () -> String (the shell gives them; unset: no picture).
 var player_look: Callable
 var player_name: Callable = func() -> String: return "Bạn"
 ## The board key of the play on screen (play or result).
 var _key: String = ""
 var _best_letter: String = ""
+## Who clapped for the play on the result.
+var _claps: PackedStringArray = []
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -62,6 +77,17 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
+	net.piano_clap_received.connect(_on_clap)
+	duet = PianoDuetWiring.new(net)
+	duet.offer_changed.connect(_on_duet_offer)
+	duet.started.connect(_on_duet_started)
+	duet.refused.connect(_on_duet_refused)
+	duet.partner_left.connect(_on_partner_left)
+	duet.notice.connect(_on_duet_notice)
+	net.piano_notes_received.connect(_on_notes)
+	mail = PianoMailWiring.new(net)
+	mail.changed.connect(_on_mail_changed)
+	mail.sent.connect(_on_letter_sent)
 	listener = PianoListener.new()
 	listener.name = "PianoListener"
 	listener.bind(net)
@@ -113,20 +139,85 @@ func _show_menu() -> void:
 	menu.play_requested.connect(_start)
 	menu.jam_requested.connect(_start_jam)
 	menu.rhythm_requested.connect(func(song_id: StringName) -> void: _play(PianoRun.rhythm(chart_of(song_id), 0)))
+	menu.duet_requested.connect(_ask_duet)
+	menu.mail_requested.connect(_show_letters)
 	menu.back_requested.connect(close)
 	menu.offset_changed.connect(settings.set_piano_offset_ms)
 	menu.setup(_charts, settings.piano_offset_ms(), is_online())
+	menu.show_duet_offer(duet != null and duet.has_offer())
+	menu.show_mail(mail.unheard() if mail != null else 0)
+	if mail != null:
+		mail.refresh()
 	menu.focus_default()
 
 
-## Đàn dạo: only this player hears it; nothing goes to the server.
-func _start_jam() -> void:
+## Đàn dạo: only this player hears it. `take` is the melody recorded before choosing a friend.
+func _start_jam(take: PackedInt32Array = []) -> void:
+	var jam := _new_jam()
+	jam.back_requested.connect(_show_menu)
+	jam.send_requested.connect(_show_friends)
+	jam.show_take(take)
+	jam.start()
+
+
+func _new_jam() -> PianoJam:
 	var jam := JAM.instantiate() as PianoJam
 	_swap(jam)
 	jam.now_usec = now_usec
+	jam.offset_ms = settings.piano_offset_ms()
+	jam.can_send = is_online()
 	jam.set_touch_enabled(TouchSettings.is_enabled(settings))
-	jam.back_requested.connect(_show_menu)
-	jam.start()
+	return jam
+
+
+## Whom to send the melody `take` to.
+func _show_friends(take: PackedInt32Array) -> void:
+	var list := MAILBOX.instantiate() as PianoMailbox
+	_swap(list)
+	list.chosen.connect(func(account_id: int) -> void: mail.send(account_id, take))
+	list.back_requested.connect(_start_jam.bind(take))
+	list.show_friends(mail.friends)
+	list.focus_default()
+	mail.refresh()
+
+
+## The melodies friends sent.
+func _show_letters() -> void:
+	var list := MAILBOX.instantiate() as PianoMailbox
+	_swap(list)
+	list.chosen.connect(_open_letter)
+	list.back_requested.connect(_show_menu)
+	list.show_letters(mail.letters)
+	list.focus_default()
+	mail.refresh()
+
+
+## A friend's melody: hear it, and answer.
+func _open_letter(id: int) -> void:
+	var letter := mail.letter(id)
+	if letter.is_empty():
+		return
+	var jam := _new_jam()
+	jam.back_requested.connect(_show_letters)
+	jam.send_requested.connect(func(notes: PackedInt32Array) -> void: mail.send(letter.from, notes, id))
+	jam.show_letter(letter.name, letter.notes)
+	mail.hear(id)
+
+
+func _on_mail_changed() -> void:
+	if screen is PianoMenu:
+		(screen as PianoMenu).show_mail(mail.unheard())
+	elif screen is PianoMailbox and (screen as PianoMailbox).shows_letters:
+		(screen as PianoMailbox).show_letters(mail.letters)
+	elif screen is PianoMailbox:
+		(screen as PianoMailbox).show_friends(mail.friends)
+
+
+func _on_letter_sent(reason: int) -> void:
+	if screen is PianoMailbox:
+		(screen as PianoMailbox).show_status(PianoLetter.result_text(reason))
+	elif screen is PianoJam:
+		(screen as PianoJam).show_note(PianoLetter.result_text(reason))
 
 
 func _start(song_id: StringName, difficulty: StringName) -> void:
@@ -148,6 +239,9 @@ func _play(run: PianoRun) -> void:
 	game.offset_changed.connect(settings.set_piano_offset_ms)
 	game.now_usec = now_usec
 	game.use_audio_clock = use_audio_clock
+	if run.kind == PianoRun.Kind.DUET:
+		game.partner_name = duet.partner_name
+		game.note_played.connect(_net.send_piano_note)
 	if run.is_ranked():
 		_key = PianoChart.board_key(run.chart.song_id, run.difficulty)
 		if is_online():
@@ -166,16 +260,72 @@ func _show_practice_end(result: Dictionary, run: PianoRun) -> void:
 	if run.kind == PianoRun.Kind.DEMO:
 		_play(PianoRun.phrase_of(run.chart, run.difficulty, run.phrase))
 		return
+	var again := _play.bind(run.again())
+	if run.kind == PianoRun.Kind.DUET:
+		result["partner"] = duet.partner_name
+		result["partner_gone"] = duet.partner_gone
+		duet.done()
+		again = _ask_duet.bind(run.chart.song_id, run.difficulty)
 	var end := PRACTICE_END.instantiate() as PianoPracticeEnd
 	_swap(end)
 	var has_next := run.phrase + 1 < run.chart.phrases.size()
 	end.show_result(result, has_next)
 	end.focus_default()
-	end.again_requested.connect(_play.bind(run.again()))
+	end.again_requested.connect(again)
 	end.demo_requested.connect(func() -> void: _play(PianoRun.phrase_of(run.chart, run.difficulty, run.phrase, true)))
 	end.next_requested.connect(func() -> void: _play(PianoRun.rhythm(run.chart, run.phrase + 1)))
 	end.full_requested.connect(_start.bind(run.chart.song_id, run.difficulty))
 	end.songs_requested.connect(_show_menu)
+
+
+## Song tấu: joins the duet someone waits with, or opens one of this song and waits.
+func _ask_duet(song_id: StringName, difficulty: StringName) -> void:
+	if not is_online():
+		return
+	var key := duet.offer_key if duet.has_offer() else PianoChart.board_key(song_id, difficulty)
+	var chart := PianoDuet.chart_of(key)
+	if chart == null:
+		return
+	var lobby := DUET_LOBBY.instantiate() as PianoDuetLobby
+	_swap(lobby)
+	lobby.show_song(chart.title, PianoScreen.DIFFICULTY_NAMES[StringName(key.get_slice(":", 1))],
+			duet.offer_name if duet.has_offer() else "")
+	lobby.cancel_requested.connect(_show_menu)
+	lobby.focus_default()
+	duet.ask(key)
+
+
+func _on_duet_offer() -> void:
+	if screen is PianoMenu:
+		(screen as PianoMenu).show_duet_offer(duet.has_offer())
+
+
+func _on_duet_started(run: PianoRun) -> void:
+	if screen is PianoDuetLobby:
+		_play(run)
+	else:
+		duet.leave()
+
+
+func _on_duet_refused() -> void:
+	if screen is PianoDuetLobby:
+		(screen as PianoDuetLobby).show_refused()
+
+
+func _on_partner_left() -> void:
+	if screen is PianoScreen and (screen as PianoScreen).is_duet():
+		(screen as PianoScreen).partner_left()
+
+
+## Someone waits for a partner: told to people who walk around, not to one who is playing.
+func _on_duet_notice(text: String) -> void:
+	if not is_open():
+		notice.emit(text)
+
+
+func _on_notes(peer_id: int, batch: PackedInt32Array) -> void:
+	if screen is PianoScreen and (screen as PianoScreen).is_duet() and peer_id == duet.partner_id:
+		(screen as PianoScreen).partner_played(batch)
 
 
 func _show_result(summary: Dictionary) -> void:
@@ -187,6 +337,7 @@ func _show_result(summary: Dictionary) -> void:
 		best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
 	_note_letter(str(summary.letter))
 	round_finished.emit(place_id, summary)
+	_claps.clear()
 	var worst := (screen as PianoScreen).worst_phrase() if screen is PianoScreen else -1
 	var result := RESULT.instantiate() as PianoResult
 	_swap(result)
@@ -245,12 +396,29 @@ func _on_board(board: Dictionary) -> void:
 		(screen as PianoScreen).show_watching(names)
 
 
+## Someone claps for a pianist. For this one it shows on the result, or as a notice once that was left; a play that has
+## begun again is never disturbed.
+func _on_clap(pianist_id: int, clapper_id: int) -> void:
+	if not _net.is_me(pianist_id) or _net.room == null or screen is PianoScreen:
+		return
+	var node := _net.room.player_node(clapper_id)
+	if node == null:
+		return
+	if screen is PianoResult:
+		_claps.append(node.display_name)
+		(screen as PianoResult).show_claps(_claps)
+	else:
+		notice.emit(CLAP_FORMAT % node.display_name)
+
+
 func _note_letter(letter: String) -> void:
 	if _best_letter.is_empty() or PianoRules.LETTERS.find(letter) < PianoRules.LETTERS.find(_best_letter):
 		_best_letter = letter
 
 
 func _swap(next: Control) -> void:
+	if duet != null and duet.active and not (next is PianoDuetLobby or next is PianoScreen):
+		duet.leave()
 	if screen != null:
 		host.remove_child(screen)
 		screen.queue_free()

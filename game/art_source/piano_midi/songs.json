@@ -32,6 +32,17 @@
       "backing_tracks": [2],
       "source": "Mutopia Project 931, fur_Elise_WoO59.mid (piano, WoO 59)",
       "license": "Public Domain"
+    },
+    {
+      "id": "song_khat_vong",
+      "title": "Khát Vọng 20",
+      "composer": "UIT",
+      "midi": "khat_vong.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "hand_chart": "khat_vong_hand.json",
+      "source": "Chorus of Khát Vọng 20, UIT's 20th anniversary song; notes taken from the recording and arranged for this project (make_khat_vong.py, khat_vong_hand.json)",
+      "license": "Used with permission"
     }
   ]
 }

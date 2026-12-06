@@ -10,6 +10,9 @@
 [ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_touch_hud.tscn" id="8_touch"]
 [ext_resource type="Script" path="res://scripts/ui/look_portrait.gd" id="9_portrait"]
 
+[sub_resource type="StyleBoxFlat" id="turn_strip"]
+bg_color = Color(0.133333, 0.12549, 0.203922, 1)
+
 [node name="PianoScreen" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -139,6 +142,18 @@ offset_bottom = 196.0
 mouse_filter = 2
 theme_type_variation = &"MinigamePopupBig"
 horizontal_alignment = 1
+
+[node name="Turn" type="Label" parent="LanesPanel/Rows/Lanes"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 280.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_type_variation = &"OnlineTitle"
+theme_override_styles/normal = SubResource("turn_strip")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Keys" type="HBoxContainer" parent="LanesPanel/Rows"]
 layout_mode = 2

@@ -1,8 +1,8 @@
 class_name PianoMenu
 extends Control
-## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the three songs with their length and the player's best
+## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the songs with their length and the player's best
 ## letter, the difficulty (Dễ / Thường / Khó), Đàn dạo (free play) and Giữ nhịp (the chosen song's tune, timing only;
-## only for a song with phrases), neither scored, then Chơi, Hiệu chỉnh độ trễ and Rời đàn;
+## only for a song with phrases), Song tấu (a duet, online; Vào song tấu while someone waits), none scored, Hộp thư (melodies from friends, online), then Chơi, Hiệu chỉnh độ trễ and Rời đàn;
 ## on the right the leaderboard of the chosen song and difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
 ## A view only: PianoWiring listens to its signals.
 
@@ -11,15 +11,24 @@ signal play_requested(song_id: StringName, difficulty: StringName)
 signal jam_requested
 ## Giữ nhịp on the chosen song (it has phrases).
 signal rhythm_requested(song_id: StringName)
+## Song tấu: open a duet of the chosen song, or join the one waiting.
+signal duet_requested(song_id: StringName, difficulty: StringName)
+## Hộp thư: the melodies friends sent.
+signal mail_requested
 ## Another song or difficulty is shown (the wiring asks the server for its leaderboard).
 signal selection_changed(song_id: StringName, difficulty: StringName)
 signal offset_changed(offset_ms: int)
 signal back_requested
 
+const DUET_OPEN := "Song tấu"
+const DUET_JOIN := "Vào song tấu"
+const MAIL := "Hộp thư"
+const MAIL_FORMAT := "Hộp thư (%d)"
 const NO_LETTER := "–"
 const LENGTH_FORMAT := "%d:%02d"
 const OFFSET_FORMAT := "Độ trễ %+d ms"
-const ROW_HEIGHT := 38.0
+## The least height of a song line; the lines share what the card has left.
+const ROW_HEIGHT := 28.0
 
 var charts: Array[PianoChart] = []
 var online: bool = false
@@ -29,6 +38,8 @@ var _letters: Dictionary[String, String] = {}
 var _rows: Array[Button] = []
 var _letter_labels: Array[Label] = []
 var _song_index: int = 0
+## Someone in the level waits for a partner.
+var _duet_offer: bool = false
 var _touch_enabled: bool = false
 var _last_tapped_row: int = -1
 var _last_tap_ms: int = 0
@@ -48,6 +59,8 @@ func _ready() -> void:
 	(%Play as Button).pressed.connect(_play)
 	(%Jam as Button).pressed.connect(jam_requested.emit)
 	(%Rhythm as Button).pressed.connect(func() -> void: rhythm_requested.emit(song_id()))
+	(%Duet as Button).pressed.connect(func() -> void: duet_requested.emit(song_id(), difficulty()))
+	(%Mail as Button).pressed.connect(mail_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
 	var touch_close := get_node_or_null("%TouchClose") as Button
 	if touch_close != null:
@@ -114,6 +127,27 @@ func _on_song_row_gui_input(event: InputEvent, index: int) -> void:
 		_last_tapped_row = index
 		_last_tap_ms = now
 		_select_song(index)
+
+
+## Someone in the level waits for a Song tấu partner, or no longer does.
+func show_duet_offer(on: bool) -> void:
+	_duet_offer = on
+	_refresh_duet()
+
+
+## `unheard` melodies wait in the mailbox.
+func show_mail(unheard: int) -> void:
+	var button := %Mail as Button
+	button.text = MAIL if unheard == 0 else MAIL_FORMAT % unheard
+	button.theme_type_variation = &"OnlineButton" if unheard == 0 else &"OnlinePrimary"
+	button.disabled = not online
+
+
+func _refresh_duet() -> void:
+	var button := %Duet as Button
+	button.text = DUET_JOIN if _duet_offer else DUET_OPEN
+	button.theme_type_variation = &"OnlinePrimary" if _duet_offer else &"OnlineButton"
+	button.disabled = not online or not (_duet_offer or (not charts.is_empty() and PianoDuet.can_share(charts[_song_index])))
 
 
 func focus_default() -> void:
@@ -191,6 +225,7 @@ func _selection_changed() -> void:
 		return
 	_board.show_song(charts[_song_index].title, difficulty_name(), online)
 	(%Rhythm as Button).disabled = charts[_song_index].phrases.is_empty()
+	_refresh_duet()
 	_refresh_letters()
 	selection_changed.emit(song_id(), difficulty())
 
@@ -205,30 +240,26 @@ func _show_offset(value: int) -> void:
 	(%OffsetLabel as Label).text = OFFSET_FORMAT % value
 
 
-## One song line: title over composer, the length, and the best letter in a box.
+## One song line: the title and the composer, the length, and the best letter in a box.
 func _song_row(chart: PianoChart) -> Button:
 	var row := Button.new()
 	row.toggle_mode = true
 	row.theme_type_variation = &"OnlineToggle"
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	row.size_flags_vertical = SIZE_EXPAND_FILL
 	var line := HBoxContainer.new()
 	line.mouse_filter = MOUSE_FILTER_IGNORE
 	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
 	row.add_child(line)
-	var names := VBoxContainer.new()
-	names.mouse_filter = MOUSE_FILTER_IGNORE
-	names.size_flags_horizontal = SIZE_EXPAND_FILL
-	names.alignment = BoxContainer.ALIGNMENT_CENTER
-	names.add_theme_constant_override(&"separation", -2)
-	line.add_child(names)
 	var title := Label.new()
 	title.text = chart.title
 	title.theme_type_variation = &"OnlineTitle"
-	names.add_child(title)
+	line.add_child(title)
 	var composer := Label.new()
 	composer.text = chart.composer
 	composer.theme_type_variation = &"OnlineMeta"
-	names.add_child(composer)
+	composer.size_flags_horizontal = SIZE_EXPAND_FILL
+	line.add_child(composer)
 	var length := Label.new()
 	length.text = LENGTH_FORMAT % [chart.duration_ms / 60000, chart.duration_ms / 1000 % 60]
 	line.add_child(length)

@@ -50,6 +50,8 @@ const SPREAD_DELAY := 0.5
 @export var chat_panel: ChatPanel
 @export var emote_bar: EmoteBar
 @export var invite_card: InviteCard
+## Vỗ tay after someone nearby finished a song (PD-094).
+@export var clap_card: ClapCard
 @export var key_hints: Control
 @export var touch_hud: CampusTouchHud
 ## Where the display name is remembered (tests use their own file).
@@ -81,6 +83,7 @@ var _avatar_json: String = ""
 var _major: String = ""
 var basketball: BasketballWiring
 var piano: PianoWiring
+var piano_audience: PianoAudience
 var football: FootballWiring
 var badminton: BadmintonWiring
 var classroom: ClassroomWiring
@@ -189,6 +192,9 @@ func _ready() -> void:
 	piano.items_received.connect(_on_items_received)
 	piano.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	piano.player_name = _player_name
+	piano.notice.connect(toast.show_message)
+	piano_audience = PianoAudience.new(net, clap_card, func() -> bool: return _in_room and gameplay.modes.is_exploring(),
+			chat.show_bubble)
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
@@ -637,6 +643,8 @@ func _refresh_bottom_hud() -> void:
 	emote_bar.visible = _in_room and free
 	if not (_in_room and gameplay.modes.is_exploring()):
 		invite_card.dismiss()
+	if not (_in_room and free):
+		clap_card.dismiss()
 	# The top-left corner holds one big panel at a time: the open quest card, or the room with the quest chip under
 	# it. Neither shows under an overlay (a menu, the map, a minigame).
 	var tracker := quest_hud as QuestHud
@@ -665,6 +673,7 @@ func _sync_touch_ui(touch: bool) -> void:
 		(quest_hud as QuestHud).set_touch_enabled(touch)
 	chat_panel.set_touch_enabled(touch)
 	emote_bar.set_touch_enabled(touch)
+	clap_card.set_touch_enabled(touch)
 	game_menu.set_touch_enabled(touch)
 	wardrobe_screen.set_touch_enabled(touch)
 	login_screen.set_touch_enabled(touch)

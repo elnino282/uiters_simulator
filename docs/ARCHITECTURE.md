@@ -190,6 +190,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
+| `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
@@ -453,11 +454,15 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`. The latency offset from
   `PianoCalibration` is kept in `LocalSettings`. Online, `ServerPiano` relays a play to the people nearby, who hear it
-  through `PianoListener`; their proxies sit at the piano. `PianoJam` (Đàn dạo) plays `PianoJamLoop` and five keys
+  through `PianoListener`; their proxies sit at the piano. A saved song lets them clap (`PianoAudience`, `ClapCard`, PD-094). `PianoJam` (Đàn dạo) plays `PianoJamLoop` and five keys
   locally; it opens no round and relays nothing. `PianoScreen` plays a `PianoRun`: the whole song (`FULL`, the only
   ranked and relayed kind) or one phrase to practise, which ends on `PianoPracticeEnd` (`RHYTHM` is Giữ nhịp; `DEMO` then `PHRASE` is
   Tập câu, the phrase missed most in the play just ended).
-  Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_touch_test`.
+  Song tấu (PD-095): `ServerPianoDuet` pairs two members, `PianoDuetWiring` follows it on the client, and each plays its
+  part of the song (`PianoRun.Kind.DUET`) by its own clock.
+  Melodies between friends (PD-096): `PianoJam` records and plays one (`PianoLetter`'s numbers), `PianoMailbox` lists them,
+  `PianoMailWiring` talks to `ServerPianoMail` over `NetFriends`; kept in `piano_letters`.
+  Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over
   `data/minigames/classroom/questions/<subject>.json`, `ClassBot`s). `NetClassroom` carries it; `ClassroomWiring`

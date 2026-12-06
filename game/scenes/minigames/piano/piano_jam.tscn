@@ -35,6 +35,7 @@ grow_horizontal = 2
 theme_type_variation = &"OnlineTitlePanel"
 
 [node name="Heading" type="Label" parent="TitleFrame"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
 text = "Đàn dạo"
@@ -59,6 +60,7 @@ layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
 [node name="Note" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Vòng đệm tự chạy. Bấm phím nào cũng hợp, không tính điểm."
@@ -77,9 +79,32 @@ layout_mode = 2
 alignment = 1
 theme_type_variation = &"UiHStackTight"
 
+[node name="Record" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Ghi"
+
+[node name="Listen" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 33)
+layout_mode = 2
+disabled = true
+theme_type_variation = &"OnlineButton"
+text = "Nghe lại"
+
+[node name="Send" type="Button" parent="Card/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 33)
+layout_mode = 2
+disabled = true
+theme_type_variation = &"OnlinePrimary"
+text = "Gửi cho…"
+
 [node name="Back" type="Button" parent="Card/Rows/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 33)
+custom_minimum_size = Vector2(100, 33)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Về chọn bài"

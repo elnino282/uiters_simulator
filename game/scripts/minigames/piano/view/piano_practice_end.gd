@@ -1,7 +1,7 @@
 class_name PianoPracticeEnd
 extends Control
 ## The end of a practice run (docs/PIANO.md): Giữ nhịp says how many notes were on the beat, Tập câu how many were hit
-## and how well. Nothing here is a score: it is not saved and has no leaderboard. Buttons: Tập lại, Nghe mẫu (Tập
+## and how well, Song tấu (PD-095) the same for the player's own phrases. Nothing here is a score: it is not saved and has no leaderboard. Buttons: Tập lại, Nghe mẫu (Tập
 ## câu), Câu tiếp (Giữ nhịp, while a phrase is left), Chơi cả bài (Tập câu), Về chọn bài; Esc is Về chọn bài. A view
 ## only: PianoWiring listens to its signals.
 
@@ -17,6 +17,10 @@ const RHYTHM_LINE := "Đúng nhịp %d/%d"
 const STRAY_LINE := " · bấm thừa %d"
 const PHRASE_LINE := "Trúng %d/%d · chính xác %.0f%%"
 const RHYTHM_NOTE := "Bấm đúng lúc nốt chạm vạch, không bấm dồn."
+const DUET_TITLE := "Song tấu xong"
+const DUET_NOTE := "Bạn và %s đàn xong. Không tính điểm thi."
+const DUET_GONE_NOTE := "%s đã rời, đàn tự đỡ phần còn lại."
+const DUET_AGAIN := "Song tấu tiếp"
 const PHRASE_NOTE := "Không tính điểm thi."
 
 
@@ -31,6 +35,7 @@ func _ready() -> void:
 ## Shows a PianoScreen practice result (`result.kind` a PianoRun.Kind); `has_next` when another phrase follows.
 func show_result(result: Dictionary, has_next: bool) -> void:
 	var rhythm := int(result.kind) == PianoRun.Kind.RHYTHM
+	var duet := int(result.kind) == PianoRun.Kind.DUET
 	var hits := int(result.perfect) + int(result.good)
 	var phrase := int(result.phrase) + 1
 	(%Title as Label).text = (RHYTHM_TITLE if rhythm else PHRASE_TITLE) % phrase
@@ -42,8 +47,12 @@ func show_result(result: Dictionary, has_next: bool) -> void:
 	else:
 		(%Line as Label).text = PHRASE_LINE % [hits, int(result.total), float(result.accuracy) * 100.0]
 	(%Note as Label).text = RHYTHM_NOTE if rhythm else PHRASE_NOTE
-	(%Demo as Control).visible = not rhythm
-	(%Full as Control).visible = not rhythm
+	if duet:
+		(%Title as Label).text = DUET_TITLE
+		(%Note as Label).text = (DUET_GONE_NOTE if bool(result.partner_gone) else DUET_NOTE) % str(result.partner)
+		(%Again as Button).text = DUET_AGAIN
+	(%Demo as Control).visible = not rhythm and not duet
+	(%Full as Control).visible = not rhythm and not duet
 	(%Next as Control).visible = rhythm and has_next
 
 

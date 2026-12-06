@@ -5,9 +5,14 @@ extends RefCounted
 ## see who plays. Only a player with an open piano round of that song, standing at the piano, is relayed
 ## (ServerScores), and only a few batches a second (RateLimit). A member who walks in during a play gets the session
 ## with the song time it has reached. Nothing is stored.
+## The audience (PD-094): when the server saves a song a pianist finished, the others in the level are told and each
+## may clap once in the next PianoRules.CLAP_SECONDS (plus CLAP_GRACE), unless the pianist plays again first. A clap
+## goes to everyone in the level, the pianist included, but not across a block (PD-084).
 
 ## Note batches a pianist may send: a short burst, then twice the client's send rate.
 const BURST := 6.0
+## Seconds a clap may still travel after the listener's card is gone.
+const CLAP_GRACE := 2.0
 
 var lobby: NetLobby
 var scores: ServerScores
@@ -18,6 +23,12 @@ var members: Callable
 var clock: Callable = RemotePlayer.now
 ## pianist peer → {code, key, at_ms, since, playing}.
 var _sessions: Dictionary[int, Dictionary] = {}
+## Whether two peers have a block between them (PD-084; NetServer sets it).
+var blocked: Callable = func(_a: int, _b: int) -> bool: return false
+## pianist peer → {until: seconds, clapped: {peer: true}}: a song just finished.
+var _applause: Dictionary[int, Dictionary] = {}
+## Song tấu (PD-095): the guest's peer → the host's, whose session carries the notes of both to the people nearby.
+var _guests: Dictionary[int, int] = {}
 var _limit := RateLimit.new(NetRoom.PIANO_SEND_RATE * 2.0, BURST)
 
 
@@ -41,6 +52,8 @@ func session(peer_id: int, playing: bool, at_ms: int, song_key: String, code: St
 	if not playing and not _sessions.has(peer_id):
 		return
 	_sessions[peer_id] = {"code": code, "key": song_key, "at_ms": at_ms, "since": float(clock.call()), "playing": playing}
+	if playing:
+		_applause.erase(peer_id)
 	for listener in _listeners(peer_id):
 		lobby.room(code).deliver_piano_session(listener, peer_id, playing, at_ms, song_key)
 	if not playing:
@@ -49,11 +62,55 @@ func session(peer_id: int, playing: bool, at_ms: int, song_key: String, code: St
 
 ## A pianist sounded notes: [t_ms, midi, …]. Dropped unless a session is playing, the batch is small and not too soon.
 func notes(peer_id: int, batch: PackedInt32Array, code: String) -> void:
-	if not is_playing(peer_id) or str(_sessions[peer_id].code) != code or batch.is_empty() or batch.size() % 2 != 0 \
+	var pianist: int = _guests.get(peer_id, peer_id)
+	if not is_playing(pianist) or str(_sessions[pianist].code) != code or batch.is_empty() or batch.size() % 2 != 0 \
 			or batch.size() > NetRoom.PIANO_BATCH_NOTES * 2 or not _limit.allow(peer_id, float(clock.call())):
 		return
+	for listener in _listeners(pianist):
+		if listener != peer_id:
+			lobby.room(code).deliver_piano_notes(listener, pianist, batch)
+	if pianist != peer_id:
+		lobby.room(code).deliver_piano_notes(pianist, peer_id, batch)
+
+
+## A Song tấu starts (ServerPianoDuet): the people nearby hear it as the host's play, with the notes of both.
+func begin_duet(host: int, guest: int, song_key: String, at_ms: int) -> void:
+	var code := str(room_of.call(host))
+	_sessions[host] = {"code": code, "key": song_key, "at_ms": at_ms, "since": float(clock.call()), "playing": true, "guest": guest}
+	_guests[guest] = host
+	for listener in _listeners(host):
+		if listener != guest:
+			lobby.room(code).deliver_piano_session(listener, host, true, at_ms, song_key)
+
+
+## One of a Song tấu stopped: the host's ends it for the people nearby.
+func end_duet(peer_id: int) -> void:
+	_guests.erase(peer_id)
+	if _sessions.has(peer_id) and _sessions[peer_id].has("guest"):
+		_guests.erase(int(_sessions[peer_id].guest))
+		session(peer_id, false, 0, str(_sessions[peer_id].key), str(_sessions[peer_id].code))
+
+
+## The server saved a round (ServerScores.round_recorded): a piano song finished, the people nearby may clap.
+func round_recorded(peer_id: int, game: String, _info: Dictionary) -> void:
+	if game != PianoRules.GAME_ID:
+		return
+	_applause[peer_id] = {"until": float(clock.call()) + PianoRules.CLAP_SECONDS + CLAP_GRACE, "clapped": {}}
 	for listener in _listeners(peer_id):
-		lobby.room(code).deliver_piano_notes(listener, peer_id, batch)
+		lobby.room(str(room_of.call(peer_id))).deliver_piano_finished(listener, peer_id)
+
+
+## A member claps for `pianist_id`. Dropped unless that pianist finished a song in the member's level a moment ago and
+## the member has not clapped for it yet.
+func clap(peer_id: int, pianist_id: int, code: String) -> void:
+	var applause: Dictionary = _applause.get(pianist_id, {})
+	if applause.is_empty() or float(clock.call()) > float(applause.until) or applause.clapped.has(peer_id) \
+			or room_of.call(peer_id) != code or not peer_id in _listeners(pianist_id) or bool(blocked.call(peer_id, pianist_id)):
+		return
+	applause.clapped[peer_id] = true
+	for member: int in _listeners(pianist_id) + [pianist_id]:
+		if member == peer_id or not bool(blocked.call(peer_id, member)):
+			lobby.room(code).deliver_piano_clap(member, pianist_id, peer_id)
 
 
 ## A member came into a level: it hears the plays already running there.
@@ -81,6 +138,7 @@ func forget(peer_id: int) -> void:
 			for listener: int in members.call(str(entry.code)):
 				if listener != peer_id:
 					room.deliver_piano_session(listener, peer_id, false, 0, str(entry.key))
+	_applause.erase(peer_id)
 	_limit.forget(peer_id)
 
 

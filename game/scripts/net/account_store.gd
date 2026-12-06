@@ -19,11 +19,13 @@ extends RefCounted
 ## and two player columns, `chat_muted_until` and `banned_until` (Unix seconds; 0 for none), set by the moderation CLI.
 ## Schema 7 (PD-088) adds `sessions(token_hash, player_id, expires_at, created_at)`: the SHA-256 of each login session
 ## token the server handed out (never the token itself) and when it stops being accepted.
+## Schema 8 (PD-096) adds `piano_letters(id, from_account, to_account, notes_json, reply_to, created_at, heard)`: the short
+## melodies friends send each other, as numbers (PianoLetter), dropped after two weeks.
 ## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 7
+const SCHEMA_VERSION := 8
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -138,6 +140,15 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		player_id INTEGER NOT NULL REFERENCES players(id),
 		expires_at INTEGER NOT NULL,
 		created_at INTEGER NOT NULL)""")
+	_exec("""CREATE TABLE IF NOT EXISTS piano_letters (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		from_account INTEGER NOT NULL REFERENCES players(id),
+		to_account INTEGER NOT NULL REFERENCES players(id),
+		notes_json TEXT NOT NULL,
+		reply_to INTEGER NOT NULL DEFAULT 0,
+		created_at INTEGER NOT NULL,
+		heard INTEGER NOT NULL DEFAULT 0)""")
+	_exec("CREATE INDEX IF NOT EXISTS piano_letters_to ON piano_letters (to_account, created_at)")
 	return true
 
 
@@ -145,7 +156,7 @@ func open(path: String = DEFAULT_PATH) -> bool:
 ## Schema 2 → 3 (G6b) only adds the scores table and 3 → 4 (G9) the rating, match and friendship tables (created in
 ## open()). 4 → 5 (G12) adds the players columns mssv, drl_total and last_login; the ledger table is created in open().
 ## 5 → 6 (PD-084) adds the players columns chat_muted_until and banned_until; blocks and reports are created in open().
-## 6 → 7 (PD-088) only adds the sessions table (created in open()).
+## 6 → 7 (PD-088) only adds the sessions table and 7 → 8 (PD-096) the piano_letters table (created in open()).
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
 	if schema_version() < 2 and not columns.has("progress_json"):
@@ -520,12 +531,14 @@ func requests_from(id: int) -> Array[Dictionary]:
 
 # --- moderation (PD-084): blocks between players, reports, chat mutes and bans ---
 
-## `blocker` blocks `blocked`; what was between them (a friendship, a request) goes. False if already blocked.
+## `blocker` blocks `blocked`; what was between them (a friendship, a request, melodies) goes. False if already blocked.
 func block(blocker: int, blocked: int, at: int) -> bool:
 	if blocker == blocked or blocks(blocker, blocked):
 		return false
 	return transaction(func() -> bool:
 		_exec("DELETE FROM friendships WHERE (user_a = ? AND user_b = ?) OR (user_a = ? AND user_b = ?)",
+				[blocker, blocked, blocked, blocker])
+		_exec("DELETE FROM piano_letters WHERE (from_account = ? AND to_account = ?) OR (from_account = ? AND to_account = ?)",
 				[blocker, blocked, blocked, blocker])
 		return _exec("INSERT INTO blocks (blocker, blocked, created_at) VALUES (?, ?, ?)", [blocker, blocked, at]))
 
@@ -602,6 +615,41 @@ func _people(sql: String, bindings: Array) -> Array[Dictionary]:
 	for row: Dictionary in _select(sql, bindings):
 		out.append({"player_id": int(row.player_id), "name": str(row.name)})
 	return out
+
+
+# --- melodies between friends (PD-096); ServerPianoMail is the only writer ---
+
+func add_letter(from: int, to: int, notes_json: String, reply_to: int, at: int) -> int:
+	if not _exec("""INSERT INTO piano_letters (from_account, to_account, notes_json, reply_to, created_at)
+			VALUES (?, ?, ?, ?, ?)""", [from, to, notes_json, reply_to, at]):
+		return 0
+	return int(_db.get(&"last_insert_rowid"))
+
+
+func letter(id: int) -> Dictionary:
+	var rows := _select("SELECT * FROM piano_letters WHERE id = ?", [id])
+	return rows[0] if not rows.is_empty() else {}
+
+
+## The letters to `id` written after `since`, with the sender's `name`, newest first.
+func letters_to(id: int, since: int) -> Array:
+	return _select("""SELECT l.*, p.name AS name FROM piano_letters l JOIN players p ON p.id = l.from_account
+		WHERE l.to_account = ? AND l.created_at > ? ORDER BY l.created_at DESC, l.id DESC LIMIT 50""", [id, since])
+
+
+func unheard_letters(id: int) -> int:
+	var rows := _select("SELECT COUNT(*) AS n FROM piano_letters WHERE to_account = ? AND heard = 0", [id])
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+## `to` heard the letter `id`, if it is theirs.
+func hear_letter(id: int, to: int) -> void:
+	_exec("UPDATE piano_letters SET heard = 1 WHERE id = ? AND to_account = ?", [id, to])
+
+
+## Drops the letters written at or before `at`.
+func drop_letters_before(at: int) -> void:
+	_exec("DELETE FROM piano_letters WHERE created_at <= ?", [at])
 
 
 ## Remembers a login session (PD-088) by the SHA-256 of its token; also drops every session that has expired by `now`.

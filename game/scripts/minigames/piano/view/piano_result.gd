@@ -14,6 +14,9 @@ signal leave_requested
 
 const SONG_FORMAT := "%s · %s"
 const PRACTISE_FORMAT := "Tập câu %d"
+const CLAPS_FORMAT := "%s vỗ tay"
+const CLAPS_MORE_FORMAT := "%s và %d người nữa vỗ tay"
+const CLAPS_SHOWN := 3
 const PERCENT_FORMAT := "%.1f%%"
 const UNLOCKED := "Đã mở khóa: Tai nghe (đạt hạng A)"
 const LOCKED := "Tai nghe: đạt hạng A để mở khóa"
@@ -53,6 +56,14 @@ func show_practise(index: int) -> void:
 	_practise_phrase = index
 	(%Practise as Button).text = PRACTISE_FORMAT % (index + 1)
 	(%Practise as Control).visible = index >= 0
+
+
+## Who clapped for the play (PD-094).
+func show_claps(names: PackedStringArray) -> void:
+	var shown := ", ".join(names.slice(0, CLAPS_SHOWN))
+	(%Claps as Label).text = (CLAPS_FORMAT % shown) if names.size() <= CLAPS_SHOWN \
+			else CLAPS_MORE_FORMAT % [shown, names.size() - CLAPS_SHOWN]
+	(%Claps as Control).visible = not names.is_empty()
 
 
 ## Keyboard focus on Chơi lại (the wiring calls it when the result opens in the game).

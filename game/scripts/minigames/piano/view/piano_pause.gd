@@ -9,6 +9,8 @@ signal replay_requested
 signal calibrate_requested
 signal leave_requested
 
+const DUET_NOTE := "Bài vẫn chạy: bạn cùng đàn không phải chờ."
+
 
 func _ready() -> void:
 	(%Resume as Button).pressed.connect(resume_requested.emit)
@@ -16,6 +18,13 @@ func _ready() -> void:
 	(%Calibrate as Button).pressed.connect(calibrate_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
 	hide()
+
+
+## Song tấu (PD-095): the song runs on behind the pause, so there is only Tiếp tục and Rời đàn.
+func set_duet() -> void:
+	(%Replay as Control).hide()
+	(%Calibrate as Control).hide()
+	(get_node("Card/Rows/Note") as Label).text = DUET_NOTE
 
 
 ## `focus` puts the keyboard on Tiếp tục (off in previews).

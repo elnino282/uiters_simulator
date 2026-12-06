@@ -17,10 +17,13 @@ class MidiToBeatmapTest(unittest.TestCase):
         cls.config = json.loads((tool.SOURCE_DIR / "songs.json").read_text(encoding="utf-8"))
         cls.charts = {song["id"]: tool.build_chart(song) for song in cls.config["songs"]}
 
-    def test_three_songs_with_source_and_license(self) -> None:
-        self.assertEqual(len(self.charts), 3)
+    def test_songs_with_source_and_license(self) -> None:
+        self.assertEqual(len(self.charts), 4)
         for song in self.config["songs"]:
             self.assertTrue((tool.SOURCE_DIR / song["midi"]).exists(), song["midi"])
+            if song["id"] == "song_khat_vong":  # UIT's own song; the owner has the permission (README.md)
+                self.assertEqual(song["license"], "Used with permission")
+                continue
             self.assertTrue(song["source"].startswith("Mutopia Project"), song["id"])
             self.assertIn(song["license"], ("Public Domain", "CC BY 3.0"))
         durations = sorted(chart["duration_ms"] for chart in self.charts.values())
@@ -66,16 +69,19 @@ class MidiToBeatmapTest(unittest.TestCase):
             self.assertEqual(len(sounds), 1, f"{song_id}: every difficulty sounds the same notes")
 
     def test_hand_chart_has_phrases_and_only_source_notes(self) -> None:
-        song = next(song for song in self.config["songs"] if "hand_chart" in song)
-        chart = self.charts[song["id"]]
-        self.assertEqual(chart["beat_ms"], 600)
-        self.assertEqual(chart["phrases"], [[0, 9600], [9600, 19200], [19200, 28800], [28800, 38400]])
-        hand = json.loads((tool.SOURCE_DIR / song["hand_chart"]).read_text(encoding="utf-8"))
-        for name, phrases in hand["difficulties"].items():
-            self.assertEqual(len(phrases), len(hand["phrases"]), name)
-            for (start, end), notes in zip(hand["phrases"], phrases):
-                self.assertTrue(all(start <= beat < end for beat, _, _ in notes), f"{name}: a note outside its phrase")
-        self.assertFalse(any("phrases" in other for key, other in self.charts.items() if key != song["id"]))
+        songs = {song["id"]: song for song in self.config["songs"] if "hand_chart" in song}
+        self.assertEqual(set(songs), {"song_ode_to_joy_v2", "song_khat_vong"})
+        ode = self.charts["song_ode_to_joy_v2"]
+        self.assertEqual(ode["beat_ms"], 600)
+        self.assertEqual(ode["phrases"], [[0, 9600], [9600, 19200], [19200, 28800], [28800, 38400]])
+        for song_id, song in songs.items():
+            hand = json.loads((tool.SOURCE_DIR / song["hand_chart"]).read_text(encoding="utf-8"))
+            for name, phrases in hand["difficulties"].items():
+                self.assertEqual(len(phrases), len(hand["phrases"]), f"{song_id} {name}")
+                for (start, end), notes in zip(hand["phrases"], phrases):
+                    self.assertTrue(notes, f"{song_id} {name}: an empty phrase")
+                    self.assertTrue(all(start <= beat < end for beat, _, _ in notes), f"{song_id} {name}: a note outside its phrase")
+        self.assertEqual({key for key, chart in self.charts.items() if "phrases" in chart}, set(songs))
 
     def test_hand_chart_refuses_a_note_the_song_does_not_have(self) -> None:
         song = next(song for song in self.config["songs"] if "hand_chart" in song)
