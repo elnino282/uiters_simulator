@@ -18,7 +18,7 @@ texture = ExtResource("1_tex")
 centered = false
 offset = Vector2(-3, -9)
 region_enabled = true
-region_rect = Rect2(34, 0, 6, 10)
+region_rect = Rect2(54, 0, 6, 10)
 
 [node name="Footprint" type="CollisionShape2D" parent="."]
 position = Vector2(0, -1)

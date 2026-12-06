@@ -198,7 +198,10 @@ along the north road, turns down the west corner and south along the lane inside
 south road. The owner confirmed this route on the map and allowed the changes below (chat 2026-12-05). Scale along the
 lane: about 120 m of video ↔ 1500 px, 12.5 px/m. The bikes and the roofs are drawn at character scale instead
 (`art/STYLE_GUIDE.md`, about 17 px/m: a bike 32 × 12 px, eaves 48 px, the net 60 px; owner, 2026-12-05), so fewer bikes
-fit than the real lane holds. The five bike types follow photos of common commuter bikes the owner shared in chat
+fit than the real lane holds. The props follow the same scale (owner, 2026-12-06): desk 1.0 m, cabinet 1.2 m, fan
+1.25 m, umbrella 2.4 m, the checkpoint 2 cabin 1.4 × 1.2 m with 2.35 m walls, the sign board up to 2.1 m, fee machines
+1.5 m, barriers about 1 m; these heights are common sizes, **not measured** at UIT. The tall white wall is drawn about
+6 m high (102 px), an estimate from the video (several times a parked bike), **not measured**. The five bike types follow photos of common commuter bikes the owner shared in chat
 (2026-12-05), not bikes seen at UIT; no brand or logo is drawn.
 
 | Video | Game | Position (main-scene px) | Basis |

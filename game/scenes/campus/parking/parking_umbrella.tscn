@@ -11,14 +11,14 @@ collision_layer = 2
 collision_mask = 0
 metadata/asset_id = "uit_parking_props_v01"
 metadata/art_status = "draft"
-metadata/note = "Blue and white umbrella of the guard post. Origin = ground line, centre."
+metadata/note = "Blue and white umbrella of the guard post, 2.4 m high and across (character scale). Origin = ground line, centre."
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("1_tex")
 centered = false
-offset = Vector2(-15, -29)
+offset = Vector2(-21, -41)
 region_enabled = true
-region_rect = Rect2(59, 0, 30, 30)
+region_rect = Rect2(79, 0, 43, 42)
 
 [node name="Footprint" type="CollisionShape2D" parent="."]
 position = Vector2(0, -1)

@@ -77,8 +77,10 @@ lan can đỏ-trắng, trạm 2, rồi làn phía tây dưới lưới che đen 
 trắng cao, chốt bảo vệ có dù, tới nhà xe lớn có cây xuyên mái và dãy mái liền dọc đường nam trên nền bê tông thẳng, xe đứng trong ô vạch vàng.
 Phía giáp đường có rào đỏ-trắng, hai lối vào có máy tính tiền gửi xe (đầu bắc nhà xe lớn, đầu đông dãy mái).
 Mái mờ khi người chơi đứng dưới, xe và cột có va chạm, lối đi giữa các hàng xe. "Nhà xe" là điểm khám phá thứ 10.
-Xe và mái theo tỉ lệ nhân vật (người chơi 29 px ≈ 1,7 m): xe dài 32 px, 5 kiểu xe số và tay ga phổ biến theo ảnh
-chủ dự án gửi (không logo), mỗi kiểu 3 màu và 4 góc nhìn; mép mái 48 px, lưới 60 px; khoảng 236 xe.
+Xe, mái và đồ vật theo tỉ lệ nhân vật (người chơi 29 px ≈ 1,7 m): xe dài 32 px, 5 kiểu xe số và tay ga phổ biến theo ảnh
+chủ dự án gửi (không logo), mỗi kiểu 3 màu và 4 góc nhìn; mép mái 48 px, lưới 60 px; khoảng 236 xe. Bàn bảo vệ cao 1 m,
+tủ 1,2 m, quạt đứng 1,25 m, dù 2,4 m, cabin trạm 2 cao 2,35 m, biển cấm đậu tới 2,1 m, máy tính tiền 1,5 m, rào khoảng
+1 m, tường trắng khoảng 6 m (102 px, cao hơn lưới). Xe ở Tòa B vẫn theo tỉ lệ cũ.
 Art vẽ bằng code, trạng thái `review`, chờ chủ dự án duyệt; cách xếp xe, số mái và bố cục nhà xe lớn là lựa chọn game
 ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Motorbike parking). Kiểm tra bằng `parking_area_test`.
 

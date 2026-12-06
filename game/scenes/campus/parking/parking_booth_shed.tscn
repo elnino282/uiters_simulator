@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/campus/parking/uit_parking_props_v01.png" id="4_props"]
 
 [sub_resource type="RectangleShape2D" id="Footprint_cabin"]
-size = Vector2(18, 14)
+size = Vector2(24, 20)
 
 [sub_resource type="RectangleShape2D" id="Footprint_post"]
 size = Vector2(3, 3)
@@ -23,7 +23,7 @@ collision_mask = 0
 metadata/asset_id = "uit_parking_booth_roof_v01"
 metadata/art_status = "draft"
 metadata/eave_px = 48
-metadata/note = "Checkpoint 2 shed at the head of the lane, plan 56 x 44, eave 48, white fascia, a guard cabin under it. Origin = ground line of the south edge, centre. Roof z 1, faded while the player stands under it or behind it (PD-027); its cast shade is the dithered Shade sprite under everything. After the owner's parking video (docs/CAMPUS_REFERENCE.md, Motorbike parking)."
+metadata/note = "Checkpoint 2 shed at the head of the lane, plan 56 x 44, eave 48, white fascia, a guard cabin (plan 24 x 20, walls 40) under it. Origin = ground line of the south edge, centre. Roof z 1, faded while the player stands under it or behind it (PD-027); its cast shade is the dithered Shade sprite under everything. After the owner's parking video (docs/CAMPUS_REFERENCE.md, Motorbike parking)."
 
 [node name="Shade" type="Sprite2D" parent="."]
 texture_repeat = 2
@@ -76,15 +76,15 @@ position = Vector2(26, -1)
 shape = SubResource("Footprint_post")
 
 [node name="Cabin" type="Sprite2D" parent="."]
-position = Vector2(14, -6)
+position = Vector2(11, -6)
 texture = ExtResource("4_props")
 centered = false
-offset = Vector2(-10, -37)
+offset = Vector2(-13, -61)
 region_enabled = true
-region_rect = Rect2(0, 35, 20, 38)
+region_rect = Rect2(34, 43, 26, 62)
 
 [node name="CabinFoot" type="CollisionShape2D" parent="."]
-position = Vector2(14, -13)
+position = Vector2(11, -16)
 shape = SubResource("Footprint_cabin")
 
 [node name="CanopyFade" type="Area2D" parent="." node_paths=PackedStringArray("roof")]

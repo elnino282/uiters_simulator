@@ -4,7 +4,7 @@ extends SceneTreeTest
 ## docs/CAMPUS_REFERENCE.md "Motorbike parking"): the bend from the west road into the west lane, the walk from the
 ## junction by Tòa B to the parking that the video follows, the roofs that fade over the player, the readable sign,
 ## the see-through net, the node budget for the Web build, which aisles the player reaches between the bikes, and the
-## character scale of the bikes and the roofs beside the player (owner, 2026-12-05).
+## character scale of the bikes, the roofs, the props and the tall wall beside the player (owner, 2026-12-05/06).
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const WORLD_LAYER := 2
@@ -40,6 +40,20 @@ const HALL_BAY_X: Array[float] = [17.0, 51.0]
 const PAPERDOLL_BODY := "res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_body.png"
 const PAPERDOLL_FRAME := Rect2i(0, 0, 24, 32)
 const BIKES_ATLAS := "uit_parking_bikes_v02"
+## How far each prop's sprite rises above its ground line, in player heights (the 1.7 m player): its real height plus
+## its top face in the 3/4 projection. Desk 1.0 m, cabinet 1.2 m, fan 1.25 m, umbrella 2.4 m, barriers 1 m (the
+## north-south one also shows its 24 px top rail), fee machine 1.5 m, sign board up to 2.1 m.
+const PROP_RISE := {
+	"parking_desk.tscn": [0.8, 1.0],
+	"parking_cabinet.tscn": [0.9, 1.1],
+	"parking_fan.tscn": [0.7, 0.85],
+	"parking_umbrella.tscn": [1.3, 1.6],
+	"parking_pipe_barrier.tscn": [0.55, 0.7],
+	"parking_rail_ew.tscn": [0.55, 0.7],
+	"parking_rail_ns.tscn": [1.3, 1.55],
+	"parking_kiosk.tscn": [0.8, 0.95],
+	"parking_sign.tscn": [1.15, 1.35],
+}
 ## Web budget for the whole parking (World/Landscape/Parking and World/Boundary/WestBank).
 const NODE_BUDGET := 1200
 const BODY_BUDGET := 150
@@ -343,6 +357,48 @@ func _test_scale(parking: Node2D) -> void:
 					blocked.append("%s on %s" % [bikes[i].get_path(), sprite.get_path()])
 	check(off_post.is_empty(), "Every post is as tall as the eave or the net it carries (%s)" % [off_post])
 	check(blocked.is_empty(), "No bike stands on a post or the tree (%s)" % [blocked])
+	_test_prop_scale(parking, h, eaves)
+
+
+## The props beside the player at their real size (owner, 2026-12-06): how far each sprite rises above its ground
+## line (front face plus top face, 3/4 projection), the guard cabin's walls under checkpoint 2's eave, and the tall
+## white wall above the shade net.
+func _test_prop_scale(parking: Node2D, h: float, eaves: Dictionary) -> void:
+	var off_scale := PackedStringArray()
+	var seen_props := {}
+	for node in parking.find_children("*", "StaticBody2D", true, false):
+		var file := (node as Node).scene_file_path.get_file()
+		if not PROP_RISE.has(file):
+			continue
+		seen_props[file] = true
+		var sprite := node.get_node("Sprite2D") as Sprite2D
+		var rise := float(_used_height(sprite))
+		var span: Array = PROP_RISE[file]
+		if rise < span[0] * h or rise > span[1] * h:
+			off_scale.append("%s %d px" % [parking.get_path_to(node), rise])
+	check_eq(seen_props.size(), PROP_RISE.size(), "Every kind of parking prop stands in the parking")
+	check(off_scale.is_empty(), "Every parking prop is drawn at its real size beside the player (%s)" % [off_scale])
+
+	var cabin := parking.get_node("Gate2/Shed/Cabin") as Sprite2D
+	var foot := ((parking.get_node("Gate2/Shed/CabinFoot") as CollisionShape2D).shape as RectangleShape2D).size
+	var walls := _used_height(cabin) - int(foot.y) - 2
+	var eave := float(eaves.get(NodePath("Gate2/Shed"), 0))
+	check(walls >= 1.3 * h and walls < eave, "The guard cabin's walls (%d px) stand above the player, under the eave (%d)" % [walls, eave])
+
+	var bank := main.get_node("World/Boundary/WestBank") as Node2D
+	var wall := float(bank.get_meta(&"wall_px", 0))
+	var end := bank.get_node("WallEnd") as Sprite2D
+	var net := float(parking.get_node("Lane/Net").get_meta(&"height_px", 0))
+	check(wall >= 3.0 * h and wall > net and end.texture.get_height() - 1 == int(wall),
+		"The tall white wall (%d px, its end face %d) rises well above the player and the net (%d)" % [wall, end.texture.get_height(), net])
+
+
+## The height of a sprite's drawn pixels, from its region of the atlas or its whole texture.
+func _used_height(sprite: Sprite2D) -> int:
+	var image := sprite.texture.get_image()
+	if sprite.region_enabled:
+		image = image.get_region(Rect2i(sprite.region_rect))
+	return image.get_used_rect().size.y
 
 
 func _test_reach() -> void:

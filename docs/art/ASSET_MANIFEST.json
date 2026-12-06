@@ -7192,7 +7192,7 @@
     {
       "id": "uit_parking_props_v01",
       "category": "prop",
-      "description": "Atlas of parking props: guard desk, white cabinet, standing fan, fire extinguisher, warning triangle, plastic chair, blue and white umbrella, white pipe barrier, red and white rails, guard cabin (video 1, 0:03-0:15 and 2:24-2:39), parking fee machine (owner's photo, 2026-12-05).",
+      "description": "Atlas of parking props: guard desk, white cabinet, standing fan, fire extinguisher, warning triangle, plastic chair, blue and white umbrella, white pipe barrier, red and white rails, guard cabin (video 1, 0:03-0:15 and 2:24-2:39), parking fee machine (owner's photo, 2026-12-05); all at their real size beside the 1.7 m player (character scale, owner 2026-12-06).",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -7202,20 +7202,20 @@
       "exported_png": "game/assets/campus/parking/uit_parking_props_v01.png",
       "expected_size": {
         "width": 160,
-        "height": 73,
+        "height": 105,
         "frame_width": 160,
-        "frame_height": 73
+        "frame_height": 105
       },
       "pivot": {
-        "x": 7.0,
-        "y": 7.0,
+        "x": 3.0,
+        "y": 9.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
           1.0
         ],
         "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
-        "scene": "game/scenes/campus/parking/parking_desk.tscn"
+        "scene": "game/scenes/campus/parking/parking_extinguisher.tscn"
       },
       "godot_scenes": [
         "game/scenes/campus/parking/parking_booth_shed.tscn",
@@ -7271,7 +7271,7 @@
     {
       "id": "uit_parking_rail_run_v01",
       "category": "prop",
-      "description": "Movable red and white barrier, 26x12 module repeating east-west: the road-side barrier lines of the hall and the strip (owner, 2026-12-05).",
+      "description": "Movable red and white barrier about 1 m high (character scale), 26x19 module repeating east-west: the road-side barrier lines of the hall and the strip (owner, 2026-12-05).",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -7281,9 +7281,9 @@
       "exported_png": "game/assets/campus/parking/uit_parking_rail_run_v01.png",
       "expected_size": {
         "width": 26,
-        "height": 12,
+        "height": 19,
         "frame_width": 26,
-        "frame_height": 12
+        "frame_height": 19
       },
       "pivot": null,
       "godot_scenes": [
@@ -7374,7 +7374,7 @@
     {
       "id": "uit_parking_sign_v01",
       "category": "prop",
-      "description": "Orange 'no parking' sign on a red post, 16x21, without legible text (video 1, 0:10).",
+      "description": "Orange 'no parking' sign on a red post, 18x37: board up to 2.1 m at character scale, without legible text (video 1, 0:10).",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -7383,14 +7383,14 @@
       "editable_source": null,
       "exported_png": "game/assets/campus/parking/uit_parking_sign_v01.png",
       "expected_size": {
-        "width": 16,
-        "height": 21,
-        "frame_width": 16,
-        "frame_height": 21
+        "width": 18,
+        "height": 37,
+        "frame_width": 18,
+        "frame_height": 37
       },
       "pivot": {
-        "x": 7.0,
-        "y": 20.0,
+        "x": 8.0,
+        "y": 36.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
@@ -7597,7 +7597,7 @@
     {
       "id": "uit_parking_wall_end_v01",
       "category": "prop",
-      "description": "South end face of the tall white west wall with its vent holes, 8x61.",
+      "description": "South end face of the tall white west wall with its vent holes, 8x103: about 6 m at character scale, above the 60 px shade net (owner, 2026-12-06).",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -7607,9 +7607,9 @@
       "exported_png": "game/assets/campus/parking/uit_parking_wall_end_v01.png",
       "expected_size": {
         "width": 8,
-        "height": 61,
+        "height": 103,
         "frame_width": 8,
-        "frame_height": 61
+        "frame_height": 103
       },
       "pivot": null,
       "godot_scenes": [
