@@ -1,9 +1,9 @@
 class_name PianoMenu
 extends Control
 ## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the songs with their length and the player's best
-## letter, the difficulty (Dễ / Thường / Khó), Đàn dạo (free play) and Giữ nhịp (the chosen song's tune, timing only;
+## letter (the list scrolls), the difficulty (Dễ / Thường / Khó), Đàn dạo (free play) and Giữ nhịp (the chosen song's tune, timing only;
 ## only for a song with phrases), Song tấu (a duet, online; Vào song tấu while someone waits), none scored, Hộp thư (melodies from friends, online), then Chơi, Hiệu chỉnh độ trễ and Rời đàn;
-## on the right the leaderboard of the chosen song and difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
+## on the right where the chosen song is from and its leaderboard at the chosen difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
 ## A view only: PianoWiring listens to its signals.
 
 signal play_requested(song_id: StringName, difficulty: StringName)
@@ -27,8 +27,9 @@ const MAIL_FORMAT := "Hộp thư (%d)"
 const NO_LETTER := "–"
 const LENGTH_FORMAT := "%d:%02d"
 const OFFSET_FORMAT := "Độ trễ %+d ms"
-## The least height of a song line; the lines share what the card has left.
-const ROW_HEIGHT := 28.0
+const ROW_HEIGHT := 36.0
+## How much wider the title is than the composer; a longer text ends in "…".
+const TITLE_SHARE := 1.6
 
 var charts: Array[PianoChart] = []
 var online: bool = false
@@ -56,6 +57,7 @@ func _ready() -> void:
 		button.toggled.connect(func(on: bool) -> void:
 			if on:
 				_selection_changed())
+	(%Scroll as ScrollContainer).scroll_started.connect(func() -> void: _last_tapped_row = -1)  # two swipes are not a double tap
 	(%Play as Button).pressed.connect(_play)
 	(%Jam as Button).pressed.connect(jam_requested.emit)
 	(%Rhythm as Button).pressed.connect(func() -> void: rhythm_requested.emit(song_id()))
@@ -112,7 +114,7 @@ func setup(songs: Array[PianoChart], current_offset: int, is_online: bool) -> vo
 
 
 func _on_song_row_gui_input(event: InputEvent, index: int) -> void:
-	if not _touch_enabled:
+	if not _touch_enabled or event.device == InputEvent.DEVICE_ID_EMULATION:  # a tap also comes as an emulated click
 		return
 	var tapped := event is InputEventScreenTouch and event.is_pressed()
 	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
@@ -224,6 +226,7 @@ func _selection_changed() -> void:
 	if charts.is_empty():
 		return
 	_board.show_song(charts[_song_index].title, difficulty_name(), online)
+	_board.show_source(charts[_song_index].credit)
 	(%Rhythm as Button).disabled = charts[_song_index].phrases.is_empty()
 	_refresh_duet()
 	_refresh_letters()
@@ -246,7 +249,7 @@ func _song_row(chart: PianoChart) -> Button:
 	row.toggle_mode = true
 	row.theme_type_variation = &"OnlineToggle"
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
-	row.size_flags_vertical = SIZE_EXPAND_FILL
+	row.mouse_filter = MOUSE_FILTER_PASS  # a swipe on the line scrolls the list
 	var line := HBoxContainer.new()
 	line.mouse_filter = MOUSE_FILTER_IGNORE
 	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
@@ -254,11 +257,15 @@ func _song_row(chart: PianoChart) -> Button:
 	var title := Label.new()
 	title.text = chart.title
 	title.theme_type_variation = &"OnlineTitle"
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	title.size_flags_stretch_ratio = TITLE_SHARE
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(title)
 	var composer := Label.new()
 	composer.text = chart.composer
 	composer.theme_type_variation = &"OnlineMeta"
 	composer.size_flags_horizontal = SIZE_EXPAND_FILL
+	composer.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(composer)
 	var length := Label.new()
 	length.text = LENGTH_FORMAT % [chart.duration_ms / 60000, chart.duration_ms / 1000 % 60]

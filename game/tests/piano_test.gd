@@ -103,7 +103,9 @@ func _test_menu() -> void:
 	var rows := menu.get_node("%Songs").get_children()
 	check_eq(rows.size(), PianoChart.SONG_IDS.size(), "Every song has a line")
 	check(menu.song_id() == PianoChart.SONG_IDS[0] and menu.difficulty() == &"normal", "The first song at Thường is chosen")
-	check((menu.get_node("Card") as Control).get_global_rect().end.y <= 360.0, "Every song and button fits the screen")
+	check((menu.get_node("Card") as Control).get_global_rect().end.y <= 360.0, "The song list and the buttons fit the screen")
+	var scroll := menu.get_node("%Scroll") as ScrollContainer
+	check(scroll.size.y >= 3 * PianoMenu.ROW_HEIGHT, "and three songs are in sight")
 	check(get_root().gui_get_focus_owner() == rows[0], "and has the keyboard")
 	check_eq(str(menu.board().get_node("%Status").get(&"text")), PianoBoard.OFFLINE, "Offline the leaderboard says scores are not saved")
 	var changes := record(menu.selection_changed)
@@ -118,6 +120,13 @@ func _test_menu() -> void:
 	check_eq(menu.difficulty(), &"easy", "Left lowers it to Dễ")
 	check(changes.size() >= 4 and changes.back() == [PianoChart.SONG_IDS[1], &"easy"], "Every change is announced")
 	check_eq(str(menu.board().get_node("%Subtitle").get(&"text")), "Canon in D · Dễ", "The leaderboard names the song and difficulty")
+	check_eq(str(menu.board().get_node("%Source").get(&"text")), PianoBoard.SOURCE_FORMAT % PianoChart.load_song(PianoChart.SONG_IDS[1]).credit, "and says where the song is from")
+	for step in rows.size():
+		await tap_action(&"ui_down")
+		await ticks(2)
+		if menu.song_id() == PianoChart.SONG_IDS[-1]:
+			break
+	check(menu.song_id() == PianoChart.SONG_IDS[-1] and scroll.get_global_rect().encloses((rows[-1] as Control).get_global_rect()), "The list scrolls down to the last song")
 	var before := gameplay.player.global_position
 	await tap_action(&"toggle_map")
 	await tap_action(&"toggle_bag")

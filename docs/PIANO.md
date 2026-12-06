@@ -11,7 +11,7 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   (hoặc 5 ô chạm lớn, bấm nhiều ngón được) ra Đô Rê Mi Sol La, nên bấm gì cũng hợp tai. Không chấm, không điểm, không ĐRL,
   chỉ người ngồi đàn nghe. Esc hoặc "Về chọn bài" quay lại; thoát là hết tiếng. Dữ liệu vòng đệm:
   `data/minigames/piano/jam_loop.tres` (`PianoJamLoop`).
-- **Giữ nhịp** (nút ở màn Chọn bài, chỉ bài có câu nhạc: Ode và Khát Vọng 20): giai điệu mức Dễ của một câu dồn vào một làn, bấm
+- **Giữ nhịp** (nút ở màn Chọn bài, chỉ bài có câu nhạc: mọi bài trừ Canon và Für Elise): giai điệu mức Dễ của một câu dồn vào một làn, bấm
   **Space** (hay phím làn bất kỳ, hoặc một ô chạm lớn) đúng lúc nốt chạm vạch; bấm đúng thì kêu đúng nốt của bài. Đếm vào 4
   phách (bấm theo lúc đếm không tính), hết câu báo "Đúng nhịp X/Y" và số lần bấm thừa: Tập lại, Câu tiếp, Về chọn bài. Không
   điểm, không BXH, không gửi gì lên server.
@@ -42,17 +42,11 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   hoặc nút; không mở màn piano nào, không phải xếp hàng. Mỗi người vỗ một lần mỗi bài, hiện bong bóng "Vỗ tay!" trên đầu họ.
   Người đàn chỉ thấy tên người vỗ ở màn Kết quả; đàn lại thì thẻ tắt, nên không bị mất nhịp.
 
-## 2. Bốn bài
+## 2. Các bài
 
-| Bài | Độ dài | Nguồn | Giấy phép |
-|---|---|---|---|
-| Ode an die Freude – L. v. Beethoven | 0:38 | Mutopia 528 (`ode.mid`, bản SATB) | Public Domain |
-| Canon in D – J. Pachelbel | 1:44 | Mutopia 1700 (`CanonInD.mid`, bè violin; nguồn Jim Paterson, mfiles.co.uk) | CC BY 3.0 |
-| Für Elise – L. v. Beethoven | 2:10 | Mutopia 931 (`fur_Elise_WoO59.mid`) | Public Domain |
-| Khát Vọng 20 – UIT (điệp khúc) | 0:30 | Bài hát kỷ niệm 20 năm UIT; nốt tách từ bản thu (`khat_vong.mid`) | Chủ dự án xác nhận được phép |
-
-Chi tiết, sha256 và thay đổi so với nguồn: `game/art_source/piano_midi/README.md`. Canon in D phát nhanh gấp 1,6 lần và có thêm
-bè trầm D–A–B–F♯–G–D–G–A **tự mã hóa** (file nguồn không có).
+Nguồn, người chép hoặc kênh đăng, ngày lấy, đoạn dùng, thay đổi và quyền của **từng bài**:
+[NGUON_BAI_HAT.md](../game/art_source/piano_midi/NGUON_BAI_HAT.md) (sinh từ `songs.json`). Bài nào thiếu một mục thì CI báo lỗi.
+Màn Chọn bài cuộn được và hiện dòng "Nguồn: …" của bài đang chọn.
 
 **Ode an die Freude chỉnh tay** (`game/art_source/piano_midi/ode_hand.json`, mã bài `song_ode_to_joy_v2`). Bài chia **4 câu**,
 mỗi câu 4 ô nhịp (A A' B A', 600 ms một phách). Ba mức cùng một giai điệu soprano nhưng đòi kỹ năng khác nhau:
@@ -95,10 +89,15 @@ game/art_source/piano_midi/*.mid + songs.json
   ở đầu phách.
 - Bài chỉnh tay (`hand_chart` trong `songs.json`): file JSON liệt kê câu và từng nốt `[phách, làn, midi]` mỗi mức; công cụ từ chối
   nốt không có trong MIDI hay `added`. Beatmap có thêm `phrases` (`[[start_ms, end_ms], …]`) và `beat_ms`.
+- **Câu nhạc của bài sinh tự động** (`phrase_beats` trong `songs.json`): cứ từng ấy phách là một câu, nên bài mới có Giữ nhịp, Tập câu
+  và Song tấu mà không cần chỉnh tay.
 - Làn theo cao độ: thấp bên trái, cao bên phải.
 - **Tiếng đàn** là tổng hợp cộng (dây hơi lệch tông, tắt dần hai giai đoạn, tiếng búa ngắn), mỗi cao độ dùng trong bài một file WAV mono 22,05 kHz.
   Không có bản thu hay sample của bên thứ ba.
-- Cả hai công cụ có `--check` (chạy trong `assets.yml`). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
+- **Thêm hoặc gỡ bài:** `tools/piano_song.py add` / `remove`. Một lệnh làm hết: chép MIDI (track 1 giai điệu, track 2 bè đệm), ghi
+  `songs.json`, beatmap, mẫu âm còn thiếu, `PianoChart.SONG_IDS` và bảng nguồn; bài không chơi được hoặc thiếu nguồn thì từ chối và không đổi
+  gì. Mẫu âm mới cần mở Godot một lần (`--editor --quit`) để sinh `.import`. Công cụ trên máy chủ dự án (`tool_piano`) gọi lệnh này rồi mở PR.
+- `midi_to_beatmap.py` và `make_piano_samples.py` có `--check` (chạy trong `assets.yml`). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
 
 ## 4. Code
 
@@ -130,7 +129,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 
 ## 5. Test
 
-- `piano_core_test`: đọc 3 beatmap, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
+- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
 - `piano_test`: luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
   hiệu chỉnh và lưu, Đàn dạo (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Giữ nhịp
   (đếm vào, Space và phím làn, bấm thừa, hết câu, câu tiếp, không lưu điểm), Tập câu (đúng câu hụt nhiều nhất,
@@ -142,7 +141,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 - `piano_mail_test`: luật giai điệu, lưu và hết hạn, nâng database schema 7, chỉ bạn bè, chặn, hộp đầy, gửi dồn; ghi → nghe lại →
   gửi lúc bạn offline → bạn vào được báo → nghe → đáp.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
-- Python `tests/test_midi_to_beatmap.py` (9 test, gồm chart chỉnh tay).
+- Python `tests/test_midi_to_beatmap.py` (beatmap, chart chỉnh tay), `tests/test_piano_song.py` (thêm rồi gỡ bài trả lại y như cũ, đủ nguồn).
 
 ## 6. Chơi thử bằng tay
 

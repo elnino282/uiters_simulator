@@ -421,6 +421,15 @@ func _test_piano_touch_conversion() -> void:
 	check(tclose.visible and tclose.size.x >= 44.0 and tclose.size.y >= 44.0, "A23: PianoMenu shows >= 44x44 TouchClose")
 	var played := record(pmenu.play_requested)
 	var row0 := (pmenu.get_node("%Songs") as Node).get_child(0) as Button
+	var row1 := (pmenu.get_node("%Songs") as Node).get_child(1) as Button
+	for down: bool in [true, false]:  # a finger: Godot sends the touch and an emulated click
+		var touch := InputEventScreenTouch.new()
+		touch.position = root.get_final_transform() * row1.get_global_rect().get_center()
+		touch.pressed = down
+		Input.parse_input_event(touch)
+		Input.flush_buffered_events()
+		await ticks(1)
+	check(played.is_empty() and pmenu.song_id() == PianoChart.SONG_IDS[1], "A23: One tap picks a song and does not start it")
 	await _tap_gui(row0.get_global_rect().get_center())
 	await _tap_gui(row0.get_global_rect().get_center())
 	check_eq(played.size(), 1, "A23: Double-tapping a song row starts play")

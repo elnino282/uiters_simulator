@@ -11,6 +11,7 @@ const EMPTY := "Chưa có ai trên bảng"
 const YOU := "Bạn"
 const RANK_FORMAT := "#%d"
 const SUBTITLE_FORMAT := "%s · %s"
+const SOURCE_FORMAT := "Nguồn: %s"
 
 var _board: Dictionary = {}
 
@@ -29,6 +30,12 @@ func show_song(title: String, difficulty_name: String, online: bool) -> void:
 	_show_rows()
 	show_status(LOADING if online else OFFLINE)
 	(%Tabs as Control).visible = online
+
+
+## Where the song is from, under its name; hidden while there is nothing to say.
+func show_source(credit: String) -> void:
+	(%Source as Label).text = SOURCE_FORMAT % credit
+	(%Source as Label).visible = not credit.is_empty()
 
 
 func show_status(text: String) -> void:

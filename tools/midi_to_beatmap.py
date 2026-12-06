@@ -22,13 +22,15 @@ A song with a "hand_chart" (a JSON file next to the MIDI) is arranged by hand in
 phrases and, per difficulty, every note the player hits as [beat, lane, midi] (beats count quarter notes from the
 start of the MIDI, so 13.5 is an eighth note). Each such note must be a note of the MIDI or of the file's "added"
 notes (heard at every difficulty); the backing is every other note, so all difficulties sound the same. Such a chart
-also carries "beat_ms" and "phrases".
+also carries "beat_ms" and "phrases". So does a generated chart whose song has "phrase_beats": a phrase every so many
+beats from the start (a last one shorter than half, or one "easy" has no note in, joins its neighbour).
 
 Chart format 1 (times are integer milliseconds from the start of the music):
   notes   [t_ms, lane 0..6, midi]   what the player hits
   backing [t_ms, midi, velocity]    what the game plays by itself
-  phrases [[start_ms, end_ms], ...] the song's phrases, in order (hand charts only)
-  beat_ms                           the length of a beat at the start (hand charts only)
+  credit                            where the song is from, one short line for the player
+  phrases [[start_ms, end_ms], ...] the song's phrases, in order (only with "hand_chart" or "phrase_beats")
+  beat_ms                           the length of a beat at the start (only with phrases)
 """
 from __future__ import annotations
 
@@ -168,6 +170,20 @@ def build_hand_chart(song: dict, midi: mido.MidiFile, to_ms) -> dict:
     return {"beat_ms": to_ms(tpb), "phrases": phrases, "difficulties": difficulties}
 
 
+def even_phrases(starts_ms: list[int], duration_ms: int, easy_ms: list[int]) -> list[list[int]]:
+    """Phrases from the possible starts: the last is not shorter than half, each holds at least one time of `easy_ms`."""
+    half = starts_ms[1] / 2
+    bounds = [start for start in starts_ms if start == 0 or start <= duration_ms - half] + [duration_ms]
+    phrases: list[list[int]] = []
+    for end in bounds[1:]:
+        start = phrases[-1][1] if phrases else 0
+        if any(start <= t < end for t in easy_ms):
+            phrases.append([start, end])
+        elif phrases:
+            phrases[-1][1] = end
+    return phrases
+
+
 def build_chart(song: dict) -> dict:
     midi = mido.MidiFile(str(SOURCE_DIR / song["midi"]))
     tempos = tempo_map(midi)
@@ -215,6 +231,7 @@ def build_chart(song: dict) -> dict:
         "composer": song["composer"],
         "source": song["source"],
         "license": song["license"],
+        "credit": song["credit"],
         "lead_in_ms": song.get("lead_in_ms", 2000),
         "duration_ms": duration_ms,
     }
@@ -245,6 +262,11 @@ def build_chart(song: dict) -> dict:
                 last_double = note["t"]
             notes.sort()
         difficulties[name] = {"notes": notes, "backing": [list(note) for note in rest]}
+    if "phrase_beats" in song:
+        easy_ms = [note[0] for note in difficulties["easy"]["notes"]]
+        step = tpb * song["phrase_beats"]
+        starts_ms = [to_ms(index * step) for index in range(last_tick // step + 2)]
+        head |= {"beat_ms": to_ms(tpb), "phrases": even_phrases(starts_ms, duration_ms, easy_ms)}
     return head | {"difficulties": difficulties}
 
 
