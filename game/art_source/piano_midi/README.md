@@ -28,5 +28,5 @@ Thay đổi so với nguồn (ghi theo yêu cầu của CC BY):
   rõ tên tác giả (file không ghi), nên trong game hiện "UIT".
 - **Cách tách nốt:** tách giọng hát khỏi bản thu bằng demucs, lấy phần giữa hai kênh, dò cao độ và lúc bật âm trên ba lần điệp khúc rồi
   lấy trung bình; nhịp 135 BPM và hợp âm Bm – G – D – A lấy từ bè đệm. Đo lại 38 nốt của một lượt điệp khúc, trung bình
-  sáu lần hát: 32 nốt trùng cao độ mạnh nhất của bản thu; các nốt lệch là chỗ ca sĩ luyến. Chưa ai nghe so lại với bản gốc.
+  sáu lần hát: 32 nốt trùng cao độ mạnh nhất của bản thu; các nốt lệch là chỗ ca sĩ luyến. Chủ dự án nghe so với bản gốc ngày 2026-12-07 và nhận ra bài.
 - **Tự soạn:** bè tay trái, các nốt thấp của hợp âm, hợp âm kết. Phím người chơi đánh chỉnh tay trong `khat_vong_hand.json`.

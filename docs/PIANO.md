@@ -159,8 +159,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 - **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
   Danh sách kiểm tay: [PLAYTEST.md](PLAYTEST.md), mục "Kiểm tra trên điện thoại thật", dòng Piano.
 - **Nghe ba mức Ode chỉnh tay:** cần chủ dự án nghe xem ba mức có còn nhận ra cùng một bài và đúng kỹ năng mong muốn không.
-- **Nghe Khát Vọng 20:** nốt do máy tách từ bản thu nên có thể sai vài chỗ (nhất là chỗ ca sĩ luyến); cần chủ dự án nghe và chỉ chỗ
-  sai. Sửa trong `make_khat_vong.py` và `khat_vong_hand.json` rồi chạy lại pipeline §3. Chưa rõ tên tác giả bài hát.
+- **Khát Vọng 20:** chủ dự án nghe và nhận ra bài (2026-12-07). Nốt do máy tách nên còn có thể lệch ở chỗ ca sĩ luyến; sửa trong
+  `make_khat_vong.py` và `khat_vong_hand.json` rồi chạy lại pipeline §3. Chưa rõ tên tác giả bài hát; ba mức chưa ai chơi thử.
 - Glyph "ü" cho font.
 - Bảng BXH đặt trong thế giới cạnh đàn (GDD) chưa có; BXH hiện ở màn chọn bài và màn kết quả.
 - Bản cảm ứng (`PianoTouchHud`) chưa thử trên điện thoại thật: xem [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra trên điện thoại thật".
