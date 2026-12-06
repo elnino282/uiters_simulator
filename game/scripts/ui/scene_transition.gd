@@ -106,4 +106,4 @@ func _set_coverage(step: int) -> void:
 	_top.position = Vector2.ZERO
 	_top.size = Vector2(area.x, h)
 	_bottom.position = Vector2(0.0, area.y - h)
-	_bottom.size = Vector2(area.x, area.y - (area.y - h))
+	_bottom.size = Vector2(area.x, h)

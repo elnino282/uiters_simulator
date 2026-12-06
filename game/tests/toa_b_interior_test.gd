@@ -141,6 +141,10 @@ func _test_floor_g_layout() -> void:
 		check(car != null and car.collision_layer == WALLS, "Parked car %s present with collision" % car_name)
 		check(car_sprite != null and car_sprite.texture.get_height() > car_sprite.texture.get_width() and car_shape.size.y > car_shape.size.x,
 				"Parked car %s is oriented vertically" % car_name)
+		# Top-down art: the car's whole plan is solid, so the player cannot walk through its bonnet.
+		var plan := car_sprite.texture.get_image().get_used_rect()
+		check(car_shape.size.y >= plan.size.y * 0.9 and car_shape.size.x >= plan.size.x * 0.85,
+				"Parked car %s collides over its drawn plan (%s for %s)" % [car_name, car_shape.size, plan.size])
 
 	# ONLY TWO exits back to campus: ExitCampusFront (RIGHT door at x=1208 opposite Elevator 1) & ExitCampusBack (LEFT door at x=496 opposite Elevator 3).
 	var campus_exits := facade.exits.filter(func(d: LevelExit) -> bool: return d.target_level == &"level_campus")

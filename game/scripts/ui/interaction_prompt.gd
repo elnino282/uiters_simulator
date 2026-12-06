@@ -56,7 +56,8 @@ func _ready() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not visible or _leaving:
+	# A tap arrives as a touch and again as an emulated mouse click: take the touch only, once per tap.
+	if not visible or _leaving or event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
 			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT

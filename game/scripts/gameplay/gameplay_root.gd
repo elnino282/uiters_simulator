@@ -188,8 +188,8 @@ func _on_prompt_clicked() -> void:
 
 
 func _on_dialogue_choice_made(index: int, _choice: DialogueChoice) -> void:
-	if is_instance_valid(_active_target) and _active_target.has_method(&"on_dialogue_choice"):
-		_active_target.call(&"on_dialogue_choice", index)
+	if is_instance_valid(_active_target):
+		_active_target.on_dialogue_choice(index)
 
 
 func set_transition_locked(locked: bool) -> void:

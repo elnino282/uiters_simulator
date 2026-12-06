@@ -65,7 +65,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/interior_presence_test.gd | Shar
 suite | 4 | --fixed-fps 60 --script res://tests/classroom_room_test.gd | Classroom room (PD-067, C1)
 suite | 3 | --fixed-fps 60 --script res://tests/toa_c_floors_test.gd | Tòa C floors (T1 lobby, doors, stairs up, walk, camera, journey through the shell, server placement, PD-090)
 suite | 3 | --fixed-fps 60 --script res://tests/toa_c_upper_floors_test.gd | Tòa C upper floors (T2, T3: stairs, walk, markers, camera, climb through the shell, server placement, PD-090)
-suite | 4 | --fixed-fps 60 --script res://tests/toa_b_interior_test.gd | Tòa B interior (Floor G order, PCCC, CCTV guard, cars, two campus exits, Floor 1 placeholder, O key/click, curtain transition, confirm up, PD-091)
+suite | 4 | --fixed-fps 60 --script res://tests/toa_b_interior_test.gd | Tòa B interior (Floor G order, PCCC, CCTV guard, cars, two campus exits, closed Floor 1, O key/click, curtain transition, confirm up, PD-091)
 suite | 1 | --script res://tests/classroom_core_test.gd | Classroom core (rules, schedule, questions, bots, PD-067, C2)
 suite | 1 | --script res://tests/classroom_session_test.gd | Classroom session (seats, lobby, NPCs, round 1, PD-067, C3)
 suite | 13 | --fixed-fps 60 --script res://tests/classroom_online_test.gd | Classroom online (sit, lesson, HUD, get up, PD-067, C3)
