@@ -516,7 +516,8 @@ above the virtual keyboard; `MobilePlatform` (static, no autoload) handles Andro
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
 display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
 `CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`, and minigame HUDs including
-`PianoTouchHud`'s pause button without shifting its centered note pad). `InteractionPrompt` keeps its 19 px visual
+`PianoTouchHud`'s pause button without shifting its centered note pad; an anchored chip moves by the inset and keeps
+its current size, so the folded quest chip and the clock's status line keep their own width). `InteractionPrompt` keeps its 19 px visual
 bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile. On Android without `--dev-login`
 or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline` fallback inside the `StudentCard`
 layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released

@@ -88,17 +88,27 @@ static func apply_full_rect_safe_area(control: Control, insets: Dictionary) -> v
 
 
 ## Translates an edge-anchored Control by `insets` without resizing it (`h_sign`: +1 left, -1 right, 0 none;
-## `v_sign`: +1 top, -1 bottom, 0 none), always computed from its original scene offsets.
+## `v_sign`: +1 top, -1 bottom, 0 none). The anchored edge is computed from its original scene offset so resizes
+## never accumulate; the other edge keeps the Control's current extent, because some chips size themselves (the
+## quest card folds to a chip, the clock grows with its status line). An axis with sign 0 is left untouched.
 static func apply_anchored_safe_area(control: Control, insets: Dictionary, h_sign: int, v_sign: int) -> void:
 	if control == null:
 		return
 	var base := _base_offsets(control)
-	var dx := float(insets.get("left", 0.0)) if h_sign > 0 else (-float(insets.get("right", 0.0)) if h_sign < 0 else 0.0)
-	var dy := float(insets.get("top", 0.0)) if v_sign > 0 else (-float(insets.get("bottom", 0.0)) if v_sign < 0 else 0.0)
-	control.offset_left = float(base[0]) + dx
-	control.offset_right = float(base[2]) + dx
-	control.offset_top = float(base[1]) + dy
-	control.offset_bottom = float(base[3]) + dy
+	var width := control.offset_right - control.offset_left
+	var height := control.offset_bottom - control.offset_top
+	if h_sign > 0:
+		control.offset_left = float(base[0]) + float(insets.get("left", 0.0))
+		control.offset_right = control.offset_left + width
+	elif h_sign < 0:
+		control.offset_right = float(base[2]) - float(insets.get("right", 0.0))
+		control.offset_left = control.offset_right - width
+	if v_sign > 0:
+		control.offset_top = float(base[1]) + float(insets.get("top", 0.0))
+		control.offset_bottom = control.offset_top + height
+	elif v_sign < 0:
+		control.offset_bottom = float(base[3]) - float(insets.get("bottom", 0.0))
+		control.offset_top = control.offset_bottom - height
 
 
 static func _base_offsets(control: Control) -> Array:
