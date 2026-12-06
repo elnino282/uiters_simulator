@@ -57,6 +57,7 @@ suite | 4 | --script res://tests/badminton_ai_test.gd | Badminton computer playe
 suite | 7 | --script res://tests/badminton_balance_test.gd | Badminton balance, computer against computer (PD-074)
 suite | 3 | --fixed-fps 60 --script res://tests/badminton_prototype_test.gd | Badminton playtest scene (keys, flow, records, feel; PD-074)
 suite | 3 | --fixed-fps 60 --script res://tests/badminton_campus_test.gd | Badminton on campus (courts, entry, menus, match, result, server score; PD-074)
+suite | 1 | --fixed-fps 60 --script res://tests/badminton_touch_test.gd | Badminton touch controls (HUD, layout, real InputMap driving, anti-stuck release, PC parity; PD-068/PD-074)
 suite | 1 | --script res://tests/basketball_core_test.gd | Basketball core (G6a)
 suite | 1 | --script res://tests/shot_camera_test.gd | Ném bóng camera (G6a)
 suite | 3 | --fixed-fps 60 --script res://tests/shootout_test.gd | Ném bóng (G6a)

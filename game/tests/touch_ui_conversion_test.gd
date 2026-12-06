@@ -391,6 +391,12 @@ func _test_shootout_and_versus_menus() -> void:
 	check(not (how_to.get_node("Panel/Rows/Columns") as Control).visible, "A20: VersusHowTo shows no keys on touch")
 	check((how_to.get_node("%AndroidColumns") as Control).visible, "A20: AndroidColumns shows mini diagram")
 	check(how_to.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null, "A20: MiniLayout diagram exists")
+	how_to.android_enabled = false
+	how_to.setup(true)
+	how_to.set_touch_enabled(true)
+	await ticks(2)
+	check((how_to.get_node("%TouchSoon") as Control).visible and not (how_to.get_node("%Start") as Control).visible,
+			"VersusHowTo fallback hides Start and shows TouchSoon when android_enabled = false")
 	how_to.get_parent().free()
 
 	var vtouch := await _mount_control("res://scenes/minigames/basketball/versus_touch_hud.tscn") as VersusTouchHud
