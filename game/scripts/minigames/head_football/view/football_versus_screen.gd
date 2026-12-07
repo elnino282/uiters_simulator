@@ -142,6 +142,7 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	pitch.bind(sim, true, reduced)
 	hud.reduced_motion = reduced
 	sim.contact.connect(_on_contact)
+	sim.touched.connect(_on_touched)
 	team_looks = looks
 	hud.setup(VersusArt.new(), FEEL, looks, level_label)
 	(hud.get_node("%RedChip") as Label).text = "XANH"
@@ -325,9 +326,6 @@ func _on_contact(kind: StringName, seat: int) -> void:
 			_kick_missed[seat] = not (sim.goal_ahead(120) >= 0 and sim._ahead_defender == 1 - seat)
 			if not _kick_missed[seat]:
 				stats[seat].on_target += 1
-		&"head":
-			if seat >= 0:
-				stats[seat].headers += 1
 		&"save":
 			if seat >= 0:
 				stats[seat].saves += 1
@@ -345,6 +343,11 @@ func _on_contact(kind: StringName, seat: int) -> void:
 			hud.show_banner(goal_line() if late.is_empty() else late)
 			if not late.is_empty():
 				pitch.celebrate_late_goal()
+
+
+func _on_touched(kind: StringName, seat: int) -> void:
+	if kind == &"head" and seat >= 0:
+		stats[seat].headers += 1
 
 
 func goal_line() -> String:

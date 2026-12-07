@@ -19,10 +19,14 @@ minigame 20 ĐRL/ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Bóng đá có 
 bàn trong một trận.
 
 **Thử một cú sút:** bóng lăn tới chân, hậu vệ đứng sau lưng, không có máy làm mẫu. Cứ bấm S (hoặc nút **Sút**) khi thấy
-mũi tên ngắm là bóng vào; hụt thì bóng trở lại sau khoảng 1/4 giây. Ghi bàn xong có nút **Vào trận 60 giây** (mức Dễ).
-Không lưu lên server nên không có ĐRL.
+mũi tên ngắm là bóng vào; hụt thì bóng trở lại sau khoảng 1/4 giây. Ghi bàn xong có nút **Vào trận 60 giây** (mức Dễ,
+được chọn sẵn) và **Tập thêm 2 bài**. Không lưu lên server nên không có ĐRL.
 
-**Học chơi** (2 chương, 8 bài): Cơ bản (sút căng, hất bổng qua người, đánh đầu, đệm bóng) và Nâng cao (vô-lê, móc bóng, Siêu sút, cứu thua). Mỗi bài cho máy làm mẫu trước (Enter bỏ qua), rồi tới lượt bạn; trượt ba lần thì hiện mẹo. Sút hụt từ hai lần liên tiếp thì nhắc **Đợi bóng rơi** (bóng cao hơn tầm chân) hoặc **Tiến gần bóng** (trừ bài móc bóng). Esc mở pause của bài (Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát). Chương đã xong được nhớ trên máy.
+**Tập thêm 2 bài** (tùy chọn): **Sút dưới xà** (bóng nảy sát người ở khoảng giữa sân và khung: sút khi bóng còn cao thì vọt xà,
+đợi bóng rơi hoặc lùi nửa bước thì vào) và **Cứu bóng sát xà** (như bài cứu thua của Học chơi). Luật như trong trận, máy làm
+mẫu trước; hỏng thì bóng trở lại sau khoảng 1/4 giây. Cũng không có ĐRL.
+
+**Học chơi** (2 chương, 8 bài): Cơ bản (sút căng, hất bổng qua người, đánh đầu, đệm bóng) và Nâng cao (vô-lê, móc bóng, Siêu sút, cứu thua). Mỗi bài cho máy làm mẫu trước (Enter bỏ qua), rồi tới lượt bạn; trượt ba lần thì hiện mẹo. Sút hụt từ hai lần liên tiếp thì nhắc **Đợi bóng rơi** (bóng cao hơn tầm chân) hoặc **Tiến gần bóng** (trừ bài móc bóng). Đến lượt bạn, khi bóng vào tầm sút thì cạnh bóng có chữ báo cú sẽ bay thế nào: **Sút căng**, **Bóng bổng** (góc trên 30°) hoặc **Có thể bật biên** (bóng sẽ đập biên phía trên xà); trận thật không có chữ này. Esc mở pause của bài (Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát). Chương đã xong được nhớ trên máy.
 
 Âm thanh: nhạc nền và tiếng khán giả như bóng rổ, khán giả căng lên ở cuối trận khi tỉ số sát nút.
 
@@ -48,7 +52,12 @@ Cân bằng "sút là chính" (luật B/C; luật A, Classic, giữ nguyên):
   cỏ ×0,5 (`ground_rebound`).
 - Cửa sổ chân chạm bóng khi sút: 6 tick. Bấm S đúng lúc bóng chạm đầu mà bóng còn trong tầm chân thì là sút, không phải
   đánh đầu.
-- Số đo máy đấu máy (120 trận mỗi cặp): Vừa đấu Vừa có 40 % bàn từ cú sút và 27 % bàn đánh đầu; Khó đấu Dễ 48 % và
+- Móc bóng đập biên phía trên khung mình đang tấn công thì bật về ×0,5 (`bicycle_wall_rebound`) thay vì ×0,74, để cú
+  móc không dội hết sân thành phản lưới. Móc bóng giữa sân, biên nhà, trần, xà và các cú khác giữ nguyên; phản lưới thật
+  vẫn tính. **Số tạm**, chờ người chơi tay A/B: người chơi giả lập bằng script (6 kiểu bấm, 3 mức, 2 phía, 216 trận) có
+  phản lưới do móc bóng giảm từ 224 xuống 48, bàn thắng nhờ móc bóng gần như không đổi (2 128 và 2 149). Trong sân thử
+  bật **Móc bóng bật biên: như cũ** để so sánh.
+- Số đo máy đấu máy (120 trận mỗi cặp): Vừa đấu Vừa có 40 % bàn từ cú sút và 28 % bàn đánh đầu; Khó đấu Dễ 48 % và
   26 %. Phần còn lại là phản lưới (khoảng 20–30 %) và bàn chạm thân.
 
 Chuyển động và khung thành:
@@ -90,10 +99,11 @@ Lõi trận xử lý những tình huống hai người cùng tranh một quả 
 | Bóng kẹt trên xà, sát tường hoặc giữa người với khung | Sau 75 tick (1,25 giây) bóng tự nảy ra giữa sân, có lời hô BÓNG KẸT! | Nhảy ép bóng vào góc trên xà |
 | Chạy vào bóng trên cỏ | Bóng lăn trước chân (dắt bóng), không văng đi | Giữ phím chạy về phía bóng |
 | Một người rơi xuống đầu người kia | Người ở trên bật nhẹ lên (DẬM ĐẦU!); không ai bị đẩy ngang quá 6 px mỗi tick | Nhảy lên rồi rơi đúng đầu đối thủ |
-| Hai cú sút ngược hướng chạm bóng cùng lúc (cùng sút thường hoặc cùng Siêu sút) | Không ai thắng: hai người văng ra, bóng bổng qua đầu về nửa sân rộng hơn, ngoài tầm sút của cả hai; 16 tick sau mới sút lại được. Ngay vạch giữa sân thì mỗi lần bóng đổi sang một bên. Có lời hô TRANH CHẤP! và không tính cú sút cho ai | Hai người đứng hai bên bóng, bấm sút cùng lúc |
-| Sút bóng vào người đối phương đang ép sát, bóng dội qua lại giữa hai thân | Tranh chấp như trên, bóng không rung tại chỗ và không cộng dồn "Cứu thua" | Hai người cùng giữ phím chạy vào nhau và bấm sút lệch nhịp |
+| Hai cú sút ngược hướng chạm bóng cùng lúc (cùng sút thường hoặc cùng Siêu sút) | Không ai thắng: hai người văng ra, bóng bổng qua đầu về nửa sân rộng hơn, ngoài tầm sút của cả hai; 16 tick sau mới sút lại được, và phải bấm lại (giữ phím hay đang lấy đà đều không tự thành cú sút). Ngay vạch giữa sân thì mỗi lần bóng đổi sang một bên. Có lời hô TRANH CHẤP! và không tính cú sút cho ai | Hai người đứng hai bên bóng, bấm sút cùng lúc |
+| Sút bóng vào người đối phương đang ép sát, bóng dội qua lại giữa hai thân | Từ lần thứ ba bóng đổi người mà chưa thoát ra (chưa đi ngang quá 24 px) thì thành tranh chấp như trên, không cộng dồn "Cứu thua". Bóng chỉ bật một thân rồi thoát thì đá tiếp; ai đang lấy đà thì cú đó được chạm bóng trước | Hai người cùng giữ phím chạy vào nhau và bấm sút lệch nhịp |
 | Siêu sút và sút thường chạm bóng cùng lúc | Siêu sút thắng và được ghi công (cú sút, Siêu sút, bàn thắng); đối phương chạm bóng sau đó thì tính như thường | Bản C có Siêu sút, hai người cùng sút một quả |
 | Hết giờ khi bóng đang bay vào khung | Trận kết thúc ngay, bóng vào lưới sau đó không tính | Sút xa ở giây cuối |
+| Bóng nằm trên đầu hay ép vào người nhiều tick liền | Tính một lần đánh đầu (hoặc chạm người) và một tiếng; bóng rời ra hơn 6 tick rồi quay lại, hoặc có cú sút, mới là lần mới | Đội bóng trên đầu rồi nhảy |
 | Đánh đầu hoặc chặn cú sút đang bay vào khung mình | Lời hô CỨU THUA! và tiếng "ồ" | Bài **Cứu bóng sát xà** |
 
 Phần trình diễn có ở trận trên campus và bản C:

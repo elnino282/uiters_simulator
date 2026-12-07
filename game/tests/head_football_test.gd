@@ -15,6 +15,8 @@ func run_tests() -> void:
 			_mirror(mode, setup)
 	_jump_and_shot_timing()
 	_headers()
+	_touch_phases()
+	_overhead_off_the_wall()
 	_frames_and_goals()
 	_decisive_cases()
 	_rolling_and_bounce()
@@ -101,6 +103,116 @@ func _headers() -> void:
 	sim.velocity = Vector2(0, 160)
 	sim.step(0, 0)
 	check(absf(sim.ball.x - 320) < 0.01 and sim.velocity.y < 0, "Simultaneous headers have no seat priority")
+
+
+## However long the ball stays with a player it is one header; once it has got away, the next one is another.
+func _touch_phases() -> void:
+	for seat in 2:
+		var sim := FootballMatch.new(Mode.WOW)
+		var physical := record(sim.contact)
+		var counted := record(sim.touched)
+		var p := sim.players[seat]
+		# The ball comes down on the head again and again, at most two ticks apart.
+		for tick in 12:
+			if tick % 3 == 0:
+				sim.ball = p.head() + Vector2(3, -FootballMatch.HEAD - FootballMatch.BALL + 1)
+				sim.velocity = Vector2(0, 120)
+			sim.step(0, 0)
+		check(physical.filter(func(e: Array) -> bool: return e[0] == &"head").size() >= 4,
+				"The head meets the ball on many steps (seat %d, %s)" % [seat, physical])
+		check_eq(counted, [[&"head", seat]], "A ball that stays on the head is one header (seat %d)" % seat)
+		# Up and away, then down on it again.
+		for tick in 20:
+			sim.ball = Vector2(320, 60)
+			sim.velocity = Vector2.ZERO
+			sim.step(0, 0)
+		sim.ball = p.head() + Vector2(3, -FootballMatch.HEAD - FootballMatch.BALL + 1)
+		sim.velocity = Vector2(0, 120)
+		sim.step(0, 0)
+		check_eq(counted, [[&"head", seat], [&"head", seat]], "Gone and back is a second header (seat %d)" % seat)
+		# Headed, then straight into the body: each once.
+		for tick in 4:
+			sim.ball = p.feet + Vector2(p.side * (FootballMatch.BODY + FootballMatch.BALL - 1), -30)
+			sim.velocity = Vector2(-p.side * 300, 0)
+			sim.step(0, 0)
+		check_eq(counted.slice(2), [[&"body", seat]], "Against the body it is one more touch (seat %d)" % seat)
+	# A kick and a new serve each start afresh.
+	var sim := FootballMatch.new(Mode.WOW)
+	sim._tell(3, FootballMatch.TOUCH_HEAD)
+	check(not sim._tell(2, FootballMatch.TOUCH_HEAD), "Credited once")
+	sim._serve()
+	check(sim._tell(2, FootballMatch.TOUCH_HEAD), "A new serve starts afresh")
+	for tick in 12:
+		sim.ball = sim.players[0].boot()
+		sim.velocity = Vector2.ZERO
+		sim.step(Keys.KICK, 0)
+		if sim.players[0].hit:
+			break
+	check(sim._tell(2, FootballMatch.TOUCH_HEAD), "So does a kick")
+
+
+## An overhead kick that flies into the wall above the goal it attacks comes off it softly; nothing else does.
+func _overhead_off_the_wall() -> void:
+	var params := FootballMatch.PARAMS
+	check(params.bicycle_wall_rebound < params.rebound, "The wall takes more out of an overhead kick")
+	# [rules, the kicker, what it was, which wall (1: the right one), the ball's height, the share of the speed kept].
+	var cases := []
+	for seat in 2:
+		var ahead := 1 if seat == 0 else -1
+		cases.append([Mode.WOW, seat, &"bicycle", ahead, 120.0, params.bicycle_wall_rebound, "off the wall above their goal"])
+		cases.append([Mode.HYBRID, seat, &"bicycle", ahead, 120.0, params.bicycle_wall_rebound, "in rules B"])
+		cases.append([Mode.WOW, seat, &"bicycle", -ahead, 120.0, params.rebound, "off the wall above the own goal"])
+		cases.append([Mode.WOW, -1, &"bicycle", ahead, 120.0, params.rebound, "that nobody kicked"])
+		cases.append([Mode.CLASSIC, seat, &"bicycle", ahead, 120.0, params.rebound, "in Classic"])
+		for style: StringName in [&"volley", &"super", &"head"]:
+			cases.append([Mode.WOW, seat, style, ahead, 120.0, params.rebound, "that is a %s" % style])
+	for case: Array in cases:
+		var sim := FootballMatch.new(case[0], Setup.MATCH, false, true)
+		sim.ball = Vector2(320 + case[3] * 300, case[4])
+		sim.velocity = Vector2(case[3] * 400, 0)
+		sim.last_touch = case[1]
+		sim.touch_style = case[2]
+		for tick in 6:
+			sim.step(0, 0)
+		var kept: float = -sim.velocity.x * case[3] / 400.0
+		check(absf(kept - case[5]) < 0.02, "Off the wall, the ball of seat %d %s keeps %.2f (%.2f)" % [case[1], case[6], case[5], kept])
+	for seat in 2:
+		# In mid-pitch the overhead kick is as strong as ever.
+		var sim := FootballMatch.new(Mode.WOW)
+		var p := sim.players[seat]
+		sim.ball = p.head() + Vector2(0, -30)
+		p.move = &"bicycle"
+		var speed := sim._kick_velocity(p).length()
+		check(speed >= params.kick_speed * params.bicycle_power, "An overhead kick keeps its power (seat %d, %.0f)" % [seat, speed])
+		# It can still go into the kicker's own goal.
+		sim.ball = Vector2(40 if seat == 0 else 600, 250)
+		sim.velocity = Vector2(-300 if seat == 0 else 300, 0)
+		p.feet.x = 320
+		sim.last_touch = seat
+		sim.touch_style = &"bicycle"
+		for tick in 10:
+			if sim.phase == Phase.LIVE:
+				sim.step(0, 0)
+		check(sim.own_goal and sim.score[1 - seat] == 1, "A real own goal still counts (seat %d)" % seat)
+		# The look-ahead knows the softer wall.
+		var ahead := 1 if seat == 0 else -1
+		var seen := []
+		for style: StringName in [&"bicycle", &"volley"]:
+			var shot := FootballMatch.new(Mode.WOW)
+			shot.ball = Vector2(320 + ahead * 280, 80)
+			shot.velocity = Vector2(ahead * 640, 0)
+			shot.last_touch = seat
+			shot.touch_style = style
+			var told := shot.goal_ahead(240)
+			var took := -1
+			for tick in 240:
+				shot._advance_ball(false)
+				if shot.phase == Phase.GOAL:
+					took = tick
+					break
+			check_eq(told, took, "goal_ahead matches the flight of a %s (seat %d)" % [style, seat])
+			seen.append(took)
+		check(seen[0] != seen[1], "and the two balls fly differently (seat %d, %s)" % [seat, seen])
 
 
 func _frames_and_goals() -> void:
@@ -605,6 +717,13 @@ func _screen_flow() -> void:
 	await ticks(60)
 	check(screen.ai != null and screen.ai.params.level_id == &"normal" and not is_equal_approx(screen.sim.players[1].feet.x, rival),
 			"P2: máy Vừa puts the computer on seat 2 of the playtest")
+	check(screen.sim.params == FootballMatch.PARAMS, "The playtest plays the campus tuning")
+	screen.show_setup()
+	screen.old_wall.button_pressed = true
+	screen.start()
+	check(screen.sim.params.bicycle_wall_rebound == FootballMatch.PARAMS.rebound
+			and FootballMatch.PARAMS.bicycle_wall_rebound < FootballMatch.PARAMS.rebound,
+			"Móc bóng bật biên: như cũ tries the old wall and leaves the tuning alone")
 	screen.free()
 
 
@@ -699,6 +818,7 @@ func _contested() -> void:
 	_super_credit()
 	_kick_clash()
 	_jammed_kicks()
+	_after_a_clash()
 
 
 ## A Super that meets the ball in the very same instant as the other's plain kick is that player's touch, and the next
@@ -756,6 +876,65 @@ func _jammed_kicks() -> void:
 					check(saves <= 4, "A jam is not a string of saves (%s: %d)" % [label, saves])
 
 
+## Thrown back from a clash, nobody's boot meets the ball unless they press again. A kick under way is never cut short,
+## and a kick that comes off a body and gets away is no clash.
+func _after_a_clash() -> void:
+	var clashes := 0
+	var unpressed := PackedStringArray()
+	var cut := PackedStringArray()
+	for mode: FootballMatch.VariantMode in [Mode.CLASSIC, Mode.HYBRID, Mode.WOW]:
+		for seat in 2:
+			for gap: float in [44.0, 56.0, 80.0]:
+				for height: float in [8.0, 24.0, 40.0]:
+					# The other player: no kick, a kick, or a Super wound up before.
+					for other: Array in [[0, 0], [Keys.KICK, 2], [Keys.KICK, 5], [Keys.SUPER, -20], [Keys.SUPER, -12], [Keys.SUPER, -5]]:
+						var sim := FootballMatch.new(mode, Setup.MATCH, false, mode == Mode.WOW)
+						sim.players[0].feet.x = 120.0 - gap / 2.0
+						sim.players[1].feet.x = 120.0 + gap / 2.0
+						sim.ball = Vector2(120, FootballMatch.FLOOR - height)
+						var events := record(sim.contact)
+						var label := "mode %d seat %d gap %d height %d other %s" % [mode, seat, gap, height, other]
+						var clashed := false
+						for tick in 80:
+							var keys := PackedInt32Array([0, 0])
+							if tick >= 24:
+								keys[0] |= Keys.RIGHT
+								keys[1] |= Keys.LEFT
+							if tick == 24:
+								keys[seat] |= Keys.KICK
+							if tick == 24 + int(other[1]):
+								keys[1 - seat] |= int(other[0])
+							var pending := [sim.players[0].kick_pending(), sim.players[1].kick_pending()]
+							events.clear()
+							sim.step(keys[0], keys[1])
+							if clashed and events.any(func(e: Array) -> bool: return e[0] == &"kick"):
+								unpressed.append(label)
+							if not clashed and sim.players[0].stun > 0:
+								clashed = true
+								clashes += 1
+								# A kick that was still to meet the ball met it on this tick, or there was none.
+								if sim._ball_strikes == 0 and (pending[0] or pending[1]):
+									cut.append(label)
+	check(clashes > 100, "Kicks run into each other clash (%d)" % clashes)
+	check(unpressed.is_empty(), "After a clash no boot meets the ball without a press: %s" % [unpressed.slice(0, 3)])
+	check(cut.is_empty(), "A kick under way is not cut short by a clash: %s" % [cut.slice(0, 3)])
+	for mode: FootballMatch.VariantMode in [Mode.CLASSIC, Mode.HYBRID]:
+		for seat in 2:
+			var side := 1 if seat == 0 else -1
+			for gap: float in [70.0, 90.0, 130.0]:
+				var sim := FootballMatch.new(mode)
+				var me := sim.players[seat]
+				me.feet.x = 320.0 - side * gap / 2.0
+				sim.players[1 - seat].feet.x = 320.0 + side * gap / 2.0
+				sim.ball = Vector2(me.feet.x + side * 24.0, FootballMatch.FLOOR - 24)
+				var events := record(sim.contact)
+				for tick in 60:
+					var press := Keys.KICK if tick == 0 else 0
+					sim.step(press if seat == 0 else 0, press if seat == 1 else 0)
+				check(events.any(func(e: Array) -> bool: return e[0] == &"kick") and not events.has([&"scramble", -1])
+						and sim.players[0].stun == 0, "A kick off a body that gets away is no clash (mode %d seat %d gap %d)" % [mode, seat, gap])
+
+
 ## Two players 60 px apart on the grass with the ball between them at `x`.
 func _facing(mode: FootballMatch.VariantMode, x: float, super_shot: bool = false) -> FootballMatch:
 	var sim := FootballMatch.new(mode, Setup.MATCH, false, super_shot)
@@ -789,8 +968,7 @@ func _kick_clash() -> void:
 						apart = sim.players[0].feet.x - sim.players[1].feet.x
 					if clashed_at >= 0 and tick == clashed_at + 10:
 						apart += sim.players[1].feet.x - sim.players[0].feet.x
-					if clashed_at >= 0 and sim.players.any(func(p: FootballPlayer) -> bool:
-							return p.swing == 0 or not p.hit):
+					if clashed_at >= 0 and tick > clashed_at and sim.players.any(func(p: FootballPlayer) -> bool: return p.stun == 0):
 						reached = reached or sim._in_kick_reach(sim.players[0]) or sim._in_kick_reach(sim.players[1])
 					moved = maxf(moved, absf(sim.ball.x - x))
 				check(clashed_at >= 0 and clashes.call() == 1, "Kicks in step clash once (%s: %d)" % [label, clashes.call()])

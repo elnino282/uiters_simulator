@@ -185,6 +185,13 @@ func _test_match() -> void:
 	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "A kick that scores counts as on target")
 	screen._on_contact(&"goal", 1)
 	check_eq(int(screen.stats[1].on_target), int(kept.on_target) + 1, "It counts once")
+	# A header is counted once while the ball stays on the head.
+	var headers := int(screen.stats[0].headers)
+	sim.contact.emit(&"head", 0)
+	check_eq(int(screen.stats[0].headers), headers, "A collision step is not a header by itself")
+	sim.touched.emit(&"head", 0)
+	check_eq(int(screen.stats[0].headers), headers + 1, "The touch is")
+	screen.stats[0].headers = headers
 	# A ball the player puts into their own goal scores for the computer and counts as the player's own goal.
 	var mine_before := int(screen.stats[0].own_goals)
 	var own := [sim.own_goal, sim.scorer]
@@ -355,6 +362,15 @@ func _test_smooth_motion() -> void:
 	check(view.hold == 0 and view.shake > 0, "An ordinary kick shakes the pitch without freezing it")
 	view._on_contact(&"save", 0)
 	check(view.hold > 0, "A save still holds the picture for a beat")
+	# A header sounds once while the ball stays on the head, however often they collide.
+	view.hold = 0
+	view.audio.played.clear()
+	for tick in 12:
+		if tick % 3 == 0:
+			view.sim.ball = view.sim.players[0].head() + Vector2(3, -FootballMatch.HEAD - FootballMatch.BALL + 1)
+			view.sim.velocity = Vector2(0, 120)
+		view.sim.step(0, 0)
+	check_eq(view.audio.played.count(&"head"), 1, "A ball held on the head sounds once (%s)" % [view.audio.played])
 	# The goal's front (post, bar, near net) is drawn over the ball, and the net scored in ripples back then settles.
 	check(view.goal_node.get_index() > view.ball_node.get_index(), "The front of the goal is drawn over the ball")
 	view._on_contact(&"goal", 0)

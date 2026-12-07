@@ -82,7 +82,7 @@ func decide(sim: FootballMatch) -> int:
 	var me := sim.players[seat]
 	_jump_wait = maxi(_jump_wait - 1, 0)
 	_hold_left = maxi(_hold_left - 1, 0)
-	if me.swing > 0:
+	if me.swing > 0 or me.stun > 0:
 		# Keep the run the kick preview assumed, so the swing meets the ball where it said.
 		return _swing_move
 	if _recover_left > 0:
