@@ -22,6 +22,8 @@ const MATCH := SCENE_DIR + "badminton_versus.tscn"
 const RESULT := SCENE_DIR + "badminton_result.tscn"
 const SETTINGS_SECTION := "badminton"
 const OFFERED_KEY := "how_to_offered"
+## Refusals the server gives when a round opens; the round's result gets an answer of its own.
+const OPENING_REFUSALS: Array[ServerScores.Refusal] = [ServerScores.Refusal.NOT_AT_COURT, ServerScores.Refusal.UNKNOWN_GAME]
 
 var modes: ModeController
 var host: Control
@@ -38,6 +40,9 @@ var settings: LocalSettings
 ## Where the match screen keeps stars and records (the shell's settings file; tests use their own).
 var settings_path: String = LocalSettings.DEFAULT_PATH
 var _net: NetClient
+## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
+## the last answer awaited is about the result on show.
+var _unanswered: int = 0
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -49,6 +54,7 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 func bind_net(net: NetClient) -> void:
 	_net = net
 	net.round_result.connect(_on_round_result)
+	net.connected.connect(func() -> void: _unanswered = 0)
 
 
 func is_open() -> bool:
@@ -151,6 +157,7 @@ func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
 	var online := _net != null and _net.is_online()
 	if online:
+		_unanswered += 1
 		_net.finish_round(BadmintonScoreGame.GAME, summary)
 	var looks: Array = (screen as BadmintonVersusScreen).team_looks if screen is BadmintonVersusScreen else []
 	var result := _show(RESULT) as BadmintonResult
@@ -162,9 +169,13 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"focus_default")
 
 
-## The server's answer to a round; another minigame's, or one that comes once the result is closed, is not shown.
+## The server's answer to a round. Another minigame's, an earlier match's, or one that comes once the result is closed
+## is not shown.
 func _on_round_result(answer: Dictionary) -> void:
-	if str(answer.get("game", "")) == BadmintonScoreGame.GAME and screen is BadmintonResult:
+	if str(answer.get("game", "")) != BadmintonScoreGame.GAME or int(answer.get("reason", -1)) in OPENING_REFUSALS:
+		return
+	_unanswered = maxi(_unanswered - 1, 0)
+	if _unanswered == 0 and screen is BadmintonResult:
 		(screen as BadmintonResult).show_saved(answer)
 
 

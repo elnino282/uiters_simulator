@@ -254,7 +254,8 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   Không có bảng xếp hạng và không tính Elo. Mỗi trận lưu được cộng ĐRL như minigame khác (+2, +1 khi thắng, chung
   trần 20/ngày, [PROGRESSION.md](PROGRESSION.md) §2.2). Sao và rally dài nhất vẫn lưu trên máy.
   Màn kết quả chỉ nói "Máy chủ đã nhận kết quả" khi server trả lời; quá 6 giây thì "Chưa xác nhận lưu", ngoại tuyến thì
-  "kết quả không lưu". Game không tự gửi lại; Đấu lại luôn bấm được.
+  "kết quả không lưu". Phản hồi của trận trước đến muộn không đổi thẻ của trận sau. Game không tự gửi lại; Đấu lại luôn
+  bấm được.
 - **Thanh điểm trên bản export (28/11/2026):** bản Web hiện nút Tạm dừng ở góc trái và mất thanh điểm. Bản export
   đóng gói lại scene từ các node; node `Control` viết tay thiếu `layout_mode` bị ghi `layout_mode = 0` thành phần ghi
   đè của scene kế thừa (`badminton_versus.tscn`), áp sau anchor và offset nên bị đẩy về góc trái trên. Các node HUD
