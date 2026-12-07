@@ -8,10 +8,14 @@ extends Control
 ## Online, once saved: "Lượt trước 5/12" beside the makes (the player's round before, from the server's answer), and
 ## one line for today's Ném bóng challenge (PD-070) after this round: "Thử thách: 4/5 quả", or "Xong thử thách" when
 ## this round finished it (show_challenge, from the daily list the server sends after the round).
+## Under the card, when one spot went badly (ShootoutRules.weak_spot()): "Góc phải 3 điểm: vào 1/4" and Tập góc này, which
+## opens Luyện tập there; Chơi lại stays the main button.
 ## With the player's look (show_player; character sync S7b) their portrait heads the card, the ball shrunk beside it.
 
 signal replay_requested
 signal leave_requested
+## Tập góc này: Luyện tập at the weak spot.
+signal practice_requested
 
 const HEADBAND_MAKES := ShootoutRules.HEADBAND_MAKES
 const MAKES_FORMAT := "%d / %d quả"
@@ -27,6 +31,7 @@ const CHALLENGE_DONE := "Xong thử thách"
 const CHALLENGE_DONE_FORMAT := CHALLENGE_DONE + " · %d/%d %s"
 ## A challenge's unit by its metric (DailyChallenge.metric); others show the bare numbers.
 const CHALLENGE_UNITS := {&"makes": "quả", &"best_streak": "quả liên tiếp", &"rounds": "lượt"}
+const SPOT_FORMAT := "%s: vào %d/%d"
 const SAVING := "Đang lưu…"
 const LOADING := "Đang tải…"
 const OFFLINE := "Ngoại tuyến · điểm không lưu"
@@ -45,6 +50,7 @@ var _board: Dictionary = {}
 func _ready() -> void:
 	(%Replay as Button).pressed.connect(replay_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
+	(%PracticeSpot as Button).pressed.connect(practice_requested.emit)
 	var tabs := ButtonGroup.new()
 	for tab_button: Button in [%ThisWeek, %AllTime]:
 		tab_button.button_group = tabs
@@ -86,6 +92,12 @@ func show_player(look: AvatarLook) -> void:
 	ball.custom_minimum_size = SMALL_BALL
 	ball.size_flags_vertical = Control.SIZE_SHRINK_END
 	ball.queue_redraw()
+
+
+## The spot worth practising, by name, with its makes and throws this round.
+func show_weak_spot(spot_name: String, makes: int, tries: int) -> void:
+	(%SpotLabel as Label).text = SPOT_FORMAT % [spot_name, makes, tries]
+	(%SpotRow as Control).show()
 
 
 ## Online the board waits for the server ("Đang lưu…"); offline it says scores are not saved.

@@ -22,5 +22,6 @@ sweet_spot_tolerance = 0.085
 preview_fraction = 0.62
 next_ball_delay = 0.2
 spots = PackedVector2Array(0, 144, -52, 148, 52, 148, 0, 180, -96, 146, 96, 146)
+spot_names = PackedStringArray("Chính giữa 2 điểm", "Cánh trái 2 điểm", "Cánh phải 2 điểm", "Đỉnh 3 điểm", "Góc trái 3 điểm", "Góc phải 3 điểm")
 camera_move_seconds = 0.22
 metadata/note = "Ném bóng tuning (G6a, PD-045): court units are pixels; see ShootoutParams. Explicit overrides keep versus_ball.tres untouched."

@@ -21,6 +21,13 @@ const COACH_LONG := "Mạnh quá"
 const COACH_SHORT := "Nhẹ quá"
 const COACH_LEFT := "Lệch trái"
 const COACH_RIGHT := "Lệch phải"
+## What to do differently after the same miss twice in a row (repeat_fix()): the power ones point at the tick the ring
+## keeps at the last throw's power.
+const FIXES := {COACH_LONG: "Kéo ngắn hơn vạch vừa rồi", COACH_SHORT: "Kéo dài hơn vạch vừa rồi",
+		COACH_LEFT: "Vuốt sang phải một chút", COACH_RIGHT: "Vuốt sang trái một chút"}
+## A spot counts as weak (weak_spot()) from this many throws, when at most this share of them went in.
+const WEAK_TRIES := 3
+const WEAK_SHARE := 0.5
 ## The most throws one 60-second round can hold (a throw, its flight and the next ball take more than a second).
 const MAX_ATTEMPTS := 60
 
@@ -42,6 +49,11 @@ var bonus_points: int = 0
 ## Makes without the rim or the backboard (Bóng sạch and Hoàn hảo), and the Hoàn hảo among them.
 var clean_makes: int = 0
 var perfect_makes: int = 0
+## Throws that ended and makes at each spot, where they were thrown from (never sent to the server).
+var spot_tries := PackedInt32Array()
+var spot_makes := PackedInt32Array()
+## The coaching word of the last miss from this spot ("" after a make, a near miss or a new spot).
+var _last_miss: String = ""
 
 
 func _init(shootout_params: ShootoutParams) -> void:
@@ -76,7 +88,20 @@ static func coach_word(error: Vector2, shootout_params: ShootoutParams) -> Strin
 	return COACH_RIGHT if error.x > 0.0 else COACH_LEFT
 
 
+## Records a miss coached with `word` (coach_word()). The second and later ones in a row of the same kind from the same
+## spot return how to fix it (FIXES); a near miss was aimed right, so it never does.
+func repeat_fix(word: String) -> String:
+	var fix: String = FIXES.get(word, "") if word == _last_miss else ""
+	_last_miss = word if FIXES.has(word) else ""
+	return fix
+
+
 func reset() -> void:
+	_last_miss = ""
+	spot_tries.resize(params.spots.size())
+	spot_tries.fill(0)
+	spot_makes.resize(params.spots.size())
+	spot_makes.fill(0)
 	time_left = params.duration
 	running = false
 	clock_started = false
@@ -130,6 +155,7 @@ func record_attempt() -> void:
 func choose_spot(index: int) -> void:
 	if practice:
 		spot_index = posmod(index, params.spots.size())
+		_last_miss = ""
 
 
 ## The shot from the current spot ended with `shot`. Returns {gained, extra (grade bonus), bonus (streak), streak,
@@ -138,7 +164,10 @@ func record_result(shot: Grade) -> Dictionary:
 	var result := {"gained": 0, "extra": 0, "bonus": 0, "streak": 0, "buzzer": false}
 	if not running:
 		return result
+	spot_tries[spot_index] += 1
 	if is_make(shot):
+		spot_makes[spot_index] += 1
+		_last_miss = ""
 		makes += 1
 		streak += 1
 		best_streak = maxi(best_streak, streak)
@@ -197,6 +226,20 @@ func shows_landing_marker() -> bool:
 ## The streak bonus the next make would add now.
 func current_bonus() -> int:
 	return streak - 1 if streak >= 2 else 0
+
+
+## The spot worth practising after this round, {spot, makes, tries}: the lowest share of makes among those thrown from
+## often enough (the most tried of equals); {} when every spot went well or was tried too little to say.
+func weak_spot() -> Dictionary:
+	var weak := {}
+	for spot in spot_tries.size():
+		var tries := spot_tries[spot]
+		if tries < WEAK_TRIES or float(spot_makes[spot]) / tries > WEAK_SHARE:
+			continue
+		var gap := spot_makes[spot] * int(weak.get("tries", 1)) - int(weak.get("makes", 1)) * tries
+		if weak.is_empty() or gap < 0 or (gap == 0 and tries > int(weak.tries)):
+			weak = {"spot": spot, "makes": spot_makes[spot], "tries": tries}
+	return weak
 
 
 func accuracy() -> float:
