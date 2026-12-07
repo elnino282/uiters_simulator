@@ -5,7 +5,8 @@ extends RefCounted
 ## WAIT_SECONDS for an answer, at most MAX_WAITING wait for one player, and several never replace each other; only
 ## asking the same player again replaces the earlier one. Both players are told each state (MeetRules.State), so the
 ## invited player's guidance starts only once the server took the acceptance. An accepted invitation is kept while the
-## invited player walks, so the inviter leaving the room ends the walk. No invitation crosses a block. Nothing is stored.
+## invited player walks, so the inviter leaving the room ends the walk. No invitation crosses a block, and a block
+## ends those between the two. Nothing is stored.
 
 ## An accepted invitation outlives the client's guidance by this much, for its last answer.
 const ACCEPTED_SLACK := 10.0
@@ -135,6 +136,18 @@ func left(peer_id: int) -> void:
 		elif meet.to == peer_id:
 			_meets.erase(meet.id)
 			_tell_inviter(meet, MeetRules.State.LEFT)
+
+
+## A block between the players of two peers (PD-084): their invitations end, on both sides.
+func cut(peer_a: int, peer_b: int) -> void:
+	for meet: Meet in _meets.values():
+		if (meet.from == peer_a and meet.to == peer_b) or (meet.from == peer_b and meet.to == peer_a):
+			_end(meet, MeetRules.State.REVOKED)
+
+
+## Tells the peer that any match invitation it has from `inviter` (ServerMatches) ended with a block.
+func revoke_match(peer_id: int, inviter: int) -> void:
+	net.send_meet(peer_id, {"id": 0, "state": MeetRules.State.REVOKED, "mine": false, "peer": inviter})
 
 
 func _end(meet: Meet, state: MeetRules.State) -> void:

@@ -212,8 +212,8 @@ func rows() -> Array[Dictionary]:
 
 
 ## An invitation into a basketball lobby (PD-083).
-func receive_match(text: String, court: StringName, mode: StringName) -> void:
-	inbox.receive_match(text, court, mode, MeetRules.WAIT_SECONDS)
+func receive_match(from: int, text: String, court: StringName, mode: StringName) -> void:
+	inbox.receive_match(from, text, court, mode, MeetRules.WAIT_SECONDS)
 
 
 ## The player answers invitation `id`.
@@ -293,8 +293,12 @@ func _on_state(data: Dictionary) -> void:
 				_start_guide(id, peer, display_name, spot)
 		_:
 			inbox.take(id)
-			if not mine and id == _guide_id:
+			if state == MeetRules.State.REVOKED and id == 0:
+				inbox.revoke_match(peer)
+			elif not mine and id == _guide_id:
 				_stop()
+				if state == MeetRules.State.REVOKED:
+					_toast.show_message(GONE_TEXT)
 	var format: String = (SENT_STATES if mine else RECEIVED_STATES).get(state, "")
 	if not format.is_empty():
 		_toast.show_message(format % display_name)

@@ -177,7 +177,8 @@ godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 `net_rooms_test.gd` covers the rooms (G2b); `chat_test.gd` covers chat between three clients (room-only delivery, the
 length and rate limits, the word filter, names, join and leave lines); `chat_panel_test.gd` covers the chat box in the
 shell against a real server. `progress_test.gd` covers the first quest's progress (G5a): the schema migration,
-replayed events, the lanyard and polo seen by another client, `away`, and logging in again.
+replayed events, the lanyard and polo seen by another client, `away`, and logging in again. `social_privacy_test.gd`
+covers privacy and blocking between three players, and the two-player demo of `PLAYTEST.md`.
 
 ## 4. Google sign-in on the Web build
 
@@ -256,7 +257,8 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    messages no longer show in window 1 (log and bubble); **Hiện tin** brings them back.
 2. Window 1: **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
    cannot send window 1 a friend request ("Không gửi được tới người này"). Window 1's Bạn bè tab lists window 2 under
-   "Đã chặn"; **Bỏ chặn** lifts it.
+   "Đã chặn"; **Bỏ chặn** lifts it. With an invitation from window 2 on the card (or the arrow already leading to
+   window 2) at that moment, the card and the arrow go at once (PD-099).
 3. Window 2 says something, then window 1 reports it (**Báo cáo**, a reason): "Đã gửi báo cáo…".
 4. With the server's database (the server may keep running):
 

@@ -73,14 +73,14 @@ func receive(id: int, peer: int, display_name: String, spot: String, left: float
 
 
 ## A basketball invitation; the same one again only waits longer.
-func receive_match(text: String, court: StringName, mode: StringName, left: float) -> void:
+func receive_match(from: int, text: String, court: StringName, mode: StringName, left: float) -> void:
 	for invite in waiting():
-		if invite.is_match() and invite.text == text and invite.court == court:
+		if invite.is_match() and invite.peer == from and invite.court == court:
 			invite.until = float(clock.call()) + left
 			invite.folded = false
 			changed.emit()
 			return
-	var invite := _new(_local_id(), 0, "", left)
+	var invite := _new(_local_id(), from, "", left)
 	invite.text = text
 	invite.court = court
 	invite.mode = mode
@@ -135,6 +135,13 @@ func take(id: int) -> Invite:
 		_all.erase(invite)
 		changed.emit()
 	return invite
+
+
+## Drops the match invitations of `peer` (the server took them back).
+func revoke_match(peer: int) -> void:
+	for invite in waiting():
+		if invite.is_match() and invite.peer == peer:
+			take(invite.id)
 
 
 ## Drops what lapsed (a match invitation; a meeting whose end the server has not told).

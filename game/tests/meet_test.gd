@@ -55,9 +55,13 @@ func _test_inbox() -> void:
 	check_eq(inbox.next_card().id, 1, "The older one has the card first")
 	inbox.fold(1)
 	check(inbox.next_card().id == 2 and inbox.waiting().size() == 2, "Folded, it gives the card to the next and still waits")
-	inbox.receive_match("Lan mời bạn đấu", &"court", &"friend_1v1", 60.0)
-	inbox.receive_match("Lan mời bạn đấu", &"court", &"friend_1v1", 120.0)
+	inbox.receive_match(4, "Lan mời bạn đấu", &"court", &"friend_1v1", 60.0)
+	inbox.receive_match(4, "Lan mời bạn đấu", &"court", &"friend_1v1", 120.0)
 	check_eq(inbox.waiting().size(), 3, "The same match invitation twice is one")
+	inbox.receive_match(6, "Nam mời bạn đấu", &"court", &"friend_1v1", 120.0)
+	inbox.revoke_match(6)
+	check(inbox.waiting().size() == 3 and inbox.waiting().all(func(invite: MeetInbox.Invite) -> bool: return invite.peer != 6),
+			"A block takes back that player's match invitation only")
 	inbox.send(7, "Chi", MeetRules.PIANO)
 	check(inbox.sent().size() == 1 and inbox.sent()[0].sending and inbox.waiting().size() == 3, "One being sent is not one to answer")
 	inbox.confirm(9, 7, "Chi", MeetRules.PIANO, 120.0)
@@ -288,7 +292,7 @@ func _test_wiring_states() -> void:
 	var counts := record(wiring.waiting_changed)
 	free[0] = false
 	wiring._on_state(_state(1, MeetRules.State.WAITING, MeetRules.PIANO))
-	wiring.receive_match("Huy mời bạn đấu 1v1 ở sân bóng rổ", &"loc_basketball_court_1", &"friend_1v1")
+	wiring.receive_match(5, "Huy mời bạn đấu 1v1 ở sân bóng rổ", &"loc_basketball_court_1", &"friend_1v1")
 	check(not invite.visible and counts.back() == [2], "Busy: no card, only how many wait")
 	check_eq(wiring.rows().map(func(row: Dictionary) -> String: return row.text), ["Lan rủ bạn\nPiano · Sảnh Tòa A", "Huy mời bạn đấu 1v1 ở sân bóng rổ"], "Both are in the list, to answer")
 	free[0] = true

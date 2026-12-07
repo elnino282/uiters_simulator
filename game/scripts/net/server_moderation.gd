@@ -2,8 +2,8 @@ class_name ServerModeration
 extends RefCounted
 ## Blocks and reports on the server (PD-084), kept out of NetServer. A player blocks or reports a member of its room
 ## (the peer it picked); a block is saved (AccountStore.blocks), removes any friendship or request between the two and
-## keeps them apart: no chat either way (ServerChat), no friend request (ServerFriends), no match invitation
-## (ServerMatches). The blocker lifts it from the Bạn bè tab. A report is saved with the latest lines of the room's
+## keeps them apart: no chat either way (ServerChat), no friend request (ServerFriends), no invitation to meet
+## (ServerMeets) or into a match (ServerMatches), and those waiting end at once (cut). The blocker lifts it from the Bạn bè tab. A report is saved with the latest lines of the room's
 ## chat for the owner, who reads them and mutes or bans with the moderation CLI; the server only reads those mutes
 ## and bans (ServerChat, ServerLogin). Players are told through the friends channel's events.
 
@@ -16,6 +16,8 @@ var room_of: Callable
 var name_of: Callable
 ## Called with an account whose friends list changed (ServerFriends.presence_changed's per-player push).
 var list_changed: Callable = func(_account: int) -> void: pass
+## Called with two peers when one blocks the other: what waits between them ends (NetServer sets it).
+var cut: Callable = func(_a: int, _b: int) -> void: pass
 ## Unix seconds, and seconds for the rate (tests replace them).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var uptime: Callable = RemotePlayer.now
@@ -71,6 +73,7 @@ func block(peer_id: int, target: int) -> void:
 	accounts.block(me, other, int(clock.call()))
 	_ties.erase(me)
 	_ties.erase(other)
+	cut.call(peer_id, target)
 	net.send_event(peer_id, "blocked", str(name_of.call(target)))
 	list_changed.call(me)
 	list_changed.call(other)

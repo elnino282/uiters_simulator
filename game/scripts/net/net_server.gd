@@ -197,6 +197,11 @@ func start() -> Error:
 	moderation.list_changed = friends.push
 	friends.blocked = moderation.accounts_blocked
 	meets.blocked = moderation.accounts_blocked
+	moderation.cut = func(a: int, b: int) -> void:
+		meets.cut(a, b)
+		for pair: Array in [[a, b], [b, a]]:
+			matches.uninvite(pair[0], pair[1])
+			meets.revoke_match(pair[0], pair[1])
 	friends.screen = chat.screen
 	friends.already_sent = chat.already_sent
 	chat.account_of = login.account_of
