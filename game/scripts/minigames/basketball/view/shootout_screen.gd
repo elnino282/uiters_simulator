@@ -10,8 +10,8 @@ extends Control
 ## Luyện tập, and for the first throws of an Arcade round). Release to throw; a right click, Esc or a short swipe
 ## cancels, and so does a touch the system takes away, changing the spot, and leaving the window or the tab (which also
 ## pauses: a ball in the air waits and is counted once). Every shot ends with feedback (ShotFx, the rim and the net): a make slows the ball for a moment, its "+N"
-## flies into the score and a phone buzzes; a miss says what to fix with a low "ồ" from the crowd, and the ring keeps a
-## tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
+## flies into the score and a phone buzzes (the net first, its words and the crowd's cheer a moment later); a miss says
+## what to fix with a low "ồ" from the crowd, and the ring keeps a tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
 ## before the result, so the end of the round is seen and heard, not only a screen that changes.
 ## Esc or the pause button opens the minigame's own pause. Rules and flight come from the headless core
 ## (ShootoutRules, BallSim, ShotSolver); the signals drive the sounds (VersusAudio with the versus match's set).
@@ -85,6 +85,8 @@ var _throw_target := Vector3.ZERO
 var _slow_left: float = 0.0
 ## The swipe held now was once long enough to throw (a tap never was: it brings the hint back).
 var _swiped: bool = false
+## Seconds until the crowd cheers a hot streak or a buzzer-beater (negative: none waits).
+var _cheer_in: float = -1.0
 ## Web: the browser's touchcancel listener (_on_web_touch_cancel).
 var _web_cancel: JavaScriptObject
 
@@ -149,16 +151,19 @@ func _notification(what: int) -> void:
 		pause()
 
 
-## Starts an Arcade round (or Luyện tập when `practice_mode`); `best_points` is the best Arcade score so far (below
-## 0: none).
 ## The player's chip on the HUD (ShootoutHud.show_player).
 func show_player(look: AvatarLook, display_name: String) -> void:
 	_hud.show_player(look, display_name)
 
 
-func start(best_points: int, practice_mode: bool = false) -> void:
+## Starts an Arcade round, or Luyện tập at `spot` when `practice_mode`; `best_points` is the best Arcade score so far
+## (below 0: none).
+func start(best_points: int, practice_mode: bool = false, spot: int = 0) -> void:
 	practice = practice_mode
 	rules.start(practice)
+	rules.choose_spot(spot)
+	_fx.reduced = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	_ball_view.reduced = _fx.reduced
 	_hud.setup(practice, best_points)
 	_ball_view.preview_fraction = params.practice_preview_fraction if practice else params.preview_fraction
 	_cancel_aim()
@@ -171,6 +176,7 @@ func start(best_points: int, practice_mode: bool = false) -> void:
 	_buzzer_resolving = false
 	_buzzer_finish_in = -1.0
 	_slow_left = 0.0
+	_cheer_in = -1.0
 	_ball_view.last_power = -1.0
 	_hoop.aim_locked = false
 	_hold(params.spot_point(rules.spot_index))
@@ -266,6 +272,10 @@ func _process(delta: float) -> void:
 	if paused:
 		return
 	_clock += delta
+	if _cheer_in >= 0.0:
+		_cheer_in -= delta
+		if _cheer_in < 0.0:
+			audio.play(&"cheer", -4.0)
 	var ball_delta := delta
 	if _slow_left > 0.0:
 		_slow_left = maxf(_slow_left - delta, 0.0)
@@ -331,7 +341,7 @@ func _resolve() -> void:
 	_fx.play(grade, result, hoop_screen(), not practice, coach, points_to)
 	if ShootoutRules.is_make(grade):
 		_hoop.swish(grade == ShootoutRules.Grade.PERFECT or bool(result.get("buzzer", false)))
-		_slow_left = SLOW_SECONDS
+		_slow_left = 0.0 if _fx.reduced else SLOW_SECONDS
 		_buzz(BUZZ_PERFECT if grade == ShootoutRules.Grade.PERFECT else BUZZ_MAKE)
 	if was_buzzer:
 		audio.play(&"buzzer")
@@ -342,7 +352,7 @@ func _resolve() -> void:
 
 
 ## The net for a make (rising pitch with streak; two bell notes for a perfect one), "ồ" for a miss, plus cheer on hot
-## milestones.
+## milestones, after the net.
 func _on_shot_sound(grade: ShootoutRules.Grade, result: Dictionary) -> void:
 	var streak := int(result.get("streak", 0))
 	var pitch := clampf(1.0 + 0.055 * float(maxi(streak - 1, 0)), 1.0, 1.45)
@@ -353,8 +363,8 @@ func _on_shot_sound(grade: ShootoutRules.Grade, result: Dictionary) -> void:
 			audio.play(&"swish", 0.0, pitch)
 		ShootoutRules.Grade.RIM_OUT, ShootoutRules.Grade.MISS:
 			audio.play(&"ooh", MISS_DB)
-	if bool(result.get("buzzer", false)) or streak == 3 or streak == 5 or streak == 10:
-		audio.play(&"cheer", -4.0)
+	if bool(result.get("buzzer", false)) or streak in ShotFx.HOT_STREAKS:
+		_cheer_in = ShotFx.HOT_DELAY
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -433,6 +443,7 @@ func _begin_aim(pos: Vector2) -> bool:
 	_was_in_sweet_spot = false
 	_swiped = false
 	_hint.pressed()
+	_fx.clear_praise()
 	_hud.arcade_button().release_focus()
 	return true
 

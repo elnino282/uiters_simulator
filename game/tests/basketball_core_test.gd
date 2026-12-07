@@ -21,6 +21,7 @@ func run_tests() -> void:
 	_test_grades()
 	_test_rules()
 	_test_buzzer()
+	_test_weak_spot()
 	_test_practice()
 	_test_possible()
 
@@ -281,6 +282,37 @@ func _test_rules() -> void:
 	check_eq(int(rules.record_result(g.PERFECT).gained), 0, "A ball after the buzzer does not count")
 	rules.start()
 	check(rules.makes == 0 and rules.points == 0 and rules.running and not rules.clock_started and not rules.buzzer_pending, "start() begins a fresh round")
+
+
+## The spot worth practising after a round.
+func _test_weak_spot() -> void:
+	var g := ShootoutRules.Grade
+	var rules := ShootoutRules.new(PARAMS)
+	check_eq(PARAMS.spot_names.size(), PARAMS.spots.size(), "Every spot has a name")
+	for i in PARAMS.spots.size():
+		check(PARAMS.spot_name(i).ends_with("3 điểm" if PARAMS.is_three(i) else "2 điểm"), "Spot %d's name says its points (%s)" % [i, PARAMS.spot_name(i)])
+		var x := PARAMS.spots[i].x
+		check(PARAMS.spot_name(i).contains("trái") == (x < 0.0) and PARAMS.spot_name(i).contains("phải") == (x > 0.0), "and its side")
+	rules.start()
+	check_eq(rules.weak_spot(), {}, "No throws, no weak spot")
+	var shoot := func(shots: Array) -> void:
+		for shot: ShootoutRules.Grade in shots:
+			rules.record_attempt()
+			rules.record_result(shot)
+	shoot.call([g.MISS, g.MISS])
+	check_eq(rules.weak_spot(), {}, "Two throws from a spot are too few to say")
+	shoot.call([g.SWISH])
+	check_eq(rules.weak_spot(), {"spot": 0, "makes": 1, "tries": 3}, "The make counts where it was thrown, not at the next spot")
+	shoot.call([g.SWISH, g.RIM_OUT, g.MISS, g.MISS, g.BANK])
+	check_eq(rules.weak_spot(), {"spot": 2, "makes": 1, "tries": 4}, "The lowest share wins")
+	shoot.call([g.MISS, g.MISS, g.MISS, g.MISS, g.MISS])
+	check_eq(rules.weak_spot(), {"spot": 3, "makes": 0, "tries": 5}, "also at the last spot of the round")
+	check(not rules.summary().has("spot_tries"), "The summary the server gets is the same as before")
+	rules.start()
+	check_eq(rules.weak_spot(), {}, "A new round starts over")
+	for i in 4:
+		shoot.call([g.SWISH])
+	check_eq(rules.weak_spot(), {}, "A round without misses has none")
 
 
 func _test_buzzer() -> void:

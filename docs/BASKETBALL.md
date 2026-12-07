@@ -62,8 +62,11 @@
 - **Cảm giác ném & âm thanh:** `BallSim` tự tích phân bước cố định (không `RigidBody2D`), `ShotSolver` giải cú ném với
   hỗ trợ ngắm mượt quanh rổ, vòng cung bổng, vành cuốn bóng rơi nhẹ khi chạm mép trong và ô vuông bảng rổ hỗ trợ pha
   **Đập bảng!** (các tham số hỗ trợ chỉ bật trong `shootout.tres`; Đối kháng dùng `versus_ball.tres` với hỗ trợ = 0).
-  Tiếng lưới/chuông tăng dần cao độ theo chuỗi ghi điểm; từ chuỗi 3 bóng vào trạng thái **Đang nóng!** (vệt lửa, pháo
-  giấy, tiếng reo).
+  Tiếng lưới/chuông tăng dần cao độ theo chuỗi ghi điểm; chuỗi 3, 5 và 10 hiện **Nóng tay!** kèm pháo giấy và
+  tiếng reo. Vào rổ thì lưới và tiếng lưới trước, chữ khen và "+N" sau 0,12 giây, **Nóng tay!** và tiếng reo sau 0,25
+  giây. Bắt đầu ngắm là chữ khen ẩn đi, lửa nằm dưới vòng lực, nên không gì che đường ngắm; tắt tiếng vẫn đọc được.
+- **Giảm chuyển động** (Cài đặt → Minigame → **Bóng đá, Ném bóng: giảm chuyển động**, mặc định tắt): không rung màn, không
+  pháo giấy, không quay chậm, lửa đứng yên; chữ và điểm vẫn hiện.
 - **Tính điểm** (`ShootoutRules`): vào rổ được 2, hoặc 3 khi ở ngoài vạch; cộng thưởng xếp loại **Hoàn hảo** +2 (không
   chạm vành hay bảng, lọt trong 35 % bán kính vành quanh tâm) hoặc **Bóng sạch** +1 (không chạm vành hay bảng);
   **Đập bảng** và **Chạm vành** không có thưởng. Chuỗi: từ quả vào thứ 2 liên tiếp cộng thêm (chuỗi − 1). Trượt thì mất chuỗi.
@@ -75,6 +78,10 @@
   Ném bóng (kể cả thử thách Giáng sinh), dưới thanh Băng đô có một dòng tiến độ sau lượt này, ví dụ **"Thử thách: 4/5
   quả"**, hoặc **"Xong thử thách · 5/5 quả"** (chữ xanh) khi chính lượt này hoàn thành nó; thử thách đã xong từ trước
   thì không hiện. Offline không có hai dòng này.
+- **Góc cần tập:** sau một lượt Arcade (cả online lẫn offline), dưới thẻ kết quả hiện góc kém nhất của lượt đó, ví dụ
+  **"Góc phải 3 điểm: vào 1/4"**, kèm nút **Tập góc này** mở Luyện tập ngay tại góc ấy. Chỉ tính góc đã ném từ 3 cú và vào
+  không quá một nửa; không có góc nào như vậy thì ẩn. Chơi lại vẫn là nút chính. Số liệu này chỉ ở máy người chơi,
+  không gửi lên server.
 
 ## 3. Nguồn tham khảo và giới hạn
 - Đối kháng học **lối chơi của thể loại** từ *Basketball Stars* / *Basketball Legends 2019* (MadPuffers): nhìn ngang,

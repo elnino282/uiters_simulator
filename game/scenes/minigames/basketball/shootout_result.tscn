@@ -248,6 +248,30 @@ size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Rời sân"
 
+[node name="SpotRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 26.0
+offset_top = 312.0
+offset_right = 326.0
+offset_bottom = 345.0
+theme_type_variation = &"UiHStackLoose"
+
+[node name="SpotLabel" type="Label" parent="SpotRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineOnDark"
+text = "Góc phải 3 điểm: vào 1/4"
+
+[node name="PracticeSpot" type="Button" parent="SpotRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Tập góc này"
+
 [node name="BoardPanel" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 342.0

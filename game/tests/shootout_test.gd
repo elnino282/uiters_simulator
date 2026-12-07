@@ -66,6 +66,8 @@ func run_tests() -> void:
 	await _test_cancelled_aim()
 	await _test_left_window()
 	await _test_buzzer_beater()
+	await _test_hot_streak()
+	await _test_weak_spot()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -305,7 +307,8 @@ func _test_round() -> void:
 	check(screen.audio.played.has(&"dash"), "The release is heard (%s)" % [screen.audio.played])
 	check(screen.audio.played.has(&"swish") or screen.audio.played.has(&"perfect"), "and so is the make (%s)" % [screen.audio.played])
 	var gained := int((grades[0][1] as Dictionary).gained) if not grades.is_empty() else 0
-	check(fx.texts().has("+%d" % gained), "+%d rises from the hoop (%s)" % [gained, fx.texts()])
+	check((screen.get_node("%HoopView") as CourtView)._net_left > 0.0 and fx.texts().is_empty(), "The net swings before any word shows (%s)" % [fx.texts()])
+	check(await _wait_for(func() -> bool: return fx.texts().has("+%d" % gained), 20), "then +%d rises from the hoop (%s)" % [gained, fx.texts()])
 	if not grades.is_empty() and ShotFx.WORDS.has(grades[0][0]):
 		check(fx.texts().has(ShotFx.WORDS[grades[0][0]]), "with the grade's word (%s)" % [fx.texts()])
 	check_eq((hud.get_node("%Score") as OutlineLabel).text, str(screen.rules.points - gained), "The score waits for the +%d" % gained)
@@ -318,7 +321,7 @@ func _test_round() -> void:
 	grades = await _shoot_at_rim(screen)
 	if screen.rules.streak == 2:
 		check((hud.get_node("%Combo") as Control).visible and (hud.get_node("%ComboLabel") as Label).text == "x2", "Two in a row show the combo chip x2")
-		check(fx.texts().has("x2"), "and x2 rises")
+		check(await _wait_for(func() -> bool: return fx.texts().has("x2"), 20), "and x2 rises")
 	else:
 		check(false, "The second solver shot should score too (%s)" % [grades])
 	await _ready_for_ball(screen)
@@ -375,6 +378,7 @@ func _test_round() -> void:
 	check(not (result.get_node("%PreviousLabel") as Control).visible and not (result.get_node("%ChallengeLabel") as Control).visible, "Offline: no Lượt trước and no challenge line")
 	var card := (result.get_node("Card") as Control).get_global_rect()
 	var board := (result.get_node("BoardPanel") as Control).get_global_rect()
+	check(not (result.get_node("%SpotRow") as Control).visible, "A round with no weak spot offers no practice")
 	check(card.end.x < board.position.x and is_equal_approx(card.position.y, board.position.y), "The round sits left, the leaderboard right")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "The result still holds MINIGAME")
 	check(result.get_node("%Replay") == result.get_viewport().gui_get_focus_owner(), "Chơi lại has the keyboard (Enter/Space)")
@@ -621,6 +625,63 @@ func _test_buzzer_beater() -> void:
 	var summary: Dictionary = finishes[0][0] if not finishes.is_empty() else {}
 	check(grades.size() == 1 and finishes.size() == 1 and int(summary.get("attempts", -1)) == 1 and int(summary.get("makes", -1)) == 1,
 			"The last ball counts once and nothing is thrown after it (%s)" % [summary])
+	basketball.close()
+	await ticks(1)
+
+
+## A streak of 3: the net, then the words, then "Nóng tay!" and the cheer; aiming again clears them. With less motion
+## nothing shakes, bursts or slows down, and the words still show.
+func _test_hot_streak() -> void:
+	for reduced: bool in [false, true]:
+		basketball.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, reduced)
+		var screen := await _start("%PlayShootout")
+		var fx := screen.get_node("%ShotFx") as ShotFx
+		var label := "Less motion" if reduced else "Full motion"
+		screen.rules.streak = 2
+		var grades := await _shoot_at_rim(screen)
+		check(grades.size() == 1 and screen.rules.streak == 3, "%s: the third make in a row" % label)
+		check_eq(fx._bits.is_empty(), reduced, "%s: confetti" % label)
+		check_eq(fx._shake_left <= 0.0, reduced, "%s: shake" % label)
+		check_eq(screen._slow_left <= 0.0, reduced, "%s: slow motion" % label)
+		check(not fx.texts().has(ShotFx.HOT_WORD) and not screen.audio.played.has(&"cheer"), "%s: the net comes first" % label)
+		check(await _wait_for(func() -> bool: return fx.texts().has(ShotFx.HOT_WORD) and screen.audio.played.has(&"cheer"), 30),
+				"%s: then Nóng tay! and the cheer (%s, %s)" % [label, fx.texts(), screen.audio.played])
+		check(await _wait_for(func() -> bool: return screen.ready_to_aim(), 60), "%s: the next ball comes" % label)
+		check(fx.texts().has(ShotFx.HOT_WORD), "%s: while the word still shows" % label)
+		await _hold_aim(screen)
+		check(screen.aiming and screen.can_throw() and not fx.texts().has(ShotFx.HOT_WORD), "%s: aiming at once clears it" % label)
+		basketball.close()
+		await ticks(1)
+	basketball.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false)
+
+
+## A spot that went badly: the result names it and Tập góc này opens Luyện tập there.
+func _test_weak_spot() -> void:
+	var screen := await _start("%PlayShootout")
+	screen.rules.spot_index = 5
+	screen._glide_to_spot()
+	for i in 3:
+		await _ready_for_ball(screen)
+		var misses := record(screen.shot_resolved)
+		await _drag(screen, Vector2(0, -30), Vector2(400, 250))
+		await _wait_for(func() -> bool: return not misses.is_empty())
+	screen.rules.time_left = 0.1
+	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "The round ends")
+	var result := basketball.screen as ShootoutResult
+	await ticks(1)
+	check((result.get_node("%SpotRow") as Control).visible, "A spot missed three times is offered for practice")
+	check_eq((result.get_node("%SpotLabel") as Label).text, "Góc phải 3 điểm: vào 0/3", "by its name")
+	(result.get_node("%SpotLabel") as Label).text = "Chính giữa 2 điểm: vào 20/40"
+	_check_screen(result, {"%PracticeSpot": "Tập góc này"}, "Weak spot")
+	var row := (result.get_node("%SpotRow") as Control).get_global_rect()
+	check(SAFE.encloses(row) and row.position.y >= (result.get_node("Card") as Control).get_global_rect().end.y, "under the card, inside the safe margin (%s)" % row)
+	check((result.get_node("%Replay") as Button).has_focus(), "Chơi lại keeps the keyboard")
+	await _tap_key(KEY_DOWN)
+	check((result.get_node("%PracticeSpot") as Button).has_focus(), "↓ goes to Tập góc này")
+	await _tap_key(KEY_ENTER)
+	await ticks(2)
+	var practice := basketball.screen as ShootoutScreen
+	check(practice != null and practice.practice and _at_spot(practice, 5), "which opens Luyện tập at that spot")
 	basketball.close()
 	await ticks(1)
 
