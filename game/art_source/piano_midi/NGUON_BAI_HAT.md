@@ -76,3 +76,18 @@ File này do `python tools/piano_song.py sources` sinh ra từ `songs.json`; kh�
 | Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
 | Dòng hiện cho người chơi | YouTube, kênh PHianonize |
 | File nốt | `see_you_again.mid` (sha256 `9826a8b3…a0f35473`) |
+
+## Avicii - Wake Me Up - Piano Tuto
+
+| | |
+|---|---|
+| Mã bài | `song_avicii_wake_me_up_piano_tuto` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=JwyjFgNE0s4 ("Avicii - Wake Me Up - Piano Tutorial") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube Sheet Music Boss |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 3:16 đến 4:01 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh Sheet Music Boss |
+| File nốt | `avicii_wake_me_up_piano_tuto.mid` (sha256 `3784042f…5756b166`) |

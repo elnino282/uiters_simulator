@@ -13,7 +13,7 @@ const SONG_DIR := "res://data/minigames/piano/songs/"
 ## The songs of the game, in menu order: the classics from short to long, UIT's own, then the ones
 ## tools/piano_song.py added (it edits this line).
 ## Ode is v2 since it was arranged by hand: a new id, so its leaderboards start apart from the old chart's.
-const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise", &"song_khat_vong", &"song_see_you_again"]
+const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise", &"song_khat_vong", &"song_see_you_again", &"song_avicii_wake_me_up_piano_tuto"]
 ## The beat of a chart that does not say (milliseconds).
 const DEFAULT_BEAT_MS := 500
 

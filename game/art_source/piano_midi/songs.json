@@ -80,6 +80,23 @@
       "changes": "Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu)",
       "license": "No permission (non-commercial)",
       "credit": "YouTube, kênh PHianonize"
+    },
+    {
+      "id": "song_avicii_wake_me_up_piano_tuto",
+      "title": "Avicii - Wake Me Up - Piano Tuto",
+      "composer": "Chưa rõ",
+      "midi": "avicii_wake_me_up_piano_tuto.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "phrase_beats": 16,
+      "note_lengths": true,
+      "source": "YouTube: https://www.youtube.com/watch?v=JwyjFgNE0s4 (\"Avicii - Wake Me Up - Piano Tutorial\")",
+      "by": "Kênh YouTube Sheet Music Boss",
+      "taken": "2026-12-07",
+      "part": "Từ 3:16 đến 4:01 của bản gốc",
+      "changes": "Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu)",
+      "license": "No permission (non-commercial)",
+      "credit": "YouTube, kênh Sheet Music Boss"
     }
   ]
 }
