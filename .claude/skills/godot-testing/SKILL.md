@@ -37,12 +37,12 @@ The change under test, its acceptance criteria, and the path to the Godot 4.7.2 
 3. **Add to CI:** add a `suite` line to `game/tests/suites.txt` in the same change (kind, seconds, flags and
    `--script res://tests/<feature>_test.gd`, label); CI picks it up and balances it into a shard.
 4. **Run by scope** (`AGENTS.md`, "Testing requirements"):
-   1. The Python checks for touched tools or data (all of `assets.yml` for a broad change).
+   1. The Python checks for touched tools or data.
    2. A game change: `python tools/run_godot_suites.py --godot <Godot 4.7.2> --only <text> --list`, confirm it lists
       the suites you need besides "Import and parse" (a filter that matches nothing runs only the import and passes),
       then run it without `--list`.
-   3. A broad change: the full `python tools/run_godot_suites.py --godot <Godot 4.7.2>` (import, smoke, Web export
-      check, every suite and the builder `--check` / `--dry-run` commands, in the order of `game/tests/suites.txt`).
+   3. A broad change: the same, one `--only` run for each area it affects. The full run is CI's job: run it locally
+      only when the user asks, and do not repeat a check that passed unless its code has changed since.
 
    Run long batches in the background and capture each summary line.
 5. **Compare with the baseline:** the baseline is all green. Investigate every failure before
