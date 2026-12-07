@@ -61,3 +61,18 @@ File này do `python tools/piano_song.py sources` sinh ra từ `songs.json`; kh�
 | Quyền dùng | Được phép dùng |
 | Dòng hiện cho người chơi | UIT Channel, 20 năm UIT · được phép dùng |
 | File nốt | `khat_vong.mid` (sha256 `e27aea6c…f0820912`) |
+
+## See You Again
+
+| | |
+|---|---|
+| Mã bài | `song_see_you_again` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=QDc-UtPZ-mc ("Wiz Khalifa - See You Again ft. Charlie Puth | EASY Piano Tutorial") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube PHianonize |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 0:07 đến 0:47 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh PHianonize |
+| File nốt | `see_you_again.mid` (sha256 `9826a8b3…a0f35473`) |

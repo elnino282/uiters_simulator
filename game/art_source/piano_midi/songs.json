@@ -63,6 +63,23 @@
       "changes": "Nốt do máy tách từ bản thu; bè tay trái, nốt thấp của hợp âm và hợp âm kết tự soạn (make_khat_vong.py, khat_vong_hand.json)",
       "license": "Used with permission",
       "credit": "UIT Channel, 20 năm UIT · được phép dùng"
+    },
+    {
+      "id": "song_see_you_again",
+      "title": "See You Again",
+      "composer": "Chưa rõ",
+      "midi": "see_you_again.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "phrase_beats": 16,
+      "note_lengths": true,
+      "source": "YouTube: https://www.youtube.com/watch?v=QDc-UtPZ-mc (\"Wiz Khalifa - See You Again ft. Charlie Puth | EASY Piano Tutorial\")",
+      "by": "Kênh YouTube PHianonize",
+      "taken": "2026-12-07",
+      "part": "Từ 0:07 đến 0:47 của bản gốc",
+      "changes": "Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu)",
+      "license": "No permission (non-commercial)",
+      "credit": "YouTube, kênh PHianonize"
     }
   ]
 }
