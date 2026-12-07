@@ -39,6 +39,29 @@ static func draw_frame(item: CanvasItem, rect: Rect2, color: Color) -> void:
 	item.draw_rect(Rect2(rect.end.x - 1, rect.position.y, 1, rect.size.y), color)
 
 
+## The favourite mark of the piano's song list, one character a pixel: '#' ink, 'x' the filling.
+const HEART: PackedStringArray = [
+	".##...##.",
+	"#xx#.#xx#",
+	"#xxx#xxx#",
+	"#xxxxxxx#",
+	".#xxxxx#.",
+	"..#xxx#..",
+	"...#x#...",
+	"....#....",
+]
+const HEART_SIZE := Vector2(9, 8)
+const HEART_ON := Color("c46c56")
+
+
+static func draw_heart(item: CanvasItem, origin: Vector2, on: bool) -> void:
+	for y in HEART.size():
+		for x in HEART[y].length():
+			if HEART[y][x] != ".":
+				var color := INK if HEART[y][x] == "#" else (HEART_ON if on else PAPER)
+				item.draw_rect(Rect2(origin + Vector2(x, y), Vector2.ONE), color)
+
+
 ## Pixel bitmaps for the world markers (PD-037): '#' ink, 'o' paper, 'g' highlight, '.' empty. One char is one
 ## MARK_CELL (2 px, the size of a font pixel at 25 px), so the marks read as clearly as the UI text.
 const MARK_CELL := 2

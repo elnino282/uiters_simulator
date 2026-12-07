@@ -6,8 +6,13 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 ## 1. Người chơi thấy gì
 
 - Đàn nằm **ở tầng 1 tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính**: đàn đen phủ khăn đỏ viền tua, có bình hoa và ghế đàn, dải đá granite trên sàn dẫn tới (theo video đi bộ của chủ dự án; xem [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
-- Đứng trước đàn bấm **E** → màn **Chọn bài** (Figma 97:118): ↑ ↓ chọn bài, ← → chọn độ khó (mặc định **Dễ**), Enter chơi, Esc rời đàn. Chỉ có
-  ba việc: **Chơi** (có điểm), **Đàn tự do** và **Chơi cùng bạn**.
+- Đứng trước đàn bấm **E** → màn **Chọn bài**: bên trái là thư viện, bên phải là bài đang chọn (độ khó, Chơi, bảng xếp hạng). ↑ ↓ chọn bài (Home, End,
+  PageUp, PageDown để nhảy xa), ← → chọn độ khó (mặc định **Dễ**), Enter chơi, Esc rời đàn. Chỉ có ba việc: **Chơi** (có điểm), **Đàn tự do** và **Chơi cùng bạn**.
+  - **Tìm:** gõ chữ ở bất kỳ hàng nào là tìm theo tên bài và tác giả, không cần dấu ("noi nay" ra "Nơi Này Có Anh"). Esc lần đầu xóa chữ, lần sau rời đàn.
+  - **Yêu thích:** nút tim ở bài đang chọn, nút **Yêu thích** chỉ hiện các bài đó; lưu trên máy (`LocalSettings`, khóa `piano/favourites`).
+  - **Xếp:** Mặc định → Mới thêm → Tên A–Z. Trong phiên chơi, màn nhớ bài, độ khó và cách xếp vừa chọn.
+  - **Nghe thử:** khoảng 10 giây đầu bài, chỉ người chọn nghe; bấm lại, đổi bài hoặc rời màn là dừng.
+  - Mỗi hàng có thời lượng và hạng cao nhất của bạn ở độ khó đang chọn.
 - **Đàn tự do** (nút ở màn Chọn bài): vòng đệm Đô – La thứ – Fa – Sol tự chạy (84 BPM), người chơi bấm 5 phím **S D F J K**
   (hoặc 5 ô chạm lớn, bấm nhiều ngón được) ra Đô Rê Mi Sol La, nên bấm gì cũng hợp tai. Không chấm, không điểm, không ĐRL,
   chỉ người ngồi đàn nghe. Esc hoặc "Về chọn bài" quay lại; thoát là hết tiếng. Dữ liệu vòng đệm:
@@ -48,7 +53,7 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 
 Nguồn, người chép hoặc kênh đăng, ngày lấy, đoạn dùng, thay đổi và quyền của **từng bài**:
 [NGUON_BAI_HAT.md](../game/art_source/piano_midi/NGUON_BAI_HAT.md) (sinh từ `songs.json`). Bài nào thiếu một mục thì CI báo lỗi.
-Màn Chọn bài cuộn được và hiện dòng "Nguồn: …" của bài đang chọn.
+Màn Chọn bài hiện dòng "Nguồn: …" của bài đang chọn.
 
 **Ode an die Freude chỉnh tay** (`game/art_source/piano_midi/ode_hand.json`, mã bài `song_ode_to_joy_v2`). Bài chia **4 câu**,
 mỗi câu 4 ô nhịp (A A' B A', 600 ms một phách). Ba mức cùng một giai điệu soprano nhưng đòi kỹ năng khác nhau:
@@ -109,9 +114,9 @@ game/art_source/piano_midi/*.mid + songs.json
 
 | Phần | File |
 |---|---|
-| Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces`, `PianoJamLoop`, `PianoRun`, `PianoDuet`, `PianoLetter` |
+| Lõi không node | `game/scripts/minigames/piano/core/`: `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`, `PianoParams`, `PianoPlaces`, `PianoJamLoop`, `PianoRun`, `PianoDuet`, `PianoLetter`, `PianoLibrary` (tìm, lọc, xếp bài; nhớ lựa chọn) |
 | Tham số | `game/data/minigames/piano/piano.tres` (cửa sổ chấm, điểm, combo, ngưỡng hạng, tốc độ rơi, hiệu chỉnh), `piano_easy.tres` (Dễ: chỉ khác cửa sổ chấm và tốc độ rơi), `piano_places.tres`, `jam_loop.tres` (`PianoJamLoop`, Đàn tự do) |
-| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoTouchHud`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices`, `PianoJam`, `PianoPracticeEnd`, `PianoDuetLobby`, `PianoMailbox` |
+| Màn | `game/scripts/minigames/piano/view/` + `game/scenes/minigames/piano/`: `PianoMenu`, `PianoScreen`, `PianoLanes`, `PianoTouchHud`, `PianoPause`, `PianoCalibration`, `PianoResult`, `PianoBoard`, `PianoVoices`, `PianoPreview` (Nghe thử), `PianoJam`, `PianoPracticeEnd`, `PianoDuetLobby`, `PianoMailbox` |
 | Nối | `piano_wiring.gd` (`PianoWiring`, do `GameShell` tạo, giữ mode MINIGAME từ lúc mở tới lúc rời đàn), `piano_listener.gd`, `piano_duet_wiring.gd` (`PianoDuetWiring`, Song tấu), `piano_mail_wiring.gd` (`PianoMailWiring`, Hộp thư), `piano_audience.gd` (`PianoAudience`, thẻ vỗ tay `ClapCard`) |
 | Phím | action `piano_clap` (V, thẻ vỗ tay), `pn_lane_1…5` (S D F J K; chơi bài dùng `2…5`) trong `project.godot`; chỉ `PianoScreen`/`PianoCalibration`/`PianoJam` đọc, và chỉ khi đang mở |
 | Âm thanh | `game/default_bus_layout.tres` (bus Music, SFX, Piano) |
@@ -129,7 +134,8 @@ bài trước khi đồng hồ chạy.
 **Server.** Mở lượt chỉ khi người chơi đứng ở đàn trong `level_toa_a` và bài + độ khó tồn tại. Nhận kết quả chỉ khi lượt mở đủ lâu
 (độ dài bài − 2 giây) và các con số khớp nhau (`PianoRules.is_possible`: tổng nốt, combo, điểm trong khoảng cho phép). Lưu vào
 `scores` với `song_id = "<bài>:<độ khó>"`, nên mỗi bài và độ khó có BXH riêng (tuần này / mọi lúc). Server chỉ kiểm tra được
-con số hợp lý, không chứng minh được người chơi thật sự đàn.
+con số hợp lý, không chứng minh được người chơi thật sự đàn. Câu trả lời BXH kèm `accuracies` (độ chính xác ở lượt điểm cao nhất của
+mọi bài và độ khó) để màn Chọn bài hiện đủ hạng cùng lúc.
 
 **Người nghe.** Client người đàn gửi phiên (bài, thời điểm, đang chơi hay dừng) và các nốt vừa đánh trúng, gộp 10 lô mỗi giây.
 `ServerPiano` chỉ chuyển cho thành viên cùng phòng **cùng level**, chỉ khi người gửi có lượt đang mở và đứng ở đàn, tối đa 16 nốt mỗi lô,
@@ -139,8 +145,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 
 ## 5. Test
 
-- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ (kể cả khi vị trí phát nhảy không đều).
-- `piano_test`: luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
+- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ (kể cả khi vị trí phát nhảy không đều), tìm không dấu, lọc và xếp bài.
+- `piano_test`: luồng trong shell: E ở đàn, chọn bài (tìm, yêu thích, xếp, nghe thử, nhớ lựa chọn), chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
   giai điệu không đứt (nốt kêu nhỏ, vang to, bấm sớm, bấm hụt), 32 nốt cùng lúc, hiệu chỉnh và lưu, Đàn tự do (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Tập câu (đúng câu hụt nhiều nhất,
   nghe mẫu rồi tự tập, không lưu điểm).
 - `piano_relay_test`: mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,

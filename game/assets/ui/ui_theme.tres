@@ -512,6 +512,74 @@ content_margin_bottom = 1.0
 draw_center = false
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="song_row"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+draw_center = false
+border_width_bottom = 1
+border_color = Color(0.87451, 0.74902, 0.541176, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="song_row_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.596078, 0.439216, 0.317647, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="song_row_on"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.898039, 0.67451, 0.411765, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="song_row_focus"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.133333, 0.12549, 0.203922, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="song_scroll"]
+content_margin_left = 3.0
+content_margin_top = 0.0
+content_margin_right = 3.0
+content_margin_bottom = 0.0
+bg_color = Color(0.87451, 0.74902, 0.541176, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="song_grabber"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.596078, 0.439216, 0.317647, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="song_grabber_on"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.403922, 0.298039, 0.231373, 1)
+anti_aliasing = false
+
 [resource]
 default_font = SubResource("font_body")
 default_font_size = 10
@@ -653,6 +721,20 @@ OnlineToggle/styles/hover = SubResource("kit_button_normal")
 OnlineToggle/styles/hover_pressed = SubResource("kit_button_hover")
 OnlineToggle/styles/pressed = SubResource("kit_button_hover")
 PanelContainer/styles/panel = SubResource("panel_outer")
+SongInk/base_type = &"Label"
+SongInk/colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
+SongRow/base_type = &"Button"
+SongRow/styles/focus = SubResource("song_row_focus")
+SongRow/styles/hover = SubResource("song_row_hover")
+SongRow/styles/hover_pressed = SubResource("song_row_on")
+SongRow/styles/normal = SubResource("song_row")
+SongRow/styles/pressed = SubResource("song_row_on")
+SongScrollBar/base_type = &"VScrollBar"
+SongScrollBar/styles/grabber = SubResource("song_grabber")
+SongScrollBar/styles/grabber_highlight = SubResource("song_grabber_on")
+SongScrollBar/styles/grabber_pressed = SubResource("song_grabber_on")
+SongScrollBar/styles/scroll = SubResource("song_scroll")
+SongScrollBar/styles/scroll_focus = SubResource("song_scroll")
 TabBar/colors/font_disabled_color = Color(0.411765, 0.415686, 0.415686, 1)
 TabBar/colors/font_hovered_color = Color(0.133333, 0.12549, 0.203922, 1)
 TabBar/colors/font_selected_color = Color(0.247059, 0.247059, 0.333333, 1)
