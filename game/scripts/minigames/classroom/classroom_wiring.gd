@@ -35,9 +35,12 @@ var seat: int = -1
 var _wanted: int = -1
 var _in_lesson: bool = false
 var _showing_result: bool = false
+## The player left its seat to read the questions it missed again: the screen stays until it closes it.
+var _reviewing: bool = false
 var _state: Dictionary = {}
 var _net: NetClient
 var _crowd: ClassroomCrowd
+var _level: LevelFacade
 ## The subject whose grade book and leaderboard were last asked for ("" before the first).
 var _grades_subject: String = ""
 
@@ -56,6 +59,7 @@ func bind_net(net: NetClient) -> void:
 
 ## A level loaded: in the classroom, ask the server who sits where; elsewhere, get up.
 func bind_level(level: LevelFacade) -> void:
+	_level = level
 	_crowd = level.classroom_crowd
 	if _crowd == null:
 		close()
@@ -99,6 +103,8 @@ func open(seat_id: StringName) -> bool:
 	screen.resumed.connect(func() -> void:
 		if _is_online():
 			_net.room.classroom.request_state())
+	screen.exit_requested.connect(_leave_level)
+	screen.review_requested.connect(_review)
 	_net.room.classroom.sit(index)
 	return true
 
@@ -113,10 +119,30 @@ func close() -> void:
 	_wanted = -1
 	_in_lesson = false
 	_showing_result = false
+	_reviewing = false
 	screen.queue_free()
 	screen = null
 	modes.release(ModeController.Mode.MINIGAME)
 	closed.emit()
+
+
+## Ra sảnh: gets up and goes out by the classroom's first door.
+func _leave_level() -> void:
+	close()
+	if _level != null and not _level.exits.is_empty():
+		_level.exits[0].interact(player.call())
+
+
+## Xem lại câu hụt: the lesson is saved, so the player gets up (the next lesson does not wait for it) and reads.
+func _review() -> void:
+	if not _showing_result:
+		return
+	_reviewing = true
+	_showing_result = false
+	if _is_online():
+		_net.room.classroom.stand()
+	_stand_player()
+	screen.show_review()
 
 
 func _is_online() -> bool:
@@ -159,6 +185,8 @@ func _on_answer_chosen(choice: int) -> void:
 
 
 func _on_received(kind: StringName, payload: Dictionary) -> void:
+	if _reviewing and not kind in [&"state", &"teacher", &"hands"]:
+		return
 	match kind:
 		&"state":
 			_apply_state(payload)
@@ -179,7 +207,7 @@ func _on_received(kind: StringName, payload: Dictionary) -> void:
 				screen.show_progress(payload)
 		&"hands":
 			_show_hands(payload)
-			if is_open():
+			if is_open() and not _reviewing:
 				screen.show_hands(payload)
 		&"turn":
 			if is_open():
@@ -197,7 +225,7 @@ func _on_received(kind: StringName, payload: Dictionary) -> void:
 			# The lecturer speaks in the room (a bubble anyone in the classroom sees) and in the HUD of the seated.
 			if _crowd != null:
 				_crowd.teacher_say(str(payload.get("text", "")))
-			if is_open():
+			if is_open() and not _reviewing:
 				screen.show_teacher(str(payload.get("speaker", "")), str(payload.get("text", "")))
 		&"roll_call":
 			if is_open():
@@ -240,7 +268,7 @@ func _apply_state(state: Dictionary) -> void:
 			var member := node as RemotePlayer
 			if member != null:
 				member.seated = seated_peers.has(member.peer_id)
-	if not is_open():
+	if not is_open() or _reviewing:
 		return
 	if mine >= 0 and mine != seat:
 		seat = mine

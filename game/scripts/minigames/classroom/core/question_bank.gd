@@ -6,13 +6,16 @@ extends RefCounted
 ## question's answers in a new order. Read-only data, no nodes.
 ##
 ## { "format": 1, "subject": "net", "questions": [ { "id": "q_net_001", "kind": "text", "text": "…",
-##   "choices": ["…", "…", "…", "…"], "answer": 2, "note": "…" } ] }
+##   "choices": ["…", "…", "…", "…"], "answer": 2, "why": "…", "note": "…" } ] }
 
 const FORMAT := 1
 const DIR := "res://data/minigames/classroom/questions/"
 ## What fits the projector frame of the HUD (characters).
 const MAX_TEXT := 140
 const MAX_CHOICE := 48
+const MAX_WHY := 80
+## The demo lesson (--class-demo): { "format": 1, "questions": ["q_uit_004", …] }, the IDs in order.
+const DEMO_PATH := "res://data/minigames/classroom/demo_lesson.json"
 ## Only text questions for now; clip and rebus questions come with the projector (C8).
 const KINDS: Array[StringName] = [&"text"]
 
@@ -61,6 +64,24 @@ static func load_bank(subjects: Array[StringName]) -> QuestionBank:
 func questions(subject: StringName) -> Array[ClassQuestion]:
 	var result: Array[ClassQuestion] = []
 	result.assign(_questions.get(subject, []))
+	return result
+
+
+## The demo lesson's questions in order; empty when the file is missing or names a question the bank does not have.
+func demo_lesson(path: String = DEMO_PATH) -> Array[ClassQuestion]:
+	var result: Array[ClassQuestion] = []
+	var by_id := {}
+	for list: Array in _questions.values():
+		for question: ClassQuestion in list:
+			by_id[String(question.id)] = question
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if not data is Dictionary or int(data.get("format", 0)) != FORMAT or not data.get("questions") is Array:
+		return result
+	for id: Variant in data.questions:
+		if not by_id.has(str(id)):
+			result.clear()
+			return result
+		result.append(by_id[str(id)])
 	return result
 
 
@@ -115,6 +136,7 @@ static func _question(entry: Variant, subject: StringName, id_pattern: RegEx) ->
 	question.subject = subject
 	question.text = str(entry.get("text", "")).strip_edges()
 	question.kind = StringName(str(entry.get("kind", "")))
+	question.why = str(entry.get("why", "")).strip_edges()
 	question.note = str(entry.get("note", ""))
 	question.answer = int(answer)
 	for choice: Variant in choices:
@@ -123,6 +145,6 @@ static func _question(entry: Variant, subject: StringName, id_pattern: RegEx) ->
 			return null
 		question.choices.append(line)
 	if id_pattern.search(String(question.id)) == null or not KINDS.has(question.kind) \
-			or question.text.is_empty() or question.text.length() > MAX_TEXT:
+			or question.text.is_empty() or question.text.length() > MAX_TEXT or question.why.length() > MAX_WHY:
 		return null
 	return question

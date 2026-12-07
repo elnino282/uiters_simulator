@@ -14,6 +14,8 @@ var choices: PackedStringArray
 var answer: int
 ## text for now; clip (C8) and rebus (C8) come later.
 var kind: StringName
+## Why the answer is right, in one line; "" when the question has none.
+var why: String
 ## For the content review only (source, doubts); never shown.
 var note: String
 
@@ -31,6 +33,7 @@ func shuffled(rng: RandomNumberGenerator) -> ClassQuestion:
 	copy.subject = subject
 	copy.text = text
 	copy.kind = kind
+	copy.why = why
 	copy.note = note
 	for index in order:
 		copy.choices.append(choices[index])

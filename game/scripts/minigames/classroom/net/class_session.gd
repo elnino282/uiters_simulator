@@ -33,6 +33,8 @@ const PHASE_NAMES := {
 const PODIUM_TOP := 3
 ## Rows of the top of a board.
 const BOARD_TOP := 5
+## Questions a player may read again after the lesson ("missed" in the result).
+const MISSED_SHOWN := 2
 
 
 ## Someone in a seat: a real player (peer > 0) or an NPC classmate (bot).
@@ -66,6 +68,11 @@ class Member:
 	var bot_guess_at_ms: int = 0
 	## Round 2: this question counted as right for the grade book (answered right, or guessed right).
 	var counted: bool = false
+	## Round 2: the guesses on this question's turns, {order, right (what was guessed), correct, points}.
+	var guesses: Array[Dictionary] = []
+	## The lesson's questions this member got wrong, and those it let pass (_miss()).
+	var wrong: Array[Dictionary] = []
+	var skipped: Array[Dictionary] = []
 	## The roll call: this member answered "Có!" (an NPC: whether it will).
 	var present: bool = false
 
@@ -88,6 +95,8 @@ var subject: StringName = &""
 var on_result: Callable
 ## The lecturer's lines (the server sets them); without them the lecturer says nothing.
 var teacher_lines: TeacherLines
+## The questions of every lesson, in order (the demo set, --class-demo); empty: drawn from the bank.
+var fixed_lesson: Array[ClassQuestion] = []
 
 var _params: ClassParams
 var _bank: QuestionBank
@@ -403,10 +412,17 @@ func _start_lesson(now_ms: int) -> void:
 		member.score = 0
 		member.correct = 0
 		member.streak = 0
+		member.wrong.clear()
+		member.skipped.clear()
 	_fill_with_bots()
 	subject = _schedule.subject_on(now_unix.call())
 	var size := _params.rounds * _params.questions_per_round
-	var lesson := _bank.lesson(_schedule, subject, size, _rng, seen)
+	var lesson: Array[ClassQuestion] = []
+	if fixed_lesson.is_empty():
+		lesson = _bank.lesson(_schedule, subject, size, _rng, seen)
+	else:
+		for question in fixed_lesson:
+			lesson.append(question.shuffled(_rng))
 	_questions = lesson.slice(0, _params.rounds_played * _params.questions_per_round)
 	for question in _questions:
 		seen[question.id] = true
@@ -416,7 +432,6 @@ func _start_lesson(now_ms: int) -> void:
 	_roll_call_index = _rng.randi_range(0, _questions.size() - 1) if not _questions.is_empty() and _rng.randf() < _params.roll_call_chance else -1
 	_say(TeacherLines.OPEN)
 	_next_question(now_ms)
-	_send_state()
 
 
 func _fill_with_bots() -> void:
@@ -451,6 +466,7 @@ func _next_question(now_ms: int) -> void:
 		member.bot_hand_at_ms = -1
 		member.guess = -1
 		member.counted = false
+		member.guesses.clear()
 	_hands.clear()
 	_turns.clear()
 	_turn_members.clear()
@@ -468,6 +484,8 @@ func _next_question(now_ms: int) -> void:
 		"golden": is_golden(),
 		"text": question.text, "subject": String(subject), "read_ms": _params.read_ms,
 	})
+	# After the question, so a player of the lesson already shows it: whoever watches sees which question is on.
+	_send_state()
 
 
 func _open_answers(now_ms: int) -> void:
@@ -599,8 +617,11 @@ func _end_turn(now_ms: int) -> void:
 			continue
 		right_guesses += member.guess
 		wrong_guesses += 1 - member.guess
-		if (member.guess == 1) == correct:
-			_gain(member, ClassRules.guess_points(true, _params))
+		var hit := (member.guess == 1) == correct
+		var paid := ClassRules.guess_points(hit, _params)
+		member.guesses.append({"order": _turn + 1, "right": member.guess == 1, "correct": hit, "points": paid})
+		if hit:
+			_gain(member, paid)
 			if not member.counted:
 				member.counted = true
 				member.correct += 1
@@ -614,7 +635,7 @@ func _end_turn(now_ms: int) -> void:
 			if member.bot == null and member.in_lesson:
 				send.call(member.peer, &"pass", {"number": _index + 1, "name": answerer.name, "answered": answered,
 						"choice": answerer.choice, "next": _hands[1].name, "me_next": member == _hands[1],
-						"guessed": member.guess, "ms": _params.r2_pass_ms})
+						"my_guesses": member.guesses, "ms": _params.r2_pass_ms})
 		_answerer = null
 		_send_hands()
 	else:
@@ -633,9 +654,12 @@ func _reveal_round2() -> void:
 	_send_hands()
 	for member: Member in _seats.values():
 		if member.bot == null and member.in_lesson:
+			if not member.counted:
+				_miss(member)
 			send.call(member.peer, &"reveal", {
 				"number": _index + 1, "round": 2, "answer": question.answer, "turns": _turns.duplicate(true),
-				"my_turn": _turn_members.find(member) + 1, "counted": member.counted, "golden": is_golden(),
+				"my_turn": _turn_members.find(member) + 1, "my_guesses": member.guesses.duplicate(true),
+				"counted": member.counted, "golden": is_golden(), "why": question.why,
 				"points": int(_gained.get(member, 0)), "score": member.score, "streak": 0,
 			})
 
@@ -667,12 +691,22 @@ func _reveal(now_ms: int) -> void:
 		points[member] = gained
 	for member: Member in _seats.values():
 		if member.bot == null and member.in_lesson:
+			if member.choice != question.answer:
+				_miss(member)
 			send.call(member.peer, &"reveal", {
-				"number": _index + 1, "round": 1, "answer": question.answer, "counts": counts, "choice": member.choice,
+				"number": _index + 1, "round": 1, "why": question.why, "answer": question.answer, "counts": counts, "choice": member.choice,
 				"correct": member.choice == question.answer, "points": points[member], "ms": member.answered_ms,
 				"streak": member.streak, "score": member.score, "golden": is_golden(),
 			})
 	_say_after_round1(question)
+
+
+## `member` did not get the question on the board: kept to read again after the lesson.
+func _miss(member: Member) -> void:
+	var question := _questions[_index]
+	(member.wrong if member.choice >= 0 else member.skipped).append({"number": _index + 1, "text": question.text,
+			"answer": question.choices[question.answer], "mine": question.choices[member.choice] if member.choice >= 0 else "",
+			"why": question.why})
 
 
 ## Round 1's reveal: one line of the lecturer on how the class did (a real player's run of three first).
@@ -808,6 +842,7 @@ func _result(now_ms: int) -> void:
 			var board := _board_for(member, ranked, BOARD_TOP)
 			board["passed"] = ClassRules.lesson_passed(member.correct, _questions.size(), _params)
 			board["next_ms"] = _params.result_ms
+			board["missed"] = (member.wrong + member.skipped).slice(0, MISSED_SHOWN)
 			if on_result.is_valid():
 				var peers: Array = []
 				for other: Member in ranked:

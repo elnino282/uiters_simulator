@@ -71,12 +71,30 @@ class CheckQuestionsTest(unittest.TestCase):
             "answer type": broken(answer="2"),
             "answer bool": broken(answer=True),
             "note type": broken(note=3),
+            "why type": broken(why=3),
+            "long why": broken(why="x" * (tool.MAX_WHY + 1)),
+            "two-line why": broken(why="a\nb"),
         }
         for name, data in cases.items():
             self.assertTrue(errors_of(data), name)
         twice = good_file()
         twice["questions"].append(dict(twice["questions"][0]))
         self.assertTrue(errors_of(twice), "id used twice")
+
+    def test_demo_lesson(self) -> None:
+        ids = [f"q_{'uit' if index == 0 else 'net'}_{index:03d}" for index in range(tool.DEMO_SIZE)]
+        bank = {qid: {"id": qid, "why": "Vì thế."} for qid in ids}
+
+        def errors(questions: list[str], known: dict[str, dict] = bank) -> list[str]:
+            return tool.check_demo(json.dumps({"format": 1, "questions": questions}), known)
+
+        self.assertEqual(errors(ids), [])
+        self.assertTrue(tool.check_demo("{", bank), "not JSON")
+        self.assertTrue(errors(ids[:-1]), "too few")
+        self.assertTrue(errors(ids[:-1] + ids[:1]), "twice")
+        self.assertTrue(errors(ids[:-1] + ["q_net_999"]), "unknown")
+        self.assertTrue(errors(ids[::-1]), "does not open with UIT life")
+        self.assertTrue(errors(ids, {**bank, ids[3]: {"id": ids[3]}}), "no why")
 
 
 if __name__ == "__main__":

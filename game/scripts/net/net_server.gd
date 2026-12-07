@@ -100,6 +100,8 @@ var _arriving: Dictionary[int, bool] = {}
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
 var event_now: StringName = &""
+## Every classroom lesson asks the demo set (`--class-demo`).
+var class_demo: bool = false
 ## The student number dev logins get (`--dev-mssv`, G12c).
 var dev_mssv: String = ""
 ## Where each member inside an interior left the campus.
@@ -118,6 +120,7 @@ func _ready() -> void:
 		client_id = NetConfig.google_client_id(args)
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
+		class_demo = NetConfig.class_demo(args)
 		start()
 
 
@@ -165,6 +168,7 @@ func start() -> Error:
 		get_tree().physics_frame.connect(matches.tick)
 	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	classroom.scores = scores
+	classroom.demo = class_demo
 	classroom.avatar_of = login.avatar_of
 	daily.extra_title = classroom.champion_title
 	if not get_tree().physics_frame.is_connected(classroom.tick):

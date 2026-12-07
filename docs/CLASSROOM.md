@@ -173,7 +173,7 @@ Hai hiệp tăng dần độ "động": ngồi bấm → giơ tay giành quyền
 
 | Giai đoạn | Thời gian | Cảm giác | Nội dung |
 |---|---|---|---|
-| Sảnh chờ | 60 giây từ khi người thật đầu tiên ngồi; mọi người thật đang ngồi bấm **Vào học ngay** thì mở luôn | Háo hức | Chọn chỗ ngồi (E "Ngồi vào chỗ" trước ghế, Esc đứng dậy), chat; công bố môn của ngày. Hết giờ chờ thì NPC ngồi vào ghế trống cho đủ 12 |
+| Sảnh chờ | 60 giây từ khi người thật đầu tiên ngồi; mọi người thật đang ngồi bấm **Vào học ngay** thì mở luôn | Háo hức | Chọn chỗ ngồi (E "Ngồi vào chỗ" trước ghế, Esc đứng dậy), chat; công bố môn của ngày. Bảng ghi "1/2 bạn sẵn sàng · tự mở sau 18 giây" và "2 bạn thật · 10 bạn NPC sẽ vào cho đủ 12". Hết giờ chờ thì NPC ngồi vào ghế trống cho đủ 12 |
 | Hiệp 1 – Khởi động | ~2 phút | Ấm máy | Ngồi bấm 4 ô màu, ai cũng được trả lời; có thể có câu xem clip; câu 5 là đuổi hình bắt chữ |
 | Hiệp 2 – Giành quyền | ~1,5 phút | Căng | Phản xạ; một người trả lời, cả lớp đoán Đúng/Sai |
 | Bục | 6 giây bục + 10 giây kết quả | Vinh danh | Top 3 lên bục (NPC cũng có thể lên; mỗi bậc là nhân vật đúng look, hạng 1 giơ tay), sau đó là màn kết quả rồi sảnh chờ mới (GDD dòng 17) |
@@ -181,13 +181,15 @@ Hai hiệp tăng dần độ "động": ngồi bấm → giơ tay giành quyền
 **Mỗi câu hỏi:**
 1. **Đọc (3 giây):** thầy đọc, câu hỏi hiện lên nhưng **chưa có đáp án**. Như vậy điểm tốc độ đo tốc độ nghĩ, không đo tốc độ đọc tiếng Việt.
 2. **Trả lời:** đáp án hiện ra, đồng hồ chạy (10 giây ở hiệp 1; 5 giây giơ tay + 8 giây trả lời ở hiệp 2).
-3. **Lật đáp án (2 giây):** ô đúng sáng lên, kèm **% người chọn mỗi ô**.
+3. **Lật đáp án (2 giây):** ô đúng sáng lên, kèm **% người chọn mỗi ô** và một dòng "Vì sao" nếu câu đó có.
 4. **Bảng tạm (2 giây):** top 5, hạng của mình, "cách hạng trên X điểm".
 5. **Một câu thoại** của thầy, theo kết quả câu vừa rồi (mục 8.3).
 
 **Một quy tắc đồng hồ** cho trả lời, giơ tay, đoán và điểm danh: server chốt hết giờ trước rồi mới nghe lượt bấm, tính theo lúc server nhận (không bù ping). Bấm xong màn hình báo **Đang gửi**, rồi **Đã nhận** hoặc **Hết giờ** theo câu trả lời của server; đồng hồ trên màn hình về 0 thì khóa nút. Tab bị ẩn rồi mở lại thì lấy lại đồng hồ của server.
 
-Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi thì xem và học từ buổi sau.
+Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi đọc "Đang học câu 6/10 · bạn vào buổi sau", chọn **Xem lớp** (thu bảng lại để nhìn phòng) hoặc **Ra sảnh** (đứng dậy, ra cửa lớp).
+
+Màn kết quả có nút **Xem lại N câu hụt** (tối đa 2: câu trả lời sai trước, rồi câu bỏ trống). Bấm thì người chơi rời ghế, đọc lại câu hỏi, đáp án của mình, đáp án đúng và vì sao, không giới hạn giờ; buổi sau vẫn mở đúng giờ và không kéo người đang đọc vào.
 
 ## 6. Điểm số (duyệt 23/11)
 Chủ dự án duyệt bảng này ngày 23/11. Các con số nằm trong `data/minigames/classroom/classroom.tres` (`ClassParams`), sửa được mà không cần sửa code.
@@ -231,6 +233,7 @@ Cách hiểu khi code (`ClassRules`, C2, chủ dự án duyệt 23/11):
 - **Bấm trong lúc đọc câu hỏi** thì bị khóa 1 giây kể từ lúc được phép giơ tay, để chống bấm bừa.
 - Người thứ nhất được trả lời trong **8 giây**. Sai thì nghỉ 1,5 giây rồi người thứ 2 (theo thứ tự giơ tay) có 8 giây. Người giơ tay thứ 2 làm cửa sổ giơ tay đóng ngay, vì chỉ hai người đầu được trả lời. Hết giờ mà chưa trả lời: 0 điểm (không tính là sai), vẫn chuyển lượt; người đang trả lời rời ghế thì lượt đó kết thúc. Lật đáp án ở hiệp 2 kéo dài 3,5 giây.
 - **Cả lớp còn lại đoán Đúng/Sai** cho người đang trả lời. Phải khóa lựa chọn trước khi lật đáp án; đoán trúng được +100. Có cược thì 19 người kia cũng có lý do để căng thẳng theo, thay vì ngồi xem. Người đang trả lời thấy tỉ lệ đoán Đúng/Sai của cả lớp ngay trong lúc trả lời (quyết định 20).
+- Mỗi lượt có một dòng lớn nói việc của người chơi: "Lượt của bạn · chọn 1–4" hoặc "Minh đang trả lời · bạn đoán 1 Đúng / 2 Sai". Lật đáp án ghi riêng "Bạn đoán đúng · +100" hoặc "Bạn đoán sai", tách khỏi điểm của người trả lời.
 - Không ai giơ tay: thầy tự trả lời ("Không ai à? Đáp án là…"), không ai được điểm.
 - Thứ tự giơ tay tính theo **thời điểm server nhận** (server có quyền quyết định). Rủi ro độ trễ: xem mục 10.
 
@@ -357,7 +360,8 @@ Mỗi môn một nhóm clip, khớp lịch môn ở mục 2:
 ## 11. Ghi chú kỹ thuật
 Thiết kế kỹ thuật ở **PD-067** (chủ dự án duyệt 23/11) và [ARCHITECTURE.md](ARCHITECTURE.md) "Lớp học". Tóm tắt:
 - Đây là trò **nhiều người thi cùng lúc đầu tiên**. Server (`ServerClassroom`, một `ClassSession` cho mỗi phòng mạng) điều khiển câu hỏi, đồng hồ, chấm điểm, thứ tự giơ tay và NPC; số liệu trong `data/minigames/classroom/classroom.tres` (`ClassParams`).
-- Câu hỏi: mỗi môn một file `data/minigames/classroom/questions/<môn>.json` (`format: 1`), kiểm bằng `python tools/check_questions.py --check` cùng luật với loader.
+- Câu hỏi: mỗi môn một file `data/minigames/classroom/questions/<môn>.json` (`format: 1`), kiểm bằng `python tools/check_questions.py --check` cùng luật với loader. Trường tùy chọn `why` (một dòng, tối đa 80 ký tự) nói vì sao đáp án đúng.
+- **Bộ demo:** `data/minigames/classroom/demo_lesson.json` ghi 10 ID theo thứ tự (câu đầu về UIT, câu nào cũng có `why`). Server chạy với cờ `--class-demo` thì mọi buổi dùng đúng bộ này; không có cờ thì rút câu theo lịch môn như thường.
 - Theo mẫu minigame hiện có (PD-044, PD-051, PD-056):
   - lõi thuần không có node trong `scripts/minigames/classroom/core/`;
   - màn hình trong `view/`;
@@ -407,8 +411,8 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 1. Tới sảnh mở của Tòa C (lối vào phía tây, cạnh hai sân bóng rổ), bấm E "Vào Tòa C": vào sảnh tầng 1. Tới cửa CLC bên
    trái cổng torii, bấm E "Vào lớp học CLC". Trong lớp: camera cố định, bàn chặn, ghế đi xuyên được, nhân vật luôn vẽ trước
    ghế. Client thứ hai cũng vào: hai người thấy nhau. Ở cửa, E "Ra sảnh" về trước cửa CLC.
-2. Tới gần thầy Toàn bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, đồng hồ 1:00, số
-   người và cột **Sổ điểm**. Ghế có người thì báo "Chỗ này có người ngồi rồi". Esc để đứng dậy.
+2. Tới gần thầy Toàn bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, số bạn sẵn sàng,
+   giây còn lại, số bạn thật và NPC, cột **Sổ điểm**. Ghế có người thì báo "Chỗ này có người ngồi rồi". Esc để đứng dậy.
 3. **Vào học ngay** (hoặc đợi 60 giây): 11 NPC ngồi vào. Hiệp 1: đọc 3 giây, rồi phím 1–4 hoặc chuột; lật đáp án có % mỗi ô,
    bảng tạm top 5 và khoảng cách tới hạng trên.
 4. Hiệp 2 (câu 6–10): Space giơ tay; tới lượt thì chọn đáp án và thấy tỉ lệ cả lớp đoán; lượt người khác thì đoán 1 · Đúng /
@@ -416,5 +420,5 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 5. Câu vàng và điểm danh (mỗi loại khoảng 60% số buổi): chip "Câu vàng ×3 · sai -500"; "Điểm danh bất chợt!" với tên bị gọi,
    bấm Space trong 3 giây.
 6. Sau câu 10: bục 6 giây (đúng look, hạng 1 giơ tay), rồi kết quả "Đã lưu · kỷ lục mới!", tổng tuần và hạng, buổi đạt, bảng
-   xếp hạng Tuần này / Mọi lúc. `python tools/playtest_report.py --db <uiters.db>` có bảng "Lớp học". Thủ khoa chỉ thấy
+   xếp hạng Tuần này / Mọi lúc, và nút "Xem lại 2 câu hụt" nếu có câu sai. `python tools/playtest_report.py --db <uiters.db>` có bảng "Lớp học". Thủ khoa chỉ thấy
    từ tuần sau.

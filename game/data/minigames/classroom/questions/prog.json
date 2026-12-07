@@ -17,7 +17,7 @@
   {
    "id": "q_prog_002",
    "kind": "text",
-   "text": "Trong C++, với hai số nguyên, 7 / 2 cho kết quả gì?",
+   "text": "Trong C++, int a = 7, b = 2; thì a / b bằng mấy?",
    "choices": [
     "3",
     "3.5",
@@ -25,19 +25,21 @@
     "Báo lỗi biên dịch"
    ],
    "answer": 0,
+   "why": "Hai số nguyên chia nhau thì bỏ phần thập phân: 3.5 còn 3.",
    "note": "Chia nguyên bỏ phần thập phân."
   },
   {
    "id": "q_prog_003",
    "kind": "text",
-   "text": "Phần tử đầu tiên của mảng trong C/C++ có chỉ số bao nhiêu?",
+   "text": "Bạn lưu điểm 5 môn trong mảng diem[5] của C++. Điểm môn đầu tiên nằm ở đâu?",
    "choices": [
-    "0",
-    "1",
-    "-1",
-    "Tùy trình biên dịch"
+    "diem[0]",
+    "diem[1]",
+    "diem[5]",
+    "diem[-1]"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": "C++ đếm chỉ số từ 0, nên phần tử đầu tiên là diem[0]."
   },
   {
    "id": "q_prog_004",

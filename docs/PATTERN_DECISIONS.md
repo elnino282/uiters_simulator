@@ -294,7 +294,8 @@ were already taken by the first basketball design).
 - **Messages.** The server also sends `choices` (only after the 3 s reading time), `progress` (how many answered),
   `refused`, `hands` (whole room), `turn`, `pass`, `guesses`, `roll_call`, `teacher` (whole room), `podium` and `heard`
   (to the one who pressed: whether an answer, hand, guess or "Có!" counts);
-  `question` carries `golden`, `state` carries `ready`. The client sends `sit`, `stand`, `request_state`, `start_now`
+  `question` carries `golden`, `state` carries `ready`; `reveal` carries `why`, in round 2 `pass` and `reveal` carry
+  `my_guesses` (the receiver's own guesses), and `result` carries `missed` (up to two questions to read again). The client sends `sit`, `stand`, `request_state`, `start_now`
   ("Vào học ngay": `ClassSession.ready_up()` ends the lobby once every seated real player has pressed; the 60 s lobby
   clock stays), `answer(number, i)`, `raise_hand(number)`, `guess(number, turn, right)` and `present`. One deadline rule:
   the session settles what its clock has closed before it hears a press. `cl_raise_hand` and `cl_present` are on

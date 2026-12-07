@@ -502,7 +502,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `data/minigames/classroom/questions/<subject>.json`, `ClassBot`s). `NetClassroom` carries it; `ClassroomWiring`
   seats the player and drives `ClassroomScreen` and the level's `ClassroomCrowd`. Lessons are saved as scores; the
   week's summed board names the Thủ khoa. After a press the screen says Đang gửi until the session's `heard`; back from a
-  hidden tab it asks for the state and takes the server's countdown.
+  hidden tab it asks for the state and takes the server's countdown. The room's `state` follows every question, so someone
+  who comes late reads where the lesson is. `--class-demo` (`NetConfig.class_demo`) makes every lesson the fixed set of
+  `data/minigames/classroom/demo_lesson.json` (`ClassSession.fixed_lesson`).
   Tests: `classroom_room_test`, `classroom_core_test`, `classroom_session_test`, `classroom_online_test`,
   `classroom_scores_test`, `classroom_round2_test`, `classroom_events_test`, `classroom_regression_test`.
 

@@ -106,6 +106,11 @@ func _test_bank() -> void:
 				"A shuffled copy keeps the same answers and the right one (%d)" % i)
 		moved = moved or copy.answer != net.answer
 	check(moved and net.choices[net.answer] == "443", "Shuffling moves the right answer and leaves the original alone")
+	var demo := bank.demo_lesson()
+	check(demo.size() == 10 and demo[0].id == &"q_uit_004" and demo.all(func(q: ClassQuestion) -> bool: return not q.why.is_empty()),
+			"The demo lesson: ten questions in order, UIT life first, each with its why")
+	check(not demo.is_empty() and demo[0].shuffled(rng).why == demo[0].why, "A shuffled copy keeps its why")
+	check(bank.demo_lesson("res://no_such_file.json").is_empty(), "No file, no demo lesson")
 
 
 func _good_entry() -> Dictionary:
@@ -134,6 +139,7 @@ func _test_bad_files() -> void:
 		"answer 4": {"answer": 4},
 		"answer 1.5": {"answer": 1.5},
 		"answer text": {"answer": "2"},
+		"long why": {"why": "x".repeat(QuestionBank.MAX_WHY + 1)},
 	}
 	for name: String in broken:
 		var entry := _good_entry()

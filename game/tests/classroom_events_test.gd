@@ -34,6 +34,7 @@ func run_tests() -> void:
 	_test_teacher_and_podium()
 	await _test_level()
 	await _test_screen()
+	await _test_newcomer_screen()
 
 
 func _on_send(peer: int, kind: StringName, payload: Dictionary) -> void:
@@ -384,3 +385,98 @@ func _test_screen() -> void:
 			and texts.has("Hạng của bạn: 2/12"), "The podium names the top three, the player as Bạn, and the player's rank")
 	screen.queue_free()
 	await ticks(1)
+
+
+func _button(screen: ClassroomScreen, text: String) -> Button:
+	for node in screen.find_children("*", "Button", true, false):
+		if (node as Button).text == text and not node.is_queued_for_deletion():
+			return node
+	return null
+
+
+## What a newcomer reads: the lobby, coming late, the two roles of round 2, the reveal and the questions to read again.
+func _test_newcomer_screen() -> void:
+	check_eq(ClassroomScreen.waiting_text(17400, 1, 2), "1/2 bạn sẵn sàng · tự mở sau 18 giây", "Who the class waits for")
+	check_eq(ClassroomScreen.class_text(2, 12), "2 bạn thật · 10 bạn NPC sẽ vào cho đủ 12", "Real classmates and NPCs apart")
+	check_eq(ClassroomScreen.class_text(12, 12), "12 bạn thật · đủ lớp, không cần NPC", "A full class")
+	check_eq(ClassroomScreen.late_text({"phase": "reveal", "question": 6, "questions": 10}), "Đang học câu 6/10 · bạn vào buổi sau", "Coming late")
+	check_eq(ClassroomScreen.late_text({"phase": "podium"}), "Buổi này vừa xong · bạn vào buổi sau", "or at the very end")
+	for touch: int in [0, 1]:
+		var screen := SCREEN.instantiate() as ClassroomScreen
+		screen.touch_override = touch
+		root.add_child(screen)
+		await ticks(1)
+		# The lobby.
+		var room := {"phase": "lobby", "ends_in_ms": 17400, "ready": 1, "real": 2, "min_class": 12, "subject": "net", "subject_name": "Mạng máy tính"}
+		screen.show_state(room, true, false)
+		await ticks(1)
+		check(_texts(screen).any(func(t: String) -> bool: return t.begins_with("1/2 bạn sẵn sàng · tự mở sau 1")), "The lobby counts who is ready (touch %d)" % touch)
+		check(_button(screen, ClassroomScreen.START_NOW) != null and _button(screen, ClassroomScreen.EXIT) == null, "with Vào học ngay")
+		# Coming late: watch, or go out.
+		var exits := record(screen.exit_requested)
+		var late := {"phase": "answer", "question": 6, "questions": 10, "real": 2, "bots": 10, "subject": "net", "subject_name": "Mạng máy tính"}
+		screen.show_state(late, true, false)
+		await ticks(1)
+		check(_texts(screen).has("Đang học câu 6/10 · bạn vào buổi sau") and _texts(screen).has("2 bạn thật · 10 bạn NPC")
+				and _button(screen, ClassroomScreen.START_NOW) == null, "Late: which question is on, and no Vào học ngay")
+		for name: String in [ClassroomScreen.WATCH, ClassroomScreen.EXIT]:
+			check(_button(screen, name) != null and _button(screen, name).size.y >= (44.0 if touch else 24.0), "%s is big enough to press" % name)
+		_button(screen, ClassroomScreen.WATCH).pressed.emit()
+		await ticks(1)
+		check(_button(screen, ClassroomScreen.WATCH) == null and not _texts(screen).has(ClassroomScreen.GRADES_TITLE), "Xem lớp folds the panels")
+		late.question = 7
+		screen.show_state(late, true, false)
+		await ticks(1)
+		check(_texts(screen).has("Đang học câu 7/10 · bạn vào buổi sau"), "The bar follows the lesson")
+		_button(screen, ClassroomScreen.EXIT).pressed.emit()
+		check_eq(exits.size(), 1, "Ra sảnh asks to leave")
+		screen.show_state(room, true, false)
+		await ticks(1)
+		check(_button(screen, ClassroomScreen.START_NOW) != null, "The next lobby opens the panels again")
+		# The two roles of round 2.
+		var guessed := record(screen.guess_chosen)
+		screen.show_question({"number": 6, "total": 10, "round": 2, "text": "Câu hỏi?", "read_ms": 3000})
+		screen.show_choices({"number": 6, "choices": ["a", "b", "c", "d"], "hand_ms": 5000})
+		screen.show_turn({"number": 6, "order": 1, "me": true, "name": "Lan", "answer_ms": 8000})
+		await ticks(1)
+		check(_texts(screen).has("Lượt của bạn · chạm đáp án" if touch else "Lượt của bạn · chọn 1–4"), "The player's turn says so")
+		screen.show_turn({"number": 6, "order": 1, "me": false, "name": "Minh", "answer_ms": 8000})
+		await ticks(1)
+		check(_texts(screen).has("Minh đang trả lời · %s" % ("chạm Đúng hoặc Sai" if touch else "bạn đoán 1 Đúng / 2 Sai")), "Someone else's turn says who and what to do")
+		check(screen._guess_buttons.size() == 2 and screen._guess_buttons.all(func(b: Button) -> bool:
+			return b.size.y >= 44.0 and b.size.x >= screen._tiles[0].size.x), "The two guesses are as big as the answers")
+		check(screen._tiles.all(func(tile: Button) -> bool:
+			return tile.disabled and tile.get_children().all(func(n: Node) -> bool: return not n is Label or not (n as Label).visible or (n as Label).text.length() > 1)),
+				"whose keys 1–4 are gone, since 1 and 2 guess")
+		screen.guess(true)
+		check_eq(guessed, [[true]], "A guess is sent")
+		# The reveal: the player's guess apart, and why.
+		screen.show_reveal({"number": 6, "round": 2, "answer": 1, "why": "Vì b.", "my_turn": 0, "points": 100, "score": 100,
+				"turns": [{"order": 1, "name": "Minh", "choice": 1, "correct": true, "points": 1000, "guessed_right": 1, "guessed_wrong": 0}],
+				"my_guesses": [{"order": 1, "right": true, "correct": true, "points": 100}]})
+		await ticks(1)
+		check(_texts(screen).has("Bạn đoán đúng · +100") and _texts(screen).has("Lượt 1 · Minh: chọn B, đúng (+1000)") and _texts(screen).has("Vì sao: Vì b."),
+				"The reveal tells the guess apart from the answer, and why")
+		# The result offers the missed questions; reading them again has no countdown.
+		var reviews := record(screen.review_requested)
+		screen.show_result({"total": 10, "correct": 8, "rows": [], "next_ms": 10000, "missed": []})
+		await ticks(1)
+		check(_button(screen, ClassroomScreen.review_text(0)) == null and _button(screen, ClassroomScreen.review_text(2)) == null, "Nothing missed, nothing to read again")
+		screen.show_result({"total": 10, "correct": 8, "rows": [], "next_ms": 10000, "missed": [
+				{"number": 3, "text": "Câu ba?", "answer": "đúng", "mine": "sai", "why": "Vì thế."}, {"number": 1, "text": "Câu một?", "answer": "x", "mine": "", "why": ""}]})
+		await ticks(1)
+		check(_button(screen, "Xem lại 2 câu hụt") != null, "Two missed questions")
+		_button(screen, "Xem lại 2 câu hụt").pressed.emit()
+		check_eq(reviews.size(), 1, "can be read again")
+		screen.show_review()
+		await ticks(1)
+		_check_texts(screen, ["Câu 3 · Câu ba?", "Bạn chọn: sai", "Đáp án: đúng", "Vì sao: Vì thế.", "Câu 1 · Câu một?", "Bạn chưa trả lời câu này.", "Đáp án: x"])
+		check(screen._deadline_usec == 0 and _button(screen, ClassroomScreen.REVIEW_DONE) != null, "for as long as the player likes")
+		screen.queue_free()
+		await ticks(1)
+
+
+func _check_texts(screen: ClassroomScreen, wanted: Array) -> void:
+	var texts := _texts(screen)
+	for text: String in wanted:
+		check(texts.has(text), "The screen says: %s" % text)

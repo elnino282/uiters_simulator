@@ -17,14 +17,15 @@
   {
    "id": "q_db_002",
    "kind": "text",
-   "text": "Khóa chính (primary key) của một bảng phải thỏa điều kiện nào?",
+   "text": "Bảng sinh viên cần một cột làm khóa chính để không nhầm ai với ai. Chọn cột nào?",
    "choices": [
-    "Duy nhất và không NULL",
-    "Được phép trùng nhau",
-    "Luôn là số nguyên",
-    "Chỉ có ở bảng con"
+    "MSSV",
+    "Họ và tên",
+    "Ngày sinh",
+    "Quê quán"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": "Mỗi sinh viên có một MSSV riêng: không trùng và không để trống."
   },
   {
    "id": "q_db_003",

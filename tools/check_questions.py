@@ -7,8 +7,10 @@ rules as QuestionBank.parse in game/scripts/minigames/classroom/core/question_ba
   * {"format": 1, "subject": <the file's name>, "questions": [...]} with at least one question;
   * each question: an "id" q_<subject>_NNN not used before, a "kind" in KINDS, a non-empty "text" of at most
     MAX_TEXT characters, four different non-empty "choices" of at most MAX_CHOICE characters each, an integer
-    "answer" 0..3, and an optional string "note";
-  * there is one file for each subject of the weekly schedule (class_schedule.tres) and one for UIT life, and no other.
+    "answer" 0..3, an optional "why" (one line, at most MAX_WHY characters) and an optional string "note";
+  * there is one file for each subject of the weekly schedule (class_schedule.tres) and one for UIT life, and no other;
+  * demo_lesson.json (the server's --class-demo) names DEMO_SIZE different questions of those files, each with a "why",
+    the first one about UIT life.
 
     python tools/check_questions.py            # check, print a summary
     python tools/check_questions.py --check    # the same (the CI spelling)
@@ -29,6 +31,9 @@ FORMAT = 1
 CHOICES = 4
 MAX_TEXT = 140
 MAX_CHOICE = 48
+MAX_WHY = 80
+DEMO = DATA_DIR / "demo_lesson.json"
+DEMO_SIZE = 10
 KINDS = ("text",)
 REVIEW_SUBJECT = "review"
 UIT_SUBJECT = "uit"
@@ -94,8 +99,27 @@ def check_file(subject: str, text: str) -> list[str]:
         answer = question.get("answer")
         if isinstance(answer, bool) or not isinstance(answer, int) or not 0 <= answer < CHOICES:
             errors.append(f"{where}: answer must be an integer 0..{CHOICES - 1}")
+        why = question.get("why", "")
+        if not isinstance(why, str) or len(why.strip()) > MAX_WHY or "\n" in why:
+            errors.append(f"{where}: why must be one line of at most {MAX_WHY} characters")
         if "note" in question and not isinstance(question["note"], str):
             errors.append(f"{where}: note must be text")
+    return errors
+
+
+def check_demo(text: str, questions: dict[str, dict]) -> list[str]:
+    """Every rule `text`, the demo lesson, breaks, given all `questions` by ID."""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as error:
+        return [f"demo_lesson: not JSON ({error})"]
+    ids = data.get("questions") if isinstance(data, dict) and data.get("format") == FORMAT else None
+    if not isinstance(ids, list) or len(ids) != DEMO_SIZE or len(set(map(str, ids))) != DEMO_SIZE:
+        return [f"demo_lesson: needs format {FORMAT} and {DEMO_SIZE} different questions"]
+    errors = [f"demo_lesson: no question {qid}" for qid in ids if qid not in questions]
+    errors += [f"demo_lesson: {qid} needs a why" for qid in ids if qid in questions and not questions[qid].get("why", "").strip()]
+    if not str(ids[0]).startswith(f"q_{UIT_SUBJECT}_"):
+        errors.append("demo_lesson: the first question must be about UIT life")
     return errors
 
 
@@ -106,12 +130,16 @@ def check_all() -> tuple[list[str], int]:
     errors = [f"missing questions file for {s}" for s in expected if s not in present]
     errors += [f"{s}.json is not a subject of the schedule" for s in present if s not in expected]
     count = 0
+    by_id: dict[str, dict] = {}
     for subject in present:
         text = (QUESTION_DIR / f"{subject}.json").read_text(encoding="utf-8")
         file_errors = check_file(subject, text)
         errors += file_errors
         if not file_errors:
-            count += len(json.loads(text)["questions"])
+            questions = json.loads(text)["questions"]
+            count += len(questions)
+            by_id.update((question["id"], question) for question in questions)
+    errors += check_demo(DEMO.read_text(encoding="utf-8"), by_id)
     return errors, count
 
 
