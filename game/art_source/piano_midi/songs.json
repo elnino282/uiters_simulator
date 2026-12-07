@@ -97,6 +97,23 @@
       "changes": "Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu)",
       "license": "No permission (non-commercial)",
       "credit": "YouTube, kênh Sheet Music Boss"
+    },
+    {
+      "id": "song_noi_nay_co_anh_son_tung_m_tp",
+      "title": "NƠI NÀY CÓ ANH - SƠN TÙNG M-TP |",
+      "composer": "Chưa rõ",
+      "midi": "noi_nay_co_anh_son_tung_m_tp.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "phrase_beats": 16,
+      "note_lengths": true,
+      "source": "YouTube: https://www.youtube.com/watch?v=ZHffUY0jSI0 (\"NƠI NÀY CÓ ANH - SƠN TÙNG M-TP | Piano Easy | Sheet Free\")",
+      "by": "Kênh YouTube SHEET PIANO FREE",
+      "taken": "2026-12-07",
+      "part": "Từ 1:36 đến 2:21 của bản gốc",
+      "changes": "Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu)",
+      "license": "No permission (non-commercial)",
+      "credit": "YouTube, kênh SHEET PIANO FREE"
     }
   ]
 }
