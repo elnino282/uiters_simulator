@@ -371,7 +371,7 @@ Options carry a 24x24 icon, a lock reason, `full_body`, `covers_hair` and `npc_o
 options are refused). `MajorList` (`data/avatar/majors.tres`) holds the majors for the card.
 
 **Screens.** `CharacterScreen` (the creator: preview, options, card; emits `profile_submitted`), `WardrobeScreen`
-(Thẻ SV and Tủ đồ sub-tabs; `look_saved` on close), `WardrobeStage` (the turning ×4 preview), `StudentCard` (one
+(the Thẻ SV and Tủ đồ tabs; `look_saved` on close), `WardrobeStage` (the ×5 preview), `StudentCard` (one
 card for login, Thẻ SV and `MiniCard`) and `LookPortrait` (a head-and-shoulders photo of a look for the shootout and
 piano results).
 
@@ -519,11 +519,12 @@ and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
 changes, or while the pointer is over it or after a click. Indoors a fixed line under the time names the level (its
 `LevelDefinition.display_name`, e.g. "Tòa C tầng 2"): `GameShell._on_level_loaded` passes it to
-`ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps, spells out their
-words for the first seconds and on hover, and each cap is a button that opens the map or the menu.
+`ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps
+with their words; each is a button that opens the map or the menu.
 
-**Esc menu (PD-057).** `GameMenu` has five tabs (`Tab`: `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`). The
-first is the `WardrobeScreen` and the second the level's own map (`CampusPixelMap`, with `MapSide`); the others are
+**Esc menu (PD-057).** `GameMenu` has six tabs (`Tab`: `CARD`, `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`).
+The first two are the pages of the `WardrobeScreen` (its `Page` values are the tab indices; Esc opens `CARD`, I opens
+`WARDROBE`) and the third the level's own map (`CampusPixelMap`, with `MapSide`); the others are
 `FriendsPage`, `NotebookPage` and `SettingsPage`. `MenuWiring` opens the right screen per tab and `MenuPages` fills
 the pages (Sổ tay gets the `DrlWiring` state and the `DailyWiring` challenges). The menu holds `MENU`; nothing pauses.
 Settings are saved on the device only (`LocalSettings`), at each change. The map tab checks first whether the level has

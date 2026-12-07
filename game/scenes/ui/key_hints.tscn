@@ -18,7 +18,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"HudChip"
 script = ExtResource("2_hints")
-metadata/note = "Owner, 2026-11-28: a thin line (HudChip) instead of the wood panel of Figma 57:184; the words fold away after a while (KeyHints)."
+metadata/note = "Owner, 2026-11-28: a thin line (HudChip) instead of the wood panel of Figma 57:184."
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -31,11 +31,17 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("1_key")
 text = "M"
+quiet = true
 
 [node name="MapLabel" type="Label" parent="Row"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Bản đồ"
+
+[node name="Gap" type="Control" parent="Row"]
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="MenuKey" type="Control" parent="Row"]
 layout_mode = 2
@@ -43,6 +49,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("1_key")
 text = "Esc"
+quiet = true
 
 [node name="MenuLabel" type="Label" parent="Row"]
 layout_mode = 2
