@@ -47,7 +47,7 @@ ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 **App Android (APK debug, chưa Google OAuth).** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
 autoload theo PD-009): xử lý nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
 `TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, ẩn `MiniCard`, giữ hội thoại NPC đang mở, hấp thu Back lúc `SceneTransition` đang chạy, hoặc phát `&"pause"`),
-chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`),
+chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`, `Toast`, `InviteCard`, `ClapCard`), nút đóng `PianoMenu` và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`),
 ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện trạng thái chờ OAuth kèm nút
 "Xem thử trường (không lưu)" trên `LoginScreen` khi tắt `--dev-login`, khóa ngang cảm biến và giữ sáng màn hình khi
 chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự

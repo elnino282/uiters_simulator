@@ -540,15 +540,19 @@ above the virtual keyboard; `MobilePlatform` (static, no autoload) handles Andro
 `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
 display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
-`CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`, and minigame HUDs including
-`PianoTouchHud`'s pause button without shifting its centered note pad; an anchored chip moves by the inset and keeps
+`CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`/`Toast`/`InviteCard`/`ClapCard` (`Toast` also tracks
+`ClockPanel.resized`), and minigame HUDs plus `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
+button active during `DEMO` while hiding `%Pad`, without shifting the centered note pad; an anchored chip moves by the inset and keeps
 its current size, so the folded quest chip and the clock's status line keep their own width). `InteractionPrompt` keeps its 19 px visual
-bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile. On Android without `--dev-login`
+bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `PianoMailbox`, and
+`FootballTutorial`'s `SkipDemo` expand action targets to 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
+guard). On Android without `--dev-login`
 or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline` fallback inside the `StudentCard`
 layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
-while `transition_locked`), `VersusTouchHud`, `FootballTouchHud`, `BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
-handles direct `InputEventScreenTouch`/`Drag` and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
-(and the Luyện tập `ArcadeHint` to 44 px high) on touch, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views. `web/shell.html`
+while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
+`BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
+handles direct `InputEventScreenTouch`/`Drag` (releasing aim and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
+(and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
 asks a phone held upright to rotate.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,
