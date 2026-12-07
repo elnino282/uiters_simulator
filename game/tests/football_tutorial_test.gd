@@ -5,7 +5,8 @@ extends SceneTreeTest
 ## misses every lesson that asks for a key. The lesson screen (the basketball panel over the football match): XEM
 ## MẪU then ĐẾN LƯỢT BẠN, the key caps lit while the demo presses them, Thử lại! and the hint after three misses, the
 ## praise, the next lesson, the chapter's end card; Enter skips a demo, Esc opens the lesson's pause. FootballWiring
-## keeps the chapters finished on this device.
+## keeps the chapters finished on this device. Thử một cú sút: every press while a shot is on shows scores, a miss brings
+## the ball back at once, and its goal leads into a match. Two kicks in a row that meet no ball say what to do.
 
 const COURSE: TutorialCourse = preload("res://data/minigames/head_football/football_course.tres")
 const TUTORIAL_SCENE := "res://scenes/minigames/head_football/football_tutorial.tscn"
@@ -26,6 +27,9 @@ func run_tests() -> void:
 	await _test_lesson_screen()
 	await _test_misses_and_pause()
 	await _test_wiring()
+	_test_first_shot_always_scores()
+	await _test_first_shot_screen()
+	await _test_whiff_tips()
 	check(true, "Ran to the end")
 
 
@@ -236,3 +240,108 @@ func _test_wiring() -> void:
 	host.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	await ticks(1)
+
+
+## The kick pressed on tick `press` of Thử một cú sút: [was a shot on show then, did it pass].
+func _first_shot(press: int) -> Array:
+	var rules := FootballTutorialRules.new(FootballTutorial.FIRST_SHOT_COURSE.lessons[0])
+	rules.stage()
+	for tick in press:
+		rules.sim.step(0, 0)
+		rules.watch()
+	var shown := rules.sim.preview_kick(0, 0, 0) != null
+	for tick in 220:
+		rules.sim.step(FootballPlayer.Action.KICK if tick == 0 else 0, 0)
+		rules.watch()
+		if rules.decided or rules.is_passed():
+			break
+	return [shown, rules.is_passed()]
+
+
+func _test_first_shot_always_scores() -> void:
+	var shown := 0
+	var missed := PackedInt32Array()
+	var early := _first_shot(5)
+	check(early == [false, false], "Thử một cú sút: a press before the ball is there misses")
+	for press in range(6, 500):
+		var result := _first_shot(press)
+		if result[0]:
+			shown += 1
+			if not result[1]:
+				missed.append(press)
+	check(shown > 400 and missed.is_empty(), "Every press while the shot shows scores (%d ticks, missed %s)" % [shown, missed])
+
+
+func _tap_kick(tutorial: FootballTutorial) -> void:
+	tutorial.screen._pressed_between_ticks |= FootballPlayer.Action.KICK
+	_step(tutorial, 1)
+
+
+func _test_first_shot_screen() -> void:
+	var tutorial := _tutorial()
+	await ticks(1)
+	tutorial.start_first_shot()
+	var chapters := record(tutorial.chapter_completed)
+	var asked := record(tutorial.match_requested)
+	check(tutorial.phase == FootballTutorial.Phase.PLAY, "Thử một cú sút has no demo: the player's turn at once")
+	check_eq((tutorial.get_node("%Title") as Label).text, "Thử một cú sút", "It is titled so")
+	check_eq((tutorial.get_node("%Step") as Label).text, FootballTutorial.FIRST_SHOT_STEP, "and is no lesson of a chapter")
+	check_eq((tutorial.get_node("%Keys").get_child(0) as KeyCap).text, "S", "The key is S")
+	_step(tutorial, 4)
+	_tap_kick(tutorial)
+	_until(tutorial, func() -> bool: return tutorial.rules.fails > 0, 60)
+	check(tutorial.rules.fails == 1 and tutorial.feedback() == FootballTutorial.RETRY, "A whiff is a miss at once")
+	var back := _until(tutorial, func() -> bool: return not tutorial.rules.decided, 60)
+	check(back <= FootballTutorial.FIRST_SHOT_RESTAGE_TICKS + 2, "and the ball is back after about 1/4 s (%d ticks)" % back)
+	_step(tutorial, 4)
+	_tap_kick(tutorial)
+	_until(tutorial, func() -> bool: return tutorial.rules.fails > 1, 60)
+	check_eq(tutorial.feedback(), FootballTutorialRules.TIP_CLOSER, "The second whiff in a row says Tiến gần bóng")
+	_until(tutorial, func() -> bool: return tutorial.screen.pitch.ready_ticks > 0, 200)
+	check(tutorial.screen.pitch.ready_ticks > 0, "The ring shows when the ball can be shot")
+	_tap_kick(tutorial)
+	_until(tutorial, func() -> bool: return tutorial.phase == FootballTutorial.Phase.DONE, 300)
+	check(tutorial.phase == FootballTutorial.Phase.DONE and (tutorial.get_node("%Done") as Control).visible, "Shot then, it scores and the card shows")
+	check_eq((tutorial.get_node("%DoneTitle") as Label).text, FootballTutorial.FIRST_SHOT_DONE, "Bạn vừa ghi bàn!")
+	var play := tutorial.get_node("%Play") as Button
+	check(play.text == "Vào trận 60 giây" and play == root.gui_get_focus_owner(), "Vào trận 60 giây has the focus (%s)" % root.gui_get_focus_owner())
+	check(not (tutorial.get_node("%Next") as Button).visible and chapters.is_empty(), "It finishes no chapter")
+	play.pressed.emit()
+	check_eq(asked.size(), 1, "It asks for a match")
+	var exits := record(tutorial.exit_requested)
+	await tap_action(&"pause")
+	check_eq(exits.size(), 1, "Esc on the card goes back to Kiểu đấu")
+	tutorial.queue_free()
+	await ticks(1)
+
+
+func _test_whiff_tips() -> void:
+	var lesson := COURSE.lessons[0]
+	var rules := FootballTutorialRules.new(lesson)
+	var sim := rules.stage()
+	var whiff := func(at: Vector2) -> void:
+		for tick in 14:
+			sim.ball = at
+			sim.velocity = Vector2.ZERO
+			sim.step(FootballPlayer.Action.KICK if tick == 0 else 0, 0)
+			rules.watch()
+	var me := sim.players[0]
+	var far := me.feet + Vector2(200, -FootballMatch.BALL)
+	var high := me.head() + Vector2(30, -120)
+	whiff.call(far)
+	check(rules.whiffs == 1 and rules.whiff_tip == FootballTutorialRules.TIP_CLOSER, "A kick at a ball far off: Tiến gần bóng")
+	whiff.call(high)
+	check(rules.whiffs == 2 and rules.whiff_tip == FootballTutorialRules.TIP_WAIT, "A kick under a high ball: Đợi bóng rơi")
+	rules.stage()
+	check_eq(rules.whiffs, 2, "The drill staged again keeps the count")
+	sim = rules.sim
+	me = sim.players[0]
+	sim.ball = me.feet + Vector2(46, -FootballMatch.BALL)
+	sim.velocity = Vector2.ZERO
+	for tick in 14:
+		sim.step(FootballPlayer.Action.KICK if tick == 0 else 0, 0)
+		rules.watch()
+	check_eq(rules.whiffs, 0, "A kick that meets the ball starts the count again")
+	rules.whiffs = 2
+	rules.clear()
+	check_eq(rules.whiffs, 0, "and so does the next turn")

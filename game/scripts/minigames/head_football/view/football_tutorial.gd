@@ -5,7 +5,10 @@ extends Control
 ## instruction, the progress and, after three misses, the hint), "Thử lại!" or the praise with a tick under it, its own
 ## pause (Tiếp tục, Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát) and the chapter's end card. Each lesson first plays
 ## its demo (the computer presses the keys on the player's athlete; Enter skips it), then the player's turn on the
-## same drill, staged again after each miss. FootballTutorialRules stages and judges; this screen only shows it.
+## same drill, staged again after each miss. From the second kick in a row that meets no ball the word is what to do
+## about it (Tiến gần bóng, Đợi bóng rơi). With touch controls the caps show the buttons' names. Thử một cú sút
+## (`start_first_shot`) is one lesson of its own without a demo, staged again at once after a miss, whose end card leads
+## into a match. FootballTutorialRules stages and judges; this screen only shows it.
 
 signal chapter_completed(chapter: int)
 signal chapters_requested
@@ -15,6 +18,14 @@ signal exit_requested
 enum Phase { DEMO, PLAY, PASSED, DONE }
 
 const COURSE: TutorialCourse = preload("res://data/minigames/head_football/football_course.tres")
+const FIRST_SHOT_COURSE: TutorialCourse = preload("res://data/minigames/head_football/football_first_shot.tres")
+const FIRST_SHOT_STEP := "Khởi động"
+const FIRST_SHOT_DONE := "Bạn vừa ghi bàn!"
+const FIRST_SHOT_LINE := "Giờ vào trận thật với máy Dễ."
+const PLAY_MATCH := "Vào trận 60 giây"
+const LEARN := "Học chơi"
+## The touch buttons of the keys (FootballTouchHud).
+const TOUCH_KEYS := {"A": "←", "D": "→", "W": "Nhảy", "S": "Sút", "I": "Siêu"}
 const DEMO_LABEL := "XEM MẪU · Enter bỏ qua"
 const PLAY_LABEL := "ĐẾN LƯỢT BẠN"
 const STEP_FORMAT := "Chương %d · Bài %d/%d"
@@ -27,6 +38,9 @@ const ALL_DONE_LINE := "Bạn đã học đủ mọi động tác. Vào trận t
 ## Ticks before a drill is staged again, before the next lesson, and the longest a demo runs.
 const RESTAGE_TICKS := 50
 const PASS_TICKS := 100
+## Thử một cú sút: the ball is back at once after a miss, and the end card comes before the next kick-off.
+const FIRST_SHOT_RESTAGE_TICKS := 15
+const FIRST_SHOT_PASS_TICKS := 40
 const DEMO_TICKS := 420
 const FLASH_TICKS := 70
 const CHECK_SCALE := 3
@@ -50,6 +64,8 @@ const CHECK: PackedStringArray = [
 ]
 
 var course: TutorialCourse = COURSE
+## Thử một cú sút instead of the course.
+var first_shot: bool = false
 var chapter: int = 0
 var lessons: Array[TutorialLesson] = []
 var index: int = 0
@@ -75,7 +91,10 @@ func _ready() -> void:
 		replay_demo())
 	(%Skip as Button).pressed.connect(func() -> void:
 		resume()
-		next_lesson())
+		if first_shot:
+			match_requested.emit()
+		else:
+			next_lesson())
 	(%Chapters as Button).pressed.connect(chapters_requested.emit)
 	(%Leave as Button).pressed.connect(exit_requested.emit)
 	(%Next as Button).pressed.connect(func() -> void: start(chapter + 1))
@@ -85,6 +104,18 @@ func _ready() -> void:
 	(%PauseMenu as Control).hide()
 	(%Done as Control).hide()
 	screen.stepped.connect(_on_stepped)
+
+
+## Opens Thử một cú sút.
+func start_first_shot() -> void:
+	first_shot = true
+	course = FIRST_SHOT_COURSE
+	(%Skip as Button).text = PLAY_MATCH
+	(%Chapters as Button).hide()
+	(%Play as Button).text = PLAY_MATCH
+	(%Play as Button).theme_type_variation = &"OnlinePrimary"
+	(%DoneChapters as Button).text = LEARN
+	start(0)
 
 
 ## Opens chapter `chapter_index` at its first lesson.
@@ -108,8 +139,12 @@ func open_lesson(at: int) -> void:
 	rules.progressed.connect(_on_progressed)
 	rules.passed.connect(_on_passed)
 	rules.failed.connect(_on_failed)
+	rules.whiffed.connect(_on_whiffed)
 	_build_keys()
-	replay_demo()
+	if first_shot:
+		skip_demo()
+	else:
+		replay_demo()
 
 
 ## The demo of the lesson on show, from the start.
@@ -134,14 +169,19 @@ func next_lesson() -> void:
 	phase = Phase.DONE
 	screen.paused = true
 	var last := chapter + 1 >= course.chapter_count()
-	(%DoneTitle as Label).text = DONE_FORMAT % [chapter + 1, course.chapters[chapter]]
-	(%DoneLine as Label).text = ALL_DONE_LINE if last else DONE_LINE % [chapter + 2, course.chapters[chapter + 1]]
+	if first_shot:
+		(%DoneTitle as Label).text = FIRST_SHOT_DONE
+		(%DoneLine as Label).text = FIRST_SHOT_LINE
+	else:
+		(%DoneTitle as Label).text = DONE_FORMAT % [chapter + 1, course.chapters[chapter]]
+		(%DoneLine as Label).text = ALL_DONE_LINE if last else DONE_LINE % [chapter + 2, course.chapters[chapter + 1]]
 	(%Next as Button).visible = not last
 	(%Panel as Control).hide()
 	(%Done as Control).show()
 	(%Next as Button if not last else %Play as Button).grab_focus()
 	screen.pitch.audio.play(&"cheer")
-	chapter_completed.emit(chapter)
+	if not first_shot:
+		chapter_completed.emit(chapter)
 
 
 func pause() -> void:
@@ -163,6 +203,12 @@ func is_paused() -> bool:
 	return (%PauseMenu as Control).visible
 
 
+## The player left the window or the tab (the match screen under the lessons lets go of the keys).
+func _notification(what: int) -> void:
+	if what in FootballVersusScreen.LEFT_NOTICES and rules != null:
+		pause()
+
+
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or event.is_echo():
 		return
@@ -174,7 +220,10 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if phase == Phase.DONE:
-		chapters_requested.emit()
+		if first_shot:
+			exit_requested.emit()
+		else:
+			chapters_requested.emit()
 	elif is_paused():
 		resume()
 	else:
@@ -201,7 +250,7 @@ func _on_stepped() -> void:
 		if _wait < 0 and (rules.decided or _demo_ticks >= DEMO_TICKS):
 			_wait = RESTAGE_TICKS
 	elif phase == Phase.PLAY and _wait < 0 and rules.decided:
-		_wait = RESTAGE_TICKS
+		_wait = FIRST_SHOT_RESTAGE_TICKS if first_shot else RESTAGE_TICKS
 	if _wait > 0:
 		_wait -= 1
 		if _wait == 0:
@@ -231,7 +280,7 @@ func _on_passed() -> void:
 	if phase != Phase.PLAY:
 		return
 	phase = Phase.PASSED
-	_wait = PASS_TICKS
+	_wait = FIRST_SHOT_PASS_TICKS if first_shot else PASS_TICKS
 	_say(lesson().praise, true)
 	screen.pitch.audio.play(&"ding")
 
@@ -239,6 +288,12 @@ func _on_passed() -> void:
 func _on_failed(_fails: int) -> void:
 	if phase == Phase.PLAY:
 		_say(RETRY, false)
+
+
+## From the second kick in a row that meets no ball: what to do about it.
+func _on_whiffed(whiffs: int) -> void:
+	if phase == Phase.PLAY and whiffs >= FootballTutorialRules.TIP_AFTER and not rules.whiff_tip.is_empty():
+		_say(rules.whiff_tip, false)
 
 
 func _say(text: String, good: bool) -> void:
@@ -263,19 +318,25 @@ func _build_keys() -> void:
 
 func _refresh_panel() -> void:
 	var current := lesson()
-	(%Step as Label).text = STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
+	var touch := TouchSettings.is_enabled(screen.settings)
+	(%Step as Label).text = FIRST_SHOT_STEP if first_shot else STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
 	(%Title as Label).text = current.title
 	var demo := phase == Phase.DEMO
 	(%Phase as Label).text = DEMO_LABEL if demo else PLAY_LABEL
 	(%Phase as Label).add_theme_color_override(&"font_color", DEMO_COLOUR if demo else PLAY_COLOUR)
 	(%SkipDemo as Button).visible = demo
-	(%Instruction as Label).text = current.instruction
+	(%Instruction as Label).text = current.touch_instruction if touch and not current.touch_instruction.is_empty() else current.instruction
 	(%Progress as Label).text = PROGRESS_FORMAT % [current.goal_label, rules.count if not demo else 0, maxi(current.goal_count, 1)]
 	(%Hint as Label).visible = not demo and rules.hint_shown() and not current.hint.is_empty()
 	(%Hint as Label).text = HINT_FORMAT % current.hint
-	for cap: Node in (%Keys as HBoxContainer).get_children():
-		var bit := int(KEY_BITS.get((cap as KeyCap).text, 0))
-		(cap as Control).modulate = Color.WHITE if screen.last_keys & bit else KEY_DIM
+	var caps := (%Keys as HBoxContainer).get_children()
+	for i in caps.size():
+		var key := current.keys[i]
+		var cap := caps[i] as KeyCap
+		var shown := str(TOUCH_KEYS.get(key, key)) if touch else key
+		if cap.text != shown:
+			cap.text = shown
+		cap.modulate = Color.WHITE if screen.last_keys & int(KEY_BITS.get(key, 0)) else KEY_DIM
 
 
 ## The word of the moment under the panel, after the tick for a success.

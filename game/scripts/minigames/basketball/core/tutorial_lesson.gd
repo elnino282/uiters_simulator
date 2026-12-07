@@ -11,6 +11,8 @@ extends Resource
 @export var title: String = ""
 ## The one line that says what to do.
 @export var instruction: String = ""
+## The same line for touch controls, which have no keys ("": `instruction`).
+@export var touch_instruction: String = ""
 ## The keys of the move, as the key caps show them (A, D, W, J, S, Shift, I).
 @export var keys: PackedStringArray = PackedStringArray()
 ## Shown after TutorialRules.HINT_AFTER failed tries.

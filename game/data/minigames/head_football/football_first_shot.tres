@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="TutorialCourse" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/tutorial_course.gd" id="1_course"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/core/tutorial_lesson.gd" id="2_lesson"]
+
+[sub_resource type="Resource" id="l_fb_first_shot"]
+script = ExtResource("2_lesson")
+id = &"l_fb_first_shot"
+chapter = 0
+title = "Thử một cú sút"
+instruction = "Đợi bóng lăn tới chân rồi bấm S để sút"
+touch_instruction = "Đợi bóng lăn tới chân rồi chạm nút Sút"
+keys = PackedStringArray("S")
+hint = "Bấm khi vòng xanh hiện quanh bóng"
+praise = "VÀO!"
+demo = &"fb_first_shot"
+attempt_ticks = 600
+goal = &"goal"
+goal_shot = &""
+goal_label = "Ghi 1 bàn"
+
+[resource]
+script = ExtResource("1_course")
+chapters = PackedStringArray("Thử một cú sút")
+blurbs = PackedStringArray("Ghi bàn đầu tiên")
+lessons = Array[ExtResource("2_lesson")]([SubResource("l_fb_first_shot")])
+metadata/note = "Thử một cú sút (FootballTutorial.start_first_shot): the drive lesson with a rolling ball and no demo. Every kick that meets the ball where it comes to the player must score (football_tutorial_test.gd)."
