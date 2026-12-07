@@ -26,8 +26,9 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).
-An toàn (PD-084): bấm vào một người trong phòng để Ẩn tin (chỉ phía mình), Chặn (không còn thấy chat của nhau, không
-gửi lời mời được; bỏ chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
+An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
+Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
+chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
 phòng). Chủ dự án xem báo cáo và khóa chat hoặc khóa tài khoản bằng `deploy/ctl.sh mod`.
 Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ gặp của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
 mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học. Lời rủ chờ 2 phút, giữ trong phiên: người được rủ đang đi lại thì
@@ -245,3 +246,4 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 9. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
+10. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.

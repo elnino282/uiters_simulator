@@ -24,7 +24,7 @@ signal match_finished(court_id: StringName, summary: Dictionary)
 ## A short line for the player (a refusal).
 signal notice(text: String)
 ## A room member in a lobby asks the player to come and play (PD-083): `text` says who and what.
-signal invited(text: String, court: StringName, match_mode: StringName)
+signal invited(from: int, text: String, court: StringName, match_mode: StringName)
 ## An online match started or ended (the shell shows the room chat during one).
 signal online_changed
 ## The player's versus rating arrived (the court menu shows it).
@@ -255,8 +255,8 @@ func _on_room_joined(_code: String) -> void:
 			_client.on_event(tick, kind, a, b))
 	_match.ended.connect(_on_ended)
 	_match.refused.connect(_on_refused)
-	_match.invited.connect(func(from_name: String, court: String, match_mode: String) -> void:
-		invited.emit(INVITED_FORMAT % [from_name, MODE_NAMES.get(match_mode, match_mode)], StringName(court), StringName(match_mode)))
+	_match.invited.connect(func(from: int, from_name: String, court: String, match_mode: String) -> void:
+		invited.emit(from, INVITED_FORMAT % [from_name, MODE_NAMES.get(match_mode, match_mode)], StringName(court), StringName(match_mode)))
 	_match.rating_received.connect(func(rating: Dictionary) -> void: rating_received.emit(int(rating.get("rating", -1))))
 
 

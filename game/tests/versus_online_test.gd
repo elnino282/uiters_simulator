@@ -128,7 +128,7 @@ func _test_lobby(uptime: Array) -> void:
 	check_eq(names, ["Bao Ngoc", "Gia Huy"], "It lists the room members who can be invited")
 	_match("A").invite(_peer("B"))
 	check(await _wait(func() -> bool: return invitations["B"].size() == 1), "An invitation reaches the member")
-	check_eq(invitations["B"][0], ["Minh Khoa", String(COURT), "friend_1v1"], "naming who asks, where and for what")
+	check_eq(invitations["B"][0], [_peer("A"), "Minh Khoa", String(COURT), "friend_1v1"], "naming who asks, where and for what")
 	for index in 6:
 		_match("A").invite(_peer("C"))
 	await ticks(30)

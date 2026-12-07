@@ -443,7 +443,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   dòng "Nhấn ra ngoài để đóng".
 - **An toàn trên thẻ người chơi** (`MiniCard`, PD-084): dưới hàng Kết bạn là một hàng nút `OnlineButton` cách nhau
   4 px: "Ẩn tin" (thành "Hiện tin" khi đã ẩn), "Chặn" (bấm lần đầu đổi thành "Bấm lần nữa để chặn") và "Báo cáo" (thay
-  hàng bằng ba lý do "Quấy rối", "Thô tục", "Spam" và "Hủy"). Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
+  hàng bằng ba lý do "Quấy rối", "Thô tục", "Spam" và "Hủy"). Dưới hàng nút là hai dòng `OnlineMeta` ghi phạm vi của Ẩn tin
+  và của Chặn; chúng ẩn cùng hàng nút. Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
   toast. Hàng nút của một bạn trong tab Bạn bè, việc hữu ích đứng đầu (`OnlinePrimary`, PD-098): cùng phòng là "Rủ gặp" rồi
   "Nhắn riêng", khác phòng là "Nhắn riêng", ngoại tuyến thì không có nút mà có dòng "Đang ngoại tuyến, chưa gửi được"; cuối hàng là "Xóa bạn" (bấm
   lần đầu đổi thành "Bấm lần nữa để xóa"). Tab "Bạn bè" có chấm như tab Tủ đồ khi có lời mời chờ trả lời. Tab Bạn bè có mục "Đã chặn" (tiêu đề `OnlineTitle`, mỗi dòng tên + "Bỏ chặn") dưới "Đã gửi", ẩn khi trống.

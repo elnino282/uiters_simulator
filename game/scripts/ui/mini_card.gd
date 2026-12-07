@@ -4,7 +4,8 @@ extends PanelContainer
 ## StudentCard with that player's name, major, MSSV and Khoá, then the game's line (year badge, title, ĐRL) and
 ## "Kết bạn" when the two are not friends yet ("Đã là bạn", "Đã gửi lời mời" otherwise). It stands beside the player,
 ## inside the screen's safe margin. A second row keeps the player safe (PD-084): Ẩn tin hides that player's chat for
-## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons.
+## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons;
+## two lines under the row say how far the first two reach.
 ## A friend's card has Nhắn riêng (PD-097). Rủ gặp (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
 ## says what the two share (the server's `common`: Cùng ngành, Cùng khóa).
 ## Only a view: the signals ask the shell to send the request, hide the chat or report.
@@ -25,6 +26,8 @@ const HIDE := "Ẩn tin"
 const UNHIDE := "Hiện tin"
 const BLOCK := "Chặn"
 const BLOCK_CONFIRM := "Bấm lần nữa để chặn"
+## What Ẩn tin and Chặn each do, under their buttons.
+const SAFETY_NOTE := "Ẩn tin: ẩn chat phòng trên máy bạn, tới khi rời phòng\nChặn: hủy kết bạn, hai bên không nhắn hay rủ được nhau"
 const REPORT := "Báo cáo"
 const REPORT_CANCEL := "Hủy"
 const MEET := "Rủ gặp"
@@ -47,6 +50,7 @@ var _state: Label
 var _whisper: Button
 var _close_hint: Label
 var _safety: HBoxContainer
+var _safety_note: Label
 var _reasons: HBoxContainer
 var _hide: Button
 var _block: Button
@@ -141,6 +145,13 @@ func _ready() -> void:
 	_small_button("Report", REPORT, func() -> void:
 		_safety.hide()
 		_reasons.show())
+	_safety_note = Label.new()
+	_safety_note.name = "SafetyNote"
+	_safety_note.text = SAFETY_NOTE
+	_safety_note.theme_type_variation = &"OnlineMeta"
+	rows.add_child(_safety_note)
+	# The note goes with the row: the reasons and the places take their place.
+	_safety.visibility_changed.connect(func() -> void: _safety_note.visible = _safety.visible)
 	_reasons = HBoxContainer.new()
 	_reasons.name = "Reasons"
 	_reasons.add_theme_constant_override(&"separation", 4)

@@ -7,8 +7,8 @@ extends RefCounted
 ## What happened to an invitation; the server tells both players. WAITING: it was delivered and waits for an answer.
 ## The rest end it, except ACCEPTED (the invited player is on the way). REPLACED: the inviter asked the same player
 ## again. STOPPED: the invited player gave up on the way. REFUSED: the server did not take it (with a
-## FriendRules.Refusal). GONE: an answer came too late.
-enum State { WAITING, ACCEPTED, DECLINED, EXPIRED, LEFT, REPLACED, STOPPED, ARRIVED, REFUSED, GONE }
+## FriendRules.Refusal). GONE: an answer came too late. REVOKED: one of the two blocked the other.
+enum State { WAITING, ACCEPTED, DECLINED, EXPIRED, LEFT, REPLACED, STOPPED, ARRIVED, REFUSED, GONE, REVOKED }
 ## What the invited player answers; STOP and ARRIVED come after YES.
 enum Answer { NO, YES, STOP, ARRIVED }
 

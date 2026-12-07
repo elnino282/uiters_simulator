@@ -40,7 +40,7 @@ var _of_peer: Dictionary[int, String] = {}
 var _invites := RateLimit.new(0.2, 2.0)
 ## How long an invitation lets its target open the lobby without standing at the court (PD-083).
 const GUEST_SECONDS := 600.0
-## Invited peer → [the lobby's key, the uptime the invitation ends at].
+## Invited peer → [the lobby's key, the uptime the invitation ends at, the inviter].
 var _guests: Dictionary[int, Array] = {}
 
 
@@ -144,8 +144,14 @@ func invite(peer_id: int, target: int, code: String) -> void:
 			or target == peer_id or match_of(target) != null or bool(blocked.call(peer_id, target)) \
 			or not _invites.allow(peer_id, float(uptime.call())):
 		return
-	_guests[target] = [_of_peer[peer_id], float(uptime.call()) + GUEST_SECONDS]
-	_send(code, target, &"invited", [str(name_of.call(peer_id)), found.court, String(found.mode)])
+	_guests[target] = [_of_peer[peer_id], float(uptime.call()) + GUEST_SECONDS, peer_id]
+	_send(code, target, &"invited", [peer_id, str(name_of.call(peer_id)), found.court, String(found.mode)])
+
+
+## Takes back the invitation `peer_id` had from `inviter`, if that is its latest one (a block, PD-084).
+func uninvite(peer_id: int, inviter: int) -> void:
+	if _guests.has(peer_id) and int(_guests[peer_id][2]) == inviter:
+		_guests.erase(peer_id)
 
 
 ## Whether the peer was invited into the lobby `key` not long ago (PD-083): it may then open that lobby from anywhere

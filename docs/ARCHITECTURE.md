@@ -222,13 +222,14 @@ Quay lại; a join from there is an ordinary join, and the server leaves the old
 the invite list of the versus lobby.
 
 **Moderation (PD-084).** `NetFriends` also carries `_block` and `_report` (a room member, by peer) and `_unblock`
-(by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`
-and `ServerMatches` the check. `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
+(by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`,
+`ServerMeets`, `ServerMatches` and `ServerPiano` the check. A block also ends what waits between the two
+(`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
 `deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
-hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
+hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
 **Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ gặp sends `NetFriends.meet(peer, spot)` (places in
 `MeetRules`); `ServerMeets` gives every invitation an id and an end (120 s, at most five waiting per player, none
