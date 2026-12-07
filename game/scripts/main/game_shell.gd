@@ -11,7 +11,7 @@ extends Node
 ## Doors (G5): a level's exits ask LevelHost to enter another level; inside a level without a NetLobby (an interior)
 ## the player is away for the room. Progress (G5, PD-048): quest events go to the server, which answers with the
 ## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
-## Wardrobe (G5b): I opens "Thẻ SV & Tủ đồ" while exploring (holding MENU); Lưu saves the look through the G4 profile
+## Wardrobe (G5b): I opens Tủ đồ while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost; the piano
 ## in Tòa A opens the piano flow (PianoWiring, G7). The seats of the classroom in Tòa C open the classroom
@@ -150,7 +150,7 @@ func _ready() -> void:
 			return
 		var screen: Variant = wardrobe_screen if wardrobe_screen.visible else character_screen
 		screen.show_refusal(LoginRules.refusal_text(reason)))
-	wardrobe_screen.open_requested.connect(_on_wardrobe_requested)
+	wardrobe_screen.settings_path = settings_path
 	wardrobe_screen.closed.connect(_on_wardrobe_closed)
 	wardrobe_screen.look_saved.connect(_on_wardrobe_saved)
 	net.disconnected.connect(_on_left_room)
@@ -218,7 +218,7 @@ func _ready() -> void:
 	menu_pages.switch_room_requested.connect(online.switch_room)
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))
-		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.WARDROBE))
+		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.CARD))
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
 		chat.apply_settings(LocalSettings.new(settings_path)))
@@ -498,12 +498,11 @@ func _player_name() -> String:
 	return name if not name.is_empty() else "Bạn"
 
 
-## I while exploring: the wardrobe with the player's look, card details and owned items.
+## Opens the Thẻ SV / Tủ đồ screen (MenuWiring picks the page) with the player's look, card details and owned items.
 func _on_wardrobe_requested() -> void:
 	if gameplay.player == null or not gameplay.modes.is_exploring() or not gameplay.modes.request(ModeController.Mode.MENU):
 		return
 	var name := online.display_name if not online.display_name.is_empty() else LocalSettings.new(settings_path).display_name()
-	wardrobe_screen.settings_path = settings_path
 	wardrobe_screen.items = gameplay.inventory.definitions()
 	wardrobe_screen.show_drl(drl.state, daily.title if daily != null else "")
 	wardrobe_screen.open(gameplay.player.paperdoll().look, name, StringName(_major), gameplay.state.has_student_card, _owned_items())

@@ -5,10 +5,10 @@ extends PanelContainer
 ## Three views (progressive disclosure):
 ## - CARD: "<period> · <quest>" and the current step. It shows by itself when a quest starts, a step changes or a
 ##   quest completes, then folds back after `peek_seconds` (4 s). Tab (`toggle_quest`) pins it open or folds it.
-## - CHIP: a small "[Tab] Nhiệm vụ" reminder while a quest is active and the card is folded.
+## - CHIP: a line as thin as the room's, "[Tab] Nhiệm vụ", while a quest is active and the card is folded.
 ## - HIDDEN: no active quest and no daily challenges.
 ## Daily challenges (PD-070, show_daily): with no quest left to do, the card lists the day's challenges with their
-## progress and the chip reads "Thử thách". It opens by itself when they arrive and when one is finished.
+## progress and the chip reads "Thử thách 1/3". It opens by itself when they arrive and when one is finished.
 ## While another overlay holds the controls (dialogue, sign, map, see ModeController) it hides completely.
 ## `text` sets the card rows directly (previews): three lines are period, quest and step; two lines are a header
 ## and the step; one line is a single headline.
@@ -23,8 +23,12 @@ const HEADER_FORMAT := "%s · %s"
 ## Appended to a step that needs several landmarks (CHAPTER_1 step 4).
 const PROGRESS_FORMAT := "%s (%d/%d)"
 const CARD_WIDTH := 320.0
+const CARD_HEIGHT := 32.0
 const QUEST_CHIP := "Nhiệm vụ"
-const DAILY_CHIP := "Thử thách"
+const DAILY_CHIP := "Thử thách %d/%d"
+## The padding of the rows: the open card, and the folded chip.
+const CARD_ROWS := &"HudCardRows"
+const CHIP_ROWS := &"HudFoldRows"
 ## The daily card: its first row, and its headline with how many are done.
 const DAILY_META := "%s · Thử thách hôm nay"
 const DAILY_TITLE := "Đã xong %d/%d"
@@ -76,6 +80,7 @@ var _touch_enabled: bool = false
 var _flash_tween: Tween = null
 var _peek_tween: Tween = null
 
+@onready var _frame: PanelContainer = $Frame
 @onready var _meta: Label = %Meta
 @onready var _title: Label = %Title
 @onready var _step: Label = %Step
@@ -281,7 +286,8 @@ func _show_lines() -> void:
 	var chip := view == View.CHIP
 	_chip.visible = chip
 	_chip_key.visible = not _touch_enabled
-	_chip_label.text = DAILY_CHIP if _showing_daily else QUEST_CHIP
+	_frame.theme_type_variation = CHIP_ROWS if chip else CARD_ROWS
+	_chip_label.text = DAILY_CHIP % [_count_done(_daily), _daily.size()] if _showing_daily else QUEST_CHIP
 	var tap_filter := Control.MOUSE_FILTER_STOP if view != View.HIDDEN else Control.MOUSE_FILTER_IGNORE
 	mouse_filter = tap_filter
 	_chip.mouse_filter = tap_filter
@@ -292,8 +298,9 @@ func _show_lines() -> void:
 	_title.text = _lines[1] if count >= 3 else (_lines[0] if count == 1 else "")
 	_step.visible = not chip and count >= 2
 	_step.text = "\n".join(_lines.slice(2 if count >= 3 else 1)) if count >= 2 else ""
-	# The card keeps its 320 px width; the chip shrinks to its content.
+	# The card keeps its 320 px width (and grows downward with its rows); the chip shrinks to its content.
 	offset_right = offset_left + (0.0 if chip else CARD_WIDTH)
+	offset_bottom = offset_top + (0.0 if chip else CARD_HEIGHT)
 	# Previews set `text` and call show() themselves; only a tracker-driven HUD manages its own visibility.
 	if _tracker != null:
 		visible = view != View.HIDDEN and not _suppressed

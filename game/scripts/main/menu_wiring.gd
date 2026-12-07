@@ -1,12 +1,12 @@
 class_name MenuWiring
 extends RefCounted
-## The Esc menu's tabs across their screens (G10, PD-057), created by the shell. The five tabs live in three places:
-## Thẻ SV & Tủ đồ is the WardrobeScreen, Bản đồ the level's own map (it keeps its M key and MAP mode), and Bạn bè,
-## Sổ tay and Cài đặt are pages of GameMenu, which also shows the tab bar over the open map. open(tab) closes
-## whatever is open and opens the screen of that tab, so the player moves between tabs as in one menu. Esc while
-## exploring opens the first tab. The pages hold the MENU mode; nothing pauses the game. Bản đồ that cannot open
-## (inside a building, or before the gate) says why in a toast and leaves the open tab as it is. Hovering a place in
-## the map's column rings that building on the map.
+## The Esc menu's tabs across their screens (G10, PD-057), created by the shell. The six tabs live in three places:
+## Thẻ SV and Tủ đồ are the pages of the WardrobeScreen, Bản đồ the level's own map (it keeps its M key and MAP mode),
+## and Bạn bè, Sổ tay and Cài đặt are pages of GameMenu, which also shows the tab bar over the open map. open(tab)
+## closes whatever is open and opens the screen of that tab, so the player moves between tabs as in one menu. Esc while
+## exploring opens the first tab, I opens Tủ đồ. The pages hold the MENU mode; nothing pauses the game. Bản đồ that
+## cannot open (inside a building, or before the gate) says why in a toast and leaves the open tab as it is. Hovering a
+## place in the map's column rings that building on the map.
 
 ## Where the level's map is drawn while the menu's bar is over it: under the tab bar, left of the exploration column.
 const MAP_PANEL := Rect2(25, 52, 395, 300)
@@ -29,7 +29,7 @@ func _init(mode_controller: ModeController, game_menu: GameMenu, wardrobe_screen
 	wardrobe = wardrobe_screen
 	toast = hud_toast
 	menu.can_open = modes.is_exploring
-	menu.open_requested.connect(open.bind(GameMenu.Tab.WARDROBE))
+	menu.open_requested.connect(open.bind(GameMenu.Tab.CARD))
 	menu.tab_requested.connect(open)
 	menu.closed.connect(_on_page_closed)
 	menu.close_map_requested.connect(func() -> void:
@@ -38,6 +38,9 @@ func _init(mode_controller: ModeController, game_menu: GameMenu, wardrobe_screen
 	menu.map_side().place_focused.connect(func(place_name: String) -> void:
 		if _map != null and is_instance_valid(_map):
 			_map.set_highlighted_label(place_name))
+	wardrobe.open_requested.connect(func() -> void:
+		if modes.is_exploring():
+			open(GameMenu.Tab.WARDROBE))
 	wardrobe.tab_requested.connect(func(tab: int) -> void: open(tab as GameMenu.Tab))
 
 
@@ -63,7 +66,8 @@ func open(tab: GameMenu.Tab) -> bool:
 	if not modes.is_exploring():
 		return false
 	match tab:
-		GameMenu.Tab.WARDROBE:
+		GameMenu.Tab.CARD, GameMenu.Tab.WARDROBE:
+			wardrobe.page = WardrobeScreen.Page.CARD if tab == GameMenu.Tab.CARD else WardrobeScreen.Page.WARDROBE
 			open_wardrobe.call()
 			return wardrobe.visible
 		GameMenu.Tab.MAP:

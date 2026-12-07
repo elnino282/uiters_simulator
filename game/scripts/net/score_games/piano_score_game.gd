@@ -54,6 +54,11 @@ func detail(summary: Dictionary) -> Dictionary:
 			"stray": int(summary.stray), "max_combo": int(summary.max_combo)}
 
 
+## `accuracies`: the player's best play of every song and difficulty, for the letters of the whole song list.
+func board_extra(accounts: AccountStore, player_id: int, _variant: String, _week: int) -> Dictionary:
+	return {"accuracies": accounts.best_accuracies(player_id, game_id())}
+
+
 func rewards(summary: Dictionary) -> Array[StringName]:
 	var items: Array[StringName] = []
 	if PianoRules.unlocks_headphones(float(summary.accuracy), params):
