@@ -4,7 +4,7 @@ extends SceneTreeTest
 ## loses much, changes of a 1v1 mirror each other, 2v2 uses the team means and gives teammates the same change, a
 ## player who left loses even on the winning side. AccountStore schema 4: a schema 3 file keeps its accounts and
 ## scores and gains the new tables; a rated match updates ratings, wins and losses in one transaction; an unrated one
-## only keeps history; a failed transaction leaves nothing; the rating leaderboard and ranks.
+## only keeps history; a failed transaction (or COMMIT) leaves nothing; the rating leaderboard and ranks.
 
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
 const GAME := EloRules.GAME_ID
@@ -86,4 +86,16 @@ func _test_store() -> void:
 	check(store.record_match(info, broken) == 0, "A match that cannot be saved whole is refused")
 	check(store.match_count() == 3 and store.rating(an, GAME, 1200) == 1201, "and leaves nothing behind")
 	check(store.transaction(func() -> bool: return true) and not store.transaction(func() -> bool: return false), "A transaction reports whether it was kept")
+	# Every write works but the COMMIT fails (a deferred foreign key broken by a trigger, as a full disk would).
+	store._exec("PRAGMA foreign_keys = ON")
+	store._exec("CREATE TABLE test_child (parent INTEGER REFERENCES players(id) DEFERRABLE INITIALLY DEFERRED)")
+	store._exec("CREATE TRIGGER no_match AFTER INSERT ON matches BEGIN INSERT INTO test_child VALUES (-1); END")
+	store._exec("CREATE TRIGGER no_drl AFTER INSERT ON drl_events BEGIN INSERT INTO test_child VALUES (-1); END")
+	check(store.record_match(info, players) == 0, "A match whose COMMIT fails is not saved")
+	check(store.match_count() == 3 and store.rating(an, GAME, 1200) == 1201, "and leaves nothing behind")
+	check(not store.add_drl_event(an, "test", "1", 5, 1, 1000) and store.drl_total(an) == 0 and not store.drl_has(an, "test", "1"), "Nor is an award of ĐRL")
+	store._exec("DROP TRIGGER no_match")
+	store._exec("DROP TRIGGER no_drl")
+	check(store.record_match(info, players) > 0 and store.match_count() == 4, "The next match is saved")
+	check(store.add_drl_event(an, "test", "1", 5, 1, 1000) and store.drl_total(an) == 5, "and the next award")
 	store.close()

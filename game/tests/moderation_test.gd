@@ -151,6 +151,19 @@ func _test_server() -> void:
 	var a_lists := record(net_a.friends.friends_received)
 	var b_refusals := record(net_b.friends.refused)
 
+	# The database cannot write the block: A is told so, and nothing between the two changes.
+	var a_refusals := record(net_a.friends.refused)
+	var account_a := server.login.account_of(net_a.api.get_unique_id())
+	var account_b := server.login.account_of(peer_b)
+	server.accounts.add_friend_request(account_a, account_b, 1)
+	server.accounts._exec("CREATE TRIGGER no_blocks BEFORE INSERT ON blocks BEGIN SELECT RAISE(ABORT, 'test'); END")
+	net_a.friends.block(peer_b)
+	check(await _wait(func() -> bool: return not a_refusals.is_empty()), "A block that cannot be saved is refused")
+	check_eq(a_refusals[0][0] if not a_refusals.is_empty() else -1, FriendRules.Refusal.NOT_SAVED, "with the reason")
+	check(not a_events.any(func(e: Array) -> bool: return e[0] == "blocked") and not server.moderation.accounts_blocked(account_a, account_b), "A is not told that B is blocked")
+	check(not server.accounts.friendship(account_a, account_b).is_empty(), "and what was between them stays")
+	server.accounts._exec("DROP TRIGGER no_blocks")
+
 	net_a.friends.block(peer_b)
 	check(await _wait(func() -> bool: return a_events.any(func(e: Array) -> bool: return e == ["blocked", "Binh"])), "A blocks B and is told")
 	check(await _wait(func() -> bool: return a_lists.any(func(e: Array) -> bool:

@@ -687,12 +687,14 @@ func session_count() -> int:
 	return int(rows[0].n) if not rows.is_empty() else 0
 
 
-## Runs `work` (a Callable that returns true to keep its writes) inside one transaction: all of it or none.
+## Runs `work` (a Callable that returns true to keep its writes) inside one transaction: all of it or none. True only
+## when the writes were committed; after a COMMIT that failed the transaction is rolled back, so the next one can begin.
 func transaction(work: Callable) -> bool:
 	if not _exec("BEGIN IMMEDIATE"):
 		return false
-	var ok: bool = work.call()
-	_exec("COMMIT" if ok else "ROLLBACK")
+	var ok: bool = work.call() and _exec("COMMIT")
+	if not ok:
+		_exec("ROLLBACK")
 	return ok
 
 

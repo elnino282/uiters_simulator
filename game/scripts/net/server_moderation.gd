@@ -70,7 +70,9 @@ func block(peer_id: int, target: int) -> void:
 	if me == 0 or other == 0:
 		net.send_refused(peer_id, FriendRules.Refusal.NOT_HERE)
 		return
-	accounts.block(me, other, int(clock.call()))
+	if not accounts.block(me, other, int(clock.call())) and not accounts.blocks(me, other):
+		net.send_refused(peer_id, FriendRules.Refusal.NOT_SAVED)  # the database could not write it
+		return
 	_ties.erase(me)
 	_ties.erase(other)
 	cut.call(peer_id, target)
