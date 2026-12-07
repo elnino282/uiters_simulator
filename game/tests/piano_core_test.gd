@@ -12,6 +12,7 @@ func run_tests() -> void:
 	_test_charts()
 	_test_bad_charts()
 	_test_judge()
+	_test_easy()
 	_test_combo_and_score()
 	_test_rules()
 	_test_clock()
@@ -39,7 +40,8 @@ func _test_charts() -> void:
 				var note := notes[index]
 				ok = ok and note.y >= 0 and note.y < PianoChart.LANES and note.x <= chart.duration_ms \
 						and (index == 0 or note.x >= notes[index - 1].x)
-			check(ok, "%s %s: lanes 0..6, in time order, inside the song" % [id, difficulty])
+			check(ok, "%s %s: lanes 0..3, in time order, inside the song" % [id, difficulty])
+			check(_steps_by_one(notes), "%s %s: the tune moves one key at a time" % [id, difficulty])
 			check(chart.backing(difficulty).size() > 0, "%s %s plays the rest by itself" % [id, difficulty])
 		check(counts[0] < counts[1] and counts[1] < counts[2], "%s: each difficulty has more notes" % id)
 	check(durations.min() < 60_000 and durations.max() > 120_000, "The songs differ in length")
@@ -56,8 +58,6 @@ func _test_charts() -> void:
 				at_once[note.x] = int(at_once.get(note.x, 0)) + 1
 			widest[difficulty] = at_once.values().max()
 		check(widest[&"easy"] == 1 and widest[&"normal"] == 1 and widest[&"hard"] == 3, "Dễ and Thường play one key at a time, Khó chords of up to three")
-		var left := ode.notes(&"normal").filter(func(note: Vector3i) -> bool: return note.y <= 1)
-		check(left.size() >= 7 and left.all(func(note: Vector3i) -> bool: return note.z <= 50), "Thường adds left-hand bass keys (A, S) between the tune's notes")
 	var khat_vong := PianoChart.load_song(&"song_khat_vong")
 	check(khat_vong != null and khat_vong.beat_ms == 444 and khat_vong.phrases.size() == 4 and khat_vong.phrases[3].y <= khat_vong.duration_ms
 			and PianoDuet.can_share(khat_vong), "Khát Vọng 20, arranged by hand, has four phrases and can be shared")
@@ -67,16 +67,30 @@ func _test_charts() -> void:
 	check(PianoChart.load_song(&"song_missing") == null, "A missing song is null")
 
 
+## Whether the top note of each instant is at most one lane from the one before.
+func _steps_by_one(notes: Array[Vector3i]) -> bool:
+	var tune: Array[Vector3i] = []
+	for note in notes:
+		if tune.is_empty() or tune[-1].x != note.x:
+			tune.append(note)
+		elif note.z > tune[-1].z:
+			tune[-1] = note
+	for index in range(1, tune.size()):
+		if absi(tune[index].y - tune[index - 1].y) > 1:
+			return false
+	return true
+
+
 func _test_bad_charts() -> void:
 	var good := '{"format":1,"song_id":"s","title":"t","composer":"c","source":"x","license":"Public Domain","lead_in_ms":0,"duration_ms":1000,' \
-			+ '"difficulties":{"easy":{"notes":[[0,0,60]],"backing":[]},"normal":{"notes":[[0,0,60]],"backing":[]},"hard":{"notes":[[0,0,60],[10,6,62]],"backing":[[5,48,60]]}}}'
+			+ '"difficulties":{"easy":{"notes":[[0,0,60]],"backing":[]},"normal":{"notes":[[0,0,60]],"backing":[]},"hard":{"notes":[[0,0,60],[10,3,62]],"backing":[[5,48,60]]}}}'
 	check(PianoChart.parse(good) != null, "A minimal chart parses")
 	check(PianoChart.parse("") == null and PianoChart.parse("[1]") == null, "Text that is not a chart is refused")
 	check(PianoChart.parse(good.replace('"format":1', '"format":2')) == null, "Another format is refused")
-	check(PianoChart.parse(good.replace("[10,6,62]", "[10,7,62]")) == null, "A lane outside 0..6 is refused")
-	check(PianoChart.parse(good.replace("[[0,0,60],[10,6,62]]", "[[10,0,60],[0,6,62]]")) == null, "Notes out of order are refused")
+	check(PianoChart.parse(good.replace("[10,3,62]", "[10,4,62]")) == null, "A lane outside 0..3 is refused")
+	check(PianoChart.parse(good.replace("[[0,0,60],[10,3,62]]", "[[10,0,60],[0,3,62]]")) == null, "Notes out of order are refused")
 	check(PianoChart.parse(good.replace('"hard":', '"expert":')) == null, "A missing difficulty is refused")
-	check(PianoChart.parse(good.replace("[10,6,62]", "[10,6]")) == null, "A short row is refused")
+	check(PianoChart.parse(good.replace("[10,3,62]", "[10,3]")) == null, "A short row is refused")
 	var phrased := good.replace('"duration_ms":1000,', '"duration_ms":1000,"beat_ms":250,"phrases":[[0,500],[500,1000]],')
 	check(PianoChart.parse(phrased) != null and PianoChart.parse(phrased).phrases.size() == 2 and PianoChart.parse(phrased).beat_ms == 250, "Phrases and the beat are read")
 	check(PianoChart.parse(phrased.replace("[[0,500],[500,1000]]", "[[0,600],[500,1000]]")) == null, "Overlapping phrases are refused")
@@ -123,6 +137,17 @@ func _test_judge() -> void:
 	late.advance(1000 + PARAMS.good_ms + 5)
 	check(late.miss == 1 and late.grade_of(1) == PianoJudge.Grade.NONE, "Only the notes out of reach are missed")
 	check_eq(late.press(0, 1000 + PARAMS.good_ms + 5), PianoJudge.Grade.GOOD, "The later note can still be hit")
+
+
+func _test_easy() -> void:
+	var easy := PianoScreen.EASY_PARAMS
+	var normal := PianoScreen.PARAMS
+	var rows := _notes([[1000, 0]])
+	check_eq(PianoJudge.new(rows, easy).press(0, 1140), PianoJudge.Grade.GOOD, "Dễ still takes a press 140 ms late")
+	check_eq(PianoJudge.new(rows, normal).press(0, 1140), PianoJudge.Grade.NONE, "Thường and Khó do not")
+	check(easy.fall_ms > normal.fall_ms, "The notes of Dễ fall slower")
+	check(easy.perfect_points == normal.perfect_points and easy.good_points == normal.good_points and easy.stray_points == normal.stray_points
+			and easy.stray_weight == normal.stray_weight and easy.grade_floors == normal.grade_floors, "Its points are those the server checks with")
 
 
 func _test_combo_and_score() -> void:

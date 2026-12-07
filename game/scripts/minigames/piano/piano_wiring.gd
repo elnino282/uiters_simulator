@@ -5,11 +5,11 @@ extends RefCounted
 ## lại, Chọn bài khác or Rời đàn. The flow holds the MINIGAME mode from the list to the exit, so the player stays at
 ## the piano. The screens live in the shell's MinigameHost; this object only switches them. The latency offset from
 ## the calibration screen is kept on this device (LocalSettings).
-## Đàn dạo (PianoJam) is free play from the song list; Giữ nhịp and Tập câu (the phrase missed most, from the result:
+## Đàn tự do (PianoJam) is free play from the song list; Tập câu (the phrase missed most, from the result:
 ## Nghe mẫu, then the player) are practice PianoRuns ending on PianoPracticeEnd. None of them opens anything on the server, relays or saves (only a FULL run is a play).
 ## Song tấu (PD-095, PianoDuetWiring): from the list to PianoDuetLobby, then a DUET run whose notes go to the partner and
 ## the people nearby; leaving any of its screens leaves the duet.
-## Hộp thư (PD-096, PianoMailWiring): a melody recorded in Đàn dạo goes to a friend (PianoMailbox lists them and the melodies
+## Hộp thư (PD-096, PianoMailWiring): a melody recorded in Đàn tự do goes to a friend (PianoMailbox lists them and the melodies
 ## received); a received one opens in PianoJam, which records the answer.
 ## Online (bind_net): a play is opened on the server when it starts and its summary sent when it ends; the server's
 ## answer (saved, best, record, items) and the leaderboard of the song and difficulty fill the list and the result;
@@ -138,12 +138,9 @@ func _show_menu() -> void:
 	menu.selection_changed.connect(_request_board)
 	menu.play_requested.connect(_start)
 	menu.jam_requested.connect(_start_jam)
-	menu.rhythm_requested.connect(func(song_id: StringName) -> void: _play(PianoRun.rhythm(chart_of(song_id), 0)))
 	menu.duet_requested.connect(_ask_duet)
-	menu.mail_requested.connect(_show_letters)
 	menu.back_requested.connect(close)
-	menu.offset_changed.connect(settings.set_piano_offset_ms)
-	menu.setup(_charts, settings.piano_offset_ms(), is_online())
+	menu.setup(_charts, is_online())
 	menu.show_duet_offer(duet != null and duet.has_offer())
 	menu.show_mail(mail.unheard() if mail != null else 0)
 	if mail != null:
@@ -151,13 +148,17 @@ func _show_menu() -> void:
 	menu.focus_default()
 
 
-## Đàn dạo: only this player hears it. `take` is the melody recorded before choosing a friend.
+## Đàn tự do: only this player hears it. `take` is the melody recorded before choosing a friend.
 func _start_jam(take: PackedInt32Array = []) -> void:
 	var jam := _new_jam()
 	jam.back_requested.connect(_show_menu)
 	jam.send_requested.connect(_show_friends)
+	jam.mail_requested.connect(func() -> void: _show_letters(jam.take))
+	jam.show_mail(mail.unheard() if mail != null else 0)
 	jam.show_take(take)
 	jam.start()
+	if mail != null:
+		mail.refresh()
 
 
 func _new_jam() -> PianoJam:
@@ -181,24 +182,24 @@ func _show_friends(take: PackedInt32Array) -> void:
 	mail.refresh()
 
 
-## The melodies friends sent.
-func _show_letters() -> void:
+## The melodies friends sent, from Đàn tự do (which keeps the melody `take`).
+func _show_letters(take: PackedInt32Array = []) -> void:
 	var list := MAILBOX.instantiate() as PianoMailbox
 	_swap(list)
-	list.chosen.connect(_open_letter)
-	list.back_requested.connect(_show_menu)
+	list.chosen.connect(_open_letter.bind(take))
+	list.back_requested.connect(_start_jam.bind(take))
 	list.show_letters(mail.letters)
 	list.focus_default()
 	mail.refresh()
 
 
 ## A friend's melody: hear it, and answer.
-func _open_letter(id: int) -> void:
+func _open_letter(id: int, take: PackedInt32Array = []) -> void:
 	var letter := mail.letter(id)
 	if letter.is_empty():
 		return
 	var jam := _new_jam()
-	jam.back_requested.connect(_show_letters)
+	jam.back_requested.connect(_show_letters.bind(take))
 	jam.send_requested.connect(func(notes: PackedInt32Array) -> void: mail.send(letter.from, notes, id))
 	jam.show_letter(letter.name, letter.notes)
 	mail.hear(id)
@@ -207,6 +208,8 @@ func _open_letter(id: int) -> void:
 func _on_mail_changed() -> void:
 	if screen is PianoMenu:
 		(screen as PianoMenu).show_mail(mail.unheard())
+	elif screen is PianoJam:
+		(screen as PianoJam).show_mail(mail.unheard())
 	elif screen is PianoMailbox and (screen as PianoMailbox).shows_letters:
 		(screen as PianoMailbox).show_letters(mail.letters)
 	elif screen is PianoMailbox:
@@ -268,12 +271,10 @@ func _show_practice_end(result: Dictionary, run: PianoRun) -> void:
 		again = _ask_duet.bind(run.chart.song_id, run.difficulty)
 	var end := PRACTICE_END.instantiate() as PianoPracticeEnd
 	_swap(end)
-	var has_next := run.phrase + 1 < run.chart.phrases.size()
-	end.show_result(result, has_next)
+	end.show_result(result)
 	end.focus_default()
 	end.again_requested.connect(again)
 	end.demo_requested.connect(func() -> void: _play(PianoRun.phrase_of(run.chart, run.difficulty, run.phrase, true)))
-	end.next_requested.connect(func() -> void: _play(PianoRun.rhythm(run.chart, run.phrase + 1)))
 	end.full_requested.connect(_start.bind(run.chart.song_id, run.difficulty))
 	end.songs_requested.connect(_show_menu)
 

@@ -20,7 +20,7 @@
 | 5 | Vào game | Đăng nhập → tạo avatar (**mặc định không có đồ UIT**) → chọn phòng → xuất hiện **ngoài cổng**. **Lần đầu:** trình **giấy báo nhập học** để vào, rồi làm nhiệm vụ "Trở thành Uiter" (2a). **Từ lần sau:** nhấn E trình **thẻ SV** (`GateCheckpoint` có sẵn) → đi bộ vào |
 | 6 | Khám phá | Dùng lại `Interactable`, `DialogueRunner`, bảng thông tin, NPC – chạy **cục bộ trên client**, không tốn mạng |
 | 7 | Chat | Gõ tay + emote; bong bóng trên đầu + khung chat; lọc từ, giới hạn độ dài/tần suất; người chơi tự ẩn tin, chặn, báo cáo; nhắn riêng cho bạn bè (PD-086); chủ dự án khóa chat/khóa tài khoản bằng lệnh trên server (PD-084) |
-| 8 | Minigame: piano | **Piano nhịp điệu 7 phím** (Đô–Si, phím `A S D F J K L`), kiểu osu. Đàn đặt **ở tầng trệt tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính** (vị trí thật, chủ dự án chỉ ngày 2026-11-17; vị trí trong tầng theo video đi bộ, PD-092). Nhạc **cổ điển phạm vi công cộng**: Ode an die Freude, Canon in D, Für Elise, cùng bài "Khát Vọng 20" của UIT ([PIANO.md](PIANO.md)); thêm bài sau |
+| 8 | Minigame: piano | **Piano nhịp điệu 4 phím** (`D F J K`), kiểu osu. Đàn đặt **ở tầng trệt tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính** (vị trí thật, chủ dự án chỉ ngày 2026-11-17; vị trí trong tầng theo video đi bộ, PD-092). Nhạc **cổ điển phạm vi công cộng**: Ode an die Freude, Canon in D, Für Elise, cùng bài "Khát Vọng 20" của UIT ([PIANO.md](PIANO.md)); thêm bài sau |
 | 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11). Hai chế độ: **Ném bóng** – **kéo lên phía rổ rồi thả để ném** (nhấn vào bóng, kéo về phía rổ, thả; kéo càng xa lực càng mạnh; câu hướng dẫn duy nhất trên mọi màn là "Kéo lên phía rổ · thả để ném", chốt 24/11; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
 | 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: ô kỷ lục trong màn chơi, bảng ở menu minigame và màn kết quả; bảng đặt trong thế giới cạnh chỗ chơi là dự kiến, chưa làm. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
@@ -51,7 +51,7 @@
 
 ### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)
 - Khả thi: chung server, chung tài khoản UIT → nhân vật, đồ, điểm đi theo người; người laptop và điện thoại gặp nhau trong cùng phòng.
-- Khác biệt cần xử lý: điều khiển cảm ứng (cần gạt ảo, nút chạm; piano 7 làn chạm), UI chữ/nút to hơn, BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱), một tài khoản vào 2 máy → máy sau đẩy máy trước ra.
+- Khác biệt cần xử lý: điều khiển cảm ứng (cần gạt ảo, nút chạm; piano 4 làn chạm), UI chữ/nút to hơn, BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱), một tài khoản vào 2 máy → máy sau đẩy máy trước ra.
 - Lộ trình: (1) bây giờ làm laptop, lưu mọi thứ theo tài khoản + UI co giãn; (2) điện thoại mở bản web qua trình duyệt; (3) app Android (APK) khi cần; iPhone để cuối.
 
 ### 2c. Bóng rổ đối kháng (duyệt 15/11; làm lại nhìn ngang 17/11, PD-059)
@@ -104,7 +104,7 @@
 - **Kiến trúc client:** shell `game.tscn` giữ `GameplayRoot`, HUD và `LevelHost` (PD-018); campus và nội thất tòa A là level. Không thêm autoload. Hệ thống tương tác, thoại, nhiệm vụ, `ModeController` dùng lại từ code cũ. Mỗi minigame là một module riêng (scene + script + dữ liệu) để dễ thêm minigame mới.
 
 ## 4. Piano – beatmap tự sinh
-- Tool Python ngoài game: **MIDI → JSON beatmap** (`mido`): gán nốt vào 7 làn theo nốt trắng, dồn nốt đen về nốt trắng gần nhất, lọc mật độ + gộp hợp âm → Dễ / Thường / Khó.
+- Tool Python ngoài game: **MIDI → JSON beatmap** (`mido`): gán nốt vào 4 làn đi theo giai điệu, lọc mật độ + gộp hợp âm → Dễ / Thường / Khó.
 - Godot **tự phát tiếng piano từ sample theo chart** → âm và nốt luôn khớp, không cần file nhạc.
 - Bắt buộc có **màn hiệu chỉnh độ trễ (offset)**; tính nhịp theo thời gian phát nhạc, không theo `delta`.
 - Nhạc: cổ điển phạm vi công cộng (ví dụ Mutopia Project) và bài của UIT được phép dùng; ghi lại giấy phép từng bài. Danh sách bài: [PIANO.md](PIANO.md).
@@ -137,7 +137,7 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 2. **Tạo nhân vật** (đã duyệt: khá ổn): Xem trước (sprite, xoay, Ngẫu nhiên) · Tùy biến (kiểu tóc, màu tóc, màu da, áo, quần, phụ kiện khóa) · Thẻ SV (chân dung tự động, tên hiển thị, ngành, Tiếp tục). **Cần sửa:** bỏ polo UIT khỏi lựa chọn áo (nhận qua nhiệm vụ).
 3. **Chọn phòng:** 3 thẻ – Phòng UIT chung (sĩ số, ai đang ở đây) · Nhập mã 6 ký tự · Tạo phòng riêng (Riêng tư/Công khai); dưới là **phòng bạn bè đang mở** (tên phòng, ai trong đó, sĩ số, Vào). Không có BXH.
 4. **HUD:** trên trái = phòng + mã + Sao chép mã; trên phải = đồng hồ giờ thật + buổi + % khám phá; dưới trái = chat; dưới giữa = phím T + 6 ô emote (câu có sẵn); dưới phải = M Bản đồ, Esc Menu; tên trên đầu, bong bóng chat; gợi ý [E] Chơi đàn piano. Bảng BXH piano đặt trong thế giới cạnh đàn: dự kiến (hiện BXH nằm trong menu đàn và màn kết quả).
-5. **Piano:** trái = bài, độ khó, tiến độ, độ trễ + Hiệu chỉnh; giữa = khung đàn 7 làn, vạch đỏ, làn đang bấm sáng, PERFECT, phím + tên nốt; phải = điểm, combo, Perfect/Good/Miss, người đang xem; Esc tạm dừng.
+5. **Piano:** trái = bài, độ khó, tiến độ, độ trễ; giữa = khung đàn 4 làn, vạch đỏ, làn đang bấm sáng, PERFECT, phím; phải = điểm, combo, Perfect/Good/Miss, người đang xem; Esc tạm dừng.
 6. **Kết quả piano:** "Hoàn thành!"; hạng chữ (A), điểm, Kỷ lục mới, độ chính xác, combo dài nhất, Perfect/Good/Miss, phụ kiện vừa mở khóa; Chơi lại / Chọn bài khác / Rời đàn; phải = BXH bài đó.
 7. **Bóng rổ:** nhìn từ sau lưng về phía rổ; bóng trong tay, vòng lực quanh bóng ("Lực 78%"), đường kéo nét đứt tới con trỏ, quỹ đạo dự đoán (nửa đầu); trái = thời gian, vào rổ, liên tiếp, điểm; phải = kỷ lục; dưới = hướng dẫn kéo-thả.
 8. **Kết quả bóng rổ:** "Hết giờ!"; số quả vào/ném, điểm, tỉ lệ, chuỗi dài nhất, thưởng liên tiếp, bóng sạch; tiến độ mở khóa Băng đô; Chơi lại / Rời sân; phải = BXH bóng rổ.

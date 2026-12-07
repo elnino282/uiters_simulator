@@ -117,11 +117,11 @@ PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md]
 vẫn còn. Chưa có: Học chơi từng bài, đấu online người với người, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
-**Piano.** Trong Tòa A: 7 làn, 4 bài (3 bài MIDI Mutopia và điệp khúc "Khát Vọng 20" của UIT; thêm bài bằng `tools/piano_song.py`, mỗi bài ghi rõ nguồn), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
-xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Song tấu: hai người thay
-phiên từng câu của Ode hoặc Khát Vọng 20, không tính điểm. Hộp thư giai điệu: ghi 8 giây trong Đàn dạo, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 7 phím. Đàn dạo: 5 phím ngũ cung trên vòng đệm, không
-tính điểm. Giữ nhịp: bấm Space theo nhịp một câu của hai bài đó, không tính điểm. Sau lượt thi có Tập câu: nghe
-mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu (Dễ một tay, Thường hai tay luân phiên, Khó hợp âm), BXH mới; chưa ai nghe thử ba mức. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. Chi tiết: [PIANO.md](PIANO.md).
+**Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 5 bài (3 bài MIDI Mutopia, điệp khúc "Khát Vọng 20" của UIT và See You Again; thêm bài bằng `tools/piano_song.py`, mỗi bài ghi rõ nguồn), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
+xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
+phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư giai điệu: ghi 8 giây trong Đàn tự do, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 4 phím. Đàn tự do: 5 phím ngũ cung trên vòng đệm, không
+tính điểm. Sau lượt thi có Tập câu: nghe
+mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. Chi tiết: [PIANO.md](PIANO.md).
 
 **Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
 (2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Biến, câu vàng, điểm danh, bục,

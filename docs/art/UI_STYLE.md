@@ -735,7 +735,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
 | A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
 | A23 Piano · Chọn bài | `179:2975` | Bỏ dải phím Enter/Esc, nút Đóng |
-| A24 Piano · HUD 7 phím chạm | `179:3108` | 7 phím 40×44 px game dưới 7 làn; II |
+| A24 Piano · HUD phím chạm | `179:3108` | Figma vẽ 7 phím; game dùng 4 phím rộng 70 px dưới 4 làn; II |
 | A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
 | A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
 | A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |

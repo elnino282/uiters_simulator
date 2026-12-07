@@ -15,7 +15,7 @@ signal partner_left
 ## A short line for the shell's notice.
 signal notice(text: String)
 
-const OFFER_FORMAT := "%s chờ người song tấu ở đàn"
+const OFFER_FORMAT := "%s chờ người chơi cùng ở đàn"
 
 ## This client waits for a partner or plays a duet.
 var active: bool = false
