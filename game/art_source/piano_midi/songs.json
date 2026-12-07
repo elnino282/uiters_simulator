@@ -8,6 +8,7 @@
       "melody_tracks": [1],
       "backing_tracks": [2],
       "hand_chart": "ode_hand.json",
+      "keep": true,
       "source": "Mutopia Project số 528, file ode.mid (bản hợp xướng SATB), mutopiaproject.org",
       "by": "Mutopia Project; người chép: chưa rõ",
       "taken": "2026-11-17",

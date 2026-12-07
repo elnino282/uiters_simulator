@@ -7,8 +7,8 @@ extends Control
 ## Be Vietnam Pro Bold (OutlineLabel), so they read over the busy trees and building. The score plate hops 2 px when a
 ## make's "+N" lands on it (flash_points). Under the score, a small chip with the player's athlete head and name
 ## (show_player; character sync S7a), drawn here, not a panel. In Luyện tập, from the first make on, the button
-## "Thử Arcade 60 giây" under the pause button starts an Arcade round (arcade_pressed); keyboards use the pause's Chơi
-## Arcade.
+## "Thử Arcade 60 giây" under the pause button starts an Arcade round (arcade_pressed). It never takes the focus by
+## itself: ↑ or Tab goes to it (ShootoutScreen), Enter starts, ↓ or Tab leaves it, and ←/→ still change the spot.
 
 signal pause_pressed
 ## Luyện tập: the previous (-1) or next (+1) spot.
@@ -36,6 +36,8 @@ const CHIP_HEIGHT := 20.0
 const CHIP_FACE_X := 2.0
 const CHIP_NAME_X := 22.0
 const CHIP_PAD := 5.0
+const ARCADE_TIP := "Chơi một lượt Arcade 60 giây"
+const ARCADE_TIP_KEYS := ARCADE_TIP + " (phím ↑ rồi Enter)"
 
 var practice: bool = false
 var _flash_left: float = 0.0
@@ -64,7 +66,15 @@ func _ready() -> void:
 			pause.draw_rect(Rect2(Vector2(2, 2), pause.size - Vector2(4, 4)), WARN)
 		pause.draw_rect(Rect2(middle + Vector2(-5, -half_h), Vector2(3, bar_h)), INK)
 		pause.draw_rect(Rect2(middle + Vector2(2, -half_h), Vector2(3, bar_h)), INK))
-	(%ArcadeHint as Button).pressed.connect(arcade_pressed.emit)
+	var arcade := %ArcadeHint as Button
+	arcade.pressed.connect(arcade_pressed.emit)
+	arcade.gui_input.connect(_on_arcade_input)
+	arcade.draw.connect(func() -> void:
+		if arcade.has_focus():
+			UiMarks.draw_frame(arcade, Rect2(Vector2.ZERO, arcade.size).grow(3.0), INK)
+			UiMarks.draw_frame(arcade, Rect2(Vector2.ZERO, arcade.size).grow(2.0), TEXT)
+			UiMarks.draw_frame(arcade, Rect2(Vector2.ZERO, arcade.size).grow(1.0), TEXT)
+			UiMarks.draw_cursor(arcade, Vector2(4.0, floorf((arcade.size.y - UiMarks.CURSOR_SIZE.y) / 2.0))))
 	var chip := %PlayerChip as Control
 	chip.draw.connect(func() -> void:
 		chip.draw_rect(Rect2(Vector2.ZERO, chip.size), INK)
@@ -150,6 +160,7 @@ func set_touch_enabled(on: bool) -> void:
 		arcade.offset_left = arcade.offset_right
 		arcade.offset_top = 60.0 if on else 38.0
 		arcade.offset_bottom = 104.0 if on else 66.0
+		arcade.tooltip_text = ARCADE_TIP if on else ARCADE_TIP_KEYS
 
 
 ## Keeps the pause button highlighted while the pause card is open (Figma A30).
@@ -206,6 +217,18 @@ func pause_button() -> Button:
 ## Luyện tập: the "Thử Arcade 60 giây" button (shown from the session's first make on).
 func arcade_button() -> Button:
 	return %ArcadeHint as Button
+
+
+## Keys while "Thử Arcade 60 giây" has the focus: nothing else on the court takes it, so the arrows never wander off.
+func _on_arcade_input(event: InputEvent) -> void:
+	var arcade := %ArcadeHint as Button
+	if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
+		spot_step.emit(1 if event.is_action_pressed(&"ui_right") else -1)
+	elif event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"ui_focus_next") or event.is_action_pressed(&"ui_focus_prev"):
+		arcade.release_focus()
+	elif not event.is_action_pressed(&"ui_up"):
+		return
+	arcade.accept_event()
 
 
 func apply_safe_area(insets: Dictionary) -> void:

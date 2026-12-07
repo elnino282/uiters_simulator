@@ -2,10 +2,10 @@ class_name BallView
 extends Control
 ## The ball of Ném bóng (G6, drawn in code) seen through the ShotCamera: big at the bottom of the screen, smaller as it
 ## flies away, with its shadow on the ground. While aiming: the swipe line from the ball, the power ring (it turns
-## green in the sweet spot), a faint tick at the last throw's power, dots along the first `preview_fraction` of the
+## green in the sweet spot, with a ✓ and "Đủ lực" beside the ball: never colour alone), a faint tick at the last throw's power, dots along the first `preview_fraction` of the
 ## flight, getting smaller, and (when `show_target`) a landing ring where the throw meets the rim's height, green when
 ## it goes in. In flight the ball spins and leaves a short trail; while the streak is hot it also burns with flickering
-## pixel flames. The court's front rim and net are drawn over the ball when it drops through.
+## pixel flames (still ones when `reduced`), behind the ball and the aim so they cover neither. The court's front rim and net are drawn over the ball when it drops through.
 
 const INK := Color("222034")
 const LINE := Color("eee5cf")
@@ -24,6 +24,9 @@ const TRAIL_EMBER := Color("c46c56")
 const TRAIL_LENGTH := 5
 const TRAIL_LENGTH_HOT := 7
 const FLAMES := 5
+## The word beside the ball in the sweet spot, and its gap from the ring.
+const READY_WORD := "Đủ lực"
+const READY_GAP := 6.0
 
 var params: ShootoutParams
 var camera: ShotCamera
@@ -35,6 +38,8 @@ var swipe := Vector2.ZERO
 var preview_fraction: float = 0.25
 ## The streak is hot (3 or more): the trail glows.
 var hot: bool = false
+## Less motion (the settings' switch): the flames do not flicker.
+var reduced: bool = false
 ## The landing ring shows while aiming (ShootoutRules.shows_landing_marker()).
 var show_target: bool = false
 ## The power (0 to 1) of the last throw from this spot, shown as a faint tick on the ring (below 0: none).
@@ -83,19 +88,21 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 	var at := ball_screen()
 	var radius := ball_radius()
-	if aiming:
-		_draw_aim(at, radius)
 	var ball_at := at
 	if aiming and ball.phase == BallSim.Phase.HELD:
 		var tension := ShotSolver.power_of(swipe, params)
 		ball_at = at + Vector2(0.0, roundf(tension * 2.0))
+	if hot and aiming:
+		_draw_flames(ball_at, radius)
+	if aiming:
+		_draw_aim(at, radius)
 	for i in range(_trail.size() - 1, 0, -1):
 		if camera.is_visible(_trail[i]):
 			var size := maxf(roundf(radius * (1.0 - 0.14 * i)) * 0.55, 1.0)
 			var spot := camera.project(_trail[i]).round()
 			var trail_colour := (TRAIL_HOT if i % 2 == 1 else TRAIL_EMBER) if hot else TRAIL
 			draw_rect(Rect2(spot - Vector2(size, size) / 2.0, Vector2(size, size)).abs(), trail_colour)
-	if hot:
+	if hot and not aiming:
 		_draw_flames(ball_at, radius)
 	if hot and ball.phase == BallSim.Phase.HELD:
 		draw_arc(ball_at, radius + 2.0, 0.0, TAU, 32, TRAIL_HOT, 1.0)
@@ -154,8 +161,22 @@ func _draw_aim(at: Vector2, radius: float) -> void:
 		draw_line((at + dir * (ring - 2.0)).round(), (at + dir * (ring + 2.0)).round(), INK, 1.0)
 	if last_power >= 0.0:
 		var last_dir := Vector2.from_angle(-PI / 2.0 + TAU * last_power)
-		draw_line((at + last_dir * (ring - 4.0)).round(), (at + last_dir * (ring + 4.0)).round(), INK, 3.0)
-		draw_line((at + last_dir * (ring - 3.0)).round(), (at + last_dir * (ring + 3.0)).round(), LINE, 1.0)
+		draw_line((at + last_dir * (ring - 4.0)).round(), (at + last_dir * (ring + 4.0)).round(), INK, 5.0)
+		draw_line((at + last_dir * (ring - 3.0)).round(), (at + last_dir * (ring + 3.0)).round(), LINE, 3.0)
+	if in_sweet:
+		_draw_ready(at + Vector2(ring + READY_GAP, 0.0))
+
+
+## A ✓ on a cream chip and "Đủ lực", from `left` (its middle) rightwards.
+func _draw_ready(left: Vector2) -> void:
+	var chip := Rect2((left - Vector2(0.0, UiMarks.CHECK_SIZE.y / 2.0 + 3.0)).round(), UiMarks.CHECK_SIZE + Vector2(6, 6))
+	draw_rect(chip, INK)
+	draw_rect(chip.grow(-1.0), LINE)
+	UiMarks.draw_check(self, chip.position + Vector2(3, 3))
+	var font := get_theme_font(&"font", &"MinigamePopup")
+	var font_size := get_theme_font_size(&"font_size", &"MinigamePopup")
+	var base := Vector2(chip.end.x + 5.0, roundf(left.y + (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0))
+	OutlineLabel.draw_outlined(self, font, base, READY_WORD, font_size, RING_FULL)
 
 
 ## The landing ring: a flat ellipse a little wider than the ball on the rim's plane at `target`, inked, green when it
@@ -178,7 +199,7 @@ func _draw_landing(target: Vector3, inside: bool) -> void:
 func _draw_flames(at: Vector2, radius: float) -> void:
 	for i in FLAMES:
 		var angle := -PI / 2.0 + (float(i) - (FLAMES - 1) / 2.0) * 0.42
-		var flicker := 0.5 + 0.5 * sin(_time * 18.0 + float(i) * 2.1)
+		var flicker := 0.5 + 0.5 * sin((0.0 if reduced else _time * 18.0) + float(i) * 2.1)
 		var reach := radius * (0.8 + 0.45 * flicker) * (1.0 - absf(float(i) - (FLAMES - 1) / 2.0) * 0.15)
 		var out := Vector2.from_angle(angle)
 		var base := at + out * (radius * 0.8)

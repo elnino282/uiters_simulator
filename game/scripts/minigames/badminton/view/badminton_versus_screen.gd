@@ -86,7 +86,7 @@ func begin(level_id: StringName, rng_seed: int) -> void:
 	_refresh_touch_hud()
 
 
-## The player's look and "giảm chuyển động" of Cài đặt (one switch for football and badminton), before a start.
+## The player's look and "giảm chuyển động" of Cài đặt (one switch for football, badminton and Ném bóng), before a start.
 func _prepare() -> void:
 	reduced.button_pressed = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
 	if my_look != null:

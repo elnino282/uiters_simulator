@@ -11,7 +11,8 @@ extends SceneTreeTest
 ## result (Figma 59:146) shows the round and "Kỷ lục mới!"; Chơi lại, Chơi lại in the pause and Rời sân. Luyện tập:
 ## no clock, the arrows and ←/→ change the spot and it stays, "Thử Arcade 60 giây" on the court from the first make
 ## (never in Arcade), Chơi Arcade from the pause. The result's online lines ("Lượt trước", today's challenge) and the
-## challenge line's rules.
+## challenge line's rules. An aim dropped by changing the spot frees the pointer; leaving the window cancels the aim and
+## pauses, and a ball in the air is counted once; a ball released before 0:00 counts once and nothing is thrown after.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_shootout_settings.cfg"
@@ -62,6 +63,11 @@ func run_tests() -> void:
 	await _test_menu()
 	await _test_round()
 	await _test_practice()
+	await _test_cancelled_aim()
+	await _test_left_window()
+	await _test_buzzer_beater()
+	await _test_hot_streak()
+	await _test_weak_spot()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -247,7 +253,11 @@ func _test_round() -> void:
 	check(pause_button.end.x == 628.0 and pause_button.position.y == 8.0 and pause_button.size == Vector2(22, 22), "The pause button sits top right, 22×22 (%s)" % pause_button)
 	for rect: Rect2 in [score, clock, pause_button]:
 		check(rect.position == rect.position.round() and Rect2(4, 4, 632, 352).encloses(rect), "HUD on whole pixels inside the screen: %s" % rect)
-	check(hint.visible, "The first ball shows the hand hint")
+	check(hint.visible and hint.line().is_empty(), "The first ball shows the hand hint")
+	var hint_rect := (hint.get_node("%HintLabel") as Control).get_global_rect()
+	check_eq((hint.get_node("%HintLabel") as OutlineLabel).text, "Vuốt về phía rổ", "with one line")
+	check(hint_rect.end.x < screen.ball_screen().x - ball_view.ball_radius() and absf(hint_rect.get_center().y - screen.ball_screen().y) <= 2.0,
+			"beside the ball (%s)" % hint_rect)
 	check_eq(screen.ball.phase, BallSim.Phase.HELD, "The ball waits in the hands")
 	check(screen.find_children("*", "Paperdoll", true, false).is_empty(), "First person: no player sprite on the court")
 	check(_at_spot(screen, 0), "The ball waits at the bottom centre")
@@ -262,9 +272,14 @@ func _test_round() -> void:
 	await ticks(30)
 	check(screen.rules.time_left == screen.params.duration and not screen.rules.clock_started, "The clock waits for the first throw")
 
-	await _drag(screen, Vector2(0, 2), Vector2(500, 200))
-	check(screen.rules.attempts == 0 and screen.ball.phase == BallSim.Phase.HELD, "A tiny pull is not a shot")
+	await _press(Vector2(500, 200), MOUSE_BUTTON_LEFT, true)
 	check(not hint.visible, "The first press hides the hint")
+	await _press(Vector2(500, 202), MOUSE_BUTTON_LEFT, false)
+	check(screen.rules.attempts == 0 and screen.ball.phase == BallSim.Phase.HELD, "A tiny pull is not a shot")
+	check(hint.visible, "A tap without a swipe brings the hint back")
+	await ticks(int(AimHint.REMIND_SECONDS * 60.0) + 5)
+	check(not hint.visible, "for a moment")
+	check(not screen.rules.clock_started, "and starts no clock")
 	await _press(Vector2(500, 200), MOUSE_BUTTON_LEFT, true)
 	var motion := InputEventMouseMotion.new()
 	motion.position = Vector2(500, 260)
@@ -280,7 +295,7 @@ func _test_round() -> void:
 	root.push_input(motion, true)
 	await ticks(1)
 	await _tap_key(KEY_ESCAPE)
-	check(not screen.aiming and not screen.paused, "Esc while aiming cancels the aim, without pausing")
+	check(not screen.aiming and not screen.paused and not hint.visible, "Esc while aiming cancels the aim, without pausing or a hint")
 	await _press(Vector2(500, 260), MOUSE_BUTTON_LEFT, false)
 	check_eq(screen.rules.attempts, 0, "and nothing is thrown")
 
@@ -292,7 +307,8 @@ func _test_round() -> void:
 	check(screen.audio.played.has(&"dash"), "The release is heard (%s)" % [screen.audio.played])
 	check(screen.audio.played.has(&"swish") or screen.audio.played.has(&"perfect"), "and so is the make (%s)" % [screen.audio.played])
 	var gained := int((grades[0][1] as Dictionary).gained) if not grades.is_empty() else 0
-	check(fx.texts().has("+%d" % gained), "+%d rises from the hoop (%s)" % [gained, fx.texts()])
+	check((screen.get_node("%HoopView") as CourtView)._net_left > 0.0 and fx.texts().is_empty(), "The net swings before any word shows (%s)" % [fx.texts()])
+	check(await _wait_for(func() -> bool: return fx.texts().has("+%d" % gained), 20), "then +%d rises from the hoop (%s)" % [gained, fx.texts()])
 	if not grades.is_empty() and ShotFx.WORDS.has(grades[0][0]):
 		check(fx.texts().has(ShotFx.WORDS[grades[0][0]]), "with the grade's word (%s)" % [fx.texts()])
 	check_eq((hud.get_node("%Score") as OutlineLabel).text, str(screen.rules.points - gained), "The score waits for the +%d" % gained)
@@ -305,7 +321,7 @@ func _test_round() -> void:
 	grades = await _shoot_at_rim(screen)
 	if screen.rules.streak == 2:
 		check((hud.get_node("%Combo") as Control).visible and (hud.get_node("%ComboLabel") as Label).text == "x2", "Two in a row show the combo chip x2")
-		check(fx.texts().has("x2"), "and x2 rises")
+		check(await _wait_for(func() -> bool: return fx.texts().has("x2"), 20), "and x2 rises")
 	else:
 		check(false, "The second solver shot should score too (%s)" % [grades])
 	await _ready_for_ball(screen)
@@ -320,6 +336,7 @@ func _test_round() -> void:
 	check(is_equal_approx(ball_view.last_power, 30.0 / screen.params.max_drag), "and the ring keeps a tick at its power")
 	await _ready_for_ball(screen)
 	check(_at_spot(screen, 2), "A miss stays on spot 2 instead of shifting the camera")
+	check(not hint.visible, "One miss brings no line by the ball")
 	check(not ball_view.show_target, "After %d warm-up throws Arcade hides the landing ring" % screen.params.warmup_marker_shots)
 
 	var pause_menu := game.get_node("HUD/PauseMenu") as PauseMenu
@@ -361,6 +378,7 @@ func _test_round() -> void:
 	check(not (result.get_node("%PreviousLabel") as Control).visible and not (result.get_node("%ChallengeLabel") as Control).visible, "Offline: no Lượt trước and no challenge line")
 	var card := (result.get_node("Card") as Control).get_global_rect()
 	var board := (result.get_node("BoardPanel") as Control).get_global_rect()
+	check(not (result.get_node("%SpotRow") as Control).visible, "A round with no weak spot offers no practice")
 	check(card.end.x < board.position.x and is_equal_approx(card.position.y, board.position.y), "The round sits left, the leaderboard right")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "The result still holds MINIGAME")
 	check(result.get_node("%Replay") == result.get_viewport().gui_get_focus_owner(), "Chơi lại has the keyboard (Enter/Space)")
@@ -425,8 +443,29 @@ func _test_practice() -> void:
 	await _ready_for_ball(screen)
 	await _tap_key(KEY_LEFT)
 	check(await _ready_for_ball(screen) and _at_spot(screen, posmod(-2, screen.params.spots.size())), "‹ and ← go back, round all spots")
+	var hint := screen.get_node("%AimHint") as AimHint
+	var fx := screen.get_node("%ShotFx") as ShotFx
+	for i in 2:
+		var misses := record(screen.shot_resolved)
+		await _drag(screen, Vector2(0, 30), Vector2(400, 150))
+		await _wait_for(func() -> bool: return not misses.is_empty())
+		check_eq(hint.line(), "" if i == 0 else "Kéo dài hơn vạch vừa rồi", "Weak miss %d" % (i + 1))
+		check_eq(fx.texts().has(ShootoutRules.COACH_SHORT), i == 0, "Weak miss %d: the fix replaces Nhẹ quá" % (i + 1))
+		await _ready_for_ball(screen)
+	await _press(Vector2(400, 150), MOUSE_BUTTON_LEFT, true)
+	check_eq(hint.line(), "Kéo dài hơn vạch vừa rồi", "The fix stays while aiming, next to the ring's tick")
+	await _press(Vector2(400, 150), MOUSE_BUTTON_RIGHT, true)
+	await _press(Vector2(400, 150), MOUSE_BUTTON_LEFT, false)
+	await _tap_key(KEY_LEFT)
+	await _ready_for_ball(screen)
+	check(not hint.visible, "A new spot clears it")
+	await _tap_key(KEY_RIGHT)
+	await _ready_for_ball(screen)
+	screen.rules.attempts = 0
 	var arcade_hint := hud.arcade_button()
 	check(not arcade_hint.visible, "Thử Arcade 60 giây waits for the first make")
+	await _tap_key(KEY_UP)
+	check(not arcade_hint.has_focus(), "so ↑ does nothing yet")
 	var grades := await _shoot_at_rim(screen, Vector2(200, 120))
 	check(grades.size() == 1, "A shot in Luyện tập resolves")
 	check_eq(arcade_hint.visible, ShootoutRules.is_make(grades[0][0]) if grades.size() == 1 else false, "Thử Arcade 60 giây shows only once a shot went in")
@@ -456,7 +495,28 @@ func _test_practice() -> void:
 	await ticks(60)
 	check(screen.rules.running and screen.rules.time_left == screen.params.duration, "Luyện tập never ends")
 	check(arcade_hint.visible, "and the offer stays")
-	arcade_hint.pressed.emit()
+	check(not arcade_hint.has_focus(), "without taking the focus")
+	await _hold_aim(screen)
+	await _tap_key(KEY_UP)
+	check(screen.aiming and not arcade_hint.has_focus(), "↑ while aiming leaves the aim alone")
+	await _tap_key(KEY_ESCAPE)
+	await _press(Vector2(500, 200), MOUSE_BUTTON_LEFT, false)
+	var here := screen.rules.spot_index
+	await _tap_key(KEY_UP)
+	check(arcade_hint.has_focus(), "↑ goes to it")
+	await _tap_key(KEY_RIGHT)
+	check(arcade_hint.has_focus() and screen.rules.spot_index == posmod(here + 1, screen.params.spots.size()), "→ still changes the spot")
+	await _tap_key(KEY_DOWN)
+	check(not arcade_hint.has_focus(), "↓ leaves it")
+	await _tap_key(KEY_TAB)
+	check(arcade_hint.has_focus(), "Tab goes to it too")
+	await _ready_for_ball(screen)
+	await _hold_aim(screen)
+	check(screen.aiming and not arcade_hint.has_focus(), "A swipe takes the focus away from it")
+	await _tap_key(KEY_ESCAPE)
+	await _press(Vector2(500, 200), MOUSE_BUTTON_LEFT, false)
+	await _tap_key(KEY_UP)
+	await _tap_key(KEY_ENTER)
 	await ticks(2)
 	var tried := basketball.screen as ShootoutScreen
 	check(tried != screen and not tried.practice and tried.rules.running, "Thử Arcade 60 giây starts an Arcade round")
@@ -480,6 +540,150 @@ func _test_practice() -> void:
 	(arcade.get_node("%Pause/%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(not basketball.is_open() and gameplay.modes.is_exploring(), "Rời sân in the pause leaves the court")
+
+
+## A press and a swipe at the rim that keep holding; returns where the pointer is.
+func _hold_aim(screen: ShootoutScreen) -> Vector2:
+	var from := Vector2(500, 200)
+	await _press(from, MOUSE_BUTTON_LEFT, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = from + screen.camera.swipe_for_rim(screen.ball.position)
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(motion, true)
+	await ticks(1)
+	return motion.position
+
+
+func _start(button: String) -> ShootoutScreen:
+	var menu := await _open_menu()
+	(menu.get_node(button) as Button).pressed.emit()
+	await ticks(2)
+	return basketball.screen as ShootoutScreen
+
+
+## Changing the spot in the middle of a swipe drops the aim and frees the pointer.
+func _test_cancelled_aim() -> void:
+	var screen := await _start("%PlayPractice")
+	var finishes := record(screen.round_finished)
+	var at := await _hold_aim(screen)
+	check(screen.aiming and screen.can_throw(), "Holding a swipe in Luyện tập")
+	await _tap_key(KEY_RIGHT)
+	check(not screen.aiming, "Changing the spot drops the aim")
+	await _press(at, MOUSE_BUTTON_LEFT, false)
+	check_eq(screen.rules.attempts, 0, "and letting go throws nothing")
+	check(await _ready_for_ball(screen) and _at_spot(screen, 1), "The camera reaches the new spot")
+	var grades := await _shoot_at_rim(screen)
+	check(grades.size() == 1 and screen.rules.attempts == 1, "and the next swipe throws at once")
+	check(finishes.is_empty(), "Luyện tập never reports a round")
+	basketball.close()
+	await ticks(1)
+
+
+## Alt-Tab or another tab: before the first throw nothing is spent, in the middle of a flight the ball waits.
+func _test_left_window() -> void:
+	var screen := await _start("%PlayShootout")
+	var at := await _hold_aim(screen)
+	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	check(screen.paused and not screen.aiming, "Leaving the window cancels the aim and pauses")
+	await _press(at, MOUSE_BUTTON_LEFT, false)
+	screen.resume()
+	await _press(at, MOUSE_BUTTON_LEFT, false)
+	await ticks(10)
+	check(screen.rules.attempts == 0 and not screen.rules.clock_started and screen.rules.time_left == screen.params.duration,
+			"Before the first throw it spends no throw and no clock")
+	var grades := record(screen.shot_resolved)
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), Vector2(500, 200))
+	await ticks(10)
+	check(screen.ball.phase == BallSim.Phase.FLYING, "The ball is in the air")
+	screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	var ball_at := screen.ball.position
+	var left := screen.rules.time_left
+	await ticks(90)
+	check(screen.ball.position == ball_at and screen.rules.time_left == left and grades.is_empty(), "Leaving the window holds the ball and the clock")
+	screen.resume()
+	check(await _wait_for(func() -> bool: return not grades.is_empty()), "Back in the game it flies on")
+	await ticks(60)
+	var gained := int((grades[0][1] as Dictionary).gained) if not grades.is_empty() else -1
+	check(grades.size() == 1 and screen.rules.attempts == 1 and screen.rules.points == gained, "and is counted once (%s)" % [grades])
+	basketball.close()
+	await ticks(1)
+
+
+## A ball that left the hands before 0:00 counts once; no ball is thrown after it.
+func _test_buzzer_beater() -> void:
+	var screen := await _start("%PlayShootout")
+	var grades := record(screen.shot_resolved)
+	var finishes := record(screen.round_finished)
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), Vector2(500, 200))
+	screen.rules.time_left = 0.05
+	check(await _wait_for(func() -> bool: return screen.rules.buzzer_pending), "The clock reaches 0:00 with the ball in the air")
+	await _drag(screen, Vector2(0, -60), Vector2(500, 200))
+	check(await _wait_for(func() -> bool: return not grades.is_empty()), "The ball still lands")
+	await _drag(screen, Vector2(0, -60), Vector2(500, 200))
+	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "and then the round ends")
+	var summary: Dictionary = finishes[0][0] if not finishes.is_empty() else {}
+	check(grades.size() == 1 and finishes.size() == 1 and int(summary.get("attempts", -1)) == 1 and int(summary.get("makes", -1)) == 1,
+			"The last ball counts once and nothing is thrown after it (%s)" % [summary])
+	basketball.close()
+	await ticks(1)
+
+
+## A streak of 3: the net, then the words, then "Nóng tay!" and the cheer; aiming again clears them. With less motion
+## nothing shakes, bursts or slows down, and the words still show.
+func _test_hot_streak() -> void:
+	for reduced: bool in [false, true]:
+		basketball.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, reduced)
+		var screen := await _start("%PlayShootout")
+		var fx := screen.get_node("%ShotFx") as ShotFx
+		var label := "Less motion" if reduced else "Full motion"
+		screen.rules.streak = 2
+		var grades := await _shoot_at_rim(screen)
+		check(grades.size() == 1 and screen.rules.streak == 3, "%s: the third make in a row" % label)
+		check_eq(fx._bits.is_empty(), reduced, "%s: confetti" % label)
+		check_eq(fx._shake_left <= 0.0, reduced, "%s: shake" % label)
+		check_eq(screen._slow_left <= 0.0, reduced, "%s: slow motion" % label)
+		check(not fx.texts().has(ShotFx.HOT_WORD) and not screen.audio.played.has(&"cheer"), "%s: the net comes first" % label)
+		check(await _wait_for(func() -> bool: return fx.texts().has(ShotFx.HOT_WORD) and screen.audio.played.has(&"cheer"), 30),
+				"%s: then Nóng tay! and the cheer (%s, %s)" % [label, fx.texts(), screen.audio.played])
+		check(await _wait_for(func() -> bool: return screen.ready_to_aim(), 60), "%s: the next ball comes" % label)
+		check(fx.texts().has(ShotFx.HOT_WORD), "%s: while the word still shows" % label)
+		await _hold_aim(screen)
+		check(screen.aiming and screen.can_throw() and not fx.texts().has(ShotFx.HOT_WORD), "%s: aiming at once clears it" % label)
+		basketball.close()
+		await ticks(1)
+	basketball.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false)
+
+
+## A spot that went badly: the result names it and Tập góc này opens Luyện tập there.
+func _test_weak_spot() -> void:
+	var screen := await _start("%PlayShootout")
+	screen.rules.spot_index = 5
+	screen._glide_to_spot()
+	for i in 3:
+		await _ready_for_ball(screen)
+		var misses := record(screen.shot_resolved)
+		await _drag(screen, Vector2(0, -30), Vector2(400, 250))
+		await _wait_for(func() -> bool: return not misses.is_empty())
+	screen.rules.time_left = 0.1
+	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "The round ends")
+	var result := basketball.screen as ShootoutResult
+	await ticks(1)
+	check((result.get_node("%SpotRow") as Control).visible, "A spot missed three times is offered for practice")
+	check_eq((result.get_node("%SpotLabel") as Label).text, "Góc phải 3 điểm: vào 0/3", "by its name")
+	(result.get_node("%SpotLabel") as Label).text = "Chính giữa 2 điểm: vào 20/40"
+	_check_screen(result, {"%PracticeSpot": "Tập góc này"}, "Weak spot")
+	var row := (result.get_node("%SpotRow") as Control).get_global_rect()
+	check(SAFE.encloses(row) and row.position.y >= (result.get_node("Card") as Control).get_global_rect().end.y, "under the card, inside the safe margin (%s)" % row)
+	check((result.get_node("%Replay") as Button).has_focus(), "Chơi lại keeps the keyboard")
+	await _tap_key(KEY_DOWN)
+	check((result.get_node("%PracticeSpot") as Button).has_focus(), "↓ goes to Tập góc này")
+	await _tap_key(KEY_ENTER)
+	await ticks(2)
+	var practice := basketball.screen as ShootoutScreen
+	check(practice != null and practice.practice and _at_spot(practice, 5), "which opens Luyện tập at that spot")
+	basketball.close()
+	await ticks(1)
 
 
 func gameplay_look() -> AvatarLook:

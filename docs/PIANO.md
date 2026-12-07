@@ -107,7 +107,10 @@ game/art_source/piano_midi/*.mid + songs.json
   Không có bản thu hay sample của bên thứ ba.
 - **Thêm hoặc gỡ bài:** `tools/piano_song.py add` / `remove`. Một lệnh làm hết: chép MIDI (track 1 giai điệu, track 2 bè đệm), ghi
   `songs.json`, beatmap, mẫu âm còn thiếu, `PianoChart.SONG_IDS` và bảng nguồn; bài không chơi được hoặc thiếu nguồn thì từ chối và không đổi
-  gì. Mẫu âm mới cần mở Godot một lần (`--editor --quit`) để sinh `.import`. Công cụ trên máy chủ dự án (`tool_piano`) gọi lệnh này rồi mở PR.
+  gì. Mẫu âm mới cần mở Godot một lần (`--editor --quit`) để sinh `.import`. Công cụ trên máy chủ dự án (`tool_piano`) gọi lệnh này rồi mở PR, một PR nhiều bài.
+- **Bài gốc** (`"keep": true` trong `songs.json`): Ode an die Freude, không gỡ được vì test của game chơi bài này; game cũng luôn cần ít nhất 2 bài. Mọi bài khác
+  gỡ lúc nào cũng được, nên test không được gọi mã bài nào khác bài gốc (`tests/test_piano_song.py` canh việc này). Điểm của bài đã gỡ vẫn nằm trong
+  database nhưng không hiện, và server không nhận lượt mới.
 - `midi_to_beatmap.py` và `make_piano_samples.py` có `--check` (chạy trong `assets.yml`). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
 
 ## 4. Code
@@ -156,7 +159,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 - `piano_mail_test`: luật giai điệu, lưu và hết hạn, nâng database schema 7, chỉ bạn bè, chặn, hộp đầy, gửi dồn; ghi → nghe lại →
   gửi lúc bạn offline → bạn vào được báo → nghe → đáp.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
-- Python `tests/test_midi_to_beatmap.py` (beatmap, chart chỉnh tay), `tests/test_piano_song.py` (thêm rồi gỡ bài trả lại y như cũ, đủ nguồn).
+- Python `tests/test_midi_to_beatmap.py` (beatmap, chart chỉnh tay), `tests/test_piano_song.py` (thêm rồi gỡ bài trả lại y như cũ, đủ nguồn, test không gọi bài gỡ được).
 
 ## 6. Chơi thử bằng tay
 

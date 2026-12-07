@@ -8,7 +8,8 @@ extends PanelContainer
 ## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
 ## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
 ## (`chat_settings_changed`). Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
-## bè (only those of friends). Minigame also has "Bóng đá, Cầu lông: giảm chuyển động" (no shake, slow motion or bouncing words).
+## bè (only those of friends). Minigame also has "Bóng đá, Cầu lông, Ném bóng: giảm
+## chuyển động" (no shake, slow motion, confetti or bouncing words).
 
 signal calibrate_requested
 signal logout_requested
@@ -33,7 +34,8 @@ const CHAT_PRESENCE := "chat_presence"
 ## LocalSettings keys (SECTION) of fewer expressions and of friends' only, off by default; ChatWiring reads them.
 const EXPRESSIONS_REDUCED := "expressions_reduced"
 const EXPRESSIONS_FRIENDS := "expressions_friends"
-## LocalSettings key (SECTION) of less motion in head football and badminton, off by default; their match screens read it.
+## LocalSettings key (SECTION) of less motion in head football, badminton and Ném bóng, off by default; FootballVersusScreen,
+## BadmintonVersusScreen and ShootoutScreen read it.
 const FOOTBALL_REDUCED := "football_reduced_motion"
 
 var settings := LocalSettings.new()

@@ -799,7 +799,7 @@ theme_type_variation = &"UiHStackTight"
 [node name="Label" type="Label" parent="Settings/Columns/Right/MotionRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Bóng đá, Cầu lông: giảm chuyển động"
+text = "Bóng đá, Cầu lông, Ném bóng: giảm chuyển động"
 
 [node name="FootballReduced" type="Button" parent="Settings/Columns/Right/MotionRow"]
 unique_name_in_owner = true
