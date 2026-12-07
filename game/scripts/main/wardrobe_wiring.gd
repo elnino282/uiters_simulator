@@ -173,8 +173,10 @@ func _on_profile_refused(reason: LoginRules.Refusal) -> void:
 		wardrobe.show_refusal(LoginRules.refusal_text(reason))
 		toast.show_message(LoginRules.refusal_text(reason))
 		return
-	var screen: Variant = wardrobe if wardrobe.visible else character
-	screen.show_refusal(LoginRules.refusal_text(reason))
+	if wardrobe.visible:
+		wardrobe.show_refusal(LoginRules.refusal_text(reason))
+	else:
+		character.show_refusal(LoginRules.refusal_text(reason))
 
 
 ## The server's progress (after login and after each reported event) and the look that goes with it.

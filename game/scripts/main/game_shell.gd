@@ -387,21 +387,21 @@ func _on_connected() -> void:
 ## A new account without a name falls back to the name saved on this machine.
 func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_json: String) -> void:
 	login_screen.close()
-	var name := display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name()
-	online.display_name = name
-	if wardrobe.bind_character_login(name, major, avatar_json):
+	var player_display_name := display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	online.display_name = player_display_name
+	if wardrobe.bind_character_login(player_display_name, major, avatar_json):
 		if connection != null:
 			connection.give_up()
 		return
 	if connection != null and connection.is_resuming() and connection.resume_room():
 		return
-	online.open_rooms(name)
+	online.open_rooms(player_display_name)
 
 
 ## The player's display name for the minigames' player rows ("Bạn" before there is one).
 func _player_name() -> String:
-	var name := online.display_name if not online.display_name.is_empty() else LocalSettings.new(settings_path).display_name()
-	return name if not name.is_empty() else "Bạn"
+	var local_name := online.display_name if not online.display_name.is_empty() else LocalSettings.new(settings_path).display_name()
+	return local_name if not local_name.is_empty() else "Bạn"
 
 
 func _on_room_joined(code: String) -> void:

@@ -833,7 +833,7 @@ func _layout_question_frame(frame: Control, q_label: Label, chips: Control, touc
 		tiles_top = clampf(194.0 + top_inset - bottom, panel_bottom, max_top) if max_top >= panel_bottom else max_top
 	for index in tiles.size():
 		var tile := tiles[index]
-		tile.position = Vector2(t_left + (index % 2) * (tile_w + gap), tiles_top + (index / 2) * 50.0)
+		tile.position = Vector2(t_left + (index % 2) * (tile_w + gap), tiles_top + floorf(index * 0.5) * 50.0)
 		tile.size = Vector2(tile_w, tile_h)
 		var opt := tile.get_node_or_null("OptionText") as Label
 		if opt != null:
