@@ -115,15 +115,17 @@ the `_console.exe` variant, so headless output is captured); never download anot
   summary line. `--only <text>` keeps the import plus the checks whose label or arguments contain the text; `--list`
   prints the selection without running it.
 
-Pick the checks by the change's scope:
+Run only the checks of what the change adds or alters. CI runs everything on the pull request before it can merge:
 - **Markdown only:** check the content against the code, that relative links resolve, and `git diff --check`. CI
   skips the Godot shards for a pull request that changes only `docs/` and `*.md`, but `assets.yml` still runs (it
   validates the manifests under `docs/`): run `python tools/validate_repo.py` when `docs/art/` or `docs/campus/` changes.
-- **A game change:** the import and the related suites. Run `--only <text> --list` first and confirm it lists at least
-  one check besides "Import and parse": a filter that matches nothing runs only the import and passes. Add the Python
-  checks for touched tools or data.
-- **A broad change** (the shell, the network protocol or database schema, the shared theme, scene structure, the
-  export, `suites.txt`, or several systems at once): the full Godot run and all Python checks.
+- **A game change:** the import and the suites of the new or changed functions. Run `--only <text> --list` first and
+  confirm it lists at least one check besides "Import and parse": a filter that matches nothing runs only the import and
+  passes. Add the Python checks of the touched tools or data.
+- **A broad change** (the shell, the network protocol, the shared theme, several systems): the same, one `--only` run
+  for each area it affects.
+- Do not run a check again after it passed unless the code it covers has changed since. Run the full Godot suite or all
+  Python checks locally only when the user asks. If CI fails, fix it and run the failing check only.
 
 New logic needs a GDScript test (see `docs/TESTING_STRATEGY.md`), added to `game/tests/suites.txt` in the same PR.
 Never claim a test passed unless you ran it. Report exactly which checks ran, with their summary lines, and name the
