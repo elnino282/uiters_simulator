@@ -362,7 +362,7 @@ func _test_hud_rows() -> void:
 	await ticks(2)
 	check(hud.visible, "HUD shows when the quest starts")
 	check_eq((hud.get_node("%Meta") as Label).text, "Sáng · Ngày đầu đến trường", "Row 1 is the period and the quest")
-	check_eq((hud.get_node("%Meta") as Label).theme_type_variation, &"UiMetaLabel", "Row 1 uses the secondary style")
+	check_eq((hud.get_node("%Meta") as Label).theme_type_variation, &"UiNote", "Row 1 uses the secondary style")
 	check(not (hud.get_node("%Title") as Label).visible, "No separate quest row: the card is two rows")
 	check_eq((hud.get_node("%Step") as Label).text, "Đến trước Tòa A", "Row 2 is the step")
 	check_eq(hud.text, "Sáng · Ngày đầu đến trường\nĐến trước Tòa A", "text reads the rows")
@@ -616,13 +616,9 @@ func _test_key_hints() -> void:
 	right.button_index = MOUSE_BUTTON_RIGHT
 	map_key.gui_input.emit(right)
 	check_eq(fired, ["map", "menu"] as Array[String], "Hints: a left click on [M] and [Esc] asks for the map and the menu")
-	hints._left = 0.0
-	hints._refresh_labels()
-	check(not hints.labels_shown(), "Hints: the words fold away")
-	hints.mouse_entered.emit()
-	check(hints.labels_shown() and (hints.get_node("Row/MapLabel") as Control).visible, "Hints: hovering shows them again")
-	hints.mouse_exited.emit()
-	check(not hints.labels_shown(), "Hints: and leaving folds them")
+	for path: String in ["Row/MapLabel", "Row/MenuLabel"]:
+		(hints.get_node(path) as Control).gui_input.emit(_left_click())
+	check_eq(fired, ["map", "menu", "map", "menu"] as Array[String], "Hints: so does a click on the words")
 	hints.free()
 
 
@@ -672,7 +668,7 @@ func _test_hud_views() -> void:
 	await ticks(2)
 	check(hud.visible and hud.view == QuestHud.View.CHIP, "The card folds to the chip by itself")
 	check(chip.visible and not (hud.get_node("%Step") as Label).visible, "The chip shows no quest rows")
-	check(hud.get_rect().size.x < 160.0 and hud.get_rect().size.y == 35.0, "The chip is small (%s)" % hud.get_rect().size)
+	check(hud.get_rect().size.x < 120.0 and hud.get_rect().size.y <= 24.0, "The chip is a thin line (%s)" % hud.get_rect().size)
 	check(SAFE_AREA.encloses(hud.get_rect()), "The chip stays in the safe margin")
 	await tap_action(&"toggle_quest")
 	await ticks(2)

@@ -419,6 +419,14 @@ func _test_piano_touch_conversion() -> void:
 	check(not (pmenu.get_node("Card/Rows/Hints") as Control).visible, "A23: PianoMenu hides Enter/Esc hints on touch")
 	var tclose := pmenu.get_node("%TouchClose") as Button
 	check(tclose.visible and tclose.size.x >= 44.0 and tclose.size.y >= 44.0, "A23: PianoMenu shows >= 44x44 TouchClose")
+	check(not (pmenu.get_node("%Back") as Control).visible and not (pmenu.get_node("%EscKey") as Control).visible, "A23: Đóng takes the place of Esc and Rời đàn")
+	var top: Array = range(1, 6).map(func(rank: int) -> Dictionary: return {"rank": rank, "name": "Nguyễn Văn An", "score": 9000 - rank})
+	pmenu.online = true
+	pmenu.show_board(PianoChart.board_key(pmenu.song_id(), pmenu.difficulty()), {"week": {"top": top, "own": {"rank": 9, "score": 10}}, "all": {},
+			"rival": {"name": "Bảo Ngọc", "score": 20}, "best": 10})
+	await ticks(2)
+	check_eq(pmenu.board().row_count(), 5, "A23: The song list's leaderboard has five lines, the player's own too")
+	check((pmenu.get_node("Detail") as Control).get_global_rect().end.y <= 354.0, "A23: A full leaderboard stays on the screen")
 	var played := record(pmenu.play_requested)
 	var row0 := (pmenu.get_node("%Songs") as Node).get_child(0) as Button
 	var row1 := (pmenu.get_node("%Songs") as Node).get_child(1) as Button
@@ -433,6 +441,16 @@ func _test_piano_touch_conversion() -> void:
 	await _tap_gui(row0.get_global_rect().get_center())
 	await _tap_gui(row0.get_global_rect().get_center())
 	check_eq(played.size(), 1, "A23: Double-tapping a song row starts play")
+	check_eq(row0.size.y, PianoMenu.TOUCH_ROW_HEIGHT, "A23: Song rows are 40 px tall")
+	var find := pmenu.get_node("%Search") as LineEdit
+	await _tap_gui(find.get_global_rect().get_center())
+	var bar := pmenu.get_node("TouchComposeBar") as TouchComposeBar
+	check(bar.is_open_for(find), "A23: Tapping the search opens the compose bar above the keyboard")
+	bar._input.text = "canon"
+	bar._input.text_changed.emit("canon")
+	check_eq(pmenu.shown_songs(), [PianoChart.SONG_IDS[1]] as Array[StringName], "A23: and finds songs while typing")
+	bar._input.text_submitted.emit("canon")
+	check(not bar.visible and pmenu.shown_songs().size() == 1, "A23: Tìm closes it and keeps what it found")
 	pmenu.get_parent().free()
 
 	var local := LocalSettings.new(TEST_SETTINGS)

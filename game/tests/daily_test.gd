@@ -184,7 +184,7 @@ func _test_card() -> void:
 	tracker.record_event(QuestTracker.VISITED, &"loc_step")
 	check(hud.text.begins_with("Hoàn thành"), "The finished quest says so first")
 	await ticks(20)
-	check(hud.visible and hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text == QuestHud.DAILY_CHIP,
+	check(hud.visible and hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text == QuestHud.DAILY_CHIP % [0, 3],
 			"then the day's challenges take the card, folded to a Thử thách chip")
 	check(hud.toggle() and hud.view == QuestHud.View.CARD, "Tab opens it")
 	var lines := hud.text.split("\n")

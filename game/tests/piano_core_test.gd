@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## G7, PD-051: the piano core without nodes. PianoChart reads the beatmaps and refuses bad text; PianoJudge
 ## grades presses by song time (Perfect, Good, Miss by time, nearest note of the lane, stray presses), keeps the
 ## combo and the score; PianoRules gives letters, the score bounds and the server's summary check; PianoClock follows
-## the monotonic clock, pauses, and is steered by the audio clock.
+## the monotonic clock, pauses, and is steered by the audio clock. PianoLibrary finds and orders the songs of the list and
+## keeps the favourites and the letters.
 
 const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
 
@@ -16,6 +17,7 @@ func run_tests() -> void:
 	_test_combo_and_score()
 	_test_rules()
 	_test_clock()
+	_test_library()
 
 
 func _test_charts() -> void:
@@ -261,3 +263,42 @@ func _test_clock() -> void:
 		worst = maxf(worst, absf(clock.exact_ms(now) - last - 16.667))
 		last = clock.exact_ms(now)
 	check(worst < 0.5, "An uneven audio clock does not shake the notes (%.2f ms)" % worst)
+
+
+func _song(id: StringName, title: String, composer: String) -> PianoChart:
+	var chart := PianoChart.new()
+	chart.song_id = id
+	chart.title = title
+	chart.composer = composer
+	return chart
+
+
+func _test_library() -> void:
+	check_eq(PianoLibrary.fold("Nơi Này Có Anh, ĐƯỜNG Für"), "noi nay co anh, duong fur", "A search does not mind marks or case")
+	check_eq(PianoLibrary.fold("No\u031bi"), "noi", "nor marks typed apart from their letter")
+	var charts: Array[PianoChart] = [_song(&"a", "Sông Đáy", "Phú Quang"), _song(&"b", "Canon", "Chưa rõ"), _song(&"c", "Ánh Sao", "Đàn Bầu")]
+	var library := PianoLibrary.new()
+	var found := func(query: String, favourites_only: bool = false) -> Array:
+		return Array(library.find(charts, query, favourites_only))
+	check_eq(found.call(""), [0, 1, 2], "Without a search every song is listed, in the game's order")
+	check_eq(found.call("  song day "), [0], "A search finds a title without its marks")
+	check_eq(found.call("ĐÀN"), [2], "or a composer")
+	check_eq(found.call("quang song"), [0], "with every word of it, in any order")
+	check(found.call("song canon").is_empty() and found.call("chua ro").is_empty(), "A song that holds only one of them is not listed, and an unknown composer is nobody")
+	library.order = PianoLibrary.Order.NEWEST
+	check_eq(found.call(""), [2, 1, 0], "Mới thêm starts with the song added last")
+	library.order = PianoLibrary.Order.TITLE
+	check_eq(found.call(""), [2, 1, 0], "Tên A–Z reads Á as A")
+	library.order = PianoLibrary.Order.DEFAULT
+	var changes := record(library.favourites_changed)
+	library.set_favourite(&"c", true)
+	library.set_favourite(&"c", true)
+	check(changes.size() == 1 and library.is_favourite(&"c"), "A favourite is kept once")
+	check(found.call("", true) == [2] and found.call("canon", true).is_empty(), "Yêu thích lists the favourites, and the search looks only in them")
+	library.set_favourite(&"c", false)
+	check(found.call("", true).is_empty() and changes.size() == 2, "until it is one no more")
+	library.note_play("a:easy", "B")
+	library.note_play("a:easy", "C")
+	check_eq(library.letters["a:easy"], "B", "A worse play keeps the best letter")
+	library.note_play("a:easy", "S")
+	check_eq(library.letters["a:easy"], "S", "a better one replaces it")

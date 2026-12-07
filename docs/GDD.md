@@ -26,7 +26,7 @@
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
 | 12 | UI | **v2: bố cục kiểu Stardew + tông màu sổ tay gỗ cũ** (`ui-style-decisions.md`), **khung gỗ pixel nhiều lớp**, font **Uiters Pixel** (font tự làm) cho chữ hiển thị, **Be Vietnam Pro** cho chữ thân và chữ UI (PD-072; xem 6a). Tông gỗ cam kiểu Stardew và bộ Handjet/VT323 đã thử và **bỏ** |
 | 13 | HUD trên phải | Cụm đồng hồ **giờ thật VN** (thứ, ngày, giờ, buổi + icon) – ánh sáng map đổi theo buổi thật; dưới là **% khám phá trường**; trong nhà thêm dòng tên tòa và tầng ("Tòa C tầng 2"). Chưa có tiền tệ |
-| 14 | Menu | **Một bảng có tab** (Esc; phím M mở thẳng tab Bản đồ): **Thẻ SV & Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt**. Không có tab Xếp hạng |
+| 14 | Menu | **Một bảng có tab** (Esc; phím I mở thẳng Tủ đồ, M mở thẳng Bản đồ): **Thẻ SV · Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt**. Không có tab Xếp hạng |
 | 15 | Chân dung | Người chơi: **tự động** – cắt đầu 16×16 của sprite, phóng ×4 = 64×64; sau này vẽ tay dần. NPC: chưa làm ở bản đầu |
 | 16 | Emoji, Nói nhanh, Biểu cảm | Ba hành động tách nhau: emoji chèn vào tin đang soạn (bộ nhỏ, font Twemoji có màu); Nói nhanh gửi ngay một trong bốn câu "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" (thanh HUD ghi "Nói với phòng"; trong khung chat thì theo nơi gửi đã chọn); biểu cảm duy nhất là vỗ tay sau bài đàn (icon trên đầu, không âm thanh, không điểm, tắt được) (chủ dự án, 07/12; [art/UI_STYLE.md](art/UI_STYLE.md) "HUD trong phòng") |
 | 17 | Kết quả minigame | Mỗi minigame có màn kết quả: điểm/hạng, thống kê, kỷ lục mới, tiến độ mở khóa phụ kiện, nút Chơi lại / Rời; bên phải là BXH của minigame đó (tab Tuần này / Mọi lúc, dòng của mình được tô sáng) |

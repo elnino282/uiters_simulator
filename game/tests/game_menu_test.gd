@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/game_menu_test.gd
 ## G10, PD-057: the Esc menu in the shell (it replaces the pause flow: nothing pauses the online game). Esc while
-## exploring opens the first tab (Thẻ SV & Tủ đồ) and Esc closes it; the bar's five tabs move between the wardrobe,
+## exploring opens the first tab (Thẻ SV) and Esc closes it; the bar's six tabs move between the wardrobe,
 ## the level's map (drawn under the bar, with the exploration column and the bar on Bản đồ), Bạn bè, Sổ tay and Cài
 ## đặt, one open at a time, each holding the controls; M opens the map tab directly and I the first tab. A locked
 ## map answers with the notice. Esc does not open the menu during a dialogue or a minigame. Sổ tay shows the quest's
@@ -66,6 +66,10 @@ func _tap_key(keycode: Key) -> void:
 		await ticks(1)
 
 
+func _texts(node: Node) -> Array:
+	return node.find_children("*", "Label", true, false).map(func(label: Node) -> String: return (label as Label).text)
+
+
 func _tabs(bar_owner: Node) -> TabBar:
 	return bar_owner.get_node("%Tabs") as TabBar
 
@@ -73,18 +77,24 @@ func _tabs(bar_owner: Node) -> TabBar:
 func _test_esc_and_tabs() -> void:
 	check(not (game.get_node("HUD/PauseMenu") as PauseMenu).listens, "The pause menu is out of the flow")
 	await tap_action(&"pause")
-	check(wardrobe.visible and not menu.visible and gameplay.modes.current() == ModeController.Mode.MENU, "Esc opens the menu on Thẻ SV & Tủ đồ")
+	check(wardrobe.visible and not menu.visible and gameplay.modes.current() == ModeController.Mode.MENU, "Esc opens the menu")
+	check(wardrobe.page == WardrobeScreen.Page.CARD and _tabs(wardrobe).current_tab == GameMenu.Tab.CARD, "on Thẻ SV")
 	check(not paused, "without pausing the game")
 	check_eq(_tabs(wardrobe).get_global_rect(), _tabs(menu).get_rect(), "Both screens have the tab bar in the same place")
 	await tap_action(&"pause")
 	check(not wardrobe.visible and gameplay.modes.is_exploring(), "Esc closes it")
 	await tap_action(&"toggle_bag")
-	check(wardrobe.visible, "I still opens the first tab")
+	check(wardrobe.visible and wardrobe.page == WardrobeScreen.Page.WARDROBE and _tabs(wardrobe).current_tab == GameMenu.Tab.WARDROBE, "I opens Tủ đồ")
+	_tabs(wardrobe).current_tab = GameMenu.Tab.CARD
+	await ticks(2)
+	check(wardrobe.visible and wardrobe.page == WardrobeScreen.Page.CARD and (wardrobe.find_child("CardPage", true, false) as Control).visible,
+			"Picking Thẻ SV turns the page without leaving the screen")
 	_tabs(wardrobe).current_tab = GameMenu.Tab.NOTEBOOK
 	await ticks(2)
 	check(not wardrobe.visible and menu.visible and menu.current_tab() == GameMenu.Tab.NOTEBOOK and (menu.page(GameMenu.Tab.NOTEBOOK) as Control).visible, "Picking Sổ tay on the bar switches to its page")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MENU, "which holds the controls")
-	check_eq(range(5).map(func(i: int) -> String: return _tabs(menu).get_tab_title(i)), ["Thẻ SV & Tủ đồ", "Bản đồ", "Bạn bè", "Sổ tay", "Cài đặt"], "The five tabs")
+	check_eq(range(6).map(func(i: int) -> String: return _tabs(menu).get_tab_title(i)), ["Thẻ SV", "Tủ đồ", "Bản đồ", "Bạn bè", "Sổ tay", "Cài đặt"], "The six tabs")
+	check_eq(range(6).map(func(i: int) -> String: return _tabs(wardrobe).get_tab_title(i)), range(6).map(func(i: int) -> String: return _tabs(menu).get_tab_title(i)), "the same on both bars")
 	_tabs(menu).current_tab = GameMenu.Tab.SETTINGS
 	await ticks(2)
 	check((menu.page(GameMenu.Tab.SETTINGS) as Control).visible and not (menu.page(GameMenu.Tab.NOTEBOOK) as Control).visible, "Cài đặt replaces it: one page at a time")
@@ -93,7 +103,7 @@ func _test_esc_and_tabs() -> void:
 	check((menu.page(GameMenu.Tab.FRIENDS) as Control).visible, "Bạn bè has its page")
 	_tabs(menu).current_tab = GameMenu.Tab.WARDROBE
 	await ticks(2)
-	check(wardrobe.visible and not menu.visible, "The first tab goes back to the wardrobe")
+	check(wardrobe.visible and not menu.visible, "Tủ đồ goes back to the wardrobe")
 	_tabs(wardrobe).current_tab = GameMenu.Tab.SETTINGS
 	await ticks(2)
 	await tap_action(&"pause")
@@ -234,8 +244,8 @@ func _test_exploration_and_notebook() -> void:
 	check_eq(page.get_node("%NotebookPlaces").get_child_count(), places.names.size(), "every place")
 	check_eq((page.get_node("%NotebookBar") as UiProgressBar).percent, places.percent(gameplay.state.visited), "and the bar")
 	check_eq(page.get_node("%Records").get_child_count(), 4, "and four bests")
-	var first: Label = page.get_node("%Records").get_child(0).get_child(0)
-	check_eq(first.text, "Ném bóng — kỷ lục —", "A best that does not exist yet shows a dash")
+	check_eq(_texts(page.get_node("%Records").get_child(0)), ["Chưa chơi", "Kỷ lục ném bóng"], "A best that does not exist yet says so")
+	ContrastSupport.check_text(self, page, "Sổ tay")
 	game.menu.close()
 	# In a room Thành tích starts with the year and the ĐRL; once the quests are done, today's challenges replace
 	# them (UX audit 2026-12-02).
@@ -243,16 +253,17 @@ func _test_exploration_and_notebook() -> void:
 	game.menu.open(GameMenu.Tab.NOTEBOOK)
 	var records := page.get_node("%Records")
 	check_eq(records.get_child_count(), 6, "In a room Thành tích has the ĐRL rows first")
-	check_eq([(records.get_child(0).get_child(0) as Label).text, (records.get_child(1).get_child(0) as Label).text],
-			["Năm 1 · 75 ĐRL", "ĐRL hôm nay +12/60"], "the year with the ĐRL, and today's")
+	check_eq([_texts(records.get_child(0)), _texts(records.get_child(1))],
+			[["Năm 1", "75 ĐRL"], ["+12/60", "ĐRL hôm nay"]], "the year with the ĐRL, and today's")
 	await ticks(2)
-	var card := records.get_parent() as Control
-	check(card.get_global_rect().end.y <= page.get_global_rect().end.y, "and the card still fits the page (%s)" % card.get_global_rect())
+	for node in page.find_children("*", "Control", true, false):
+		check(page.get_global_rect().encloses((node as Control).get_global_rect()), "Sổ tay: %s fits the page (%s)" % [node.name, (node as Control).get_global_rect()])
+	ContrastSupport.check_text(self, page, "Sổ tay in a room")
 	check_eq(str(page.get_node("%QuestTitle").get(&"text")), quest.title, "While the quest runs, Nhiệm vụ keeps it")
 	game.menu.close()
 	game.drl.state = {"drl": 420, "badge": 5, "today_drl": 0, "today_cap": 60}
 	game.menu.open(GameMenu.Tab.NOTEBOOK)
-	check_eq((records.get_child(0).get_child(0) as Label).text, "Tốt nghiệp · 420 ĐRL", "A graduate says so")
+	check_eq(_texts(records.get_child(0)), ["Tốt nghiệp", "420 ĐRL"], "A graduate says so")
 	game.menu.close()
 	game.drl.state = {}
 	page.show_daily([{"text": "Ghé Thư viện", "progress": 0, "target": 1, "done": false},
@@ -260,7 +271,7 @@ func _test_exploration_and_notebook() -> void:
 			{"text": "Chào 3 người", "progress": 3, "target": 3, "done": true}])
 	var steps := page.get_node("%Steps")
 	check_eq(str(page.get_node("%QuestTitle").get(&"text")), "Thử thách hôm nay · 1/3", "Today's challenges have their title")
-	check_eq([(steps.get_child(1).get_child(1) as Label).text, (steps.get_child(2).get_child(1) as Label).text], ["4/10", "Xong"],
+	check_eq([_texts(steps.get_child(1)), _texts(steps.get_child(2))], [["Ném trúng 10 quả", "4/10"], ["Chào 3 người", "Xong"]],
 			"each with its progress or Xong")
 	var statuses := gameplay.state.quest_status.duplicate()
 	for done_quest in gameplay.quest_tracker.quests():

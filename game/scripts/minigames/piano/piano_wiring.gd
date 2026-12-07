@@ -24,6 +24,11 @@ signal notice(text: String)
 ## The flow closed and gave the controls back.
 signal closed
 
+## How long (seconds) a song stays chosen before its leaderboard is asked for: running down the list asks for none.
+const BOARD_WAIT := 0.2
+## Where the favourite songs are kept on this device (LocalSettings).
+const FAVOURITES_SECTION := "piano"
+const FAVOURITES_KEY := "favourites"
 const CLAP_FORMAT := "%s vỗ tay cho bạn"
 const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
 const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
@@ -46,7 +51,11 @@ var best_scores: Dictionary[String, int] = {}
 ## The play's monotonic clock and whether the audio clock steers it (tests give their own clock and turn it off).
 var now_usec: Callable = Time.get_ticks_usec
 var use_audio_clock: bool = true
+## What the song list keeps from one visit to the next.
+var library := PianoLibrary.new()
 var _charts: Array[PianoChart] = []
+## The latest selection of the song list; its leaderboard is asked for once it stays BOARD_WAIT.
+var _board_asked: int = 0
 var _net: NetClient
 var listener: PianoListener
 ## Null before bind_net (offline there is no Song tấu).
@@ -70,6 +79,7 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 		var chart := PianoChart.load_song(id)
 		if chart != null:
 			_charts.append(chart)
+	library.favourites_changed.connect(_save_favourites)
 
 
 ## Sends plays to the server through `net` and fills records and leaderboards from it.
@@ -135,12 +145,13 @@ func _show_menu() -> void:
 	var menu := MENU.instantiate() as PianoMenu
 	_swap(menu)
 	menu.set_touch_enabled(TouchSettings.is_enabled(settings))
-	menu.selection_changed.connect(_request_board)
+	menu.selection_changed.connect(_request_board_soon)
 	menu.play_requested.connect(_start)
 	menu.jam_requested.connect(_start_jam)
 	menu.duet_requested.connect(_ask_duet)
 	menu.back_requested.connect(close)
-	menu.setup(_charts, is_online())
+	_load_favourites()
+	menu.setup(_charts, is_online(), library)
 	menu.show_duet_offer(duet != null and duet.has_offer())
 	menu.show_mail(mail.unheard() if mail != null else 0)
 	if mail != null:
@@ -337,6 +348,7 @@ func _show_result(summary: Dictionary) -> void:
 		new_record = int(summary.score) > best_scores.get(_key, 0)
 		best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
 	_note_letter(str(summary.letter))
+	library.note_play(_key, str(summary.letter))
 	round_finished.emit(place_id, summary)
 	_claps.clear()
 	var worst := (screen as PianoScreen).worst_phrase() if screen is PianoScreen else -1
@@ -354,6 +366,26 @@ func _show_result(summary: Dictionary) -> void:
 	result.leave_requested.connect(close)
 	if is_online():
 		_net.finish_round(PianoRules.GAME_ID, summary)
+
+
+func _load_favourites() -> void:
+	library.favourites.clear()
+	for id: Variant in settings.value(FAVOURITES_SECTION, FAVOURITES_KEY, PackedStringArray()):
+		library.favourites.append(StringName(str(id)))
+
+
+func _save_favourites() -> void:
+	settings.set_value(FAVOURITES_SECTION, FAVOURITES_KEY, PackedStringArray(library.favourites))
+
+
+func _request_board_soon(song_id: StringName, difficulty: StringName) -> void:
+	_board_asked += 1
+	if not is_online():
+		return
+	var asked := _board_asked
+	await host.get_tree().create_timer(BOARD_WAIT).timeout
+	if asked == _board_asked and screen is PianoMenu:
+		_request_board(song_id, difficulty)
 
 
 func _request_board(song_id: StringName, difficulty: StringName) -> void:
@@ -382,9 +414,13 @@ func _on_board(board: Dictionary) -> void:
 	var key := str(board.get("variant", ""))
 	if int(board.get("best", -1)) >= 0:
 		best_scores[key] = maxi(best_scores.get(key, 0), int(board.best))
+	# Every song's best play, so the whole list has its letters at once (a server of before has no such field).
+	for song_key: String in board.get("accuracies", {}):
+		library.letters[song_key] = PianoRules.letter(float(board.accuracies[song_key]), PianoScreen.PARAMS)
 	if screen is PianoMenu:
 		var menu := screen as PianoMenu
 		menu.show_board(key, board)
+		menu.refresh_letters()
 		if float(board.get("best_accuracy", -1.0)) >= 0.0:
 			menu.show_letter(key, PianoRules.letter(float(board.best_accuracy), PianoScreen.PARAMS))
 			_note_letter(PianoRules.letter(float(board.best_accuracy), PianoScreen.PARAMS))
