@@ -39,12 +39,13 @@ focus_mode = 0
 theme_type_variation = &"MenuTabBar"
 current_tab = 0
 clip_tabs = false
-tab_count = 5
-tab_0/title = "Thẻ SV & Tủ đồ"
-tab_1/title = "Bản đồ"
-tab_2/title = "Bạn bè"
-tab_3/title = "Sổ tay"
-tab_4/title = "Cài đặt"
+tab_count = 6
+tab_0/title = "Thẻ SV"
+tab_1/title = "Tủ đồ"
+tab_2/title = "Bản đồ"
+tab_3/title = "Bạn bè"
+tab_4/title = "Sổ tay"
+tab_5/title = "Cài đặt"
 
 [node name="CloseHint" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -62,6 +63,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "Esc"
+quiet = true
 
 [node name="CloseLabel" type="Label" parent="CloseHint"]
 layout_mode = 2
@@ -250,74 +252,91 @@ offset_bottom = 352.0
 theme_type_variation = &"OnlinePanel"
 script = ExtResource("3_notebook")
 
-[node name="Cards" type="HBoxContainer" parent="Notebook"]
+[node name="Margin" type="MarginContainer" parent="Notebook"]
 layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
 
-[node name="Quest" type="VBoxContainer" parent="Notebook/Cards"]
+[node name="Cards" type="HBoxContainer" parent="Notebook/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Now" type="VBoxContainer" parent="Notebook/Margin/Cards"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Quest" type="PanelContainer" parent="Notebook/Margin/Cards/Now"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"UiCard"
+
+[node name="Rows" type="VBoxContainer" parent="Notebook/Margin/Cards/Now/Quest"]
+layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
-[node name="Title" type="Label" parent="Notebook/Cards/Quest"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Nhiệm vụ"
-
-[node name="QuestTitle" type="Label" parent="Notebook/Cards/Quest"]
+[node name="QuestTitle" type="Label" parent="Notebook/Margin/Cards/Now/Quest/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
+theme_type_variation = &"UiSection"
 text = "Chưa có nhiệm vụ"
 autowrap_mode = 3
 
-[node name="Steps" type="VBoxContainer" parent="Notebook/Cards/Quest"]
+[node name="Steps" type="VBoxContainer" parent="Notebook/Margin/Cards/Now/Quest/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="Explore" type="VBoxContainer" parent="Notebook/Cards"]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"UiVStackTight"
 
-[node name="Title" type="Label" parent="Notebook/Cards/Explore"]
+[node name="RecordsTitle" type="Label" parent="Notebook/Margin/Cards/Now"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Khám phá"
+theme_type_variation = &"UiSection"
+text = "Thành tích"
 
-[node name="ExplorePercent" type="Label" parent="Notebook/Cards/Explore"]
+[node name="Records" type="GridContainer" parent="Notebook/Margin/Cards/Now"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="Explore" type="PanelContainer" parent="Notebook/Margin/Cards"]
+custom_minimum_size = Vector2(196, 0)
+layout_mode = 2
+theme_type_variation = &"UiCard"
+
+[node name="Rows" type="VBoxContainer" parent="Notebook/Margin/Cards/Explore"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Head" type="HBoxContainer" parent="Notebook/Margin/Cards/Explore/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Notebook/Margin/Cards/Explore/Rows/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiSection"
+text = "Khám phá"
+
+[node name="ExplorePercent" type="Label" parent="Notebook/Margin/Cards/Explore/Rows/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiSection"
 text = "0 %"
 
-[node name="NotebookBar" type="Control" parent="Notebook/Cards/Explore"]
+[node name="NotebookBar" type="Control" parent="Notebook/Margin/Cards/Explore/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("6_bar")
 
-[node name="NotebookPlaces" type="VBoxContainer" parent="Notebook/Cards/Explore"]
+[node name="NotebookPlaces" type="VBoxContainer" parent="Notebook/Margin/Cards/Explore/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = -2
-
-[node name="Records" type="VBoxContainer" parent="Notebook/Cards"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"UiVStackTight"
-
-[node name="Title" type="Label" parent="Notebook/Cards/Records"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Thành tích"
-
-[node name="Records" type="VBoxContainer" parent="Notebook/Cards/Records"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
 
 [node name="Settings" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -604,6 +623,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "W"
+quiet = true
 
 [node name="Cap1" type="Control" parent="Settings/Columns/Right/Key0"]
 layout_mode = 2
@@ -611,6 +631,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "A"
+quiet = true
 
 [node name="Cap2" type="Control" parent="Settings/Columns/Right/Key0"]
 layout_mode = 2
@@ -618,6 +639,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "S"
+quiet = true
 
 [node name="Cap3" type="Control" parent="Settings/Columns/Right/Key0"]
 layout_mode = 2
@@ -625,6 +647,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "D"
+quiet = true
 
 [node name="Key1" type="HBoxContainer" parent="Settings/Columns/Right"]
 layout_mode = 2
@@ -641,6 +664,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "E"
+quiet = true
 
 [node name="Key2" type="HBoxContainer" parent="Settings/Columns/Right"]
 layout_mode = 2
@@ -657,6 +681,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "M"
+quiet = true
 
 [node name="Key3" type="HBoxContainer" parent="Settings/Columns/Right"]
 layout_mode = 2
@@ -673,6 +698,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "Tab"
+quiet = true
 
 [node name="Cap1" type="Control" parent="Settings/Columns/Right/Key3"]
 layout_mode = 2
@@ -680,6 +706,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "I"
+quiet = true
 
 [node name="Key4" type="HBoxContainer" parent="Settings/Columns/Right"]
 layout_mode = 2
@@ -696,6 +723,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "T"
+quiet = true
 
 [node name="Cap1" type="Control" parent="Settings/Columns/Right/Key4"]
 layout_mode = 2
@@ -703,6 +731,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_key")
 text = "Enter"
+quiet = true
 
 [node name="MinigameTitle" type="Label" parent="Settings/Columns/Right"]
 layout_mode = 2

@@ -32,12 +32,13 @@ focus_mode = 0
 theme_type_variation = &"MenuTabBar"
 current_tab = 0
 clip_tabs = false
-tab_count = 5
-tab_0/title = "Thẻ SV & Tủ đồ"
-tab_1/title = "Bản đồ"
-tab_2/title = "Bạn bè"
-tab_3/title = "Sổ tay"
-tab_4/title = "Cài đặt"
+tab_count = 6
+tab_0/title = "Thẻ SV"
+tab_1/title = "Tủ đồ"
+tab_2/title = "Bản đồ"
+tab_3/title = "Bạn bè"
+tab_4/title = "Sổ tay"
+tab_5/title = "Cài đặt"
 
 [node name="CloseHint" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -54,6 +55,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
 text = "Esc"
+quiet = true
 
 [node name="CloseLabel" type="Label" parent="CloseHint"]
 layout_mode = 2

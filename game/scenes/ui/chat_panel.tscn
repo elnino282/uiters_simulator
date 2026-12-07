@@ -65,6 +65,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2_key")
 text = "Enter"
+quiet = true
 
 [node name="HintLabel" type="Label" parent="Rows/Hint"]
 unique_name_in_owner = true

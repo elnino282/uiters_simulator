@@ -25,7 +25,7 @@
 | 10 | Điểm danh | Lần quẹt thẻ ở cổng đầu tiên trong ngày = điểm danh. Đủ 5/7 ngày trong tuần thì thưởng |
 | 11 | Sự kiện theo mùa | Có; viết bằng dữ liệu; **Giáng sinh làm trước** |
 | 12 | Thẻ SV | **Giống thẻ thật UIT** (mẫu thẻ mới). MSSV **lấy thật từ tên gmail** `@gm.uit.edu.vn`; Khoá suy ra từ MSSV |
-| 13 | Menu | Tab "Thẻ SV & Tủ đồ" tách **2 tab con**: Thẻ SV · Tủ đồ |
+| 13 | Menu | **Thẻ SV** và **Tủ đồ** là hai tab riêng của menu (07/12/2026, thay hai tab con) |
 | 14 | Tủ đồ | Hiện cả đồ **chưa mở khóa** (xám + ổ khóa + điều kiện). Nhấn là mặc ngay; đóng menu thì lưu |
 | 15 | Ngoại hình | Tạo nhân vật thì đổi được nhiều kiểu; **sau khi tạo không đổi tóc, màu tóc, da nữa** |
 | 16 | Thẻ thực tập | Năm 4 mở; người chơi **tự chọn đeo thẻ SV hay thẻ thực tập** |

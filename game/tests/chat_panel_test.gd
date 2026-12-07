@@ -193,29 +193,23 @@ func _test_bottom_layout() -> void:
 		check(SAFE.encloses(rect), "%s stays in the safe margin (%s)" % [control.name, rect])
 		check_eq(rect.position, rect.position.round(), control.name + " sits on whole pixels")
 		check_eq(rect.end.y, 352.0, control.name + " stands 8 px above the bottom")
-	check_eq(((cell.get_child(1) as Control).get_theme_stylebox(&"panel") as StyleBoxTexture).region_rect, Rect2(0, 0, 48, 48), "The emote bar is the kit's wood panel")
-	for index in [0, 2]:
+	for index in 3:
 		check_eq((cell.get_child(index) as Control).theme_type_variation, &"HudChip", "%s is a thin line" % cell.get_child(index).name)
 		check(rects[index].size.y <= 26.0, "%s is at most 26 px tall (%s)" % [cell.get_child(index).name, rects[index].size])
 	check(rects[0].end.x < rects[1].position.x and rects[1].end.x < rects[2].position.x, "Chat, emote bar and key hints do not overlap")
 	check_eq(rects[0].position.x, 8.0, "The chat box starts 8 px from the left")
-	check_eq(rects[1].position.x, 245.0, "The emote bar starts at 245 (Figma 490)")
+	check_eq(rects[1].get_center().x, 320.0, "The emote bar is centred")
 	check_eq(rects[2].end.x, 632.0, "The key hints end 8 px from the right")
-	# The key hints spell the keys out only for a while.
+	# The key hints always spell the keys out (owner, 2026-12-07).
 	var hints := cell.get_child(2) as KeyHints
 	var map_label := hints.get_node("Row/MapLabel") as Control
 	var menu_label := hints.get_node("Row/MenuLabel") as Control
-	check(hints.labels_shown() and map_label.visible and menu_label.visible, "The key hints say what M and Esc do at first")
+	check(map_label.visible and menu_label.visible, "The key hints say what M and Esc do")
 	hints.set_map_available(false)
 	check(not (hints.get_node("Row/MapKey") as Control).visible and not map_label.visible and menu_label.visible, "Where there is no map, M is not offered")
 	hints.set_map_available(true)
-	var wide := hints.size.x
-	await ticks(int(KeyHints.LABEL_SECONDS * 60.0) + 3)
-	check(not hints.labels_shown() and not map_label.visible and not menu_label.visible, "then the words fold away")
-	check((hints.get_node("Row/MapKey") as Control).visible and (hints.get_node("Row/MenuKey") as Control).visible, "and the keys stay")
-	check(hints.size.x < wide and hints.get_global_rect().end.x == 632.0, "The line shrinks to its keys, still in the corner (%s)" % hints.size)
-	hints.set_map_available(true)
-	check(not map_label.visible, "A new level does not bring the words back")
+	await ticks(1)
+	check(map_label.visible and hints.get_global_rect().end.x == 632.0, "and back outdoors it is, still in the corner (%s)" % hints.size)
 	var slots := (cell.get_child(1) as Control).find_children("Slot*", "Panel", true, false)
 	check_eq(slots.size(), 6, "Six emote slots")
 	for index in slots.size():

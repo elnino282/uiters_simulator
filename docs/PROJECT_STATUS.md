@@ -36,7 +36,7 @@ Nhắn riêng (PD-086): ở tab Bạn bè chọn một bạn đang trực tuyế
 phòng nào cũng được), dòng tin màu nhấn đỏ gạch. Tab Bạn bè có chấm đỏ khi có lời mời chờ, và Xóa bạn hỏi lại một lần.
 Ghế đá (PD-087): mỗi ghế đá trên campus có 2 chỗ, bấm E "Ngồi", di chuyển là đứng dậy; người khác thấy mình ngồi, và
 những người ngồi cạnh nhau có bong bóng chat lâu gấp đôi.
-Esc mở menu 5 tab (Thẻ SV & Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt), không dừng game; cài đặt được lưu ngay khi đổi.
+Esc mở menu 6 tab (Thẻ SV, Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt; I mở thẳng Tủ đồ), không dừng game; cài đặt được lưu ngay khi đổi.
 Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ, thử thách hôm nay. Bạn bè: tối đa 50, 10 lời mời
 chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Cài đặt có Đổi phòng: mở màn Chọn phòng ngay trong game (Quay lại
 để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
@@ -130,8 +130,8 @@ hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 1
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
-nghiệp. Thẻ SV dùng chung (MSSV lấy từ email, Khoá), điểm danh tuần. Tủ đồ "Sân khấu nhân vật" với các ô Mũ/Áo/Quần/
-Balo/Cầm tay/Thẻ/Danh hiệu. Sự kiện Giáng sinh 15–31/12/2026 (`--event-now` để thử). Chi tiết:
+nghiệp. Thẻ SV dùng chung (MSSV lấy từ email, Khoá), điểm danh tuần. Tủ đồ có sân khấu nhân vật và mười mục có tên
+(Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc). Sự kiện Giáng sinh 15–31/12/2026 (`--event-now` để thử). Chi tiết:
 [PROGRESSION.md](PROGRESSION.md).
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
