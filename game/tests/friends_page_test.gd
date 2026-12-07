@@ -1,11 +1,13 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/friends_page_test.gd
 ## G10, PD-058: the menu's Bạn bè tab (Figma 100:140). The page alone: the counters, a row per friend with its dot
-## and status, the picked friend's buttons (Mời vào trận only for a friend in the room), the requests with their
+## and status, the picked friend's buttons (Rủ gặp for a friend in the room, Nhắn riêng first for
+## one elsewhere, a line for one offline), the invitations waiting, the requests with their
 ## buttons, Thêm bạn, the empty and the offline state, fifty friends inside the panel, and every notice short enough
 ## for the toast. The versus lobby lists friends first. In the shell against a real server: the tab opens, a request
 ## goes out by name and shows under Đã gửi, the other accepts and the friend shows with its room, in the map column
-## and to the lobby; refusals and events show as notices; Mời vào trận reaches the friend; Xóa bạn and Từ chối work.
+## and to the lobby; refusals and events show as notices; Rủ gặp opens the friend's card at the places, the
+## friend's own invitation waits in the tab while the menu is open and leads the way once taken; Xóa bạn and Từ chối work.
 
 const MENU_SCENE := "res://scenes/ui/game_menu.tscn"
 const LOBBY_SCENE := "res://scenes/minigames/basketball/versus_lobby.tscn"
@@ -81,7 +83,7 @@ func _test_page() -> void:
 	var requests := record(page.request_submitted)
 	var answers := record(page.answered)
 	var removals := record(page.removed)
-	var invitations := record(page.invited)
+	var meetings := record(page.meet_requested)
 	page.show_list(SAMPLE, true)
 	await ticks(2)
 	check_eq([_text(page, "%FriendsCount"), _text(page, "%IncomingCount")], ["Bạn bè (6/50)", "Lời mời (2/10)"], "The counters follow the list")
@@ -96,31 +98,33 @@ func _test_page() -> void:
 	await ticks(2)
 	check_eq(page.selected, 11, "Picking a friend selects it")
 	var open := _friend_list(page).get_child(0)
-	check_eq(_buttons(open).map(func(button: Button) -> String: return button.text), ["", "Mời vào trận", "Nhắn riêng", "Xóa bạn"], "and opens its buttons")
-	check(not (open.find_child("Whisper", true, false) as Button).disabled, "An online friend can get a private message (P1-4)")
-	check(not (open.find_child("Invite", true, false) as Button).disabled, "A friend in the room can be invited")
-	check_eq((open.find_child("Invite", true, false) as Button).tooltip_text, "", "An unlocked button has no such tooltip")
+	check_eq(_buttons(open).map(func(button: Button) -> String: return button.text), ["", "Rủ gặp", "Nhắn riêng", "Xóa bạn"], "and opens its buttons, Rủ gặp first for a friend in the room")
 	var whispers := record(page.whisper_requested)
 	(open.find_child("Whisper", true, false) as Button).pressed.emit()
 	check_eq(whispers, [[11, "Minh Anh"]], "Nhắn riêng reports the friend")
-	(open.find_child("Invite", true, false) as Button).pressed.emit()
+	(open.find_child("Meet", true, false) as Button).pressed.emit()
 	(open.find_child("Remove", true, false) as Button).pressed.emit()
 	check(removals.is_empty(), "Xóa bạn asks once more (P1-6)")
 	var confirm := _friend_list(page).get_child(0).find_child("Remove", true, false) as Button
 	check_eq(confirm.text, FriendsPage.REMOVE_CONFIRM, "with Bấm lần nữa để xóa")
 	confirm.pressed.emit()
-	check_eq([invitations, removals], [[[11]], [[11]]], "The buttons report the friend")
+	check_eq([meetings, removals], [[[501, "Minh Anh"]], [[11]]], "The buttons report the friend")
 	(_friend_list(page).get_child(0).find_child("Remove", true, false) as Button).pressed.emit()
 	_head(page, 4).pressed.emit()
 	await ticks(2)
-	check(page.selected == 15 and _buttons(_friend_list(page)).size() == 9, "Picking another friend moves the buttons")
+	check(page.selected == 15 and _buttons(_friend_list(page)).size() == 7, "Picking another friend moves the buttons")
 	check_eq((_friend_list(page).get_child(4).find_child("Remove", true, false) as Button).text, FriendsPage.REMOVE,
 			"and forgets a Xóa bạn pressed once for the friend before")
-	var locked := _friend_list(page).get_child(4).find_child("Invite", true, false) as Button
-	check(locked.disabled, "A friend who is not in the room cannot be invited")
-	check_eq(locked.tooltip_text, FriendsPage.INVITE_LOCKED, "and the button says why")
-	check_eq((_friend_list(page).get_child(4).find_child("Whisper", true, false) as Button).tooltip_text, FriendsPage.WHISPER_LOCKED,
-			"so does Nhắn riêng for an offline friend")
+	var offline := _friend_list(page).get_child(4)
+	check_eq(_buttons(offline).map(func(button: Button) -> String: return button.text), ["", "Xóa bạn"], "An offline friend has no button that would do nothing")
+	check_eq(str(offline.find_child("Unreachable", true, false).get(&"text")), FriendsPage.UNREACHABLE, "but a line saying nothing can be sent")
+	_head(page, 2).pressed.emit()
+	await ticks(2)
+	var away := _friend_list(page).get_child(2)
+	check_eq(_buttons(away).map(func(button: Button) -> String: return button.text), ["", "Nhắn riêng", "Xóa bạn"], "A friend in another room: Nhắn riêng first, no Rủ gặp")
+	check_eq((away.find_child("Whisper", true, false) as Button).theme_type_variation, &"OnlinePrimary", "as the main button")
+	_head(page, 4).pressed.emit()
+	await ticks(2)
 	_head(page, 4).pressed.emit()
 	await ticks(2)
 	check(page.selected == 0 and _buttons(_friend_list(page)).size() == 6, "Picking it again closes them")
@@ -207,9 +211,9 @@ func _test_copy() -> void:
 	var longest := "Nguyen Minh Khoa"  # 16 characters, the longest name
 	for reason: int in FriendRules.TEXT:
 		check(text_width(FriendRules.TEXT[reason]) <= Toast.MAX_TEXT_WIDTH, "Refusal %d fits the toast" % reason)
-	for format: String in [FriendsWiring.ASKED_FORMAT, FriendsWiring.ACCEPTED_FORMAT, FriendsWiring.PLAY_FORMAT]:
+	for format: String in [FriendsWiring.ASKED_FORMAT, FriendsWiring.ACCEPTED_FORMAT] + MeetWiring.SENT_STATES.values() + MeetWiring.RECEIVED_STATES.values():
 		check(text_width(format % longest) <= Toast.MAX_TEXT_WIDTH, "\"%s\" fits the toast with the longest name" % format)
-	for text: String in [FriendsWiring.SENT, FriendsWiring.INVITED]:
+	for text: String in [FriendsWiring.SENT, MeetWiring.GONE_TEXT, MeetWiring.SENT_FORMAT % [longest, "Cầu lông"]]:
 		check(text_width(text) <= Toast.MAX_TEXT_WIDTH, "\"%s\" fits the toast" % text)
 
 
@@ -264,22 +268,52 @@ func _test_shell() -> void:
 	game.menu_pages.fill(GameMenu.Tab.MAP)
 	check_eq(str(game.game_menu.get_node("%FriendsInRoom").get_child(0).get_child(0).get(&"text")), "Minh Khoa", "The map column lists the friend")
 
-	# Mời vào trận from the tab reaches the friend; the friend's invitation shows here.
+	# Rủ gặp opens the friend's card at the places to meet; the server's word comes back as a notice and in the list.
 	_head(page, 0).pressed.emit()
 	await ticks(2)
-	var invite := _friend_list(page).get_child(0).find_child("Invite", true, false) as Button
-	check(not invite.disabled, "A friend in the room can be invited")
-	invite.pressed.emit()
-	check(await _wait(func() -> bool: return other_events.size() == 2) and other_events[-1] == ["play", "Thanh Tam"], "Mời vào trận reaches the friend")
-	other_net.friends.invite(me)
-	check(await _toast(game, FriendsWiring.PLAY_FORMAT % "Minh Khoa"), "A friend's invitation shows as a notice")
+	var other_meets := record(other_net.friends.meet_changed)
+	(_friend_list(page).get_child(0).find_child("Meet", true, false) as Button).pressed.emit()
+	var row := game.mini_card.find_child("MeetRow", true, false) as Control
+	check(await _wait(func() -> bool: return row.is_visible_in_tree()), "Rủ gặp closes the menu and opens the friend's card at the places")
+	(row.find_child("Spot_" + MeetRules.PIANO, true, false) as Button).pressed.emit()
+	check(await _wait(func() -> bool: return other_meets.size() == 1) and str(other_meets[0][0].spot) == MeetRules.PIANO, "The invitation reaches the friend")
+	check(await _toast(game, MeetWiring.SENT_FORMAT % ["Minh Khoa", "Piano"]), "and the player reads that it was sent")
+	game.menu.open(GameMenu.Tab.FRIENDS)
+	await ticks(2)
+	check(_text(page, "%InvitesTitle") == "Lời mời đang chờ (1)" and _buttons(page.get_node("%Invites")).is_empty(), "It waits in the tab, with nothing to answer")
+	# The friend's invitation while the menu is open: no card, a badge, the list; taken from there it leads the way.
+	other_net.friends.meet(game.net.api.get_unique_id(), MeetRules.PIANO)
+	check(await _wait(func() -> bool: return _buttons(page.get_node("%Invites")).size() == 2), "The friend's invitation shows in the open tab, to answer")
+	check(not game.invite_card.visible and (game.game_menu.get_node("%Tabs") as TabBar).get_tab_icon(GameMenu.Tab.FRIENDS) != null, "without a card: only the tab's red dot")
+	check(not game.invite_badge.visible, "which is the badge while the menu is open")
+	check_eq(str(page.get_node("%Invites").get_child(0).get_child(0).get(&"text")), "Minh Khoa rủ bạn\nPiano · Sảnh Tòa A", "with who, what and where")
+	(_buttons(page.get_node("%Invites"))[0] as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.meet.is_guiding()), "Đồng ý in the tab starts the walk")
+	check(game.gameplay.modes.is_exploring() and game.invite_card.mode == InviteCard.Mode.GUIDE, "with the menu closed and the card showing where to")
+	var pointed := game.gameplay.guidance.meet_target() as LevelExit
+	check(pointed != null and pointed.subject_id == &"door_toa_a", "The arrow points at the Tòa A door")
+	(game.invite_card.get_node("%Decline") as Button).pressed.emit()
+	check(not game.meet.is_guiding() and game.gameplay.guidance.meet_target() == null, "Hủy chỉ đường takes the arrow away")
+	check(await _wait(func() -> bool: return other_meets.any(func(entry: Array) -> bool: return int(entry[0].state) == MeetRules.State.STOPPED)), "and the friend is told")
+	# An invitation left alone while walking comes back after a menu.
+	other_net.friends.meet(game.net.api.get_unique_id(), MeetRules.HERE)
+	check(await _wait(func() -> bool: return game.invite_card.mode == InviteCard.Mode.INVITE), "While walking, an invitation is a card")
+	game.menu.open(GameMenu.Tab.FRIENDS)
+	await ticks(2)
+	check(not game.invite_card.visible, "Opening the menu hides it")
+	game.menu.close()
+	await ticks(2)
+	check(game.invite_card.visible and game.invite_card.mode == InviteCard.Mode.INVITE, "and closing it brings it back")
+	game.menu.open(GameMenu.Tab.FRIENDS)
+	await ticks(2)
 
 	# The friend leaves: the list says so while the tab is open.
 	other_net.disconnect_from_server()
 	check(await _wait(func() -> bool: return _friend_list(page).get_child_count() == 1 and _row(page, 0)[1] == "Ngoại tuyến"), "A friend going offline updates the open tab")
 	check(game.menu_pages.friends_in_room.is_empty() and game.basketball.versus.friend_peers.is_empty(), "and the room's friends")
-	check(page.selected == other_account and (_friend_list(page).get_child(0).find_child("Invite", true, false) as Button).disabled,
-			"The picked friend stays picked, and can no longer be invited")
+	check(page.selected == other_account and _friend_list(page).get_child(0).find_child("Meet", true, false) == null,
+			"The picked friend stays picked, and can no longer be asked to meet")
+	check(await _wait(func() -> bool: return not (page.get_node("%Invites") as Control).visible), "and the invitations between the two are gone")
 	(_friend_list(page).get_child(0).find_child("Remove", true, false) as Button).pressed.emit()
 	(_friend_list(page).get_child(0).find_child("Remove", true, false) as Button).pressed.emit()
 	check(await _wait(func() -> bool: return server.accounts.friendship(me, other_account).is_empty()), "Xóa bạn removes the friendship on the server")

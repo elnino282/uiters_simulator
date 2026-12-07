@@ -180,6 +180,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 3
 
+[node name="InvitesTitle" type="Label" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Lời mời đang chờ (0)"
+
+[node name="Invites" type="VBoxContainer" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
 [node name="IncomingCount" type="Label" parent="Friends/Columns/Right/Scroll/Lists"]
 unique_name_in_owner = true
 layout_mode = 2

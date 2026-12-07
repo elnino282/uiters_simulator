@@ -196,6 +196,11 @@ func set_owned(owned_items: Array[ItemDefinition]) -> void:
 	_tabs.set_tab_icon(0, NEW_DOT if has_new() else null)
 
 
+## A red dot on another tab of the bar, as on the menu's own (GameMenu.set_tab_dot).
+func set_tab_dot(tab: int, on: bool) -> void:
+	_tabs.set_tab_icon(tab, NEW_DOT if on else null)
+
+
 ## The server's ĐRL state (ServerDrl.state) and the title over the player's name.
 func show_drl(state: Dictionary, title_text: String = "") -> void:
 	_drl = state

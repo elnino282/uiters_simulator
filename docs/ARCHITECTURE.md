@@ -190,6 +190,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
+| `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
 
@@ -216,7 +217,7 @@ connection; the client does not treat that as a lost connection, signs Google ou
 (`GoogleSignInWeb.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
 Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
 
-**Friends (PD-058).** `NetFriends` carries list, request, answer, removal and invite RPCs; `ServerFriends` applies
+**Friends (PD-058).** `NetFriends` carries list, request, answer and removal RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
 the invite list of the versus lobby.
 
@@ -229,11 +230,13 @@ hand over to `ModerationCli.main` and quit before listening (an exported build i
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
 hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
-**Meeting invitations (PD-085).** The `MiniCard`'s Rủ chơi sends `NetFriends.meet(peer, spot)` (places in
-`MeetRules`); `ServerFriends.meet` checks and forwards it, `meet_reply` tells the inviter "coming" or "busy" once.
-`MeetWiring` (shell) shows the offer on `InviteCard` (with the inviter's level when it is another one) and, on Đồng ý,
-points `GuidanceWiring.set_meet_target` at the play spot or the inviter (their `LevelPresence` stand-in on a shared
-floor) until the player arrives. `MeetWiring.place_of` works the place out from the level the player is in: in another
+**Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ gặp sends `NetFriends.meet(peer, spot)` (places in
+`MeetRules`); `ServerMeets` gives every invitation an id and an end (120 s, at most five waiting per player, none
+replacing another's) and tells both players each `MeetRules.State` (`NetFriends.meet_changed`). On the client
+`MeetWiring` (shell) keeps them in `MeetInbox` with the basketball invitations: `InviteCard` shows one at a time while
+exploring, the Bạn bè tab lists them, and `InviteBadge` counts them over a minigame or a dialogue. Only the server's
+ACCEPTED starts the walk: `MeetWiring` points `GuidanceWiring.set_meet_target` at the play spot or the inviter (their `LevelPresence` stand-in on a shared
+floor) until the player arrives, cancels or the inviter leaves. `MeetWiring.place_of` works the place out from the level the player is in: in another
 level it is the door or stair towards it (`LevelFacade.exit_to`, from the inviter's replicated `level_id`, or out to the
 campus for a play spot), again every 0.5 s and on each level load. The profile card carries `common` (same major, same
 cohort).
