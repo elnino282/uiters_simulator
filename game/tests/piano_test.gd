@@ -52,10 +52,33 @@ func run_tests() -> void:
 	await _test_jam()
 	await _test_rhythm()
 	await _test_practise()
+	await _test_note_lengths()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _test_note_lengths() -> void:
+	var voices := PianoVoices.new()
+	root.add_child(voices)
+	var players := voices.find_children("*", "AudioStreamPlayer", false, false)
+	var short := players[0] as AudioStreamPlayer
+	var long := players[1] as AudioStreamPlayer
+	voices.play(62, -7.0, 200)
+	voices.play(62, -7.0)
+	await ticks(6)
+	check(is_equal_approx(short.volume_db, -7.0), "A note with a length sounds in full until it ends")
+	await ticks(18)
+	check(not short.playing and short.volume_db < -60.0, "then fades and stops")
+	check(is_equal_approx(long.volume_db, -7.0), "A note without one rings out")
+	voices.play(62, 0.0, 200)
+	for index in PianoVoices.VOICES:
+		voices.play(62)
+	await ticks(30)
+	check(players.slice(0, PianoVoices.VOICES).all(func(player: AudioStreamPlayer) -> bool: return is_zero_approx(player.volume_db)), "The end of a note never cuts the one that took its voice")
+	voices.queue_free()
+	await ticks(1)
 
 
 func _texts(screen: Node, expected: Dictionary, label: String) -> void:

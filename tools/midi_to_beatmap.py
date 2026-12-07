@@ -29,6 +29,7 @@ Chart format 1 (times are integer milliseconds from the start of the music):
   notes   [t_ms, lane 0..6, midi]   what the player hits
   backing [t_ms, midi, velocity]    what the game plays by itself
   credit                            where the song is from, one short line for the player
+  lengths [t_ms, midi, length_ms]   how long each note sounds (only with "note_lengths"; otherwise it rings out)
   phrases [[start_ms, end_ms], ...] the song's phrases, in order (only with "hand_chart" or "phrase_beats")
   beat_ms                           the length of a beat at the start (only with phrases)
 """
@@ -53,6 +54,7 @@ DEFAULT_TEMPO = 500000  # microseconds per beat, the MIDI default
 DOUBLES_ON = "hard"
 DOUBLE_GAP_MS = 400
 DOUBLE_LANE_STEP = 3
+SHORTEST_MS = 100  # a note sounds at least this long
 
 
 def tempo_map(midi: mido.MidiFile) -> list[tuple[int, int]]:
@@ -91,6 +93,26 @@ def track_notes(track: mido.MidiTrack) -> list[tuple[int, int, int]]:
         if message.type == "note_on" and message.velocity > 0:
             notes.append((tick, message.note, message.velocity))
     return notes
+
+
+def note_lengths(tracks: list[mido.MidiTrack], to_ms) -> list[list[int]]:
+    """[t_ms, midi, length_ms] of every note of `tracks`; the longest of the ones that start together on one key."""
+    longest: dict[tuple[int, int], int] = {}
+    for track in tracks:
+        tick = 0
+        sounding: dict[tuple[int, int], int] = {}
+        for message in track:
+            tick += message.time
+            if message.type not in ("note_on", "note_off"):
+                continue
+            key = (message.channel, message.note)
+            if key in sounding:
+                start = to_ms(sounding.pop(key))
+                at = (start, message.note)
+                longest[at] = max(longest.get(at, SHORTEST_MS), to_ms(tick) - start)
+            if message.type == "note_on" and message.velocity > 0:
+                sounding[key] = tick
+    return [[t, note, length] for (t, note), length in sorted(longest.items())]
 
 
 def beat_rank(tick: int, ticks_per_beat: int) -> int:
@@ -235,6 +257,9 @@ def build_chart(song: dict) -> dict:
         "lead_in_ms": song.get("lead_in_ms", 2000),
         "duration_ms": duration_ms,
     }
+    if song.get("note_lengths"):
+        tracks = [midi.tracks[index] for index in song["melody_tracks"] + song.get("backing_tracks", [])]
+        head["lengths"] = [row for row in note_lengths(tracks, to_ms) if row[0] < duration_ms]
     if "hand_chart" in song:
         hand = build_hand_chart(song, midi, to_ms)
         return head | {"beat_ms": hand["beat_ms"], "phrases": hand["phrases"], "difficulties": hand["difficulties"]}
@@ -272,10 +297,11 @@ def build_chart(song: dict) -> dict:
 
 def render(chart: dict) -> str:
     """Stable text: one line per difficulty list keeps diffs and file size small."""
-    head = {key: value for key, value in chart.items() if key not in ("difficulties", "phrases")}
+    head = {key: value for key, value in chart.items() if key not in ("difficulties", "phrases", "lengths")}
     lines = [json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ","]
-    if "phrases" in chart:
-        lines.append(' "phrases": ' + json.dumps(chart["phrases"], separators=(",", ":")) + ",")
+    for key in ("phrases", "lengths"):
+        if key in chart:
+            lines.append(f' "{key}": ' + json.dumps(chart[key], separators=(",", ":")) + ",")
     lines.append(' "difficulties": {')
     names = list(chart["difficulties"])
     for name in names:

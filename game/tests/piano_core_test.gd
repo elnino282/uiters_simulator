@@ -81,6 +81,10 @@ func _test_bad_charts() -> void:
 	check(PianoChart.parse(phrased) != null and PianoChart.parse(phrased).phrases.size() == 2 and PianoChart.parse(phrased).beat_ms == 250, "Phrases and the beat are read")
 	check(PianoChart.parse(phrased.replace("[[0,500],[500,1000]]", "[[0,600],[500,1000]]")) == null, "Overlapping phrases are refused")
 	check(PianoChart.parse(phrased.replace("[500,1000]", "[500,1200]")) == null, "A phrase past the end is refused")
+	var lasting := good.replace('"duration_ms":1000,', '"duration_ms":1000,"lengths":[[0,60,250]],')
+	check(PianoChart.parse(lasting) != null and PianoChart.parse(lasting).length_ms(0, 60) == 250 and PianoChart.parse(lasting).length_ms(10, 62) == 0,
+			"A note's length is read; without one it rings out")
+	check(PianoChart.parse(lasting.replace("[0,60,250]", "[0,60,0]")) == null and PianoChart.parse(lasting.replace("[0,60,250]", "[0,60]")) == null, "A bad length is refused")
 	check(PianoChart.parse(phrased.replace('"beat_ms":250', '"beat_ms":0')) == null, "A beat of 0 is refused")
 
 
