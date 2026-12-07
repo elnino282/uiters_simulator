@@ -1,7 +1,8 @@
 class_name PianoScreen
 extends Control
 ## 05 · Minigame piano (G7, Figma 16:29, half scale): one play of a song. Notes fall down four lanes; the keys
-## D F J K (actions pn_lane_2…5, PD-051) hit them on the red line. A hit sounds its note; the notes the
+## D F J K (actions pn_lane_2…5, PD-051) hit them on the red line. The tune never stops: a note sounds softly at its
+## time, a hit sounds it in full (a soft one swells, an early one waits for the beat); the notes the
 ## difficulty left out play by themselves. Song time comes from PianoClock (steered by the audio clock), never from
 ## frame deltas; the saved latency offset moves both the judging and the falling notes. What is played is a PianoRun:
 ## the whole song (scored), or a practice run on one phrase that counts in with ticks and ends with the phrase:
@@ -60,7 +61,11 @@ const ACTIONS: Array[StringName] = [&"pn_lane_2", &"pn_lane_3", &"pn_lane_4", &"
 ## Backing notes are quieter than the player's own.
 const BACKING_DB := -7.0
 const PARTNER_DB := -4.0
-## Song tấu: a note this late (the tab was in the background) is skipped, not sounded.
+## One of the player's notes nobody has hit yet.
+const SOFT_DB := -16.0
+## A hit sounds at most this long before its note's time.
+const EARLY_MS := 40
+## A note this late (the tab was in the background) is skipped, not sounded.
 const LATE_MS := 500
 
 ## The monotonic clock (microseconds); tests give their own.
@@ -85,6 +90,9 @@ var _resume_at: int = 0
 var _counting_in: bool = false
 ## The last count-in beat ticked before a practised phrase (-1: none yet).
 var _ticked: int = -1
+## The player's notes that have sounded: note index → PianoVoices' number of it; and the first that may still have to.
+var _sounded: Dictionary[int, int] = {}
+var _tune_cursor: int = 0
 ## Nghe mẫu: the next note the game presses itself.
 var _demo_cursor: int = 0
 ## The song time at the start of the silent track (its position 0).
@@ -129,6 +137,8 @@ func start(what: PianoRun, offset: int) -> void:
 	_notes = run.notes
 	_backing = run.backing
 	_backing_cursor = 0
+	_sounded.clear()
+	_tune_cursor = 0
 	_demo_cursor = 0
 	_ticked = -1
 	finished = false
@@ -154,6 +164,7 @@ func start(what: PianoRun, offset: int) -> void:
 	(%Turn as Control).visible = is_duet()
 	_show_offset()
 	_refresh_hud()
+	_load_sounds()
 	_track_origin_ms = mini(-chart.lead_in_ms, run.start_ms())
 	clock.start(now_usec.call(), run.start_ms())
 	_start_track(run.start_ms())
@@ -265,8 +276,9 @@ func _process(_delta: float) -> void:
 			while _demo_cursor < _notes.size() and _notes[_demo_cursor].x <= at:
 				judge.press(_notes[_demo_cursor].y, _notes[_demo_cursor].x)
 				_demo_cursor += 1
+		_play_tune(at)
 		judge.advance(at - offset_ms)
-	_lanes.song_ms = at - offset_ms
+	_lanes.song_ms = clock.exact_ms(now) - offset_ms
 	(%Progress as UiProgressBar).percent = clampi((at - run.from_ms) * 100 / maxi(run.to_ms - run.from_ms, 1), 0, 100)
 	if (%Popup as Label).visible and now / 1000 > _popup_until:
 		(%Popup as Label).hide()
@@ -275,6 +287,25 @@ func _process(_delta: float) -> void:
 			_finish()
 	elif at >= chart.duration_ms + TAIL_MS or (judge.is_done() and _backing_cursor >= _backing.size() and at >= _last_time() + TAIL_MS):
 		_finish()
+
+
+## Sounds the player's notes that are due: softly at their time, or in full when already hit, just ahead of it.
+func _play_tune(at: int) -> void:
+	for index in range(_tune_cursor, _notes.size()):
+		var due := _notes[index].x
+		if due - EARLY_MS > at:
+			break
+		if due <= at:
+			_tune_cursor = index + 1
+		var grade := judge.grade_of(index)
+		var hit := grade == PianoJudge.Grade.PERFECT or grade == PianoJudge.Grade.GOOD
+		if not _sounded.has(index) and (hit or due <= at) and at - due < LATE_MS:
+			_sound(index, 0.0 if hit else SOFT_DB)
+
+
+func _sound(index: int, volume_db: float) -> void:
+	var note := _notes[index]
+	_sounded[index] = _voices.play(note.z, volume_db, chart.length_ms(note.x, note.z))
 
 
 ## Song tấu: when a note of song time `at_ms` sounds: the partner's phrases wait for the network.
@@ -367,7 +398,11 @@ func _last_time() -> int:
 func _on_judged(index: int, grade: PianoJudge.Grade) -> void:
 	var note := _notes[index]
 	if grade != PianoJudge.Grade.MISS:
-		_voices.play(note.z, 0.0, chart.length_ms(note.x, note.z))
+		if _sounded.has(index):
+			if not _voices.swell(_sounded[index], 0.0):
+				_sound(index, 0.0)
+		elif song_ms() >= note.x - EARLY_MS:
+			_sound(index, 0.0)  # an earlier hit waits for _play_tune
 		_lanes.flash(note.y)
 		note_played.emit(song_ms(), note.z)
 	if run.kind != PianoRun.Kind.DEMO:
@@ -441,6 +476,14 @@ func worst_phrase() -> int:
 		if misses[index] > (misses[worst] if worst >= 0 else 0):
 			worst = index
 	return worst
+
+
+## Loads every sample of the run, so that none is loaded while it plays.
+func _load_sounds() -> void:
+	for note in _notes + run.others:
+		_voices.load_sample(note.z)
+	for note in _backing:
+		_voices.load_sample(note.y)
 
 
 ## Starts the silent track (the audio clock) at song time `from`.

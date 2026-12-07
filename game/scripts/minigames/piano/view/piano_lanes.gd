@@ -3,7 +3,7 @@ extends Control
 ## The four lanes of the piano screen: notes fall to the red judge line onto the keys drawn right under it. The left
 ## hand (D F) and the right hand (J K) have their own colour; a note carries its key's letter (not on touch screens). A
 ## pressed key lights up and a hit note flashes on the line. A view only: the screen sets the notes, the judge and the
-## song time each frame, and this draws them on whole pixels.
+## song time each frame, and this draws the notes between base pixels too, so that they fall evenly.
 
 const BACKGROUND := Color("3f3f55")
 const PANEL := Color("eee5cf")
@@ -36,7 +36,7 @@ var show_letters: bool = true:
 		show_letters = value
 		queue_redraw()
 var fall_ms: int = 1600
-var song_ms: int = 0:
+var song_ms: float = 0.0:
 	set(value):
 		song_ms = value
 		queue_redraw()
@@ -65,14 +65,14 @@ func set_held(lane: int, on: bool) -> void:
 
 
 func flash(lane: int) -> void:
-	_hit_at[lane] = song_ms
+	_hit_at[lane] = floori(song_ms)
 	queue_redraw()
 
 
 ## Top-left of a note of `lane` whose time is `at_ms`, at song time `song_ms`.
-func note_position(lane: int, at_ms: int) -> Vector2:
-	var y := LINE_Y + LINE_HEIGHT / 2.0 - NOTE_SIZE.y / 2.0 - float(at_ms - song_ms) * LINE_Y / fall_ms
-	return Vector2(1.0 + lane * LANE_STEP + (LANE_WIDTH - NOTE_SIZE.x) / 2.0, roundf(y))
+func note_position(lane: int, at_ms: float) -> Vector2:
+	var y := LINE_Y + LINE_HEIGHT / 2.0 - NOTE_SIZE.y / 2.0 - (at_ms - song_ms) * LINE_Y / fall_ms
+	return Vector2(1.0 + lane * LANE_STEP + (LANE_WIDTH - NOTE_SIZE.x) / 2.0, y)
 
 
 ## The left hand's two lanes, then the right hand's.
@@ -125,9 +125,12 @@ func _draw_key(lane: int) -> void:
 
 
 func _draw_note(lane: int, at: Vector2, colour: Color) -> void:
-	draw_rect(Rect2(at, NOTE_SIZE), INK)
-	draw_rect(Rect2(at + Vector2.ONE, NOTE_SIZE - Vector2(2, 2)), colour)
-	_draw_letter(lane, Rect2(at, NOTE_SIZE))
+	# Moved as one: a letter drawn at `at` itself would be put on a whole base pixel and shake on its note.
+	draw_set_transform(at)
+	draw_rect(Rect2(Vector2.ZERO, NOTE_SIZE), INK)
+	draw_rect(Rect2(Vector2.ONE, NOTE_SIZE - Vector2(2, 2)), colour)
+	_draw_letter(lane, Rect2(Vector2.ZERO, NOTE_SIZE))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_letter(lane: int, box: Rect2) -> void:

@@ -9,8 +9,9 @@ extends RefCounted
 
 ## A difference above this (ms) is taken over at once.
 const SNAP_MS := 60.0
-## The share of a smaller difference closed per sync().
-const PULL := 0.1
+## The share of a smaller difference closed per sync(). Small: the audio position is uneven by some milliseconds, and the
+## falling notes must not shake with it.
+const PULL := 0.02
 
 ## Song time is (now − this) in microseconds.
 var _anchor_usec: float = 0.0
@@ -26,8 +27,12 @@ func start(now_usec: int, from_ms: int) -> void:
 
 
 func song_ms(now_usec: int) -> int:
-	var at := float(_paused_at if _paused_at >= 0 else now_usec)
-	return floori((at - _anchor_usec) / 1000.0)
+	return floori(exact_ms(now_usec))
+
+
+## Song time with its fraction of a millisecond, for drawing.
+func exact_ms(now_usec: int) -> float:
+	return (float(_paused_at if _paused_at >= 0 else now_usec) - _anchor_usec) / 1000.0
 
 
 func pause(now_usec: int) -> void:

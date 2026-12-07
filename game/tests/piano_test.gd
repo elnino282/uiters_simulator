@@ -47,11 +47,13 @@ func run_tests() -> void:
 	await _test_menu()
 	await _test_play()
 	await _test_pause()
+	await _test_tune()
 	await _test_whole_song()
 	await _test_calibration()
 	await _test_jam()
 	await _test_practise()
 	await _test_note_lengths()
+	await _test_many_notes()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -68,16 +70,119 @@ func _test_note_lengths() -> void:
 	voices.play(62, -7.0)
 	await ticks(6)
 	check(is_equal_approx(short.volume_db, -7.0), "A note with a length sounds in full until it ends")
-	await ticks(18)
+	await ticks(30)
 	check(not short.playing and short.volume_db < -60.0, "then fades and stops")
 	check(is_equal_approx(long.volume_db, -7.0), "A note without one rings out")
-	voices.play(62, 0.0, 200)
-	for index in PianoVoices.VOICES:
-		voices.play(62)
-	await ticks(30)
-	check(players.slice(0, PianoVoices.VOICES).all(func(player: AudioStreamPlayer) -> bool: return is_zero_approx(player.volume_db)), "The end of a note never cuts the one that took its voice")
 	voices.queue_free()
 	await ticks(1)
+
+
+func _test_many_notes() -> void:
+	var voices := PianoVoices.new()
+	root.add_child(voices)
+	var players := voices.find_children("*", "AudioStreamPlayer", false, false).slice(0, PianoVoices.VOICES + PianoVoices.SPARE)
+	var full := func() -> int: return players.filter(func(player: AudioStreamPlayer) -> bool: return player.playing and is_zero_approx(player.volume_db)).size()
+	voices.play(62)
+	voices.play(62, 0.0, 400)
+	for index in PianoVoices.VOICES - 2:
+		voices.play(62)
+	check_eq(full.call(), PianoVoices.VOICES, "%d notes sound at once" % PianoVoices.VOICES)
+	voices.play(62)
+	check((players[1] as AudioStreamPlayer).playing and (players[0] as AudioStreamPlayer).playing, "One more stops none at once")
+	await ticks(6)
+	check(not (players[1] as AudioStreamPlayer).playing and full.call() == PianoVoices.VOICES, "the note closest to its end fades out to make room")
+	for index in PianoVoices.VOICES + PianoVoices.SPARE:
+		voices.play(62)
+	await ticks(30)
+	check(players.filter(func(player: AudioStreamPlayer) -> bool: return player.playing).all(func(player: AudioStreamPlayer) -> bool: return is_zero_approx(player.volume_db)),
+			"The end of a note never cuts the one that took its voice")
+	voices.queue_free()
+	voices = PianoVoices.new()
+	root.add_child(voices)
+	var player := voices.find_children("*", "AudioStreamPlayer", false, false)[0] as AudioStreamPlayer
+	var note := voices.play(62, -16.0, 200)
+	check(note > 0 and voices.swell(note, 0.0), "A soft note can swell")
+	await ticks(4)
+	check(is_zero_approx(player.volume_db), "to its full sound")
+	await ticks(40)
+	check(not player.playing and not voices.swell(note, 0.0), "and still ends")
+	check(voices.play(1) == -1 and not voices.swell(-1, 0.0), "A pitch without a sample sounds nothing")
+	voices.queue_free()
+	await ticks(1)
+
+
+## How loud each note of the piano screen sounds now, loudest first.
+func _loud(screen: PianoScreen) -> Array[float]:
+	var result: Array[float] = []
+	for voice in (screen.get_node("%Voices") as PianoVoices)._pool:
+		if voice.player.playing:
+			result.append(voice.player.volume_db)
+	result.sort()
+	result.reverse()
+	return result
+
+
+## The tune never stops: the player's notes sound softly by themselves, and in full when hit.
+func _test_tune() -> void:
+	var screen := await _start_play()
+	if screen == null:
+		return
+	var voices := screen.get_node("%Voices") as PianoVoices
+	var silence := func() -> void:
+		for voice in voices._pool:
+			voice.player.stop()
+	check(screen.run.notes.all(func(note: Vector3i) -> bool: return voices._streams.has(note.z))
+			and screen.run.backing.all(func(note: Vector3i) -> bool: return voices._streams.has(note.y)), "Every sound of the song is loaded before it starts")
+	screen._backing = []
+	var notes := screen.run.notes
+	_seek(screen, notes[0].x - 10)
+	await ticks(1)
+	check(_loud(screen).is_empty(), "A note does not sound before its time")
+	_seek(screen, notes[0].x)
+	await ticks(1)
+	check_eq(_loud(screen), [PianoScreen.SOFT_DB] as Array[float], "At its time a note nobody hit sounds softly")
+	var strikes := voices._last_note
+	await _hit(screen, notes[0].y, notes[0].x + 60)
+	await ticks(4)
+	check(voices._last_note == strikes and _loud(screen).size() == 1 and is_zero_approx(_loud(screen)[0]), "A hit makes it sound in full, without striking it again")
+	silence.call()
+	var played := record(screen.note_played)
+	await _hit(screen, notes[1].y, notes[1].x - 120)
+	check(played.size() == 1 and screen.judge.combo == 2 and _loud(screen).is_empty(), "An early hit counts at once but does not sound yet")
+	_seek(screen, notes[1].x - PianoScreen.EARLY_MS)
+	await ticks(1)
+	check_eq(_loud(screen), [0.0] as Array[float], "It sounds in full just ahead of its note's time")
+	strikes = voices._last_note
+	_seek(screen, notes[1].x + 5)
+	await ticks(1)
+	check_eq(voices._last_note, strikes, "once only")
+	silence.call()
+	await _hit(screen, notes[2].y, notes[2].x - PianoScreen.EARLY_MS + 5)
+	check_eq(_loud(screen), [0.0] as Array[float], "A hit close to the time sounds at once")
+	silence.call()
+	_seek(screen, notes[3].x + 5)
+	await ticks(1)
+	_seek(screen, notes[3].x + screen.params.good_ms + 5)
+	await ticks(1)
+	check(screen.judge.miss == 1 and _loud(screen) == ([PianoScreen.SOFT_DB] as Array[float]), "A missed note is heard softly all the same")
+	piano.close()
+	await ticks(2)
+	# Nghe mẫu: the game hits every note itself; none sounds twice.
+	now = 0
+	var demo := PianoRun.phrase_of(PianoChart.load_song(PianoChart.SONG_IDS[0]), &"easy", 0, true)
+	demo.backing = []
+	var listen := await _start_play()
+	listen.start(demo, 0)
+	voices = listen.get_node("%Voices") as PianoVoices
+	strikes = voices._last_note
+	for note in demo.notes:
+		_seek(listen, note.x - 20)
+		await ticks(1)
+		_seek(listen, note.x + 5)
+		await ticks(1)
+	check_eq(voices._last_note - strikes, demo.notes.size(), "Nghe mẫu sounds each note once")
+	piano.close()
+	await ticks(2)
 
 
 func _texts(screen: Node, expected: Dictionary, label: String) -> void:
