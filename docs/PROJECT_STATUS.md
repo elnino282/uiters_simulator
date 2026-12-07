@@ -117,8 +117,8 @@ PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md]
 vẫn còn. Chưa có: Học chơi từng bài, đấu online người với người, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
-**Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 5 bài (3 bài MIDI Mutopia, điệp khúc "Khát Vọng 20" của UIT và See You Again; thêm bài bằng `tools/piano_song.py`, mỗi bài ghi rõ nguồn), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
-xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
+**Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 7 bài (3 bài MIDI Mutopia, điệp khúc "Khát Vọng 20" của UIT và 3 bài lấy từ YouTube; thêm bài bằng `tools/piano_song.py`, mỗi bài ghi rõ nguồn), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
+xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
 phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư giai điệu: ghi 8 giây trong Đàn tự do, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 4 phím. Đàn tự do: 5 phím ngũ cung trên vòng đệm, không
 tính điểm. Sau lượt thi có Tập câu: nghe
 mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. Chi tiết: [PIANO.md](PIANO.md).

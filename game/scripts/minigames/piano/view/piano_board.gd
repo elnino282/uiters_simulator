@@ -2,16 +2,22 @@ class_name PianoBoard
 extends PanelContainer
 ## The leaderboard of one song and difficulty (G7; the right panel of Figma 97:118 and 59:49, half scale): Tuần này /
 ## Mọi lúc, the top five with the player's own row lit (and its rank below when outside the five), and a status line
-## while the server loads, or offline. Shown only inside the piano minigame.
+## while the server loads, or offline. Shown only inside the piano minigame. `compact` is the song list's board, inside
+## its song panel: no frame, the tabs beside the heading, the song's name left out and where it is from at the bottom.
 
 const LOADING := "Đang tải…"
 const SAVING := "Đang lưu…"
 const OFFLINE := "Ngoại tuyến · điểm không lưu"
 const EMPTY := "Chưa có ai trên bảng"
+const EMPTY_COMPACT := "Chưa có ai. Chơi để đứng đầu bảng!"
 const YOU := "Bạn"
+## All the lines a compact board has room for: the player's own outside the five takes the last one's place.
+const COMPACT_LINES := 5
 const RANK_FORMAT := "#%d"
 const SUBTITLE_FORMAT := "%s · %s"
 const SOURCE_FORMAT := "Nguồn: %s"
+
+@export var compact: bool = false
 
 var _board: Dictionary = {}
 
@@ -21,6 +27,8 @@ func _ready() -> void:
 	for tab_button: Button in [%ThisWeek, %AllTime]:
 		tab_button.button_group = tabs
 		tab_button.toggled.connect(func(_on: bool) -> void: _show_rows())
+	if compact:
+		_make_compact()
 
 
 ## Names the song and difficulty and empties the rows until the server answers.
@@ -67,12 +75,35 @@ func _show_rows() -> void:
 		return
 	var period: Dictionary = _board.get(tab(), {})
 	var top: Array = period.get("top", [])
-	show_status(EMPTY if top.is_empty() else BoardRival.text(_board))
-	for entry: Dictionary in top:
-		rows.add_child(_row(int(entry.rank), str(entry.name), int(entry.score), bool(entry.get("mine", false))))
 	var own: Dictionary = period.get("own", {})
-	if int(own.get("rank", 0)) > top.size() and int(own.get("score", -1)) >= 0:
+	var outside := int(own.get("rank", 0)) > top.size() and int(own.get("score", -1)) >= 0
+	show_status((EMPTY_COMPACT if compact else EMPTY) if top.is_empty() else BoardRival.text(_board))
+	for entry: Dictionary in top.slice(0, COMPACT_LINES - 1 if compact and outside else top.size()):
+		rows.add_child(_row(int(entry.rank), str(entry.name), int(entry.score), bool(entry.get("mine", false))))
+	if outside:
 		rows.add_child(_row(int(own.rank), YOU, int(own.score), true))
+
+
+func _make_compact() -> void:
+	add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+	(%Subtitle as Control).hide()
+	(%Footer as Control).hide()
+	var rows := %Title.get_parent() as Control
+	var head := HBoxContainer.new()
+	head.mouse_filter = MOUSE_FILTER_IGNORE
+	rows.add_child(head)
+	rows.move_child(head, 0)
+	var title := %Title as Label
+	var tabs := %Tabs as Control
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	title.reparent(head)
+	tabs.reparent(head)
+	for part: Control in [%Status, %BoardRows, %Source]:  # the status on top: an empty board starts with it
+		rows.move_child(part, -1)
+	var source := %Source as Label
+	source.autowrap_mode = TextServer.AUTOWRAP_OFF
+	source.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	source.mouse_filter = MOUSE_FILTER_IGNORE
 
 
 ## One leaderboard line (rank, name, score); the player's own line sits on a lit chip.
