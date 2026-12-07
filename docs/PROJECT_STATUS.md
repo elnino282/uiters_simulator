@@ -32,8 +32,10 @@ Rủ chơi (PD-085): trên thẻ người chơi chọn "Chỗ mình", Bóng rổ
 nhận thẻ mời có thanh đếm ngược 15 giây, Đồng ý thì mũi tên dẫn tới chỗ hẹn (chỗ hẹn ở tòa hoặc tầng khác thì mũi tên
 chỉ cửa và cầu thang dẫn tới đó) và người rủ nhận "… đang tới". Người rủ đang ở tòa hoặc tầng khác thì thẻ mời ghi nơi
 ("… · Tòa C tầng 2"). Thẻ người chơi ghi điểm chung (Cùng ngành, Cùng khóa).
-Nhắn riêng (PD-086): ở tab Bạn bè chọn một bạn đang trực tuyến, bấm Nhắn riêng: khung chat mở, gửi cho riêng bạn ấy (ở
-phòng nào cũng được), dòng tin màu nhấn đỏ gạch. Tab Bạn bè có chấm đỏ khi có lời mời chờ, và Xóa bạn hỏi lại một lần.
+Nhắn riêng (PD-086, PD-097): bấm Nhắn riêng ở tab Bạn bè hoặc trên thẻ của một người bạn (bấm tên trong khung chat để mở
+thẻ); bạn ở phòng nào cũng nhận được. Mỗi cuộc trò chuyện có tin, số chưa đọc và bản nháp riêng, giữ trong phiên chơi;
+hàng nút trên ô nhập ghi rõ đang gửi cho ai. Khung thu gọn không bao giờ hiện nội dung tin riêng. Tin chưa được máy chủ
+xác nhận nằm lại với nút Gửi lại. Tab Bạn bè có chấm đỏ khi có lời mời chờ, và Xóa bạn hỏi lại một lần.
 Ghế đá (PD-087): mỗi ghế đá trên campus có 2 chỗ, bấm E "Ngồi", di chuyển là đứng dậy; người khác thấy mình ngồi, và
 những người ngồi cạnh nhau có bong bóng chat lâu gấp đôi.
 Esc mở menu 6 tab (Thẻ SV, Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt; I mở thẳng Tủ đồ), không dừng game; cài đặt được lưu ngay khi đổi.

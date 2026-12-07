@@ -31,10 +31,12 @@ signal letter_heard(peer_id: int, letter_id: int)
 signal letters_received(letters: Array)
 signal letter_answered(reason: int)
 ## Private messages between friends (chat audit P1-4).
-signal whisper_requested(peer_id: int, account_id: int, text: String)
-## Client side: `kind` is WHISPER_IN (from `display_name`), WHISPER_OUT (the player's own, to `display_name`) or
-## WHISPER_REFUSED (`text` says why).
-signal whisper_received(kind: int, display_name: String, text: String)
+## `id` is the sender's own number for the message (PD-097).
+signal whisper_requested(peer_id: int, account_id: int, text: String, id: int)
+## Client side: `kind` is WHISPER_IN (from the friend `account_id`), WHISPER_OUT (the player's own message `id`, taken by
+## the server for that friend) or WHISPER_REFUSED (message `id` was not taken; `text` says why). `display_name` is the
+## friend's name ("" on a refusal).
+signal whisper_received(kind: int, account_id: int, display_name: String, text: String, id: int)
 
 const WHISPER_IN := 0
 const WHISPER_OUT := 1
@@ -94,8 +96,8 @@ func meet_reply(inviter: int, accept: bool) -> void:
 
 
 ## Sends `text` to the friend `account_id` (online, anywhere on the server).
-func whisper(account_id: int, text: String) -> void:
-	_whisper.rpc_id(1, account_id, text)
+func whisper(account_id: int, text: String, id: int) -> void:
+	_whisper.rpc_id(1, account_id, text, id)
 
 
 ## Sends the melody `notes` to the friend `account_id`.
@@ -190,9 +192,9 @@ func _meet_reply(inviter: int, accept: bool) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _whisper(account_id: int, text: String) -> void:
+func _whisper(account_id: int, text: String, id: int) -> void:
 	if multiplayer.is_server():
-		whisper_requested.emit(multiplayer.get_remote_sender_id(), account_id, text)
+		whisper_requested.emit(multiplayer.get_remote_sender_id(), account_id, text, id)
 
 
 # --- server → client ---
@@ -213,8 +215,8 @@ func send_meet(peer_id: int, inviter: int, display_name: String, spot: String) -
 	_meet_offer.rpc_id(peer_id, inviter, display_name, spot)
 
 
-func send_whisper(peer_id: int, kind: int, display_name: String, text: String) -> void:
-	_whisper_msg.rpc_id(peer_id, kind, display_name, text)
+func send_whisper(peer_id: int, kind: int, account_id: int, display_name: String, text: String, id: int) -> void:
+	_whisper_msg.rpc_id(peer_id, kind, account_id, display_name, text, id)
 
 
 func send_letters(peer_id: int, letters: Array[Dictionary]) -> void:
@@ -260,5 +262,5 @@ func _meet_offer(inviter: int, display_name: String, spot: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _whisper_msg(kind: int, display_name: String, text: String) -> void:
-	whisper_received.emit(kind, display_name, text)
+func _whisper_msg(kind: int, account_id: int, display_name: String, text: String, id: int) -> void:
+	whisper_received.emit(kind, account_id, display_name, text, id)

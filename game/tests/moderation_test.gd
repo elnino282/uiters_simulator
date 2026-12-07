@@ -239,6 +239,17 @@ func _test_client() -> void:
 	card.show_profile({"peer": 7, "name": "Chi", "friend": "none", "hidden": true}, Vector2(200, 180))
 	await ticks(1)
 	check(hide_button.text == MiniCard.UNHIDE and block_button.text == MiniCard.BLOCK, "A card opened again knows the chat is hidden, and asks again before a block")
+	# A friend's card writes to that friend (PD-097); anyone else's does not.
+	var whisper_button := card.find_child("Whisper", true, false) as Button
+	var whispers := record(card.whisper_requested)
+	check(not whisper_button.visible, "Nhắn riêng is not offered to someone who is not a friend")
+	card.show_profile({"peer": 7, "name": "Chi", "friend": "friend"}, Vector2(600, 180))
+	await ticks(1)
+	check(whisper_button.visible and MiniCard.SAFE.encloses(card.get_global_rect()), "A friend's card offers Nhắn riêng and stays on screen (%s)" % card.get_global_rect())
+	whisper_button.pressed.emit()
+	check(whispers == [[7, "Chi"]] and not card.visible, "which asks to write to that friend and closes the card")
+	card.show_profile({"peer": 7, "name": "Chi", "friend": "none", "hidden": true}, Vector2(200, 180))
+	await ticks(1)
 	report_button.pressed.emit()
 	check(reasons.visible and not (card.find_child("Safety", true, false) as Control).visible, "Báo cáo shows the reasons")
 	(card.find_child("Reason%d" % ModerationRules.Reason.SPAM, true, false) as Button).pressed.emit()

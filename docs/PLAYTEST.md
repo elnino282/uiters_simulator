@@ -226,4 +226,11 @@ hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại m
 - [ ] **iPhone:** bàn phím tiếng Việt của iOS trên Safari, kể cả chọn từ gợi ý.
 - [ ] **Dán:** chép câu mẫu từ nơi khác rồi dán vào ô chat (Ctrl+V, ⌘V, hoặc giữ ngón tay rồi Dán trên điện thoại).
 - [ ] **Emoji:** gõ một emoji từ bàn phím điện thoại; ghi lại nó hiện ra thế nào (font chưa có emoji).
+- [ ] **Enter khi đang ghép chữ:** gõ "Chào bạn" bằng Telex rồi Enter ngay sau chữ cuối: tin gửi đi đủ chữ, đúng dấu, một
+      lần; ô trống, không sót chữ.
+- [ ] **Xóa:** gõ nửa từ có dấu ("việ") rồi Backspace từng ký tự: mỗi lần xóa một chữ, không lặp chữ.
+- [ ] **Đóng khi đang ghép:** gõ nửa từ rồi Esc (hoặc chạm ra ngoài); mở lại: bản nháp còn đúng chữ đã gõ, đúng kênh.
+- [ ] **Đổi kênh khi đang ghép:** gõ nửa từ ở kênh phòng rồi bấm "Riêng · …": ô của bạn trống, quay lại kênh phòng thì chữ
+      còn đó.
+- [ ] **Điện thoại:** khi bàn phím bật, vẫn thấy hàng nơi gửi, ô nhập và nút Gửi.
 - [ ] **Sau khi gõ:** đóng ô chat rồi đi bằng WASD hoặc cần gạt: nhân vật không tự đi, không kẹt hướng.

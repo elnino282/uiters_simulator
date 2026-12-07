@@ -38,7 +38,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
   show in the box and in a bubble over the sender for 3–8 s (longer lines longer). The server refuses messages over
-  120 characters and, past three at once, more than one a second on average (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
+  120 characters and, past three at once, more than one a second on average (the line stays as "Chưa gửi" with the reason, Gửi lại and Bỏ), masks the words in `game/data/chat/blocked_words.txt`, and
   announces "X đã vào phòng" / "X đã rời phòng".
 - **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
   display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32
@@ -284,9 +284,15 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
 ## 9. Private messages (PD-086)
 
 1. Two windows that are friends (section 6); window 2 creates a private room. Window 1, Bạn bè tab: pick window 2's
-   name, **Nhắn riêng**: the menu closes and the chat opens with "Nhắn riêng cho …". Type and press Enter: window 1
-   reads "→ …: …" and window 2 "… (riêng): …" in the accent colour, though they are in different rooms. Esc ends it.
-2. Close window 2 and write again: "Bạn ấy không còn trực tuyến". While a request waits, the Bạn bè tab has a dot.
+   name, **Nhắn riêng**: the menu closes and the chat opens on "Riêng · …". Type and press Enter: both read the line in
+   that conversation, though they are in different rooms. Window 2's closed chat box only says "1 tin riêng"; a click on
+   it opens the conversation.
+2. Type something without sending, choose **Phòng UIT** and back: the draft stays with the friend, the room's field is
+   empty (PD-097).
+3. Close window 2: window 1's conversation says "… đang ngoại tuyến, chưa gửi được". While a request waits, the Bạn bè
+   tab has a dot.
+4. Stop the server, send a line before the game notices: it stays as "Chưa gửi". Start the server again; once the game is
+   back in the room, **Gửi lại** says it once.
 
 ## 10. Bench seats (PD-087)
 

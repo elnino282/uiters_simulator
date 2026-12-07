@@ -109,7 +109,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
 suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI, server: block, report, mute, ban; mini card, hidden chat, Đã chặn; PD-084)
 suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: invite, answer once, refusals, common, the inviter's floor; mini card Rủ chơi, invite countdown, pointer through doors and floors; PD-085)
-suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends (any room, own copy, filter, stranger, block, offline, too long; chat box; P1-4)
+suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends and the chat conversations (any room, own copy, refusals; drafts, unread, outbox, resend; P1-4, PD-097)
 suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (two per bench, sit and get up, held seat, campus benches, replicated, off on a level change, longer bubble; P2-3)
 suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_frontage_test.gd | Gate frontage (main scene)

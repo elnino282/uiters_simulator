@@ -254,7 +254,7 @@ func _test_chat_and_menus() -> void:
 	chat.set_touch_enabled(true)
 	chat.enabled = true
 	await ticks(1)
-	check_eq((chat.get_node("%Input") as LineEdit).placeholder_text, "Chạm để chat…", "A08: Touch chat placeholder")
+	check_eq((chat.get_node("%Input") as LineEdit).placeholder_text, "Nhắn phòng…", "A08: Touch chat placeholder says where a line goes")
 	chat.open()
 	await ticks(2)
 	check((chat.get_node("%Send") as Button).visible, "A12: Send button shows when typing on touch")

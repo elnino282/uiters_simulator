@@ -5,7 +5,7 @@ extends PanelContainer
 ## "Kết bạn" when the two are not friends yet ("Đã là bạn", "Đã gửi lời mời" otherwise). It stands beside the player,
 ## inside the screen's safe margin. A second row keeps the player safe (PD-084): Ẩn tin hides that player's chat for
 ## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons.
-## Rủ chơi (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
+## A friend's card has Nhắn riêng (PD-097). Rủ chơi (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
 ## says what the two share (the server's `common`: Cùng ngành, Cùng khóa).
 ## Only a view: the signals ask the shell to send the request, hide the chat or report.
 
@@ -13,6 +13,8 @@ signal friend_requested(display_name: String)
 signal hide_toggled(peer_id: int, hidden: bool)
 signal block_requested(peer_id: int, display_name: String)
 signal report_requested(peer_id: int, display_name: String, reason: int)
+## A friend's card: write to that friend (PD-097).
+signal whisper_requested(peer_id: int, display_name: String)
 signal meet_requested(peer_id: int, display_name: String, spot: String)
 
 const FRIEND := "Đã là bạn"
@@ -26,6 +28,7 @@ const BLOCK_CONFIRM := "Bấm lần nữa để chặn"
 const REPORT := "Báo cáo"
 const REPORT_CANCEL := "Hủy"
 const MEET := "Rủ chơi"
+const WHISPER := "Nhắn riêng"
 const MEET_COLUMNS := 3
 const LINE_FORMAT := "%s · %d ĐRL"
 const SAFE := Rect2(8, 8, 624, 344)
@@ -41,6 +44,8 @@ var _line: Label
 var _title: Label
 var _add: Button
 var _state: Label
+var _whisper: Button
+var _close_hint: Label
 var _safety: HBoxContainer
 var _reasons: HBoxContainer
 var _hide: Button
@@ -96,6 +101,15 @@ func _ready() -> void:
 		friend_requested.emit(str(profile.get("name", "")))
 		_show_friend("pending"))
 	actions.add_child(_add)
+	_whisper = Button.new()
+	_whisper.name = "Whisper"
+	_whisper.text = WHISPER
+	_whisper.theme_type_variation = &"OnlinePrimary"
+	_whisper.focus_mode = Control.FOCUS_NONE
+	_whisper.pressed.connect(func() -> void:
+		hide()
+		whisper_requested.emit(peer(), str(profile.get("name", ""))))
+	actions.add_child(_whisper)
 	var meet := Button.new()
 	meet.name = "Meet"
 	meet.text = MEET
@@ -109,10 +123,10 @@ func _ready() -> void:
 	actions.add_child(meet)
 	_state = _label(10)
 	actions.add_child(_state)
-	var hint := Label.new()
-	hint.text = CLOSE_HINT
-	hint.theme_type_variation = &"OnlineMeta"
-	actions.add_child(hint)
+	_close_hint = Label.new()
+	_close_hint.text = CLOSE_HINT
+	_close_hint.theme_type_variation = &"OnlineMeta"
+	actions.add_child(_close_hint)
 	_safety = HBoxContainer.new()
 	_safety.name = "Safety"
 	_safety.add_theme_constant_override(&"separation", 4)
@@ -196,6 +210,9 @@ func _show_friend(state: String) -> void:
 	_add.visible = state == "none"
 	_state.visible = state != "none"
 	_state.text = FRIEND if state == "friend" else PENDING
+	# A friend's row has one button more: the hint gives its place.
+	_whisper.visible = state == "friend"
+	_close_hint.visible = state != "friend"
 
 
 ## The places Rủ chơi offers: [[spot id, label]], the player's own spot first (MeetWiring, from the level).

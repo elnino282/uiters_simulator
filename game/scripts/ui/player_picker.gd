@@ -59,6 +59,13 @@ func clear() -> void:
 		_release()
 
 
+## Picks a member chosen elsewhere (its name in the chat), as a click on it does.
+func pick(peer_id: int, near: Vector2) -> void:
+	current = peer_id
+	_from_hover = false
+	picked.emit(peer_id, near)
+
+
 func _pick(peer_id: int, hover: bool) -> void:
 	current = peer_id
 	_from_hover = hover

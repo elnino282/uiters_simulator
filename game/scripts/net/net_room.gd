@@ -7,8 +7,8 @@ extends Node2D
 
 ## Server side: a client reported where its player stands.
 signal position_submitted(peer_id: int, where: Vector2)
-## Server side: a member sent a chat message.
-signal chat_submitted(peer_id: int, text: String)
+## Server side: a member sent a chat message; `id` is the sender's own number for it (PD-097).
+signal chat_submitted(peer_id: int, text: String, id: int)
 ## Server side: a member went into another level ("" is the campus; G5, PD-050).
 signal level_submitted(peer_id: int, level_id: StringName)
 ## Server side: a member sat on a campus bench or got up (chat audit P2-3).
@@ -29,7 +29,10 @@ signal piano_clap_received(pianist_id: int, clapper_id: int)
 signal piano_duet_asked(peer_id: int, what: int, song_key: String)
 signal piano_duet_received(what: int, other_id: int, other_name: String, song_key: String)
 ## Client side: a message of the room (the player's own included), or a system line.
-signal chat_received(sender_id: int, display_name: String, text: String)
+## On the sender's own line `id` is the number it sent the message with; 0 on everybody else's.
+signal chat_received(sender_id: int, display_name: String, text: String, id: int)
+## Client side: the server did not take message `id`; `reason` says why ("" for an empty one).
+signal chat_refused(id: int, reason: String)
 signal system_received(text: String)
 
 const REMOTE_PLAYER := preload("res://scenes/net/remote_player.tscn")
@@ -103,13 +106,18 @@ func _submit_position(where: Vector2) -> void:
 
 
 ## Client side: sends a chat message to the server, which checks it and sends it back to the room.
-func send_chat(text: String) -> void:
-	_submit_chat.rpc_id(1, text)
+func send_chat(text: String, id: int) -> void:
+	_submit_chat.rpc_id(1, text, id)
 
 
 ## Server side: one room member receives a message.
-func deliver_chat(peer_id: int, sender_id: int, display_name: String, text: String) -> void:
-	_chat.rpc_id(peer_id, sender_id, display_name, text)
+func deliver_chat(peer_id: int, sender_id: int, display_name: String, text: String, id: int) -> void:
+	_chat.rpc_id(peer_id, sender_id, display_name, text, id)
+
+
+## Server side: the sender reads why its message `id` was not taken.
+func deliver_refusal(peer_id: int, id: int, reason: String) -> void:
+	_chat_refused.rpc_id(peer_id, id, reason)
 
 
 ## Server side: one room member receives a system line.
@@ -118,14 +126,19 @@ func deliver_system(peer_id: int, text: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _submit_chat(text: String) -> void:
+func _submit_chat(text: String, id: int) -> void:
 	if multiplayer.is_server():
-		chat_submitted.emit(multiplayer.get_remote_sender_id(), text)
+		chat_submitted.emit(multiplayer.get_remote_sender_id(), text, id)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _chat(sender_id: int, display_name: String, text: String) -> void:
-	chat_received.emit(sender_id, display_name, text)
+func _chat(sender_id: int, display_name: String, text: String, id: int) -> void:
+	chat_received.emit(sender_id, display_name, text, id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _chat_refused(id: int, reason: String) -> void:
+	chat_refused.emit(id, reason)
 
 
 @rpc("authority", "call_remote", "reliable")
