@@ -8,10 +8,15 @@ const SAMPLE_PATH := "res://assets/audio/piano/piano_%03d.wav"
 const TICK: AudioStream = preload("res://assets/audio/piano/tick.wav")
 const BUS := &"Piano"
 const VOICES := 16
+## How a note that ends fades (the damper falling on the string).
+const RELEASE_S := 0.1
+const SILENT_DB := 60.0
 ## The silent track is low quality on purpose: only its position matters.
 const TRACK_RATE := 8000
 
 var _players: Array[AudioStreamPlayer] = []
+## Player index → the fade that ends its note.
+var _fades: Dictionary[int, Tween] = {}
 var _next: int = 0
 var _track: AudioStreamPlayer
 var _tick: AudioStreamPlayer
@@ -26,12 +31,21 @@ func _ready() -> void:
 	_tick.stream = TICK
 
 
-## Plays the sample of `midi` (false when the song set has no such pitch).
-func play(midi: int, volume_db: float = 0.0) -> bool:
+## Plays the sample of `midi` (false when the song set has no such pitch), for `length_ms` or, at 0, until it rings out.
+func play(midi: int, volume_db: float = 0.0, length_ms: int = 0) -> bool:
 	var stream := _stream(midi)
 	if stream == null:
 		return false
 	var player := _players[_next]
+	if _fades.has(_next):
+		_fades[_next].kill()
+		_fades.erase(_next)
+	if length_ms > 0:
+		var fade := create_tween()
+		fade.tween_interval(length_ms / 1000.0)
+		fade.tween_property(player, ^"volume_db", volume_db - SILENT_DB, RELEASE_S)
+		fade.tween_callback(player.stop)
+		_fades[_next] = fade
 	_next = (_next + 1) % VOICES
 	player.stream = stream
 	player.volume_db = volume_db

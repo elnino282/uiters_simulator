@@ -84,6 +84,9 @@ game/art_source/piano_midi/*.mid + songs.json
 ```
 
 - **Beatmap** (format 1, thời gian là mili giây nguyên): `notes` = `[t_ms, làn 0..6, midi]` người chơi đánh; `backing` = `[t_ms, midi, velocity]` game tự phát.
+- **Nốt tắt đúng lúc** (`"note_lengths": true` trong `songs.json`, bài thêm bằng `piano_song.py` luôn có): beatmap có thêm `lengths` =
+  `[t_ms, midi, length_ms]` lấy từ MIDI; hết độ dài thì tiếng tắt trong 0,1 giây, kể cả nốt người chơi bấm. Bốn bài có sẵn không có khóa này nên
+  vẫn ngân như cũ. Người đứng gần và tiếng bạn song tấu truyền qua mạng vẫn ngân.
 - Bài sinh tự động (Canon, Für Elise): giai điệu là bè cao nhất. Độ khó giữ các nốt cách nhau tối thiểu 480 ms (Dễ), 240 ms
   (Thường), 110 ms (Khó), ưu tiên phách mạnh; nốt bị bỏ chuyển sang `backing` nên bài luôn nghe đủ. Khó thêm **hợp âm hai phím**
   ở đầu phách.

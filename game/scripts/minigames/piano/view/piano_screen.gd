@@ -275,7 +275,7 @@ func _process(_delta: float) -> void:
 		while _backing_cursor < _backing.size() and _due(_backing[_backing_cursor].x) <= at:
 			var note := _backing[_backing_cursor]
 			if not is_duet() or at - _due(note.x) < LATE_MS:
-				_voices.play(note.y, BACKING_DB + linear_to_db(clampf(note.z / 96.0, 0.3, 1.0)))
+				_voices.play(note.y, BACKING_DB + linear_to_db(clampf(note.z / 96.0, 0.3, 1.0)), chart.length_ms(note.x, note.y))
 			_backing_cursor += 1
 		if is_duet():
 			_play_partner(at)
@@ -313,7 +313,7 @@ func _play_partner(at: int) -> void:
 		var note := run.others[_other_cursor]
 		_other_cursor += 1
 		if partner_auto and at - note.x < LATE_MS:
-			_voices.play(note.z, PARTNER_DB)
+			_voices.play(note.z, PARTNER_DB, chart.length_ms(note.x, note.z))
 			note_played.emit(note.x, note.z)
 
 
@@ -390,7 +390,7 @@ func _last_time() -> int:
 func _on_judged(index: int, grade: PianoJudge.Grade) -> void:
 	var note := _notes[index]
 	if grade != PianoJudge.Grade.MISS:
-		_voices.play(note.z)
+		_voices.play(note.z, 0.0, chart.length_ms(note.x, note.z))
 		_lanes.flash(note.y)
 		note_played.emit(song_ms(), note.z)
 	if run.kind != PianoRun.Kind.DEMO:

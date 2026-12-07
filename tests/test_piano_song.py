@@ -101,6 +101,14 @@ class AddRemoveTest(unittest.TestCase):
         self.assertEqual(chart["phrases"], [[0, 9600], [9600, 19200], [19200, 28800], [28800, 38400]])
         self.assertEqual(chart["credit"], "Tự soạn")
 
+    def test_the_chart_says_how_long_the_notes_sound(self) -> None:
+        song_id = tool.add(self.midi, SONG)["id"]
+        chart = json.loads((self.root / "SONG_DIR" / f"{song_id}.json").read_text(encoding="utf-8"))
+        self.assertEqual(chart["lengths"][:3], [[0, LOW_PITCH, 300], [0, 60, 150], [150, 62, 150]])
+        sounds = {(t, midi) for data in chart["difficulties"].values() for t, _, midi in data["notes"]}
+        sounds |= {(t, midi) for data in chart["difficulties"].values() for t, midi, _ in data["backing"]}
+        self.assertEqual(sounds, {(t, midi) for t, midi, _ in chart["lengths"]})
+
     def test_a_song_that_cannot_go_in_changes_nothing(self) -> None:
         before = self.files()
         short = self.root.parent / f"{self.root.name}_short.mid"
