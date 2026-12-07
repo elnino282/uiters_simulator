@@ -244,7 +244,9 @@ thật; buổi này tìm chỗ **người thật** bị vướng.
 
 ### Chuẩn bị
 
-- Hai máy (ít nhất một lượt có một điện thoại), hai tài khoản **đã là bạn**, cùng ở Phòng UIT, đứng ở chỗ vào game.
+- Hai máy (ít nhất một lượt có một điện thoại), hai tài khoản **đã là bạn** và đã xong "Trở thành Uiter", cùng ở Phòng UIT.
+- Cả hai **đã qua cổng A**, đứng ngay trong cổng. Cổng đóng lại mỗi lần vào game (bấm E ở bảo vệ để mở), mà mũi tên chỉ đường không nhắc
+  việc đó: đứng ngoài cổng thì lượt thử đo cái cổng chứ không đo lời rủ.
 - A đã hiệu chỉnh độ trễ Piano. Bài để đàn: **Khát Vọng 20**, mức Dễ (khoảng 31 giây). Phải đàn **hết bài** thì B mới có
   nút Vỗ tay.
 - Một người quan sát cầm đồng hồ và phiếu. Nếu được, quay cả hai màn hình.
