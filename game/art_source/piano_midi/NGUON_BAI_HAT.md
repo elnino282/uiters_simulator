@@ -91,3 +91,18 @@ File này do `python tools/piano_song.py sources` sinh ra từ `songs.json`; kh�
 | Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
 | Dòng hiện cho người chơi | YouTube, kênh Sheet Music Boss |
 | File nốt | `avicii_wake_me_up_piano_tuto.mid` (sha256 `3784042f…5756b166`) |
+
+## NƠI NÀY CÓ ANH - SƠN TÙNG M-TP |
+
+| | |
+|---|---|
+| Mã bài | `song_noi_nay_co_anh_son_tung_m_tp` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=ZHffUY0jSI0 ("NƠI NÀY CÓ ANH - SƠN TÙNG M-TP | Piano Easy | Sheet Free") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube SHEET PIANO FREE |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 1:36 đến 2:21 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh SHEET PIANO FREE |
+| File nốt | `noi_nay_co_anh_son_tung_m_tp.mid` (sha256 `abaedcb9…00d4315f`) |
