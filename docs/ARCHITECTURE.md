@@ -66,10 +66,11 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `BasketballWiring`, `PianoWiring`, `FootballWiring`,
 `BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
-`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring` and `OnlineScreensWiring` (`scripts/main/` and
-`scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room screens (auth_info, a refused login, a
-stopped resume, join and create with the display name it keeps), Đăng xuất and Đổi phòng; the shell keeps the
-account's look and the character creator. `ChatWiring` sends
+`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
+`ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
+screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất and
+Đổi phòng; `WardrobeWiring` runs the account's look, character creator, wardrobe saves and milestone rewards; and
+`ShellHudWiring` runs HUD panel visibility, touch UI syncing and display-cutout safe-area layout. `ChatWiring` sends
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
@@ -546,9 +547,10 @@ above the virtual keyboard; `MobilePlatform` (static, no autoload) handles Andro
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
 display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
 `CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`/`Toast`/`InviteCard`/`ClapCard` (`Toast` also tracks
-`ClockPanel.resized`), and minigame HUDs plus `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
+`ClockPanel.resized`), minigame HUDs, `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
 button active during `DEMO` while hiding `%Pad`, without shifting the centered note pad; an anchored chip moves by the inset and keeps
-its current size, so the folded quest chip and the clock's status line keep their own width). `InteractionPrompt` keeps its 19 px visual
+its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
+(keeping lobby, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, teacher bar and Rời lớp inside the safe rect). `InteractionPrompt` keeps its 19 px visual
 bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `PianoMailbox`, and
 `FootballTutorial`'s `SkipDemo` expand action targets to 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
 guard). On Android without `--dev-login`
@@ -557,7 +559,7 @@ layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shel
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
 `BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` (releasing aim and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
-(and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
+(and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts layout and safe area too. `ShellHudWiring` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
 asks a phone held upright to rotate.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,
