@@ -26,6 +26,8 @@ var swing_tick: int = 0
 var swing_total: int = 0
 ## The swing met the shuttle.
 var hit: bool = false
+## The swing began out of breath: its stroke is weak and its recovery slow, whatever it has left by the contact.
+var worn: bool = false
 ## What the swing shows (&"over" or &"under" until contact, then the shot; &"serve"; &"slide", then &"save" when the
 ## slide met the shuttle); the view draws it.
 var move: StringName = &""
@@ -59,6 +61,7 @@ func reset(at: Vector2) -> void:
 	swing_tick = 0
 	swing_total = 0
 	hit = false
+	worn = false
 	move = &""
 	slide_tick = 0
 	slide_total = 0
@@ -123,19 +126,20 @@ func step(keys: int, params: BadmintonParams, low: float, high: float, may_swing
 			jump_buffer = 0
 		else:
 			refused = true
-	if sliding(params):
-		velocity.x = slide_dir * params.slide_speed
-	else:
-		var top := params.run_speed * (params.slide_run_share if slide_tick > 0 else 1.0)
-		velocity.x = move_toward(velocity.x, axis * top, params.run_accel)
-	if slide_tick > 0:
-		if not slid:
-			slide_tick += 1
+	# The tick of the slide counts first: what it says holds for the run, the save and the pose alike.
+	var on_slide := slide_tick > 0
+	if on_slide and not slid:
+		slide_tick += 1
 		if slide_tick > slide_total:
 			slide_tick = 0
 			saved = false
 			move = &""
+	if sliding(params):
+		velocity.x = slide_dir * params.slide_speed
 	else:
+		var top := params.run_speed * (params.slide_run_share if on_slide else 1.0)
+		velocity.x = move_toward(velocity.x, axis * top, params.run_accel)
+	if not on_slide:
 		_step_swing(params, on_floor, may_swing)
 	stamina_idle += 1
 	if stamina_idle >= params.stamina_delay_ticks:
@@ -178,7 +182,8 @@ func _step_swing(params: BadmintonParams, on_floor: bool, may_swing: bool) -> vo
 		swing_buffer = 0
 		swing_tick = 1
 		swing_total = params.windup_ticks + params.active_ticks + params.recover_ticks
-		if tired(params):
+		worn = tired(params)
+		if worn:
 			swing_total += params.tired_recover_ticks
 		spend(params.swing_cost)
 		move = &"over"
@@ -216,6 +221,7 @@ func copy_state_from(source: BadmintonPlayer) -> void:
 	swing_tick = source.swing_tick
 	swing_total = source.swing_total
 	hit = source.hit
+	worn = source.worn
 	move = source.move
 	stamina = source.stamina
 	stamina_idle = source.stamina_idle

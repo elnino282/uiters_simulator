@@ -4,6 +4,8 @@ extends SceneTreeTest
 ## seeds: how long a rally lasts, which strokes are played, how the racket meets the shuttle and how points end.
 ## It also plays two plan-less players against the easy level, one that presses the swing key blindly and one that
 ## swings once as the shuttle comes within reach: the stamina makes the blind one lose.
+## Three one-minded ways to play (dropping at the net, driving from the middle, moving the rival near and far) meet each
+## other: none may be the answer to everything.
 ## The numbers are bounds wide enough for tuning, not targets; docs/BADMINTON.md records the measured values.
 
 const Phase = BadmintonMatch.Phase
@@ -56,6 +58,7 @@ func run_tests() -> void:
 	check(timed.tired * 4 <= blind.tired, "A timed swinger keeps its breath (%d times tired)" % timed.tired)
 	check(timed.points * 2 >= blind.points * 3, "Timing wins more points than blind swinging (%d against %d)" % [timed.points, blind.points])
 	check(blind.whiffs >= timed.whiffs * 3, "Blind swinging is mostly air (%d whiffs against %d)" % [blind.whiffs, timed.whiffs])
+	_policies()
 	check(true, "Ran to the end")
 
 
@@ -120,6 +123,37 @@ func _plain_keys(sim: BadmintonMatch, seat: int, blind: bool) -> int:
 	if rel.length() >= rules.reach_min + 8.0 and rel.length() <= rules.reach_max - 4.0 and rel.x * me.side > -20.0:
 		keys |= BadmintonPlayer.Action.SWING
 	return keys
+
+
+## A computer player of the normal level that plays one way: &"net" waits close and drops, &"mid" only drives, &"far"
+## drops on a deep rival and clears over a near one.
+func _policy(kind: StringName, seat: int, seed_value: int) -> BadmintonAI:
+	var tuning := _level("normal").duplicate() as BadmintonAIParams
+	tuning.drop_rate = {&"net": 2.0, &"mid": 0.0, &"far": 0.5}[kind]
+	tuning.clear_share = 1.0 if kind == &"far" else 0.0
+	var ai := BadmintonAI.new(tuning, seat, seed_value)
+	if kind == &"net":
+		ai._home = BadmintonMatch.NET_X - ai.side * 90.0
+	return ai
+
+
+func _policies() -> void:
+	var wins := {&"net": 0, &"mid": 0, &"far": 0}
+	for pair: Array in [[&"net", &"mid"], [&"net", &"far"], [&"mid", &"far"]]:
+		for game in GAMES * 2:
+			var names: Array = pair if game % 2 == 0 else [pair[1], pair[0]]
+			var sim := BadmintonMatch.new(BadmintonMatch.PARAMS, (game / 2) % 2)
+			var a := _policy(names[0], 0, 700 + game * 11)
+			var b := _policy(names[1], 1, 1700 + game * 11)
+			var count := 0
+			while sim.phase != Phase.FINISHED and count < TICK_CAP:
+				sim.step(a.decide(sim), b.decide(sim))
+				count += 1
+			if sim.winner >= 0:
+				wins[names[sim.winner]] += 1
+	print("policies, wins of %d: %s" % [GAMES * 4, wins])
+	for kind: StringName in wins:
+		check(wins[kind] * 100 <= GAMES * 4 * 80, "Playing only %s is not the answer to everything (%d of %d)" % [kind, wins[kind], GAMES * 4])
 
 
 ## GAMES matches of a plan-less player against the easy level, half on each seat.

@@ -65,7 +65,7 @@
   Tiếng lưới/chuông tăng dần cao độ theo chuỗi ghi điểm; chuỗi 3, 5 và 10 hiện **Nóng tay!** kèm pháo giấy và
   tiếng reo. Vào rổ thì lưới và tiếng lưới trước, chữ khen và "+N" sau 0,12 giây, **Nóng tay!** và tiếng reo sau 0,25
   giây. Bắt đầu ngắm là chữ khen ẩn đi, lửa nằm dưới vòng lực, nên không gì che đường ngắm; tắt tiếng vẫn đọc được.
-- **Giảm chuyển động** (Cài đặt → Minigame → **Bóng đá, Ném bóng: giảm chuyển động**, mặc định tắt): không rung màn, không
+- **Giảm chuyển động** (Cài đặt → Minigame → **Bóng đá, Cầu lông, Ném bóng: giảm chuyển động**, mặc định tắt): không rung màn, không
   pháo giấy, không quay chậm, lửa đứng yên; chữ và điểm vẫn hiện.
 - **Tính điểm** (`ShootoutRules`): vào rổ được 2, hoặc 3 khi ở ngoài vạch; cộng thưởng xếp loại **Hoàn hảo** +2 (không
   chạm vành hay bảng, lọt trong 35 % bán kính vành quanh tâm) hoặc **Bóng sạch** +1 (không chạm vành hay bảng);

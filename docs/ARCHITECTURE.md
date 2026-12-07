@@ -460,15 +460,18 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
-  shared mode menu with Đá ngay and Thử một cú sút. "Bóng đá, Ném bóng: giảm chuyển động" (`SettingsPage.FOOTBALL_REDUCED`) is read
-  when a match or a shootout round starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
+  shared mode menu with Đá ngay and Thử một cú sút. "Bóng đá, Cầu lông, Ném bóng: giảm chuyển động"
+  (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (badminton too) or a shootout round starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
   not send `NOTIFICATION_APPLICATION_FOCUS_OUT`.
   Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
   `football_tutorial_test`, `football_touch_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
   `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen` (plus
-  `BadmintonTouchHud` on touch screens). Against the computer; results reported as `badminton_npc`, stars and the
-  longest rally kept on the device.
+  `BadmintonTouchHud` on touch screens). Within a tick `BadmintonMatch` settles racket, net and floor in the order the
+  shuttle meets them; `forecast()` is that flight with nobody striking, read by the landing mark and the computer.
+  `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
+  Against the computer; results reported as `badminton_npc` (`BadmintonResult` shows the server's answer, or that none
+  came), stars and the longest rally kept on the device.
   Tests: `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test`, `badminton_prototype_test`,
   `badminton_campus_test`, `badminton_touch_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
