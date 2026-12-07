@@ -54,6 +54,33 @@ Số đo máy đấu máy **không** dùng để chốt Dễ / Vừa / Khó. Ở
 Chỉ chỉnh cách máy áp sát hoặc cách giao bóng khi từ hai người trở lên cùng vướng một chỗ. Với móc bóng: giữ số mới
 (`bicycle_wall_rebound`) nếu không ai thấy cú móc yếu đi vô lý; ngược lại đặt bằng `rebound` để trở về như cũ.
 
+### Riêng Lớp học: 3 người mới
+
+Mục tiêu: **ít nhất 2 trong 3 người** tự hiểu cả hai việc của hiệp 2, giơ tay và đoán Đúng/Sai, không cần ai chỉ.
+
+Chuẩn bị: thêm `--class-demo` vào lệnh server ở trên (cả ba buổi hỏi đúng 10 câu như nhau). Mỗi người chơi một buổi riêng,
+cùng **một người quen** ngồi sẵn trong lớp để có lượt của người khác mà đoán. Có người dùng điện thoại thì càng tốt.
+
+1. Đưa người chơi tới trước ghế, chỉ nói: "Bạn vào học một buổi nhé." Không nói gì thêm cho tới màn kết quả.
+2. Câu 6: người quen **không** giơ tay. Câu 7 và 8: người quen giơ tay ngay, câu 7 trả lời sai, câu 8 trả lời đúng. Câu 9 và
+   10: người quen không giơ tay.
+3. Hết buổi, để yên 10 giây xem người chơi có tự bấm **Xem lại** không, rồi hỏi ba câu ở cuối phiếu.
+
+| Quan sát (mỗi người một cột) | Người 1 | Người 2 | Người 3 |
+|---|---|---|---|
+| PC hay điện thoại | | | |
+| Ở sảnh chờ, biết lớp đang chờ gì (tự bấm Vào học ngay hoặc nói ra) | | | |
+| Câu đầu tiên tự giơ tay (6–10, hoặc không) | | | |
+| Câu đầu tiên tự đoán Đúng/Sai (7–8, hoặc không) | | | |
+| Bấm 1 hoặc 2 vì tưởng đang chọn đáp án A, B | | | |
+| Tự bấm Xem lại câu hụt | | | |
+| Hỏi "lúc bạn khác trả lời thì bạn làm gì?" (nguyên văn) | | | |
+| Hỏi "bạn được +100 vì sao?" (nguyên văn) | | | |
+| Hỏi "câu nào khó hiểu hoặc thấy đáp án sai?" (nguyên văn) | | | |
+
+**Đạt** khi một người vừa tự giơ tay vừa tự đoán ít nhất một lần, và trả lời được câu "lúc bạn khác trả lời thì bạn làm gì".
+Dưới 2 người đạt thì sửa dòng vai và nút đoán trước, chưa thêm gì mới.
+
 ## Lấy số liệu
 
 ```bash

@@ -37,7 +37,7 @@ class CheckQuestionsTest(unittest.TestCase):
     def test_sample_bank_size(self) -> None:
         errors, count = tool.check_all()
         self.assertEqual(errors, [])
-        self.assertEqual(count, 66)
+        self.assertEqual(count, 67)
 
     def test_good_file(self) -> None:
         self.assertEqual(errors_of(good_file()), [])
@@ -61,7 +61,8 @@ class CheckQuestionsTest(unittest.TestCase):
 
         cases = {
             "id pattern": broken(id="q_db_001"),
-            "kind": broken(kind="clip"),
+            "kind": broken(kind="rebus"),
+            "clip without its clip": broken(kind="clip"),
             "empty text": broken(text="  "),
             "long text": broken(text="x" * (tool.MAX_TEXT + 1)),
             "three choices": broken(choices=["a", "b", "c"]),
@@ -71,12 +72,55 @@ class CheckQuestionsTest(unittest.TestCase):
             "answer type": broken(answer="2"),
             "answer bool": broken(answer=True),
             "note type": broken(note=3),
+            "why type": broken(why=3),
+            "long why": broken(why="x" * (tool.MAX_WHY + 1)),
+            "two-line why": broken(why="a\nb"),
         }
         for name, data in cases.items():
             self.assertTrue(errors_of(data), name)
         twice = good_file()
         twice["questions"].append(dict(twice["questions"][0]))
         self.assertTrue(errors_of(twice), "id used twice")
+
+    def test_demo_lesson(self) -> None:
+        ids = [f"q_{'uit' if index == 0 else 'net'}_{index:03d}" for index in range(tool.DEMO_SIZE)]
+        bank = {qid: {"id": qid, "why": "Vì thế."} for qid in ids}
+
+        def errors(questions: list[str], known: dict[str, dict] = bank) -> list[str]:
+            return tool.check_demo(json.dumps({"format": 1, "questions": questions}), known)
+
+        self.assertEqual(errors(ids), [])
+        self.assertTrue(tool.check_demo("{", bank), "not JSON")
+        self.assertTrue(errors(ids[:-1]), "too few")
+        self.assertTrue(errors(ids[:-1] + ids[:1]), "twice")
+        self.assertTrue(errors(ids[:-1] + ["q_net_999"]), "unknown")
+        self.assertTrue(errors(ids[::-1]), "does not open with UIT life")
+        self.assertTrue(errors(ids, {**bank, ids[3]: {"id": ids[3]}}), "no why")
+
+        def clip_at(*places: int) -> dict[str, dict]:
+            return {**bank, **{ids[place]: dict(bank[ids[place]], kind="clip") for place in places}}
+
+        self.assertEqual(errors(ids, clip_at(4)), [])
+        self.assertTrue(errors(ids, clip_at(5)), "a clip in round 2")
+        self.assertTrue(errors(ids, clip_at(1, 2)), "two clips")
+
+    def test_clip(self) -> None:
+        def clip(numbers: list[object], target: object) -> dict:
+            return {"kind": "binary_search", "numbers": numbers, "target": target}
+
+        row = [3, 8, 12, 19, 25, 31, 40]
+        self.assertEqual(tool.clip_answer(clip(row, 31)), "Bên phải")
+        self.assertEqual(tool.clip_answer(clip(row, 8)), "Bên trái")
+        self.assertEqual(tool.clip_answer(clip(row, 3)), "Bên trái")
+        for name, bad in {"found at once": clip(row, 19), "not in the row": clip(row, 20), "not rising": clip(row[::-1], 31),
+                          "short": clip([1, 2, 3], 1), "text": clip([1, 2, 3, 4, "5"], 5), "none": None,
+                          "too many looks": clip(list(range(1, 10)), 9), "kind": dict(clip(row, 31), kind="sort")}.items():
+            self.assertIsNone(tool.clip_answer(bad), name)
+        good = good_file()
+        good["questions"][0].update(kind="clip", clip=clip(row, 31), choices=["Bên trái", "Bên phải", "a", "b"], answer=1)
+        self.assertEqual(errors_of(good), [])
+        good["questions"][0]["answer"] = 0
+        self.assertTrue(errors_of(good), "not the clip's answer")
 
 
 if __name__ == "__main__":

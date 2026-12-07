@@ -28,6 +28,8 @@ var params: ClassParams = PARAMS
 var rng := RandomNumberGenerator.new()
 ## Where finished lessons are saved (NetServer sets it); without it nothing is saved.
 var scores: ServerScores
+## Every lesson asks the demo set (--class-demo, NetServer sets it).
+var demo: bool = false
 var _bank: QuestionBank
 ## Room code → its classroom.
 var _sessions: Dictionary[String, ClassSession] = {}
@@ -138,6 +140,8 @@ func _open(code: String) -> ClassSession:
 		classroom.avatar_of = avatar_of
 		classroom.on_result = _save_lesson
 		classroom.teacher_lines = TEACHER
+		if demo:
+			classroom.fixed_lesson = _bank.demo_lesson()
 		_sessions[code] = classroom
 	return _sessions[code]
 

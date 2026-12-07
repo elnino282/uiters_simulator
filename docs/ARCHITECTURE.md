@@ -83,8 +83,8 @@ online, so nothing pauses the tree.
 **Levels.** A level is a hand-owned scene with a `LevelFacade` child (`scripts/world/level_facade.gd`) at its root.
 The facade is the only thing the shell reads: `level_id`, `player`, `detector`, `hint_sensor`, `locations`, `npcs`,
 `gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `spawns` (`Marker2D` children named by spawn ID),
-`exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd` and `decorations`. Optional entries stay
-empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
+`exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd`, `projector`, `lesson_sign` and `decorations`.
+Optional entries stay empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
 entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` rebinds the simulation. `LevelLinks`
 (`scripts/gameplay/level_links.gd`) records every connection to the bound level so the next bind undoes them first.
 
@@ -504,7 +504,11 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `data/minigames/classroom/questions/<subject>.json`, `ClassBot`s). `NetClassroom` carries it; `ClassroomWiring`
   seats the player and drives `ClassroomScreen` and the level's `ClassroomCrowd`. Lessons are saved as scores; the
   week's summed board names the Thủ khoa. After a press the screen says Đang gửi until the session's `heard`; back from a
-  hidden tab it asks for the state and takes the server's countdown.
+  hidden tab it asks for the state and takes the server's countdown. The room's `state` follows every question, so someone
+  who comes late reads where the lesson is. `--class-demo` (`NetConfig.class_demo`) makes every lesson the fixed set of
+  `data/minigames/classroom/demo_lesson.json` (`ClassSession.fixed_lesson`). A projector question (`kind: clip`) carries a
+  `ProjectorClip`, a pure description of its two beats; `state.screen` says which beat is on and how old it is, and a
+  `ProjectorView` draws it on the room's screen and in the HUD. The T1 hallway's `lesson_sign` follows `state.phase` only.
   Tests: `classroom_room_test`, `classroom_core_test`, `classroom_session_test`, `classroom_online_test`,
   `classroom_scores_test`, `classroom_round2_test`, `classroom_events_test`, `classroom_regression_test`.
 

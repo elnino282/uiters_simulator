@@ -132,7 +132,7 @@ mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ;
 
 **Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
 (2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Toàn, câu vàng, điểm danh, bục,
-sổ điểm, bảng tuần, danh hiệu Thủ khoa. 66 câu hỏi, 7 môn. C5 (hiệp 3) đã bỏ. Chưa làm: C8 (màn chiếu clip), C9 (ngân
+sổ điểm, bảng tuần, danh hiệu Thủ khoa, xem lại câu hụt. 67 câu hỏi, 7 môn, trong đó một câu màn chiếu hai nhịp; hành lang hiện "Lớp đang học"; cờ server `--class-demo` cho mọi buổi dùng bộ 10 câu demo. C5 (hiệp 3) đã bỏ. Chưa làm: phần còn lại của C8 (thêm câu clip, câu bắt chữ), C9 (ngân
 hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 14.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
@@ -184,7 +184,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); art đã duyệt |
 | TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G, tầng 1 chưa mở | Đã dựng, art đã duyệt; tầng 1 chờ dữ liệu khảo sát |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; minigame bida, bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
-| C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8, C9 chưa làm |
+| C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) đã sẵn, còn chờ Google OAuth Android |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
@@ -236,8 +236,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
    thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2); Tòa A tầng 3 và Tòa B tầng 1 cần video đi bộ hoặc ảnh khảo sát như Tòa A. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
-4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; kiểm 6 câu về UIT
-   (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
+4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; chơi thử với 3 người mới
+   ([PLAYTEST.md](PLAYTEST.md), mục Riêng Lớp học); kiểm 6 câu về UIT (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).

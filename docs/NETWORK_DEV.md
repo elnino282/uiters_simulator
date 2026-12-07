@@ -100,7 +100,8 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 ```
 
 It prints `NetServer: listening on port 9080 (dev login on)`. Drop `--dev-login` to allow Google sign-in only (desktop
-windows then cannot log in). Stop it with Ctrl+C.
+windows then cannot log in). `--class-demo` makes every classroom lesson ask the ten questions of
+`data/minigames/classroom/demo_lesson.json` (also in a release build). Stop it with Ctrl+C.
 
 ## 2. Run two clients
 

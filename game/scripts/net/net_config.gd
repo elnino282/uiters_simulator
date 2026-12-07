@@ -90,6 +90,11 @@ static func event_now(args: PackedStringArray, is_release: bool = OS.has_feature
 	return &"" if is_release else StringName(_arg(args, "--event-now"))
 
 
+## `--class-demo`: every lesson of the classroom asks the demo set (data/minigames/classroom/demo_lesson.json).
+static func class_demo(args: PackedStringArray) -> bool:
+	return args.has("--class-demo")
+
+
 ## `--port <n>` / `--port=<n>` in `args`, else DEFAULT_PORT. A value outside 1…65535 is ignored.
 static func pick_port(args: PackedStringArray) -> int:
 	var value := _arg(args, "--port")

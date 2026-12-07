@@ -20,6 +20,7 @@ func run_tests() -> void:
 	_test_draw()
 	_test_lesson()
 	_test_bots()
+	_test_clip()
 
 
 func _test_rules() -> void:
@@ -89,12 +90,12 @@ func _test_bank() -> void:
 	for subject in SCHEDULE.bank_subjects():
 		var questions := bank.questions(subject)
 		total += questions.size()
-		ok = ok and questions.size() == (6 if subject == &"uit" else 10)
+		ok = ok and questions.size() == {&"uit": 6, &"dsa": 11}.get(subject, 10)
 		for question in questions:
-			ok = ok and question.subject == subject and question.kind == &"text" and question.choices.size() == 4 \
+			ok = ok and question.subject == subject and question.kind == (&"clip" if question.id == &"q_dsa_011" else &"text") and question.choices.size() == 4 \
 					and question.answer >= 0 and question.answer < 4
-	check_eq(total, 66, "66 sample questions: 10 for each taught subject and 6 about UIT life")
-	check(ok, "10 per subject and 6 of UIT life, each with four answers and a right one")
+	check_eq(total, 67, "67 sample questions: 10 for each taught subject, 6 about UIT life and the projector's")
+	check(ok, "10 per subject (11 with the projector's), 6 of UIT life, each with four answers and a right one")
 	var net := bank.questions(&"net")[0]
 	check(net.id == &"q_net_001" and net.choices[net.answer] == "443", "q_net_001: HTTPS uses port 443")
 	var rng := RandomNumberGenerator.new()
@@ -106,6 +107,13 @@ func _test_bank() -> void:
 				"A shuffled copy keeps the same answers and the right one (%d)" % i)
 		moved = moved or copy.answer != net.answer
 	check(moved and net.choices[net.answer] == "443", "Shuffling moves the right answer and leaves the original alone")
+	var demo := bank.demo_lesson()
+	check(demo.size() == 10 and demo[0].id == &"q_uit_004" and demo.all(func(q: ClassQuestion) -> bool: return not q.why.is_empty()),
+			"The demo lesson: ten questions in order, UIT life first, each with its why")
+	var clips := demo.filter(func(q: ClassQuestion) -> bool: return not q.clip.is_empty())
+	check(clips.size() == 1 and demo.find(clips[0]) == 4 and clips[0].shuffled(rng).clip == clips[0].clip, "One of them, the fifth, is the projector's")
+	check(not demo.is_empty() and demo[0].shuffled(rng).why == demo[0].why, "A shuffled copy keeps its why")
+	check(bank.demo_lesson("res://no_such_file.json").is_empty(), "No file, no demo lesson")
 
 
 func _good_entry() -> Dictionary:
@@ -125,7 +133,9 @@ func _test_bad_files() -> void:
 	check(QuestionBank.parse(_file([_good_entry(), _good_entry()]), &"net").is_empty(), "A repeated ID is refused")
 	var broken := {
 		"id": {"id": "q_db_001"},
-		"kind": {"kind": "clip"},
+		"kind": {"kind": "rebus"},
+		"clip": {"kind": "clip"},
+		"clip answer": {"kind": "clip", "choices": ["Bên trái", "Bên phải", "a", "b"], "answer": 0, "clip": CLIP},
 		"text": {"text": " "},
 		"long text": {"text": "x".repeat(QuestionBank.MAX_TEXT + 1)},
 		"three answers": {"choices": ["a", "b", "c"]},
@@ -134,6 +144,7 @@ func _test_bad_files() -> void:
 		"answer 4": {"answer": 4},
 		"answer 1.5": {"answer": 1.5},
 		"answer text": {"answer": "2"},
+		"long why": {"why": "x".repeat(QuestionBank.MAX_WHY + 1)},
 	}
 	for name: String in broken:
 		var entry := _good_entry()
@@ -228,3 +239,30 @@ func _test_bots() -> void:
 	for i in 500:
 		misses += 1 if ClassBot.new(ClassBot.Persona.NERD, PARAMS, i).misses_roll_call() else 0
 	check_eq(misses, 0, "A nerd never misses the roll call")
+
+
+const CLIP := {"kind": "binary_search", "numbers": [3, 8, 12, 19, 25, 31, 40], "target": 31}
+
+
+## The projector question (C8): its steps, its answer and its pictures.
+func _test_clip() -> void:
+	check(ProjectorClip.is_valid(CLIP) and ProjectorClip.is_valid(JSON.parse_string(JSON.stringify(CLIP))), "A clip, also from JSON")
+	for bad: Variant in [null, {}, {"kind": "sort", "numbers": CLIP.numbers, "target": 31}, CLIP.merged({"target": 19}, true), CLIP.merged({"target": 20}, true),
+			CLIP.merged({"target": "31"}, true), CLIP.merged({"numbers": [5, 4, 3, 2, 1], "target": 1}, true), CLIP.merged({"numbers": [1, 2, 3], "target": 1}, true),
+			CLIP.merged({"numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9], "target": 9}, true)]:
+		check(not ProjectorClip.is_valid(bad), "Not a clip: %s" % [bad])
+	check_eq(ProjectorClip.steps(CLIP), [{"low": 0, "high": 6, "mid": 3}, {"low": 4, "high": 6, "mid": 5}], "The search looks at 19, then 31")
+	check(ProjectorClip.answer(CLIP) == ProjectorClip.RIGHT and ProjectorClip.answer(CLIP.merged({"target": 8}, true)) == ProjectorClip.LEFT, "Its answer is a side")
+	var start := ProjectorClip.frame(CLIP, 1, 0)
+	check(start.shown == 1 and start.at < 0.0 and start.mid == -1, "Beat 1 begins with one number and no pointer")
+	var stop := ProjectorClip.frame(CLIP, 1, ProjectorClip.length_ms(CLIP, 1))
+	check(stop.shown == 7 and stop.mid == 3 and stop.low == 0 and stop.high == 6 and not stop.found, "and stops on the middle, the whole row in play")
+	check_eq(ProjectorClip.frame(CLIP, 1, ProjectorClip.END_MS), stop, "where it stays")
+	var params := load("res://data/minigames/classroom/classroom.tres") as ClassParams
+	check(ProjectorClip.length_ms(CLIP, 1) < params.read_ms and ProjectorClip.length_ms(CLIP, 2) < params.clip_reveal_ms, "Both beats fit their time")
+	for t in range(0, ProjectorClip.length_ms(CLIP, 1) + 400, 100):
+		var picture := ProjectorClip.frame(CLIP, 1, t)
+		check(picture.low == 0 and picture.high == 6 and not picture.found, "Beat 1 never gives the answer away (%d ms)" % t)
+	check_eq(ProjectorClip.frame(CLIP, 2, 0).low, 4, "Beat 2 drops the left half")
+	var done := ProjectorClip.frame(CLIP, 2, ProjectorClip.END_MS)
+	check(done.found and done.mid == 5 and done.caption == "Thấy số 31! Chỉ nhìn 2 trong 7 số.", "and finds the number")

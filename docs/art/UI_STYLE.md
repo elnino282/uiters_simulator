@@ -615,8 +615,24 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Lớp học, chip:** "Hiệp 1 · Bấm đáp án" (không ghi "1/3" khi buổi học mới có một hiệp).
 - **Lớp học, câu hỏi:** bậc Tiêu đề (32) khi câu vừa hai dòng trong 566 px, nếu không thì bậc Chữ đậm (16). Không
   dùng cỡ 24.
-- **Lớp học, sảnh chờ:** nút "Vào học ngay" dưới đồng hồ; sau khi bấm đổi thành "Đã sẵn sàng" và khóa, dòng dưới ghi
-  "x/y bạn sẵn sàng" khi có hơn một người thật.
+- **Lớp học, sảnh chờ:** một câu thay đồng hồ, "x/y bạn sẵn sàng · tự mở sau n giây" (bậc Chữ đậm), dòng phụ "x bạn thật ·
+  y bạn NPC sẽ vào cho đủ 12", rồi nút "Vào học ngay"; sau khi bấm đổi thành "Đã sẵn sàng" và khóa.
+- **Lớp học, vào muộn:** cùng bảng, câu "Đang học câu x/y · bạn vào buổi sau", nút "Xem lớp" (`OnlinePrimary`) trên "Ra sảnh"
+  (`OnlineButton`). "Xem lớp" thu bảng thành một thanh ở (8, 8): chip câu đó và nút "Ra sảnh".
+- **Lớp học, dòng vai (hiệp 2):** dải nền `#e5ac69` chữ `#222034` (`OnlineSubheading`) cuối khung câu hỏi, chỉ ở lượt trả lời,
+  lượt đoán và lúc chuyển lượt.
+- **Lớp học, lượt đoán:** bốn đáp án chỉ để đọc: nền `#eee5cf`, chữ `#222034`, hình giữ màu ô, không có số phím; dời lên y 160.
+  Hai nút đoán ở (30, 258) và (330, 258), rộng bằng ô đáp án, cao 46: "1 · Đúng" nền `#527a49`, "2 · Sai" nền `#914b4b`, chữ
+  `#eee5cf` (cảm ứng bỏ số). Nút không chọn đổi sang màu ô bị khóa.
+- **Lớp học, lật đáp án:** dòng "Vì sao: …" dưới đáp án. Hiệp 2 có chip "Bạn đoán đúng · +100" nền `#e5ac69` hoặc "Bạn đoán sai"
+  nền `#c7c7b3`, cùng hàng với tỉ lệ cả lớp đoán.
+- **Lớp học, xem lại:** nút "Xem lại N câu hụt" ở (382, 262) dưới bảng xếp hạng của màn kết quả; mở panel 440 px ở (100, 14),
+  mỗi câu có câu hỏi, "Bạn chọn: …", chip "Đáp án: …" nền `#e5ac69`, "Vì sao: …"; nút "Xong" cuối panel. Không có đồng hồ.
+
+- **Lớp học, câu màn chiếu:** trong khung câu hỏi (câu hỏi ở bậc Chữ đậm), dải 70 px nền `#222034` thay dòng gợi ý: một dòng
+  chữ `#eee5cf`, hàng ô số nền `#eee5cf` chữ `#222034`, con trỏ tam giác `#c46c56` bên dưới. Ô con trỏ đang đứng `#e5ac69`, ô bị
+  loại nền `#3f3f55` chữ `#9b9c91`, ô tìm thấy `#527a49`. Màn chiếu trong phòng dùng cùng màu, không có chữ.
+- **Lớp học, hành lang:** nhãn giấy `UiTagLabel` "Lớp đang học" trên cửa CLC, chỉ hiện khi buổi đang chạy.
 
 ### Sổ điểm, kết quả, Thủ khoa (C7)
 

@@ -42,6 +42,8 @@ func run_tests() -> void:
 	_test_deadlines()
 	_test_late_presses()
 	_test_watchers_do_not_keep_a_lesson()
+	_test_fixed_lesson_and_missed()
+	_test_projector_question()
 
 
 ## A session of round 1 only (the C3 tests), or of the whole lesson.
@@ -345,13 +347,16 @@ func _test_round2() -> void:
 	check_eq(session.phase, ClassSession.Phase.PASS, "A wrong first answer passes the turn")
 	var passed := _last(B, &"pass")
 	check(passed.name == "Lan" and passed.next == "Huy" and passed.me_next == true and _last(A, &"pass").me_next == false
-			and int(passed.guessed) == 1, "Both are told A was wrong and B is next")
+			and _last(A, &"pass").my_guesses.is_empty(), "Both are told A was wrong and B is next")
+	check(passed.my_guesses.size() == 1 and passed.my_guesses[0].correct == false and int(passed.my_guesses[0].points) == 0,
+			"and B that its guess was wrong")
 	now += 400 + PARAMS.r2_pass_ms
 	session.tick(now)
 	check(session.phase == ClassSession.Phase.TURN and _last(B, &"turn").me == true and int(_last(B, &"turn").order) == 2, "After the pause it is B's turn")
 	session.guess(A, 8, 2, true, now + 100)
 	session.answer(B, 8, session.current_question().answer, now + 900)
 	check(int(_last(B, &"reveal").points) == 700 and int(_last(A, &"reveal").points) == -300 + 100, "Second hand right: +700; A lost 300 and won 100 on its guess")
+	check_eq(_last(A, &"reveal").my_guesses, [{"order": 2, "right": true, "correct": true, "points": 100}], "The reveal tells A its guess apart")
 	check(_last(A, &"reveal").turns.size() == 2 and _last(A, &"reveal").turns[0].correct == false and _last(A, &"reveal").turns[1].correct == true
 			and int(_last(B, &"reveal").my_turn) == 2, "The reveal tells both turns")
 	now = _next(session, now + 900)
@@ -562,3 +567,108 @@ func _test_watchers_do_not_keep_a_lesson() -> void:
 	session.stand(B, now + 300)
 	check(session.phase == ClassSession.Phase.LOBBY and session.state()["real"] == 1 and session.state()["ends_in_ms"] == PARAMS.lobby_ms,
 			"The players of the lesson left: it ends, and the one who watched gets a new lobby")
+
+
+## The demo set: its questions in order; the room hears which question is on; the result carries what each player missed
+## (wrong answers first, then unanswered ones, two at most) and the reveals say why.
+func _test_fixed_lesson_and_missed() -> void:
+	var session := _new_session()
+	for id in 5:
+		var question := ClassQuestion.new()
+		question.id = StringName("q_test_%03d" % id)
+		question.text = "Câu %d" % (id + 1)
+		question.choices = PackedStringArray(["a%d" % id, "b%d" % id, "c%d" % id, "d%d" % id])
+		question.why = "Vì %d" % (id + 1)
+		session.fixed_lesson.append(question)
+	session.sit(A, "Lan", 3, 0)
+	session.sit(B, "Huy", 4, 0)
+	session.tick(PARAMS.lobby_ms)
+	var now := PARAMS.lobby_ms
+	for number in range(1, 6):
+		check(_last(A, &"question").text == "Câu %d" % number and int(_last(WATCHER, &"state").question) == number,
+				"Question %d of the set, and the room knows" % number)
+		now += PARAMS.read_ms
+		session.tick(now)
+		var right := session.current_question().answer
+		# A: question 1 unanswered, 2 right, 3 wrong, the others unanswered. B: all right.
+		session.answer(B, number, right, now + 10)
+		if number in [2, 3]:
+			session.answer(A, number, right if number == 2 else (right + 1) % 4, now + 10)
+		now += PARAMS.r1_answer_ms
+		session.tick(now)
+		check_eq(_last(A, &"reveal").why, "Vì %d" % number, "The reveal says why")
+		now += PARAMS.reveal_ms
+		session.tick(now)
+		now += PARAMS.board_ms
+		session.tick(now)
+	var missed: Array = _last(A, &"result").missed
+	check(missed.size() == 2 and int(missed[0].number) == 3 and int(missed[1].number) == 1, "A missed question 3 (wrong, first) and question 1")
+	check(missed[0].answer == "a2" and missed[0].mine != "" and missed[0].mine != "a2" and missed[1].mine == "" and missed[1].why == "Vì 1",
+			"with the right answer, A's own and why")
+	check(_last(B, &"result").missed.is_empty(), "B missed none")
+
+
+## The projector question (C8): asked in round 1 and never golden, wherever it was drawn; the room's state carries its clip
+## and beat, only while it is on; its reveal stays longer.
+func _test_projector_question() -> void:
+	var clip := {"kind": "binary_search", "numbers": [3, 8, 12, 19, 25, 31, 40], "target": 31}
+	for place: int in [1, 8]:
+		for rng_seed in range(1, 21):
+			var session := _new_session(2)
+			session._params.golden_chance = 1.0
+			session._rng.seed = rng_seed
+			for id in 10:
+				var question := ClassQuestion.new()
+				question.id = StringName("q_test_%03d" % id)
+				question.text = "Câu %d" % id
+				question.choices = PackedStringArray(["Bên trái", "Bên phải", "c", "d"])
+				question.answer = 1
+				question.clip = clip if id == place else {}
+				session.fixed_lesson.append(question)
+			session.sit(A, "Lan", 3, 0)
+			session.tick(PARAMS.lobby_ms)
+			var at := range(10).filter(func(i: int) -> bool: return not session._questions[i].clip.is_empty())
+			check(at == [1 if place == 1 else 4] and session._golden_index >= 1 and session._golden_index != at[0],
+					"Drawn %d (seed %d): asked in round 1, and another question is golden" % [place, rng_seed])
+			var ids := {}
+			for question in session._questions:
+				ids[question.id] = true
+			check_eq(ids.size(), 10, "No question is lost")
+	var session := _new_session()
+	session._params.golden_chance = 0.0
+	for id in 5:
+		var question := ClassQuestion.new()
+		question.id = StringName("q_test_%03d" % id)
+		question.choices = PackedStringArray(["Bên trái", "Bên phải", "c", "d"])
+		question.answer = 1
+		question.clip = clip if id == 1 else {}
+		session.fixed_lesson.append(question)
+	session.sit(A, "Lan", 3, 0)
+	session.tick(PARAMS.lobby_ms)
+	var now := PARAMS.lobby_ms
+	check(_last(A, &"question").clip.is_empty() and session.state().screen.is_empty(), "An ordinary question: the projector is off")
+	now += PARAMS.read_ms
+	session.tick(now)
+	for step: int in [PARAMS.r1_answer_ms, PARAMS.reveal_ms, PARAMS.board_ms]:
+		now += step
+		session.tick(now)
+	check_eq(_last(A, &"question").clip, clip, "The projector question carries its clip")
+	check_eq(_last(WATCHER, &"state").screen, {"beat": 1, "clip": clip, "age_ms": 0}, "The room sees beat 1")
+	session.tick(now + 700)
+	check_eq(session.state().screen.age_ms, 700, "whoever walks in later joins it where it is")
+	now += PARAMS.read_ms
+	session.tick(now)
+	check_eq(session.state().screen.beat, 1, "Beat 1 stays while the class answers")
+	now += PARAMS.r1_answer_ms
+	session.tick(now)
+	check(session.phase == ClassSession.Phase.REVEAL and _last(WATCHER, &"state").screen == {"beat": 2, "clip": clip, "age_ms": 0}, "The reveal plays beat 2")
+	session.tick(now + PARAMS.clip_reveal_ms - 1)
+	check_eq(session.phase, ClassSession.Phase.REVEAL, "for its own, longer time")
+	now += PARAMS.clip_reveal_ms
+	session.tick(now)
+	check_eq(session.phase, ClassSession.Phase.BOARD, "then the board")
+	now += PARAMS.board_ms
+	session.tick(now)
+	check(_last(WATCHER, &"state").screen.is_empty() and int(_last(WATCHER, &"state").question) == 3, "The next question turns it off")
+	session.stand(A, now)
+	check(session.state().screen.is_empty(), "and so does an empty class")
