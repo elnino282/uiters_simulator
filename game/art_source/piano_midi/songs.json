@@ -67,7 +67,7 @@
     {
       "id": "song_see_you_again",
       "title": "See You Again",
-      "composer": "Chưa rõ",
+      "composer": "Wiz Khalifa, Charlie Puth",
       "midi": "see_you_again.mid",
       "melody_tracks": [1],
       "backing_tracks": [2],
@@ -83,8 +83,8 @@
     },
     {
       "id": "song_avicii_wake_me_up_piano_tuto",
-      "title": "Avicii - Wake Me Up - Piano Tuto",
-      "composer": "Chưa rõ",
+      "title": "Wake Me Up",
+      "composer": "Avicii",
       "midi": "avicii_wake_me_up_piano_tuto.mid",
       "melody_tracks": [1],
       "backing_tracks": [2],
@@ -100,8 +100,8 @@
     },
     {
       "id": "song_noi_nay_co_anh_son_tung_m_tp",
-      "title": "NƠI NÀY CÓ ANH - SƠN TÙNG M-TP |",
-      "composer": "Chưa rõ",
+      "title": "Nơi Này Có Anh",
+      "composer": "Sơn Tùng M-TP",
       "midi": "noi_nay_co_anh_son_tung_m_tp.mid",
       "melody_tracks": [1],
       "backing_tracks": [2],
