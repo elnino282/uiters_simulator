@@ -2,6 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/scores_test.gd
 ## G6b, PD-047/048: Ném bóng scores live on the server. The Vietnam week (Monday 00:00, UTC+7); AccountStore schema 3
 ## (scores, migrated from a schema 2 file): best scores, one leaderboard row per player, ranks, the week filter.
+## A round the database cannot write is answered as not saved, with no signal, item or ĐRL, and the result screens keep
+## saying so over their leaderboard.
 ## ServerScores with real clients: no round, a round opened away from the court, a summary sent too early, impossible
 ## numbers and Luyện tập are refused; an accepted round is saved with its record and rank; the leaderboard (top, own
 ## row, "Đang xem"); 20 makes give the headband once, and the headband may then be worn. The shell online: the court
@@ -24,7 +26,9 @@ func run_tests() -> void:
 	_test_week()
 	_test_store()
 	await _test_rival_line()
+	await _test_refused_line()
 	await _test_server()
+	await _test_failed_insert()
 	await _test_shell()
 	for path in [V2_DB, TEST_SETTINGS]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -62,6 +66,34 @@ func _test_rival_line() -> void:
 		view.call(&"show_board", board)
 		check(not status.visible, "%s hides it when no friend is ahead" % view.name)
 		board["rival"] = {"name": "Nguyễn Thị Bảo Ngọc", "score": 52}
+		view.queue_free()
+		await ticks(1)
+
+
+## A round that was not saved says why, also once the leaderboard is in; the piano takes back its unlocked headphones.
+func _test_refused_line() -> void:
+	var rows: Array = []
+	for rank in 5:
+		rows.append({"rank": rank + 1, "name": "Người chơi %d" % rank, "score": 90 - rank, "mine": false})
+	var period := {"top": rows, "own": {"rank": 9, "score": 40}}
+	var full := {"week": period, "all": period, "best": 40, "rival": {"name": "Bảo Ngọc", "score": 52}}
+	var none := {"top": [], "own": {"rank": 0, "score": -1}}
+	for path: String in ["res://scenes/minigames/basketball/shootout_result.tscn", "res://scenes/minigames/piano/piano_result.tscn"]:
+		var view := (load(path) as PackedScene).instantiate() as Control
+		root.add_child(view)
+		await ticks(2)
+		if view is PianoResult:
+			(view as PianoResult).show_summary("Ode to Joy", "Dễ", {"letter": "S", "score": 900, "accuracy": 1.0, "max_combo": 9,
+					"perfect": 9, "good": 0, "miss": 0}, false, false, true)
+		view.call(&"show_saved", {"saved": false, "reason": ServerScores.Refusal.NOT_SAVED})
+		var status := view.find_child("Status", true, false) as Label
+		for board: Dictionary in [{}, full, {"week": none, "all": none, "best": -1}]:
+			view.call(&"show_board", board)
+			await ticks(2)
+			check(status.visible and status.text == "Không lưu: máy chủ bị lỗi", "%s says the round was not saved (%s)" % [view.name, status.text])
+			check((status.get_parent_control().get_global_rect().grow(1.0)).encloses(status.get_global_rect()), "%s keeps it inside its board" % view.name)
+		if view is PianoResult:
+			check_eq((view.get_node("%Unlock") as Label).text, PianoResult.LOCKED, "The headphones did not come")
 		view.queue_free()
 		await ticks(1)
 
@@ -253,6 +285,58 @@ func _test_server() -> void:
 	check(str(b_board.get("rival", {}).get("name", "")) == "Minh Khoa" and int(b_board.rival.score) > int(b_board.best), "The board names A, the friend ahead of B (%s)" % [b_board.get("rival")])
 	check_eq(BoardRival.text(b_board), BoardRival.FORMAT % [int(b_board.rival.score) - int(b_board.best), "Minh Khoa"], "and the line says how many points are left")
 	NetTestSupport.cleanup(server, [a, b])
+	await ticks(2)
+
+
+## The INSERT fails (a trigger aborts it, as a full or locked disk would): nothing says the round was saved.
+func _test_failed_insert() -> void:
+	var server := NetTestSupport.start_server(self)
+	var now := [MONDAY + 3600]
+	server.scores.clock = func() -> int: return now[0]
+	var a: Dictionary = NetTestSupport.make_client(self, "A")
+	var net := a.net as NetClient
+	net.connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net.is_online()) and await NetTestSupport.login(self, a, "Minh Khoa"), "A client logs in")
+	net.join("Minh Khoa", RoomRules.PUBLIC_CODE)
+	var peer := net.api.get_unique_id()
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return server.lobby.room(RoomRules.PUBLIC_CODE) != null and server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer) != null), "and is in the room")
+	_stand(server, a, peer, COURT_AT)
+	await ticks(5)
+	var account := server.login.account_of(peer)
+	var drl := server.accounts.drl_total(account)
+	var answers := record(net.round_result)
+	var saved := record(server.scores.round_saved)
+	var recorded := record(server.scores.round_recorded)
+	var lessons := record(server.classroom.lesson_saved)
+	var lesson := {"subject": "net", "score": 3000, "correct": 5, "total": 5, "rank": 1, "count": 12, "passed": true}
+	check(server.accounts._exec("CREATE TRIGGER no_scores BEFORE INSERT ON scores BEGIN SELECT RAISE(ABORT, 'test'); END"), "The database refuses new scores")
+	check_eq(server.accounts.add_score(account, GAME, 1, 0.5, "{}", now[0]), 0, "add_score answers 0")
+
+	# 20 makes would earn the headband.
+	net.open_round(GAME, COURT)
+	await ticks(10)
+	now[0] += 62
+	net.finish_round(GAME, _summary(20, 30, 60))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 1), "The round is answered")
+	check_eq(answers[0][0] if not answers.is_empty() else {}, {"game": GAME, "saved": false, "reason": float(ServerScores.Refusal.NOT_SAVED)}, "as not saved, with the reason")
+	check_eq(server.classroom._save_lesson(peer, lesson), {"saved": false}, "A lesson is not saved either")
+	check(saved.is_empty() and recorded.is_empty() and lessons.is_empty(), "Nothing says a round was saved")
+	check(not server.progress.state_of(peer).items.has(&"item_headband"), "No headband")
+	check_eq(server.accounts.drl_total(account), drl, "No ĐRL")
+	check_eq(server.accounts.best_score(account, GAME), -1, "No row")
+
+	# The database is back: the next round is saved as usual.
+	server.accounts._exec("DROP TRIGGER no_scores")
+	net.open_round(GAME, COURT)
+	await ticks(10)
+	now[0] += 62
+	net.finish_round(GAME, _summary(20, 30, 60))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 2) and answers[1][0].saved
+			and answers[1][0].items == ["item_headband"], "The next round is saved, with the headband")
+	check(bool(server.classroom._save_lesson(peer, lesson).saved), "and so is a lesson")
+	check(saved.size() == 2 and recorded.size() == 1 and lessons.size() == 1 and server.accounts.drl_total(account) > drl, "with their signals and ĐRL")
+	NetTestSupport.cleanup(server, [a])
 	await ticks(2)
 
 

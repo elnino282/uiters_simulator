@@ -39,12 +39,15 @@ const EMPTY := "Chưa có ai trên bảng"
 const YOU := "Bạn"
 ## Why the server did not save the round (ServerScores.Refusal), short.
 const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
-		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở sân"}
+		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở sân",
+		ServerScores.Refusal.NOT_SAVED: "Không lưu: máy chủ bị lỗi"}
 const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 ## The ball beside the portrait.
 const SMALL_BALL := Vector2(16, 16)
 
 var _board: Dictionary = {}
+## Why this round was not saved; "" when it was. The leaderboard that follows keeps it on the status line.
+var _refused: String = ""
 
 
 func _ready() -> void:
@@ -109,7 +112,8 @@ func show_online(online: bool) -> void:
 ## The server's answer for this round (ServerScores.finish_round).
 func show_saved(answer: Dictionary) -> void:
 	if not bool(answer.get("saved", false)):
-		(%Status as Label).text = REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER)
+		_refused = REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER)
+		(%Status as Label).text = _refused
 		return
 	(%NewRecord as Control).visible = bool(answer.get("new_record", false))
 	(%Status as Label).text = LOADING
@@ -182,9 +186,11 @@ func _show_rows() -> void:
 		return
 	var period: Dictionary = _board.get(tab(), {})
 	var top: Array = period.get("top", [])
-	var rival := BoardRival.text(_board)
-	(%Status as Label).text = EMPTY if top.is_empty() else rival
-	(%Status as Label).visible = top.is_empty() or not rival.is_empty()
+	var status := EMPTY if top.is_empty() else BoardRival.text(_board)
+	if not _refused.is_empty():
+		status = _refused
+	(%Status as Label).text = status
+	(%Status as Label).visible = not status.is_empty()
 	for entry: Dictionary in top:
 		rows.add_child(_row(int(entry.rank), str(entry.name), int(entry.score), bool(entry.get("mine", false))))
 	var own: Dictionary = period.get("own", {})
