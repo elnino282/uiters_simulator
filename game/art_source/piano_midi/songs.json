@@ -8,8 +8,13 @@
       "melody_tracks": [1],
       "backing_tracks": [2],
       "hand_chart": "ode_hand.json",
-      "source": "Mutopia Project 528, ode.mid (SATB setting); the keys arranged by hand for this project (ode_hand.json)",
-      "license": "Public Domain"
+      "source": "Mutopia Project số 528, file ode.mid (bản hợp xướng SATB), mutopiaproject.org",
+      "by": "Mutopia Project; người chép: chưa rõ",
+      "taken": "2026-11-17",
+      "part": "Cả bài",
+      "changes": "Phím người chơi đánh chỉnh tay cho dự án (ode_hand.json), thêm 5 nốt bè trầm ở chỗ giai điệu ngân; nốt còn lại game tự phát",
+      "license": "Public Domain",
+      "credit": "Mutopia Project · phạm vi công cộng"
     },
     {
       "id": "song_canon_in_d",
@@ -20,8 +25,13 @@
       "tempo_scale": [5, 8],
       "end_ms": 104000,
       "ostinato": {"notes": [[50, 2], [45, 2], [47, 2], [42, 2], [43, 2], [38, 2], [43, 2], [45, 2]], "velocity": 60},
-      "source": "Mutopia Project 1700, CanonInD.mid (violin part; source Jim Paterson, mfiles.co.uk). Changes: played 1.6 times faster; the ground bass D-A-B-F#-G-D-G-A is added by tools/midi_to_beatmap.py (encoded for this project from the public-domain score)",
-      "license": "CC BY 3.0"
+      "source": "Mutopia Project số 1700, file CanonInD.mid (bè violin), mutopiaproject.org; gốc từ mfiles.co.uk",
+      "by": "Jim Paterson (mfiles.co.uk)",
+      "taken": "2026-11-17",
+      "part": "Phát nhanh gấp 1,6 lần, cắt ở 104 giây",
+      "changes": "Thêm bè trầm lặp D–A–B–F♯–G–D–G–A (tự mã hóa từ bản nhạc phạm vi công cộng); giai điệu là bè cao nhất, nốt còn lại game tự phát",
+      "license": "CC BY 3.0",
+      "credit": "Mutopia Project, Jim Paterson · CC BY 3.0"
     },
     {
       "id": "song_fur_elise",
@@ -30,8 +40,13 @@
       "midi": "fur_Elise_WoO59.mid",
       "melody_tracks": [1],
       "backing_tracks": [2],
-      "source": "Mutopia Project 931, fur_Elise_WoO59.mid (piano, WoO 59)",
-      "license": "Public Domain"
+      "source": "Mutopia Project số 931, file fur_Elise_WoO59.mid (piano, WoO 59), mutopiaproject.org",
+      "by": "Mutopia Project; người chép: chưa rõ",
+      "taken": "2026-11-17",
+      "part": "Cả bài",
+      "changes": "Giai điệu là bè cao nhất, nốt còn lại game tự phát",
+      "license": "Public Domain",
+      "credit": "Mutopia Project · phạm vi công cộng"
     },
     {
       "id": "song_khat_vong",
@@ -41,8 +56,13 @@
       "melody_tracks": [1],
       "backing_tracks": [2],
       "hand_chart": "khat_vong_hand.json",
-      "source": "Chorus of Khát Vọng 20, UIT's 20th anniversary song; notes taken from the recording and arranged for this project (make_khat_vong.py, khat_vong_hand.json)",
-      "license": "Used with permission"
+      "source": "Bản thu mp3 bài hát kỷ niệm 20 năm UIT do chủ dự án gửi (không nằm trong repo, game không dùng bản thu)",
+      "by": "UIT Channel; tác giả và người hát: chưa rõ",
+      "taken": "2026-12-06",
+      "part": "Điệp khúc, khoảng 28 giây từ giây 57 của bản thu",
+      "changes": "Nốt do máy tách từ bản thu; bè tay trái, nốt thấp của hợp âm và hợp âm kết tự soạn (make_khat_vong.py, khat_vong_hand.json)",
+      "license": "Used with permission",
+      "credit": "UIT Channel, 20 năm UIT · được phép dùng"
     }
   ]
 }

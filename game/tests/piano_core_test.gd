@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/piano_core_test.gd
-## G7, PD-051: the piano core without nodes. PianoChart reads the three beatmaps and refuses bad text; PianoJudge
+## G7, PD-051: the piano core without nodes. PianoChart reads the beatmaps and refuses bad text; PianoJudge
 ## grades presses by song time (Perfect, Good, Miss by time, nearest note of the lane, stray presses), keeps the
 ## combo and the score; PianoRules gives letters, the score bounds and the server's summary check; PianoClock follows
 ## the monotonic clock, pauses, and is steered by the audio clock.
@@ -18,7 +18,9 @@ func run_tests() -> void:
 
 
 func _test_charts() -> void:
-	check_eq(PianoChart.SONG_IDS.size(), 4, "Four songs")
+	var files := Array(DirAccess.get_files_at(PianoChart.SONG_DIR)).map(func(file: String) -> StringName: return StringName(file.get_basename()))
+	var ids := Array(PianoChart.SONG_IDS)
+	check(files.size() == ids.size() and files.all(func(file: StringName) -> bool: return file in ids), "The menu's songs are the beatmaps on disk")
 	var durations: Array[int] = []
 	for id in PianoChart.SONG_IDS:
 		var chart := PianoChart.load_song(id)
@@ -27,7 +29,7 @@ func _test_charts() -> void:
 			continue
 		durations.append(chart.duration_ms)
 		check(not chart.title.is_empty() and not chart.composer.is_empty(), "%s has a title and a composer" % id)
-		check(not chart.source.is_empty() and chart.license in ["Public Domain", "CC BY 3.0", "Used with permission"], "%s names its source and licence" % id)
+		check(not chart.source.is_empty() and not chart.license.is_empty() and not chart.credit.is_empty(), "%s names its source, its licence and the line the player sees" % id)
 		var counts: Array[int] = []
 		for difficulty in PianoChart.DIFFICULTIES:
 			var notes := chart.notes(difficulty)
@@ -60,7 +62,7 @@ func _test_charts() -> void:
 	check(khat_vong != null and khat_vong.beat_ms == 444 and khat_vong.phrases.size() == 4 and khat_vong.phrases[3].y <= khat_vong.duration_ms
 			and PianoDuet.can_share(khat_vong), "Khát Vọng 20, arranged by hand, has four phrases and can be shared")
 	var canon := PianoChart.load_song(&"song_canon_in_d")
-	check(canon != null and canon.phrases.is_empty() and canon.beat_ms == PianoChart.DEFAULT_BEAT_MS and canon.phrase_of(0) == -1, "A generated chart has no phrases")
+	check(canon != null and canon.phrases.is_empty() and canon.beat_ms == PianoChart.DEFAULT_BEAT_MS and canon.phrase_of(0) == -1, "Canon has no phrases")
 	check_eq(PianoChart.board_key(&"song_x", &"hard"), "song_x:hard", "One board per song and difficulty")
 	check(PianoChart.load_song(&"song_missing") == null, "A missing song is null")
 

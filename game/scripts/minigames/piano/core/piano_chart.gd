@@ -1,15 +1,16 @@
 class_name PianoChart
 extends RefCounted
 ## One song of the piano minigame (G7, PD-051): a beatmap written by tools/midi_to_beatmap.py
-## (data/minigames/piano/songs/<song_id>.json, format 1). Times are milliseconds from the start of the music. A
-## chart arranged by hand also has its phrases (the musical sentences Giữ nhịp and Tập câu work on) and the length
-## of its beat; the others have no phrases. Read-only data, no nodes.
+## (data/minigames/piano/songs/<song_id>.json, format 1). Times are milliseconds from the start of the music. Some
+## charts also have their phrases (the musical sentences Giữ nhịp, Tập câu and Song tấu work on) and the length of
+## their beat. Read-only data, no nodes.
 
 const FORMAT := 1
 const LANES := 7
 const DIFFICULTIES: Array[StringName] = [&"easy", &"normal", &"hard"]
 const SONG_DIR := "res://data/minigames/piano/songs/"
-## The songs of the game, in menu order: the classics from short to long, then UIT's own.
+## The songs of the game, in menu order: the classics from short to long, UIT's own, then the ones
+## tools/piano_song.py added (it edits this line).
 ## Ode is v2 since it was arranged by hand: a new id, so its leaderboards start apart from the old chart's.
 const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise", &"song_khat_vong"]
 ## The beat of a chart that does not say (milliseconds).
@@ -20,6 +21,8 @@ var title: String
 var composer: String
 var source: String
 var license: String
+## Where the song is from, one short line for the player.
+var credit: String
 var lead_in_ms: int
 var duration_ms: int
 var beat_ms: int = DEFAULT_BEAT_MS
@@ -46,6 +49,7 @@ static func parse(text: String) -> PianoChart:
 	chart.composer = str(data.get("composer", ""))
 	chart.source = str(data.get("source", ""))
 	chart.license = str(data.get("license", ""))
+	chart.credit = str(data.get("credit", ""))
 	chart.lead_in_ms = int(data.get("lead_in_ms", 0))
 	chart.duration_ms = int(data.get("duration_ms", 0))
 	chart.beat_ms = int(data.get("beat_ms", DEFAULT_BEAT_MS))

@@ -117,7 +117,7 @@ PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md]
 vẫn còn. Chưa có: Học chơi từng bài, đấu online người với người, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
-**Piano.** Trong Tòa A: 7 làn, 4 bài (3 bài MIDI Mutopia và điệp khúc "Khát Vọng 20" của UIT), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
+**Piano.** Trong Tòa A: 7 làn, 4 bài (3 bài MIDI Mutopia và điệp khúc "Khát Vọng 20" của UIT; thêm bài bằng `tools/piano_song.py`, mỗi bài ghi rõ nguồn), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
 xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Song tấu: hai người thay
 phiên từng câu của Ode hoặc Khát Vọng 20, không tính điểm. Hộp thư giai điệu: ghi 8 giây trong Đàn dạo, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 7 phím. Đàn dạo: 5 phím ngũ cung trên vòng đệm, không
 tính điểm. Giữ nhịp: bấm Space theo nhịp một câu của hai bài đó, không tính điểm. Sau lượt thi có Tập câu: nghe

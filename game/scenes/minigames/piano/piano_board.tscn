@@ -25,6 +25,15 @@ theme_type_variation = &"OnlineMeta"
 text = "Fur Elise · Thường"
 clip_text = true
 
+[node name="Source" type="Label" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Nguồn: Mutopia Project"
+autowrap_mode = 3
+
 [node name="Tabs" type="HBoxContainer" parent="Rows"]
 unique_name_in_owner = true
 layout_mode = 2

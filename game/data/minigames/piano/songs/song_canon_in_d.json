@@ -3,8 +3,9 @@
  "song_id": "song_canon_in_d",
  "title": "Canon in D",
  "composer": "J. Pachelbel",
- "source": "Mutopia Project 1700, CanonInD.mid (violin part; source Jim Paterson, mfiles.co.uk). Changes: played 1.6 times faster; the ground bass D-A-B-F#-G-D-G-A is added by tools/midi_to_beatmap.py (encoded for this project from the public-domain score)",
+ "source": "Mutopia Project số 1700, file CanonInD.mid (bè violin), mutopiaproject.org; gốc từ mfiles.co.uk",
  "license": "CC BY 3.0",
+ "credit": "Mutopia Project, Jim Paterson · CC BY 3.0",
  "lead_in_ms": 2000,
  "duration_ms": 104000,
  "difficulties": {
