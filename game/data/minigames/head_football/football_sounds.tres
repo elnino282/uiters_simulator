@@ -14,7 +14,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/basketball/super.wav" id="12_super"]
 [ext_resource type="AudioStream" path="res://assets/audio/basketball/whistle.wav" id="13_whistle"]
 [ext_resource type="AudioStream" path="res://assets/audio/basketball/beep.wav" id="14_beep"]
-[ext_resource type="AudioStream" path="res://assets/audio/basketball/buzzer.wav" id="15_buzzer"]
 [ext_resource type="AudioStream" path="res://assets/audio/basketball/cheer.wav" id="16_cheer"]
 [ext_resource type="AudioStream" path="res://assets/audio/basketball/ooh.wav" id="17_ooh"]
 [ext_resource type="AudioStream" path="res://assets/audio/basketball/crowd_loop.wav" id="18_crowd_loop"]
@@ -35,7 +34,6 @@ cues = Dictionary[StringName, AudioStream]({
 &"charge": ExtResource("12_super"),
 &"whistle": ExtResource("13_whistle"),
 &"beep": ExtResource("14_beep"),
-&"buzzer": ExtResource("15_buzzer"),
 &"cheer": ExtResource("16_cheer"),
 &"ooh": ExtResource("17_ooh"),
 &"ding": ExtResource("10_ding")
@@ -53,7 +51,6 @@ cue_db = Dictionary[StringName, float]({
 &"charge": -5.0,
 &"whistle": -8.0,
 &"beep": -10.0,
-&"buzzer": -8.0,
 &"cheer": 0.0,
 &"ooh": -2.0,
 &"ding": -10.0
@@ -69,8 +66,7 @@ event_cues = Dictionary[StringName, StringName]({
 &"goal": &"goal",
 &"scramble": &"scramble",
 &"save": &"ooh",
-&"drop_ball": &"whistle",
-&"buzzer": &"buzzer"
+&"drop_ball": &"whistle"
 })
 crowd = ExtResource("18_crowd_loop")
 music = ExtResource("19_music_loop")

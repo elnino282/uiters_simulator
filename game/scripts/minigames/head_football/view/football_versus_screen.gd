@@ -302,8 +302,6 @@ func _on_contact(kind: StringName, seat: int) -> void:
 				stats[1 - seat].own_goals += 1
 			hud.flash_score(seat)
 			hud.show_banner(goal_line())
-		&"buzzer":
-			hud.show_banner(FootballHud.BUZZER_BEATER)
 
 
 func goal_line() -> String:

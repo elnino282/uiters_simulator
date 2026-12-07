@@ -26,7 +26,7 @@ const KICK_WORDS := {&"volley": "VÔ-LÊ!", &"chip": "HẤT BỔNG!", &"super": 
 const GOAL_WORDS := {&"bicycle": "MÓC BÓNG!", &"volley": "VÔ-LÊ!", &"chip": "HẤT BỔNG!", &"super": "SIÊU SÚT!", &"head": "ĐÁNH ĐẦU!",
 		&"down": "SÚT CẮM!", &"drive": "VÀO!", &"body": "VÀO!"}
 const MOMENT_WORDS := {&"save": "CỨU THUA!", &"bar": "CHẠM XÀ!", &"scramble": "TRANH CHẤP!",
-		&"drop_ball": "BÓNG KẸT!", &"stomp": "DẬM ĐẦU!", &"buzzer": "SÁT GIỜ!"}
+		&"drop_ball": "BÓNG KẸT!", &"stomp": "DẬM ĐẦU!"}
 ## How each touch reads in a goal line: "Bạn ghi bàn bằng cú vô-lê!".
 const STYLE_NAMES := {&"bicycle": "cú móc bóng", &"volley": "cú vô-lê", &"chip": "cú hất bổng", &"super": "siêu sút", &"head": "cú đánh đầu",
 		&"down": "cú sút cắm", &"drive": "cú sút căng", &"body": "người"}
@@ -289,7 +289,7 @@ func _on_contact(kind: StringName, seat: int) -> void:
 		if sim.last_kick_style == &"super":
 			_super_trail = 40
 	elif MOMENT_WORDS.has(kind):
-		shout(MOMENT_WORDS[kind], sim.ball if kind != &"buzzer" else Vector2(FootballMatch.WIDTH * 0.5, 120))
+		shout(MOMENT_WORDS[kind], sim.ball)
 		if kind == &"bar":
 			# The event cue is the frame's clang; the crowd's "ooh" goes with it (a save's is its event cue).
 			_play(&"ooh")

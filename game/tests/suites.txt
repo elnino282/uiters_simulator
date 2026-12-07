@@ -47,7 +47,7 @@ suite | 4 | --fixed-fps 60 --script res://tests/progress_test.gd | Server progre
 suite | 4 | --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd | Thẻ SV & Tủ đồ (G5b; StudentCard page, slots, grid, save on close, G12c/G12d)
 suite | 7 | --fixed-fps 60 --script res://tests/head_football_test.gd | Head football prototype (mirrored contacts, scoring, variants and local flow)
 suite | 26 | --fixed-fps 60 --script res://tests/football_ai_test.gd | Head football computer player (PD-066)
-suite | 18 | --fixed-fps 60 --script res://tests/football_balance_test.gd | Head football balance, shooting first (PD-066)
+suite | 180 | --fixed-fps 60 --script res://tests/football_balance_test.gd | Head football balance, shooting first (PD-066)
 suite | 3 | --fixed-fps 60 --script res://tests/football_versus_test.gd | Head football on the campus (PD-066)
 suite | 1 | --fixed-fps 60 --script res://tests/football_menus_test.gd | Head football screens in the versus frame (PD-066)
 suite | 2 | --fixed-fps 60 --script res://tests/football_tutorial_test.gd | Head football Học chơi (PD-066)

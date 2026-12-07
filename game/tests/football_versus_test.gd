@@ -375,6 +375,33 @@ func _test_result() -> void:
 	var again := football.screen as FootballVersusScreen
 	check(again != null and again.sim.score == PackedInt32Array([0, 0]) and again.difficulty == &"normal",
 			"Đấu lại plays the same level again")
+	_test_super_stat(again)
 	await tap_action(&"pause")
 	await _press(again.get_node("VersusPause").get_node("%Leave"))
 	check(not football.is_open() and gameplay.modes.is_exploring(), "Rời trận gives the campus back")
+
+
+## A Super that beats the other side's plain kick in the same instant counts in its side's statistics.
+func _test_super_stat(screen: FootballVersusScreen) -> void:
+	var sim := screen.sim
+	sim.phase = FootballMatch.Phase.LIVE
+	for seat in 2:
+		for i in 2:
+			sim.players[i].reset(Vector2(290 + 60 * i, FootballMatch.FLOOR))
+			sim.players[i].previous = 0
+		sim.ball = Vector2(320, FootballMatch.FLOOR - FootballMatch.BALL)
+		sim.velocity = Vector2.ZERO
+		var plain_shots := int(screen.stats[1 - seat].shots)
+		var keys := [0, 0]
+		keys[seat] = FootballPlayer.Action.SUPER
+		sim.step(keys[0], keys[1])
+		while sim.players[seat].swing > 12:
+			sim.step(0, 0)
+		keys = [0, 0]
+		keys[1 - seat] = FootballPlayer.Action.KICK
+		sim.step(keys[0], keys[1])
+		while not sim.players[seat].hit and sim.players[seat].swing > 0:
+			sim.step(0, 0)
+		check(sim.players[0].hit and sim.players[1].hit and int(screen.stats[seat].supers) == 1
+				and int(screen.stats[seat].shots) >= 1 and int(screen.stats[1 - seat].shots) == plain_shots,
+				"A Super that beats a plain kick is in seat %d's statistics (%s)" % [seat, screen.stats])
