@@ -149,7 +149,7 @@ metadata/note = "UI sounds (audit 2026-11-24): watches the buttons under HUD; th
 [node name="InteractHints" parent="HUD" instance=ExtResource("12_hints")]
 
 [node name="ObjectivePointer" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("13_pointer")]
-avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel"), NodePath("../ChatPanel"), NodePath("../EmoteBar"), NodePath("../KeyHints")]
+avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel"), NodePath("../ChatPanel"), NodePath("../EmoteBar"), NodePath("../KeyHints"), NodePath("../ClockPanel")]
 
 [node name="RoomPanel" parent="HUD" instance=ExtResource("20_room_panel")]
 

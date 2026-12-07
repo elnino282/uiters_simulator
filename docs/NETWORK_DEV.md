@@ -52,7 +52,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floor 1, the Tòa C
   classroom and floors, the Tòa B floors) are shared: players of the same room inside them see each other, and the server keeps their positions
   inside the level's bounds. Any other interior is private: the player is hidden from the room and sends no position.
-- **Wardrobe** (G5b, G12): **I** opens "Thẻ SV & Tủ đồ" (also the first tab of the **Esc** menu). **Lưu** sends the look
+- **Wardrobe** (G5b, G12): **I** opens Tủ đồ (the second tab of the **Esc** menu). Closing it sends the look
   with the profile message; the server allows only items the account owns, keeps the lanyard with the card, and shows
   the new look to the room at once.
 
@@ -234,7 +234,7 @@ covers privacy and blocking between three players, and the two-player demo of `P
 ## 6. Menu and friends on one machine (G10)
 
 1. Server and two windows as in section 5 (example names: Minh Khoa and Bao Ngoc), both in the room UIT.
-2. Window 1: **Esc** opens the menu on the Thẻ SV & Tủ đồ tab; click through the tabs; **M** opens the Bản đồ tab
+2. Window 1: **Esc** opens the menu on the Thẻ SV tab; click through the tabs; **M** opens the Bản đồ tab
    directly; the top right shows Vietnam time, the period of the day and the exploration %.
 3. Window 1, **Bạn bè** tab: type `Bao Ngoc` in the Thêm bạn field and press Gửi lời mời. The name shows under
    "Đã gửi"; window 2 gets a notice.

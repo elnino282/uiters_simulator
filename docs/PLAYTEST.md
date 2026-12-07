@@ -193,7 +193,7 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
 - [ ] **Tương tác và hội thoại:** tới gần NPC, cửa, biển hiệu thì nút **E** nổi bật, bấm mở được thoại, vào Tòa A, mở biển
   hiệu. Chạm vào khung thoại để hiện hết chữ, qua trang, qua câu; chạm chọn đáp án được. Đang xem biển hiệu, chạm màn hình
   để đóng.
-- [ ] **Bản đồ và Menu:** nút **M** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 5 tab (Thẻ SV & Tủ đồ, Bản
+- [ ] **Bản đồ và Menu:** nút **M** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
   đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
 - [ ] **Bàn phím ảo:** chạm vào ô nhập tên, mã phòng, ô Chat thì bàn phím điện thoại bật lên
   (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).

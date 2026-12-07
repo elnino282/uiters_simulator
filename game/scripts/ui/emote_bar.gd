@@ -51,7 +51,8 @@ static func icon_of(icons: Texture2D, index: int) -> AtlasTexture:
 	return icon
 
 
-## Finger-sized slots with their lines in a 2×2 grid on touch, 22 px icons in one row with a keyboard and mouse.
+## Finger-sized slots with their lines in a 2×2 grid under the heading on touch; with a keyboard and mouse, 22 px icons
+## in one thin line after it.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if is_node_ready():
@@ -59,6 +60,7 @@ func set_touch_enabled(on: bool) -> void:
 
 
 func _size_slots() -> void:
+	(%Rows as BoxContainer).vertical = _touch_enabled
 	(%Row as GridContainer).columns = TOUCH_COLUMNS if _touch_enabled else _slots.size()
 	for index in _slots.size():
 		_slots[index].text = LINES[index] if _touch_enabled else ""
