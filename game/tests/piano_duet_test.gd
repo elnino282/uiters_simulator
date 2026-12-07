@@ -45,8 +45,8 @@ func _test_parts() -> void:
 	check(not first.is_ranked() and first.backing == ode.backing(&"normal"), "A duet is not ranked")
 	check_eq(first.start_ms(), -PianoDuet.LEAD_BEATS * ode.beat_ms, "It starts some beats before the song")
 	check(first.is_mine(ode.phrases[0].x) and not first.is_mine(ode.phrases[1].x) and first.is_mine(ode.phrases[1].x + 50, 100), "is_mine knows the turns, with some slack")
-	check(PianoDuet.chart_of("song_canon_in_d:easy") == null and PianoDuet.chart_of("x:easy") == null and PianoDuet.chart_of(SONG + ":expert") == null
-			and PianoDuet.chart_of(KEY) != null, "Only a song with phrases can be shared")
+	check(PianoDuet.chart_of("x:easy") == null and PianoDuet.chart_of(SONG + ":expert") == null
+			and PianoDuet.chart_of(KEY) != null, "Only a song of the game can be shared")
 
 
 func _start() -> void:
@@ -156,9 +156,9 @@ func _test_lobby() -> void:
 	var notices := record(wirings[1].notice)
 	nets[2].send_piano_duet(PianoDuet.Ask.OPEN, KEY)
 	check(await _until(func() -> bool: return told_c.size() == 1) and told_c[0][0] == PianoDuet.Tell.REFUSED, "A duet is opened only at the piano")
-	nets[0].send_piano_duet(PianoDuet.Ask.OPEN, "song_canon_in_d:easy")
+	nets[0].send_piano_duet(PianoDuet.Ask.OPEN, "song_missing:easy")
 	await ticks(15)
-	check(not server.piano_duet.is_waiting(_id(0)), "and only of a song with phrases")
+	check(not server.piano_duet.is_waiting(_id(0)), "and only of a song of the game")
 
 	var menu := _open(0)
 	check(menu != null and not _duet_button(0).disabled and _duet_button(0).text == PianoMenu.DUET_OPEN, "The song list offers Song tấu")

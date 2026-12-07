@@ -2,8 +2,8 @@ class_name BasketballWiring
 extends RefCounted
 ## The basketball minigame flow (G6, PD-044/045), created by the shell. E at a court opens the court menu (Figma 61:49)
 ## while the player explores; Ném bóng (Figma 17:38) plays an Arcade round of 60 seconds, whose result (Figma 59:146)
-## offers Chơi lại or Rời sân, or a Luyện tập session left through its pause (Chơi Arcade, Rời sân). The flow holds
-## the MINIGAME mode from the menu to the exit, so the player stands still on the court (still seen by the room). The
+## offers Chơi lại, Rời sân or (after a round with a weak spot) Tập góc này, or a Luyện tập session left through its
+## pause (Chơi Arcade, Rời sân). The flow holds the MINIGAME mode from the menu to the exit, so the player stands still on the court (still seen by the room). The
 ## screens live in the shell's MinigameHost; this object only switches them.
 ## Scores (G6b): online (bind_net) an Arcade round is opened on the server when it starts and its summary sent when it
 ## ends; the server's answer (saved, best, record, items) and the leaderboard (this week, all time, "Đang xem") fill
@@ -134,7 +134,7 @@ func _show_menu() -> void:
 	versus.request_rating()
 
 
-func _start_shootout(practice: bool = false) -> void:
+func _start_shootout(practice: bool = false, spot: int = 0) -> void:
 	var game := SHOOTOUT.instantiate() as ShootoutScreen
 	game.settings = settings
 	_swap(game)
@@ -142,7 +142,7 @@ func _start_shootout(practice: bool = false) -> void:
 	game.replay_requested.connect(_start_shootout.bind(practice))
 	game.arcade_requested.connect(_start_shootout.bind(false))
 	game.leave_requested.connect(close)
-	game.start(best_points, practice)
+	game.start(best_points, practice, spot)
 	if player_look.is_valid():
 		game.show_player(player_look.call(), str(player_name.call()))
 	if not practice and is_online():
@@ -155,6 +155,9 @@ func _show_result(summary: Dictionary) -> void:
 		new_record = int(summary.makes) > 0 and int(summary.points) > best_points
 		best_points = maxi(best_points, int(summary.points))
 	round_finished.emit(court_id, summary)
+	var played := screen as ShootoutScreen
+	var weak: Dictionary = played.rules.weak_spot() if played != null else {}
+	var weak_name := played.params.spot_name(int(weak.spot)) if not weak.is_empty() else ""
 	var result := RESULT.instantiate() as ShootoutResult
 	_swap(result)
 	result.show_summary(summary, new_record, has_item.call(ShootoutRules.HEADBAND_ITEM))
@@ -164,6 +167,9 @@ func _show_result(summary: Dictionary) -> void:
 	result.focus_default()
 	result.replay_requested.connect(_start_shootout.bind(false))
 	result.leave_requested.connect(close)
+	if not weak.is_empty():
+		result.show_weak_spot(weak_name, int(weak.makes), int(weak.tries))
+		result.practice_requested.connect(_start_shootout.bind(true, int(weak.spot)))
 	if is_online():
 		_daily_before = _daily.duplicate(true)
 		_net.finish_round(ShootoutRules.GAME_ID, summary)

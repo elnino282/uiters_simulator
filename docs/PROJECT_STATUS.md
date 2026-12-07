@@ -109,9 +109,10 @@ lông, bục lớp học, Ném bóng, piano) hiện look của người chơi.
 **Bóng rổ.** Ném bóng ở 2 sân sau Tòa C: Arcade 60 giây và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
 tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); online điểm được
 server kiểm và lưu, có kỷ lục và bảng xếp hạng (Tuần này / Mọi lúc), băng đô khi ghi 20 quả; màn kết quả so với
-lượt trước ("Lượt trước 5/12") và hiện tiến độ thử thách ngày của Ném bóng. Đối kháng nhìn ngang 1v1
+lượt trước ("Lượt trước 5/12"), hiện tiến độ thử thách ngày của Ném bóng và góc cần tập (**Tập góc này**). Đối kháng nhìn ngang 1v1
 (PD-059, PD-061…065): đấu máy 3 mức (lưu `versus_npc`) và đấu online do server chạy, có Elo, người xem, chip độ trễ
-thật và Đấu lại vào thẳng phòng chờ; Học chơi 3 chương, 12 bài, và Thử 30 giây cho người mới. Âm thanh (S1) xong; S2–S4 (kiểu cầu thủ, Đang nóng, vật phẩm, cân bằng) chưa làm.
+thật và Đấu lại vào thẳng phòng chờ; Học chơi 3 chương, 12 bài, và Thử 30 giây cho người mới. Âm thanh (S1) xong; S2–S4
+(kiểu cầu thủ, Đang nóng, vật phẩm, cân bằng) chưa làm.
 Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
@@ -123,7 +124,7 @@ PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md]
 vẫn còn. Chưa có: Học chơi từng bài, đấu online người với người, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
-**Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 7 bài (3 bài MIDI Mutopia, điệp khúc "Khát Vọng 20" của UIT và 3 bài lấy từ YouTube; thêm bài bằng `tools/piano_song.py`, mỗi bài ghi rõ nguồn), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
+**Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, danh sách bài trong `NGUON_BAI_HAT.md` (thêm hoặc gỡ bằng `tools/piano_song.py`, mỗi bài ghi rõ nguồn; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
 xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
 phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư giai điệu: ghi 8 giây trong Đàn tự do, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 4 phím. Đàn tự do: 5 phím ngũ cung trên vòng đệm, không
 tính điểm. Sau lượt thi có Tập câu: nghe

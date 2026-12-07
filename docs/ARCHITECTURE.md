@@ -452,7 +452,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `ShotCamera`, an Arcade round and Luyện tập from the court menu. The aim's forgiveness (straight snap, release
   smoothing, the landing ring's warm-up) is pure logic in `ShotCamera`, `ShotSolver` and `ShootoutRules` tuned in
   `shootout.tres`, and so is the coaching word after a miss (`ShotSolver.aim_error`, `ShootoutRules.coach_word`);
-  `BallView`, `ShotFx` and `ShootoutHud` only draw it. Đối kháng (versus, PD-059…065): a 1v1 side view on
+  `BallView`, `ShotFx` and `ShootoutHud` only draw it. Godot's Web build reports the browser's `touchcancel` as a plain
+  release, so `ShootoutScreen` listens for it itself (`JavaScriptBridge`) to cancel the aim instead of throwing.
+  `ShootoutRules.weak_spot()` gives the result screen its Tập góc này; it stays on the client. Đối kháng (versus, PD-059…065): a 1v1 side view on
   `MatchSim` driven by `Intent`s from `LocalInput`, `AIInput`/`BasketballAI` or the network; Học chơi lessons are
   `TutorialLesson` data in `tutorial_course.tres`; `VersusFeel`, `VersusAudio` and `VersusSounds` add feel and sound
   without changing the match. Offline against the computer, or online through the court lobby (section 3).
@@ -462,8 +464,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
-  shared mode menu with Đá ngay and Thử một cú sút. "Bóng đá: giảm chuyển động" (`SettingsPage.FOOTBALL_REDUCED`) is read
-  when a match starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
+  shared mode menu with Đá ngay and Thử một cú sút. "Bóng đá, bóng rổ: giảm chuyển động" (`SettingsPage.FOOTBALL_REDUCED`) is read
+  when a match or a shootout round starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
   not send `NOTIFICATION_APPLICATION_FOCUS_OUT`.
   Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
   `football_tutorial_test`, `football_touch_test`.

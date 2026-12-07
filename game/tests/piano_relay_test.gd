@@ -276,8 +276,8 @@ func _test_server() -> void:
 	check(int(board.best) == best and is_equal_approx(float(board.best_accuracy), 1.0), "and its best score and that play's accuracy")
 	check_eq(board.accuracies, {KEY: 1.0}, "and the accuracy of its best play of every song, for the letters of the song list")
 	check_eq(board.watching_names, ["Bao Ngoc"], "Đang xem: B stands near the piano")
-	net_a.request_board(GAME, PLACE, "song_fur_elise:hard")
-	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 2), "Another song's leaderboard arrives")
+	net_a.request_board(GAME, PLACE, "song_ode_to_joy_v2:hard")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 2), "Another difficulty's leaderboard arrives")
 	check((boards.back()[0].week.top as Array).is_empty() and int(boards.back()[0].best) == -1, "and is empty")
 	check_eq(server.accounts.best_accuracies(server.login.account_of((clients[1].net as NetClient).api.get_unique_id()), GAME), {}, "A player who has not played has none")
 

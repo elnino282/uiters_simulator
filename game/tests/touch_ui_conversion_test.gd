@@ -368,6 +368,41 @@ func _test_shootout_and_versus_menus() -> void:
 	await ticks(1)
 	check_eq(shootout.rules.attempts, 1, "Touch release throws shot in Shootout")
 
+	# A touch the system takes away (a phone call, an edge gesture) throws nothing; another finger's keeps the aim.
+	shootout.start(10, false)
+	await ticks(2)
+	var up1 := InputEventScreenTouch.new()
+	up1.index = 1
+	up1.canceled = true
+	up1.position = Vector2(100, 100)
+	root.push_input(down0, true)
+	root.push_input(down1, true)
+	root.push_input(drag0, true)
+	root.push_input(up1, true)
+	await ticks(1)
+	check(shootout.aiming and shootout.can_throw(), "Cancelling another finger keeps the aim")
+	up0.canceled = true
+	root.push_input(up0, true)
+	await ticks(1)
+	check(not shootout.aiming and shootout.rules.attempts == 0 and not shootout.rules.clock_started,
+			"Cancelling the aiming finger throws nothing and starts no clock")
+	up0.canceled = false
+	root.push_input(down0, true)
+	root.push_input(drag0, true)
+	await ticks(1)
+	# What the Web build does: its own listener hears touchcancel, then Godot reports a plain release.
+	shootout._cancel_touch(1)
+	check(shootout.aiming, "The browser cancelling another touch keeps the aim")
+	shootout._cancel_touch(0)
+	root.push_input(up0, true)
+	await ticks(1)
+	check(not shootout.aiming and shootout.rules.attempts == 0, "The browser cancelling the aiming touch throws nothing")
+	root.push_input(down0, true)
+	root.push_input(drag0, true)
+	root.push_input(up0, true)
+	await ticks(1)
+	check_eq(shootout.rules.attempts, 1, "and the next swipe throws")
+
 	shootout.queue_free()
 	await ticks(1)
 

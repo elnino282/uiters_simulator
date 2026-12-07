@@ -20,9 +20,6 @@ class MidiToBeatmapTest(unittest.TestCase):
     def test_songs_have_their_midi(self) -> None:
         for song in self.config["songs"]:
             self.assertTrue((tool.SOURCE_DIR / song["midi"]).exists(), song["midi"])
-        durations = sorted(chart["duration_ms"] for chart in self.charts.values())
-        self.assertLess(durations[0], 60_000)
-        self.assertGreater(durations[-1], 120_000)
 
     def test_charts_on_disk_are_fresh(self) -> None:
         self.assertEqual(tool.main(["--check"]), 0)
@@ -65,7 +62,7 @@ class MidiToBeatmapTest(unittest.TestCase):
 
     def test_hand_chart_has_phrases_and_only_source_notes(self) -> None:
         songs = {song["id"]: song for song in self.config["songs"] if "hand_chart" in song}
-        self.assertLessEqual({"song_ode_to_joy_v2", "song_khat_vong"}, set(songs))
+        self.assertIn("song_ode_to_joy_v2", songs)
         ode = self.charts["song_ode_to_joy_v2"]
         self.assertEqual(ode["beat_ms"], 600)
         self.assertEqual(ode["phrases"], [[0, 9600], [9600, 19200], [19200, 28800], [28800, 38400]])

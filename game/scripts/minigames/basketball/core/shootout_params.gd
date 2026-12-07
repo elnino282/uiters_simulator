@@ -78,6 +78,8 @@ extends Resource
 ## shot.
 @export var spots: PackedVector2Array = PackedVector2Array([Vector2(-100, 143), Vector2(-50, 150), Vector2(0, 180),
 		Vector2(50, 150), Vector2(100, 143)])
+## What the result calls each spot, in the order of `spots`.
+@export var spot_names: PackedStringArray = PackedStringArray()
 
 @export_group("Court")
 ## Lines drawn on the court (court units; the rim's centre is above the origin, y grows towards the shooter).
@@ -115,6 +117,10 @@ extends Resource
 func spot_point(index: int) -> Vector3:
 	var spot := spots[posmod(index, spots.size())]
 	return Vector3(spot.x, spot.y, release_z)
+
+
+func spot_name(index: int) -> String:
+	return spot_names[posmod(index, spot_names.size())] if not spot_names.is_empty() else ""
 
 
 func is_three(index: int) -> bool:

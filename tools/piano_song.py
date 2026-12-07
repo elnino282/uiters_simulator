@@ -9,7 +9,8 @@
 
 `add` copies the MIDI, writes the songs.json entry, the chart, the piano samples the game does not have yet and the id in
 PianoChart.SONG_IDS; it changes nothing when the song would not be playable. The MIDI holds the melody in track 1 and the
-backing in track 2. New samples still need Godot's import (`--editor --quit`) for their .import files. `remove` undoes it.
+backing in track 2. New samples still need Godot's import (`--editor --quit`) for their .import files. `remove` undoes it; only
+the song marked "keep" in songs.json, which the game's tests play, stays for good.
 songs.json is edited as text, so the other songs keep their lines.
 """
 from __future__ import annotations
@@ -33,7 +34,6 @@ SOURCE_DIR = beatmap.SOURCE_DIR
 SONG_DIR = beatmap.OUT_DIR
 SAMPLE_DIR = samples.OUT_DIR
 CHART_GD = ROOT / "game" / "scripts" / "minigames" / "piano" / "core" / "piano_chart.gd"
-TEST_DIR = ROOT / "game" / "tests"
 TABLE_NAME = "NGUON_BAI_HAT.md"
 
 # What every song must say about itself, and its column in the table ("chưa rõ" when nobody knows).
@@ -53,6 +53,7 @@ LICENSE_NAMES = {
     "Own work": "Tự sáng tác",
     NO_PERMISSION: "**Chưa xin phép** (dùng phi thương mại)",
 }
+MIN_SONGS = 2  # the tests of the song list go from one song to the next
 MAX_TITLE = 32
 MAX_COMPOSER = 32
 MAX_CREDIT = 60
@@ -213,11 +214,10 @@ def remove(song_id: str) -> None:
     entry = next((song for song in songs if song["id"] == song_id), None)
     if entry is None:
         raise SongError(f"Không có bài {song_id}.")
-    if len(songs) == 1:
-        raise SongError("Game cần ít nhất một bài.")
-    used_in = [path.name for path in sorted(TEST_DIR.glob("*.gd")) if song_id in path.read_text(encoding="utf-8")]
-    if used_in:
-        raise SongError(f"Test của game đang dùng {song_id} ({', '.join(used_in)}): sửa test trước rồi mới gỡ được.")
+    if entry.get("keep"):
+        raise SongError(f"{entry['title']} là bài gốc của game, luôn giữ lại.")
+    if len(songs) <= MIN_SONGS:
+        raise SongError(f"Game cần ít nhất {MIN_SONGS} bài.")
     songs_json = SOURCE_DIR / "songs.json"
     songs_json.write_text(remove_entry(songs_json.read_text(encoding="utf-8"), song_id), encoding="utf-8")
     for key in ("midi", "hand_chart"):
