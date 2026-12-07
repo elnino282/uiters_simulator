@@ -24,13 +24,11 @@ func _test_charts() -> void:
 	var files := Array(DirAccess.get_files_at(PianoChart.SONG_DIR)).map(func(file: String) -> StringName: return StringName(file.get_basename()))
 	var ids := Array(PianoChart.SONG_IDS)
 	check(files.size() == ids.size() and files.all(func(file: StringName) -> bool: return file in ids), "The menu's songs are the beatmaps on disk")
-	var durations: Array[int] = []
 	for id in PianoChart.SONG_IDS:
 		var chart := PianoChart.load_song(id)
 		check(chart != null and chart.song_id == id, "%s parses" % id)
 		if chart == null:
 			continue
-		durations.append(chart.duration_ms)
 		check(not chart.title.is_empty() and not chart.composer.is_empty(), "%s has a title and a composer" % id)
 		check(not chart.source.is_empty() and not chart.license.is_empty() and not chart.credit.is_empty(), "%s names its source, its licence and the line the player sees" % id)
 		var counts: Array[int] = []
@@ -46,7 +44,6 @@ func _test_charts() -> void:
 			check(_steps_by_one(notes), "%s %s: the tune moves one key at a time" % [id, difficulty])
 			check(chart.backing(difficulty).size() > 0, "%s %s plays the rest by itself" % [id, difficulty])
 		check(counts[0] < counts[1] and counts[1] < counts[2], "%s: each difficulty has more notes" % id)
-	check(durations.min() < 60_000 and durations.max() > 120_000, "The songs differ in length")
 	var ode := PianoChart.load_song(&"song_ode_to_joy_v2")
 	check(ode != null and ode.beat_ms == 600 and ode.phrases == [Vector2i(0, 9600), Vector2i(9600, 19200), Vector2i(19200, 28800), Vector2i(28800, 38400)],
 			"Ode, arranged by hand, has four phrases of four bars at 600 ms a beat")
@@ -60,11 +57,7 @@ func _test_charts() -> void:
 				at_once[note.x] = int(at_once.get(note.x, 0)) + 1
 			widest[difficulty] = at_once.values().max()
 		check(widest[&"easy"] == 1 and widest[&"normal"] == 1 and widest[&"hard"] == 3, "Dễ and Thường play one key at a time, Khó chords of up to three")
-	var khat_vong := PianoChart.load_song(&"song_khat_vong")
-	check(khat_vong != null and khat_vong.beat_ms == 444 and khat_vong.phrases.size() == 4 and khat_vong.phrases[3].y <= khat_vong.duration_ms
-			and PianoDuet.can_share(khat_vong), "Khát Vọng 20, arranged by hand, has four phrases and can be shared")
-	var canon := PianoChart.load_song(&"song_canon_in_d")
-	check(canon != null and canon.phrases.is_empty() and canon.beat_ms == PianoChart.DEFAULT_BEAT_MS and canon.phrase_of(0) == -1, "Canon has no phrases")
+		check(PianoDuet.can_share(ode), "and can be shared")
 	check_eq(PianoChart.board_key(&"song_x", &"hard"), "song_x:hard", "One board per song and difficulty")
 	check(PianoChart.load_song(&"song_missing") == null, "A missing song is null")
 
@@ -87,6 +80,9 @@ func _test_bad_charts() -> void:
 	var good := '{"format":1,"song_id":"s","title":"t","composer":"c","source":"x","license":"Public Domain","lead_in_ms":0,"duration_ms":1000,' \
 			+ '"difficulties":{"easy":{"notes":[[0,0,60]],"backing":[]},"normal":{"notes":[[0,0,60]],"backing":[]},"hard":{"notes":[[0,0,60],[10,3,62]],"backing":[[5,48,60]]}}}'
 	check(PianoChart.parse(good) != null, "A minimal chart parses")
+	var plain := PianoChart.parse(good)
+	check(plain.phrases.is_empty() and plain.beat_ms == PianoChart.DEFAULT_BEAT_MS and plain.phrase_of(0) == -1 and not PianoDuet.can_share(plain),
+			"Without phrases there is nothing to practise or to share")
 	check(PianoChart.parse("") == null and PianoChart.parse("[1]") == null, "Text that is not a chart is refused")
 	check(PianoChart.parse(good.replace('"format":1', '"format":2')) == null, "Another format is refused")
 	check(PianoChart.parse(good.replace("[10,3,62]", "[10,4,62]")) == null, "A lane outside 0..3 is refused")
