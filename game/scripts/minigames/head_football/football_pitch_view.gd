@@ -41,6 +41,15 @@ const HOLD_KINDS: Array[StringName] = [&"goal", &"save"]
 const HOLD_TICKS := 2
 const BIG_SHAKE := 5
 const TOUCH_SHAKE := 3
+## Ticks the net scored in ripples, and the times it does for a last-second goal.
+const RIPPLE_TICKS := 18
+const LATE_RIPPLES := 2
+## How deep in the goal a scored ball comes to rest (its centre, from the edge of the screen).
+const NET_DEPTH := 11.0
+## The ring that says "you can shoot now": how long it shows, and how long no shot must have been there before it.
+const READY_TICKS := 12
+const READY_GAP := 15
+const READY_TINT := Color("8ee1ff")
 var athletes: Array[FootballAthlete] = []
 var sim: FootballMatch
 var wow: bool
@@ -51,6 +60,14 @@ var hold: int
 var shake: int
 var clash: int
 var pulse: int
+## The final whistle waits while set (the last goal is still being celebrated).
+var full_time_held: bool = false
+## Ticks left of the "you can shoot now" ring round the ball, and since when no shot was there.
+var ready_ticks: int = 0
+var _no_shot_ticks: int = READY_GAP
+## How fast a scored ball drops in the net (the view's own; the match keeps the ball where it crossed the line).
+var _net_fall: float = 0.0
+var _whistled: bool = false
 var flash_ticks: int
 var flash_at: Vector2
 var net_seat: int
@@ -143,6 +160,11 @@ func bind(model: FootballMatch, effects: bool, reduced: bool) -> void:
 	trail.clear()
 	_last_count = 0
 	_last_phase = -1
+	_whistled = false
+	full_time_held = false
+	_net_fall = 0.0
+	ready_ticks = 0
+	_no_shot_ticks = READY_GAP
 	if wow:
 		audio.start_loops()
 	else:
@@ -157,6 +179,13 @@ func bind(model: FootballMatch, effects: bool, reduced: bool) -> void:
 
 
 func set_aim(left: FootballMatch.KickPreview, right: FootballMatch.KickPreview) -> void:
+	if left == null:
+		_no_shot_ticks += 1
+		ready_ticks = 0
+	else:
+		if _no_shot_ticks >= READY_GAP:
+			ready_ticks = READY_TICKS
+		_no_shot_ticks = 0
 	paths[0] = left
 	paths[1] = right
 	ball_node.queue_redraw()
@@ -175,13 +204,17 @@ func advance() -> void:
 	position.x = (1 if shake % 2 == 0 else -1) if shake > 0 else 0
 	flash_ticks = maxi(flash_ticks - 1, 0)
 	clash = maxi(clash - 1, 0)
+	ready_ticks = maxi(ready_ticks - 1, 0)
 	pulse = maxi(pulse - 1, 0)
+	if pulse == RIPPLE_TICKS:
+		_play(&"cheer")
 	bar_ticks = maxi(bar_ticks - 1, 0)
 	spin += sim.spin * FootballMatch.DT
-	_ball_from = _ball_to if _ball_to.distance_to(sim.ball) <= SNAP_DISTANCE else sim.ball
-	_ball_to = sim.ball
+	var ball := _ball_now()
+	_ball_from = _ball_to if _ball_to.distance_to(ball) <= SNAP_DISTANCE else ball
+	_ball_to = ball
 	_advanced_on = Engine.get_physics_frames()
-	shown_ball = sim.ball.round()
+	shown_ball = ball.round()
 	callout_age = mini(callout_age + 1, CALLOUT_TICKS)
 	_super_trail = maxi(_super_trail - 1, 0)
 	if wow and not reduced_motion and sim.velocity.length() > TRAIL_SPEED and sim.phase == FootballMatch.Phase.LIVE:
@@ -207,6 +240,22 @@ func advance() -> void:
 	goal_node.queue_redraw()
 	fx_node.queue_redraw()
 	queue_redraw()
+
+
+## Where the ball is drawn this tick: the match's ball, or, once it is in, one that sinks into the net.
+func _ball_now() -> Vector2:
+	if sim.goal_ticks <= 0 or sim.phase not in [FootballMatch.Phase.GOAL, FootballMatch.Phase.FINISHED]:
+		_net_fall = 0.0
+		return sim.ball
+	var from := sim.ball if _net_fall == 0.0 else _ball_to
+	_net_fall += sim.params.ball_gravity * FootballMatch.DT
+	var rest := NET_DEPTH if sim.ball.x < FootballMatch.WIDTH * 0.5 else FootballMatch.WIDTH - NET_DEPTH
+	return Vector2(move_toward(from.x, rest, 1.0), minf(from.y + _net_fall * FootballMatch.DT, FootballMatch.FLOOR - FootballMatch.BALL))
+
+
+## A last-second goal that ties or takes the lead: the net ripples again and the crowd cheers twice.
+func celebrate_late_goal() -> void:
+	pulse = RIPPLE_TICKS * LATE_RIPPLES
 
 
 ## Between two ticks: the athletes and the ball part of the way from the last tick to this one, so the motion stays
@@ -235,7 +284,8 @@ func _mark_flow() -> void:
 			_play(&"beep")
 	elif _last_phase == FootballMatch.Phase.KICKOFF and sim.phase == FootballMatch.Phase.LIVE:
 		_play(&"whistle")
-	if sim.phase == FootballMatch.Phase.FINISHED and _last_phase != FootballMatch.Phase.FINISHED and _last_phase >= 0:
+	if sim.phase == FootballMatch.Phase.FINISHED and not _whistled and not full_time_held:
+		_whistled = true
 		_play(&"whistle")
 		audio.stop_loops()
 	# The crowd grows tense over the last seconds of a close match.
@@ -279,7 +329,7 @@ func _on_contact(kind: StringName, seat: int) -> void:
 	if kind == &"clash":
 		clash = 9
 	if kind == &"goal":
-		pulse = 18
+		pulse = RIPPLE_TICKS
 		net_seat = 1 - seat
 		_play(&"cheer")
 		var word: String = "PHẢN LƯỚI!" if sim.own_goal else GOAL_WORDS.get(sim.goal_style, "VÀO!")
@@ -348,7 +398,7 @@ func _draw_goal_fronts() -> void:
 func goal_frame(seat: int) -> int:
 	if pulse <= 0 or seat != net_seat or reduced_motion:
 		return 0
-	return clampi(GOAL_RIPPLE_FRAMES - (pulse - 1) * GOAL_RIPPLE_FRAMES / 18, 1, GOAL_RIPPLE_FRAMES)
+	return clampi(GOAL_RIPPLE_FRAMES - ((pulse - 1) % RIPPLE_TICKS) * GOAL_RIPPLE_FRAMES / RIPPLE_TICKS, 1, GOAL_RIPPLE_FRAMES)
 
 
 ## Draws on `canvas` as the left goal (seat 0) or mirrored onto the right one.
@@ -384,6 +434,10 @@ func _draw_ball() -> void:
 	for seat in paths.size():
 		if paths[seat] != null:
 			_draw_aim(paths[seat], seat)
+	if ready_ticks > 0:
+		var ring := 12.0 if reduced_motion else 11.0 + ready_ticks / 3
+		ball_node.draw_arc(shown_ball, ring, 0, TAU, 24, INK, 4)
+		ball_node.draw_arc(shown_ball, ring, 0, TAU, 24, READY_TINT, 2)
 	if flash_ticks > 0:
 		var radius := 18 - flash_ticks
 		for direction: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
@@ -398,7 +452,7 @@ func _draw_ball() -> void:
 	ball_node.draw_rect(Rect2(shown_ball + Vector2(-5, 3), Vector2(3, 2)), Color("35566b"))
 
 func _draw_aim(guide: FootballMatch.KickPreview, seat: int) -> void:
-	var tint := Color("8ee1ff") if seat == 0 else Color("ffda82")
+	var tint := READY_TINT if seat == 0 else Color("ffda82")
 	var perpendicular := guide.direction.orthogonal()
 	var offset := perpendicular * (3 if seat == 0 else -3) if paths[1 - seat] != null else Vector2.ZERO
 	var base := shown_ball + offset + guide.direction * (FootballMatch.BALL + 3)

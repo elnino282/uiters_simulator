@@ -7,7 +7,7 @@ extends PanelContainer
 ## once; a volume slider is kept when it is let go and when the page closes. Khôi phục mặc định puts the defaults back
 ## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
 ## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
-## (`chat_settings_changed`).
+## (`chat_settings_changed`). Minigame also has "Bóng đá: giảm chuyển động" (no shake, slow motion or bouncing words).
 
 signal calibrate_requested
 signal logout_requested
@@ -29,6 +29,8 @@ const LOGOUT_CONFIRM := "Bấm lần nữa để thoát"
 const CHAT_LARGE := "chat_text_large"
 const CHAT_BUBBLES := "chat_bubbles"
 const CHAT_PRESENCE := "chat_presence"
+## LocalSettings key (SECTION) of less motion in head football, off by default; FootballVersusScreen reads it.
+const FOOTBALL_REDUCED := "football_reduced_motion"
 
 var settings := LocalSettings.new()
 var _touch_enabled: bool = false
@@ -49,6 +51,8 @@ var _touch_guide: VBoxContainer
 @onready var _text_large: Button = %TextLarge
 @onready var _chat_bubbles: Button = %ChatBubbles
 @onready var _chat_presence: Button = %ChatPresence
+@onready var _football_reduced: Button = %FootballReduced
+@onready var _football_full: Button = %FootballFull
 @onready var _logout: Button = %Logout
 @onready var _switch_room: Button = %SwitchRoom
 
@@ -70,8 +74,11 @@ func _ready() -> void:
 		_sliders[bus].drag_ended.connect(func(changed: bool) -> void:
 			if changed:
 				save())
+	var motion_group := ButtonGroup.new()
+	_football_reduced.button_group = motion_group
+	_football_full.button_group = motion_group
 	for toggle: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _text_normal,
-			_text_large, _chat_bubbles, _chat_presence]:
+			_text_large, _chat_bubbles, _chat_presence, _football_reduced, _football_full]:
 		toggle.toggled.connect(func(on: bool) -> void:
 			# A button group toggles two buttons: save once, for the one turned on (or a lone toggle).
 			if on or toggle.button_group == null:
@@ -157,6 +164,9 @@ func open(local: LocalSettings, display_name: String, online: bool = false) -> v
 	_text_large.set_pressed_no_signal(large)
 	_chat_bubbles.set_pressed_no_signal(bool(settings.value(SECTION, CHAT_BUBBLES, true)))
 	_chat_presence.set_pressed_no_signal(bool(settings.value(SECTION, CHAT_PRESENCE, true)))
+	var reduced := bool(settings.value(SECTION, FOOTBALL_REDUCED, false))
+	_football_reduced.set_pressed_no_signal(reduced)
+	_football_full.set_pressed_no_signal(not reduced)
 	(%Offset as Label).text = OFFSET_FORMAT % settings.piano_offset_ms()
 	(%Account as Label).text = display_name
 	(%Status as Label).text = ""
@@ -180,6 +190,7 @@ func save() -> void:
 	settings.set_value(SECTION, CHAT_LARGE, _text_large.button_pressed)
 	settings.set_value(SECTION, CHAT_BUBBLES, _chat_bubbles.button_pressed)
 	settings.set_value(SECTION, CHAT_PRESENCE, _chat_presence.button_pressed)
+	settings.set_value(SECTION, FOOTBALL_REDUCED, _football_reduced.button_pressed)
 	touch_mode_changed.emit()
 	chat_settings_changed.emit()
 	(%Status as Label).text = SAVED
@@ -190,7 +201,7 @@ func restore_defaults() -> void:
 		_sliders[bus].value = DEFAULT_VOLUME
 	# Without signals a button group does not let go of the other button: set each one.
 	for pair: Array in [[_fullscreen_off, true], [_fullscreen_on, false], [_touch_auto, true], [_touch_on, false],
-			[_touch_off, false], [_text_normal, true], [_text_large, false]]:
+			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false]]:
 		(pair[0] as Button).set_pressed_no_signal(pair[1])
 	_chat_bubbles.set_pressed_no_signal(true)
 	_chat_presence.set_pressed_no_signal(true)

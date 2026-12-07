@@ -68,10 +68,12 @@ var login: ServerLogin
 var progress: ServerProgress
 var scores: ServerScores
 var piano: ServerPiano
+var piano_duet: ServerPianoDuet
 var matches: ServerMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
 var moderation: ServerModeration
+var piano_mail: ServerPianoMail
 var daily: ServerDaily
 var drl: ServerDrl
 ## The line every player reads when someone graduates (G12b).
@@ -155,6 +157,8 @@ func start() -> Error:
 	daily = ServerDaily.new(lobby, accounts, login)
 	scores.round_saved.connect(_refresh_daily)
 	piano = ServerPiano.new(lobby, scores, room_of, members)
+	scores.round_recorded.connect(piano.round_recorded)
+	piano_duet = ServerPianoDuet.new(lobby, scores, piano, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	matches = ServerMatches.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	if not get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.connect(matches.tick)
@@ -189,6 +193,11 @@ func start() -> Error:
 	friends.blocked = moderation.accounts_blocked
 	friends.screen = chat.screen
 	matches.blocked = moderation.is_blocked
+	piano.blocked = moderation.is_blocked
+	piano_duet.blocked = moderation.is_blocked
+	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
+			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	piano_mail.blocked = moderation.accounts_blocked
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
@@ -247,6 +256,8 @@ func _open_room(code: String) -> NetRoom:
 		room.bench_submitted.connect(_on_bench_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
+		room.piano_clap_submitted.connect(piano.clap.bind(code))
+		room.piano_duet_asked.connect(piano_duet.ask.bind(code))
 		room.match.open_requested.connect(matches.open.bind(code))
 		room.match.team_requested.connect(matches.choose_team)
 		room.match.ready_requested.connect(matches.set_ready)
@@ -283,6 +294,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	friends.presence_changed(account)
 	moderation.forget(account)
 	friends.forget(peer_id)
+	piano_mail.forget(peer_id)
 	scores.forget(peer_id)
 	drl.forget(peer_id)
 	peer_left.emit(peer_id)
@@ -384,6 +396,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	friends.presence_changed(login.account_of(peer_id))
 	_refresh_daily(peer_id)
 	drl.on_room_ready(peer_id)
+	piano_mail.on_room_ready(peer_id)
 
 
 ## `dropped`: the peer's connection ended (it did not choose another room).
@@ -391,6 +404,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	var code := room_of(peer_id)
 	if code.is_empty():
 		return
+	piano_duet.forget(peer_id)
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
 	_unplaced.erase(peer_id)
@@ -449,6 +463,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
 	if node == null or node.level_id == level_id:
 		return
+	piano_duet.peer_left(peer_id)  # while it still counts as in the level it leaves
 	if not node.away:
 		_campus_position[peer_id] = node.net_position
 	node.on_bench = false
@@ -461,6 +476,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 		_arriving[peer_id] = true
 	_last_seen[peer_id] = RemotePlayer.now()
 	piano.member_arrived(peer_id)
+	piano_duet.member_arrived(peer_id)
 	classroom.level_changed(peer_id, level_id)
 
 

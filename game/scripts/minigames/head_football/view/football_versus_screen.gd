@@ -6,8 +6,11 @@ extends Control
 ## and the football controls page. It owns the FootballMatch (rules B with the feedback and the one Super of C) and
 ## steps it once per physics frame with the player's keys (hf_p1_*, short taps kept between ticks) and the computer's
 ## mask, counts each side's statistics for the result, and 90 ticks after the final whistle reports through
-## `match_finished`. A decisive goal-bound shot plays at half speed on screen (the match itself is unchanged): one that
-## would tie or win in the last ten seconds, or a Siêu sút.
+## `match_finished`, once. A goal's words stay GOAL_TICKS: a match that ends meanwhile says "Hết giờ!" after them. A goal
+## in the last second that ties or takes the lead has its own line ("SÁT GIỜ · VÔ-LÊ GỠ HÒA") and a bigger show.
+## A decisive shot bound for the computer's goal plays at half speed on screen (the match itself is unchanged): one that
+## would tie or win in the last ten seconds, or a Siêu sút. Never one the player is defending, nor with "Bóng đá: giảm
+## chuyển động" of Cài đặt. Leaving the window opens the pause.
 ## Học chơi (FootballTutorial) drives the same screen: `start_lesson()` stages a drill, `demo` replaces the player's
 ## keys while the computer shows how, the opponent may stand still, and `stepped` fires after every step.
 
@@ -27,12 +30,23 @@ const ACTIONS: Array[StringName] = [&"left", &"right", &"jump", &"kick", &"super
 const NPC_NAMES: PackedStringArray = ["Gia Huy", "Minh Anh", "Lan Chi", "Quốc Bảo"]
 ## Ticks the finished match stays on screen before the result.
 const END_TICKS := 90
+## A goal's words are on show at least this long before "Hết giờ!", the final whistle and END_TICKS.
+const GOAL_TICKS := 72
+## A goal with at most this much left on the clock is a last-second one.
+const LAST_SECOND_TICKS := 60
+const LATE_FORMAT := "SÁT GIỜ · %s"
+const LATE_TIE := "GỠ HÒA"
+const LATE_LEAD := "VƯỢT LÊN"
+const LATE_WIN := "THẮNG TRẬN"
 ## While a shot is about to go in, the screen steps the match every other frame, for at most this many frames.
 const SLOW_FRAMES := 40
 const SLOW_LOOKAHEAD := 20
 ## Slow motion is kept for the last ten seconds (a shot that ties or wins) and for a Siêu sút.
 const SLOW_CLOCK_TICKS := 600
 const YOU := "Bạn"
+## The player left the window or the tab. A browser only reports the window's own.
+const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
 ## own_goals: balls this side put into its own goal (the other side's goal, though nobody there shot on target).
 const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys", "supers", "saves", "traps", "own_goals"]
 
@@ -65,7 +79,10 @@ var last_keys: int = 0
 var _pause: Control
 var _how_to: Control
 var _pressed_between_ticks: int = 0
+## Ticks until the finished match is reported (-1: still playing, 0: reported).
 var _end_left: int = -1
+## Ticks the last goal's words must still stay on show.
+var _goal_left: int = 0
 var _slow_frames: int = 0
 var _skip_frame: bool = false
 var _moves: Array[StringName] = [&"", &""]
@@ -121,13 +138,16 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	if my_look != null:
 		pitch.set_look(0, my_look)
 	pitch.set_look(1, looks[1])
-	pitch.bind(sim, true, false)
+	var reduced := settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	pitch.bind(sim, true, reduced)
+	hud.reduced_motion = reduced
 	sim.contact.connect(_on_contact)
 	team_looks = looks
 	hud.setup(VersusArt.new(), FEEL, looks, level_label)
 	(hud.get_node("%RedChip") as Label).text = "XANH"
 	(hud.get_node("%GreenChip") as Label).text = "TRẮNG"
 	_end_left = -1
+	_goal_left = 0
 	skipped_frames = 0
 	paused = false
 	resume()
@@ -190,31 +210,48 @@ func _physics_process(_delta: float) -> void:
 	if sim == null or paused:
 		return
 	if _end_left >= 0:
-		_end_left -= 1
-		hud.advance()
-		if _end_left == 0:
-			match_finished.emit(summary())
+		_advance_end()
 		return
 	if _slow_motion():
 		hud.advance()
 		return
+	_goal_left = maxi(_goal_left - 1, 0)
 	var was_kickoff := sim.phase == FootballMatch.Phase.KICKOFF
 	var mine := (demo.call() as int) if demo.is_valid() else _buttons() | _pressed_between_ticks
 	var computer := ai.decide(sim) if ai != null else 0
 	last_keys = mine
+	# Let go and pressed again between two ticks is a new press, though the key looks held on both.
+	sim.players[0].previous &= ~_pressed_between_ticks
 	sim.step(mine, computer)
 	_pressed_between_ticks = 0
 	if was_kickoff and sim.phase == FootballMatch.Phase.LIVE:
 		hud.show_banner(FootballHud.START)
 	_watch_moves()
+	pitch.full_time_held = _goal_left > 0
 	pitch.advance()
 	pitch.set_aim(sim.preview_kick(0, _buttons(), 0) if not demo.is_valid() else null, null)
 	if is_over() and not tutorial:
-		_end_left = END_TICKS
+		_end_left = END_TICKS + _goal_left
 		pitch.clear_aim()
-		hud.show_banner(FootballHud.TIME_UP)
+		if _goal_left == 0:
+			hud.show_banner(FootballHud.TIME_UP)
 	_refresh()
 	stepped.emit()
+
+
+## One frame after the match ended: the last goal's words first, then "Hết giờ!" and the whistle, then the report.
+func _advance_end() -> void:
+	if _end_left == 0:
+		return
+	_end_left -= 1
+	if _goal_left > 0 and _end_left == END_TICKS:
+		_goal_left = 0
+		pitch.full_time_held = false
+		hud.show_banner(FootballHud.TIME_UP)
+	pitch.advance()
+	hud.advance()
+	if _end_left == 0:
+		match_finished.emit(summary())
 
 
 func _refresh() -> void:
@@ -238,9 +275,11 @@ func _refresh_touch_hud() -> void:
 		pause_hint.visible = not touch
 
 
-## True on a frame the slowed screen leaves out: a decisive goal-bound shot plays at half speed (SLOW_FRAMES at most).
+## True on a frame the slowed screen leaves out: a decisive shot bound for the computer's goal plays at half speed
+## (SLOW_FRAMES at most). A shot at the player's own goal never does: it would throw off the save.
 func _slow_motion() -> bool:
-	if tutorial or sim.phase != FootballMatch.Phase.LIVE or not _decisive() or sim.goal_ahead(SLOW_LOOKAHEAD) < 0:
+	if (tutorial or pitch.reduced_motion or sim.phase != FootballMatch.Phase.LIVE or not _decisive()
+			or sim.goal_ahead(SLOW_LOOKAHEAD) < 0 or sim._ahead_defender != 1):
 		_slow_frames = 0
 		_skip_frame = false
 		return false
@@ -300,8 +339,12 @@ func _on_contact(kind: StringName, seat: int) -> void:
 				stats[seat].on_target += 1
 			if sim.own_goal:
 				stats[1 - seat].own_goals += 1
+			_goal_left = GOAL_TICKS
 			hud.flash_score(seat)
-			hud.show_banner(goal_line())
+			var late := late_line()
+			hud.show_banner(goal_line() if late.is_empty() else late)
+			if not late.is_empty():
+				pitch.celebrate_late_goal()
 
 
 func goal_line() -> String:
@@ -312,6 +355,21 @@ func goal_line() -> String:
 	if FootballPitchView.STYLE_NAMES.has(sim.goal_style) and sim.goal_style != &"body":
 		how = " bằng " + String(FootballPitchView.STYLE_NAMES[sim.goal_style])
 	return "%s ghi bàn%s!" % [names[sim.scorer], how]
+
+
+## The line of a last-second goal that ties the match or takes the lead ("" for any other goal): how the player scored
+## it, or the computer's name.
+func late_line() -> String:
+	if tutorial or sim.scorer < 0 or sim.own_goal or sim.ticks_left > LAST_SECOND_TICKS:
+		return ""
+	var lead := sim.score[sim.scorer] - sim.score[1 - sim.scorer]
+	if lead != 0 and lead != 1:
+		return ""
+	var outcome := LATE_TIE if lead == 0 else (LATE_WIN if sim.ticks_left <= 1 else LATE_LEAD)
+	var who := opponent if sim.scorer == 1 else ""
+	if sim.scorer == 0 and FootballPitchView.STYLE_NAMES.has(sim.goal_style) and sim.goal_style != &"body":
+		who = String(FootballPitchView.STYLE_NAMES[sim.goal_style]).trim_prefix("cú ")
+	return LATE_FORMAT % ("%s %s" % [who.to_upper(), outcome]).strip_edges()
 
 
 func summary() -> Dictionary:
@@ -329,6 +387,16 @@ static func _new_stats() -> Dictionary:
 	for key in STAT_KEYS:
 		counts[key] = 0
 	return counts
+
+
+## The player left the window or the tab: nothing stays held and the match waits.
+func _notification(what: int) -> void:
+	if what in LEFT_NOTICES and sim != null:
+		for slot in ACTIONS:
+			Input.action_release(StringName("hf_p1_%s" % slot))
+		_touch_hud.release_all()
+		_pressed_between_ticks = 0
+		pause()
 
 
 func _input(event: InputEvent) -> void:

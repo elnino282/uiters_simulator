@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/piano_test.gd
 ## G7: the piano in the shell. The piano stands on Tòa A floor 1 at the wood box beside the main lobby, reachable; its keys do nothing while
-## exploring; E opens the song list (Figma 97:118) holding MINIGAME: three songs, Up/Down pick one, Left/Right the
+## exploring; E opens the song list (Figma 97:118) holding MINIGAME: the songs, Up/Down pick one, Left/Right the
 ## difficulty, Esc leaves. Enter starts the play (16:29): the song clock starts in the lead-in, a key on time is
 ## Perfect and sounds, a late one Good, a note left alone a Miss, the HUD counts; the piano's own pause (99:127) stops
 ## the song without pausing the game and counts back in; a whole song ends on the result (59:49) with the letter and
@@ -101,8 +101,9 @@ func _test_menu() -> void:
 		return
 	_texts(menu, MENU_TEXT, "Song list")
 	var rows := menu.get_node("%Songs").get_children()
-	check_eq(rows.size(), 3, "Three songs")
+	check_eq(rows.size(), PianoChart.SONG_IDS.size(), "Every song has a line")
 	check(menu.song_id() == PianoChart.SONG_IDS[0] and menu.difficulty() == &"normal", "The first song at Thường is chosen")
+	check((menu.get_node("Card") as Control).get_global_rect().end.y <= 360.0, "Every song and button fits the screen")
 	check(get_root().gui_get_focus_owner() == rows[0], "and has the keyboard")
 	check_eq(str(menu.board().get_node("%Status").get(&"text")), PianoBoard.OFFLINE, "Offline the leaderboard says scores are not saved")
 	var changes := record(menu.selection_changed)
@@ -225,7 +226,7 @@ func _test_pause() -> void:
 	Input.parse_input_event(down)
 	await ticks(1)
 	check((screen.get_node("%Lanes") as PianoLanes).held[2] == 1, "A held key lights its lane")
-	screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)  # the only one the Web build sends
 	await ticks(1)
 	check(pause.visible and screen.is_paused(), "Losing the window's focus pauses the play")
 	check((screen.get_node("%Lanes") as PianoLanes).held[2] == 0 and not Input.is_action_pressed(PianoScreen.ACTIONS[2]),
@@ -261,6 +262,11 @@ func _test_whole_song() -> void:
 	check_eq(str(result.get_node("%SongLabel").get(&"text")), "Ode an die Freude · Dễ", "with the song and difficulty")
 	check_eq(str(result.get_node("%ScoreLabel").get(&"text")), PianoScreen._spaced(int(summary.score)), "and the score")
 	check((result.get_node("%NewRecord") as Control).visible, "The session's first play is a record")
+	check(not (result.get_node("%Claps") as Control).visible, "Nobody clapped yet")
+	result.show_claps(["An", "Bình"])
+	check_eq(str(result.get_node("%Claps").get(&"text")), "An, Bình vỗ tay", "Claps show on the result")
+	result.show_claps(["An", "Bình", "Chi", "Dũng"])
+	check_eq(str(result.get_node("%Claps").get(&"text")), "An, Bình, Chi và 1 người nữa vỗ tay", "a few by name")
 	check(not (result.get_node("%Practise") as Control).visible, "A play without misses has nothing to practise")
 	check_eq(str(result.get_node("%Unlock").get(&"text")), PianoResult.LOCKED, "Offline the headphones stay locked")
 	check_eq(str(result.board().get_node("%Status").get(&"text")), PianoBoard.OFFLINE, "and the leaderboard says scores are not saved")

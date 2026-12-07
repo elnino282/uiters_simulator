@@ -6,8 +6,21 @@ extends SceneTreeTest
 ## player's hf_p1_* keys drive seat 0 while the computer moves seat 1. Esc opens the shared pause (Cách chơi goes to
 ## the controls and back) without pausing the game. A goal-bound shot plays in slow motion and the goal is shouted.
 ## The final whistle shows the result with the statistics a moment later and reports the match; Đấu lại plays again,
-## Rời trận gives the campus back.
+## Rời trận gives the campus back. A last-second goal keeps its line before "Hết giờ!"; leaving the window pauses; each
+## match played out is reported once and one left early never; "giảm chuyển động" changes only what is shown.
 
+class FakeNet extends NetClient:
+	var opened: Array = []
+	var finished: Array = []
+
+	func open_round(game_id: String, _court: StringName, variant: String = "") -> void:
+		opened.append([game_id, variant])
+
+	func finish_round(game_id: String, _summary: Dictionary) -> void:
+		finished.append(game_id)
+
+
+const VERSUS_SCENE := "res://scenes/minigames/head_football/football_versus.tscn"
 const TEST_SETTINGS := "user://test_football_versus_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 
@@ -34,6 +47,11 @@ func run_tests() -> void:
 	await _test_moves_drawn()
 	_test_smooth_motion()
 	await _test_result()
+	await _test_rounds()
+	await _test_last_second()
+	await _test_late_lines()
+	await _test_keys_held()
+	await _test_reduced_motion()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -405,3 +423,243 @@ func _test_super_stat(screen: FootballVersusScreen) -> void:
 		check(sim.players[0].hit and sim.players[1].hit and int(screen.stats[seat].supers) == 1
 				and int(screen.stats[seat].shots) >= 1 and int(screen.stats[1 - seat].shots) == plain_shots,
 				"A Super that beats a plain kick is in seat %d's statistics (%s)" % [seat, screen.stats])
+
+
+## Đá ngay, Đấu lại and leaving early, with a server to report to.
+func _test_rounds() -> void:
+	var real := football._net
+	var net := FakeNet.new()
+	football.bind_net(net)
+	var menu := await _open_pitch()
+	await _press(menu.get_node("%PlayNow"))
+	var screen := football.screen as FootballVersusScreen
+	check(screen != null and screen.difficulty == &"easy" and net.opened == [[NpcMatchScoreGame.FOOTBALL, "easy"]],
+			"Đá ngay goes straight into a match at Dễ")
+	_hold(&"hf_p1_right", true)
+	await ticks(5)
+	await tap_action(&"pause")
+	await _press(screen.get_node("VersusPause").get_node("%Leave"))
+	_hold(&"hf_p1_right", false)
+	await ticks(FootballVersusScreen.END_TICKS)
+	check(not football.is_open() and net.finished.is_empty(), "A match left early is not reported")
+	menu = await _open_pitch()
+	await _press(menu.get_node("%PlayNow"))
+	for game_number in 3:
+		screen = football.screen as FootballVersusScreen
+		check(screen != null and screen.sim.score == PackedInt32Array([0, 0]) and not screen.is_over(),
+				"Match %d starts fresh" % (game_number + 1))
+		if screen == null:
+			break
+		screen.sim.phase = FootballMatch.Phase.LIVE
+		screen.sim.ticks_left = 1
+		await ticks(FootballVersusScreen.END_TICKS + FootballVersusScreen.GOAL_TICKS + 6)
+		var result := football.screen as VersusResult
+		check(result != null and result.get_node("%Rematch") == root.gui_get_focus_owner(), "The result opens on Đấu lại")
+		check_eq(net.finished.size(), game_number + 1, "Match %d is reported once" % (game_number + 1))
+		if game_number < 2:
+			await _press(result.get_node("%Rematch"))
+	check_eq(net.opened.size(), 4, "Each match opened one round (one left early, three played)")
+	football.close()
+	menu = await _open_pitch()
+	await _press(menu.get_node("%FirstShot"))
+	var shot := football.screen as FootballTutorial
+	check(shot != null and shot.first_shot and net.opened.size() == 4, "Thử một cú sút opens no round")
+	shot.match_requested.emit()
+	await ticks(1)
+	screen = football.screen as FootballVersusScreen
+	check(screen != null and screen.difficulty == &"easy" and net.opened.size() == 5, "Its goal leads into a match at Dễ")
+	football.close()
+	football.bind_net(real)
+	net.free()
+
+
+## A match screen of its own, live, with both players out of the way and no computer; `_step` drives it.
+func _match(reduced: bool = false) -> FootballVersusScreen:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	local.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, reduced)
+	var screen := (load(VERSUS_SCENE) as PackedScene).instantiate() as FootballVersusScreen
+	screen.settings = local
+	root.add_child(screen)
+	screen.set_physics_process(false)
+	screen.start(&"normal", 1)
+	screen.ai = null
+	screen.sim.phase = FootballMatch.Phase.LIVE
+	for player in screen.sim.players:
+		player.feet.x = 320
+	return screen
+
+
+## A volley bound for the goal `seat` attacks, `away` px in front of it.
+func _shoot(screen: FootballVersusScreen, seat: int, away: float) -> void:
+	var sim := screen.sim
+	sim.ball = Vector2(640.0 - away if seat == 0 else away, FootballMatch.FLOOR - 60)
+	sim.velocity = Vector2(400 if seat == 0 else -400, -20)
+	sim.last_touch = seat
+	sim.touch_style = &"volley"
+
+
+func _step(screen: FootballVersusScreen, count: int = 1) -> void:
+	for i in count:
+		screen._physics_process(1.0 / 60.0)
+
+
+## A goal in the last second or on the last tick: its line stays 72 ticks, then "Hết giờ!" and the whistle, then the
+## report, once. A ball still flying in when the time is up does not count.
+func _test_last_second() -> void:
+	for left: int in [40, 1]:
+		var what := {40: "in the last second", 1: "on the last tick"}[left] as String
+		var screen := _match()
+		var finished := record(screen.match_finished)
+		var sim := screen.sim
+		sim.score = PackedInt32Array([0, 1])
+		_shoot(screen, 0, 50.0)
+		sim.ticks_left = left
+		if left == 1:
+			sim.ball = Vector2(640.0 - FootballMatch.LINE + FootballMatch.BALL - 2, FootballMatch.FLOOR - 60)
+		var frames := 0
+		while sim.score[0] == 0 and frames < 120:
+			_step(screen)
+			frames += 1
+		check_eq(screen.hud.banner(), "SÁT GIỜ · VÔ-LÊ GỠ HÒA", "A goal %s has its own line" % what)
+		var audio := screen.pitch.audio
+		var whistles := audio.played.count(&"whistle")
+		var kept := true
+		for i in FootballVersusScreen.GOAL_TICKS - 2:
+			_step(screen)
+			kept = kept and screen.hud.banner() == "SÁT GIỜ · VÔ-LÊ GỠ HÒA"
+		check(kept, "The line stays %d ticks (%s)" % [FootballVersusScreen.GOAL_TICKS, what])
+		if left < 40:
+			check(audio.played.count(&"whistle") == whistles and audio.loops_playing(), "The whistle waits for it (%s)" % what)
+			check(screen.pitch.shown_ball.y > sim.ball.y + 10, "The ball has dropped into the net (%s)" % what)
+		frames = 0
+		while screen.hud.banner() != FootballHud.TIME_UP and frames < 120:
+			_step(screen)
+			frames += 1
+		check(screen.hud.banner() == FootballHud.TIME_UP and audio.played[-1] == &"whistle", "Then Hết giờ! and the whistle (%s)" % what)
+		check(finished.is_empty(), "The report waits (%s)" % what)
+		_step(screen, FootballVersusScreen.END_TICKS + 200)
+		check(finished.size() == 1 and finished[0][0].score == [1, 1], "Then one report (%s): %s" % [what, finished.size()])
+		screen.queue_free()
+		await ticks(1)
+	var over := _match()
+	var reports := record(over.match_finished)
+	over.sim.score = PackedInt32Array([0, 1])
+	_shoot(over, 0, 150.0)
+	over.sim.ticks_left = 1
+	check(over.sim.goal_ahead(60) >= 0, "The ball is on its way in")
+	_step(over)
+	check(over.sim.phase == FootballMatch.Phase.FINISHED and over.hud.banner() == FootballHud.TIME_UP,
+			"Time up with the ball in the air: Hết giờ! at once (%s)" % over.hud.banner())
+	_step(over, FootballVersusScreen.END_TICKS + 10)
+	check(reports.size() == 1 and reports[0][0].score == [0, 1], "and the goal does not count")
+	over.queue_free()
+	await ticks(1)
+
+
+func _test_late_lines() -> void:
+	var screen := _match()
+	var sim := screen.sim
+	# [scorer, score after it, ticks left, own goal, style, line]
+	for case: Array in [
+			[0, [2, 2], 30, false, &"head", "SÁT GIỜ · ĐÁNH ĐẦU GỠ HÒA"],
+			[0, [2, 1], 30, false, &"bicycle", "SÁT GIỜ · MÓC BÓNG VƯỢT LÊN"],
+			[0, [2, 1], 1, false, &"super", "SÁT GIỜ · SIÊU SÚT THẮNG TRẬN"],
+			[0, [2, 1], 1, false, &"body", "SÁT GIỜ · THẮNG TRẬN"],
+			[1, [1, 1], 1, false, &"volley", "SÁT GIỜ · %s GỠ HÒA" % screen.opponent.to_upper()],
+			[0, [3, 1], 1, false, &"volley", ""],
+			[0, [1, 2], 1, false, &"volley", ""],
+			[0, [1, 1], 1, true, &"", ""],
+			[0, [1, 1], 120, false, &"volley", ""]]:
+		sim.scorer = case[0]
+		sim.score = PackedInt32Array(case[1])
+		sim.ticks_left = case[2]
+		sim.own_goal = case[3]
+		sim.goal_style = case[4]
+		check_eq(screen.late_line(), case[5], "The last-second line of %s" % [case])
+	var font := screen.hud.get_theme_font(&"font", VersusHudBase.FONT_TYPE)
+	var font_size := screen.hud.get_theme_default_font_size()
+	var names: Array = FootballPitchView.STYLE_NAMES.values().map(func(name: String) -> String: return name.trim_prefix("cú "))
+	names.append_array(Array(FootballVersusScreen.NPC_NAMES))
+	for who: String in names:
+		for end: String in [FootballVersusScreen.LATE_TIE, FootballVersusScreen.LATE_LEAD, FootballVersusScreen.LATE_WIN]:
+			var line := FootballVersusScreen.LATE_FORMAT % ("%s %s" % [who.to_upper(), end])
+			var width := OutlineLabel.chunky_size(font, line, font_size, VersusHudBase.BANNER_SCALE).x
+			var drawn := true
+			for i in line.length():
+				drawn = drawn and font.has_char(line.unicode_at(i))
+			check(width <= 620.0 and drawn, "\"%s\" fits the screen (%.0f px) and the font has its letters" % [line, width])
+	screen.queue_free()
+	# The player's own goal is defended at full speed.
+	var defending := _match()
+	defending.sim.ticks_left = 300
+	_shoot(defending, 1, 190.0)
+	_step(defending, 20)
+	check_eq(defending.skipped_frames, 0, "A shot at the player's own goal is never slowed down")
+	defending.queue_free()
+	await ticks(1)
+
+
+## Keys held through a pause or a lost window do not fire or stick; a quick second press counts.
+func _test_keys_held() -> void:
+	var screen := _match()
+	var me := screen.sim.players[0]
+	screen.sim.ball = Vector2(100, FootballMatch.FLOOR - 8)
+	for lost: bool in [false, true]:
+		for slot: StringName in [&"right", &"jump", &"kick"]:
+			_hold(StringName("hf_p1_%s" % slot), true)
+		await ticks(1)
+		if lost:
+			screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+		else:
+			screen.pause()
+		check(screen.paused and (screen.get_node("VersusPause") as Control).visible, "The pause opens (window lost: %s)" % lost)
+		check(Input.is_action_pressed(&"hf_p1_right") != lost, "A lost window lets go of the keys (%s)" % lost)
+		screen.resume()
+		var x := me.feet.x
+		_step(screen, 3)
+		check(me.swing == 0 and me.feet.y == FootballMatch.FLOOR, "Nothing fires on the way back (window lost: %s)" % lost)
+		check((me.feet.x > x) != lost, "A key still held runs on (window lost: %s)" % lost)
+		for slot: StringName in [&"right", &"jump", &"kick"]:
+			_hold(StringName("hf_p1_%s" % slot), false)
+		await ticks(1)
+		_step(screen, 30)
+	_hold(&"hf_p1_kick", true)
+	await ticks(1)
+	_step(screen, 20)
+	check_eq(me.swing, 0, "A held key kicks once")
+	_hold(&"hf_p1_kick", false)
+	_hold(&"hf_p1_kick", true)
+	await ticks(1)
+	_step(screen)
+	check(me.swing > 0, "Let go and pressed again between two ticks kicks again")
+	_hold(&"hf_p1_kick", false)
+	await ticks(1)
+	screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(screen.paused, "An app sent to the background pauses too")
+	screen.queue_free()
+	await ticks(1)
+
+
+func _test_reduced_motion() -> void:
+	var results: Array = []
+	for reduced: bool in [false, true]:
+		var screen := _match(reduced)
+		check(screen.pitch.reduced_motion == reduced and screen.hud.reduced_motion == reduced,
+				"Bóng đá: giảm chuyển động reaches the pitch and the words (%s)" % reduced)
+		screen.ai = FootballAI.new(load(FootballVersusScreen.AI_PATH % "normal") as FootballAIParams, 1, 7)
+		var finished := record(screen.match_finished)
+		var steps := [0]
+		screen.stepped.connect(func() -> void: steps[0] += 1)
+		# The same keys on the same step of the match, whatever the screen leaves out.
+		screen.demo = func() -> int: return [2, 2 | 8, 2, 4, 1, 0, 8][steps[0] / 9 % 7]
+		screen.sim.ticks_left = 580
+		_shoot(screen, 0, 150.0)
+		_step(screen, 1400)
+		check(finished.size() == 1, "The match plays out (%s)" % reduced)
+		check((screen.skipped_frames == 0) == reduced, "Slow motion only without it (%d frames)" % screen.skipped_frames)
+		check(&"goal" in screen.pitch.audio.played, "The goal still sounds (%s)" % reduced)
+		var summary: Dictionary = finished[0][0] if not finished.is_empty() else {}
+		results.append([summary.get("score"), summary.get("stats"), summary.get("opponent_stats"), steps[0]])
+		screen.queue_free()
+		await ticks(1)
+	check_eq(results[0], results[1], "The match comes out the same with and without it")

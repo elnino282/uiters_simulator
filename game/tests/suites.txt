@@ -83,6 +83,8 @@ suite | 2 | --fixed-fps 60 --script res://tests/student_card_test.gd | Student c
 suite | 1 | --script res://tests/piano_core_test.gd | Piano core (chart, judge, rules, clock, G7)
 suite | 2 | --fixed-fps 60 --script res://tests/piano_test.gd | Piano in the shell (song list, play, pause, result, calibration, G7)
 suite | 2 | --fixed-fps 60 --script res://tests/piano_relay_test.gd | Piano on the server (scores per song, relay to listeners, G7)
+suite | 2 | --fixed-fps 60 --script res://tests/piano_duet_test.gd | Piano duet (Song tấu: open, join, turns, leaving, PD-095)
+suite | 2 | --fixed-fps 60 --script res://tests/piano_mail_test.gd | Piano mailbox (melodies between friends: store, limits, record, send, hear, answer, PD-096)
 suite | 1 | --fixed-fps 60 --script res://tests/piano_touch_test.gd | Piano and shootout touch controls (PD-068 Pha 4)
 suite | 1 | --script res://tests/match_rules_test.gd | Versus rules, Intent, court frame, timing ring (G8)
 suite | 2 | --script res://tests/match_sim_test.gd | Versus simulation (determinism, shots, steal, block, pass, G8)

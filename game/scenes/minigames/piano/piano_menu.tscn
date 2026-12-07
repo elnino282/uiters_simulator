@@ -90,6 +90,7 @@ horizontal_alignment = 1
 [node name="Songs" type="VBoxContainer" parent="Card/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 theme_type_variation = &"UiVStackTight"
 
 [node name="Difficulty" type="HBoxContainer" parent="Card/Rows"]
@@ -135,36 +136,41 @@ theme_type_variation = &"OnlineMeta"
 text = "Độ trễ +0 ms"
 horizontal_alignment = 2
 
-[node name="Spacer" type="Control" parent="Card/Rows"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
 [node name="Modes" type="HBoxContainer" parent="Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
 
 [node name="Jam" type="Button" parent="Card/Rows/Modes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 33)
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Đàn dạo"
 
 [node name="Rhythm" type="Button" parent="Card/Rows/Modes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 33)
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
 text = "Giữ nhịp"
 
-[node name="ModesNote" type="Label" parent="Card/Rows/Modes"]
+[node name="Duet" type="Button" parent="Card/Rows/Modes"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-text = "Tập riêng, không tính điểm"
-autowrap_mode = 3
+theme_type_variation = &"OnlineButton"
+text = "Song tấu"
+
+[node name="Mail" type="Button" parent="Card/Rows/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Hộp thư"
 
 [node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
 layout_mode = 2

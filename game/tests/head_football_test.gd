@@ -16,6 +16,7 @@ func run_tests() -> void:
 	_jump_and_shot_timing()
 	_headers()
 	_frames_and_goals()
+	_decisive_cases()
 	_rolling_and_bounce()
 	_ball_physics()
 	_contested()
@@ -146,6 +147,48 @@ func _still_air() -> FootballParams:
 	var tuning := FootballMatch.PARAMS.duplicate() as FootballParams
 	tuning.air_drag = 0.0
 	return tuning
+
+
+## What decides a match: off the bar and out, off the bar and in, a goal after both touched.
+func _decisive_cases() -> void:
+	var out := FootballMatch.new(Mode.WOW)
+	var touched := record(out.contact)
+	out.ball = Vector2(90, FootballMatch.BAR_Y - 2)
+	out.velocity = Vector2(-420, 0)
+	for tick in 40:
+		out.step(0, 0)
+	check([&"bar", -1] in touched and out.score == PackedInt32Array([0, 0]) and out.ball.x > FootballMatch.LINE,
+			"Off the bar and out is no goal (%s)" % out.ball)
+	var off_bar_in := 0
+	for drop in range(10, 60, 2):
+		for rise in range(80, 460, 20):
+			var sim := FootballMatch.new(Mode.WOW)
+			var seen := record(sim.contact)
+			sim.ball = Vector2(70, FootballMatch.BAR_Y + drop)
+			sim.velocity = Vector2(-380, -rise)
+			for tick in 30:
+				sim.step(0, 0)
+				if sim.phase == Phase.GOAL:
+					break
+			if [&"bar", -1] in seen and sim.phase == Phase.GOAL:
+				off_bar_in += 1
+				if seen.count([&"goal", 1]) != 1 or sim.score != PackedInt32Array([0, 1]):
+					check(false, "Off the bar and in counts once (drop %d, rise %d)" % [drop, rise])
+	check(off_bar_in > 0, "A ball off the underside of the bar goes in and counts once (%d shots)" % off_bar_in)
+	# Both players touch it in the same instant: a goal is the attacker's, nobody's own goal.
+	var both := FootballMatch.new(Mode.WOW)
+	both.players[0].feet.x = 298
+	both.players[1].feet.x = 342
+	both.ball = Vector2(320, 232)
+	both.velocity = Vector2(0, 160)
+	both.step(0, 0)
+	check_eq(both.last_touch, -1, "A ball both players touch is nobody's")
+	both.ball = Vector2(600, FootballMatch.FLOOR - 40)
+	both.velocity = Vector2(400, 0)
+	for tick in 10:
+		both.step(0, 0)
+	check(both.score == PackedInt32Array([1, 0]) and not both.own_goal and both.goal_style == &"",
+			"and a goal from it is not an own goal, with no move to name")
 
 
 func _rolling_and_bounce() -> void:

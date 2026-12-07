@@ -6,7 +6,8 @@ extends Node
 ## whole list (friends with where they are, requests in both directions), a refusal, and a short event (someone
 ## asked, someone accepted, a friend invites to play). Moderation (PD-084) rides the same channel: block or report a
 ## member of the room (by peer), lift a block (by account); the list carries the blocked players and the events confirm.
-## No rules here: ServerFriends and ServerModeration decide, FriendsWiring shows.
+## So do the piano's melodies between friends (PD-096): send one, list those received, mark one heard.
+## No rules here: ServerFriends, ServerModeration and ServerPianoMail decide, FriendsWiring and PianoMailWiring show.
 
 ## Server side.
 signal list_requested(peer_id: int)
@@ -22,6 +23,13 @@ signal meet_requested(peer_id: int, target: int, spot: String)
 signal meet_replied(peer_id: int, inviter: int, accept: bool)
 ## Client side: `inviter` (a peer) asks the player to come to `spot`.
 signal meet_received(inviter: int, display_name: String, spot: String)
+## Melodies between friends (PD-096): `notes` as in PianoLetter, `reply_to` a letter's id or 0.
+signal letter_requested(peer_id: int, account_id: int, notes: PackedInt32Array, reply_to: int)
+signal letters_requested(peer_id: int)
+signal letter_heard(peer_id: int, letter_id: int)
+## Client side: the letters received, [{id, from, name, notes, reply, age, heard}] newest first; the answer to one sent.
+signal letters_received(letters: Array)
+signal letter_answered(reason: int)
 ## Private messages between friends (chat audit P1-4).
 signal whisper_requested(peer_id: int, account_id: int, text: String)
 ## Client side: `kind` is WHISPER_IN (from `display_name`), WHISPER_OUT (the player's own, to `display_name`) or
@@ -37,7 +45,7 @@ signal friends_received(data: Dictionary)
 signal refused(reason: int)
 ## "asked" (someone sent a request), "accepted" (someone accepted one), "play" (a friend invites to play), "blocked"
 ## (the player's block is saved), "reported" (its report is saved), "coming" or "busy" (the answer to the player's
-## meeting invitation), with that player's name.
+## meeting invitation), "letter" (a melody waits, PD-096), with that player's name; "letters" has their number instead.
 signal event_received(kind: String, display_name: String)
 
 
@@ -88,6 +96,37 @@ func meet_reply(inviter: int, accept: bool) -> void:
 ## Sends `text` to the friend `account_id` (online, anywhere on the server).
 func whisper(account_id: int, text: String) -> void:
 	_whisper.rpc_id(1, account_id, text)
+
+
+## Sends the melody `notes` to the friend `account_id`.
+func send_letter(account_id: int, notes: PackedInt32Array, reply_to: int) -> void:
+	_letter.rpc_id(1, account_id, notes, reply_to)
+
+
+func request_letters() -> void:
+	_letters.rpc_id(1)
+
+
+func mark_letter_heard(letter_id: int) -> void:
+	_letter_heard.rpc_id(1, letter_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _letter(account_id: int, notes: PackedInt32Array, reply_to: int) -> void:
+	if multiplayer.is_server():
+		letter_requested.emit(multiplayer.get_remote_sender_id(), account_id, notes, reply_to)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _letters() -> void:
+	if multiplayer.is_server():
+		letters_requested.emit(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _letter_heard(letter_id: int) -> void:
+	if multiplayer.is_server():
+		letter_heard.emit(multiplayer.get_remote_sender_id(), letter_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -176,6 +215,26 @@ func send_meet(peer_id: int, inviter: int, display_name: String, spot: String) -
 
 func send_whisper(peer_id: int, kind: int, display_name: String, text: String) -> void:
 	_whisper_msg.rpc_id(peer_id, kind, display_name, text)
+
+
+func send_letters(peer_id: int, letters: Array[Dictionary]) -> void:
+	_letters_list.rpc_id(peer_id, JSON.stringify(letters))
+
+
+func send_letter_result(peer_id: int, reason: int) -> void:
+	_letter_result.rpc_id(peer_id, reason)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _letters_list(letters_json: String) -> void:
+	var letters: Variant = JSON.parse_string(letters_json)
+	if letters is Array:
+		letters_received.emit(letters)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _letter_result(reason: int) -> void:
+	letter_answered.emit(reason)
 
 
 @rpc("authority", "call_remote", "reliable")

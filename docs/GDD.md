@@ -20,7 +20,7 @@
 | 5 | Vào game | Đăng nhập → tạo avatar (**mặc định không có đồ UIT**) → chọn phòng → xuất hiện **ngoài cổng**. **Lần đầu:** trình **giấy báo nhập học** để vào, rồi làm nhiệm vụ "Trở thành Uiter" (2a). **Từ lần sau:** nhấn E trình **thẻ SV** (`GateCheckpoint` có sẵn) → đi bộ vào |
 | 6 | Khám phá | Dùng lại `Interactable`, `DialogueRunner`, bảng thông tin, NPC – chạy **cục bộ trên client**, không tốn mạng |
 | 7 | Chat | Gõ tay + emote; bong bóng trên đầu + khung chat; lọc từ, giới hạn độ dài/tần suất; người chơi tự ẩn tin, chặn, báo cáo; nhắn riêng cho bạn bè (PD-086); chủ dự án khóa chat/khóa tài khoản bằng lệnh trên server (PD-084) |
-| 8 | Minigame: piano | **Piano nhịp điệu 7 phím** (Đô–Si, phím `A S D F J K L`), kiểu osu. Đàn đặt **ở tầng trệt tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính** (vị trí thật, chủ dự án chỉ ngày 2026-11-17; vị trí trong tầng theo video đi bộ, PD-092). Nhạc **cổ điển phạm vi công cộng**: Ode an die Freude, Canon in D, Für Elise ([PIANO.md](PIANO.md)); thêm bài sau |
+| 8 | Minigame: piano | **Piano nhịp điệu 7 phím** (Đô–Si, phím `A S D F J K L`), kiểu osu. Đàn đặt **ở tầng trệt tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính** (vị trí thật, chủ dự án chỉ ngày 2026-11-17; vị trí trong tầng theo video đi bộ, PD-092). Nhạc **cổ điển phạm vi công cộng**: Ode an die Freude, Canon in D, Für Elise, cùng bài "Khát Vọng 20" của UIT ([PIANO.md](PIANO.md)); thêm bài sau |
 | 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11). Hai chế độ: **Ném bóng** – **kéo lên phía rổ rồi thả để ném** (nhấn vào bóng, kéo về phía rổ, thả; kéo càng xa lực càng mạnh; câu hướng dẫn duy nhất trên mọi màn là "Kéo lên phía rổ · thả để ném", chốt 24/11; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
 | 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: ô kỷ lục trong màn chơi, bảng ở menu minigame và màn kết quả; bảng đặt trong thế giới cạnh chỗ chơi là dự kiến, chưa làm. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
@@ -107,7 +107,7 @@
 - Tool Python ngoài game: **MIDI → JSON beatmap** (`mido`): gán nốt vào 7 làn theo nốt trắng, dồn nốt đen về nốt trắng gần nhất, lọc mật độ + gộp hợp âm → Dễ / Thường / Khó.
 - Godot **tự phát tiếng piano từ sample theo chart** → âm và nốt luôn khớp, không cần file nhạc.
 - Bắt buộc có **màn hiệu chỉnh độ trễ (offset)**; tính nhịp theo thời gian phát nhạc, không theo `delta`.
-- Nhạc: cổ điển phạm vi công cộng (ví dụ Mutopia Project); ghi lại giấy phép từng bài. Danh sách bài: [PIANO.md](PIANO.md).
+- Nhạc: cổ điển phạm vi công cộng (ví dụ Mutopia Project) và bài của UIT được phép dùng; ghi lại giấy phép từng bài. Danh sách bài: [PIANO.md](PIANO.md).
 
 ## 5. Avatar & phong cách nhân vật
 - **Tham chiếu phong cách:** Stardew Valley – pixel 2D retro 16-bit, nhân vật cao 32 px, tỷ lệ stylized đầu tương đối lớn (~1/3), top-down 3/4, màu tươi ấm, đổ bóng theo cụm pixel, ít frame. Portrait (nếu có) 64×64. Chỉ học nguyên tắc, không chép tài nguyên của Stardew.
@@ -142,7 +142,7 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 7. **Bóng rổ:** nhìn từ sau lưng về phía rổ; bóng trong tay, vòng lực quanh bóng ("Lực 78%"), đường kéo nét đứt tới con trỏ, quỹ đạo dự đoán (nửa đầu); trái = thời gian, vào rổ, liên tiếp, điểm; phải = kỷ lục; dưới = hướng dẫn kéo-thả.
 8. **Kết quả bóng rổ:** "Hết giờ!"; số quả vào/ném, điểm, tỉ lệ, chuỗi dài nhất, thưởng liên tiếp, bóng sạch; tiến độ mở khóa Băng đô; Chơi lại / Rời sân; phải = BXH bóng rổ.
 9. **Bản đồ (M):** tab Bản đồ của menu; bản đồ trường (tòa, cổng, điểm minigame, vị trí mình + bạn bè) – bố cục minh họa, khi làm thật dùng bản đồ UIT; phải = % khám phá tổng và từng khu, bạn bè đang ở đâu, Đặt điểm hẹn.
-10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh), tài khoản (Đổi phòng, đăng xuất hỏi lại một lần); đổi là lưu ngay, Khôi phục mặc định.
+10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh, bóng đá: giảm chuyển động), tài khoản (Đổi phòng, đăng xuất hỏi lại một lần); đổi là lưu ngay, Khôi phục mặc định.
 
 ### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
 Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC hoặc Android, theo máy đang dùng) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md); node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.

@@ -4,6 +4,8 @@ extends RefCounted
 
 ## The game's ID in the scores table and on the wire.
 const GAME_ID := "piano"
+## Seconds the people nearby may clap after a song (PD-094).
+const CLAP_SECONDS := 10.0
 const LETTERS: PackedStringArray = ["S", "A", "B", "C", "D"]
 ## The accessory a play graded A or better unlocks (granted by the server).
 const HEADPHONES_ITEM: StringName = &"item_headphones"

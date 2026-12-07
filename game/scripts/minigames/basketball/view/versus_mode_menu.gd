@@ -21,9 +21,9 @@ func _ready() -> void:
 		(get_node(BUTTONS[mode]) as Button).pressed.connect(mode_chosen.emit.bind(mode))
 	(%Back as Button).pressed.connect(back_requested.emit)
 	(%Tutorial as Button).pressed.connect(tutorial_chosen.emit)
-	(%OfferYes as Button).pressed.connect(tutorial_chosen.emit)
+	(%OfferYes as Button).pressed.connect(_accept_offer)
 	(%OfferNo as Button).pressed.connect(close_offer)
-	_bind_card_tap("Npc1v1Card", %Npc1v1 as Button)
+	_bind_card_tap("Npc1v1Card", default_button())
 	_bind_card_tap("Friend1v1Card", %Friend1v1 as Button)
 	_bind_card_tap("TutorialCard", %Tutorial as Button)
 	set_online_enabled(false)
@@ -76,9 +76,19 @@ func offer_shown() -> bool:
 	return (%Offer as Control).visible
 
 
-## Keyboard focus on Đấu NPC 1v1 (the wiring calls it when the menu opens in the game).
+## What the first-time card's lit button does (head football's card offers something else).
+func _accept_offer() -> void:
+	tutorial_chosen.emit()
+
+
+## The button of the Đấu NPC 1v1 card: a tap on the card presses it and it has the focus first.
+func default_button() -> Button:
+	return %Npc1v1 as Button
+
+
+## Keyboard focus on the Đấu NPC 1v1 card (the wiring calls it when the menu opens in the game).
 func focus_default() -> void:
-	(%Npc1v1 as Button).grab_focus()
+	default_button().grab_focus()
 
 
 ## Unlocks Bạn bè 1v1; locked, its button is disabled and a "Sắp có" chip sits by the name.
