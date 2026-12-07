@@ -393,9 +393,36 @@ func _test_result() -> void:
 	var again := football.screen as FootballVersusScreen
 	check(again != null and again.sim.score == PackedInt32Array([0, 0]) and again.difficulty == &"normal",
 			"Đấu lại plays the same level again")
+	_test_super_stat(again)
 	await tap_action(&"pause")
 	await _press(again.get_node("VersusPause").get_node("%Leave"))
 	check(not football.is_open() and gameplay.modes.is_exploring(), "Rời trận gives the campus back")
+
+
+## A Super that beats the other side's plain kick in the same instant counts in its side's statistics.
+func _test_super_stat(screen: FootballVersusScreen) -> void:
+	var sim := screen.sim
+	sim.phase = FootballMatch.Phase.LIVE
+	for seat in 2:
+		for i in 2:
+			sim.players[i].reset(Vector2(290 + 60 * i, FootballMatch.FLOOR))
+			sim.players[i].previous = 0
+		sim.ball = Vector2(320, FootballMatch.FLOOR - FootballMatch.BALL)
+		sim.velocity = Vector2.ZERO
+		var plain_shots := int(screen.stats[1 - seat].shots)
+		var keys := [0, 0]
+		keys[seat] = FootballPlayer.Action.SUPER
+		sim.step(keys[0], keys[1])
+		while sim.players[seat].swing > 12:
+			sim.step(0, 0)
+		keys = [0, 0]
+		keys[1 - seat] = FootballPlayer.Action.KICK
+		sim.step(keys[0], keys[1])
+		while not sim.players[seat].hit and sim.players[seat].swing > 0:
+			sim.step(0, 0)
+		check(sim.players[0].hit and sim.players[1].hit and int(screen.stats[seat].supers) == 1
+				and int(screen.stats[seat].shots) >= 1 and int(screen.stats[1 - seat].shots) == plain_shots,
+				"A Super that beats a plain kick is in seat %d's statistics (%s)" % [seat, screen.stats])
 
 
 ## Đá ngay, Đấu lại and leaving early, with a server to report to.
@@ -476,17 +503,17 @@ func _step(screen: FootballVersusScreen, count: int = 1) -> void:
 		screen._physics_process(1.0 / 60.0)
 
 
-## A goal in the last second, on the last tick, or after time: its line stays 72 ticks, then "Hết giờ!" and the whistle,
-## then the report, once.
+## A goal in the last second or on the last tick: its line stays 72 ticks, then "Hết giờ!" and the whistle, then the
+## report, once. A ball still flying in when the time is up does not count.
 func _test_last_second() -> void:
-	for left: int in [40, 1, 0]:
-		var what := {40: "in the last second", 1: "on the last tick", 0: "after time"}[left] as String
+	for left: int in [40, 1]:
+		var what := {40: "in the last second", 1: "on the last tick"}[left] as String
 		var screen := _match()
 		var finished := record(screen.match_finished)
 		var sim := screen.sim
 		sim.score = PackedInt32Array([0, 1])
-		_shoot(screen, 0, 50.0 if left > 0 else 150.0)
-		sim.ticks_left = maxi(left, 1)
+		_shoot(screen, 0, 50.0)
+		sim.ticks_left = left
 		if left == 1:
 			sim.ball = Vector2(640.0 - FootballMatch.LINE + FootballMatch.BALL - 2, FootballMatch.FLOOR - 60)
 		var frames := 0
@@ -494,7 +521,6 @@ func _test_last_second() -> void:
 			_step(screen)
 			frames += 1
 		check_eq(screen.hud.banner(), "SÁT GIỜ · VÔ-LÊ GỠ HÒA", "A goal %s has its own line" % what)
-		check(not screen.hud.words().has("SÁT GIỜ!"), "and the word over the pitch does not say it again (%s)" % what)
 		var audio := screen.pitch.audio
 		var whistles := audio.played.count(&"whistle")
 		var kept := true
@@ -515,6 +541,19 @@ func _test_last_second() -> void:
 		check(finished.size() == 1 and finished[0][0].score == [1, 1], "Then one report (%s): %s" % [what, finished.size()])
 		screen.queue_free()
 		await ticks(1)
+	var over := _match()
+	var reports := record(over.match_finished)
+	over.sim.score = PackedInt32Array([0, 1])
+	_shoot(over, 0, 150.0)
+	over.sim.ticks_left = 1
+	check(over.sim.goal_ahead(60) >= 0, "The ball is on its way in")
+	_step(over)
+	check(over.sim.phase == FootballMatch.Phase.FINISHED and over.hud.banner() == FootballHud.TIME_UP,
+			"Time up with the ball in the air: Hết giờ! at once (%s)" % over.hud.banner())
+	_step(over, FootballVersusScreen.END_TICKS + 10)
+	check(reports.size() == 1 and reports[0][0].score == [0, 1], "and the goal does not count")
+	over.queue_free()
+	await ticks(1)
 
 
 func _test_late_lines() -> void:
@@ -525,7 +564,7 @@ func _test_late_lines() -> void:
 			[0, [2, 2], 30, false, &"head", "SÁT GIỜ · ĐÁNH ĐẦU GỠ HÒA"],
 			[0, [2, 1], 30, false, &"bicycle", "SÁT GIỜ · MÓC BÓNG VƯỢT LÊN"],
 			[0, [2, 1], 1, false, &"super", "SÁT GIỜ · SIÊU SÚT THẮNG TRẬN"],
-			[0, [2, 1], 0, false, &"body", "SÁT GIỜ · THẮNG TRẬN"],
+			[0, [2, 1], 1, false, &"body", "SÁT GIỜ · THẮNG TRẬN"],
 			[1, [1, 1], 1, false, &"volley", "SÁT GIỜ · %s GỠ HÒA" % screen.opponent.to_upper()],
 			[0, [3, 1], 1, false, &"volley", ""],
 			[0, [1, 2], 1, false, &"volley", ""],

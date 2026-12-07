@@ -149,7 +149,7 @@ func _still_air() -> FootballParams:
 	return tuning
 
 
-## What decides a match: off the bar and out, off the bar and in, a last-second shot blocked, a goal after both touched.
+## What decides a match: off the bar and out, off the bar and in, a goal after both touched.
 func _decisive_cases() -> void:
 	var out := FootballMatch.new(Mode.WOW)
 	var touched := record(out.contact)
@@ -175,22 +175,6 @@ func _decisive_cases() -> void:
 				if seen.count([&"goal", 1]) != 1 or sim.score != PackedInt32Array([0, 1]):
 					check(false, "Off the bar and in counts once (drop %d, rise %d)" % [drop, rise])
 	check(off_bar_in > 0, "A ball off the underside of the bar goes in and counts once (%d shots)" % off_bar_in)
-	# Time is up with a shot on its way: the defender in its path keeps the score.
-	for blocked: bool in [false, true]:
-		var late := FootballMatch.new(Mode.WOW)
-		var sounds := record(late.contact)
-		late.ticks_left = 1
-		late.players[0].feet.x = 320
-		late.players[1].feet.x = 590 if blocked else 200
-		late.ball = Vector2(430, FootballMatch.FLOOR - 45)
-		late.velocity = Vector2(520, 0)
-		late.last_touch = 0
-		late.step(0, 0)
-		check(late.phase == Phase.LIVE and late.overtime_left > 0, "A shot on its way keeps the match going")
-		for tick in FootballMatch.BUZZER_TICKS + 5:
-			late.step(0, 0)
-		check(late.phase == Phase.FINISHED and late.score == PackedInt32Array([0 if blocked else 1, 0])
-				and ([&"buzzer", 0] in sounds) != blocked, "It %s" % ("is blocked: no goal" if blocked else "goes in"))
 	# Both players touch it in the same instant: a goal is the attacker's, nobody's own goal.
 	var both := FootballMatch.new(Mode.WOW)
 	both.players[0].feet.x = 298
@@ -407,8 +391,8 @@ func _shot_cases() -> void:
 	check(duel.preview_kick(0, 0, 0) != null and duel.preview_kick(1, 0, 0) != null,
 			"Both players can preview individual kicks on a contested ball")
 	duel.step(Keys.KICK, Keys.KICK)
-	check(duel.players[0].hit and duel.players[1].hit and is_zero_approx(duel.velocity.x),
-			"Simultaneous opposite kicks cancel horizontally")
+	check(duel.players[0].hit and duel.players[1].hit and not is_zero_approx(duel.velocity.x),
+			"Simultaneous opposite kicks do not cancel out (see _kick_clash)")
 
 
 func _step_seat(sim: FootballMatch, seat: int, keys: int) -> void:
@@ -712,6 +696,141 @@ func _contested() -> void:
 		duel.step(0, 0)
 	check(duel.players[0].hit and duel.velocity.x > duel.params.kick_speed and duel.last_kick_style == &"super",
 			"A Super beats a plain kick in the same instant")
+	_super_credit()
+	_kick_clash()
+	_jammed_kicks()
+
+
+## A Super that meets the ball in the very same instant as the other's plain kick is that player's touch, and the next
+## one to touch the ball takes over as usual.
+func _super_credit() -> void:
+	for seat in 2:
+		var side := 1 if seat == 0 else -1
+		var duel := _facing(Mode.WOW, 320.0, true)
+		var events := record(duel.contact)
+		_step_seat(duel, seat, Keys.SUPER)
+		while duel.players[seat].swing > 12:
+			duel.step(0, 0)
+		_step_seat(duel, 1 - seat, Keys.KICK)
+		while events.is_empty():
+			duel.step(0, 0)
+		check(duel.players[0].hit and duel.players[1].hit, "Both boots meet the ball in one instant (seat %d)" % seat)
+		check_eq(events[0], [&"kick", seat], "The Super's kick is credited to seat %d" % seat)
+		# The beaten player is free to touch it afterwards.
+		events.clear()
+		duel.velocity = Vector2(side * 300, 0)
+		duel.ball = duel.players[1 - seat].head() - Vector2(side * 40, 0)
+		for tick in 10:
+			duel.step(0, 0)
+			if not events.is_empty():
+				break
+		check(events.has([&"head", 1 - seat]) and duel.last_touch == 1 - seat,
+				"and the beaten player's next touch is their own (seat %d: %s)" % [seat, events])
+
+
+## Running into each other and mashing kick a few ticks out of step: a ball kicked into the other player's body does not
+## rattle between the two (each rattle used to count as a save), it gets away.
+func _jammed_kicks() -> void:
+	for mode: FootballMatch.VariantMode in [Mode.CLASSIC, Mode.HYBRID]:
+		for seat in 2:
+			for lag in range(1, 5):
+				for period: int in [12, 15, 18]:
+					var label := "mode %d, seat %d first by %d, every %d" % [mode, seat, lag, period]
+					var sim := _facing(mode, 320.0)
+					var events := record(sim.contact)
+					var moved := 0.0
+					var pinned := 0
+					var longest := 0
+					for tick in 240:
+						var first := Keys.KICK if tick % period == 0 else 0
+						var second := Keys.KICK if tick % period == lag else 0
+						sim.step(Keys.RIGHT | (first if seat == 0 else second), Keys.LEFT | (second if seat == 0 else first))
+						pinned = pinned + 1 if sim._contacts & 3 == 3 else 0
+						longest = maxi(longest, pinned)
+						moved = maxf(moved, absf(sim.ball.x - 320.0))
+						if sim.phase == Phase.GOAL:
+							break
+					var saves := events.filter(func(e: Array) -> bool: return e[0] == &"save").size()
+					check(moved > 60.0, "A jammed ball gets away (%s: %.0f px)" % [label, moved])
+					check(longest <= 5, "A jammed ball does not rattle between the players (%s: %d ticks)" % [label, longest])
+					check(saves <= 4, "A jam is not a string of saves (%s: %d)" % [label, saves])
+
+
+## Two players 60 px apart on the grass with the ball between them at `x`.
+func _facing(mode: FootballMatch.VariantMode, x: float, super_shot: bool = false) -> FootballMatch:
+	var sim := FootballMatch.new(mode, Setup.MATCH, false, super_shot)
+	sim.players[0].feet.x = x - 30.0
+	sim.players[1].feet.x = x + 30.0
+	sim.ball = Vector2(x, FootballMatch.FLOOR - FootballMatch.BALL)
+	return sim
+
+
+## Both players mash kick in step, standing or running in: the kicks throw them apart and the ball gets out of both
+## players' reach, instead of hopping on the spot; it does not go in by itself and favours neither seat.
+func _kick_clash() -> void:
+	for mode: FootballMatch.VariantMode in [Mode.CLASSIC, Mode.HYBRID, Mode.WOW]:
+		for run: bool in [false, true]:
+			for x: float in [70.0, 200.0, 320.0, 440.0, 570.0]:
+				var label := "mode %d, run %s, x %d" % [mode, run, x]
+				var sim := _facing(mode, x)
+				var events := record(sim.contact)
+				var clashes := func() -> int:
+					return events.filter(func(e: Array) -> bool: return e[0] == &"scramble").size()
+				var clashed_at := -1
+				var reached := false
+				var apart := 0.0
+				var moved := 0.0
+				for tick in 240:
+					var mash := Keys.KICK if tick % 12 == 0 else 0
+					sim.step(mash | (Keys.RIGHT if run else 0), mash | (Keys.LEFT if run else 0))
+					if clashed_at < 0 and clashes.call() > 0:
+						clashed_at = tick
+						check(sim.last_touch == -1, "Nobody is credited with a kick clash (%s)" % label)
+						apart = sim.players[0].feet.x - sim.players[1].feet.x
+					if clashed_at >= 0 and tick == clashed_at + 10:
+						apart += sim.players[1].feet.x - sim.players[0].feet.x
+					if clashed_at >= 0 and sim.players.any(func(p: FootballPlayer) -> bool:
+							return p.swing == 0 or not p.hit):
+						reached = reached or sim._in_kick_reach(sim.players[0]) or sim._in_kick_reach(sim.players[1])
+					moved = maxf(moved, absf(sim.ball.x - x))
+				check(clashed_at >= 0 and clashes.call() == 1, "Kicks in step clash once (%s: %d)" % [label, clashes.call()])
+				check(apart > 25.0, "The clash throws the players apart (%s: %.0f px)" % [label, apart])
+				check(not reached, "The ball is out of both players' reach when they can kick again (%s)" % label)
+				check(moved > 100.0, "The ball gets away sideways (%s: %.0f px)" % [label, moved])
+				check(sim.score == PackedInt32Array([0, 0]), "The clash scores no goal (%s)" % label)
+	# Off the halfway line the two halves mirror each other; on it the sides take turns.
+	var left := _facing(Mode.HYBRID, 200.0)
+	var right := _facing(Mode.HYBRID, 440.0)
+	for tick in 60:
+		left.step(Keys.KICK, Keys.KICK)
+		right.step(Keys.KICK, Keys.KICK)
+	check(left.ball.x > 220.0 and absf(left.ball.x + right.ball.x - FootballMatch.WIDTH) < 0.2
+			and absf(left.ball.y - right.ball.y) < 0.2, "A clash in one half mirrors one in the other")
+	var middle := _facing(Mode.HYBRID, 320.0)
+	var ways: Array[float] = []
+	for round_number in 4:
+		middle.step(0, 0)
+		for seat in 2:
+			middle.players[seat].reset(Vector2(290 + 60 * seat, FootballMatch.FLOOR))
+		middle.ball = Vector2(320, FootballMatch.FLOOR - FootballMatch.BALL)
+		middle.velocity = Vector2.ZERO
+		for tick in 12:
+			middle.step(Keys.KICK, Keys.KICK)
+		ways.append(signf(middle.ball.x - 320.0))
+	check(ways[0] != 0.0 and ways == [ways[0], -ways[0], ways[0], -ways[0]], "On the halfway line the sides alternate: %s" % [ways])
+	# Two Supers meeting are a clash as well, and a kick that only one player makes keeps its power.
+	var supers := _facing(Mode.WOW, 320.0, true)
+	var calls := record(supers.contact)
+	supers.step(Keys.SUPER, Keys.SUPER)
+	for tick in 24:
+		supers.step(0, 0)
+	check(calls.has([&"scramble", -1]) and absf(supers.ball.x - 320.0) > 1.0, "Two Supers in step clash")
+	var alone := _facing(Mode.HYBRID, 320.0)
+	alone.players[1].feet.x = 600
+	alone.step(Keys.KICK, 0)
+	while not alone.players[0].hit:
+		alone.step(0, 0)
+	check(alone.velocity.length() > alone.params.kick_speed, "A kick on its own keeps its power")
 
 
 ## What the match reports for the show: saves, kick styles, the projection and goals after the whistle.
@@ -771,19 +890,29 @@ func _moments() -> void:
 			styled.step(0, 0)
 		check(styled.last_kick_style == style_case[1], "A kick reads as %s (%s)" % [style_case[1], styled.last_kick_style])
 
-	var buzzer := FootballMatch.new(Mode.HYBRID)
-	var calls := record(buzzer.contact)
-	buzzer.players[0].feet.x = 320
-	buzzer.players[1].feet.x = 330
-	buzzer.ball = Vector2(450, FootballMatch.FLOOR - 60)
-	buzzer.velocity = Vector2(330, -40)
-	buzzer.ticks_left = 1
-	for tick in 120:
-		buzzer.step(0, 0)
-		if buzzer.phase == Phase.FINISHED:
-			break
-	check(buzzer.score[0] == 1 and buzzer.phase == Phase.FINISHED and calls.any(func(e: Array) -> bool: return e[0] == &"buzzer"),
-			"A shot already flying in when time runs out still counts (SÁT GIỜ)")
+	# Time is up the tick the clock reaches zero, even for a ball a moment away from the goal.
+	for seat in 2:
+		var side := 1 if seat == 0 else -1
+		var late := FootballMatch.new(Mode.HYBRID)
+		late.players[0].feet.x = 320
+		late.players[1].feet.x = 330
+		late.ball = Vector2(320 + side * 285, FootballMatch.FLOOR - 60)
+		late.velocity = Vector2(side * 330, 0)
+		late.ticks_left = 2
+		var in_time := FootballMatch.new(Mode.HYBRID)
+		in_time.players[0].feet.x = 320
+		in_time.players[1].feet.x = 330
+		in_time.ball = late.ball
+		in_time.velocity = late.velocity
+		in_time.ticks_left = late.goal_ahead(60) + 1
+		check(in_time.ticks_left > 2, "The late shot is still on its way at the whistle (seat %d)" % seat)
+		for tick in 60:
+			late.step(0, 0)
+			in_time.step(0, 0)
+			if tick == 1:
+				check(late.phase == Phase.FINISHED, "The match ends on time with a shot flying in (seat %d)" % seat)
+		check(late.score == PackedInt32Array([0, 0]), "A ball still flying when time runs out does not count (seat %d)" % seat)
+		check(in_time.phase == Phase.FINISHED and in_time.score[seat] == 1, "A goal on the last tick counts (seat %d)" % seat)
 	var miss := FootballMatch.new(Mode.HYBRID)
 	miss.ball = Vector2(450, 120)
 	miss.velocity = Vector2(-50, 0)

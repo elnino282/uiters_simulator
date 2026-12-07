@@ -48,8 +48,8 @@ Cân bằng "sút là chính" (luật B/C; luật A, Classic, giữ nguyên):
   cỏ ×0,5 (`ground_rebound`).
 - Cửa sổ chân chạm bóng khi sút: 6 tick. Bấm S đúng lúc bóng chạm đầu mà bóng còn trong tầm chân thì là sút, không phải
   đánh đầu.
-- Số đo máy đấu máy (seed cố định, `tests/football_balance_test.gd`): Vừa đấu Vừa có 48–57 % bàn từ cú sút và 16–21 %
-  bàn đánh đầu; Khó đấu Dễ 52–54 % và 15–16 %. Phần còn lại là phản lưới (khoảng 20–30 %) và bàn chạm thân.
+- Số đo máy đấu máy (120 trận mỗi cặp): Vừa đấu Vừa có 40 % bàn từ cú sút và 27 % bàn đánh đầu; Khó đấu Dễ 48 % và
+  26 %. Phần còn lại là phản lưới (khoảng 20–30 %) và bàn chạm thân.
 
 Chuyển động và khung thành:
 - Sân chỉ đứng hình khi có bàn, cứu thua hoặc Siêu sút; cú chạm thường chỉ rung nhẹ.
@@ -90,15 +90,17 @@ Lõi trận xử lý những tình huống hai người cùng tranh một quả 
 | Bóng kẹt trên xà, sát tường hoặc giữa người với khung | Sau 75 tick (1,25 giây) bóng tự nảy ra giữa sân, có lời hô BÓNG KẸT! | Nhảy ép bóng vào góc trên xà |
 | Chạy vào bóng trên cỏ | Bóng lăn trước chân (dắt bóng), không văng đi | Giữ phím chạy về phía bóng |
 | Một người rơi xuống đầu người kia | Người ở trên bật nhẹ lên (DẬM ĐẦU!); không ai bị đẩy ngang quá 6 px mỗi tick | Nhảy lên rồi rơi đúng đầu đối thủ |
-| Siêu sút và sút thường chạm bóng cùng lúc | Siêu sút thắng | Bản C có Siêu sút, hai người cùng sút một quả |
-| Hết giờ khi bóng đang bay vào khung | Trận chạy tiếp tới khi bóng vào lưới; bóng hụt thì trận kết thúc | Sút xa ở giây cuối |
+| Hai cú sút ngược hướng chạm bóng cùng lúc (cùng sút thường hoặc cùng Siêu sút) | Không ai thắng: hai người văng ra, bóng bổng qua đầu về nửa sân rộng hơn, ngoài tầm sút của cả hai; 16 tick sau mới sút lại được. Ngay vạch giữa sân thì mỗi lần bóng đổi sang một bên. Có lời hô TRANH CHẤP! và không tính cú sút cho ai | Hai người đứng hai bên bóng, bấm sút cùng lúc |
+| Sút bóng vào người đối phương đang ép sát, bóng dội qua lại giữa hai thân | Tranh chấp như trên, bóng không rung tại chỗ và không cộng dồn "Cứu thua" | Hai người cùng giữ phím chạy vào nhau và bấm sút lệch nhịp |
+| Siêu sút và sút thường chạm bóng cùng lúc | Siêu sút thắng và được ghi công (cú sút, Siêu sút, bàn thắng); đối phương chạm bóng sau đó thì tính như thường | Bản C có Siêu sút, hai người cùng sút một quả |
+| Hết giờ khi bóng đang bay vào khung | Trận kết thúc ngay, bóng vào lưới sau đó không tính | Sút xa ở giây cuối |
 | Đánh đầu hoặc chặn cú sút đang bay vào khung mình | Lời hô CỨU THUA! và tiếng "ồ" | Bài **Cứu bóng sát xà** |
 
 Phần trình diễn có ở trận trên campus và bản C:
 - **Lời hô theo kiểu cú sút:** VÔ-LÊ!, HẤT BỔNG!, SIÊU SÚT!, ĐÁNH ĐẦU!, PHẢN LƯỚI!, CHẠM XÀ!
 - **Banner bàn thắng** ghi cả kiểu cú, ví dụ "Bạn ghi bàn bằng cú vô-lê!".
 - **Hết giờ chờ bàn thắng:** chữ của bàn ở lại 72 tick (1,2 giây), xong mới tới "Hết giờ!", còi và kết quả.
-- **Bàn sát giờ:** bàn trong giây cuối hoặc sau giờ mà gỡ hòa hay vượt lên có dòng riêng: "SÁT GIỜ · VÔ-LÊ GỠ HÒA",
+- **Bàn sát giờ:** bàn trong giây cuối mà gỡ hòa hay vượt lên có dòng riêng: "SÁT GIỜ · VÔ-LÊ GỠ HÒA",
   "… VƯỢT LÊN", "… THẮNG TRẬN" (máy ghi thì hiện tên máy). Bóng rơi xuống trong lưới, lưới phồng hai nhịp, khán giả reo
   hai lần.
 - **Quay chậm:** khi bóng sắp vào lưới máy, màn hình chạy chậm một nửa trong tối đa 40 khung. Kết quả trận không đổi.
