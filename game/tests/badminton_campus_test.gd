@@ -12,6 +12,21 @@ const TEST_SETTINGS := "user://test_badminton_campus_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const Page = BadmintonScreen.Page
 
+
+## A connection that is always open and only counts what is sent; the test gives the server's answers.
+class FakeNet extends NetClient:
+	var results_sent: int = 0
+
+	func is_online() -> bool:
+		return true
+
+	func open_round(_game: String, _court: StringName, _variant: String = "") -> void:
+		pass
+
+	func finish_round(_game: String, _summary: Dictionary) -> void:
+		results_sent += 1
+
+
 var game: GameShell
 var gameplay: GameplayRoot
 var badminton: BadmintonWiring
@@ -37,6 +52,7 @@ func run_tests() -> void:
 	await _test_flow()
 	await _test_match()
 	await _test_saving()
+	await _test_late_answer()
 	await _test_touch()
 	physics_frame.disconnect(_drive)
 	_test_server_rules()
@@ -98,7 +114,7 @@ func _test_entries() -> void:
 		check(problem.is_empty(), "Entry %d stands at a Sân cầu lông sign at the edge of the area (%s)" % [i + 1, problem])
 		var painted := game.level_host.current.get_node_or_null("BadmintonCourtMarkings%d" % (i + 1)) as Node2D
 		check(painted != null and entry.global_position.distance_to(painted.global_position) > 60.0, "Entry %d is not in the middle of the painted courts" % (i + 1))
-		check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "The server takes a player at the sign of court %d as at the court" % (i + 1))
+		check(CourtSigns.all_at_court(entry, places), "The server takes a player anywhere in reach of the sign of court %d as at the court" % (i + 1))
 	var painted_courts := game.level_host.current.get_node("BadmintonCourtMarkings1") as Node2D
 	check_eq([painted_courts.get_node("Mats").get_child_count(), painted_courts.get_node("Nets").get_child_count()], [1, 4], "One court is painted in each area, with its net and two posts")
 	check(game.level_host.facade().play_spots.any(func(spot: Interactable) -> bool: return spot is MinigameEntry and (spot as MinigameEntry).game_id == &"badminton"),
@@ -233,8 +249,8 @@ func _test_saving() -> void:
 	check(line.text == "Chưa xác nhận lưu" and not rematch.disabled, "With no answer it says the saving is not confirmed; Đấu lại is open")
 	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": true})
 	check_eq(line.text, "Máy chủ đã nhận kết quả", "An answer that comes late still counts")
-	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.NOT_AT_COURT})
-	check_eq(line.text, ShootoutResult.REFUSED[ServerScores.Refusal.NOT_AT_COURT], "A refusal says why")
+	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.NOT_SAVED})
+	check_eq(line.text, ShootoutResult.REFUSED[ServerScores.Refusal.NOT_SAVED], "A refusal says why")
 	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
 	check_eq(line.text, ShootoutResult.REFUSED_OTHER, "Or that the round does not count")
 	result.show_sent(true)
@@ -245,6 +261,79 @@ func _test_saving() -> void:
 	await ticks(int(BadmintonResult.CONFIRM_SECONDS * 60.0) + 5)
 	check(not badminton.is_open(), "A result that is gone waits for nothing")
 	_reports.clear()
+
+
+## An answer belongs to the result it was sent for: match A's, late, never changes match B's page.
+func _test_late_answer() -> void:
+	var real := badminton._net
+	var net := FakeNet.new()
+	badminton.bind_net(net)
+	await _open_court()
+	badminton.difficulty = &"easy"
+	badminton._start_match()
+	await _end_match()
+	await _press(badminton.screen.get_node("%Rematch"))
+	check(badminton.screen is BadmintonVersusScreen, "Đấu lại starts match B with A's answer still missing")
+	await _end_match()
+	var result := badminton.screen as BadmintonResult
+	var line := result.get_node("%Saving") as Label
+	var rematch := result.get_node("%Rematch") as Button
+	check_eq(net.results_sent, 2, "Each match is sent once")
+	_answer(net, {"saved": true})
+	check(result.saving == BadmintonResult.Saving.WAITING and line.text == "Đang lưu…", "A's answer does not say B was saved (%s)" % line.text)
+	check(not rematch.disabled and badminton.screen == result, "And Đấu lại stays open")
+	_answer(net, {"saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
+	check_eq(line.text, ShootoutResult.REFUSED_OTHER, "B's answer changes B's page")
+	# The other way round: A refused, B saved; B's page gave up waiting first.
+	await _press(rematch)
+	await _end_match()
+	await _press(badminton.screen.get_node("%Rematch"))
+	await _end_match()
+	result = badminton.screen as BadmintonResult
+	line = result.get_node("%Saving") as Label
+	result.give_up_waiting()
+	_answer(net, {"saved": false, "reason": ServerScores.Refusal.TOO_EARLY})
+	check_eq(line.text, "Chưa xác nhận lưu", "A's refusal is not B's")
+	_answer(net, {"saved": true})
+	check_eq(line.text, "Máy chủ đã nhận kết quả", "B's late answer still counts")
+	# A round refused when it opened is answered twice; only the second is the result's.
+	await _press(result.get_node("%Rematch"))
+	await _end_match()
+	await _press(badminton.screen.get_node("%Rematch"))
+	await _end_match()
+	result = badminton.screen as BadmintonResult
+	_answer(net, {"saved": false, "reason": ServerScores.Refusal.NOT_AT_COURT})
+	_answer(net, {"saved": false, "reason": ServerScores.Refusal.NO_ROUND})
+	check_eq(result.saving, BadmintonResult.Saving.WAITING, "A's refused start does not use up B's answer")
+	_answer(net, {"saved": true})
+	check_eq(result.saving, BadmintonResult.Saving.SAVED, "B's answer does")
+	# An answer lost with the connection is not waited for on the next one.
+	await _press(result.get_node("%Rematch"))
+	await _end_match()
+	net.connected.emit()
+	await _press(badminton.screen.get_node("%Rematch"))
+	await _end_match()
+	result = badminton.screen as BadmintonResult
+	_answer(net, {"saved": true})
+	check_eq(result.saving, BadmintonResult.Saving.SAVED, "After a lost connection the next answer is the next result's")
+	check_eq(net.results_sent, 8, "Nothing was sent again")
+	badminton.close()
+	badminton._net = real
+	net.free()
+	_reports.clear()
+
+
+## Ends the match on show 7–2.
+func _end_match() -> void:
+	var live := badminton.screen as BadmintonVersusScreen
+	live.sim.score = PackedInt32Array([7, 2])
+	live.sim.winner = 0
+	live._show_break(true)
+	await ticks(2)
+
+
+func _answer(net: NetClient, answer: Dictionary) -> void:
+	net.round_result.emit(answer.merged({"game": BadmintonScoreGame.GAME}))
 
 
 func _test_flow() -> void:

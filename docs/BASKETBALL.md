@@ -72,7 +72,8 @@
   **Đập bảng** và **Chạm vành** không có thưởng. Chuỗi: từ quả vào thứ 2 liên tiếp cộng thêm (chuỗi − 1). Trượt thì mất chuỗi.
 - **Điểm trên server** (G6b): online, một lượt Arcade được mở trên server khi đứng ở sân, bản tóm tắt được kiểm rồi lưu
   (`basketball_shootout`). Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
-  **Tuần này / Mọi lúc**. 20 quả vào trong một lượt mở khóa **băng đô**. Offline không lưu gì.
+  **Tuần này / Mọi lúc**. 20 quả vào trong một lượt mở khóa **băng đô**. Phản hồi của lượt trước đến muộn không đổi màn
+  kết quả của lượt sau. Offline không lưu gì.
 - **Tiến bộ trên màn kết quả** (chỉ online, sau khi server lưu lượt): cạnh "Vào rổ" hiện **"Lượt trước 5/12"** (số quả
   vào / số cú ném của lượt Arcade đã lưu ngay trước đó; lượt đầu tiên không hiện). Nếu hôm nay có thử thách ngày của
   Ném bóng (kể cả thử thách Giáng sinh), dưới thanh Băng đô có một dòng tiến độ sau lượt này, ví dụ **"Thử thách: 4/5
@@ -286,7 +287,8 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   mất mạng thì vào lại phòng là rời trận. Quay lại quá muộn thì thấy thẻ "Trận đã kết thúc" và nút Về sân.
 - **Elo** (`EloRules`): K = 32, khởi đầu 1200; người rời trận nhận điểm của bên thua. Trận có máy không đổi Elo nhưng vẫn
   lưu lịch sử. Lưu ở `ratings`, `matches`, `match_players` (schema 4) trong một transaction. Màn kết quả hiện Elo
-  trước/sau và BXH Elo. Lưu lỗi thì không ai đổi Elo, không có ĐRL, và màn kết quả ghi rõ là chưa lưu.
+  trước/sau và BXH Elo. Bảng thống kê do server đếm (`MatchStats`), nên hai bên giống nhau kể cả khi có người vừa mất
+  mạng giữa trận. Lưu lỗi thì không ai đổi Elo, không có ĐRL, và màn kết quả ghi rõ là chưa lưu.
 - **Ngoại hình:** server gửi `avatar_json` của từng ghế trong `started`, nên mỗi người mặc look của mình; máy (và server
   cũ không gửi look) dùng look cố định theo ghế và tên (`VersusArt.look_of` / `look_for`).
 - **Chat** trong trận là chat phòng (PD-054). Chip ở góc phải trên ghi độ trễ thật ("Trễ N ms"), "Mạng nghẽn" khi quá

@@ -447,16 +447,17 @@ func _on_ended(result: Dictionary) -> void:
 
 func _show_online_result(result: Dictionary) -> void:
 	var screen := _screen as VersusScreen if _screen is VersusScreen and is_instance_valid(_screen) else null
-	var stats: Dictionary = screen.stats.duplicate() if screen != null else {}
-	var opponent_stats: Dictionary = screen.opponent_stats.duplicate() if screen != null else {}
+	var me := maxi(int(result.get("my_team", -1)), 0)
+	# The server saw the whole match; this screen may not have (an older server sends no statistics).
+	var stats: Array = result.get("stats", screen.stats.teams if screen != null else [{}, {}])
 	var opponent := screen.opponent_name() if screen != null else ""
 	var looks: Array = screen.team_looks if screen != null else []
 	_end_online()
 	if _screen == null or not is_instance_valid(_screen):
 		return
 	var summary := {"winner": int(result.winner), "my_team": int(result.get("my_team", -1)), "score": result.score,
-			"mode": str(result.mode), "difficulty": "", "seconds": int(result.get("seconds", 0)), "stats": stats,
-			"opponent_stats": opponent_stats, "opponent": opponent, "rated": bool(result.rated)}
+			"mode": str(result.mode), "difficulty": "", "seconds": int(result.get("seconds", 0)), "stats": stats[me],
+			"opponent_stats": stats[1 - me], "opponent": opponent, "rated": bool(result.rated)}
 	match_finished.emit(court_id, summary)
 	var view := _show(RESULT)
 	view.call(&"show_result", summary)

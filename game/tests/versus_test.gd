@@ -143,13 +143,13 @@ func _test_match() -> void:
 	_hold(&"bb_throw", false)
 	await ticks(2)
 	check(events.any(func(entry: Array) -> bool: return entry[1] == &"shot" and entry[2] == 0), "Letting J go shoots")
-	check_eq(screen.stats.shots, 1, "The player's shot is counted")
+	check_eq(screen.stats.teams[0].shots, 1, "The player's shot is counted")
 	check(not screen.hud.meter_shown(), "Without the ball the meter is gone")
 	for tick in 150:
-		if screen.stats.makes > 0:
+		if screen.stats.teams[0].makes > 0:
 			break
 		await ticks(1)
-	check(screen.stats.makes == 1 and str(screen.get_node("%RedScore").get(&"text")) == "2", "A sweet release scores and the scoreboard counts it")
+	check(screen.stats.teams[0].makes == 1 and str(screen.get_node("%RedScore").get(&"text")) == "2", "A sweet release scores and the scoreboard counts it")
 	check("+2" in screen.hud.words(), "The points pop up over the hoop")
 
 	# Side view: the whole court is on screen and stands still (only a dunk or a block shakes it for a moment).

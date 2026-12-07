@@ -24,6 +24,9 @@ signal round_recorded(peer_id: int, game: String, info: Dictionary)
 
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE, NOT_SAVED }
 
+## Refusals that only answer open_round: the round's result gets an answer of its own.
+const OPENING_REFUSALS: Array[Refusal] = [Refusal.NOT_AT_COURT, Refusal.UNKNOWN_GAME]
+
 const BOARD_SIZE := 5
 const WEEK_SECONDS := 7 * 86400
 ## Vietnam time (UTC+7) for the week's start.

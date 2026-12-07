@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## Audit 2026-11-24: the ConnectionScreen (texts, Thử lại, Xem thử trường, the waiting state) and the shell flow
 ## against a closed port and a real server. An unreachable server holds the controls and offers both ways on; Thử lại
 ## reaches the login screen; a lost connection asks again; Xem thử trường lets the player walk, with "Ngoại tuyến" where
-## the room would show. A connection lost on Tòa C floor 2 is picked up on that floor, where the player stood.
+## the room would show. Leaving the page frees the account at once. A connection lost on Tòa C floor 2 is picked up on that floor, where the player stood.
 
 const SCREEN := "res://scenes/ui/connection_screen.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -22,6 +22,7 @@ func run_tests() -> void:
 	await _test_resume()
 	await _test_resume_private()
 	await _test_resume_indoors()
+	await _test_page_left()
 	await _test_offline()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -208,6 +209,25 @@ func _test_resume_private() -> void:
 	check_eq((game.room_screen.get_node("%Status") as Label).text, RoomRules.refusal_text(RoomRules.Refusal.NO_SUCH_ROOM),
 			"The room screen says why")
 	check(not screen.visible and not game.connection.is_resuming(), "The connection screen is gone")
+	game.queue_free()
+	server.free()
+	await ticks(2)
+
+
+## The player leaves the page (Web) and the browser keeps it: the connection must not stay open, or the account is in the
+## game until the browser lets go and a new page cannot log in. A page that comes back goes on where it was.
+func _test_page_left() -> void:
+	var server := NetTestSupport.start_server(self)
+	var game := await _start(NetTestSupport.url(server))
+	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.room_panel.visible), "and joins the room")
+	var account := server.login.account_of(game.net.api.get_unique_id())
+	var left := record(server.peer_left)
+	game.net.drop()
+	check(await _wait(func() -> bool: return left.size() == 1), "Leaving the page closes the connection at once")
+	check(server.members(RoomRules.PUBLIC_CODE).is_empty() and server.login.peer_of(account) == 0, "The account is free for another page")
+	check(await _wait(func() -> bool: return game.room_panel.visible and server.login.peer_of(account) != 0 and not game.connection_screen.visible), "The page that comes back joins again by itself")
 	game.queue_free()
 	server.free()
 	await ticks(2)
