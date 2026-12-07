@@ -6,9 +6,10 @@ extends Control
 ## pause (Tiếp tục, Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát) and the chapter's end card. Each lesson first plays
 ## its demo (the computer presses the keys on the player's athlete; Enter skips it), then the player's turn on the
 ## same drill, staged again after each miss. From the second kick in a row that meets no ball the word is what to do
-## about it (Tiến gần bóng, Đợi bóng rơi). With touch controls the caps show the buttons' names. Thử một cú sút
+## about it (Tiến gần bóng, Đợi bóng rơi). On the player's turn, while a shot is on, a small word by the ball says how it
+## would fly (Sút căng, Bóng bổng, Có thể bật biên). With touch controls the caps show the buttons' names. Thử một cú sút
 ## (`start_first_shot`) is one lesson of its own without a demo, staged again at once after a miss, whose end card leads
-## into a match. FootballTutorialRules stages and judges; this screen only shows it.
+## into a match or to the two short drills of Tập thêm (its second chapter). FootballTutorialRules stages and judges; this screen only shows it.
 
 signal chapter_completed(chapter: int)
 signal chapters_requested
@@ -23,6 +24,9 @@ const FIRST_SHOT_STEP := "Khởi động"
 const FIRST_SHOT_DONE := "Bạn vừa ghi bàn!"
 const FIRST_SHOT_LINE := "Giờ vào trận thật với máy Dễ."
 const PLAY_MATCH := "Vào trận 60 giây"
+const EXTRA := "Tập thêm 2 bài"
+const EXTRA_STEP := "Tập thêm · Bài %d/%d"
+const EXTRA_DONE := "Xong 2 bài tập thêm!"
 const LEARN := "Học chơi"
 ## The touch buttons of the keys (FootballTouchHud).
 const TOUCH_KEYS := {"A": "←", "D": "→", "W": "Nhảy", "S": "Sút", "I": "Siêu"}
@@ -44,6 +48,17 @@ const FIRST_SHOT_RESTAGE_TICKS := 15
 const FIRST_SHOT_PASS_TICKS := 40
 const DEMO_TICKS := 420
 const FLASH_TICKS := 70
+## The word by the ball: what it says, how steep a shot is lofted (degrees), how far it looks, and how often it is read
+## (so that it does not flicker).
+const SHOT_DRIVE := "Sút căng"
+const SHOT_LOFT := "Bóng bổng"
+const SHOT_WALL := "Có thể bật biên"
+const SHOT_LOFT_ANGLE := 30.0
+const SHOT_DISTANCE := 900.0
+const SHOT_LOOKAHEAD := 110
+const SHOT_HINT_TICKS := 6
+## Where it is drawn: ahead of the ball and under its path.
+const SHOT_HINT_OFFSET := Vector2(8, 5)
 const CHECK_SCALE := 3
 const FEEDBACK_GAP := 6.0
 const KEY_DIM := Color(1, 1, 1, 0.5)
@@ -80,6 +95,7 @@ var _demo_ticks: int = 0
 var _flash: String = ""
 var _flash_good: bool = false
 var _flash_ticks: int = 0
+var _shot_ticks: int = 0
 
 @onready var screen: FootballVersusScreen = %Screen
 
@@ -116,6 +132,9 @@ func start_first_shot() -> void:
 	(%Play as Button).text = PLAY_MATCH
 	(%Play as Button).theme_type_variation = &"OnlinePrimary"
 	(%DoneChapters as Button).text = LEARN
+	(%Next as Button).text = EXTRA
+	(%Next as Button).theme_type_variation = &"OnlineButton"
+	(%Play as Button).get_parent().move_child(%Play, (%Next as Button).get_index())
 	start(0)
 
 
@@ -142,7 +161,7 @@ func open_lesson(at: int) -> void:
 	rules.failed.connect(_on_failed)
 	rules.whiffed.connect(_on_whiffed)
 	_build_keys()
-	if first_shot:
+	if first_shot and chapter == 0:
 		skip_demo()
 	else:
 		replay_demo()
@@ -172,7 +191,7 @@ func next_lesson() -> void:
 	screen._refresh_touch_hud()
 	var last := chapter + 1 >= course.chapter_count()
 	if first_shot:
-		(%DoneTitle as Label).text = FIRST_SHOT_DONE
+		(%DoneTitle as Label).text = EXTRA_DONE if last else FIRST_SHOT_DONE
 		(%DoneLine as Label).text = FIRST_SHOT_LINE
 	else:
 		(%DoneTitle as Label).text = DONE_FORMAT % [chapter + 1, course.chapters[chapter]]
@@ -180,7 +199,7 @@ func next_lesson() -> void:
 	(%Next as Button).visible = not last
 	(%Panel as Control).hide()
 	(%Done as Control).show()
-	(%Next as Button if not last else %Play as Button).grab_focus()
+	(%Next as Button if not last and not first_shot else %Play as Button).grab_focus()
 	screen.pitch.audio.play(&"cheer")
 	if not first_shot:
 		chapter_completed.emit(chapter)
@@ -243,6 +262,7 @@ func _stage() -> void:
 	screen._refresh_touch_hud()
 	_wait = -1
 	_demo_ticks = 0
+	_show_shot("")
 	_refresh_panel()
 
 
@@ -261,6 +281,7 @@ func _on_stepped() -> void:
 		if _wait == 0:
 			_after_wait()
 	_flash_ticks = maxi(_flash_ticks - 1, 0)
+	_watch_shot()
 	_refresh_panel()
 	(%Feedback as Control).queue_redraw()
 
@@ -324,7 +345,10 @@ func _build_keys() -> void:
 func _refresh_panel() -> void:
 	var current := lesson()
 	var touch := TouchSettings.is_enabled(screen.settings)
-	(%Step as Label).text = FIRST_SHOT_STEP if first_shot else STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
+	if first_shot:
+		(%Step as Label).text = FIRST_SHOT_STEP if chapter == 0 else EXTRA_STEP % [index + 1, lessons.size()]
+	else:
+		(%Step as Label).text = STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
 	(%Title as Label).text = current.title
 	var demo := phase == Phase.DEMO
 	(%Phase as Label).text = (DEMO_LABEL_TOUCH if touch else DEMO_LABEL) if demo else PLAY_LABEL
@@ -344,6 +368,48 @@ func _refresh_panel() -> void:
 		if cap.text != shown:
 			cap.text = shown
 		cap.modulate = Color.WHITE if screen.last_keys & int(KEY_BITS.get(key, 0)) else KEY_DIM
+
+
+## The word by the ball: only on the player's turn, while the pitch shows the shot.
+func _watch_shot() -> void:
+	_shot_ticks = maxi(_shot_ticks - 1, 0)
+	if phase != Phase.PLAY or rules.decided:
+		_show_shot("")
+	elif _shot_ticks == 0:
+		var word := "" if screen.pitch.paths[0] == null else shot_word(screen.sim, screen.last_keys)
+		if word != shot_hint():
+			_show_shot(word)
+			_shot_ticks = SHOT_HINT_TICKS if not word.is_empty() else 0
+	_place_shot()
+
+
+## How a kick pressed now would fly ("" when it would not meet the ball).
+static func shot_word(sim: FootballMatch, keys: int) -> String:
+	var shot := sim.preview_kick(0, keys, 0, true, SHOT_DISTANCE, SHOT_LOOKAHEAD)
+	if shot == null:
+		return ""
+	if shot.off_wall:
+		return SHOT_WALL
+	return SHOT_LOFT if rad_to_deg(atan2(-shot.direction.y, absf(shot.direction.x))) > SHOT_LOFT_ANGLE else SHOT_DRIVE
+
+
+func _show_shot(word: String) -> void:
+	(%ShotHint as OutlineLabel).text = word
+	(%ShotHint as Control).visible = not word.is_empty()
+
+
+## What the word by the ball says now.
+func shot_hint() -> String:
+	return (%ShotHint as OutlineLabel).text
+
+
+func _place_shot() -> void:
+	var label := %ShotHint as Control
+	if not label.visible:
+		return
+	label.size = label.get_combined_minimum_size()
+	var at := screen.pitch.shown_ball + SHOT_HINT_OFFSET
+	label.position = at.round().clamp(Vector2(4, 0), size - label.size - Vector2(4, 4))
 
 
 ## The word of the moment under the panel, after the tick for a success.

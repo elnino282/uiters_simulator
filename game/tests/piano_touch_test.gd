@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/piano_touch_test.gd
-## PD-068 Pha 4: PianoTouchHud on PianoScreen (visibility by TouchSettings/pause/finish), 7-lane multi-touch chord
+## PD-068 Pha 4: PianoTouchHud on PianoScreen (visibility by TouchSettings/pause/finish), 4-lane multi-touch chord
 ## presses into PianoScreen/PianoJudge, PauseBtn, and ShootoutHud touch readiness.
 
 const PIANO_SCENE := "res://scenes/minigames/piano/piano_screen.tscn"
@@ -46,37 +46,37 @@ func _test_piano_touch() -> void:
 	check(touch_hud.visible, "PianoTouchHud shows when touch mode is ON")
 	check(not (screen.get_node("%PauseHint") as Control).visible, "Piano PauseHint hides when ON")
 
-	# Simultaneous multi-touch chord on lanes 0 and 4.
+	# Simultaneous multi-touch chord on lanes 0 and 3.
 	var pad := touch_hud.get_node("%Pad") as Control
 	var rect := pad.get_global_rect()
-	for pair: Array in [[0, 0], [1, 4]]:
+	for pair: Array in [[0, 0], [1, 3]]:
 		var down := InputEventScreenTouch.new()
 		down.index = int(pair[0])
 		down.pressed = true
 		down.position = rect.position + Vector2(int(pair[1]) * PianoLanes.LANE_STEP + 20.0, 40.0)
 		Input.parse_input_event(down)
 	await ticks(1)
-	check(touch_hud.is_lane_held(0) and touch_hud.is_lane_held(4), "PianoTouchHud holds multi-touch chord across lanes 0 and 4")
-	check(screen._lanes.held[0] == 1 and screen._lanes.held[4] == 1, "PianoLanes highlights both held lanes")
+	check(touch_hud.is_lane_held(0) and touch_hud.is_lane_held(3), "PianoTouchHud holds multi-touch chord across lanes 0 and 3")
+	check(screen._lanes.held[0] == 1 and screen._lanes.held[3] == 1, "PianoLanes highlights both held lanes")
 
 	# Pause hides TouchHud and releases held lanes.
 	screen.pause()
 	await ticks(1)
 	check(not touch_hud.visible, "PianoTouchHud hides on pause")
-	check(not touch_hud.is_lane_held(0) and not touch_hud.is_lane_held(4), "PianoTouchHud releases lanes when paused")
+	check(not touch_hud.is_lane_held(0) and not touch_hud.is_lane_held(3), "PianoTouchHud releases lanes when paused")
 	check(not (screen.get_node("%Pause/Card/Rows/EscRow") as Control).visible, "PianoPause hides EscRow on touch")
 	TouchSettings.set_mode(local, TouchSettings.Mode.OFF)
 	screen._refresh_touch_hud()
 	check((screen.get_node("%Pause/Card/Rows/EscRow") as Control).visible, "PianoPause restores EscRow on desktop")
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
 
-	# Nghe mẫu (DEMO): PauseBtn remains available on touch while the 7-key pad stays hidden/inactive.
+	# Nghe mẫu (DEMO): PauseBtn remains available on touch while the 4-key pad stays hidden/inactive.
 	var demo_chart := PianoChart.load_song(&"song_ode_to_joy_v2")
 	screen.resume()
 	screen.start(PianoRun.phrase_of(demo_chart, &"easy", 0, true), 0)
 	await ticks(1)
 	check(touch_hud.visible and (touch_hud.get_node("%PauseBtn") as Control).visible, "DEMO keeps PauseBtn active on touch")
-	check(not pad.visible, "DEMO hides 7-key Pad")
+	check(not pad.visible, "DEMO hides Pad during DEMO")
 
 	# Emulated mouse click on PianoTouchHud must not hold a lane.
 	screen.start(PianoRun.full(chart, &"hard"), 0)
@@ -88,7 +88,7 @@ func _test_piano_touch() -> void:
 	emu.position = pad.get_global_rect().get_center()
 	Input.parse_input_event(emu)
 	await ticks(1)
-	check(not touch_hud.is_lane_held(3), "PianoTouchHud ignores DEVICE_ID_EMULATION mouse click")
+	check(not touch_hud.is_lane_held(2) and not touch_hud.is_lane_held(3), "PianoTouchHud ignores DEVICE_ID_EMULATION mouse click")
 	screen.queue_free()
 	await ticks(1)
 
@@ -163,10 +163,11 @@ func _test_piano_screens_touch() -> void:
 	root.add_child(menu)
 	await ticks(1)
 	var tclose := menu.get_node("%TouchClose") as Control
+	var top_bar := menu.get_node("Top") as Control
 	var notch := {"left": 12.0, "top": 8.0, "right": 16.0, "bottom": 0.0}
 	menu.apply_safe_area(notch)
 	menu.apply_safe_area(notch)
-	check_eq([tclose.offset_right, tclose.offset_top], [-28.0, 16.0], "PianoMenu TouchClose applies safe-area without accumulating")
+	check_eq([top_bar.offset_left, top_bar.offset_top, top_bar.offset_right], [20.0, 10.0, 616.0], "PianoMenu Top bar applies safe-area without accumulating")
 	var first_touch := InputEventScreenTouch.new()
 	first_touch.index = 0
 	first_touch.pressed = true

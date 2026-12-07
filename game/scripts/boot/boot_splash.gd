@@ -106,7 +106,7 @@ func _ready() -> void:
 	_slogan.visible_characters = 0
 	_voice.stream = config.voice
 	_music.stream = config.music
-	# Loops by starting again: on the Web the stream's own loop flag does not reach the browser's sample.
+	# Loops by starting again. The scene plays it as a stream: a Web sample would unpack the whole song into memory.
 	_music.finished.connect(_music.play)
 	_music.volume_db = config.music_silent_db
 	logo_block = 0

@@ -42,7 +42,7 @@ theme_type_variation = &"UiVStackTight"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
-text = "Song tấu"
+text = "Chơi cùng bạn"
 horizontal_alignment = 1
 
 [node name="Song" type="Label" parent="Card/Rows"]

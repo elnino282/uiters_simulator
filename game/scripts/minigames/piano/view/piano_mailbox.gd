@@ -10,7 +10,7 @@ signal back_requested
 const ROW_HEIGHT := 33.0
 const LETTERS_TITLE := "Hộp thư giai điệu"
 const FRIENDS_TITLE := "Gửi cho ai?"
-const NO_LETTERS := "Chưa có giai điệu nào. Vào Đàn dạo, bấm Ghi rồi gửi cho một người bạn."
+const NO_LETTERS := "Chưa có giai điệu nào. Về Đàn tự do, bấm Ghi rồi gửi cho một người bạn."
 const NO_FRIENDS := "Bạn chưa có bạn bè nào. Kết bạn ở tab Bạn bè."
 const NEW_FORMAT := "Mới · %s"
 const LETTER_FORMAT := "%s · %s"

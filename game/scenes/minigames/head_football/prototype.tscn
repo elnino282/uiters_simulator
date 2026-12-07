@@ -139,6 +139,10 @@ text = "Siêu sút · mỗi bên một lượt"
 unique_name_in_owner = true
 text = "Giảm chuyển động"
 
+[node name="OldWall" type="CheckButton" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+text = "Móc bóng bật biên: như cũ"
+
 [node name="Legend" type="Label" parent="Shade/Center/Panel/Setup"]
 unique_name_in_owner = true
 theme_type_variation = &"UiInkLabel"

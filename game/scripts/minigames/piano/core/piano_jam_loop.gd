@@ -1,6 +1,6 @@
 class_name PianoJamLoop
 extends Resource
-## The backing of Đàn dạo (the piano's free play, docs/PIANO.md): a short loop the game plays by itself and the five
+## The backing of Đàn tự do (the piano's free play, docs/PIANO.md): a short loop the game plays by itself and the five
 ## pitches the player's keys sound. The keys are a pentatonic scale over the loop's chords, so any key at any time sounds
 ## right. Read-only at runtime: data/minigames/piano/jam_loop.tres. Pure data, no nodes.
 

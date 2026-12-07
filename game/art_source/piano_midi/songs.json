@@ -63,6 +63,57 @@
       "changes": "Nốt do máy tách từ bản thu; bè tay trái, nốt thấp của hợp âm và hợp âm kết tự soạn (make_khat_vong.py, khat_vong_hand.json)",
       "license": "Used with permission",
       "credit": "UIT Channel, 20 năm UIT · được phép dùng"
+    },
+    {
+      "id": "song_see_you_again",
+      "title": "See You Again",
+      "composer": "Wiz Khalifa, Charlie Puth",
+      "midi": "see_you_again.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "phrase_beats": 16,
+      "note_lengths": true,
+      "source": "YouTube: https://www.youtube.com/watch?v=QDc-UtPZ-mc (\"Wiz Khalifa - See You Again ft. Charlie Puth | EASY Piano Tutorial\")",
+      "by": "Kênh YouTube PHianonize",
+      "taken": "2026-12-07",
+      "part": "Từ 0:07 đến 0:47 của bản gốc",
+      "changes": "Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu)",
+      "license": "No permission (non-commercial)",
+      "credit": "YouTube, kênh PHianonize"
+    },
+    {
+      "id": "song_avicii_wake_me_up_piano_tuto",
+      "title": "Wake Me Up",
+      "composer": "Avicii",
+      "midi": "avicii_wake_me_up_piano_tuto.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "phrase_beats": 16,
+      "note_lengths": true,
+      "source": "YouTube: https://www.youtube.com/watch?v=JwyjFgNE0s4 (\"Avicii - Wake Me Up - Piano Tutorial\")",
+      "by": "Kênh YouTube Sheet Music Boss",
+      "taken": "2026-12-07",
+      "part": "Từ 3:16 đến 4:01 của bản gốc",
+      "changes": "Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu)",
+      "license": "No permission (non-commercial)",
+      "credit": "YouTube, kênh Sheet Music Boss"
+    },
+    {
+      "id": "song_noi_nay_co_anh_son_tung_m_tp",
+      "title": "Nơi Này Có Anh",
+      "composer": "Sơn Tùng M-TP",
+      "midi": "noi_nay_co_anh_son_tung_m_tp.mid",
+      "melody_tracks": [1],
+      "backing_tracks": [2],
+      "phrase_beats": 16,
+      "note_lengths": true,
+      "source": "YouTube: https://www.youtube.com/watch?v=ZHffUY0jSI0 (\"NƠI NÀY CÓ ANH - SƠN TÙNG M-TP | Piano Easy | Sheet Free\")",
+      "by": "Kênh YouTube SHEET PIANO FREE",
+      "taken": "2026-12-07",
+      "part": "Từ 1:36 đến 2:21 của bản gốc",
+      "changes": "Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu)",
+      "license": "No permission (non-commercial)",
+      "credit": "YouTube, kênh SHEET PIANO FREE"
     }
   ]
 }

@@ -8,7 +8,8 @@ extends RefCounted
 ## `goal_shot` style), &"save" (a save that keeps the goal out). An attempt fails when the ball goes into seat 0's
 ## goal, when the defender touches a ball it should not, or when time runs out. Kicks that meet no ball are counted in a
 ## row (`whiffs`) with what to do about the last one (`whiff_tip`). In the first shot (&"fb_first_shot": a ball rolling
-## to the feet, the defender behind) a whiff, or a shot that does not go in, fails at once. Pure logic: FootballTutorial shows it.
+## to the feet, the defender behind) and under the bar (&"fb_under_bar": a ball bouncing close to the body, so a kick
+## while it is up goes over) a whiff, or a shot that does not go in, fails at once. Pure logic: FootballTutorial shows it.
 
 signal progressed(count: int)
 signal passed
@@ -29,6 +30,12 @@ const FIRST_SHOT := &"fb_first_shot"
 const FIRST_SHOT_X := 250.0
 const FIRST_SHOT_BALL := 150.0
 const FIRST_SHOT_ROLL := 110.0
+## Under the bar: the ball drops from `UNDER_BAR_BALL` beside a player this far up the pitch.
+const UNDER_BAR := &"fb_under_bar"
+const UNDER_BAR_X := 440.0
+const UNDER_BAR_BALL := Vector2(26, -70)
+## The drills of one shot each: a whiff fails them at once.
+const ONE_SHOT: Array[StringName] = [FIRST_SHOT, UNDER_BAR]
 ## A first shot that has not gone in this long after the kick is a miss.
 const FIRST_SHOT_FLIGHT := 180
 ## The tip of a whiff shows from this many in a row.
@@ -94,6 +101,9 @@ func stage() -> FootballMatch:
 			me.feet.x = FIRST_SHOT_X
 			sim.ball = me.feet + Vector2(FIRST_SHOT_BALL, -FootballMatch.BALL)
 			sim.velocity = Vector2(-FIRST_SHOT_ROLL, 0)
+		UNDER_BAR:
+			me.feet.x = UNDER_BAR_X
+			sim.ball = me.feet + UNDER_BAR_BALL
 	_ticks = 0
 	_pressed.clear()
 	_swing = 0
@@ -127,6 +137,13 @@ func demo_keys() -> int:
 			return _once(&"kick", Keys.KICK, _ticks >= 10)
 		FIRST_SHOT:
 			return _once(&"kick", Keys.KICK, sim.ball.x - me.feet.x <= 46.0)
+		UNDER_BAR:
+			# Half a step back from the ball coming to rest, then the laces.
+			if sim.ball.y < FootballMatch.FLOOR - FootballMatch.BALL - 1.0 or sim.velocity.y < -1.0:
+				return 0
+			if sim.ball.x - me.feet.x < 36.0:
+				return Keys.LEFT
+			return _once(&"kick", Keys.KICK, absf(me.velocity.x) < 1.0)
 		&"fb_super":
 			return _once(&"super", Keys.SUPER, _ticks >= 10)
 		&"fb_volley":
@@ -185,7 +202,7 @@ func _watch_kick(me: FootballPlayer) -> void:
 		elif began or me.swing == 0:
 			_swing_open = false
 			whiffs += 1
-			if lesson.demo == FIRST_SHOT:
+			if lesson.demo in ONE_SHOT:
 				_fail()
 			whiffed.emit(whiffs)
 	if began and not decided:
@@ -196,7 +213,9 @@ func _watch_kick(me: FootballPlayer) -> void:
 	_swing = me.swing
 	if _flight >= 0 and not decided:
 		_flight += 1
-		if lesson.demo == FIRST_SHOT and _flight >= FIRST_SHOT_FLIGHT and sim.phase == FootballMatch.Phase.LIVE:
+		# Under the bar the ball is set again as soon as it comes back off the frame.
+		var back := lesson.demo == UNDER_BAR and sim.velocity.x < 0.0
+		if lesson.demo in ONE_SHOT and (_flight >= FIRST_SHOT_FLIGHT or back) and sim.phase == FootballMatch.Phase.LIVE:
 			_fail()
 
 

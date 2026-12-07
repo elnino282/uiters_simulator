@@ -1,17 +1,19 @@
 class_name PianoJam
 extends Control
-## Đàn dạo (docs/PIANO.md §1): free play at the piano. A short loop (PianoJamLoop: C – Am – F – G) plays by itself
+## Đàn tự do (docs/PIANO.md §1): free play at the piano. A short loop (PianoJamLoop: C – Am – F – G) plays by itself
 ## and the player sounds five keys of a pentatonic scale over it: S D F J K (actions pn_lane_1…5) or five large touch
 ## pads (several fingers at once). Nothing is judged or scored, and only the player hears it. The
 ## loop runs on a PianoClock; a step the clock left far behind (the tab slept) is skipped, not played late. Esc or Về
 ## chọn bài goes back to the song list; leaving frees the screen and with it every sound.
 ## Ghi records a melody (PianoLetter, PD-096): the loop starts again and up to 8 seconds of keys are kept; Nghe lại plays
-## it over the loop, Gửi sends it to a friend. Opened from the mailbox (show_letter) it plays a friend's melody, and Đáp
+## it over the loop, Gửi sends it to a friend, Hộp thư opens the melodies friends sent. Opened from the mailbox (show_letter) it plays a friend's melody, and Đáp
 ## records the answer. A view only: PianoWiring listens.
 
 signal back_requested
 ## Gửi: send the melody recorded (PianoLetter's notes).
 signal send_requested(notes: PackedInt32Array)
+## Hộp thư: the melodies friends sent.
+signal mail_requested
 ## The player sounded key `index` (0..4), pitch `midi`.
 signal key_played(index: int, midi: int)
 
@@ -29,6 +31,8 @@ const TAKE_FORMAT := "Đã ghi %d nốt. Nghe lại hoặc gửi cho một ngư�
 const LETTER_TITLE := "Giai điệu của %s"
 const LETTER_NOTE := "Nghe lại, hoặc bấm Đáp để ghi một giai điệu gửi lại."
 const REPLY_TITLE := "Đáp %s"
+const MAIL := "Hộp thư"
+const MAIL_FORMAT := "Hộp thư (%d)"
 const RECORD := "Ghi"
 const REPLY := "Đáp"
 const STOP := "Dừng"
@@ -91,7 +95,16 @@ func _ready() -> void:
 	(%Record as Button).pressed.connect(_on_record)
 	(%Listen as Button).pressed.connect(_on_listen)
 	(%Send as Button).pressed.connect(func() -> void: send_requested.emit(take))
+	(%Mail as Button).pressed.connect(mail_requested.emit)
 	_refresh()
+
+
+## `unheard` melodies wait in the mailbox.
+func show_mail(unheard: int) -> void:
+	var button := %Mail as Button
+	button.text = MAIL if unheard == 0 else MAIL_FORMAT % unheard
+	button.theme_type_variation = &"OnlineButton" if unheard == 0 else &"OnlinePrimary"
+	button.disabled = not can_send
 
 
 ## Starts the loop from its first step.
@@ -121,6 +134,7 @@ func show_take(notes: PackedInt32Array) -> void:
 ## Plays the melody `notes` of the friend `sender`.
 func show_letter(sender: String, notes: PackedInt32Array) -> void:
 	friend_name = sender
+	(%Mail as Control).hide()  # Về hộp thư goes there
 	is_letter = true
 	take = notes
 	(%Back as Button).text = BACK_TO_MAIL

@@ -441,8 +441,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Tests: `basketball_core_test`, `shot_camera_test`, `shootout_test`, `match_rules_test`, `match_sim_test`,
   `basketball_ai_test`, `versus_test`, `versus_audio_test`, `tutorial_test`, `versus_touch_test`.
 - **Head football** ([HEAD_FOOTBALL.md](HEAD_FOOTBALL.md), PD-066). `FootballMatch`/`FootballPlayer` (core),
-  `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút (the same
-  `FootballTutorial`, one lesson from `football_first_shot.tres`, no server round), and a standalone playtest scene
+  `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
+  optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
   shared mode menu with Đá ngay and Thử một cú sút. "Bóng đá: giảm chuyển động" (`SettingsPage.FOOTBALL_REDUCED`) is read
   when a match starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
@@ -457,16 +457,21 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `badminton_campus_test`, `badminton_touch_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`; `tools/piano_song.py` adds and removes
-  songs and keeps the record of where each is from. The latency offset from
+  songs and keeps the record of where each is from. Four lanes at every difficulty; `assign_lanes` moves the tune one lane
+  at a time. `piano_easy.tres` gives Dễ wider windows; its points stay those the server checks with. A chart may say how long its notes sound (`lengths`, `PianoVoices.play`). The latency offset from
   `PianoCalibration` is kept in `LocalSettings`. Online, `ServerPiano` relays a play to the people nearby, who hear it
-  through `PianoListener`; their proxies sit at the piano. A saved song lets them clap (`PianoAudience`, `ClapCard`, PD-094). `PianoJam` (Đàn dạo) plays `PianoJamLoop` and five keys
+  through `PianoListener`; their proxies sit at the piano. A saved song lets them clap (`PianoAudience`, `ClapCard`, PD-094). `PianoJam` (Đàn tự do) plays `PianoJamLoop` and five keys
   locally; it opens no round and relays nothing. `PianoScreen` plays a `PianoRun`: the whole song (`FULL`, the only
-  ranked and relayed kind) or one phrase to practise, which ends on `PianoPracticeEnd` (`RHYTHM` is Giữ nhịp; `DEMO` then `PHRASE` is
+  ranked and relayed kind) or one phrase to practise, which ends on `PianoPracticeEnd` (`DEMO` then `PHRASE` is
   Tập câu, the phrase missed most in the play just ended).
   Song tấu (PD-095): `ServerPianoDuet` pairs two members, `PianoDuetWiring` follows it on the client, and each plays its
   part of the song (`PianoRun.Kind.DUET`) by its own clock.
   Melodies between friends (PD-096): `PianoJam` records and plays one (`PianoLetter`'s numbers), `PianoMailbox` lists them,
   `PianoMailWiring` talks to `ServerPianoMail` over `NetFriends`; kept in `piano_letters`.
+  The song list (`PianoMenu`) shows what `PianoLibrary` (no nodes: search, favourites, order) finds; `PianoWiring` keeps
+  that library between visits, saves the favourites in `LocalSettings` and asks for a board only once a song stays
+  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays a
+  song's first 10 s locally.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over

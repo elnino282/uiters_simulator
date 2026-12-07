@@ -29,6 +29,8 @@ func run_tests() -> void:
 	await _test_wiring()
 	_test_first_shot_always_scores()
 	await _test_first_shot_screen()
+	await _test_extra_drills()
+	await _test_shot_word()
 	await _test_whiff_tips()
 	check(true, "Ran to the end")
 
@@ -305,7 +307,9 @@ func _test_first_shot_screen() -> void:
 	check_eq((tutorial.get_node("%DoneTitle") as Label).text, FootballTutorial.FIRST_SHOT_DONE, "Bạn vừa ghi bàn!")
 	var play := tutorial.get_node("%Play") as Button
 	check(play.text == "Vào trận 60 giây" and play == root.gui_get_focus_owner(), "Vào trận 60 giây has the focus (%s)" % root.gui_get_focus_owner())
-	check(not (tutorial.get_node("%Next") as Button).visible and chapters.is_empty(), "It finishes no chapter")
+	var more := tutorial.get_node("%Next") as Button
+	check(more.visible and more.text == "Tập thêm 2 bài" and more.get_index() > play.get_index(), "Tập thêm 2 bài is offered under it")
+	check(chapters.is_empty(), "It finishes no chapter")
 	play.pressed.emit()
 	check_eq(asked.size(), 1, "It asks for a match")
 	var exits := record(tutorial.exit_requested)
@@ -313,6 +317,114 @@ func _test_first_shot_screen() -> void:
 	check_eq(exits.size(), 1, "Esc on the card goes back to Kiểu đấu")
 	tutorial.queue_free()
 	await ticks(1)
+
+
+## Tập thêm: the two drills after Thử một cú sút, by their demos and from the end card.
+func _test_extra_drills() -> void:
+	var drills := FootballTutorial.FIRST_SHOT_COURSE.lessons_of(1)
+	check_eq(drills.map(func(l: TutorialLesson) -> String: return l.title), ["Sút dưới xà", "Cứu bóng sát xà"], "The two drills")
+	for lesson in drills:
+		check(lesson.goal in GOALS and Array(lesson.keys).all(func(key: String) -> bool: return key in KEYS)
+				and not lesson.hint.is_empty() and not lesson.touch_instruction.is_empty(), "%s: its goal, keys and copy" % lesson.id)
+		var shown := _play(lesson, func(r: FootballTutorialRules) -> int: return r.demo_keys(), PASS_LIMIT)
+		check(shown.is_passed() and shown.fails == 0, "%s: its demo passes it (%d misses)" % [lesson.id, shown.fails])
+		var idle := _play(lesson, func(_r: FootballTutorialRules) -> int: return 0, 1200)
+		check(not idle.is_passed() and idle.hint_shown(), "%s: pressing nothing misses it" % lesson.id)
+	# Under the bar: a kick while the ball is up by the body goes over, and one once it lies on the grass goes in.
+	var kick_at := func(press: int) -> FootballTutorialRules:
+		var rules := FootballTutorialRules.new(drills[0])
+		rules.stage()
+		for tick in press + 120:
+			rules.sim.step(FootballPlayer.Action.KICK if tick == press else 0, 0)
+			rules.watch()
+			if rules.decided:
+				break
+		return rules
+	check(range(0, 25, 4).all(func(press: int) -> bool: return kick_at.call(press).fails == 1), "Under the bar: shot at once, it goes over")
+	check(range(110, 160, 10).all(func(press: int) -> bool: return kick_at.call(press).is_passed()), "shot off the grass, it goes in")
+	# From the end card: never a round with the server, and the ball is back at once after a miss.
+	var tutorial := _tutorial()
+	await ticks(1)
+	tutorial.start_first_shot()
+	var chapters := record(tutorial.chapter_completed)
+	var asked := record(tutorial.match_requested)
+	tutorial.next_lesson()
+	(tutorial.get_node("%Next") as Button).pressed.emit()
+	check(tutorial.phase == FootballTutorial.Phase.DEMO and tutorial.lesson() == drills[0] and not tutorial.screen.paused,
+			"Tập thêm 2 bài opens Sút dưới xà with its demo")
+	check_eq((tutorial.get_node("%Step") as Label).text, "Tập thêm · Bài 1/2", "Tập thêm · Bài 1/2")
+	tutorial.skip_demo()
+	_step(tutorial, 2)
+	_tap_kick(tutorial)
+	_until(tutorial, func() -> bool: return tutorial.rules.fails > 0, 200)
+	check(tutorial.rules.fails == 1 and tutorial.feedback() == FootballTutorial.RETRY, "Shot over the bar: Thử lại!")
+	var back := _until(tutorial, func() -> bool: return not tutorial.rules.decided, 60)
+	check(back <= FootballTutorial.FIRST_SHOT_RESTAGE_TICKS + 2, "and the ball is back at once (%d ticks)" % back)
+	tutorial.autoplay = true
+	tutorial.skip_demo()
+	_until(tutorial, func() -> bool: return tutorial.index == 1, 1200)
+	check(tutorial.index == 1 and tutorial.phase == FootballTutorial.Phase.DEMO, "Then Cứu bóng sát xà")
+	tutorial.skip_demo()
+	_until(tutorial, func() -> bool: return tutorial.phase == FootballTutorial.Phase.DONE, 1200)
+	check_eq((tutorial.get_node("%DoneTitle") as Label).text, FootballTutorial.EXTRA_DONE, "Both passed: the card says so")
+	check(not (tutorial.get_node("%Next") as Button).visible and tutorial.get_node("%Play") == root.gui_get_focus_owner(),
+			"with Vào trận 60 giây in focus and no more drills")
+	check(chapters.is_empty() and asked.is_empty(), "No chapter is marked and no match asked for")
+	tutorial.queue_free()
+	await ticks(1)
+
+
+## The word by the ball on the player's turn: how a kick now would fly.
+func _test_shot_word() -> void:
+	var sim := FootballMatch.new(FootballMatch.VariantMode.WOW, FootballMatch.Scenario.MATCH, false, true)
+	var me := sim.players[0]
+	sim.players[1].feet.x = 60
+	me.feet.x = 300
+	# [where the ball is from the feet, the player's x, the word].
+	for case: Array in [[Vector2(44, -8), 300.0, FootballTutorial.SHOT_DRIVE], [Vector2(22, -8), 300.0, FootballTutorial.SHOT_LOFT],
+			[Vector2(200, -8), 300.0, ""]]:
+		me.feet.x = case[1]
+		sim.ball = me.feet + case[0]
+		sim.velocity = Vector2.ZERO
+		check_eq(FootballTutorial.shot_word(sim, 0), case[2], "The ball %s from the feet: %s" % [case[0], case[2]])
+	# Every word of the bouncing ball against the kick it announces.
+	var wrong := PackedStringArray()
+	var said := {}
+	for press in range(1, 100, 3):
+		var rules := FootballTutorialRules.new(FootballTutorial.FIRST_SHOT_COURSE.lessons_of(1)[0])
+		var shot := rules.stage()
+		for tick in press:
+			shot.step(0, 0)
+		var word := FootballTutorial.shot_word(shot, 0)
+		said[word] = true
+		var wall := false
+		for tick in FootballTutorial.SHOT_LOOKAHEAD:
+			shot.step(FootballPlayer.Action.KICK if tick == 0 else 0, 0)
+			wall = wall or shot._off_wall
+		if wall != (word == FootballTutorial.SHOT_WALL):
+			wrong.append("%d: %s" % [press, word])
+	check(wrong.is_empty() and said.has(FootballTutorial.SHOT_WALL) and said.has(FootballTutorial.SHOT_LOFT),
+			"Có thể bật biên is said of the kicks that do, and of no other (%s)" % wrong)
+	var tutorial := _tutorial()
+	await ticks(1)
+	tutorial.start(0)
+	_step(tutorial, 8)
+	check_eq(tutorial.shot_hint(), "", "No word during the demo")
+	tutorial.skip_demo()
+	_step(tutorial, 3)
+	var label := tutorial.get_node("%ShotHint") as Control
+	check(tutorial.shot_hint() == FootballTutorial.SHOT_DRIVE and label.visible, "The player's turn: Sút căng by the ball (%s)" % tutorial.shot_hint())
+	check(label.get_global_rect().position.distance_to(tutorial.screen.pitch.shown_ball) < 30.0
+			and Rect2(0, 0, 640, 360).encloses(label.get_global_rect()), "next to it, on screen")
+	_tap_kick(tutorial)
+	_step(tutorial, 12)
+	check(tutorial.shot_hint() == "" and not label.visible, "Gone once it is shot")
+	tutorial.queue_free()
+	await ticks(1)
+	# A real match has none: the word belongs to the lessons' screen.
+	var game := (load("res://scenes/minigames/head_football/football_versus.tscn") as PackedScene).instantiate()
+	check(game.get_node_or_null("%ShotHint") == null, "A real match has no such word")
+	game.free()
 
 
 func _test_whiff_tips() -> void:

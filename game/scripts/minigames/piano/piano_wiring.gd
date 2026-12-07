@@ -5,11 +5,11 @@ extends RefCounted
 ## lại, Chọn bài khác or Rời đàn. The flow holds the MINIGAME mode from the list to the exit, so the player stays at
 ## the piano. The screens live in the shell's MinigameHost; this object only switches them. The latency offset from
 ## the calibration screen is kept on this device (LocalSettings).
-## Đàn dạo (PianoJam) is free play from the song list; Giữ nhịp and Tập câu (the phrase missed most, from the result:
+## Đàn tự do (PianoJam) is free play from the song list; Tập câu (the phrase missed most, from the result:
 ## Nghe mẫu, then the player) are practice PianoRuns ending on PianoPracticeEnd. None of them opens anything on the server, relays or saves (only a FULL run is a play).
 ## Song tấu (PD-095, PianoDuetWiring): from the list to PianoDuetLobby, then a DUET run whose notes go to the partner and
 ## the people nearby; leaving any of its screens leaves the duet.
-## Hộp thư (PD-096, PianoMailWiring): a melody recorded in Đàn dạo goes to a friend (PianoMailbox lists them and the melodies
+## Hộp thư (PD-096, PianoMailWiring): a melody recorded in Đàn tự do goes to a friend (PianoMailbox lists them and the melodies
 ## received); a received one opens in PianoJam, which records the answer.
 ## Online (bind_net): a play is opened on the server when it starts and its summary sent when it ends; the server's
 ## answer (saved, best, record, items) and the leaderboard of the song and difficulty fill the list and the result;
@@ -24,6 +24,11 @@ signal notice(text: String)
 ## The flow closed and gave the controls back.
 signal closed
 
+## How long (seconds) a song stays chosen before its leaderboard is asked for: running down the list asks for none.
+const BOARD_WAIT := 0.2
+## Where the favourite songs are kept on this device (LocalSettings).
+const FAVOURITES_SECTION := "piano"
+const FAVOURITES_KEY := "favourites"
 const CLAP_FORMAT := "%s vỗ tay cho bạn"
 const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
 const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
@@ -46,7 +51,11 @@ var best_scores: Dictionary[String, int] = {}
 ## The play's monotonic clock and whether the audio clock steers it (tests give their own clock and turn it off).
 var now_usec: Callable = Time.get_ticks_usec
 var use_audio_clock: bool = true
+## What the song list keeps from one visit to the next.
+var library := PianoLibrary.new()
 var _charts: Array[PianoChart] = []
+## The latest selection of the song list; its leaderboard is asked for once it stays BOARD_WAIT.
+var _board_asked: int = 0
 var _net: NetClient
 var listener: PianoListener
 ## Null before bind_net (offline there is no Song tấu).
@@ -70,6 +79,7 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 		var chart := PianoChart.load_song(id)
 		if chart != null:
 			_charts.append(chart)
+	library.favourites_changed.connect(_save_favourites)
 
 
 ## Sends plays to the server through `net` and fills records and leaderboards from it.
@@ -145,15 +155,13 @@ func _show_menu() -> void:
 	menu.settings = settings
 	_swap(menu)
 	menu.set_touch_enabled(TouchSettings.is_enabled(settings))
-	menu.selection_changed.connect(_request_board)
+	menu.selection_changed.connect(_request_board_soon)
 	menu.play_requested.connect(_start)
 	menu.jam_requested.connect(_start_jam)
-	menu.rhythm_requested.connect(func(song_id: StringName) -> void: _play(PianoRun.rhythm(chart_of(song_id), 0)))
 	menu.duet_requested.connect(_ask_duet)
-	menu.mail_requested.connect(_show_letters)
 	menu.back_requested.connect(close)
-	menu.offset_changed.connect(settings.set_piano_offset_ms)
-	menu.setup(_charts, settings.piano_offset_ms(), is_online())
+	_load_favourites()
+	menu.setup(_charts, is_online(), library)
 	menu.show_duet_offer(duet != null and duet.has_offer())
 	menu.show_mail(mail.unheard() if mail != null else 0)
 	if mail != null:
@@ -161,13 +169,17 @@ func _show_menu() -> void:
 	menu.focus_default()
 
 
-## Đàn dạo: only this player hears it. `take` is the melody recorded before choosing a friend.
+## Đàn tự do: only this player hears it. `take` is the melody recorded before choosing a friend.
 func _start_jam(take: PackedInt32Array = []) -> void:
 	var jam := _new_jam()
 	jam.back_requested.connect(_show_menu)
 	jam.send_requested.connect(_show_friends)
+	jam.mail_requested.connect(func() -> void: _show_letters(jam.take))
+	jam.show_mail(mail.unheard() if mail != null else 0)
 	jam.show_take(take)
 	jam.start()
+	if mail != null:
+		mail.refresh()
 
 
 func _new_jam() -> PianoJam:
@@ -193,25 +205,25 @@ func _show_friends(take: PackedInt32Array) -> void:
 	mail.refresh()
 
 
-## The melodies friends sent.
-func _show_letters() -> void:
+## The melodies friends sent, from Đàn tự do (which keeps the melody `take`).
+func _show_letters(take: PackedInt32Array = []) -> void:
 	var list := MAILBOX.instantiate() as PianoMailbox
 	_swap(list)
 	list.set_touch_enabled(TouchSettings.is_enabled(settings))
-	list.chosen.connect(_open_letter)
-	list.back_requested.connect(_show_menu)
+	list.chosen.connect(_open_letter.bind(take))
+	list.back_requested.connect(_start_jam.bind(take))
 	list.show_letters(mail.letters)
 	list.focus_default()
 	mail.refresh()
 
 
 ## A friend's melody: hear it, and answer.
-func _open_letter(id: int) -> void:
+func _open_letter(id: int, take: PackedInt32Array = []) -> void:
 	var letter := mail.letter(id)
 	if letter.is_empty():
 		return
 	var jam := _new_jam()
-	jam.back_requested.connect(_show_letters)
+	jam.back_requested.connect(_show_letters.bind(take))
 	jam.send_requested.connect(func(notes: PackedInt32Array) -> void: mail.send(letter.from, notes, id))
 	jam.show_letter(letter.name, letter.notes)
 	mail.hear(id)
@@ -220,6 +232,8 @@ func _open_letter(id: int) -> void:
 func _on_mail_changed() -> void:
 	if screen is PianoMenu:
 		(screen as PianoMenu).show_mail(mail.unheard())
+	elif screen is PianoJam:
+		(screen as PianoJam).show_mail(mail.unheard())
 	elif screen is PianoMailbox and (screen as PianoMailbox).shows_letters:
 		(screen as PianoMailbox).show_letters(mail.letters)
 	elif screen is PianoMailbox:
@@ -281,12 +295,10 @@ func _show_practice_end(result: Dictionary, run: PianoRun) -> void:
 		again = _ask_duet.bind(run.chart.song_id, run.difficulty)
 	var end := PRACTICE_END.instantiate() as PianoPracticeEnd
 	_swap(end)
-	var has_next := run.phrase + 1 < run.chart.phrases.size()
-	end.show_result(result, has_next)
+	end.show_result(result)
 	end.focus_default()
 	end.again_requested.connect(again)
 	end.demo_requested.connect(func() -> void: _play(PianoRun.phrase_of(run.chart, run.difficulty, run.phrase, true)))
-	end.next_requested.connect(func() -> void: _play(PianoRun.rhythm(run.chart, run.phrase + 1)))
 	end.full_requested.connect(_start.bind(run.chart.song_id, run.difficulty))
 	end.songs_requested.connect(_show_menu)
 
@@ -350,6 +362,7 @@ func _show_result(summary: Dictionary) -> void:
 		new_record = int(summary.score) > best_scores.get(_key, 0)
 		best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
 	_note_letter(str(summary.letter))
+	library.note_play(_key, str(summary.letter))
 	round_finished.emit(place_id, summary)
 	_claps.clear()
 	var worst := (screen as PianoScreen).worst_phrase() if screen is PianoScreen else -1
@@ -367,6 +380,26 @@ func _show_result(summary: Dictionary) -> void:
 	result.leave_requested.connect(close)
 	if is_online():
 		_net.finish_round(PianoRules.GAME_ID, summary)
+
+
+func _load_favourites() -> void:
+	library.favourites.clear()
+	for id: Variant in settings.value(FAVOURITES_SECTION, FAVOURITES_KEY, PackedStringArray()):
+		library.favourites.append(StringName(str(id)))
+
+
+func _save_favourites() -> void:
+	settings.set_value(FAVOURITES_SECTION, FAVOURITES_KEY, PackedStringArray(library.favourites))
+
+
+func _request_board_soon(song_id: StringName, difficulty: StringName) -> void:
+	_board_asked += 1
+	if not is_online():
+		return
+	var asked := _board_asked
+	await host.get_tree().create_timer(BOARD_WAIT).timeout
+	if asked == _board_asked and screen is PianoMenu:
+		_request_board(song_id, difficulty)
 
 
 func _request_board(song_id: StringName, difficulty: StringName) -> void:
@@ -395,9 +428,13 @@ func _on_board(board: Dictionary) -> void:
 	var key := str(board.get("variant", ""))
 	if int(board.get("best", -1)) >= 0:
 		best_scores[key] = maxi(best_scores.get(key, 0), int(board.best))
+	# Every song's best play, so the whole list has its letters at once (a server of before has no such field).
+	for song_key: String in board.get("accuracies", {}):
+		library.letters[song_key] = PianoRules.letter(float(board.accuracies[song_key]), PianoScreen.PARAMS)
 	if screen is PianoMenu:
 		var menu := screen as PianoMenu
 		menu.show_board(key, board)
+		menu.refresh_letters()
 		if float(board.get("best_accuracy", -1.0)) >= 0.0:
 			menu.show_letter(key, PianoRules.letter(float(board.best_accuracy), PianoScreen.PARAMS))
 			_note_letter(PianoRules.letter(float(board.best_accuracy), PianoScreen.PARAMS))

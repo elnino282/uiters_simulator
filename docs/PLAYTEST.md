@@ -36,6 +36,24 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 
 Không gợi ý trong lúc người chơi đang chơi. Người chơi bỏ giữa trận thì trận đó không được lưu: ghi tay lại.
 
+### Riêng bóng đá: 3–5 người mới, đổi thứ tự A/B
+
+Số đo máy đấu máy **không** dùng để chốt Dễ / Vừa / Khó. Ở bước 4, thêm một lượt so sánh trên sân thử
+([cách mở](HEAD_FOOTBALL.md#sân-thử-đối-chứng-hai-người)), bản **C**, **P2: máy Dễ**:
+
+- **A:** để nguyên. **B:** bật **Móc bóng bật biên: như cũ**.
+- Người thứ 1, 3, 5 chơi A trước rồi B; người thứ 2, 4 chơi B trước rồi A. Mỗi bản 2 trận. Không nói hai bản khác gì.
+
+| Hỏi hoặc quan sát | Ghi lại |
+|---|---|
+| Tự chạm được bóng không? | Giây thứ mấy của trận đầu thì chạm bóng lần đầu |
+| Hiểu vì sao thủng lưới không? | Sau mỗi bàn thua hỏi "vì sao?"; ghi bàn nào nói sai hoặc không biết, nhất là phản lưới |
+| Có muốn đấu lại không? | Tự bấm **Đấu lại**, hay chỉ chơi tiếp khi được nhờ |
+| Thấy bản nào dễ hiểu hơn? | Nguyên văn, kèm bản nào chơi trước |
+
+Chỉ chỉnh cách máy áp sát hoặc cách giao bóng khi từ hai người trở lên cùng vướng một chỗ. Với móc bóng: giữ số mới
+(`bicycle_wall_rebound`) nếu không ai thấy cú móc yếu đi vô lý; ngược lại đặt bằng `rebound` để trở về như cũ.
+
 ## Lấy số liệu
 
 ```bash
@@ -181,7 +199,7 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
 - [ ] **Màn hình:** xoay ngang, thanh địa chỉ trình duyệt và hai dải đen trên màn hình dài (20:9) không che hay làm khó bấm
   nút nào.
-- [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 7 làn của Piano
+- [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 4 làn của Piano
   (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
 - [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím S), sút vào rồi **Vào trận 60
   giây**. Trong trận, giữ → và Nhảy rồi chạm Sút nhiều lần thật nhanh: cú nào cũng ăn. Đang giữ nút thì chuyển sang ứng

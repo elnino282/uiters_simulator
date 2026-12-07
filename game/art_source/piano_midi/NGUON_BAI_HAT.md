@@ -61,3 +61,48 @@ File này do `python tools/piano_song.py sources` sinh ra từ `songs.json`; kh�
 | Quyền dùng | Được phép dùng |
 | Dòng hiện cho người chơi | UIT Channel, 20 năm UIT · được phép dùng |
 | File nốt | `khat_vong.mid` (sha256 `e27aea6c…f0820912`) |
+
+## See You Again
+
+| | |
+|---|---|
+| Mã bài | `song_see_you_again` |
+| Sáng tác | Wiz Khalifa, Charlie Puth |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=QDc-UtPZ-mc ("Wiz Khalifa - See You Again ft. Charlie Puth | EASY Piano Tutorial") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube PHianonize |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 0:07 đến 0:47 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh PHianonize |
+| File nốt | `see_you_again.mid` (sha256 `9826a8b3…a0f35473`) |
+
+## Wake Me Up
+
+| | |
+|---|---|
+| Mã bài | `song_avicii_wake_me_up_piano_tuto` |
+| Sáng tác | Avicii |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=JwyjFgNE0s4 ("Avicii - Wake Me Up - Piano Tutorial") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube Sheet Music Boss |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 3:16 đến 4:01 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh Sheet Music Boss |
+| File nốt | `avicii_wake_me_up_piano_tuto.mid` (sha256 `3784042f…5756b166`) |
+
+## Nơi Này Có Anh
+
+| | |
+|---|---|
+| Mã bài | `song_noi_nay_co_anh_son_tung_m_tp` |
+| Sáng tác | Sơn Tùng M-TP |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=ZHffUY0jSI0 ("NƠI NÀY CÓ ANH - SƠN TÙNG M-TP | Piano Easy | Sheet Free") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube SHEET PIANO FREE |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 1:36 đến 2:21 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh SHEET PIANO FREE |
+| File nốt | `noi_nay_co_anh_son_tung_m_tp.mid` (sha256 `abaedcb9…00d4315f`) |

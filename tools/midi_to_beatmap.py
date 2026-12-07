@@ -2,7 +2,7 @@
 """MIDI -> piano beatmaps (G7, PD-051).
 
 Reads game/art_source/piano_midi/songs.json and writes one JSON chart per song to
-game/data/minigames/piano/songs/<song_id>.json: 7 lanes, three difficulties. The run is
+game/data/minigames/piano/songs/<song_id>.json: 4 lanes, three difficulties. The run is
 deterministic: the same MIDI and config always give the same bytes.
 
     python tools/midi_to_beatmap.py            # rebuild every chart
@@ -13,22 +13,24 @@ How a chart is made
     Every other note (lower chord tones, the other tracks, an optional ostinato) is backing.
   * A difficulty keeps the melody onsets that are at least `min_gap_ms` apart, strong beats
     first; the melody notes it drops move to the backing, so the tune always sounds whole.
-  * A lane follows the pitch: low notes left, high notes right, and two different pitches in
-    a row never share a lane when the neighbour lane is free.
+  * The four lanes follow the tune (`assign_lanes`): a higher note moves one lane right, a lower one
+    one lane left, the same note stays, so the player's hand never jumps. At the edge it turns back.
   * "hard" adds chords: on a beat where the backing has a lower note at the same instant, that
-    note becomes a second key three lanes away (and leaves the backing).
+    note becomes a second key beside it (and leaves the backing).
 
 A song with a "hand_chart" (a JSON file next to the MIDI) is arranged by hand instead: the file lists the
-phrases and, per difficulty, every note the player hits as [beat, lane, midi] (beats count quarter notes from the
+phrases and, per difficulty, every note the player hits as [beat, lane, midi] (the lane is not used any more:
+`assign_lanes` gives it; beats count quarter notes from the
 start of the MIDI, so 13.5 is an eighth note). Each such note must be a note of the MIDI or of the file's "added"
 notes (heard at every difficulty); the backing is every other note, so all difficulties sound the same. Such a chart
 also carries "beat_ms" and "phrases". So does a generated chart whose song has "phrase_beats": a phrase every so many
 beats from the start (a last one shorter than half, or one "easy" has no note in, joins its neighbour).
 
 Chart format 1 (times are integer milliseconds from the start of the music):
-  notes   [t_ms, lane 0..6, midi]   what the player hits
+  notes   [t_ms, lane 0..3, midi]   what the player hits
   backing [t_ms, midi, velocity]    what the game plays by itself
   credit                            where the song is from, one short line for the player
+  lengths [t_ms, midi, length_ms]   how long each note sounds (only with "note_lengths"; otherwise it rings out)
   phrases [[start_ms, end_ms], ...] the song's phrases, in order (only with "hand_chart" or "phrase_beats")
   beat_ms                           the length of a beat at the start (only with phrases)
 """
@@ -44,7 +46,7 @@ import mido
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "game" / "art_source" / "piano_midi"
 OUT_DIR = ROOT / "game" / "data" / "minigames" / "piano" / "songs"
-LANES = 7
+LANES = 4
 FORMAT = 1
 # Difficulty id -> the shortest time between two notes the player must hit.
 DIFFICULTIES = {"easy": 480, "normal": 240, "hard": 110}
@@ -52,7 +54,7 @@ DEFAULT_TEMPO = 500000  # microseconds per beat, the MIDI default
 # "hard" also plays a second key on the beat where the backing has a lower note at the same instant.
 DOUBLES_ON = "hard"
 DOUBLE_GAP_MS = 400
-DOUBLE_LANE_STEP = 3
+SHORTEST_MS = 100  # a note sounds at least this long
 
 
 def tempo_map(midi: mido.MidiFile) -> list[tuple[int, int]]:
@@ -93,6 +95,26 @@ def track_notes(track: mido.MidiTrack) -> list[tuple[int, int, int]]:
     return notes
 
 
+def note_lengths(tracks: list[mido.MidiTrack], to_ms) -> list[list[int]]:
+    """[t_ms, midi, length_ms] of every note of `tracks`; the longest of the ones that start together on one key."""
+    longest: dict[tuple[int, int], int] = {}
+    for track in tracks:
+        tick = 0
+        sounding: dict[tuple[int, int], int] = {}
+        for message in track:
+            tick += message.time
+            if message.type not in ("note_on", "note_off"):
+                continue
+            key = (message.channel, message.note)
+            if key in sounding:
+                start = to_ms(sounding.pop(key))
+                at = (start, message.note)
+                longest[at] = max(longest.get(at, SHORTEST_MS), to_ms(tick) - start)
+            if message.type == "note_on" and message.velocity > 0:
+                sounding[key] = tick
+    return [[t, note, length] for (t, note), length in sorted(longest.items())]
+
+
 def beat_rank(tick: int, ticks_per_beat: int) -> int:
     """0 on a beat, 1 on a half beat, 2 on a quarter beat, 3 anywhere else."""
     for rank, step in enumerate((ticks_per_beat, ticks_per_beat // 2, ticks_per_beat // 4)):
@@ -112,25 +134,28 @@ def thin(melody: list[dict], min_gap_ms: int) -> set[int]:
     return set(kept)
 
 
-def lanes_for(pitches: list[int]) -> list[int]:
-    """One lane per note: pitch spread over the lanes, neighbours pushed apart."""
-    if not pitches:
-        return []
-    ordered = sorted(pitches)
-    low = ordered[len(ordered) * 5 // 100]
-    high = ordered[min(len(ordered) - 1, len(ordered) * 95 // 100)]
-    span = max(high - low, 1)
-    lanes: list[int] = []
-    for index, pitch in enumerate(pitches):
-        lane = min(LANES - 1, max(0, ((pitch - low) * (LANES - 1) * 2 + span) // (span * 2)))
-        if index > 0 and pitch != pitches[index - 1] and lane == lanes[-1]:
-            step = 1 if pitch > pitches[index - 1] else -1
-            if 0 <= lane + step < LANES:  # at the edge the lane repeats: a rising pitch never moves left
-                lane += step
-        if index > 0 and pitch == pitches[index - 1]:
-            lane = lanes[-1]
-        lanes.append(lane)
-    return lanes
+def assign_lanes(sounded: list[tuple[int, int]]) -> list[list[int]]:
+    """[t, lane, midi] of the (t, midi) the player hits. The top note of each instant is the tune: up one lane when it
+    rises, down one when it falls, the same lane when it repeats; past the edge it turns back. The other notes of a
+    chord take the nearest free lanes, the left one first."""
+    chords: dict[int, list[int]] = {}
+    for t, midi in sounded:
+        chords.setdefault(t, []).append(midi)
+    notes: list[list[int]] = []
+    lane = LANES // 2 - 1
+    last = None
+    for t in sorted(chords):
+        top, *lower = sorted(chords[t], reverse=True)
+        if len(lower) >= LANES:
+            raise ValueError(f"{len(lower) + 1} notes at {t} ms: there are only {LANES} lanes")
+        if last is not None and top != last:
+            step = 1 if top > last else -1
+            lane += step if 0 <= lane + step < LANES else -step
+        last = top
+        free = sorted((other for other in range(LANES) if other != lane), key=lambda other: (abs(other - lane), other))
+        notes.append([t, lane, top])
+        notes.extend([t, other, midi] for other, midi in zip(free, lower))
+    return sorted(notes)
 
 
 def beat_tick(beat: float, ticks_per_beat: int) -> int:
@@ -155,17 +180,14 @@ def build_hand_chart(song: dict, midi: mido.MidiFile, to_ms) -> dict:
         notes = []
         rest = list(sound)
         for phrase in hand["difficulties"][name]:
-            for beat, lane, note in phrase:
+            for beat, _, note in phrase:
                 t = to_ms(beat_tick(beat, tpb))
                 match = next((entry for entry in rest if entry[0] == t and entry[1] == note), None)
                 if match is None:
                     raise ValueError(f"{song['id']} {name}: beat {beat} midi {note} is not in the MIDI or 'added'")
-                if not 0 <= lane < LANES or any(other[0] == t and other[1] == lane for other in notes):
-                    raise ValueError(f"{song['id']} {name}: beat {beat} lane {lane} is out of range or taken")
                 rest.remove(match)
-                notes.append([t, lane, note])
-        notes.sort()
-        difficulties[name] = {"notes": notes, "backing": [list(entry) for entry in rest]}
+                notes.append((t, note))
+        difficulties[name] = {"notes": assign_lanes(notes), "backing": [list(entry) for entry in rest]}
     phrases = [[to_ms(beat_tick(start, tpb)), to_ms(beat_tick(end, tpb))] for start, end in hand["phrases"]]
     return {"beat_ms": to_ms(tpb), "phrases": phrases, "difficulties": difficulties}
 
@@ -235,6 +257,9 @@ def build_chart(song: dict) -> dict:
         "lead_in_ms": song.get("lead_in_ms", 2000),
         "duration_ms": duration_ms,
     }
+    if song.get("note_lengths"):
+        tracks = [midi.tracks[index] for index in song["melody_tracks"] + song.get("backing_tracks", [])]
+        head["lengths"] = [row for row in note_lengths(tracks, to_ms) if row[0] < duration_ms]
     if "hand_chart" in song:
         hand = build_hand_chart(song, midi, to_ms)
         return head | {"beat_ms": hand["beat_ms"], "phrases": hand["phrases"], "difficulties": hand["difficulties"]}
@@ -243,13 +268,12 @@ def build_chart(song: dict) -> dict:
     for name, min_gap in DIFFICULTIES.items():
         kept = thin(melody, min_gap)
         played = [melody[i] for i in sorted(kept)]
-        lanes = lanes_for([note["midi"] for note in played])
         dropped = [(note["t"], note["midi"], note["velocity"]) for i, note in enumerate(melody) if i not in kept]
-        notes = [[note["t"], lane, note["midi"]] for note, lane in zip(played, lanes)]
+        notes = [(note["t"], note["midi"]) for note in played]
         rest = sorted(set(backing + dropped))
         if name == DOUBLES_ON:
             last_double = -DOUBLE_GAP_MS
-            for note, lane in zip(played, lanes):
+            for note in played:
                 if note["rank"] != 0 or note["t"] - last_double < DOUBLE_GAP_MS:
                     continue
                 lower = [other for other in rest if other[0] == note["t"] and other[1] < note["midi"]]
@@ -257,11 +281,9 @@ def build_chart(song: dict) -> dict:
                     continue
                 second = max(lower, key=lambda other: other[1])
                 rest.remove(second)
-                second_lane = lane - DOUBLE_LANE_STEP if lane >= DOUBLE_LANE_STEP else lane + DOUBLE_LANE_STEP
-                notes.append([note["t"], second_lane, second[1]])
+                notes.append((note["t"], second[1]))
                 last_double = note["t"]
-            notes.sort()
-        difficulties[name] = {"notes": notes, "backing": [list(note) for note in rest]}
+        difficulties[name] = {"notes": assign_lanes(notes), "backing": [list(note) for note in rest]}
     if "phrase_beats" in song:
         easy_ms = [note[0] for note in difficulties["easy"]["notes"]]
         step = tpb * song["phrase_beats"]
@@ -272,10 +294,11 @@ def build_chart(song: dict) -> dict:
 
 def render(chart: dict) -> str:
     """Stable text: one line per difficulty list keeps diffs and file size small."""
-    head = {key: value for key, value in chart.items() if key not in ("difficulties", "phrases")}
+    head = {key: value for key, value in chart.items() if key not in ("difficulties", "phrases", "lengths")}
     lines = [json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ","]
-    if "phrases" in chart:
-        lines.append(' "phrases": ' + json.dumps(chart["phrases"], separators=(",", ":")) + ",")
+    for key in ("phrases", "lengths"):
+        if key in chart:
+            lines.append(f' "{key}": ' + json.dumps(chart[key], separators=(",", ":")) + ",")
     lines.append(' "difficulties": {')
     names = list(chart["difficulties"])
     for name in names:

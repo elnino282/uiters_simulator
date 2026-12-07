@@ -175,7 +175,7 @@ def add(midi: Path, song: dict) -> dict:
     if not re.fullmatch(r"song_[a-z0-9_]+", song_id):
         raise SongError("Tên bài cần có ít nhất một chữ cái hoặc chữ số.")
     entry = {"id": song_id, "title": song["title"].strip(), "composer": song["composer"].strip(), "midi": f"{song_id[5:]}.mid",
-             "melody_tracks": [1], "backing_tracks": [2], "phrase_beats": song.get("phrase_beats", PHRASE_BEATS)}
+             "melody_tracks": [1], "backing_tracks": [2], "phrase_beats": song.get("phrase_beats", PHRASE_BEATS), "note_lengths": True}
     entry |= {key: str(song.get(key, "")).strip() for key in ORIGIN}
     found = origin_problems(entry)
     for key, most, label in (("title", MAX_TITLE, "Tên bài"), ("composer", MAX_COMPOSER, "Tác giả"), ("credit", MAX_CREDIT, "Dòng nguồn")):

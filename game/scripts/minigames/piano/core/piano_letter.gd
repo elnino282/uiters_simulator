@@ -1,7 +1,7 @@
 class_name PianoLetter
 extends RefCounted
 ## The rules of a melody sent to a friend (PD-096, docs/PIANO.md §1): up to 32 notes in 8 seconds on the five keys of
-## Đàn dạo, as plain numbers: [t_ms, key, t_ms, key, …], in time order, counted from the loop's first step. No text and no
+## Đàn tự do, as plain numbers: [t_ms, key, t_ms, key, …], in time order, counted from the loop's first step. No text and no
 ## sound is sent, so there is nothing to moderate but who sends to whom. Pure functions, used by both sides.
 
 enum Refusal { NONE, BAD, NOT_FRIENDS, FULL, TOO_FAST, NOT_LOGGED_IN, OFFLINE }

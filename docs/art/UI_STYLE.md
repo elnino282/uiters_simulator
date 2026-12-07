@@ -651,6 +651,14 @@ https://mcp.figma.com/mcp`, rồi `/mcp` để đăng nhập. Cài font `UitersP
 - Chữ tiếng Việt chép nguyên văn từ Figma.
 - Màn chưa có trong Figma: vẽ trong Figma trước, chủ dự án duyệt, rồi mới code.
 
+### Chọn bài piano
+Bố cục hai cột do chủ dự án duyệt từ bản phác, chưa vẽ lại trong Figma. Số đo theo màn 640×360.
+- Thanh trên: Esc + Rời đàn bên trái, tên màn ở giữa, Đàn tự do bên phải.
+- Thư viện `Card` (8, 48)–(368, 352): ô tìm, Yêu thích, Xếp; danh sách cuộn; dải phím. Bài đang chọn `Detail` (376, 48)–(632, 352): tên bài
+  và nút tim, Nghe thử, độ khó, Chơi (nút chính duy nhất) và Chơi cùng bạn, `PianoBoard` chế độ gọn (`compact`: không khung, 5 dòng).
+- Hàng bài cao 32 px (cảm ứng 40), tên đậm ở trên, tác giả `#987051` ở dưới; hàng đang chọn nền `#e5ac69` thì mọi chữ là `#222034`.
+- Biến thể theme chỉ màn này dùng: `SongRow` (hàng), `SongInk` (chữ trên hàng), `SongScrollBar`. Hình tim: `UiMarks.draw_heart`.
+
 ### Node ID các màn PC
 | Node | Màn |
 |---|---|
@@ -662,7 +670,7 @@ https://mcp.figma.com/mcp`, rồi `/mcp` để đăng nhập. Cài font `UitersP
 | 57:76 | 04 Trong trường (HUD) |
 | 16:29 | 05 Minigame piano |
 | 59:49 | 06 Kết quả piano |
-| 97:118 | 20 Chọn bài piano (G7) |
+| 97:118 | 20 Chọn bài piano (G7); frame cũ, game theo mục "Chọn bài piano" dưới đây |
 | 98:123 | 21 Hiệu chỉnh độ trễ (G7) |
 | 99:127 | 22 Tạm dừng piano (G7) |
 | 100:140 | 23 Bạn bè (G10) |
@@ -734,8 +742,8 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
 | A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
 | A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
-| A23 Piano · Chọn bài | `179:2975` | Bỏ dải phím Enter/Esc, nút Đóng |
-| A24 Piano · HUD 7 phím chạm | `179:3108` | 7 phím 40×44 px game dưới 7 làn; II |
+| A23 Piano · Chọn bài | `179:2975` | Frame cũ; game theo mục "Chọn bài piano": bỏ dải phím, nút Đóng, hàng bài 40 px, ô tìm mở thanh soạn |
+| A24 Piano · HUD phím chạm | `179:3108` | Figma vẽ 7 phím; game dùng 4 phím rộng 70 px dưới 4 làn; II |
 | A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
 | A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
 | A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |

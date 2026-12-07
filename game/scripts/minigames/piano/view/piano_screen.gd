@@ -1,12 +1,12 @@
 class_name PianoScreen
 extends Control
-## 05 · Minigame piano (G7, Figma 16:29, half scale): one play of a song. Notes fall down seven lanes; the keys
-## A S D F J K L (actions pn_lane_0…6, PD-051) hit them on the red line. A hit sounds its note; the notes the
+## 05 · Minigame piano (G7, Figma 16:29, half scale): one play of a song. Notes fall down four lanes; the keys
+## D F J K (actions pn_lane_2…5, PD-051) hit them on the red line. The tune never stops: a note sounds softly at its
+## time, a hit sounds it in full (a soft one swells, an early one waits for the beat); the notes the
 ## difficulty left out play by themselves. Song time comes from PianoClock (steered by the audio clock), never from
 ## frame deltas; the saved latency offset moves both the judging and the falling notes. What is played is a PianoRun:
 ## the whole song (scored), or a practice run on one phrase that counts in with ticks and ends with the phrase:
-## Giữ nhịp (every note in the middle lane; Space or any lane key, one large touch pad), Tập câu, or Nghe mẫu (the
-## game presses the keys itself; the player's keys do nothing). Esc opens the piano's own
+## Tập câu, or Nghe mẫu (the game presses the keys itself; the player's keys do nothing). Esc opens the piano's own
 ## pause (Tiếp tục counts back in), which also opens the calibration; the play pauses by itself when the window or tab
 ## loses focus or the app goes to the background, and lets go of the held keys, whose release would be lost. The
 ## Song tấu (PD-095): only every other phrase is the player's; the partner's notes fall dim and sound a little late as
@@ -28,14 +28,15 @@ signal note_played(at_ms: int, midi: int)
 signal session_changed(playing: bool, at_ms: int)
 
 const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
+## Dễ: wider windows and slower notes.
+const EASY_PARAMS: PianoParams = preload("res://data/minigames/piano/piano_easy.tres")
 const DIFFICULTY_NAMES := {&"easy": "Dễ", &"normal": "Thường", &"hard": "Khó"}
 const META_FORMAT := "%s · %d:%02d"
-const RHYTHM_META := "Giữ nhịp · Câu %d"
 const PHRASE_META := "Tập câu %d · %s"
 const DEMO_META := "Nghe mẫu · Câu %d"
 const STATUS := {PianoRun.Kind.FULL: "Đang chơi", PianoRun.Kind.PHRASE: "Đang tập", PianoRun.Kind.DEMO: "Đang nghe mẫu",
-		PianoRun.Kind.RHYTHM: "Đang tập", PianoRun.Kind.DUET: "Đang song tấu"}
-const DUET_META := "Song tấu · %s"
+		PianoRun.Kind.DUET: "Đang chơi cùng"}
+const DUET_META := "Chơi cùng · %s"
 const MY_TURN := "Lượt của bạn"
 const THEIR_TURN := "Lượt của %s"
 const AUTO_TURN := "%s đã rời, đàn tự đỡ"
@@ -55,16 +56,16 @@ const POPUP_MS := 450
 const TAIL_MS := 1200
 ## Song time after a practised phrase before its end shows.
 const PRACTICE_TAIL_MS := 600
-## Giữ nhịp also takes Space.
-const TAP_ACTION := &"pn_tap"
-const RHYTHM_KEY := "Space"
-const RHYTHM_KEY_NAME := "Nhịp"
-const ACTIONS: Array[StringName] = [&"pn_lane_0", &"pn_lane_1", &"pn_lane_2", &"pn_lane_3", &"pn_lane_4",
-		&"pn_lane_5", &"pn_lane_6"]
+## D F J K, lane by lane: two fingers of each hand.
+const ACTIONS: Array[StringName] = [&"pn_lane_2", &"pn_lane_3", &"pn_lane_4", &"pn_lane_5"]
 ## Backing notes are quieter than the player's own.
 const BACKING_DB := -7.0
 const PARTNER_DB := -4.0
-## Song tấu: a note this late (the tab was in the background) is skipped, not sounded.
+## One of the player's notes nobody has hit yet.
+const SOFT_DB := -16.0
+## A hit sounds at most this long before its note's time.
+const EARLY_MS := 40
+## A note this late (the tab was in the background) is skipped, not sounded.
 const LATE_MS := 500
 
 ## The monotonic clock (microseconds); tests give their own.
@@ -76,6 +77,7 @@ var chart: PianoChart
 var difficulty: StringName = &"normal"
 var offset_ms: int = 0
 var judge: PianoJudge
+var params: PianoParams = PARAMS
 var clock := PianoClock.new()
 var finished: bool = false
 var settings: LocalSettings
@@ -88,6 +90,9 @@ var _resume_at: int = 0
 var _counting_in: bool = false
 ## The last count-in beat ticked before a practised phrase (-1: none yet).
 var _ticked: int = -1
+## The player's notes that have sounded: note index → PianoVoices' number of it; and the first that may still have to.
+var _sounded: Dictionary[int, int] = {}
+var _tune_cursor: int = 0
 ## Nghe mẫu: the next note the game presses itself.
 var _demo_cursor: int = 0
 ## The song time at the start of the silent track (its position 0).
@@ -112,9 +117,6 @@ func _ready() -> void:
 	_pause.replay_requested.connect(replay_requested.emit)
 	_pause.leave_requested.connect(leave_requested.emit)
 	_pause.calibrate_requested.connect(_open_calibration)
-	(%Calibrate as Button).pressed.connect(func() -> void:
-		pause()
-		_open_calibration())
 	_calibration.saved.connect(_on_calibrated)
 	_calibration.cancelled.connect(_close_calibration)
 
@@ -135,18 +137,19 @@ func start(what: PianoRun, offset: int) -> void:
 	_notes = run.notes
 	_backing = run.backing
 	_backing_cursor = 0
+	_sounded.clear()
+	_tune_cursor = 0
 	_demo_cursor = 0
 	_ticked = -1
 	finished = false
 	_counting_in = false
-	judge = PianoJudge.new(_notes, PARAMS)
+	params = EASY_PARAMS if difficulty == &"easy" else PARAMS
+	judge = PianoJudge.new(_notes, params)
 	judge.judged.connect(_on_judged)
-	_lanes.reset(_notes, judge, PARAMS.fall_ms)
+	_lanes.reset(_notes, judge, params.fall_ms)
 	(%SongTitle as Label).text = chart.title
 	var meta := META_FORMAT % [DIFFICULTY_NAMES[difficulty], chart.duration_ms / 60000, chart.duration_ms / 1000 % 60]
 	match run.kind:
-		PianoRun.Kind.RHYTHM:
-			meta = RHYTHM_META % (run.phrase + 1)
 		PianoRun.Kind.PHRASE:
 			meta = PHRASE_META % [run.phrase + 1, DIFFICULTY_NAMES[difficulty]]
 		PianoRun.Kind.DEMO:
@@ -155,30 +158,18 @@ func start(what: PianoRun, offset: int) -> void:
 			meta = DUET_META % DIFFICULTY_NAMES[difficulty]
 	(%SongMeta as Label).text = meta
 	(get_node("InfoPanel/Rows/Player/Names/PlayerStatus") as Label).text = STATUS[run.kind]
-	if run.kind == PianoRun.Kind.RHYTHM:
-		_show_one_key()
 	if is_duet():
 		_lanes.others = run.others
 		_pause.set_duet()
-		(%Calibrate as Control).hide()
 	(%Turn as Control).visible = is_duet()
 	_show_offset()
 	_refresh_hud()
+	_load_sounds()
 	_track_origin_ms = mini(-chart.lead_in_ms, run.start_ms())
 	clock.start(now_usec.call(), run.start_ms())
 	_start_track(run.start_ms())
 	session_changed.emit(true, run.start_ms())
 	_refresh_touch_hud()
-
-
-## Giữ nhịp: the key row shows only Space, under the one lane the notes fall in.
-func _show_one_key() -> void:
-	for lane in ACTIONS.size():
-		var key := get_node("LanesPanel/Rows/Keys/Key%d" % lane) as Control
-		key.modulate.a = 1.0 if lane == PianoRun.RHYTHM_LANE else 0.0
-		if lane == PianoRun.RHYTHM_LANE:
-			(key.get_node("Cap") as KeyCap).text = RHYTHM_KEY
-			(key.get_node("Name") as Label).text = RHYTHM_KEY_NAME
 
 
 func is_duet() -> bool:
@@ -231,7 +222,7 @@ func resume() -> void:
 		_refresh_touch_hud()
 		return
 	_resume_at = song_ms()
-	var from := _resume_at - PARAMS.resume_ms
+	var from := _resume_at - params.resume_ms
 	clock.resume(now_usec.call(), from)
 	_counting_in = true
 	_start_track(from)
@@ -268,14 +259,14 @@ func _process(_delta: float) -> void:
 	if _counting_in:
 		# Until the song is back where it stopped nothing is judged or played again; the count shows the beats left.
 		if at < _resume_at:
-			_show_popup(str(ceili(float(_resume_at - at) / PARAMS.resume_ms * 3.0)), GRADE_COLOR[PianoJudge.Grade.GOOD], now)
+			_show_popup(str(ceili(float(_resume_at - at) / params.resume_ms * 3.0)), GRADE_COLOR[PianoJudge.Grade.GOOD], now)
 		else:
 			_counting_in = false
 	else:
 		while _backing_cursor < _backing.size() and _due(_backing[_backing_cursor].x) <= at:
 			var note := _backing[_backing_cursor]
 			if not is_duet() or at - _due(note.x) < LATE_MS:
-				_voices.play(note.y, BACKING_DB + linear_to_db(clampf(note.z / 96.0, 0.3, 1.0)))
+				_voices.play(note.y, BACKING_DB + linear_to_db(clampf(note.z / 96.0, 0.3, 1.0)), chart.length_ms(note.x, note.y))
 			_backing_cursor += 1
 		if is_duet():
 			_play_partner(at)
@@ -285,8 +276,9 @@ func _process(_delta: float) -> void:
 			while _demo_cursor < _notes.size() and _notes[_demo_cursor].x <= at:
 				judge.press(_notes[_demo_cursor].y, _notes[_demo_cursor].x)
 				_demo_cursor += 1
+		_play_tune(at)
 		judge.advance(at - offset_ms)
-	_lanes.song_ms = at - offset_ms
+	_lanes.song_ms = clock.exact_ms(now) - offset_ms
 	(%Progress as UiProgressBar).percent = clampi((at - run.from_ms) * 100 / maxi(run.to_ms - run.from_ms, 1), 0, 100)
 	if (%Popup as Label).visible and now / 1000 > _popup_until:
 		(%Popup as Label).hide()
@@ -295,6 +287,25 @@ func _process(_delta: float) -> void:
 			_finish()
 	elif at >= chart.duration_ms + TAIL_MS or (judge.is_done() and _backing_cursor >= _backing.size() and at >= _last_time() + TAIL_MS):
 		_finish()
+
+
+## Sounds the player's notes that are due: softly at their time, or in full when already hit, just ahead of it.
+func _play_tune(at: int) -> void:
+	for index in range(_tune_cursor, _notes.size()):
+		var due := _notes[index].x
+		if due - EARLY_MS > at:
+			break
+		if due <= at:
+			_tune_cursor = index + 1
+		var grade := judge.grade_of(index)
+		var hit := grade == PianoJudge.Grade.PERFECT or grade == PianoJudge.Grade.GOOD
+		if not _sounded.has(index) and (hit or due <= at) and at - due < LATE_MS:
+			_sound(index, 0.0 if hit else SOFT_DB)
+
+
+func _sound(index: int, volume_db: float) -> void:
+	var note := _notes[index]
+	_sounded[index] = _voices.play(note.z, volume_db, chart.length_ms(note.x, note.z))
 
 
 ## Song tấu: when a note of song time `at_ms` sounds: the partner's phrases wait for the network.
@@ -313,7 +324,7 @@ func _play_partner(at: int) -> void:
 		var note := run.others[_other_cursor]
 		_other_cursor += 1
 		if partner_auto and at - note.x < LATE_MS:
-			_voices.play(note.z, PARTNER_DB)
+			_voices.play(note.z, PARTNER_DB, chart.length_ms(note.x, note.z))
 			note_played.emit(note.x, note.z)
 
 
@@ -364,17 +375,14 @@ func _input(event: InputEvent) -> void:
 	if run.kind == PianoRun.Kind.DEMO:
 		return  # Nghe mẫu: the game plays, the keys rest
 	for lane in ACTIONS.size():
-		var tap := run.kind == PianoRun.Kind.RHYTHM and lane == PianoRun.RHYTHM_LANE and event.is_action(TAP_ACTION)
-		if event.is_action(ACTIONS[lane]) or tap:
-			if run.kind == PianoRun.Kind.RHYTHM:
-				lane = PianoRun.RHYTHM_LANE  # Giữ nhịp: every key is the one lane
+		if event.is_action(ACTIONS[lane]):
 			get_viewport().set_input_as_handled()
 			_lanes.set_held(lane, event.is_pressed())
 			# A held key repeats (echo): only the press itself plays, or holding a key would count as stray presses.
 			# A tap along with the count-in before a phrase is not a stray.
-			var early := run.is_practice() and song_ms() - offset_ms < run.from_ms - PARAMS.good_ms
+			var early := run.is_practice() and song_ms() - offset_ms < run.from_ms - params.good_ms
 			# In a Song tấu the keys rest during the partner's phrases.
-			early = early or (is_duet() and not run.is_mine(song_ms() - offset_ms, PARAMS.good_ms))
+			early = early or (is_duet() and not run.is_mine(song_ms() - offset_ms, params.good_ms))
 			if event.is_pressed() and not event.is_echo() and not _counting_in and not early:
 				if judge.press(lane, song_ms() - offset_ms) == PianoJudge.Grade.NONE:
 					_show_popup(STRAY_TEXT, GRADE_COLOR[PianoJudge.Grade.MISS], now_usec.call())
@@ -390,7 +398,11 @@ func _last_time() -> int:
 func _on_judged(index: int, grade: PianoJudge.Grade) -> void:
 	var note := _notes[index]
 	if grade != PianoJudge.Grade.MISS:
-		_voices.play(note.z)
+		if _sounded.has(index):
+			if not _voices.swell(_sounded[index], 0.0):
+				_sound(index, 0.0)
+		elif song_ms() >= note.x - EARLY_MS:
+			_sound(index, 0.0)  # an earlier hit waits for _play_tune
 		_lanes.flash(note.y)
 		note_played.emit(song_ms(), note.z)
 	if run.kind != PianoRun.Kind.DEMO:
@@ -410,7 +422,7 @@ func _refresh_hud() -> void:
 	(%Score as Label).text = _spaced(judge.score)
 	(%Combo as Label).text = COMBO_FORMAT % judge.combo
 	var judged := judge.perfect + judge.good + judge.miss
-	(%Accuracy as Label).text = ACCURACY_FORMAT % (PianoRules.accuracy(judge.perfect, judge.good, judged, judge.stray, PARAMS) * 100.0)
+	(%Accuracy as Label).text = ACCURACY_FORMAT % (PianoRules.accuracy(judge.perfect, judge.good, judged, judge.stray, params) * 100.0)
 	(%PerfectValue as Label).text = str(judge.perfect)
 	(%GoodValue as Label).text = str(judge.good)
 	(%MissValue as Label).text = str(judge.miss)
@@ -441,7 +453,7 @@ func _finish() -> void:
 		return
 	summary["song"] = String(chart.song_id)
 	summary["difficulty"] = String(difficulty)
-	summary["letter"] = PianoRules.letter(judge.accuracy(), PARAMS)
+	summary["letter"] = PianoRules.letter(judge.accuracy(), params)
 	round_finished.emit(summary)
 
 
@@ -466,6 +478,14 @@ func worst_phrase() -> int:
 	return worst
 
 
+## Loads every sample of the run, so that none is loaded while it plays.
+func _load_sounds() -> void:
+	for note in _notes + run.others:
+		_voices.load_sample(note.z)
+	for note in _backing:
+		_voices.load_sample(note.y)
+
+
 ## Starts the silent track (the audio clock) at song time `from`.
 func _start_track(from: int) -> void:
 	if use_audio_clock:
@@ -479,17 +499,11 @@ func _refresh_touch_hud() -> void:
 	var kind := run.kind if run != null else PianoRun.Kind.FULL
 	_touch_hud.set_active(touch and chart != null and not finished and not is_paused())
 	_touch_hud.set_pad_visible(kind != PianoRun.Kind.DEMO)
-	_touch_hud.set_single_lane(PianoRun.RHYTHM_LANE if kind == PianoRun.Kind.RHYTHM else -1)
 	if _pause != null and _pause.has_method(&"set_touch_enabled"):
 		_pause.set_touch_enabled(touch)
 	if _calibration != null and _calibration.has_method(&"set_touch_enabled"):
 		_calibration.set_touch_enabled(touch)
-	var keys_row := get_node_or_null("LanesPanel/Rows/Keys")
-	if keys_row != null:
-		for lane in PianoChart.LANES:
-			var cap := keys_row.get_node_or_null("Key%d/Cap" % lane) as Control
-			if cap != null:
-				cap.visible = not touch
+	_lanes.show_letters = not touch
 	var pause_hint := get_node_or_null("%PauseHint") as Control
 	if pause_hint != null:
 		pause_hint.visible = not touch

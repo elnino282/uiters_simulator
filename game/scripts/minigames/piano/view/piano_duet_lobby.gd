@@ -6,10 +6,10 @@ extends Control
 signal cancel_requested
 
 const SONG_FORMAT := "%s · %s"
-const WAITING := "Đang chờ người thứ hai. Bạn của bạn tới đàn này, bấm E rồi chọn Vào song tấu."
-const WAITING_TOUCH := "Đang chờ người thứ hai. Bạn của bạn tới đàn này, chạm nút Tương tác rồi chọn Vào song tấu."
-const JOINING := "Đang vào song tấu với %s…"
-const REFUSED := "Chưa vào song tấu được: phòng đã đóng, có người đang chờ rồi, hoặc bạn chưa đứng ở đàn."
+const WAITING := "Đang chờ người thứ hai. Bạn của bạn tới đàn này, bấm E rồi chọn Vào chơi cùng."
+const WAITING_TOUCH := "Đang chờ người thứ hai. Bạn của bạn tới đàn này, chạm nút Tương tác rồi chọn Vào chơi cùng."
+const JOINING := "Đang vào chơi cùng %s…"
+const REFUSED := "Chưa vào chơi cùng được: phòng đã đóng, có người đang chờ rồi, hoặc bạn chưa đứng ở đàn."
 const BACK := "Về chọn bài"
 
 var _touch_enabled: bool = false

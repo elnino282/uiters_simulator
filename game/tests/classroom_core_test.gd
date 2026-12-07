@@ -189,6 +189,8 @@ func _test_lesson() -> void:
 
 
 func _test_bots() -> void:
+	# A variable, not the constant: the editor folds PARAMS.x while parsing, where a non-@tool resource reads null.
+	var params: ClassParams = PARAMS
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var mix := ClassBot.personas(12, rng)
@@ -209,12 +211,12 @@ func _test_bots() -> void:
 			right += 1 if choice == 2 else 0
 			in_range = in_range and choice >= 0 and choice < 4
 			var delay := bot.answer_delay_ms()
-			in_range = in_range and delay >= PARAMS.bot_answer_min_ms[persona] and delay <= PARAMS.bot_answer_max_ms[persona]
+			in_range = in_range and delay >= params.bot_answer_min_ms[persona] and delay <= params.bot_answer_max_ms[persona]
 			var hand := bot.hand_delay_ms()
-			in_range = in_range and (hand == -1 or (hand >= PARAMS.bot_hand_min_ms[persona] and hand <= PARAMS.bot_hand_max_ms[persona]))
+			in_range = in_range and (hand == -1 or (hand >= params.bot_hand_min_ms[persona] and hand <= params.bot_hand_max_ms[persona]))
 		rates.append(right / 2000.0)
 		check(in_range, "Persona %d: answers 0..3, delays and hands in its ranges" % persona)
-		check(absf(rates[-1] - PARAMS.bot_accuracy[persona]) < 0.04, "Persona %d is right about %d%% of the time" % [persona, roundi(PARAMS.bot_accuracy[persona] * 100)])
+		check(absf(rates[-1] - params.bot_accuracy[persona]) < 0.04, "Persona %d is right about %d%% of the time" % [persona, roundi(params.bot_accuracy[persona] * 100)])
 	check(rates[ClassBot.Persona.NERD] > rates[ClassBot.Persona.FOLLOWER] and rates[ClassBot.Persona.SLEEPY] < rates[ClassBot.Persona.EAGER], "The nerd knows most, the sleeper least")
 	var first := ClassBot.new(ClassBot.Persona.NERD, PARAMS, 9)
 	var again := ClassBot.new(ClassBot.Persona.NERD, PARAMS, 9)

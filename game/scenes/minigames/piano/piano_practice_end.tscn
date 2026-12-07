@@ -42,14 +42,14 @@ theme_type_variation = &"UiVStackTight"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
-text = "Giữ nhịp · Câu 1"
+text = "Tập câu 1"
 horizontal_alignment = 1
 
 [node name="Line" type="Label" parent="Card/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
-text = "Đúng nhịp 0/0"
+text = "Trúng 0/0"
 horizontal_alignment = 1
 
 [node name="Note" type="Label" parent="Card/Rows"]
@@ -73,13 +73,6 @@ custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Nghe mẫu"
-
-[node name="Next" type="Button" parent="Card/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_type_variation = &"OnlineButton"
-text = "Câu tiếp"
 
 [node name="Full" type="Button" parent="Card/Rows"]
 unique_name_in_owner = true

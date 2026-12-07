@@ -2,17 +2,18 @@ class_name PianoChart
 extends RefCounted
 ## One song of the piano minigame (G7, PD-051): a beatmap written by tools/midi_to_beatmap.py
 ## (data/minigames/piano/songs/<song_id>.json, format 1). Times are milliseconds from the start of the music. Some
-## charts also have their phrases (the musical sentences Giữ nhịp, Tập câu and Song tấu work on) and the length of
+## charts also say how long their notes sound (the others ring out). Some
+## charts also have their phrases (the musical sentences Tập câu and Song tấu work on) and the length of
 ## their beat. Read-only data, no nodes.
 
 const FORMAT := 1
-const LANES := 7
+const LANES := 4
 const DIFFICULTIES: Array[StringName] = [&"easy", &"normal", &"hard"]
 const SONG_DIR := "res://data/minigames/piano/songs/"
 ## The songs of the game, in menu order: the classics from short to long, UIT's own, then the ones
 ## tools/piano_song.py added (it edits this line).
 ## Ode is v2 since it was arranged by hand: a new id, so its leaderboards start apart from the old chart's.
-const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise", &"song_khat_vong"]
+const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise", &"song_khat_vong", &"song_see_you_again", &"song_avicii_wake_me_up_piano_tuto", &"song_noi_nay_co_anh_son_tung_m_tp"]
 ## The beat of a chart that does not say (milliseconds).
 const DEFAULT_BEAT_MS := 500
 
@@ -29,6 +30,8 @@ var beat_ms: int = DEFAULT_BEAT_MS
 ## The phrases, in order: (start_ms, end_ms), each starting where the one before ended or later. Empty when the chart
 ## has none.
 var phrases: Array[Vector2i] = []
+## (t_ms, midi) → how long that note sounds (milliseconds). Empty when the chart lets its notes ring out.
+var _lengths: Dictionary[Vector2i, int] = {}
 ## Difficulty → what the player hits: (t_ms, lane, midi), in time order.
 var _notes: Dictionary[StringName, Array] = {}
 ## Difficulty → what the game plays by itself: (t_ms, midi, velocity), in time order.
@@ -67,6 +70,13 @@ static func parse(text: String) -> PianoChart:
 			return null
 		last_end = phrase.y
 		chart.phrases.append(phrase)
+	var lengths: Variant = data.get("lengths", [])
+	if not lengths is Array:
+		return null
+	for row: Variant in lengths:
+		if not row is Array or (row as Array).size() != 3 or int(row[2]) <= 0:
+			return null
+		chart._lengths[Vector2i(int(row[0]), int(row[1]))] = int(row[2])
 	for difficulty in DIFFICULTIES:
 		var entry: Variant = data.difficulties.get(String(difficulty))
 		if not entry is Dictionary:
@@ -104,6 +114,11 @@ func backing(difficulty: StringName) -> Array[Vector3i]:
 	var result: Array[Vector3i] = []
 	result.assign(_backing.get(difficulty, []))
 	return result
+
+
+## How long the note `midi` of song time `t_ms` sounds (milliseconds), or 0: it rings out.
+func length_ms(t_ms: int, midi: int) -> int:
+	return _lengths.get(Vector2i(t_ms, midi), 0)
 
 
 func note_count(difficulty: StringName) -> int:
