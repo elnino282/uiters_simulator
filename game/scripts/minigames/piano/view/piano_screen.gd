@@ -477,8 +477,11 @@ func _refresh_touch_hud() -> void:
 		return
 	var touch := TouchSettings.is_enabled(settings)
 	var kind := run.kind if run != null else PianoRun.Kind.FULL
-	_touch_hud.set_active(touch and chart != null and not finished and not is_paused() and kind != PianoRun.Kind.DEMO)
+	_touch_hud.set_active(touch and chart != null and not finished and not is_paused())
+	_touch_hud.set_pad_visible(kind != PianoRun.Kind.DEMO)
 	_touch_hud.set_single_lane(PianoRun.RHYTHM_LANE if kind == PianoRun.Kind.RHYTHM else -1)
+	if _pause != null and _pause.has_method(&"set_touch_enabled"):
+		_pause.set_touch_enabled(touch)
 	if _calibration != null and _calibration.has_method(&"set_touch_enabled"):
 		_calibration.set_touch_enabled(touch)
 	var keys_row := get_node_or_null("LanesPanel/Rows/Keys")

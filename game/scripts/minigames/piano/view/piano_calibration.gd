@@ -71,7 +71,8 @@ func _on_big_key_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or is_done():
 		return
 	var tapped := event is InputEventScreenTouch and event.is_pressed()
-	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
+			and event.is_pressed() and event.device != InputEvent.DEVICE_ID_EMULATION
 	if tapped or clicked:
 		(%BigKey as Control).accept_event()
 		tap(clock.song_ms(now_usec.call()))

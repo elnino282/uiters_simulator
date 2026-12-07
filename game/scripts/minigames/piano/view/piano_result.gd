@@ -107,3 +107,9 @@ func show_board(board: Dictionary) -> void:
 
 func board() -> PianoBoard:
 	return _board
+
+
+func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		songs_requested.emit()

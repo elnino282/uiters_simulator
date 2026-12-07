@@ -686,6 +686,7 @@ func _sync_touch_ui(touch: bool) -> void:
 		basketball.versus.settings = active_settings
 	if piano != null:
 		piano.settings = active_settings
+		piano.sync_touch(touch)
 	if football != null:
 		football.settings = active_settings
 	if badminton != null:

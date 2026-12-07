@@ -102,6 +102,15 @@ func is_open() -> bool:
 	return screen != null
 
 
+func sync_touch(on: bool = TouchSettings.is_enabled(settings)) -> void:
+	if screen == null:
+		return
+	if screen.has_method(&"set_touch_enabled"):
+		screen.call(&"set_touch_enabled", on)
+	elif screen.has_method(&"_refresh_touch_hud"):
+		screen.call(&"_refresh_touch_hud")
+
+
 ## Opens the song list at the piano `place`. False if another overlay holds the controls.
 func open(place: StringName) -> bool:
 	if is_open() or _charts.is_empty() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
@@ -133,6 +142,7 @@ func chart_of(song_id: StringName) -> PianoChart:
 
 func _show_menu() -> void:
 	var menu := MENU.instantiate() as PianoMenu
+	menu.settings = settings
 	_swap(menu)
 	menu.set_touch_enabled(TouchSettings.is_enabled(settings))
 	menu.selection_changed.connect(_request_board)
@@ -166,6 +176,7 @@ func _new_jam() -> PianoJam:
 	jam.now_usec = now_usec
 	jam.offset_ms = settings.piano_offset_ms()
 	jam.can_send = is_online()
+	jam.settings = settings
 	jam.set_touch_enabled(TouchSettings.is_enabled(settings))
 	return jam
 
@@ -174,6 +185,7 @@ func _new_jam() -> PianoJam:
 func _show_friends(take: PackedInt32Array) -> void:
 	var list := MAILBOX.instantiate() as PianoMailbox
 	_swap(list)
+	list.set_touch_enabled(TouchSettings.is_enabled(settings))
 	list.chosen.connect(func(account_id: int) -> void: mail.send(account_id, take))
 	list.back_requested.connect(_start_jam.bind(take))
 	list.show_friends(mail.friends)
@@ -185,6 +197,7 @@ func _show_friends(take: PackedInt32Array) -> void:
 func _show_letters() -> void:
 	var list := MAILBOX.instantiate() as PianoMailbox
 	_swap(list)
+	list.set_touch_enabled(TouchSettings.is_enabled(settings))
 	list.chosen.connect(_open_letter)
 	list.back_requested.connect(_show_menu)
 	list.show_letters(mail.letters)
@@ -288,6 +301,7 @@ func _ask_duet(song_id: StringName, difficulty: StringName) -> void:
 		return
 	var lobby := DUET_LOBBY.instantiate() as PianoDuetLobby
 	_swap(lobby)
+	lobby.set_touch_enabled(TouchSettings.is_enabled(settings))
 	lobby.show_song(chart.title, PianoScreen.DIFFICULTY_NAMES[StringName(key.get_slice(":", 1))],
 			duet.offer_name if duet.has_offer() else "")
 	lobby.cancel_requested.connect(_show_menu)

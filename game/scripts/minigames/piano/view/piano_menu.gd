@@ -34,6 +34,7 @@ const TITLE_SHARE := 1.6
 var charts: Array[PianoChart] = []
 var online: bool = false
 var offset_ms: int = 0
+var settings: LocalSettings
 ## Board key → the best letter known (the session's plays and the server's answers).
 var _letters: Dictionary[String, String] = {}
 var _rows: Array[Button] = []
@@ -76,6 +77,16 @@ func _ready() -> void:
 	_calibration.cancelled.connect(func() -> void:
 		_calibration.close()
 		focus_default())
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
+	_apply_viewport_safe_area()
+
+
+func apply_safe_area(insets: Dictionary) -> void:
+	MobilePlatform.apply_anchored_safe_area(get_node_or_null("%TouchClose") as Control, insets, -1, 1)
+
+
+func _apply_viewport_safe_area() -> void:
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
 
 
 ## Hides PC key hints and reveals the top-right 44x44 Close button on touch screens (Figma A23).
@@ -193,6 +204,10 @@ func is_calibrating() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		if settings != null:
+			set_touch_enabled(TouchSettings.is_enabled(settings))
 	if not is_visible_in_tree() or event.is_echo() or _calibration.visible:
 		return
 	if event.is_action_pressed(&"pause"):

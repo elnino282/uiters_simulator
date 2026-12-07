@@ -18,6 +18,8 @@ const REPLY_FORMAT := "%s đáp bạn · %s"
 
 ## Which list is shown.
 var shows_letters: bool = true
+var _touch_enabled: bool = false
+var _scrolled: bool = false
 
 @onready var _rows: VBoxContainer = %List
 @onready var _status: Label = %Status
@@ -25,6 +27,16 @@ var shows_letters: bool = true
 
 func _ready() -> void:
 	(%Back as Button).pressed.connect(back_requested.emit)
+	var scroll := get_node_or_null("Card/Rows/Scroll") as ScrollContainer
+	if scroll != null:
+		scroll.scroll_started.connect(func() -> void: _scrolled = true)
+
+
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	for child in _rows.get_children():
+		TouchUi.apply_min_height(child as Control, on)
+	TouchUi.apply_min_height(%Back as Control, on)
 
 
 ## `letters` as PianoMailWiring keeps them.
@@ -69,8 +81,13 @@ func _fill(rows: Array[Array], empty: String) -> void:
 		button.text = row[1]
 		button.clip_text = true
 		button.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+		button.mouse_filter = MOUSE_FILTER_PASS
+		TouchUi.apply_min_height(button, _touch_enabled)
 		button.theme_type_variation = &"OnlinePrimary" if row[2] else &"OnlineButton"
-		button.pressed.connect(chosen.emit.bind(int(row[0])))
+		button.button_down.connect(func() -> void: _scrolled = false)
+		button.pressed.connect(func() -> void:
+			if not _scrolled:
+				chosen.emit(int(row[0])))
 		_rows.add_child(button)
 	(%Empty as Label).text = empty
 	(%Empty as Label).visible = rows.is_empty()

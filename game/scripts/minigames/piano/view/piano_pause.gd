@@ -27,6 +27,12 @@ func set_duet() -> void:
 	(get_node("Card/Rows/Note") as Label).text = DUET_NOTE
 
 
+func set_touch_enabled(on: bool) -> void:
+	var esc_row := get_node_or_null("Card/Rows/EscRow") as Control
+	if esc_row != null:
+		esc_row.visible = not on
+
+
 ## `focus` puts the keyboard on Tiếp tục (off in previews).
 func open(focus: bool = true) -> void:
 	show()

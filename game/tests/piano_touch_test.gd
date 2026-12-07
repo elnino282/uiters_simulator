@@ -4,6 +4,12 @@ extends SceneTreeTest
 ## presses into PianoScreen/PianoJudge, PauseBtn, and ShootoutHud touch readiness.
 
 const PIANO_SCENE := "res://scenes/minigames/piano/piano_screen.tscn"
+const RESULT_SCENE := "res://scenes/minigames/piano/piano_result.tscn"
+const DUET_LOBBY_SCENE := "res://scenes/minigames/piano/piano_duet_lobby.tscn"
+const MAILBOX_SCENE := "res://scenes/minigames/piano/piano_mailbox.tscn"
+const MENU_SCENE := "res://scenes/minigames/piano/piano_menu.tscn"
+const JAM_SCENE := "res://scenes/minigames/piano/piano_jam.tscn"
+const CAL_SCENE := "res://scenes/minigames/piano/piano_calibration.tscn"
 const SHOOTOUT_SCENE := "res://scenes/minigames/basketball/shootout.tscn"
 const TEST_SETTINGS := "user://test_piano_touch_settings.cfg"
 
@@ -12,6 +18,7 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	TouchSettings.reset_session_touch()
 	await _test_piano_touch()
+	await _test_piano_screens_touch()
 	await _test_shootout_touch()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -57,7 +64,129 @@ func _test_piano_touch() -> void:
 	await ticks(1)
 	check(not touch_hud.visible, "PianoTouchHud hides on pause")
 	check(not touch_hud.is_lane_held(0) and not touch_hud.is_lane_held(4), "PianoTouchHud releases lanes when paused")
+	check(not (screen.get_node("%Pause/Card/Rows/EscRow") as Control).visible, "PianoPause hides EscRow on touch")
+	TouchSettings.set_mode(local, TouchSettings.Mode.OFF)
+	screen._refresh_touch_hud()
+	check((screen.get_node("%Pause/Card/Rows/EscRow") as Control).visible, "PianoPause restores EscRow on desktop")
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+
+	# Nghe mẫu (DEMO): PauseBtn remains available on touch while the 7-key pad stays hidden/inactive.
+	var demo_chart := PianoChart.load_song(&"song_ode_to_joy_v2")
+	screen.resume()
+	screen.start(PianoRun.phrase_of(demo_chart, &"easy", 0, true), 0)
+	await ticks(1)
+	check(touch_hud.visible and (touch_hud.get_node("%PauseBtn") as Control).visible, "DEMO keeps PauseBtn active on touch")
+	check(not pad.visible, "DEMO hides 7-key Pad")
+
+	# Emulated mouse click on PianoTouchHud must not hold a lane.
+	screen.start(PianoRun.full(chart, &"hard"), 0)
+	await ticks(1)
+	var emu := InputEventMouseButton.new()
+	emu.button_index = MOUSE_BUTTON_LEFT
+	emu.pressed = true
+	emu.device = InputEvent.DEVICE_ID_EMULATION
+	emu.position = pad.get_global_rect().get_center()
+	Input.parse_input_event(emu)
+	await ticks(1)
+	check(not touch_hud.is_lane_held(3), "PianoTouchHud ignores DEVICE_ID_EMULATION mouse click")
 	screen.queue_free()
+	await ticks(1)
+
+
+func _test_piano_screens_touch() -> void:
+	# PianoResult handles Back (&"pause") -> songs_requested.
+	var result := (load(RESULT_SCENE) as PackedScene).instantiate() as PianoResult
+	root.add_child(result)
+	await ticks(1)
+	var back_songs := record(result.songs_requested)
+	await tap_action(&"pause")
+	check_eq(back_songs.size(), 1, "PianoResult emits songs_requested on Back/pause")
+	result.queue_free()
+	await ticks(1)
+
+	# PianoDuetLobby switches E key hint cleanly on touch.
+	var lobby := (load(DUET_LOBBY_SCENE) as PackedScene).instantiate() as PianoDuetLobby
+	root.add_child(lobby)
+	lobby.set_touch_enabled(true)
+	lobby.show_song("Khát Vọng 20", "Dễ")
+	await ticks(1)
+	check(not (lobby.get_node("%Status") as Label).text.contains("bấm E"), "PianoDuetLobby omits bấm E on touch")
+	lobby.set_touch_enabled(false)
+	check((lobby.get_node("%Status") as Label).text.contains("bấm E"), "PianoDuetLobby restores bấm E on desktop")
+	lobby.queue_free()
+	await ticks(1)
+
+	# PianoMailbox allows touch scrolling (MOUSE_FILTER_PASS), >= 44 px rows, and cancels tap if scrolled.
+	var mail := (load(MAILBOX_SCENE) as PackedScene).instantiate() as PianoMailbox
+	root.add_child(mail)
+	mail.set_touch_enabled(true)
+	mail.show_friends([{"id": 7, "name": "Lan"}, {"id": 8, "name": "Minh"}])
+	await ticks(1)
+	var row0 := mail.get_node("%List").get_child(0) as Button
+	check_eq(row0.mouse_filter, Control.MOUSE_FILTER_PASS, "PianoMailbox rows pass events to ScrollContainer")
+	check(row0.size.y >= 44.0, "PianoMailbox rows expand to >= 44 px on touch")
+	var picked := record(mail.chosen)
+	row0.button_down.emit()
+	(mail.get_node("Card/Rows/Scroll") as ScrollContainer).scroll_started.emit()
+	row0.pressed.emit()
+	check(picked.is_empty(), "PianoMailbox cancels row tap when scroll_started runs")
+	row0.button_down.emit()
+	row0.pressed.emit()
+	check_eq(picked, [[7]], "PianoMailbox emits chosen on clean tap after scroll")
+	mail.queue_free()
+	await ticks(1)
+
+	# PianoCalibration ignores DEVICE_ID_EMULATION click.
+	var cal := (load(CAL_SCENE) as PackedScene).instantiate() as PianoCalibration
+	cal.use_audio_clock = false
+	root.add_child(cal)
+	cal.set_touch_enabled(true)
+	cal.open(0)
+	await ticks(1)
+	var big_key := cal.get_node("%BigKey") as Control
+	var emu_cal := InputEventMouseButton.new()
+	emu_cal.button_index = MOUSE_BUTTON_LEFT
+	emu_cal.pressed = true
+	emu_cal.device = InputEvent.DEVICE_ID_EMULATION
+	emu_cal.position = big_key.get_global_rect().get_center()
+	cal._on_big_key_input(emu_cal)
+	check_eq(cal.errors.size(), 0, "PianoCalibration ignores DEVICE_ID_EMULATION tap")
+	cal.queue_free()
+	await ticks(1)
+
+	# PianoMenu safe-area for %TouchClose + AUTO first-touch switch on PianoMenu & PianoJam.
+	TouchSettings.reset_session_touch()
+	var auto_settings := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(auto_settings, TouchSettings.Mode.AUTO)
+	var menu := (load(MENU_SCENE) as PackedScene).instantiate() as PianoMenu
+	menu.settings = auto_settings
+	root.add_child(menu)
+	await ticks(1)
+	var tclose := menu.get_node("%TouchClose") as Control
+	var notch := {"left": 12.0, "top": 8.0, "right": 16.0, "bottom": 0.0}
+	menu.apply_safe_area(notch)
+	menu.apply_safe_area(notch)
+	check_eq([tclose.offset_right, tclose.offset_top], [-28.0, 16.0], "PianoMenu TouchClose applies safe-area without accumulating")
+	var first_touch := InputEventScreenTouch.new()
+	first_touch.index = 0
+	first_touch.pressed = true
+	first_touch.position = Vector2(10, 10)
+	root.push_input(first_touch, true)
+	await ticks(1)
+	check(tclose.visible, "PianoMenu enables touch UI on first screen touch in AUTO")
+	menu.queue_free()
+	await ticks(1)
+
+	TouchSettings.reset_session_touch()
+	var jam := (load(JAM_SCENE) as PackedScene).instantiate() as PianoJam
+	jam.settings = auto_settings
+	root.add_child(jam)
+	await ticks(1)
+	check((jam.get_node("%Hints") as Control).visible, "PianoJam starts with desktop hints in AUTO")
+	root.push_input(first_touch, true)
+	await ticks(1)
+	check(not (jam.get_node("%Hints") as Control).visible, "PianoJam hides desktop hints on first screen touch in AUTO")
+	jam.queue_free()
 	await ticks(1)
 
 

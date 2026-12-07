@@ -18,6 +18,7 @@ var _finger_lanes: Dictionary[int, int] = {}
 var _held_counts: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 ## The lane the whole pad presses (Giữ nhịp), or -1 for seven keys.
 var _single_lane: int = -1
+var _pad_visible: bool = true
 
 @onready var _pad: Control = %Pad
 @onready var _pause_btn: TouchActionButton = %PauseBtn
@@ -52,6 +53,14 @@ func set_active(active: bool) -> void:
 		release_all()
 
 
+func set_pad_visible(on: bool) -> void:
+	_pad_visible = on
+	if _pad != null:
+		_pad.visible = on
+	if not on:
+		_release_pad()
+
+
 func set_single_lane(lane: int) -> void:
 	if lane == _single_lane:
 		return
@@ -61,17 +70,21 @@ func set_single_lane(lane: int) -> void:
 		_pad.queue_redraw()
 
 
-func release_all() -> void:
+func _release_pad() -> void:
 	var had_any := not _finger_lanes.is_empty()
 	_finger_lanes.clear()
 	for lane in PianoChart.LANES:
 		if _held_counts[lane] > 0:
 			_held_counts[lane] = 0
 			TouchInput.set_action(PianoScreen.ACTIONS[lane], false)
-	if _pause_btn != null:
-		_pause_btn.release_all()
 	if had_any and _pad != null:
 		_pad.queue_redraw()
+
+
+func release_all() -> void:
+	_release_pad()
+	if _pause_btn != null:
+		_pause_btn.release_all()
 
 
 func is_lane_held(lane: int) -> bool:
@@ -79,7 +92,7 @@ func is_lane_held(lane: int) -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or not _pad_visible:
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
@@ -97,7 +110,7 @@ func _input(event: InputEvent) -> void:
 			var lane := _lane_at_global(drag.position)
 			_set_finger(drag.index, lane)
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton:
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
@@ -108,7 +121,7 @@ func _input(event: InputEvent) -> void:
 			elif _finger_lanes.has(-2):
 				_set_finger(-2, -1)
 				get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and _finger_lanes.has(-2):
+	elif event is InputEventMouseMotion and _finger_lanes.has(-2) and event.device != InputEvent.DEVICE_ID_EMULATION:
 		var lane := _lane_at_global((event as InputEventMouseMotion).position)
 		_set_finger(-2, lane)
 		get_viewport().set_input_as_handled()

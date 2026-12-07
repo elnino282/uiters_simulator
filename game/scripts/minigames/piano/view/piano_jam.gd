@@ -63,6 +63,7 @@ var take_state: Take = Take.NONE
 var offset_ms: int = 0
 ## Whether a melody can be sent (online).
 var can_send: bool = false
+var settings: LocalSettings
 ## The friend whose melody this is or who is answered ("" in free play), and whether `take` is still theirs.
 var friend_name: String = ""
 var is_letter: bool = false
@@ -265,6 +266,10 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		if settings != null:
+			set_touch_enabled(TouchSettings.is_enabled(settings))
 	if not is_visible_in_tree() or event.is_echo():
 		return
 	if event.is_action_pressed(&"pause"):

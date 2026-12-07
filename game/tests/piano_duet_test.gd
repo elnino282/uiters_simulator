@@ -30,6 +30,8 @@ func run_tests() -> void:
 	await _test_disconnect()
 	for wiring in wirings:
 		wiring.host.free()
+	for index in 2:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://piano_duet_test_%d.cfg" % index))
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 
@@ -65,7 +67,10 @@ func _start() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return nets.all(func(net: NetClient) -> bool:
 		return net.room != null and _room().player_node(net.api.get_unique_id()) != null)), "Three clients are in the room")
 	for index in 2:
+		var cfg := "user://piano_duet_test_%d.cfg" % index
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg))
 		var wiring := PianoWiring.new(ModeController.new(), Control.new())
+		wiring.settings = LocalSettings.new(cfg)
 		wiring.host.size = Vector2(640, 360)
 		root.add_child(wiring.host)
 		wiring.bind_net(nets[index])
