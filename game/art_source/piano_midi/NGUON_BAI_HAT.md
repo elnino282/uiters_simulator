@@ -196,3 +196,78 @@ File này do `python tools/piano_song.py sources` sinh ra từ `songs.json`; kh�
 | Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
 | Dòng hiện cho người chơi | YouTube, kênh Nim Quizz |
 | File nốt | `song_gio_k_icm_x_jack_piano.mid` (sha256 `6f59a826…b90d1b73`) |
+
+## Coldplay - Viva La Vida (Easy Pi
+
+| | |
+|---|---|
+| Mã bài | `song_coldplay_viva_la_vida_easy_pi` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=0ewwWK9_-iE ("Coldplay - Viva La Vida (Easy Piano Tutorial)") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube Atlantic Notes |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 2:27 đến 3:12 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh Atlantic Notes |
+| File nốt | `coldplay_viva_la_vida_easy_pi.mid` (sha256 `01cb288a…7151bb05`) |
+
+## Ed Sheeran - Shape Of You | EASY
+
+| | |
+|---|---|
+| Mã bài | `song_ed_sheeran_shape_of_you_easy` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=NMxD0tjPfqU ("Ed Sheeran - Shape Of You | EASY Piano Tutorial") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube PHianonize |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 0:04 đến 0:58 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh PHianonize |
+| File nốt | `ed_sheeran_shape_of_you_easy.mid` (sha256 `7445d060…0cd30f24`) |
+
+## [ PIANO TUTORIAL ] THẰNG ĐIÊN |
+
+| | |
+|---|---|
+| Mã bài | `song_piano_tutorial_thang_dien` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=g-d2uxyqJ18 ("[ PIANO TUTORIAL ] THẰNG ĐIÊN | JUSTATEE x PHƯƠNG LY") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube Tùng Dương Piano |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 1:18 đến 2:03 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh Tùng Dương Piano |
+| File nốt | `piano_tutorial_thang_dien.mid` (sha256 `1a994747…398269ed`) |
+
+## Ánh Nắng Của Anh - Đức Phúc | PI
+
+| | |
+|---|---|
+| Mã bài | `song_anh_nang_cua_anh_duc_phuc_pi` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=pFchDojCg94 ("Ánh Nắng Của Anh - Đức Phúc | PIANO For BEGINNER") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube PIANO For BEGINNERS |
+| Ngày lấy | 2026-12-08 |
+| Đoạn dùng trong game | Từ 1:37 đến 2:22 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh PIANO For BEGINNERS |
+| File nốt | `anh_nang_cua_anh_duc_phuc_pi.mid` (sha256 `8f7065ff…7dc8c8b3`) |
+
+## NÀNG THƠ - Hoàng Dũng
+
+| | |
+|---|---|
+| Mã bài | `song_nang_tho_hoang_dung` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=tUpA1NvdMkM ("Hướng Dẫn - NÀNG THƠ - Hoàng Dũng - Piano") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube N T H Audio Production |
+| Ngày lấy | 2026-12-08 |
+| Đoạn dùng trong game | Từ 2:35 đến 3:20 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh N T H Audio Production |
+| File nốt | `nang_tho_hoang_dung.mid` (sha256 `af2a2dd6…7ef97a75`) |
