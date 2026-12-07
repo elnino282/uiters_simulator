@@ -209,6 +209,8 @@ func _test_block() -> void:
 	game.net.friends.unblock(a_account)
 	check(await _wait(func() -> bool: return not server.moderation.accounts_blocked(a_account, b_account)), "The block is lifted")
 	await _enter(an, AWAY)
+	# Binh draws An a moment behind the server: seen still at the piano, An would count as reached at once.
+	check(await _wait(func() -> bool: return _seen_at(AWAY)), "Binh sees An away from the piano")
 	_ask(MeetRules.HERE)
 	check(await _wait(func() -> bool: return game.invite_card.mode == InviteCard.Mode.INVITE), "An can invite Binh again")
 	(game.invite_card.get_node("%Accept") as Button).pressed.emit()
@@ -230,6 +232,12 @@ func _ask(spot: String) -> void:
 
 func _bubble(net: NetClient) -> bool:
 	return net.room.player_node(a_id).overhead().has_bubble()
+
+
+## Whether Binh, in the same interior, sees An at `at`.
+func _seen_at(at: Vector2) -> bool:
+	var proxy := game.level_host.facade().presence.proxy_of(a_id)
+	return proxy != null and proxy.global_position.distance_to(at) < 2.0
 
 
 func _states(meets: Array) -> Array:
