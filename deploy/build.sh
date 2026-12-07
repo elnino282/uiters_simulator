@@ -14,6 +14,8 @@ GODOT="${GODOT:?set GODOT to the Godot 4.7.2 editor}"
 
 cd "$ROOT"
 mkdir -p "$stage/web" "$stage/server"
+# The export cache follows a .tres file, not its script: a fix in a script alone would ship the old copy.
+rm -rf game/.godot/exported
 
 echo "== export Web Hosted"
 "$GODOT" --headless --path game --export-release "Web Hosted" "$stage/web/index.html" >"$stage/export-web.log" 2>&1 \

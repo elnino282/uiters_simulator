@@ -13,11 +13,17 @@ extends RefCounted
 ## the lecturer says a line at the lesson's moments ("teacher", to the whole room).
 ## Messages: "state" and "hands" to the whole room (seats, phase, countdown; whose hands are up); "question",
 ## "choices", "progress", "turn", "pass", "reveal", "board", "roll_call", "podium" and "result" to the real players of
-## the lesson; "guesses" to the one answering; "refused" to one player; "teacher" to the whole room.
+## the lesson; "guesses" to the one answering; "refused" to one player; "teacher" to the whole room; "heard" to the one
+## who answered, raised a hand, guessed or said "Có!" (whether it counts).
+## One rule for every deadline: the session first settles what its clock has closed (tick), then hears the player. So an
+## answer, a hand, a guess or a "Có!" counts up to the last millisecond before its time is up and never at or after it.
 
 enum Phase { LOBBY, READ, ANSWER, REVEAL, BOARD, RESULT, HAND, TURN, PASS, PODIUM }
 enum Refusal { NONE, BAD_SEAT, TAKEN, ALREADY_SEATED, NOT_THERE }
 
+## Why something a player did does not count ("heard"): its time was up; a hand raised too early is locked out.
+const LATE := "late"
+const EARLY := "early"
 const PHASE_NAMES := {
 	Phase.LOBBY: "lobby", Phase.READ: "read", Phase.ANSWER: "answer", Phase.REVEAL: "reveal", Phase.BOARD: "board",
 	Phase.RESULT: "result", Phase.HAND: "hand", Phase.TURN: "turn", Phase.PASS: "pass",
@@ -144,7 +150,7 @@ func sit(peer: int, display_name: String, seat: int, now_ms: int) -> Refusal:
 	return Refusal.NONE
 
 
-## `peer` gets up (or left). A lesson with no real player left ends at once.
+## `peer` gets up (or left). A lesson with no real player of it left ends at once (those who only watch do not keep it).
 func stand(peer: int, now_ms: int) -> void:
 	_now_ms = now_ms
 	var seat := seat_of(peer)
@@ -153,16 +159,16 @@ func stand(peer: int, now_ms: int) -> void:
 	var leaving := _seats[seat]
 	_seats.erase(seat)
 	# The order of the turns is settled once the hands closed; a hand that left is skipped when its turn comes.
-	if phase == Phase.HAND:
+	if phase == Phase.HAND and _hands.has(leaving):
 		_hands.erase(leaving)
-	if leaving == _answerer and phase == Phase.TURN and has_players():
+		_send_hands()
+	if leaving == _answerer and phase == Phase.TURN and _has_students():
 		_end_turn(now_ms)
+	if phase != Phase.LOBBY and not _has_students():
+		_back_to_lobby(now_ms)
+		return
 	if not has_players():
-		if phase == Phase.LOBBY:
-			_phase_end_ms = -1
-		else:
-			_back_to_lobby(now_ms)
-			return
+		_phase_end_ms = -1
 	elif phase == Phase.LOBBY and _everyone_ready():
 		_phase_end_ms = now_ms
 	_send_state()
@@ -181,50 +187,69 @@ func ready_up(peer: int, now_ms: int) -> void:
 	_send_state()
 
 
-## `peer` taps `choice` for question `number` (1-based) of the lesson. Late, repeated or stray taps are ignored. In
-## round 2 only the one whose turn it is may answer.
+## `peer` taps `choice` for question `number` (1-based) of the lesson; the first tap counts. In round 2 only the one whose
+## turn it is may answer.
 func answer(peer: int, number: int, choice: int, now_ms: int) -> void:
-	var member := _member_of(peer)
-	if number != _index + 1 or member == null or not member.in_lesson or member.choice >= 0 \
-			or choice < 0 or choice >= ClassQuestion.CHOICES:
+	tick(now_ms)
+	var member := _student(peer)
+	if member == null or choice < 0 or choice >= ClassQuestion.CHOICES or (number == _index + 1 and member.choice >= 0):
 		return
-	if phase == Phase.TURN and member == _answerer:
-		member.choice = choice
-		member.answered_ms = now_ms - _answer_start_ms
+	var open := number == _index + 1 and (phase == Phase.ANSWER or (phase == Phase.TURN and member == _answerer))
+	_hear(peer, &"answer", number, "" if open else LATE)
+	if not open:
+		return
+	member.choice = choice
+	member.answered_ms = now_ms - _answer_start_ms
+	if phase == Phase.TURN:
 		_end_turn(now_ms)
-	elif phase == Phase.ANSWER:
-		member.choice = choice
-		member.answered_ms = now_ms - _answer_start_ms
+	else:
 		_send_progress()
 
 
 ## The roll call: `peer` answers "Có!" while its name is called.
-func present(peer: int, _now_ms: int) -> void:
-	var member := _member_of(peer)
-	if phase == Phase.BOARD and member != null and _called.has(member) and not member.present:
-		member.present = true
-		send.call(peer, &"roll_call", {"number": _index + 1, "answered": true})
-
-
-## Round 2: `peer` raises a hand. While the question is still being read it locks the player out for
-## `r2_early_lock_ms` once hands may go up; a second raise, or one from outside the lesson, is ignored.
-func raise_hand(peer: int, now_ms: int) -> void:
-	var member := _member_of(peer)
-	if member == null or not member.in_lesson or round_number() != 2:
+func present(peer: int, now_ms: int) -> void:
+	tick(now_ms)
+	var member := _student(peer)
+	if member == null or member.present and _called.has(member):
 		return
-	if phase == Phase.READ:
+	var open := phase == Phase.BOARD and _called.has(member)
+	_hear(peer, &"present", _index + 1, "" if open else LATE)
+	if open:
+		member.present = true
+
+
+## Round 2: `peer` raises a hand for question `number`. While the question is still being read it locks the player out
+## for `r2_early_lock_ms` once hands may go up; a second raise, or one from outside the lesson, is ignored.
+func raise_hand(peer: int, number: int, now_ms: int) -> void:
+	tick(now_ms)
+	var member := _student(peer)
+	if member == null or (number == _index + 1 and (member.hand_up or round_number() != 2)):
+		return
+	if number != _index + 1 or not phase in [Phase.READ, Phase.HAND]:
+		_hear(peer, &"hand", number, LATE)
+	elif phase == Phase.READ:
 		member.locked_until_ms = _phase_end_ms + _params.r2_early_lock_ms
-	elif phase == Phase.HAND and not member.hand_up and now_ms >= member.locked_until_ms:
+		_hear(peer, &"hand", number, EARLY)
+	elif now_ms < member.locked_until_ms:
+		_hear(peer, &"hand", number, EARLY)
+	else:
+		_hear(peer, &"hand", number, "")
 		_raise(member, now_ms)
 
 
-## Round 2: `peer` guesses whether the one answering question `number` gets it right. The first guess of a turn
-## counts; the one answering cannot guess.
-func guess(peer: int, number: int, right: bool, _now_ms: int) -> void:
-	var member := _member_of(peer)
-	if phase != Phase.TURN or number != _index + 1 or member == null or not member.in_lesson or member == _answerer \
-			or member.guess >= 0:
+## Round 2: `peer` guesses whether the one answering on turn `order` (1 or 2) of question `number` gets it right. The
+## first guess of a turn counts; the one answering cannot guess.
+func guess(peer: int, number: int, order: int, right: bool, now_ms: int) -> void:
+	tick(now_ms)
+	var member := _student(peer)
+	if member == null:
 		return
+	if phase != Phase.TURN or number != _index + 1 or order != _turn + 1:
+		_hear(peer, &"guess", number, LATE)
+		return
+	if member == _answerer or member.guess >= 0:
+		return
+	_hear(peer, &"guess", number, "")
 	member.guess = 1 if right else 0
 	_send_guesses()
 
@@ -305,6 +330,11 @@ func has_players() -> bool:
 		if member.bot == null:
 			return true
 	return false
+
+
+## Whether a real player of the running lesson still sits here.
+func _has_students() -> bool:
+	return _seats.values().any(func(member: Member) -> bool: return member.bot == null and member.in_lesson)
 
 
 func seat_of(peer: int) -> int:
@@ -817,6 +847,17 @@ func _back_to_lobby(now_ms: int) -> void:
 func _member_of(peer: int) -> Member:
 	var seat := seat_of(peer)
 	return _seats[seat] if seat >= 0 else null
+
+
+## `peer` when it plays the running lesson, else null.
+func _student(peer: int) -> Member:
+	var member := _member_of(peer)
+	return member if member != null and member.in_lesson else null
+
+
+## Tells `peer` whether its `what` (answer, hand, guess, present) for question `number` counts; `refusal`: LATE, EARLY or "".
+func _hear(peer: int, what: StringName, number: int, refusal: String) -> void:
+	send.call(peer, &"heard", {"what": String(what), "number": number, "ok": refusal.is_empty(), "reason": refusal})
 
 
 func _to_players(kind: StringName, payload: Dictionary) -> void:

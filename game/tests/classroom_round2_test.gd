@@ -94,11 +94,11 @@ func run_tests() -> void:
 	await tap_action(ClassroomScreen.RAISE_ACTION)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _button(screen, ClassroomScreen.RAISED_FORMAT % 1) != null), "Space raises A's hand: first")
 	check(_texts(screen).has("Giơ tay: 1. Bạn"), "and the list names A as Bạn")
-	net_b.room.classroom.raise_hand()
+	net_b.room.classroom.raise_hand(6)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return screen._mode == &"answer"), "B raises second: it is A's turn")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.call(b_id) != null and _remote(game, b_id).hand == 1), "B's hand shows on its proxy")
 	check(not screen._tiles[0].disabled and _texts(screen).any(func(text: String) -> bool: return text.begins_with("Lượt của bạn")), "A may tap an answer now")
-	net_b.room.classroom.guess(6, true)
+	net_b.room.classroom.guess(6, 1, true)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _texts(screen).has("Cả lớp đoán: Đúng 1 · Sai 0")), "A sees B's guess")
 	await tap_action(ClassroomScreen.ACTIONS[session.current_question().answer])
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _texts(screen).has("+1000 điểm")), "A's right answer: the reveal says +1000")
@@ -120,7 +120,7 @@ func run_tests() -> void:
 
 	# Question 7: B first, A second. A guesses Sai with key 2; B answers wrong; the turn passes to A, who answers right.
 	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.number == 7 and screen._mode == &"hand"), "Question 7: hands may go up")
-	net_b.room.classroom.raise_hand()
+	net_b.room.classroom.raise_hand(7)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _texts(screen).has("Giơ tay: 1. Bao Ngoc")), "B raises first")
 	await tap_action(ClassroomScreen.RAISE_ACTION)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return screen._mode == &"guess"), "A raises second: B's turn, A guesses")

@@ -185,6 +185,8 @@ Hai hiệp tăng dần độ "động": ngồi bấm → giơ tay giành quyền
 4. **Bảng tạm (2 giây):** top 5, hạng của mình, "cách hạng trên X điểm".
 5. **Một câu thoại** của thầy, theo kết quả câu vừa rồi (mục 8.3).
 
+**Một quy tắc đồng hồ** cho trả lời, giơ tay, đoán và điểm danh: server chốt hết giờ trước rồi mới nghe lượt bấm, tính theo lúc server nhận (không bù ping). Bấm xong màn hình báo **Đang gửi**, rồi **Đã nhận** hoặc **Hết giờ** theo câu trả lời của server; đồng hồ trên màn hình về 0 thì khóa nút. Tab bị ẩn rồi mở lại thì lấy lại đồng hồ của server.
+
 Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi thì xem và học từ buổi sau.
 
 ## 6. Điểm số (duyệt 23/11)
@@ -251,7 +253,7 @@ Cách hiểu khi code (`ClassRules`, C2, chủ dự án duyệt 23/11):
 - NPC được xếp hạng bình thường, nên bục có thể có NPC. Nhưng NPC **không nhận phần thưởng, danh hiệu, hay chỗ trên bảng xếp hạng server**. Tỉ lệ đúng tối đa ~75% để người chơi giỏi luôn thắng được NPC.
 
 ### 8.3 Giảng viên NPC (hư cấu)
-Tên tạm trong phác thảo: **Thầy Biến** (hư cấu). Thoại ngắn (1 dòng), rút ngẫu nhiên theo sự kiện:
+Tên trong game: **Thầy Toàn** (hư cấu; ID dữ liệu vẫn là `npc_lecturer_bien`). Thoại ngắn (1 dòng), rút ngẫu nhiên theo sự kiện:
 - Mở buổi.
 - Chuỗi đúng 3 câu ("Bạn X hôm nay ăn gì mà giỏi vậy?").
 - Cả lớp sai.
@@ -396,7 +398,7 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 | C3 | `ClassSession` trên server và hiệp 1 online, NPC lấp cho đủ 12 | Đã merge (`classroom_session_test`, `classroom_online_test`) |
 | C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán | Đã merge (`classroom_round2_test`) |
 | C5 | ~~Hiệp 3: đứng dậy chạy thảm, loại người~~ | **Bỏ** (chủ dự án, 24/11) |
-| C6 | Thầy Biến và thoại, câu vàng, điểm danh bất chợt, bục | Đã merge (`classroom_events_test`); thoại chờ chủ dự án duyệt |
+| C6 | Thầy Toàn và thoại, câu vàng, điểm danh bất chợt, bục | Đã merge (`classroom_events_test`); thoại chờ chủ dự án duyệt |
 | C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa | Đã merge (`classroom_scores_test`) |
 | C8 | Màn chiếu: `SubViewport`, `ProjectorClip`, câu xem clip; câu bắt chữ cần hình, chỉ vẽ khi được yêu cầu | Chưa làm |
 | C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chưa làm (hiện 66 câu; 6 câu UIT chờ chủ dự án xác nhận) |
@@ -405,7 +407,7 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 1. Tới sảnh mở của Tòa C (lối vào phía tây, cạnh hai sân bóng rổ), bấm E "Vào Tòa C": vào sảnh tầng 1. Tới cửa CLC bên
    trái cổng torii, bấm E "Vào lớp học CLC". Trong lớp: camera cố định, bàn chặn, ghế đi xuyên được, nhân vật luôn vẽ trước
    ghế. Client thứ hai cũng vào: hai người thấy nhau. Ở cửa, E "Ra sảnh" về trước cửa CLC.
-2. Tới gần thầy Biến bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, đồng hồ 1:00, số
+2. Tới gần thầy Toàn bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, đồng hồ 1:00, số
    người và cột **Sổ điểm**. Ghế có người thì báo "Chỗ này có người ngồi rồi". Esc để đứng dậy.
 3. **Vào học ngay** (hoặc đợi 60 giây): 11 NPC ngồi vào. Hiệp 1: đọc 3 giây, rồi phím 1–4 hoặc chuột; lật đáp án có % mỗi ô,
    bảng tạm top 5 và khoảng cách tới hạng trên.

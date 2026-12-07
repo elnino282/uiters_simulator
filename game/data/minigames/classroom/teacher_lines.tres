@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_lines")
-speaker = "Thầy Biến"
+speaker = "Thầy Toàn"
 open = PackedStringArray("Cả lớp ổn định, mình bắt đầu nhé.", "Hôm nay kiểm tra nhanh, ai cũng có phần.", "Cất điện thoại đi các em, vào bài thôi.")
 streak = PackedStringArray("%s hôm nay ăn gì mà giỏi vậy?", "%s đúng ba câu liền, cả lớp nhìn mà học.", "Thầy thấy %s có học bài đó nha.")
 all_wrong = PackedStringArray("Cả lớp sai hết. Thầy buồn nhẹ.", "Câu này thầy giảng tuần trước rồi mà.", "Không ai đúng? Về xem lại bài nhé.")
