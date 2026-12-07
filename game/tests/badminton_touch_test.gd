@@ -168,6 +168,34 @@ func _test_touch_hud_and_gameplay() -> void:
 	check(touch_hud.visible and not Input.is_action_pressed(&"bd_left"),
 			"Resuming brings TouchHud back with zero stuck actions")
 
+	# Leaving the app with two fingers down pauses and lets both go; lifting them later changes nothing.
+	_touch_btn(right_btn, true, 0)
+	_touch_btn(swing_btn, true, 1)
+	await ticks(1)
+	check(Input.is_action_pressed(&"bd_right") and Input.is_action_pressed(&"bd_swing"), "Two fingers hold two buttons")
+	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	await ticks(2)
+	check(screen.page == BadmintonScreen.Page.PAUSED and not touch_hud.visible, "Leaving the app pauses the match")
+	check(not Input.is_action_pressed(&"bd_right") and not Input.is_action_pressed(&"bd_swing"), "And lets both buttons go")
+	screen._resume()
+	await ticks(2)
+	_touch_btn(right_btn, false, 0)
+	_touch_btn(swing_btn, false, 1)
+	await ticks(2)
+	check(screen.page == BadmintonScreen.Page.LIVE and p0.previous == 0, "Nothing is held on coming back")
+
+	# A tap shorter than a tick still swings.
+	screen.sim.put_in_play(Vector2(500, -4000), Vector2.ZERO, 0)
+	while p0.swing_tick > 0 or p0.slide_tick > 0:
+		await ticks(1)
+	p0.stamina = screen.sim.params.stamina_max
+	var swings := [0]
+	screen.sim.event.connect(func(kind: StringName, seat: int) -> void: swings[0] += int(kind == &"swing" and seat == 0))
+	_touch_btn(swing_btn, true, 0)
+	_touch_btn(swing_btn, false, 0)
+	await ticks(3)
+	check_eq(swings[0], 1, "A tap pressed and lifted within a tick swings once")
+
 	# Anti-stuck test on match finish & exit tree.
 	_touch_btn(right_btn, true, 0)
 	await ticks(1)

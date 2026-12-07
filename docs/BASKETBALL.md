@@ -65,7 +65,7 @@
   Tiếng lưới/chuông tăng dần cao độ theo chuỗi ghi điểm; chuỗi 3, 5 và 10 hiện **Nóng tay!** kèm pháo giấy và
   tiếng reo. Vào rổ thì lưới và tiếng lưới trước, chữ khen và "+N" sau 0,12 giây, **Nóng tay!** và tiếng reo sau 0,25
   giây. Bắt đầu ngắm là chữ khen ẩn đi, lửa nằm dưới vòng lực, nên không gì che đường ngắm; tắt tiếng vẫn đọc được.
-- **Giảm chuyển động** (Cài đặt → Minigame → **Bóng đá, bóng rổ: giảm chuyển động**, mặc định tắt): không rung màn, không
+- **Giảm chuyển động** (Cài đặt → Minigame → **Thể thao: giảm chuyển động**, mặc định tắt): không rung màn, không
   pháo giấy, không quay chậm, lửa đứng yên; chữ và điểm vẫn hiện.
 - **Tính điểm** (`ShootoutRules`): vào rổ được 2, hoặc 3 khi ở ngoài vạch; cộng thưởng xếp loại **Hoàn hảo** +2 (không
   chạm vành hay bảng, lọt trong 35 % bán kính vành quanh tâm) hoặc **Bóng sạch** +1 (không chạm vành hay bảng);
@@ -307,7 +307,7 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   `action_tick` của sim, nhảy theo `vz`.
 - **Cảm giác** (chỉ phần nhìn, `VersusFeel`): rung màn khi úp rổ và chặn; hitstop 4–5 tick khi chặn và khi siêu ném rời
   tay; pha khắc chế khựng 6 tick và rung 2,5 px; khung hình đứng 6 tick khi úp vào; lưới rung, bụi, vệt lửa, chấm quỹ
-  đạo. Sim vẫn giống từng byte dù view rung hay hitstop. Cài đặt **giảm chuyển động** (chung với Ném bóng và bóng đá) tắt rung,
+  đạo. Sim vẫn giống từng byte dù view rung hay hitstop. Cài đặt **giảm chuyển động** (chung với các trò thể thao khác) tắt rung,
   hitstop, slow-motion và nhấp nháy; chữ nổi vẫn hiện.
 - **HUD** (Figma 112:173): bảng tỉ số gỗ giữa trên (chip đội có mặt cầu thủ, điểm, đồng hồ "0:42" trên "Hiệp 1" /
   "Hiệp phụ" / "Cú cuối"); hai ô Siêu ném hai bên, ô của người chơi khi đầy ghi "SIÊU NÉM sẵn sàng · I"; thanh lực 28×5 trên thẻ tên;

@@ -18,9 +18,11 @@ func run_tests() -> void:
 	_bindings()
 	_art_tables()
 	await _art_on_court()
+	await _words_on_court()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
 	physics_frame.connect(_drive)
 	await _flow()
+	await _input_edges()
 	await _feel_leaves_the_match_alone()
 	physics_frame.disconnect(_drive)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
@@ -186,6 +188,80 @@ func _art_on_court() -> void:
 	await ticks(1)
 
 
+## What the court tells the player: why a swing missed, that it is about to play a touch, where the shuttle comes down
+## (the net included), the drill's ring, and a save that turned into a point. None of it reaches the match.
+func _words_on_court() -> void:
+	var court := BadmintonCourtView.new()
+	root.add_child(court)
+	await ticks(1)
+	for case: Array in [[Vector2(10, -230), Vector2.ZERO, "HỤT · Sớm"], [Vector2(-6, -55), Vector2(-900, -200), "HỤT · Muộn"],
+			[Vector2(-120, -150), Vector2.ZERO, "HỤT · Ngoài tầm"], [Vector2(330, -200), Vector2(-100, -300), "HỤT"]]:
+		for coached: int in [0, -1]:
+			var sim := BadmintonMatch.new()
+			sim.put_in_play(sim.players[0].chest() + case[0], case[1], 1)
+			court.coached_seat = coached
+			court.bind(sim, true, false)
+			for i in 12:
+				_advance(court, sim, BadmintonPlayer.Action.SWING if i == 0 else 0)
+			check_eq(court.callout, case[2] if coached == 0 else "", "A missed swing is told why, to its player only")
+	court.coached_seat = 0
+	# The touch's word: held toward the net, feet down, the shuttle on its way.
+	for case: Array in [[BadmintonPlayer.Action.RIGHT, true], [0, false], [BadmintonPlayer.Action.LEFT, false],
+			[BadmintonPlayer.Action.RIGHT | BadmintonPlayer.Action.JUMP, false]]:
+		var sim := BadmintonMatch.new()
+		sim.put_in_play(sim.players[0].chest() + Vector2(40, -90), Vector2.ZERO, 1)
+		court.bind(sim, true, false)
+		for i in 4:
+			_advance(court, sim, case[0])
+		check_eq(court.touch_cue, case[1], "Keys %d: the touch's word is %s" % [case[0], "up" if case[1] else "not up"])
+	var away := BadmintonMatch.new()
+	away.put_in_play(Vector2(200, 100), Vector2(600, -300), 0)
+	court.bind(away, true, false)
+	_advance(court, away, BadmintonPlayer.Action.RIGHT)
+	check(not court.touch_cue, "Not while the shuttle flies away")
+	# The mark on the floor: a shuttle into the mesh drops on its own side.
+	var netted := BadmintonMatch.new()
+	netted.put_in_play(Vector2(220, 260), Vector2(700, 0), 0)
+	court.bind(netted, true, false)
+	_advance(court, netted)
+	var mark := court._landing_x
+	while netted.phase == Phase.RALLY:
+		_advance(court, netted)
+	check(mark < BadmintonMatch.NET_X and absf(mark - netted.landed_at.x) <= 2.0, "The mark counts the net (%.1f, %.1f)" % [mark, netted.landed_at.x])
+	# The drill's ring.
+	for shown: bool in [true, false]:
+		var sim := BadmintonMatch.new()
+		sim.put_in_play(sim.players[0].chest() + Vector2(20, -50), Vector2.ZERO, 1)
+		court.show_reach = shown
+		court.bind(sim, true, false)
+		_advance(court, sim)
+		check_eq(court.in_reach, shown, "The ring is only for the drill")
+	court.show_reach = false
+	# A save, then a stroke, then the point on the floor.
+	for case: Array in [[[&"save", &"drive"], &"in", BadmintonCourtView.COUNTER_WORD], [[&"save"], &"in", "ĂN ĐIỂM!"],
+			[[&"drive", &"drive"], &"in", "ĂN ĐIỂM!"], [[&"save", &"drive"], &"out", "RA NGOÀI!"]]:
+		for seat in 2:
+			var sim := BadmintonMatch.new()
+			court.bind(sim, true, false)
+			sim.event.emit(&"serve", seat)
+			for shot: StringName in case[0]:
+				sim.last_shot = shot
+				sim.event.emit(&"hit", seat)
+			sim.point_reason = case[1]
+			sim.point_winner = seat
+			sim.event.emit(&"point", seat)
+			check_eq(court.callout, case[2], "%s then %s" % [case[0], case[1]])
+			check_eq(sim.score, PackedInt32Array([0, 0]), "A word gives no point")
+			sim.event.emit(&"serve", seat)
+			sim.last_shot = &"drive"
+			sim.event.emit(&"hit", seat)
+			sim.point_reason = &"in"
+			sim.event.emit(&"point", seat)
+			check_eq(court.callout, "ĂN ĐIỂM!", "The next rally starts over")
+	court.queue_free()
+	await ticks(1)
+
+
 func _open() -> BadmintonScreen:
 	var screen := SCREEN.instantiate() as BadmintonScreen
 	screen.settings_path = SETTINGS
@@ -287,7 +363,41 @@ func _flow() -> void:
 	await ticks(2)
 
 
-## The same match with the feel on and with reduced motion: hitstop, shake and slow motion never reach the match.
+## Keys at the edges: let go and pressed again within a tick, and the window left with a key held.
+func _input_edges() -> void:
+	var screen := _open()
+	await ticks(2)
+	screen.rival.select(0)
+	_button("Start").pressed.emit()
+	await ticks(2)
+	# In play: nothing flies, so a swing is only the key's.
+	screen.sim.put_in_play(Vector2(500, -4000), Vector2.ZERO, 0)
+	Input.action_press(&"bd_jump")
+	await ticks(60)
+	check(screen.sim.players[0].feet.y == BadmintonMatch.FLOOR, "A held jump key jumps once")
+	screen.pressed_between_ticks = BadmintonPlayer.Action.JUMP
+	await ticks(2)
+	check(screen.sim.players[0].feet.y < BadmintonMatch.FLOOR, "Let go and pressed again within a tick, it jumps again")
+	Input.action_release(&"bd_jump")
+	for notice: int in BadmintonScreen.LEFT_NOTICES:
+		Input.action_press(&"bd_right")
+		Input.action_press(&"bd_swing")
+		screen.pressed_between_ticks = BadmintonPlayer.Action.SWING
+		screen.notification(notice)
+		check(screen.page == Page.PAUSED and screen.pressed_between_ticks == 0, "Leaving the window pauses the match")
+		check(not Input.is_action_pressed(&"bd_right") and not Input.is_action_pressed(&"bd_swing"), "And lets go of every key")
+		screen._resume()
+		await ticks(2)
+		check(screen.sim.players[0].swing_tick == 0 and screen.sim.players[0].previous == 0, "Nothing is held or swung on coming back")
+	screen.show_setup()
+	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	check_eq(screen.page, Page.SETUP, "Off the court there is nothing to pause")
+	screen.queue_free()
+	await ticks(2)
+
+
+## The same match with the feel on and with reduced motion: hitstop, shake and slow motion never reach the match, and
+## every frame of play is a tick of it up to its last.
 func _feel_leaves_the_match_alone() -> void:
 	var results: Array = []
 	for reduced: bool in [false, true]:
@@ -300,6 +410,13 @@ func _feel_leaves_the_match_alone() -> void:
 		_button("Start").pressed.emit()
 		await ticks(1)
 		check_eq(screen.court.reduced_motion, reduced, "Reduced motion reaches the court")
+		var frames := 0
+		while screen.sim.phase != Phase.FINISHED and frames < 30000:
+			var before := screen.sim.ticks
+			await physics_frame
+			await process_frame
+			frames += int(screen.sim.ticks == before)
+		check_eq(frames, 0, "No frame of play is skipped: the keys answer at one pace")
 		await _play_out()
 		results.append([screen.sim.score, screen.sim.ticks, screen.sim.stats[0], screen.sim.stats[1], screen.sim.longest_rally])
 		_bot = null

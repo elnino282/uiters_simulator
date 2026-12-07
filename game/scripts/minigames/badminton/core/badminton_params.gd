@@ -122,3 +122,8 @@ extends Resource
 @export var serve_short_speed: float = 560.0
 @export var serve_deep: float = 60.0
 @export var serve_short: float = 80.0
+
+
+## Whether `won` points to `lost` end the match.
+func decides(won: int, lost: int) -> bool:
+	return won >= points_cap or (won >= points_to_win and won - lost >= win_by)

@@ -3,7 +3,7 @@ extends NpcMatchScoreGame
 ## A badminton match against the computer for ServerScores (PD-074 part b), kept like the other NPC matches
 ## (NpcMatchScoreGame: balance from real players' results, nothing earned, no leaderboard shown). Badminton has no
 ## clock, so two things differ: a round is at least MIN_SECONDS long (seven points cannot be played faster), and the
-## final score must be one the rules allow: the winner at the cap, or at points_to_win or more with the lead.
+## final score must be one play can end on: it decides the match, and the score a point before did not.
 
 const GAME := "badminton_npc"
 ## Seven points, each a serve, a flight and the pause after it, take longer than this.
@@ -24,6 +24,4 @@ func is_possible(summary: Variant, variant: String) -> bool:
 		return false
 	var won := int(summary.score[winner])
 	var lost := int(summary.score[1 - winner])
-	if won <= lost or won > RULES.points_cap:
-		return false
-	return won == RULES.points_cap or (won >= RULES.points_to_win and won - lost >= RULES.win_by)
+	return won > lost and RULES.decides(won, lost) and not RULES.decides(won - 1, lost)

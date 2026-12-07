@@ -16,6 +16,19 @@ const SHOT_WORDS := {&"smash": "SMASH!", &"jump_smash": "SMASH!", &"save": "CỨ
 const POINT_WORDS := {&"in": "ĂN ĐIỂM!", &"out": "RA NGOÀI!", &"net": "MẮC LƯỚI!", &"short": "KHÔNG QUA LƯỚI!",
 		&"under": "CHUI GẦM LƯỚI!", &"fault": "GIAO CẦU NGẮN!"}
 const GRADE_WORDS := {Grade.EARLY: "Sớm", Grade.LATE: "Muộn"}
+const WHIFF_WORDS := {&"early": "HỤT · Sớm", &"late": "HỤT · Muộn", &"reach": "HỤT · Ngoài tầm", &"miss": "HỤT"}
+## A point won after saving the shuttle and striking it again in the same rally.
+const COUNTER_WORD := "CỨU CẦU PHẢN CÔNG!"
+## What a landing says in practice, where nobody scores.
+const PRACTICE_IN := "QUA LƯỚI RỒI!"
+const PRACTICE_MISSED := "THỬ LẠI NÀO!"
+## Said (while no word is being shouted) over a player about to play a touch: it holds toward the net, on its feet, with the shuttle this many ticks or
+## less from its racket.
+const TOUCH_CUE := "Bỏ nhỏ"
+const TOUCH_CUE_TICKS := 24
+const TOUCH_CUE_LIFT := 46.0
+## A save this close to the floor kicks up dust and rings.
+const LOW_SAVE := 30.0
 const CALLOUT_TICKS := 60
 const TRAIL := 8
 const TRAIL_SPEED := 420.0
@@ -52,8 +65,15 @@ var effects: bool = true
 var reduced_motion: bool = false
 ## A mark on the floor where the shuttle will come down.
 var show_landing: bool = true
-## The seat whose Early and Late contacts are told (-1: neither).
+## The seat whose Early and Late contacts, missed swings and touches are told (-1: neither).
 var coached_seat: int = 0
+## A ring around the shuttle while a swing begun now would meet it (the drill).
+var show_reach: bool = false
+## A drill: nobody scores, so a landing is not called a point and only the player cheers.
+var practice: bool = false
+## Whether the ring and the touch's word are on show.
+var in_reach: bool = false
+var touch_cue: bool = false
 var shown_shuttle: Vector2
 var ticks: int = 0
 var hold: int = 0
@@ -79,6 +99,8 @@ var net_frame: int = 0
 var shuttle_frame: int = 4
 var _hot_trail: int = 0
 var _landing_x: float = -1.0
+## Per seat, in this rally: 1 once it saved the shuttle, 2 once it struck it again after that.
+var _comeback := PackedInt32Array([0, 0])
 var _last_count: int = 0
 var _last_phase: int = -1
 var _from: Vector2
@@ -141,6 +163,7 @@ func bind(model: BadmintonMatch, with_effects: bool, reduced: bool) -> void:
 	callout_age = CALLOUT_TICKS
 	trail.clear()
 	_hot_trail = 0
+	_comeback = PackedInt32Array([0, 0])
 	_last_count = 0
 	_last_phase = -1
 	position = Vector2.ZERO
@@ -187,17 +210,44 @@ func advance() -> void:
 	elif not trail.is_empty():
 		trail.remove_at(0)
 	_landing_x = -1.0
-	if show_landing and sim.phase == Phase.RALLY:
-		_landing_x = BadmintonFlight.landing(sim.shuttle, sim.velocity, sim.params, BadmintonMatch.FLOOR).x
+	in_reach = false
+	touch_cue = false
+	if sim.phase == Phase.RALLY:
+		_read_flight()
 	_mark_flow()
 	for i in athletes.size():
 		var reaction: StringName = &""
 		if effects and sim.phase in [Phase.POINT, Phase.FINISHED] and sim.point_winner >= 0:
-			reaction = &"celebrate" if sim.point_winner == i else &"stun"
+			if practice:
+				reaction = &"celebrate" if sim.point_winner == coached_seat and i == coached_seat else &""
+			else:
+				reaction = &"celebrate" if sim.point_winner == i else &"stun"
 		athletes[i].present(sim.players[i], sim.params, reaction, sim.phase == Phase.SERVE and sim.server == i, sim.hit_at)
 	shuttle_node.queue_redraw()
 	fx_node.queue_redraw()
 	queue_redraw()
+
+
+## What the flight tells: the mark where it comes down, the ring and the touch's word.
+func _read_flight() -> void:
+	var flight := sim.forecast()
+	var points: PackedVector2Array = flight.points
+	if show_landing:
+		_landing_x = points[points.size() - 1].x
+	if not effects or coached_seat < 0 or flight.dead or sim.last_hitter == coached_seat:
+		return
+	if show_reach:
+		for i in range(sim.params.windup_ticks, mini(sim.params.windup_ticks + sim.params.active_ticks, points.size())):
+			in_reach = in_reach or sim.in_reach(coached_seat, points[i])
+	var p := sim.players[coached_seat]
+	var toward := BadmintonPlayer.Action.RIGHT if p.side > 0 else BadmintonPlayer.Action.LEFT
+	var held := p.previous & (BadmintonPlayer.Action.LEFT | BadmintonPlayer.Action.RIGHT)
+	if not sim.params.touch_enabled or held != toward or p.airborne() or p.slide_tick > 0:
+		return
+	for i in mini(TOUCH_CUE_TICKS, points.size()):
+		if sim.in_reach(coached_seat, points[i]):
+			touch_cue = true
+			break
 
 
 ## Between two ticks: the athletes and the shuttle part of the way from the last tick to this one. A frame the view
@@ -252,6 +302,8 @@ func _on_event(kind: StringName, seat: int) -> void:
 			audio.play(&"swing")
 		&"whiff":
 			audio.play(&"whiff")
+			if effects and seat == coached_seat and WHIFF_WORDS.has(sim.whiff_why):
+				shout(WHIFF_WORDS[sim.whiff_why], sim.players[seat].chest(), GREY)
 		&"slide":
 			audio.play(&"slide")
 			dust_ticks = DUST_TICKS
@@ -262,6 +314,7 @@ func _on_event(kind: StringName, seat: int) -> void:
 			if effects and seat == coached_seat:
 				shout("MỆT!", sim.players[seat].chest(), GREY)
 		&"serve":
+			_comeback = PackedInt32Array([0, 0])
 			audio.play(&"hit", -4.0)
 		&"hit":
 			_on_hit(seat)
@@ -278,11 +331,27 @@ func _on_event(kind: StringName, seat: int) -> void:
 		&"point":
 			if not effects:
 				return
-			audio.play(&"cheer" if sim.point_reason == &"in" else &"ooh")
-			shout(POINT_WORDS.get(sim.point_reason, ""), Vector2(sim.landed_at.x, 200), GOLD if sim.point_reason == &"in" else GREY)
+			var landed_in := sim.point_reason == &"in"
+			var word: String = POINT_WORDS.get(sim.point_reason, "")
+			if landed_in and practice:
+				landed_in = seat == coached_seat
+				word = PRACTICE_IN if landed_in else PRACTICE_MISSED
+			elif landed_in and _comeback[seat] == 2:
+				word = COUNTER_WORD
+			audio.play(&"cheer" if landed_in else &"ooh")
+			shout(word, Vector2(sim.landed_at.x, 200), GOLD if landed_in else GREY)
 
 
 func _on_hit(seat: int) -> void:
+	if sim.last_shot == &"save":
+		_comeback[seat] = 1
+		if BadmintonMatch.FLOOR - sim.hit_at.y <= LOW_SAVE:
+			# Off the floor: dust, and a short ring over the soft stroke.
+			audio.play(&"hit", -5.0, 1.3)
+			dust_ticks = DUST_TICKS
+			dust_at = sim.hit_at
+	elif _comeback[seat] == 1:
+		_comeback[seat] = 2
 	var smash := sim.last_shot == &"smash" or sim.last_shot == &"jump_smash"
 	var perfect := sim.last_grade == Grade.PERFECT
 	audio.play(&"smash" if smash else (&"lift" if sim.last_shot in [&"lift", &"save", &"drop"] else &"hit"))
@@ -333,7 +402,7 @@ func _draw() -> void:
 		var small := int(height > SHADOW_HEIGHTS[0]) + int(height > SHADOW_HEIGHTS[1])
 		art.draw_part(self, "shuttle_shadow", small, Vector2(shown_shuttle.x, BadmintonMatch.FLOOR))
 		if _landing_x >= 0.0:
-			art.draw_part(self, "fx_mark", 0, Vector2(_landing_x, BadmintonMatch.FLOOR + 1))
+			art.draw_part(self, "fx_mark", 0, Vector2(_landing_x, BadmintonMatch.FLOOR + 1), GOLD)
 
 
 func _draw_shuttle() -> void:
@@ -350,18 +419,29 @@ func _draw_shuttle() -> void:
 		# Off the top: an arrow under the HUD shows where it is.
 		art.draw_part(shuttle_node, "fx_arrow", 0, Vector2(at.x, TOP + 2))
 	else:
+		# Feathers as pale as the building behind: a dark rim keeps them apart.
+		for rim: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			art.draw_part(shuttle_node, "shuttle", shuttle_frame, at + rim, Color.BLACK)
 		art.draw_part(shuttle_node, "shuttle", shuttle_frame, at)
+		if in_reach:
+			shuttle_node.draw_arc(at, 9.0, 0.0, TAU, 24, INK, 3.0)
+			shuttle_node.draw_arc(at, 9.0, 0.0, TAU, 24, GOLD, 1.0)
 	if flash_ticks > 0:
 		art.draw_part(shuttle_node, "fx_hit", (FLASH_TICKS - flash_ticks) * 4 / FLASH_TICKS, flash_at, flash_colour)
 
 
 func _draw_fx() -> void:
-	if callout.is_empty() or callout_age >= CALLOUT_TICKS:
-		return
 	var font := ThemeDB.fallback_font
 	var theme := ThemeDB.get_project_theme()
 	if theme != null and theme.default_font != null:
 		font = theme.default_font
+	if touch_cue and callout_age >= CALLOUT_TICKS / 2:
+		var cue_width := font.get_string_size(TOUCH_CUE, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var cue_at := (sim.players[coached_seat].chest() - Vector2(cue_width * 0.5, TOUCH_CUE_LIFT)).round()
+		fx_node.draw_string_outline(font, cue_at, TOUCH_CUE, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, INK)
+		fx_node.draw_string(font, cue_at, TOUCH_CUE, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, CHALK)
+	if callout.is_empty() or callout_age >= CALLOUT_TICKS:
+		return
 	var grow := 2.0 if reduced_motion else lerpf(1.2, 2.0, minf(callout_age / 6.0, 1.0))
 	var fade := clampf((CALLOUT_TICKS - callout_age) / 15.0, 0.0, 1.0)
 	var size := 10

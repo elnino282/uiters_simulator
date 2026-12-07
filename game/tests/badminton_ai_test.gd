@@ -14,6 +14,8 @@ func run_tests() -> void:
 	_returns()
 	_strokes()
 	_leaves_outs()
+	_forecast()
+	_leaves_dead()
 	_idle_phases()
 	_ranking()
 	check(true, "Ran to the end")
@@ -152,6 +154,57 @@ func _leaves_outs() -> void:
 	check(_level("easy").leave_margin > 1000.0, "The easy level plays everything")
 
 
+## The flight the match foretells is the one that comes: into the mesh, off the tape, under the net and clear of it.
+func _forecast() -> void:
+	# [from, speed, whether the net stops it]
+	for case: Array in [[Vector2(220, 260), Vector2(700, 0), true], [Vector2(250, 246), Vector2(400, -40), true],
+			[Vector2(280, 242), Vector2(700, 0), false], [Vector2(240, 290), Vector2(900, 0), true],
+			[Vector2(200, 80), Vector2(700, -700), false], [Vector2(250, 120), Vector2(1700, -500), false]]:
+		for seat in 2:
+			var sim := BadmintonMatch.new()
+			var from: Vector2 = case[0]
+			var speed: Vector2 = case[1]
+			if seat == 1:
+				from.x = BadmintonMatch.WIDTH - from.x
+				speed.x = -speed.x
+			# The other side stands where it cannot meet it: nobody presses a key.
+			sim.put_in_play(from, speed, seat)
+			var flight := sim.forecast()
+			var points: PackedVector2Array = flight.points
+			var worst := 0.0
+			var count := 0
+			while sim.phase == Phase.RALLY and count < points.size():
+				sim.step(0, 0)
+				worst = maxf(worst, sim.shuttle.distance_to(points[count]))
+				count += 1
+			check(sim.phase != Phase.RALLY and count == points.size() and worst < 0.01, "The forecast from %s at %s is the flight (off by %.2f px)" % [from, speed, worst])
+			check_eq(flight.dead, case[2], "And tells whether the net stops it")
+			check(sim.landed_at.distance_to(points[points.size() - 1]) <= 2.0, "The mark is where it lands")
+
+
+## A shuttle the net will stop is nobody's to play: the computer does not run or swing for it.
+func _leaves_dead() -> void:
+	for case: Array in [[Vector2(220, 180), Vector2(420, 60)], [Vector2(240, 290), Vector2(900, 0)]]:
+		var moved := 0.0
+		var swings := 0
+		for seed_value in 8:
+			var sim := BadmintonMatch.new()
+			sim.put_in_play(case[0], case[1], 0)
+			var seen := record(sim.event)
+			var ai := BadmintonAI.new(_level("easy"), 1, 60 + seed_value)
+			ai.params = ai.params.duplicate() as BadmintonAIParams
+			ai.params.reaction_ticks = 0
+			check(sim.forecast().dead, "The net will stop this one")
+			var home := sim.players[1].feet.x
+			var count := 0
+			while sim.phase == Phase.RALLY and count < 600:
+				sim.step(0, ai.decide(sim))
+				moved = maxf(moved, absf(sim.players[1].feet.x - home))
+				count += 1
+			swings += seen.filter(func(e: Array) -> bool: return e[0] in [&"swing", &"slide"] and e[1] == 1).size()
+		check(moved <= 6.0 and swings == 0, "The computer lets a shuttle the net stops fall (moved %.1f px, %d swings)" % [moved, swings])
+
+
 func _idle_phases() -> void:
 	var sim := BadmintonMatch.new(BadmintonMatch.PARAMS, 0, true)
 	var ai := BadmintonAI.new(_level("hard"), 1, 3)
@@ -174,15 +227,15 @@ func _idle_phases() -> void:
 			"It serves after a short wait (%d ticks)" % count)
 
 
-## The harder level wins: six seeds on each side of the net.
+## The harder level wins: twelve seeds on each side of the net.
 func _ranking() -> void:
 	for pair: Array in [["hard", "easy"], ["normal", "easy"], ["hard", "normal"]]:
 		var wins := 0
 		var finished := 0
-		for game in 12:
+		for game in 24:
 			var flip := game % 2 == 1
 			var sim := _play(_level(pair[1] if flip else pair[0]), _level(pair[0] if flip else pair[1]), 700 + game * 11, game % 2)
 			finished += int(sim.phase == Phase.FINISHED)
 			wins += int(sim.winner == (1 if flip else 0))
-		check_eq(finished, 12, "%s against %s: every match ends" % [pair[0], pair[1]])
-		check(wins >= 9, "%s beats %s (%d of 12)" % [pair[0], pair[1], wins])
+		check_eq(finished, 24, "%s against %s: every match ends" % [pair[0], pair[1]])
+		check(wins >= 18, "%s beats %s (%d of 24)" % [pair[0], pair[1], wins])

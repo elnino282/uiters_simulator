@@ -1,6 +1,6 @@
 class_name BadmintonVersusScreen
 extends BadmintonScreen
-## Đấu máy 1v1 on the campus (PD-074 part b): the playtest screen's match (court, HUD, keys, slow motion, records)
+## Đấu máy 1v1 on the campus (PD-074 part b): the playtest screen's match (court, HUD, keys, the pause on leaving the window, records)
 ## without its own cards. BadmintonWiring picks the level in the shared versus menus and calls begin(); Esc opens the
 ## shared pause (VersusPause: Tiếp tục, Cách chơi, Rời trận); a finished match is reported through `match_finished`
 ## instead of the playtest's result card. The score strip has each side's head (AthleteHead.small, as the basketball and
@@ -73,8 +73,7 @@ func show_setup() -> void:
 func begin(level_id: StringName, rng_seed: int) -> void:
 	rival.select(maxi(AI_LEVELS.find(level_id), 1))
 	next_seed = rng_seed
-	if my_look != null:
-		court.set_look(0, my_look)
+	_prepare()
 	start()
 	# The computer's look from its name, as the football and basketball computers get theirs.
 	team_looks = [my_look if my_look != null else VersusArt.look_for("seat0"), VersusArt.look_for("badminton:%s" % level.rival_name)]
@@ -85,6 +84,13 @@ func begin(level_id: StringName, rng_seed: int) -> void:
 		_faces[team].show()
 	_place_faces()
 	_refresh_touch_hud()
+
+
+## The player's look and "giảm chuyển động" of Cài đặt (one switch for football, badminton and Ném bóng), before a start.
+func _prepare() -> void:
+	reduced.button_pressed = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	if my_look != null:
+		court.set_look(0, my_look)
 
 
 ## The strip heads beside the score text, which is centred on the strip and changes width with the score.

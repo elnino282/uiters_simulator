@@ -2,7 +2,7 @@ class_name BadmintonAI
 extends RefCounted
 ## The computer player of a badminton match (PD-074). Each tick decide() turns what it sees of the BadmintonMatch into
 ## the button mask of its seat, like a person's keys: the same legs, the same racket, the same rules. A moment after
-## the rival's stroke (reaction_ticks) it reads the flight with the match's own BadmintonFlight, picks a stroke by
+## the rival's stroke (reaction_ticks) it reads the flight the match itself foretells (net and floor included), picks a stroke by
 ## where it wants the shuttle around its chest (behind the head: a clear; above: a drive; high in front, jumping: a
 ## smash, and near the net far in front at chest height, a steep kill; below the chest: a lift; holding toward the
 ## net as it swings: a drop), walks to the spot and swings so that the racket comes round as the shuttle arrives. Its level is only BadmintonAIParams: how late it reacts, how fast it runs, how far off it reads the
@@ -164,7 +164,8 @@ func _serve(sim: BadmintonMatch, me: BadmintonPlayer) -> int:
 
 ## Reads the flight and settles the stroke, the spot to stand on and the ticks to jump and to swing on.
 func _plan(sim: BadmintonMatch, me: BadmintonPlayer) -> void:
-	var path := BadmintonFlight.path(sim.shuttle, sim.velocity, sim.params, BadmintonMatch.FLOOR, LOOKAHEAD)
+	var flight := sim.forecast(LOOKAHEAD)
+	var path: PackedVector2Array = flight.points
 	swing_on = -1
 	jump_on = -1
 	if path.is_empty():
@@ -172,8 +173,8 @@ func _plan(sim: BadmintonMatch, me: BadmintonPlayer) -> void:
 	var land := path[path.size() - 1].x + _error
 	var mine := (land - BadmintonMatch.NET_X) * side < 0.0
 	var line := BadmintonMatch.LINE_LEFT if seat == 0 else BadmintonMatch.LINE_RIGHT
-	if not mine or (line - land) * side > params.leave_margin:
-		# Not coming to its half, or out by enough: it lets the shuttle fall.
+	if flight.dead or not mine or (line - land) * side > params.leave_margin:
+		# Stopped by the net, not coming to its half, or out by enough: it lets the shuttle fall.
 		stroke = Stroke.LEAVE
 		target_x = _home
 		return
